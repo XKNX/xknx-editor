@@ -286,6 +286,9 @@ msgstr "Plugindata {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-enheter som ble funnet, og tildelingene deres"
 
+msgid "Line and individual address"
+msgstr "Linje og individuell adresse"
+
 msgid "Not copied: {items}"
 msgstr "Ikke kopiert: {items}"
 
@@ -1035,6 +1038,9 @@ msgstr "Kanalnavn ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Oppdatering av applikasjonsprogrammet mislyktes"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Oppdateringen fjernet det som er oppført nedenfor. Angre gjenoppretter det."
 
 msgid "Copied"
 msgstr "Kopiert"
@@ -6434,6 +6440,9 @@ msgstr "Gruppe for nye adresser"
 msgid "Name of the State Address"
 msgstr "Navn på tilstandsadressen"
 
+msgid "Group for the New State Address"
+msgstr "Gruppe for den nye tilstandsadressen"
+
 msgid "Filter group objects…"
 msgstr "Filtrer gruppeobjekter…"
 
@@ -6556,3 +6565,11 @@ msgstr "{name} tilstand"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanal"
+msgstr[1] "{count} kanaler"
+
+msgid "Changed: {changed}"
+msgstr "Endret: {changed}"

@@ -2,7 +2,7 @@
 
 Parameters are matched by their ParameterRef number and group objects by their ComObjectRef
 number, each within the same module instance. A group object keeps its flags, priority,
-datapoint type and links only when the new object has the same size. Every parameter of the old
+datapoint type, description and links only when the new object has the same size. Every parameter of the old
 device, with its value or, when it holds none, its old default, is set on the new device one
 after another, as an edit sets it (see :func:`carry_values`).
 """
@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 
     from editor_gui.device import Device
+    from editor_gui.plugins.project.service_mixins.views import RemovedLink
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
     from xknxeditor.proj.models import ComObject as ComObjectRow
@@ -54,17 +55,26 @@ _CARRIED_FIELDS = (
     "read_on_init_flag_override",
     "priority",
     "datapoint_type_override",
-)
-
-
-# What a group object holds of its own, None (or "") where it follows the application.
-_OWN_SETTINGS = (
-    *(name for name in _CARRIED_FIELDS if name.endswith("_override")),
-    "priority",
-    "text_override",
-    "function_text_override",
     "description_override",
 )
+
+
+# What of it a group object holds of its own, None (or "") where it follows the application.
+_OWN_CARRIED = (
+    *(name for name in _CARRIED_FIELDS if name.endswith("_override")),
+    "priority",
+)
+_OWN_SETTINGS = (*_OWN_CARRIED, "text_override", "function_text_override")
+
+
+def has_other_value(row: ParameterRow, indexer: ApplicationIndexer) -> bool:
+    """Whether a stored parameter has another value than the default of ``indexer``'s
+    application."""
+    local = _INSTANCE.sub("", row.ref_id)
+    # An application may write its ids with leading zeros, the project stores them without.
+    return row.value != indexer.default_value(
+        indexer.padded_ref_ids.get(unpadded_id(local), local)
+    )
 
 
 def changed_parameters(
@@ -72,34 +82,33 @@ def changed_parameters(
 ) -> int:
     """How many of a device's stored parameters have another value than the default of
     ``indexer``'s application, or a text of their own."""
-
-    def default(ref: str) -> str | None:
-        local = _INSTANCE.sub("", ref)
-        # An application may write its ids with leading zeros, the project stores them without.
-        return indexer.default_value(
-            indexer.padded_ref_ids.get(unpadded_id(local), local)
-        )
-
     return sum(
-        bool(row.customized_text) or row.value != default(row.ref_id) for row in rows
+        bool(row.customized_text) or has_other_value(row, indexer) for row in rows
     )
 
 
-def named_channels(channel_instances: str | None) -> int:
-    """How many channels have a name or a description in the ``<ChannelInstances>`` an imported
-    device keeps."""
+def channel_names(channel_instances: str | None) -> list[str]:
+    """The names of the channels that have one in the ``<ChannelInstances>`` an imported device
+    keeps, or their description without a name."""
     if not channel_instances:
-        return 0
+        return []
     try:
         channels = ET.fromstring(channel_instances)
     except ET.ParseError:
-        return 0
-    return sum(bool(c.get("Name") or c.get("Description")) for c in channels.iter())
+        return []
+    names = (c.get("Name") or c.get("Description") for c in channels.iter())
+    return [name for name in names if name]
 
 
 def has_own_settings(row: ComObjectRow) -> bool:
     """Whether a group object has flags, a priority, a datapoint type or texts of its own."""
     return any(getattr(row, name) not in (None, "") for name in _OWN_SETTINGS)
+
+
+def has_carried_settings(row: ComObjectRow) -> bool:
+    """Whether a group object has settings of its own that an update carries over: flags, a
+    priority, a datapoint type or a description."""
+    return any(getattr(row, name) not in (None, "") for name in _OWN_CARRIED)
 
 
 @dataclass(frozen=True)
@@ -120,6 +129,33 @@ class ApplicationChangeLoss:
         return self != ApplicationChangeLoss()
 
 
+@dataclass(frozen=True)
+class LostParameter:
+    """A parameter as shown ("Channel 1 > Function") and what is lost of it: its value, or the
+    text of its own it had."""
+
+    parameter: str
+    value: str
+
+
+@dataclass(frozen=True)
+class ApplicationUpdateLoss:
+    """What an application update did not carry over: the parameters with another value than the
+    default the new version did not take, and the texts parameters had of their own; the links of
+    the group objects it lacks or has in another size, and the names of those of them with flags,
+    priority, datapoint type or a description of their own; the names of the channels; and the
+    technical names of the data of configuration plug-ins."""
+
+    parameters: tuple[LostParameter, ...] = ()
+    links: tuple[RemovedLink, ...] = ()
+    group_objects: tuple[str, ...] = ()
+    channels: tuple[str, ...] = ()
+    plugin_data: tuple[str, ...] = ()
+
+    def __bool__(self) -> bool:
+        return self != ApplicationUpdateLoss()
+
+
 def change_loss(device: Device, row: DeviceRow | None) -> ApplicationChangeLoss:
     """What ``device``, stored as ``row``, loses with its application program."""
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
@@ -133,7 +169,7 @@ def change_loss(device: Device, row: DeviceRow | None) -> ApplicationChangeLoss:
         parameters=changed_parameters(row.parameters, indexer),
         links=sum(len(co.links) for co in row.com_objects),
         group_objects=sum(has_own_settings(co) for co in row.com_objects),
-        channels=named_channels((row.extra_subtrees or {}).get("ChannelInstances")),
+        channels=len(channel_names((row.extra_subtrees or {}).get("ChannelInstances"))),
         plugin_config=bool(row.binary_data or row.addin_data),
     )
 
@@ -154,6 +190,8 @@ def _split(ref: str, app_id: str, pattern: re.Pattern[str]) -> tuple[str, int] |
 class CarriedParameters:
     values: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
     dropped: int = 0
+    # The old ref of each ref in ``values``.
+    old_refs: dict[str, str] = field(default_factory=dict[str, str])
 
 
 def carry_parameters(
@@ -178,6 +216,7 @@ def carry_parameters(
         tail = definition[len(owner or new_app_id) + 1 :]
         new_ref = f"{new_app_id}_{scope}_{tail}" if scope else f"{new_app_id}_{tail}"
         carried.values.append((new_ref, value))
+        carried.old_refs[new_ref] = ref
     return carried
 
 
@@ -370,6 +409,8 @@ class CarriedComObjects:
     )
     kept: int = 0
     dropped: int = 0
+    # The stored group objects no new one took the settings and links of, inactive ones too.
+    lost: list[ComObjectRow] = field(default_factory=list["ComObjectRow"])
 
 
 def carry_com_objects(
@@ -386,6 +427,7 @@ def carry_com_objects(
     """
     from xknxeditor.proj.core.identity import qualified_com_object_ref
 
+    rows = list(rows)
     old: dict[tuple[str, int], tuple[ComObjectRow, str]] = {}
     for row in rows:
         ref = qualified_com_object_ref(row.ref_id, row.instance_ref_id, old_app_id)
@@ -412,4 +454,6 @@ def carry_com_objects(
         )
     carried.kept = len(matched)
     carried.dropped = len(old) - len(matched)
+    taken = {id(old[key][0]) for key in matched}
+    carried.lost = [row for row in rows if id(row) not in taken]
     return carried

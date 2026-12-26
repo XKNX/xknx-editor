@@ -1,8 +1,8 @@
 """Labels shared by the operations queue and its panel."""
 
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.scope import DownloadScope
 
 # The erase code of a Master Reset that only restarts the device and erases nothing.

@@ -642,6 +642,9 @@ msgstr "Beépülőmodul-adatok: {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 
+msgid "Line and individual address"
+msgstr "Vonal és fizikai cím"
+
 msgid "Not copied: {items}"
 msgstr "Nem lett átmásolva: {items}"
 
@@ -1205,6 +1208,9 @@ msgstr "Csatornák nevei ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Az alkalmazási program frissítése nem sikerült"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "A frissítés eltávolította az alább felsoroltakat. A Visszavonás visszaállítja őket."
 
 msgid "Copying…"
 msgstr "Másolás…"
@@ -6462,6 +6468,9 @@ msgstr "Csoport az új címekhez"
 msgid "Name of the State Address"
 msgstr "Az állapotcím neve"
 
+msgid "Group for the New State Address"
+msgstr "Csoport az új állapotcímhez"
+
 msgid "Filter group objects…"
 msgstr "Kommunikációs objektumok szűrése…"
 
@@ -6584,3 +6593,11 @@ msgstr "{name} állapot"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} csatorna"
+msgstr[1] "{count} csatorna"
+
+msgid "Changed: {changed}"
+msgstr "Módosítva: {changed}"

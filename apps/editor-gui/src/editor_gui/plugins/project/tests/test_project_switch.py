@@ -23,6 +23,7 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.application_update import ApplicationChangeLoss
 from editor_gui.plugins.project.button_runner import ButtonRun
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
@@ -968,7 +969,7 @@ def test_a_button_still_running_stores_nothing_in_another_project(
     assert not _popup_open()
     assert not editor.plugin.operations.button_runner.busy
     assert run.ended is not None
-    assert (run.ended.result().error == S.DEVICE_CHANGED) is switch
+    assert (run.ended.result().error == M.DEVICE_CHANGED) is switch
     assert (len(project.history()) == entries) is switch
 
 
@@ -987,7 +988,7 @@ def test_reading_a_device_is_refused_in_another_project(
     editor.open("B")
     editor.plugin._request_device_info(_FIRST, False)
     assert read == [_FIRST]
-    assert editor.told == [S.DEVICE_CHANGED]
+    assert editor.told == [M.DEVICE_CHANGED]
 
 
 # --- other panels ------------------------------------------------------------------------------

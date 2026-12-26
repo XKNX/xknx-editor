@@ -15,6 +15,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import ORIGIN_MCP, OperationState
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._siemens_dali_window import (
@@ -155,11 +156,11 @@ async def test_the_older_gateway_blinks_for_a_tool_until_the_tab_stops_it(
         blinking = asyncio.create_task(_data(client, tool, **args))
         await _until(lambda: bool(shown.gateway.sent))
         # The stop of another line is not for it.
-        shown.choose(S.DALI_CHANNEL_N.format(n=1), S.DALI_CHANNEL)
+        shown.choose(M.DALI_CHANNEL_N.format(n=1), M.DALI_CHANNEL)
         shown.scan_starts()
         assert not blinking.done() and len(shown.gateway.sent) == 1
         shown.operations.program_queue.cancel(3)
-        shown.choose(S.DALI_CHANNEL_N.format(n=2), S.DALI_CHANNEL)
+        shown.choose(M.DALI_CHANNEL_N.format(n=2), M.DALI_CHANNEL)
         press(shown, "stop")
         assert (await blinking)["action"] == "blink"
     last = (193, 0, 0) if sensors else (19, 0)
@@ -247,7 +248,7 @@ async def test_a_tool_canceled_in_the_editor_says_so(
             call = asyncio.create_task(_data(client, tool, **args))
             await _until(lambda n=requests: shown.gateway.requests > n)
             shown.operations.program_queue.cancel_current()
-            with pytest.raises(ToolError, match=S.OPERATION_CANCELED_BY_USER):
+            with pytest.raises(ToolError, match=M.OPERATION_CANCELED_BY_USER):
                 await call
 
 
@@ -312,14 +313,14 @@ async def test_the_tab_drops_its_list_when_a_tool_changed_the_addresses(
         # Reading changes no address.
         await _data(client, _TOOL + "read", node_id=3, sensors=sensors)
         shown.frame()
-        assert shown.rects("9") and not shown.shows(S.SIEMENS_DALI2_OUTDATED)
+        assert shown.rects("9") and not shown.shows(M.SIEMENS_DALI2_OUTDATED)
         await _renumber(client, shown, change, sensors=sensors)
     shown.frame()
-    assert shown.shows(S.SIEMENS_DALI2_OUTDATED) and not shown.rects("9")
+    assert shown.shows(M.SIEMENS_DALI2_OUTDATED) and not shown.rects("9")
     # Nothing can be sent to a device that was listed.
-    assert not shown.rects(S.DALI_BLINK) and not shown.rects(f"{S.E64_APPLY}…")
+    assert not shown.rects(M.DALI_BLINK) and not shown.rects(f"{S.E64_APPLY}…")
     shown.scan()
-    assert shown.rects("12") and not shown.shows(S.SIEMENS_DALI2_OUTDATED)
+    assert shown.rects("12") and not shown.shows(M.SIEMENS_DALI2_OUTDATED)
 
 
 @pytest.mark.parametrize("change", ASKS)
@@ -330,18 +331,18 @@ async def test_the_other_lists_stay(opened: Open, tmp_path: Path, change: str) -
     shown.scan()
     shown.select(line=1)
     shown.scan()
-    shown.choose(S.E64_ECG, S.E64_DEVICE)
+    shown.choose(M.E64_ECG, S.E64_DEVICE)
     shown.scan()
     async with _client(shown, tmp_path) as client:
         await _renumber(client, shown, change)
     shown.frame()
     assert shown.shows("300009")
-    shown.choose(S.E64_INPUT_DEVICES, S.E64_DEVICE)
+    shown.choose(M.E64_INPUT_DEVICES, S.E64_DEVICE)
     assert shown.shows("400009")
-    shown.choose(S.DALI_CHANNEL_N.format(n=1), S.DALI_CHANNEL)
-    assert shown.shows("200009") and not shown.shows(S.SIEMENS_DALI2_OUTDATED)
-    shown.choose(S.E64_ECG, S.E64_DEVICE)
-    assert shown.shows(S.SIEMENS_DALI2_OUTDATED) and not shown.shows("100009")
+    shown.choose(M.DALI_CHANNEL_N.format(n=1), M.DALI_CHANNEL)
+    assert shown.shows("200009") and not shown.shows(M.SIEMENS_DALI2_OUTDATED)
+    shown.choose(M.E64_ECG, S.E64_DEVICE)
+    assert shown.shows(M.SIEMENS_DALI2_OUTDATED) and not shown.shows("100009")
 
 
 @pytest.mark.parametrize("change", ASKS)
@@ -357,7 +358,7 @@ async def test_a_question_about_a_listed_device_goes_with_the_list(
     shown.frame(3)
     assert question("address") not in shown.texts
     assert not shown.rects(S.DALI_CONTINUE)
-    assert shown.shows(S.SIEMENS_DALI2_OUTDATED) and not shown.gateway.sent
+    assert shown.shows(M.SIEMENS_DALI2_OUTDATED) and not shown.gateway.sent
     # The tab can be used again.
     shown.scan()
     assert shown.rects("12")
@@ -376,7 +377,7 @@ async def test_the_question_before_a_scan_is_still_right_after_another_one(
     shown.click(S.DALI_CONTINUE)
     shown.finish()
     assert shown.gateway.commands == [bytes((0, 17, 0))]
-    assert shown.rects("12") and not shown.shows(S.SIEMENS_DALI2_OUTDATED)
+    assert shown.rects("12") and not shown.shows(M.SIEMENS_DALI2_OUTDATED)
 
 
 @asynccontextmanager
@@ -414,7 +415,7 @@ async def test_an_action_of_the_tab_that_waited_for_new_addresses_is_refused(
     assert shown.last.state is OperationState.FAILED
     assert shown.gateway.commands == [bytes((0, 17, 0))]
     # Told once, and the list is gone.
-    assert shown.texts.count(S.SIEMENS_DALI2_OUTDATED) == 1
+    assert shown.texts.count(M.SIEMENS_DALI2_OUTDATED) == 1
     assert not shown.rects("9")
     if app == LEGACY:
         assert not shown.connection.siemens_dali2_identification._sessions  # pyright: ignore[reportPrivateUsage]
@@ -432,7 +433,7 @@ async def test_a_tool_that_waited_for_new_addresses_is_refused(
         await _until(lambda: shown.operations.program_queue.waiting_count == 2)
         shown.gateway.hold = False
         await other
-        with pytest.raises(ToolError, match=S.SIEMENS_DALI2_OUTDATED):
+        with pytest.raises(ToolError, match=M.SIEMENS_DALI2_OUTDATED):
             await waiting
         assert shown.gateway.commands == [bytes((0, 17, 0))]
         # Asked again, it is for the addresses of now.

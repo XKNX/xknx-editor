@@ -44,6 +44,7 @@ from editor_gui.gira_dali import (
     single_device_type_label,
 )
 from editor_gui.identifying import IdentifyingOperation
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
@@ -210,7 +211,7 @@ class _DeviceUi:
 def _live_status_text(state: GiraEvgLiveState) -> tuple[str, str]:
     """Return ``(label, theme_tone)`` for an EVG's live flags."""
     if state.state_error:
-        return S.LOAD_STATE_ERROR, "error"
+        return M.LOAD_STATE_ERROR, "error"
     if not state.state_complete:
         return "-", "muted"
     faults: list[str] = []
@@ -230,7 +231,7 @@ def _live_status_text(state: GiraEvgLiveState) -> tuple[str, str]:
 def live_status_details(state: GiraEvgLiveState) -> str:
     """Return a concise summary of all 8 EVG status bits for tooltips and status lines."""
     if state.state_error:
-        return S.LOAD_STATE_ERROR
+        return M.LOAD_STATE_ERROR
     if not state.state_complete:
         return "-"
     flags: list[str] = []
@@ -391,7 +392,7 @@ class GiraDaliPanel:
                 stop.append(("ecg", *blink))
             if ident is not None:
                 stop.append(("sensor", *ident))
-            self._identify(dev, S.DALI_STOP, stop=stop)
+            self._identify(dev, M.DALI_STOP, stop=stop)
 
     def _identify(
         self,
@@ -461,9 +462,9 @@ class GiraDaliPanel:
             state.operation = None
             if operation.state is OperationState.CANCELED:
                 # What the interrupted exchange raised is only the cancellation.
-                state.error = operation.message or S.OPERATION_CANCELED
+                state.error = operation.message or M.OPERATION_CANCELED
             elif operation.state is OperationState.FAILED and not state.error:
-                state.error = operation.message or S.OPERATION_FAILED
+                state.error = operation.message or M.OPERATION_FAILED
 
     def _wrap(
         self,
@@ -497,8 +498,8 @@ class GiraDaliPanel:
 
         self._start(
             device,
-            S.SIEMENS_DALI_SCAN_BUS,
-            S.SIEMENS_DALI_SCAN_BUS,
+            M.SIEMENS_DALI_SCAN_BUS,
+            M.SIEMENS_DALI_SCAN_BUS,
             _op,
             writes=False,
         )
@@ -573,7 +574,7 @@ class GiraDaliPanel:
                 state.live_states[(line, res.short_address)] = res
             return res
 
-        self._start(device, S.E64_STATUS, S.E64_STATUS, _op, writes=False)
+        self._start(device, M.E64_STATUS, M.E64_STATUS, _op, writes=False)
 
     def _read_colour_temp(self, device: Device, line: int, short_address: int) -> None:
         state = self._state(device)
@@ -586,8 +587,8 @@ class GiraDaliPanel:
 
         self._start(
             device,
-            S.E64_COLOR_TEMPERATURE,
-            S.E64_COLOR_TEMPERATURE,
+            M.E64_COLOR_TEMPERATURE,
+            M.E64_COLOR_TEMPERATURE,
             _op,
             writes=False,
         )
@@ -607,8 +608,8 @@ class GiraDaliPanel:
 
         self._start(
             device,
-            S.E64_COLOR_TEMPERATURE,
-            S.E64_COLOR_TEMPERATURE,
+            M.E64_COLOR_TEMPERATURE,
+            M.E64_COLOR_TEMPERATURE,
             _op,
             writes=True,
         )
@@ -631,7 +632,7 @@ class GiraDaliPanel:
                 state.colours[(line, short_address)] = res
             return res
 
-        self._start(device, S.E64_COLOR, S.E64_COLOR, _op, writes=False)
+        self._start(device, M.E64_COLOR, M.E64_COLOR, _op, writes=False)
 
     def _set_colour(
         self,
@@ -658,7 +659,7 @@ class GiraDaliPanel:
                 line=line,
             )
 
-        self._start(device, S.E64_COLOR, S.E64_COLOR, _op, writes=True)
+        self._start(device, M.E64_COLOR, M.E64_COLOR, _op, writes=True)
 
     def _merge_channel_state(
         self,
@@ -710,7 +711,7 @@ class GiraDaliPanel:
             self._merge_channel_state(state, line, channel_type, channel_no, res)
             return res
 
-        self._start(device, S.E64_BRIGHTNESS, S.E64_BRIGHTNESS, _op, writes=False)
+        self._start(device, M.E64_BRIGHTNESS, M.E64_BRIGHTNESS, _op, writes=False)
 
     def _read_channel_colour_temp(
         self,
@@ -730,8 +731,8 @@ class GiraDaliPanel:
 
         self._start(
             device,
-            S.E64_COLOR_TEMPERATURE,
-            S.E64_COLOR_TEMPERATURE,
+            M.E64_COLOR_TEMPERATURE,
+            M.E64_COLOR_TEMPERATURE,
             _op,
             writes=False,
         )
@@ -758,7 +759,7 @@ class GiraDaliPanel:
             self._merge_channel_state(state, line, channel_type, channel_no, res)
             return res
 
-        self._start(device, S.E64_COLOR, S.E64_COLOR, _op, writes=False)
+        self._start(device, M.E64_COLOR, M.E64_COLOR, _op, writes=False)
 
     def _sync_auto_blink(
         self,
@@ -791,7 +792,7 @@ class GiraDaliPanel:
 
         self._identify(
             device,
-            S.DALI_BLINK if desired is not None else S.DALI_STOP,
+            M.DALI_BLINK if desired is not None else M.DALI_STOP,
             stop=() if current is None else (("ecg", *current),),
             start=None if desired is None else ("ecg", *desired),
         )
@@ -826,7 +827,7 @@ class GiraDaliPanel:
 
         self._identify(
             device,
-            S.GIRA_DALI_IDENTIFY if desired is not None else S.DALI_STOP,
+            M.GIRA_DALI_IDENTIFY if desired is not None else M.DALI_STOP,
             stop=() if current is None else (("sensor", *current),),
             start=None if desired is None else ("sensor", *desired),
         )
@@ -873,7 +874,7 @@ class GiraDaliPanel:
                     line,
                     short_address,
                     name,
-                    label=S.GIRA_DALI_EDIT_LABEL,
+                    label=M.GIRA_DALI_EDIT_LABEL,
                 )
             ),
             on_success=lambda st: setattr(st, "synced_sa", None),
@@ -895,7 +896,7 @@ class GiraDaliPanel:
                     line,
                     short_address,
                     name,
-                    label=S.GIRA_DALI_EDIT_LABEL,
+                    label=M.GIRA_DALI_EDIT_LABEL,
                 )
             ),
             on_success=lambda st: setattr(st, "synced_sensor_sa", None),
@@ -921,7 +922,7 @@ class GiraDaliPanel:
                 short_address,
                 groups,
                 allow_multiple_groups=allow_multi,
-                label=S.GIRA_DALI_EDIT_LABEL,
+                label=M.GIRA_DALI_EDIT_LABEL,
             )
             return updated != project_line
 
@@ -953,7 +954,7 @@ class GiraDaliPanel:
                 group_config.group_no,
                 new_members,
                 allow_multiple_groups=allow_multiple_groups,
-                label=S.GIRA_DALI_EDIT_LABEL,
+                label=M.GIRA_DALI_EDIT_LABEL,
             )
             return updated != project_line
 
@@ -980,7 +981,7 @@ class GiraDaliPanel:
                 project_line.line,
                 group_no,
                 remaining,
-                label=S.GIRA_DALI_EDIT_LABEL,
+                label=M.GIRA_DALI_EDIT_LABEL,
             )
             return updated != project_line
 
@@ -1004,7 +1005,7 @@ class GiraDaliPanel:
                     line,
                     single_config.device_no,
                     ecg.short_address,
-                    label=S.GIRA_DALI_EDIT_LABEL,
+                    label=M.GIRA_DALI_EDIT_LABEL,
                 )
             ),
         )
@@ -1024,7 +1025,7 @@ class GiraDaliPanel:
                     line,
                     device_no,
                     None,
-                    label=S.GIRA_DALI_EDIT_LABEL,
+                    label=M.GIRA_DALI_EDIT_LABEL,
                 )
             ),
         )
@@ -1043,7 +1044,7 @@ class GiraDaliPanel:
                 project_line.line,
                 source_sa,
                 target_sa,
-                label=S.GIRA_DALI_EDIT_LABEL,
+                label=M.GIRA_DALI_EDIT_LABEL,
             )
             return source_sa != target_sa
 
@@ -1065,7 +1066,7 @@ class GiraDaliPanel:
                 device,
                 project_line.line,
                 short_address,
-                label=S.GIRA_DALI_EDIT_LABEL,
+                label=M.GIRA_DALI_EDIT_LABEL,
             )
             return updated != project_line
 
@@ -1142,7 +1143,7 @@ class GiraDaliPanel:
                 device,
                 state,
                 line,
-                S.GIRA_DALI_SEARCH_NEW,
+                M.GIRA_DALI_SEARCH_NEW,
                 lambda p: search_evgs(
                     p,
                     line=line,
@@ -1160,7 +1161,7 @@ class GiraDaliPanel:
                 device,
                 state,
                 line,
-                S.GIRA_DALI_SEARCH_FULL,
+                M.GIRA_DALI_SEARCH_FULL,
                 lambda p: search_evgs(
                     p,
                     line=line,
@@ -1182,7 +1183,7 @@ class GiraDaliPanel:
                 device,
                 state,
                 line,
-                S.DALI_PROGRAM_GROUPS,
+                M.DALI_PROGRAM_GROUPS,
                 # The groups are written by short address.
                 lamps.expecting(
                     device.node_id,
@@ -1208,7 +1209,7 @@ class GiraDaliPanel:
                 device,
                 state,
                 line,
-                S.GIRA_DALI_PROGRAM_SHORT_ADDRESSES,
+                M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES,
                 lambda p: program_short_addresses(
                     p,
                     addrs_raw,
@@ -1229,7 +1230,7 @@ class GiraDaliPanel:
                 device,
                 state,
                 line,
-                S.GIRA_DALI_DELETE_GROUPS,
+                M.GIRA_DALI_DELETE_GROUPS,
                 lambda p: _void(delete_group_assignments(p, line=line)),
                 include_sensors=sensors,
             )
@@ -1240,7 +1241,7 @@ class GiraDaliPanel:
                 device,
                 state,
                 line,
-                S.GIRA_DALI_RESET_EVGS,
+                M.GIRA_DALI_RESET_EVGS,
                 lambda p: _void(reset_evgs(p, line=line)),
                 include_sensors=sensors,
                 renumbers=True,
@@ -1252,7 +1253,7 @@ class GiraDaliPanel:
                 device,
                 state,
                 line,
-                S.GIRA_DALI_SEARCH_SENSORS_NEW,
+                M.GIRA_DALI_SEARCH_SENSORS_NEW,
                 lambda p: search_control_devices(p, line=line, partial=True),
                 include_sensors=True,
                 renumbers=True,
@@ -1264,7 +1265,7 @@ class GiraDaliPanel:
                 device,
                 state,
                 line,
-                S.GIRA_DALI_SEARCH_SENSORS_FULL,
+                M.GIRA_DALI_SEARCH_SENSORS_FULL,
                 lambda p: search_control_devices(p, line=line, partial=False),
                 include_sensors=True,
                 renumbers=True,
@@ -1276,7 +1277,7 @@ class GiraDaliPanel:
                 device,
                 state,
                 line,
-                S.GIRA_DALI_RESET_SENSORS,
+                M.GIRA_DALI_RESET_SENSORS,
                 lambda p: _void(reset_control_devices(p, line=line)),
                 include_sensors=True,
                 renumbers=True,
@@ -1290,7 +1291,7 @@ class GiraDaliPanel:
             return
         scan, version = pending_sync
         if version == self._project.dali_lamps.version(device.node_id, scan.line):
-            changed = self._sync_line(device, scan, S.GIRA_DALI_SYNC_LABEL)
+            changed = self._sync_line(device, scan, M.GIRA_DALI_SYNC_LABEL)
             if changed:
                 with self._lock:
                     state.needs_download = True
@@ -1420,10 +1421,10 @@ class GiraDaliPanel:
             imgui.begin_disabled(bool(busy))
             if lines > 1:
                 line_labels = [
-                    S.DALI_CHANNEL_N.format(n=idx + 1) for idx in range(lines)
+                    M.DALI_CHANNEL_N.format(n=idx + 1) for idx in range(lines)
                 ]
                 changed, chosen = combo(
-                    f"{S.DALI_CHANNEL}##gira_line",
+                    f"{M.DALI_CHANNEL}##gira_line",
                     line,
                     line_labels,
                 )
@@ -1470,7 +1471,7 @@ class GiraDaliPanel:
                     project_id_mismatch = (
                         diff is not None and not diff.project_id_matches
                     )
-                same_line_if_fits(button_width(S.SIEMENS_DALI_SCAN_BUS))
+                same_line_if_fits(button_width(M.SIEMENS_DALI_SCAN_BUS))
 
             with self._lock:
                 groups = next(
@@ -1493,7 +1494,7 @@ class GiraDaliPanel:
 
             can_bus = connected and bool(device.individual_address)
             imgui.begin_disabled(not can_bus)
-            if imgui.button(S.SIEMENS_DALI_SCAN_BUS):
+            if imgui.button(M.SIEMENS_DALI_SCAN_BUS):
                 self._scan_bus(device, line)
             same_line_if_fits(button_width(S.GIRA_DALI_READ_LIVE_STATE))
             imgui.begin_disabled(not target_sas)
@@ -1501,21 +1502,21 @@ class GiraDaliPanel:
                 self._read_live_states(device, line, target_sas)
             imgui.end_disabled()
 
-            same_line_if_fits(button_width(S.DALI_ALL_ON))
-            if imgui.button(f"{S.DALI_ALL_ON}##toolbar_all_on"):
+            same_line_if_fits(button_width(M.DALI_ALL_ON))
+            if imgui.button(f"{M.DALI_ALL_ON}##toolbar_all_on"):
                 self._start(
                     device,
-                    S.DALI_ALL_ON,
-                    S.DALI_ALL_ON,
+                    M.DALI_ALL_ON,
+                    M.DALI_ALL_ON,
                     lambda prog: switch_evg(prog, None, True, line=line),
                     writes=True,
                 )
-            same_line_if_fits(button_width(S.DALI_ALL_OFF))
-            if imgui.button(f"{S.DALI_ALL_OFF}##toolbar_all_off"):
+            same_line_if_fits(button_width(M.DALI_ALL_OFF))
+            if imgui.button(f"{M.DALI_ALL_OFF}##toolbar_all_off"):
                 self._start(
                     device,
-                    S.DALI_ALL_OFF,
-                    S.DALI_ALL_OFF,
+                    M.DALI_ALL_OFF,
+                    M.DALI_ALL_OFF,
                     lambda prog: switch_evg(prog, None, False, line=line),
                     writes=True,
                 )
@@ -1525,7 +1526,7 @@ class GiraDaliPanel:
             can_sync = bus_scan is not None and (diff is None or not diff.in_sync)
             imgui.begin_disabled(not can_sync)
             if imgui.button(S.GIRA_DALI_SYNC_TO_PROJECT) and bus_scan is not None:
-                changed_cnt = self._sync_line(device, bus_scan, S.GIRA_DALI_SYNC_LABEL)
+                changed_cnt = self._sync_line(device, bus_scan, M.GIRA_DALI_SYNC_LABEL)
                 if changed_cnt:
                     with self._lock:
                         state.needs_download = True
@@ -1543,7 +1544,7 @@ class GiraDaliPanel:
                 imgui.pop_style_color()
             if outdated and not busy:
                 imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-                imgui.text_wrapped(S.DALI_SCAN_OUTDATED)
+                imgui.text_wrapped(M.DALI_SCAN_OUTDATED)
                 imgui.pop_style_color()
             if uncounted_search == line:
                 imgui.text_wrapped(S.GIRA_DALI_SEARCH_WITHOUT_NUMBERS)
@@ -1713,7 +1714,7 @@ class GiraDaliPanel:
             and line_config.addressing_mode.is_central
         ):
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(S.GIRA_DALI_CENTRAL_MODE)
+            imgui.text_wrapped(M.GIRA_DALI_CENTRAL_MODE)
             imgui.pop_style_color()
 
         if bus_scan is not None and not bus_scan.commissioning.is_idle:
@@ -1988,18 +1989,18 @@ class GiraDaliPanel:
         group_names: dict[int, str],
     ) -> None:
         if not ecgs:
-            imgui.text_disabled(S.E64_NO_ENTRIES)
+            imgui.text_disabled(M.E64_NO_ENTRIES)
             return
 
         diff_by_sa = {d.short_address: d for d in diff.ecg_diffs} if diff else {}
         headers = [
             S.SIEMENS_DALI_COL_SHORT_ADDRESS,
-            S.CONFIGURE_NAME,
+            M.CONFIGURE_NAME,
             S.DALI_COL_LONG_ADDRESS,
             S.SIEMENS_DALI_COL_TYPE,
             S.E64_GROUPS,
-            S.E64_BRIGHTNESS,
-            S.E64_STATUS,
+            M.E64_BRIGHTNESS,
+            M.E64_STATUS,
             S.PLUGIN_PARAMS_COL_DETAILS,
         ]
         flags = (
@@ -2106,7 +2107,7 @@ class GiraDaliPanel:
             if not begin_tab_bar("##gira_test_tabs"):
                 return
             try:
-                if imgui.begin_tab_item(f"{S.E64_ECG}###gira_test_ecg")[0]:
+                if imgui.begin_tab_item(f"{M.E64_ECG}###gira_test_ecg")[0]:
                     try:
                         self._render_ecg_test_tab(
                             device,
@@ -2187,7 +2188,7 @@ class GiraDaliPanel:
             rgbw_val = state.rgbw
             is_rgbw = state.colour_is_rgbw
 
-        changed_sa, new_sa = imgui.input_int(f"{S.E64_SHORT_ADDRESS} (0..63)", sa_val)
+        changed_sa, new_sa = imgui.input_int(f"{M.E64_SHORT_ADDRESS} (0..63)", sa_val)
         if changed_sa:
             sa_val = _clamp(new_sa, 0, 63)
             with self._lock:
@@ -2213,19 +2214,19 @@ class GiraDaliPanel:
             tuple[str, Callable[[DeviceProgrammer], Awaitable[object]]], ...
         ] = (
             (
-                S.DALI_BLINK,
+                M.DALI_BLINK,
                 _identifying("ecg", line, sa_val, True),
             ),
             (
-                S.DALI_STOP,
+                M.DALI_STOP,
                 _identifying("ecg", line, sa_val, False),
             ),
             (
-                S.DALI_SWITCH_ON,
+                M.DALI_SWITCH_ON,
                 lambda prog: switch_evg(prog, sa_val, True, line=line),
             ),
             (
-                S.DALI_SWITCH_OFF,
+                M.DALI_SWITCH_OFF,
                 lambda prog: switch_evg(prog, sa_val, False, line=line),
             ),
             (
@@ -2233,7 +2234,7 @@ class GiraDaliPanel:
                 _identifying("emergency", line, sa_val, True),
             ),
             (
-                f"{S.DALI_STOP}##em_stop",
+                f"{M.DALI_STOP}##em_stop",
                 _identifying("emergency", line, sa_val, False),
             ),
         )
@@ -2245,7 +2246,7 @@ class GiraDaliPanel:
                 self._start(device, visible, visible, op, writes=True)
 
         changed_b, new_b = imgui.input_int(
-            f"{S.E64_BRIGHTNESS} (0..254)", brightness_val
+            f"{M.E64_BRIGHTNESS} (0..254)", brightness_val
         )
         if changed_b:
             brightness_val = _clamp(new_b, 0, 254)
@@ -2255,22 +2256,22 @@ class GiraDaliPanel:
         if imgui.button(f"{S.E64_APPLY}##brightness"):
             self._start(
                 device,
-                S.E64_BRIGHTNESS,
-                S.E64_BRIGHTNESS,
+                M.E64_BRIGHTNESS,
+                M.E64_BRIGHTNESS,
                 lambda prog: set_evg_brightness(
                     prog, sa_val, brightness_val, line=line
                 ),
                 writes=True,
             )
-        same_line_if_fits(button_width(S.E64_STATUS))
-        if imgui.button(S.E64_STATUS):
+        same_line_if_fits(button_width(M.E64_STATUS))
+        if imgui.button(M.E64_STATUS):
             self._read_single_live_state(device, line, sa_val)
 
         live = live_states.get((line, sa_val))
         if live is not None:
             bright_str = str(live.brightness) if live.brightness is not None else "-"
             imgui.text_disabled(
-                f"{S.E64_STATUS}: {live_status_details(live)} | {S.E64_BRIGHTNESS}: {bright_str}"
+                f"{M.E64_STATUS}: {live_status_details(live)} | {M.E64_BRIGHTNESS}: {bright_str}"
             )
 
         if selected_ecg is not None and selected_ecg.device_types:
@@ -2281,19 +2282,19 @@ class GiraDaliPanel:
             supports_tw, supports_rgb, supports_rgbw = True, True, True
 
         if supports_tw or supports_rgb or supports_rgbw:
-            imgui.separator_text(S.E64_COLOR)
+            imgui.separator_text(M.E64_COLOR)
 
         if supports_tw:
             imgui.push_id("ct")
             try:
                 changed_k, new_k = imgui.input_int(
-                    f"{S.E64_COLOR_TEMPERATURE} (K)", kelvin_val
+                    f"{M.E64_COLOR_TEMPERATURE} (K)", kelvin_val
                 )
                 if changed_k:
                     kelvin_val = _clamp(new_k, 1000, 20000)
                     with self._lock:
                         state.kelvin = kelvin_val
-                if imgui.button(S.E64_BUS_ACTIONS["read"]):
+                if imgui.button(M.E64_BUS_ACTIONS["read"]):
                     self._read_colour_temp(device, line, sa_val)
                 same_line_if_fits(button_width(S.E64_TEST))
                 if imgui.button(S.E64_TEST):
@@ -2304,7 +2305,7 @@ class GiraDaliPanel:
                 if last_ct is not None:
                     same_line_if_fits(80.0)
                     ct_val = str(last_ct.kelvin) if last_ct.kelvin is not None else "?"
-                    imgui.text_unformatted(f"{S.E64_STATUS}: {ct_val} K")
+                    imgui.text_unformatted(f"{M.E64_STATUS}: {ct_val} K")
             finally:
                 imgui.pop_id()
 
@@ -2347,7 +2348,7 @@ class GiraDaliPanel:
                         )
                         with self._lock:
                             state.rgbw = rgbw_val
-                if imgui.button(S.E64_BUS_ACTIONS["read"]):
+                if imgui.button(M.E64_BUS_ACTIONS["read"]):
                     self._read_colour(device, line, sa_val, colour_type=col_type)
                 same_line_if_fits(button_width(S.E64_TEST))
                 if imgui.button(S.E64_TEST):
@@ -2367,7 +2368,7 @@ class GiraDaliPanel:
                         if last_col.colour_type == GiraColourType.RGBW
                         else f"{last_col.red}, {last_col.green}, {last_col.blue}"
                     )
-                    imgui.text_unformatted(f"{S.E64_STATUS}: {col_text}")
+                    imgui.text_unformatted(f"{M.E64_STATUS}: {col_text}")
             finally:
                 imgui.pop_id()
 
@@ -2504,13 +2505,13 @@ class GiraDaliPanel:
                 tuple[str, Callable[[DeviceProgrammer], Awaitable[object]]], ...
             ] = (
                 (
-                    S.DALI_SWITCH_ON,
+                    M.DALI_SWITCH_ON,
                     lambda prog: switch_channel(
                         prog, channel_type, channel_no, True, line=line
                     ),
                 ),
                 (
-                    S.DALI_SWITCH_OFF,
+                    M.DALI_SWITCH_OFF,
                     lambda prog: switch_channel(
                         prog, channel_type, channel_no, False, line=line
                     ),
@@ -2538,7 +2539,7 @@ class GiraDaliPanel:
                     ),
                 ),
                 (
-                    S.DALI_STOP,
+                    M.DALI_STOP,
                     lambda prog: dimm_channel(
                         prog,
                         channel_type,
@@ -2556,21 +2557,21 @@ class GiraDaliPanel:
                     self._start(device, label, label, op, writes=True)
 
             changed_b, new_b = imgui.input_int(
-                f"{S.E64_BRIGHTNESS} (0..254)", brightness_val
+                f"{M.E64_BRIGHTNESS} (0..254)", brightness_val
             )
             if changed_b:
                 brightness_val = _clamp(new_b, 0, 254)
                 with self._lock:
                     state.brightness = brightness_val
-            same_line_if_fits(button_width(S.E64_BUS_ACTIONS["read"]))
-            if imgui.button(f"{S.E64_BUS_ACTIONS['read']}##ch_b_read"):
+            same_line_if_fits(button_width(M.E64_BUS_ACTIONS["read"]))
+            if imgui.button(f"{M.E64_BUS_ACTIONS['read']}##ch_b_read"):
                 self._read_channel_brightness(device, line, channel_type, channel_no)
             same_line_if_fits(button_width(S.E64_APPLY))
             if imgui.button(f"{S.E64_APPLY}##ch_b_set"):
                 self._start(
                     device,
-                    S.E64_BRIGHTNESS,
-                    S.E64_BRIGHTNESS,
+                    M.E64_BRIGHTNESS,
+                    M.E64_BRIGHTNESS,
                     lambda prog: set_channel_brightness(
                         prog, channel_type, channel_no, brightness_val, line=line
                     ),
@@ -2580,7 +2581,7 @@ class GiraDaliPanel:
             last_ch = channel_states.get((line, channel_type, channel_no))
             if last_ch is not None and last_ch.brightness is not None:
                 same_line_if_fits(80.0)
-                imgui.text_unformatted(f"{S.E64_STATUS}: {last_ch.brightness}")
+                imgui.text_unformatted(f"{M.E64_STATUS}: {last_ch.brightness}")
 
             allow_tw = scope in (None, GiraGroupScope.TW)
             allow_colour = scope in (None, GiraGroupScope.RGB, GiraGroupScope.RGBW)
@@ -2588,13 +2589,13 @@ class GiraDaliPanel:
                 imgui.push_id("ch_ct")
                 try:
                     changed_k, new_k = imgui.input_int(
-                        f"{S.E64_COLOR_TEMPERATURE} (K)", kelvin_val
+                        f"{M.E64_COLOR_TEMPERATURE} (K)", kelvin_val
                     )
                     if changed_k:
                         kelvin_val = _clamp(new_k, 1000, 20000)
                         with self._lock:
                             state.kelvin = kelvin_val
-                    if imgui.button(S.E64_BUS_ACTIONS["read"]):
+                    if imgui.button(M.E64_BUS_ACTIONS["read"]):
                         self._read_channel_colour_temp(
                             device, line, channel_type, channel_no
                         )
@@ -2602,8 +2603,8 @@ class GiraDaliPanel:
                     if imgui.button(S.E64_TEST):
                         self._start(
                             device,
-                            S.E64_COLOR_TEMPERATURE,
-                            S.E64_COLOR_TEMPERATURE,
+                            M.E64_COLOR_TEMPERATURE,
+                            M.E64_COLOR_TEMPERATURE,
                             lambda prog: set_channel_colour_temp(
                                 prog, channel_type, channel_no, kelvin_val, line=line
                             ),
@@ -2611,7 +2612,7 @@ class GiraDaliPanel:
                         )
                     if last_ch is not None and last_ch.kelvin is not None:
                         same_line_if_fits(80.0)
-                        imgui.text_unformatted(f"{S.E64_STATUS}: {last_ch.kelvin} K")
+                        imgui.text_unformatted(f"{M.E64_STATUS}: {last_ch.kelvin} K")
                 finally:
                     imgui.pop_id()
 
@@ -2655,7 +2656,7 @@ class GiraDaliPanel:
                             )
                             with self._lock:
                                 state.rgbw = rgbw_val
-                    if imgui.button(S.E64_BUS_ACTIONS["read"]):
+                    if imgui.button(M.E64_BUS_ACTIONS["read"]):
                         self._read_channel_colour(
                             device,
                             line,
@@ -2668,8 +2669,8 @@ class GiraDaliPanel:
                         r, g, b, w = rgbw_val
                         self._start(
                             device,
-                            S.E64_COLOR,
-                            S.E64_COLOR,
+                            M.E64_COLOR,
+                            M.E64_COLOR,
                             lambda prog: set_channel_colour(
                                 prog,
                                 channel_type,
@@ -2691,7 +2692,7 @@ class GiraDaliPanel:
                             if last_ch.colour_type == GiraColourType.RGBW
                             else f"{c[0]}, {c[1]}, {c[2]}"
                         )
-                        imgui.text_unformatted(f"{S.E64_STATUS}: {c_txt}")
+                        imgui.text_unformatted(f"{M.E64_STATUS}: {c_txt}")
                 finally:
                     imgui.pop_id()
         finally:
@@ -2740,21 +2741,21 @@ class GiraDaliPanel:
             scene_val = _clamp(new_s, 1, 64)
             with self._lock:
                 state.scene = scene_val
-        same_line_if_fits(button_width(S.E64_CALL_SCENE))
-        if imgui.button(S.E64_CALL_SCENE):
+        same_line_if_fits(button_width(M.E64_CALL_SCENE))
+        if imgui.button(M.E64_CALL_SCENE):
             self._start(
                 device,
-                S.E64_CALL_SCENE,
-                S.E64_CALL_SCENE,
+                M.E64_CALL_SCENE,
+                M.E64_CALL_SCENE,
                 lambda prog: activate_scene(prog, scene_val, line=line),
                 writes=True,
             )
-        same_line_if_fits(button_width(S.GIRA_DALI_LEARN_SCENE))
-        if imgui.button(S.GIRA_DALI_LEARN_SCENE):
+        same_line_if_fits(button_width(M.GIRA_DALI_LEARN_SCENE))
+        if imgui.button(M.GIRA_DALI_LEARN_SCENE):
             self._start(
                 device,
-                S.GIRA_DALI_LEARN_SCENE,
-                S.GIRA_DALI_LEARN_SCENE,
+                M.GIRA_DALI_LEARN_SCENE,
+                M.GIRA_DALI_LEARN_SCENE,
                 lambda prog: learn_scene(prog, scene_val, line=line),
                 writes=True,
             )
@@ -2781,7 +2782,7 @@ class GiraDaliPanel:
 
             if has_ecg_name_params:
                 changed_name, new_name = imgui.input_text(
-                    f"{S.CONFIGURE_NAME}##edit_name", name_val
+                    f"{M.CONFIGURE_NAME}##edit_name", name_val
                 )
                 if changed_name:
                     name_val = new_name
@@ -2831,7 +2832,7 @@ class GiraDaliPanel:
         can_bus: bool,
         project_id_mismatch: bool = False,
     ) -> str:
-        imgui.separator_text(S.GIRA_DALI_COMMISSIONING)
+        imgui.separator_text(M.GIRA_DALI_COMMISSIONING)
         pending = ""
         imgui.begin_disabled(busy or not can_bus)
         try:
@@ -2848,33 +2849,33 @@ class GiraDaliPanel:
                 with self._lock:
                     state.adapt_brightness = new_a
 
-            if imgui.button(S.GIRA_DALI_SEARCH_NEW):
+            if imgui.button(M.GIRA_DALI_SEARCH_NEW):
                 if project_id_mismatch:
                     pending = "search_new"
                 else:
                     self._run_commissioning_action(
                         device, line, "search_new", project_line
                     )
-            same_line_if_fits(button_width(S.GIRA_DALI_SEARCH_FULL))
-            if imgui.button(S.GIRA_DALI_SEARCH_FULL):
+            same_line_if_fits(button_width(M.GIRA_DALI_SEARCH_FULL))
+            if imgui.button(M.GIRA_DALI_SEARCH_FULL):
                 pending = "search_full"
 
-            same_line_if_fits(button_width(S.DALI_PROGRAM_GROUPS))
+            same_line_if_fits(button_width(M.DALI_PROGRAM_GROUPS))
             imgui.begin_disabled(project_line is None)
             imgui.begin_disabled(self._outdated(device, state, line))
-            if imgui.button(S.DALI_PROGRAM_GROUPS):
+            if imgui.button(M.DALI_PROGRAM_GROUPS):
                 pending = "program_groups"
             imgui.end_disabled()
-            same_line_if_fits(button_width(S.GIRA_DALI_PROGRAM_SHORT_ADDRESSES))
-            if imgui.button(S.GIRA_DALI_PROGRAM_SHORT_ADDRESSES):
+            same_line_if_fits(button_width(M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES))
+            if imgui.button(M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES):
                 pending = "program_short_addresses"
             imgui.end_disabled()
 
-            same_line_if_fits(button_width(S.GIRA_DALI_DELETE_GROUPS))
-            if imgui.button(S.GIRA_DALI_DELETE_GROUPS):
+            same_line_if_fits(button_width(M.GIRA_DALI_DELETE_GROUPS))
+            if imgui.button(M.GIRA_DALI_DELETE_GROUPS):
                 pending = "delete_groups"
-            same_line_if_fits(button_width(S.GIRA_DALI_RESET_EVGS))
-            if imgui.button(S.GIRA_DALI_RESET_EVGS):
+            same_line_if_fits(button_width(M.GIRA_DALI_RESET_EVGS))
+            if imgui.button(M.GIRA_DALI_RESET_EVGS):
                 pending = "reset_evgs"
         finally:
             imgui.end_disabled()
@@ -2909,7 +2910,7 @@ class GiraDaliPanel:
             if has_sensor_name_params:
                 imgui.begin_disabled(busy)
                 changed_sn, new_sn = imgui.input_text(
-                    f"{S.CONFIGURE_NAME}##edit_sensor_name", sensor_name_val
+                    f"{M.CONFIGURE_NAME}##edit_sensor_name", sensor_name_val
                 )
                 if changed_sn:
                     sensor_name_val = new_sn
@@ -2938,33 +2939,33 @@ class GiraDaliPanel:
                         state.synced_sensor_name = state.sensor_name_input
                         state.synced_sensor_sa = (line, sensor_sa)
 
-                if imgui.button(f"{S.GIRA_DALI_IDENTIFY}##sensor_ident"):
+                if imgui.button(f"{M.GIRA_DALI_IDENTIFY}##sensor_ident"):
                     self._start(
                         device,
-                        S.GIRA_DALI_IDENTIFY,
-                        S.GIRA_DALI_IDENTIFY,
+                        M.GIRA_DALI_IDENTIFY,
+                        M.GIRA_DALI_IDENTIFY,
                         _identifying("sensor", line, sensor_sa, True),
                         writes=True,
                     )
-                same_line_if_fits(button_width(S.DALI_STOP))
-                if imgui.button(f"{S.DALI_STOP}##sensor_stop"):
+                same_line_if_fits(button_width(M.DALI_STOP))
+                if imgui.button(f"{M.DALI_STOP}##sensor_stop"):
                     self._start(
                         device,
-                        S.DALI_STOP,
-                        S.DALI_STOP,
+                        M.DALI_STOP,
+                        M.DALI_STOP,
                         _identifying("sensor", line, sensor_sa, False),
                         writes=True,
                     )
-                same_line_if_fits(button_width(S.GIRA_DALI_SEARCH_SENSORS_NEW))
-                if imgui.button(S.GIRA_DALI_SEARCH_SENSORS_NEW):
+                same_line_if_fits(button_width(M.GIRA_DALI_SEARCH_SENSORS_NEW))
+                if imgui.button(M.GIRA_DALI_SEARCH_SENSORS_NEW):
                     self._run_commissioning_action(
                         device, line, "search_sensors_new", None
                     )
-                same_line_if_fits(button_width(S.GIRA_DALI_SEARCH_SENSORS_FULL))
-                if imgui.button(S.GIRA_DALI_SEARCH_SENSORS_FULL):
+                same_line_if_fits(button_width(M.GIRA_DALI_SEARCH_SENSORS_FULL))
+                if imgui.button(M.GIRA_DALI_SEARCH_SENSORS_FULL):
                     pending = "search_sensors_full"
-                same_line_if_fits(button_width(S.GIRA_DALI_RESET_SENSORS))
-                if imgui.button(S.GIRA_DALI_RESET_SENSORS):
+                same_line_if_fits(button_width(M.GIRA_DALI_RESET_SENSORS))
+                if imgui.button(M.GIRA_DALI_RESET_SENSORS):
                     pending = "reset_sensors"
             finally:
                 imgui.end_disabled()
@@ -2982,7 +2983,7 @@ class GiraDaliPanel:
     ) -> None:
         headers = [
             S.SIEMENS_DALI_COL_SHORT_ADDRESS,
-            S.CONFIGURE_NAME,
+            M.CONFIGURE_NAME,
             S.DALI_COL_LONG_ADDRESS,
             S.E64_INSTANCE,
         ]

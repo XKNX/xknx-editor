@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteKind, PasteTarget
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
@@ -284,7 +285,7 @@ class PasteSpecialDialog:
         if self._other_project():
             return S.PASTE_OTHER_PROJECT
         self._notice_deleted()
-        return S.ELEMENT_DELETED if _Clipboard.deleted else ""
+        return M.ELEMENT_DELETED if _Clipboard.deleted else ""
 
     def _notice_deleted(self) -> None:
         """Note when an element on the clipboard is gone, before its id is given to another."""
@@ -407,7 +408,7 @@ class PasteSpecialDialog:
         pending = self._pending
         if pending is not None and not self._exists(pending[0], pending[1]):
             self.cancel()
-            self._notify(S.ELEMENT_DELETED)
+            self._notify(M.ELEMENT_DELETED)
         if self._open:
             imgui.open_popup(self._title)
             self._open = False
@@ -471,7 +472,7 @@ class PasteSpecialDialog:
             imgui.end_child()
 
     def _render_group_addresses(self) -> None:
-        imgui.separator_text(S.PANEL_GROUP_ADDRESSES)
+        imgui.separator_text(M.PANEL_GROUP_ADDRESSES)
         for behaviour, label in (
             (GroupAddressCopy.DONT_COPY, S.PASTE_GA_DONT_COPY),
             (GroupAddressCopy.KEEP, S.PASTE_GA_KEEP),

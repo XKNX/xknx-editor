@@ -10,6 +10,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import spaces, topology
 
@@ -56,7 +57,7 @@ def _secure(editor: Editor, *node_ids: int, loaded: bool = True) -> None:
 
 
 def _hint(count: int) -> str:
-    return S.DELETE_LOADED_KEYS(count).format(count=count)
+    return M.DELETE_LOADED_KEYS(count).format(count=count)
 
 
 def _keys(editor: Editor, node_id: int) -> Any:

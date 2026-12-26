@@ -93,7 +93,7 @@ class PluginAPI:
         for missing in project.unloaded_devices:
             if missing.node_id == node_id:
                 from editor_gui.device import device_label
-                from editor_gui.plugins.project.strings import S
+                from editor_gui.plugins.project.messages import S
 
                 self.tell_refused(
                     f"{device_label(missing)}: {S.DEVICE_PRODUCT_DATA_MISSING}"

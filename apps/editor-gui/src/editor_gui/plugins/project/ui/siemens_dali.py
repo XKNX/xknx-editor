@@ -11,6 +11,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import Device
 from editor_gui.plugin_blob_readers.siemens_dali.layout import line_count
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operation_text import not_done
 from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
@@ -171,9 +172,9 @@ class SiemensDaliPanel:
         count = line_count(device.app.id) if device.app else 0
         if count > 1:
             changed, line = combo(
-                S.DALI_CHANNEL,
+                M.DALI_CHANNEL,
                 state.line,
-                [S.DALI_CHANNEL_N.format(n=n + 1) for n in range(count)],
+                [M.DALI_CHANNEL_N.format(n=n + 1) for n in range(count)],
             )
             if changed:
                 state.line = line
@@ -181,11 +182,11 @@ class SiemensDaliPanel:
                 state.error = error = ""
         line = state.line
         imgui.begin_disabled(not connected)
-        if imgui.button(S.SIEMENS_DALI_SCAN_BUS):
+        if imgui.button(M.SIEMENS_DALI_SCAN_BUS):
             self._start(
                 device,
                 "scan",
-                S.SIEMENS_DALI_SCAN_BUS,
+                M.SIEMENS_DALI_SCAN_BUS,
                 lambda p: scan_n141_03(p, line=line),
             )
         imgui.end_disabled()

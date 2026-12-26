@@ -18,7 +18,7 @@ from editor_gui.instances import others, same_file, with_project
 from editor_gui.local_time import MISSING, date_time_text
 from editor_gui.plugins.monitor import persistence
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
-from editor_gui.plugins.project.strings import S as PROJECT_S
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.runtime.projects import (
     OpenFailed,

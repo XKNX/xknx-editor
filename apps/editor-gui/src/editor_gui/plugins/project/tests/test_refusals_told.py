@@ -26,6 +26,7 @@ from editor_gui.plugins.project import (
     project_file_diff,
 )
 from editor_gui.plugins.project import plugin as plugin_module
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import OperationState
@@ -92,7 +93,7 @@ _EDITS: dict[str, Callable[[ProjectPlugin, Any, bool], Any]] = {
 
 @pytest.mark.parametrize("event", _EDITS)
 def test_a_device_without_plugin_settings_is_named(editor: _Editor, event: str) -> None:
-    reason = S.PLUGIN_CONFIG_MISSING.format(device=editor.label)
+    reason = M.PLUGIN_CONFIG_MISSING.format(device=editor.label)
     _EDITS[event](editor.plugin, editor.device, False)
     shown, record = editor.take()
     assert shown == [reason] and record.event == event
@@ -105,19 +106,19 @@ def test_a_device_without_plugin_settings_is_named(editor: _Editor, event: str) 
 
 def test_programming_without_plugin_settings_is_told(editor: _Editor) -> None:
     editor.plugin._handle_program_dca(editor.device)
-    assert editor.take()[0] == [S.PLUGIN_CONFIG_MISSING.format(device=editor.label)]
+    assert editor.take()[0] == [M.PLUGIN_CONFIG_MISSING.format(device=editor.label)]
 
 
 @pytest.mark.parametrize(
     ("error", "text"),
     [
         (
-            lambda: EditError("no free slot", S.SIEMENS_LIST_FULL),
-            lambda _d: S.SIEMENS_LIST_FULL,
+            lambda: EditError("no free slot", M.SIEMENS_LIST_FULL),
+            lambda _d: M.SIEMENS_LIST_FULL,
         ),
         (
             lambda: EditError("locator did not resolve: x"),
-            lambda d: S.PLUGIN_CONFIG_NOT_CHANGED.format(device=d),
+            lambda d: M.PLUGIN_CONFIG_NOT_CHANGED.format(device=d),
         ),
     ],
 )
@@ -174,11 +175,11 @@ def test_a_refused_change_of_plugin_settings_is_told(
     event: str,
 ) -> None:
     for error, text in (
-        ("Too long", S.PLUGIN_CHANGE_REFUSED.format(error="Too long")),
+        ("Too long", M.PLUGIN_CHANGE_REFUSED.format(error="Too long")),
         # The name of a part of the stored data means nothing to the user.
         (
             f"target not found: '{ref_id}'",
-            S.PLUGIN_CONFIG_NOT_CHANGED.format(device=editor.label),
+            M.PLUGIN_CONFIG_NOT_CHANGED.format(device=editor.label),
         ),
     ):
         monkeypatch.setattr(editor.plugin, method, _raising(ValueError(error)))
@@ -198,7 +199,7 @@ def test_a_refused_change_of_a_native_plugin_is_told(
         editor.project, "edit_plugin_parameter", _raising(ValueError("Too long"))
     )
     editor.plugin.handle_param_change(editor.device, "a", "1")
-    assert editor.take()[0] == [S.PLUGIN_CHANGE_REFUSED.format(error="Too long")]
+    assert editor.take()[0] == [M.PLUGIN_CHANGE_REFUSED.format(error="Too long")]
 
 
 @pytest.mark.parametrize("at_field", [False, True])
@@ -242,12 +243,12 @@ def test_a_line_without_room_for_the_additional_addresses_is_told(
     editor.plugin._on_move_device_to_segment(
         editor.device, cast(Any, SimpleNamespace(id=1))
     )
-    assert editor.take()[0] == [S.ADDITIONAL_ADDRESSES_NOT_ENOUGH]
+    assert editor.take()[0] == [M.ADDITIONAL_ADDRESSES_NOT_ENOUGH]
 
 
 def test_an_invalid_start_address_is_told(editor: _Editor) -> None:
     editor.plugin.auto_create_gas(editor.device, [], "no address")
-    assert editor.take()[0] == [S.GA_START_ADDRESS_INVALID.format(address="no address")]
+    assert editor.take()[0] == [M.GA_START_ADDRESS_INVALID.format(address="no address")]
 
 
 def test_a_triton_file_that_fails_is_told_once(editor: _Editor, tmp_path: Any) -> None:
@@ -302,7 +303,7 @@ def test_plugin_settings_that_cannot_be_read_are_told(
     monkeypatch.setattr(views, "_sources_for", lambda *_a: object())
     assert views._build_view(device, False, "en", None) is None
     assert editor.take()[0] == [
-        S.PLUGIN_SETTINGS_UNREADABLE.format(device=editor.label)
+        M.PLUGIN_SETTINGS_UNREADABLE.format(device=editor.label)
     ]
 
 
@@ -326,7 +327,7 @@ def test_secure_commissioning_without_a_password_is_told(
         editor.project, "set_secure_commissioning", _raising(ProjectPasswordRequired())
     )
     editor.plugin._change_secure_commissioning(editor.device, True)
-    assert editor.take()[0] == [S.SECURE_DOWNLOAD_PASSWORD_REQUIRED]
+    assert editor.take()[0] == [M.SECURE_DOWNLOAD_PASSWORD_REQUIRED]
 
 
 def test_a_device_changed_before_the_answer_is_told(
@@ -334,7 +335,7 @@ def test_a_device_changed_before_the_answer_is_told(
 ) -> None:
     gone: Any = SimpleNamespace(matches=lambda _project: False)
     editor.plugin._deactivate_secure_commissioning(editor.device, target=gone)
-    assert editor.take()[0] == [S.DEVICE_CHANGED]
+    assert editor.take()[0] == [M.DEVICE_CHANGED]
 
     answers: list[Callable[[], None]] = []
     monkeypatch.setattr(
@@ -352,7 +353,7 @@ def test_a_device_changed_before_the_answer_is_told(
     )
     editor.plugin._deactivate_secure_tunnelling(editor.device)
     answers[0]()
-    assert editor.take()[0] == [S.DEVICE_CHANGED]
+    assert editor.take()[0] == [M.DEVICE_CHANGED]
 
 
 def test_a_form_that_does_not_open_is_told(
@@ -377,7 +378,7 @@ def test_help_that_cannot_be_read_is_told_once(
     )
     for _ in range(2):
         views.device_baggages(editor.device)
-    assert editor.take()[0] == [S.PRODUCT_HELP_UNAVAILABLE.format(device=editor.label)]
+    assert editor.take()[0] == [M.PRODUCT_HELP_UNAVAILABLE.format(device=editor.label)]
 
 
 # --- operations in the Operations panel -----------------------------------------------------
@@ -445,9 +446,9 @@ def test_the_operations_panel_does_not_tell_an_older_reason() -> None:
 @pytest.mark.parametrize(
     ("reason", "text"),
     [
-        (PluginConfirmation.HARDWARE, S.PLUGIN_DOWNLOAD_REQUIRED),
-        (PluginConfirmation.CONFIGURATION, S.PLUGIN_DOWNLOAD_OVERWRITES),
-        (PluginConfirmation.INCOMPLETE, S.PLUGIN_DOWNLOAD_INCOMPLETE),
+        (PluginConfirmation.HARDWARE, M.PLUGIN_DOWNLOAD_REQUIRED),
+        (PluginConfirmation.CONFIGURATION, M.PLUGIN_DOWNLOAD_OVERWRITES),
+        (PluginConfirmation.INCOMPLETE, M.PLUGIN_DOWNLOAD_INCOMPLETE),
     ],
 )
 def test_a_reason_the_panel_says_in_more_detail_stays(

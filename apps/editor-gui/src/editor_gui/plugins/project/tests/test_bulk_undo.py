@@ -21,6 +21,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import ComObject
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.paste import (
     GroupAddressCopy,
@@ -1053,7 +1054,7 @@ def test_a_parameter_that_hides_a_linked_object_waits_for_the_peer(
 def test_an_import_the_devices_cannot_take_is_refused(
     proj: ProjectService, tmp_path: Path, on_group: bool
 ) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S as M
 
     node = _device(proj).node_id
     ga = proj.create_group_address("0/0/1", "Test")
@@ -1078,12 +1079,12 @@ def test_an_import_the_devices_cannot_take_is_refused(
     with pytest.raises(ValueError) as refused:
         proj.import_group_addresses(source("On"))
     assert str(refused.value) == (
-        S.GROUP_SECURE_ON_REFUSED if on_group else S.GA_SECURE_ON_REFUSED
+        M.GROUP_SECURE_ON_REFUSED if on_group else M.GA_SECURE_ON_REFUSED
     )
     proj.com_object_requires_security = lambda _: True  # type: ignore[method-assign]
     with pytest.raises(ValueError) as refused:
         proj.import_group_addresses(source("Off"))
-    assert str(refused.value) == S.GA_SECURE_REQUIRED
+    assert str(refused.value) == M.GA_SECURE_REQUIRED
     assert proj.history() == before
     assert _loaded_groups(proj, node) == [True]
     del proj.com_object_requires_security
@@ -1178,7 +1179,7 @@ def test_a_configuration_pasted_to_several_devices_is_undone_in_one_step(
     plugin._on_paste_config(targets[0], True, True)
     assert values() == ["1", "1"]
     assert len(proj.history()) == before + 1
-    assert proj.history()[0].display_text == S.HISTORY_EV_PASTED_CONFIG
+    assert proj.history()[0].display_text == M.HISTORY_EV_PASTED_CONFIG
     assert proj.undo()
     assert values() == [old, old]
     assert proj.redo()
@@ -1222,7 +1223,7 @@ def test_a_configuration_pasted_to_one_device_is_named_so(
     before = len(proj.history())
     plugin._on_paste_config(target, True, True)
     assert len(proj.history()) == before + 1
-    assert proj.history()[0].display_text == S.HISTORY_EV_PASTED_CONFIG
+    assert proj.history()[0].display_text == M.HISTORY_EV_PASTED_CONFIG
 
 
 @pytest.mark.parametrize("merge", [False, True])

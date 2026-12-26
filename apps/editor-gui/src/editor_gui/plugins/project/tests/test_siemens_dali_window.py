@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState
 from editor_gui.plugins.project.strings import S
 from xknxeditor.dali.connection import DaliCommissioningError
@@ -66,24 +67,24 @@ def press(shown: Window, action: str, answer: str | None = S.DALI_CONTINUE) -> N
 
 def _press(shown: Window, action: str) -> None:
     if action == "read":
-        shown.click(S.E64_BUS_ACTIONS["read"], index=0)
+        shown.click(M.E64_BUS_ACTIONS["read"], index=0)
     elif action == "level":
         shown.click(S.E64_TEST, index=0)
     elif action == "address":
         shown.click(f"{S.E64_APPLY}…")
     elif action.startswith("read "):
-        shown.click(S.E64_BUS_ACTIONS["read"], action.removeprefix("read "))
+        shown.click(M.E64_BUS_ACTIONS["read"], action.removeprefix("read "))
     elif action in ("temperature", "rgbw"):
         shown.click(S.E64_TEST, action)
     else:
         shown.click(
             {
-                "discover": f"{S.DALI_SCAN}…",
-                "blink": S.DALI_BLINK,
-                "stop": S.DALI_STOP,
-                "on": S.DALI_SWITCH_ON,
-                "off": S.DALI_SWITCH_OFF,
-                "status": S.E64_STATUS,
+                "discover": f"{M.DALI_SCAN}…",
+                "blink": M.DALI_BLINK,
+                "stop": M.DALI_STOP,
+                "on": M.DALI_SWITCH_ON,
+                "off": M.DALI_SWITCH_OFF,
+                "status": M.E64_STATUS,
             }[action]
         )
 
@@ -112,7 +113,7 @@ def prepared(
     shown.select(line=line, sensors=sensors)
     shown.scan()
     shown.click(str(address))
-    shown.type("12", S.E64_SHORT_ADDRESS)
+    shown.type("12", M.E64_SHORT_ADDRESS)
     shown.gateway.sent.clear()
     return shown
 
@@ -161,7 +162,7 @@ def test_newer_gateway_gets_the_action_for_the_sensor_shown(
 ) -> None:
     shown = prepared(opened(MODERN), line=line, sensors=True)
     # Lamps only.
-    assert not shown.rects(S.E64_STATUS) and not shown.rects(S.E64_TEST)
+    assert not shown.rects(M.E64_STATUS) and not shown.rects(S.E64_TEST)
     press(shown, action)
     shown.finish()
     assert shown.gateway.sent == [(GATEWAY, line, bytes(data))]
@@ -190,13 +191,13 @@ def test_older_gateway_gets_the_action_for_the_device_shown(
 
 def test_older_gateway_offers_only_what_it_can(opened: Open) -> None:
     shown = prepared(opened(LEGACY))
-    assert shown.rects(S.DALI_SWITCH_ON) and shown.rects(S.E64_STATUS)
+    assert shown.rects(M.DALI_SWITCH_ON) and shown.rects(M.E64_STATUS)
     # Its color commands are not known.
     assert not shown.rects("RGBW (0..255)")
-    shown.choose(S.E64_INPUT_DEVICES, S.E64_DEVICE)
+    shown.choose(M.E64_INPUT_DEVICES, S.E64_DEVICE)
     shown.scan()
-    assert shown.rects(S.DALI_BLINK)
-    assert not shown.rects(S.DALI_SWITCH_ON) and not shown.rects(S.DALI_SWITCH_OFF)
+    assert shown.rects(M.DALI_BLINK)
+    assert not shown.rects(M.DALI_SWITCH_ON) and not shown.rects(M.DALI_SWITCH_OFF)
 
 
 @pytest.mark.parametrize("line", [0, 1])
@@ -219,13 +220,13 @@ def test_older_gateway_blinks_until_it_is_ended(
         shown.wait_until(lambda: bool(shown.gateway.sent))
         shown.frame()
         if end == "stop":
-            shown.click(S.DALI_STOP, index=0)
+            shown.click(M.DALI_STOP, index=0)
         else:
             shown.operations.program_queue.cancel_current()
     shown.finish()
     assert frames(shown) == [first, last]
     assert {(a, n) for a, n, _ in shown.gateway.sent} == {(GATEWAY, line)}
-    assert shown.shows(S.OPERATION_CANCELED_BY_USER) == (end == "cancel")
+    assert shown.shows(M.OPERATION_CANCELED_BY_USER) == (end == "cancel")
     # Another one can start.
     press(shown, "stop")
     shown.finish()
@@ -241,19 +242,19 @@ def test_lamp_status_and_level(opened: Open, app: str, line: int) -> None:
     shown.finish()
     status, level = frame(19, 144), frame(19, 160)
     assert frames(shown) == [status, level]
-    result = f"{S.E64_STATUS}: 0x02   {S.E64_BRIGHTNESS}: 99"
+    result = f"{M.E64_STATUS}: 0x02   {M.E64_BRIGHTNESS}: 99"
     assert shown.shows(result) and shown.shows(f"{S.E64_ERRORS}: {S.E64_LAMPS}")
     # The values belong to that lamp.
     shown.click("7")
     assert not shown.shows(result)
     shown.click("9")
-    shown.type("200", f"{S.E64_BRIGHTNESS} (DALI 0..254)")
+    shown.type("200", f"{M.E64_BRIGHTNESS} (DALI 0..254)")
     shown.gateway.lamp_status, shown.gateway.level = 0, 180
     press(shown, "level")
     shown.finish()
     assert frames(shown)[2:] == [frame(18, 200), status, level]
     # What the lamp has, not what was asked for.
-    assert shown.shows(f"{S.E64_STATUS}: 0x00   {S.E64_BRIGHTNESS}: 180")
+    assert shown.shows(f"{M.E64_STATUS}: 0x00   {M.E64_BRIGHTNESS}: 180")
     assert not shown.shows(S.E64_ERRORS)
     assert {(a, n) for a, n, _ in shown.gateway.sent} == {(GATEWAY, line)}
 
@@ -266,11 +267,11 @@ def test_colors_are_read_and_set_for_the_lamp_shown(opened: Open, line: int) -> 
     press(shown, "read rgbw")
     shown.finish()
     assert not shown.gateway.sent
-    assert shown.shows(f"{S.E64_STATUS}: 4000 K")
-    assert shown.shows(f"{S.E64_STATUS}: 12, 34, 56, 78")
+    assert shown.shows(f"{M.E64_STATUS}: 4000 K")
+    assert shown.shows(f"{M.E64_STATUS}: 12, 34, 56, 78")
     shown.click("7")
     assert not shown.shows("4000 K") and not shown.shows("12, 34")
-    shown.type("2700", f"{S.E64_COLOR_TEMPERATURE} (K)")
+    shown.type("2700", f"{M.E64_COLOR_TEMPERATURE} (K)")
     press(shown, "temperature")
     shown.finish()
     shown.type("5", "RGBW (0..255)")
@@ -373,12 +374,12 @@ def test_another_device_at_the_old_address_is_not_moved(opened: Open) -> None:
     [
         (S.E64_ADDRESS, "64", "blink", "between 0 and 63"),
         (S.E64_ADDRESS, "-1", "status", "between 0 and 63"),
-        (S.E64_SHORT_ADDRESS, "64", "address", "Invalid DALI-2 target"),
-        (S.E64_SHORT_ADDRESS, "9", "address", "Invalid DALI-2 target"),
+        (M.E64_SHORT_ADDRESS, "64", "address", "Invalid DALI-2 target"),
+        (M.E64_SHORT_ADDRESS, "9", "address", "Invalid DALI-2 target"),
         # Not in the inventory, so its identity is unknown.
         (S.E64_ADDRESS, "20", "address", "Invalid DALI-2 target"),
-        (f"{S.E64_BRIGHTNESS} (DALI 0..254)", "255", "level", "between 0 and 254"),
-        (f"{S.E64_COLOR_TEMPERATURE} (K)", "999", "temperature", "between 1000"),
+        (f"{M.E64_BRIGHTNESS} (DALI 0..254)", "255", "level", "between 0 and 254"),
+        (f"{M.E64_COLOR_TEMPERATURE} (K)", "999", "temperature", "between 1000"),
         ("RGBW (0..255)", "256", "rgbw", "between 0 and 255"),
     ],
 )
@@ -412,7 +413,7 @@ def test_an_older_gateway_does_not_blink_for_an_impossible_time(
 def values_shown(shown: Window) -> bool:
     return any(
         shown.shows(text)
-        for text in (f"{S.E64_STATUS}: 0x", f"{S.E64_STATUS}: 4000", "12, 34, 56, 78")
+        for text in (f"{M.E64_STATUS}: 0x", f"{M.E64_STATUS}: 4000", "12, 34, 56, 78")
     )
 
 
@@ -454,10 +455,10 @@ def test_a_failed_action_is_told_and_does_not_count(
     assert shown.gateway.devices == before
     if action in ASKS:
         # The gateway may have given other addresses before it failed.
-        assert shown.shows(S.SIEMENS_DALI2_OUTDATED) and not shown.rects("9")
+        assert shown.shows(M.SIEMENS_DALI2_OUTDATED) and not shown.rects("9")
         shown.scan()
     # The inventory read before stays, and nothing was moved.
-    assert not shown.shows(S.SIEMENS_DALI2_OUTDATED)
+    assert not shown.shows(M.SIEMENS_DALI2_OUTDATED)
     assert shown.rects("7") and shown.rects("9") and not shown.rects("12")
     # The next one works, and the reason goes.
     press(shown, "status")
@@ -480,15 +481,15 @@ def test_a_canceled_action_is_told_and_does_not_count(
     shown.gateway.hold = False
     shown.finish()
     assert shown.last.state is OperationState.CANCELED
-    assert shown.shows(S.OPERATION_CANCELED_BY_USER)
+    assert shown.shows(M.OPERATION_CANCELED_BY_USER)
     assert not values_shown(shown)
     assert bool(shown.rects("9")) == (action not in ASKS)
     if action in ASKS:
-        assert shown.shows(S.SIEMENS_DALI2_OUTDATED)
+        assert shown.shows(M.SIEMENS_DALI2_OUTDATED)
         shown.scan()
     press(shown, "status")
     shown.finish()
-    assert values_shown(shown) and not shown.shows(S.OPERATION_CANCELED_BY_USER)
+    assert values_shown(shown) and not shown.shows(M.OPERATION_CANCELED_BY_USER)
 
 
 def test_an_action_canceled_while_it_waits_is_told(opened: Open) -> None:
@@ -500,7 +501,7 @@ def test_an_action_canceled_while_it_waits_is_told(opened: Open) -> None:
     assert shown.operations.program_queue.waiting_count == 1
     shown.operations.program_queue.cancel(shown.second.node_id)
     shown.frame(2)
-    assert shown.shows(S.OPERATION_CANCELED_BY_USER)
+    assert shown.shows(M.OPERATION_CANCELED_BY_USER)
     shown.gateway.hold = False
     shown.finish()
     assert {address for address, _, _ in shown.gateway.sent} == {GATEWAY}
@@ -554,7 +555,7 @@ def test_a_connection_lost_while_the_action_waits(opened: Open) -> None:
     shown.disconnect()
     shown.gateway.hold = False
     shown.finish()
-    assert shown.shows(S.SCRIPT_NOT_CONNECTED)
+    assert shown.shows(M.SCRIPT_NOT_CONNECTED)
     assert shown.sessions[-1] == GATEWAY
 
 
@@ -607,13 +608,13 @@ def test_no_other_action_asks(opened: Open, app: str) -> None:
     press(shown, "blink", None)
     assert not shown.rects(S.DALI_CONTINUE)
     if app == LEGACY:
-        shown.click(S.DALI_STOP, index=0)
+        shown.click(M.DALI_STOP, index=0)
     shown.finish()
 
 
 def test_an_impossible_address_is_refused_without_a_question(opened: Open) -> None:
     shown = prepared(opened(MODERN))
-    shown.type("9", S.E64_SHORT_ADDRESS)
+    shown.type("9", M.E64_SHORT_ADDRESS)
     press(shown, "address", None)
     assert not shown.rects(S.DALI_CONTINUE)
     assert shown.shows("Invalid DALI-2 target")
@@ -646,10 +647,10 @@ def test_while_an_action_runs_neither_the_line_nor_another_action_can_be_chosen(
     requests = shown.gateway.requests
     press(shown, "status")
     shown.wait_until(lambda: shown.gateway.requests > requests)
-    shown.click(S.DALI_CHANNEL)
-    assert not shown.rects(S.DALI_CHANNEL_N.format(n=2))
+    shown.click(M.DALI_CHANNEL)
+    assert not shown.rects(M.DALI_CHANNEL_N.format(n=2))
     shown.click(S.E64_DEVICE)
-    assert not shown.rects(S.E64_INPUT_DEVICES)
+    assert not shown.rects(M.E64_INPUT_DEVICES)
     for action in ("read", *WRITES[:8]):
         press(shown, action)
     assert shown.operations.program_queue.waiting_count == 0
@@ -670,15 +671,15 @@ def test_each_line_keeps_its_own_inventory_and_no_reason_of_the_other(
     shown.gateway.fail = DaliCommissioningError("The gateway refused it")
     press(shown, "blink")
     shown.finish()
-    shown.choose(S.DALI_CHANNEL_N.format(n=2), S.DALI_CHANNEL)
+    shown.choose(M.DALI_CHANNEL_N.format(n=2), M.DALI_CHANNEL)
     assert shown.shows(S.SIEMENS_DALI2_NO_SCAN)
     assert not shown.rects("9") and not shown.shows("The gateway refused it")
     shown.scan()
     assert shown.shows("300009")
-    shown.choose(S.E64_INPUT_DEVICES, S.E64_DEVICE)
+    shown.choose(M.E64_INPUT_DEVICES, S.E64_DEVICE)
     assert shown.shows(S.SIEMENS_DALI2_NO_SCAN)
-    shown.choose(S.DALI_CHANNEL_N.format(n=1), S.DALI_CHANNEL)
-    shown.choose(S.E64_ECG, S.E64_DEVICE)
+    shown.choose(M.DALI_CHANNEL_N.format(n=1), M.DALI_CHANNEL)
+    shown.choose(M.E64_ECG, S.E64_DEVICE)
     assert shown.shows("100009") and not shown.shows("300009")
 
 
@@ -687,7 +688,7 @@ def test_a_result_belongs_to_the_gateway_asked(opened: Open, app: str) -> None:
     shown = opened(app)
     shown.gateway.hold = True
     shown.click(
-        S.SIEMENS_DALI_SCAN_BUS if app == CLASSIC else S.E64_BUS_ACTIONS["read"]
+        M.SIEMENS_DALI_SCAN_BUS if app == CLASSIC else M.E64_BUS_ACTIONS["read"]
     )
     shown.show(shown.second)
     shown.gateway.hold = False
@@ -704,7 +705,7 @@ def test_a_result_does_not_reach_another_project(
     shown = opened(app)
     shown.gateway.hold = True
     shown.click(
-        S.SIEMENS_DALI_SCAN_BUS if app == CLASSIC else S.E64_BUS_ACTIONS["read"]
+        M.SIEMENS_DALI_SCAN_BUS if app == CLASSIC else M.E64_BUS_ACTIONS["read"]
     )
     shown.project.new(tmp_path / "other.xknx")
     shown.gateway.hold = False
@@ -768,7 +769,7 @@ def test_classic_scan_lists_the_lamps_of_the_line_and_writes_nothing(
     # Reading is possible with it.
     shown.connection.block_bus_writes = True
     assert shown.shows(S.SIEMENS_DALI_NO_SCAN)
-    assert bool(shown.rects(S.DALI_CHANNEL)) == (app == CLASSIC_TWIN)
+    assert bool(shown.rects(M.DALI_CHANNEL)) == (app == CLASSIC_TWIN)
     shown.select(line=line)
     shown.scan()
     base = 0x300000 if line else 0x100000
@@ -778,7 +779,7 @@ def test_classic_scan_lists_the_lamps_of_the_line_and_writes_nothing(
     assert shown.sessions == [GATEWAY] and not shown.gateway.sent
     if app == CLASSIC_TWIN:
         # The other line has not been read.
-        shown.choose(S.DALI_CHANNEL_N.format(n=2 - line), S.DALI_CHANNEL)
+        shown.choose(M.DALI_CHANNEL_N.format(n=2 - line), M.DALI_CHANNEL)
         assert shown.shows(S.SIEMENS_DALI_NO_SCAN) and not shown.shows(row[3])
 
 
@@ -797,7 +798,7 @@ def test_classic_scan_that_fails_is_told(
     shown.gateway.fail, shown.gateway.fail_reads = error, True
     shown.scan()
     assert shown.shows(reason) and shown.shows(S.SIEMENS_DALI_NO_SCAN)
-    shown.choose(S.DALI_CHANNEL_N.format(n=2), S.DALI_CHANNEL)
+    shown.choose(M.DALI_CHANNEL_N.format(n=2), M.DALI_CHANNEL)
     assert not shown.shows(reason)
     shown.scan()
     assert shown.shows("300009")
@@ -806,16 +807,16 @@ def test_classic_scan_that_fails_is_told(
 def test_classic_scan_canceled_is_told(opened: Open) -> None:
     shown = opened(CLASSIC_TWIN)
     shown.gateway.hold = True
-    shown.click(S.SIEMENS_DALI_SCAN_BUS)
+    shown.click(M.SIEMENS_DALI_SCAN_BUS)
     shown.wait_until(lambda: shown.gateway.requests > 0)
     # A second click starts nothing, and the line stays.
-    shown.click(S.SIEMENS_DALI_SCAN_BUS)
-    shown.click(S.DALI_CHANNEL)
-    assert not shown.rects(S.DALI_CHANNEL_N.format(n=2))
+    shown.click(M.SIEMENS_DALI_SCAN_BUS)
+    shown.click(M.DALI_CHANNEL)
+    assert not shown.rects(M.DALI_CHANNEL_N.format(n=2))
     assert shown.operations.program_queue.waiting_count == 0
     shown.operations.program_queue.cancel_current()
     shown.finish()
-    assert shown.shows(S.OPERATION_CANCELED_BY_USER)
+    assert shown.shows(M.OPERATION_CANCELED_BY_USER)
     assert shown.shows(S.SIEMENS_DALI_NO_SCAN)
 
 
@@ -824,7 +825,7 @@ def test_classic_gateway_without_a_connection_keeps_what_was_read(opened: Open) 
     shown.scan()
     shown.disconnect()
     shown.frame()
-    shown.click(S.SIEMENS_DALI_SCAN_BUS)
+    shown.click(M.SIEMENS_DALI_SCAN_BUS)
     shown.finish()
     assert shown.shows(S.SIEMENS_DALI_CONNECT_FIRST) and shown.shows("100009")
     assert shown.sessions == [GATEWAY]
@@ -836,7 +837,7 @@ def test_classic_scan_that_lost_its_connection_says_so(opened: Open) -> None:
     shown.gateway.hold = True
     shown.gateway.fail_reads = True
     shown.gateway.fail = ConnectionError("The connection was lost")
-    shown.click(S.SIEMENS_DALI_SCAN_BUS)
+    shown.click(M.SIEMENS_DALI_SCAN_BUS)
     shown.disconnect()
     shown.gateway.hold = False
     shown.finish()

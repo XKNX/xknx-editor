@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from editor_gui import running_tasks
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from editor_gui.web.wake import wake_frame
 
 if TYPE_CHECKING:

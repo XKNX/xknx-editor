@@ -14,6 +14,7 @@ from imgui_bundle import imgui
 from editor_gui.device import Device
 from editor_gui.native_pages import NativeConfirmationRequired
 from editor_gui.plugins.project import device_loading
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 from xknxeditor.namespaces.intermediate.application_program_static_t_extension import (
@@ -27,6 +28,7 @@ from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter
 from xknxeditor.prod.parser_v2.ui.parameter import TextWidget
 
 from ._parameter_window import (
+    APP,
     MODE,
     NOTE,
     OTHER,
@@ -403,9 +405,107 @@ def test_all_channels_are_changed_and_no_other_device(
     window.enter(window.field(nodes[0], lamp(2)), "7")
     assert [window.values(lamp(n)) for n in (1, 2, 3)] == [["7", "5", "5"]] * 3
     assert window.steps == steps + 1
-    assert window.notified == [S.CHANNEL_EDIT_RESULT(2, [])]
+    assert window.notified == [M.CHANNEL_EDIT_RESULT(2, [])]
     assert window.project.undo()
     assert [window.values(lamp(n)) for n in (1, 2, 3)] == [["5"] * 3] * 3
+
+
+def _check_both_boxes(window: ParameterWindow) -> None:
+    window.click(_all_identical(3), x=0.05)
+    window.click(_ALL_CHANNELS, x=0.05)
+
+
+def _speeds(window: ParameterWindow) -> list[list[str | None]]:
+    return [window.values(lamp(n)) for n in (1, 2, 3)]
+
+
+@pytest.mark.parametrize("tab", ["parameters", "channels"])
+def test_all_channels_of_all_identical_devices_are_changed(
+    window: ParameterWindow, nodes: list[int], tab: str
+) -> None:
+    b = nodes[1]
+    other = window.add("D", application(OTHER_APP))
+    before = window.device(other).get_param_value(lamp(1).replace(APP, OTHER_APP))
+    window.select(b)
+    _check_both_boxes(window)
+    if tab == "channels":
+        window.open_channels()
+        label = window.cell(b, 2)
+    else:
+        window.click("Lamp 2")
+        window.click("Lamp Settings")
+        label = window.field(b, lamp(2))
+    steps = window.steps
+    window.enter(label, "7")
+    assert [values[:3] for values in _speeds(window)] == [["7"] * 3] * 3
+    ref_id = lamp(1).replace(APP, OTHER_APP)
+    assert window.device(other).get_param_value(ref_id) == before
+    assert window.steps == steps + 1
+    assert window.notified == ["Changed: 3 devices, 9 channels"]
+    assert window.warned == []
+    assert window.project.undo()
+    assert [values[:3] for values in _speeds(window)] == [["5"] * 3] * 3
+    assert window.project.redo()
+    assert [values[:3] for values in _speeds(window)] == [["7"] * 3] * 3
+
+
+def test_a_reset_reaches_all_channels_of_all_identical_devices(
+    window: ParameterWindow, nodes: list[int]
+) -> None:
+    for node in nodes:
+        for n in (1, 2, 3):
+            window.project.set_param(window.device(node), lamp(n), "7")
+    _check_both_boxes(window)
+    window.click("Lamp 1")
+    window.click("Lamp Settings")
+    steps = window.steps
+    window.reset(window.field(nodes[0], lamp(1)))
+    assert _speeds(window) == [["5"] * 3] * 3
+    assert window.steps == steps + 1
+    assert window.project.undo()
+    assert _speeds(window) == [["7"] * 3] * 3
+
+
+def test_both_boxes_with_a_parameter_of_no_channel(
+    window: ParameterWindow, nodes: list[int]
+) -> None:
+    a = nodes[0]
+    _check_both_boxes(window)
+    window.enter(window.field(a, OTHER), "7")
+    assert window.values(OTHER) == ["7"] * 3
+    assert window.notified == [
+        "Changed: 3 devices\nNo matching parameter found in other channels"
+    ]
+    # The devices that refuse a value are named in the same message.
+    window.project.set_param(window.device(a), MODE, "1")
+    window.frames(2)
+    window.enter(window.field(a, TIME), "20")
+    assert window.values(TIME) == ["20", "0", "0"]
+    assert window.warned == [
+        "Changed: 1 device\nNo matching parameter found in other channels\n"
+        "Not changed in 2 devices: 1.1.2  B, 1.1.3  C"
+    ]
+
+
+def test_a_value_no_device_takes_changes_nothing(
+    window: ParameterWindow, nodes: list[int]
+) -> None:
+    _check_both_boxes(window)
+    steps = window.steps
+    window.enter(window.field(nodes[0], TIME), "20")
+    assert window.values(TIME) == ["0"] * 3
+    assert window.steps == steps
+    assert window.notified == []
+    assert window.warned == ["Not changed in 3 devices: 1.1.1  A, 1.1.2  B, 1.1.3  C"]
+
+
+def test_a_long_list_of_channels_of_devices_is_shortened() -> None:
+    names = [f"D: {n}" for n in range(1, 13)]
+    assert M.CHANNELS_OF_DEVICES_EDIT_RESULT(12, 12, [], names).split("\n") == [
+        "Changed: 12 devices, 12 channels",
+        f"Not changed in 12 channels: {', '.join(names[:10])}",
+        "+ 2 more",
+    ]
 
 
 def test_the_channels_tab_changes_the_devices_selected_now(
@@ -459,10 +559,10 @@ def test_the_devices_that_refuse_the_value_are_named(
 
 def test_a_long_list_of_devices_is_shortened() -> None:
     names = [f"D{n}" for n in range(1, 13)]
-    first, more = S.DEVICES_LEFT_OUT(names).split("\n")
+    first, more = M.DEVICES_LEFT_OUT(names).split("\n")
     assert first == f"Not changed in 12 devices: {', '.join(names[:10])}"
     assert more == "+ 2 more"
-    assert "\n" not in S.DEVICES_LEFT_OUT(names[:10])
+    assert "\n" not in M.DEVICES_LEFT_OUT(names[:10])
 
 
 def test_devices_that_all_refuse_a_value_still_differ(
@@ -549,7 +649,7 @@ def test_a_reset_that_removes_a_link_names_it(
     assert window.device(a).com_objects == []
     (notice,) = window.warned
     first, link = notice.split("\n")
-    assert first == S.PARAMETER_REMOVED_LINKS(1).format(count=1)
+    assert first == M.PARAMETER_REMOVED_LINKS(1).format(count=1)
     assert link == "1.1.1 #1 Switch: 0/0/1 Light"
     assert window.project.undo()
     (switch,) = window.device(a).com_objects

@@ -9,6 +9,7 @@ from typing import Any, cast
 import pytest
 
 from editor_gui.device_plugins import PluginConfirmation
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
@@ -76,7 +77,7 @@ def test_several_points_are_one_note(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.parametrize(
     ("reason", "text"),
     [
-        (PluginConfirmation.CONFIGURATION, S.PLUGIN_DOWNLOAD_OVERWRITES),
+        (PluginConfirmation.CONFIGURATION, M.PLUGIN_DOWNLOAD_OVERWRITES),
         # The parameters are on the pages below and reach the device (Merten ARGUS 6306xx).
         (PluginConfirmation.INCOMPLETE, S.PLUGIN_DOWNLOAD),
         (PluginConfirmation.HARDWARE, S.PLUGIN_DOWNLOAD),
@@ -95,7 +96,7 @@ def test_without_plugins_nothing_is_shown(monkeypatch: pytest.MonkeyPatch) -> No
 
 @pytest.mark.parametrize(
     ("programming_error", "expected"),
-    [(None, []), ("Locked", [S.PLUGIN_DOWNLOAD_REQUIRED])],
+    [(None, []), ("Locked", [M.PLUGIN_DOWNLOAD_REQUIRED])],
 )
 def test_a_supporting_provider_replaces_the_plugin_points(
     monkeypatch: pytest.MonkeyPatch, programming_error, expected

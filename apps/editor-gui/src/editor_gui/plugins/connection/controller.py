@@ -583,6 +583,8 @@ class ConnectionController:
         submit = self._live.discovery_runner()
         if not auto_connect:
             self._live.discovery_session += 1
+        else:
+            self._live.begin_startup_search()
         self._live.scan_running = True
         submit(self.scan_async(auto_connect))
 
@@ -633,6 +635,7 @@ class ConnectionController:
         connect_from: ConnectionState = ConnectionState.DISCONNECTED,
     ) -> None:
         context = self.discovery_context
+        startup, searches_again = auto_connect, False
         try:
             self._live.found_usb = await search_usb_interfaces(
                 lambda error: self._live.log.debug(
@@ -715,6 +718,8 @@ class ConnectionController:
             if not self._live.autostart_retry_done:
                 submit = self._live.discovery_runner()
                 self._live.autostart_retry_done = True
+                self._live.keep_startup_search()
+                searches_again = True
                 submit(
                     self._delayed_rescan(
                         _AUTOSTART_RETRY_SECONDS, self.discovery_context, retry_from
@@ -728,6 +733,8 @@ class ConnectionController:
                 error=f"{type(e).__name__}: {e}",
             )
         finally:
+            if startup and not searches_again:
+                self._live.end_startup_search()
             self._live.scan_running = False
 
     def _autostart_usb(self, target: UsbTarget) -> None:
@@ -754,14 +761,16 @@ class ConnectionController:
     ) -> None:
         """Retry an empty startup scan once, unless the user chose another connection."""
         await asyncio.sleep(delay)
-        if (
-            context != self.discovery_context
-            or self._live.scan_running
-            or self._live.api.connection.busmonitor_active
-        ):
+        if context != self.discovery_context:
             return
-        # A secure gateway waiting for the project's credentials also reports ERROR.
-        if self.state != retry_from or self._live.retry_on_credentials:
+        if (
+            self._live.scan_running
+            or self._live.api.connection.busmonitor_active
+            or self.state != retry_from
+            # A secure gateway waiting for the project's credentials also reports ERROR.
+            or self._live.retry_on_credentials
+        ):
+            self._live.end_startup_search()
             return
         self._live.log.info("retrying gateway discovery after delay", delay=delay)
         self._live.scan_running = True

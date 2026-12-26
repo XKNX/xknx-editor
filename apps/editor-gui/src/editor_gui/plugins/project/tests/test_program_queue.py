@@ -11,6 +11,7 @@ import pytest
 from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.program_queue import (
     DownloadTarget,
     OperationState,
@@ -21,7 +22,6 @@ from editor_gui.plugins.project.program_queue import (
     operation_progress,
     operations_pending,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import PartialDownloadError, ProgrammingModeLeftOn
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.parser_v2.ui import UiButton

@@ -6,6 +6,7 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui.app._declared import Declared
 from editor_gui.dock_proportions import SectionProportions
+from editor_gui.plugins.project.messages import S as PROJECT_M
 from editor_gui.plugins.project.space_text import space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, load_settings, save_settings
@@ -271,11 +272,11 @@ def _dock_label_getters() -> "dict[str, Callable[[], str]]":
     from editor_gui.plugins.timeline.strings import S as _timeline
 
     return {
-        "topology": lambda: _proj.PANEL_TOPOLOGY,
-        "buildings": lambda: _proj.PANEL_BUILDINGS,
-        "group_addresses": lambda: _proj.PANEL_GROUP_ADDRESSES,
+        "topology": lambda: PROJECT_M.PANEL_TOPOLOGY,
+        "buildings": lambda: PROJECT_M.PANEL_BUILDINGS,
+        "group_addresses": lambda: PROJECT_M.PANEL_GROUP_ADDRESSES,
         "editor": lambda: _proj.PANEL_EDITOR,
-        "device": lambda: _proj.PANEL_DEVICE,
+        "device": lambda: PROJECT_M.PANEL_DEVICE,
         "manufacturer": lambda: _proj.PANEL_MANUFACTURER,
         "comment": lambda: _proj.PANEL_COMMENT,
         "mass_linker": lambda: _proj.PANEL_MASS_LINKER,
@@ -307,8 +308,8 @@ _ELEMENT_TITLES: "dict[str, Callable[[], str]]" = {
     "main_group": lambda: PROJECT_S.PANEL_MAIN_GROUP,
     "middle_group": lambda: PROJECT_S.PANEL_MIDDLE_GROUP,
     "group_range": lambda: PROJECT_S.PANEL_GROUP_RANGE,
-    "group_address": lambda: PROJECT_S.PANEL_GROUP_ADDRESS,
-    "function": lambda: PROJECT_S.PANEL_FUNCTION,
+    "group_address": lambda: PROJECT_M.PANEL_GROUP_ADDRESS,
+    "function": lambda: PROJECT_M.PANEL_FUNCTION,
     "trade": lambda: PROJECT_S.PANEL_TRADE,
 }
 

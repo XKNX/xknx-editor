@@ -166,6 +166,12 @@ class ConnectionSession:
     """Manage the live KNX connection shared by the UI thread and the KNX-Async loop."""
 
     _discovery_session = 0
+    _connect_at_startup: bool | None = None
+    skip_startup_connect = False
+    # The discovery context of the start's search while it may still connect; None without one.
+    _startup_search: tuple[int, int] | None = None
+    # The user connected during that search, before the project was open.
+    _chosen_during_startup = False
     _use_project_bus = False
     _configured: tuple[ConfiguredConnection, ...] = ()
     _ip_after_usb = False
@@ -174,6 +180,7 @@ class ConnectionSession:
     # Set in __init__ (see there); the class has them for a session made without it (tests).
     _persist_settings = False
     _use_knx_loop = False
+    _scanning = False
     _reopen_when_idle = False
     # While a lost connection is opened anew: the session and, by target, the failures logged.
     _reopen_failures: tuple[int, dict[str, set[str]]] | None = None
@@ -722,6 +729,31 @@ class ConnectionSession:
     @discovery_session.setter
     def discovery_session(self, value: int) -> None:
         self._discovery_session = value
+
+    def begin_startup_search(self) -> None:
+        """The start looks for an interface to connect to. Until it has one, the open project's
+        Bus Connection, if it is used, is connected instead (also one taken over before)."""
+        self.keep_startup_search()
+        self._project_bus_seen = None
+        self._project_bus = None
+
+    def keep_startup_search(self) -> None:
+        """The start searches, or will search again, unless something is chosen meanwhile."""
+        self._startup_search = self._discovery_context
+
+    def end_startup_search(self) -> None:
+        self._startup_search = None
+
+    @property
+    def _startup_searching(self) -> bool:
+        """Whether the start would still connect by itself to what it finds."""
+        return (
+            self._startup_search is not None
+            and self._startup_search == self._discovery_context
+            and bool(self._connect_at_startup)
+            and not self.skip_startup_connect
+            and self._state.can_connect
+        )
 
     @property
     def found_gateways(self) -> list[GatewayDescriptor]:
@@ -2942,6 +2974,7 @@ class ConnectionSession:
             self._state = ConnectionState.DISCONNECTED
             self._error_message = None
         if self._scanning:
+            self.begin_startup_search()
             self._run_async(self._autostart_after_scan(self._discovery_context))
         else:
             self.autostart()
@@ -3067,12 +3100,15 @@ class ConnectionSession:
         another project, set to Automatic, the setting off). Looked at again when the project
         changed (every frame); an open connection opens anew, not while a bus operation, the bus
         monitor or a connection opened for operations holds it, nor while another thread holds the
-        project, which then seems to have none."""
+        project, which then seems to have none. While the start still searches for an interface,
+        the project's connection is opened in its place, unless the user connected meanwhile."""
         project = self._api.project
         if project.loading:
             return
         seen = (project.generation, project.revision) if project.is_open else (-1, -1)
         if seen == self._project_bus_seen:
+            if not self._scanning:
+                self._chosen_during_startup = False
             return
         if (
             self._api.connection.busy_operation is not None
@@ -3087,6 +3123,12 @@ class ConnectionSession:
             wanted is not None or self._project_restore is None
         ):
             return
+        if wanted is not None and self._chosen_during_startup:
+            # As if chosen after the project was opened: kept until its connection changes.
+            self._chosen_during_startup = False
+            self._project_bus = wanted
+            return
+        starting = wanted is not None and self._startup_searching
         self._discovery_session += 1
         if self._project_restore is None and wanted is not None:
             self._project_restore = (
@@ -3116,6 +3158,10 @@ class ConnectionSession:
                 ) = restore
             self._log.info("connecting through the gateway set in the settings again")
         self._project_bus = wanted
+        if starting:
+            self._retry_on_credentials = False
+            self._credentials_error = None
+            self._state = ConnectionState.CONNECTING
         if self._can_reopen:
             if self._usb_target is not None or wanted is None:
                 # back to a USB interface, or anywhere else: closed and opened anew
@@ -3136,6 +3182,8 @@ class ConnectionSession:
             self._project_bus = None
         else:
             self._project_restore = None
+            if self._startup_searching:
+                self._chosen_during_startup = True
 
     def _apply_block_bus_writes(self) -> None:
         blocked = self._block_bus_writes_setting or self.block_bus_writes_forced

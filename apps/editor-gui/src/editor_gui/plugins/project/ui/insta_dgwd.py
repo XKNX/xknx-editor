@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from xknxeditor.proj.core.whole_file import write_whole
@@ -40,7 +41,7 @@ class Exchange:
             if paths:
                 try:
                     if self.expected is None or self.expected[:4] != target:
-                        raise ValueError(S.E64_CONFIGURATION_CHANGED)
+                        raise ValueError(M.E64_CONFIGURATION_CHANGED)
                     project.import_insta_dgwd(
                         device, self.expected[4], Path(paths[0]).read_bytes()
                     )
@@ -62,12 +63,12 @@ class Exchange:
             imgui.begin_disabled(
                 self.open_dialog is not None or self.save_dialog is not None
             )
-            if imgui.button(S.E64_IMPORT_XML):
+            if imgui.button(M.E64_IMPORT_XML):
                 try:
                     data = project.export_insta_dgwd(device)
                     self.expected = (*target, hashlib.sha256(data).hexdigest())
                     self.open_dialog = file_dialogs.open_file(
-                        S.E64_IMPORT_XML, filters=["DALI (.dgwd)", "*.dgwd"]
+                        M.E64_IMPORT_XML, filters=["DALI (.dgwd)", "*.dgwd"]
                     )
                 except (ValueError, OSError) as exc:
                     self.message = str(exc)

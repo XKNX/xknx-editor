@@ -12,6 +12,7 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.base.api import PluginAPI
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
@@ -270,8 +271,8 @@ def test_an_import_is_dropped_when_its_device_is_gone(
 
 BUTTONS = {
     "symbol": lambda: S.MDT_IMPORT_SYMBOL,
-    "library": lambda: S.MDT_IMPORT_LIBRARY,
-    "defaults": lambda: S.MDT_ADD_DEFAULT_LIBRARY,
+    "library": lambda: M.MDT_IMPORT_LIBRARY,
+    "defaults": lambda: M.MDT_ADD_DEFAULT_LIBRARY,
 }
 
 
@@ -395,7 +396,7 @@ def test_reading_starts_only_after_the_question(
     window.click(S.BTN_CANCEL)
     queue.assert_not_called()
     window.click(S.MDT_READ_SYMBOLS_BUTTON)
-    window.click(S.MDT_READ_SYMBOLS)
+    window.click(M.MDT_READ_SYMBOLS)
     queue.assert_called_once_with(window.device.node_id, "read_mdt_symbols")
     # One at a time.
     assert question not in window.click(S.MDT_READ_SYMBOLS_BUTTON)
@@ -416,10 +417,10 @@ def test_programming_sends_the_symbols_shown_after_the_question(
     if not defaults:
         window.click(S.MDT_INCLUDE_DEFAULTS, x=0.02)
     question = S.MDT_PROGRAM_ALL_CONFIRM if defaults else S.MDT_PROGRAM_CONFIRM
-    assert question in window.click(S.MDT_PROGRAM_SYMBOLS)
+    assert question in window.click(M.MDT_PROGRAM_SYMBOLS)
     assert question not in window.click(S.BTN_CANCEL)
     queue.assert_not_called()
-    window.click(S.MDT_PROGRAM_SYMBOLS)
+    window.click(M.MDT_PROGRAM_SYMBOLS)
     window.click(S.DALI_CONTINUE)
     symbols = {
         slot: encode_symbol(WHITE if slot % 2 else BLACK)
@@ -434,9 +435,9 @@ def test_programming_sends_the_symbols_shown_after_the_question(
         synchronize=False,
     )
     # One at a time.
-    window.click(S.MDT_COMPARE_SYMBOLS)
-    window.click(S.MDT_SYNCHRONIZE_SYMBOLS)
-    assert question not in window.click(S.MDT_PROGRAM_SYMBOLS)
+    window.click(M.MDT_COMPARE_SYMBOLS)
+    window.click(M.MDT_SYNCHRONIZE_SYMBOLS)
+    assert question not in window.click(M.MDT_PROGRAM_SYMBOLS)
     queue.assert_called_once()
 
 
@@ -446,9 +447,9 @@ def test_incomplete_symbols_are_neither_compared_nor_sent(
     project.set_mdt_symbol(window.device.node_id, 0, BLACK.hex())
     queue, _ended = queue_with_result()
     window.panel = mdt_dca.MdtDcaPanel(queue)
-    window.click(S.MDT_COMPARE_SYMBOLS)
-    window.click(S.MDT_SYNCHRONIZE_SYMBOLS)
-    assert S.MDT_PROGRAM_ALL_CONFIRM not in window.click(S.MDT_PROGRAM_SYMBOLS)
+    window.click(M.MDT_COMPARE_SYMBOLS)
+    window.click(M.MDT_SYNCHRONIZE_SYMBOLS)
+    assert S.MDT_PROGRAM_ALL_CONFIRM not in window.click(M.MDT_PROGRAM_SYMBOLS)
     queue.assert_not_called()
 
 
@@ -459,7 +460,7 @@ def test_the_question_for_one_device_does_not_program_another(
     attach_defaults(project)
     queue, _ended = queue_with_result()
     window.panel = mdt_dca.MdtDcaPanel(queue)
-    window.click(S.MDT_PROGRAM_SYMBOLS)
+    window.click(M.MDT_PROGRAM_SYMBOLS)
     window.shown = 1
     for _ in range(12):
         window.frame()
@@ -476,7 +477,7 @@ def test_a_result_shows_for_the_device_it_came_from(
     queue, ended = queue_with_result()
     window.panel = mdt_dca.MdtDcaPanel(queue)
     before = window.frame()
-    window.click(S.MDT_COMPARE_SYMBOLS)
+    window.click(M.MDT_COMPARE_SYMBOLS)
     queue.assert_called_once()
     window.shown = 1
     other = window.frame()
@@ -499,9 +500,9 @@ def test_a_refused_start_is_told(project: ProjectService, window: Window) -> Non
     attach_defaults(project)
     queue = Mock(side_effect=ValueError("Device has gone"))
     window.panel = mdt_dca.MdtDcaPanel(queue)
-    assert "Device has gone" in window.click(S.MDT_COMPARE_SYMBOLS)
+    assert "Device has gone" in window.click(M.MDT_COMPARE_SYMBOLS)
     window.click(S.MDT_READ_SYMBOLS_BUTTON)
-    assert "Device has gone" in window.click(S.MDT_READ_SYMBOLS)
+    assert "Device has gone" in window.click(M.MDT_READ_SYMBOLS)
     assert [call.args[1] for call in queue.call_args_list] == [
         "mdt_symbols",
         "read_mdt_symbols",
@@ -529,25 +530,25 @@ def test_nothing_is_sent_without_a_connection_or_while_writes_are_blocked(
         OperationsService(api).enqueue_action,
         connected=lambda: connection.xknx is not None,
     )
-    reason = "Block Bus Writes" if blocked else S.SCRIPT_NOT_CONNECTED
+    reason = "Block Bus Writes" if blocked else M.SCRIPT_NOT_CONNECTED
 
     def told() -> bool:
         window.frame()
         return any(reason in text for text in window.frame())
 
     assert not told()
-    window.click(S.MDT_SYNCHRONIZE_SYMBOLS)
+    window.click(M.MDT_SYNCHRONIZE_SYMBOLS)
     assert told()
     window.panel._states.clear()
-    window.click(S.MDT_PROGRAM_SYMBOLS)
+    window.click(M.MDT_PROGRAM_SYMBOLS)
     window.click(S.DALI_CONTINUE)
     assert told()
     if not blocked:  # these two only read
         window.panel._states.clear()
-        window.click(S.MDT_COMPARE_SYMBOLS)
+        window.click(M.MDT_COMPARE_SYMBOLS)
         assert told()
         window.panel._states.clear()
         window.click(S.MDT_READ_SYMBOLS_BUTTON)
-        window.click(S.MDT_READ_SYMBOLS)
+        window.click(M.MDT_READ_SYMBOLS)
         assert told()
     sent.assert_not_called()

@@ -10,6 +10,7 @@ from editor_gui.plugins.project.medium_text import (
     medium_error_text,
     segment_display_name,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.group_addresses import _find_range
 from editor_gui.plugins.project.service_mixins.navigation import (
@@ -29,7 +30,6 @@ from editor_gui.plugins.project.service_mixins.topology import (
 )
 from editor_gui.plugins.project.service_mixins.views import ElementDetails
 from editor_gui.plugins.project.space_text import space_error_text
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import (
     ReservedGroupAddressError,
 )

@@ -26,6 +26,7 @@ __all__ = [
     "BuildingsView",
     "BusInterfaceInfo",
     "ChannelEdit",
+    "ChannelsOfDevicesEdit",
     "CouplerFilterTable",
     "CouplerRouting",
     "CouplerWithoutFilterTable",
@@ -75,6 +76,24 @@ class ChannelEdit[PrimaryResult]:
     def left_out(self) -> list[str]:
         """The names of the channels that keep their value."""
         return [*self.skipped, *(name for _, name, _ in self.rejected)]
+
+
+@dataclass(frozen=True)
+class ChannelsOfDevicesEdit:
+    """What an edit in all channels of all identical devices did."""
+
+    # By the node id of each device that took the value.
+    changed: dict[int, ChannelEdit[None]]
+    # The node ids of the devices where no channel took it.
+    left_out: list[int]
+
+    @property
+    def channels(self) -> int:
+        """In how many channels the value was set (0: the parameter belongs to no channel)."""
+        edits = self.changed.values()
+        if not any(edit.applied or edit.left_out for edit in edits):
+            return 0
+        return sum(1 + len(edit.applied) for edit in edits)
 
 
 @dataclass

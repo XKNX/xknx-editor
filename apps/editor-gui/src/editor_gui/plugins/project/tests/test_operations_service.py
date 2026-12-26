@@ -12,9 +12,9 @@ from editor_gui.device_info import serial_to_project
 from editor_gui.identifying import Identifying
 from editor_gui.plugins.base import PluginAPI
 from editor_gui.plugins.connection.service import DeviceCertificateRequired
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import ORIGIN_MCP, OperationState
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     DownloadError,

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import web
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.space_text import (
     default_function_name,
     function_type_label,
@@ -298,7 +299,7 @@ class FunctionSuggestions:
             )
             imgui.pop_style_color()
         elif not current:
-            loading("##suggest_functions_searching", S.SUGGEST_FUNCTIONS_SEARCHING)
+            loading("##suggest_functions_searching", M.SUGGEST_FUNCTIONS_SEARCHING)
         clicked = dialog_buttons(
             S.TUNNEL_GAS_APPLY,
             S.BTN_CANCEL,
@@ -349,7 +350,7 @@ class FunctionSuggestions:
         imgui.table_setup_column(
             S.SUGGEST_FUNCTIONS_CREATE, imgui.TableColumnFlags_.width_fixed
         )
-        imgui.table_setup_column(S.SPACES_TYPE_ROOM, stretch, 0.22)
+        imgui.table_setup_column(M.SPACES_TYPE_ROOM, stretch, 0.22)
         imgui.table_setup_column(S.FILTER_TABLE_NAME, stretch, 0.26)
         imgui.table_setup_column(S.SPACES_FN_TYPE, stretch, 0.18)
         imgui.table_setup_column(S.FILTER_TABLE_GROUP_ADDRESSES, stretch, 0.34)
@@ -447,7 +448,7 @@ class FunctionSuggestions:
         self._render_type(selected)
         imgui.end_group()
         same_line_if_fits(width)
-        self._begin_field(S.SPACES_TYPE_ROOM, width)
+        self._begin_field(M.SPACES_TYPE_ROOM, width)
         self._render_room(selected)
         imgui.end_group()
 
