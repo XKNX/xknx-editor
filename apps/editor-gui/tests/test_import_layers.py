@@ -80,13 +80,17 @@ def _is_ui(module: str) -> bool:
 
 
 class _Imports(ast.NodeVisitor):
-    """Collect runtime imports, including lazy imports and the else of TYPE_CHECKING."""
+    """Collect runtime imports, including lazy imports, and optionally type imports."""
 
-    def __init__(self, package: str) -> None:
+    def __init__(self, package: str, *, include_types: bool = False) -> None:
+        self.include_types = include_types
         self.package = package
         self.imports: list[tuple[int, str]] = []
 
     def visit_If(self, node: ast.If) -> None:
+        if self.include_types:
+            self.generic_visit(node)
+            return
         match node.test:
             case (
                 ast.Name(id="TYPE_CHECKING")
@@ -108,7 +112,7 @@ class _Imports(ast.NodeVisitor):
         if not _is_ui(module):
             for alias in node.names:
                 target = f"{module}.{alias.name}"
-                if _is_ui(target):
+                if _is_ui(target) or target == "editor_gui.web":
                     self.imports.append((node.lineno, target))
 
 
@@ -178,6 +182,21 @@ wake_frame()
         check=True,
         timeout=300,
     )
+
+
+def test_mcp_does_not_import_browser_ui() -> None:
+    for path in (_GUI / "plugins/mcp").rglob("*.py"):
+        if "tests" in path.parts:
+            continue
+        visitor = _Imports(
+            ".".join(path.parent.relative_to(_SRC).parts), include_types=True
+        )
+        visitor.visit(ast.parse(path.read_bytes(), filename=str(path)))
+        for line, module in visitor.imports:
+            assert module.split(".")[:2] != ["editor_gui", "web"], (
+                f"{path.relative_to(_ROOT)}:{line}: {module}: "
+                "Pass browser services through McpContext."
+            )
 
 
 def test_editor_imports() -> None:

@@ -482,6 +482,7 @@ class WiringMixin(Declared):
 
         settings = SettingsModel(self._settings_pages)
         hooks = RuntimeHooks(
+            browser_files=lambda: web.active_hub,
             settings=settings,
             wake=wake_frame,
             wake_for_request=wake_for_request,
