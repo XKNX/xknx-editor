@@ -6,7 +6,7 @@ editor; its answer tells whether it blocks bus writes. A second start can so off
 front, or opening a project there), and opening a project another editor has open can warn first.
 
 A request is one JSON line with the editor's token (only readable from its file, so only the same
-user can send one) and gets one JSON line back."""
+user can send one) and gets one JSON line back. Without the token the answer tells nothing."""
 
 from __future__ import annotations
 
@@ -36,6 +36,8 @@ DESKTOP = "desktop"
 BROWSER = "browser"
 # How long a request to another editor may take (seconds).
 _TIMEOUT = 2.0
+# The longest request read (bytes): it holds the token and at most two paths.
+_MAX_REQUEST = 64 * 1024
 
 
 @dataclass(frozen=True)
@@ -165,6 +167,25 @@ def with_project(project: str, running: list[Instance]) -> list[Instance]:
     return [i for i in running if same_file(i.project, project)]
 
 
+def _read_request(conn: socket.socket) -> bytes:
+    """The line ``conn`` sends. Raises TimeoutError when it is not complete within ``_TIMEOUT``, and
+    ValueError when it is longer than ``_MAX_REQUEST``."""
+    deadline = time.monotonic() + _TIMEOUT
+    line = bytearray()
+    while True:
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("the request took too long")
+        conn.settimeout(left)
+        part = conn.recv(4096)
+        end = part.find(b"\n")
+        line += part if end < 0 else part[:end]
+        if len(line) > _MAX_REQUEST:
+            raise ValueError("the request is too long")
+        if end >= 0 or not part:
+            return bytes(line)
+
+
 class Registry:
     """This editor's entry and the port it answers other editors on. ``on_request`` gets each
     request (``{"cmd": "activate", "file": ...}``) on the listening thread, where
@@ -244,11 +265,11 @@ class Registry:
             except OSError:
                 return
             with conn:
-                conn.settimeout(_TIMEOUT)
                 try:
-                    with conn.makefile("r", encoding="utf-8") as lines:
-                        received: object = json.loads(lines.readline())
-                except (OSError, ValueError):
+                    received: object = json.loads(_read_request(conn))
+                    conn.settimeout(_TIMEOUT)
+                except (OSError, ValueError, RecursionError):
+                    # RecursionError: JSON nested deeper than Python reads.
                     continue
                 command: dict[str, Any] = (
                     cast("dict[str, Any]", received)
@@ -265,8 +286,9 @@ class Registry:
                         self._on_request(command)
                     except Exception:
                         logger.exception("editor request failed")
-                answer: dict[str, object] = {"ok": ok, "project": self.entry.project}
+                answer: dict[str, object] = {"ok": ok}
                 if ok:
+                    answer["project"] = self.entry.project
                     answer["bus_writes_blocked"] = self._bus_writes_blocked()
                 with contextlib.suppress(OSError):
                     conn.sendall((json.dumps(answer) + "\n").encode("utf-8"))
