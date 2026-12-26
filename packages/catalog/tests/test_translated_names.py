@@ -39,14 +39,20 @@ def _languages(ref: str, attribute: str, names: Mapping[str, str]) -> bytes:
     ).encode()
 
 
+def _language(code: str) -> bytes:
+    return f'DefaultLanguage="{code}"'.encode()
+
+
 def _product_file(
     product: Mapping[str, str] | None = None,
     item: Mapping[str, str] | None = None,
     *,
     catalog: bool = True,
+    main: tuple[str, str] | None = None,
 ) -> bytes:
     """The test product with translations of its text and of the name of its catalog item, or
-    with neither catalog items nor their names, as a project has it."""
+    with neither catalog items nor their names, as a project has it. ``main``: the language it is
+    written in and its main name, others than those of the test product."""
     buffer = io.BytesIO()
     with (
         zipfile.ZipFile(_FIXTURE) as src,
@@ -62,6 +68,13 @@ def _product_file(
                     continue
                 added = _languages(_ITEM, "Name", item or {})
                 data = data.replace(b"</Languages>", added + b"</Languages>")
+            if main is not None and name.endswith(("/Hardware.xml", "/Catalog.xml")):
+                data = data.replace(b'DefaultLanguage="en-US"', _language(main[0]))
+                for attribute in ("Text", "Name"):
+                    data = data.replace(
+                        f'{attribute}="{_MAIN}"'.encode(),
+                        f'{attribute}="{main[1]}"'.encode(),
+                    )
             out.writestr(name, data)
     return buffer.getvalue()
 
@@ -74,6 +87,38 @@ def svc(tmp_path: Path) -> CatalogService:
 def _listed(svc: CatalogService) -> ProductSummary:
     (product,) = svc.list_products()
     return product
+
+
+def _rename_program(tmp_path: Path, new: str) -> None:
+    """Make the hardware program of the test product another one of it (``new``), so that its file
+    stays in use when the product is imported again."""
+    with sqlite3.connect(tmp_path / _DB) as db:
+        db.execute("PRAGMA foreign_keys=OFF")
+        for table, column in (
+            ("hardware_programs", "id"),
+            ("catalog_section_products", "hardware_program_id"),
+            ("hardware_program_medium_types", "hardware_program_id"),
+        ):
+            db.execute(
+                f"UPDATE {table} SET {column} = ? WHERE {column} = ?", (new, _PROGRAM)
+            )
+
+
+def _import_with_an_older_editor(
+    svc: CatalogService, tmp_path: Path, content: bytes
+) -> Path:
+    """Import ``content`` as a version of the editor that keeps no names: it leaves those of the
+    catalog as they are, and does not note that it read the file."""
+    with sqlite3.connect(tmp_path / _DB) as db:
+        names = db.execute("SELECT ref_id, names FROM translated_names").fetchall()
+        markers = db.execute("SELECT name FROM catalog_markers").fetchall()
+    path = svc.import_knxprod(content)
+    with sqlite3.connect(tmp_path / _DB) as db:
+        db.execute("DELETE FROM translated_names")
+        db.executemany("INSERT INTO translated_names VALUES (?, ?)", names)
+        db.execute("DELETE FROM catalog_markers")
+        db.executemany("INSERT INTO catalog_markers (name) VALUES (?)", markers)
+    return path
 
 
 def _forget_names(tmp_path: Path) -> None:
@@ -225,15 +270,7 @@ def test_of_two_files_the_later_import_names_the_product(
     """The same, whether the names are kept by the imports or read from the files later. The
     languages only the first file has stay."""
     first = svc.import_knxprod(_product_file({"de-DE": "Alt", "fr-FR": "Poussoir"}))
-    # Another hardware program of the same product, so that both files stay in use.
-    with sqlite3.connect(tmp_path / _DB) as db:
-        db.execute("PRAGMA foreign_keys=OFF")
-        for table, column in (
-            ("hardware_programs", "id"),
-            ("catalog_section_products", "hardware_program_id"),
-            ("hardware_program_medium_types", "hardware_program_id"),
-        ):
-            db.execute(f"UPDATE {table} SET {column} = 'older'")
+    _rename_program(tmp_path, "older")
     second = svc.import_knxprod(_product_file({"de-DE": "Neu"}))
     assert first != second
     names = {"de-de": "Neu", "fr-fr": "Poussoir"}
@@ -245,6 +282,80 @@ def test_of_two_files_the_later_import_names_the_product(
     svc = CatalogService(tmp_path / _DB)
     svc.tidy_store()
     assert _listed(svc).translations == names
+
+
+@pytest.mark.parametrize("deleted", [False, True])
+def test_a_later_file_of_an_older_editor_names_the_product(
+    svc: CatalogService, tmp_path: Path, deleted: bool
+) -> None:
+    """Whether it deleted the product before, or has both files."""
+    first = svc.import_knxprod(_product_file({"de-DE": "Alt"}))
+    os.utime(first, (1, 1))
+    if deleted:
+        with sqlite3.connect(tmp_path / _DB) as db:
+            (names,) = db.execute("SELECT names FROM translated_names").fetchone()
+        assert svc.delete_product(_PRODUCT) is not None
+        # An older editor does not know the table.
+        with sqlite3.connect(tmp_path / _DB) as db:
+            db.execute("INSERT INTO translated_names VALUES (?, ?)", (_PRODUCT, names))
+    else:
+        _rename_program(tmp_path, "older")
+    _import_with_an_older_editor(svc, tmp_path, _product_file({"de-DE": "Neu"}))
+    assert _listed(svc).translations == {"de-de": "Alt"}
+    svc.tidy_store()
+    assert _listed(svc).translations == {"de-de": "Neu"}
+
+
+def test_an_older_file_read_later_does_not_name_the_product(
+    svc: CatalogService, tmp_path: Path
+) -> None:
+    """A file that could not be read at first, say. Its other languages are added."""
+    older = _product_file({"de-DE": "Alt", "fr-FR": "Poussoir"})
+    first = _import_with_an_older_editor(svc, tmp_path, older)
+    _rename_program(tmp_path, "older")
+    second = svc.import_knxprod(_product_file({"de-DE": "Neu"}))
+    os.utime(first, (1, 1))
+    svc.tidy_store()
+    names = {"de-de": "Neu", "fr-fr": "Poussoir"}
+    assert _listed(svc).translations == names
+    # Both are known now: neither is read again.
+    for path in (first, second):
+        path.write_bytes(b"broken")
+    svc.tidy_store()
+    assert _listed(svc).translations == names
+
+
+@pytest.mark.parametrize("by_older_editor", [False, True])
+def test_a_later_file_written_in_a_language_gives_the_name_in_it(
+    svc: CatalogService, tmp_path: Path, by_older_editor: bool
+) -> None:
+    """The earlier file only had that language as a translation, also for another region."""
+    first = svc.import_knxprod(
+        _product_file({"de-AT": "Alt", "fr-FR": "Poussoir"}, {"de-DE": "Alter Eintrag"})
+    )
+    os.utime(first, (1, 1))
+    _rename_program(tmp_path, "older")
+    later = _product_file(main=("de-DE", "Neu"))
+    if by_older_editor:
+        _import_with_an_older_editor(svc, tmp_path, later)
+        svc.tidy_store()
+    else:
+        svc.import_knxprod(later)
+    product = _listed(svc)
+    assert product.main_name == "Neu"
+    assert product.in_language("de-DE").name == "Neu"
+    assert product.in_language("fr-FR").name == "Poussoir"
+
+
+def test_another_region_gets_the_name_of_the_later_file(
+    svc: CatalogService, tmp_path: Path
+) -> None:
+    svc.import_knxprod(_product_file({"de-AT": "Alt"}))
+    _rename_program(tmp_path, "older")
+    svc.import_knxprod(_product_file({"de-DE": "Neu"}))
+    product = _listed(svc)
+    assert product.in_language("de-CH").name == "Neu"
+    assert product.in_language("de-AT").name == "Alt"
 
 
 def test_the_names_go_with_their_product(svc: CatalogService, tmp_path: Path) -> None:

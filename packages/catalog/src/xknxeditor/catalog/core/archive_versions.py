@@ -9,7 +9,11 @@ import io
 from dataclasses import dataclass, field
 from xml.etree import ElementTree as ET
 
-from xknxeditor.catalog.core.translated_names import item_names, product_names
+from xknxeditor.catalog.core.translated_names import (
+    Translations,
+    item_names,
+    product_names,
+)
 from xknxeditor.prod import Archive
 
 
@@ -29,7 +33,7 @@ class ArchiveVersions:
     uncataloged: dict[tuple[str, str], str | None] = field(
         default_factory=dict[tuple[str, str], str | None]
     )
-    names: dict[str, dict[str, str]] = field(default_factory=dict[str, dict[str, str]])
+    names: dict[str, Translations] = field(default_factory=dict[str, Translations])
 
 
 def _elements(xml: bytes, name: str) -> list[dict[str, str]]:
@@ -147,7 +151,7 @@ def archive_versions(
     versions: set[tuple[str, str]] = set()
     loadable: set[str] = set()
     uncataloged: dict[tuple[str, str], str | None] = {}
-    names: dict[str, dict[str, str]] = {}
+    names: dict[str, Translations] = {}
     with Archive(content, require_catalog=require_catalog) as archive:
         applications = _application_ids(archive)
         for manufacturer_id in sorted(archive.manufacturer_ids):
