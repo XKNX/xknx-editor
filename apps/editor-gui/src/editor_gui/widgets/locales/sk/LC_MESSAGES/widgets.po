@@ -139,12 +139,6 @@ msgstr "{size}, objekt má {object_size}"
 msgid "<differs>"
 msgstr "<líši sa>"
 
-msgid "Off"
-msgstr "Vyp."
-
-msgid "On"
-msgstr "Zap."
-
 msgid "Standard"
 msgstr "Štandardné"
 

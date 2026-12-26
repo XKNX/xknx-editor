@@ -139,12 +139,6 @@ msgstr "{size}, objekt ima {object_size}"
 msgid "<differs>"
 msgstr "<različno>"
 
-msgid "Off"
-msgstr "Izklopljeno"
-
-msgid "On"
-msgstr "Vklopljeno"
-
 msgid "Standard"
 msgstr "Standardno"
 

@@ -19,6 +19,12 @@ msgstr "Despre"
 msgid "Language"
 msgstr "Limbă"
 
+msgid "Off"
+msgstr "Oprit"
+
+msgid "On"
+msgstr "Pornit"
+
 msgid "Version {version}"
 msgstr "Versiunea {version}"
 

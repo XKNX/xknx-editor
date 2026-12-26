@@ -157,12 +157,6 @@ msgstr "Rivendos parazgjedhjen"
 msgid "<differs>"
 msgstr "<ndryshon>"
 
-msgid "Off"
-msgstr "Çaktivizuar"
-
-msgid "On"
-msgstr "Aktivizuar"
-
 msgid "Standard"
 msgstr "Standard"
 

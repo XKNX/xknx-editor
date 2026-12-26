@@ -25,6 +25,12 @@ msgstr "关于"
 msgid "Language"
 msgstr "语言"
 
+msgid "Off"
+msgstr "关"
+
+msgid "On"
+msgstr "开"
+
 msgid "No matches"
 msgstr "无匹配项"
 

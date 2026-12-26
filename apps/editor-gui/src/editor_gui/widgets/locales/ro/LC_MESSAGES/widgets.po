@@ -139,12 +139,6 @@ msgstr "{size}, obiectul are {object_size}"
 msgid "<differs>"
 msgstr "<diferă>"
 
-msgid "Off"
-msgstr "Oprit"
-
-msgid "On"
-msgstr "Pornit"
-
 msgid "Standard"
 msgstr "Standard"
 

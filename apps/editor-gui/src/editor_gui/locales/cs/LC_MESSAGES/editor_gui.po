@@ -25,6 +25,12 @@ msgstr "O aplikaci"
 msgid "Language"
 msgstr "Jazyk"
 
+msgid "Off"
+msgstr "Vyp"
+
+msgid "On"
+msgstr "Zap"
+
 msgid "No matches"
 msgstr "Žádné shody"
 

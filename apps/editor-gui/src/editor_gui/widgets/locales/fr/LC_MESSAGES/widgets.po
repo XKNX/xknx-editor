@@ -157,12 +157,6 @@ msgstr "Rétablir la valeur par défaut"
 msgid "<differs>"
 msgstr "<différent>"
 
-msgid "Off"
-msgstr "Arrêt"
-
-msgid "On"
-msgstr "Marche"
-
 msgid "Standard"
 msgstr "Standard"
 

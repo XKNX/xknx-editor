@@ -25,6 +25,12 @@ msgstr "Про програму"
 msgid "Language"
 msgstr "Мова"
 
+msgid "Off"
+msgstr "Вимк."
+
+msgid "On"
+msgstr "Увімкн."
+
 msgid "No matches"
 msgstr "Немає збігів"
 

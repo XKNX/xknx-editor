@@ -157,12 +157,6 @@ msgstr "Varsayılana Sıfırla"
 msgid "<differs>"
 msgstr "<farklı>"
 
-msgid "Off"
-msgstr "Kapalı"
-
-msgid "On"
-msgstr "Açık"
-
 msgid "Standard"
 msgstr "Standart"
 

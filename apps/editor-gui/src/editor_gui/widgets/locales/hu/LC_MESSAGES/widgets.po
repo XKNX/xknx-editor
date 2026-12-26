@@ -139,12 +139,6 @@ msgstr "{size}, az objektum mérete {object_size}"
 msgid "<differs>"
 msgstr "<eltér>"
 
-msgid "Off"
-msgstr "Ki"
-
-msgid "On"
-msgstr "Be"
-
 msgid "Standard"
 msgstr "Normál"
 

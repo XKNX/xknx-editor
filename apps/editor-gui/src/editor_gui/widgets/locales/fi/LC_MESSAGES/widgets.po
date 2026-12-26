@@ -157,12 +157,6 @@ msgstr "Palauta oletusarvo"
 msgid "<differs>"
 msgstr "<poikkeaa>"
 
-msgid "Off"
-msgstr "Pois"
-
-msgid "On"
-msgstr "Päällä"
-
 msgid "Standard"
 msgstr "Standardi"
 

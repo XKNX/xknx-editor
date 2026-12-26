@@ -19,6 +19,12 @@ msgstr "O aplikácii"
 msgid "Language"
 msgstr "Jazyk"
 
+msgid "Off"
+msgstr "Vyp."
+
+msgid "On"
+msgstr "Zap."
+
 msgid "Version {version}"
 msgstr "Verzia {version}"
 

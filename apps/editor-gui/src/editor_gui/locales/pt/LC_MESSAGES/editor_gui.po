@@ -25,6 +25,12 @@ msgstr "Sobre"
 msgid "Language"
 msgstr "Idioma"
 
+msgid "Off"
+msgstr "Desligado"
+
+msgid "On"
+msgstr "Ligado"
+
 msgid "No matches"
 msgstr "Sem resultados"
 

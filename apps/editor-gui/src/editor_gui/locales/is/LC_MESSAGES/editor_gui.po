@@ -19,6 +19,12 @@ msgstr "Um"
 msgid "Language"
 msgstr "Tungumál"
 
+msgid "Off"
+msgstr "Slökkt"
+
+msgid "On"
+msgstr "Kveikt"
+
 msgid "Version {version}"
 msgstr "Útgáfa {version}"
 

@@ -25,6 +25,12 @@ msgstr "O programie"
 msgid "Language"
 msgstr "Język"
 
+msgid "Off"
+msgstr "Wył"
+
+msgid "On"
+msgstr "Wł"
+
 msgid "No matches"
 msgstr "Brak trafień"
 

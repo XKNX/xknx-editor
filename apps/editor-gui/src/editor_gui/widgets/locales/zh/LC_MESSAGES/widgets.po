@@ -157,12 +157,6 @@ msgstr "重置为默认值"
 msgid "<differs>"
 msgstr "<不同>"
 
-msgid "Off"
-msgstr "关"
-
-msgid "On"
-msgstr "开"
-
 msgid "Standard"
 msgstr "标准"
 

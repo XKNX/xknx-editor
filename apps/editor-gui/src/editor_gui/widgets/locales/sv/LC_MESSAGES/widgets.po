@@ -157,12 +157,6 @@ msgstr "Återställ till standard"
 msgid "<differs>"
 msgstr "<skiljer sig>"
 
-msgid "Off"
-msgstr "Från"
-
-msgid "On"
-msgstr "Till"
-
 msgid "Standard"
 msgstr "Standard"
 

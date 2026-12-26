@@ -139,12 +139,6 @@ msgstr "{size}, hluturinn er {object_size}"
 msgid "<differs>"
 msgstr "<ólíkt>"
 
-msgid "Off"
-msgstr "Slökkt"
-
-msgid "On"
-msgstr "Kveikt"
-
 msgid "Standard"
 msgstr "Staðlað"
 

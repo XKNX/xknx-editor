@@ -157,12 +157,6 @@ msgstr "Repor Valor por Omissão"
 msgid "<differs>"
 msgstr "<difere>"
 
-msgid "Off"
-msgstr "Desligado"
-
-msgid "On"
-msgstr "Ligado"
-
 msgid "Standard"
 msgstr "Padrão"
 
