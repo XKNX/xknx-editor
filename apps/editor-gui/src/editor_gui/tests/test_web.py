@@ -14,11 +14,13 @@ import urllib.error
 import urllib.request
 import zipfile
 from collections.abc import Callable, Iterator
+from collections.abc import Callable, Coroutine, Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from urllib.parse import urlencode
 
+import httpx
 import pytest
 from imgui_bundle import hello_imgui, imgui
 from imgui_bundle import portable_file_dialogs as pfd
@@ -1082,6 +1084,297 @@ def test_password_sign_in(tmp_path: Path) -> None:
             assert _event(socket.receive_bytes())["t"] == "texts"
 
 
+def test_another_site_is_refused_and_does_not_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    monkeypatch.setattr(server, "_LOGIN_ATTEMPTS", 3)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+    with TestClient(
+        hub.app(), base_url="http://editor.lan", follow_redirects=False
+    ) as client:
+        for _ in range(4):
+            other = client.post(
+                "/login",
+                data={"password": _PASSWORD},
+                headers={"origin": "https://other.example"},
+            )
+            assert other.status_code == 403
+        # Refused before its form is read (this one is not the sign-in page's).
+        other = client.post(
+            "/login",
+            data={"password": "nope", "more": "x"},
+            headers={"origin": "https://other.example"},
+        )
+        assert other.status_code == 403
+        own = {"origin": "http://editor.lan"}
+        right = client.post("/login", data={"password": _PASSWORD}, headers=own)
+        assert right.status_code == 303
+
+
+def test_without_a_password_nobody_signs_in(hub: WebHub) -> None:
+    with TestClient(hub.app(), base_url="http://localhost") as client:
+        assert client.post("/login", data={"password": ""}).status_code == 403
+
+
+def _sign_in(
+    hub: WebHub,
+    password: str,
+    address: str,
+    headers: dict[str, str] | None = None,
+) -> Coroutine[Any, Any, int]:
+    """The status of a sign-in from ``address``, for several at once in one event loop."""
+
+    async def post() -> int:
+        transport = httpx.ASGITransport(hub.app(), client=(address, 40000))
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://editor.lan"
+        ) as client:
+            reply = await client.post(
+                "/login", data={"password": password}, headers=headers
+            )
+            return reply.status_code
+
+    return post()
+
+
+def test_a_wrong_password_does_not_hold_up_others(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 60.0)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def run() -> None:
+        wrong = asyncio.create_task(_sign_in(hub, "nope", "192.0.2.1"))
+        async with asyncio.timeout(5):
+            while not hub._failed_logins:
+                await asyncio.sleep(0)
+        right = _sign_in(hub, _PASSWORD, "192.0.2.2")
+        assert await asyncio.wait_for(right, 5) == 303
+        assert not wrong.done()
+        wrong.cancel()
+
+    asyncio.run(run())
+
+
+def test_attempts_of_one_address_wait_for_each_other(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.01)
+    monkeypatch.setattr(server, "_LOGIN_ATTEMPTS", 3)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def run() -> list[int]:
+        attempts = [_sign_in(hub, "nope", "192.0.2.1") for _ in range(6)]
+        results = await asyncio.gather(*attempts)
+        # A locked address is told so at once.
+        monkeypatch.setattr(server, "_LOGIN_DELAY", 60.0)
+        again = _sign_in(hub, _PASSWORD, "192.0.2.1")
+        assert await asyncio.wait_for(again, 5) == 429
+        assert await _sign_in(hub, _PASSWORD, "192.0.2.2") == 303
+        return results
+
+    assert sorted(asyncio.run(run())) == [401, 401, 401, 429, 429, 429]
+    assert not hub._login_queues
+
+
+def test_one_address_has_one_attempt_checked_at_a_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 60.0)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def run() -> None:
+        attempts = [
+            asyncio.create_task(_sign_in(hub, "nope", "192.0.2.1")) for _ in range(4)
+        ]
+        await asyncio.sleep(0.3)
+        assert [len(failed) for failed in hub._failed_logins.values()] == [1]
+        assert not any(attempt.done() for attempt in attempts)
+        for attempt in attempts:
+            attempt.cancel()
+
+    asyncio.run(run())
+
+
+def test_whose_attempts_wait_for_each_other() -> None:
+    network = server._login_network
+    assert network("192.0.2.1") != network("192.0.2.2")
+    assert network("::ffff:192.0.2.1") != network("::ffff:192.0.2.2")
+    # One computer can use any address of its IPv6 network.
+    assert network("2001:db8::1") == network("2001:db8::2")
+    assert network("2001:db8::1") != network("2001:db8:0:1::1")
+    assert network("testclient") == "testclient"
+
+
+def test_behind_a_proxy_wrong_passwords_count_per_browser(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    monkeypatch.setattr(server, "_LOGIN_ATTEMPTS", 2)
+    proxy = "192.0.2.1"
+
+    def results(hub: WebHub, *attempts: tuple[str, str | None]) -> list[int]:
+        async def run() -> list[int]:
+            return [
+                await _sign_in(
+                    hub,
+                    password,
+                    proxy,
+                    None if forwarded is None else {"x-forwarded-for": forwarded},
+                )
+                for password, forwarded in attempts
+            ]
+
+        return asyncio.run(run())
+
+    # The proxy adds the browser's address last, and what stands before it is the browser's own claim.
+    known = WebHub(
+        tmp_path / "known",
+        password=_PASSWORD,
+        local_only=False,
+        proxy_ips=frozenset({proxy}),
+    )
+    assert results(
+        known,
+        ("nope", "198.51.100.1"),
+        ("nope", "203.0.113.9, 198.51.100.1"),
+        (_PASSWORD, "203.0.113.8, 198.51.100.1"),
+        (_PASSWORD, "198.51.100.2"),
+    ) == [401, 401, 429, 303]
+    # Without an address the proxy itself counts.
+    assert results(known, ("nope", None), ("nope", "unknown"), (_PASSWORD, None)) == [
+        401,
+        401,
+        429,
+    ]
+    # A peer that was not named as the proxy: its header says nothing.
+    unknown = WebHub(tmp_path / "unknown", password=_PASSWORD, local_only=False)
+    assert results(
+        unknown,
+        ("nope", "198.51.100.1"),
+        ("nope", "198.51.100.2"),
+        (_PASSWORD, "198.51.100.3"),
+    ) == [401, 401, 429]
+
+
+def test_an_ipv6_network_is_locked_out_as_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    monkeypatch.setattr(server, "_LOGIN_ATTEMPTS", 2)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def run() -> None:
+        assert await _sign_in(hub, "nope", "2001:db8::1") == 401
+        assert await _sign_in(hub, "nope", "2001:db8::2") == 401
+        assert await _sign_in(hub, _PASSWORD, "2001:db8::3") == 429
+        assert await _sign_in(hub, _PASSWORD, "2001:db8:0:1::1") == 303
+
+    asyncio.run(run())
+
+
+def test_many_ipv6_networks_of_one_line_also_count_together(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    monkeypatch.setattr(server, "_GROUP_ATTEMPTS", 3)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def run() -> None:
+        for n in range(3):
+            assert await _sign_in(hub, "nope", f"2001:db8:0:{n}::1") == 401
+        assert await _sign_in(hub, _PASSWORD, "2001:db8:0:9::1") == 429
+        assert await _sign_in(hub, _PASSWORD, "2001:db8:1::1") == 303
+        # IPv4 addresses have nothing in common.
+        for n in range(3):
+            assert await _sign_in(hub, "nope", f"192.0.2.{n}") == 401
+        assert await _sign_in(hub, _PASSWORD, "192.0.2.9") == 303
+
+    asyncio.run(run())
+
+
+def _behind_proxy(
+    tmp_path: Path,
+) -> tuple[WebHub, Callable[[str, int], Coroutine[Any, Any, int]]]:
+    """An app behind a proxy, and a sign-in there with a password from the browser with that
+    number."""
+    proxy = "192.0.2.1"
+    hub = WebHub(
+        tmp_path / "files",
+        password=_PASSWORD,
+        local_only=False,
+        proxy_ips=frozenset({proxy}),
+    )
+
+    def sign_in(password: str, browser: int) -> Coroutine[Any, Any, int]:
+        forwarded = {"x-forwarded-for": f"198.51.100.{browser}"}
+        return _sign_in(hub, password, proxy, forwarded)
+
+    return hub, sign_in
+
+
+def test_wrong_passwords_through_one_proxy_also_count_together(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    monkeypatch.setattr(server, "_GROUP_ATTEMPTS", 3)
+    hub, sign_in = _behind_proxy(tmp_path)
+
+    async def run() -> None:
+        assert await sign_in("nope", 1) == 401
+        assert await sign_in("nope", 2) == 401
+        # Someone who signs in does not start the count anew.
+        assert await sign_in(_PASSWORD, 3) == 303
+        assert await sign_in("nope", 4) == 401
+        assert await sign_in("nope", 5) == 429
+        assert await sign_in(_PASSWORD, 6) == 429
+        # Forgotten after the lockout time.
+        monkeypatch.setattr(server, "_LOGIN_LOCKOUT", 0.0)
+        assert await sign_in(_PASSWORD, 6) == 303
+
+    asyncio.run(run())
+    assert not hub._failed_logins and not hub._failed_by_group
+    assert not hub._group_places
+
+
+def test_only_some_attempts_through_one_proxy_run_at_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 60.0)
+    monkeypatch.setattr(server, "_GROUP_PARALLEL", 2)
+    hub, sign_in = _behind_proxy(tmp_path)
+
+    async def run() -> None:
+        attempts = [asyncio.create_task(sign_in("nope", n)) for n in range(1, 6)]
+        await asyncio.sleep(0.3)
+        assert len(hub._failed_logins) == 2
+        assert not any(attempt.done() for attempt in attempts)
+        for attempt in attempts:
+            attempt.cancel()
+
+    asyncio.run(run())
+
+
+def test_one_browser_behind_a_proxy_leaves_room_for_others(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 60.0)
+    monkeypatch.setattr(server, "_GROUP_PARALLEL", 2)
+    hub, sign_in = _behind_proxy(tmp_path)
+
+    async def run() -> None:
+        attempts = [asyncio.create_task(sign_in("nope", 1)) for _ in range(4)]
+        async with asyncio.timeout(5):
+            while not hub._failed_logins:
+                await asyncio.sleep(0)
+        assert await asyncio.wait_for(sign_in(_PASSWORD, 2), 5) == 303
+        for attempt in attempts:
+            attempt.cancel()
+
+    asyncio.run(run())
+
+
 def test_wrong_passwords_lock_out_for_a_while(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1173,7 +1466,7 @@ def test_sign_in_from_another_site_is_refused(
     ) as client:
         form = {"password": _PASSWORD}
         other = {"origin": "https://evil.example"}
-        assert client.post("/login", data=form, headers=other).status_code == 401
+        assert client.post("/login", data=form, headers=other).status_code == 403
         own = {"origin": "http://editor.lan"}
         assert client.post("/login", data=form, headers=own).status_code == 303
 

@@ -342,7 +342,7 @@ XKNX_WEB_PASSWORD='choose a password' ./XKNX-Editor-x86_64.AppImage --web=0.0.0.
 | `--web[=[host:]port]` | Serve the browser UI (default `127.0.0.1:8080`; a port given must be free) |
 | `--web-password-file=FILE` | Sign-in password from the first line of `FILE` (or `XKNX_WEB_PASSWORD`) |
 | `--web-trust-proxy` | A proxy in front signs users in; no password |
-| `--web-proxy-ip=IP[,IP...]` | Answer only connections from these addresses (the proxy in front) |
+| `--web-proxy-ip=IP[,IP...]` | Answer only connections from these addresses (the proxy in front). With a password, the proxy has to set or extend `X-Forwarded-For` itself, so that ten wrong passwords lock out one browser and not everyone behind the proxy (a hundred within 5 minutes do) |
 | `--web-files=DIR` | Folder for uploaded, saved and exported files (default: `files` in the app's data folder) |
 | `--web-idle=MINUTES` | Control passes to another browser after this much inactivity (default 10) |
 | `--web-cert=FILE`, `--web-key=FILE` | Serve HTTPS with this certificate and key |

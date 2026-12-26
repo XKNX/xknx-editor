@@ -20,7 +20,11 @@ Options:
   Ingress). Without either it starts with a warning.
 - ``--web-proxy-ip=IP[,IP...]``: answer only connections whose peer is one of these addresses (the
   proxy in front). The Home Assistant add-on sets it to the Ingress address (``172.30.32.2``) so no
-  other add-on on the host can reach the editor directly, bypassing the login.
+  other add-on on the host can reach the editor directly, bypassing the login. Wrong passwords
+  then count for the browser's address the proxy adds last to ``X-Forwarded-For``, and in a larger
+  number for all browsers behind the proxy together. The proxy has to set or extend that header
+  itself, not just pass on the browser's. Without this option the header is not used, and all
+  browsers behind a proxy count as one.
 - ``--web-idle=MINUTES``: after that long without input from the controlling browser, a browser
   that connects gets control (default 10).
 - ``--web-no-browser``: served on this computer only, the default browser opens the page once the
