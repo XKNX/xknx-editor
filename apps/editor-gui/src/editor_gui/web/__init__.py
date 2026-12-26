@@ -70,10 +70,10 @@ _ACTIVE_FPS = 60.0
 # frame; input, a browser connecting and work handed to the main thread draw one at once.
 _UNSEEN_SECONDS = 2.0
 # Idle frames that come out the same for this long (nothing changes on its own: no animation,
-# no progress, no caret) are drawn this often only; input and work handed to the main
-# thread still draw one at once. A server like a Raspberry Pi otherwise draws the same
-# picture several times a second.
-_SETTLE_SECONDS = 2.0
+# no progress, no caret) are drawn this often only; input, work handed to the main thread and
+# the first telegram after a silence still draw one at once. A server like a Raspberry Pi
+# otherwise draws the same picture several times a second.
+SETTLE_SECONDS = 2.0
 _SETTLED_SECONDS = 1.0
 # Drawing one frame moves ImGui's clock on by this many seconds at most. ImGui takes one press or
 # release of a button per frame, so the two presses of a double click are up to four frames apart
@@ -274,13 +274,14 @@ def frame_period(
     the user acts, at ``fps`` (the app's idle rate, or its rate while a task shows its progress)
     while a browser is connected or a task runs faster than ``idle_fps``, and
     ``_UNSEEN_SECONDS`` while nobody sees them. At the idle rate, once the frames came out the same for ``unchanged``
-    seconds of at least ``_SETTLE_SECONDS``, ``_SETTLED_SECONDS``. Input and work for the main
-    thread start a frame earlier."""
+    seconds of at least ``SETTLE_SECONDS``, ``_SETTLED_SECONDS``. Input, work for the main
+    thread and, with a browser connected, the first telegram after a silence start a frame
+    earlier."""
     if active:
         return 1.0 / _ACTIVE_FPS
     if not connected and fps <= idle_fps:
         return _UNSEEN_SECONDS
-    if fps <= idle_fps and unchanged >= _SETTLE_SECONDS:
+    if fps <= idle_fps and unchanged >= SETTLE_SECONDS:
         return max(_SETTLED_SECONDS, 1.0 / fps)
     return 1.0 / fps
 
