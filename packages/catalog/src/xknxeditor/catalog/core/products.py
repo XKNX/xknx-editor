@@ -1,14 +1,17 @@
 """Product-first catalog queries (orderable items with their program/application refs)."""
 
+from __future__ import annotations
+
 import dataclasses
 import datetime
 from collections.abc import Collection
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy import Case, ColumnElement, Select, case, exists, func, select
-from sqlalchemy.orm import InstrumentedAttribute, Session
+from sqlalchemy.orm import InstrumentedAttribute, Session, aliased
 
+from xknxeditor.catalog.core.translated_names import name_in, names_of
 from xknxeditor.catalog.models import (
     Application,
     CatalogSectionProduct,
@@ -17,13 +20,19 @@ from xknxeditor.catalog.models import (
     HardwareProgram,
     HardwareProgramMediumType,
     Manufacturer,
+    TranslatedName,
     UncatalogedProduct,
 )
+
+# The names of a product and of its catalog item in other languages.
+_ProductNames = aliased(TranslatedName)
+_ItemNames = aliased(TranslatedName)
 
 
 @dataclass
 class ProductSummary:
-    """Product refs (product_ref_id + hw2program) with display fields."""
+    """Product refs (product_ref_id + hw2program) with display fields. The queries give the main
+    name as ``name``; :meth:`in_language` gives the product as shown in a language."""
 
     product_ref_id: str
     hardware2program_ref_id: str
@@ -40,6 +49,20 @@ class ProductSummary:
     bus_current: float | None = None
     # Whether the hardware is a power supply (``Hardware/@IsPowerSupply``).
     is_power_supply: bool | None = None
+    # The name the manufacturer lists the product under, whatever language ``name`` is in.
+    main_name: str | None = None
+    # Its names in other languages, by language identifier in lower case ("de-de").
+    translations: dict[str, str] = field(default_factory=dict[str, str], repr=False)
+
+    def translated_name(self, languages: str) -> str | None:
+        """Its name in ``languages`` ("de-DE", or several in order of preference, comma separated),
+        else in another region's; ``None`` when it has none but the main name."""
+        return name_in(self.translations, languages)
+
+    def in_language(self, languages: str) -> ProductSummary:
+        """This product with its name in ``languages``, else its main name."""
+        name = self.translated_name(languages) or self.main_name or self.name
+        return self if name == self.name else dataclasses.replace(self, name=name)
 
 
 @dataclass
@@ -94,12 +117,13 @@ def _list_products(db: Session) -> list[ProductSummary]:
     that came without one (from a project) but with their application program, or need none."""
     item, other = CatalogSectionProduct, UncatalogedProduct
     items = _product_rows(
-        item.product_ref_id, item.hardware_program_id, item.name
+        item.product_ref_id, item.hardware_program_id, item.name, item.id
     ).where(item.product_ref_id.is_not(None))
     uncataloged = _product_rows(
         other.product_ref_id,
         other.hardware_program_id,
         func.coalesce(other.name, Hardware.name),
+        other.product_ref_id,
     ).where(
         # An older editor on the same catalog may have imported the item since.
         ~exists().where(
@@ -114,6 +138,7 @@ def _product_rows(
     product_ref_id: InstrumentedAttribute[str] | InstrumentedAttribute[str | None],
     hardware_program_id: InstrumentedAttribute[str],
     name: ColumnElement[str | None] | InstrumentedAttribute[str | None],
+    item_id: InstrumentedAttribute[str],
 ) -> Select[*tuple[Any, ...]]:
     """What :func:`_summaries` reads, for products of a table with these columns."""
     return (
@@ -132,6 +157,8 @@ def _product_rows(
             _own(HardwareProduct.width_mm, Hardware.width_mm),
             Hardware.bus_current,
             Hardware.is_power_supply,
+            _ProductNames.names,
+            _ItemNames.names,
         )
         .join(HardwareProgram, HardwareProgram.id == hardware_program_id)
         .join(Hardware, Hardware.id == HardwareProgram.hardware_id)
@@ -140,6 +167,8 @@ def _product_rows(
         .join(
             Application, Application.id == HardwareProgram.application_id, isouter=True
         )
+        .join(_ProductNames, _ProductNames.ref_id == product_ref_id, isouter=True)
+        .join(_ItemNames, _ItemNames.ref_id == item_id, isouter=True)
         .distinct()
     )
 
@@ -161,6 +190,8 @@ def _summaries(db: Session, rows: Select[*tuple[Any, ...]]) -> list[ProductSumma
             width_mm=width_mm,
             bus_current=bus_current,
             is_power_supply=is_power_supply,
+            main_name=name,
+            translations=names_of(product_names, item_names),
         )
         for (
             product_ref_id,
@@ -177,6 +208,8 @@ def _summaries(db: Session, rows: Select[*tuple[Any, ...]]) -> list[ProductSumma
             width_mm,
             bus_current,
             is_power_supply,
+            product_names,
+            item_names,
         ) in db.execute(rows)
     ]
 
@@ -269,9 +302,11 @@ def _uncataloged_versions(
                 width_mm=width_mm,
                 bus_current=bus_current,
                 is_power_supply=is_power_supply,
+                main_name=hardware_name,
             )
     products = sorted({product for product, _program in versions})
     own: dict[str, tuple[str | None, bool | None, float | None]] = {}
+    names: dict[str, dict[str, str]] = {}
     for start in range(0, len(products), 500):
         chunk = products[start : start + 500]
         for product_id, order_number, is_rail_mounted, width_mm in db.execute(
@@ -283,12 +318,20 @@ def _uncataloged_versions(
             ).where(HardwareProduct.id.in_(chunk))
         ).all():
             own[product_id] = (order_number, is_rail_mounted, width_mm)
+        for product_id, translated in db.execute(
+            select(TranslatedName.ref_id, TranslatedName.names).where(
+                TranslatedName.ref_id.in_(chunk)
+            )
+        ).all():
+            names[product_id] = translated
     result: list[ProductSummary] = []
     for product_ref_id, program_id in sorted(versions):
         if program_id not in by_program:
             continue
         summary = dataclasses.replace(
-            by_program[program_id], product_ref_id=product_ref_id
+            by_program[program_id],
+            product_ref_id=product_ref_id,
+            translations=names.get(product_ref_id, {}),
         )
         if product_ref_id in own:
             order_number, is_rail_mounted, width_mm = own[product_ref_id]
@@ -333,6 +376,8 @@ def find_products_for_application(
             Hardware.name,
             Application.application_version,
             Application.name,
+            _ProductNames.names,
+            _ItemNames.names,
         )
         .join(
             HardwareProgram,
@@ -346,6 +391,12 @@ def find_products_for_application(
         )
         .join(Manufacturer, Manufacturer.id == Hardware.manufacturer_id)
         .join(Application, Application.id == HardwareProgram.application_id)
+        .join(
+            _ProductNames,
+            _ProductNames.ref_id == CatalogSectionProduct.product_ref_id,
+            isouter=True,
+        )
+        .join(_ItemNames, _ItemNames.ref_id == CatalogSectionProduct.id, isouter=True)
         .where(
             CatalogSectionProduct.product_ref_id.is_not(None),
             Manufacturer.id == manufacturer_id,
@@ -370,6 +421,8 @@ def find_products_for_application(
             hardware_name=hardware_name,
             application_version=version,
             application_name=application_name,
+            main_name=name,
+            translations=names_of(product_names, item_names),
         )
         for (
             product_ref_id,
@@ -382,6 +435,8 @@ def find_products_for_application(
             hardware_name,
             version,
             application_name,
+            product_names,
+            item_names,
         ) in rows
         if product_ref_id is not None
     ]

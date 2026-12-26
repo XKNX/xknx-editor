@@ -25,12 +25,15 @@ def search_words(query: str) -> list[str]:
 
 
 def product_search_text(product: ProductSummary) -> str:
-    """What the words of a search are looked for in for a product of the local catalog: its name,
-    order number, version and manufacturer, written as they are listed ("(AKD-0424)", "V1.2").
+    """What the words of a search are looked for in for a product of the local catalog: its name
+    as shown and its main name, order number, version and manufacturer, written as they are listed
+    ("(AKD-0424)", "V1.2").
     A character no word has stands between them, so none is found across two of them."""
     order, version = product.order_number, product.application_version
+    main = product.main_name if product.main_name != product.name else None
     return squash(
         f"{product.name or product.product_ref_id}\0"
+        f"{main or ''}\0"
         f"{f'({order})' if order else ''}\0"
         f"{'' if version is None else f'V{application_version_text(version)}'}\0"
         f"{product.manufacturer_name or product.manufacturer_id}"
