@@ -3,7 +3,8 @@
 The Active tab lists the running operation and the queue behind it, each with a progress bar, its
 current text and a cancel button. The History tab keeps ended operations until cleared. Every entry
 has a collapsible status line whose details show the error, the connection and the start/end times;
-a failed one can be reported from there.
+a failed one can be reported from there. One that could not start shows them at once: only the panel
+tells why.
 """
 
 from __future__ import annotations
@@ -75,6 +76,8 @@ class ProgramQueuePanel:
         self._select: bool | None = (
             None  # tab to bring to the front: True Active, False History
         )
+        # Scroll the History tab to its newest entry.
+        self._show_newest = False
         self._was_active = False
         # How high each entry was when last drawn, for the ones scrolled out of view: in the
         # Active tab (True), where it has a cancel button, and in the History tab.
@@ -85,7 +88,8 @@ class ProgramQueuePanel:
         self._heights_font_size = 0.0
 
     def select_active(self) -> None:
-        """Bring the Active tab to the front on the next frame."""
+        """Bring the Active tab to the front on the next frame, or the History tab when nothing
+        runs or waits by then: an operation that could not start has ended already."""
         self._select = True
 
     def render(self) -> None:
@@ -94,6 +98,9 @@ class ProgramQueuePanel:
         if active != self._was_active:
             self._was_active = active
             self._select = active
+        if self._select and not active:
+            self._select = False
+            self._show_newest = True
         if not begin_tab_bar("##operations_tabs"):
             return
         select, self._select = self._select, None
@@ -144,6 +151,9 @@ class ProgramQueuePanel:
             imgui.text_disabled(S.OPERATIONS_NONE)
             return
         if imgui.begin_child("##history_list"):
+            if self._show_newest:
+                self._show_newest = False
+                imgui.set_scroll_y(0.0)
             self._render_items(items, active=False)
         imgui.end_child()
 
@@ -179,7 +189,7 @@ class ProgramQueuePanel:
             imgui.dummy(imgui.ImVec2(0.0, 0.0))
 
     def _render_item(self, item: QueueItem, *, active: bool) -> None:
-        imgui.push_id(str(id(item)))
+        imgui.push_id(str(item.operation_id))
         right = imgui.get_cursor_pos_x() + imgui.get_content_region_avail().x
         marked = item.state is OperationState.FAILED or _in_doubt(item)
         if marked:
@@ -209,6 +219,8 @@ class ProgramQueuePanel:
         if marked:
             imgui.push_style_color(imgui.Col_.text, _message_color(item))
         state = state_text(item, connecting)
+        if item.not_started and not item.background:
+            imgui.set_next_item_open(True, imgui.Cond_.once)
         # A bus operation is named in the line above already. The tree's row (its narrow arrow
         # margin); the details start where its text does.
         is_open = tree_node(
