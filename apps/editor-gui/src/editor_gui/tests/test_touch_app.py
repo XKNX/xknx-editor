@@ -194,7 +194,7 @@ def _drag_and_lose_the_connection(phone: Phone) -> Steps:
         assert imgui.get_io().mouse_down[0]
 
     yield from _open_project(phone)
-    yield from phone.tap("house##sp1")
+    yield from phone.tap("house###sp1")
     yield from phone.tap("Without Space (2)")
     yield from drag_to_the_room("1.1.1  Hall##spdev1")
     phone.lose_connection()
@@ -236,7 +236,7 @@ def _find_a_room_in_the_palette(phone: Phone) -> Steps:
     yield from phone.wait("tab:buildings")
     (building,) = phone.project.get_space_tree()
     room = building.children[0]
-    yield from phone.wait(f"Room##sp{room.id}")
+    yield from phone.wait(f"Room###sp{room.id}")
     assert phone.project.selected_space_id == room.id
 
 

@@ -67,10 +67,12 @@ from editor_gui.widgets.project_session import (
     one_session,
 )
 from editor_gui.widgets.tree import (
+    ForcedOpen,
     begin_tree_area,
     context_menu,
     keyboard_moved_here,
     leaf_rows,
+    node_label,
     row_chosen,
     row_out_of_view,
     tree_node,
@@ -361,6 +363,7 @@ class TopologyPanel:
         self._marked: tuple[int, ...] = ()
         # The devices "Delete" asks about, whose branches are opened to show them.
         self._reveal: frozenset[int] = frozenset()
+        self._forced_open = ForcedOpen()
         # The devices drawn wherever they are, found each frame: those and the dragged ones.
         self._always_drawn: set[int] = set()
         # Per frame: the line of each device placed on one ("1.5"), and the devices with an
@@ -549,11 +552,15 @@ class TopologyPanel:
                         ),
                         on_delete=lambda a=area, m=main: self._delete_area(a, m),
                     )
-            if words or any(self._reveals(row) for row in lines):
-                imgui.set_next_item_open(True, imgui.Cond_.always)
+            label = node_label(self._format_area_label(area, main), f"area_{area.id}")
+            self._forced_open.next_node(
+                label,
+                found=bool(words),
+                revealed=any(self._reveals(row) for row in lines),
+                default=True,
+            )
             # The context menu belongs to the node whether it is open or closed.
-            label = self._format_area_label(area, main)
-            area_open = tree_node(f"{label}##area_{area.id}", area_flags)
+            area_open = tree_node(label, area_flags)
             if row_chosen():
                 self._select_element(kind, area.id)
             self._render_area_context_menu(area, [row.line for row in lines], main)
@@ -576,11 +583,16 @@ class TopologyPanel:
                 imgui.TreeNodeFlags_.default_open
                 | imgui.TreeNodeFlags_.span_avail_width
             )
-            if words or any(device.node_id in self._reveal for device in unassigned):
-                imgui.set_next_item_open(True, imgui.Cond_.always)
-            if tree_node(
-                S.DEVICE_UNASSIGNED.format(count=len(unassigned)), unassigned_flags
-            ):
+            label = node_label(
+                S.DEVICE_UNASSIGNED.format(count=len(unassigned)), "unassigned"
+            )
+            self._forced_open.next_node(
+                label,
+                found=bool(words),
+                revealed=any(device.node_id in self._reveal for device in unassigned),
+                default=True,
+            )
+            if tree_node(label, unassigned_flags):
                 with leaf_rows(nodes=True):
                     for device in unassigned:
                         self._render_device_node(device, _leaf, ordered_ids, "")
@@ -612,10 +624,15 @@ class TopologyPanel:
                 lambda c: self._line_copy_target(area, line, c),
                 on_delete=lambda: self._delete_line(area, line),
             )
-        if self._filter_text.strip() or self._reveals(row):
-            imgui.set_next_item_open(True, imgui.Cond_.always)
         label = self._format_line_label(area, line)
-        opened = tree_node(f"{label}##line_{line.id}", flags)
+        node = node_label(label, f"line_{line.id}")
+        self._forced_open.next_node(
+            node,
+            found=bool(self._filter_text.strip()),
+            revealed=self._reveals(row),
+            default=True,
+        )
+        opened = tree_node(node, flags)
         if row_chosen():
             self._select_element("line", line.id)
         self._render_line_context_menu(area, line, path)
@@ -675,12 +692,15 @@ class TopologyPanel:
                 ),
                 on_delete=lambda: self._delete_segment(area, line, segment),
             )
-        if self._filter_text.strip() or any(
-            device.node_id in self._reveal for device in devices
-        ):
-            imgui.set_next_item_open(True, imgui.Cond_.always)
         label = self._format_segment_label(area, line, segment)
-        opened = tree_node(f"{label}##segment_{segment.id}", flags)
+        node = node_label(label, f"segment_{segment.id}")
+        self._forced_open.next_node(
+            node,
+            found=bool(self._filter_text.strip()),
+            revealed=any(device.node_id in self._reveal for device in devices),
+            default=True,
+        )
+        opened = tree_node(node, flags)
         if row_chosen():
             self._select_element("segment", segment.id)
         if context_menu(f"##segment_ctx_{segment.id}"):

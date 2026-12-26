@@ -80,7 +80,7 @@ def test_group_addresses_and_middle_groups_move(
     main_1, main_2 = tree[0], tree[1]
     middle_1, middle_2 = main_1.children[0], main_2.children[0]
     for node in (main_1, middle_1, main_2, middle_2):
-        clicks.open.add(f"{node.address}  {node.name or f'[{node.id}]'}##gr{node.id}")
+        clicks.open.add(f"{node.address}  {node.name or f'[{node.id}]'}###gr{node.id}")
     _frames(panel)
     shown: list[tuple[str, bool]] = []
     limits: list[float] = []
@@ -163,7 +163,7 @@ def test_a_device_moves_to_another_line_or_segment(
         get_unloaded_devices=lambda: [device],
         get_device_segments=lambda: {7: 10},
     )
-    clicks.open.add("1.0 Hauptlinie##area_1")
+    clicks.open.add("1.0 Hauptlinie###area_1")
     _frames(panel)
     clicks.context = "##dev_ctx_7"
     clicks.menus.add(S.SPACES_MOVE_TO)
@@ -199,9 +199,9 @@ def test_a_device_moves_to_another_room_or_trade(
     clicks = Clicks(monkeypatch, spaces)
     clicks.open.update(
         {
-            f"{building.name}##sp{building.id}",
-            f"Ground##sp{floor}",
-            f"Kitchen##sp{kitchen}",
+            f"{building.name}###sp{building.id}",
+            f"Ground###sp{floor}",
+            f"Kitchen###sp{kitchen}",
         }
     )
     _frames(panel)
@@ -223,7 +223,7 @@ def test_a_device_moves_to_another_room_or_trade(
     heat = project.create_trade(None, "Heating")
     assert light is not None and heat is not None
     project.add_trade_device(light, device)
-    clicks.open.add(f"Lighting##trade{light}")
+    clicks.open.add(f"Lighting###trade{light}")
     _frames(panel)
     clicks.context = f"##spdev_ctx_t{light}{device}"
     clicks.menus.add(S.SPACES_MOVE_TO)

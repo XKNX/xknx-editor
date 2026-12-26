@@ -448,7 +448,7 @@ def test_segments_are_added_and_deleted_from_the_tree(
         get_device_segments=dict,
         notify=notes.append,
     )
-    clicks.open.add("1.0 Hauptlinie##area_1")
+    clicks.open.add("1.0 Hauptlinie###area_1")
 
     def frames() -> None:
         for _frame in range(2):

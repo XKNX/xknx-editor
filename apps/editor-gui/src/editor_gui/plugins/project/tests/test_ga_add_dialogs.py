@@ -110,7 +110,7 @@ def test_main_groups_middle_groups_and_addresses_are_added(
     (middle,) = main.children
     assert (middle.address, middle.name) == ("5/0", "Lights")
     # Group addresses in it, from the address 10 within the group on.
-    clicks.open.add(f"5  {M.GA_DEFAULT_MAIN_GROUP}##gr{main.id}")
+    clicks.open.add(f"5  {M.GA_DEFAULT_MAIN_GROUP}###gr{main.id}")
     _frames(panel)
     clicks.context = f"##gr_ctx_{middle.id}"
     clicks.items.add(S.GA_ADD_GROUP_ADDRESSES)

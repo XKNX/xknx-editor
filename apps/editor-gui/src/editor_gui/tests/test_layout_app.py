@@ -197,7 +197,7 @@ def _all_are_shown(phone: Phone) -> Steps:
 def _show_a_building(phone: Phone) -> Steps:
     yield from _open_project(phone)
     yield from phone.click("tab:buildings")
-    yield from phone.click("house##sp1")
+    yield from phone.click("house###sp1")
     yield 10
     assert _tabs()["device"].label == "Building###device"
     assert "manufacturer" in _hidden()

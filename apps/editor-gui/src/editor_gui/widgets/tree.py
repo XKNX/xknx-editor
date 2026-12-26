@@ -64,6 +64,45 @@ def tree_node(label: str, flags: int = 0) -> bool:
         imgui.pop_style_var(2)
 
 
+def node_label(text: str, ident: str) -> str:
+    """The label of a :func:`tree_node` that shows ``text`` and is remembered as open or closed by
+    ``ident`` alone, so that it stays so when its name or count changes. ``ident`` is not used
+    twice among the nodes of one parent."""
+    # imgui starts the id anew at every "###": a "#" just before would become part of it.
+    return f"{text}{' ' if text.endswith('#') else ''}###{ident}"
+
+
+class ForcedOpen:
+    """Opens nodes of a tree without the user: those a filter finds are open while it finds them,
+    and as before once it is cleared; those revealed stay open."""
+
+    def __init__(self) -> None:
+        # The nodes the filter opened, by their imgui id: whether they were open before.
+        self._before: dict[int, bool] = {}
+
+    def next_node(
+        self, label: str, *, found: bool, revealed: bool = False, default: bool = False
+    ) -> None:
+        """Call just before the :func:`tree_node` with ``label``: ``found`` while a filter shows
+        it, ``revealed`` in the frame it is opened to show something in it, ``default`` when it
+        is open until the user closes it."""
+        if not (found or revealed or self._before):
+            return
+        ident = imgui.get_id(label)
+        if found:
+            if revealed:
+                self._before[ident] = True
+            elif ident not in self._before:
+                self._before[ident] = imgui.get_state_storage().get_bool(ident, default)
+            opened = True
+        else:
+            before = self._before.pop(ident, None)
+            if before is None and not revealed:
+                return
+            opened = revealed or bool(before)
+        imgui.set_next_item_open(opened, imgui.Cond_.always)
+
+
 def note_row(label: str, flags: int = 0) -> None:
     """A grey :func:`tree_node` row nothing happens on (no highlight, no click): a note in place
     of a row, e.g. while its product downloads, its text where the row's label would be."""

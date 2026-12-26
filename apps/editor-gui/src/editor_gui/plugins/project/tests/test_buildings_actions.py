@@ -244,7 +244,7 @@ def test_devices_go_into_spaces_and_out_again(
     _frames(panel)
     assert _names(project)[0] == ("p", [("Kitchen", [], ["D5"])], [])
     # A device in the "Without Space" section goes into one by its "Move to" (no button).
-    clicks.open.add(f"{S.SPACES_UNASSIGNED_TITLE} (1)##unassigned")
+    clicks.open.add(f"{S.SPACES_UNASSIGNED_TITLE} (1)###unassigned")
     _frames(panel)
     _choose(
         clicks,
@@ -317,7 +317,7 @@ def test_trades_are_added_moved_and_deleted(
     clicks.button = S.BTN_OK
     _frames(panel)
     (light,) = project.get_trade_tree()
-    clicks.open.add(f"Lighting##trade{light.id}")
+    clicks.open.add(f"Lighting###trade{light.id}")
     _choose(
         clicks, panel, f"##tradectx{light.id}", S.SPACES_ADD_MENU, S.TRADES_ADD_TRADES
     )
@@ -350,7 +350,7 @@ def test_devices_go_into_trades_and_out_again(
     trade = project.create_trade(None, "Lighting")
     assert trade is not None
     panel = _panel(project, [])
-    clicks.open.add(f"Lighting##trade{trade}")
+    clicks.open.add(f"Lighting###trade{trade}")
     _frames(panel)
     _choose(
         clicks,
@@ -458,7 +458,7 @@ def test_move_to_grays_out_where_it_is_and_hides_without_another_place(
     inner = project.create_trade(light, "Inside")
     assert inner is not None
     shown.clear()
-    clicks2.open.add(f"Lighting##trade{light}")
+    clicks2.open.add(f"Lighting###trade{light}")
     _frames(panel)
     clicks2.context = f"##tradectx{inner}"
     clicks2.menus.add(S.SPACES_MOVE_TO)

@@ -55,6 +55,7 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.text_util import fit_text
 from editor_gui.widgets.tree import (
     VisibleRows,
+    node_label,
     row_height,
     scroll_while_dragging,
     tree_node,
@@ -1934,7 +1935,9 @@ class GroupObjectsTable:
         """One group-range folder in the link picker, with its folders and group addresses."""
         # Ids of their own while searching, when every group is open: the groups are open or
         # closed as before once the search is cleared.
-        label = f"{group.label}##{'grfound' if searching else 'grpick'}{group.id}"
+        label = node_label(
+            group.label, f"{'grfound' if searching else 'grpick'}{group.id}"
+        )
         opened = drawn = False
         for _ in self._picker_view.rows(1, row_height(), 0.0):
             if searching:

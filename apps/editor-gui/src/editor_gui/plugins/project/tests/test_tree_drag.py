@@ -163,7 +163,7 @@ def test_group_addresses_and_middle_groups_are_dropped_on_groups(
     main_1, main_2 = tree[0], tree[1]
     middle_1, middle_2 = main_1.children[0], main_2.children[0]
     for node in (main_1, middle_1, main_2, middle_2):
-        clicks.open.add(f"{node.address}  {node.name or f'[{node.id}]'}##gr{node.id}")
+        clicks.open.add(f"{node.address}  {node.name or f'[{node.id}]'}###gr{node.id}")
     _frames(panel, 2)
     # Not into its own group, nor into a main group (the three-level style).
     for row in (f"##gr{middle_1.id}", f"##gr{main_2.id}"):
@@ -313,7 +313,7 @@ def test_a_group_address_is_dragged_with_the_mouse(
     clicks = Clicks(monkeypatch, group_addresses)
     tree = project.get_group_range_tree()
     for node in (*tree, *(m for main in tree for m in main.children)):
-        clicks.open.add(f"{node.address}  {node.name or f'[{node.id}]'}##gr{node.id}")
+        clicks.open.add(f"{node.address}  {node.name or f'[{node.id}]'}###gr{node.id}")
     middle_2 = tree[1].children[0]
     # Where the frame drew the group address and the middle group 2/1.
     rows: dict[str, imgui.ImVec2] = {}
