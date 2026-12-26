@@ -90,6 +90,7 @@ def _row(
         read_on_init_flag_override=None,
         priority="High",
         datapoint_type_override="DPST-1-1",
+        description_override="Hall",
         text_override="kept text",
         **fields,
     )

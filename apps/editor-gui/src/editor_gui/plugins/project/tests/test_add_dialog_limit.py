@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
     AddChoice,
@@ -32,7 +33,7 @@ def context() -> Iterator[None]:
 
 
 def test_no_room_tells_why() -> None:
-    assert no_room(0) == no_room(-1) == S.ADD_LIMIT_REACHED
+    assert no_room(0) == no_room(-1) == M.ADD_LIMIT_REACHED
     assert no_room(1) == ""
 
 
@@ -62,7 +63,7 @@ def test_items_without_room_are_grayed_out_and_do_nothing(
     imgui.end()
     imgui.end_frame()
     assert enabled == {"Add Lines": True, "Add Areas": False}
-    assert tips == [S.ADD_LIMIT_REACHED, S.SPACES_FN_NO_GROUP]
+    assert tips == [M.ADD_LIMIT_REACHED, S.SPACES_FN_NO_GROUP]
 
 
 def test_no_room_opens_no_dialog() -> None:
@@ -79,7 +80,7 @@ def test_the_counts_stay_within_the_limit() -> None:
     rows.append(AddRow(count=5))
     dialog._clip(1)  # pyright: ignore[reportPrivateUsage]
     assert [row.count for row in rows] == [2, 1]
-    assert dialog._error == S.ADD_LIMIT_REACHED  # pyright: ignore[reportPrivateUsage]
+    assert dialog._error == M.ADD_LIMIT_REACHED  # pyright: ignore[reportPrivateUsage]
 
 
 def test_one_row_has_the_defaults() -> None:

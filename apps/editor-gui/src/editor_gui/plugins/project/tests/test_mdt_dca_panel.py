@@ -7,6 +7,7 @@ from unittest.mock import Mock
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import mdt_dca
 from packages.vendor.tests.test_mdt_symbol_resources import symbol_archive
@@ -59,14 +60,14 @@ def test_library_preserves_overrides_and_import_rejects_conflict(
     path = tmp_path / "resources.zip"
     path.write_bytes(symbol_archive(application=project.devices[0].app.id))
     choose_file(monkeypatch, path)
-    assert S.MDT_LIBRARY_MISSING in frame(S.MDT_ADD_DEFAULT_LIBRARY)
+    assert S.MDT_LIBRARY_MISSING in frame(M.MDT_ADD_DEFAULT_LIBRARY)
     assert S.MDT_LIBRARY_MISSING not in frame()
     white = encode_symbol(b"\xff" * 4096)
     black = encode_symbol(bytes(4096))
     assert project.mdt_symbol_payload(node) == {0: white}
     frame(S.MDT_RESTORE_SYMBOL)
     assert project.mdt_symbol_payload(node) == {0: black}
-    frame(S.MDT_LOAD_DEFAULTS)
+    frame(M.MDT_LOAD_DEFAULTS)
     assert not project.mdt_symbols(node)["symbols"]
 
     library = tmp_path / "symbols.zip"
@@ -75,7 +76,7 @@ def test_library_preserves_overrides_and_import_rejects_conflict(
     frame(S.MDT_EXPORT_LIBRARY)
     frame()
     choose_file(monkeypatch, library)
-    frame(S.MDT_IMPORT_LIBRARY)
+    frame(M.MDT_IMPORT_LIBRARY)
     project.set_mdt_symbol(node, 2, "ff" * 4096)
     assert S.MDT_IMPORT_STALE in frame()
     assert project.mdt_symbol_payload(node) == {2: white}
@@ -87,7 +88,7 @@ def test_library_preserves_overrides_and_import_rejects_conflict(
             (True, True) if label == S.MDT_INVERT_LIBRARY else (False, value)
         ),
     )
-    frame(S.MDT_IMPORT_LIBRARY)
+    frame(M.MDT_IMPORT_LIBRARY)
     assert S.MDT_IMPORT_STALE not in frame()
     assert project.mdt_symbol_payload(node) == {
         i: black if i % 2 else white for i in range(20)
@@ -143,7 +144,7 @@ def test_transfer_and_comparison_after_edit(project, frame, monkeypatch, synchro
     monkeypatch.setattr(mdt_dca, "wrapped_checkbox", lambda *_: (True, False))
     monkeypatch.setattr(mdt_dca, "dialog_buttons", lambda *_: 0)
     frame(
-        S.MDT_SYNCHRONIZE_SYMBOLS if synchronize else S.MDT_PROGRAM_SYMBOLS,
+        M.MDT_SYNCHRONIZE_SYMBOLS if synchronize else M.MDT_PROGRAM_SYMBOLS,
         window=panel,
     )
     queue.assert_called_once_with(
@@ -183,7 +184,7 @@ def test_layout_edits_only_selected_page_on_save(project, frame, monkeypatch):
         mdt_dca,
         "combo",
         lambda label, index, choices: (
-            (True, 1) if label == S.PANEL_FUNCTION else (False, index)
+            (True, 1) if label == M.PANEL_FUNCTION else (False, index)
         ),
     )
     monkeypatch.setattr(imgui, "input_text", lambda *_: (True, "Hall"))

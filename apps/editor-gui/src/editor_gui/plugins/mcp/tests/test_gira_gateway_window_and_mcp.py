@@ -15,6 +15,7 @@ from editor_gui.gira_gateway import configuration, edit_configuration
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tools import gira_dali as tools
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.gira_gateway_ui_helpers import render
@@ -63,7 +64,7 @@ async def test_the_window_waits_for_a_scan_after_a_search_over_mcp(
         monkeypatch.setattr(gateway_ui.GiraGateway, name, AsyncMock(return_value=scan))
 
     async def scan_bus() -> None:
-        button = S.SIEMENS_DALI_SCAN_BUS.removesuffix("…")
+        button = M.SIEMENS_DALI_SCAN_BUS.removesuffix("…")
         render(panel, device, monkeypatch, button)
         _, execute, _, ended, _ = run.call_args.args
         await execute(Mock())
@@ -73,7 +74,7 @@ async def test_the_window_waits_for_a_scan_after_a_search_over_mcp(
 
     found = f"{S.GIRA_DALI_BUS_PROJECT_ID}: {scan.project_id.hex()}"
     await scan_bus()
-    assert found in window and S.DALI_SCAN_OUTDATED not in window
+    assert found in window and M.DALI_SCAN_OUTDATED not in window
 
     operations: list[Any] = []
 
@@ -89,7 +90,7 @@ async def test_the_window_waits_for_a_scan_after_a_search_over_mcp(
     before = configuration(device)
     window.clear()
     render(panel, device, monkeypatch, S.GIRA_DALI_SYNC_TO_PROJECT)
-    assert S.DALI_SCAN_OUTDATED in window and found not in window
+    assert M.DALI_SCAN_OUTDATED in window and found not in window
     assert configuration(device) == before
     # A question that was open programs nothing by the old numbers either.
     panel._state(device).pending = "program_groups"
@@ -98,7 +99,7 @@ async def test_the_window_waits_for_a_scan_after_a_search_over_mcp(
     run.assert_not_called()
     assert not panel._state(device).pending
     await scan_bus()
-    assert found in window and S.DALI_SCAN_OUTDATED not in window
+    assert found in window and M.DALI_SCAN_OUTDATED not in window
     # The same after a search in the window that did not finish.
     monkeypatch.setattr(
         gateway_ui.GiraGateway, "search", AsyncMock(side_effect=OSError("no answer"))
@@ -110,7 +111,7 @@ async def test_the_window_waits_for_a_scan_after_a_search_over_mcp(
     ended()
     window.clear()
     render(panel, device, monkeypatch)
-    assert S.DALI_SCAN_OUTDATED in window and found not in window
+    assert M.DALI_SCAN_OUTDATED in window and found not in window
 
 
 async def test_groups_queued_behind_a_search_are_refused(

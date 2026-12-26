@@ -1301,6 +1301,9 @@ msgstr "Namen von Kanälen ({count})"
 msgid "Updating the application program failed"
 msgstr "Aktualisieren des Applikationsprogramms fehlgeschlagen"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Die Aktualisierung hat das unten Aufgeführte entfernt. Rückgängig stellt es wieder her."
+
 msgid "Copying…"
 msgstr "Wird kopiert…"
 
@@ -6567,6 +6570,9 @@ msgstr "Gruppe für neue Adressen"
 
 msgid "Name of the State Address"
 msgstr "Name der Statusadresse"
+
+msgid "Group for the New State Address"
+msgstr "Gruppe für die neue Statusadresse"
 
 msgid "Filter group objects…"
 msgstr "Kommunikationsobjekte filtern…"

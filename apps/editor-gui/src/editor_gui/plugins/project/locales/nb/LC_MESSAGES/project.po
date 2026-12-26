@@ -1039,6 +1039,9 @@ msgstr "Kanalnavn ({count})"
 msgid "Updating the application program failed"
 msgstr "Oppdatering av applikasjonsprogrammet mislyktes"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Oppdateringen fjernet det som er oppført nedenfor. Angre gjenoppretter det."
+
 msgid "Copied"
 msgstr "Kopiert"
 
@@ -6436,6 +6439,9 @@ msgstr "Gruppe for nye adresser"
 
 msgid "Name of the State Address"
 msgstr "Navn på tilstandsadressen"
+
+msgid "Group for the New State Address"
+msgstr "Gruppe for den nye tilstandsadressen"
 
 msgid "Filter group objects…"
 msgstr "Filtrer gruppeobjekter…"

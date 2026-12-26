@@ -22,10 +22,10 @@ from editor_gui.plugins.mcp.tests.test_server import (
     _build_ctx,
     _build_project_plugin,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.param_edits import _REMOVED_LINKS_SHOWN
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ParamMode, ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_device_reuse import _APP_ID, _fixture
 from editor_gui.web import frames
 from editor_gui.web.server import WebHub
@@ -306,6 +306,97 @@ def test_one_undo_also_takes_back_an_input_accepted_afterwards(
     assert editor.device().get_param_value(_DEBOUNCE) == "20"
     _check_one_notice(editor, before)
     assert editor.device().get_param_value(_DEBOUNCE) == debounce
+
+
+def _paste(
+    editor: _Editor, targets: list[int], *, links: bool, objects: bool = True
+) -> None:
+    """Paste the configuration of the first device to the devices with these indexes."""
+    clip = editor.project.copy_device_config(editor.nodes[0])
+    editor.plugin._device_config_clipboard = clip
+    nodes = [editor.nodes[index] for index in targets]
+    editor.plugin._paste_config_into(nodes, True, links, objects)
+
+
+@pytest.mark.parametrize("targets", [[1], [1, 2]])
+def test_pasting_parameters_names_the_links_it_removed(
+    editor: _Editor, targets: list[int]
+) -> None:
+    editor.project.clone_device(editor.nodes[1])
+    editor.edit(_FUNCTION, "2")
+    for index in targets:
+        editor.link_all(index)
+    before = editor.lines()
+    _paste(editor, targets, links=False)
+    removed = _check_one_notice(editor, before)
+    assert sorted(node for node, _object, _group in removed) == [
+        editor.nodes[index] for index in targets
+    ]
+
+
+def test_pasting_shortens_a_long_list(editor: _Editor) -> None:
+    editor.project.clone_device(editor.nodes[1])
+    editor.edit(_COMBINE, "1")
+    editor.link_all(1)
+    editor.link_all(2)
+    before = editor.lines()
+    _paste(editor, [1, 2], links=False)
+    assert len(_check_one_notice(editor, before)) > _REMOVED_LINKS_SHOWN
+
+
+def test_pasted_links_replace_the_others_without_a_notice(editor: _Editor) -> None:
+    """Only the link of the group object the parameters hide is named."""
+    editor.edit(_FUNCTION, "2")
+    editor.link_all(0)
+    editor.link_all(1)
+    before = editor.lines()
+    shown = {obj.id for obj in editor.device().get_visible_com_objects()}
+    gone = [
+        line
+        for (node, obj, _group), line in before.items()
+        if node == editor.nodes[1] and obj not in shown
+    ]
+    assert len(gone) == 1
+    _paste(editor, [1], links=True)
+    assert len(before.keys() - editor.links()) > 1
+    (notice,) = editor.warned
+    assert notice.split("\n") == [S.PARAMETER_REMOVED_LINKS(1).format(count=1), *gone]
+
+
+@pytest.mark.parametrize("links", [False, True])
+def test_no_notice_when_pasting_removes_no_link(editor: _Editor, links: bool) -> None:
+    editor.link_all(0)
+    editor.link_all(1)
+    editor.edit(_DEBOUNCE, "20")
+    _paste(editor, [1], links=links)
+    assert editor.device(1).get_param_value(_DEBOUNCE) == "20"
+    assert editor.warned == []
+
+
+async def test_an_mcp_paste_names_the_links_per_device(editor: _Editor) -> None:
+    editor.project.clone_device(editor.nodes[1])
+    editor.edit(_FUNCTION, "2")
+    editor.link_all(1)
+    before = editor.lines()
+    async with Client(build_server(editor.ctx)) as client:
+        result = (
+            await client.call_tool(
+                "project_copy_device_configuration",
+                {
+                    "source_node_id": editor.nodes[0],
+                    "target_node_ids": editor.nodes[1:],
+                    "include_links": False,
+                },
+            )
+        ).data
+    (gone,) = before.keys() - editor.links()
+    linked, unlinked = result["items"]
+    assert [
+        f"{link['group_object']}: {link['group_address']}"
+        for link in linked["removed_links"]
+    ] == [before[gone]]
+    assert unlinked["removed_links"] == []
+    assert editor.warned == []
 
 
 def test_a_notice_without_the_warning_toast(editor: _Editor) -> None:

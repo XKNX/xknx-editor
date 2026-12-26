@@ -17,6 +17,7 @@ from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.service import ConnectionState
 from editor_gui.plugins.connection.tests.led_bus import LedBus, no_pauses
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.programming_led import (
@@ -261,5 +262,5 @@ def test_the_button_switches_and_the_view_says_so(
         editor.connection.programming_led.give_up()
         frame(device, S.BTN_PROGRAMMING_MODE)
         assert texts == [
-            S.PROGRAMMING_LED_UNCONFIRMED.format(device=f"{_FIRST} {device.name}")
+            M.PROGRAMMING_LED_UNCONFIRMED.format(device=f"{_FIRST} {device.name}")
         ]

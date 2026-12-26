@@ -29,6 +29,7 @@ from editor_gui.plugins.project.ga_name_template import (
     render_name_template,
 )
 from editor_gui.plugins.project.medium_text import medium_error_text
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.object_linking import sending_first
 from editor_gui.plugins.project.operation_text import scope_label
 from editor_gui.plugins.project.param_edits import ParamEdits
@@ -49,6 +50,7 @@ from editor_gui.plugins.project.project_file_diff import start_project_diff
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
+    RemovedLink,
     SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
@@ -103,6 +105,7 @@ from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioni
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
+from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
 from editor_gui.widgets.group_objects_widgets import CheckedEdits
@@ -136,6 +139,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.configure import ProgramRequest
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
+    from editor_gui.plugins.project.ui.griesser import GriesserPanel
     from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
     from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
     from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
@@ -201,6 +205,7 @@ class ProjectPlugin(ParamEdits):
             on_report=self._report_problem,
         )
         self._problem_report_dialog = ProblemReportDialog(self._open_bug_report)
+        self._update_loss_dialog = UpdateLossDialog()
 
         self._memory_preview = MemoryPreviewWindow(
             get_devices=lambda: api.project.devices,
@@ -382,6 +387,7 @@ class ProjectPlugin(ParamEdits):
             render_siemens_dali=self._render_siemens_dali_tab,
             render_abb_ibus=self._render_abb_ibus_tab,
             render_carel=self._render_carel_tab,
+            render_griesser=self._render_griesser_tab,
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
@@ -703,19 +709,19 @@ class ProjectPlugin(ParamEdits):
         self._panels = [
             PanelDefinition(
                 name="topology",
-                label=S.PANEL_TOPOLOGY,
+                label=M.PANEL_TOPOLOGY,
                 dock="LeftSpace",
                 render=self._topology_panel.render,
             ),
             PanelDefinition(
                 name="buildings",
-                label=S.PANEL_BUILDINGS,
+                label=M.PANEL_BUILDINGS,
                 dock="LeftSpace",
                 render=self._spaces_panel.render,
             ),
             PanelDefinition(
                 name="group_addresses",
-                label=S.PANEL_GROUP_ADDRESSES,
+                label=M.PANEL_GROUP_ADDRESSES,
                 dock="LeftSpace",
                 render=self._group_addresses_panel.render,
             ),
@@ -727,7 +733,7 @@ class ProjectPlugin(ParamEdits):
             ),
             PanelDefinition(
                 name="device",
-                label=S.PANEL_DEVICE,
+                label=M.PANEL_DEVICE,
                 dock="DeviceSpace",
                 render=self._render_device,
             ),
@@ -930,13 +936,14 @@ class ProjectPlugin(ParamEdits):
         include_objects: bool,
     ) -> None:
         """Paste the copied configuration to the devices ``node_ids``, as one undo step; one that
-        refuses it is told and the others get it."""
+        refuses it is told and the others get it. One notice names the links they lost."""
         clip = self._device_config_clipboard
         if clip is None:
             return
         refused: list[str] = []
         lost: list[tuple[str, str]] = []
-        with self._api.project.one_undo_step(S.HISTORY_EV_PASTED_CONFIG):
+        removed: list[RemovedLink] = []
+        with self._api.project.one_undo_step(M.HISTORY_EV_PASTED_CONFIG):
             for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
                 target = device_label(device) if device is not None else ""
@@ -950,6 +957,7 @@ class ProjectPlugin(ParamEdits):
                         include_objects=include_objects,
                         refused=refused,
                         on_lost=lambda _source, what, told=missing: told.append(what),
+                        removed=removed,
                     )
                     if ok:
                         # Of several targets each gets something else.
@@ -960,12 +968,13 @@ class ProjectPlugin(ParamEdits):
         if refused:
             # The same object of several targets once.
             names = [
-                S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)
+                M.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)
                 for label in dict.fromkeys(refused)
             ]
             self._api.tell_refused("\n".join([S.TOOLS_REPLACE_LOST, *names]))
         if lost:
             self._report(not_copied_text(lost))
+        self._tell_removed_links(removed)
 
     def _on_duplicate_config(
         self,
@@ -1207,7 +1216,7 @@ class ProjectPlugin(ParamEdits):
 
     def _group_address_in_use(self, error: GroupAddressInUseError) -> str:
         """Tell the user which group address has the address, and return that text."""
-        reason = S.TOPOLOGY_ADDRESS_IN_USE.format(
+        reason = M.TOPOLOGY_ADDRESS_IN_USE.format(
             address=f"{error.address} {error.name}".strip()
         )
         self._api.tell_refused(reason)
@@ -1241,7 +1250,7 @@ class ProjectPlugin(ParamEdits):
                     (name.strip() or com_object.name)[:MAX_NAME],
                 )
                 if ga_id is None:
-                    raise NotLinked(S.GA_RENUMBER_FAILED)
+                    raise NotLinked(M.GA_RENUMBER_FAILED)
                 dpt = self._dpt_token(com_object.dpt)
                 if dpt is not None:
                     project.set_group_address_dpt(ga_id, dpt)
@@ -1316,12 +1325,16 @@ class ProjectPlugin(ParamEdits):
 
     def _update_application(self, device: "Device") -> None:
         """Update the device to the local application version that replaces its own ("Update
-        Application Program Version")."""
+        Application Program Version"). What the new version did not take over is told in a
+        dialog."""
+        name = device_label(device)
 
         def work() -> None:
             result = self._api.project.update_application(device)
             if result is None:
                 self._api.tell_refused(S.UPDATE_APP_FAILED)
+            elif lost := result.lost:
+                self._on_main(lambda: self._update_loss_dialog.open(name, lost))
 
         self._in_background(S.UPDATING_APPLICATION, work)
 
@@ -1479,7 +1492,7 @@ class ProjectPlugin(ParamEdits):
             assignments,
             scenes,
             channel,
-            label=S.DALI_PERSIST_LABEL,
+            label=M.DALI_PERSIST_LABEL,
             gateway_scenes=gateway_scenes,
         )
 
@@ -1552,6 +1565,15 @@ class ProjectPlugin(ParamEdits):
         self._carel_panel.render(
             device, api.project, cached_master_names(api.connection.master)
         )
+
+    @functools.cached_property
+    def _griesser_panel(self) -> "GriesserPanel":
+        from editor_gui.plugins.project.ui.griesser import GriesserPanel
+
+        return GriesserPanel()
+
+    def _render_griesser_tab(self, device: "Device") -> None:
+        self._griesser_panel.render(device, self._api.project)
 
     def _run_abb_ibus(
         self,
@@ -1780,7 +1802,7 @@ class ProjectPlugin(ParamEdits):
         if entry is None:
             self._tell(
                 "program DCA: no BLOB_PARA on device",
-                S.PLUGIN_CONFIG_MISSING.format(device=device_label(device)),
+                M.PLUGIN_CONFIG_MISSING.format(device=device_label(device)),
                 device=device.individual_address,
             )
             return
@@ -1943,7 +1965,7 @@ class ProjectPlugin(ParamEdits):
                 what = f"{ga.address} {ga.name}".strip() if ga else str(ga_id)
             lines.append(f"{what}: {why}")
         if (more := count - _REFUSED_OBJECTS_SHOWN) > 0:
-            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+            lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
         self._api.tell_refused("\n".join(lines))
 
     def _paste_whole(self, paste: Callable[[], None]) -> None:
@@ -2003,14 +2025,14 @@ class ProjectPlugin(ParamEdits):
         count = len(result.refused)
         lines = [S.GA_CREATE_NOT_LINKED(count).format(count=count)]
         if result.linked:
-            done = S.ML_LINK_GA_CO_DONE(result.linked).format(count=result.linked)
+            done = M.ML_LINK_GA_CO_DONE(result.linked).format(count=result.linked)
             lines.insert(0, done)
         lines += [
             f"#{co.number} {com_object_display_name(co)}: {reason}"
             for co, reason in result.refused[:_REFUSED_OBJECTS_SHOWN]
         ]
         if (more := count - _REFUSED_OBJECTS_SHOWN) > 0:
-            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+            lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
         text = "\n".join(lines)
         self._api.tell_refused(text)
         return None if result.linked else text
@@ -2165,7 +2187,7 @@ class ProjectPlugin(ParamEdits):
             return str(exc)
         except KeyError:
             # What is copied, or the place it goes to.
-            return S.ELEMENT_DELETED
+            return M.ELEMENT_DELETED
         if created:
             self._report_copies(lost, before)
         return None
@@ -2388,7 +2410,7 @@ class ProjectPlugin(ParamEdits):
             elif field == "commissioning_password" and isinstance(value, str):
                 project.set_ip_secure_settings(device, commissioning_password=value)
         except ProjectPasswordRequired:
-            return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
+            return M.SECURE_DOWNLOAD_PASSWORD_REQUIRED
         except ValueError:
             return S.IP_SECURE_PASSWORD_INVALID
         return None
@@ -2445,7 +2467,7 @@ class ProjectPlugin(ParamEdits):
         try:
             self._api.project.set_secure_commissioning(device, True)
         except ProjectPasswordRequired:
-            reason = S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
+            reason = M.SECURE_DOWNLOAD_PASSWORD_REQUIRED
             self._api.log.error(reason, plugin="project", shown=True)
             self._api.tell_refused(reason)
 
@@ -2462,8 +2484,8 @@ class ProjectPlugin(ParamEdits):
 
         def deactivate() -> None:
             if not asked_for.matches(self._api.project):
-                self._api.log.error(S.DEVICE_CHANGED, plugin="project", shown=True)
-                self._api.tell_refused(S.DEVICE_CHANGED)
+                self._api.log.error(M.DEVICE_CHANGED, plugin="project", shown=True)
+                self._api.tell_refused(M.DEVICE_CHANGED)
                 return
             done = self._api.project.set_secure_commissioning(device, False)
             if done and then is not None:
@@ -2496,8 +2518,8 @@ class ProjectPlugin(ParamEdits):
 
         def deactivate() -> None:
             if not asked_for.matches(project):
-                self._api.log.error(S.DEVICE_CHANGED, plugin="project", shown=True)
-                self._api.tell_refused(S.DEVICE_CHANGED)
+                self._api.log.error(M.DEVICE_CHANGED, plugin="project", shown=True)
+                self._api.tell_refused(M.DEVICE_CHANGED)
                 return
             project.set_ip_secure_settings(device, secure_tunnelling=False)
 
@@ -2550,7 +2572,7 @@ class ProjectPlugin(ParamEdits):
             try:
                 self._api.project.add_device_certificate(code)
             except ProjectPasswordRequired:
-                return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
+                return M.SECURE_DOWNLOAD_PASSWORD_REQUIRED
             except ValueError as exc:
                 return str(exc)
             return None
@@ -2558,7 +2580,7 @@ class ProjectPlugin(ParamEdits):
             self._certificate_target is not None
             and not self._certificate_target.matches(self._api.project)
         ):
-            return S.DEVICE_CHANGED
+            return M.DEVICE_CHANGED
         if reason := self._api.project.programming_conflict(device.node_id):
             return reason
         serial = self.operations.project_serial(device.node_id)
@@ -2568,16 +2590,16 @@ class ProjectPlugin(ParamEdits):
             )
         # A serial number is that of one device: the code is from another label.
         if serial is None and (owner := self._serial_owner(device, fdsk.serial_number)):
-            return S.SERIAL_NUMBER_ALREADY_USED.format(device=owner)
+            return M.SERIAL_NUMBER_ALREADY_USED.format(device=owner)
         try:
             with self._api.project.one_undo_step(
-                S.HISTORY_EV_SET_CERTIFICATES, structural=False
+                M.HISTORY_EV_SET_CERTIFICATES, structural=False
             ):
                 self._api.project.add_device_certificate(code)
                 if serial is None:
                     self.operations.set_serial_number(device, fdsk.serial_number)
         except ProjectPasswordRequired:
-            return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
+            return M.SECURE_DOWNLOAD_PASSWORD_REQUIRED
         except ValueError as exc:
             return str(exc)
         self._certificate_device = None
@@ -2596,7 +2618,7 @@ class ProjectPlugin(ParamEdits):
         """Queue a device info readout; its result shows in the Operations panel."""
         target = self._read_device_target
         if target is None or not target.matches(self._api.project):
-            self._api.tell_refused(S.DEVICE_CHANGED)
+            self._api.tell_refused(M.DEVICE_CHANGED)
             return
         self.operations.queue_device_info(node_id, group_communication)
 
@@ -2663,7 +2685,7 @@ class ProjectPlugin(ParamEdits):
             self._preflight_result.submit_canceled(label, scope_label(item.scope))
         elif item.state is OperationState.FAILED and item.test_view is None:
             self._preflight_result.submit_error(
-                label, scope_label(item.scope), item.message or S.OPERATION_FAILED
+                label, scope_label(item.scope), item.message or M.OPERATION_FAILED
             )
 
     def _on_eval_done(
@@ -2848,9 +2870,11 @@ class ProjectPlugin(ParamEdits):
         self._mdt_dca_panel.tick(self._api.project)
         if self._overlay_session.switched():
             self._object_group_value.cancel()
+            self._update_loss_dialog.cancel()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
         self._problem_report_dialog.render()
+        self._update_loss_dialog.render()
         self._certificate_dialog.render()
         self._secure_commissioning_dialog.render()
         self._object_group_value.render()

@@ -185,12 +185,12 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
     from concurrent.futures import ThreadPoolExecutor
 
     from editor_gui.concurrency import MainThreadExecutor
+    from editor_gui.plugins.project.messages import S
     from editor_gui.plugins.project.program_queue import (
         OperationState,
         ProgramQueue,
         QueueItem,
     )
-    from editor_gui.plugins.project.strings import S
 
     writes: list[str] = []
     plugin: Any = OperationsService.__new__(OperationsService)

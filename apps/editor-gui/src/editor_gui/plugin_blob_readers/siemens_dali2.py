@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any, cast
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from editor_gui.title_case import title_case
 
 if TYPE_CHECKING:

@@ -1039,6 +1039,9 @@ msgstr "Kanavien nimet ({count})"
 msgid "Updating the application program failed"
 msgstr "Sovellusohjelman päivitys epäonnistui"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Päivitys poisti alla luetellut kohteet. Peru palauttaa ne."
+
 msgid "Copied"
 msgstr "Kopioitu"
 
@@ -6436,6 +6439,9 @@ msgstr "Uusien osoitteiden ryhmä"
 
 msgid "Name of the State Address"
 msgstr "Tilaosoitteen nimi"
+
+msgid "Group for the New State Address"
+msgstr "Uuden tilaosoitteen ryhmä"
 
 msgid "Filter group objects…"
 msgstr "Suodata ryhmäobjekteja…"

@@ -426,7 +426,7 @@ def test_siemens_twin_scan_uses_selected_line(monkeypatch):
 
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
     from xknxeditor.dali.siemens import SiemensN141BusState
 
@@ -441,7 +441,7 @@ def test_siemens_twin_scan_uses_selected_line(monkeypatch):
     monkeypatch.setattr(
         "editor_gui.plugins.project.ui.siemens_dali.combo", lambda *_: (True, 1)
     )
-    monkeypatch.setattr(imgui, "button", lambda text: text == S.SIEMENS_DALI_SCAN_BUS)
+    monkeypatch.setattr(imgui, "button", lambda text: text == M.SIEMENS_DALI_SCAN_BUS)
     context = imgui.create_context()
     io = imgui.get_io()
     io.display_size = imgui.ImVec2(800, 600)
@@ -687,6 +687,7 @@ def test_the_tab_saves_the_gateway_scenes_of_a_new_blob() -> None:
 def test_a_read_only_gateway_offers_only_reading(monkeypatch, app_id, read_only):
     from imgui_bundle import imgui
 
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
 
     module = "editor_gui.plugins.project.ui.dali_commissioning"
@@ -718,7 +719,7 @@ def test_a_read_only_gateway_offers_only_reading(monkeypatch, app_id, read_only)
         imgui.end_frame()
     finally:
         imgui.destroy_context(context)
-    assert (buttons == [S.DALI_SCAN, S.DALI_READ_TEMPLATES]) is read_only
+    assert (buttons == [M.DALI_SCAN, M.DALI_READ_TEMPLATES]) is read_only
     assert (not combos) is read_only
     assert (S.DALI_READ_ONLY in texts) is read_only
     # The group is still shown, as text.
@@ -951,6 +952,7 @@ def test_every_table_keeps_a_height_below_an_opened_time_control(monkeypatch, si
 
 
 def test_the_values_and_members_are_named_as_the_user_knows_them() -> None:
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui.dali_commissioning import (
         _template_settings,
@@ -967,7 +969,7 @@ def test_the_values_and_members_are_named_as_the_user_knows_them() -> None:
 
     assert value(17, 3) == "4"  # the scene drop-down counts from 1
     assert value(18, 2, 1) == f"3 {S.E64_START}"
-    assert value(18, 2, 0) == f"3 {S.DALI_STOP}"
+    assert value(18, 2, 0) == f"3 {M.DALI_STOP}"
     blob = _time_control_blob(ecg_in_group=True)
     text = blob.decode("utf-16-le").replace(
         '<Group index="2"', '<Group index="2" description="Hall lights"'

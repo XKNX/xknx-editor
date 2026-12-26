@@ -9,7 +9,8 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.gira_gateway import configuration, export_xml, parameter_defaults
-from editor_gui.plugins.project.ui.gira_gateway import S
+from editor_gui.plugins.project.messages import S as M
+from editor_gui.plugins.project.strings import S
 from editor_gui.strings import S as AppStrings
 from xknxeditor.dali.gira_gateway_model import (
     RETAIN_COLOUR,
@@ -30,7 +31,7 @@ REFUSE = S.BTN_CANCEL + "###native-cancel"
 TREE_APPLY = S.E64_APPLY + "###tree-apply"
 TREE_CANCEL = S.BTN_CANCEL + "###tree-cancel"
 TREE_NAME = S.E64_DESCRIPTION + "###tree-name"
-COPY_TARGET = S.DALI_CHANNEL + "###copy-target"
+COPY_TARGET = M.DALI_CHANNEL + "###copy-target"
 KIND = S.SIEMENS_DALI_COL_TYPE + "###channel-kind"
 RENAME = S.SMARTTOUCH_RENAME_BUTTON
 DELETE = S.SMARTTOUCH_DELETE_BUTTON
@@ -59,33 +60,33 @@ def check_one_step(
         # A single device has the name of its ECG.
         (
             "offline",
-            {S.E64_ECG: 3, S.E64_DESCRIPTION: "Desk"},
+            {M.E64_ECG: 3, S.E64_DESCRIPTION: "Desk"},
             [S.E64_APPLY],
             [("ecg", 3), ("channel", 35)],
         ),
         ("offline", {S.DALI_COL_LONG_ADDRESS: 77}, [S.E64_APPLY], [("ecg", 1)]),
         (
             "offline",
-            {S.E64_ECG: 1, S.DALI_COL_GROUP: "2"},
+            {M.E64_ECG: 1, M.DALI_COL_GROUP: "2"},
             [S.E64_APPLY],
             [("ecg", 1)],
         ),
-        ("offline", {S.E64_ECG: 4, S.DALI_COL_TYPE: 4}, [S.E64_APPLY], [("ecg", 4)]),
+        ("offline", {M.E64_ECG: 4, S.DALI_COL_TYPE: 4}, [S.E64_APPLY], [("ecg", 4)]),
         (
             "offline",
-            {S.E64_ECG: 1},
+            {M.E64_ECG: 1},
             [S.GIRA_DALI_UNASSIGN, S.BTN_NO],
             [("ecg", 1)],
         ),
         (
             "offline",
-            {S.E64_ECG: 1},
+            {M.E64_ECG: 1},
             [S.GIRA_DALI_UNASSIGN, S.BTN_YES],
             [("ecg", 1)],
         ),
         (
             "offline",
-            {S.E64_ECG: 1, S.GIRA_DALI_TARGET_SA: 4},
+            {M.E64_ECG: 1, S.GIRA_DALI_TARGET_SA: 4},
             [S.TOOLS_REPLACE_RUN],
             [("ecg", 1), ("ecg", 4)],
         ),
@@ -95,18 +96,18 @@ def check_one_step(
             [S.GIRA_GATEWAY_DELETE_NAMES, S.BTN_YES],
             [("ecg", n) for n in (1, 2, 3, 4)],
         ),
-        ("offline", {S.DALI_CHANNEL: 3}, [CREATE], [("channel", 3)]),
+        ("offline", {M.DALI_CHANNEL: 3}, [CREATE], [("channel", 3)]),
         # Its ECG and the effect's step that used it lose it.
         (
             "offline",
-            {S.DALI_CHANNEL: 2},
+            {M.DALI_CHANNEL: 2},
             [REMOVE],
             [("channel", 2), ("ecg", 2), ("effect", 1)],
         ),
         ("offline", {}, [S.GIRA_GATEWAY_HIDE_ASSIGNED], []),
         (
             "offline",
-            {S.DALI_CHANNEL: 1, COPY_TARGET: 2},
+            {M.DALI_CHANNEL: 1, COPY_TARGET: 2},
             [S.E64_COPY],
             [("channel", 2)],
         ),
@@ -114,27 +115,27 @@ def check_one_step(
         ("scenes", {S.DALI_SCENE: 2}, [S.E64_ACTIVE], [("scene", 2)]),
         (
             "scenes",
-            {S.DALI_SCENE: 2, S.DALI_CHANNEL: 2},
+            {S.DALI_SCENE: 2, M.DALI_CHANNEL: 2},
             [S.GIRA_DALI_ASSIGN],
             [("scene", 2)],
         ),
         (
             "scenes",
-            {S.DALI_SCENE: 2, S.DALI_CHANNEL: 3, KIND: 1},
+            {S.DALI_SCENE: 2, M.DALI_CHANNEL: 3, KIND: 1},
             [S.GIRA_DALI_UNASSIGN],
             [("scene", 2)],
         ),
-        ("effects", {S.E64_EFFECTS: 3}, [S.E64_ACTIVE], [("effect", 3)]),
-        ("effects", {S.E64_EFFECTS: 2}, [S.E64_ACTIVE], [("effect", 2)]),
+        ("effects", {M.E64_EFFECTS: 3}, [S.E64_ACTIVE], [("effect", 3)]),
+        ("effects", {M.E64_EFFECTS: 2}, [S.E64_ACTIVE], [("effect", 2)]),
         (
             "effects",
-            {S.E64_EFFECTS: 1, S.GIRA_GATEWAY_STEP: 2, S.DALI_CHANNEL: 1},
+            {M.E64_EFFECTS: 1, M.GIRA_GATEWAY_STEP: 2, M.DALI_CHANNEL: 1},
             [S.GIRA_DALI_ASSIGN],
             [("effect", 1)],
         ),
         (
             "effects",
-            {S.E64_EFFECTS: 1, S.GIRA_GATEWAY_STEP: 2, S.DALI_CHANNEL: 2},
+            {M.E64_EFFECTS: 1, M.GIRA_GATEWAY_STEP: 2, M.DALI_CHANNEL: 2},
             [S.GIRA_DALI_UNASSIGN],
             [("effect", 1)],
         ),
@@ -149,7 +150,7 @@ def test_an_edit_changes_only_its_own_entry(
 ) -> None:
     before, history = window.values, window.steps
     # Choose first, then enter: the fields follow the chosen entry.
-    chosen = (S.E64_ECG, S.DALI_SCENE, S.E64_EFFECTS)
+    chosen = (M.E64_ECG, S.DALI_SCENE, M.E64_EFFECTS)
     window.inputs = {k: v for k, v in inputs.items() if k in chosen}
     window.do(section=section)
     window.do()
@@ -161,9 +162,9 @@ def test_an_edit_changes_only_its_own_entry(
 def test_the_shown_values_are_what_is_stored(window: GatewayWindow) -> None:
     window.inputs = {
         S.DALI_SCENE: 2,
-        S.DALI_CHANNEL: 2,
-        S.E64_BRIGHTNESS: 45,
-        S.E64_COLOR_TEMPERATURE: 4100,
+        M.DALI_CHANNEL: 2,
+        M.E64_BRIGHTNESS: 45,
+        M.E64_COLOR_TEMPERATURE: 4100,
         S.GIRA_GATEWAY_SAVE_BRIGHTNESS: True,
     }
     window.do(S.GIRA_DALI_ASSIGN, section="scenes")
@@ -172,17 +173,17 @@ def test_the_shown_values_are_what_is_stored(window: GatewayWindow) -> None:
     assert entry.save_brightness and not entry.save_colour
     assert "2: 45, 4100 K" in window.messages
 
-    window.inputs = {S.DALI_SCENE: 2, S.DALI_CHANNEL: 2}
-    window.do(S.E64_KEEP_COLOR, S.GIRA_DALI_ASSIGN)
+    window.inputs = {S.DALI_SCENE: 2, M.DALI_CHANNEL: 2}
+    window.do(M.E64_KEEP_COLOR, S.GIRA_DALI_ASSIGN)
     (entry,) = (e for e in read_scene(window.values, 2) if e.channel == 2)
     assert (entry.brightness, entry.kelvin) == (45, RETAIN_COLOUR)
 
     window.inputs = {
-        S.E64_EFFECTS: 1,
-        S.GIRA_GATEWAY_STEP: 2,
-        S.DALI_CHANNEL: 1,
-        S.E64_BRIGHTNESS: 33,
-        S.E64_COLOR_TEMPERATURE: 5200,
+        M.E64_EFFECTS: 1,
+        M.GIRA_GATEWAY_STEP: 2,
+        M.DALI_CHANNEL: 1,
+        M.E64_BRIGHTNESS: 33,
+        M.E64_COLOR_TEMPERATURE: 5200,
     }
     window.do(S.GIRA_DALI_ASSIGN, section="effects")
     first, second, stop = read_effect(window.values, 1)
@@ -193,7 +194,7 @@ def test_the_shown_values_are_what_is_stored(window: GatewayWindow) -> None:
     }
     assert stop.values == (GiraGatewayEffectValue(1, 0, 2700),)
 
-    window.inputs |= {KIND: 1, S.DALI_CHANNEL: 3}
+    window.inputs |= {KIND: 1, M.DALI_CHANNEL: 3}
     window.do(S.GIRA_DALI_ASSIGN)
     second = read_effect(window.values, 1)[1]
     assert {v.channel for v in second.values} == {1, 2, 35}
@@ -225,7 +226,7 @@ def test_a_remembered_answer_is_not_asked_again(window: GatewayWindow) -> None:
     # The checkbox has the text of the product, which this application lacks.
     window.inputs = {"": True}
     window.do(S.GIRA_DALI_UNASSIGN, S.BTN_YES, section="offline")
-    window.inputs = {S.E64_ECG: 2}
+    window.inputs = {M.E64_ECG: 2}
     window.do(S.GIRA_DALI_UNASSIGN)
     assert [e.name for e in read_ecgs(window.values)[:3]] == ["", "", "Lamp 3"]
     # The answer for removed ECGs is none for deleting all names.
@@ -237,14 +238,14 @@ def test_move_or_swap_asks_and_uses_the_addresses_it_asked_for(
     window: GatewayWindow,
 ) -> None:
     before, history = window.values, window.steps
-    window.inputs = {S.E64_ECG: 1, S.GIRA_DALI_TARGET_SA: 2}
+    window.inputs = {M.E64_ECG: 1, S.GIRA_DALI_TARGET_SA: 2}
     window.do(S.GIRA_DALI_MOVE_OR_SWAP, section="offline")
     assert "Change short address 1 with 2?" in window.messages
     assert window.values == before
     window.do(REFUSE)
     assert window.values == before
     window.do(S.GIRA_DALI_MOVE_OR_SWAP)
-    window.inputs = {S.E64_ECG: 3, S.GIRA_DALI_TARGET_SA: 4}
+    window.inputs = {M.E64_ECG: 3, S.GIRA_DALI_TARGET_SA: 4}
     window.do()
     window.do(APPROVE)
     names = [e.name for e in read_ecgs(window.values)[:4]]
@@ -264,20 +265,20 @@ def test_an_approval_is_for_the_values_shown_when_it_was_asked(
         window.project, window.device, action="parameters", parameters=with_emergency
     )
     before, history = window.values, window.steps
-    window.inputs = {S.E64_ECG: 3}
+    window.inputs = {M.E64_ECG: 3}
     window.do(section="offline")
     window.do()
     window.inputs = {
-        S.E64_ECG: 3,
+        M.E64_ECG: 3,
         S.DALI_COL_TYPE: 1,
         S.E64_DESCRIPTION: "Exit",
-        S.DALI_GROUP_SINGLE: True,
+        M.DALI_GROUP_SINGLE: True,
     }
     window.do(S.E64_APPLY)
     assert APPROVE in window.buttons, window.messages
     assert window.values == before
     # Another ECG is chosen, with another name, before the answer.
-    window.inputs = {S.E64_ECG: 1, S.E64_DESCRIPTION: "Other"}
+    window.inputs = {M.E64_ECG: 1, S.E64_DESCRIPTION: "Other"}
     window.do()
     window.do(answer)
     ecgs = read_ecgs(window.values)
@@ -440,11 +441,11 @@ def test_an_exported_file_brings_everything_back(
     _link(window, 2563)
     saved, exported = window.values, export_xml(window.project, window.device)
     window.path = window.folder / "gateway.xml"
-    window.do(S.GIRA_GATEWAY_EXPORT_XML)
+    window.do(M.GIRA_GATEWAY_EXPORT_XML)
     assert window.path.read_bytes() == exported
     # Another gateway with a configuration of its own takes the file.
     window.do(S.GIRA_GATEWAY_RESET, TREE_APPLY, APPROVE)
-    window.inputs = {S.E64_ECG: 1, S.DALI_CHANNEL: 3, S.E64_DESCRIPTION: "Changed"}
+    window.inputs = {M.E64_ECG: 1, M.DALI_CHANNEL: 3, S.E64_DESCRIPTION: "Changed"}
     window.do(S.E64_APPLY, CREATE, section="offline")
     window.inputs = {}
     before, history = window.values, window.steps
@@ -536,7 +537,7 @@ def test_a_file_that_cannot_be_read_or_written_says_why(window: GatewayWindow) -
     window.path = window.folder / "missing" / "gateway.xml"
     for button in (
         S.GIRA_GATEWAY_IMPORT_XML,
-        S.GIRA_GATEWAY_EXPORT_XML,
+        M.GIRA_GATEWAY_EXPORT_XML,
         S.GIRA_GATEWAY_EXPORT_REPORT,
     ):
         state = window.panel._state(window.device)
@@ -550,7 +551,7 @@ def test_a_closed_file_dialog_does_nothing(window: GatewayWindow) -> None:
     before = sorted(window.folder.iterdir())
     for button in (
         S.GIRA_GATEWAY_IMPORT_XML,
-        S.GIRA_GATEWAY_EXPORT_XML,
+        M.GIRA_GATEWAY_EXPORT_XML,
         S.GIRA_GATEWAY_EXPORT_REPORT,
     ):
         window.do(button)

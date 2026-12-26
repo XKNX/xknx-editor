@@ -13,6 +13,7 @@ from editor_gui.device import (
 )
 from editor_gui.device_channels import find_parameter
 from editor_gui.parameter_search import value_display
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins import ParamMode
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.com_objects import (
@@ -27,7 +28,6 @@ from editor_gui.plugins.project.service_mixins.views import (
     RemovedLink,
     RemovesLinks,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
 from xknxeditor.prod.parser_v2.ui.channel_parameters import (
@@ -48,20 +48,28 @@ def rejection_text(exc: ValueError) -> str:
     return S.VALIDATION_FAILED if message == VALIDATION_FAILED else message
 
 
-def _parameter_as_shown(
+def parameter_place(
     device: Device, ref_id: str, value: str, ui: "list[UiNode]"
 ) -> tuple[str, str]:
-    """A parameter and its value as the history names them, from the parameter view ``ui``:
-    "1.1.5 Dimmer: Channel 1 > Function" and the text of the option. A parameter without a text
-    there has its name in the application."""
+    """A parameter and its value as the parameter view ``ui`` shows them: "Channel 1 > Function"
+    and the text of the option. A parameter without a text there has its name in the
+    application."""
     param, pages = find_parameter(ui, ref_id) or (None, ())
     name = param.label if param is not None else ""
     if not name.strip() and (dyn := device.dynamic_ui) is not None:
         name = dyn.indexer.parameter_name(dyn.local_ref_id(ref_id)) or ref_id
-    text = f"{device_label(device)}: {' > '.join((*pages, name))}"
     shown = value if param is None else value_display(param, value)
     # On one line: a label can have line breaks.
-    return " ".join(text.split()), shown
+    return " ".join(" > ".join((*pages, name)).split()), shown
+
+
+def _parameter_as_shown(
+    device: Device, ref_id: str, value: str, ui: "list[UiNode]"
+) -> tuple[str, str]:
+    """A parameter and its value as the history names them, see :func:`parameter_place`:
+    "1.1.5 Dimmer: Channel 1 > Function"."""
+    place, shown = parameter_place(device, ref_id, value, ui)
+    return " ".join(f"{device_label(device)}: {place}".split()), shown
 
 
 class ParametersMixin(Declared):

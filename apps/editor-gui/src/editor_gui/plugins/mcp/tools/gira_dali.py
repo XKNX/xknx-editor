@@ -43,7 +43,7 @@ from editor_gui.plugins.mcp.tools.connection import (
     run_queued_action,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from xknxeditor.dali.gira import (
     MAX_ECG_PER_LINE,
     MAX_GROUPS_PER_LINE,

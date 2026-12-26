@@ -11,6 +11,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import ComObject, Device
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 
@@ -494,7 +495,7 @@ def test_a_link_data_secure_refuses_shows_the_reason(
     window.pick(0, "1/1/1  Secured")
     window.pick(1, "1/1/2  Open")
     name = _object(proj, STATUS_1).name
-    assert window.link_all(2)[1:] == [f"{name}: {S.GA_SECURE_LINK_REFUSED}"]
+    assert window.link_all(2)[1:] == [f"{name}: {M.GA_SECURE_LINK_REFUSED}"]
     assert window.links() == {("Plain", SWITCH_1): ["1/1/2*"]}
 
 
@@ -512,7 +513,7 @@ def test_a_pair_refused_for_a_full_table_leaves_no_group_address(
     created = _pairs(window)[0][1]
     result = window.link_all(2)
     assert result[0].endswith("1 error") and result[1].endswith(
-        S.GA_SECURE_TABLES_FULL.format(device=f"1.1.2 {name}")
+        M.GA_SECURE_TABLES_FULL.format(device=f"1.1.2 {name}")
     )
     assert {ga.address for ga in proj.group_addresses} == before | {created}
 
@@ -582,7 +583,7 @@ def test_a_pair_with_an_address_in_use_or_none_is_left_out(
         "2 errors"
     )
     assert result[1].startswith("Pair 0: group address 1/1/1 is already in use")
-    assert result[2] == f"Pair 1: {S.GA_RENUMBER_FAILED}"
+    assert result[2] == f"Pair 1: {M.GA_RENUMBER_FAILED}"
     assert {ga.address: ga.name for ga in proj.group_addresses} == {
         "1/1/1": "Used",
         "1/1/2": "Pair 2",

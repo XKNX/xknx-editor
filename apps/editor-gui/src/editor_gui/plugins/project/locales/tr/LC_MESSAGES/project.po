@@ -1039,6 +1039,9 @@ msgstr "Kanal Adları ({count})"
 msgid "Updating the application program failed"
 msgstr "Uygulama programı güncellenemedi"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Güncelleme aşağıda listelenenleri kaldırdı. Geri al onları geri getirir."
+
 msgid "Copied"
 msgstr "Kopyalandı"
 
@@ -6436,6 +6439,9 @@ msgstr "Yeni Adresler için Grup"
 
 msgid "Name of the State Address"
 msgstr "Durum Adresinin Adı"
+
+msgid "Group for the New State Address"
+msgstr "Yeni Durum Adresi için Grup"
 
 msgid "Filter group objects…"
 msgstr "Grup nesnelerini filtrele…"

@@ -1039,6 +1039,9 @@ msgstr "Noms de canaux ({count})"
 msgid "Updating the application program failed"
 msgstr "Échec de la mise à jour du programme d'application"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "La mise à jour a supprimé les éléments ci-dessous. Annuler les rétablit."
+
 msgid "Copied"
 msgstr "Copié"
 
@@ -6525,6 +6528,9 @@ msgstr "Groupe pour les nouvelles adresses"
 
 msgid "Name of the State Address"
 msgstr "Nom de l'adresse d'état"
+
+msgid "Group for the New State Address"
+msgstr "Groupe pour la nouvelle adresse d'état"
 
 msgid "Filter group objects…"
 msgstr "Filtrer les objets de groupe…"

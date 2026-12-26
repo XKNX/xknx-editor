@@ -31,6 +31,7 @@ from editor_gui.plugins.project.extended_copy import (
     PageOptions,
     SourceKind,
 )
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService, SecurityTablesFull
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import extended_copy as tab_module
@@ -356,7 +357,7 @@ def test_why_there_is_no_preview_is_shown(window: _Window) -> None:
     window.click(S.COPY_PREVIEW)
     window.frames(3)
     assert window.tab.preview is None
-    assert window.texts == [S.COPY_BAD_TARGET]
+    assert window.texts == [M.COPY_BAD_TARGET]
     # Until something else is chosen, which can be previewed.
     window.choose("##copy_target", -1)
     assert window.texts == []
@@ -385,7 +386,7 @@ def test_losses_are_asked_about_and_refused_or_accepted(window: _Window) -> None
     _full_group(window)
     before = _project(proj)
     window.click(S.TOOLS_COPY_RUN)
-    assert window.shows(S.BTN_YES) and S.COPY_LOST_ASSOCIATIONS in (
+    assert window.shows(S.BTN_YES) and M.COPY_LOST_ASSOCIATIONS in (
         window.tab._confirm_text  # pyright: ignore[reportPrivateUsage]
     )
     window.key(imgui.Key.escape)

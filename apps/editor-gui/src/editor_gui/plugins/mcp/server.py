@@ -38,6 +38,7 @@ from editor_gui.plugins.mcp.tools import (
     details,
     gira_dali,
     gira_smartsensor,
+    griesser,
     health,
     home_assistant,
     keyring,
@@ -136,7 +137,9 @@ INSTRUCTIONS = (
     "\n"
     "CALLING TOOLS: take argument names and types from each tool's input_schema — do not guess them "
     "from prose (e.g. project_set_parameter takes `parameter_ref_id`, not `ref_id`). List tools return "
-    "{items, count}; read the documented field names rather than guessing response keys.\n"
+    "{items, count}; read the documented field names rather than guessing response keys. Read a long "
+    "list in parts where the tool takes offset and limit; `total` is then the number of all matching "
+    "entries.\n"
     "IF A CALL TIMES OUT IN YOUR CLIENT, the editor may still be running it and applies it then: read "
     "the project back (e.g. project_history) before you repeat an edit.\n"
     "AFTER A STRUCTURAL CHANGE (setting a function selector, a mode, or an activation parameter): "
@@ -487,6 +490,7 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
         siemens_dali2,
         abb_ibus,
         carel,
+        griesser,
         smarttouch,
         monitor,
         keyring,

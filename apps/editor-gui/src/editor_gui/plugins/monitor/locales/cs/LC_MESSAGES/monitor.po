@@ -528,3 +528,54 @@ msgstr "Kliknutím tento filtr odeberete"
 
 msgid "Remove Address Filters"
 msgstr "Odebrat filtry adres"
+
+msgid "Not valid"
+msgstr "Neplatné"
+
+msgid "Forced: {value}"
+msgstr "Vynuceno: {value}"
+
+msgid "Not forced"
+msgstr "Nevynuceno"
+
+msgid "Increase"
+msgstr "Zvýšit"
+
+msgid "Decrease"
+msgstr "Snížit"
+
+msgid "Up"
+msgstr "Nahoru"
+
+msgid "Down"
+msgstr "Dolů"
+
+msgid "Scene {number}"
+msgstr "Scéna {number}"
+
+msgid "Learn scene {number}"
+msgstr "Naučit scénu {number}"
+
+msgid "Fault"
+msgstr "Porucha"
+
+msgid "Monday"
+msgstr "Pondělí"
+
+msgid "Tuesday"
+msgstr "Úterý"
+
+msgid "Wednesday"
+msgstr "Středa"
+
+msgid "Thursday"
+msgstr "Čtvrtek"
+
+msgid "Friday"
+msgstr "Pátek"
+
+msgid "Saturday"
+msgstr "Sobota"
+
+msgid "Sunday"
+msgstr "Neděle"

@@ -650,6 +650,66 @@ class MonitorStrings:
         return _("Yes")
 
     @property
+    def NO(self) -> str:
+        return _("No")
+
+    # --- values of several fields --------------------------------------------
+
+    @property
+    def VALUE_NOT_VALID(self) -> str:
+        """A field, or a whole value, the sender marked as not valid."""
+        return _("Not valid")
+
+    @property
+    def VALUE_FAULT(self) -> str:
+        """After a date and time whose sender reports a fault of its clock."""
+        return _("Fault")
+
+    @property
+    def VALUE_FORCED(self) -> str:
+        """A value with priority (2.001), e.g. "Forced: On"."""
+        return _("Forced: {value}")
+
+    @property
+    def VALUE_NOT_FORCED(self) -> str:
+        return _("Not forced")
+
+    @property
+    def VALUE_STOP(self) -> str:
+        """The end of a dimming or a blind movement."""
+        return _("Stop")
+
+    def direction(self, control: str) -> str:
+        """Which way a dimming or blind step (3.007, 3.008) goes, by its name in xknx."""
+        return {
+            "increase": _("Increase"),
+            "decrease": _("Decrease"),
+            "up": _("Up"),
+            "down": _("Down"),
+        }[control]
+
+    @property
+    def VALUE_SCENE(self) -> str:
+        return _("Scene {number}")
+
+    @property
+    def VALUE_LEARN_SCENE(self) -> str:
+        """The command to store the present state as this scene."""
+        return _("Learn scene {number}")
+
+    def weekday(self, day: str | None) -> str:
+        """The name of a weekday by its name in xknx, "" for none."""
+        return {
+            "monday": _("Monday"),
+            "tuesday": _("Tuesday"),
+            "wednesday": _("Wednesday"),
+            "thursday": _("Thursday"),
+            "friday": _("Friday"),
+            "saturday": _("Saturday"),
+            "sunday": _("Sunday"),
+        }.get(day or "", "")
+
+    @property
     def FRAME_STANDARD(self) -> str:
         return _("Standard")
 

@@ -1039,6 +1039,9 @@ msgstr "Názvy kanálů ({count})"
 msgid "Updating the application program failed"
 msgstr "Aktualizace aplikačního programu selhala"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Aktualizace odstranila níže uvedené položky. Funkce Zpět je obnoví."
+
 msgid "Copied"
 msgstr "Zkopírováno"
 
@@ -6518,6 +6521,9 @@ msgstr "Skupina pro nové adresy"
 
 msgid "Name of the State Address"
 msgstr "Název adresy stavu"
+
+msgid "Group for the New State Address"
+msgstr "Skupina pro novou adresu stavu"
 
 msgid "Filter group objects…"
 msgstr "Filtrovat skupinové objekty…"

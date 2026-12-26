@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 from editor_gui.plugins.project.medium_text import medium_error_text
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.paste import PasteError, PasteTarget, paste_error_text
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_extended_copy import _plugin
 from xknxeditor.proj.core.events import SetSegmentMedium
 from xknxeditor.proj.core.medium import (

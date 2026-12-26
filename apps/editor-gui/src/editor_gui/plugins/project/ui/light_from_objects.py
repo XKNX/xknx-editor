@@ -14,6 +14,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import address_order, com_object_display_name, device_label
 from editor_gui.dpt import dpt_from_token
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewOutdated
 from editor_gui.plugins.project.space_text import default_function_name, space_label
 from editor_gui.plugins.project.strings import S
@@ -55,6 +56,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import SpaceInfo
 
 _FUNCTION_TYPE = "FT-1"
+_STATE = "InfoOnOff"
 # Only those fit a light that is switched.
 _SIZE = "1 Bit"
 
@@ -105,8 +107,10 @@ class LightFromObjects:
         self._name = ""
         self._state_name = ""
         self._space_id: int | None = None
-        # Kept for the next light.
+        # Kept for the next light. That of the state is None until the user chooses one: it is the
+        # one for switching then.
         self._range_id: int | None = None
+        self._state_range_id: int | None = None
         self._filter = ""
         # The chosen group objects in the order they were chosen, with the role the user gave them
         # (None: what the preview finds), and the group addresses chosen for a role.
@@ -134,7 +138,7 @@ class LightFromObjects:
     def forget_project(self) -> None:
         """Another project is open."""
         self._open = False
-        self._range_id = None
+        self._range_id = self._state_range_id = None
         self._forget_choices()
 
     def _forget_choices(self) -> None:
@@ -164,9 +168,13 @@ class LightFromObjects:
             self._project.get_group_range_tree(), self._project.group_address_style
         )
         self._ranges = [(node.id, group_text(node)) for node in groups]
-        if self._range_id not in {range_id for range_id, _text in self._ranges}:
+        there = {range_id for range_id, _text in self._ranges}
+        if self._range_id not in there:
             self._gone |= self._preview is not None
             self._range_id = self._ranges[0][0] if self._ranges else None
+        if self._state_range_id is not None and self._state_range_id not in there:
+            self._gone |= self._preview is not None
+            self._state_range_id = None
         self._objects = {found.com_object_id: found for found in self._read_objects()}
         left = {i: r for i, r in self._chosen.items() if i in self._objects}
         self._gone |= len(left) < len(self._chosen)
@@ -229,6 +237,9 @@ class LightFromObjects:
             self._range_id,
             self._state_name.strip() or self._default_state_name(),
             tuple(self._addresses.items()),
+            ()
+            if self._state_range_id in (None, self._range_id)
+            else ((_STATE, self._state_range_id),),
         )
 
     def _update_preview(self) -> None:
@@ -370,14 +381,14 @@ class LightFromObjects:
         self._name = limited_input("##light_name", self._name, MAX_NAME, name)[1]
         imgui.end_group()
         same_line_if_fits(width)
-        self._begin_field(S.SPACES_TYPE_ROOM, width)
+        self._begin_field(M.SPACES_TYPE_ROOM, width)
         self._render_room()
         imgui.end_group()
         same_line_if_fits(width)
         self._begin_field(S.LIGHT_FROM_OBJECTS_GROUP, width)
-        self._render_group()
+        self._range_id = self._render_group("##light_group", self._range_id)
         imgui.end_group()
-        same_line_if_fits(width)
+        # What is about the state is on a line of its own.
         self._begin_field(S.LIGHT_FROM_OBJECTS_STATE_NAME, width)
         self._state_name = limited_input(
             "##light_state_name",
@@ -385,6 +396,13 @@ class LightFromObjects:
             MAX_NAME,
             self._default_state_name(),
         )[1]
+        imgui.end_group()
+        same_line_if_fits(width)
+        self._begin_field(S.LIGHT_FROM_OBJECTS_STATE_GROUP, width)
+        shown = self._state_range_id or self._range_id
+        chosen = self._render_group("##light_state_group", shown)
+        if chosen != shown:
+            self._state_range_id = None if chosen == self._range_id else chosen
         imgui.end_group()
         imgui.spacing()
 
@@ -399,15 +417,16 @@ class LightFromObjects:
                 self._space_id = space.id
         end_combo()
 
-    def _render_group(self) -> None:
-        preview = dict(self._ranges).get(self._range_id or 0, "")
-        if not begin_combo("##light_group", preview, imgui.ComboFlags_.height_large):
-            return
+    def _render_group(self, label: str, chosen: int | None) -> int | None:
+        """A drop-down of the groups; the one chosen now."""
+        preview = dict(self._ranges).get(chosen or 0, "")
+        if not begin_combo(label, preview, imgui.ComboFlags_.height_large):
+            return chosen
         for range_id, text in self._ranges:
-            selected = range_id == self._range_id
-            if imgui.selectable(f"{text}##light_group{range_id}", selected)[0]:
-                self._range_id = range_id
+            if imgui.selectable(f"{text}{label}{range_id}", range_id == chosen)[0]:
+                chosen = range_id
         end_combo()
+        return chosen
 
     # -- the group objects ---------------------------------------------------
 
@@ -433,7 +452,7 @@ class LightFromObjects:
         imgui.table_setup_column("##chosen", imgui.TableColumnFlags_.width_fixed)
         imgui.table_setup_column(S.ML_COL_DEVICE, stretch, 0.32)
         imgui.table_setup_column(S.ML_COL_OBJECT, stretch, 0.38)
-        imgui.table_setup_column(S.GA_DATA_TYPE, stretch, 0.1)
+        imgui.table_setup_column(M.GA_DATA_TYPE, stretch, 0.1)
         imgui.table_setup_column(S.FILTER_TABLE_GROUP_ADDRESSES, stretch, 0.2)
         data_table_headers()
         clipper = imgui.ListClipper()
@@ -578,8 +597,8 @@ class LightFromObjects:
             return
         stretch = imgui.TableColumnFlags_.width_stretch
         imgui.table_setup_column(S.LIGHT_FROM_OBJECTS_USED_FOR, stretch, 0.16)
-        imgui.table_setup_column(S.PANEL_GROUP_ADDRESS, stretch, 0.5)
-        imgui.table_setup_column(S.GA_DATA_TYPE, stretch, 0.14)
+        imgui.table_setup_column(M.PANEL_GROUP_ADDRESS, stretch, 0.5)
+        imgui.table_setup_column(M.GA_DATA_TYPE, stretch, 0.14)
         imgui.table_setup_column(S.STATUS, stretch, 0.2)
         data_table_headers()
         for address in self._preview.addresses:
@@ -652,6 +671,7 @@ class LightFromObjects:
                 if i in self._objects
             ),
             *(self._address_text(i) for i in point.group_address_ids),
+            *(text for i, text in self._ranges if i in point.group_range_ids),
         ]
         text = S.LIGHT_FROM_OBJECTS_POINTS[point.code]
         return f"{text} ({', '.join(about)})" if about else text

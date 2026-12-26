@@ -14,6 +14,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import (
     ProjectService,
@@ -127,9 +128,9 @@ def test_set_address_name_and_description_with_history(
         f"'{line}.200'."
     )
     proj.set_additional_address_name(node_id, 1, "Visualisation")
-    assert proj.history()[0].display_text == S.HISTORY_ADDITIONAL_ADDRESS_NAMES
+    assert proj.history()[0].display_text == M.HISTORY_ADDITIONAL_ADDRESS_NAMES
     proj.set_additional_address_description(node_id, 1, "Tablet")
-    assert proj.history()[0].display_text == (S.HISTORY_ADDITIONAL_ADDRESS_DESCRIPTIONS)
+    assert proj.history()[0].display_text == (M.HISTORY_ADDITIONAL_ADDRESS_DESCRIPTIONS)
     entry = proj.additional_addresses(node_id)[0]
     assert (entry.address, entry.name, entry.description) == (
         f"{line}.200",
@@ -139,7 +140,7 @@ def test_set_address_name_and_description_with_history(
     with pytest.raises(AdditionalAddressError) as error:
         proj.set_additional_address(node_id, 2, f"{line}.200")
     assert additional_address_error_text(error.value) == (
-        S.ADDITIONAL_ADDRESS_IN_USE.format(address=f"{line}.200")
+        M.ADDITIONAL_ADDRESS_IN_USE.format(address=f"{line}.200")
     )
     proj.undo()
     proj.undo()
@@ -156,12 +157,12 @@ def test_assign_missing_addresses(proj: ProjectService, app: Application) -> Non
     proj.set_additional_address(node_id, 3, None)
     assert proj.additional_addresses(node_id)[2].address is None
     proj.assign_additional_addresses(device)
-    assert proj.history()[0].display_text == S.HISTORY_ASSIGN_ADDITIONAL_ADDRESSES
+    assert proj.history()[0].display_text == M.HISTORY_ASSIGN_ADDITIONAL_ADDRESSES
     assert all(e.address for e in proj.additional_addresses(node_id))
     with pytest.raises(AdditionalAddressError) as error:
         proj.assign_additional_addresses(device, 255)
     assert additional_address_error_text(error.value) == (
-        S.ADDITIONAL_ADDRESSES_NOT_ENOUGH
+        M.ADDITIONAL_ADDRESSES_NOT_ENOUGH
     )
 
 
@@ -231,7 +232,7 @@ def test_ip_download_gets_the_addresses(
 def test_history_label_without_a_label() -> None:
     assert (
         _history_label("SetDeviceAdditionalAddresses", {"device_id": 1, "entries": []})
-        == S.HISTORY_ADDITIONAL_ADDRESSES
+        == M.HISTORY_ADDITIONAL_ADDRESSES
     )
 
 
@@ -270,7 +271,7 @@ def test_a_replacement_without_room_for_its_additional_addresses_is_refused(
     before = proj.history()
     mapped, (error,) = _replace(proj, target, template)
     assert mapped == 0
-    assert error.endswith(S.ADDITIONAL_ADDRESSES_NOT_ENOUGH)
+    assert error.endswith(M.ADDITIONAL_ADDRESSES_NOT_ENOUGH)
     assert proj.history() == before
     assert {d.node_id for d in proj.devices} == {target, template}
     # A plain copy is still made, without them.
@@ -331,7 +332,7 @@ def test_a_replacement_with_fewer_additional_addresses_names_them(
     template = _add(proj, _app(1), "Template", "HP-2")
     target = _add(proj, app)
     first = proj.additional_addresses(target)[0]
-    assert _replace(proj, target, template) == (0, [S.CONFIGURE_ADDITIONAL_ADDRESSES])
+    assert _replace(proj, target, template) == (0, [M.CONFIGURE_ADDITIONAL_ADDRESSES])
     (new,) = (d.node_id for d in proj.devices if d.node_id != template)
     assert proj.additional_addresses(new) == [first]
 
@@ -343,7 +344,7 @@ def test_a_replacement_on_no_line_has_no_additional_addresses(
     target = _add(proj, app, "Old")
     proj.set_additional_address_name(target, 1, "Visualisation")
     proj.unlink_device(target)
-    assert _replace(proj, target, template) == (0, [S.CONFIGURE_ADDITIONAL_ADDRESSES])
+    assert _replace(proj, target, template) == (0, [M.CONFIGURE_ADDITIONAL_ADDRESSES])
 
 
 def test_a_replacement_of_a_parked_device_keeps_its_additional_addresses(
@@ -394,7 +395,7 @@ def test_an_additional_address_of_another_device_is_told_as_in_use(
     told: list[str] = []
     proj.set_programming_guard(lambda _node: None, told.append)
     assert not proj.set_device_individual_address(switch, before, taken)
-    assert told == [S.TOPOLOGY_ADDRESS_IN_USE.format(address=taken)]
+    assert told == [M.TOPOLOGY_ADDRESS_IN_USE.format(address=taken)]
     device = proj.find_device_by_node_id(switch)
     assert device is not None and device.individual_address == before
 
@@ -417,7 +418,7 @@ def test_a_line_without_room_for_the_additional_addresses_is_told(
     told: list[str] = []
     proj.set_programming_guard(lambda _node: None, told.append)
     assert not proj.set_device_individual_address(moved, away, f"{line}.2")
-    assert told == [S.ADDITIONAL_ADDRESSES_NOT_ENOUGH]
+    assert told == [M.ADDITIONAL_ADDRESSES_NOT_ENOUGH]
     device = proj.find_device_by_node_id(moved)
     assert device is not None and device.individual_address == away
 
@@ -443,8 +444,8 @@ def test_a_refused_shift_tells_its_reason_once(
     panel._shift_offset = offset
     _press(monkeypatch, S.TOOLS_SHIFT_RUN)
     _frame(panel, panel._render_shift_ia_tab)
-    assert told == [S.TOPOLOGY_ADDRESS_IN_USE.format(address=taken)]
+    assert told == [M.TOPOLOGY_ADDRESS_IN_USE.format(address=taken)]
     # Beside the message, the panel only counts the error.
-    done, error = S.TOOLS_SHIFT_DONE(0), S.TOOLS_ERRORS(1)
+    done, error = M.TOOLS_SHIFT_DONE(0), S.TOOLS_ERRORS(1)
     assert panel._status == f"{done.format(count=0)}  {error.format(count=1)}"
     assert proj.history() == history

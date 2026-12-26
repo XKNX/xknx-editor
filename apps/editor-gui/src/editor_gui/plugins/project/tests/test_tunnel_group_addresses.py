@@ -14,6 +14,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins.history_labels import _history_label
@@ -291,7 +292,7 @@ def test_an_object_that_requires_security_stays_secured(
         site.change(add=[site.ga("1/0/3")])
     # It names the interface and the address, which may be one of a whole group.
     assert str(error.value).startswith("1.1.5 ")
-    assert str(error.value).endswith(f", 1/0/3: {S.GA_SECURE_REQUIRED}")
+    assert str(error.value).endswith(f", 1/0/3: {M.GA_SECURE_REQUIRED}")
     assert site.table() == ["1/0/1"]
     # One that nothing is linked to is free.
     free = site.project.create_group_address("1/0/9", "Free")
@@ -319,7 +320,7 @@ def test_a_secured_address_needs_a_secured_tunnel(site: _Site) -> None:
     cursor = project.cursor
     with pytest.raises(ValueError) as error:
         site.change(add=[site.ga("1/0/3"), ga])
-    assert str(error.value).endswith(f", 1/0/9: {S.GA_SECURE_TUNNEL_REFUSED}")
+    assert str(error.value).endswith(f", 1/0/9: {M.GA_SECURE_TUNNEL_REFUSED}")
     assert project.cursor == cursor
     assert site.table() == ["1/0/1"]
 
@@ -335,7 +336,7 @@ def test_an_address_on_an_unsecured_tunnel_is_not_secured(
     site.change(add=[ga])
     device = project.find_device_by_node_id(site.lines.inside)
     assert device is not None
-    reason = f"1.1.5 {device.display_name}, 1/0/9: {S.GA_SECURE_TUNNEL_REFUSED}"
+    reason = f"1.1.5 {device.display_name}, 1/0/9: {M.GA_SECURE_TUNNEL_REFUSED}"
     middle = project.create_group_address("2/0/1", "Other")
     assert middle is not None
     ranges = {r.address: r for r in project.get_group_range_tree()}
@@ -370,7 +371,7 @@ def test_a_group_with_an_unsecured_tunnel_is_not_secured(site: _Site) -> None:
     (group,) = [r for r in project.get_group_range_tree() if r.address == "2"]
     reason = project.set_element_security("group_range", group.id, "On")
     assert reason is not None
-    assert reason.endswith(f", 2/0/1: {S.GA_SECURE_TUNNEL_REFUSED}")
+    assert reason.endswith(f", 2/0/1: {M.GA_SECURE_TUNNEL_REFUSED}")
 
 
 @pytest.fixture

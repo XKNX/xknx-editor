@@ -16,8 +16,8 @@ from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.abb_ibus.strings import S
+from editor_gui.plugins.project.messages import S as PROJECT
 from editor_gui.plugins.project.program_queue import ORIGIN_MCP, OperationState
-from editor_gui.plugins.project.strings import S as PROJECT
 from editor_gui.plugins.project.tests._abb_ibus_window import Window, window
 from xknxeditor.vendor.ibus.model import IbusError
 

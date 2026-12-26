@@ -27,6 +27,7 @@ from editor_gui.device import (
     priority_text,
 )
 from editor_gui.plugin_providers import fixed_priority
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.downloads import (
     _parse_individual_address,
@@ -51,7 +52,6 @@ from editor_gui.plugins.project.service_mixins.views import (
     GroupAddressInfo,
     SuggestedGroupAddresses,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import (
     format_ga,
     parse_ga,

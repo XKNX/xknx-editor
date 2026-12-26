@@ -15,6 +15,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.connection.service import DownloadProgress
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operation_text import bus_operation_text
 from editor_gui.plugins.project.operations_service import (
     OperationsService,
@@ -48,11 +49,11 @@ def context() -> Iterator[None]:
 
 
 def test_bus_operation_text_names_operation_and_address() -> None:
-    assert bus_operation_text("test", "1.1.5") == f"{S.BTN_EVAL_DEVICE} 1.1.5"
-    assert bus_operation_text("restart", "1.1.5") == f"{S.BTN_RESTART_DEVICE} 1.1.5"
+    assert bus_operation_text("test", "1.1.5") == f"{M.BTN_EVAL_DEVICE} 1.1.5"
+    assert bus_operation_text("restart", "1.1.5") == f"{M.BTN_RESTART_DEVICE} 1.1.5"
     assert (
         bus_operation_text("recover", "1.0.1..1.0.20")
-        == f"{S.OPERATION_RECOVER} 1.0.1..1.0.20"
+        == f"{M.OPERATION_RECOVER} 1.0.1..1.0.20"
     )
     assert bus_operation_text("abb_ibus", "1.1.23") == "ABB i-bus 1.1.23"
 
@@ -60,10 +61,10 @@ def test_bus_operation_text_names_operation_and_address() -> None:
 def test_bus_operation_text_leaves_out_step_names() -> None:
     # Steps of an operation are no address: only the operation is named.
     assert bus_operation_text("scan_progmode", "broadcast") == (
-        S.OPERATION_PROGRAMMING_MODE
+        M.OPERATION_PROGRAMMING_MODE
     )
-    assert bus_operation_text("recover", "read-back") == S.OPERATION_RECOVER
-    assert bus_operation_text("recover", "verify") == S.OPERATION_RECOVER
+    assert bus_operation_text("recover", "read-back") == M.OPERATION_RECOVER
+    assert bus_operation_text("recover", "verify") == M.OPERATION_RECOVER
 
 
 def test_bus_operation_text_of_unknown_kind_shows_the_kind() -> None:
@@ -184,7 +185,7 @@ def test_the_history_marks_what_failed_or_was_not_confirmed(
     _frames(panel, 3)
     assert set(colors) == ({kind} if kind else set())
     assert bool(icons) is (kind is not None)
-    assert state_text(item) == getattr(S, text)
+    assert state_text(item) == getattr(M, text)
 
 
 @pytest.mark.usefixtures("context")
@@ -239,7 +240,7 @@ def test_a_certificate_found_missing_after_connecting_is_asked_for() -> None:
     plugin.ask_certificate = lambda d, _item: asked.append(d.node_id)
     error = DeviceCertificateRequired("1.1.5")
     item = QueueItem(node_id=1, address="1.1.5", name="Dimmer", scope=None)
-    assert plugin.program_error_text(error) == S.DEVICE_CERTIFICATE_REQUIRED
+    assert plugin.program_error_text(error) == M.DEVICE_CERTIFICATE_REQUIRED
     assert plugin._describe_program_error(item, error) is None  # pyright: ignore[reportPrivateUsage]
     assert asked == [1]
     # An operation an MCP client started gets the message instead of the dialog.
@@ -320,8 +321,8 @@ def test_a_failed_test_shows_the_error_as_the_operations_list() -> None:
         CompareMismatch(product_message(message), product_text=message)
     )
     # The manufacturer's text, marked as such in the editor's language.
-    text = S.PRODUCT_MESSAGE.format(text="Firmware passt nicht")
-    assert shown == [("error", "1.1.5  Dimmer", S.SCOPE_FULL, text)]
+    text = M.PRODUCT_MESSAGE.format(text="Firmware passt nicht")
+    assert shown == [("error", "1.1.5  Dimmer", M.SCOPE_FULL, text)]
 
 
 def test_test_programming_waits_in_the_queue_while_the_bus_is_busy() -> None:
@@ -344,7 +345,7 @@ def test_test_programming_waits_in_the_queue_while_the_bus_is_busy() -> None:
     evaluations[0].set_result("report")
     # The report shows in the result window, and the entry ends as finished.
     assert [entry[:5] for entry in shown] == [
-        ("result", "1.1.5  Dimmer", S.SCOPE_PARAMETERS, "report", set())
+        ("result", "1.1.5  Dimmer", M.SCOPE_PARAMETERS, "report", set())
     ]
     # This device's parameters cannot be told: no difference may pass for a mere default.
     driven: Any = shown[0][5]
@@ -362,7 +363,7 @@ def test_a_canceled_test_is_told_as_canceled() -> None:
     plugin.program_queue.cancel_current()
     # The interrupted read raises; that is the cancellation, not an error to show.
     evaluations[0].set_exception(RuntimeError("interrupted"))
-    assert shown == [("canceled", "1.1.5  Dimmer", S.SCOPE_FULL)]
+    assert shown == [("canceled", "1.1.5  Dimmer", M.SCOPE_FULL)]
 
 
 def test_a_test_canceled_while_it_waits_is_told_as_canceled() -> None:
@@ -374,7 +375,7 @@ def test_a_test_canceled_while_it_waits_is_told_as_canceled() -> None:
     plugin._eval_device(device, DownloadScope.PARAMETERS)  # pyright: ignore[reportPrivateUsage]
     plugin.program_queue.cancel(1)
     assert evaluations == []
-    assert shown == [("canceled", "1.1.5  Dimmer", S.SCOPE_PARAMETERS)]
+    assert shown == [("canceled", "1.1.5  Dimmer", M.SCOPE_PARAMETERS)]
 
 
 def test_a_test_refused_at_its_start_shows_why() -> None:
@@ -389,7 +390,7 @@ def test_a_test_refused_at_its_start_shows_why() -> None:
     busy[0] = False
     plugin.program_queue.tick()
     assert evaluations == []
-    assert shown == [("error", "1.1.5  Dimmer", S.SCOPE_FULL, S.DEVICE_CHANGED)]
+    assert shown == [("error", "1.1.5  Dimmer", M.SCOPE_FULL, M.DEVICE_CHANGED)]
 
 
 def test_two_requests_for_the_same_test_stay_one() -> None:
@@ -412,7 +413,7 @@ def test_an_edit_the_device_does_not_hold_refuses_its_test() -> None:
     device = project.find_device_by_node_id(1)
     refusal: list[str | None] = ["edited"]
     project.test_programming_refusal = lambda _n: refusal[0]
-    refused = ("error", "1.1.5  Dimmer", S.SCOPE_FULL, "edited")
+    refused = ("error", "1.1.5  Dimmer", M.SCOPE_FULL, "edited")
     plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
     assert shown == [refused]
     assert plugin.program_queue.queued == []
@@ -536,7 +537,7 @@ def test_test_programming_without_a_bus_connection_is_not_queued() -> None:
         (
             "error",
             "1.1.5  Dimmer",
-            S.SCOPE_FULL,
+            M.SCOPE_FULL,
             S.PREFLIGHT_NO_CONNECTION.format(menu="Gateway"),
         )
     ]
@@ -568,9 +569,9 @@ def test_a_test_names_its_scope_and_reads_while_it_runs() -> None:
         scope=DownloadScope.PARAMETERS,
         test=True,
     )
-    assert operation_text(item) == f"{S.BTN_EVAL_DEVICE} ({S.SCOPE_PARAMETERS})"
+    assert operation_text(item) == f"{M.BTN_EVAL_DEVICE} ({M.SCOPE_PARAMETERS})"
     item.state = OperationState.RUNNING
-    assert state_text(item) == S.OPERATION_READING
+    assert state_text(item) == M.OPERATION_READING
 
 
 def test_a_running_operation_waiting_for_its_connection_shows_connecting() -> None:
@@ -579,11 +580,11 @@ def test_a_running_operation_waiting_for_its_connection_shows_connecting() -> No
 
     item = QueueItem(node_id=1, address="1.1.5", name="Dimmer", scope=None)
     item.state = OperationState.RUNNING
-    assert state_text(item) == S.OPERATION_DOWNLOADING
-    assert state_text(item, connecting=True) == S.OPERATION_CONNECTING
+    assert state_text(item) == M.OPERATION_DOWNLOADING
+    assert state_text(item, connecting=True) == M.OPERATION_CONNECTING
     # A waiting one is still waiting for its turn.
     item.state = OperationState.WAITING
-    assert state_text(item, connecting=True) == S.OPERATION_WAITING
+    assert state_text(item, connecting=True) == M.OPERATION_WAITING
 
 
 @pytest.mark.usefixtures("context")
@@ -677,7 +678,7 @@ def test_status_names_the_running_and_next_operation_without_the_panel() -> None
     assert connection.begin_operation("recover", "1.1.1")
     queue.enqueue(QueueItem(2, "1.1.2", "Lamp", None, origin="MCP"))
     assert operation_status(queue, connection) == (
-        f"{S.OPERATION_RECOVER} 1.1.1 | {S.OPERATION_WAITING} (1) MCP 1.1.2"
+        f"{M.OPERATION_RECOVER} 1.1.1 | {M.OPERATION_WAITING} (1) MCP 1.1.2"
     )
     connection.end_operation()
     queue.tick()
@@ -687,9 +688,9 @@ def test_status_names_the_running_and_next_operation_without_the_panel() -> None
     queue.enqueue(QueueItem(3, "1.1.3", "Door", None))
     queue.enqueue(QueueItem(4, "1.1.4", "Curtain", None))
     text = operation_status(queue, connection)
-    assert text.startswith(f"MCP 1.1.2 {S.OPERATION_DOWNLOAD}")
+    assert text.startswith(f"MCP 1.1.2 {M.OPERATION_DOWNLOAD}")
     assert download_progress_text((2, 5), (700, 900)) in text
-    assert text.endswith(f"{S.OPERATION_WAITING} (2) 1.1.3")
+    assert text.endswith(f"{M.OPERATION_WAITING} (2) 1.1.3")
     assert queue.current is not None and queue.next_waiting is not None
     queue.current.address = "1.1.8"
     assert "2/5" not in operation_status(queue, connection)
@@ -713,23 +714,23 @@ def test_status_shows_prompts_and_cancel_before_the_operation_name() -> None:
     queue.enqueue(item)
     item.waiting_for_button = True
     assert operation_status(queue, connection).startswith(
-        f"1.1.1 {S.OPERATION_PRESS_PROGRAMMING_BUTTON} — {S.OPERATION_DOWNLOAD}"
+        f"1.1.1 {M.OPERATION_PRESS_PROGRAMMING_BUTTON} — {M.OPERATION_DOWNLOAD}"
     )
     item.waiting_for_button = False
     item.full_download_question = Future()
     assert operation_status(queue, connection).startswith(
-        f"1.1.1 {S.OPERATION_CONFIRM} — "
+        f"1.1.1 {M.OPERATION_CONFIRM} — "
     )
     item.full_download_question = None
     item.serial_number_question = Future()
     assert operation_status(queue, connection).startswith(
-        f"1.1.1 {S.OPERATION_CONFIRM} — "
+        f"1.1.1 {M.OPERATION_CONFIRM} — "
     )
     item.serial_number_question = None
     item.waiting_for_button = True
     queue.cancel_current()
     assert operation_status(queue, connection).startswith(
-        f"1.1.1 {S.SCRIPT_CANCELING} — "
+        f"1.1.1 {M.SCRIPT_CANCELING} — "
     )
 
 
@@ -763,7 +764,7 @@ def test_status_floors_and_clamps_script_progress(
     queue.enqueue(QueueItem(1, "1.1.1", "Lamp", None, script=run))
     assert (
         operation_status(queue, ConnectionService())
-        == f"1.1.1 {S.SCRIPT_OPERATION}{expected}"
+        == f"1.1.1 {M.SCRIPT_OPERATION}{expected}"
     )
 
 
@@ -788,12 +789,12 @@ def test_script_status_while_connecting_and_canceling(
     queue.enqueue(QueueItem(1, "1.1.1", "Lamp", None, script=run))
     assert (
         operation_status(queue, connection)
-        == f"1.1.1 {S.OPERATION_CONNECTING} — {S.SCRIPT_OPERATION}"
+        == f"1.1.1 {M.OPERATION_CONNECTING} — {M.SCRIPT_OPERATION}"
     )
     connecting = False
     run.cancel()
     assert operation_status(queue, connection).startswith(
-        f"1.1.1 {S.SCRIPT_CANCELING} — "
+        f"1.1.1 {M.SCRIPT_CANCELING} — "
     )
 
 
@@ -819,11 +820,11 @@ def test_an_ended_bus_operation_goes_to_the_history() -> None:
     plugin.tick()
 
     failed, recovered = queue.history
-    assert operation_text(recovered) == f"{S.OPERATION_RECOVER} 1.1.1..1.1.9"
+    assert operation_text(recovered) == f"{M.OPERATION_RECOVER} 1.1.1..1.1.9"
     assert recovered.state is OperationState.FINISHED
-    assert state_text(recovered) == S.OPERATION_FINISHED
+    assert state_text(recovered) == M.OPERATION_FINISHED
     assert recovered.started_at is not None and recovered.ended_at is not None
-    assert operation_text(failed) == S.OPERATION_PROGRAMMING_MODE
+    assert operation_text(failed) == M.OPERATION_PROGRAMMING_MODE
     assert (failed.state, failed.message) == (OperationState.FAILED, "no answer")
     # Taken once.
     plugin.tick()
@@ -925,7 +926,7 @@ def test_waiting_download_keeps_its_addressing_method(
     plugin.program_queue.tick()
     assert writes == expected
     if not expected:
-        assert plugin.program_queue.history[0].message == S.DEVICE_CHANGED
+        assert plugin.program_queue.history[0].message == M.DEVICE_CHANGED
 
 
 @pytest.mark.parametrize("preview", [False, True])
@@ -1065,7 +1066,7 @@ def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
     else:
         assert not recorded
         assert state is OperationState.FAILED
-        assert item.message == S.DEVICE_CHANGED
+        assert item.message == M.DEVICE_CHANGED
 
 
 def test_project_plugin_wires_the_operations_service(tmp_path: Path) -> None:

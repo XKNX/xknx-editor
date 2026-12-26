@@ -33,8 +33,11 @@ from editor_gui.os_open import open_url
 from editor_gui.plugins.health.service import datapoint_type_size
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.carel.strings import S as CAREL
+from editor_gui.plugins.project.griesser.strings import S as GRIESSER
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operation_text import reset_presets
 from editor_gui.plugins.project.service_mixins.carel import is_carel
+from editor_gui.plugins.project.service_mixins.griesser import is_griesser
 from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
@@ -178,9 +181,9 @@ def overwrite_current_address(
     try:
         current = IndividualAddress(text)
     except CouldNotParseAddress:
-        return None, S.OVERWRITE_ADDRESS_INVALID
+        return None, M.OVERWRITE_ADDRESS_INVALID
     if text.count(".") != 2:
-        return None, S.OVERWRITE_ADDRESS_INVALID
+        return None, M.OVERWRITE_ADDRESS_INVALID
     if address and str(current) == address:
         return None, S.OVERWRITE_ADDRESS_SAME.format(address=address)
     return str(current), None
@@ -202,15 +205,15 @@ _SCOPE_ORDER = [
 def _scope_labels() -> list[str]:
     """Labels of ``_SCOPE_ORDER``."""
     return [
-        S.SCOPE_FULL,
-        S.SCOPE_PARTIAL,
-        S.SCOPE_PARAMETERS,
-        S.SCOPE_GROUP_COMMUNICATION,
-        S.SCOPE_APPLICATION,
-        S.SCOPE_INDIVIDUAL_ADDRESS,
-        S.SCOPE_OVERWRITE_INDIVIDUAL_ADDRESS,
-        S.SCOPE_UNLOAD,
-        S.SCOPE_UNLOAD_ALL,
+        M.SCOPE_FULL,
+        M.SCOPE_PARTIAL,
+        M.SCOPE_PARAMETERS,
+        M.SCOPE_GROUP_COMMUNICATION,
+        M.SCOPE_APPLICATION,
+        M.SCOPE_INDIVIDUAL_ADDRESS,
+        M.SCOPE_OVERWRITE_INDIVIDUAL_ADDRESS,
+        M.SCOPE_UNLOAD,
+        M.SCOPE_UNLOAD_ALL,
     ]
 
 
@@ -417,6 +420,7 @@ class ConfigurePanel:
         render_siemens_dali: Callable[[Device], None] | None = None,
         render_abb_ibus: Callable[[Device], None] | None = None,
         render_carel: Callable[[Device], None] | None = None,
+        render_griesser: Callable[[Device], None] | None = None,
         render_plugin_params: Callable[[Device], None] | None = None,
         has_plugin_params: Callable[[Device], bool] | None = None,
         plugin_capabilities: Callable[[Device], PluginCapabilities | None]
@@ -671,6 +675,7 @@ class ConfigurePanel:
         self._render_siemens_dali = render_siemens_dali
         self._render_abb_ibus = render_abb_ibus
         self._render_carel = render_carel
+        self._render_griesser = render_griesser
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
         self._plugin_capabilities = plugin_capabilities
@@ -756,14 +761,14 @@ class ConfigurePanel:
     def _begin_details(self) -> None:
         self._lv_seq = 0  # reset per-frame id counter for _render_label_value
         self._label_w = label_column_width(
-            S.CONFIGURE_NAME,
+            M.CONFIGURE_NAME,
             S.CONFIGURE_INDIVIDUAL_ADDRESS,
             S.CONFIGURE_MANUFACTURER,
-            S.CONFIGURE_APPLICATION,
-            S.CONFIGURE_APP_VERSION,
+            M.CONFIGURE_APPLICATION,
+            M.CONFIGURE_APP_VERSION,
             S.CONFIGURE_SCHEMA_VERSION,
             S.CONFIGURE_ORDER_NUMBER,
-            S.CONFIGURE_HARDWARE,
+            M.CONFIGURE_HARDWARE,
             S.CONFIGURE_PRODUCT,
             S.CONFIGURE_DESCRIPTION,
             S.CONFIGURE_PRODUCT_REF,
@@ -771,7 +776,7 @@ class ConfigurePanel:
             S.CONFIGURE_RAIL,
             S.CONFIGURE_BUS_CURRENT,
             S.CONFIGURE_IP_ASSIGNED,
-            S.CONFIGURE_IP_ADDRESS,
+            M.CONFIGURE_IP_ADDRESS,
             S.CONFIGURE_IP_SUBNET,
             S.CONFIGURE_IP_GATEWAY,
             S.CONFIGURE_IP_MAC,
@@ -854,7 +859,7 @@ class ConfigurePanel:
     def _programming_labels(self) -> list[str]:
         labels: list[str] = []
         if self._on_eval_device is not None:
-            labels.append(S.BTN_EVAL_DEVICE)
+            labels.append(M.BTN_EVAL_DEVICE)
         if self._on_program_device is not None:
             labels.append(S.BTN_PROGRAM_DEVICE)
         if self._open_memory_preview is not None:
@@ -888,14 +893,14 @@ class ConfigurePanel:
         self._render_scope_selector(device)
         # Workflow order: dry run (preview changes) → program → preview memory image.
         if self._on_eval_device is not None:
-            _same_line_if_fits(S.BTN_EVAL_DEVICE)
+            _same_line_if_fits(M.BTN_EVAL_DEVICE)
             enabled = (
                 bool(device.individual_address)
                 and device.has_application
                 and not self._download_scope.individual_address_only
             )
             imgui.begin_disabled(not enabled)
-            if imgui.button(S.BTN_EVAL_DEVICE):
+            if imgui.button(M.BTN_EVAL_DEVICE):
                 self._on_eval_device(device, self._download_scope)
             imgui.end_disabled()
             _no_application_tooltip(device)
@@ -973,7 +978,7 @@ class ConfigurePanel:
             for shown, sentence, point in (
                 (
                     plugins.download_required and not (native and programs),
-                    S.PLUGIN_DOWNLOAD_REQUIRED,
+                    M.PLUGIN_DOWNLOAD_REQUIRED,
                     S.PLUGIN_ITEM_DOWNLOAD_REQUIRED,
                 ),
                 (
@@ -983,7 +988,7 @@ class ConfigurePanel:
                 ),
                 (
                     plugins.download and not plugins.download_required and not native,
-                    S.PLUGIN_DOWNLOAD_OVERWRITES if overwrites else S.PLUGIN_DOWNLOAD,
+                    M.PLUGIN_DOWNLOAD_OVERWRITES if overwrites else S.PLUGIN_DOWNLOAD,
                     S.PLUGIN_ITEM_DOWNLOAD,
                 ),
                 (
@@ -1057,7 +1062,7 @@ class ConfigurePanel:
         stacked. Uses real table columns (``same_line`` is window-relative and would break inside a
         cell)."""
         fields: list[tuple[str, Callable[[], None]]] = [
-            (S.CONFIGURE_NAME, lambda: self._name_input(device)),
+            (M.CONFIGURE_NAME, lambda: self._name_input(device)),
             (S.CONFIGURE_INDIVIDUAL_ADDRESS, lambda: self._address_input(device)),
             (S.CONFIGURE_DESCRIPTION, lambda: self._description_input(device)),
         ]
@@ -1087,7 +1092,7 @@ class ConfigurePanel:
             if secure is not None:
                 fields.append(
                     (
-                        S.CONFIGURE_SECURE_COMMISSIONING,
+                        M.CONFIGURE_SECURE_COMMISSIONING,
                         lambda: self._secure_commissioning_input(device, secure),
                     )
                 )
@@ -1330,9 +1335,9 @@ class ConfigurePanel:
             placed = True
         if self._on_restart_device is not None:
             if placed:
-                _same_line_if_fits(S.BTN_RESTART_DEVICE)
+                _same_line_if_fits(M.BTN_RESTART_DEVICE)
             imgui.begin_disabled(not enabled)
-            if imgui.button(S.BTN_RESTART_DEVICE):
+            if imgui.button(M.BTN_RESTART_DEVICE):
                 self._on_restart_device(device)
             imgui.end_disabled()
             placed = True
@@ -1476,22 +1481,22 @@ class ConfigurePanel:
                     S.CONFIGURE_MANUFACTURER,
                     manufacturer or (device.app.manufacturer_id if device.app else ""),
                 ),
-                (S.CONFIGURE_APPLICATION, device.app.id if device.app else ""),
+                (M.CONFIGURE_APPLICATION, device.app.id if device.app else ""),
                 (
-                    S.CONFIGURE_APP_VERSION,
+                    M.CONFIGURE_APP_VERSION,
                     application_version_text(app_version)
                     if app_version is not None
                     else "-",
                 ),
                 (S.CONFIGURE_SCHEMA_VERSION, device.app.version if device.app else ""),
                 (S.CONFIGURE_ORDER_NUMBER, info.order_number if info else ""),
-                (S.CONFIGURE_HARDWARE, info.hardware_name if info else ""),
+                (M.CONFIGURE_HARDWARE, info.hardware_name if info else ""),
                 (S.CONFIGURE_RAIL, rail_text(product, S.BTN_YES, S.BTN_NO)),
                 (
                     S.CONFIGURE_BUS_CURRENT,
                     self._get_bus_current(device.node_id)
                     if self._get_bus_current is not None
-                    else bus_current_text(product, S.BUS_CURRENT_ESTIMATED),
+                    else bus_current_text(product, M.BUS_CURRENT_ESTIMATED),
                 ),
                 (S.CONFIGURE_PRODUCT, info.product_name if info else ""),
                 (S.CONFIGURE_PRODUCT_REF, info.product_ref_id if info else ""),
@@ -1578,7 +1583,7 @@ class ConfigurePanel:
 
             visible_cos = device.get_visible_com_objects()
             if imgui.begin_tab_item(
-                f"{S.EDITOR_TAB_GROUP_OBJECTS.format(count=len(visible_cos))}{_GROUP_OBJECTS_TAB}",
+                f"{M.EDITOR_TAB_GROUP_OBJECTS.format(count=len(visible_cos))}{_GROUP_OBJECTS_TAB}",
                 None,
                 self._object_jump.tab_flags(device) if self._object_jump else 0,
             )[0]:
@@ -1619,7 +1624,7 @@ class ConfigurePanel:
                 self._render_dali is not None
                 and device.app is not None
                 and is_dali_dca_app(device.app.id)
-                and imgui.begin_tab_item(f"{S.EDITOR_TAB_DALI}###editor_tab_dali")[0]
+                and imgui.begin_tab_item(f"{M.EDITOR_TAB_DALI}###editor_tab_dali")[0]
             ):
                 self._render_dali(device)
                 imgui.end_tab_item()
@@ -1632,7 +1637,7 @@ class ConfigurePanel:
                     or siemens_dali2_line_count(device.app.id)
                 )
                 and imgui.begin_tab_item(
-                    f"{S.EDITOR_TAB_SIEMENS_DALI}###editor_tab_siemens_dali"
+                    f"{M.EDITOR_TAB_SIEMENS_DALI}###editor_tab_siemens_dali"
                 )[0]
             ):
                 self._render_siemens_dali(device)
@@ -1656,6 +1661,14 @@ class ConfigurePanel:
                 imgui.end_tab_item()
 
             if (
+                self._render_griesser is not None
+                and is_griesser(device)
+                and imgui.begin_tab_item(f"{GRIESSER.TAB}###editor_tab_griesser")[0]
+            ):
+                self._render_griesser(device)
+                imgui.end_tab_item()
+
+            if (
                 self._render_gira_dali is not None
                 and device.app is not None
                 and (
@@ -1663,7 +1676,7 @@ class ConfigurePanel:
                     or native_pages(device.app.id) is not None
                 )
                 and imgui.begin_tab_item(
-                    f"{S.EDITOR_TAB_GIRA_DALI}###editor_tab_gira_dali"
+                    f"{M.EDITOR_TAB_GIRA_DALI}###editor_tab_gira_dali"
                 )[0]
             ):
                 self._render_gira_dali(device)
@@ -1712,7 +1725,7 @@ class ConfigurePanel:
                 _render_loading_application()
             imgui.end_tab_item()
         if imgui.begin_tab_item(
-            f"{S.EDITOR_TAB_GROUP_OBJECTS.format(count=len(objects))}{_GROUP_OBJECTS_TAB}"
+            f"{M.EDITOR_TAB_GROUP_OBJECTS.format(count=len(objects))}{_GROUP_OBJECTS_TAB}"
         )[0]:
             self._tab = _GROUP_OBJECTS_TAB
             self._group_objects_table.render(
@@ -1846,9 +1859,9 @@ class ConfigurePanel:
         if imgui.button(S.BTN_RESET_DEVICE):
             self._reset_armed = False
             self._reset_erase_idx = 0
-            imgui.open_popup(S.RESET_POPUP_TITLE)
+            imgui.open_popup(M.RESET_POPUP_TITLE)
         imgui.end_disabled()
-        if not begin_dialog(S.RESET_POPUP_TITLE):
+        if not begin_dialog(M.RESET_POPUP_TITLE):
             return
         imgui.push_text_wrap_pos(px(360.0))
         imgui.text_colored(status_color("warning"), S.RESET_WARNING)
@@ -2209,7 +2222,7 @@ class ConfigurePanel:
             self._ip_error = None
             self._ip_device = device.node_id
         imgui.spacing()
-        if not collapsing_header(S.CONFIGURE_IP_CONFIG):
+        if not collapsing_header(M.CONFIGURE_IP_CONFIG):
             return
         fixed = settings.tool_managed and settings.assign == ASSIGN_FIXED
         if settings.tool_managed:
@@ -2219,7 +2232,7 @@ class ConfigurePanel:
                 self._ip_edit(device, "assign", ASSIGN_FIXED)
         if fixed:
             for label, field, value in (
-                (S.CONFIGURE_IP_ADDRESS, "ip_address", settings.ip_address),
+                (M.CONFIGURE_IP_ADDRESS, "ip_address", settings.ip_address),
                 (S.CONFIGURE_IP_SUBNET, "subnet_mask", settings.subnet_mask),
                 (S.CONFIGURE_IP_GATEWAY, "default_gateway", settings.default_gateway),
             ):
@@ -2316,7 +2329,7 @@ class ConfigurePanel:
             self._additional_error = ""
             self._additional_device = device.node_id
         imgui.spacing()
-        if not collapsing_header(S.CONFIGURE_ADDITIONAL_ADDRESSES):
+        if not collapsing_header(M.CONFIGURE_ADDITIONAL_ADDRESSES):
             return
         self._render_additional_table(device, entries, rows)
         if tunnels is not None:
@@ -2351,7 +2364,7 @@ class ConfigurePanel:
             S.ADDITIONAL_ADDRESS_INDEX, imgui.TableColumnFlags_.width_fixed
         )
         imgui.table_setup_column(S.CONFIGURE_ADDITIONAL_ADDRESS)
-        imgui.table_setup_column(S.CONFIGURE_NAME)
+        imgui.table_setup_column(M.CONFIGURE_NAME)
         imgui.table_setup_column(S.CONFIGURE_DESCRIPTION)
         data_table_headers()
         by_index = {entry.index: entry for entry in entries}
@@ -2597,11 +2610,11 @@ class ConfigurePanel:
         something first (see direct_program_request)."""
         scope = self._download_scope
         if scope is DownloadScope.UNLOAD:
-            return S.PROGRAM_UNLOAD_TITLE, S.SCOPE_UNLOAD
+            return S.PROGRAM_UNLOAD_TITLE, M.SCOPE_UNLOAD
         if scope is DownloadScope.UNLOAD_ALL:
-            return S.SCOPE_UNLOAD_ALL, S.SCOPE_UNLOAD
+            return M.SCOPE_UNLOAD_ALL, M.SCOPE_UNLOAD
         if scope is DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS:
-            return S.SCOPE_OVERWRITE_INDIVIDUAL_ADDRESS, S.BTN_OVERWRITE_ADDRESS
+            return M.SCOPE_OVERWRITE_INDIVIDUAL_ADDRESS, S.BTN_OVERWRITE_ADDRESS
         if self._program_plugin_required and not scope.individual_address_only:
             return S.PROGRAM_PLUGIN_TITLE, S.BTN_PROGRAM_DEVICE
         return S.PROGRAM_SERIAL_USED_TITLE, S.BTN_PROGRAM_DEVICE
@@ -2668,7 +2681,7 @@ class ConfigurePanel:
             if owner is not None:
                 imgui.text_colored(
                     status_color("warning"),
-                    S.SERIAL_NUMBER_ALREADY_USED.format(device=owner),
+                    M.SERIAL_NUMBER_ALREADY_USED.format(device=owner),
                 )
             imgui.spacing()
         address_error: str | None = None
@@ -2693,8 +2706,8 @@ class ConfigurePanel:
             imgui.push_text_wrap_pos(px(420.0))
             warning = {
                 PluginConfirmation.HARDWARE: S.PLUGIN_DOWNLOAD_WARNING,
-                PluginConfirmation.CONFIGURATION: S.PLUGIN_DOWNLOAD_OVERWRITES,
-                PluginConfirmation.INCOMPLETE: S.PLUGIN_DOWNLOAD_INCOMPLETE,
+                PluginConfirmation.CONFIGURATION: M.PLUGIN_DOWNLOAD_OVERWRITES,
+                PluginConfirmation.INCOMPLETE: M.PLUGIN_DOWNLOAD_INCOMPLETE,
             }[self._program_plugin_confirmation]
             imgui.text_colored(status_color("warning"), warning)
             imgui.pop_text_wrap_pos()

@@ -4,7 +4,7 @@ Linker and its MCP entry point."""
 from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from xknxeditor.proj import GroupAddressInUseError
 
 if TYPE_CHECKING:

@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.preflight_names import project_under_test
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests import _tested_device as tested
@@ -234,9 +235,9 @@ def test_a_part_not_loaded_is_no_match(
     texts = draw(window)
     assert S.PREFLIGHT_MATCH not in texts
     assert S.PREFLIGHT_NOT_LOADED in texts
-    assert f"{S.DEVICE_INFO_APPLICATION}: {S.LOAD_STATE_LOADING}" in texts
-    assert f"{S.DEVICE_INFO_ADDRESS_TABLE}: {S.LOAD_STATE_UNLOADED}" in texts
-    assert not any(t.startswith(S.DEVICE_INFO_ASSOCIATION_TABLE) for t in texts)
+    assert f"{M.DEVICE_INFO_APPLICATION}: {M.LOAD_STATE_LOADING}" in texts
+    assert f"{M.DEVICE_INFO_ADDRESS_TABLE}: {M.LOAD_STATE_UNLOADED}" in texts
+    assert not any(t.startswith(M.DEVICE_INFO_ASSOCIATION_TABLE) for t in texts)
 
     # Only benign differences are no "already carries this configuration" either.
     benign = SegmentDiff(address=0x300, current=b"\x00", planned=b"\x01")
@@ -279,7 +280,7 @@ def test_a_configured_difference_is_shown_next_to_a_part_not_loaded(
     window.submit_result("1.1.1", "all", report, driven_bits=_DRIVEN)
     texts = draw(window)
     assert S.PREFLIGHT_NOT_LOADED in texts
-    assert f"{S.DEVICE_INFO_GROUP_OBJECT_TABLE}: {S.LOAD_STATE_ERROR}" in texts
+    assert f"{M.DEVICE_INFO_GROUP_OBJECT_TABLE}: {M.LOAD_STATE_ERROR}" in texts
     assert any(t.startswith("Mismatch: ") for t in texts)
 
 
@@ -294,8 +295,8 @@ def test_an_unknown_load_state_is_told_and_no_warning(
     texts = draw(window)
     assert S.PREFLIGHT_MATCH in texts
     assert S.PREFLIGHT_NOT_LOADED not in texts
-    assert f"{S.DEVICE_INFO_APPLICATION}: {S.STATUS_UNDEFINED}" in texts
-    assert not any(t.startswith(S.DEVICE_INFO_ADDRESS_TABLE) for t in texts)
+    assert f"{M.DEVICE_INFO_APPLICATION}: {M.STATUS_UNDEFINED}" in texts
+    assert not any(t.startswith(M.DEVICE_INFO_ADDRESS_TABLE) for t in texts)
 
 
 def test_a_loaded_device_shows_only_the_match(
@@ -452,10 +453,10 @@ def test_a_canceled_test_replaces_an_earlier_result_but_opens_no_window(
     assert S.PREFLIGHT_MATCH in draw(window)
     window.submit_canceled("1.1.1", "all")
     texts = draw(window)
-    assert texts[-1] == S.OPERATION_CANCELED_BY_USER
+    assert texts[-1] == M.OPERATION_CANCELED_BY_USER
     assert S.PREFLIGHT_MATCH not in texts and _rows(texts) == []
     copied = window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
-    assert copied.endswith(S.OPERATION_CANCELED_BY_USER)
+    assert copied.endswith(M.OPERATION_CANCELED_BY_USER)
 
 
 @pytest.mark.parametrize("benign", [False, True])
@@ -616,7 +617,7 @@ async def test_the_exported_text_names_the_differences(
     assert (
         "Channel B > Switching > Delay\n  device   : 33 ms\n  generated: 10 ms\n"
     ) in text
-    assert f"  note     : {S.PREFLIGHT_SHARED_TOOLTIP}\n" in text
+    assert f"  note     : {M.PREFLIGHT_SHARED_TOOLTIP}\n" in text
     # The octets stay as they were.
     assert "## memory 0x4400 (24B)" in text
 

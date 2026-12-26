@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.smarttouch import error_text, parameter_rows
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_smarttouch import (
@@ -274,7 +275,7 @@ def test_tree_adds_select_the_new_item_and_limits_disable_the_rows(
         clicks.why.clear()
         draw(panel, proj, node_id)
         # The synthetic application has two floors: the row says why it is disabled.
-        assert (f"{S.SMARTTOUCH_BTN_ADD_FLOOR}##add", S.SMARTTOUCH_LIMIT_REACHED) in (
+        assert (f"{S.SMARTTOUCH_BTN_ADD_FLOOR}##add", M.SMARTTOUCH_LIMIT_REACHED) in (
             clicks.why
         )
         assert (f"{S.SMARTTOUCH_BTN_ADD_ROOM}##add", None) in clicks.why
@@ -511,7 +512,7 @@ def test_refusals_are_worded_in_the_language_of_the_interface():
         "Der Name „Küche“ ist länger als 36 Bytes."
     )
     assert error_text(SmartTouchError("modules", channel=5200)) == (
-        S.SMARTTOUCH_LIMIT_REACHED
+        M.SMARTTOUCH_LIMIT_REACHED
     )
     assert error_text(ValueError("plain")) == "plain"
     set_locale("en")

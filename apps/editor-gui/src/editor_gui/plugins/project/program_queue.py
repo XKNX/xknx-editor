@@ -37,8 +37,8 @@ from editor_gui.plugins.connection.service import (
     EndedBusOperation,
     OperationNotStarted,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.preflight_names import TestedProject
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import (
     PartialDownloadError,
     ProgrammingModeLeftOn,
