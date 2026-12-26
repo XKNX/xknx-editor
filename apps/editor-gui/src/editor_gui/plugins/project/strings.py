@@ -2076,6 +2076,13 @@ class ProjectStrings:
             count,
         )
 
+    def TOOLS_SHIFT_HIDDEN(self, count: int) -> str:
+        return _.plural(
+            "{count} of them is hidden by the filter",
+            "{count} of them are hidden by the filter",
+            count,
+        )
+
     @property
     def TOOLS_SHIFT_RUN(self) -> str:
         return _("Shift Addresses")

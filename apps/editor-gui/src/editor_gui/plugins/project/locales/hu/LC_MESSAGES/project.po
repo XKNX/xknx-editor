@@ -3592,6 +3592,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} cím megváltozik"
 msgstr[1] "{count} cím megváltozik"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Ebből {count} címet elrejt a szűrő"
+msgstr[1] "Ebből {count} címet elrejt a szűrő"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} cím eltolva"

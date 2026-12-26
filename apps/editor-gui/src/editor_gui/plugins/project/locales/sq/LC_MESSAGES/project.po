@@ -3565,6 +3565,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresë do të ndryshojë"
 msgstr[1] "{count} adresa do të ndryshojnë"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Filtri fsheh {count} prej tyre"
+msgstr[1] "Filtri fsheh {count} prej tyre"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "U zhvendos {count} adresë"

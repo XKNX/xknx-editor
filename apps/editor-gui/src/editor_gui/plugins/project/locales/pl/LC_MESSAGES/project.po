@@ -3605,6 +3605,12 @@ msgstr[0] "{count} adres zostanie zmieniony"
 msgstr[1] "{count} adresy zostaną zmienione"
 msgstr[2] "{count} adresów zostanie zmienionych"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Filtr ukrywa {count} z nich"
+msgstr[1] "Filtr ukrywa {count} z nich"
+msgstr[2] "Filtr ukrywa {count} z nich"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "Przesunięto {count} adres"
