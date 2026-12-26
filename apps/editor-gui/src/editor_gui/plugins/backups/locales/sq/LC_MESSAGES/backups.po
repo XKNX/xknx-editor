@@ -148,6 +148,11 @@ msgstr "Po rikthehet kopja rezervë…"
 msgid "Project restored to its state of {created}"
 msgstr "Projekti u rikthye në gjendjen e {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} pajisje përmban diçka tjetër nga kjo gjendje dhe duhet programuar."
+msgstr[1] "{count} pajisje përmbajnë diçka tjetër nga kjo gjendje dhe duhen programuar."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Kopja rezervë nuk u rikthye dot: {error}"
 

@@ -99,6 +99,14 @@ class BackupJob:
         return report
 
 
+def _reason(error: Exception) -> str:
+    """What went wrong, of a database error without the statement."""
+    from sqlalchemy.exc import DBAPIError
+
+    cause = error.orig if isinstance(error, DBAPIError) else None
+    return str(cause or error) or type(error).__name__
+
+
 class BackupService:
     def __init__(
         self,
@@ -556,13 +564,22 @@ class BackupService:
         backup: Backup,
         password: str | None = None,
         progress: Callable[[int, int], None] | None = None,
-    ) -> None:
+    ) -> tuple[int, ...]:
         """Replace the open project by the state of ``backup``, after saving its current state
         as a backup (so the restore can be taken back). ``password`` opens a backup protected
         with another password than the project's now (raises ``ProjectPasswordRequired`` /
         ``InvalidProjectPassword`` before anything changes). Runs in the caller's thread, which
-        holds the project meanwhile."""
-        from xknxeditor.proj.core.project_secrets import check_project_password
+        holds the project meanwhile.
+
+        What the devices hold stays known: a part loaded or unloaded since the backup was made
+        shows as not loaded unless its content is the same. Returns the node ids of the devices
+        that need a download for that. When the state cannot be put in place, the project as it
+        was is open again (raises :class:`BackupError`)."""
+        from xknxeditor.proj.core.project_secrets import (
+            InvalidProjectPassword,
+            ProjectPasswordRequired,
+            check_project_password,
+        )
 
         with (
             self._io_lock,
@@ -591,11 +608,27 @@ class BackupService:
                     raise
             self._restoring = True
             try:
-                self._project.replace_with(restored, password)
+                devices = self._project.replace_with(restored, password)
+            except (ProjectPasswordRequired, InvalidProjectPassword):
+                raise
+            except Exception as e:
+                reason = _reason(e)
+                self._log.error(
+                    "project not restored",
+                    backup=str(backup.path),
+                    error=f"{type(e).__name__}: {reason}",
+                    shown=True,
+                )
+                raise BackupError(reason) from e
             finally:
                 self._restoring = False
         self._listing_stale = True
-        self._log.info("project restored", backup=str(backup.path))
+        self._log.info(
+            "project restored",
+            backup=str(backup.path),
+            devices_to_download=len(devices),
+        )
+        return devices
 
     def restore_file(self, backup: Backup, path: Path) -> Path | None:
         """Write the project of ``backup`` to ``path`` (a project file that is damaged or gone);

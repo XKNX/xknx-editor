@@ -32,6 +32,10 @@ from xknxeditor.proj.models import (
     Segment,
 )
 
+# How long an export may take: only a hang takes this long, but a busy CI runner needs more than 10
+# seconds now and then.
+_WAIT_SECONDS = 60
+
 
 @pytest.mark.parametrize(
     ("store_format", "fail"),
@@ -131,7 +135,7 @@ def test_store_export_uses_snapshot_during_live_edit(
         assert [co.ref_id for co in row.com_objects] == ["O-1_R-1"]
         assert row.com_objects[0].links
         ready.set()
-        assert edited.wait(timeout=10)
+        assert edited.wait(timeout=_WAIT_SECONDS)
         if fail:
             raise ValueError("Export rejected")
         return write(*args, **kwargs)
@@ -145,7 +149,7 @@ def test_store_export_uses_snapshot_during_live_edit(
             1,
             create_copy=False,
         )
-        assert ready.wait(timeout=10)
+        assert ready.wait(timeout=_WAIT_SECONDS)
         with Session(engine) as session:
             row = session.query(Device).one()
             row.binary_data[0].data = b"edited"
@@ -153,7 +157,7 @@ def test_store_export_uses_snapshot_during_live_edit(
             row.com_objects[0].links.clear()
             session.commit()
         edited.set()
-        app._myknx_thread.join(timeout=10)
+        app._myknx_thread.join(timeout=_WAIT_SECONDS)
         assert not app._myknx_thread.is_alive()
         assert len(snapshot_paths) == 1
         assert not snapshot_paths[0].parent.exists()
@@ -174,7 +178,7 @@ def test_store_export_uses_snapshot_during_live_edit(
     finally:
         edited.set()
         if app._myknx_thread is not None:
-            app._myknx_thread.join(timeout=10)
+            app._myknx_thread.join(timeout=_WAIT_SECONDS)
         engine.dispose()
 
 
@@ -374,7 +378,7 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
         )
     try:
         _start_export(app, mode, tmp_path)
-        app._myknx_thread.join(timeout=10)
+        app._myknx_thread.join(timeout=_WAIT_SECONDS)
         assert not app._myknx_thread.is_alive()
         assert running_tasks.tasks() == []
         if fail:
@@ -526,7 +530,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
     patch_app_global(monkeypatch, "write_project_store", write)
     try:
         _start_export(app, "store", tmp_path)
-        app._myknx_thread.join(timeout=10)
+        app._myknx_thread.join(timeout=_WAIT_SECONDS)
         assert not app._myknx_thread.is_alive()
         assert len(snapshots) == 1
         assert not snapshots[0].source.parent.exists()

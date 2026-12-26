@@ -25,6 +25,30 @@ msgstr "Rreth"
 msgid "Language"
 msgstr "Gjuha"
 
+msgid "Off"
+msgstr "Çaktivizuar"
+
+msgid "On"
+msgstr "Aktivizuar"
+
+msgid "Hours"
+msgstr "Orë"
+
+msgid "Minutes"
+msgstr "Minuta"
+
+msgid "Seconds"
+msgstr "Sekonda"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "Milisekonda"
+
 msgid "No matches"
 msgstr "Asnjë rezultat"
 

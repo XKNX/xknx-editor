@@ -563,7 +563,7 @@ def test_an_exit_stores_what_is_still_being_typed(app: _App, tmp_path: Path) -> 
     assert app.confirm_exit()
     calls: list[str] = []
     mcp = SimpleNamespace(stop=lambda: calls.append(f"mcp {service.is_open}"))
-    app._runtime = SimpleNamespace(mcp=mcp)  # type: ignore[assignment]
+    app._mcp = mcp  # type: ignore[assignment]
     for name in ("catalog", "connection", "monitor", "backups"):
         parts = {
             method: lambda name=name: calls.append(f"{name} {service.is_open}")

@@ -1542,6 +1542,9 @@ msgstr "Aucune connexion au bus."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Impossible de définir la valeur du paramètre car la validation a échoué."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Non enregistré : {parameter} : {reason}"
+
 msgid "Operations"
 msgstr "Opérations"
 
@@ -6390,6 +6393,9 @@ msgstr "Un autre appareil utilise déjà l'adresse {address}. Donnez une autre a
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "L'appareil n'a répondu à aucune des clés connues. Vérifiez qu'il s'agit du bon appareil, et que son certificat d'appareil dans le projet ou le trousseau de clés chargé lui correspond."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "L'appareil ne répond qu'avec KNX Secure et aucune clé n'est connue pour lui. Chargez le trousseau de clés qui contient sa clé, puis relancez l'opération."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "La clé du backbone IP sécurisé n'est donnée qu'à un appareil sécurisé. Ajoutez le certificat de cet appareil au projet, puis programmez-le complètement."

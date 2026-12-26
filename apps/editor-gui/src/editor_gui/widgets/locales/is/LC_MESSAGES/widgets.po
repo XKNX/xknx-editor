@@ -139,12 +139,6 @@ msgstr "{size}, hluturinn er {object_size}"
 msgid "<differs>"
 msgstr "<ólíkt>"
 
-msgid "Off"
-msgstr "Slökkt"
-
-msgid "On"
-msgstr "Kveikt"
-
 msgid "Standard"
 msgstr "Staðlað"
 
@@ -159,24 +153,6 @@ msgstr "Staðlaðir litir"
 
 msgid "Mo Tu We Th Fr Sa Su"
 msgstr "Má Þr Mi Fi Fö La Su"
-
-msgid "Hours"
-msgstr "Klukkustundir"
-
-msgid "Minutes"
-msgstr "Mínútur"
-
-msgid "Seconds"
-msgstr "Sekúndur"
-
-msgid "x 100 ms"
-msgstr "x 100 ms"
-
-msgid "x 10 ms"
-msgstr "x 10 ms"
-
-msgid "Milliseconds"
-msgstr "Millisekúndur"
 
 msgid "General"
 msgstr "Almennt"

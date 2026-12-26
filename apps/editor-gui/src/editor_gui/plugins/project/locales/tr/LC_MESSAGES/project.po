@@ -1538,6 +1538,9 @@ msgstr "Bus bağlantısı yok."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Doğrulama başarısız olduğu için parametre değeri ayarlanamıyor."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Kaydedilmedi: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "İşlemler"
 
@@ -6308,6 +6311,9 @@ msgstr "{address} adresini zaten başka bir cihaz kullanıyor. İkisinden birine
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Cihaz bilinen anahtarların hiçbirine yanıt vermedi. Doğru cihaz olduğunu ve projedeki cihaz sertifikasının veya yüklü anahtarlığın ona ait olduğunu kontrol edin."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Cihaz yalnızca KNX Secure ile yanıt veriyor ve onun için bilinen bir anahtar yok. Anahtarını içeren anahtarlığı yükleyin, ardından işlemi yeniden başlatın."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Güvenli IP omurgasının anahtarı yalnızca güvenli bir cihaza verilir. Bu cihazın sertifikasını projeye ekleyin, ardından cihazı tamamen programlayın."

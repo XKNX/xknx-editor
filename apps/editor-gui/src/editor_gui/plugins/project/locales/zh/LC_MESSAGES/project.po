@@ -1531,6 +1531,9 @@ msgstr "未连接到总线。"
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "由于验证失败，因此无法设置参数值。"
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "未保存：{parameter}：{reason}"
+
 msgid "Operations"
 msgstr "操作"
 
@@ -6228,6 +6231,9 @@ msgstr "另一个设备已在使用地址 {address}。请为其中一个设备�
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "设备对所有已知密钥均未应答。请确认它是正确的设备，并且项目中的设备证书或已加载的密钥环属于该设备。"
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "设备仅通过 KNX Secure 应答，但没有已知的密钥。请加载包含其密钥的密钥环，然后重新开始操作。"
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "受保护的 IP 主干网的密钥只会写入受保护的设备。请将此设备的设备证书添加到项目中，然后对其进行完整下载。"

@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING
 from editor_gui.device import flag_letter, object_size_text, priority_text
 from editor_gui.parameter_search import value_display
 from editor_gui.plugins.project.messages import S
+from editor_gui.strings import S as SHARED
 from editor_gui.time_format import time_pattern
-from editor_gui.widgets.strings import S as W
 from xknxeditor.download.preflight import PropertyDiff, SegmentDiff
 from xknxeditor.download.tables import memory_object_size_name
 from xknxeditor.prod.parser_v2.ui.parameter import (
@@ -69,7 +69,7 @@ def setting_value_text(parameter: UiParameter, value: str) -> str:
     widget = parameter.widget
     if isinstance(widget, TimeWidget) and value:
         # The count with its unit; a time in the hint's format alone can be taken for another.
-        text = f"{value} {W.time_unit(widget.unit.value)}"
+        text = f"{value} {SHARED.time_unit(widget.unit.value)}"
         pattern = time_pattern(widget.hint.value if widget.hint is not None else None)
         shown = value_display(parameter, value)
         return f"{text} ({shown} {pattern})" if pattern else text

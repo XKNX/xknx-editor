@@ -107,10 +107,21 @@ def test_mcp_token_of_another_launcher(monkeypatch: pytest.MonkeyPatch) -> None:
     assert KnxGuiApp._mcp_command_token(_app()) == "launcher-token"  # type: ignore[arg-type]
 
 
+def test_mcp_start_uses_the_current_settings() -> None:
+    app = MagicMock()
+    app._mcp_config = McpSettings(managed_endpoint=("localhost", 41000))
+    KnxGuiApp._start_mcp(app, save=False)  # pyright: ignore[reportPrivateUsage]
+    app._mcp.start.assert_called_once_with("localhost", 41000, "")
+    app._mcp_config.port = ""
+    app._mcp_config.token = "changed"
+    KnxGuiApp._start_mcp(app, save=False)  # pyright: ignore[reportPrivateUsage]
+    app._mcp.start.assert_called_with("localhost", 8765, "changed")
+
+
 @pytest.mark.parametrize("occupied", [True, False])
 def test_mcp_start_failure_is_shown_and_not_saved(occupied: bool) -> None:
     app = MagicMock()
-    app._runtime.start_mcp.side_effect = (
+    app._mcp.start.side_effect = (
         PortInUseError(9100) if occupied else OSError("offline")
     )
     KnxGuiApp._start_mcp(app)  # pyright: ignore[reportPrivateUsage]

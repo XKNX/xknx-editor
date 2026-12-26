@@ -31,6 +31,7 @@ from editor_gui.plugins.project.tests.smarttouch_window import (
 from editor_gui.plugins.project.tests.test_smarttouch import project_with
 from editor_gui.plugins.project.tests.test_smarttouch_panel import FileDialog
 from editor_gui.plugins.project.ui import smarttouch as ui
+from editor_gui.plugins.project.ui.refused_edit import refused_since
 from xknxeditor.vendor.smarttouch import ROOT
 
 
@@ -353,6 +354,7 @@ def test_what_is_full_takes_no_more(panels: Any, window: Window) -> None:
     assert len(before["panel"]["homepages"][0]["controls"]) == 3
     window.click("##cell12")
     assert window.message == M.SMARTTOUCH_LIMIT_REACHED
+    assert M.SMARTTOUCH_LIMIT_REACHED in refused_since(0)
     # The panel takes two floors and four pages: the rows that add do nothing then.
     window.add(S.SMARTTOUCH_BTN_ADD_FLOOR)
     window.add(S.SMARTTOUCH_BTN_ADD_HOMEPAGE)
@@ -373,8 +375,14 @@ def test_a_name_too_long_keeps_the_dialog_open(panels: Any, window: Window) -> N
     window.rename("ü" * 19)
     assert window.dialogs == 1 and window.state.rename_error
     assert outcome(project, node_id) == before
-    window.key(imgui.Key.tab)
-    window.rename("ü" * 18)
+    # Ctrl+S tells it as long as the name is in the field.
+    window.screen.frames(2)
+    now = imgui.get_frame_count()
+    assert refused_since(now - 1) == [window.state.rename_error]
+    window.click("##name")
+    window.screen.type("!")
+    assert "!" in window.state.rename[1]
+    assert refused_since(imgui.get_frame_count() - 1) == []
     window.key(imgui.Key.escape)
     assert window.dialogs == 0
 

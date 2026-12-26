@@ -32,9 +32,11 @@ from editor_gui.settings import config_dir
 from xknxeditor.prod import MasterData, parse_master_xml
 from xknxeditor.proj import (
     MASTER_MAX_AGE_SECONDS,
-    fetch_master_xml,
     master_cache_is_stale,
     master_cache_path,
+)
+from xknxeditor.proj import (
+    fetch_master_xml as fetch_master_xml,
 )
 
 if TYPE_CHECKING:

@@ -1,14 +1,15 @@
 import contextlib
-from collections.abc import Callable, Generator, Sequence
+from collections.abc import Callable, Collection, Generator, Sequence
 from pathlib import Path
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import feedback, host, web
+from editor_gui import feedback, host, web, zoom
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.settings_pages import _MCP_SETTINGS_PAGE  # pyright: ignore[reportPrivateUsage]
 from editor_gui.cache import cache_dir
+from editor_gui.plugins.project.ui.refused_edit import refused_since
 from editor_gui.settings import config_dir
 from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import S
@@ -21,6 +22,10 @@ _ICON_MENU = ""
 
 # The button at the right end of the menu bar that opens the Settings window (Font Awesome "gear").
 _ICON_SETTINGS = ""
+
+
+# How many refused values Ctrl+S names, each in a toast of its own.
+_REFUSED_SHOWN = 3
 
 
 def _view_menu_windows() -> list[hello_imgui.DockableWindow]:
@@ -81,18 +86,19 @@ class MenusMixin(Declared):
         # Command palette opens even from a focused text field (Ctrl+P is not a printable char).
         if ctrl and imgui.is_key_pressed(imgui.Key.p):
             self._open_palette()
-        # The project is saved with every change: Ctrl+S (also from a text field) says so, or asks
-        # where to keep a project that has no name yet.
+        zoom.handle_shortcuts()
+        # Also from a text field, whose text is stored first.
         if (
             ctrl
             and not io.key_shift
             and imgui.is_key_pressed(imgui.Key.s, False)
             and self._project_service.is_open
         ):
-            if not self._project_service.is_untitled:
-                self._flash_toast(S.SAVED_AUTOMATICALLY)
-            elif self._save_as_dialog is None and not _any_popup_open():
-                self._save_as()
+            told = {toast.key for toast in self._toasts.items}
+            asked = imgui.get_frame_count()
+            self._after_open_edit(
+                lambda: self._answer_save(told, asked), keep_field=True
+            )
         if imgui.get_io().want_text_input:
             return  # don't steal typing in text fields
         if ctrl and imgui.is_key_pressed(imgui.Key.comma):
@@ -109,6 +115,28 @@ class MenusMixin(Declared):
             ctrl and imgui.is_key_pressed(imgui.Key.e) and self._project_service.is_open
         ):
             self._export_knxproj()
+
+    def _answer_save(self, told: Collection[int], asked: int) -> None:
+        """Ctrl+S, once the field typed into has stored its value: the project is saved with every
+        change, which a toast says, or asks where to keep a project that has no name yet. A value
+        that was refused is not saved: the toast says why instead, unless one that is not among
+        ``told`` (their keys) does already. ``asked`` is the frame of Ctrl+S: a field that shows
+        its reason beside it may have told it in the one before."""
+        project = self._project_service
+        if not project.is_open:
+            return
+        refused = [*project.refused_inputs(), *refused_since(asked - 1)]
+        for text in refused[:_REFUSED_SHOWN]:
+            if all(toast.text != text for toast in self._toasts.items):
+                self._warn_toast(text)
+        if project.is_untitled:
+            if self._save_as_dialog is None and not _any_popup_open():
+                self._save_as()
+        elif not refused and not any(
+            toast.level in ("warning", "error", "critical") and toast.key not in told
+            for toast in self._toasts.items
+        ):
+            self._flash_toast(S.SAVED_AUTOMATICALLY)
 
     def _render_menu_separator(self) -> None:
         """The line between the menu bar and the docked panels, drawn from the menu bar like the
@@ -175,8 +203,11 @@ class MenusMixin(Declared):
         style = imgui.get_style()
         settings_width = _menu_width(_ICON_SETTINGS)
         room = imgui.get_window_width() - 2 * style.window_padding.x - settings_width
+        # Measured at each font size: a hidden menu keeps the width it had when it was last shown.
+        size = imgui.get_font_size()
         widths = [
-            self._menu_widths.get(label) or _menu_width(label) for label, _ in menus
+            self._menu_widths.get((label, size)) or _menu_width(label)
+            for label, _ in menus
         ]
         shown = menus_shown(widths, room, _menu_width(_ICON_MENU))
         left = imgui.get_cursor_screen_pos().x
@@ -185,7 +216,7 @@ class MenusMixin(Declared):
                 render()
                 imgui.end_menu()
             right = imgui.get_item_rect_max().x + style.item_spacing.x
-            self._menu_widths[label] = right - left
+            self._menu_widths[label, size] = right - left
             left = right
         if shown < len(menus) and _bar_menu(f"{_ICON_MENU}##all_menus"):
             for label, render in menus[shown:]:
@@ -295,27 +326,23 @@ class MenusMixin(Declared):
             self._about_requested = True
 
     def _render_view_menu(self) -> None:
-        """View menu: the default layout, which panels are shown, the status bar, and the light
+        """View menu: the default layout, the zoom, which panels are shown, the status bar, and the light
         and the dark theme."""
         params = hello_imgui.get_runner_params()
         if imgui.menu_item(S.MENU_RESTORE_LAYOUT, "", False)[0]:
             self._restore_default_layout()
-        zoom = web.zoom()
-        if zoom is not None:
-            imgui.separator()
-            if imgui.menu_item(
-                S.MENU_ZOOM_IN, SHORTCUT.ZOOM_IN, False, zoom < web.ZOOMS[-1]
-            )[0]:
-                web.zoom_step(1)
-            if imgui.menu_item(
-                S.MENU_ZOOM_OUT, SHORTCUT.ZOOM_OUT, False, zoom > web.ZOOMS[0]
-            )[0]:
-                web.zoom_step(-1)
-            reset = f"{S.MENU_ZOOM_RESET} ({round(zoom * 100)} %)"
-            if imgui.menu_item(
-                reset, SHORTCUT.ZOOM_RESET, False, abs(zoom - 1.0) > 0.001
-            )[0]:
-                web.zoom_step(0)
+        imgui.separator()
+        if imgui.menu_item(S.MENU_ZOOM_IN, SHORTCUT.ZOOM_IN, False, zoom.can_step(1))[
+            0
+        ]:
+            zoom.step(1)
+        if imgui.menu_item(
+            S.MENU_ZOOM_OUT, SHORTCUT.ZOOM_OUT, False, zoom.can_step(-1)
+        )[0]:
+            zoom.step(-1)
+        reset = f"{S.MENU_ZOOM_RESET} ({round(zoom.current() * 100)} %)"
+        if imgui.menu_item(reset, SHORTCUT.ZOOM_RESET, False, zoom.can_step(0))[0]:
+            zoom.step(0)
         imgui.separator()
         windows = _view_menu_windows()
         # The panels in a submenu of their own: they are many.
@@ -356,7 +383,7 @@ class MenusMixin(Declared):
     def _render_mcp_menu(self) -> None:
         """The MCP menu's content (the app draws the menu itself): whether the embedded server
         runs, Start/Stop, its address, and its settings (the AI/MCP page of the Settings window)."""
-        running = self._runtime.mcp.is_running
+        running = self._mcp.is_running
         managed = host.current().mcp_managed
         self._render_mcp_status_row(running)
         self._render_mcp_error()

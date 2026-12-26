@@ -21,6 +21,17 @@ def format_float(stored: str, *, decimal: str = ".") -> str:
     return general_float(value).replace(".", decimal)
 
 
+def same_number(a: str, b: str) -> bool:
+    """Whether two stored values are the same number, however it is written: ``21.5`` is
+    ``2.150000000000000E+001``."""
+    if a == b:
+        return True
+    try:
+        return float(a) == float(b)
+    except ValueError:
+        return False
+
+
 def parse_float(
     text: str,
     minimum: float | None = None,

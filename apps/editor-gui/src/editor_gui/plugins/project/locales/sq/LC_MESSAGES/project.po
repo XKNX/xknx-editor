@@ -1538,6 +1538,9 @@ msgstr "Nuk ka lidhje me busin."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Vlera e parametrit nuk mund të vendoset, sepse validimi dështoi."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Nuk u ruajt: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Veprimet"
 
@@ -6311,6 +6314,9 @@ msgstr "Një pajisje tjetër e përdor tashmë adresën {address}. Jepini njër�
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Pajisja nuk iu përgjigj asnjërit prej çelësave të njohur. Kontrolloni që të jetë pajisja e duhur dhe që certifikata e pajisjes në projekt ose keyring-u i ngarkuar t'i përkasë asaj."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Pajisja përgjigjet vetëm me KNX Secure dhe për të nuk njihet asnjë çelës. Ngarkoni keyring-un që përmban çelësin e saj dhe nisni përsëri veprimin."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Çelësi i backbone-it IP të siguruar i jepet vetëm një pajisjeje të siguruar. Shtoni certifikatën e kësaj pajisjeje në projekt dhe pastaj programojeni plotësisht."

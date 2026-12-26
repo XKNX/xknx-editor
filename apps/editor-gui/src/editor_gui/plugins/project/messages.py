@@ -2398,6 +2398,11 @@ class ProjectMessages:
         return _("Parameter value cannot be set, because validation failed.")
 
     @property
+    def INPUT_NOT_STORED(self) -> str:
+        # {parameter}: device, page and name of a parameter; {reason}: why its value was refused.
+        return _("Not saved: {parameter}: {reason}")
+
+    @property
     def OPERATION_DOWNLOAD(self) -> str:
         return _("Download")
 
@@ -2734,6 +2739,13 @@ class ProjectMessages:
             "The device answered none of the keys known for it. Check that it is the right "
             "device, and that its device certificate in the project or the loaded keyring "
             "belongs to it."
+        )
+
+    @property
+    def KEY_REQUIRED(self) -> str:
+        return _(
+            "The device only answers with KNX Secure, and no key is known for it. Load the "
+            "keyring that has its key, then start the operation again."
         )
 
     @property

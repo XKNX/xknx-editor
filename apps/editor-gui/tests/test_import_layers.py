@@ -13,8 +13,6 @@ _GUI = _SRC / "editor_gui"
 
 # Remove entries as the remaining shared text moves out of the UI.
 _EXCEPTIONS = {
-    # Preflight messages reuse the translated time units of parameter widgets.
-    ("editor_gui.plugins.project.preflight_text", "editor_gui.widgets.strings"),
     # priority_text uses the group object widget's translated priority names.
     ("editor_gui.device", "editor_gui.widgets.strings"),
     # Bulk edits tell that a name was cut like the name fields do.
@@ -35,7 +33,10 @@ _UI_MODULES = {
     "editor_gui.settings_window",
     "editor_gui.shortcuts",
     "editor_gui.theme",
+    "editor_gui.web.wake",
+    "editor_gui.web.wake_frame",
     "editor_gui.window_title",
+    "editor_gui.zoom",
     # Plugin views and dialogs that live alongside their services.
     "editor_gui.plugins.bus_diagram.canvas",
     "editor_gui.plugins.bus_diagram.links_view",
@@ -122,7 +123,11 @@ class _Imports(ast.NodeVisitor):
         if not _is_ui(module) and not _is_launcher(module):
             for alias in node.names:
                 target = f"{module}.{alias.name}"
-                if _is_ui(target) or _is_launcher(target):
+                if (
+                    _is_ui(target)
+                    or _is_launcher(target)
+                    or target == "editor_gui.plugins.mcp"
+                ):
                     self.imports.append((node.lineno, target))
 
 
@@ -234,6 +239,15 @@ def test_editor_imports() -> None:
         visitor = _Imports(package)
         visitor.visit(ast.parse(path.read_bytes(), filename=str(path)))
         for line, module in visitor.imports:
+            if importer.startswith("editor_gui.runtime") and module.split(".")[:3] == [
+                "editor_gui",
+                "plugins",
+                "mcp",
+            ]:
+                errors.append(
+                    f"{path.relative_to(_ROOT)}:{line}: {module}: "
+                    "Attach MCP in the launcher."
+                )
             if (
                 importer.startswith("editor_gui.runtime")
                 or importer
@@ -266,8 +280,11 @@ def test_editor_imports() -> None:
 
 def test_runtime_edits_project_without_ui(tmp_path: Path) -> None:
     code = """
+import os
 import sys
 from pathlib import Path
+
+os.environ["XDG_DATA_HOME"] = os.environ["WIN_PD_OVERRIDE_LOCAL_APPDATA"] = os.getcwd()
 
 sys.modules["imgui_bundle"] = None
 from editor_gui.plugins.monitor import persistence
@@ -282,19 +299,24 @@ save_settings("monitor", {"persist": True})
 runtime = build_runtime(
     Path("catalog.xknxcatalog"),
     RuntimeHooks(),
-    options=RuntimeOptions(home_assistant=True, managed_mcp=("localhost", 41000)),
+    options=RuntimeOptions(home_assistant=True),
     master=master,
 )
 try:
-    assert runtime.mcp_settings.host == "localhost"
-    assert runtime.mcp_settings.port == "41000"
-    ctx = runtime.mcp._context()
+    assert "editor_gui.plugins.mcp" not in sys.modules
+    from editor_gui.plugins.mcp import McpServerPlugin
+    from editor_gui.plugins.mcp.settings import McpSettings
+    config = McpSettings(managed_endpoint=("localhost", 41000))
+    mcp = McpServerPlugin.attach(runtime, config)
+    assert config.host == "localhost"
+    assert config.port == "41000"
+    ctx = mcp._context()
     assert ctx.live_connection is runtime.connection_session.controller
     assert ctx.api is runtime.api and ctx.run_on_ui == runtime.executor.run
     assert ctx.monitor is runtime.monitor and ctx.keyring is runtime.keyring
     assert ctx.backups is runtime.backups and ctx.recover is runtime.recover
     assert ctx.home_assistant is runtime.home_assistant
-    runtime.mcp_settings.set_discovery("search")
+    config.set_discovery("search")
     assert ctx.tool_discovery() == "search"
     assert runtime.connection.master is master
     assert runtime.connection.load_master is None

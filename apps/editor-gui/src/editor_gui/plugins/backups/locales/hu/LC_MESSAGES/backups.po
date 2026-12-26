@@ -148,6 +148,11 @@ msgstr "A biztonsági mentés visszaállítása…"
 msgid "Project restored to its state of {created}"
 msgstr "A projekt visszaállítva erre az állapotra: {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} készülék tartalma eltér ettől az állapottól, ezért programozni kell."
+msgstr[1] "{count} készülék tartalma eltér ettől az állapottól, ezért programozni kell."
+
 msgid "The backup could not be restored: {error}"
 msgstr "A biztonsági mentés nem állítható vissza: {error}"
 

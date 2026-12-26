@@ -32,6 +32,8 @@ from editor_gui.widgets.markdown import COMPACT as COMPACT_MARKDOWN
 from editor_gui.widgets.markdown import render_markdown
 from editor_gui.widgets.text_util import fit_text
 
+__all__ = ["COMPACT_MARKDOWN", "UpdatesMixin"]
+
 _REPO_URL = "https://github.com/xknx/xknx-editor"
 
 

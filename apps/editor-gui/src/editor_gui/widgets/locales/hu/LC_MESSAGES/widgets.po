@@ -139,12 +139,6 @@ msgstr "{size}, az objektum mérete {object_size}"
 msgid "<differs>"
 msgstr "<eltér>"
 
-msgid "Off"
-msgstr "Ki"
-
-msgid "On"
-msgstr "Be"
-
 msgid "Standard"
 msgstr "Normál"
 
@@ -159,24 +153,6 @@ msgstr "Alapszínek"
 
 msgid "Mo Tu We Th Fr Sa Su"
 msgstr "H K Sze Cs P Szo V"
-
-msgid "Hours"
-msgstr "Óra"
-
-msgid "Minutes"
-msgstr "Perc"
-
-msgid "Seconds"
-msgstr "Másodperc"
-
-msgid "x 100 ms"
-msgstr "x 100 ms"
-
-msgid "x 10 ms"
-msgstr "x 10 ms"
-
-msgid "Milliseconds"
-msgstr "Ezredmásodperc"
 
 msgid "General"
 msgstr "Általános"

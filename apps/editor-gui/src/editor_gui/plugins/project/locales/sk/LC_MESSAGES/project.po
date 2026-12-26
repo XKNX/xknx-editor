@@ -957,6 +957,9 @@ msgstr "Žiadne pripojenie k zbernici."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Hodnotu parametra nie je možné nastaviť, pretože overenie zlyhalo."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Neuložené: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Operácie"
 
@@ -6410,6 +6413,9 @@ msgstr "Adresu {address} už používa iné zariadenie. Dajte jednému z nich in
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Zariadenie neodpovedalo na žiadny zo známych kľúčov. Skontrolujte, či ide o správne zariadenie a či k nemu patrí jeho certifikát zariadenia v projekte alebo načítaný zväzok kľúčov."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Zariadenie odpovedá len cez KNX Secure a nie je preň známy žiadny kľúč. Načítajte zväzok kľúčov, ktorý obsahuje jeho kľúč, a spustite operáciu znova."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Kľúč zabezpečenej chrbticovej siete IP dostane len zabezpečené zariadenie. Pridajte certifikát tohto zariadenia do projektu a potom ho úplne naprogramujte."

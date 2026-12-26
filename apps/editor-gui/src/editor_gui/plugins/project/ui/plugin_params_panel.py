@@ -35,6 +35,7 @@ from editor_gui.plugins.project.ui.e64pro_bus import BusView
 from editor_gui.plugins.project.ui.e64pro_report import ReportView
 from editor_gui.plugins.project.ui.insta_dgwd import Exchange as DgwdExchange
 from editor_gui.plugins.project.ui.plugin_changes import LinksQuestion, failure
+from editor_gui.plugins.project.ui.refused_edit import refused
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dpi import px
@@ -855,11 +856,11 @@ class PluginParamsPanel:
                 call()
         except PluginConfirmation as question:
             self._confirmations[node_id] = (question, self._revision())
-        except RemovesLinks as refused:
-            self._links_question.ask(node_id, self._stamp(), refused, call)
+        except RemovesLinks as links:
+            self._links_question.ask(node_id, self._stamp(), links, call)
         except Exception as exc:
             text = failure(exc)
-            self._edit_errors[node_id] = f"{label}: {text}" if label else text
+            self._edit_errors[node_id] = refused(f"{label}: {text}" if label else text)
         else:
             return True
         return False

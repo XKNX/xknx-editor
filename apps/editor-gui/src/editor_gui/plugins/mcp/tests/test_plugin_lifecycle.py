@@ -19,6 +19,7 @@ import pytest
 
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.mcp import plugin
+from editor_gui.plugins.mcp.settings import McpSettings
 from editor_gui.ports import PortInUseError
 from editor_gui.runtime import RuntimeHooks, build_runtime
 from xknxeditor.prod import MasterData
@@ -69,9 +70,8 @@ def test_runtime_starts_and_stops_the_server(tmp_path: Path) -> None:
     rt = build_runtime(
         tmp_path / "c.xknxcatalog", RuntimeHooks(), master=MasterData(None)
     )
-    rt.mcp_settings.host = "127.0.0.1"
-    rt.mcp_settings.port = "0"
-    mcp = rt.mcp
+    config = McpSettings(managed_endpoint=("127.0.0.1", 0))
+    mcp = plugin.McpServerPlugin.attach(rt, config)
 
     def started() -> bool:
         server = mcp._server  # pyright: ignore[reportPrivateUsage]
@@ -79,7 +79,7 @@ def test_runtime_starts_and_stops_the_server(tmp_path: Path) -> None:
 
     try:
         assert not mcp.is_running
-        rt.start_mcp()
+        mcp.start(config.host, int(config.port), config.token)
         _wait(started, timeout=30)
         assert mcp.is_running
     finally:

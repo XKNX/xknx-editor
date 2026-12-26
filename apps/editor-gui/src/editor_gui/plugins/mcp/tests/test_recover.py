@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
@@ -229,12 +230,20 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         devices = (await _data(client, "project_list_devices"))["items"]
         assert [d["individual_address"] for d in devices] == ["1.1.3"]
 
-        # A new project gets it again.
+        # A new project gets it again. What the user is typing is stored in the open one before.
+        stored: list[str] = []
+
+        def after_open_edit(then: Callable[[], None]) -> None:
+            stored.append(service._api.project.path.name)
+            then()
+
+        service._api.after_open_edit = after_open_edit
         fresh = await _data(
             client, "recover_add_to_new_project", path=str(tmp_path / "recovered")
         )
         assert fresh["added"] == 1
         assert fresh["path"].endswith("recovered.xknx")
+        assert stored == ["p.xknx"]
 
         # An existing file is replaced only when asked for, the open project never.
         with pytest.raises(Exception, match="already exists"):

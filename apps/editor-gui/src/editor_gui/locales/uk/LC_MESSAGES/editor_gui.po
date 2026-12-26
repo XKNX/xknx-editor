@@ -25,6 +25,30 @@ msgstr "Про програму"
 msgid "Language"
 msgstr "Мова"
 
+msgid "Off"
+msgstr "Вимк."
+
+msgid "On"
+msgstr "Увімкн."
+
+msgid "Hours"
+msgstr "Години"
+
+msgid "Minutes"
+msgstr "Хвилини"
+
+msgid "Seconds"
+msgstr "Секунди"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "Мілісекунди"
+
 msgid "No matches"
 msgstr "Немає збігів"
 

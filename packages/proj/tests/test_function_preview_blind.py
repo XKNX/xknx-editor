@@ -5,6 +5,7 @@ switched as a light is."""
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,6 @@ from test_function_preview import (
     _object,
     _Project,
     _roles,
-    _typed_links,
 )
 
 from xknxeditor.proj.core.function_detect import CENTRAL_MIN_CHANNELS, LinkedObject
@@ -257,21 +257,68 @@ def test_the_addresses_the_objects_have_are_reused() -> None:
     assert preview.can_apply
 
 
-def test_the_wrong_type_of_an_address_does_not_hide_what_the_object_is() -> None:
-    """The group address of a stop may have the type of up/down by mistake: it is not taken for
-    either, and that is told."""
+def _with_stop(*addresses: tuple[int, str]) -> dict[int, LinkedObject]:
+    """An actuator whose stop listens to these addresses of the wrong or right type."""
     objects = _actuator(1)
-    objects[2] = _typed_links(_object(STOP, COMMAND, 2, order=1), UP_DOWN)
-    preview = _preview(
-        objects,
-        chosen={1: None, 2: None},
-        addresses={1: _known(1, UP_DOWN), 2: _known(2, UP_DOWN)},
+    objects[2] = replace(
+        _object(STOP, COMMAND, order=1),
+        links=tuple((ga, dpt, i == 0) for i, (ga, dpt) in enumerate(addresses)),
     )
+    return objects
+
+
+def _stop_and_types(*addresses: tuple[int, str]) -> dict[int, KnownAddress]:
+    return {1: _known(1, UP_DOWN), **{ga: _known(ga, dpt) for ga, dpt in addresses}}
+
+
+@pytest.mark.parametrize("dpt", [UP_DOWN, "DPST-1-9", SWITCH, "DPT-1"])
+def test_the_wrong_type_of_an_address_of_one_bit_does_not_matter(dpt: str) -> None:
+    """The group address of a stop may have the type of up/down by mistake: the object tells what
+    it is for. That the types differ is told, and the address keeps its own."""
+    known = _stop_and_types((2, dpt))
+    objects = _with_stop((2, dpt))
+    preview = _preview(objects, chosen={1: None, 2: None}, addresses=known)
     assert _roles(preview) == {1: MOVE, 2: STEP}
-    assert [(a.role, a.origin) for a in preview.addresses] == [
-        (MOVE, "reused"),
-        (STEP, "new"),
-    ]
+    stop = preview.addresses[1]
+    assert (stop.origin, stop.group_address_id) == ("reused", 2)
+    assert (stop.datapoint_type, stop.sets_datapoint_type) == (dpt, False)
+    assert preview.can_apply and {link.action for link in preview.links} == {"keep"}
+    codes = [point.code for point in preview.points]
+    assert ("different_types" in codes) == (dpt != "DPT-1")
+    assert "other_type" not in codes
+
+
+def test_the_type_of_up_and_down_does_not_matter_either() -> None:
+    known = {1: _known(1, SWITCH), 2: _known(2, STOP)}
+    preview = _preview(_actuator(1, 2), chosen={1: None, 2: None}, addresses=known)
+    assert [a.group_address_id for a in preview.addresses] == [1, 2]
+
+
+def test_the_stop_of_a_group_is_not_taken_for_that_of_the_blind() -> None:
+    """The blind's own address has another type, that of a few blinds together the right one."""
+    addresses = ((2, "DPST-1-9"), (3, STOP))
+    known, objects = _stop_and_types(*addresses), _with_stop(*addresses)
+    preview = _preview(objects, chosen={1: None, 2: None}, addresses=known)
+    (point,) = (p for p in preview.points if p.code == "several_addresses")
+    assert (point.group_address_ids, point.roles) == ((2, 3), (STEP,))
+    assert not preview.can_apply
+    use = ((STEP, 2),)
+    preview = _preview(objects, chosen={1: None, 2: None}, addresses=known, use=use)
+    assert preview.addresses[1].group_address_id == 2 and preview.can_apply
+    # The push button sends on that of the blind.
+    objects[11] = replace(
+        _object(STOP, BUTTON, device=PUSH_BUTTON), links=((2, "DPST-1-9", True),)
+    )
+    preview = _preview(objects, chosen={1: None, 2: None, 11: None}, addresses=known)
+    assert preview.addresses[1].group_address_id == 2 and preview.can_apply
+
+
+@pytest.mark.parametrize("dpt", [INFO, PERCENT])
+def test_an_address_that_cannot_be_that_of_a_command(dpt: str) -> None:
+    """That of a state, or one that does not carry one bit."""
+    known, objects = _stop_and_types((2, dpt)), _with_stop((2, dpt))
+    preview = _preview(objects, chosen={1: None, 2: None}, addresses=known)
+    assert [a.origin for a in preview.addresses] == ["reused", "new"]
     (point,) = (p for p in preview.points if p.code == "other_type")
     assert point.group_address_ids == (2,)
 

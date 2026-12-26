@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
     from editor_gui.plugins.keyring import KeyringPlugin
     from editor_gui.plugins.logger import LogService
+    from editor_gui.plugins.mcp import McpServerPlugin
     from editor_gui.plugins.mcp.settings import McpSettings
     from editor_gui.plugins.monitor import MonitorPlugin
     from editor_gui.plugins.project import ProjectPlugin, ProjectService
@@ -58,6 +59,7 @@ if TYPE_CHECKING:
 
 class Declared:
     if TYPE_CHECKING:
+        _after_edits: tuple[Callable[[], None], ...]
         _about_requested: bool
         _backups_plugin: BackupsPlugin
         _bg_followups: collections.deque[Callable[[], None]]
@@ -163,9 +165,10 @@ class Declared:
         _master_info: MasterDataInfo | None
         _runtime: Runtime
         _frame_work: FrameWork
+        _mcp: McpServerPlugin
         _mcp_config: McpSettings
         _mcp_error: str | None
-        _menu_widths: dict[str, float]
+        _menu_widths: dict[tuple[str, float], float]
         _mirror_notice: str | None
         _monitor_plugin: MonitorPlugin
         _myknx_2fa_prompt: bool
@@ -291,6 +294,16 @@ class Declared:
         startup_password_file: str | None
 
         def _add_recent(self, path: str) -> None: ...
+        def _after_open_edit(
+            self,
+            then: Callable[[], None],
+            *,
+            keep_field: bool = False,
+            resumable: bool = False,
+        ) -> None: ...
+        def _drop_open_edit(self) -> None: ...
+        def _finish_open_edits(self) -> None: ...
+        def _resume_open_edit(self) -> None: ...
         def _after_bg(self, fn: "Callable[[], None]") -> None: ...
         def _apply_memory_use(self) -> None: ...
         def _ask_project_password(

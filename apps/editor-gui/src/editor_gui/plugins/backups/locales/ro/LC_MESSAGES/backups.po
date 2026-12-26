@@ -148,6 +148,12 @@ msgstr "Se restaurează copia de rezervă…"
 msgid "Project restored to its state of {created}"
 msgstr "Proiectul a fost readus la starea din {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} dispozitiv conține altceva decât această stare și trebuie programat."
+msgstr[1] "{count} dispozitive conțin altceva decât această stare și trebuie programate."
+msgstr[2] "{count} de dispozitive conțin altceva decât această stare și trebuie programate."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Copia de rezervă nu a putut fi restaurată: {error}"
 

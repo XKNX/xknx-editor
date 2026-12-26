@@ -33,6 +33,7 @@ from xknxeditor.download import errors as e
 from xknxeditor.download.communication_path import CommunicationPathError
 from xknxeditor.download.data_secure import (
     BackboneKeyNotWritten,
+    KeyRequired,
     KeysNotAccepted,
     SecureProgrammingError,
 )
@@ -127,6 +128,7 @@ _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
         (),
     ),
     (KeysNotAccepted(_DETAIL), lambda: S.KEYS_NOT_ACCEPTED, ()),
+    (KeyRequired(_DETAIL), lambda: S.KEY_REQUIRED, ()),
     (BackboneKeyNotWritten(_DETAIL), lambda: S.BACKBONE_KEY_NOT_WRITTEN, ()),
     (e.ToolKeyNotTaken(_DETAIL), lambda: S.TOOL_KEY_NOT_TAKEN, ()),
     (e.MasterDataRequired(_DETAIL), lambda: S.MASTER_DATA_REQUIRED, ()),
@@ -418,6 +420,8 @@ def test_no_answer_names_knx_secure_only_for_a_device_without_a_key() -> None:
     assert _failed(used, _item(without_key=True)) == f"{text} {secure}"
     # Another error than no answer says nothing of it.
     assert secure not in _failed(e.ToolKeyNotTaken("x"), _item(without_key=True))
+    # Nor does the one that says itself that the key is missing.
+    assert _failed(KeyRequired("x"), _item(without_key=True)) == S.KEY_REQUIRED
 
 
 @pytest.mark.parametrize(

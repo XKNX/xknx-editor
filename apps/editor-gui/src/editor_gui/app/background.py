@@ -313,6 +313,8 @@ class BackgroundMixin(Declared):
             self._bg_thread is not None
             or self._import_thread is not None
             or bool(self._short_tasks)
+            # Goes on once a value being typed is stored, maybe with a task.
+            or bool(self._after_edits)
             # Requests are left for the next frame, a question of the task may be among them.
             or self._ui_executor.pending
             or _any_popup_open()

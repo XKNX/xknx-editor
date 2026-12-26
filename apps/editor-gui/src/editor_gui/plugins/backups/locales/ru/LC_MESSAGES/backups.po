@@ -148,6 +148,12 @@ msgstr "Восстановление резервной копии…"
 msgid "Project restored to its state of {created}"
 msgstr "Проект восстановлен в состояние на {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} устройство содержит не то, что в этом состоянии, и его нужно запрограммировать."
+msgstr[1] "{count} устройства содержат не то, что в этом состоянии, и их нужно запрограммировать."
+msgstr[2] "{count} устройств содержат не то, что в этом состоянии, и их нужно запрограммировать."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Не удалось восстановить резервную копию: {error}"
 

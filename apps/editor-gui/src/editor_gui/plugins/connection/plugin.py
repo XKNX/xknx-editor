@@ -35,6 +35,9 @@ from editor_gui.plugins.connection.controller import (
     parse_connection_type as parse_connection_type,
 )
 from editor_gui.plugins.connection.discovery import (
+    default_transport as default_transport,
+)
+from editor_gui.plugins.connection.discovery import (
     join_endpoint,
 )
 from editor_gui.plugins.connection.discovery import (
@@ -55,7 +58,6 @@ from editor_gui.plugins.connection.service import (
     ConnectionState as ConnectionState,
 )
 from editor_gui.plugins.connection.session import ConnectionSession
-from editor_gui.plugins.connection.session import default_transport as default_transport
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import (
     emi_type_name,

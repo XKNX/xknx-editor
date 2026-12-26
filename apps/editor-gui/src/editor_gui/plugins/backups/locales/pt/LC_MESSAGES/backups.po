@@ -148,6 +148,12 @@ msgstr "A restaurar a cópia de segurança…"
 msgid "Project restored to its state of {created}"
 msgstr "Projeto restaurado para o estado de {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} dispositivo contém algo diferente deste estado e precisa de ser programado."
+msgstr[1] "{count} de dispositivos contêm algo diferente deste estado e precisam de ser programados."
+msgstr[2] "{count} dispositivos contêm algo diferente deste estado e precisam de ser programados."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Não foi possível restaurar a cópia de segurança: {error}"
 

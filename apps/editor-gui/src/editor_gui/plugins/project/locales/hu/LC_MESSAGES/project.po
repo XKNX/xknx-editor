@@ -953,6 +953,9 @@ msgstr "Nincs kapcsolat a busszal."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "A paraméterérték nem állítható be, mert az ellenőrzés sikertelen."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Nincs mentve: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Műveletek"
 
@@ -6336,6 +6339,9 @@ msgstr "Egy másik eszköz már használja a(z) {address} címet. Adjon a kettő
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Az eszköz egyik ismert kulcsra sem válaszolt. Ellenőrizze, hogy ez a megfelelő eszköz-e, és hogy a projektben lévő eszköztanúsítvány vagy a betöltött kulcskarika hozzá tartozik-e."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Az eszköz csak KNX Secure használatával válaszol, és nem ismert hozzá kulcs. Töltse be a kulcsát tartalmazó kulcskarikát, majd indítsa újra a műveletet."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "A biztonságos IP-gerinchálózat kulcsát csak biztonságos eszköz kapja meg. Adja hozzá ennek az eszköznek a tanúsítványát a projekthez, majd programozza be teljesen."

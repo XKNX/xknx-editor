@@ -148,6 +148,12 @@ msgstr "Obnovování zálohy…"
 msgid "Project restored to its state of {created}"
 msgstr "Projekt obnoven do stavu z {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} zařízení obsahuje něco jiného než tento stav a je třeba ho naprogramovat."
+msgstr[1] "{count} zařízení obsahují něco jiného než tento stav a je třeba je naprogramovat."
+msgstr[2] "{count} zařízení obsahuje něco jiného než tento stav a je třeba je naprogramovat."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Zálohu se nepodařilo obnovit: {error}"
 

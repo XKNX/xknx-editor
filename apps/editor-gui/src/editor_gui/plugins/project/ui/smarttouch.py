@@ -21,6 +21,7 @@ from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import RemovesLinks
 from editor_gui.plugins.project.smarttouch import error_text, is_smarttouch
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui.refused_edit import refused
 from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import checkbox, checkbox_text_indent, radio_button
 from editor_gui.widgets.combo import combo
@@ -134,6 +135,8 @@ class _State:
     rooms_used: int = 0
     rename: tuple[int, str] | None = None
     rename_error: str = ""
+    # The name it is about.
+    rename_refused: str = ""
     open_rename: bool = False
     # What the name dialog was opened for (see ``_named``).
     rename_of: tuple[object, ...] | None = None
@@ -720,7 +723,7 @@ class SmartTouchPanel:
             state.open_question = True
             return
         except Exception as exc:
-            state.error = _failure(exc)
+            state.error = refused(_failure(exc))
             return
         state.error = result if isinstance(result, str) else ""
         if select and isinstance(result, int):
@@ -1581,7 +1584,11 @@ class SmartTouchPanel:
         _, name = imgui.input_text("##name", name)
         state.rename = (item_id, name)
         if state.rename_error:
-            imgui.text_wrapped(state.rename_error)
+            # Told on as long as the refused name is in the field.
+            unchanged = name == state.rename_refused
+            imgui.text_wrapped(
+                refused(state.rename_error) if unchanged else state.rename_error
+            )
         clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
         node = device.node_id
         done = clicked == 1
@@ -1595,7 +1602,8 @@ class SmartTouchPanel:
                 else:
                     project.smarttouch_rename(node, item_id, name)
             except Exception as exc:
-                state.rename_error = _failure(exc)
+                state.rename_error = refused(_failure(exc))
+                state.rename_refused = name
             else:
                 done = True
         elif clicked == 1 and state.new_favourite:

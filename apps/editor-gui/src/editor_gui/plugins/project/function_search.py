@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING
 
 from editor_gui import running_tasks
 from editor_gui.plugins.project.messages import S
-from editor_gui.web.wake import wake_frame
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.project_model import ProjectModelSnapshot
@@ -44,6 +43,7 @@ class FunctionSearch:
 @dataclass(frozen=True)
 class _Job:
     search: FunctionSearch
+    wake: Callable[[], None]
     cancel: threading.Event = field(default_factory=threading.Event)
     found: Future[list[FunctionCandidate]] = field(
         default_factory=Future["list[FunctionCandidate]"]
@@ -55,7 +55,7 @@ class _Job:
         except BaseException as exc:
             self.found.set_exception(exc)
         finally:
-            wake_frame()
+            self.wake()
 
 
 def _start_worker(run: Callable[[], None]) -> None:
@@ -121,7 +121,7 @@ class FunctionSearcher:
         if search is None:
             return
         self.error = ""
-        self._job = job = _Job(search)
+        self._job = job = _Job(search, self._project.wake_ui)
         self._start_worker(job.run)
 
     def _take(self, job: _Job) -> None:

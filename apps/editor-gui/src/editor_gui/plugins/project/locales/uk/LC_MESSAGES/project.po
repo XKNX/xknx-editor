@@ -1542,6 +1542,9 @@ msgstr "Немає з'єднання з шиною."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Значення параметра не може бути встановлено, тому що перевірка не вдалася."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Не збережено: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Операції"
 
@@ -6384,6 +6387,9 @@ msgstr "Адресу {address} уже використовує інший при
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Пристрій не відповів на жоден із відомих ключів. Перевірте, чи це той пристрій і чи належить йому сертифікат пристрою в проєкті або завантажена в'язка ключів."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Пристрій відповідає лише через KNX Secure, а ключ для нього невідомий. Завантажте в'язку ключів, що містить його ключ, і запустіть операцію знову."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Ключ захищеної магістралі IP передається лише захищеному пристрою. Додайте сертифікат цього пристрою до проєкту, а потім повністю запрограмуйте його."

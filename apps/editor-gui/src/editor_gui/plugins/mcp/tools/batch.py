@@ -44,6 +44,7 @@ from editor_gui.plugins.mcp.tools.project import (
     resolve_parameter_id,
 )
 from editor_gui.plugins.project.service import DeviceProduct
+from editor_gui.plugins.project.service_mixins.carel import CarelConfirmation
 from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
@@ -601,7 +602,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device = _device(p)
         try:
             result = carel.edit(project, device.node_id, str(p["action"]), p)
-        except carel.CarelConfirmation as question:
+        except CarelConfirmation as question:
             raise ValueError(carel.confirmation_message(question)) from question
         return {"node_id": device.node_id, **result}
 

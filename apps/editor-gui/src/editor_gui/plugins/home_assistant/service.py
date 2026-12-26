@@ -244,6 +244,7 @@ class HomeAssistantService:
         *,
         capture: Callable[[ProjectService], ModelWork | None] = _capture,
         start_worker: Callable[[Callable[[], None]], None] = _start_worker,
+        wake: Callable[[], None] = lambda: None,
         clock: Callable[[], float] = time.monotonic,
         persist: bool = True,
     ) -> None:
@@ -251,6 +252,7 @@ class HomeAssistantService:
         self._link = link
         self._capture = capture
         self._start_worker = start_worker
+        self._wake = wake
         self._building: _ModelBuild | None = None
         self._wanted: int | None = None
         self._clock = clock
@@ -586,8 +588,6 @@ class HomeAssistantService:
             self.error = None
 
             def run() -> None:
-                from editor_gui.web import wake_frame
-
                 try:
                     built = work(job.cancel)
                     model = adapt(built.data, target, job.key[3])
@@ -595,7 +595,7 @@ class HomeAssistantService:
                 except BaseException as exc:
                     job.future.set_exception(exc)
                 finally:
-                    wake_frame()
+                    self._wake()
 
             self._start_worker(run)
         except Exception as exc:

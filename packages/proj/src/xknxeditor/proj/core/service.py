@@ -65,6 +65,7 @@ from xknxeditor.proj.core.bus_load import (
     shown_current,
 )
 from xknxeditor.proj.core.bus_load import total as bus_total
+from xknxeditor.proj.core.carry_loaded import Carried, carry_loaded
 from xknxeditor.proj.core.compact import (
     CompactResult,
     analyse_compaction,
@@ -1460,6 +1461,27 @@ class ProjectService:
         ):
             reading.fetchone()
             source.backup(target)
+
+    def carry_loaded_state(self, project_id: str, restored: Path) -> Carried:
+        """Take what the devices hold from the open project over into the project file
+        ``restored``, a backup that is to replace it and is not open: what was loaded since the
+        backup was made counts there as not loaded (see :mod:`.carry_loaded`). The open project is
+        only read."""
+        if not restored.is_file() or restored.stat().st_size == 0:
+            raise FileNotFoundError(f"{restored} is missing or empty, not a project")
+        engine = make_engine(url_for(restored))
+        try:
+            with (
+                Session(engine) as target,
+                # Through the open connection: another file can be at the project's path now.
+                # Closing it leaves the connection as it is.
+                Session(self._state(project_id).session.connection()) as current,
+            ):
+                carried = carry_loaded(target, current)
+                target.commit()
+        finally:
+            engine.dispose()
+        return carried
 
     def file_in_place(self, project_id: str) -> bool:
         """Whether the open project's file is still at its path: not renamed, moved or deleted,

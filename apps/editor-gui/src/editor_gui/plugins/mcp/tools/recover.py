@@ -19,7 +19,12 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    make_tool,
+    replace_project,
+    require_project,
+)
 from editor_gui.plugins.mcp.tools.connection import (
     not_started,
     preflight_not_compared,
@@ -620,7 +625,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             added = recover.create_project_and_apply(target, replace=overwrite)
             return added, recover.apply_failed
 
-        added, failed = ctx.run_locked(_apply, timeout=_SLOW)
+        added, failed = replace_project(ctx, _apply, timeout=_SLOW)
         current = state()
         return {
             "added": added,

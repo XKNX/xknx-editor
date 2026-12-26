@@ -30,8 +30,10 @@ if TYPE_CHECKING:
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.mcp.context import McpContext
+    from editor_gui.plugins.mcp.settings import McpSettings
     from editor_gui.plugins.monitor.service import MonitorService
     from editor_gui.plugins.recover.service import RecoverService
+    from editor_gui.runtime import Runtime
     from editor_gui.settings_model import SettingsModel
 
 
@@ -140,6 +142,32 @@ class McpServerPlugin:
     """Owns the embedded MCP server thread."""
 
     name = "mcp"
+
+    @classmethod
+    def attach(
+        cls,
+        runtime: Runtime,
+        config: McpSettings,
+        *,
+        settings: SettingsModel | None = None,
+        browser_files: Callable[[], BrowserFiles | None] = lambda: None,
+    ) -> McpServerPlugin:
+        """Share the runtime's services and stop the server before they close."""
+        server = cls(
+            runtime.api,
+            runtime.executor.run,
+            runtime.connection_session.controller,
+            runtime.monitor,
+            runtime.keyring,
+            backups=runtime.backups,
+            settings=settings,
+            browser_files=browser_files,
+            recover=runtime.recover,
+            home_assistant=runtime.home_assistant,
+            tool_discovery=lambda: config.discovery,
+        )
+        runtime.stop_clients = server.stop
+        return server
 
     def __init__(
         self,

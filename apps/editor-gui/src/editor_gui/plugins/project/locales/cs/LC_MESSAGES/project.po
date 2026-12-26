@@ -1542,6 +1542,9 @@ msgstr "Žádné připojení ke sběrnici."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Hodnotu parametru nelze nastavit, protože validace se nezdařila."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Neuloženo: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Operace"
 
@@ -6383,6 +6386,9 @@ msgstr "Adresu {address} už používá jiné zařízení. Dejte jednomu z nich 
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Zařízení neodpovědělo na žádný ze známých klíčů. Zkontrolujte, zda jde o správné zařízení a zda k němu patří jeho certifikát zařízení v projektu nebo načtený svazek klíčů."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Zařízení odpovídá jen přes KNX Secure a není pro něj znám žádný klíč. Načtěte svazek klíčů, který obsahuje jeho klíč, a spusťte operaci znovu."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Klíč zabezpečené páteřní sítě IP dostane jen zabezpečené zařízení. Přidejte certifikát tohoto zařízení do projektu a poté ho úplně naprogramujte."

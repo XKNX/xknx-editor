@@ -383,7 +383,8 @@ class LifecycleMixin(Declared):
         """Start the MCP server; when it cannot start, say why (a toast, and beside the status)."""
         self._mcp_error = None
         try:
-            self._runtime.start_mcp()
+            config = self._mcp_config
+            self._mcp.start(config.host, int(config.port or "8765"), config.token)
         except PortInUseError as e:
             self._mcp_error = S.MCP_PORT_IN_USE.format(port=e.port)
         except Exception as e:
@@ -395,6 +396,6 @@ class LifecycleMixin(Declared):
             self._mcp_config.save(running=True)
 
     def _stop_mcp(self) -> None:
-        self._runtime.mcp.stop()
+        self._mcp.stop()
         self._mcp_config.save(running=False)
         self._log.info("MCP server stopped")

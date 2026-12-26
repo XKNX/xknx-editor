@@ -345,7 +345,10 @@ class AppChangeMixin(Declared):
         settings: list[str] = []
         for lost in lost_objects:
             co = shown.get(lost.id)
-            name = object_history_target(device, co) if co is not None else lost.ref_id
+            if co is not None:
+                name = object_history_target(device, co)
+            else:  # in a module not shown now, whose instances share the ref id
+                name = lost.instance_ref_id or lost.ref_id
             for link in lost.links:
                 group = self.get_group_address(link.group_address_id)
                 address = f"{group.address} {group.name}".strip() if group else "?"

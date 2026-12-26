@@ -15,6 +15,9 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from xknxeditor.namespaces.ids import unpadded_id
+from xknxeditor.namespaces.intermediate.parameter_type_t_type_float import (
+    ParameterTypeTypeFloat,
+)
 from xknxeditor.prod.script import CalculationError
 
 if TYPE_CHECKING:
@@ -70,10 +73,20 @@ _OWN_SETTINGS = (*_OWN_CARRIED, "text_override", "function_text_override")
 def has_other_value(row: ParameterRow, indexer: ApplicationIndexer) -> bool:
     """Whether a stored parameter has another value than the default of ``indexer``'s
     application."""
-    local = _INSTANCE.sub("", row.ref_id)
+    return row.value != indexer.default_value(_application_ref(row.ref_id, indexer))
+
+
+def _application_ref(ref_id: str, indexer: ApplicationIndexer) -> str:
+    """The id a stored parameter ref has in ``indexer``'s application."""
+    local = _INSTANCE.sub("", ref_id)
     # An application may write its ids with leading zeros, the project stores them without.
-    return row.value != indexer.default_value(
-        indexer.padded_ref_ids.get(unpadded_id(local), local)
+    return indexer.padded_ref_ids.get(unpadded_id(local), local)
+
+
+def is_decimal_ref(ref_id: str, indexer: ApplicationIndexer) -> bool:
+    """Whether the values of the stored parameter ref ``ref_id`` are decimal numbers."""
+    return isinstance(
+        indexer.type_of(_application_ref(ref_id, indexer)), ParameterTypeTypeFloat
     )
 
 

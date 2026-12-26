@@ -1538,6 +1538,9 @@ msgstr "Ingen tilkobling til bussen."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Parameterverdi kan ikke angis, fordi validering feilet."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Ikke lagret: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Operasjoner"
 
@@ -6308,6 +6311,9 @@ msgstr "En annen enhet bruker allerede adressen {address}. Gi en av de to en ann
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Enheten svarte ikke på noen av de kjente nøklene. Kontroller at det er riktig enhet, og at enhetssertifikatet i prosjektet eller den innlastede nøkkelringen hører til den."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Enheten svarer bare med KNX Secure, og ingen nøkkel er kjent for den. Last inn nøkkelringen som inneholder nøkkelen dens, og start operasjonen på nytt."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Nøkkelen til den sikrede IP-backbonen gis bare til en sikret enhet. Legg til enhetssertifikatet for denne enheten i prosjektet, og programmer den deretter fullstendig."

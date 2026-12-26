@@ -148,6 +148,11 @@ msgstr "Endurheimtir öryggisafrit…"
 msgid "Project restored to its state of {created}"
 msgstr "Verkefnið endurheimt í stöðuna frá {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} tæki inniheldur annað en þessi staða og það þarf að forrita það."
+msgstr[1] "{count} tæki innihalda annað en þessi staða og það þarf að forrita þau."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Ekki tókst að endurheimta öryggisafritið: {error}"
 

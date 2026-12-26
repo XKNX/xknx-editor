@@ -545,7 +545,7 @@ class BackupsPlugin:
 
         def work() -> None:
             try:
-                self._service.restore(backup, password)
+                devices = self._service.restore(backup, password)
             except (ProjectPasswordRequired, InvalidProjectPassword):
                 self._on_ui(lambda: self._ask_password(backup, password is not None))
                 return
@@ -554,6 +554,8 @@ class BackupsPlugin:
                 self._on_ui(lambda: self._warn(text))
                 return
             text = S.RESTORED.format(created=when(backup.info.created))
+            if count := len(devices):
+                text += f"\n{S.RESTORED_DEVICES(count).format(count=count)}"
             self._on_ui(lambda: self._notify(text))
 
         self._in_list(S.PROGRESS_RESTORE, work)

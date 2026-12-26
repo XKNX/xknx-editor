@@ -149,12 +149,6 @@ msgstr "{size}, das Objekt hat {object_size}"
 msgid "<differs>"
 msgstr "<unterschiedlich>"
 
-msgid "Off"
-msgstr "Aus"
-
-msgid "On"
-msgstr "Ein"
-
 msgid "Standard"
 msgstr "Standard"
 
@@ -169,24 +163,6 @@ msgstr "Standardfarben"
 
 msgid "Mo Tu We Th Fr Sa Su"
 msgstr "Mo Di Mi Do Fr Sa So"
-
-msgid "Hours"
-msgstr "Stunden"
-
-msgid "Minutes"
-msgstr "Minuten"
-
-msgid "Seconds"
-msgstr "Sekunden"
-
-msgid "x 100 ms"
-msgstr "x 100 ms"
-
-msgid "x 10 ms"
-msgstr "x 10 ms"
-
-msgid "Milliseconds"
-msgstr "Millisekunden"
 
 msgid "General"
 msgstr "Allgemein"

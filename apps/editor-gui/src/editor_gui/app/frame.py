@@ -245,7 +245,7 @@ class FrameMixin(Declared):
         else:
             self._status_part(S.STATUS_NO_PROJECT)
 
-        if self._runtime.mcp.is_running:
+        if self._mcp.is_running:
             self._status_part(S.STATUS_MCP_RUNNING, status_color("success"))
         self._home_assistant_plugin.render_status(self._status_part)
 
@@ -511,6 +511,7 @@ class FrameMixin(Declared):
         self._render_file_dialog_error_modal()
         self.render_exit_modal()
         self._render_toasts()
+        self._finish_open_edits()
         self._keep_dialog_open()
 
     def _keep_dialog_open(self) -> None:

@@ -148,6 +148,11 @@ msgstr "Yedek geri yükleniyor…"
 msgid "Project restored to its state of {created}"
 msgstr "Proje {created} tarihindeki durumuna geri yüklendi"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} cihazın içeriği bu durumdan farklı ve cihazın programlanması gerekiyor."
+msgstr[1] "{count} cihazın içeriği bu durumdan farklı ve cihazların programlanması gerekiyor."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Yedek geri yüklenemedi: {error}"
 

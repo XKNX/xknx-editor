@@ -248,6 +248,31 @@ def test_restore_after_confirming(env: Env) -> None:
     assert len(env.notes) == 2
 
 
+@pytest.mark.parametrize(
+    ("devices", "told"),
+    [
+        ((), ""),
+        (
+            (7,),
+            "\n1 device holds something other than this state and needs a download.",
+        ),
+        (
+            (7, 9),
+            "\n2 devices hold something other than this state and need a download.",
+        ),
+    ],
+)
+def test_a_restore_tells_how_many_devices_need_a_download(
+    env: Env, monkeypatch: pytest.MonkeyPatch, devices: tuple[int, ...], told: str
+) -> None:
+    backup = env.backup()
+    env.notes.clear()
+    monkeypatch.setattr(env.plugin.service, "restore", lambda *_args: devices)
+    env.plugin._restore(backup, None)  # pyright: ignore[reportPrivateUsage]
+    restored = S.RESTORED.format(created=when(backup.info.created))
+    assert env.notes == [restored + told]
+
+
 def test_restore_asks_for_the_password_the_project_had(env: Env) -> None:
     env.project.set_project_password("old")
     backup = env.backup()
@@ -1082,8 +1107,9 @@ def test_exiting_asks_about_a_restore_and_an_export(
     backup = env.backup()
     release = threading.Event()
 
-    def wait(*_args: object) -> None:
+    def wait(*_args: object) -> tuple[int, ...]:
         release.wait(30)
+        return ()
 
     monkeypatch.setattr(env.plugin.service, "restore", wait)
     monkeypatch.setattr(env.plugin.service, "export", wait)

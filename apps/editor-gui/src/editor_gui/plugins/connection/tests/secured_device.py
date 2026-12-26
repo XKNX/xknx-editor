@@ -11,6 +11,8 @@ from xknx.cemi.cemi_frame import CEMILData
 from xknx.telegram import tpci
 from xknx.telegram.apci import (
     APCI,
+    DeviceDescriptorRead,
+    DeviceDescriptorResponse,
     FunctionPropertyCommand,
     FunctionPropertyExtCommand,
     PropertyExtValueWriteCon,
@@ -57,6 +59,11 @@ class SecuredDevice(SimulatedDevice):
         self.takes_tool_key = True
         # Whether it ends the connection when it does not answer (3/3/4: after 6 s, here at once).
         self.ends_connection = True
+        # Whether it answers the device descriptor read in the clear with FFFFh in Security Mode,
+        # instead of not at all.
+        self.tells_no_mask = False
+        # What it was asked in the clear in Security Mode.
+        self.asked_in_clear: list[APCI] = []
         # How many telegrams were secured with another key.
         self.unanswered = 0
         # The payloads it acted on.
@@ -84,6 +91,13 @@ class SecuredDevice(SimulatedDevice):
                 self._end_connection()
                 return
         elif self.security_mode:
+            assert payload is not None
+            self.asked_in_clear.append(payload)
+            if self.tells_no_mask and isinstance(payload, DeviceDescriptorRead):
+                refusal = self._numbered()
+                refusal.payload = DeviceDescriptorResponse(descriptor=0, value=0xFFFF)
+                self._receive(refusal)
+                return
             self._end_connection()
             return
         assert payload is not None

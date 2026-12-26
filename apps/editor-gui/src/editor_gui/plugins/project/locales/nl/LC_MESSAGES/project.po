@@ -594,6 +594,9 @@ msgstr "Geen verbinding met de bus."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "De parameterwaarde kan niet worden ingesteld, omdat de validatie is mislukt."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Niet opgeslagen: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Bewerkingen"
 
@@ -6342,6 +6345,9 @@ msgstr "Een ander apparaat gebruikt het adres {address} al. Geef een van de twee
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Het apparaat heeft op geen van de bekende sleutels geantwoord. Controleer of het het juiste apparaat is en of het apparaatcertificaat in het project of de geladen keyring erbij hoort."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Het apparaat antwoordt alleen met KNX Secure en er is geen sleutel voor bekend. Laad de keyring met de sleutel van het apparaat en start de bewerking opnieuw."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "De sleutel van de beveiligde IP-backbone wordt alleen aan een beveiligd apparaat gegeven. Voeg het apparaatcertificaat van dit apparaat toe aan het project en programmeer het daarna volledig."
