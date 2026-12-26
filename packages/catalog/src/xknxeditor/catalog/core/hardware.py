@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from xknxeditor.catalog.core.catalog_sections import collect_section_ids
 from xknxeditor.catalog.core.stored_files import product_file
+from xknxeditor.catalog.core.translated_names import name_in
 from xknxeditor.catalog.models import (
     Application,
     CatalogSection,
@@ -288,10 +289,7 @@ def get_product_text(
             element.clear()
     if own.split("-")[0] == base:
         return None
-    text = texts.get(wanted) or next(
-        (t for lang, t in texts.items() if lang.split("-")[0] == base and t), None
-    )
-    return text or None
+    return name_in(texts, wanted)
 
 
 @dataclass(frozen=True)

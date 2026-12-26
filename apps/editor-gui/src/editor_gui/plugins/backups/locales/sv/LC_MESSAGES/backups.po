@@ -201,6 +201,9 @@ msgstr "Projektet {name} kunde inte öppnas. Dess lokala kopia är skadad."
 msgid "The project file {name} no longer exists."
 msgstr "Projektfilen {name} finns inte längre."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Det går inte att komma åt projektfilen {name}. Enheten eller servern kanske inte är tillgänglig, eller så saknar du behörighet till mappen."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Projektet {name} kunde inte öppnas. Orsaken står i loggen."
 
@@ -281,3 +284,12 @@ msgstr "Det är inte känt från vilken projektfil den här säkerhetskopian ska
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Den här säkerhetskopian skapades från en annan projektfil:\n{backup_path}\n\nDen öppna projektfilen är:\n{open_path}\n\nDet är i sin ordning om projektet har bytt namn eller flyttats, eller om säkerhetskopian skapades på en annan dator. Men om du arbetar med båda filerna innehåller {open} därefter projektet från {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Apparater med en KNX Secure-nyckel som den här säkerhetskopian saknar:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Utan sin nyckel kan en apparat bara användas igen efter en manuell återställning.\n\nProjektet som det är nu, med nycklarna, behålls som en säkerhetskopia som aldrig tas bort automatiskt. Återställ den säkerhetskopian för att få tillbaka nycklarna."
+
+msgid "Restore Anyway"
+msgstr "Återställ ändå"

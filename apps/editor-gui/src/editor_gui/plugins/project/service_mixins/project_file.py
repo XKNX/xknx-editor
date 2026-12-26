@@ -12,7 +12,7 @@ from collections.abc import (
     Callable,
     Collection,
 )
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -21,7 +21,10 @@ from editor_gui.concurrency import (
     io_guarded,
 )
 from editor_gui.dali_lamps import LampNumbers
+from editor_gui.device import address_order
+from editor_gui.device_info import serial_from_project, serial_text
 from editor_gui.file_names import with_ending
+from editor_gui.messages import S as APP_S
 from editor_gui.plugins.project.group_address_files import (
     csv_headings,
     explaining_csv,
@@ -43,7 +46,6 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _ProductSecurity,
 )
 from editor_gui.settings import config_dir
-from editor_gui.strings import S as APP_S
 from xknxeditor.prod.application import unload_idle_applications
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.prod.gc_pause import gc_paused, release_long_lived
@@ -59,11 +61,11 @@ from xknxeditor.proj import write_ga_export as _write_ga_export
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
 )
-from xknxeditor.proj.core.carry_loaded import Carried
+from xknxeditor.proj.core.carry_loaded import Carried, LostKey
 from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
 )
-from xknxeditor.proj.core.ga_export import GaCsvExport, NewGaProject
+from xknxeditor.proj.core.ga_export import GaCsvExport, GaExport, NewGaProject
 from xknxeditor.proj.core.ga_export import write_ga_csv as _write_ga_csv
 from xknxeditor.proj.core.project_secrets import check_project_password
 
@@ -72,6 +74,8 @@ if TYPE_CHECKING:
 
 __all__ = [
     "_UNTITLED_NAME",
+    "DeviceWithKey",
+    "KeysLost",
     "ProjectFileMixin",
     "_keep_file",
     "_keep_source",
@@ -85,12 +89,44 @@ __all__ = [
 _UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
 
 
+@dataclass(frozen=True)
+class DeviceWithKey:
+    """A device with a KNX Secure key, as a question about the key names it. ``serial_number``
+    ("" for the device's own key) is that of the device it was before or after a replacement."""
+
+    node_id: int
+    individual_address: str
+    name: str
+    serial_number: str = ""
+
+    @property
+    def label(self) -> str:
+        """Its address and name, with the serial number the key belongs to."""
+        serial = f"({self.serial_number})" if self.serial_number else ""
+        texts = self.individual_address, self.name or "-", serial
+        return " ".join(filter(None, texts))
+
+
+class KeysLost(Exception):
+    """With a backup restored, the project would not have the KNX Secure keys of ``devices``, which
+    the backup does not have. The project is as it was."""
+
+    def __init__(self, devices: list[DeviceWithKey]) -> None:
+        names = ", ".join(device.label for device in devices)
+        super().__init__(f"the backup lacks the KNX Secure keys of: {names}")
+        self.devices = devices
+
+
 def _same_file(a: Path, b: Path) -> bool:
     """Whether ``a`` and ``b`` name the same file (also in another spelling or case)."""
     try:
         return os.path.samefile(a, b)
     except OSError:
         return a.resolve(strict=False) == b.resolve(strict=False)
+
+
+def _serial(key: LostKey) -> str:
+    return serial_text(serial_from_project(key.serial_number)) or ""
 
 
 def _keep_source(source: Path, dest: Path) -> None:
@@ -185,10 +221,12 @@ class ProjectFileMixin(Declared):
     def opened_file(self, path: Path) -> Path:
         """The project file :meth:`open` takes for ``path``: the file itself, also without the
         extension, as earlier versions saved a name with a dot. Else the one with ``.xknx`` added,
-        if there is one (or a local copy of it)."""
+        if there is one (or a local copy of it). A file that cannot be accessed counts as none
+        (see :meth:`access_error`)."""
         named = with_ending(path, ".xknx")
         for file in (path, named):
-            if file.is_file():
+            # Path.is_file() raises when the server is off or the folder may not be read.
+            if os.path.isfile(file):
                 return file
         for file in (path, named):
             if self._mirror_path(file).is_file():
@@ -199,17 +237,28 @@ class ProjectFileMixin(Declared):
         """Whether opening ``path`` can succeed — the home file exists, OR a local mirror exists for
         it (a mirrored project whose home was not yet written back, e.g. after a crash)."""
         home = self.opened_file(path)
-        return home.is_file() or self._mirror_path(home).exists()
+        return os.path.isfile(home) or self._mirror_path(home).exists()
+
+    def access_error(self, path: Path) -> OSError | None:
+        """Why the system cannot tell whether there is a project file at ``path``: its server is
+        off, or its folder may not be read. ``None`` when it can, also when there is none."""
+        try:
+            self.opened_file(path).stat()
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+        except OSError as e:
+            return e
+        return None
 
     def why_not_opened(self, path: Path) -> OpenProblem:
         """Why opening ``path`` failed, looked up afterwards. For a project on a network drive it
         is the local copy that was opened, so SQLite never reads the file on the drive here."""
         home = self.opened_file(path)
+        if not self.can_open(home):
+            return "missing" if self.access_error(home) is None else "inaccessible"
         opened = self._working_for(home)
         if opened != home and opened.is_file():
             return "damaged copy" if is_damaged(opened) else "other"
-        if not home.is_file():
-            return "missing"
         return "damaged" if opened == home and is_damaged(home) else "other"
 
     # Filesystem types that cannot host a reliable live SQLite db (locking is unreliable → hangs or
@@ -362,7 +411,7 @@ class ProjectFileMixin(Declared):
         mirror = self._mirror_path(path)
         if self._needs_mirror(path) or (
             mirror.is_file()
-            and (not path.exists() or self._local_copy(path, mirror).unwritten)
+            and (not os.path.exists(path) or self._local_copy(path, mirror).unwritten)
         ):
             return mirror
         return path
@@ -1116,36 +1165,37 @@ class ProjectFileMixin(Declared):
             finally:
                 Path(tmp).unlink(missing_ok=True)
         self._log.info("ga export imported", source=str(source), path=str(dest))
-        self._log_left_out(source, made.invalid, made.left_out, made.unknown_types)
+        self._log_left_out(source, made)
         return made
 
-    def _log_left_out(
-        self,
-        source: Path,
-        invalid: Collection[str],
-        columns: Collection[str],
-        unknown_types: Collection[str],
-    ) -> None:
+    def _log_left_out(self, source: Path, result: GaExport | NewGaProject) -> None:
         """The result dialog names the first of what was left out, the log has all of it."""
-        if invalid:
+        if result.invalid:
             self._log.warning(
                 "group addresses left out, as they are not valid",
                 file=source.name,
-                addresses=", ".join(invalid),
+                addresses=", ".join(result.invalid),
                 shown=True,
             )
-        if columns:
+        if result.swallowed:
+            self._log.warning(
+                "group addresses left out, as a quotation mark is missing or in the wrong place",
+                file=source.name,
+                addresses=", ".join(result.swallowed),
+                shown=True,
+            )
+        if result.left_out:
             self._log.warning(
                 "columns left out",
                 file=source.name,
-                columns=", ".join(columns),
+                columns=", ".join(result.left_out),
                 shown=True,
             )
-        if unknown_types:
+        if result.unknown_types:
             self._log.warning(
                 "data types left out, as they are not valid",
                 file=source.name,
-                data_types=", ".join(unknown_types),
+                data_types=", ".join(result.unknown_types),
                 shown=True,
             )
 
@@ -1201,16 +1251,45 @@ class ProjectFileMixin(Declared):
                 self._opened_history = _History({}, {})
                 self._log.info("project closed")
 
-    def replace_with(self, source: Path, password: str | None) -> tuple[int, ...]:
+    def keys_lost_by(self, source: Path, password: str | None) -> list[DeviceWithKey]:
+        """The devices downloaded with KNX Secure whose key the project would not have after
+        :meth:`replace_with` with the same arguments, as ``source`` does not have the device; in
+        the order of their addresses."""
+        if self._pid is None:
+            return []
+        with self._io_lock:
+            return self._with_keys(self._svc.keys_lost_by(self._pid, source, password))
+
+    def _with_keys(self, lost: Collection[LostKey]) -> list[DeviceWithKey]:
+        if not lost:
+            return []
+        devices = {d.node_id: d for d in (*self.devices, *self.unloaded_devices)}
+        found: list[DeviceWithKey] = []
+        for key in lost:
+            device = devices.get(key.device_id)
+            address = (device.individual_address if device else None) or ""
+            name = (device.name or device.product_name if device else None) or key.name
+            found.append(DeviceWithKey(key.device_id, address, name, _serial(key)))
+        return sorted(found, key=lambda d: address_order(d.individual_address))
+
+    def replace_with(
+        self,
+        source: Path,
+        password: str | None,
+        without_keys: Collection[DeviceWithKey] = (),
+    ) -> tuple[int, ...]:
         """Replace the open project by the project file ``source`` (a restored backup) at the
         same location, and open it: with ``password`` when it is protected (raises
         ``ProjectPasswordRequired``/``InvalidProjectPassword`` before anything changes). When
         ``source`` cannot be written there, the project as it was is opened again. The selected
         device stays selected when it is the same one there.
 
-        What was loaded into the devices since goes into ``source`` first (see
-        ``carry_loaded_state`` of the core service); when that fails, the project as it was is
-        opened again too. Returns the devices that hold something other than the project says now
+        What was loaded into the devices since goes into ``source`` first, with their KNX Secure
+        keys and serial numbers (see ``carry_loaded_state`` of the core service); when that fails,
+        the project as it was is opened again too. A ``source`` without a password gets the open
+        project's when it is given a key. A key that would be lost and is not one of
+        ``without_keys`` raises :class:`KeysLost`, with the project open as it was: a download cut
+        off by the closing notes the key it had sent. Returns the devices that hold something other than the project says now
         and need a download for it."""
         if self._pid is None or self._path is None or self._working_path is None:
             raise ValueError("no project is open")
@@ -1220,10 +1299,19 @@ class ProjectFileMixin(Declared):
         pid = self._pid
         carried: list[Carried] = []
         failed: list[Exception] = []
+        confirmed = {(device.node_id, device.serial_number) for device in without_keys}
+        lost: list[LostKey] = []
 
         def carry() -> None:
             try:
-                carried.append(self._svc.carry_loaded_state(pid, source))
+                carried.append(self._svc.carry_loaded_state(pid, source, password))
+                lost.extend(
+                    key
+                    for key in carried[0].lost_keys
+                    if (key.device_id, _serial(key)) not in confirmed
+                )
+                if lost:
+                    raise KeysLost([])
             except Exception as e:
                 # The listeners have been told that the project closes, so it closes first.
                 failed.append(e)
@@ -1242,7 +1330,12 @@ class ProjectFileMixin(Declared):
             except Exception:
                 self.open(home, password_before, placed=True)
                 self._select_same_device(selected, identity)
+                if lost:
+                    # Named with the devices as they are now.
+                    raise KeysLost(self._with_keys(carried[0].lost_keys)) from None
                 raise
+            if carried[0].protected:
+                password = password_before
             self.open(home, password, placed=True)
             self._select_same_device(selected, identity)
             devices = self._needing_download(carried[0])

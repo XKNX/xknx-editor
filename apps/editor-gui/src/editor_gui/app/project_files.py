@@ -11,7 +11,6 @@ from sqlalchemy.exc import SQLAlchemyError
 from editor_gui import file_dialogs
 from editor_gui.app._declared import Declared
 from editor_gui.app.background import device_progress
-from editor_gui.app.export_signing import _keep_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.file_names import file_name
 from editor_gui.instances import others, same_file, with_project
@@ -37,6 +36,7 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
     focus_when_appearing,
+    keep_dialog_open,
 )
 from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.limited_text import limited_input
@@ -74,15 +74,24 @@ class ProjectFilesMixin(Declared):
         """The project to open at a start without one given: the most recent one, while Open
         Last Project on Startup is on, it can still be opened (``ProjectService.can_open``, like
         the normal open) and no other editor has it open. Otherwise nothing is reported at the
-        start: a missing file stays in Open Recent until it is picked, and a project open in
-        another editor stays there."""
+        start: a file that is missing or cannot be accessed stays in Open Recent until it is
+        picked, and a project open in another editor stays there."""
         if not self._open_last_project_enabled():
             return None
         recent = self._recent_files()
         if not recent:
             return None
-        if not self._project_service.can_open(Path(recent[0])):
-            self._log.info("last project not found, not reopened", path=recent[0])
+        last = Path(recent[0])
+        if not self._project_service.can_open(last):
+            error = self._project_service.access_error(last)
+            if error is None:
+                self._log.info("last project not found, not reopened", path=recent[0])
+            else:
+                self._log.info(
+                    "last project cannot be accessed, not reopened",
+                    path=recent[0],
+                    error=str(error),
+                )
             return None
         if with_project(recent[0], others()):
             self._log.info(
@@ -230,7 +239,7 @@ class ProjectFilesMixin(Declared):
             return
         # Don't steal the stage from another modal — the action of a prior confirmation may have
         # opened one (e.g. Export opens the MyKnx sign prompt).
-        if not _keep_popup_open(S.OVERWRITE_TITLE):
+        if not keep_dialog_open(S.OVERWRITE_TITLE):
             return
         if not begin_dialog(S.OVERWRITE_TITLE, width=QUESTION_WIDTH):
             return
@@ -488,11 +497,21 @@ class ProjectFilesMixin(Declared):
         # A recent entry (or a startup default) may point at a file that was moved or deleted. Report
         # it clearly (in a dialog) and drop it from the recent list, instead of failing later on the
         # opaque SQLite "unable to open database file" error. can_open() also accepts a network home
-        # whose file is missing but has a local mirror (crash recovery).
+        # whose file is missing but has a local mirror (crash recovery). A file that cannot be
+        # accessed now, such as on a server that is off, stays in the recent list.
         asked, path = path, str(self._project_service.opened_file(Path(path)))
         if not self._project_service.can_open(Path(path)):
-            self._log.error("project file no longer exists", path=path, shown=True)
-            self._remove_recent(asked)
+            error = self._project_service.access_error(Path(path))
+            if error is None:
+                self._log.error("project file no longer exists", path=path, shown=True)
+                self._remove_recent(asked)
+            else:
+                self._log.error(
+                    "project file cannot be accessed",
+                    path=path,
+                    error=str(error),
+                    shown=True,
+                )
             self._backups_plugin.offer_restore(path)
             return
         # Another editor has it open: ask first, as only one of the two can change it then.

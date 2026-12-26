@@ -203,6 +203,9 @@ msgstr "Projekta {name} ni bilo mogoče odpreti. Njegova lokalna kopija je pošk
 msgid "The project file {name} no longer exists."
 msgstr "Projektna datoteka {name} ne obstaja več."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Do projektne datoteke {name} ni mogoče dostopati. Pogon ali strežnik morda ni na voljo ali pa nimate dovoljenja za dostop do mape."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Projekta {name} ni bilo mogoče odpreti. Razlog je naveden v dnevniku."
 
@@ -283,3 +286,12 @@ msgstr "Ni znano, iz katere projektne datoteke je bila ustvarjena ta varnostna k
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Ta varnostna kopija je bila ustvarjena iz druge projektne datoteke:\n{backup_path}\n\nOdprta projektna datoteka je:\n{open_path}\n\nTo je v redu, če je bil projekt preimenovan ali premaknjen ali če je bila varnostna kopija ustvarjena v drugem računalniku. Če pa delate z obema datotekama, bo {open} nato vsebovala projekt iz {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Naprave s ključem KNX Secure, ki ga ta varnostna kopija nima:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Brez svojega ključa je napravo mogoče znova uporabiti šele po ročni ponastavitvi.\n\nTrenutno stanje projekta s ključi se ohrani kot varnostna kopija, ki se nikoli ne izbriše samodejno. Ključe dobite nazaj z obnovitvijo varnostne kopije trenutnega stanja."
+
+msgid "Restore Anyway"
+msgstr "Vseeno obnovi"

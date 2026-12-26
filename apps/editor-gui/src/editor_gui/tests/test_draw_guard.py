@@ -35,6 +35,25 @@ def _left_half_drawn() -> None:
     raise KeyError("boom")
 
 
+def _fails_in_enabled_controls() -> None:
+    imgui.begin_disabled(False)
+    raise KeyError("boom")
+
+
+def _fails_in_disabled_controls() -> None:
+    imgui.begin_disabled(True)
+    raise KeyError("boom")
+
+
+def _fails_in_a_dialog() -> None:
+    """Fail in the enabled controls of a dialog, scrolled content included."""
+    if not imgui.is_popup_open("dialog"):
+        imgui.open_popup("dialog")
+    if imgui.begin_popup_modal("dialog")[0]:
+        imgui.begin_child("##inner", imgui.ImVec2(50, 50))
+        _fails_in_enabled_controls()
+
+
 def _child_left_open() -> None:
     imgui.begin_child("##inner", imgui.ImVec2(50, 50))
 
@@ -50,6 +69,7 @@ class _App:
     def __init__(self, where: str, fail: Callable[[], None], *, browser: bool) -> None:
         self.drawn: Counter[str] = Counter()
         self.style_colors: set[int] = set()
+        self.opacities: set[float] = set()
         self._where = where
         self._fail = fail
         self._browser = browser
@@ -98,6 +118,7 @@ class _App:
     def _after_frame(self) -> None:
         self.drawn["frames"] += 1
         self.style_colors.add(len(imgui.get_current_context().color_stack))
+        self.opacities.add(imgui.get_style().alpha)
         if self.drawn["frames"] == _FRAMES:
             hello_imgui.get_runner_params().app_shall_exit = True
 
@@ -120,6 +141,16 @@ def _run_app(
     app = _App(where, fail, browser=browser)
     app.run()
     return app.drawn, app.style_colors, _errors(log)
+
+
+def _opacities(
+    where: str, fail: Callable[[], None], browser: bool
+) -> tuple[Counter[str], set[float]]:
+    """What an :class:`_App` drew, and the opacities of the whole app after its frames."""
+    set_session_log(open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115 - kept for the run
+    app = _App(where, fail, browser=browser)
+    app.run()
+    return app.drawn, app.opacities
 
 
 @pytest.fixture(scope="module")
@@ -183,6 +214,28 @@ def test_something_left_open_is_an_error_too(
     (record,) = errors
     assert record.payload["where"] == where
     assert "Missing EndChild" in record.payload["error"]
+
+
+@pytest.mark.parametrize("browser", [False, True], ids=["desktop", "browser"])
+@pytest.mark.parametrize(
+    ("where", "fail"),
+    [
+        ("broken", _fails_in_enabled_controls),
+        ("menus", _fails_in_enabled_controls),
+        ("overlays", _fails_in_enabled_controls),
+        ("overlays", _fails_in_a_dialog),
+        ("broken", _fails_in_disabled_controls),
+    ],
+)
+def test_the_app_stays_visible_after_an_error_in_controls_that_can_be_disabled(
+    process: ProcessPoolExecutor, where: str, fail: Callable[[], None], browser: bool
+) -> None:
+    drawn, opacities = process.submit(_opacities, where, fail, browser).result()
+
+    assert opacities == {1.0}
+    assert drawn["frames"] == _FRAMES
+    assert drawn["other"] == _PANEL_FRAMES
+    assert drawn["exit"] == 1
 
 
 @pytest.mark.parametrize("where", ["broken", "menus", "overlays"])

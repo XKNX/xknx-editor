@@ -3685,6 +3685,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} post utelämnad, eftersom adressen inte är giltig: {addresses}"
 msgstr[1] "{count} poster utelämnade, eftersom adresserna inte är giltiga: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} post utelämnad, eftersom ett citattecken i filen saknas eller står på fel plats: {addresses}"
+msgstr[1] "{count} poster utelämnade, eftersom ett citattecken i filen saknas eller står på fel plats: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Mer än en gång i filen (senare poster skriver över tidigare): {addresses}"
 

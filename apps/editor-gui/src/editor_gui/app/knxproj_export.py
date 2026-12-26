@@ -14,7 +14,6 @@ from sqlalchemy.orm import Session
 
 from editor_gui import file_dialogs, running_tasks, web
 from editor_gui.app._declared import Declared
-from editor_gui.app.export_signing import _keep_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.export_snapshot import OtherProjectOpen, capture_export
 from editor_gui.file_names import file_name
 from editor_gui.import_note_texts import notes_intro
@@ -36,6 +35,7 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     dialog_room,
     end_dialog,
+    keep_dialog_open,
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.fonts import heading
@@ -805,7 +805,7 @@ class KnxprojExportMixin(Declared):
             # Another project is open than the one to export.
             self._refuse_export(str(pending[0]))
             self._projectstore_confirm = pending = None
-        if pending is not None and not _keep_popup_open(S.MYKNX_DONGLE_EXISTS_TITLE):
+        if pending is not None and not keep_dialog_open(S.MYKNX_DONGLE_EXISTS_TITLE):
             return
         if not begin_dialog(S.MYKNX_DONGLE_EXISTS_TITLE, width=QUESTION_WIDTH):
             return

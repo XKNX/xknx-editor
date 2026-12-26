@@ -3746,6 +3746,12 @@ msgstr[0] "Пропущена {count} запись из-за недопусти�
 msgstr[1] "Пропущено {count} записи из-за недопустимых адресов: {addresses}"
 msgstr[2] "Пропущено {count} записей из-за недопустимых адресов: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "Пропущена {count} запись из-за отсутствующей или неправильно поставленной кавычки в файле: {addresses}"
+msgstr[1] "Пропущено {count} записи из-за отсутствующей или неправильно поставленной кавычки в файле: {addresses}"
+msgstr[2] "Пропущено {count} записей из-за отсутствующей или неправильно поставленной кавычки в файле: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Несколько раз в файле (более поздние записи перезаписывают более ранние): {addresses}"
 

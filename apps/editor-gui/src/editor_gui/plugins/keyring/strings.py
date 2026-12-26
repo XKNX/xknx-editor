@@ -58,6 +58,14 @@ class KeyringStrings:
         return _("Cancel")
 
     @property
+    def KEYRING_WRONG_PASSWORD(self) -> str:
+        return _("Wrong password, or the file was changed.")
+
+    @property
+    def KEYRING_NOT_A_KEYRING(self) -> str:
+        return _("The file is damaged or is not a keyring file.")
+
+    @property
     def KEYRING_CLOSE(self) -> str:
         return _("Close")
 

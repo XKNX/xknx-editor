@@ -28,6 +28,7 @@ from xknxeditor.catalog.models import (
     HardwareProgramCouplerCapability,
     HardwareProgramMediumType,
     Manufacturer,
+    TranslatedName,
     UncatalogedProduct,
 )
 
@@ -113,13 +114,15 @@ def _delete_rows(
     if hardware_program_id is not None:
         selected &= csp.hardware_program_id == hardware_program_id
     rows = session.execute(
-        select(csp.section_id, csp.hardware_program_id).where(selected)
+        select(csp.section_id, csp.hardware_program_id, csp.id).where(selected)
     ).all()
     uncataloged = _delete_uncataloged(session, product_ref_id, hardware_program_id)
     if not rows and not uncataloged:
         return None
-    section_ids = {section_id for section_id, _ in rows}
-    program_ids = {program_id for _, program_id in rows}
+    section_ids = {section_id for section_id, _, _ in rows}
+    program_ids = {program_id for _, program_id, _ in rows}
+    # Whose translated names go too, with the products of the hardware removed below.
+    unnamed = {item_id for _, _, item_id in rows}
     # A program that came with a project stays for the devices that use it.
     uncataloged -= program_ids
     program_ids |= uncataloged - _in_use(session, uncataloged, needed)
@@ -180,6 +183,14 @@ def _delete_rows(
             )
         )
     )
+    unnamed.update(
+        session.scalars(
+            select(HardwareProduct.id).where(
+                HardwareProduct.hardware_id.in_(removed_hardware)
+            )
+        )
+    )
+    session.execute(delete(TranslatedName).where(TranslatedName.ref_id.in_(unnamed)))
     session.execute(
         delete(HardwareProduct).where(HardwareProduct.hardware_id.in_(removed_hardware))
     )

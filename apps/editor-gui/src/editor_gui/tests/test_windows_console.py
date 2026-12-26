@@ -13,6 +13,8 @@ import pytest
 _TERMINAL = """
 import ctypes, subprocess, sys, time
 from pathlib import Path
+# A program that ignores Ctrl+C hands that on to those it starts, also to the tests.
+ctypes.windll.kernel32.SetConsoleCtrlHandler(None, False)
 app = subprocess.Popen(sys.argv[1:4])
 while not Path(sys.argv[3]).exists():
     time.sleep(0.05)

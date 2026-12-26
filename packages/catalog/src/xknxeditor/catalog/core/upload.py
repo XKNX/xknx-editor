@@ -35,6 +35,11 @@ from xknxeditor.catalog.core.stored_files import (
     resolve_stored,
     stored_name,
 )
+from xknxeditor.catalog.core.translated_names import (
+    mark_names_read,
+    read_stored_names,
+    store_names,
+)
 from xknxeditor.catalog.damage import tells_damage
 from xknxeditor.catalog.db import STORE_NOT_TAKEN_IN
 from xknxeditor.catalog.models import (
@@ -546,6 +551,7 @@ def upload_knxprod(
                     or _loads_application(session, version[1])
                 },
             )
+            store_names(session, provided.names)
             # The last moment to stop: the session is not committed yet, so nothing is stored.
             check_cancelled(cancel)
             # Write the file BEFORE committing so a committed row never references a missing
@@ -555,6 +561,8 @@ def upload_knxprod(
             # the file: when none refers to it (a project whose programs the catalog has already),
             # it is not stored at all.
             session.flush()
+            if _referenced(session, path):
+                mark_names_read(session, path.name)
             # Register aliases only when the stored file is known to have the parsed bytes.
             if (
                 _referenced(session, path)
@@ -617,7 +625,8 @@ def tidy_store(
     start. Only files in ``dest_dir`` are ever removed.
 
     Also once per catalog: the products an older version imported without a catalog item (from
-    projects) are added to the catalog's list.
+    projects) are added to the catalog's list, and once per stored file the names of its products in
+    other languages, which an older version did not keep.
 
     At every call: files in ``dest_dir`` no hardware program refers to, and leftover ``.tmp``
     files, are removed when they are older than an hour (``now``: the time to measure from, as
@@ -642,6 +651,7 @@ def tidy_store(
                 session, dest_dir
             ):
                 _mark(session, UNCATALOGED_LISTED)
+            read_stored_names(session, dest_dir)
             if STORE_NOT_TAKEN_IN in markers:
                 return StoreTidying(rewritten=rewritten, not_taken_in=True)
             kept = {name.removeprefix(_KEPT_FILE) for name in markers}

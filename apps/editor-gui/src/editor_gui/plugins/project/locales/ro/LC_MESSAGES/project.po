@@ -3773,6 +3773,12 @@ msgstr[0] "{count} intrare omisă, deoarece adresa ei nu este validă: {addresse
 msgstr[1] "{count} intrări omise, deoarece adresele lor nu sunt valide: {addresses}"
 msgstr[2] "{count} de intrări omise, deoarece adresele lor nu sunt valide: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} intrare omisă, deoarece în fișier lipsește o ghilimea sau aceasta este într-un loc greșit: {addresses}"
+msgstr[1] "{count} intrări omise, deoarece în fișier lipsește o ghilimea sau aceasta este într-un loc greșit: {addresses}"
+msgstr[2] "{count} de intrări omise, deoarece în fișier lipsește o ghilimea sau aceasta este într-un loc greșit: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "De mai multe ori în fișier (intrările ulterioare le suprascriu pe cele anterioare): {addresses}"
 

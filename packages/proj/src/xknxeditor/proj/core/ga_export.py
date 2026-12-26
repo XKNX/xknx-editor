@@ -135,7 +135,9 @@ class GaExport:
     ``invalid`` are the addresses, as written in the file, of the entries left out because
     their address is not valid. ``left_out`` are the headings of the columns of a CSV that were
     not taken over (``#5`` for the fifth column when it has none), ``unknown_types`` the texts
-    that are no datapoint type, so that their addresses have none from the file."""
+    that are no datapoint type, so that their addresses have none from the file. ``swallowed`` are
+    the addresses of the entries left out because a stray quotation mark in a CSV made them part
+    of another cell."""
 
     style: GroupAddressStyle
     ranges: tuple[GaRange, ...] = ()
@@ -143,13 +145,14 @@ class GaExport:
     invalid: tuple[str, ...] = ()
     left_out: tuple[str, ...] = ()
     unknown_types: tuple[str, ...] = ()
+    swallowed: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class NewGaProject:
     """What :func:`import_ga_export` made: the project's id and its number of group addresses,
     the addresses as written in the file that were left out because they are not valid, and those
-    that are in the file more than once. ``left_out`` and ``unknown_types`` as in
+    that are in the file more than once. ``left_out``, ``unknown_types`` and ``swallowed`` as in
     :class:`GaExport`."""
 
     project_id: str
@@ -158,6 +161,7 @@ class NewGaProject:
     repeated: tuple[str, ...] = ()
     left_out: tuple[str, ...] = ()
     unknown_types: tuple[str, ...] = ()
+    swallowed: tuple[str, ...] = ()
 
 
 def repeated_addresses(export: GaExport) -> list[str]:
@@ -175,7 +179,8 @@ def is_ga_export(path: Path | str) -> bool:
     try:
         for _event, elem in ET.iterparse(path, events=("start",)):
             return elem.tag == _ROOT_TAG
-    except ET.ParseError:
+    except (ET.ParseError, LookupError):
+        # LookupError: an encoding that is not known.
         return False
     return False
 
@@ -227,17 +232,21 @@ def read_ga_csv(path: Path | str, headings: CsvHeadings | None = None) -> GaExpo
     those of the exports. Every other file is read by the position of its columns, and its header
     line, if any, is skipped.
 
+    A quotation mark without its partner takes the text after it into its cell, up to the next
+    mark or the end of the file: the addresses in it are in ``swallowed``.
+
     Raises :class:`GaCsvNoAddresses` for a file without any group address, and
     :class:`GaCsvMisfit` when it is read by position and the content does not fit.
     """
-    table = _csv_rows(Path(path).read_bytes())
+    table, torn = _csv_rows(Path(path).read_bytes())
     layouts, layout = _csv_layouts(table)
     header = _csv_header(table, headings or {})
     if header.is_clear and not header.fits(layout):
-        rows, invalid = _csv_rows_by_heading(table, header)
+        rows, refused = _csv_rows_by_heading(table, header)
         left_out = header.others(table)
+        place = (header.columns["address"], 1)
     else:
-        rows, invalid = _csv_canonical_rows(table, layouts, layout)
+        rows, refused = _csv_canonical_rows(table, torn, layouts, layout)
         data = [
             row
             for row, row_layout in zip(table, layouts, strict=True)
@@ -245,6 +254,7 @@ def read_ga_csv(path: Path | str, headings: CsvHeadings | None = None) -> GaExpo
         ]
         _check_csv_content(rows, data, layout, header)
         left_out = _csv_unused_columns(rows, data, layout, header)
+        place = _CSV_PLACES[layout][1:] if layout else (0, 1)
     addresses_text = [row[3] for row in rows if not row[3].endswith("-")]
     if not addresses_text:
         raise GaCsvNoAddresses(f"{path} contains no group addresses")
@@ -256,6 +266,8 @@ def read_ga_csv(path: Path | str, headings: CsvHeadings | None = None) -> GaExpo
         if slashes == 1
         else GroupAddressStyle.FREE
     )
+    swallowed = _csv_swallowed(table, torn, {row[3] for row in rows}, place, slashes)
+    invalid = [text for number, text in refused.items() if number not in swallowed]
 
     # Main group -> its row (name, security, description) and its middle groups' rows.
     mains: dict[int, tuple[_CsvGroup | None, dict[int, _CsvGroup]]] = {}
@@ -335,6 +347,7 @@ def read_ga_csv(path: Path | str, headings: CsvHeadings | None = None) -> GaExpo
         unknown_types=_unknown_types(
             row[7] for row in rows if not row[3].endswith("-")
         ),
+        swallowed=tuple(text for texts in swallowed.values() for text in texts),
     )
 
 
@@ -474,13 +487,15 @@ def _csv_filled(rows: list[list[str]]) -> list[int]:
 
 def _csv_rows_by_heading(
     table: list[list[str]], header: _CsvHeader
-) -> tuple[list[list[str]], list[str]]:
+) -> tuple[list[list[str]], dict[int, str]]:
     """As :func:`_csv_canonical_rows`, with the columns where ``header`` names them. A row without
     an address is named by its name."""
     canonical: list[list[str]] = []
-    invalid: list[str] = []
+    invalid: dict[int, str] = {}
     columns = header.columns
-    for row in table[header.row + 1 :]:
+    for number, row in enumerate(table):
+        if number <= header.row:
+            continue
         cells = {
             column: row[at].strip() if at < len(row) else ""
             for column, at in columns.items()
@@ -499,7 +514,7 @@ def _csv_rows_by_heading(
                 ]
             )
         elif text or name:
-            invalid.append(text or name)
+            invalid[number] = text or name
     return canonical, invalid
 
 
@@ -633,23 +648,30 @@ def _csv_layouts(rows: list[list[str]]) -> tuple[list[str | None], str | None]:
 
 
 def _csv_canonical_rows(
-    rows: list[list[str]], layouts: list[str | None], layout: str | None
-) -> tuple[list[list[str]], list[str]]:
+    rows: list[list[str]],
+    torn: Mapping[int, "_CsvTorn"],
+    layouts: list[str | None],
+    layout: str | None,
+) -> tuple[list[list[str]], dict[int, str]]:
     """The data rows as ``main name, middle name, address name, address text, central,
     unfiltered, description, datapoint type, security`` whatever the file's ``layout``.
 
-    Also the addresses of the rows that do not fit this layout. Rows without a digit there
-    are a header or empty."""
+    Also the addresses of the rows, by their index, that do not fit this layout. Rows without a
+    digit there are a header or empty."""
     if layout is None:
-        return [], []
+        return [], {}
     width = _CSV_WIDTHS[layout]
     first = width - (3 if layout.endswith("/3") else 1)
-    others = [
-        "/".join(cell.strip() for cell in row[first:width])
-        for row, row_layout in zip(rows, layouts, strict=True)
+    others = {
+        number: "/".join(cell.strip() for cell in row[first:width])
+        for number, (row, row_layout) in enumerate(zip(rows, layouts, strict=True))
         if row_layout != layout
-    ]
-    invalid = [text for text in others if any(c.isdigit() for c in text)]
+    }
+    invalid = {
+        number: text
+        for number, text in others.items()
+        if any(c.isdigit() for c in text)
+    }
     data = [
         [cell.strip() for cell in row]
         for row, row_layout in zip(rows, layouts, strict=True)
@@ -661,6 +683,8 @@ def _csv_canonical_rows(
         for cells in data
     ]
     levels = max((len(parts) for parts in numbers), default=0)
+    if layout.endswith("/3"):
+        levels = max(levels, _csv_swallowed_levels(torn, width))
     canonical: list[list[str]] = []
     for cells, parts in zip(data, numbers, strict=True):
         if layout.endswith("/1"):
@@ -674,6 +698,18 @@ def _csv_canonical_rows(
     return canonical, invalid
 
 
+def _csv_swallowed_levels(torn: Mapping[int, "_CsvTorn"], width: int) -> int:
+    """The number of levels most addresses in the ``torn`` rows of an x/3 file have. The rows that
+    were read can be groups only, which have fewer."""
+    found: Counter[int] = Counter()
+    for row in torn.values():
+        for cells, _ in [] if row.is_clean else row.lines:
+            parts = _csv_numbers([cell.strip() for cell in cells[width - 3 : width]])
+            if parts and all(part.isdigit() for part in parts):
+                found[len(parts)] += 1
+    return max(found, key=lambda levels: (found[levels], -levels), default=0)
+
+
 def _csv_numbers(cells: list[str]) -> list[str]:
     """The address numbers of an x/3 row, without the empty trailing levels."""
     parts = list(cells)
@@ -682,18 +718,135 @@ def _csv_numbers(cells: list[str]) -> list[str]:
     return parts
 
 
-def _csv_rows(data: bytes) -> list[list[str]]:
-    """Decode (UTF-8 with or without BOM, else Windows-1252) and split a CSV export."""
+@dataclass(frozen=True)
+class _CsvTorn:
+    """A row of a CSV that may have taken in others: ``is_clean`` when its quotation marks are
+    all in their places, and each of its lines, split with and without regard to them."""
+
+    is_clean: bool
+    lines: list[tuple[list[str], list[str]]]
+
+
+def _csv_rows(data: bytes) -> tuple[list[list[str]], dict[int, _CsvTorn]]:
+    """Decode (UTF-8 with or without BOM, UTF-16 with BOM, else Windows-1252) and split a CSV
+    export. No rows for a file that is not text, such as a workbook.
+
+    Also the rows, by their index, that a stray quotation mark may have joined with others: they
+    have a line break or a separator in a cell, or an odd number of quotation marks."""
     if data.startswith(b"\xef\xbb\xbf"):
         text = data[3:].decode("utf-8")
+    elif data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = data.decode("utf-16", errors="replace")
     else:
         try:
             text = data.decode("utf-8")
         except UnicodeDecodeError:
             text = data.decode("cp1252", errors="replace")
+    text = text.rstrip("\0")
+    if "\0" in text:
+        return [], {}
+    outside = re.sub(r'"[^"]*"', "", text)
+    if "\r" in outside and "\n" not in outside:
+        text = re.sub(r"\r\n?", "\n", text)  # the line ends of old Macs
     first = next((line for line in text.splitlines() if line.strip()), "")
     delimiter = max("\t;,", key=first.count)
-    return list(csv.reader(io.StringIO(text), delimiter=delimiter, quotechar='"'))
+    # A cell can be as long as the file.
+    csv.field_size_limit(max(csv.field_size_limit(), len(text)))
+    lines = list(io.StringIO(text))
+    try:
+        rows = _csv_split(lines, delimiter)
+    except csv.Error:
+        # A carriage return in a cell without quotation marks.
+        rows = _csv_split([re.sub(r"\r(?!\n)", " ", x) for x in lines], delimiter)
+    torn: dict[int, _CsvTorn] = {}
+    start = 0
+    for number, (row, end) in enumerate(rows):
+        own = "".join(lines[start:end]).rstrip("\r\n")
+        start = end
+        if (
+            "\n" in own
+            or "\r" in own
+            or own.count('"') % 2
+            or any(delimiter in cell for cell in row)
+        ):
+            torn[number] = _csv_torn(own, delimiter)
+    return [row for row, _end in rows], torn
+
+
+def _csv_split(lines: list[str], delimiter: str) -> list[tuple[list[str], int]]:
+    """The rows, each with the number of ``lines`` up to its end."""
+    reader = csv.reader(lines, delimiter=delimiter, quotechar='"')
+    return [(row, reader.line_num) for row in reader]
+
+
+def _csv_torn(text: str, delimiter: str) -> _CsvTorn:
+    """The row written as ``text``."""
+    try:
+        list(csv.reader(io.StringIO(text), delimiter=delimiter, strict=True))
+        is_clean = text.count('"') % 2 == 0
+    except csv.Error:
+        is_clean = False
+    lines = [line for line in re.split(r"[\r\n]+", text) if line]
+    return _CsvTorn(
+        is_clean,
+        [
+            (
+                next(csv.reader([line], delimiter=delimiter)),
+                line.replace('"', "").split(delimiter),
+            )
+            for line in lines
+        ],
+    )
+
+
+def _csv_swallowed(
+    table: list[list[str]],
+    torn: dict[int, _CsvTorn],
+    read: set[str],
+    place: tuple[int, int],
+    slashes: int,
+) -> dict[int, list[str]]:
+    """The addresses in the ``torn`` rows, by the index of the row, that were not read. ``read``
+    are the others, ``place`` the column of the address and the number of columns it takes, and
+    ``slashes`` how many an address of the file has.
+
+    A line of a cell with correct quotation marks is text, unless it has as many columns as most
+    rows, with an address where the file has them (in the free style that is just a number)."""
+    column, width = place
+    usual = Counter(len(row) for row in table).most_common(1)[0][0]
+    swallowed: dict[int, list[str]] = {}
+    for number, row in torn.items():
+        is_read = _csv_address_at(table[number], column, width, slashes) in read
+        is_text = is_read and row.is_clean
+        if is_text and len(row.lines) == 1:
+            continue
+        found: list[str] = []
+        for line in row.lines:
+            if is_text and (slashes == 0 or len(line[1]) < usual):
+                continue
+            texts = [_csv_address_at(cells, column, width, slashes) for cells in line]
+            if not is_text:
+                # Separators in a name move the address to the right, a line break before it
+                # to the left.
+                moved = [*range(column + 1, len(line[1])), *range(column)]
+                texts += [_csv_address_at(line[1], at, width, slashes) for at in moved]
+            # A group last: an address without its first number looks like one.
+            texts.sort(key=lambda text: (not text, "-" in text))
+            address = texts[0]
+            if address and not (is_read and address in read):
+                found.append(address)
+        if found:
+            swallowed[number] = found
+    return swallowed
+
+
+def _csv_address_at(cells: list[str], column: int, width: int, slashes: int) -> str:
+    """The address with ``slashes`` in the ``width`` columns from ``column`` on, or an empty text."""
+    parts = _csv_numbers([cell.strip() for cell in cells[column : column + width]])
+    if width > 1:
+        parts += ["-"] * (slashes + 1 - len(parts))
+    text = "/".join(parts)
+    return text if text.count("/") == slashes and _CSV_ADDRESS.match(text) else ""
 
 
 def _security(text: str | None) -> str | None:
@@ -814,6 +967,7 @@ def import_ga_export(
         tuple(repeated_addresses(export)),
         export.left_out,
         export.unknown_types,
+        export.swallowed,
     )
 
 

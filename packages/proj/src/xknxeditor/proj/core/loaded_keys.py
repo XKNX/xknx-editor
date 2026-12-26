@@ -15,23 +15,97 @@ them as they are, and encrypts them again with a new project password.
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
 
 from xknxeditor.proj.models import Device
 
 LOADED_KEYS = "LoadedKeys"
 #: What the project stores of a device's KNX Secure data, by its name in ``extra_subtrees``.
 SECURITY_SUBTREES = ("Security", "BusInterfaces", LOADED_KEYS)
+_TOOL_KEY = "LoadedToolKey"
 _LOADED = (
-    "LoadedToolKey",
+    _TOOL_KEY,
     "LoadedIPRoutingBackboneKey",
     "LoadedDeviceAuthenticationCodeHash",
     "LoadedDeviceManagementPasswordHash",
 )
 _SERIAL = "SerialNumber"
 _UNCONFIRMED = "UnconfirmedKey"
+# What the subtrees of a device with a Tool Key it holds or may have taken contain.
+KEY_NAMES = (_TOOL_KEY, _UNCONFIRMED)
 _DEVICE = "Device"
 _KEY = "Key"
+
+
+@dataclass
+class HeldKeys:
+    """What the project knows of the keys one physical device holds, as stored. ``tool_keys``: the
+    loaded one, then those it may have taken, the last one first. ``others``: the other
+    ``@Loaded…`` attributes."""
+
+    tool_keys: list[str] = field(default_factory=list[str])
+    others: dict[str, str] = field(default_factory=dict[str, str])
+
+    def add(self, more: HeldKeys) -> None:
+        """Add what is only in ``more``, behind what is known here."""
+        self.tool_keys += [key for key in more.tool_keys if key not in self.tool_keys]
+        self.others = {**more.others, **self.others}
+
+
+def held_keys(
+    serial: str, subtrees: Mapping[str, str] | None, stored: Callable[[str], str]
+) -> tuple[str, dict[str, HeldKeys]]:
+    """Whose the loaded keys of a device with the serial number ``serial`` are ("" when that is not
+    known), and all keys it has by the serial number of the device that holds them. ``stored``
+    gives each key as it is to be compared."""
+    security, kept = _parse(subtrees, "Security"), _parse(subtrees, LOADED_KEYS)
+    own = serial or kept.get(_SERIAL, "")
+    found = {own: _held(security, stored)}
+    for entry in kept.iterfind(_DEVICE):
+        found.setdefault(entry.get(_SERIAL, ""), HeldKeys()).add(_held(entry, stored))
+    for entry in kept.iterfind(_UNCONFIRMED):
+        if key := entry.get(_KEY):
+            keys = HeldKeys([stored(key)])
+            found.setdefault(entry.get(_DEVICE) or own, HeldKeys()).add(keys)
+    return own, {
+        serial: keys for serial, keys in found.items() if keys.tool_keys or keys.others
+    }
+
+
+def with_held_keys(
+    subtrees: Mapping[str, str] | None,
+    serial: str,
+    own: str,
+    keys: Mapping[str, HeldKeys],
+) -> dict[str, str] | None:
+    """The ``subtrees`` with these keys instead of theirs, the inverse of :func:`held_keys`: for a
+    device with the serial number ``serial``, whose loaded keys are of the device ``own``."""
+    security, kept = _parse(subtrees, "Security"), _parse(subtrees, LOADED_KEYS)
+    for name in _LOADED:
+        security.attrib.pop(name, None)
+    kept.attrib.pop(_SERIAL, None)
+    for entry in [*kept.iterfind(_DEVICE), *kept.iterfind(_UNCONFIRMED)]:
+        kept.remove(entry)
+    for owner, held in keys.items():
+        loaded = dict(held.others)
+        if held.tool_keys:
+            loaded[_TOOL_KEY] = held.tool_keys[0]
+        if owner == own:
+            security.attrib.update(loaded)
+        else:
+            ET.SubElement(kept, _DEVICE, {_SERIAL: owner, **loaded})
+        for key in held.tool_keys[1:]:
+            ET.SubElement(kept, _UNCONFIRMED, {_DEVICE: owner, _KEY: key})
+    if own and not serial and keys:
+        kept.set(_SERIAL, own)
+    return _with(subtrees, {"Security": security, LOADED_KEYS: kept})
+
+
+def _held(element: ET.Element, stored: Callable[[str], str]) -> HeldKeys:
+    loaded = {name: stored(v) for name in _LOADED if (v := element.get(name))}
+    tool_key = loaded.pop(_TOOL_KEY, None)
+    return HeldKeys([] if tool_key is None else [tool_key], loaded)
 
 
 def set_serial_number(
@@ -110,7 +184,11 @@ def _owner(device: Device, kept: ET.Element) -> str:
 
 
 def _read(device: Device, name: str) -> ET.Element:
-    raw = (device.extra_subtrees or {}).get(name)
+    return _parse(device.extra_subtrees, name)
+
+
+def _parse(subtrees: Mapping[str, str] | None, name: str) -> ET.Element:
+    raw = (subtrees or {}).get(name)
     try:
         return ET.fromstring(raw) if raw else ET.Element(name)
     except ET.ParseError:
@@ -118,10 +196,16 @@ def _read(device: Device, name: str) -> ET.Element:
 
 
 def _store(device: Device, elements: dict[str, ET.Element]) -> None:
-    subtrees = dict(device.extra_subtrees or {})
+    device.extra_subtrees = _with(device.extra_subtrees, elements)
+
+
+def _with(
+    subtrees: Mapping[str, str] | None, elements: dict[str, ET.Element]
+) -> dict[str, str] | None:
+    changed = dict(subtrees or {})
     for name, element in elements.items():
         if element.attrib or len(element):
-            subtrees[name] = ET.tostring(element, encoding="unicode")
+            changed[name] = ET.tostring(element, encoding="unicode")
         else:
-            subtrees.pop(name, None)
-    device.extra_subtrees = subtrees or None
+            changed.pop(name, None)
+    return changed or None

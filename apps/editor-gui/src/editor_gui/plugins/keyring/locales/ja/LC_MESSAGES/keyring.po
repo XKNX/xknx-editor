@@ -40,6 +40,12 @@ msgstr "読み込む"
 msgid "Cancel"
 msgstr "キャンセル"
 
+msgid "Wrong password, or the file was changed."
+msgstr "パスワードが間違っているか、ファイルが変更されています。"
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "ファイルが破損しているか、キーリングファイルではありません。"
+
 msgid "Close"
 msgstr "閉じる"
 

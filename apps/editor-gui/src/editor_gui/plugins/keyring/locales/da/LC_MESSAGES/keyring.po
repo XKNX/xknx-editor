@@ -40,6 +40,12 @@ msgstr "Indlæs"
 msgid "Cancel"
 msgstr "Annuller"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Forkert adgangskode, eller filen er blevet ændret."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Filen er beskadiget eller er ikke en nøgleringsfil."
+
 msgid "Close"
 msgstr "Luk"
 

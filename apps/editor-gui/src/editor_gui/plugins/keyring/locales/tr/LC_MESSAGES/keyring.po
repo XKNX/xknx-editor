@@ -40,6 +40,12 @@ msgstr "Yükle"
 msgid "Cancel"
 msgstr "İptal et"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Yanlış parola ya da dosya değiştirilmiş."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Dosya hasarlı veya bir anahtarlık dosyası değil."
+
 msgid "Close"
 msgstr "Kapat"
 

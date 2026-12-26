@@ -9,6 +9,7 @@ import io
 from dataclasses import dataclass, field
 from xml.etree import ElementTree as ET
 
+from xknxeditor.catalog.core.translated_names import item_names, product_names
 from xknxeditor.prod import Archive
 
 
@@ -18,7 +19,8 @@ class ArchiveVersions:
     (product and hardware program of each catalog item). ``loadable`` are the hardware programs
     whose application program the archive holds. ``uncataloged`` are those of ``versions``
     no ``Catalog.xml`` tells of and whose application program the archive holds, or whose hardware
-    program names none (a power supply), with the name of the product."""
+    program names none (a power supply), with the name of the product. ``names`` are the
+    translated names of the products and catalog items, by id and language."""
 
     items: frozenset[str]
     programs: frozenset[str]
@@ -27,6 +29,7 @@ class ArchiveVersions:
     uncataloged: dict[tuple[str, str], str | None] = field(
         default_factory=dict[tuple[str, str], str | None]
     )
+    names: dict[str, dict[str, str]] = field(default_factory=dict[str, dict[str, str]])
 
 
 def _elements(xml: bytes, name: str) -> list[dict[str, str]]:
@@ -144,12 +147,15 @@ def archive_versions(
     versions: set[tuple[str, str]] = set()
     loadable: set[str] = set()
     uncataloged: dict[tuple[str, str], str | None] = {}
+    names: dict[str, dict[str, str]] = {}
     with Archive(content, require_catalog=require_catalog) as archive:
         applications = _application_ids(archive)
         for manufacturer_id in sorted(archive.manufacturer_ids):
             if not archive.has_hardware(manufacturer_id):
                 continue
-            hardware = _hardware_versions(archive.get_hardware_xml(manufacturer_id))
+            hardware_xml = archive.get_hardware_xml(manufacturer_id)
+            hardware = _hardware_versions(hardware_xml)
+            names.update(product_names(hardware_xml))
             programs.update(hardware.programs)
             loadable.update(_loadable(hardware, applications))
             if not archive.has_catalog(manufacturer_id):
@@ -157,6 +163,7 @@ def archive_versions(
                 uncataloged.update(_uncataloged(hardware, applications))
                 continue
             catalog = archive.get_catalog_xml(manufacturer_id)
+            names.update(item_names(catalog))
             for item in _elements(catalog, "CatalogItem"):
                 program = item.get("Hardware2ProgramRefId")
                 if not program or "Id" not in item:
@@ -170,4 +177,5 @@ def archive_versions(
         frozenset(versions),
         frozenset(loadable),
         uncataloged,
+        names,
     )

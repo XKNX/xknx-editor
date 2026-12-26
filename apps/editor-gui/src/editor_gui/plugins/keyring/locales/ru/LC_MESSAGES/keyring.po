@@ -40,6 +40,12 @@ msgstr "Загрузить"
 msgid "Cancel"
 msgstr "Отмена"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Неверный пароль, или файл был изменён."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Файл повреждён или не является файлом связки ключей."
+
 msgid "Close"
 msgstr "Закрыть"
 
