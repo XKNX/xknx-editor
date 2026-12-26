@@ -18,6 +18,7 @@ import os
 import secrets
 import socket
 import sys
+import tempfile
 import threading
 import time
 from collections.abc import Callable
@@ -218,10 +219,21 @@ class Registry:
 
     def _write(self) -> None:
         try:
-            self._folder.mkdir(parents=True, exist_ok=True)
-            partial = self._path.with_suffix(".tmp")
-            partial.write_text(json.dumps(_entry(self.entry)), encoding="utf-8")
-            partial.replace(self._path)
+            self._folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with contextlib.suppress(OSError):
+                # An older editor made the folder readable for others.
+                self._folder.chmod(0o700)
+            # Only the user's from the start (mode 0600): it holds the token.
+            fd, partial = tempfile.mkstemp(
+                prefix=f".{self._path.name}.", dir=self._folder
+            )
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as file:
+                    file.write(json.dumps(_entry(self.entry)))
+                os.replace(partial, self._path)
+            finally:
+                with contextlib.suppress(OSError):
+                    os.unlink(partial)
         except OSError:
             logger.warning("editor registry not written", exc_info=True)
 

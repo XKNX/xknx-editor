@@ -108,6 +108,31 @@ def test_the_open_project_is_shared(tmp_path: Path) -> None:
         registry.close()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such modes")
+@pytest.mark.parametrize("existing", [False, True])
+def test_only_the_user_can_read_the_entry(tmp_path: Path, existing: bool) -> None:
+    folder = tmp_path / "instances"
+    entry = folder / f"{os.getpid()}.json"
+    umask = os.umask(0o022)
+    try:
+        if existing:
+            folder.mkdir()
+        registry = _registry(folder, [])
+        try:
+            assert folder.stat().st_mode & 0o777 == 0o700
+            assert entry.stat().st_mode & 0o777 == 0o600
+            registry.set_project("/projects/House.xknx")
+            assert entry.stat().st_mode & 0o777 == 0o600
+            assert json.loads(entry.read_text("utf-8"))["project"] == (
+                "/projects/House.xknx"
+            )
+            assert list(folder.iterdir()) == [entry]
+        finally:
+            registry.close()
+    finally:
+        os.umask(umask)
+
+
 def test_the_entry_of_an_editor_no_longer_running_is_dropped_without_asking(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
