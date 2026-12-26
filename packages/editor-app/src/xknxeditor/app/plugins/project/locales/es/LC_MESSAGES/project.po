@@ -679,8 +679,8 @@ msgstr "Quitar Contraseña"
 msgid "Project Password"
 msgstr "Contraseña del Proyecto"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "El proyecto y sus exportaciones están protegidos con esta contraseña; al abrirlos o importarlos se solicita. Un cambio de contraseña no se puede deshacer."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "El proyecto y sus exportaciones .knxproj están protegidos con esta contraseña; al abrirlos o importarlos se solicita. Un cambio de contraseña no se puede deshacer."
 
 msgid "Repeat Password"
 msgstr "Repetir Contraseña"
@@ -688,8 +688,8 @@ msgstr "Repetir Contraseña"
 msgid "The passwords do not match."
 msgstr "Las contraseñas no coinciden."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Un proyecto con dispositivos KNX Secure necesita una contraseña: protege sus claves en el proyecto y en sus exportaciones."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Un proyecto con dispositivos KNX Secure necesita una contraseña: protege sus claves en el proyecto y en sus exportaciones .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "El historial de este proyecto todavía contiene claves de dispositivos KNX Secure. Sin contraseña serían legibles en el archivo del proyecto."

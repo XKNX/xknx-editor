@@ -679,8 +679,8 @@ msgstr "Odstranit heslo"
 msgid "Project Password"
 msgstr "Heslo projektu"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Projekt a jeho exporty jsou chráněny tímto heslem; při otevírání nebo importu se na něj zobrazí dotaz. Změnu hesla nelze vrátit zpět."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Projekt a jeho exporty .knxproj jsou chráněny tímto heslem; při otevírání nebo importu se na něj zobrazí dotaz. Změnu hesla nelze vrátit zpět."
 
 msgid "Repeat Password"
 msgstr "Opakování hesla"
@@ -688,8 +688,8 @@ msgstr "Opakování hesla"
 msgid "The passwords do not match."
 msgstr "Hesla se neshodují."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Projekt se zařízeními KNX Secure potřebuje heslo: chrání jejich klíče v projektu a v jeho exportech."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Projekt se zařízeními KNX Secure potřebuje heslo: chrání jejich klíče v projektu a v jeho exportech .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Historie tohoto projektu stále obsahuje klíče zařízení KNX Secure. Bez hesla by byly v souboru projektu čitelné."
