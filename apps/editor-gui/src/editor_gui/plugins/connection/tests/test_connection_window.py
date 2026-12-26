@@ -35,7 +35,7 @@ from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionSta
 from editor_gui.plugins.connection.service import SecureTunnel
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.connection.usb import usb_device_name
+from editor_gui.plugins.connection.usb import UsbTarget, usb_device_name
 from editor_gui.plugins.connection.write_guard import protected_patterns, set_protected
 from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
 from editor_gui.plugins.keyring.service import KeyringIpSecrets
@@ -1228,6 +1228,248 @@ async def test_the_saved_guards_are_in_place_when_the_start_connects(
     window.conn.autostart()
     await until(lambda: window.network.open == [_A])
     assert seen == [(True, ["1/2/3", "7/"], 9, ConnectionType.TUNNELING)]
+
+
+# --- the project's connection at the start ---------------------------------------------------
+
+
+class _Start:
+    """A newly started editor that uses the project's Bus Connection, to ``_B``, while the
+    interface set in the settings is ``_A``. The search for interfaces ends with ``searched``."""
+
+    def __init__(
+        self, window: _Window, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self.window = window
+        self.network = window.network
+        self.project = window.ctx.api.project
+        self._path = tmp_path / "site.xknx"
+        self.project.new(self._path)
+        window.conn.set_project_connection(
+            ConfiguredConnection("Site", _B, 3700, "Tcp")
+        )
+        self.project.close()
+        window.conn.set_use_project_bus(True)
+        window.conn.set_connect_at_startup(True)
+        self.network.gateways = [_gateway(_A)]
+        self.searched = asyncio.Event()
+
+        async def search(*args: Any) -> list[GatewayDescriptor]:
+            found = await self.network.search(*args)
+            await self.searched.wait()
+            return found
+
+        monkeypatch.setattr(controller, "search_gateways", search)
+        self.restart()
+
+    def restart(self) -> None:
+        self.conn = self.window.conn = self.window.start()
+        self.conn.tick()
+
+    def open_project(self) -> None:
+        self.project.open(self._path)
+        self.conn.tick()
+
+    async def begin(self) -> None:
+        """Start the search and wait until it runs."""
+        self.conn.autostart()
+        self.conn.tick()
+        await until(lambda: self.network.searches == 1)
+
+    async def end_search(self) -> None:
+        self.searched.set()
+        await until(lambda: not self.conn.scanning)
+        await self.window.settled()
+        self.conn.tick()
+        await asyncio.sleep(0.02)
+        await self.window.settled()
+
+
+@pytest.fixture
+async def started(
+    window: _Window, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> _Start:
+    return _Start(window, tmp_path, monkeypatch)
+
+
+@pytest.mark.parametrize("found", [True, False], ids=["found", "nothing found"])
+@pytest.mark.parametrize("opened", ["before", "during", "after"])
+async def test_the_start_connects_through_the_projects_connection(
+    started: _Start, opened: str, found: bool
+) -> None:
+    if not found:
+        started.network.gateways = []
+    if opened == "before":
+        started.open_project()
+    await started.begin()
+    if opened == "during":
+        started.open_project()
+    if opened != "after":
+        # At once, without another interface before it.
+        await until(lambda: started.network.open == [_B])
+        assert started.network.starting == [_B]
+    await started.end_search()
+    if opened == "after":
+        assert started.network.open == ([_A] if found else [])
+        started.open_project()
+        await until(lambda: started.network.open == [_B])
+    await started.window.settled()
+    assert started.network.open == [_B]
+    assert started.conn.state is ConnectionState.CONNECTED
+    config = started.network.links[-1].config
+    assert (config.gateway_ip, config.gateway_port) == (_B, 3700)
+    # The search went on for the list of interfaces.
+    assert len(started.conn.gateways) == int(found)
+    # The project's connection does not become the one set here.
+    saved = app_settings.load_settings("connection")
+    assert _B not in str(saved.get("controller_ip"))
+    assert saved.get("preferred_gateway_ip") != _B
+
+
+async def test_the_project_takes_over_after_the_address_tried_failed(
+    started: _Start,
+) -> None:
+    """Nothing found and the interface used last does not answer: the start searches once more
+    later, and until then the project's connection is taken."""
+    started.network.gateways = []
+    started.network.fail(_A, _refused(OSError()))
+    started.conn._preferred_gateway_ip = _A
+    await started.begin()
+    await started.end_search()
+    assert started.conn.state is ConnectionState.ERROR
+    started.open_project()
+    await until(lambda: started.network.open == [_B])
+
+
+async def test_once_the_start_has_given_up_the_project_connects_nothing(
+    started: _Start, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(controller, "_AUTOSTART_RETRY_SECONDS", 0)
+    started.network.gateways = []
+    await started.begin()
+    started.searched.set()
+    await until(lambda: started.network.searches == 2 and not started.conn.scanning)
+    started.open_project()
+    await asyncio.sleep(0.02)
+    assert started.conn.state is ConnectionState.DISCONNECTED
+    assert started.network.starting == []
+
+
+async def test_a_missing_usb_interface_does_not_keep_the_project_from_connecting(
+    started: _Start,
+) -> None:
+    started.conn._usb_target = UsbTarget.of(_DEVICE)
+    await started.begin()
+    started.open_project()
+    await until(lambda: started.network.open == [_B])
+    await started.end_search()
+    assert started.network.starting == [_B]
+
+
+@pytest.mark.parametrize("why", ["setting", "--no-connect", "question"])
+async def test_the_project_connects_nothing_when_the_start_does_not(
+    started: _Start, why: str
+) -> None:
+    if why == "setting":
+        started.conn.set_connect_at_startup(False)
+    elif why == "question":
+        started.conn._connect_at_startup = None
+    else:
+        started.conn.skip_startup_connect = True
+    started.conn.autostart()
+    # Also not while the user only looks for interfaces.
+    started.conn.scan()
+    started.conn.tick()
+    started.open_project()
+    await started.end_search()
+    assert started.conn.state is ConnectionState.DISCONNECTED
+    assert started.network.starting == []
+    if why == "question":
+        started.conn.answer_startup_question(True)
+        started.conn.tick()
+        await until(lambda: started.network.open == [_B])
+        assert started.network.starting == [_B]
+
+
+async def test_yes_during_a_search_connects_through_the_project(
+    started: _Start,
+) -> None:
+    started.conn._connect_at_startup = None
+    started.conn.autostart()
+    started.conn.scan()
+    await until(lambda: started.network.searches == 1)
+    started.conn.answer_startup_question(True)
+    started.open_project()
+    await until(lambda: started.network.open == [_B])
+    await started.end_search()
+    assert started.network.starting == [_B]
+
+
+async def test_turned_off_during_the_search_the_project_connects_nothing(
+    started: _Start,
+) -> None:
+    await started.begin()
+    started.conn.set_connect_at_startup(False)
+    started.open_project()
+    await started.end_search()
+    assert started.network.starting == []
+
+
+@pytest.mark.parametrize("opened", ["before the choice", "after the choice"])
+async def test_the_users_choice_during_the_search_wins(
+    started: _Start, opened: str
+) -> None:
+    other = "192.0.2.30"
+    await started.begin()
+    if opened == "before the choice":
+        started.open_project()
+        await until(lambda: started.network.open == [_B])
+        started.conn.disconnect()
+        await started.window.settled()
+    started.conn.connect_to_configured(ConfiguredConnection("Own", other, 3671, "Tcp"))
+    await started.window.settled()
+    if opened == "after the choice":
+        started.open_project()
+    await started.end_search()
+    assert started.network.open == [other]
+    # It stays also when the project is edited.
+    started.conn._project_bus_seen = (-2, -2)
+    started.conn.tick()
+    await asyncio.sleep(0.02)
+    assert started.network.open == [other]
+    # A project opened later is followed again.
+    started.project.close()
+    started.conn.tick()
+    started.open_project()
+    await until(lambda: started.network.open == [_B])
+
+
+async def test_a_disconnect_during_the_search_stays(started: _Start) -> None:
+    await started.begin()
+    started.conn.connect_to_configured(ConfiguredConnection("Own", _A, 3671, "Tcp"))
+    await started.window.settled()
+    started.conn.disconnect()
+    await started.window.settled()
+    started.open_project()
+    await started.end_search()
+    assert started.conn.state is ConnectionState.DISCONNECTED
+    assert started.network.starting == [_A]
+
+
+async def test_after_a_disconnect_the_project_does_not_connect_again(
+    started: _Start,
+) -> None:
+    await started.begin()
+    started.open_project()
+    await until(lambda: started.network.open == [_B])
+    await started.window.settled()
+    started.conn.disconnect()
+    await started.window.settled()
+    started.conn._project_bus_seen = None
+    started.conn.tick()
+    await started.end_search()
+    assert started.conn.state is ConnectionState.DISCONNECTED
+    assert started.network.starting == [_B]
 
 
 # --- another project -------------------------------------------------------------------------
