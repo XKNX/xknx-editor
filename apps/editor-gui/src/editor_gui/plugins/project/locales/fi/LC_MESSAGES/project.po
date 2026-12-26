@@ -286,6 +286,9 @@ msgstr "Plugin-tiedot {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 
+msgid "Line and individual address"
+msgstr "Linja ja yksilöllinen osoite"
+
 msgid "Not copied: {items}"
 msgstr "Ei kopioitu: {items}"
 

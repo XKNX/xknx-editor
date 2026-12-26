@@ -286,6 +286,9 @@ msgstr "插件数据 {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "找到的 DALI 设备及其分配"
 
+msgid "Line and individual address"
+msgstr "支线和物理地址"
+
 msgid "Not copied: {items}"
 msgstr "未复制：{items}"
 

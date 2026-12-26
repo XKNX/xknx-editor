@@ -641,6 +641,9 @@ msgstr "Gögn viðbótar {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
 
+msgid "Line and individual address"
+msgstr "Lína og einstaklingsvistfang"
+
 msgid "Not copied: {items}"
 msgstr "Ekki afritað: {items}"
 
