@@ -7613,13 +7613,41 @@ class ProjectService:
         )
         return [(date, user, comment) for date, user, comment in rows]
 
-    def installations(self, project_id: str) -> list[Installation]:
-        return (
+    def installations(
+        self, project_id: str, *, with_contents: bool = False
+    ) -> list[Installation]:
+        """The project's installations; ``with_contents`` also loads their topology without the
+        devices, their groups without the group addresses, and their building parts, functions
+        and trades, each with its members, in the same go."""
+        query = (
             self._state(project_id)
             .session.query(Installation)
             .order_by(Installation.index)
-            .all()
         )
+        if with_contents:
+            query = query.options(
+                selectinload(Installation.areas)
+                .selectinload(Area.lines)
+                .selectinload(Line.segments),
+                selectinload(Installation.group_ranges),
+                selectinload(Installation.spaces)
+                .selectinload(Space.functions)
+                .selectinload(Function.group_addresses),
+                selectinload(Installation.trades).selectinload(Trade.devices),
+            )
+        return query.all()
+
+    def group_address_source_ids(self, project_id: str) -> dict[int, str]:
+        """The ``@Id`` every group address has from an imported project, by its id (those
+        without one are left out)."""
+        session = self._state(project_id).session
+        return {
+            ga_id: source_id
+            for ga_id, source_id in session.query(
+                GroupAddress.id, GroupAddress.source_id
+            )
+            if source_id
+        }
 
     def topology(self, project_id: str, installation: int) -> Installation:
         return self._installation(self._state(project_id), installation)

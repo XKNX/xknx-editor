@@ -1335,8 +1335,8 @@ msgstr "Stolpci"
 msgid "Comments are encrypted"
 msgstr "Komentarji so šifrirani"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Primerjajte odprti projekt z drugo projektno datoteko (.knxproj, .xknx ali varnostno kopijo): katere naprave in skupinski naslovi so bili dodani, odstranjeni ali spremenjeni. Drugi projekt se samo bere; nič se ne spremeni."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Primerjajte odprti projekt z drugo projektno datoteko (.knxproj, .xknx ali varnostno kopijo): kaj je bilo dodano, odstranjeno ali spremenjeno v napravah, skupinskih naslovih, glavnih in srednjih skupinah, prostorih, funkcijah, topologiji in strokah. Drugi projekt se samo bere; nič se ne spremeni."
 
 msgid "Custom Grid"
 msgstr "Mreža po meri"
@@ -1476,8 +1476,14 @@ msgstr "Varnostni ključ se razlikuje"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Shranjene nastavitve se razlikujejo (niso prikazane kot parameter ali komunikacijski objekt)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Ni razlik v napravah ali skupinskih naslovih."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Ni razlik v napravah, skupinskih naslovih, glavnih in srednjih skupinah, prostorih, funkcijah, topologiji in strokah."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Ne primerja se: nastavitve IP, dodatni naslovi, navodila za montažo, podatki vtičnikov in »Zapisuje drug program«."
+
+msgid "Main and Middle Groups"
+msgstr "Glavne in srednje skupine"
 
 msgid "No project log entries"
 msgstr "Ni vnosov v dnevniku projekta"

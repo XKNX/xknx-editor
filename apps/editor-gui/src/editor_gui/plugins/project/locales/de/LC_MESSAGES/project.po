@@ -1421,8 +1421,8 @@ msgstr "Spalten"
 msgid "Comments are encrypted"
 msgstr "Kommentare sind verschlüsselt"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Das geöffnete Projekt mit einer anderen Projektdatei (.knxproj, .xknx oder einer Sicherung) vergleichen: welche Geräte und Gruppenadressen hinzugefügt, entfernt oder geändert wurden. Das andere Projekt wird nur gelesen; es wird nichts verändert."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Das geöffnete Projekt mit einer anderen Projektdatei (.knxproj, .xknx oder einer Sicherung) vergleichen: was bei Geräten, Gruppenadressen, Haupt- und Mittelgruppen, Räumen, Funktionen, Topologie und Gewerken hinzugefügt, entfernt oder geändert wurde. Das andere Projekt wird nur gelesen; es wird nichts verändert."
 
 msgid "Custom Grid"
 msgstr "Eigenes Raster"
@@ -1562,8 +1562,14 @@ msgstr "Sicherheitsschlüssel weicht ab"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Gespeicherte Einstellungen weichen ab (nicht als Parameter oder Kommunikationsobjekt sichtbar)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Keine Unterschiede bei Geräten oder Gruppenadressen."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Keine Unterschiede bei Geräten, Gruppenadressen, Haupt- und Mittelgruppen, Räumen, Funktionen, Topologie und Gewerken."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Nicht verglichen werden: IP-Einstellungen, zusätzliche Adressen, Installationshinweise, Plugin-Daten und „Von einem anderen Programm geschrieben“."
+
+msgid "Main and Middle Groups"
+msgstr "Haupt- und Mittelgruppen"
 
 msgid "No project log entries"
 msgstr "Keine Einträge im Projektprotokoll"

@@ -1416,8 +1416,16 @@ class ProjectStrings:
     def TOOLS_DIFF_DESC(self) -> str:
         return _(
             "Compare the open project with another project file (.knxproj, .xknx or a "
-            "backup): which devices and group addresses were added, removed or changed. "
-            "The other project is read-only; nothing is modified."
+            "backup): what was added, removed or changed in devices, group addresses, main "
+            "and middle groups, rooms, functions, topology and trades. The other project is "
+            "read-only; nothing is modified."
+        )
+
+    @property
+    def TOOLS_DIFF_NOT_COMPARED(self) -> str:
+        return _(
+            "Not compared: IP settings, additional addresses, installation hints, plug-in "
+            "data and “Written by Another Program”."
         )
 
     @property
@@ -1446,7 +1454,10 @@ class ProjectStrings:
 
     @property
     def TOOLS_DIFF_IDENTICAL(self) -> str:
-        return _("No differences in devices or group addresses.")
+        return _(
+            "No differences in devices, group addresses, main and middle groups, rooms, "
+            "functions, topology and trades."
+        )
 
     def TOOLS_DIFF_COUNT(self, count: int) -> str:
         return _.plural(
@@ -1525,6 +1536,35 @@ class ProjectStrings:
         return _("Group Addresses")
 
     @property
+    def TOOLS_DIFF_PROJECT(self) -> str:
+        return _("Project")
+
+    @property
+    def TOOLS_DIFF_GROUPS(self) -> str:
+        return _("Main and Middle Groups")
+
+    @property
+    def TOOLS_DIFF_SPACES(self) -> str:
+        return _("Buildings")
+
+    @property
+    def TOOLS_DIFF_FUNCTIONS(self) -> str:
+        return _("Functions")
+
+    @property
+    def TOOLS_DIFF_TOPOLOGY(self) -> str:
+        return _("Topology")
+
+    @property
+    def TOOLS_DIFF_TRADES(self) -> str:
+        return _("Trades")
+
+    # What an entry of the topology is.
+    @property
+    def TOOLS_DIFF_TOPOLOGY_TYPE(self) -> dict[str, str]:
+        return {"area": _("Area"), "line": _("Line"), "segment": _("Segment")}
+
+    @property
     def TOOLS_DIFF_OPEN_PROJECT(self) -> str:
         return _("Open Project")
 
@@ -1560,6 +1600,16 @@ class ProjectStrings:
             "security": _("Security"),
             "central": _("Central"),
             "unfiltered": _("Unfiltered"),
+            "status": _("Status"),
+            "serial": _("Serial Number"),
+            "secure": _("Secure Commissioning"),
+            "style": _("Group Address Style"),
+            "type": _("Type"),
+            "number": _("Number"),
+            "usage": _("Use"),
+            "line": _("Current Line"),
+            "medium": _("Medium"),
+            "domain_address": _("Domain Address"),
         }
 
     # The fields that are only reported to differ, without their values.

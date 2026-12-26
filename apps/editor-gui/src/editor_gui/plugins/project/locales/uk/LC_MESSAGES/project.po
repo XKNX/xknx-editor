@@ -319,8 +319,8 @@ msgstr "Перевірка топології"
 msgid "Project Diff"
 msgstr "Порівняння проєктів"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Порівняти відкритий проєкт з іншим файлом проєкту (.knxproj, .xknx або резервна копія): які пристрої та групові адреси було додано, видалено чи змінено. Інший проєкт лише читається; нічого не змінюється."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Порівняти відкритий проєкт з іншим файлом проєкту (.knxproj, .xknx або резервна копія): що було додано, видалено чи змінено в пристроях, групових адресах, головних і середніх групах, приміщеннях, функціях, топології та добірках пристроїв. Інший проєкт лише читається; нічого не змінюється."
 
 msgid "Choose Project to Compare…"
 msgstr "Вибрати проєкт для порівняння…"
@@ -346,8 +346,14 @@ msgstr "Ключ безпеки відрізняється"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Збережені налаштування відрізняються (не показано як параметр чи груповий об'єкт)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Немає відмінностей у пристроях чи групових адресах."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Немає відмінностей у пристроях, групових адресах, головних і середніх групах, приміщеннях, функціях, топології та добірках пристроїв."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Не порівнюються: налаштування IP, додаткові адреси, підказки інсталяції, дані плагінів і «Записується іншою програмою»."
+
+msgid "Main and Middle Groups"
+msgstr "Головні та середні групи"
 
 msgid "Add Device Certificate"
 msgstr "Додати сертифікат пристрою"

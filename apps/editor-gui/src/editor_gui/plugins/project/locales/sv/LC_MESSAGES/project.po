@@ -319,8 +319,8 @@ msgstr "Topologikontroll"
 msgid "Project Diff"
 msgstr "Projektjämförelse"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Jämför det öppna projektet med en annan projektfil (.knxproj, .xknx eller en säkerhetskopia): vilka apparater och gruppadresser som har lagts till, tagits bort eller ändrats. Det andra projektet är skrivskyddat; inget ändras."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Jämför det öppna projektet med en annan projektfil (.knxproj, .xknx eller en säkerhetskopia): vad som har lagts till, tagits bort eller ändrats i apparater, gruppadresser, huvud- och mellangrupper, rum, funktioner, topologi och anläggningsfunktioner. Det andra projektet är skrivskyddat; inget ändras."
 
 msgid "Choose Project to Compare…"
 msgstr "Välj projekt att jämföra…"
@@ -346,8 +346,14 @@ msgstr "Säkerhetsnyckeln skiljer sig"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Sparade inställningar skiljer sig (visas inte som parameter eller gruppobjekt)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Inga skillnader i apparater eller gruppadresser."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Inga skillnader i apparater, gruppadresser, huvud- och mellangrupper, rum, funktioner, topologi och anläggningsfunktioner."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Jämförs inte: IP-inställningar, extra adresser, installationstips, plugin-data och ”Skriven av ett annat program”."
+
+msgid "Main and Middle Groups"
+msgstr "Huvud- och mellangrupper"
 
 msgid "Add Device Certificate"
 msgstr "Lägg till apparatcertifikat"

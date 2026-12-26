@@ -1332,8 +1332,8 @@ msgstr "Coloane"
 msgid "Comments are encrypted"
 msgstr "Comentariile sunt criptate"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Comparați proiectul deschis cu alt fișier de proiect (.knxproj, .xknx sau o copie de rezervă): ce dispozitive și adrese de grup au fost adăugate, eliminate sau modificate. Celălalt proiect este doar citit; nu se modifică nimic."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Comparați proiectul deschis cu alt fișier de proiect (.knxproj, .xknx sau o copie de rezervă): ce s-a adăugat, eliminat sau modificat la dispozitive, adrese de grup, grupe principale și mediane, încăperi, funcții, topologie și specialități. Celălalt proiect este doar citit; nu se modifică nimic."
 
 msgid "Custom Grid"
 msgstr "Grilă personalizată"
@@ -1473,8 +1473,14 @@ msgstr "Cheia de securitate diferă"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Setările salvate diferă (nu apar ca parametru sau obiect de comunicare)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Nicio diferență la dispozitive sau adrese de grup."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Nicio diferență la dispozitive, adrese de grup, grupe principale și mediane, încăperi, funcții, topologie și specialități."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Nu se compară: setările IP, adresele suplimentare, indicațiile de instalare, datele pluginurilor și „Scrisă de alt program”."
+
+msgid "Main and Middle Groups"
+msgstr "Grupe principale și mediane"
 
 msgid "No project log entries"
 msgstr "Nicio intrare în jurnalul proiectului"

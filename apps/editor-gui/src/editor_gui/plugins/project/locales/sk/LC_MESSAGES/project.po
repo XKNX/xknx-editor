@@ -1332,8 +1332,8 @@ msgstr "Stĺpce"
 msgid "Comments are encrypted"
 msgstr "Komentáre sú šifrované"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Porovnať otvorený projekt s iným súborom projektu (.knxproj, .xknx alebo záloha): ktoré zariadenia a skupinové adresy boli pridané, odstránené alebo zmenené. Druhý projekt sa len číta; nič sa nemení."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Porovnať otvorený projekt s iným súborom projektu (.knxproj, .xknx alebo záloha): čo bolo pridané, odstránené alebo zmenené v zariadeniach, skupinových adresách, hlavných a stredných skupinách, miestnostiach, funkciách, topológii a profesiách. Druhý projekt sa len číta; nič sa nemení."
 
 msgid "Custom Grid"
 msgstr "Vlastná mriežka"
@@ -1473,8 +1473,14 @@ msgstr "Bezpečnostný kľúč sa líši"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Uložené nastavenia sa líšia (nezobrazujú sa ako parameter ani skupinový objekt)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Žiadne rozdiely v zariadeniach ani skupinových adresách."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Žiadne rozdiely v zariadeniach, skupinových adresách, hlavných a stredných skupinách, miestnostiach, funkciách, topológii ani profesiách."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Neporovnáva sa: nastavenia IP, ďalšie adresy, pokyny na inštaláciu, údaje pluginov a „Zapisované iným programom“."
+
+msgid "Main and Middle Groups"
+msgstr "Hlavné a stredné skupiny"
 
 msgid "No project log entries"
 msgstr "Žiadne záznamy v denníku projektu"

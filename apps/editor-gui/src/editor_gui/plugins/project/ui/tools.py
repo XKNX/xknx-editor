@@ -30,6 +30,7 @@ from editor_gui.csv_file import csv_text, write_csv
 from editor_gui.device import device_label
 from editor_gui.os_open import open_path
 from editor_gui.plugins.project.bulk_edits import LinkResult, shifted_ia
+from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.messages import S as M
@@ -39,6 +40,10 @@ from editor_gui.plugins.project.project_diff import (
     DiffOutcome,
     DiffResult,
     FieldChange,
+)
+from editor_gui.plugins.project.space_text import (
+    function_type_label,
+    space_type_name,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
@@ -77,24 +82,40 @@ _DIFF_KIND_STATUS = {"added": "success", "removed": "error", "changed": "warning
 
 
 def _change_text(change: FieldChange) -> str:
-    """A field of a device or group address that differs, with its value in the open project and
-    in the other one."""
+    """A field that differs, with its value in the open project and in the other one."""
     if (differs := S.TOOLS_DIFF_DIFFERS.get(change.name)) is not None:
         return differs
-    modes = {
-        "Auto": S.GA_SECURITY_AUTO,
-        "On": S.SECURITY_FORCED_ON,
-        "Off": S.SECURITY_FORCED_OFF,
+    texts: dict[str, Callable[[str], str]] = {
+        "security": lambda mode: {
+            "Auto": S.GA_SECURITY_AUTO,
+            "On": S.SECURITY_FORCED_ON,
+            "Off": S.SECURITY_FORCED_OFF,
+        }.get(mode, mode),
+        "style": lambda style: {
+            "ThreeLevel": S.GA_STYLE_THREE_LEVEL,
+            "TwoLevel": S.GA_STYLE_TWO_LEVEL,
+            "Free": S.GA_STYLE_FREE,
+        }.get(style, style),
+        "status": status_label,
+        "type": _type_text,
+        "usage": lambda usage: usage_label(usage) if usage else "",
     }
 
     def value(raw: str | bool | None) -> str:
         if isinstance(raw, bool):
             return S.BTN_YES if raw else S.BTN_NO
         text = raw or ""
-        return modes.get(text, text) if change.name == "security" else text
+        return texts[change.name](text) if change.name in texts else text
 
     label = S.TOOLS_DIFF_FIELD[change.name]
     return f"{label} '{value(change.current)}' -> '{value(change.other)}'"
+
+
+def _type_text(code: str) -> str:
+    """The type of a function (a KNX FunctionType code) or of a part of the building."""
+    if not code or code.startswith("FT-"):
+        return function_type_label(code)
+    return space_type_name(code)
 
 
 def _help_marker(text: str) -> None:
@@ -1023,7 +1044,7 @@ class ToolsPanel:
     # -- Project Diff ------------------------------------------------------
 
     def _render_diff_tab(self) -> None:
-        _desc(S.TOOLS_DIFF_DESC)
+        _desc(f"{S.TOOLS_DIFF_DESC} {S.TOOLS_DIFF_NOT_COMPARED}")
         imgui.separator_text(S.TOOLS_TAB_DIFF)
         self._poll_diff_job()
         running = self._diff_job is not None
@@ -1070,14 +1091,24 @@ class ToolsPanel:
         if result is None:
             return
         if result.total == 0:
-            imgui.text_colored(status_color("success"), outcome(S.TOOLS_DIFF_IDENTICAL))
+            text = outcome(S.TOOLS_DIFF_IDENTICAL)
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(status_color("success"), text)
+            imgui.text_disabled(S.TOOLS_DIFF_NOT_COMPARED)
+            imgui.pop_text_wrap_pos()
             return
         imgui.text_disabled(
             outcome(S.TOOLS_DIFF_COUNT(result.total).format(count=result.total))
         )
         if imgui.begin_child("##diff_result"):
+            self._render_diff_section(S.TOOLS_DIFF_PROJECT, result.project)
             self._render_diff_section(S.TOOLS_DIFF_DEVICES, result.devices)
             self._render_diff_section(S.TOOLS_DIFF_GAS, result.group_addresses)
+            self._render_diff_section(S.TOOLS_DIFF_GROUPS, result.group_ranges)
+            self._render_diff_section(S.TOOLS_DIFF_SPACES, result.spaces)
+            self._render_diff_section(S.TOOLS_DIFF_FUNCTIONS, result.functions)
+            self._render_diff_section(S.TOOLS_DIFF_TOPOLOGY, result.topology)
+            self._render_diff_section(S.TOOLS_DIFF_TRADES, result.trades)
         imgui.end_child()
 
     def _render_diff_progress(self, job: DiffJob) -> None:
@@ -1105,25 +1136,36 @@ class ToolsPanel:
         if not entries:
             return
         imgui.separator_text(f"{title} ({len(entries)})")
-        for e in entries:
+        imgui.push_id(title)
+        for index, e in enumerate(entries):
             color = status_color(_DIFF_KIND_STATUS[e.kind])
             tag = S.TOOLS_DIFF_KIND[e.kind]
             imgui.text_colored(color, f"[{tag}]")
             imgui.same_line()
             detail = ", ".join(map(_change_text, e.changes)) or e.detail
-            imgui.text_wrapped(f"{e.key}  {detail}".rstrip())
+            name = e.key
+            if e.type and not e.type.startswith("FT-"):
+                kinds = S.TOOLS_DIFF_TOPOLOGY_TYPE
+                name = f"{kinds.get(e.type) or space_type_name(e.type)} {name}"
+            imgui.text_wrapped(f"{name}  {detail}".rstrip())
             if e.rows:
+                imgui.push_id(index)
                 self._render_diff_rows(e)
+                imgui.pop_id()
+        imgui.pop_id()
 
     def _render_diff_rows(self, entry: DiffEntry) -> None:
-        """The parameters and group objects of a changed device, collapsed: what each is in the
-        open project and in the other one."""
+        """The parameters and group objects of a changed device, the group addresses of a
+        function or the devices of a trade, collapsed: what each is in the open project and in the
+        other one."""
         label = S.TOOLS_DIFF_COUNT(len(entry.rows)).format(count=len(entry.rows))
         if not tree_node(f"{label}###diff_rows_{entry.key}"):
             return
         for section, title in (
             ("parameter", S.COMPARE_SECTION_PARAMETERS),
             ("group_object", S.COMPARE_SECTION_COM_OBJECTS),
+            ("group_address", S.TOOLS_DIFF_GAS),
+            ("device", S.TOOLS_DIFF_DEVICES),
         ):
             rows = [r for r in entry.rows if r.section == section]
             if not rows:

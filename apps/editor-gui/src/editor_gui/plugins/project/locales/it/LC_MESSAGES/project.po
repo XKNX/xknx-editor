@@ -319,8 +319,8 @@ msgstr "Verifica Topologica"
 msgid "Project Diff"
 msgstr "Confronto progetti"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Confronta il progetto aperto con un altro file di progetto (.knxproj, .xknx o un backup): quali dispositivi e indirizzi di gruppo sono stati aggiunti, rimossi o modificati. L'altro progetto viene solo letto; nulla viene modificato."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Confronta il progetto aperto con un altro file di progetto (.knxproj, .xknx o un backup): che cosa è stato aggiunto, rimosso o modificato in dispositivi, indirizzi di gruppo, gruppi principali e intermedi, stanze, funzioni, topologia e settori. L'altro progetto viene solo letto; nulla viene modificato."
 
 msgid "Choose Project to Compare…"
 msgstr "Scegli progetto da confrontare…"
@@ -346,8 +346,14 @@ msgstr "La chiave di sicurezza è diversa"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Le impostazioni salvate sono diverse (non visibili come parametro o oggetto di comunicazione)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Nessuna differenza nei dispositivi o negli indirizzi di gruppo."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Nessuna differenza in dispositivi, indirizzi di gruppo, gruppi principali e intermedi, stanze, funzioni, topologia e settori."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Non confrontati: impostazioni IP, indirizzi addizionali, info installazione, dati dei plugin e “Scritto da un altro programma”."
+
+msgid "Main and Middle Groups"
+msgstr "Gruppi principali e intermedi"
 
 msgid "Add Device Certificate"
 msgstr "Aggiungi Certificato Dispositivo"

@@ -319,8 +319,8 @@ msgstr "Ověření topologie"
 msgid "Project Diff"
 msgstr "Porovnání projektů"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Porovnat otevřený projekt s jiným souborem projektu (.knxproj, .xknx nebo záloha): která zařízení a skupinové adresy byly přidány, odstraněny nebo změněny. Druhý projekt se jen čte; nic se nemění."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Porovnat otevřený projekt s jiným souborem projektu (.knxproj, .xknx nebo záloha): co bylo přidáno, odstraněno nebo změněno v zařízeních, skupinových adresách, hlavních a středních skupinách, místnostech, funkcích, topologii a činnostech. Druhý projekt se jen čte; nic se nemění."
 
 msgid "Choose Project to Compare…"
 msgstr "Vybrat projekt k porovnání…"
@@ -346,8 +346,14 @@ msgstr "Bezpečnostní klíč se liší"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Uložená nastavení se liší (nezobrazují se jako parametr ani skupinový objekt)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Žádné rozdíly v zařízeních ani skupinových adresách."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Žádné rozdíly v zařízeních, skupinových adresách, hlavních a středních skupinách, místnostech, funkcích, topologii ani činnostech."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Neporovnává se: nastavení IP, přídavné adresy, rady pro instalaci, data pluginů a „Zapisováno jiným programem“."
+
+msgid "Main and Middle Groups"
+msgstr "Hlavní a střední skupiny"
 
 msgid "Add Device Certificate"
 msgstr "Přidat certifikát zařízení"
