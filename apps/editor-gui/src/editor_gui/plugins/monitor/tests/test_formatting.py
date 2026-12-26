@@ -14,6 +14,7 @@ from editor_gui.plugins.monitor.formatting import (
     BitFormat,
     DptFormat,
     EnumFormat,
+    GroupAddressEntry,
     NumberFormat,
     ProjectIndex,
     build_index,
@@ -28,6 +29,7 @@ from editor_gui.plugins.monitor.formatting import (
     record_cells,
 )
 from editor_gui.plugins.monitor.records import Mode, MonitorRecord, RecordKind
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 
 def test_raw_value_text() -> None:
@@ -410,3 +412,59 @@ def test_group_addresses_entered_as_shown() -> None:
     assert index.group_address_raw("2563") == 0x0A03
     assert index.group_address_raw("1/2/3/4") is None
     assert index.group_address_raw("a/b/c") is None
+
+
+_IMPOSSIBLE = [
+    "1/1/300",
+    "1/9/44",
+    "33/1/44",
+    "33/0/5",
+    "1/8/5",
+    "32/0/1",
+    "1/1/256",
+    "1/2048",
+    "1/2049",
+    "1/2348",
+    "32/1",
+    "65536",
+    "70000",
+    "-1",
+    "-1/1/44",
+    "1/-1/44",
+    "1/1/-1",
+    "1/-300",
+    "0/0/0",
+    "0/0",
+    "0",
+    "",
+    "/",
+    "1/",
+    "1/1/",
+    "1/1/1/1",
+    "1.1.44",
+    "+1/1/44",
+    "1_0/1/44",
+    "\u0661/1/44",  # an Arabic one
+    "\u00b2/1/44",  # a superscript two
+    "9" * 5000,
+]
+
+
+@pytest.mark.parametrize("text", _IMPOSSIBLE, ids=lambda text: ascii(text[:12]))
+def test_an_impossible_group_address_is_not_turned_into_another(text: str) -> None:
+    assert ProjectIndex().group_address_raw(text) is None
+
+
+@pytest.mark.parametrize("style", [None, *GroupAddressStyle])
+def test_every_style_can_be_entered_in_every_project(
+    style: GroupAddressStyle | None,
+) -> None:
+    raw = 0x092C
+    index = ProjectIndex(ga_style=style)
+    index.group_addresses[raw] = GroupAddressEntry(index.group_address_text(raw), "")
+    for text in ("1/1/44", "1/300", "2348", " 1/1/44 ", "1 / 1 / 44", "01/1/044"):
+        assert index.group_address_raw(text) == raw, text
+    for text in ("0/0/1", "0/1", "1"):
+        assert index.group_address_raw(text) == 1, text
+    for text in ("31/7/255", "31/2047", "65535"):
+        assert index.group_address_raw(text) == 0xFFFF, text
