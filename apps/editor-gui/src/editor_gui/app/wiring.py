@@ -709,6 +709,7 @@ class WiringMixin(Declared):
         # In the browser UI, notes about downloads show as this app's toasts.
         if web.active_hub is not None:
             web.active_hub.notify = self._flash_toast
+            web.active_hub.warn = self._warn_toast
             # The open project's files are not deleted from the browser.
             from editor_gui.web.files import held_open
 

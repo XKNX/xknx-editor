@@ -37,6 +37,9 @@ class _Importing:
     def switching_project(self) -> threading.RLock:
         return threading.RLock()
 
+    def copy_to(self, _dest: Path) -> None:
+        raise AssertionError("copied without a download")
+
     def import_knxproj(self, *_paths: Path, cancel: threading.Event, **_: Any) -> None:
         assert self.product_import_share is not None
         assert self.product_import_progress is not None

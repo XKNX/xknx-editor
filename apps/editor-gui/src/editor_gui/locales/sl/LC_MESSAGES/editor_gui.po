@@ -1262,6 +1262,9 @@ msgstr "Brskalnik je ni odprl sam."
 msgid "Download started: {name}"
 msgstr "Prenos se je začel: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "Datoteka {name} je shranjena, vendar je ni mogoče prenesti: {error}"
+
 msgid "Choose File…"
 msgstr "Izberi datoteko…"
 

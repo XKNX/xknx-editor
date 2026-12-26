@@ -62,6 +62,7 @@ class _App:
                 mirroring_active=True,
                 mirror_home=path,
                 read_only_notice=None,
+                copy_to=lambda _dest: self.ran.append("copied"),
             ),
             "_network_consent": None,
             "_network_consent_requested": False,

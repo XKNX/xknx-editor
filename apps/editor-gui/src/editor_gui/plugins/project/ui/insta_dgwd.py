@@ -54,6 +54,7 @@ class Exchange:
             if path:
                 try:
                     write_whole(path, self.export_data)
+                    file_dialogs.saved(path)
                     self.message = S.E64_EXPORTED
                 except OSError as exc:
                     self.message = str(exc)

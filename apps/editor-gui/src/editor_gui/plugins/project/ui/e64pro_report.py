@@ -40,6 +40,7 @@ class ReportView:
             if path:
                 try:
                     write_whole(path, self.export_data)
+                    file_dialogs.saved(path)
                     self.error = ""
                 except OSError as exc:
                     self.error = str(exc)

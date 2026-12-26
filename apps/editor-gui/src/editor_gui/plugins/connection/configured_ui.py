@@ -494,4 +494,5 @@ class ConfiguredConnectionsDialog:
                 except OSError as error:
                     self._warn(S.CONFIGURED_EXPORT_FAILED.format(error=error))
                 else:
+                    file_dialogs.saved(path)
                     self._notify(S.CONFIGURED_EXPORTED.format(name=path.name))

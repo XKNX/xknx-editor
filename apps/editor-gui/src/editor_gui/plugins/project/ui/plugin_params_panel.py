@@ -906,6 +906,7 @@ class PluginParamsPanel:
             if target:
                 try:
                     write_whole(target, data)
+                    file_dialogs.saved(target)
                     self._edit_errors.pop(device.node_id, None)
                 except OSError as exc:
                     # Another project opened meanwhile may have another device of this id.

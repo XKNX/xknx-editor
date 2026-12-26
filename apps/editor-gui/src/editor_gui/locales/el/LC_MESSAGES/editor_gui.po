@@ -1305,6 +1305,9 @@ msgstr "Το πρόγραμμα περιήγησης δεν το άνοιξε α
 msgid "Download started: {name}"
 msgstr "Η λήψη ξεκίνησε: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "Το {name} αποθηκεύτηκε, αλλά η λήψη του δεν είναι δυνατή: {error}"
+
 msgid "Choose File…"
 msgstr "Επιλογή Αρχείου…"
 

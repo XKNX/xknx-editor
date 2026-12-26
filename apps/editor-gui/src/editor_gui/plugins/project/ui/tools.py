@@ -1097,6 +1097,7 @@ class ToolsPanel:
                 write_whole_text(path, self._label_content)
             else:
                 write_csv(path, self._label_content)
+            file_dialogs.saved(path)
             self._status = S.TOOLS_LABELS_DONE.format(path=path)
             if is_html:
                 open_path(path)

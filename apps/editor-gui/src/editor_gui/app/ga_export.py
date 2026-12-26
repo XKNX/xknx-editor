@@ -189,6 +189,7 @@ class GaExportMixin(Declared):
             self._log.error("ga export failed", dest=dest, error=str(e))
             return
         self._last_export_path = dest
+        file_dialogs.saved(dest)
         count = written.addresses
         self._flash_toast(S.GA_EXPORT_OK(count).format(count=count))
         lossy = [
@@ -229,6 +230,7 @@ class GaExportMixin(Declared):
                 )
                 # Import opens the freshly built .xknx; record it in Open Recent like a normal open.
                 self._add_recent(dest)
+                file_dialogs.saved(dest, copy=self._project_service.copy_to)
                 if self._project_service.mirroring_active:
                     self._mirror_notice = str(self._project_service.mirror_home)
                 self._project_plugin.show_group_address_project_result(made)

@@ -1301,6 +1301,9 @@ msgstr "ブラウザーで自動的に開きませんでした。"
 msgid "Download started: {name}"
 msgstr "ダウンロードを開始しました：{name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} は保存されましたが、ダウンロードできません：{error}"
+
 msgid "Choose File…"
 msgstr "ファイルを選択…"
 

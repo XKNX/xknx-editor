@@ -40,7 +40,7 @@ class _Page:
         self.rects: dict[str, tuple[float, float, float, float]] = {}
         self.offered: list[Path] = []
         self.remembered: list[bool] = []
-        monkeypatch.setattr(hub, "download_when_written", self.offered.append)
+        monkeypatch.setattr(hub, "chosen", self._chosen)
         monkeypatch.setattr(
             dialogs,
             "_remember_download",
@@ -50,6 +50,10 @@ class _Page:
         self.time = 0.0
         for name in ("button", "selectable", "checkbox", "input_text"):
             monkeypatch.setattr(imgui, name, self._noting(getattr(imgui, name)))
+
+    def _chosen(self, path: Path, *, download: bool) -> None:
+        if download:
+            self.offered.append(path)
 
     def _noting(self, real: Callable[..., Any]) -> Callable[..., Any]:
         def draw(label: str, *args: Any, **kwargs: Any) -> Any:
@@ -424,15 +428,27 @@ def test_save_does_not_take_the_name_of_a_folder(page: _Page) -> None:
 
 def test_the_folder_clicked_or_named_is_selected(page: _Page) -> None:
     (page.root / "one").mkdir()
-    dialog = page.show(WebSelectFolder(page.hub, "Folder"))
+    dialog = page.show(WebSelectFolder(page.hub, "Folder", offer_download=True))
     page.click("one##one", double=True)
     assert dialog.result() == str(page.root / "one")
-    dialog = page.show(WebSelectFolder(page.hub, "Folder"))
+    dialog = page.show(WebSelectFolder(page.hub, "Folder", offer_download=True))
     page.type("two")
     page.click(S.WEB_SELECT)
     assert dialog.result() == str(page.root / "two")
     assert (page.root / "two").is_dir()
     assert page.offered == [page.root / "one", page.root / "two"]
+
+
+def test_a_folder_the_app_does_not_write_is_not_offered_for_download(
+    page: _Page,
+) -> None:
+    dialog = page.show(WebSelectFolder(page.hub, "Folder"))
+    assert S.WEB_SELECT in page.rects
+    assert S.WEB_DOWNLOAD_AFTER not in page.rects
+    page.type("new")
+    page.click(S.WEB_SELECT)
+    assert dialog.result() == str(page.root / "new")
+    assert page.offered == [] and page.remembered == []
 
 
 def test_a_folder_does_not_take_the_name_of_a_file(page: _Page) -> None:

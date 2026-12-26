@@ -30,7 +30,11 @@ class _Page:
         self.old = self.hub.files.root / "old.knxkeys"
         self.old.write_bytes(b"old")
         self.offered: list[Path] = []
-        self.hub.download_when_written = self.offered.append  # type: ignore[method-assign]
+        self.hub.chosen = self._chosen  # type: ignore[method-assign]
+
+    def _chosen(self, path: Path, *, download: bool) -> None:
+        if download:
+            self.offered.append(path)
 
     def ask(
         self,

@@ -162,6 +162,7 @@ class ProjectImportMixin(Declared):
                 )
             if service.mirroring_active:
                 self._mirror_notice = str(service.mirror_home)
+            file_dialogs.saved(dest, copy=service.copy_to)
         except ImportCancelled:
             self._log.info("knxproj import cancelled", source=source)
             self._knxprod_result = S.IMPORT_CANCELLED

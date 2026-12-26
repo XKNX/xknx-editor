@@ -205,6 +205,7 @@ class KeyringPanel:
                     self._service.export(
                         Path(self._pending_export_path), self._export_password
                     )
+                file_dialogs.saved(self._pending_export_path)
                 self._pending_export_path = None
                 self._export_password = ""
                 self._export_error = None

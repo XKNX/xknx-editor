@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from editor_gui import file_dialogs
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.catalog.export import ExportRefused, export_products
 from editor_gui.plugins.catalog.messages import S
@@ -420,6 +421,7 @@ class CatalogPlugin:
                 S.EXPORT_KNXPROD_FAILED.format(name=name, error=str(exc))
             )
             return
+        file_dialogs.saved(dest)
         self._log.info("exported knxprod", product=name, dest=dest)
         self._notify(S.EXPORT_KNXPROD_OK.format(name=name))
 

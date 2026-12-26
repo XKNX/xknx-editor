@@ -1258,6 +1258,9 @@ msgstr "Prehliadač ho sám neotvoril."
 msgid "Download started: {name}"
 msgstr "Sťahovanie sa začalo: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "Súbor {name} bol uložený, ale nedá sa stiahnuť: {error}"
+
 msgid "Choose File…"
 msgstr "Vybrať súbor…"
 

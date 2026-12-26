@@ -589,6 +589,7 @@ class SmartTouchPanel:
             if result and state is not None:
                 try:
                     write_whole(result, self._export)
+                    file_dialogs.saved(result)
                     state.error = ""
                 except OSError as exc:
                     state.error = str(exc)

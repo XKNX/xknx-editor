@@ -1305,6 +1305,9 @@ msgstr "Selain ei avannut sitä itse."
 msgid "Download started: {name}"
 msgstr "Lataus aloitettu: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} tallennettiin, mutta sitä ei voi ladata: {error}"
+
 msgid "Choose File…"
 msgstr "Valitse tiedosto…"
 

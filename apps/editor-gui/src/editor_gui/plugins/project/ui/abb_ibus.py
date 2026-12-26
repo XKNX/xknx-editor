@@ -596,6 +596,7 @@ class AbbIbusPanel:
                     saving.message = S.REPORT_FAILED.format(error=exc)
                     saving.failed = True
                 else:
+                    file_dialogs.saved(path)
                     saving.message = S.REPORT_SAVED.format(path=path)
                     saving.failed = False
             saving.text = ""

@@ -38,7 +38,7 @@ from editor_gui.web.dialogs import (
     WebSelectFolder,
     filter_pairs,
 )
-from editor_gui.web.files import FileFolder, safe_name, watch_written, zip_folder
+from editor_gui.web.files import FileFolder, safe_name, zip_folder
 from editor_gui.web.keys import imgui_key
 from editor_gui.web.server import WebHub
 from editor_gui.widgets import dialog as app_dialog
@@ -889,20 +889,6 @@ def test_safe_and_unique_names(tmp_path: Path) -> None:
     assert {e.name for e in folder.files()} == {"p.xknx", "p (2).xknx"}
 
 
-def test_watch_written_waits_for_the_change(tmp_path: Path) -> None:
-    existing = tmp_path / "old.knxproj"
-    existing.write_bytes(b"old")
-    seen: list[Path] = []
-    watch_written(existing, seen.append, interval=0.05)
-    time.sleep(0.3)
-    assert seen == []  # unchanged: not offered
-    existing.write_bytes(b"new content")
-    deadline = time.monotonic() + 5
-    while not seen and time.monotonic() < deadline:
-        time.sleep(0.05)
-    assert seen == [existing]
-
-
 def test_zip_folder(tmp_path: Path) -> None:
     folder = tmp_path / "Store"
     (folder / "sub").mkdir(parents=True)
@@ -954,8 +940,10 @@ def test_upload_progress_answers_the_dialog(hub: WebHub) -> None:
 def test_save_dialog_adds_the_extension_and_downloads(
     hub: WebHub, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    offered: list[Path] = []
-    monkeypatch.setattr(hub, "download_when_written", offered.append)
+    chosen: dict[Path, bool] = {}
+    monkeypatch.setattr(
+        hub, "chosen", lambda path, *, download: chosen.update({path: download})
+    )
     dialog = WebSaveFile(
         hub, "Export", "C:/x/Project.knxproj", ["ETS", "*.knxproj", "All", "*"]
     )
@@ -963,7 +951,7 @@ def test_save_dialog_adds_the_extension_and_downloads(
     dialog.answer({"ok": True, "name": "Haus", "filter": 0, "download": True})
     target = hub.files.root / "Haus.knxproj"
     assert dialog.result() == str(target)
-    assert offered == [target]
+    assert chosen == {target: True}
 
 
 def test_download_box_starts_unticked_when_saving_a_project(

@@ -3,7 +3,8 @@
 They are polled like ``portable_file_dialogs`` (``ready()``, then ``result()``). *Open* uploads
 files from the user's computer into the file folder (the browser's own file picker, or files dropped
 on the page) or picks one already there; *Save* and *Select folder* name a file or folder in the
-file folder and, when the user wants, download it once the app has written it.
+file folder and, when the user wants, download it once the app has saved it
+(:func:`editor_gui.file_dialogs.saved`).
 
 :class:`DialogHost` shows them one at a time: nested in the topmost open dialog (from
 ``end_dialog``), so a dialog that asked for a file stays open below, or on their own when no dialog
@@ -538,8 +539,7 @@ class WebSaveFile(WebDialog):
             self._refuse(path.name)
             return False
         self._path = str(path)
-        if event.get("download"):
-            self._hub.download_when_written(path)
+        self._hub.chosen(path, download=bool(event.get("download")))
         return True
 
     def result(self) -> str:
@@ -604,13 +604,16 @@ class WebSaveFile(WebDialog):
 
 
 class WebSelectFolder(WebDialog):
-    """Name a folder in the file folder; ``result()`` is its server path ("" when cancelled)."""
+    """Name a folder in the file folder; ``result()`` is its server path ("" when cancelled).
+    ``offer_download``: the app writes the folder, which can be downloaded then."""
 
     kind = "folder"
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, offer_download: bool = False, **kwargs: Any) -> None:
         self._path = ""
+        self._offer_download = offer_download
         super().__init__(*args, **kwargs)
+        self._download = self._download and offer_download
 
     def _accept(self, event: dict[str, Any]) -> bool:
         path = self._hub.files.path(str(event.get("name", "")))
@@ -622,8 +625,9 @@ class WebSelectFolder(WebDialog):
             self._refuse(path.name)
             return False
         self._path = str(path)
-        if event.get("download"):
-            self._hub.download_when_written(path)
+        self._hub.chosen(
+            path, download=self._offer_download and bool(event.get("download"))
+        )
         return True
 
     def result(self) -> str:
@@ -639,14 +643,15 @@ class WebSelectFolder(WebDialog):
             imgui.text_wrapped(self._status)
         if clicked is not None:
             self._name = clicked.name
-        self._download_box()
+        if self._offer_download:
+            self._download_box()
         named = bool(self._name.strip())
         chosen = dialog_buttons(S.WEB_SELECT, S.BTN_CANCEL, enabled=[named, True])
         if named and (chosen == 0 or entered or double):
             self.answer(
                 {"ok": True, "name": self._name.strip(), "download": self._download}
             )
-            if self.ready():
+            if self.ready() and self._offer_download:
                 _remember_download(self.title, self._download, self._download_default)
         elif chosen == 1:
             self.answer({"ok": False})

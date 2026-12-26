@@ -1751,13 +1751,22 @@ class RecoverService:
 
         self._run_shortly(S.ADDING_DEVICES, add)
 
-    def start_new_project(self, path: Path, *, replace: bool = False) -> None:
-        """:meth:`create_project_and_apply` on a worker thread; the window shows why it failed."""
+    def start_new_project(
+        self,
+        path: Path,
+        *,
+        replace: bool = False,
+        on_saved: Callable[[Path, Callable[[Path], None]], None] | None = None,
+    ) -> None:
+        """:meth:`create_project_and_apply` on a worker thread; the window shows why it failed.
+        Once it is done, ``on_saved`` gets ``path`` and what copies the project to a file."""
         from editor_gui.plugins.recover.messages import S
 
         def create() -> None:
             try:
                 self.create_project_and_apply(path, replace=replace)
+                if on_saved is not None:
+                    on_saved(path, self._api.project.copy_to)
             except (OSError, SQLAlchemyError) as exc:
                 self.apply_status = ""
                 self.apply_error = S.NEW_FAILED % {"error": exc}

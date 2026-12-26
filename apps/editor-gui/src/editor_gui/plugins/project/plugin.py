@@ -1788,6 +1788,7 @@ class ProjectPlugin(ParamEdits):
                 S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
             )
             return
+        file_dialogs.saved(dest)
         self._api.log.info("triton .prj exported", plugin="project", dest=dest)
         if self._api.notify is not None:
             self._api.notify(S.PLUGIN_PARAMS_PRJ_EXPORTED)

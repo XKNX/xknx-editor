@@ -330,6 +330,7 @@ class ProjectFilesMixin(Declared):
                 )
                 return
             self._log.info("project created", path=path)
+            file_dialogs.saved(path, copy=self._project_service.copy_to)
 
         # A network location asks for consent (work on a local copy) before it is created.
         self._maybe_consent_then(path, create, self._open_new_project_save_dialog)
@@ -360,6 +361,8 @@ class ProjectFilesMixin(Declared):
                 and not same_file(str(untitled), str(saved))
             ):
                 self._remove_untitled(untitled)
+            if saved is not None:
+                file_dialogs.saved(path, copy=service.copy_to)
         if saved is not None:
             self._add_recent(str(saved))
             self._flash_toast(S.SAVE_AS_OK.format(name=saved.name))

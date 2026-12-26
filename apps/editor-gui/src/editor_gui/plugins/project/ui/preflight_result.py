@@ -670,6 +670,7 @@ class PreflightResultWindow:
             path = Path(file_dialogs.with_extension(result, ".txt"))
         try:
             write_whole_text(path, text)
+            file_dialogs.saved(path)
         except OSError as exc:
             self._export_error = S.MEMORY_FILE_FAILED.format(error=exc)
 

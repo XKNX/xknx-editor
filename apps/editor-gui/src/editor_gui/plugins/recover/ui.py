@@ -521,7 +521,9 @@ class RecoverPanel:
             path = self._save_dialog.result()
             self._save_dialog = None
             if path:
-                self._create_project(project_file(path))
+                target = project_file(path)
+                file_dialogs.renamed(path, target)
+                self._create_project(target)
         if self._snapshot_dialog is not None and self._snapshot_dialog.ready():
             path = self._snapshot_dialog.result()
             self._snapshot_dialog = None
@@ -531,6 +533,7 @@ class RecoverPanel:
                 self._service.apply_error = ""
                 try:
                     write_whole_text(target, self._service.snapshot_text())
+                    file_dialogs.saved(target)
                 except OSError as exc:
                     self._service.apply_error = str(exc)
         if (
@@ -562,7 +565,7 @@ class RecoverPanel:
             self._replace_target = target
             self._replace_requested = True
             return
-        service.start_new_project(target, replace=replace)
+        service.start_new_project(target, replace=replace, on_saved=file_dialogs.saved)
 
     def _render_replace_question(self) -> None:
         title = f"{AppS.OVERWRITE_TITLE}###recover_replace"

@@ -1309,6 +1309,9 @@ msgstr "Prohlížeč ho sám neotevřel."
 msgid "Download started: {name}"
 msgstr "Stahování zahájeno: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "Soubor {name} byl uložen, ale nelze ho stáhnout: {error}"
+
 msgid "Choose File…"
 msgstr "Vybrat soubor…"
 

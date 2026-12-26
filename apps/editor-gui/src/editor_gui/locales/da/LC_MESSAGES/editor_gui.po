@@ -1305,6 +1305,9 @@ msgstr "Browseren åbnede det ikke selv."
 msgid "Download started: {name}"
 msgstr "Hentning startet: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} blev gemt, men kan ikke hentes: {error}"
+
 msgid "Choose File…"
 msgstr "Vælg fil…"
 

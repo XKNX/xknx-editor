@@ -1309,6 +1309,9 @@ msgstr "Przeglądarka nie otworzyła go samodzielnie."
 msgid "Download started: {name}"
 msgstr "Rozpoczęto pobieranie: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "Plik {name} został zapisany, ale nie można go pobrać: {error}"
+
 msgid "Choose File…"
 msgstr "Wybierz plik…"
 

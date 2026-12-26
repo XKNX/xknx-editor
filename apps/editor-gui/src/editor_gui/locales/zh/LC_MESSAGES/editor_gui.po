@@ -1301,6 +1301,9 @@ msgstr "浏览器未自行打开它。"
 msgid "Download started: {name}"
 msgstr "已开始下载：{name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} 已保存，但无法下载：{error}"
+
 msgid "Choose File…"
 msgstr "选择文件…"
 

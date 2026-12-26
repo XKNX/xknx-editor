@@ -1305,6 +1305,9 @@ msgstr "Webbläsaren öppnade den inte själv."
 msgid "Download started: {name}"
 msgstr "Nedladdning startad: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} sparades, men kan inte laddas ned: {error}"
+
 msgid "Choose File…"
 msgstr "Välj fil…"
 

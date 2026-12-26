@@ -35,6 +35,7 @@ import logging
 import math
 import secrets
 import socket
+import tempfile
 import threading
 import time
 from collections import deque
@@ -65,7 +66,7 @@ from uvicorn.protocols.websockets.websockets_sansio_impl import (
 from editor_gui.browser_files import BrowserFile
 from editor_gui.strings import S
 from editor_gui.web.dialogs import DialogHost, DownloadNotice, FolderNotice, LinkNotice
-from editor_gui.web.files import Downloads, FileFolder, watch_written, zip_folder
+from editor_gui.web.files import Downloads, FileFolder, zip_folder
 from editor_gui.web.frames import (
     KIND_CLIPBOARD,
     KIND_EVENT,
@@ -275,6 +276,14 @@ class WebHub:
         self.client_mac = False
         # Shows a short note in the app (its toast), set by the app.
         self.notify: Callable[[str], None] | None = None
+        # Shows why something failed (its warning toast), set by the app.
+        self.warn: Callable[[str], None] | None = None
+        # The paths chosen in a save dialog with "Download to This Computer" ticked, until the
+        # app has saved them.
+        self._ticked: set[Path] = set()
+        self._ticked_lock = threading.Lock()
+        # Copies of open projects made for a download, deleted when the editor ends.
+        self._copies: tempfile.TemporaryDirectory[str] | None = None
         # Whether the app holds a file of the file folder open (the open project), set by the
         # app: such a file is not deleted.
         self.file_in_use: Callable[[Path], bool] | None = None
@@ -445,9 +454,57 @@ class WebHub:
         holds open."""
         self.files.delete(name, self.file_in_use)
 
-    def download_when_written(self, path: Path) -> None:
-        """Offer ``path`` for download once the app has written it (a folder as a ZIP)."""
-        watch_written(path, lambda p: self.offer_file(p, download=True))
+    def chosen(self, path: Path, *, download: bool) -> None:
+        """A save dialog was answered with ``path``: whether to download what is saved there."""
+        with self._ticked_lock:
+            if download:
+                self._ticked.add(path)
+            else:
+                self._ticked.discard(path)
+
+    def renamed(self, chosen: Path, path: Path) -> None:
+        """What a dialog ``chosen`` is saved as ``path`` instead (an extension was added)."""
+        if path == chosen:
+            return
+        with self._ticked_lock:
+            download = chosen in self._ticked
+            self._ticked.discard(chosen)
+        self.chosen(path, download=download)
+
+    def saved(self, path: Path, copy: Callable[[Path], object] | None = None) -> None:
+        """The app has saved ``path`` completely (a file or a folder; callable from any thread):
+        download it, once, if that was ticked in its dialog. ``copy`` writes the content to a
+        file it is given, for a project, whose own file is in use. Tells when it fails."""
+        with self._ticked_lock:
+            if path not in self._ticked:
+                return
+            self._ticked.discard(path)
+        try:
+            offered = path if copy is None else self._copy(path.name, copy)
+            if not offered.exists():
+                raise FileNotFoundError(f"{path} is missing")
+            if self.connected:
+                self.offer_file(offered, download=True)
+            else:
+                # The connection was lost meanwhile: offered when a browser is back.
+                if offered.is_dir():
+                    offered = zip_folder(offered)
+                url, name = self.file_url(offered), offered.name
+                self.later(lambda: DownloadNotice(self, url, name))
+        except Exception as exc:
+            # The file is saved: whatever keeps it from being downloaded is only told.
+            logger.warning("download of %s not offered", path, exc_info=True)
+            if self.warn is not None:
+                self.warn(S.WEB_DOWNLOAD_FAILED.format(name=path.name, error=exc))
+
+    def _copy(self, name: str, copy: Callable[[Path], object]) -> Path:
+        if self._copies is None:
+            self._copies = tempfile.TemporaryDirectory(
+                prefix="xknx-web-", ignore_cleanup_errors=True
+            )
+        target = Path(tempfile.mkdtemp(dir=self._copies.name)) / name
+        copy(target)
+        return target
 
     def file_url(self, path: Path) -> str:
         """An address the browser can download ``path`` from (only files offered this way)."""

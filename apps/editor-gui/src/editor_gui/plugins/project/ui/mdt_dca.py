@@ -976,6 +976,7 @@ class MdtDcaPanel:
                 error = ""
                 try:
                     write_whole(result, self._export)
+                    file_dialogs.saved(result)
                 except OSError as exc:
                     error = str(exc)
                 if self._target is not None and self._target[0] == project.generation:

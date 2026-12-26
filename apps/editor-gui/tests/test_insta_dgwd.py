@@ -500,7 +500,7 @@ def test_browser_exchange_uses_uploaded_file_and_downloads_export(
     hub = WebHub(tmp_path / "files")
     monkeypatch.setattr(web, "active_hub", hub)
     offered = []
-    monkeypatch.setattr(hub, "download_when_written", offered.append)
+    monkeypatch.setattr(hub, "saved", lambda path, _copy: offered.append(path))
     gateway = device()
     payload = export_configuration(gateway)
     project = Mock(generation=1)

@@ -745,15 +745,14 @@ class GiraGatewayPanel:
             path = state.report_file.result()
             state.report_file = None
             if path:
-                self._edit(
-                    state,
-                    lambda _: write_whole_text(
-                        path,
-                        export_report(
-                            self.project, device, overview=state.report_kind == 1
-                        ),
-                    ),
-                )
+
+                def write_report(_: _State) -> None:
+                    overview = state.report_kind == 1
+                    text = export_report(self.project, device, overview=overview)
+                    write_whole_text(path, text)
+                    file_dialogs.saved(path)
+
+                self._edit(state, write_report)
         if state.open_file is not None and state.open_file.ready():
             paths = state.open_file.result()
             state.open_file = None
@@ -766,10 +765,12 @@ class GiraGatewayPanel:
             path = state.save_file.result()
             state.save_file = None
             if path:
-                self._edit(
-                    state,
-                    lambda _: write_whole(path, export_xml(self.project, device)),
-                )
+
+                def write_xml(_: _State) -> None:
+                    write_whole(path, export_xml(self.project, device))
+                    file_dialogs.saved(path)
+
+                self._edit(state, write_xml)
         imgui.begin_disabled(state.busy)
         if imgui.button(S.GIRA_GATEWAY_IMPORT_XML):
             state.open_file = file_dialogs.open_file(

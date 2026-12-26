@@ -1305,6 +1305,9 @@ msgstr "Nettleseren åpnet den ikke av seg selv."
 msgid "Download started: {name}"
 msgstr "Nedlasting startet: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} ble lagret, men kan ikke lastes ned: {error}"
+
 msgid "Choose File…"
 msgstr "Velg fil…"
 

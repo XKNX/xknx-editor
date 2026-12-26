@@ -1305,6 +1305,9 @@ msgstr "Tarayıcı bunu kendiliğinden açmadı."
 msgid "Download started: {name}"
 msgstr "İndirme başladı: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} kaydedildi, ancak indirilemiyor: {error}"
+
 msgid "Choose File…"
 msgstr "Dosya Seç…"
 

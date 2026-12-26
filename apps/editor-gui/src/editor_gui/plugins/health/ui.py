@@ -361,5 +361,6 @@ class HealthPanel:
         except OSError as exc:
             self.status, self.status_error = str(exc), True
             return
+        file_dialogs.saved(path)
         self.status = S.HEALTH_EXPORTED(count).format(count=count, path=path)
         self.status_error = False

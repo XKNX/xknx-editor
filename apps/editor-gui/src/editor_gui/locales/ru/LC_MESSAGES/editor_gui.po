@@ -1309,6 +1309,9 @@ msgstr "Браузер не открыл его автоматически."
 msgid "Download started: {name}"
 msgstr "Скачивание начато: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "Файл {name} сохранён, но его нельзя скачать: {error}"
+
 msgid "Choose File…"
 msgstr "Выбрать файл…"
 

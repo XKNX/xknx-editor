@@ -133,6 +133,7 @@ class FilterTableDialog:
             path = file_dialogs.with_extension(path, ".csv")
             try:
                 write_csv(path, _csv(self._table))
+                file_dialogs.saved(path)
                 self._error = ""
             except OSError as exc:
                 self._error = str(exc)

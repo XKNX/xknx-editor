@@ -1309,6 +1309,9 @@ msgstr "Le navigateur ne l'a pas ouvert de lui-même."
 msgid "Download started: {name}"
 msgstr "Téléchargement démarré : {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} a été enregistré, mais ne peut pas être téléchargé : {error}"
+
 msgid "Choose File…"
 msgstr "Choisir un fichier…"
 

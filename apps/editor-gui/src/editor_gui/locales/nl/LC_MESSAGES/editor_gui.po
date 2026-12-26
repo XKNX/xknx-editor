@@ -1242,6 +1242,9 @@ msgstr "De browser heeft het niet zelf geopend."
 msgid "Download started: {name}"
 msgstr "Download gestart: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} is opgeslagen, maar kan niet worden gedownload: {error}"
+
 msgid "Choose File…"
 msgstr "Bestand kiezen…"
 

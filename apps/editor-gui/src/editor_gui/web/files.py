@@ -13,7 +13,6 @@ import logging
 import os
 import tempfile
 import threading
-import time
 import zipfile
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -35,9 +34,6 @@ _LONGEST_NAME = 255
 _LONGEST_SUFFIX = 32
 # The files SQLite keeps beside an open database.
 _DATABASE_SIDE_FILES = ("-wal", "-shm", "-journal")
-# A written file counts as complete once its size and time stayed the same for this long.
-_STABLE_SECONDS = 1.0
-_WATCH_SECONDS = 3600.0
 
 
 def safe_name(name: str) -> str:
@@ -203,55 +199,6 @@ class Downloads:
     def get(self, key: str) -> Path | None:
         with self._lock:
             return self._files.get(key)
-
-
-def _signature(path: Path) -> tuple[int, int] | None:
-    """Size and modification time of a file, or the sum over a folder's files; None if missing."""
-    try:
-        if path.is_dir():
-            size = 0
-            newest = 0
-            for child in path.rglob("*"):
-                if child.is_file():
-                    stat = child.stat()
-                    size += stat.st_size
-                    newest = max(newest, stat.st_mtime_ns)
-            return (size, newest) if size else None
-        stat = path.stat()
-    except OSError:
-        return None
-    return (stat.st_size, stat.st_mtime_ns) if stat.st_size else None
-
-
-def watch_written(
-    path: Path, ready: Callable[[Path], None], *, interval: float = 0.5
-) -> threading.Thread:
-    """Call ``ready(path)`` once the app has written ``path`` (a file or a folder).
-
-    A file that exists already counts once it changed; any file counts once its size and time
-    stayed the same for a moment, so a download never gets a half-written file."""
-    before = _signature(path)
-
-    def run() -> None:
-        deadline = time.monotonic() + _WATCH_SECONDS
-        last: tuple[int, int] | None = None
-        since = 0.0
-        while time.monotonic() < deadline:
-            time.sleep(interval)
-            current = _signature(path)
-            if current is None or current == before:
-                last = None
-                continue
-            if current != last:
-                last, since = current, time.monotonic()
-            elif time.monotonic() - since >= _STABLE_SECONDS:
-                ready(path)
-                return
-        logger.info("gave up waiting for %s to be written", path)
-
-    thread = threading.Thread(target=run, name="web-download-watch", daemon=True)
-    thread.start()
-    return thread
 
 
 def zip_folder(folder: Path) -> Path:

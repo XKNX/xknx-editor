@@ -5,6 +5,7 @@ it got."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
 
@@ -73,7 +74,8 @@ def save_file(
 ) -> SaveFileDialog:
     """Ask where to save a file. The dialog asks before the user picks an existing one, unless the
     caller does that itself (``pfd.opt.force_overwrite``). It asks about the path it returns: a
-    caller that adds an extension uses :func:`with_extension`."""
+    caller that adds an extension uses :func:`with_extension`. Once the file is written, the
+    caller tells it with :func:`saved`."""
     hub = web.active_hub
     if hub is not None:
         from editor_gui.web.dialogs import WebSaveFile
@@ -95,16 +97,38 @@ def with_extension(path: str, extension: str) -> str:
     if path.lower().endswith(extension.lower()):
         return path
     extended = f"{path}{extension}"
-    return path if Path(extended).exists() else extended
+    return path if Path(extended).exists() else renamed(path, extended)
+
+
+def renamed(chosen: str, path: str | Path) -> str:
+    """``path``, where the app saves what a save dialog returned ``chosen`` for, as when it adds
+    the extension."""
+    if web.active_hub is not None:
+        web.active_hub.renamed(Path(chosen), Path(path))
+    return str(path)
+
+
+def saved(path: str | Path, copy: Callable[[Path], object] | None = None) -> None:
+    """The file (or folder) of a save dialog was written completely to ``path``. The browser UI
+    downloads it now if the user ticked that; not told, nothing is downloaded, as after a cancel
+    or a failure. For the project that is open, ``copy`` writes it as it is now to the file it is
+    given (``ProjectService.copy_to``). Callable from any thread."""
+    if web.active_hub is not None:
+        web.active_hub.saved(Path(path), copy)
 
 
 def select_folder(
-    title: str, default_path: str = "", options: pfd.opt = pfd.opt.none
+    title: str,
+    default_path: str = "",
+    options: pfd.opt = pfd.opt.none,
+    *,
+    offer_download: bool = False,
 ) -> SelectFolderDialog:
-    """Ask for a folder."""
+    """Ask for a folder. ``offer_download``: for one the app writes, which the browser UI can
+    download once it is told with :func:`saved`."""
     hub = web.active_hub
     if hub is not None:
         from editor_gui.web.dialogs import WebSelectFolder
 
-        return WebSelectFolder(hub, title, default_path)
+        return WebSelectFolder(hub, title, default_path, offer_download=offer_download)
     return _track(pfd.select_folder(title, default_path, options))

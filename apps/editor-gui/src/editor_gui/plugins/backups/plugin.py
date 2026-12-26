@@ -581,6 +581,7 @@ class BackupsPlugin:
                 text = S.FAILED.format(error=e)
                 self._on_ui(lambda: self._warn(text))
                 return
+            file_dialogs.saved(dest)
             text = S.EXPORTED.format(name=dest.name)
             self._on_ui(lambda: self._notify(text))
 
@@ -645,6 +646,7 @@ class BackupsPlugin:
                 if path != Path(dest):
                     # The dialog asked about the name as typed, not about this file.
                     path = unique(path)
+                    file_dialogs.renamed(dest, path)
                 self._export(backup, path)
 
     # --- dialogs ----------------------------------------------------------------

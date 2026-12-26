@@ -1117,6 +1117,7 @@ class TelegramView:
         except OSError as err:
             self._message = (S.EXPORT_FAILED.format(error=err), True)
             return
+        file_dialogs.saved(path)
         if self._pending_state is not None:
             # Telegrams that arrived while the dialog was open are not in the file.
             self._channel.log.mark_saved(self._pending_state)

@@ -344,6 +344,7 @@ class MemoryPreviewWindow:
                     path = Path(file_dialogs.with_extension(result, ".bin"))
                 try:
                     write_whole(path, self._save_data)
+                    file_dialogs.saved(path)
                 except OSError as exc:
                     self._file_error = S.MEMORY_FILE_FAILED.format(error=exc)
         if self._ref_dialog is not None and self._ref_dialog.ready():

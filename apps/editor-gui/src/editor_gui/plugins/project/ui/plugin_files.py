@@ -369,6 +369,7 @@ class PluginFilesPanel:
             if target and self._save_target is not None:
                 try:
                     write_whole(target, self._data)
+                    file_dialogs.saved(target)
                     self._errors.pop(self._save_target, None)
                 except OSError as exc:
                     self._errors[self._save_target] = str(exc)

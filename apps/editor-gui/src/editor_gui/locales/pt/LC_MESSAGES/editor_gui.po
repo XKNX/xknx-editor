@@ -1309,6 +1309,9 @@ msgstr "O navegador não o abriu automaticamente."
 msgid "Download started: {name}"
 msgstr "Transferência iniciada: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} foi guardado, mas não pode ser transferido: {error}"
+
 msgid "Choose File…"
 msgstr "Escolher Ficheiro…"
 

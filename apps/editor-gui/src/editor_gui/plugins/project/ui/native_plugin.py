@@ -177,6 +177,7 @@ class NativePluginPanel:
                 key = self._save_target
                 try:
                     write_whole(result, self._data)
+                    file_dialogs.saved(result)
                     self._errors.pop(key, None)
                 except OSError as exc:
                     self._errors[key] = str(exc)

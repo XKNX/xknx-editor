@@ -271,6 +271,7 @@ class XmlExchange:
             if path:
                 try:
                     write_whole(path, self.export_data)
+                    file_dialogs.saved(path)
                     self.message = S.E64_EXPORTED if selection == self.selection else ""
                 except OSError as exc:
                     self.message = str(exc)

@@ -1258,6 +1258,9 @@ msgstr "Browserul nu l-a deschis singur."
 msgid "Download started: {name}"
 msgstr "Descărcare pornită: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} a fost salvat, dar nu poate fi descărcat: {error}"
+
 msgid "Choose File…"
 msgstr "Alegere fișier…"
 

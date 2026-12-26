@@ -213,6 +213,7 @@ class KnxprojExportMixin(Declared):
                 )
                 used_schema = result.schema
                 self._last_export_path = dest
+                file_dialogs.saved(dest)
                 # Read from what was exported, another project may be open by now.
                 incompatible = result.schema_incompatible_products
                 self._export_summary_incompat_rows = (
@@ -408,7 +409,9 @@ class KnxprojExportMixin(Declared):
             ets = "ETS 5" if store_format is project_store.StoreFormat.ETS5 else "ETS 6"
             self._projectstore_session = session
             self._projectstore_dialog = file_dialogs.select_folder(
-                S.MYKNX_DONGLE_PICK_STORE.format(ets=ets), ""
+                S.MYKNX_DONGLE_PICK_STORE.format(ets=ets),
+                "",
+                offer_download=True,
             )
 
     def _resolve_installer_guid_then_export(self, store: Path, session: int) -> None:
@@ -581,6 +584,7 @@ class KnxprojExportMixin(Declared):
                     path=str(store / built.pid),
                     pid=built.pid,
                 )
+                file_dialogs.saved(store)
             except ExportCancelled:
                 self._log.info("export cancelled", path=str(store))
                 self._flash_toast(S.EXPORT_CANCELLED)
@@ -933,6 +937,7 @@ class KnxprojExportMixin(Declared):
                     progress=stage,
                 )
                 self._last_export_path = dest
+                file_dialogs.saved(dest)
                 self._log.info(
                     "project exported through the installed ETS",
                     path=dest,

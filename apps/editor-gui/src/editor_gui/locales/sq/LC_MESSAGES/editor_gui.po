@@ -1305,6 +1305,9 @@ msgstr "Shfletuesi nuk e hapi vetë."
 msgid "Download started: {name}"
 msgstr "Shkarkimi nisi: {name}"
 
+msgid "{name} was saved, but cannot be downloaded: {error}"
+msgstr "{name} u ruajt, por nuk mund të shkarkohet: {error}"
+
 msgid "Choose File…"
 msgstr "Zgjidh skedarin…"
 
