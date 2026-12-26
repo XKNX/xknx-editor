@@ -8,6 +8,7 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui import running_tasks, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.open_edits import edit_open
 from editor_gui.instances import (
     BROWSER,
     DESKTOP,
@@ -324,7 +325,11 @@ class InstancesMixin(Declared):
         end_dialog()
 
     def _exit(self) -> None:
-        """File > Exit (on the desktop only): the window closes."""
+        """File > Exit (on the desktop only): the window closes, once what is being typed is
+        stored."""
+        self._after_open_edit(self._exit_if_allowed)
+
+    def _exit_if_allowed(self) -> None:
         if self._ask_before_exit():
             self._exit_now()
 
@@ -368,7 +373,13 @@ class InstancesMixin(Declared):
     def confirm_exit(self) -> bool:
         """hello_imgui's callback for a closed window and Cmd+Q: whether the app may exit now;
         while bus operations run or wait, or a task runs whose work would be lost, the user is asked
-        first. Called outside a frame: no imgui here."""
+        first. What is being typed is stored before, in the next frames; then the app exits by
+        itself. Called outside a frame: nothing is drawn here."""
+        if edit_open():
+            # No frames, which store it, are drawn while the window is minimized.
+            bring_to_front()
+            self._after_open_edit(self._exit_if_allowed)
+            return False
         if not self._ask_before_exit():
             return False
         self._watch_exit()
@@ -407,6 +418,17 @@ class InstancesMixin(Declared):
 
     def _take_web_exit_request(self) -> None:
         """The browser UI's tray icon or a signal asked the app to exit (it has no File > Exit)."""
+        hub = web.active_hub
+        if hub is None or not hub.exit_request:
+            return
+        if self._after_edits or edit_open():
+            # Until what is being typed is stored the request stays, so that a second signal
+            # still ends the app at once.
+            self._after_open_edit(self._answer_web_exit_request)
+            return
+        self._answer_web_exit_request()
+
+    def _answer_web_exit_request(self) -> None:
         hub = web.active_hub
         if hub is None or not hub.exit_request:
             return

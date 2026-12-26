@@ -1524,6 +1524,9 @@ msgstr "Ingen forbindelse til bussen."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Parameterværdien kan ikke indstilles, fordi valideringen mislykkedes."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Ikke gemt: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Handlinger"
 

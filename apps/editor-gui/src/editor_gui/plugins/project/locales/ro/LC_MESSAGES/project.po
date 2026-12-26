@@ -942,6 +942,9 @@ msgstr "Nicio conexiune la magistrală."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Valoarea parametrului nu poate fi setată, deoarece validarea a eșuat."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Nesalvat: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Operații"
 

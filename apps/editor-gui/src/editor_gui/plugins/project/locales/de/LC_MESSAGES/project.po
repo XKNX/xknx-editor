@@ -1031,6 +1031,9 @@ msgstr "Keine Verbindung zum Bus."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Der Parameterwert kann nicht gesetzt werden, da die Validierung fehlgeschlagen ist."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Nicht gespeichert: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Vorgänge"
 

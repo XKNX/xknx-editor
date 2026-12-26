@@ -945,6 +945,9 @@ msgstr "Ni povezave z vodilom."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Vrednosti parametra ni mogoče nastaviti, ker preverjanje ni uspelo."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Ni shranjeno: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Operacije"
 

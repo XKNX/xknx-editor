@@ -1524,6 +1524,9 @@ msgstr "Ei yhteyttä väylään."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Parametriarvoa ei voi asettaa, koska vahvistus epäonnistui."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Ei tallennettu: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Toiminnot"
 

@@ -942,6 +942,9 @@ msgstr "Žiadne pripojenie k zbernici."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Hodnotu parametra nie je možné nastaviť, pretože overenie zlyhalo."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Neuložené: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Operácie"
 

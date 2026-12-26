@@ -58,6 +58,7 @@ if TYPE_CHECKING:
 
 class Declared:
     if TYPE_CHECKING:
+        _after_edits: tuple[Callable[[], None], ...]
         _about_requested: bool
         _backups_plugin: BackupsPlugin
         _bg_followups: collections.deque[Callable[[], None]]
@@ -291,6 +292,10 @@ class Declared:
         startup_password_file: str | None
 
         def _add_recent(self, path: str) -> None: ...
+        def _after_open_edit(
+            self, then: Callable[[], None], *, keep_field: bool = False
+        ) -> None: ...
+        def _finish_open_edits(self) -> None: ...
         def _after_bg(self, fn: "Callable[[], None]") -> None: ...
         def _apply_memory_use(self) -> None: ...
         def _ask_project_password(

@@ -939,6 +939,9 @@ msgstr "Nincs kapcsolat a busszal."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "A paraméterérték nem állítható be, mert az ellenőrzés sikertelen."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Nincs mentve: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Műveletek"
 

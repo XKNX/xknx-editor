@@ -14,6 +14,7 @@ import asyncio
 import contextlib
 import functools
 import inspect
+import threading
 from collections.abc import Callable, Generator
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -282,12 +283,22 @@ class McpContext:
         return apply
 
 
+# How long a switch of the project waits for the edit in a field, which takes a few frames.
+_OPEN_EDIT_SECONDS = 5.0
+
+
 def change_project(
     ctx: McpContext, change: Callable[[], None], *, timeout: float
 ) -> list[str]:
     """Run ``change``, which opens or closes a project, and return the messages about local copies
-    of projects on a network drive it caused (the GUI shows them too)."""
+    of projects on a network drive it caused (the GUI shows them too). What the user is typing
+    into a field is stored in the project before."""
     project = ctx.api.project
+    after_open_edit = ctx.api.after_open_edit
+    if after_open_edit is not None:
+        stored = threading.Event()
+        ctx.run_on_ui(lambda: after_open_edit(stored.set), timeout=timeout)
+        stored.wait(_OPEN_EDIT_SECONDS)
 
     def run() -> list[str]:
         before = len(project.notices)

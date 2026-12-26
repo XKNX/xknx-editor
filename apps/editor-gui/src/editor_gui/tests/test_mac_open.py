@@ -61,6 +61,7 @@ class _Frames:
         self.app._do_open_project = lambda path, **options: self.opened.append(
             (path, options)
         )
+        self.app._after_edits = ()
         self.app._idle_frames = 0
         self.app._ui_executor = SimpleNamespace(pending=False)
         self.operations = False
@@ -143,6 +144,20 @@ def test_a_project_from_the_finder_waits_until_a_file_dialog_is_answered(
     frames.run(3)
     assert frames.opened == []
     frames.popup = False
+    frames.run(3)
+    assert frames.files == ["/Haus.xknx"]
+
+
+def test_a_project_from_the_finder_waits_for_what_goes_on_after_an_edit(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    # A value being typed is stored first, then e.g. Save As goes on: it is about the open project.
+    frames = _Frames(monkeypatch)
+    frames.app._after_edits = (lambda: None,)
+    _open(frames.app, ["/Haus.xknx"])
+    frames.run(3)
+    assert frames.opened == []
+    frames.app._after_edits = ()
     frames.run(3)
     assert frames.files == ["/Haus.xknx"]
 

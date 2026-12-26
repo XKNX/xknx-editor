@@ -1527,6 +1527,9 @@ msgstr "Žádné připojení ke sběrnici."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Hodnotu parametru nelze nastavit, protože validace se nezdařila."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Neuloženo: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Operace"
 

@@ -511,6 +511,7 @@ class FrameMixin(Declared):
         self._render_file_dialog_error_modal()
         self.render_exit_modal()
         self._render_toasts()
+        self._finish_open_edits()
         self._keep_dialog_open()
 
     def _keep_dialog_open(self) -> None:

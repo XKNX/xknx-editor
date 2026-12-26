@@ -1527,6 +1527,9 @@ msgstr "Нет подключения к шине."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Невозможно задать значение параметра в связи со сбоем проверки."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Не сохранено: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Операции"
 
