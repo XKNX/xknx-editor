@@ -35,7 +35,6 @@ import logging
 import math
 import secrets
 import socket
-import tempfile
 import threading
 import time
 from collections import deque
@@ -64,6 +63,7 @@ from uvicorn.protocols.websockets.websockets_sansio_impl import (
 )
 
 from editor_gui.browser_files import BrowserFile
+from editor_gui.download_copies import DownloadCopies
 from editor_gui.strings import S
 from editor_gui.web.dialogs import DialogHost, DownloadNotice, FolderNotice, LinkNotice
 from editor_gui.web.files import Downloads, FileFolder, zip_folder
@@ -282,8 +282,8 @@ class WebHub:
         # app has saved them.
         self._ticked: set[Path] = set()
         self._ticked_lock = threading.Lock()
-        # Copies of open projects made for a download, deleted when the editor ends.
-        self._copies: tempfile.TemporaryDirectory[str] | None = None
+        # What is made for a download only, deleted when the editor ends.
+        self._copies = DownloadCopies()
         # Whether the app holds a file of the file folder open (the open project), set by the
         # app: such a file is not deleted.
         self.file_in_use: Callable[[Path], bool] | None = None
@@ -488,7 +488,7 @@ class WebHub:
             else:
                 # The connection was lost meanwhile: offered when a browser is back.
                 if offered.is_dir():
-                    offered = zip_folder(offered)
+                    offered = zip_folder(offered, self._copies.new_folder())
                 url, name = self.file_url(offered), offered.name
                 self.later(lambda: DownloadNotice(self, url, name))
         except Exception as exc:
@@ -498,11 +498,7 @@ class WebHub:
                 self.warn(S.WEB_DOWNLOAD_FAILED.format(name=path.name, error=exc))
 
     def _copy(self, name: str, copy: Callable[[Path], object]) -> Path:
-        if self._copies is None:
-            self._copies = tempfile.TemporaryDirectory(
-                prefix="xknx-web-", ignore_cleanup_errors=True
-            )
-        target = Path(tempfile.mkdtemp(dir=self._copies.name)) / name
+        target = self._copies.new_folder() / name
         copy(target)
         return target
 
@@ -518,7 +514,7 @@ class WebHub:
     ) -> None:
         """Download a file the app wrote, or show it in a new tab (e.g. an HTML report)."""
         if path.is_dir():
-            path = zip_folder(path)
+            path = zip_folder(path, self._copies.new_folder())
         url = self.file_url(path)
         if show:
             self.open_url(f"{url}?show=1", name=path.name, show=True)

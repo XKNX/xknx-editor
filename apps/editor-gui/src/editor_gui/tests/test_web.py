@@ -894,7 +894,7 @@ def test_zip_folder(tmp_path: Path) -> None:
     (folder / "sub").mkdir(parents=True)
     (folder / "a.txt").write_text("a")
     (folder / "sub" / "b.txt").write_text("b")
-    with zipfile.ZipFile(zip_folder(folder)) as archive:
+    with zipfile.ZipFile(zip_folder(folder, tmp_path)) as archive:
         assert sorted(archive.namelist()) == ["Store/a.txt", "Store/sub/b.txt"]
 
 
