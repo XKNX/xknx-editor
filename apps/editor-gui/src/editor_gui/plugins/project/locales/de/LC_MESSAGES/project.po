@@ -724,6 +724,20 @@ msgstr "Gefundene DALI-Geräte und ihre Zuordnungen"
 msgid "Line and individual address"
 msgstr "Linie und physikalische Adresse"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linie und physikalische Adresse: Der Gebäudeteil hat keine „{setting}“, sie wird im Reiter „{tab}“ eingestellt"
+
+msgid "Individual address: the line has no free one"
+msgstr "Physikalische Adresse: Die Linie hat keine freie"
+
+msgid "Device without product data"
+msgstr "Gerät ohne Produktdaten"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} und {count} weiteres Gerät"
+msgstr[1] "{names} und {count} weitere Geräte"
+
 msgid "Not copied: {items}"
 msgstr "Nicht kopiert: {items}"
 

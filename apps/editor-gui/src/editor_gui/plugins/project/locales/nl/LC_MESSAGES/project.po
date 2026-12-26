@@ -352,6 +352,20 @@ msgstr "Gevonden DALI-apparaten en hun toewijzingen"
 msgid "Line and individual address"
 msgstr "Lijn en individueel adres"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Lijn en individueel adres: het gebouwonderdeel heeft geen \"{setting}\", stel deze in op het tabblad \"{tab}\""
+
+msgid "Individual address: the line has no free one"
+msgstr "Individueel adres: de lijn heeft geen vrij adres"
+
+msgid "Device without product data"
+msgstr "Apparaat zonder productgegevens"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} en nog {count} apparaat"
+msgstr[1] "{names} en nog {count} apparaten"
+
 msgid "Not copied: {items}"
 msgstr "Niet gekopieerd: {items}"
 

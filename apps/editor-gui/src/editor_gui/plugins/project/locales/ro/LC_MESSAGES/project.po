@@ -645,6 +645,21 @@ msgstr "Dispozitivele DALI găsite și alocările lor"
 msgid "Line and individual address"
 msgstr "Linie și adresă fizică"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linie și adresă fizică: partea de clădire nu are „{setting}”, setați-o în fila „{tab}”"
+
+msgid "Individual address: the line has no free one"
+msgstr "Adresă fizică: linia nu are niciuna liberă"
+
+msgid "Device without product data"
+msgstr "Dispozitiv fără date de produs"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} și încă {count} dispozitiv"
+msgstr[1] "{names} și încă {count} dispozitive"
+msgstr[2] "{names} și încă {count} de dispozitive"
+
 msgid "Not copied: {items}"
 msgstr "Nu s-au copiat: {items}"
 

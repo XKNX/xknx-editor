@@ -6421,6 +6421,33 @@ class ProjectStrings:
         return _("Line and individual address")
 
     @property
+    def COPY_LOST_CURRENT_LINE(self) -> str:
+        # What the copy of a device does not get in a building part without a Current Line.
+        # {setting}: the name of that setting, {tab}: the tab it is in.
+        return _(
+            'Line and individual address: the building part has no "{setting}",'
+            ' set it in the "{tab}" tab'
+        )
+
+    @property
+    def COPY_LOST_ADDRESS(self) -> str:
+        # What the copy of a device does not get on a full line.
+        return _("Individual address: the line has no free one")
+
+    @property
+    def COPY_LOST_DEVICE(self) -> str:
+        # What is not copied: a whole device; its name follows.
+        return _("Device without product data")
+
+    def COPY_AND_MORE_DEVICES(self, count: int) -> str:
+        # {names}: a few devices, separated by commas
+        return _.plural(
+            "{names} and {count} more device",
+            "{names} and {count} more devices",
+            count,
+        )
+
+    @property
     def COPY_NOT_COPIED(self) -> str:
         # {items}: what a copy of a device does not have, with the name of the device
         return _("Not copied: {items}")

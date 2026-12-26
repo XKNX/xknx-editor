@@ -645,6 +645,21 @@ msgstr "Nájdené zariadenia DALI a ich priradenia"
 msgid "Line and individual address"
 msgstr "Línia a individuálna adresa"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Línia a individuálna adresa: časť budovy nemá nastavenú položku „{setting}“, nastavte ju na karte „{tab}“"
+
+msgid "Individual address: the line has no free one"
+msgstr "Individuálna adresa: línia nemá žiadnu voľnú"
+
+msgid "Device without product data"
+msgstr "Zariadenie bez produktových údajov"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} a ešte {count} zariadenie"
+msgstr[1] "{names} a ešte {count} zariadenia"
+msgstr[2] "{names} a ešte {count} zariadení"
+
 msgid "Not copied: {items}"
 msgstr "Neskopírované: {items}"
 

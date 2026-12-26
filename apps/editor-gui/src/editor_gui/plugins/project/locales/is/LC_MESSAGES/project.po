@@ -644,6 +644,20 @@ msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
 msgid "Line and individual address"
 msgstr "Lína og einstaklingsvistfang"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Lína og einstaklingsvistfang: byggingarhlutinn hefur enga stillingu fyrir „{setting}“, stilltu hana á flipanum „{tab}“"
+
+msgid "Individual address: the line has no free one"
+msgstr "Einstaklingsvistfang: línan hefur ekkert laust"
+
+msgid "Device without product data"
+msgstr "Tæki án vörugagna"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} og {count} tæki í viðbót"
+msgstr[1] "{names} og {count} tæki í viðbót"
+
 msgid "Not copied: {items}"
 msgstr "Ekki afritað: {items}"
 

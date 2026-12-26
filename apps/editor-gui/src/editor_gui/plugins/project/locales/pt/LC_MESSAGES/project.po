@@ -289,6 +289,21 @@ msgstr "Dispositivos DALI encontrados e as suas atribuições"
 msgid "Line and individual address"
 msgstr "Linha e endereço individual"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linha e endereço individual: a parte da construção não tem \"{setting}\", defina-a no separador \"{tab}\""
+
+msgid "Individual address: the line has no free one"
+msgstr "Endereço individual: a linha não tem nenhum livre"
+
+msgid "Device without product data"
+msgstr "Dispositivo sem dados de produto"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} e mais {count} dispositivo"
+msgstr[1] "{names} e mais {count} de dispositivos"
+msgstr[2] "{names} e mais {count} dispositivos"
+
 msgid "Not copied: {items}"
 msgstr "Não copiado: {items}"
 

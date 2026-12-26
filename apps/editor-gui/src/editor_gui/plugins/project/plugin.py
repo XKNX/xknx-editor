@@ -54,6 +54,7 @@ from editor_gui.plugins.project.service import (
     interface_bus_access,
     object_history_target,
 )
+from editor_gui.plugins.project.service_mixins.carry_over import shortfall_text
 from editor_gui.plugins.project.service_mixins.group_links import ObjectsChanged
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
 from editor_gui.plugins.project.service_mixins.topology import SegmentGone
@@ -2177,8 +2178,11 @@ class ProjectPlugin(ParamEdits):
         except KeyError:
             # What is copied, or the place it goes to.
             return S.ELEMENT_DELETED
-        if created:
-            self._report_copies(lost, before)
+        if not created:
+            # Without any copy only a missing one is worth telling.
+            missing = shortfall_text("product_data")
+            lost = [(device, what) for device, what in lost if what == missing]
+        self._report_copies(lost, before)
         return None
 
     def _handle_name_change(

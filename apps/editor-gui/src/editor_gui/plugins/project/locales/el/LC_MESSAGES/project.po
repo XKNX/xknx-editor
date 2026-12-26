@@ -289,6 +289,20 @@ msgstr "Συσκευές DALI που βρέθηκαν και οι αντιστο
 msgid "Line and individual address"
 msgstr "Γραμμή και ατομική διεύθυνση"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Γραμμή και ατομική διεύθυνση: το τμήμα κτιρίου δεν έχει «{setting}», ορίστε την στην καρτέλα «{tab}»"
+
+msgid "Individual address: the line has no free one"
+msgstr "Ατομική διεύθυνση: η γραμμή δεν έχει ελεύθερη"
+
+msgid "Device without product data"
+msgstr "Συσκευή χωρίς δεδομένα προϊόντος"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} και {count} ακόμη συσκευή"
+msgstr[1] "{names} και {count} ακόμη συσκευές"
+
 msgid "Not copied: {items}"
 msgstr "Δεν αντιγράφηκαν: {items}"
 

@@ -289,6 +289,21 @@ msgstr "Знайдені пристрої DALI та їхні призначен�
 msgid "Line and individual address"
 msgstr "Лінія та індивідуальна адреса"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Лінія та індивідуальна адреса: для частини будівлі не задано «{setting}», задайте її на вкладці «{tab}»"
+
+msgid "Individual address: the line has no free one"
+msgstr "Індивідуальна адреса: на лінії немає вільної"
+
+msgid "Device without product data"
+msgstr "Пристрій без даних продукту"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} і ще {count} пристрій"
+msgstr[1] "{names} і ще {count} пристрої"
+msgstr[2] "{names} і ще {count} пристроїв"
+
 msgid "Not copied: {items}"
 msgstr "Не скопійовано: {items}"
 
