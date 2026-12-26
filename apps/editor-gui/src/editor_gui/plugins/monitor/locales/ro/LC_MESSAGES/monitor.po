@@ -531,3 +531,54 @@ msgstr "Clic pentru a elimina acest filtru"
 
 msgid "Remove Address Filters"
 msgstr "Eliminare filtre de adrese"
+
+msgid "Not valid"
+msgstr "Nu este valid"
+
+msgid "Forced: {value}"
+msgstr "Forțat: {value}"
+
+msgid "Not forced"
+msgstr "Neforțat"
+
+msgid "Increase"
+msgstr "Creștere"
+
+msgid "Decrease"
+msgstr "Reducere"
+
+msgid "Up"
+msgstr "Sus"
+
+msgid "Down"
+msgstr "Jos"
+
+msgid "Scene {number}"
+msgstr "Scena {number}"
+
+msgid "Learn scene {number}"
+msgstr "Memorează scena {number}"
+
+msgid "Fault"
+msgstr "Defect"
+
+msgid "Monday"
+msgstr "Luni"
+
+msgid "Tuesday"
+msgstr "Marți"
+
+msgid "Wednesday"
+msgstr "Miercuri"
+
+msgid "Thursday"
+msgstr "Joi"
+
+msgid "Friday"
+msgstr "Vineri"
+
+msgid "Saturday"
+msgstr "Sâmbătă"
+
+msgid "Sunday"
+msgstr "Duminică"

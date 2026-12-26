@@ -38,3 +38,20 @@ def title_case(text: str) -> str:
         else:
             result.append(word[:1].upper() + word[1:])
     return " ".join(result)
+
+
+def field_title(name: str) -> str:
+    """A field name of xknx (``step_code``) as a label (``Step Code``)."""
+    return title_case(name.replace("_", " ").strip())
+
+
+def value_text(text: str) -> str:
+    """A value or option text starting upper case (``not accepted`` -> ``Not accepted``);
+    the rest is kept as it is."""
+    text = text.strip()
+    return text[:1].upper() + text[1:]
+
+
+def option_text(name: str) -> str:
+    """An option value of xknx (``no_day``) as shown (``No day``)."""
+    return value_text(name.replace("_", " "))
