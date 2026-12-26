@@ -176,6 +176,22 @@ class ProjectTimes(Base):
     last_modified: Mapped[str] = mapped_column(String, nullable=False, default="")
 
 
+class ProjectOrigin(Base):
+    """Which state the project's history starts from. An import has no history, so without this
+    two imported states of one project look the same (see ``ProjectService.ensure_origin``).
+    Created by its first write (see ``created_on_write``), so a write-protected project of an
+    earlier version still opens."""
+
+    __tablename__ = "project_origins"
+    __table_args__ = {"info": {"created_on_write": True}}  # noqa: RUF012
+
+    project_id: Mapped[str] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    # The SHA-256 of the imported file, else a random value.
+    origin: Mapped[str] = mapped_column(String, nullable=False)
+
+
 class ProjectTrace(Base):
     """One ETS project-log entry (``ProjectInformation/ProjectTraces/ProjectTrace``).
 

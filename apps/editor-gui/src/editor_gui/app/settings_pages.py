@@ -139,7 +139,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
 
     def _render_mcp_error(self) -> None:
         """Why the last start failed, while the server is stopped."""
-        if self._mcp_error is None or self._mcp_plugin.is_running:
+        if self._mcp_error is None or self._runtime.mcp.is_running:
             return
         imgui.push_text_wrap_pos(imgui.get_cursor_pos_x() + px(360.0))
         imgui.text_colored(status_color("error"), self._mcp_error)
@@ -174,7 +174,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
         """The address MCP clients use: the one the program that started the editor gave
         (--mcp-url, a proxy in front), else the server's own."""
         return host.current().mcp_url or _mcp_advertise_url(
-            self._mcp_host, self._mcp_port
+            self._mcp_config.host, self._mcp_config.port
         )
 
     @staticmethod
@@ -461,15 +461,15 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 "mcp_status",
                 lambda: S.PANEL_MCP,
                 "custom",
-                get=lambda: "running" if self._mcp_plugin.is_running else "stopped",
+                get=lambda: "running" if self._runtime.mcp.is_running else "stopped",
                 render=self._render_mcp_status_setting,
             ),
             Setting(
                 "mcp_host",
                 lambda: S.SETTINGS_MCP_HOST,
                 "custom",
-                get=lambda: self._mcp_host,
-                set=self._set_mcp_host,
+                get=lambda: self._mcp_config.host,
+                set=self._mcp_config.set_host,
                 hint=lambda: S.MCP_HOST_HINT,
                 render=self._render_mcp_host_setting,
                 shown=configurable,
@@ -478,16 +478,16 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 "mcp_port",
                 lambda: S.SETTINGS_MCP_PORT,
                 "text",
-                get=lambda: self._mcp_port,
-                set=self._set_mcp_port,
+                get=lambda: self._mcp_config.port,
+                set=self._mcp_config.set_port,
                 shown=configurable,
             ),
             Setting(
                 "mcp_token",
                 lambda: S.SETTINGS_MCP_TOKEN,
                 "password",
-                get=lambda: self._mcp_token,
-                set=self._set_mcp_token,
+                get=lambda: self._mcp_config.token,
+                set=self._mcp_config.set_token,
                 shown=configurable,
                 secret=True,
             ),
@@ -495,8 +495,8 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 "mcp_tool_discovery",
                 lambda: S.SETTING_MCP_TOOL_DISCOVERY,
                 "choice",
-                get=lambda: self._mcp_discovery,
-                set=self._set_mcp_discovery,
+                get=lambda: self._mcp_config.discovery,
+                set=self._mcp_config.set_discovery,
                 choices=lambda: [
                     (mode, f"{label} (~{DISCOVERY_TOKENS[mode]}k tokens)")
                     for mode, label in (
@@ -528,7 +528,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
         ]
 
     def _render_mcp_status_setting(self) -> None:
-        self._render_mcp_status_row(self._mcp_plugin.is_running)
+        self._render_mcp_status_row(self._runtime.mcp.is_running)
         self._render_mcp_error()
 
     def _render_mcp_host_setting(self) -> None:
@@ -536,7 +536,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
         it: a specific interface's address shows as neither preset."""
         presets = ("127.0.0.1", "0.0.0.0")
         try:
-            selected = presets.index(self._mcp_host.strip())
+            selected = presets.index(self._mcp_config.host.strip())
         except ValueError:
             selected = -1
         labels = [S.MCP_HOST_PRESET_LOCAL, S.MCP_HOST_PRESET_NETWORK]
@@ -544,13 +544,13 @@ class SettingsPagesMixin(SettingsValuesMixin):
         imgui.set_next_item_width(-1)
         if begin_combo("##mcp_host_preset", labels[selected] if selected >= 0 else ""):
             for preset, label in zip(presets, labels, strict=True):
-                if imgui.selectable(label, preset == self._mcp_host.strip())[0]:
+                if imgui.selectable(label, preset == self._mcp_config.host.strip())[0]:
                     chosen = preset
             end_combo()
         imgui.set_next_item_width(-1)
-        changed, address = imgui.input_text("##mcp_host", self._mcp_host)
+        changed, address = imgui.input_text("##mcp_host", self._mcp_config.host)
         if chosen is not None or changed:
-            self._set_mcp_host(chosen if chosen is not None else address)
+            self._mcp_config.set_host(chosen if chosen is not None else address)
 
     def _render_mcp_clients(self) -> None:
         imgui.push_text_wrap_pos(0.0)
@@ -598,7 +598,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
         placeholder for the user's Home Assistant token (MCP_HOME_ASSISTANT says so); else the
         one the program that started the editor set."""
         if not host.current().mcp_managed:
-            return self._mcp_token.strip()
+            return self._mcp_config.token.strip()
         if host.home_assistant():
             return host.HOME_ASSISTANT_TOKEN_PLACEHOLDER
         return os.environ.get("XKNX_MCP_AUTH_TOKEN", "").strip()

@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._tree_user import (
     CTRL,
@@ -347,9 +348,9 @@ def test_none_is_moved_when_the_group_has_no_room(user: TreeUser, cut: bool) -> 
     assert (user.state(), user.steps()) == (state, steps)
     (told,) = user.told
     assert told.splitlines() == [
-        S.GA_NONE_MOVED(2).format(count=2),
-        f"1/1/2 Two: {S.GA_MOVE_NO_FREE}",
-        f"1/2/1 Three: {S.GA_MOVE_NO_FREE}",
+        M.GA_NONE_MOVED(2).format(count=2),
+        f"1/1/2 Two: {M.GA_MOVE_NO_FREE}",
+        f"1/2/1 Three: {M.GA_MOVE_NO_FREE}",
     ]
     assert user.marked() == {"One", "Two", "Three"}
 

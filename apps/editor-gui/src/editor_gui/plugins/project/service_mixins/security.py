@@ -23,6 +23,7 @@ from editor_gui.device import (
     Device,
     UnloadedDevice,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.downloads import (
     _ALL_LOADED,
@@ -40,7 +41,6 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     flags_let_send,
     tunnelling_users,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.prod import Application
 from xknxeditor.proj.core.ip_secure import PASSWORD_ACCESS_TYPES
 from xknxeditor.proj.core.whole_file import write_whole

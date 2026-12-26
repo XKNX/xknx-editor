@@ -10,7 +10,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 
 from .test_details import _device
 from .test_server import _FIXTURE, _build, _build_ctx, _data

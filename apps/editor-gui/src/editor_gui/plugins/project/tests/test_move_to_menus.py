@@ -13,6 +13,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import group_addresses
@@ -125,7 +126,7 @@ def test_group_addresses_and_middle_groups_move(
         "2/1",
     ]
     assert notes == []
-    assert project.history()[0].display_text == S.HISTORY_EV_MOVE_GROUP_RANGE
+    assert project.history()[0].display_text == M.HISTORY_EV_MOVE_GROUP_RANGE
 
 
 @pytest.mark.usefixtures("context")

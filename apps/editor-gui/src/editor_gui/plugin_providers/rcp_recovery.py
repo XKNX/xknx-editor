@@ -48,7 +48,7 @@ async def read(programmer: MemoryReader, application_id: str) -> NativeReadResul
             for i, obj in enumerate(tables.objects)
         },
     )
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     return NativeReadResult(
         Snapshot(application_id, image),
@@ -61,7 +61,7 @@ async def read(programmer: MemoryReader, application_id: str) -> NativeReadResul
 def panel(
     snapshot: Snapshot, database: Database | None = None, encoding: str | None = None
 ) -> Panel:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     tables = recover_tables(snapshot.image.tables)
     objects = tuple(

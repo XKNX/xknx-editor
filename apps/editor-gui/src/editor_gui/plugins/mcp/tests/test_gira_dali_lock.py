@@ -18,7 +18,7 @@ from editor_gui.plugins.mcp.tests.test_gira_dali import (
 )
 from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
 from editor_gui.plugins.mcp.tools import connection as connection_tools
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from editor_gui.tests.gira_bus import (
     FIRST_ERROR,
     RELEASE_ERROR,

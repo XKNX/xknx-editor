@@ -12,6 +12,7 @@ from editor_gui.plugin_blob_readers.dali_backup import e64pro
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import e64pro as e64pro_ui
@@ -100,7 +101,7 @@ def test_service_undo_export_and_reimport(tmp_path, monkeypatch, app_id):
         changed = project.device_binary_data(device(), NAME)
         assert changed == e64pro.apply(PAYLOAD, op)
         assert project.cursor == before + 1
-        assert project.history()[0].display_text == S.E64_HISTORY_EDIT
+        assert project.history()[0].display_text == M.E64_HISTORY_EDIT
         with pytest.raises(ValueError, match="changed"):
             project.edit_e64pro(device(), PAYLOAD, op)
         project.undo()
@@ -129,7 +130,7 @@ def test_service_undo_export_and_reimport(tmp_path, monkeypatch, app_id):
             device, changed, ET.tostring(xml, encoding="utf-8")
         )
         assert project.cursor == cursor + 1
-        assert project.history()[0].display_text == S.E64_HISTORY_IMPORT
+        assert project.history()[0].display_text == M.E64_HISTORY_IMPORT
         backup = e64pro.document(imported)
         assert backup.get("IndividualAddress") == device.individual_address
         assert backup.get("Project") != "Source project"
@@ -243,7 +244,7 @@ def test_xml_buttons_export_and_confirm_import(tmp_path, monkeypatch):
         click = ""
         frame()
         assert path.read_bytes() == xml
-        click = S.E64_IMPORT_XML
+        click = M.E64_IMPORT_XML
         frame()
         click = ""
         frame()
@@ -694,7 +695,7 @@ async def test_report_view_stores_results_on_ui_completion(
     queued = []
     monkeypatch.setattr(imgui, "begin_disabled", lambda *a: None)
     monkeypatch.setattr(imgui, "end_disabled", lambda: None)
-    monkeypatch.setattr(imgui, "button", lambda label: label == S.E64_READ_REPORT)
+    monkeypatch.setattr(imgui, "button", lambda label: label == M.E64_READ_REPORT)
     monkeypatch.setattr(imgui, "text_wrapped", lambda *a: None)
     view.render(device, project, lambda *args: queued.append(args))
     assert view.busy and project.dali_report(device) is None
@@ -719,7 +720,7 @@ def test_report_view_queue_cancellation_releases_busy_state(
     view = ReportView()
     monkeypatch.setattr(imgui, "begin_disabled", lambda *a: None)
     monkeypatch.setattr(imgui, "end_disabled", lambda: None)
-    monkeypatch.setattr(imgui, "button", lambda label: label == S.E64_READ_REPORT)
+    monkeypatch.setattr(imgui, "button", lambda label: label == M.E64_READ_REPORT)
     monkeypatch.setattr(imgui, "text_wrapped", lambda *a: None)
     view.render(device, project, lambda *args: args[4]())
     assert not view.busy and project.dali_report(device) is None

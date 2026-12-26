@@ -13,7 +13,7 @@ from fastmcp import Client
 from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.project.strings import S as PROJECT_S
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.project.tests.test_extended_copy_preview import add_supply
 from xknxeditor.dali import DaliBusState
 from xknxeditor.dali.model import (
@@ -27,7 +27,7 @@ from xknxeditor.dali.model import (
 )
 from xknxeditor.download.errors import MasterResetRefused, RestartUnconfirmed
 from xknxeditor.download.master_reset import MasterResetResult
-from xknxeditor.proj.core.medium import MEDIUM_RF
+from xknxeditor.proj.core.medium import MEDIUM_RF, MEDIUM_TP
 
 from .test_server import _FIXTURE, _build, _build_ctx, _data
 
@@ -1284,6 +1284,61 @@ async def test_copies_tell_which_plug_in_data_they_do_not_have(tmp_path: Path) -
             target_node_ids=[target],
         )
         assert result["items"][0]["not_copied"] == []
+
+
+@_needs_fixture
+async def test_a_pasted_line_keeps_its_medium_and_tells_devices_on_no_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    mcp, project = build_server(ctx), ctx.api.project
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        await _data(client, "project_copy_device", node_id=node_id, count=2)
+        area = next(a.id for a in project.get_areas() if a.area_number == 1)
+        source = next(ln for ln in project.get_lines(area) if ln.line_number == 1)
+        paste = {
+            "kind": "line",
+            "ids": [source.id],
+            "target_kind": "area",
+            "target_id": area,
+        }
+
+        pasted = await _data(client, "project_paste_special", **paste)
+        line = project.find_line(pasted["created"][0])
+        assert line is not None and line.medium_type == MEDIUM_TP
+        assert pasted["not_copied"] == []
+        assert {d.individual_address for d in project.devices} == {
+            f"1.{number}.{device}" for number in (1, 2) for device in (1, 2, 3)
+        }
+
+        # Devices the medium of their line does not suit, as an imported project can have them.
+        monkeypatch.setattr(
+            project._catalog, "program_media", lambda _program: ({MEDIUM_RF}, False)
+        )
+        sources = [
+            f"{d.individual_address} {d.name or d.product_name}"
+            for d in project.devices
+            if d.individual_address.startswith("1.1.")
+        ]
+        pasted = await _data(client, "project_paste_special", **paste)
+        assert pasted["not_copied"] == [
+            {"device": label, "what": "Line and individual address"}
+            for label in sources
+        ]
+
+        # The main line is IP: no such line in an area whose main line is TP.
+        before = len(project.history())
+        main = next(ln for ln in project.get_lines(area) if ln.line_number == 0)
+        other = project.create_area(2, "", MEDIUM_TP)
+        await _error(
+            client,
+            "project_paste_special",
+            "if an IP main line exists",
+            **(paste | {"ids": [main.id], "target_id": other}),
+        )
+        assert len(project.history()) == before + 1
 
 
 @_needs_fixture

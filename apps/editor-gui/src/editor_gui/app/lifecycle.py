@@ -6,10 +6,11 @@ from pathlib import Path
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
-from editor_gui import exit_notes, file_dialogs, host, web
+from editor_gui import exit_notes, file_dialogs, web
 from editor_gui.app._declared import Declared
 from editor_gui.file_names import with_ending
 from editor_gui.local_time import date_time_text
+from editor_gui.plugins.mcp.settings import should_autostart
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError
 from editor_gui.settings import load_settings
@@ -69,19 +70,8 @@ class LifecycleMixin(Declared):
         # unless Connect at Startup is off or --no-connect was given.
         self._connection_session.skip_startup_connect = self.no_connect
         self._connection_session.autostart()
-        # The MCP server set up by the program that started the editor, else the one that was
-        # running at the last exit.
-        stored = load_settings("mcp")
-        if host.current().mcp_managed:
+        if should_autostart(load_settings("mcp"), lambda text: self._log.warning(text)):
             self._start_mcp(save=False)
-        elif stored.get("running") is True:
-            if isinstance(stored.get("token", ""), str):
-                self._start_mcp(save=False)
-            else:
-                # Started without it, the server would let in every client.
-                self._log.warning(
-                    "MCP server not started: its bearer token in the settings cannot be read"
-                )
         self._session_started = True
         self._exit_notes = exit_notes.load()
         startup = self.startup_file or self._last_project_to_reopen()
@@ -391,9 +381,7 @@ class LifecycleMixin(Declared):
         """Start the MCP server; when it cannot start, say why (a toast, and beside the status)."""
         self._mcp_error = None
         try:
-            self._mcp_plugin.start(
-                self._mcp_host, int(self._mcp_port or "8765"), self._mcp_token
-            )
+            self._runtime.start_mcp()
         except PortInUseError as e:
             self._mcp_error = S.MCP_PORT_IN_USE.format(port=e.port)
         except Exception as e:
@@ -402,9 +390,9 @@ class LifecycleMixin(Declared):
         if self._mcp_error is not None:
             self._flash_toast(self._mcp_error)
         elif save:
-            self._save_mcp_settings(running=True)
+            self._mcp_config.save(running=True)
 
     def _stop_mcp(self) -> None:
-        self._mcp_plugin.stop()
-        self._save_mcp_settings(running=False)
+        self._runtime.mcp.stop()
+        self._mcp_config.save(running=False)
         self._log.info("MCP server stopped")

@@ -641,6 +641,9 @@ msgstr "Gögn viðbótar {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
 
+msgid "Line and individual address"
+msgstr "Lína og einstaklingsvistfang"
+
 msgid "Not copied: {items}"
 msgstr "Ekki afritað: {items}"
 
@@ -1205,6 +1208,9 @@ msgstr "Heiti rása ({count})"
 msgid "Updating the application program failed"
 msgstr "Ekki tókst að uppfæra verkforritið"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Uppfærslan fjarlægði það sem talið er upp hér að neðan. Afturkalla endurheimtir það."
+
 msgid "Copying…"
 msgstr "Afrita…"
 
@@ -1322,8 +1328,8 @@ msgstr "Dálkar"
 msgid "Comments are encrypted"
 msgstr "Athugasemdir eru dulritaðar"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Bera opna verkefnið saman við aðra verkefnisskrá (.knxproj, .xknx eða öryggisafrit): hvaða tækjum og hópvistföngum var bætt við, þau fjarlægð eða breytt. Hitt verkefnið er aðeins lesið; engu er breytt."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Bera opna verkefnið saman við aðra verkefnisskrá (.knxproj, .xknx eða öryggisafrit): hverju var bætt við, það fjarlægt eða því breytt í tækjum, hópvistföngum, aðal- og miðhópum, herbergjum, aðgerðum, grannfræði og iðngreinum. Hitt verkefnið er aðeins lesið; engu er breytt."
 
 msgid "Custom Grid"
 msgstr "Sérsniðið net"
@@ -1463,8 +1469,14 @@ msgstr "Öryggislykillinn er annar"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Vistaðar stillingar eru aðrar (ekki sýndar sem færibreyta eða samskiptahlutur)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Enginn munur á tækjum eða hópvistföngum."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Enginn munur á tækjum, hópvistföngum, aðal- og miðhópum, herbergjum, aðgerðum, grannfræði og iðngreinum."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Ekki borið saman: IP-stillingar, viðbótarvistföng, uppsetningarleiðbeiningar, gögn viðbóta og „Skrifað af öðru forriti“."
+
+msgid "Main and Middle Groups"
+msgstr "Aðal- og miðhópar"
 
 msgid "No project log entries"
 msgstr "Engar færslur í verkefnisannál"
@@ -6460,6 +6472,9 @@ msgstr "Hópur fyrir ný vistföng"
 msgid "Name of the State Address"
 msgstr "Heiti stöðuvistfangsins"
 
+msgid "Group for the New State Address"
+msgstr "Hópur fyrir nýja stöðuvistfangið"
+
 msgid "Filter group objects…"
 msgstr "Sía samskiptahluti…"
 
@@ -6582,3 +6597,11 @@ msgstr "{name} staða"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} rás"
+msgstr[1] "{count} rásir"
+
+msgid "Changed: {changed}"
+msgstr "Breytt: {changed}"

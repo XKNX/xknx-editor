@@ -11,6 +11,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.local_time import stamp_text
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure as configure_module
 from editor_gui.plugins.project.ui import generic_plugin_panel as panel_module
@@ -183,7 +184,7 @@ def test_read_memory_is_inside_comparison(context, monkeypatch):
         _read_memory=lambda d: opened.append(d) or item,
         _memory_operation=lambda _d: item if opened else None,
     )
-    monkeypatch.setattr(imgui, "button", lambda label, *_args: label == S.MEMORY_READ)
+    monkeypatch.setattr(imgui, "button", lambda label, *_args: label == M.MEMORY_READ)
     monkeypatch.setattr(imgui, "text_wrapped", hints.append)
     expanded = [False]
     monkeypatch.setattr(panel_module, "collapsing_header", lambda *_a: expanded[0])
@@ -205,7 +206,7 @@ def test_memory_read_error_does_not_follow_device(context, monkeypatch):
         raise ValueError("Unreadable memory layout")
 
     panel = GenericPluginPanel(lambda *_a, **_kw: _view(), _read_memory=refuse)
-    monkeypatch.setattr(imgui, "button", lambda label, *_args: label == S.MEMORY_READ)
+    monkeypatch.setattr(imgui, "button", lambda label, *_args: label == M.MEMORY_READ)
     monkeypatch.setattr(imgui, "text_colored", lambda _color, text: errors.append(text))
     first = cast(Any, SimpleNamespace(node_id=1, individual_address="1.1.1"))
     _frames(panel, first, 1)

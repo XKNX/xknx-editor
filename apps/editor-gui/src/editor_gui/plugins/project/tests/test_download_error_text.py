@@ -20,6 +20,7 @@ from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.lost_connection import InterfaceConnectionLost
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import (
     BusAction,
@@ -27,7 +28,6 @@ from editor_gui.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
 )
-from editor_gui.plugins.project.strings import S
 from editor_gui.strings import get_locale, set_locale
 from xknxeditor.download import errors as e
 from xknxeditor.download.communication_path import CommunicationPathError

@@ -24,6 +24,7 @@ from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
 from editor_gui.plugin_providers import gira_lkext as lkext
 from editor_gui.plugin_providers import powertool
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.plugin_window import (
@@ -250,11 +251,11 @@ def test_a_plugin_question_and_the_links_are_both_asked(
     count = link_all(gira.project, gira.node)
     before, steps = outcome(gira.project, gira.node), gira.steps
     window.show("element:1")
-    window.click(f"{S.GIRA_LKEXT_RESET}##0")
-    assert S.GIRA_LKEXT_RESET_QUESTION in window.texts
+    window.click(f"{M.GIRA_LKEXT_RESET}##0")
+    assert M.GIRA_LKEXT_RESET_QUESTION in window.texts
     window.click(f"{S.BTN_NO}##plugin_confirm_no")
     assert outcome(gira.project, gira.node) == before and gira.steps == steps
-    window.click(f"{S.GIRA_LKEXT_RESET}##0", f"{S.BTN_YES}##plugin_confirm_yes")
+    window.click(f"{M.GIRA_LKEXT_RESET}##0", f"{S.BTN_YES}##plugin_confirm_yes")
     assert window.asks_about_links
     assert len(links(gira.project, gira.node)) == count
     undone(gira.project, gira.node, lambda: window.click(S.DALI_CONTINUE))
@@ -522,7 +523,7 @@ def test_a_picture_file_too_large_is_refused(
     window.click(next(label for label in window.screen.rects if label.endswith("…##0")))
     window.answer([file])
     assert gira.steps == steps
-    assert any(S.PLUGIN_ACTION_FILE_TOO_LARGE in text for text in window.texts)
+    assert any(M.PLUGIN_ACTION_FILE_TOO_LARGE in text for text in window.texts)
 
 
 def test_a_failed_export_is_not_told_in_another_project(
@@ -567,7 +568,7 @@ def test_the_character_set_is_imported_from_a_file_and_a_folder(
         window.click(S.PLUGIN_PRODUCT_IMPORT)
         window.answer([tmp_path / "bad.ezs"])
         _finish_import(window)
-        assert S.GIRA_LKEXT_NO_CHARSET in window.texts and not stored.exists()
+        assert M.GIRA_LKEXT_NO_CHARSET in window.texts and not stored.exists()
     window.click(S.PLUGIN_PRODUCT_IMPORT)
     window.answer(None)
     assert not stored.exists()
@@ -576,7 +577,7 @@ def test_the_character_set_is_imported_from_a_file_and_a_folder(
     _finish_import(window)
     assert stored.read_bytes() == CHARSET
     assert S.PLUGIN_PRODUCT_IMPORTED in window.texts
-    assert S.GIRA_LKEXT_NO_CHARSET not in window.texts
+    assert M.GIRA_LKEXT_NO_CHARSET not in window.texts
     assert gira.steps == steps
     assert outcome(gira.project, gira.node)["links"] == before["links"]
 
@@ -747,7 +748,7 @@ async def test_what_the_sensor_tools_refuse_changes_nothing(
             ("picture_export", {"path": str(out), "name": "x"}),
         ):
             text = await _refused(client, prefix + tool, node_id=foreign, **arguments)
-            assert S.GIRA_LKEXT_NOT_A_SENSOR in text
+            assert M.GIRA_LKEXT_NOT_A_SENSOR in text
     assert not out.exists() and gira.steps == steps
     assert outcome(gira.project, gira.node) == before
 
@@ -836,7 +837,7 @@ async def test_what_the_panel_tools_refuse_changes_nothing(
             ("project_rcp_edit", {"edits": []}),
         ):
             text = await _refused(client, tool, node_id=foreign, **arguments)
-            assert S.RCP_NOT_A_PANEL in text
+            assert M.RCP_NOT_A_PANEL in text
         await _refused(client, "rcp_product_data_import", paths=[str(button_file)])
         await _refused(client, "rcp_product_data_import", paths=[])
         assert await _data(client, "rcp_product_data_status") == {"products": []}
@@ -970,7 +971,7 @@ async def test_mcp_gets_why_a_siemens_change_is_refused(
     item = plugin_params.collection_item_id(section.parameters[0].label)
 
     def refuse(*args: Any) -> bytes:
-        raise EditError("technical", S.SIEMENS_LIST_FULL)
+        raise EditError("technical", M.SIEMENS_LIST_FULL)
 
     for name in ("apply_edit", "add_item", "remove_item"):
         monkeypatch.setattr(siemens_writer, name, refuse)
@@ -988,7 +989,7 @@ async def test_mcp_gets_why_a_siemens_change_is_refused(
             ),
             ("project_remove_plugin_item", {**of_section, "item_id": item}),
         ):
-            assert S.SIEMENS_LIST_FULL in await _refused(client, tool, **arguments)
+            assert M.SIEMENS_LIST_FULL in await _refused(client, tool, **arguments)
     assert siemens.steps == steps
 
 

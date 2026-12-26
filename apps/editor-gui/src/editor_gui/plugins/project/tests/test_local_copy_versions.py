@@ -25,8 +25,8 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project import local_copy
 from editor_gui.plugins.project.local_copy import LocalCopy, LocalCopyConflict
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._damage import (
     damaged_page,
     damaged_text,

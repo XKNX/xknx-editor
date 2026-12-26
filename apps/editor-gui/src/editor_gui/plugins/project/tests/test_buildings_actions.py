@@ -15,6 +15,7 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.element_status import usage_label
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.space_text import add_item_text
 from editor_gui.plugins.project.strings import S
@@ -139,7 +140,7 @@ def test_the_add_dialog_adds_building_parts(
     panel = _panel(project, notes)
     _frames(panel)
     # Buildings: two with the default name, then one named, one undo step per row.
-    _choose(clicks, panel, "##spaces_root_ctx", S.SPACES_ADD_BUILDINGS)
+    _choose(clicks, panel, "##spaces_root_ctx", M.SPACES_ADD_BUILDINGS)
     _rows(panel)[0].count = 2
     _rows(panel).append(AddRow(name="Garage"))
     clicks.button = S.BTN_OK
@@ -151,8 +152,8 @@ def test_the_add_dialog_adds_building_parts(
         "p",
     ]
     assert project.history()[1].display_text == (
-        S.HISTORY_EV_ADDED_BUILDING_PARTS(2).format(
-            count=2, target=S.SPACES_ROOT_BUILDINGS
+        M.HISTORY_EV_ADDED_BUILDING_PARTS(2).format(
+            count=2, target=M.SPACES_ROOT_BUILDINGS
         )
     )
     assert project.undo() and len(project.get_space_tree()) == 3
@@ -297,11 +298,11 @@ def test_functions_are_added_in_a_space(
     functions = project.get_space_tree()[0].functions
     assert [(f.name, f.function_type) for f in functions] == [
         ("Ceiling light", "FT-1"),
-        (S.SPACES_FN_TYPE_DIM, "FT-6"),
-        (S.SPACES_FN_TYPE_DIM, "FT-6"),
-        (S.SPACES_DEFAULT_FUNCTION, "FT-0"),
+        (M.SPACES_FN_TYPE_DIM, "FT-6"),
+        (M.SPACES_FN_TYPE_DIM, "FT-6"),
+        (M.SPACES_DEFAULT_FUNCTION, "FT-0"),
     ]
-    assert project.history()[1].display_text == S.HISTORY_EV_ADDED_FUNCTIONS(2).format(
+    assert project.history()[1].display_text == M.HISTORY_EV_ADDED_FUNCTIONS(2).format(
         count=2, target="p"
     )
 
@@ -324,7 +325,7 @@ def test_trades_are_added_moved_and_deleted(
     clicks.button = S.BTN_OK
     _frames(panel)
     first, second = project.get_trade_tree()[0].children
-    assert (first.name, second.name) == (S.TRADES_DEFAULT, S.TRADES_DEFAULT)
+    assert (first.name, second.name) == (M.TRADES_DEFAULT, M.TRADES_DEFAULT)
     # A sub-trade moves to the top level and below another trade.
     _choose(
         clicks, panel, f"##tradectx{first.id}", S.SPACES_MOVE_TO, S.SPACES_MOVE_ROOT
@@ -335,7 +336,7 @@ def test_trades_are_added_moved_and_deleted(
         panel,
         f"##tradectx{first.id}",
         S.SPACES_MOVE_TO,
-        f"  {S.TRADES_DEFAULT}##mvtr{first.id}_{second.id}",
+        f"  {M.TRADES_DEFAULT}##mvtr{first.id}_{second.id}",
     )
     assert [t.name for t in project.get_trade_tree()] == ["Lighting"]
     _choose(clicks, panel, f"##tradectx{light.id}", S.SPACES_DELETE)

@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 
@@ -356,7 +357,7 @@ def test_nothing_is_added_to_what_was_deleted_elsewhere(
     getattr(user.project, remove)(ident)
     state, steps = user.state(), user.steps()
     user.press(S.BTN_OK)
-    assert user.told == [S.ELEMENT_DELETED]
+    assert user.told == [M.ELEMENT_DELETED]
     assert (user.state(), user.steps()) == (state, steps)
 
 
@@ -413,7 +414,7 @@ def test_what_was_deleted_is_not_pasted(
     state, steps = user.state(), user.steps()
     user.press(target)
     user.hit(KEY.v, CTRL)
-    assert user.told == [S.ELEMENT_DELETED]
+    assert user.told == [M.ELEMENT_DELETED]
     assert (user.state(), user.steps()) == (state, steps)
 
 

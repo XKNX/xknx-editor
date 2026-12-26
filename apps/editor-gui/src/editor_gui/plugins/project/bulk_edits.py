@@ -22,6 +22,7 @@ from editor_gui.plugins.project.ga_name_template import (
     render_name_template,
 )
 from editor_gui.plugins.project.medium_text import medium_error_text
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.object_linking import link_object_pairs, sending_first
 from editor_gui.plugins.project.paste import (
     PasteError,
@@ -33,7 +34,6 @@ from editor_gui.plugins.project.service import (
 )
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
-from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.proj import (
     AdditionalAddressError,

@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 
 from .gira_dali_window import GiraWindow
 from .gira_dali_window import gira_window as gira_window

@@ -9,7 +9,7 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 from editor_gui.cache import cache_dir
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 
 
 @dataclass(frozen=True)

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, cast
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import checkbox, wrapped_checkbox
@@ -274,7 +275,7 @@ class MdtDcaPanel:
         state.confirm_read = True
 
     def _confirm_symbol_read(self, device: Device, state: _SymbolState) -> None:
-        title = f"{S.MDT_READ_SYMBOLS}###mdt_read_symbols_{device.node_id}"
+        title = f"{M.MDT_READ_SYMBOLS}###mdt_read_symbols_{device.node_id}"
         if closed_by_error(title):
             state.confirm_read = False
         if state.confirm_read and not imgui.is_popup_open(title):
@@ -287,7 +288,7 @@ class MdtDcaPanel:
             imgui.text_wrapped(
                 S.MDT_READ_SYMBOLS_CONFIRM.format(address=device.individual_address)
             )
-            clicked = dialog_buttons(S.MDT_READ_SYMBOLS, S.BTN_CANCEL)
+            clicked = dialog_buttons(M.MDT_READ_SYMBOLS, S.BTN_CANCEL)
             if identity != state.read_prompt or clicked is not None:
                 state.confirm_read = False
                 imgui.close_current_popup()
@@ -306,7 +307,7 @@ class MdtDcaPanel:
             state.error = str(exc)
 
     def _add_default_library(self, device: Device, project: ProjectService) -> None:
-        if imgui.button(S.MDT_ADD_DEFAULT_LIBRARY):
+        if imgui.button(M.MDT_ADD_DEFAULT_LIBRARY):
             self._import_kind = "default_library"
             self._import_revision = project.revision
             self._target = (
@@ -316,7 +317,7 @@ class MdtDcaPanel:
                 device.app.id if device.app else "",
             )
             self._open = file_dialogs.open_file(
-                title=S.MDT_ADD_DEFAULT_LIBRARY,
+                title=M.MDT_ADD_DEFAULT_LIBRARY,
                 filters=["MDT DCA / Symbol Resources", "*.etsapp *.zip"],
             )
         imgui.text_wrapped(S.MDT_ADD_DEFAULT_LIBRARY_HELP)
@@ -328,7 +329,7 @@ class MdtDcaPanel:
         state: _SymbolState,
         view: dict[str, Any],
     ) -> None:
-        choices = [(S.MDT_LOAD_DEFAULTS, False)]
+        choices = [(M.MDT_LOAD_DEFAULTS, False)]
         if view["app_id"] == "M0083-A0041":
             choices = [
                 (S.MDT_LOAD_FIRST_LIBRARY, False),
@@ -348,7 +349,7 @@ class MdtDcaPanel:
             _, state.invert_library = checkbox(
                 S.MDT_INVERT_LIBRARY, state.invert_library
             )
-            if imgui.button(S.MDT_IMPORT_LIBRARY):
+            if imgui.button(M.MDT_IMPORT_LIBRARY):
                 self._import_kind = "library"
                 self._import_revision = project.revision
                 self._import_invert = state.invert_library
@@ -359,7 +360,7 @@ class MdtDcaPanel:
                     device.app.id if device.app else "",
                 )
                 self._open = file_dialogs.open_file(
-                    title=S.MDT_IMPORT_LIBRARY, filters=["ZIP", "*.zip"]
+                    title=M.MDT_IMPORT_LIBRARY, filters=["ZIP", "*.zip"]
                 )
             same_line_if_fits(button_width(S.MDT_EXPORT_LIBRARY))
             if imgui.button(S.MDT_EXPORT_LIBRARY):
@@ -540,7 +541,7 @@ class MdtDcaPanel:
                 S.MDT_SYMBOL_COLOR_HELP,
                 S.MDT_SYMBOL_DATA_HELP,
                 S.MDT_SYMBOL_EXPORT_HELP,
-                S.MDT_SYMBOL_IMPORT_PROJECT_HELP.format(button=S.MDT_PROGRAM_SYMBOLS),
+                S.MDT_SYMBOL_IMPORT_PROJECT_HELP.format(button=M.MDT_PROGRAM_SYMBOLS),
             ):
                 imgui.text_wrapped(text)
 
@@ -616,12 +617,12 @@ class MdtDcaPanel:
         )
         imgui.begin_disabled(self._queue is None or state.operation is not None)
         imgui.begin_disabled(not complete)
-        if imgui.button(S.MDT_COMPARE_SYMBOLS):
+        if imgui.button(M.MDT_COMPARE_SYMBOLS):
             self._start_symbols(
                 device, project, state, view, False, include_defaults=True
             )
-        same_line_if_fits(button_width(S.MDT_SYNCHRONIZE_SYMBOLS))
-        if imgui.button(S.MDT_SYNCHRONIZE_SYMBOLS):
+        same_line_if_fits(button_width(M.MDT_SYNCHRONIZE_SYMBOLS))
+        if imgui.button(M.MDT_SYNCHRONIZE_SYMBOLS):
             self._start_symbols(
                 device,
                 project,
@@ -636,11 +637,11 @@ class MdtDcaPanel:
         imgui.begin_disabled(
             not complete if state.include_defaults else not view["symbols"]
         )
-        if imgui.button(S.MDT_PROGRAM_SYMBOLS):
+        if imgui.button(M.MDT_PROGRAM_SYMBOLS):
             state.pending_revision = project.revision
         imgui.end_disabled()
         imgui.end_disabled()
-        title = S.MDT_PROGRAM_SYMBOLS + "###mdt_symbols_confirm"
+        title = M.MDT_PROGRAM_SYMBOLS + "###mdt_symbols_confirm"
         if closed_by_error(title):
             state.pending_revision = None
         if state.pending_revision is not None:
@@ -848,7 +849,7 @@ class MdtDcaPanel:
                 (i for i, f in enumerate(choices) if f["number"] == tile["function"]), 0
             )
             changed, index = combo(
-                S.PANEL_FUNCTION,
+                M.PANEL_FUNCTION,
                 index,
                 [f"{f['number']}: {f['name']}" for f in choices],
             )

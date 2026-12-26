@@ -13,7 +13,7 @@ from editor_gui.plugins.connection.service import SHOWN_IN_OPERATIONS
 from editor_gui.plugins.connection.write_guard import BusWritesBlocked
 from editor_gui.plugins.project.download_error_text import download_error_text
 from editor_gui.plugins.project.key_filter import KeyFilter
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from xknxeditor.download.errors import CompareMismatch, DownloadError
 from xknxeditor.download.procedure import memory_services
 from xknxeditor.download.resources import mask_number

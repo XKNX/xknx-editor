@@ -196,6 +196,7 @@ def template_device(func="SetValue", color_type="0", members=False):
 
 
 async def test_template_group_selection_uses_shared_plan_without_saving(monkeypatch):
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
 
     target = template_device()
@@ -219,7 +220,7 @@ async def test_template_group_selection_uses_shared_plan_without_saving(monkeypa
             ),
         )
         monkeypatch.setattr(
-            imgui, "button", lambda label: label == S.E64_BUS_ACTIONS["test"]
+            imgui, "button", lambda label: label == M.E64_BUS_ACTIONS["test"]
         )
         imgui.new_frame()
         imgui.begin("DCA")

@@ -29,6 +29,7 @@ from editor_gui.plugins.project.history import HistoryEntry
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.paste import (
     PasteError,
     PasteKind,
@@ -64,7 +65,6 @@ from editor_gui.plugins.project.service_mixins.security import (
 from editor_gui.plugins.project.service_mixins.views import (
     DeviceProduct,
 )
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.unlisted_edits import (
     UnlistedEdit,
     loaded_devices,
@@ -349,6 +349,7 @@ class UndoPasteMixin(Declared):
             lambda source, node_id, targets: self.copy_plugin_groups(
                 node_id, targets, plugin_data(source.id), on_lost
             ),
+            functools.partial(self.tell_on_no_line, on_lost=on_lost),
             self._has_product_data,
             self.placement_rules,
             lambda: self._device_roles()[1],
@@ -366,7 +367,8 @@ class UndoPasteMixin(Declared):
         ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
         A group typed for new group addresses that does not exist yet is made first, an undo
         step of its own. ``on_lost`` is told what copied devices do not get (see
-        :meth:`copy_plugin_data`). Raises ``PasteError`` when the paste cannot be made and
+        :meth:`copy_plugin_data`), also a place on a line whose medium does not suit them.
+        Raises ``PasteError`` when the paste cannot be made and
         ``SecurityTablesFull`` when the security tables of a device have no room for it.
         Whatever ends it, nothing is changed then."""
         paster = self._paster(on_lost)

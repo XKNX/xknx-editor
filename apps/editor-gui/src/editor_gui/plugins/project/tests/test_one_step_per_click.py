@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from editor_gui.device import ComObject
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
@@ -100,7 +101,7 @@ def test_a_second_address_does_not_send(proj: ProjectService) -> None:
 def _needs_security(proj: ProjectService, _patch: pytest.MonkeyPatch) -> str:
     """The object requires KNX Secure, and its device is commissioned in the clear."""
     proj.com_object_requires_security = lambda _: True  # type: ignore[method-assign]
-    return S.GA_SECURE_REQUIRED
+    return M.GA_SECURE_REQUIRED
 
 
 def _table_full(proj: ProjectService, patch: pytest.MonkeyPatch) -> str:
@@ -112,7 +113,7 @@ def _table_full(proj: ProjectService, patch: pytest.MonkeyPatch) -> str:
     _join_group(proj, device.node_id, ga_id)
     patch.setattr(_TableLimits(device.app), "max_security_group_key_table_entries", 1)
     name = f"{device.individual_address} {device.display_name}"
-    return S.GA_SECURE_TABLES_FULL.format(device=name)
+    return M.GA_SECURE_TABLES_FULL.format(device=name)
 
 
 def _being_programmed(proj: ProjectService, _patch: pytest.MonkeyPatch) -> str:
@@ -173,7 +174,7 @@ def test_a_certificate_with_its_serial_number_is_one_step(proj: ProjectService) 
     made = state()
     assert made[0] == b"123456" and len(made[1]) == 1
     assert len(proj.history()) == steps + 1
-    assert proj.history()[0].display_text == S.HISTORY_EV_SET_CERTIFICATES
+    assert proj.history()[0].display_text == M.HISTORY_EV_SET_CERTIFICATES
     assert proj.undo()
     assert state() == before
     assert proj.redo()

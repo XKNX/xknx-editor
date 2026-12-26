@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from imgui_bundle import imgui
 
 from editor_gui.device import Device
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.programming_led import Led
 from editor_gui.theme import status_color
@@ -52,7 +53,7 @@ def programming_led_state(actions: ProgrammingLedActions, device: Device) -> Non
     if led is None or not led.is_at(device):
         return
     if led.unconfirmed:
-        text = S.PROGRAMMING_LED_UNCONFIRMED.format(device=led.label)
+        text = M.PROGRAMMING_LED_UNCONFIRMED.format(device=led.label)
     else:
         minutes, seconds = divmod(led.seconds_left, 60)
         text = S.PROGRAMMING_LED_IS_ON.format(time=f"{minutes}:{seconds:02}")
