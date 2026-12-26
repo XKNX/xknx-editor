@@ -1854,9 +1854,12 @@ class ProjectPlugin(ParamEdits):
     ) -> list[tuple[int, int, str, bool]]:
         result: list[tuple[int, int, str, bool]] = []
         for link in self._api.project.get_links_for_com_object(com_object_db_id):
-            ga = self._api.project.get_group_address(link.group_address_id)
+            ga = self._api.project.linked_group_address(
+                com_object_db_id, link.group_address_id
+            )
             if ga is not None:
-                text = f"{ga.address}  {ga.name}" if ga.name else ga.address
+                address, name = ga
+                text = f"{address}  {name}" if name else address
                 result.append((link.id, link.group_address_id, text, link.is_sending))
         return result
 

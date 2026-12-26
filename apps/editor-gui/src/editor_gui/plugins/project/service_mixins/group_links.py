@@ -153,7 +153,8 @@ def _effective_flags(
 
 @dataclass
 class _LinkReads:
-    """The links read since the project changed last (see ``_stored_links``)."""
+    """The links read since the project changed last (see ``_stored_links``), and the address
+    and name of the group addresses linked, by id (see ``linked_group_address``)."""
 
     # The last step of the project they were read at.
     cursor: int
@@ -161,6 +162,9 @@ class _LinkReads:
     devices: set[int] = field(default_factory=set[int])
     links: "dict[int, list[LinkInfo]]" = field(
         default_factory=dict[int, "list[LinkInfo]"]
+    )
+    addresses: dict[int, tuple[str, str]] = field(
+        default_factory=dict[int, tuple[str, str]]
     )
 
 
@@ -318,6 +322,23 @@ class GroupLinksMixin(Declared):
         except KeyError:
             return None
         return _shown_group_address(g)
+
+    @io_guarded(lambda: None)
+    @revision_cached_by_args
+    def linked_group_address(
+        self, com_object_db_id: int, ga_id: int
+    ) -> tuple[str, str] | None:
+        """The address and name of a group address the com-object is linked to, None if it is
+        gone. The first one asked for of a device reads those of the whole device, as a view
+        shows them all: much faster than :meth:`get_group_address` for each."""
+        if self._pid is None:
+            return None
+        known = self._link_reads(self._pid).addresses
+        if ga_id not in known:
+            known.update(
+                self._svc.linked_addresses_of_device(self._pid, com_object_db_id)
+            )
+        return known.get(ga_id)
 
     def group_address_dpt(self, ga_id: int) -> str | None:
         """The data point type of a group address, None without one or for an unknown id: much
@@ -754,10 +775,8 @@ class GroupLinksMixin(Declared):
             for link in self._stored_links(self._pid, com_object_db_id)
         ]
 
-    def _stored_links(self, pid: str, com_object_db_id: int) -> "list[LinkInfo]":
-        """The links of a com-object. The second one asked for of a device reads those of the
-        whole device, for the others: a view shows them all, while an edit asks for one object
-        and changes the project, which outdates what was read."""
+    def _link_reads(self, pid: str) -> _LinkReads:
+        """What was read of the links since the project changed last."""
         # Also by the last step: some edits make several before the revision moves.
         cursor = self._svc.cursor(pid)
         revision, reads = self._revision_cache.get("link_reads", (None, None))
@@ -768,6 +787,13 @@ class GroupLinksMixin(Declared):
         ):
             reads = _LinkReads(cursor)
             self._revision_cache["link_reads"] = (self.revision, reads)
+        return reads
+
+    def _stored_links(self, pid: str, com_object_db_id: int) -> "list[LinkInfo]":
+        """The links of a com-object. The second one asked for of a device reads those of the
+        whole device, for the others: a view shows them all, while an edit asks for one object
+        and changes the project, which outdates what was read."""
+        reads = self._link_reads(pid)
         if com_object_db_id not in reads.links:
             device_id, links = self._svc.com_object_links_with_device(
                 pid, com_object_db_id, reads.devices

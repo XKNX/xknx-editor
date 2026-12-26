@@ -7809,6 +7809,24 @@ class ProjectService:
                 )
         return (rows[0][0] if rows else None), links
 
+    def linked_addresses_of_device(
+        self, project_id: str, com_object_id: int
+    ) -> dict[int, tuple[str, str]]:
+        """The address (as text) and name of every group address linked to the device of a
+        com-object, by id, read in one query."""
+        state = self._state(project_id)
+        device = select(ComObject.device_id).where(ComObject.id == com_object_id)
+        linked = (
+            select(ComObjectLink.group_address_id)
+            .join(ComObject, ComObjectLink.com_object_id == ComObject.id)
+            .where(ComObject.device_id == device.scalar_subquery())
+        )
+        rows = state.session.query(
+            GroupAddress.id, GroupAddress.address, GroupAddress.name
+        ).filter(GroupAddress.id.in_(linked))
+        style = self._style(state)
+        return {ga_id: (format_ga(raw, style), name) for ga_id, raw, name in rows}
+
     def group_address_links(
         self, project_id: str, group_address_id: int
     ) -> list[LinkInfo]:
