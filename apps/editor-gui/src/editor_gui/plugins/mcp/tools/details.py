@@ -26,6 +26,7 @@ from editor_gui.plugins.bus_diagram.flow import (
     project_hubs,
 )
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.parts import check_part, list_part
 from editor_gui.plugins.mcp.tools.project import (
     Name,
     check_com_objects,
@@ -775,18 +776,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         group_address_id: int | None = None,
         group_address: str | None = None,
+        offset: int = 0,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         """List the group-address links of the whole project in one call, optionally only those of
         one device (node_id, or device_address: an individual address like "1.0.30") and/or one
         group address (group_address_id, or group_address: a printed address like "10/1/2" in the
-        project's style). Returns {items, count};
-        each item has {node_id, com_object_ref_id, com_object_number, group_address_id,
-        is_sending, flags}, flags being the group object's effective communication, read, write,
+        project's style). Read a long list in parts with offset and limit: total counts all links
+        that match, count those returned. An edit between two parts can move entries.
+        Returns {items, count, total}; each item has {node_id, com_object_ref_id,
+        com_object_number, group_address_id, is_sending, flags}, flags being the group object's effective communication, read, write,
         transmit and update flags. com_object_ref_id and com_object_number are null for an object
         the device's parameters hide."""
         require_project(ctx)
+        check_part(offset, limit)
 
-        def _read() -> list[dict[str, Any]]:
+        def _read() -> dict[str, Any]:
             ga_id = (
                 None
                 if group_address_id is None and group_address is None
@@ -804,18 +809,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for co in device.get_visible_com_objects()
                 if co.db_id is not None
             }
+            # After the objects of every device: finding them can change the flags of the links,
+            # which would differ from one part to the next.
+            links = [
+                link
+                for link in project.device_links()
+                if (device_id is None or link.device_id == device_id)
+                and (ga_id is None or link.group_address_id == ga_id)
+            ]
 
-            def _object(link: DeviceLinkInfo) -> dict[str, Any]:
+            def _entry(link: DeviceLinkInfo) -> dict[str, Any]:
                 co = objects.get(link.com_object_id)
                 return {
+                    "node_id": link.device_id,
                     "com_object_ref_id": co.id if co else None,
                     "com_object_number": co.number if co else None,
-                }
-
-            return [
-                {
-                    "node_id": link.device_id,
-                    **_object(link),
                     "group_address_id": link.group_address_id,
                     "is_sending": link.is_sending,
                     "flags": {
@@ -826,13 +834,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "update": link.update,
                     },
                 }
-                for link in project.device_links()
-                if (device_id is None or link.device_id == device_id)
-                and (ga_id is None or link.group_address_id == ga_id)
-            ]
 
-        rows = ctx.run_locked(_read)
-        return {"items": rows, "count": len(rows)}
+            return list_part(links, offset, limit, _entry)
+
+        return ctx.run_locked(_read)
 
     @tool("read")
     def project_link_graph(
@@ -844,6 +849,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         space_id: int | None = None,
         channel: str | None = None,
         with_group_objects: bool = False,
+        offset: int = 0,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         """Which devices talk to which over their group addresses, as the Bus Diagram's Links
         view shows it: per group address the devices that send on it and those that receive it,
@@ -867,7 +874,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Except for a single group address, group addresses with only one device are left out
         (they link nothing).
 
-        Returns {items, count} in address order; each item has {group_address_id, group_address,
+        Read a long list in parts with offset and limit: total counts all group addresses of the
+        scope, count those returned. An edit between two parts can move entries.
+
+        Returns {items, count, total} in address order; each item has {group_address_id, group_address,
         name, senders, receivers}, senders and receivers being lists of {node_id,
         individual_address, name}. A device that sends and receives is in both. The device of a
         device or channel scope, and every device with with_group_objects=true, also has
@@ -876,8 +886,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         parameters, so with_group_objects is slower on a whole project). Use project_list_links
         for the raw links and their flags."""
         require_project(ctx)
+        check_part(offset, limit)
 
-        def _read() -> list[dict[str, Any]]:
+        def _read() -> dict[str, Any]:
             device = node_id is not None or device_address is not None
             ga = group_address_id is not None or group_address is not None
             if sum((device, ga, main_group is not None, space_id is not None)) > 1:
@@ -969,19 +980,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 return out
 
-            return [
-                {
+            return list_part(
+                sorted(hubs, key=lambda hub: address_key(hub.address)),
+                offset,
+                limit,
+                lambda hub: {
                     "group_address_id": hub.ga_id,
                     "group_address": hub.address,
                     "name": hub.name,
                     "senders": [entry(m, 1) for m in hub.members if m.sends],
                     "receivers": [entry(m, 2) for m in hub.members if m.receives],
-                }
-                for hub in sorted(hubs, key=lambda hub: address_key(hub.address))
-            ]
+                },
+            )
 
-        rows = ctx.run_locked(_read)
-        return {"items": rows, "count": len(rows)}
+        return ctx.run_locked(_read)
 
 
 def _space_devices(spaces: list[Any], space_id: int) -> set[int] | None:

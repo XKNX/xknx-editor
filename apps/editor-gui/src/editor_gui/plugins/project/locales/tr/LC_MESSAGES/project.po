@@ -6437,6 +6437,9 @@ msgstr "Yeni Adresler için Grup"
 msgid "Name of the State Address"
 msgstr "Durum Adresinin Adı"
 
+msgid "Group for the New State Address"
+msgstr "Yeni Durum Adresi için Grup"
+
 msgid "Filter group objects…"
 msgstr "Grup nesnelerini filtrele…"
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, cast
 
 
@@ -15,6 +15,8 @@ class BitFormat:
 @dataclass(frozen=True, slots=True)
 class EnumFormat:
     texts: dict[int, str]
+    # Of the value in bits, 0 when it is not known.
+    width: int = field(default=0, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +24,8 @@ class NumberFormat:
     unit: str = ""
     coefficient: float | None = None
     signed: bool = False
+    # Of the value in bits, 0 when it is not known.
+    width: int = field(default=0, compare=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,18 +128,20 @@ def _composite(choices: list[Any], by_id: dict[str, Any]) -> CompositeFormat | N
 
 def _simple(item: Any) -> DptFormat | None:
     kind = type(item).__name__
+    width = int(getattr(item, "width", 0) or 0)
     if kind.endswith("FormatBit"):
         return BitFormat(item.cleared, item.set)
     if kind.endswith("FormatEnumeration"):
-        return EnumFormat({value.value: value.text for value in item.enum_value})
+        return EnumFormat({value.value: value.text for value in item.enum_value}, width)
     if kind.endswith(("FormatUnsignedInteger", "FormatSignedInteger")):
         return NumberFormat(
             item.unit or "",
             getattr(item, "coefficient", None),
             signed=kind.endswith("FormatSignedInteger"),
+            width=width,
         )
     if kind.endswith("FormatFloat"):
-        return NumberFormat(item.unit or "")
+        return NumberFormat(item.unit or "", width=width)
     return None
 
 

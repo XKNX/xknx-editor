@@ -6628,6 +6628,9 @@ msgstr "Skupina za nove naslove"
 msgid "Name of the State Address"
 msgstr "Ime naslova za stanje"
 
+msgid "Group for the New State Address"
+msgstr "Skupina za nov naslov za stanje"
+
 msgid "Filter group objects…"
 msgstr "Filtriraj komunikacijske objekte…"
 

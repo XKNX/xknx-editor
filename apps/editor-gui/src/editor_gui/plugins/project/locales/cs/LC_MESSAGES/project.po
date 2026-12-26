@@ -6519,6 +6519,9 @@ msgstr "Skupina pro nové adresy"
 msgid "Name of the State Address"
 msgstr "Název adresy stavu"
 
+msgid "Group for the New State Address"
+msgstr "Skupina pro novou adresu stavu"
+
 msgid "Filter group objects…"
 msgstr "Filtrovat skupinové objekty…"
 

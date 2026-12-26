@@ -491,14 +491,12 @@ class DynamicTreeBuilder:
             app.static.parameter_refs, self.idx
         )
         self.tree: DynamicNode = _AppNode(node, global_param_ref_defaults)
-        # Page membership follows the selector chain, not XML block nesting: a parameter's page is
-        # found by walking the selector of its nearest enclosing choose up the chain of selectors
-        # until one names a ParameterBlock (its ParamRefId). ``_page_params`` are those block refs;
-        # ``_nearest_placement`` maps each ref to the selector of the choose it is PLACED in (its
-        # ParameterRefRef, or a block heading) - where the owning page is decided. A ref placed
-        # outside any choose has no entry and keeps its XML-nested placement (it is never re-homed
-        # from where a choose merely USES it). Computed once; used by :meth:`page_param_for`.
-        self._page_params, self._nearest_placement = self._build_page_maps(app)
+        # Page membership of a converted application with its own parameter dialog: a parameter's
+        # page is the innermost of its enclosing chooses (or its block) whose selector names a
+        # ParameterBlock (its ParamRefId). ``_page_params`` are those block refs;
+        # ``_enclosing_selectors`` maps each placed ref to the selectors around each of its
+        # ParameterRefRefs, innermost first. Computed once; used by :meth:`page_param_for`.
+        self._page_params, self._enclosing_selectors = self._build_page_maps(app)
         # Param-refs (local to their application or module definition) whose value can change
         # which allocating module instances the tree makes; no other value can make an allocator
         # overflow. Those whose value can change which group objects and module instances the
@@ -682,41 +680,35 @@ class DynamicTreeBuilder:
 
     def _build_page_maps(
         self, app: ApplicationProgram
-    ) -> tuple[set[str], dict[str, str]]:
-        """``(page-parameter refs, nearest-choose-selector per PLACEMENT)`` for selector-chain page
-        assignment (see :meth:`page_param_for`)."""
+    ) -> tuple[set[str], dict[str, list[tuple[str, ...]]]]:
+        """``(page-parameter refs, the enclosing selectors of each placement of a ref, innermost
+        first)`` for the page assignment of :meth:`page_param_for`."""
         page_params: set[str] = set()
-        placement: dict[str, str] = {}
+        placement: dict[str, list[tuple[str, ...]]] = {}
         # Depth first in document order (see _depth_first).
-        pending: list[tuple[object, str | None]] = (
-            [(app.dynamic, None)] if app.dynamic is not None else []
+        pending: list[tuple[object, tuple[str, ...]]] = (
+            [(app.dynamic, ())] if app.dynamic is not None else []
         )
         while pending:
-            elem, selector = pending.pop()
+            elem, selectors = pending.pop()
             if isinstance(elem, ComObjectParameterBlock):
-                ctx = selector
+                ctx = selectors
                 if elem.param_ref_id:
                     page_params.add(elem.param_ref_id)
-                    # A block heading's owning page comes from where the block is placed.
-                    if selector is not None:
-                        placement.setdefault(elem.param_ref_id, selector)
-                    # A parameter placed directly in this block belongs to it - not to the choose
-                    # that gates the block from outside. So descend with the block as the context;
-                    # a deeper choose inside the block still overrides it for its own children.
-                    ctx = elem.param_ref_id
+                    # A parameter placed in this block belongs to it, not to a page whose choose
+                    # gates the block from outside; a choose inside the block can still name one.
+                    ctx = (elem.param_ref_id,)
                 pending.extend((child, ctx) for child in reversed(elem.choice))
             elif isinstance(
                 elem, (DependentChannelChoose, ChannelChoose, ComObjectParameterChoose)
             ):
-                # A choose only resolves its selector; it does not decide the owning page of that
-                # selector (that comes from where the selector's own widget is placed), so nothing
-                # is recorded here - only the descent carries the new selector downward.
-                inner = elem.param_ref_id or selector
+                inner = (
+                    (elem.param_ref_id, *selectors) if elem.param_ref_id else selectors
+                )
                 for when in reversed(elem.when):
                     pending.extend((child, inner) for child in reversed(when.choice))
             elif isinstance(elem, ParameterRefRef):
-                if selector is not None:
-                    placement.setdefault(elem.ref_id, selector)
+                placement.setdefault(elem.ref_id, []).append(selectors)
             elif isinstance(
                 elem,
                 (
@@ -726,24 +718,22 @@ class DynamicTreeBuilder:
                     Repeat,
                 ),
             ):
-                pending.extend((child, selector) for child in reversed(elem.choice))
+                pending.extend((child, selectors) for child in reversed(elem.choice))
             # Modules are instanced at runtime (their ref ids become qualified), so their internal
             # page assignment stays with the XML nesting; we do not descend into them here.
         return page_params, placement
 
     def page_param_for(self, ref_id: str) -> str | None:
-        """The ParamRefId of the ParameterBlock that owns ``ref_id``, or ``None`` when the parameter
-        is not gated toward a page (keep its XML-nested placement). Resolve by the placement chain:
-        each ref's owning page is where its widget/block is placed, never where a choose merely uses
-        it as a selector."""
-        selector = self._nearest_placement.get(ref_id)
-        seen: set[str] = set()
-        while selector is not None and selector not in seen:
-            if selector in self._page_params:
-                return selector
-            seen.add(selector)
-            selector = self._nearest_placement.get(selector)
-        return None
+        """The ParamRefId of the ParameterBlock that owns ``ref_id``: the innermost selector around
+        its placement that names a block, or ``None`` when none does or its placements name
+        different ones (it keeps its XML-nested placement). Where a selector is itself placed does
+        not matter: a choose on a channel's switch on another page does not take the parameter
+        there."""
+        pages = {
+            next((s for s in selectors if s in self._page_params), None)
+            for selectors in self._enclosing_selectors.get(ref_id, ())
+        }
+        return pages.pop() if len(pages) == 1 else None
 
     def _build_union_sibling_refs(
         self, app: ApplicationProgram, ref_ids: list[str]
@@ -1176,13 +1166,14 @@ def _rehome_to_pages(
     page_for: Callable[[str], str | None],
     display_order: Callable[[str], int | None],
 ) -> list[UiNode]:
-    """Move each parameter onto the page its selector chain names, rather than the ParameterBlock it
-    is nested under in the dynamic XML.
+    """Move each parameter onto the page its enclosing selectors name, rather than the
+    ParameterBlock it is nested under in the dynamic XML.
 
-    A parameter's page is the block whose ParamRefId its enclosing ``choose`` selectors chain up to
-    (``page_for``), which can differ from the block it physically sits in. This re-homes such
-    parameters so the displayed pages match the selector model. Presentation-only: it reorders an
-    already-settled UI tree and changes neither which parameters/objects are active nor their values.
+    A parameter's page is the block whose ParamRefId is the innermost of its enclosing ``choose``
+    selectors naming a block (``page_for``), which can differ from the block it physically sits in.
+    This re-homes such parameters so the displayed pages match the selector model.
+    Presentation-only: it reorders an already-settled UI tree and changes neither which
+    parameters/objects are active nor their values.
 
     Guards keep it safe to run on every application:
 
@@ -1577,9 +1568,9 @@ class DynamicUI:
             return
         # A converted application with a parameter dialog of its own (a UI plug-in) has no generic
         # pages to follow; its display orders do not express its pages. It keeps the editor's own
-        # layout: a parameter's page is named by its selector chain where the chain places it on
-        # another page than the block it is nested under, and display order places the parameters
-        # the chain did not move (e.g. a threshold setting left inline on its channel).
+        # layout: a parameter's page is named by an enclosing choose on a page's heading where that
+        # is another page than the block it is nested under, and display order places the
+        # parameters the re-home did not move (e.g. a threshold setting left inline on its channel).
         before = _param_page_ids(self._ui)
         self._ui = _rehome_to_pages(self._ui, self._page_for, self._display_order)
         rehomed = frozenset(

@@ -6520,6 +6520,9 @@ msgstr "Група для нових адрес"
 msgid "Name of the State Address"
 msgstr "Ім'я адреси стану"
 
+msgid "Group for the New State Address"
+msgstr "Група для нової адреси стану"
+
 msgid "Filter group objects…"
 msgstr "Фільтрувати групові об'єкти…"
 

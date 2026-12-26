@@ -6519,6 +6519,9 @@ msgstr "Grupa dla nowych adresów"
 msgid "Name of the State Address"
 msgstr "Nazwa adresu stanu"
 
+msgid "Group for the New State Address"
+msgstr "Grupa dla nowego adresu stanu"
+
 msgid "Filter group objects…"
 msgstr "Filtruj obiekty grupy…"
 

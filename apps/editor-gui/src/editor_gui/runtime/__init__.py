@@ -18,6 +18,8 @@ from editor_gui.plugins.health.service import HealthService
 from editor_gui.plugins.home_assistant.service import HomeAssistantService
 from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.mcp import McpServerPlugin
+from editor_gui.plugins.mcp.settings import McpSettings
 from editor_gui.plugins.monitor.persistence import ProjectLog
 from editor_gui.plugins.monitor.service import MonitorService
 from editor_gui.plugins.project.operations_service import OperationsService
@@ -30,6 +32,7 @@ from editor_gui.runtime.wiring import (
     use_project_lookups,
 )
 from editor_gui.settings import config_dir
+from editor_gui.settings_model import SettingsModel
 from xknxeditor.prod import MasterData
 from xknxeditor.proj import ProjectWriteError
 
@@ -53,6 +56,7 @@ class RuntimeHooks:
         Callable[[str, Callable[[], None], Callable[[], None]], None] | None
     ) = None
     request_vd_password: Callable[[Callable[[], None]], None] | None = None
+    settings: SettingsModel | None = None
 
 
 class FrameWork(NamedTuple):
@@ -87,8 +91,15 @@ class Runtime:
     monitor_log: ProjectLog
     home_assistant: HomeAssistantService
     backups: BackupService
+    mcp: McpServerPlugin
+    mcp_settings: McpSettings
     master_info: MasterDataInfo | None = None
     master_loader: MasterDataLoader | None = None
+
+    def start_mcp(self) -> None:
+        """Bind the server using the current settings."""
+        config = self.mcp_settings
+        self.mcp.start(config.host, int(config.port or "8765"), config.token)
 
     def tick(self) -> None:
         """Run one complete round of service work on the main thread."""
@@ -131,7 +142,8 @@ class Runtime:
         self.api.catalog.tend()
 
     def close(self) -> None:
-        """Stop the connection and catalog work and close the current project."""
+        """Stop MCP before shutting down the services its tools use."""
+        self.mcp.stop()
         self.connection_session.shutdown()
         self.api.catalog.stop_filling()
         self.monitor_log.close()
@@ -188,7 +200,22 @@ def build_runtime(
     use_health_senders(health, monitor, home_assistant)
     session = ConnectionSession(api)
     session.bind_service()
+    mcp_settings = McpSettings()
+    mcp = McpServerPlugin(
+        api,
+        executor.run,
+        session.controller,
+        monitor,
+        keyring,
+        backups=backups,
+        settings=hooks.settings,
+        recover=recover,
+        home_assistant=home_assistant,
+        tool_discovery=lambda: mcp_settings.discovery,
+    )
     runtime = Runtime(
+        mcp=mcp,
+        mcp_settings=mcp_settings,
         api=api,
         executor=executor,
         operations=api.operations,

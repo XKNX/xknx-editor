@@ -528,3 +528,54 @@ msgstr "Натисніть, щоб видалити цей фільтр"
 
 msgid "Remove Address Filters"
 msgstr "Видалити фільтри адрес"
+
+msgid "Not valid"
+msgstr "Недійсне"
+
+msgid "Forced: {value}"
+msgstr "Примусово: {value}"
+
+msgid "Not forced"
+msgstr "Не примусово"
+
+msgid "Increase"
+msgstr "Збільшити"
+
+msgid "Decrease"
+msgstr "Зменшити"
+
+msgid "Up"
+msgstr "Вгору"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Scene {number}"
+msgstr "Сцена {number}"
+
+msgid "Learn scene {number}"
+msgstr "Запам'ятати сцену {number}"
+
+msgid "Fault"
+msgstr "Несправність"
+
+msgid "Monday"
+msgstr "Понеділок"
+
+msgid "Tuesday"
+msgstr "Вівторок"
+
+msgid "Wednesday"
+msgstr "Середа"
+
+msgid "Thursday"
+msgstr "Четвер"
+
+msgid "Friday"
+msgstr "П'ятниця"
+
+msgid "Saturday"
+msgstr "Субота"
+
+msgid "Sunday"
+msgstr "Неділя"
