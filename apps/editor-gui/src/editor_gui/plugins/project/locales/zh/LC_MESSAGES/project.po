@@ -6491,3 +6491,33 @@ msgstr[0] "{count} 个通道"
 
 msgid "Changed: {changed}"
 msgstr "已更改：{changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} 调光"
+
+msgid "{name} Brightness"
+msgstr "{name} 亮度"
+
+msgid "{name} Brightness Status"
+msgstr "{name} 亮度状态"
+
+msgid "Dimming"
+msgstr "调光"
+
+msgid "Brightness State"
+msgstr "亮度状态"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "请选择用途：从其标志和数据类型无法判断。"
+
+msgid "Its data type does not fit what it is used for."
+msgstr "其数据类型与用途不符。"
+
+msgid "Two uses have the same group address."
+msgstr "两种用途的组地址相同。"
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "未选择接收命令的组对象，例如执行器的组对象。"
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "未选择用于调光或亮度的组对象。"

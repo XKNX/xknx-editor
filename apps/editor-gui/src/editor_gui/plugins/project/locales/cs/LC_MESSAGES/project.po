@@ -6662,3 +6662,33 @@ msgstr[2] "{count} kanálů"
 
 msgid "Changed: {changed}"
 msgstr "Změněno: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} stmívání"
+
+msgid "{name} Brightness"
+msgstr "{name} jas"
+
+msgid "{name} Brightness Status"
+msgstr "{name} stav jasu"
+
+msgid "Dimming"
+msgstr "Stmívání"
+
+msgid "Brightness State"
+msgstr "Stav jasu"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Vyberte použití: z příznaků a datového typu není zřejmé."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Jeho datový typ neodpovídá použití."
+
+msgid "Two uses have the same group address."
+msgstr "Dvě použití mají stejnou skupinovou adresu."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Není vybrán žádný skupinový objekt, který přijímá příkaz, např. objekt akčního členu."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Není vybrán žádný skupinový objekt pro stmívání ani pro jas."

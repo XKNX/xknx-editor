@@ -6,8 +6,9 @@ datapoint type and its channel, by the rules of :mod:`.function_detect`. Where t
 one role, the object gets none and the caller has to say it. The group address of a role is the
 one its objects are linked with already, else a new one.
 
-The switchable light (``FT-1``) only so far. Another type needs the rules for its roles in
-``_role`` and what fits them in ``_fits``.
+The switchable light (``FT-1``) and the dimmable one (``FT-6``) so far. Another type needs its
+roles in ``_COMMANDS``, ``_STATES``, ``_ADDRESS_TYPES`` and ``_NEW_NAMES``, and the rules for them
+in a function of its own that ``_role`` calls.
 
 Not checked: KNX Secure, and whether a device is being programmed.
 """
@@ -20,24 +21,61 @@ from typing import Literal
 
 from xknxeditor.proj.core.function_detect import (
     CENTRAL_MIN_CHANNELS,
+    FT_DIM,
     FT_SWITCH,
     LinkedObject,
     actuator_roles,
+    first_command,
+    is_commanded,
+    is_dimming,
     is_switch,
     is_switch_state,
+    is_value,
+    main_roles,
+    of_blind,
+    of_push_button,
     parse_dpt,
+    push_button_use,
     sends_switch,
+    sends_value,
     shows_state,
+    shows_value,
 )
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 _COMMAND = "SwitchOnOff"
+_DIMMING = "DimmingControl"
+_VALUE = "DimmingValue"
 _STATE = "InfoOnOff"
+_VALUE_STATE = "InfoDimmingValue"
+# The function types that can be previewed (PREVIEWED_TYPES), with the roles of their commands.
+_COMMANDS = {
+    FT_SWITCH: (_COMMAND,),
+    FT_DIM: (_COMMAND, _DIMMING, _VALUE),
+}
+PREVIEWED_TYPES = tuple(_COMMANDS)
+# The roles that tell a state, with that of the command that sets it.
+_STATES = {_STATE: _COMMAND, _VALUE_STATE: _VALUE}
 _ONE_BIT = "1 Bit"
+# The size of an object by the main datapoint type of a role.
+_SIZES = {1: _ONE_BIT, 3: "4 Bit", 5: "1 Byte"}
+_MAINS = {size: main for main, size in _SIZES.items()}
 # The datapoint types a group address may have for each role; one without a type fits as well.
 _ADDRESS_TYPES = {
     _COMMAND: frozenset({(1, None), (1, 1)}),
+    _DIMMING: frozenset({(3, None), (3, 7)}),
+    _VALUE: frozenset({(5, None), (5, 1)}),
     _STATE: frozenset({(1, None), (1, 1), (1, 11)}),
+    _VALUE_STATE: frozenset({(5, None), (5, 1)}),
+}
+# The name of a new group address without one of its own, after that of the function.
+_NEW_NAMES = {
+    _COMMAND: "",
+    _DIMMING: " Dimming",
+    _VALUE: " Brightness",
+    _STATE: " Status",
+    _VALUE_STATE: " Brightness Status",
 }
 
 
@@ -51,8 +89,8 @@ class ChosenObject:
 
 @dataclass(frozen=True, slots=True)
 class FunctionRequest:
-    """What the function is to be made of. Its name is also that of a new group address for the
-    command, ``state_name`` that of one for the state ("": from the name)."""
+    """What the function is to be made of. Its name is also that of a new group address for
+    switching."""
 
     function_type: str
     name: str
@@ -60,16 +98,31 @@ class FunctionRequest:
     space_id: int
     # The group new group addresses go into, but those of the roles in ``group_range_ids``.
     group_range_id: int
+    # The name of a new group address for the state ("": from the name).
     state_name: str = ""
     # The group address (its id) to take for a role where several fit. One that does not is
     # ignored.
     addresses: tuple[tuple[str, int], ...] = ()
     # The group for the new group address of a role, where it is another one.
     group_range_ids: tuple[tuple[str, int], ...] = ()
+    # The names of new group addresses of the other roles, where they are not to be made from the
+    # name. That of the state is ``state_name`` only.
+    names: tuple[tuple[str, str], ...] = ()
 
     def group_range_of(self, role: str) -> int:
         """The group a new group address of ``role`` goes into."""
         return dict(self.group_range_ids).get(role, self.group_range_id)
+
+    def name_of(self, role: str) -> str:
+        """The name of a new group address of ``role``."""
+        own = self.state_name if role == _STATE else dict(self.names).get(role, "")
+        return own.strip() or f"{self.name.strip()}{_NEW_NAMES[role]}"[:MAX_NAME]
+
+    @property
+    def new_names(self) -> list[str]:
+        """The names its new group addresses can get."""
+        points = FUNCTION_POINTS.get(self.function_type, ())
+        return [self.name_of(r) for r, _dpt in points if r in _NEW_NAMES]
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +134,7 @@ class KnownAddress:
     datapoint_type: str | None
     # Marked as central.
     central: bool
-    # How many group objects are switched on it, one when only chosen ones are. Those of a device
+    # How many group objects are commanded on it, one when only chosen ones are. Those of a device
     # that sends on it too (a push button that shows the command) do not count.
     listeners: int
     # A function it is in.
@@ -159,6 +212,8 @@ class PreviewPoint:
     com_object_ids: tuple[int, ...] = ()
     group_address_ids: tuple[int, ...] = ()
     group_range_ids: tuple[int, ...] = ()
+    # The roles it is about, for a function with several commands.
+    roles: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,13 +232,18 @@ class FunctionPreview:
         return not any(point.blocking for point in self.points)
 
 
+def _is_exact(dpt: str | None) -> bool:
+    """Whether it is a datapoint type with its sub number: ``DPST-1-1``, not ``DPT-1``."""
+    return (parse_dpt(dpt) or (0, None))[1] is not None
+
+
 def _type_text(dpt: str | None) -> str:
     """``DPST-1-1`` as ``1.001``."""
     main, sub = parse_dpt(dpt) or (0, None)
     return f"{main}.xxx" if sub is None else f"{main}.{sub:03}"
 
 
-def _typed(obj: LinkedObject, size: str) -> LinkedObject:
+def _typed(function_type: str, obj: LinkedObject, size: str) -> LinkedObject:
     """The object with its datapoint type only, or that of the group address it sends on where it
     has no exact one and that carries as much. That the two differ is told of the address."""
     own = obj.datapoint_type
@@ -191,7 +251,17 @@ def _typed(obj: LinkedObject, size: str) -> LinkedObject:
     sent = next((dpt for _ga, dpt, sends in obj.links if sends), None)
     linked = parse_dpt(sent)
     if linked is not None and (
-        (parsed is None and (not size or (size == _ONE_BIT) == (linked[0] == 1)))
+        (
+            parsed is None
+            and (
+                not size
+                or (
+                    (size == _ONE_BIT) == (linked[0] == 1)
+                    if function_type == FT_SWITCH
+                    else _MAINS.get(size) == linked[0]
+                )
+            )
+        )
         or parsed == (linked[0], None)
     ):
         own = sent
@@ -202,16 +272,51 @@ def _typed(obj: LinkedObject, size: str) -> LinkedObject:
     )
 
 
-def _fits(obj: LinkedObject, size: str) -> bool:
-    """Whether it carries one bit, as far as that is known."""
-    parsed = parse_dpt(obj.datapoint_type)
-    return parsed[0] == 1 if parsed is not None else size in ("", _ONE_BIT)
+def _role_type(role: str) -> str:
+    """The datapoint type of ``role``."""
+    return next(
+        dpt
+        for function_type in _COMMANDS
+        for name, dpt in FUNCTION_POINTS[function_type]
+        if name == role
+    )
+
+
+def fits_role(role: str, datapoint_type: str | None, size: str) -> bool:
+    """Whether an object carries as much as ``role`` needs, as far as that is known."""
+    main = (parse_dpt(_role_type(role)) or (0, None))[0]
+    parsed = parse_dpt(datapoint_type)
+    return parsed[0] == main if parsed is not None else size in ("", _SIZES[main])
+
+
+def fits_function(function_type: str, datapoint_type: str | None, size: str) -> bool:
+    """Whether a group object of this datapoint type and size ("1 Bit", "" when not known) can be
+    for a function of ``function_type``."""
+    return any(
+        fits_role(role, datapoint_type, size)
+        for role, _dpt in FUNCTION_POINTS[function_type]
+    )
+
+
+def is_command_of(function_type: str, obj: LinkedObject) -> bool:
+    """Whether ``obj``, which only listens, may receive a command of such a function: also without
+    an exact type, as many old actuators have none."""
+    if not _is_exact(obj.datapoint_type):
+        commands = _COMMANDS.get(function_type, ())
+        return any(fits_role(role, obj.datapoint_type, "") for role in commands)
+    return is_switch(obj) or (
+        function_type == FT_DIM and (is_dimming(obj) or is_value(obj))
+    )
 
 
 def _role(
-    number: int, objects: Mapping[int, LinkedObject], chosen: Iterable[int]
+    function_type: str,
+    number: int,
+    objects: Mapping[int, LinkedObject],
+    chosen: Iterable[int],
+    sizes: Mapping[int, str],
 ) -> tuple[str | None, Why, str]:
-    """The role of the object ``number`` of a switchable light and why, None when not clear."""
+    """The role of the object ``number`` and why, None when not clear."""
     obj = objects[number]
     if None in (obj.communication, obj.read, obj.write, obj.transmit):
         return None, "unclear_role", "its flags are not known"
@@ -229,6 +334,8 @@ def _role(
             )
         does = "sends" if obj.sends else "only listens"
         return _STATE, "state_type", f"{typed}, that of a state, and it {does}"
+    if function_type == FT_DIM:
+        return _dimmable_role(number, objects, sizes, typed)
     if not is_switch(obj):
         return (
             None,
@@ -284,9 +391,144 @@ def _role(
     )
 
 
-def new_state_name(request: FunctionRequest) -> str:
-    """The name of a new group address for the state."""
-    return request.state_name.strip() or f"{request.name.strip()} Status"
+def _dimmable_role(
+    number: int,
+    objects: Mapping[int, LinkedObject],
+    sizes: Mapping[int, str],
+    typed: str,
+) -> tuple[str | None, Why, str]:
+    """:func:`_role` for a dimmable light, whose objects carry one bit, four bits or a byte."""
+
+    def unclear(why: str) -> tuple[None, Why, str]:
+        return None, "unclear_role", f"{typed}, {why}"
+
+    obj = objects[number]
+    parsed = parse_dpt(obj.datapoint_type)
+    main = parsed[0] if parsed else _MAINS.get(sizes.get(number, ""))
+    # Four bits are for dimming only, so the exact type is not needed.
+    if not (is_switch(obj) or is_value(obj) or is_dimming(obj)) and not (
+        main == 3 and not _is_exact(obj.datapoint_type)
+    ):
+        return unclear(
+            "not that of switching (1.001), dimming (3.007), a brightness (5.001) or a state "
+            "(1.011)"
+        )
+    channel = [
+        i
+        for i, other in objects.items()
+        if other.device_id == obj.device_id
+        and obj.channel_id in (None, other.channel_id)
+    ]
+    members = [objects[i] for i in channel]
+    in_channel = obj.channel_id is not None
+    # The others of its size, those that go the same way and come before it (in no channel all).
+    kind = {1: _COMMAND, 3: _DIMMING}.get(main or 0, _VALUE)
+    same = [
+        i
+        for i in channel
+        if i != number and fits_role(kind, objects[i].datapoint_type, sizes.get(i, ""))
+    ]
+    before = [
+        objects[i]
+        for i in same
+        if (not in_channel or objects[i].order < obj.order)
+        and (main == 3 or objects[i].sends == obj.sends)
+    ]
+    if main == 1:
+        # It comes first of those that are for switching for sure, but not of all.
+        if not all(_is_exact(o.datapoint_type) for o in before):
+            return unclear("but one without an exact type comes before it")
+        # A push button that toggles, or an actuator that sends its commands too.
+        if (
+            in_channel
+            and obj.sends
+            and obj.write
+            and any(o.sends and is_dimming(o) for o in members)
+            and not any(
+                is_switch(objects[i])
+                or is_switch_state(objects[i])
+                or not _is_exact(objects[i].datapoint_type)
+                for i in same
+            )
+        ):
+            return (
+                _COMMAND,
+                "sends_command",
+                f"{typed} and it sends, alone on a channel that dims",
+            )
+    else:
+        if of_blind(members) and not (main == 3 and is_dimming(obj)):
+            return unclear("but it may be for a blind, as others are")
+        # The next one is for something else, a colour (temperature) mostly.
+        if before:
+            return unclear("but there is another one of its size")
+        if (
+            main == 5
+            and not any(objects[i].sends == obj.sends for i in same)
+            and sum(
+                is_dimming(o) and o.sends == obj.sends and o.order < obj.order
+                for o in members
+            )
+            > 1
+        ):
+            return unclear("and it comes after two for dimming, one for a colour")
+    if main == 3:
+        first = first_command(members)
+        if in_channel and obj.only_receives and first is not None and first.sends:
+            return unclear("but it listens on a channel that sends first")
+        known = typed
+        if not is_dimming(obj):
+            known += ", and of what a light has only dimming has four bits"
+        if obj.sends:
+            return _DIMMING, "sends_command", f"{known}, it sends"
+        return _DIMMING, "actuator_command", f"{known}, it only listens"
+
+    command, state = (_COMMAND, _STATE) if main == 1 else (_VALUE, _VALUE_STATE)
+    role = main_roles(members).get(channel.index(number)) if in_channel else None
+    if role == command:
+        return (
+            role,
+            "actuator_command",
+            f"{typed} and it only listens, first on the channel of an actuator",
+        )
+    # Without the read flag it may be the output of a detector that comes after its inputs.
+    if role == state and obj.read:
+        return (
+            role,
+            "actuator_state",
+            f"{typed}, it sends and can be read, on the channel of an actuator",
+        )
+    if in_channel and of_push_button(members):
+        use = push_button_use(obj, members)
+        if use == "command":
+            return (
+                command,
+                "sends_command",
+                f"{typed} and it sends, on the channel of a push button that dims",
+            )
+        if use == "state":
+            return (
+                state,
+                "shows_state",
+                f"{typed} and it only listens, on the channel of a push button that dims",
+            )
+    if sends_switch(obj, members) or sends_value(obj, members):
+        also = (
+            "another object of its channel shows the state"
+            if obj.write
+            else "cannot be read, as a push button does"
+        )
+        return command, "sends_command", f"{typed}, it sends and {also}"
+    # What listens on a channel that is dimmed as well is an input, for another push button.
+    if not is_commanded(members) and (
+        shows_state(obj, members) or shows_value(obj, members)
+    ):
+        return (
+            state,
+            "shows_state",
+            f"{typed} and it only listens, on the channel of a push button",
+        )
+    return unclear("which with its flags fits a command and a state")
 
 
 def _free_addresses(
@@ -326,19 +568,22 @@ class _Preview:
         sizes: Mapping[int, str],
     ) -> None:
         self.objects = {
-            number: _typed(obj, sizes.get(number, ""))
+            number: _typed(request.function_type, obj, sizes.get(number, ""))
             for number, obj in objects.items()
         }
         self.known = addresses
+        self.sizes = sizes
+        self.function_type = request.function_type
+        self.commands = _COMMANDS[request.function_type]
         self.use = dict(request.addresses)
         self.points: list[PreviewPoint] = []
         self.roles: dict[int, str | None] = {}
         self.reasons: dict[int, tuple[Why, str]] = {}
-        # The group addresses that switch the light, once they are known.
-        self._commands: set[int] = set()
+        # The group addresses of each command, once they are known.
+        self._commands: dict[str, set[int]] = {}
         self._central: dict[int, list[int]] = {}
         self._other_type: dict[int, list[int]] = {}
-        self._find_roles(request.chosen, sizes)
+        self._find_roles(request.chosen)
 
     def point(
         self,
@@ -349,7 +594,9 @@ class _Preview:
         objects: Iterable[int] = (),
         addresses: Iterable[int] = (),
         groups: Iterable[int] = (),
+        roles: Iterable[str] = (),
     ) -> None:
+        """``roles`` are told only where the function has more than one command."""
         self.points.append(
             PreviewPoint(
                 code,
@@ -358,19 +605,23 @@ class _Preview:
                 tuple(objects),
                 tuple(addresses),
                 tuple(groups),
+                tuple(roles) if len(self.commands) > 1 else (),
             )
         )
 
-    def _find_roles(
-        self, chosen: Sequence[ChosenObject], sizes: Mapping[int, str]
-    ) -> None:
+    def _find_roles(self, chosen: Sequence[ChosenObject]) -> None:
+        # The type or size of those that do not fit.
         wrong: dict[int, str] = {}
         idle: list[int] = []
-        for number in (c.com_object_id for c in chosen):
+        for number, wanted in ((c.com_object_id, c.role) for c in chosen):
             obj = self.objects[number]
-            if not _fits(obj, sizes.get(number, "")):
-                dpt = obj.datapoint_type
-                wrong[number] = _type_text(dpt) if parse_dpt(dpt) else sizes[number]
+            dpt, size = obj.datapoint_type, self.sizes.get(number, "")
+            if not (
+                fits_function(self.function_type, dpt, size)
+                if wanted is None
+                else fits_role(wanted, dpt, size)
+            ):
+                wrong[number] = _type_text(dpt) if parse_dpt(dpt) else size
             elif obj.communication is False or (
                 obj.write is False and obj.transmit is False
             ):
@@ -384,10 +635,17 @@ class _Preview:
         for wanted in chosen:
             number = wanted.com_object_id
             if number in wrong:
+                needed = (
+                    "one bit"
+                    if self.function_type == FT_SWITCH
+                    else "what a dimmable light needs"
+                    if wanted.role is None
+                    else f"{_type_text(_role_type(wanted.role))} as {wanted.role} needs"
+                )
                 role, why, reason = (
                     None,
                     "wrong_type",
-                    f"it has {wrong[number]}, not one bit",
+                    f"it has {wrong[number]}, not {needed}",
                 )
             elif number in idle:
                 role, why, reason = (
@@ -398,14 +656,24 @@ class _Preview:
             elif wanted.role is not None:
                 role, why, reason = wanted.role, "caller", "the caller says so"
             else:
-                role, why, reason = _role(number, self.objects, usable)
+                role, why, reason = _role(
+                    self.function_type,
+                    number,
+                    self.objects,
+                    usable,
+                    self.sizes,
+                )
                 if role is None:
                     unclear.append(number)
             self.roles[number], self.reasons[number] = role, (why, reason)
         if wrong:
             self.point(
                 "wrong_type",
-                "A switchable light has objects of one bit only, not "
+                (
+                    "A switchable light has objects of one bit only, not "
+                    if self.function_type == FT_SWITCH
+                    else "The datapoint type of the object does not fit what it is for: "
+                )
                 + ", ".join(dict.fromkeys(wrong.values())),
                 blocking=True,
                 objects=wrong,
@@ -421,7 +689,10 @@ class _Preview:
             self.point(
                 "unclear_role",
                 "Flags and datapoint type do not tell whether the object is for the command or "
-                "the state (see its reason); pass its role if it belongs to the light",
+                "the state (see its reason); pass its role if it belongs to the light"
+                if self.function_type == FT_SWITCH
+                else "Flags and datapoint type do not tell what the object is for (see its "
+                "reason); pass its role if it belongs to the light",
                 blocking=True,
                 objects=unclear,
             )
@@ -433,7 +704,7 @@ class _Preview:
         """Whether the object sends what ``role`` is about: one for the state that listens as well
         shows it, as an LED or a push button does."""
         obj = self.objects[number]
-        return obj.sends and not (role == _STATE and obj.write)
+        return obj.sends and not (role in _STATES and obj.write)
 
     def _own(self, role: str, number: int) -> list[int]:
         """The group addresses of the object that may be that of ``role``: of one that sends, the
@@ -444,7 +715,7 @@ class _Preview:
         for ga in dict.fromkeys(linked):
             known = self.known[ga]
             if known.central or (
-                role == _COMMAND and known.listeners >= CENTRAL_MIN_CHANNELS
+                role in self.commands and known.listeners >= CENTRAL_MIN_CHANNELS
             ):
                 self._central.setdefault(ga, []).append(number)
             elif self._sends(role, number) and ga != obj.sending_address:
@@ -461,13 +732,14 @@ class _Preview:
     def reusable(self, role: str) -> list[int]:
         """The group addresses that fit: the one all linked objects of the role have, else each."""
         own = [self._own(role, n) for n in self.of(role)]
-        if role == _STATE and self._commands.isdisjoint(
+        commands = self._commands.get(_STATES.get(role, ""), set())
+        if commands.isdisjoint(
             self.objects[n].sending_address
             for n in self.of(role)
             if self._sends(role, n)
         ):
             # What shows the state may listen to a command as well, that of all lamps too.
-            own = [[ga for ga in found if ga not in self._commands] for found in own]
+            own = [[ga for ga in found if ga not in commands] for found in own]
         own = [found for found in own if found]
         every = list(dict.fromkeys(ga for found in own for ga in found))
         shared = [ga for ga in every if all(ga in found for found in own)]
@@ -483,8 +755,8 @@ class _Preview:
         """The group address of ``role``, a new one without its address (see :meth:`placed`)."""
         numbers = self.of(role)
         fitting = self.reusable(role)
-        if role == _COMMAND:
-            self._commands = set(fitting).union(
+        if role in self.commands:
+            self._commands[role] = set(fitting).union(
                 ga
                 for n in numbers
                 if self.objects[n].only_receives
@@ -507,6 +779,7 @@ class _Preview:
                 blocking=True,
                 objects=numbers,
                 addresses=fitting,
+                roles=[role],
             )
             return PlannedAddress(
                 role, "open", None, None, "", dpt, candidates=candidates
@@ -557,6 +830,7 @@ class _Preview:
                     f"No free group address is left in the group for {role}",
                     blocking=True,
                     groups=[group],
+                    roles=[role],
                 )
         return [
             replace(a, address=found.get(a.role)) if a.origin == "new" else a
@@ -647,7 +921,9 @@ class _Preview:
             (
                 "central_address",
                 self._central,
-                "A central group address, or one that switches many: not that of this light",
+                "A central group address, or one that "
+                f"{'switches' if self.function_type == FT_SWITCH else 'commands'} many: not "
+                "that of this light",
             ),
             (
                 "other_type",
@@ -662,44 +938,25 @@ class _Preview:
         if len(set(ids)) < len(ids):
             self.point(
                 "same_address",
-                "Command and state have the same group address",
+                "Command and state have the same group address"
+                if self.function_type == FT_SWITCH
+                else "Two roles have the same group address",
                 blocking=True,
                 addresses=set(ids),
             )
-        commands, states = self.of(_COMMAND), self.of(_STATE)
-        senders = [n for n in states if self._sends(_STATE, n)]
-        if len(senders) > 1:
-            self.point(
-                "several_states",
-                "Several objects tell the state on one group address; choose one of them",
-                blocking=True,
-                objects=senders,
-            )
-        for address in planned:
-            ga = address.group_address_id
-            added = [
-                link.com_object_id
-                for link in links
-                if link.role == address.role == _STATE
-                and link.action != "keep"
-                and self._sends(_STATE, link.com_object_id)
-            ]
-            if ga is not None and added and self.known[ga].other_sender:
+        for role in _STATES:
+            senders = [n for n in self.of(role) if self._sends(role, n)]
+            if len(senders) > 1:
                 self.point(
                     "several_states",
-                    "Another object sends on the group address of the state already",
+                    "Several objects tell the state on one group address; choose one of them",
                     blocking=True,
-                    objects=added,
-                    addresses=[ga],
+                    objects=senders,
+                    roles=[role],
                 )
-            elif ga is not None and added and self.known[ga].others:
-                self.point(
-                    "shared_state",
-                    "Other objects are linked with this group address too. Check that it is that "
-                    "of the state: what it switches, the state would switch",
-                    objects=added,
-                    addresses=[ga],
-                )
+        for address in planned:
+            if address.role in _STATES:
+                self._shared_state(address, links)
             planned_type = parse_dpt(address.datapoint_type)
             other = [
                 n
@@ -712,29 +969,126 @@ class _Preview:
                 self.point(
                     "different_types",
                     "The object has another datapoint type of one bit than its group address "
+                    f"({_type_text(address.datapoint_type)})"
+                    if self.function_type == FT_SWITCH
+                    else "The object has another datapoint type than its group address "
                     f"({_type_text(address.datapoint_type)})",
                     objects=other,
+                    roles=[address.role],
                 )
         # Only of interest once the role of every object is known.
-        if None in self.roles.values():
+        if None not in self.roles.values():
+            self._missing(planned)
+
+    def _shared_state(
+        self, address: PlannedAddress, links: Sequence[PlannedLink]
+    ) -> None:
+        """Who else is on the group address of a state."""
+        role, ga = address.role, address.group_address_id
+        added = [
+            link.com_object_id
+            for link in links
+            if link.role == role
+            and link.action != "keep"
+            and self._sends(role, link.com_object_id)
+        ]
+        if ga is None or not added:
             return
-        if not commands:
+        if self.known[ga].other_sender:
             self.point(
-                "no_switching", "None of the objects is for the command", blocking=True
+                "several_states",
+                "Another object sends on the group address of the state already",
+                blocking=True,
+                objects=added,
+                addresses=[ga],
+                roles=[role],
             )
-        else:
-            if not any(self.objects[n].only_receives for n in commands):
-                self.point("nothing_switched", "None of the objects is switched")
-            if not any(self.objects[n].sends for n in commands):
-                self.point("no_command_sent", "None of the objects sends the command")
-        if not states:
-            self.point("no_state", "None of the objects is for the state")
-        elif not any(self.objects[n].sends for n in states):
-            # A group address of the project may get it from another object.
-            new = any(a.role == _STATE and a.origin == "new" for a in planned)
+        elif self.known[ga].others:
             self.point(
-                "state_not_sent", "None of the objects tells the state", blocking=new
+                "shared_state",
+                "Other objects are linked with this group address too. Check that it is that "
+                "of the state: what it switches, the state would switch"
+                if self.function_type == FT_SWITCH
+                else "Other objects are linked with this group address too. Check that it is "
+                "that of the state: what it commands, the state would command",
+                objects=added,
+                addresses=[ga],
+                roles=[role],
             )
+
+    def _missing(self, planned: Sequence[PlannedAddress]) -> None:
+        """What no chosen object does."""
+        there = [role for role in self.commands if self.of(role)]
+        only_switched = self.function_type == FT_SWITCH
+        if _COMMAND not in there:
+            self.point(
+                "no_switching",
+                "None of the objects is for the command"
+                if only_switched
+                else "None of the objects is for switching",
+                blocking=only_switched,
+            )
+        if not only_switched and not {_DIMMING, _VALUE}.intersection(there):
+            self.point(
+                "no_dimming",
+                "None of the objects is for dimming or the brightness; a light that is only "
+                "switched is of the type FT-1",
+                blocking=True,
+            )
+
+        if silent := [
+            role
+            for role in there
+            if not any(self.objects[n].only_receives for n in self.of(role))
+        ]:
+            self.point(
+                "nothing_switched" if only_switched else "not_received",
+                "None of the objects is switched"
+                if only_switched
+                else f"None of the objects receives the command: {', '.join(silent)}",
+                roles=silent,
+            )
+        if unsent := [
+            role
+            for role in there
+            if not any(self.objects[n].sends for n in self.of(role))
+        ]:
+            self.point(
+                "no_command_sent",
+                "None of the objects sends the command"
+                if only_switched
+                else f"None of the objects sends the command: {', '.join(unsent)}",
+                roles=unsent,
+            )
+        states = [
+            role
+            for role, _dpt in FUNCTION_POINTS[self.function_type]
+            if role in _STATES
+        ]
+        # That of the brightness goes with dimming too, that of switching only with switching.
+        if missing := [
+            role
+            for role in states
+            if not self.of(role)
+            and (only_switched or role == _VALUE_STATE or _STATES[role] in there)
+        ]:
+            self.point(
+                "no_state",
+                "None of the objects is for the state"
+                if only_switched
+                else f"None of the objects is for the state: {', '.join(missing)}",
+                roles=missing,
+            )
+        for role in states:
+            if self.of(role) and not any(self.objects[n].sends for n in self.of(role)):
+                # A group address of the project may get it from another object.
+                new = any(a.role == role and a.origin == "new" for a in planned)
+                self.point(
+                    "state_not_sent",
+                    "None of the objects tells the state",
+                    blocking=new,
+                    roles=[role],
+                )
 
 
 def preview_function(
@@ -754,10 +1108,9 @@ def preview_function(
     Raises ``ValueError`` for a type that cannot be previewed, without a name or objects, for one
     chosen twice and for a role the type does not have."""
     function_type, chosen = request.function_type, request.chosen
-    if function_type != FT_SWITCH:
+    if function_type not in _COMMANDS:
         raise ValueError(f"A function of type {function_type} cannot be previewed yet")
-    name = request.name.strip()
-    if not name:
+    if not request.name.strip():
         raise ValueError("The function needs a name")
     if not chosen:
         raise ValueError("Choose at least one group object")
@@ -771,10 +1124,9 @@ def preview_function(
                 f"A function of type {function_type} has no role {wanted.role!r}"
             )
     found = _Preview(request, objects, addresses, sizes or {})
-    names = {_COMMAND: name, _STATE: new_state_name(request)}
     planned = found.placed(
         [
-            found.address(role, names[role], dpt, taken_names or {})
+            found.address(role, request.name_of(role), dpt, taken_names or {})
             for role, dpt in points
             if found.of(role)
         ],

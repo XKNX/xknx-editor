@@ -65,6 +65,11 @@ if TYPE_CHECKING:
 # dimmable light, sun protection, heating (switching), heating (continuous), socket.
 FunctionType = Literal["FT-0", "FT-1", "FT-6", "FT-7", "FT-8", "FT-9", "FT-10"]
 
+# The roles of the function types project_preview_function takes.
+PreviewedRole = Literal[
+    "SwitchOnOff", "DimmingControl", "DimmingValue", "InfoOnOff", "InfoDimmingValue"
+]
+
 _MAX_COPIES = 100
 # How often the functions to suggest are searched while the project changes, before giving up.
 _SEARCHES = 3
@@ -91,7 +96,21 @@ class FunctionObject(BaseModel):
     com_object_ref_id: str
     node_id: int | None = None
     device_address: str | None = None
-    role: Literal["SwitchOnOff", "InfoOnOff"] | None = None
+    role: PreviewedRole | None = None
+
+
+class FunctionAddress(BaseModel):
+    """What the group address of a role is to be: one of its candidates, or for a new one its
+    group and name."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    role: PreviewedRole
+    group_address_id: int | None = None
+    group_address: str | None = None
+    group_range_id: int | None = None
+    group_range: str | None = None
+    name: Name = ""
 
 
 def _suggestion_id(candidate: FunctionCandidate) -> str:
@@ -200,6 +219,7 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
         }
 
     by_role = {a.role: a for a in found.addresses}
+    groups = dict(found.request.group_range_ids)
     return {
         "function_type": found.request.function_type,
         "name": found.request.name.strip(),
@@ -207,8 +227,8 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
         "space_name": found.space_name,
         "group_range_id": found.request.group_range_id,
         **(
-            {"state_group_range_id": found.request.group_range_of("InfoOnOff")}
-            if found.request.group_range_ids
+            {"state_group_range_id": groups["InfoOnOff"]}
+            if "InfoOnOff" in groups
             else {}
         ),
         "can_apply": found.can_apply,
@@ -230,6 +250,13 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
                 "name": a.name,
                 "datapoint_type": a.datapoint_type,
                 "sets_datapoint_type": a.sets_datapoint_type,
+                **(
+                    {"group_range_id": groups[a.role]}
+                    if a.origin == "new"
+                    and a.role in groups
+                    and found.request.function_type != "FT-1"
+                    else {}
+                ),
                 **(
                     {"candidates": [address_ref(i) for i in a.candidates]}
                     if a.candidates
@@ -261,6 +288,7 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
                 "code": p.code,
                 "message": p.message,
                 "blocking": p.blocking,
+                **({"roles": list(p.roles)} if p.roles else {}),
                 "objects": [refs[i] for i in p.com_object_ids],
                 "group_addresses": [address_ref(i) for i in p.group_address_ids],
                 **(
@@ -970,11 +998,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         switching_group_address: str | None = None,
         state_group_address_id: int | None = None,
         state_group_address: str | None = None,
-        function_type: Literal["FT-1"] = "FT-1",
+        function_type: Literal["FT-1", "FT-6"] = "FT-1",
+        addresses: list[FunctionAddress] | None = None,
     ) -> dict[str, Any]:
-        """Show what a switchable light (FT-1) made from chosen group objects would be: its group
-        addresses, new or reused, the links and what stands in the way. Changes nothing and
-        reserves no address. Show it to the user, then project_apply_function_preview makes it.
+        """Show what a light made from chosen group objects would be, a switchable one (FT-1) or a
+        dimmable one (FT-6): its group addresses, new or reused, the links and what stands in the
+        way. Changes nothing and reserves no address. Show it to the user, then
+        project_apply_function_preview makes it.
 
         ``space_id`` is the room (id from project_spaces), ``name`` that of the light and of its
         new switching address, ``state_name`` that of a new state address (without it "<name>
@@ -995,6 +1025,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``switching_group_address_id`` OR ``switching_group_address`` (printed), for the state as
         ``state_group_address_id`` OR ``state_group_address``.
 
+        A dimmable light also has the roles DimmingControl (dimming step by step, 3.007),
+        DimmingValue (setting the brightness, 5.001) and InfoDimmingValue (telling the brightness,
+        5.001), each optional, but one of the first two has to be there. A brightness fits a
+        command and a state, so its role is more often null. ``addresses`` says for any role what
+        the parameters above say for switching and the state: {role, group_address_id OR
+        group_address (one of its candidates), group_range_id OR group_range (the group for a new
+        address), name (of a new address)}. New addresses without a name are called "<name>
+        Dimming", "<name> Brightness" and "<name> Brightness Status". They get the same number
+        only when each new address has a group of its own. What is said for a role that no object
+        has is not used.
+
         Returns {function_type, name, space_id, space_name, group_range_id, can_apply, objects,
         group_addresses, links, points}, plus ``state_group_range_id`` when you passed a group for
         the state, and ``preview_id`` when it can be applied:
@@ -1003,19 +1044,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_addresses: {role, origin, group_address_id (null for a new one), address, name,
         datapoint_type, sets_datapoint_type (a reused one has none yet)}, plus ``candidates`` when
         several fit; origin is new, reused or open (several fit and none is chosen: there are no
-        links for it).
+        links for it). A new one of a dimmable light has the ``group_range_id`` passed for it.
         links: {node_id, com_object_ref_id, role, group_address_id, group_address, action,
         is_sending}; action is keep (there already), add or make_sending (there, but not the one
         the object sends on), plus ``replaces_sending_group_address_id``, the group address the
         object would no longer send on.
-        points: {code, message, blocking, objects, group_addresses}, plus ``group_ranges`` for
-        no_free_address: the full group as {group_range_id, address, name}. can_apply is false when
-        one is blocking: unclear_role, wrong_type (not one bit), no_direction, no_switching,
+        points: {code, message, blocking, objects, group_addresses}, plus ``roles`` it is about
+        (dimmable light) and ``group_ranges`` for no_free_address: the full group as
+        {group_range_id, address, name}. can_apply is false when one is blocking: unclear_role,
+        wrong_type (not one bit, or not what the role carries), no_direction, no_switching (only to
+        know for a dimmable light), no_dimming (nothing dims it: it is a switchable light),
         several_addresses, several_states, same_address, sends_elsewhere (only to know when you
         chose the address), in_function, no_free_address, state_not_sent (for a new address). To
         know only: central_address, other_type, linked_elsewhere, shared_state (check that the
-        reused address is one for a state), different_types, name_in_use, nothing_switched,
-        no_command_sent, no_state. KNX Secure is not checked."""
+        reused address is one for a state), different_types, name_in_use, nothing_switched (for a
+        dimmable light not_received), no_command_sent, no_state. KNX Secure is not checked."""
         require_project(ctx)
 
         def _preview() -> dict[str, Any]:
@@ -1043,11 +1086,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 return group.node.id
 
             new_in = group_id(group_range_id, group_range)
-            state_in = (
-                None
-                if state_group_range_id is None and state_group_range is None
-                else group_id(state_group_range_id, state_group_range)
-            )
             use = {
                 role: require_group_address_id(project, ga_id, address)
                 for role, ga_id, address in (
@@ -1060,6 +1098,34 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
                 if ga_id is not None or address is not None
             }
+            ranges: dict[str, int] = {}
+            if state_group_range_id is not None or state_group_range is not None:
+                ranges["InfoOnOff"] = group_id(state_group_range_id, state_group_range)
+            names = {"InfoOnOff": state_name} if state_name.strip() else {}
+            for wanted in addresses or ():
+                role = wanted.role
+                # Raises for one the type does not have.
+                _role_type(function_type, role)
+                if role in {*use, *ranges, *names}:
+                    raise ToolError(
+                        f"what the address of {role} is to be is said more than once"
+                    )
+                ga_id, address = wanted.group_address_id, wanted.group_address
+                if ga_id is not None or address is not None:
+                    use[role] = require_group_address_id(project, ga_id, address)
+                range_id, printed = wanted.group_range_id, wanted.group_range
+                if range_id is not None and printed is not None:
+                    raise ToolError(
+                        f"pass only one of group_range_id or group_range for {role}"
+                    )
+                if range_id is not None or printed is not None:
+                    ranges[role] = group_id(range_id, printed)
+                if wanted.name.strip():
+                    if role == "SwitchOnOff":
+                        raise ToolError(
+                            "the switching address has the name of the light: pass name"
+                        )
+                    names[role] = wanted.name
             chosen: list[ChosenObject] = []
             for item in objects:
                 device = require_device(project, item.node_id, item.device_address)
@@ -1077,9 +1143,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     tuple(chosen),
                     space_id,
                     new_in,
-                    state_name,
+                    names.pop("InfoOnOff", ""),
                     tuple(use.items()),
-                    () if state_in is None else (("InfoOnOff", state_in),),
+                    tuple(ranges.items()),
+                    tuple(names.items()),
                 )
             )
             if found is None:

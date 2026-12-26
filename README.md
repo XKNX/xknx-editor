@@ -144,7 +144,8 @@ Group addresses used through a tunnel of an IP interface, for example by Home As
 to it in the Device panel, so that the couplers let them through. Inside Home Assistant the editor
 suggests those that are missing. In the Buildings view, "Suggest Functions…" suggests functions for
 the lights and blinds the project controls, with their room, and a room's "Light from Group Objects…"
-makes a light, its group addresses and links from the group objects you choose.
+makes a switchable or dimmable light, its group addresses and links from the group objects you
+choose.
 **Extended Copy** (Tools) copies devices, building parts, trades, areas, lines, segments, groups or
 group addresses many times with what is in them, linking the same group addresses, none, or new ones
 per copy (central ones stay shared), numbered and renamed as you choose, with a preview.

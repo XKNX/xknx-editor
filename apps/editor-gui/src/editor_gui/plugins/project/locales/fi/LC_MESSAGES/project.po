@@ -6579,3 +6579,33 @@ msgstr[1] "{count} kanavaa"
 
 msgid "Changed: {changed}"
 msgstr "Muutettu: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} himmennys"
+
+msgid "{name} Brightness"
+msgstr "{name} kirkkaus"
+
+msgid "{name} Brightness Status"
+msgstr "{name} kirkkauden tila"
+
+msgid "Dimming"
+msgstr "Himmennys"
+
+msgid "Brightness State"
+msgstr "Kirkkauden tila"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Valitse käyttötarkoitus: merkit ja tietotyyppi eivät kerro sitä."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Sen tietotyyppi ei sovi käyttötarkoitukseen."
+
+msgid "Two uses have the same group address."
+msgstr "Kahdella käyttötarkoituksella on sama ryhmäosoite."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Komennon vastaanottavaa ryhmäobjektia, esim. toimilaitteen, ei ole valittu."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Himmennyksen tai kirkkauden ryhmäobjektia ei ole valittu."

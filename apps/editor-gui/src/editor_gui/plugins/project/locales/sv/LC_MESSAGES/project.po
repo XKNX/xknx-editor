@@ -6579,3 +6579,33 @@ msgstr[1] "{count} kanaler"
 
 msgid "Changed: {changed}"
 msgstr "Ändrat: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} dimring"
+
+msgid "{name} Brightness"
+msgstr "{name} ljusstyrka"
+
+msgid "{name} Brightness Status"
+msgstr "{name} ljusstyrkestatus"
+
+msgid "Dimming"
+msgstr "Dimring"
+
+msgid "Brightness State"
+msgstr "Ljusstyrkestatus"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Välj vad det används för: flaggorna och datatypen visar det inte."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Dess datatyp passar inte det som det används för."
+
+msgid "Two uses have the same group address."
+msgstr "Två användningar har samma gruppadress."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Inget gruppobjekt som tar emot kommandot är valt, t.ex. på en aktor."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Inget gruppobjekt för dimring eller ljusstyrka är valt."

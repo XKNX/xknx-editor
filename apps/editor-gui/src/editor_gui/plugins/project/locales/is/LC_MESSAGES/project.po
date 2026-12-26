@@ -6605,3 +6605,33 @@ msgstr[1] "{count} rásir"
 
 msgid "Changed: {changed}"
 msgstr "Breytt: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} deyfing"
+
+msgid "{name} Brightness"
+msgstr "{name} birtustig"
+
+msgid "{name} Brightness Status"
+msgstr "{name} staða birtustigs"
+
+msgid "Dimming"
+msgstr "Deyfing"
+
+msgid "Brightness State"
+msgstr "Staða birtustigs"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Veldu til hvers hann er notaður: flögg hans og gagnagerð sýna það ekki."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Gagnagerð hans passar ekki við notkunina."
+
+msgid "Two uses have the same group address."
+msgstr "Tvenns konar notkun er með sama hópvistfangið."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Enginn samskiptahlutur sem tekur við skipuninni er valinn, t.d. á stýribúnaði."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Enginn samskiptahlutur fyrir deyfingu eða birtustig er valinn."

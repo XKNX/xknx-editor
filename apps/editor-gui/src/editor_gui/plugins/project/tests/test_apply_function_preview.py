@@ -17,7 +17,14 @@ from xknxeditor.proj.core.function_preview import (
     FunctionRequest,
 )
 
-from ._light import STATE, SWITCHING, LightProject
+from ._light import (
+    DIMMING,
+    STATE,
+    SWITCHING,
+    VALUE_STATE,
+    LightProject,
+    make_dimming,
+)
 
 
 @pytest.fixture
@@ -216,3 +223,44 @@ def test_without_a_project(tmp_path: Path) -> None:
     assert light.project.preview_function(preview.request) is None
     with pytest.raises(FunctionPreviewOutdated):
         light.project.apply_function_preview(preview)
+
+
+def test_a_dimmable_light_is_made_as_shown(light: LightProject) -> None:
+    project = light.project
+    switching, steps, shown = make_dimming(project, light.actuator, actuator=True)
+    output, dims, _value = make_dimming(project, light.button)
+    before, count = _addresses(project), len(project.history())
+    request = replace(
+        light.request(
+            *(ChosenObject(number) for number in (switching, steps, output, dims)),
+            ChosenObject(shown, VALUE_STATE),
+        ),
+        function_type="FT-6",
+    )
+    preview = _preview(light, request)
+    assert preview.can_apply
+    project.apply_function_preview(preview)
+    assert light.functions() == [
+        (
+            "Lamp",
+            "FT-6",
+            [("1/0/0", SWITCHING), ("1/0/3", DIMMING), ("1/0/4", VALUE_STATE)],
+        )
+    ]
+    assert _addresses(project) == {
+        **before,
+        "1/0/0": ("Lamp", "DPST-1-1"),
+        "1/0/3": ("Lamp Dimming", "DPST-3-7"),
+        "1/0/4": ("Lamp Brightness Status", "DPST-5-1"),
+    }
+    assert light.links(steps) == light.links(dims) == {"1/0/3": True}
+    assert light.links(shown) == {"1/0/4": True}
+    assert len(project.history()) == count + 1
+    assert project.undo()
+    assert light.functions() == []
+    assert _addresses(project) == before
+    # Its second address is taken now.
+    light.ga("1/0/3", "Taken")
+    with pytest.raises(FunctionPreviewOutdated):
+        project.apply_function_preview(preview)
+    assert light.functions() == []

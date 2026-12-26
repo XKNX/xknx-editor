@@ -6492,3 +6492,33 @@ msgstr[0] "{count} チャンネル"
 
 msgid "Changed: {changed}"
 msgstr "変更：{changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} 調光"
+
+msgid "{name} Brightness"
+msgstr "{name} 明るさ"
+
+msgid "{name} Brightness Status"
+msgstr "{name} 明るさの状態"
+
+msgid "Dimming"
+msgstr "調光"
+
+msgid "Brightness State"
+msgstr "明るさの状態"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "用途を選択してください。フラグとデータ・タイプからは判断できません。"
+
+msgid "Its data type does not fit what it is used for."
+msgstr "データ・タイプが用途に合いません。"
+
+msgid "Two uses have the same group address."
+msgstr "2つの用途のグループ・アドレスが同じです。"
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "コマンドを受信するグループ・オブジェクト（アクチュエーターなど）が選択されていません。"
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "調光用または明るさ用のグループ・オブジェクトが選択されていません。"

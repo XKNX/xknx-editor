@@ -6663,3 +6663,33 @@ msgstr[2] "{count} каналов"
 
 msgid "Changed: {changed}"
 msgstr "Изменено: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} диммирование"
+
+msgid "{name} Brightness"
+msgstr "{name} яркость"
+
+msgid "{name} Brightness Status"
+msgstr "{name} состояние яркости"
+
+msgid "Dimming"
+msgstr "Диммирование"
+
+msgid "Brightness State"
+msgstr "Состояние яркости"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Выберите назначение: по флагам и типу данных его не видно."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Тип данных объекта не подходит для его назначения."
+
+msgid "Two uses have the same group address."
+msgstr "У двух назначений один и тот же групповой адрес."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Не выбран групповой объект, принимающий команду, например объект актуатора."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Не выбран групповой объект для диммирования или яркости."

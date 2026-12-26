@@ -6579,3 +6579,33 @@ msgstr[1] "{count} kanal"
 
 msgid "Changed: {changed}"
 msgstr "Değiştirildi: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} dimmerleme"
+
+msgid "{name} Brightness"
+msgstr "{name} parlaklık"
+
+msgid "{name} Brightness Status"
+msgstr "{name} parlaklık durumu"
+
+msgid "Dimming"
+msgstr "Dimmerleme"
+
+msgid "Brightness State"
+msgstr "Parlaklık durumu"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Kullanım amacını seçin: bayrakları ve veri tipi bunu göstermiyor."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Nesnenin veri tipi kullanım amacına uymuyor."
+
+msgid "Two uses have the same group address."
+msgstr "İki kullanım aynı grup adresine sahip."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Komutu alan bir grup nesnesi seçilmedi, örneğin bir aktüatörünki."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Dimmerleme veya parlaklık için grup nesnesi seçilmedi."

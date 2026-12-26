@@ -6663,3 +6663,33 @@ msgstr[2] "{count} каналів"
 
 msgid "Changed: {changed}"
 msgstr "Змінено: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} димування"
+
+msgid "{name} Brightness"
+msgstr "{name} яскравість"
+
+msgid "{name} Brightness Status"
+msgstr "{name} стан яскравості"
+
+msgid "Dimming"
+msgstr "Димування"
+
+msgid "Brightness State"
+msgstr "Стан яскравості"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Виберіть призначення: з прапорців і типу даних його не видно."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Тип даних об'єкта не відповідає його призначенню."
+
+msgid "Two uses have the same group address."
+msgstr "Два призначення мають ту саму групову адресу."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Не вибрано групового об'єкта, який отримує команду, наприклад об'єкта актуатора."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Не вибрано групового об'єкта для димування чи яскравості."

@@ -6582,3 +6582,33 @@ msgstr[1] "{count} kanale"
 
 msgid "Changed: {changed}"
 msgstr "Ndryshuar: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} zbehja"
+
+msgid "{name} Brightness"
+msgstr "{name} ndriçimi"
+
+msgid "{name} Brightness Status"
+msgstr "{name} gjendja e ndriçimit"
+
+msgid "Dimming"
+msgstr "Zbehja"
+
+msgid "Brightness State"
+msgstr "Gjendja e ndriçimit"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Zgjidhni për çfarë përdoret: flamujt dhe lloji i tij i të dhënave nuk e tregojnë."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Lloji i tij i të dhënave nuk i përshtatet përdorimit."
+
+msgid "Two uses have the same group address."
+msgstr "Dy përdorime kanë të njëjtën adresë grupi."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Nuk është zgjedhur asnjë objekt grupi që merr komandën, p.sh. ai i një aktuatori."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Nuk është zgjedhur asnjë objekt grupi për zbehjen ose ndriçimin."
