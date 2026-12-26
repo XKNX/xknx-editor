@@ -352,6 +352,9 @@ directly gets in without signing in.
 | `--web-no-browser` | Do not open the browser at start (an autostart, a service) |
 | `--web-no-tray` | No tray icon |
 
+Whoever may use the browser UI has the rights of the user the editor runs as, also for files outside
+the `--web-files` folder.
+
 `--help` lists all options.
 
 ### Started by Another Program

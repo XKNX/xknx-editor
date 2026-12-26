@@ -51,7 +51,8 @@ Open `http://<host>:8080/` and sign in with the password.
 ### File ownership
 
 By default the editor runs as root, so the files it writes to `/projects` belong to root on the host.
-To run it as your own user instead, pass its IDs:
+Everyone who signs in has the rights of the user the editor runs as, for all files in the container
+and its volumes, so running it as your own user instead is the better choice. Pass its IDs:
 
 ```bash
 docker run -d --name xknx-editor   -p 8080:8080   -e XKNX_WEB_PASSWORD='choose-a-strong-password'   -e PUID="$(id -u)" -e PGID="$(id -g)"   -v xknx-editor-data:/data   -v /host/xknx:/projects   ghcr.io/xknx/xknx-editor-web:latest

@@ -69,7 +69,6 @@ from uvicorn.protocols.websockets.websockets_sansio_impl import (
 
 from editor_gui.download_copies import DownloadCopies
 from editor_gui.strings import S
-from editor_gui.web import ZOOMS
 from editor_gui.web.dialogs import DialogHost, DownloadNotice, FolderNotice, LinkNotice
 from editor_gui.web.files import Downloads, FileFolder, zip_folder
 from editor_gui.web.frames import (
@@ -80,6 +79,7 @@ from editor_gui.web.frames import (
     TextureMirror,
     message,
 )
+from editor_gui.zoom import STEPS as ZOOM_STEPS
 from xknxeditor.app.browser_files import BrowserFile
 from xknxeditor.app.integrations.home_assistant.host_link import PROTOCOL, HostLink
 
@@ -254,7 +254,7 @@ def _complete(event: dict[str, Any]) -> bool:
             _number(event.get("w"), _MAX_SIZE, 1.0)
             and _number(event.get("h"), _MAX_SIZE, 1.0)
             and _number(event.get("r", 1.0), _MAX_SCALE, _MIN_SCALE)
-            and _number(event.get("z", 1.0), ZOOMS[-1], ZOOMS[0])
+            and _number(event.get("z", 1.0), ZOOM_STEPS[-1], ZOOM_STEPS[0])
         )
     if kind in ("move", "wheel"):
         return _number(x, _MAX_POSITION) and _number(y, _MAX_POSITION)
