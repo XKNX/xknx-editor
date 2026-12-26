@@ -318,6 +318,15 @@ msgstr "V projektu ni zamenjano: prej dodana naprava je bila odstranjena ali pa 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "V projektu ni zamenjano: naprava je bila naložena varno in z njo bi se izbrisal tudi njen ključ KNX Secure. Novi rezultat ostane tukaj."
 
+msgid "Adding the devices to the project…"
+msgstr "Dodajanje naprav v projekt…"
+
+msgid "Creating the project…"
+msgstr "Ustvarjanje projekta…"
+
+msgid "Importing the snapshot…"
+msgstr "Uvažanje posnetka stanja…"
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s je odprti projekt in se ne zamenja. Izberite drugo ime."
 
