@@ -175,6 +175,7 @@ def build_runtime(
     )
     catalog = CatalogService(catalog_path, parse_cache_dir=product_cache_dir())
     project = ProjectService(catalog)
+    project.wake_ui = hooks.wake
     connection = ConnectionService(wake=hooks.wake)
     log = LogService()
     logger = Logger(log, "app")

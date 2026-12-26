@@ -534,7 +534,6 @@ class WiringMixin(Declared):
         self._last_input = 0.0
         self._project_service.ui_busy = self._ui_busy
         self._catalog_service.on_filled = self._load_filled_products
-        self._project_service.wake_ui = wake_frame
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         # Load before anything changes a connection setting, as earlier changes are not saved.

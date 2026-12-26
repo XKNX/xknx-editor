@@ -42,7 +42,8 @@ def standalone() -> Iterator[None]:
 
 def _plugin() -> HomeAssistantPlugin:
     api = SimpleNamespace(
-        log=None, project=SimpleNamespace(subscribe=lambda *_args: None)
+        log=None,
+        project=SimpleNamespace(subscribe=lambda *_args: None, wake_ui=lambda: None),
     )
     return HomeAssistantPlugin(cast("Any", api))
 

@@ -103,7 +103,7 @@ def build_home_assistant(
     enabled: bool = False,
 ) -> HomeAssistantService:
     """Share Home Assistant's connection and telegrams with the Group Monitor."""
-    service = HomeAssistantService(api.project, host_link)
+    service = HomeAssistantService(api.project, host_link, wake=api.project.wake_ui)
     api.project.subscribe("closing", service.cancel_build)
     service.set_logger(Logger(api.log, "home_assistant"))
     api.project.home_assistant_uses = service.uses
