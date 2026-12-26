@@ -30,6 +30,10 @@ class TimelineStrings:
         return _("No numeric values captured yet for the selected addresses.")
 
     @property
+    def TIMELINE_NOT_IN_WINDOW(self) -> str:
+        return _("The selected addresses have no values in this time window.")
+
+    @property
     def TIMELINE_WINDOW(self) -> str:
         return _("Window")
 

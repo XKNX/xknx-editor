@@ -20,6 +20,9 @@ msgstr ""
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Noch keine numerischen Werte für die gewählten Adressen erfasst."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Die gewählten Adressen haben in diesem Zeitfenster keine Werte."
+
 msgid "Window"
 msgstr "Fenster"
 

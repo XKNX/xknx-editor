@@ -46,6 +46,7 @@ from editor_gui.plugins.monitor.frames import (
     individual_address_text,
 )
 from editor_gui.plugins.monitor.records import (
+    LogPart,
     Mode,
     MonitorRecord,
     RecordKind,
@@ -124,6 +125,8 @@ class Channel:
         # The session has an entry that its connection was lost, and none since that it is back.
         self.lost = False
         self.connection_name = ""
+        # The start entry of the last session.
+        self.start_entry: MonitorRecord | None = None
         # The session records another program's telegrams (see MonitorService.on_foreign_cemi).
         self.foreign = False
         # Which telegrams its table shows; the log has all of them.
@@ -387,12 +390,13 @@ class MonitorService:
                     self._append_link_event(channel, RecordKind.CONNECTION_ESTABLISHED)
 
     def _append_link_event(self, channel: Channel, kind: RecordKind) -> None:
-        channel.log.append(
-            MonitorRecord(
-                kind=kind,
-                ticks=self._clock(),
-                connection_name=channel.connection_name,
-            )
+        channel.log.append(self._link_event(channel, kind))
+
+    def _link_event(self, channel: Channel, kind: RecordKind) -> MonitorRecord:
+        return MonitorRecord(
+            kind=kind,
+            ticks=self._clock(),
+            connection_name=channel.connection_name,
         )
 
     def on_busmonitor_state(self, state: BusmonitorState) -> None:
@@ -427,18 +431,17 @@ class MonitorService:
             channel.session = True
             channel.foreign = foreign
             channel.lost = False
-            channel.log.append(
-                MonitorRecord(
-                    kind=RecordKind.START,
-                    ticks=self._clock(),
-                    connection_name=link.name if link is not None else "",
-                    mode=mode,
-                    host=self.host,
-                    connection_options=link.options if link is not None else "",
-                    connector_type=link.connector if link is not None else "",
-                    medium_type=link.medium if link is not None else "",
-                )
+            channel.start_entry = MonitorRecord(
+                kind=RecordKind.START,
+                ticks=self._clock(),
+                connection_name=link.name if link is not None else "",
+                mode=mode,
+                host=self.host,
+                connection_options=link.options if link is not None else "",
+                connector_type=link.connector if link is not None else "",
+                medium_type=link.medium if link is not None else "",
             )
+            channel.log.append(channel.start_entry)
             if self._link_lost:
                 self._record_loss(channel)
 
@@ -507,13 +510,20 @@ class MonitorService:
             channel.session = False
             channel.log.replace(records)
 
-    def restore_persisted(
-        self, kind: MonitorKind, records: Iterable[MonitorRecord]
-    ) -> None:
-        """Seed a monitor's log with persisted records, leaving recording as it is (unlike
-        :meth:`load`, which stops it). Used to reload a project's saved telegrams at open."""
+    def going_on(self, kind: MonitorKind) -> list[MonitorRecord]:
+        """The entries with which a running recording goes on after saved ones that replace its
+        log: that it starts now, and that its connection is lost when it is. None while nothing
+        records. Without them the time between the two recordings would not show."""
+        channel = self.channels[kind]
         with self._lock:
-            self.channels[kind].log.replace(records)
+            if not channel.session or channel.start_entry is None:
+                return []
+            entries = [
+                replace(channel.start_entry, ticks=self._clock(), cells_key=None)
+            ]
+            if channel.lost:
+                entries.append(self._link_event(channel, RecordKind.CONNECTION_LOST))
+            return entries
 
     # --- latest values and the legacy telegram list -----------------------
 
@@ -565,10 +575,15 @@ class MonitorService:
         entries.sort(key=lambda entry: entry[1].ticks)
         return entries
 
-    def group_log_state(self) -> tuple[int, int]:
-        """Differs whenever the Group Monitor's log changed (a new record, cleared, trimmed or
-        loaded), so a caller can keep what it derives from :meth:`telegrams`."""
-        return self.channels[MonitorKind.GROUP].log.state
+    def read_group_log(self, last: MonitorRecord | None) -> LogPart:
+        """The entries of the Group Monitor after ``last`` (see :meth:`TelegramLog.read_on`), so
+        a caller can add new ones to what it derived from the others."""
+        return self.channels[MonitorKind.GROUP].log.read_on(last)
+
+    def is_group_recording(self) -> bool:
+        """Whether the Group Monitor records now: it is started, and connected."""
+        channel = self.channels[MonitorKind.GROUP]
+        return channel.session and not channel.lost
 
     def clear_address_filters(self) -> None:
         """Show the telegrams of every address again in all monitors."""

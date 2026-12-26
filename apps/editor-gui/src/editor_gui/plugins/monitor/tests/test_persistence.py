@@ -523,3 +523,16 @@ def test_a_failed_autosave_is_tried_again(tmp_path, monkeypatch) -> None:
     _autosave(recording)
     _written(recording)
     assert len(persistence.load(file)) == 6
+
+
+def test_a_running_recording_goes_on_after_the_loaded_telegrams(tmp_path: Path) -> None:
+    path = tmp_path / "group.xml"
+    LogSaver(_log(3)).save(path, 0)
+    log = _log(2)
+    start = MonitorRecord(kind=RecordKind.START, ticks=5)
+    saver = LogSaver(log)
+    saver.restore(path, 0, going_on=lambda: [start])
+    assert [record.number for record in log.snapshot()] == [1, 2, 3, 4]
+    assert log.last() is start
+    # The start entry alone is no reason to write the file.
+    assert not saver.changed(0)

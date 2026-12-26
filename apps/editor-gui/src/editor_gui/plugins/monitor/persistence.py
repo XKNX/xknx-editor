@@ -159,17 +159,22 @@ class LogSaver:
             return target == self._saved or self._write(records, target)
 
     def restore(
-        self, path: Path, max_file_mb: int, previous: Path | None = None
+        self,
+        path: Path,
+        max_file_mb: int,
+        previous: Path | None = None,
+        going_on: Callable[[], list[MonitorRecord]] = list,
     ) -> None:
-        """Replace the log with the records in ``path``. Telegrams recorded since the last write
-        still go to ``previous``, the file the log belonged to until now."""
+        """Replace the log with the records in ``path``, followed by those of ``going_on`` (see
+        :meth:`MonitorService.going_on`). Telegrams recorded since the last write still go to
+        ``previous``, the file the log belonged to until now."""
         with self._lock:
             self._finish()
             try:
                 records = self._read(path)
             except OSError:  # not even renamed: the next write tries that again
                 records = []
-            old = self._log.replace(records)
+            old = self._log.replace([*records, *going_on()])
             self._saved = (path, old.state, max_file_mb)
             if previous is not None and old.unsaved:
                 self._store(old.records, previous, max_file_mb)
@@ -245,8 +250,16 @@ class ProjectLog:
     """Load and save the Group Monitor recording for the current project."""
 
     def __init__(
-        self, api: PluginAPI, log: TelegramLog, logger: Logger, settings: dict[str, Any]
+        self,
+        api: PluginAPI,
+        log: TelegramLog,
+        logger: Logger,
+        settings: dict[str, Any],
+        going_on: Callable[[], list[MonitorRecord]] = list,
     ) -> None:
+        """``going_on``: the entries of a recording that runs while a project's telegrams are
+        loaded (see :meth:`MonitorService.going_on`)."""
+        self._going_on = going_on
         self._api = api
         self._log = log
         self._persist = settings.get("persist") is True
@@ -379,7 +392,9 @@ class ProjectLog:
                 else None
             )
             self._owner_guid, self._owner_name = guid, name
-            self._saver.restore(group_file(guid, name), self._max_file_mb, previous)
+            self._saver.restore(
+                group_file(guid, name), self._max_file_mb, previous, self._going_on
+            )
             self._last_autosave = time.monotonic()
             return
         self._owner_name = name  # keep the file name current across a rename

@@ -4,7 +4,7 @@ from collections.abc import Callable
 from typing import Any
 
 from editor_gui.plugins.base import PanelDefinition, PluginAPI
-from editor_gui.plugins.monitor.service import TelegramRecord
+from editor_gui.plugins.monitor.records import LogPart, MonitorRecord
 from editor_gui.plugins.timeline.strings import S
 from editor_gui.plugins.timeline.ui import GaInfo, TimelinePanel
 
@@ -15,16 +15,16 @@ class TimelinePlugin:
     def __init__(
         self,
         api: PluginAPI,
-        get_telegrams: Callable[[], list[TelegramRecord]],
-        get_log_state: Callable[[], object],
+        read_log: Callable[[MonitorRecord | None], LogPart],
+        is_recording: Callable[[], bool],
     ) -> None:
         self._api = api
         # The project's group addresses last read, and what _ga_info made of them.
         self._gas: list[Any] = []
         self._info: list[GaInfo] = []
         self._panel = TimelinePanel(
-            get_telegrams=get_telegrams,
-            get_log_state=get_log_state,
+            read_log=read_log,
+            is_recording=is_recording,
             get_ga_info=self._ga_info,
             is_open=lambda: api.project.is_open,
         )

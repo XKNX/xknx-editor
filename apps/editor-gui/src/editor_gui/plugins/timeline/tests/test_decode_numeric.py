@@ -5,13 +5,13 @@ from __future__ import annotations
 import pytest
 from xknx.dpt import DPTArray, DPTBinary
 
-from editor_gui.plugins.timeline.ui import _decode_numeric
+from editor_gui.plugins.timeline.curves import decode_numeric
 
 
 @pytest.mark.parametrize("dpt", ["DPST-1-1", "DPST-1-8", "DPST-1-100", "DPT-1"])
 @pytest.mark.parametrize("bit", [0, 1])
 def test_a_one_bit_value_is_drawn_as_0_or_1(dpt: str, bit: int) -> None:
-    assert _decode_numeric(DPTBinary(bit), dpt) == float(bit)
+    assert decode_numeric(DPTBinary(bit), dpt) == float(bit)
 
 
 @pytest.mark.parametrize(
@@ -25,7 +25,7 @@ def test_a_one_bit_value_is_drawn_as_0_or_1(dpt: str, bit: int) -> None:
 def test_a_number_is_drawn_as_its_value(
     dpt: str, payload: DPTArray, expected: float
 ) -> None:
-    assert _decode_numeric(payload, dpt) == expected
+    assert decode_numeric(payload, dpt) == expected
 
 
 @pytest.mark.parametrize(
@@ -39,7 +39,7 @@ def test_a_number_is_drawn_as_its_value(
 def test_a_value_that_is_no_quantity_is_left_out(
     dpt: str, payload: DPTArray | DPTBinary
 ) -> None:
-    assert _decode_numeric(payload, dpt) is None
+    assert decode_numeric(payload, dpt) is None
 
 
 @pytest.mark.parametrize(
@@ -53,4 +53,4 @@ def test_a_value_that_is_no_quantity_is_left_out(
 def test_a_telegram_without_a_decodable_value_is_left_out(
     dpt: str | None, payload: DPTArray | DPTBinary | None
 ) -> None:
-    assert _decode_numeric(payload, dpt) is None
+    assert decode_numeric(payload, dpt) is None

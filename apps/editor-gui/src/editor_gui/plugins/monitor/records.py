@@ -163,6 +163,16 @@ class Replaced(NamedTuple):
     state: LogState
 
 
+class LogPart(NamedTuple):
+    """What :meth:`TelegramLog.read_on` read of a log."""
+
+    records: list[MonitorRecord]
+    # The records follow the last one read; else they are the whole log, to be read anew.
+    continued: bool
+    # The number of the oldest record the log still has (of its next one while it is empty).
+    first: int
+
+
 class TelegramLog:
     """The records of one monitor, appended from bus threads and read by the UI."""
 
@@ -272,3 +282,16 @@ class TelegramLog:
             if generation != self._generation:
                 return None
             return self._records[seen:]
+
+    def read_on(self, last: MonitorRecord | None) -> LogPart:
+        """The records after ``last``, the last one read before, also when older ones were
+        trimmed meanwhile; all of them for None and when ``last`` is not in the log any more
+        (cleared, replaced, or trimmed itself)."""
+        with self._lock:
+            records = self._records
+            first = records[0].number if records else self._next_number
+            if last is not None:
+                index = last.number - first
+                if 0 <= index < len(records) and records[index] is last:
+                    return LogPart(records[index + 1 :], True, first)
+            return LogPart(list(records), False, first)

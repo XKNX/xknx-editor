@@ -71,7 +71,11 @@ def build_monitor(api: PluginAPI) -> tuple[MonitorService, ProjectLog]:
                 service.set_max_records(kind, value)
     service.on_max_records_changed = _save_max_records
     project_log = ProjectLog(
-        api, service.channel(MonitorKind.GROUP).log, logger, settings
+        api,
+        service.channel(MonitorKind.GROUP).log,
+        logger,
+        settings,
+        going_on=lambda: service.going_on(MonitorKind.GROUP),
     )
     api.project.subscribe("closing", service.clear_address_filters)
     connection.add_raw_cemi_listener(service.on_raw_cemi)

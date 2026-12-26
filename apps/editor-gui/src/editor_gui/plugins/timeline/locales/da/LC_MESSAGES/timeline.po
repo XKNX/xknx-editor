@@ -22,6 +22,9 @@ msgstr "Sæt flueben ved gruppeadresser til venstre for at vise deres værdier o
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Der er endnu ikke registreret numeriske værdier for de valgte adresser."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "De valgte adresser har ingen værdier i dette tidsvindue."
+
 msgid "Window"
 msgstr "Tidsvindue"
 
