@@ -386,7 +386,7 @@ class Paster:
     # -- naming ---------------------------------------------------------------------------------
 
     def label(self, kind: PasteKind, ids: Sequence[int], target: PasteTarget) -> str:
-        """How the history names the paste of ``ids`` to ``target``."""
+        """How the history names a paste of the elements (or copies) ``ids`` to ``target``."""
         where = self.target_name(target)
         if len(ids) == 1:
             name = self.name(self.row(_MODELS[kind], ids[0]))

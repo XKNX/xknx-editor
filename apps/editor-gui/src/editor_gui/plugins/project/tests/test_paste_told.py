@@ -226,6 +226,39 @@ def test_only_a_device_without_product_data(proj: ProjectService) -> None:
         assert [entry.id for entry in proj.history()] == history
 
 
+@pytest.mark.parametrize("onto", ["room", "line"])
+def test_the_history_names_the_copies_made(proj: ProjectService, onto: str) -> None:
+    _sensors(proj, range(1, 4))
+    nodes = [_node(proj, f"1.1.{number}") for number in (1, 2, 3)]
+    _without_product_data(proj, nodes[1])
+    room = _room(proj)
+    proj.set_space_default_line(room, _line(proj))
+    segment = segment_of(proj, 1, 1)
+    target = {
+        "room": PasteTarget("space", room),
+        "line": PasteTarget("segment", segment),
+    }[onto]
+    where = proj.paste_target_name(target)
+    told = [f"Not copied: {_NO_PRODUCT_DATA} (1.1.2 sensor)"]
+    before = {d.node_id for d in proj.devices}
+
+    assert _paste(proj, "device", nodes, target) == told
+    copies = _copies(proj, before)
+    assert len(copies) == 2
+    assert {proj.device_segments()[node] for node in copies} == {segment}
+    assert proj.history()[0].display_text == f"Copied 2 devices to '{where}'."
+
+    # One of two is made: it is named, not counted.
+    assert _paste(proj, "device", nodes[:2], target) == told
+    assert proj.history()[0].display_text == f"Copied 'sensor' to '{where}'."
+
+    # Every copy counts; copies of one device alone have its name.
+    assert _paste(proj, "device", [nodes[0], nodes[2]], target, 2) == []
+    assert proj.history()[0].display_text == f"Copied 4 devices to '{where}'."
+    assert _paste(proj, "device", nodes[:1], target, 3) == []
+    assert proj.history()[0].display_text == f"Copied 'sensor' to '{where}'."
+
+
 def test_reasons_are_told_together(proj: ProjectService) -> None:
     building = _building(proj)
     room = _room(proj, building)

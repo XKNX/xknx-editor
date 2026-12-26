@@ -364,9 +364,9 @@ class UndoPasteMixin(Declared):
         on_lost: OnLost | None = None,
     ) -> list[int]:
         """Paste Special: ``options.count`` copies of the elements ``ids`` of ``kind`` in
-        ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
-        A group typed for new group addresses that does not exist yet is made first, an undo
-        step of its own. ``on_lost`` is told what copied devices do not get (see
+        ``target`` (see :mod:`.paste`), one undo step named after the copies made; the ids of
+        the copies. A group typed for new group addresses that does not exist yet is made first,
+        an undo step of its own. ``on_lost`` is told what copied devices do not get (see
         :meth:`copy_plugin_data`), and per copy of a device that is not made or has no line or no
         individual address (see :data:`.paste.Shortfall`).
         Raises ``PasteError`` when the paste cannot be made and
@@ -376,13 +376,22 @@ class UndoPasteMixin(Declared):
         if paster is None or not ids:
             return []
 
+        made: list[int] = []
+
+        def label() -> str:
+            # One element keeps its name, however many copies of it are made.
+            named = made if made and len(ids) > 1 else ids
+            return paster.label(kind, named, target)
+
         def paste() -> list[int]:
+            nonlocal made
             with self.whole_copy():
                 if options.group_addresses is GroupAddressCopy.CREATE_NEW:
                     with self.one_undo_step():
                         paster.target_range(options, create=True)
-                with self.one_undo_step(paster.label(kind, ids, target)):
-                    return paster.paste(kind, ids, target, options)
+                with self.one_undo_step(label):
+                    made = paster.paste(kind, ids, target, options)
+            return made
 
         created = self._checked_steps(paste, [])
         self._log.info("pasted", kind=kind, sources=len(ids), copies=len(created))
