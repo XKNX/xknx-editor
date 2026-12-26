@@ -476,18 +476,21 @@ def test_the_channels_show_the_unit_after_a_value(
     window: ParameterWindow, lamps: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     units: dict[str, list[tuple[float, float]]] = {}
+    cut_off: list[str] = []
     draw_text = parameter_widgets.text_layout.draw_text
 
     def noting(text: str) -> None:
         start = imgui.get_cursor_screen_pos()
         room = imgui.get_content_region_avail().x
         width = parameter_widgets.text_layout.text_width(text)
-        assert width <= room + 1, text  # not cut off at the end of the column
+        if width > room + 1:  # the end of the column
+            cut_off.append(text)
         units.setdefault(text, []).append((start.x, start.y))
         draw_text(text)
 
     monkeypatch.setattr(parameter_widgets.text_layout, "draw_text", noting)
     window.frames()
+    assert cut_off == []
     assert {text: len(places) for text, places in units.items()} == {
         "%": 3,
         "days": 3,
