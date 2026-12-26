@@ -2,9 +2,9 @@
 
 Bus work (scan, identify, read-back) runs on the connection's asyncio loop via
 ``api.connection.run_async``; the resulting :class:`RecoverEntry` list is polled on
-the UI thread. Writing recovered devices into a project happens on the UI thread
-through :class:`ProjectService` (which is not thread-safe). All bus access is
-read-only.
+the UI thread. What the window's buttons add is written into the project on a worker thread
+that holds it (see :meth:`RecoverService._run_shortly`), everything else on the UI thread:
+:class:`ProjectService` is not thread-safe. All bus access is read-only.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
+from sqlalchemy.exc import SQLAlchemyError
 from xknx.exceptions import CouldNotParseAddress
 
 from editor_gui.plugins.connection.service import SHOWN_IN_OPERATIONS, refusals_shown
@@ -365,6 +366,8 @@ class RecoverService:
         self.apply_error = ""
         # How many devices the last add-to-project action tried and could not add.
         self.apply_failed = 0
+        # Whether an add or a snapshot import runs on a worker thread, or is about to.
+        self.working = False
         # Cooperative cancel flag for a running scan/recover/verify.
         self._cancel = False
         # Add recovered devices to the open project as soon as they are read. Off at first: a
@@ -401,8 +404,14 @@ class RecoverService:
 
     @property
     def busy(self) -> bool:
+        """Whether something runs that a new scan, or another action, has to wait for."""
         # A bus operation OR the online-catalog fetch: both must block a new scan,
         # otherwise a fetch could re-identify a list a new scan has replaced.
+        return self.working or self.can_stop
+
+    @property
+    def can_stop(self) -> bool:
+        """Whether something runs that :meth:`stop` ends."""
         return (
             self._pending is not None
             or self._fetch_thread is not None
@@ -1605,7 +1614,7 @@ class RecoverService:
             self.fetch_status = ""
             self._fetch_thread = None
 
-    # --- assemble into a project (UI thread) ------------------------------
+    # --- assemble into a project ------------------------------------------
 
     def _auto_apply(self) -> None:
         """Add newly-recovered devices to the open project (live), if enabled. One that is not
@@ -1726,6 +1735,65 @@ class RecoverService:
         )
         return added
 
+    # --- the window's actions, on a worker thread --------------------------
+
+    def start_add_to_open_project(self) -> None:
+        """:meth:`apply_to_open_project` on a worker thread; nothing when another project is open
+        by the time it begins."""
+        from editor_gui.plugins.recover.strings import S
+
+        project = self._api.project
+        session = project.download_generation
+
+        def add() -> None:
+            if project.download_generation == session:
+                self.apply_to_open_project()
+
+        self._run_shortly(S.ADDING_DEVICES, add)
+
+    def start_new_project(self, path: Path, *, replace: bool = False) -> None:
+        """:meth:`create_project_and_apply` on a worker thread; the window shows why it failed."""
+        from editor_gui.plugins.recover.strings import S
+
+        def create() -> None:
+            try:
+                self.create_project_and_apply(path, replace=replace)
+            except (OSError, SQLAlchemyError) as exc:
+                self.apply_status = ""
+                self.apply_error = S.NEW_FAILED % {"error": exc}
+
+        self._run_shortly(S.CREATING_PROJECT, create)
+
+    def start_import_snapshot(self, text: str, name: str) -> None:
+        """:meth:`import_snapshot` on a worker thread."""
+        from editor_gui.plugins.recover.strings import S
+
+        self._run_shortly(
+            S.IMPORTING_SNAPSHOT, lambda: self.import_snapshot(text, name)
+        )
+
+    def _run_shortly(self, text: str, work: Callable[[], object]) -> None:
+        """Run ``work`` on a worker thread that holds the project, and read there what the views
+        show; ``text`` tells the user what it does (directly without an app). Nothing while one
+        runs already."""
+        if self.working:
+            return
+        if self._api.run_short is None:
+            work()
+            return
+
+        def run() -> None:
+            project = self._api.project
+            try:
+                with project.io_lock:
+                    work()
+                    project.prepare_views()
+            finally:
+                self.working = False
+
+        self.working = True
+        self._api.run_short(text, run)
+
     def _add_recovered(
         self, entry: RecoverEntry, *, replace: int | None = None
     ) -> bool:
@@ -1766,8 +1834,8 @@ class RecoverService:
         # line's medium), so the project stays as it was.
         start = project.cursor
         added = False
-        # This runs on the UI thread (live auto-apply in poll); any failure must be
-        # contained, never propagate into the render loop.
+        # The live auto-apply in poll runs on the UI thread; any failure must be contained,
+        # never propagate into the render loop.
         try:
             # The device with its settings, flags, group addresses and links: one undo step.
             with project.one_undo_step():

@@ -270,6 +270,15 @@ msgstr "未在项目中替换：之前添加的设备已被删除，或其地址
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "未在项目中替换：该设备已安全下载，替换会同时删除其 KNX Secure 密钥。新结果保留在此处。"
 
+msgid "Adding the devices to the project…"
+msgstr "正在将设备添加到项目…"
+
+msgid "Creating the project…"
+msgstr "正在创建项目…"
+
+msgid "Importing the snapshot…"
+msgstr "正在导入快照…"
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s 是已打开的项目，不会被替换。请选择其他名称。"
 

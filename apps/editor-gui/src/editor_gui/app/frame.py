@@ -609,10 +609,10 @@ class FrameMixin(Declared):
 
     def _render_welcome(self) -> None:
         """A centered welcome card shown while no project is open: New / Open / Recent."""
-        if self._project_service.is_open or self._progress_running:
+        if self._project_service.is_open:
             self._welcome_dismissed = False  # show again next time there's no project
             return
-        if self._welcome_dismissed:
+        if self._welcome_dismissed or self._progress_running:
             return
         viewport = imgui.get_main_viewport()
         imgui.set_next_window_pos(

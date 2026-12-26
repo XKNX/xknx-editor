@@ -284,6 +284,15 @@ msgstr "Ikke erstattet i projektet: Enheden, der blev tilføjet før, er fjernet
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Ikke erstattet i projektet: Enheden er downloadet sikkert, og dens KNX Secure-nøgle ville blive slettet sammen med den. Det nye resultat beholdes her."
 
+msgid "Adding the devices to the project…"
+msgstr "Tilføjer enhederne til projektet…"
+
+msgid "Creating the project…"
+msgstr "Opretter projektet…"
+
+msgid "Importing the snapshot…"
+msgstr "Importerer øjebliksbilledet…"
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s er det åbne projekt og erstattes ikke. Vælg et andet navn."
 
