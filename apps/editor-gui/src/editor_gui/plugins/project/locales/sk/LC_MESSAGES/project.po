@@ -3632,6 +3632,12 @@ msgstr[0] "{count} adresa sa zmení"
 msgstr[1] "{count} adresy sa zmenia"
 msgstr[2] "{count} adries sa zmení"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "{count} z nich skrýva filter"
+msgstr[1] "{count} z nich skrýva filter"
+msgstr[2] "{count} z nich skrýva filter"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "Posunutá {count} adresa"

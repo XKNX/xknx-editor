@@ -3594,6 +3594,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adres wordt gewijzigd"
 msgstr[1] "{count} adressen worden gewijzigd"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "{count} daarvan is verborgen door het filter"
+msgstr[1] "{count} daarvan zijn verborgen door het filter"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} adres verschoven"

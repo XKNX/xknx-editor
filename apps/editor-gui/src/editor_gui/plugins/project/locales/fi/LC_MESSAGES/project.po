@@ -3565,6 +3565,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} osoite muuttuu"
 msgstr[1] "{count} osoitetta muuttuu"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Suodatin piilottaa niistä {count}"
+msgstr[1] "Suodatin piilottaa niistä {count}"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "Siirrettiin {count} osoite"

@@ -3591,6 +3591,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} vistfang breytist"
 msgstr[1] "{count} vistföng breytast"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Sían felur {count} þeirra"
+msgstr[1] "Sían felur {count} þeirra"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} vistfangi hliðrað"

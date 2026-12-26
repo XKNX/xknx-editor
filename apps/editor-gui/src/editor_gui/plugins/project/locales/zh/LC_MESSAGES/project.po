@@ -3522,6 +3522,10 @@ msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "将更改 {count} 个地址"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "其中 {count} 个被筛选条件隐藏"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "已移动 {count} 个地址"

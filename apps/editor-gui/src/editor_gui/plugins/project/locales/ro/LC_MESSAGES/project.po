@@ -3632,6 +3632,12 @@ msgstr[0] "{count} adresă se va modifica"
 msgstr[1] "{count} adrese se vor modifica"
 msgstr[2] "{count} de adrese se vor modifica"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Filtrul ascunde {count} dintre ele"
+msgstr[1] "Filtrul ascunde {count} dintre ele"
+msgstr[2] "Filtrul ascunde {count} dintre ele"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} adresă deplasată"
