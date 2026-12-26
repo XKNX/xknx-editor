@@ -54,6 +54,9 @@ from starlette.responses import (
 from starlette.routing import Route, WebSocketRoute
 from starlette.types import Message
 from starlette.websockets import WebSocket, WebSocketDisconnect
+from uvicorn.protocols.websockets.websockets_sansio_impl import (
+    WebSocketsSansIOProtocol,
+)
 
 from editor_gui.browser_files import BrowserFile
 from editor_gui.strings import S
@@ -92,6 +95,8 @@ _RETURN_SECONDS = 5.0
 _STALE_SECONDS = 4.0
 # A page asks every second: after this silence it is not reached, and nothing stays pressed.
 _SILENT_SECONDS = 5.0
+# How often a connection is asked for a sign of life, and how long it has to answer.
+_PING_SECONDS = 20.0
 # How often the server's thread shows that it runs, and what counts at most between two such signs.
 _BEAT_SECONDS = 0.5
 _MAX_BEAT_SECONDS = 1.0
@@ -130,6 +135,16 @@ class _Client:
     silent: bool = False
 
 
+class _WebSocketProtocol(WebSocketsSansIOProtocol):
+    """The connection of a browser, which also ends when nobody answers while data is waiting."""
+
+    def keepalive_timeout(self) -> None:
+        # uvicorn closes the connection only once everything waiting is sent, which never happens
+        # when the network is gone. There is nobody left to say goodbye to either.
+        self.stop_keepalive()
+        self.transport.abort()
+
+
 class _Clock:
     """The seconds the server's thread was able to run.
 
@@ -146,6 +161,13 @@ class _Clock:
         self._seconds += min(now - self._last, _MAX_BEAT_SECONDS)
         self._last = now
         return self._seconds
+
+
+def _log_error(task: asyncio.Task[None]) -> None:
+    """Log what ended a task of a connection, unless its browser is just gone."""
+    error = None if task.cancelled() else task.exception()
+    if error is not None and not isinstance(error, WebSocketDisconnect):
+        logger.error("web connection ended by an error", exc_info=error)
 
 
 def event_message(event: dict[str, Any]) -> bytes:
@@ -738,23 +760,23 @@ class WebHub:
         self._clients.append(client)
         self._on_connect(client)
         self.wake.set()  # a new browser needs a frame now
-        sender = asyncio.create_task(self._send(client))
-        watcher = asyncio.create_task(self._watch_silence(client))
+        tasks = [
+            asyncio.create_task(self._listen(client)),
+            asyncio.create_task(self._send(client)),
+            asyncio.create_task(self._watch_silence(client)),
+        ]
+        for task in tasks:
+            task.add_done_callback(_log_error)
         try:
-            while True:
-                text = await socket.receive_text()
-                client.heard = self._clock.now()
-                client.silent = False
-                self._receive(client, text)
-        except WebSocketDisconnect:
-            pass
+            # A browser that cannot be sent to any more is gone as well.
+            await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         finally:
+            # First of all, so that nothing that goes wrong below keeps control with it.
             self._clients.remove(client)
-            for task in (watcher, sender):
-                task.cancel()
-                with contextlib.suppress(asyncio.CancelledError):
-                    await task
             self._on_disconnect(client)
+            for task in tasks:
+                task.cancel()
+            await asyncio.wait(tasks)
 
     async def _host_socket(self, socket: WebSocket) -> None:
         """The integration that started the editor (see :mod:`editor_gui.web.host_link`). It signs
@@ -783,6 +805,17 @@ class WebHub:
                 "xknxproject_versions": list(SUPPORTED_VERSIONS),
             },
         )
+
+    async def _listen(self, client: _Client) -> None:
+        """Take what the page sends until it is gone."""
+        while True:
+            # Not "receive_text": it refuses what came before the end once sending has failed.
+            received = await client.socket.receive()
+            if received["type"] == "websocket.disconnect":
+                return
+            client.heard = self._clock.now()
+            client.silent = False
+            self._receive(client, received.get("text") or "")
 
     async def _send(self, client: _Client) -> None:
         while True:
@@ -887,7 +920,9 @@ class WebHub:
         config = uvicorn.Config(
             self.app(),
             log_level="warning",
-            ws="websockets-sansio",
+            ws=_WebSocketProtocol,
+            ws_ping_interval=_PING_SECONDS,
+            ws_ping_timeout=_PING_SECONDS,
             # The client stays the transport peer: the proxy check needs it, and an
             # X-Forwarded-For a proxy passes on names the browser instead.
             proxy_headers=False,
