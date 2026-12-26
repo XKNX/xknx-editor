@@ -1090,17 +1090,24 @@ class DeviceViewsMixin(Declared):
         theirs: "tuple[ProjectRead, DeviceSnap]",
         resolve_app: "Callable[[str | None, str | None], Application | None]",
         names: Mapping[str, str],
-    ) -> "list[DetailRow]":
+    ) -> "list[DetailRow] | None":
         """The parameters and group objects in which a device differs between two projects,
         each given as (project, device), as Compare Devices shows them; none when either device
-        cannot be built from its application. ``names`` is what a group address of the other
+        cannot be built from its application, and None when what is stored for them differs only
+        in how a decimal number is written. ``names`` is what a group address of the other
         project is called in the open one where that differs: a link with it is the same."""
+        from editor_gui.plugins.project.application_update import is_decimal_ref
         from editor_gui.plugins.project.device_diff import (
             DeviceSnapshot,
             diff_devices,
             snapshot_device,
         )
         from editor_gui.plugins.project.project_diff import DetailRow
+
+        settings, other_settings = mine[1].settings, theirs[1].settings
+        # The parameters stored with another value, then those of them that are decimal numbers
+        # in both applications.
+        decimals = settings.differing_parameters(other_settings)
 
         def snapshot(
             read: "ProjectRead", snap: "DeviceSnap", names: Mapping[str, str]
@@ -1127,6 +1134,10 @@ class DeviceViewsMixin(Declared):
             )
             try:
                 shown = snapshot_device(device, read.links_of, read.address)
+                if decimals and (ui := device.dynamic_ui) is not None:
+                    decimals[:] = [
+                        ref for ref in decimals if is_decimal_ref(ref, ui.indexer)
+                    ]
                 if not names:
                     return shown, shown
                 return shown, snapshot_device(device, read.links_of, address)
@@ -1138,8 +1149,8 @@ class DeviceViewsMixin(Declared):
         if a is None or b is None:
             return []
         shown, compared = diff_devices(a[0], b[0]), diff_devices(a[0], b[1])
-        return [
-            DetailRow(section, r.label, same.kind, r.a, r.b)
+        rows = [
+            DetailRow(section, r.label, same.kind, r.a, r.b, r.stored)
             for section, shown_rows, compared_rows in (
                 ("parameter", shown.parameters, compared.parameters),
                 ("group_object", shown.com_objects, compared.com_objects),
@@ -1147,6 +1158,9 @@ class DeviceViewsMixin(Declared):
             for r, same in zip(shown_rows, compared_rows, strict=True)
             if same.kind != "same"
         ]
+        if not rows and not settings.differs_as_numbers(other_settings, decimals):
+            return None
+        return rows
 
     def _committed_device(self, row: Any) -> Device | None:
         """A private device evaluated from ``row``'s stored values, for a reader that must not

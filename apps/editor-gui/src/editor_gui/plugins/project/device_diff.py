@@ -10,7 +10,7 @@ added/removed.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from editor_gui.device import (
@@ -22,6 +22,8 @@ from editor_gui.device import (
     priority_text,
 )
 from editor_gui.device_info import application_version_text
+from editor_gui.float_format import same_number
+from editor_gui.parameter_search import is_decimal, value_display
 
 if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.ui import UiParameter
@@ -35,7 +37,13 @@ AddressResolver = Callable[[int], str]
 @dataclass(frozen=True)
 class ParamCell:
     label: str
-    value: str
+    value: str  # as stored
+    text: str | None = None  # as the parameter page shows it, None: like ``value``
+    decimal: bool = False  # whether the value is a decimal number
+
+    @property
+    def shown(self) -> str:
+        return self.value if self.text is None else self.text
 
 
 @dataclass(frozen=True)
@@ -63,6 +71,8 @@ class DiffRow:
     kind: str  # "added" | "removed" | "changed" | "same"
     a: str  # value on device A ("" when absent)
     b: str  # value on device B ("" when absent)
+    # The values of a parameter as they are stored, where ``a`` and ``b`` are what is shown.
+    stored: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -84,9 +94,7 @@ def diff_devices(a: DeviceSnapshot, b: DeviceSnapshot) -> DeviceDiffResult:
     """Report how device ``b`` differs from device ``a`` across header, parameters and com-objects."""
     return DeviceDiffResult(
         header=_rows(a.header, b.header, lambda key, _v: key, lambda v: v),
-        parameters=_rows(
-            a.parameters, b.parameters, lambda _k, v: v.label, lambda v: v.value
-        ),
+        parameters=_parameter_rows(a.parameters, b.parameters),
         com_objects=_rows(a.com_objects, b.com_objects, lambda _k, v: v.name, _co_text),
     )
 
@@ -116,6 +124,35 @@ def _rows[T](
             kind = "changed"
         rows.append(DiffRow(key, label, kind, at, bt))
     return rows
+
+
+def _parameter_rows(a: dict[str, ParamCell], b: dict[str, ParamCell]) -> list[DiffRow]:
+    """The rows of the parameters: their values as shown, but whether one differs is told by what
+    is stored. Different values with the same text have the stored value after it."""
+    rows: list[DiffRow] = []
+    for row in _rows(a, b, lambda _k, v: v.label, lambda v: v.shown):
+        va, vb = a.get(row.key), b.get(row.key)
+        row = replace(row, stored=(va.value if va else "", vb.value if vb else ""))
+        if va is not None and vb is not None:
+            if _same_parameter_value(va, vb):
+                row = replace(row, kind="same")
+            elif row.a == row.b:
+                row = replace(
+                    row,
+                    kind="changed",
+                    a=f"{row.a} ({va.value})",
+                    b=f"{row.b} ({vb.value})",
+                )
+            else:
+                row = replace(row, kind="changed")
+        rows.append(row)
+    return rows
+
+
+def _same_parameter_value(a: ParamCell, b: ParamCell) -> bool:
+    if a.decimal and b.decimal:
+        return same_number(a.value, b.value)
+    return a.value == b.value
 
 
 def _co_text(cell: CoCell) -> str:
@@ -158,7 +195,10 @@ def snapshot_device(
     app_prefix = f"{prog.id}_" if prog is not None and getattr(prog, "id", "") else ""
     parameters = {
         _strip_prefix(p.ref_id, app_prefix): ParamCell(
-            label=" > ".join([*path, p.label]) if path else p.label, value=p.value
+            label=" > ".join([*path, p.label]) if path else p.label,
+            value=p.value,
+            text=_parameter_text(p),
+            decimal=is_decimal(p),
         )
         for p, path in walk_parameters(device.get_ui(), [])
     }
@@ -177,6 +217,12 @@ def snapshot_device(
         for co in device.get_visible_com_objects()
     }
     return DeviceSnapshot(header=header, parameters=parameters, com_objects=com_objects)
+
+
+def _parameter_text(param: UiParameter) -> str:
+    """The value of ``param`` as the parameter page shows it, with the text after its field."""
+    text = value_display(param, param.value)
+    return f"{text} {param.suffix}" if text and param.suffix else text
 
 
 def _app_label(device: Device) -> str:

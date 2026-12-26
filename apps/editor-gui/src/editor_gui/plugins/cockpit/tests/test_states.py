@@ -16,7 +16,7 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.device import Device
-from editor_gui.device_info import serial_to_project
+from editor_gui.device_info import serial_text, serial_to_project
 from editor_gui.plugins.base import PluginAPI
 from editor_gui.plugins.catalog.tests.test_delete_product import _fixture
 from editor_gui.plugins.cockpit.plugin import CockpitPlugin
@@ -623,7 +623,7 @@ async def test_an_imported_project_keeps_the_state_of_its_devices(
         node = imported[name].node_id
         _check(site, _ALL - loaded, node)
         await _check_mcp(site, node)
-        assert serial_to_project(serial) in site.row(node).commissioning_tooltip
+        assert serial_text(serial) in site.row(node).commissioning_tooltip
 
 
 # --- the rows -------------------------------------------------------------

@@ -22,10 +22,11 @@ applications, only for the devices whose stored settings differ.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass, field, replace
 
+from editor_gui.float_format import same_number
 from editor_gui.plugins.project.project_items import (
     Element,
     Item,
@@ -36,6 +37,8 @@ from editor_gui.plugins.project.project_items import (
 
 # The start of the name of a group object's links in :class:`StoredSettings`.
 LINKS = "links "
+# The start of the name of a parameter there, before its ref id.
+PARAMETER = "parameter "
 
 
 @dataclass(frozen=True)
@@ -53,6 +56,35 @@ class StoredSettings:
     def differs(self, other: StoredSettings) -> bool:
         return self._lacks(other) or other._lacks(self)
 
+    def differing_parameters(self, other: StoredSettings) -> list[str]:
+        """The ref ids of the parameters both have, with another value or text."""
+        return [
+            name.removeprefix(PARAMETER)
+            for name, value in (*self.chosen.items(), *self.derived.items())
+            if name.startswith(PARAMETER) and other.get(name, value) != value
+        ]
+
+    def differs_as_numbers(
+        self, other: StoredSettings, decimals: Collection[str]
+    ) -> bool:
+        """Whether they differ in more than how the numbers of the parameters ``decimals`` (ref
+        ids) are written."""
+        written = {f"{PARAMETER}{ref_id}" for ref_id in decimals}
+
+        def as_other(values: Mapping[str, str]) -> dict[str, str]:
+            return {
+                name: theirs
+                if name in written
+                and (theirs := other.get(name)) is not None
+                and _same_stored_number(value, theirs)
+                else value
+                for name, value in values.items()
+            }
+
+        return StoredSettings(as_other(self.chosen), as_other(self.derived)).differs(
+            other
+        )
+
     def _lacks(self, other: StoredSettings) -> bool:
         """Whether ``other`` has another value for one of these, or lacks a chosen one."""
         return any(
@@ -62,6 +94,13 @@ class StoredSettings:
     def get(self, name: str, default: str | None = None) -> str | None:
         value = self.chosen.get(name)
         return value if value is not None else self.derived.get(name, default)
+
+
+def _same_stored_number(a: str, b: str) -> bool:
+    """Whether two parameters of :class:`StoredSettings` have the same number and are otherwise
+    equal."""
+    (value_a, *rest_a), (value_b, *rest_b) = json.loads(a), json.loads(b)
+    return rest_a == rest_b and same_number(str(value_a), str(value_b))
 
 
 @dataclass(frozen=True)
@@ -141,13 +180,15 @@ class ProjectSnapshot:
 class DetailRow:
     """One parameter or group object of a changed device, group address of a changed function or
     device of a changed trade: its value in the open project (``current``) and in the other one
-    (``other``), "" where it does not exist."""
+    (``other``), "" where it does not exist. A parameter's are as the parameter page shows them,
+    ``stored`` has them as they are stored."""
 
     section: str  # "parameter" | "group_object" | "group_address" | "device"
     label: str
     kind: str  # "added" | "removed" | "changed"
     current: str
     other: str
+    stored: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -277,8 +318,9 @@ class DiffJob:
         self.cancel_requested = True
 
 
-# The differing parameters and group objects of a device in both projects (base, other).
-DeviceDetails = Callable[[DeviceSnap, DeviceSnap], list[DetailRow]]
+# The differing parameters and group objects of a device in both projects (base, other); None
+# where its stored settings differ only in how a number is written.
+DeviceDetails = Callable[[DeviceSnap, DeviceSnap], list[DetailRow] | None]
 # How far the detailed comparison is: devices compared, of how many.
 DiffProgress = Callable[[int, int], None]
 
@@ -571,7 +613,10 @@ def _diff_devices(
         for index in _by_application(pairs, differing):
             b, o = pairs[index]
             assert b is not None and o is not None
-            rows[index] = tuple(details(b, o))
+            found = details(b, o)
+            if found is None:
+                differing[index] = False
+            rows[index] = tuple(found or ())
             if progress is not None:
                 progress(len(rows), total)
     entries: list[DiffEntry] = []

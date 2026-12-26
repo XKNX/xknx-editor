@@ -155,7 +155,7 @@ class ProjectInfoMixin(Declared):
         theirs = read_project(other, other_pid, name)
         names = renumbered_addresses(base.snapshot, theirs.snapshot)
 
-        def details(a: "DeviceSnap", b: "DeviceSnap") -> "list[DetailRow]":
+        def details(a: "DeviceSnap", b: "DeviceSnap") -> "list[DetailRow] | None":
             if canceled():
                 raise DiffCanceled
             try:
