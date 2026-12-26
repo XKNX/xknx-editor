@@ -112,6 +112,16 @@ def test_the_result_lists_the_first_addresses_and_the_log_all(
     assert warning.payload["file"] == "in.csv"
 
 
+def test_the_result_names_the_groups_that_cannot_exist(
+    project: ProjectService, tmp_path: Path
+) -> None:
+    path = _file(tmp_path, "csv", ["1/7/-", "1/7/1", "1/8/-", "40/-/-"])
+    assert _import(project, path) == (
+        "1 group address added, 0 updated.\n"
+        "2 entries left out, as their addresses are not valid: 1/8/-, 40/-/-"
+    )
+
+
 def test_the_result_names_the_addresses_a_stray_quotation_mark_has_swallowed(
     project: ProjectService, log: LogService, tmp_path: Path
 ) -> None:

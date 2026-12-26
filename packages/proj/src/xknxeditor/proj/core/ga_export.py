@@ -132,12 +132,12 @@ class GaAddress:
 @dataclass
 class GaExport:
     """A parsed GA export: the detected style plus the range tree and flat address list.
-    ``invalid`` are the addresses, as written in the file, of the entries left out because
-    their address is not valid. ``left_out`` are the headings of the columns of a CSV that were
-    not taken over (``#5`` for the fifth column when it has none), ``unknown_types`` the texts
-    that are no datapoint type, so that their addresses have none from the file. ``swallowed`` are
-    the addresses of the entries left out because a stray quotation mark in a CSV made them part
-    of another cell."""
+    ``invalid`` are the addresses, as written in the file, of the entries (group addresses, and
+    in a CSV also main and middle groups) left out because their address is not valid.
+    ``left_out`` are the headings of the columns of a CSV that were not taken over (``#5`` for
+    the fifth column when it has none), ``unknown_types`` the texts that are no datapoint type,
+    so that their addresses have none from the file. ``swallowed`` are the addresses of the
+    entries left out because a stray quotation mark in a CSV made them part of another cell."""
 
     style: GroupAddressStyle
     ranges: tuple[GaRange, ...] = ()
@@ -224,7 +224,8 @@ def read_ga_csv(path: Path | str, headings: CsvHeadings | None = None) -> GaExpo
     """Parse a CSV group address export in any of its layouts (see :data:`CSV_LAYOUTS`).
 
     A row whose address ends in ``-`` is a main (``1/-/-``) or middle group (``1/2/-``);
-    the others are group addresses.
+    the others are group addresses. A row of a group that cannot exist (``40/-/-``, ``1/8/-``)
+    is left out like an address that is not valid.
 
     When the header line clearly names a column with the names and one with the addresses, and
     they are not where the layout of the file has them, the columns are read by their headings:
@@ -277,9 +278,19 @@ def read_ga_csv(path: Path | str, headings: CsvHeadings | None = None) -> GaExpo
         parts = text.split("/")
         if parts[-1] == "-":
             main = int(parts[0])
+            middle = int(parts[1]) if len(parts) == 3 and parts[1] != "-" else None
+            # As with an address, a middle group that is too large would run over into the next
+            # main group.
+            if main > 31 or (
+                style is GroupAddressStyle.THREE_LEVEL
+                and middle is not None
+                and middle > 7
+            ):
+                invalid.append(text)
+                continue
             own, middles = mains.setdefault(main, (None, {}))
-            if len(parts) == 3 and parts[1] != "-":
-                middles[int(parts[1])] = _CsvGroup(
+            if middle is not None:
+                middles[middle] = _CsvGroup(
                     cells[1] or cells[0], _security(cells[8]), cells[6]
                 )
             else:

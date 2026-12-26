@@ -13,6 +13,8 @@ without links, and those :mod:`.security_steps` tells.
 A step brings its rows back with the ids it remembers. SQLite gives the id of a removed row to the
 next one, and some rows are stored past the history (what a calculation of a device writes). So
 the rows of a device get their ids here, none a second time (see ``EventStore._number_rows``).
+Building parts and functions do too, each with their own count, as Home Assistant remembers them by
+their ids.
 """
 
 import json
@@ -83,11 +85,13 @@ from xknxeditor.proj.models import (
     ComObjectLink,
     Device,
     DeviceBinaryData,
+    Function,
     HistoryOrigin,
     ModuleInstance,
     Parameter,
     Project,
     ProjectTimes,
+    Space,
 )
 from xknxeditor.proj.models import Event as EventModel
 
@@ -150,6 +154,14 @@ _DEVICE_NOT_IN_TABLES = frozenset(
 # their ids to SQLite, which gives its redo the same ones (see RebindDeviceComObjects).
 _NUMBERED = (Parameter, ModuleInstance, ComObject, DeviceBinaryData)
 
+# The building parts and functions, with the name a step gives their ids: these are remembered
+# outside the project too (the areas and entities Home Assistant made of them), so a new one must
+# not get that of a removed one.
+_KNOWN_OUTSIDE: dict[type[Space | Function], str] = {
+    Space: "space_id",
+    Function: "function_id",
+}
+
 
 def _highest_number(data: Any) -> int:
     """The highest whole number in the data of an event, so at least the highest row id it
@@ -171,6 +183,29 @@ def _highest_number(data: Any) -> int:
             waiting.extend(cast("list[Any]", node))
         elif type(node) is int and node > highest:
             highest = node
+    return highest
+
+
+def _highest_known_outside(data: Any) -> dict[type[Space | Function], int]:
+    """The highest id of a building part and of a function that the data of an event remembers:
+    by its name, or in a removed row."""
+    highest: dict[type[Space | Function], int] = dict.fromkeys(_KNOWN_OUTSIDE, 0)
+    waiting = [data]
+    while waiting:
+        node = waiting.pop()
+        if isinstance(node, dict):
+            values = cast("dict[str, Any]", node)
+            for model, name in _KNOWN_OUTSIDE.items():
+                row_id = (
+                    values.get("id")
+                    if values.get("__model__") == model.__name__
+                    else values.get(name)
+                )
+                if type(row_id) is int:
+                    highest[model] = max(highest[model], row_id)
+            waiting.extend(values.values())
+        elif isinstance(node, list):
+            waiting.extend(cast("list[Any]", node))
     return highest
 
 
@@ -315,6 +350,9 @@ class EventStore:
         # The history is read for it when the first row is added.
         self._highest_id = max(map(self._last_id, _NUMBERED))
         self._history_read = False
+        # The same for each of _KNOWN_OUTSIDE.
+        self._highest_outside = {m: self._last_id(m) for m in _KNOWN_OUTSIDE}
+        self._outside_read = False
         sa_event.listen(session, "before_flush", self._number_rows)
 
     def _last_id(self, model: type[Any]) -> int:
@@ -322,6 +360,7 @@ class EventStore:
 
     def _number_rows(self, session: Session, *_args: object) -> None:
         """Give new rows of a device ids that no row had before and no step remembers."""
+        self._number_known_outside(session)
         for row in session.deleted:
             # Another program can have added it. The step remembers it now.
             if isinstance(row, _NUMBERED):
@@ -338,21 +377,53 @@ class EventStore:
             self._highest_id += 1
             row.id = self._highest_id
 
+    def _number_known_outside(self, session: Session) -> None:
+        """The same for new building parts and functions, each counted on its own."""
+        for row in session.deleted:
+            if isinstance(row, (Space, Function)):
+                model = type(row)
+                self._highest_outside[model] = max(self._highest_outside[model], row.id)
+        new = [row for row in session.new if isinstance(row, (Space, Function))]
+        new = [row for row in new if cast("int | None", row.id) is None]
+        if not new:
+            return
+        if not self._outside_read:
+            for data in self._history():
+                self._note_known_outside(data)
+            self._outside_read = True
+        for model in {type(row) for row in new}:
+            self._highest_outside[model] = max(
+                self._highest_outside[model], self._last_id(model)
+            )
+        for row in new:
+            self._highest_outside[type(row)] += 1
+            row.id = self._highest_outside[type(row)]
+
+    def _note_known_outside(self, step: Any) -> None:
+        for model, highest in _highest_known_outside(step).items():
+            self._highest_outside[model] = max(self._highest_outside[model], highest)
+
+    def _history(self) -> Iterable[Any]:
+        """The data of every step of the project."""
+        return (
+            self._session.connection()
+            .execute(select(EventModel.data), execution_options={"yield_per": 100})
+            .scalars()
+        )
+
     def _read_history(self) -> None:
         """Learn, once, the ids the steps of the project remember. The ids of later steps are
         known when their rows are added."""
         if self._history_read:
             return
-        history = self._session.connection().execute(
-            select(EventModel.data), execution_options={"yield_per": 100}
-        )
-        self._note_ids(history.scalars())
-        self._history_read = True
+        self._note_ids(self._history())
+        self._history_read = self._outside_read = True
 
     def _note_ids(self, steps: Iterable[Any]) -> None:
         """Take the ids that the data of ``steps`` remembers as given."""
         for data in steps:
             self._highest_id = max(self._highest_id, _highest_number(data))
+            self._note_known_outside(data)
 
     @contextmanager
     def check_steps(

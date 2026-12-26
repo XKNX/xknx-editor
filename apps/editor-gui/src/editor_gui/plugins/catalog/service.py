@@ -261,6 +261,9 @@ class CatalogService:
             self._fill_wanted = self._service.tidy_store().not_taken_in
         self._products: list[ProductSummary] | None = None
         self._product_index: dict[str, ProductSummary] | None = None
+        # The products as shown in a language, with it and the generation they are of.
+        self._shown: list[ProductSummary] | None = None
+        self._shown_for: tuple[str, int] | None = None
         self._programs: dict[str, list[ProgramSummary]] = {}
         self._replaces: dict[str, list[int]] = {}
         # Product files by hardware program id (the device page asks every frame for its help).
@@ -422,22 +425,35 @@ class CatalogService:
 
     @io_guarded(list)
     def get_products(self) -> list[ProductSummary]:
-        """Cached product list for the browse panel."""
-        if self._products is None:
-            generation = self.generation
+        """Cached product list for the browse panel, with the names in the product language. The
+        same list until the catalog or the product language changes."""
+        generation = self.generation
+        wanted = (self.product_languages(), generation)
+        if self._shown is not None and self._shown_for == wanted:
+            return self._shown
+        products = self._products
+        if products is None:
             products = self._service.list_products()
             # A download is imported without the lock: a list read meanwhile may lack its products.
             if generation != self.generation:
-                return products
+                return self._in_language(products)
             self._products = products
-        return self._products
+        self._shown, self._shown_for = self._in_language(products), wanted
+        self._product_index = None
+        return self._shown
+
+    def _in_language(self, products: list[ProductSummary]) -> list[ProductSummary]:
+        """``products`` with their names in the product language, else their main names."""
+        language = self.product_languages()
+        return [product.in_language(language) for product in products]
 
     def find_product(self, product_ref_id: str) -> ProductSummary | None:
         """The catalog product ``product_ref_id`` (any of its versions), or ``None``."""
+        products = self.get_products()
+        if self._shown is not products:
+            # The catalog is busy: what was read before, else try again next time.
+            return (self._product_index or {}).get(product_ref_id)
         if self._product_index is None:
-            products = self.get_products()
-            if self._products is None:
-                return None  # the catalog is busy; try again next time
             index: dict[str, ProductSummary] = {}
             for product in products:
                 index.setdefault(product.product_ref_id, product)
@@ -639,6 +655,7 @@ class CatalogService:
                 self._forget_products()
         # A version several catalog items name (each with its own text) is one version.
         products = list({_version_key(p): p for p in reversed(products)}.values())[::-1]
+        products = self._in_language(products)
         return ImportedProducts(
             products,
             frozenset(_version_key(p) for p in products)
@@ -690,7 +707,7 @@ class CatalogService:
         for product in self.get_products():
             if (key := _version_key(product)) not in before:
                 added.setdefault(key, product)
-        for product in file_products:
+        for product in self._in_language(file_products):
             key = _version_key(product)
             if key not in in_file and key not in before:
                 added.setdefault(key, product)
@@ -920,7 +937,10 @@ class CatalogService:
 
     def product_name(self, product: ProductSummary) -> str:
         """The name of ``product`` in the product language, where its file has a translation into
-        it; else its own name. A new device shows it until it is renamed."""
+        it; else its main name. A new device shows it until it is renamed."""
+        if text := product.translated_name(self.product_languages()):
+            return text
+        # The catalog may not have read the names of the file yet.
         # Not while a background import holds the catalog: the add does not wait for it.
         if self._io_lock.acquire(blocking=False):
             try:
@@ -933,7 +953,7 @@ class CatalogService:
                 self._io_lock.release()
             if text:
                 return text
-        return product.name or ""
+        return product.main_name or product.name or ""
 
     @io_guarded(lambda: None)
     def get_application(self, application_id: str) -> Application | None:
@@ -1189,6 +1209,7 @@ class CatalogService:
 
     def _forget_products(self) -> None:
         self._products = None
+        self._shown = None
         self._product_index = None
         self._programs = {}
         self._replaces = {}

@@ -111,6 +111,63 @@ async def test_a_new_project_from_a_file(
     assert _names(project) == {"1/0/1": "Ceiling", "1/0/2": "Socket 2"}
 
 
+# A middle group above 7 would be the first one of the next main group.
+_GROUPS = (
+    "Gruppenadresse;Name\n"
+    "1/7/-;Garden\n"
+    "1/7/1;Terrace\n"
+    "1/8/-;Scenes\n"
+    "1/8/1;Evening\n"
+    "40/-/-;Far\n"
+)
+
+
+def _groups(project: ProjectService) -> dict[tuple[int, int], str]:
+    """The names of the main and middle groups by their first and last address."""
+    mains = project.get_group_range_tree()
+    return {
+        (group.range_start, group.range_end): group.name
+        for main in mains
+        for group in (main, *main.children)
+    }
+
+
+async def test_groups_that_cannot_exist_are_named_and_change_nothing(
+    tmp_path: Path, built: tuple[Any, ProjectService]
+) -> None:
+    server, project = built
+    project.new(tmp_path / "p.xknx")
+    before = "2/-/-;Heating\n2/0/-;Valves\n2/0/1;Valve\n"
+    async with Client(server) as client:
+        source = _table(tmp_path, "Gruppenadresse;Name\n" + before)
+        await _data(client, "project_import_group_addresses", source=source)
+        source = _table(tmp_path, _GROUPS)
+        result = await _data(client, "project_import_group_addresses", source=source)
+    assert result["invalid"] == ["1/8/-", "1/8/1", "40/-/-"]
+    groups = _groups(project)
+    assert groups.keys() == {(2048, 4095), (3840, 4095), (4096, 6143), (4096, 4351)}
+    assert groups[3840, 4095] == "Garden"
+    assert groups[4096, 6143] == "Heating"
+    assert groups[4096, 4351] == "Valves"
+    assert _names(project) == {"1/7/1": "Terrace", "2/0/1": "Valve"}
+
+
+async def test_groups_that_cannot_exist_are_not_in_a_new_project(
+    tmp_path: Path, built: tuple[Any, ProjectService]
+) -> None:
+    server, project = built
+    async with Client(server) as client:
+        result = await _data(
+            client,
+            "project_new_from_group_addresses",
+            source=_table(tmp_path, _GROUPS),
+            dest=str(tmp_path / "new.xknx"),
+        )
+    assert result["invalid"] == ["1/8/-", "1/8/1", "40/-/-"]
+    assert _groups(project).keys() == {(2048, 4095), (3840, 4095)}
+    assert _names(project) == {"1/7/1": "Terrace"}
+
+
 async def test_a_file_that_is_no_table(
     tmp_path: Path, built: tuple[Any, ProjectService]
 ) -> None:
