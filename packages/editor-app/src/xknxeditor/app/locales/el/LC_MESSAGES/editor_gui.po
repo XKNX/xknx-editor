@@ -1753,13 +1753,13 @@ msgid "No"
 msgstr "Όχι"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr "Κλειδί Υπογραφής .knxproj"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr "Κλειδί Υπογραφής .knxproj…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "Η υπογραφή φακέλου χρησιμοποιεί κλειδί κράτησης θέσης. Εισαγάγετε έγκυρη υπογραφή στο «Κλειδί Υπογραφής .knxproj…» ή χρησιμοποιήστε τον τρόπο «Άδεια με Dongle»."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1768,10 +1768,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Μορφή Εξαγωγής"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Τρόπος Εξαγωγής"
 
 msgid "Automatic"
 msgstr "Αυτόματα"

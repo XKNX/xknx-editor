@@ -263,10 +263,10 @@ msgid "This kind of connection is not supported."
 msgstr "Questo tipo di connessione non è supportato."
 
 msgid "UDP tunneling"
-msgstr "UDP tunneling"
+msgstr "Tunneling UDP"
 
 msgid "TCP tunneling"
-msgstr "TCP tunneling"
+msgstr "Tunneling TCP"
 
 msgid "Routing"
 msgstr "Routing"
@@ -278,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "Un dispositivo con numero di serie noto riceve il proprio indirizzo individuale senza premere il suo tasto di programmazione."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Tipo di connessione"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "Si applica alla prossima connessione, come la scelta nel menu Gateway."
 
 msgid "USB Interfaces"
 msgstr "Interfacce USB"

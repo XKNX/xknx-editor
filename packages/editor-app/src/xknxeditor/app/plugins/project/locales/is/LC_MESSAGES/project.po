@@ -3417,31 +3417,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Sýnir minnið sem niðurhleðsla skrifar, hluta fyrir hluta"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Þessi skjár hefur engar stillingar enn. Veldu gerð hans og settu hann upp, eða hladdu inn LVS-verkefni."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Gerð skjás"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Setja upp skjá"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "Hlaða LVS-verkefni (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "LVS-verkefni (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "Ekki tókst að flytja LVS-verkefnið inn: {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "Flytja út LVS-verkefni (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "Skjástillingar fluttar út."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "Ekki tókst að flytja LVS-verkefnið út: {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."

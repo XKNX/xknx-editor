@@ -278,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "Μια συσκευή με γνωστό σειριακό αριθμό λαμβάνει την ατομική της διεύθυνση χωρίς να πατηθεί το κουμπί προγραμματισμού της."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Τύπος Σύνδεσης"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "Ισχύει από την επόμενη σύνδεση, όπως και η επιλογή στο μενού Gateway."
 
 msgid "USB Interfaces"
 msgstr "Θύρες επικοινωνίας USB"

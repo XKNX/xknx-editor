@@ -266,7 +266,7 @@ msgid "Register…"
 msgstr "Regisztráció…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Alternatív katalógus"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "A bejelentkezés elutasítva: a felhasználónév vagy a jelszó hibás, vagy a fiók még nincs jóváhagyva."

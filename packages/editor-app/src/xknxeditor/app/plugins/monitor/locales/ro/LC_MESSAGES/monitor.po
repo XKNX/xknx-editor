@@ -443,19 +443,19 @@ msgstr[1] "Redare întreruptă: {count} telegrame transmise"
 msgstr[2] "Redare întreruptă: {count} de telegrame transmise"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "Păstrare telegrame din monitorul de grup"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "Salvează telegramele din monitorul de grup pentru fiecare proiect și le reîncarcă la următoarea pornire."
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "Dimensiunea maximă a fișierului de telegrame (MB)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "Cele mai vechi telegrame sunt eliminate pentru ca fișierul salvat să rămână sub această dimensiune. 0 = fără limită."
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "Deschidere folder monitor"
 
 msgid "Statistics"
 msgstr "Statistici"

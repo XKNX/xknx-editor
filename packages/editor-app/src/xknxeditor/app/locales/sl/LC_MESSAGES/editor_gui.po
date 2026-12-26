@@ -1839,13 +1839,13 @@ msgid "No"
 msgstr "Ne"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr "Ključ za podpisovanje .knxproj"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr "Ključ za podpisovanje .knxproj…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "Podpis mape uporablja nadomestni ključ. V »Ključ za podpisovanje .knxproj…« vnesite veljaven podpis ali uporabite pot »Licenciraj z ključem dongle«."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1854,10 +1854,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Oblika izvoza"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Način izvoza"
 
 msgid "Automatic"
 msgstr "Samodejno"

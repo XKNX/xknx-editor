@@ -263,10 +263,10 @@ msgid "This kind of connection is not supported."
 msgstr "不支持此类连接。"
 
 msgid "UDP tunneling"
-msgstr "UDP tunneling"
+msgstr "UDP 隧道"
 
 msgid "TCP tunneling"
-msgstr "TCP tunneling"
+msgstr "TCP 隧道"
 
 msgid "Routing"
 msgstr "Routing"
@@ -278,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "已知序列号的设备无需按下编程按钮即可获得其物理地址。"
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "连接类型"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "与“网关”菜单中的选择一样，在下次连接时生效。"
 
 msgid "USB Interfaces"
 msgstr "USB 接口"
