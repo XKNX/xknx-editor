@@ -7,6 +7,7 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
@@ -670,3 +671,308 @@ def test_telegrams_and_state_in_the_toolbar(monitor: Monitor) -> None:
         RecordKind.STOP,
         RecordKind.START,
     ]
+
+
+# --- filtering again ------------------------------------------------------
+
+
+class Scrolled(Monitor):
+    """A monitor of 2,000 telegrams, every second one to the kitchen (1/2/3), filtered for it and
+    scrolled into the middle. Each further frame filters only 256 telegrams."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, kind: MonitorKind) -> None:
+        super().__init__(monkeypatch, kind)
+        # The numbers of the telegrams in view in the last frame.
+        self.in_view: list[int] = []
+        row_selectable = table.row_selectable
+
+        def note_row(label: str, *args: Any) -> tuple[bool, bool]:
+            result = row_selectable(label, *args)
+            if imgui.is_item_visible():
+                self.in_view.append(int(label.rpartition("_")[2]))
+            return result
+
+        monkeypatch.setattr(table, "row_selectable", note_row)
+        self.log.set_max_records(2000)
+        self.record(*[self.nth(i) for i in range(2000)])
+        with monkeypatch.context() as patch:
+            patch.setattr(table, "_FILTER_BUDGET", 60.0)
+            self.view.filter = "kitchen"
+            self.frame()
+        self.frame()
+        imgui.get_io().add_mouse_pos_event(400, 400)
+        self.frame()
+        for _ in range(20):
+            self.wheel(5)
+        assert self.numbers == list(range(1, 2000, 2))
+        assert 100 < self.in_view[0] < self.in_view[-1] < 1900
+        monkeypatch.setattr(table, "_FILTER_BUDGET", -1.0)
+
+    @staticmethod
+    def nth(i: int) -> MonitorRecord:
+        return telegram("1/2/3" if i % 2 == 0 else "1/2/4", i // 2 % 2, i)
+
+    @property
+    def numbers(self) -> list[int]:
+        """The telegrams the table lists, in view or not."""
+        return [record.number for record in self.view.view]
+
+    def frame(self) -> None:
+        self.in_view = []
+        self.screen.frame()
+
+    def wheel(self, up: float) -> None:
+        imgui.get_io().add_mouse_wheel_event(0, up)
+        self.frame()
+
+    def rename(self, **names: str) -> None:
+        """Another revision of the project, in which 1/2/3 and 1/2/4 have these names."""
+        self.index = replace(
+            self.index,
+            revision=object(),
+            group_addresses={
+                GroupAddress(address).raw: GroupAddressEntry(address, name, "DPST-1-1")
+                for address, name in (
+                    ("1/2/3", names.get("third", "Kitchen")),
+                    ("1/2/4", names.get("fourth", "")),
+                )
+            },
+        )
+
+    def filtered(self) -> int:
+        """Draw until the filter is through; the number of frames."""
+        frames = 0
+        while True:
+            self.frame()
+            frames += 1
+            if not self.view.filtering:
+                return frames
+            assert frames < 100
+
+    def anew(self) -> list[int]:
+        """What a filter started now finds."""
+        view = TelegramView(self.kind, self.service, self.connection)
+        view.filter = self.view.filter
+        view.address_filters = self.view.address_filters
+        view.update_view(self.index)
+        while view.filtering:
+            view.update_view(self.index)
+        return [record.number for record in view.view]
+
+
+@pytest.fixture(params=[MonitorKind.GROUP, MonitorKind.BUS])
+def scrolled(
+    context: None, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> Scrolled:
+    return Scrolled(monkeypatch, request.param)
+
+
+def test_the_rows_and_the_place_stay_after_a_change_of_the_project(
+    scrolled: Scrolled,
+) -> None:
+    rows, place = scrolled.numbers, scrolled.in_view
+    scrolled.rename()  # to the same names, as after a changed parameter
+    frames = 0
+    while not frames or scrolled.view.filtering:
+        scrolled.frame()
+        frames += 1
+        assert scrolled.numbers == rows
+        assert scrolled.in_view == place
+    assert frames == 8
+    scrolled.frame()
+    assert scrolled.in_view == place
+
+
+def test_after_a_rename_the_rows_follow_once_the_filter_is_through(
+    scrolled: Scrolled,
+) -> None:
+    rows, place = scrolled.numbers, scrolled.in_view
+    # The rows of both addresses match: twice as many before the ones in view.
+    scrolled.rename(fourth="Kitchen Window")
+    scrolled.frame()
+    assert scrolled.view.filtering
+    assert scrolled.numbers == rows
+    assert scrolled.in_view == place
+    scrolled.filtered()
+    assert scrolled.numbers == list(range(1, 2001)) == scrolled.anew()
+    scrolled.frame()
+    assert scrolled.in_view[0] == place[0]
+    scrolled.frame()
+    assert scrolled.in_view[0] == place[0]
+    # Those of the first address no longer do.
+    scrolled.rename(third="Hall", fourth="Kitchen Window")
+    scrolled.filtered()
+    scrolled.frame()
+    assert scrolled.numbers == list(range(2, 2001, 2)) == scrolled.anew()
+    assert scrolled.in_view[0] == place[0] + 1
+    # And then none does.
+    scrolled.rename(third="Hall")
+    scrolled.filtered()
+    assert scrolled.numbers == []
+
+
+def test_the_rows_and_the_place_stay_when_old_telegrams_are_dropped(
+    scrolled: Scrolled,
+) -> None:
+    place = scrolled.in_view
+    scrolled.record(scrolled.nth(2000))  # drops the oldest 200
+    frames = 0
+    while not frames or scrolled.view.filtering:
+        scrolled.frame()
+        frames += 1
+        assert scrolled.numbers[:900] == list(range(201, 2000, 2))
+        assert scrolled.in_view == place
+    assert frames > 1
+    assert scrolled.numbers == [*range(201, 2000, 2), 2001] == scrolled.anew()
+    scrolled.frame()
+    assert scrolled.in_view == place
+
+
+def test_the_place_stays_without_a_filter_too(scrolled: Scrolled) -> None:
+    scrolled.view.filter = ""
+    scrolled.frame()
+    scrolled.frame()
+    for _ in range(10):
+        scrolled.wheel(5)
+    place = scrolled.in_view
+    assert 201 < place[0] < place[-1] < 1900
+    scrolled.record(scrolled.nth(2000))  # drops the oldest 200
+    for _ in range(3):
+        scrolled.frame()
+        assert scrolled.numbers == list(range(201, 2002))
+        assert scrolled.in_view == place
+
+
+def test_a_dropped_place_goes_to_the_oldest_row_left(scrolled: Scrolled) -> None:
+    scrolled.log.set_max_records(100)
+    scrolled.filtered()
+    scrolled.frame()
+    assert scrolled.numbers == list(range(1901, 2000, 2))
+    assert scrolled.in_view[0] == 1901
+
+
+def test_at_the_end_the_table_goes_on_showing_the_newest_rows(
+    scrolled: Scrolled,
+) -> None:
+    for _ in range(100):
+        scrolled.wheel(-10)
+    assert scrolled.in_view[-1] == 1999
+    scrolled.record(*[scrolled.nth(i) for i in range(2000, 2021)])
+    scrolled.frame()
+    assert scrolled.view.filtering
+    assert scrolled.in_view[-1] == 1999
+    scrolled.filtered()
+    scrolled.frame()
+    scrolled.frame()
+    assert scrolled.numbers[-1] == scrolled.in_view[-1] == 2021
+
+
+def test_changes_while_filtering_again_end_in_the_same_rows(
+    scrolled: Scrolled,
+) -> None:
+    """Telegrams arrive, old ones are dropped and the project changes again meanwhile."""
+    scrolled.rename(fourth="Kitchen Window")
+    scrolled.frame()
+    scrolled.record(scrolled.nth(2000), scrolled.nth(2001))
+    scrolled.frame()
+    scrolled.frame()
+    scrolled.rename(third="Hall", fourth="Kitchen Window")
+    scrolled.frame()
+    scrolled.record(scrolled.nth(2002), scrolled.nth(2003))
+    assert scrolled.view.filtering
+    # Until then the rows from before, without those dropped.
+    assert scrolled.numbers == list(range(201, 2000, 2))
+    scrolled.filtered()
+    assert scrolled.numbers == list(range(202, 2005, 2)) == scrolled.anew()
+
+
+@pytest.mark.parametrize("again", [False, True])
+def test_another_filter_shows_no_row_of_the_old_one(
+    scrolled: Scrolled, again: bool
+) -> None:
+    """Also when the old one was not through yet."""
+    if again:
+        scrolled.rename()
+        scrolled.frame()
+        assert scrolled.view.filtering
+    scrolled.view.filter = "1/2/4"
+    frames = 0
+    while not frames or scrolled.view.filtering:
+        scrolled.frame()
+        frames += 1
+        assert scrolled.numbers == list(range(2, min(frames * 256, 2000) + 1, 2))
+    assert frames == 8
+    assert scrolled.numbers == scrolled.anew()
+
+
+@pytest.mark.parametrize("again", [False, True])
+def test_no_filter_shows_all_rows_at_once(scrolled: Scrolled, again: bool) -> None:
+    if again:
+        scrolled.rename()
+        scrolled.frame()
+    scrolled.view.filter = ""
+    scrolled.frame()
+    assert scrolled.numbers == list(range(1, 2001))
+
+
+@pytest.mark.parametrize("again", [False, True])
+@pytest.mark.parametrize("loaded", [False, True])
+def test_no_row_of_a_log_that_is_gone_stays(
+    scrolled: Scrolled, loaded: bool, again: bool
+) -> None:
+    if again:
+        scrolled.rename()
+        scrolled.frame()
+        assert scrolled.view.filtering
+    old = {id(record) for record in scrolled.view.view}
+    scrolled.log.clear()
+    if loaded:
+        scrolled.service.load(scrolled.kind, [scrolled.nth(i) for i in range(1000)])
+    scrolled.frame()
+    assert not old & {id(record) for record in scrolled.view.view}
+    assert scrolled.numbers == (list(range(1, 257, 2)) if loaded else [])
+    if loaded:
+        scrolled.filtered()
+    assert scrolled.numbers == scrolled.anew()
+
+
+def test_what_leaves_the_window_is_still_in_the_log(scrolled: Scrolled) -> None:
+    """While it is filtered again: marking all, copying, and exporting what is marked."""
+    scrolled.view.selected = {1, 1999}
+    scrolled.record(scrolled.nth(2000))  # drops the oldest 200
+    scrolled.frame()
+    assert scrolled.view.filtering
+    held = scrolled.log.snapshot()
+    assert scrolled.view.selected == {1999}
+    assert scrolled.view.selected_records() == [r for r in held if r.number == 1999]
+    assert len(scrolled.view.copy_text().split("\n")) == 1 + 1
+    scrolled.view.selected = set()
+    assert len(scrolled.view.copy_text().split("\n")) == 1 + 900
+    assert set(map(id, scrolled.view.view)) <= set(map(id, held))
+
+
+def test_a_hidden_panel_does_not_scroll_another_window(
+    scrolled: Scrolled, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The rows are exchanged while the window is collapsed: the place is kept for later."""
+    place = scrolled.in_view
+    draw = scrolled.screen.draw
+
+    def collapsed() -> None:
+        imgui.set_window_collapsed(True)
+        draw()
+
+    scrolled.screen.draw = collapsed
+    scrolled.frame()
+    scrolled.record(scrolled.nth(2000))
+    scrolled.filtered()
+    assert scrolled.in_view == []
+
+    def opened() -> None:
+        imgui.set_window_collapsed(False)
+        draw()
+
+    scrolled.screen.draw = opened
+    scrolled.frame()
+    scrolled.frame()
+    assert scrolled.in_view == place
