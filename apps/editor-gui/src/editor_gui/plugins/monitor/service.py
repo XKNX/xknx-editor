@@ -47,6 +47,7 @@ from editor_gui.plugins.monitor.frames import (
 )
 from editor_gui.plugins.monitor.records import (
     LogPart,
+    Missing,
     Mode,
     MonitorRecord,
     RecordKind,
@@ -281,7 +282,8 @@ class MonitorService:
         self, frames: Iterable[tuple[bytes, datetime]], link: LinkInfo
     ) -> int:
         """Replace the Group Monitor's entries with group telegrams another program's connection
-        recorded (``link``), as a loaded recording is (recording stops). Returns how many."""
+        recorded (``link``), as a loaded recording is (recording stops). Returns how many of them
+        the monitor has now: the newest, up to its cap."""
         records: list[MonitorRecord] = []
         for raw, when in sorted(frames, key=lambda item: item[1]):
             record = MonitorRecord(
@@ -304,8 +306,9 @@ class MonitorService:
             connector_type=link.connector,
             medium_type=link.medium,
         )
-        self.load(MonitorKind.GROUP, [start, *records])
-        return len(records)
+        left_out = self.load(MonitorKind.GROUP, [start, *records])
+        # The first one left out is the start entry.
+        return len(records) - max(left_out - 1, 0)
 
     def _append(self, channel: Channel, record: MonitorRecord) -> None:
         if not channel.session:
@@ -484,8 +487,9 @@ class MonitorService:
                 mode = Mode.BUSMONITOR if kind is MonitorKind.BUS else Mode.LINK_LAYER
                 self._start_session(channel, link, mode)
 
-    def load(self, kind: MonitorKind, records: Iterable[MonitorRecord]) -> None:
-        """Replace the entries with a loaded recording; recording stops."""
+    def load(self, kind: MonitorKind, records: Iterable[MonitorRecord]) -> int:
+        """Replace the entries with a loaded recording; recording stops. Returns how many of
+        them, the oldest ones, were left out because of the monitor's cap."""
         channel = self.channels[kind]
         if kind is MonitorKind.BUS:
             self._connection.stop_busmonitor()
@@ -493,7 +497,7 @@ class MonitorService:
             channel.recording = False
         with self._lock:
             channel.session = False
-            channel.log.replace(records)
+            return channel.log.replace(records).left_out
 
     def going_on(self, kind: MonitorKind) -> list[MonitorRecord]:
         """The entries with which a running recording goes on after saved ones that replace its
@@ -656,6 +660,10 @@ class MonitorService:
         """Clear the latest values and the Group Monitor's telegrams."""
         self._values = {}
         self.clear_log(MonitorKind.GROUP)
+
+    def missing(self, kind: MonitorKind) -> Missing:
+        """How many of its oldest entries the monitor ``kind`` lacks because of its cap."""
+        return self.channels[kind].log.missing
 
     def max_records(self, kind: MonitorKind) -> int:
         """The cap on the records the monitor ``kind`` keeps; each monitor has its own."""

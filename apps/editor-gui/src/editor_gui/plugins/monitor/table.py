@@ -33,9 +33,11 @@ from editor_gui.plugins.monitor.formatting import (
     PRINT_WEIGHTS,
     Column,
     ProjectIndex,
+    date_text,
     format_cells,
     record_cells,
     sample_text,
+    time_text,
 )
 from editor_gui.plugins.monitor.frames import individual_address_text
 from editor_gui.plugins.monitor.messages import S as M
@@ -611,6 +613,17 @@ class TelegramView:
                 detail = self._connection.busmonitor_error_detail
                 if detail and imgui.is_item_hovered():
                     imgui.set_tooltip(detail)
+        missing = self._service.missing(self.kind)
+        if missing.complete_from is not None:
+            start = missing.complete_from
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(
+                status_color("warning"),
+                S.ENTRIES_MISSING(missing.entries).format(
+                    count=missing.entries, time=f"{date_text(start)} {time_text(start)}"
+                ),
+            )
+            imgui.pop_text_wrap_pos()
         if self._message is not None:
             text, error = self._message
             imgui.push_text_wrap_pos(0.0)
@@ -1130,11 +1143,13 @@ class TelegramView:
         except (OSError, ValueError) as err:
             self._message = (S.IMPORT_FAILED.format(error=err), True)
             return
-        self._service.load(self.kind, result.records)
+        left_out = self._service.load(self.kind, result.records)
         self.selected = set()
         self.focused = None
-        count = len(result.records)
+        count = len(result.records) - left_out
         text = S.IMPORTED(count).format(count=count, path=path)
+        if left_out:
+            text += ". " + S.IMPORT_LEFT_OUT(left_out).format(count=left_out)
         if result.skipped:
             text += ". " + S.IMPORT_SKIPPED(result.skipped).format(count=result.skipped)
         self._message = (text, False)

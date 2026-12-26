@@ -400,6 +400,16 @@ msgid_plural "{count} entries loaded from {path}"
 msgstr[0] "{count} εγγραφή φορτώθηκε από το {path}"
 msgstr[1] "{count} εγγραφές φορτώθηκαν από το {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "{count} παλαιότερη εγγραφή παραλείφθηκε λόγω του ορίου: αυξήστε το στις Ρυθμίσεις > Monitor και φορτώστε ξανά το αρχείο για να τη δείτε"
+msgstr[1] "{count} παλαιότερες εγγραφές παραλείφθηκαν λόγω του ορίου: αυξήστε το στις Ρυθμίσεις > Monitor και φορτώστε ξανά το αρχείο για να τις δείτε"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "{count} παλαιότερη εγγραφή λείπει λόγω του ορίου (Ρυθμίσεις > Monitor). Πλήρες από {time}."
+msgstr[1] "{count} παλαιότερες εγγραφές λείπουν λόγω του ορίου (Ρυθμίσεις > Monitor). Πλήρες από {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "Παραλείφθηκε {count} τηλεγράφημα σε άλλη μορφή πλαισίου"

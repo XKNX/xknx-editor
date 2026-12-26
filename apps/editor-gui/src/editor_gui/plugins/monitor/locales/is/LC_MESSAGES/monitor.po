@@ -403,6 +403,16 @@ msgid_plural "{count} entries loaded from {path}"
 msgstr[0] "{count} færsla hlaðin úr {path}"
 msgstr[1] "{count} færslur hlaðnar úr {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "{count} eldri færslu var sleppt vegna hámarksins: hækkaðu það í Stillingar > Monitor og hladdu skránni aftur til að sjá hana"
+msgstr[1] "{count} eldri færslum var sleppt vegna hámarksins: hækkaðu það í Stillingar > Monitor og hladdu skránni aftur til að sjá þær"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "{count} eldri færslu vantar vegna hámarksins (Stillingar > Monitor). Heilt frá {time}."
+msgstr[1] "{count} eldri færslur vantar vegna hámarksins (Stillingar > Monitor). Heilt frá {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "{count} skeyti með öðru rammasniði var sleppt"

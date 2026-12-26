@@ -403,6 +403,18 @@ msgstr[0] "Завантажено {count} запис із {path}"
 msgstr[1] "Завантажено {count} записи із {path}"
 msgstr[2] "Завантажено {count} записів із {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "Через обмеження пропущено {count} старіший запис: щоб побачити його, збільште обмеження в Налаштування > Monitor і завантажте файл знову"
+msgstr[1] "Через обмеження пропущено {count} старіші записи: щоб побачити їх, збільште обмеження в Налаштування > Monitor і завантажте файл знову"
+msgstr[2] "Через обмеження пропущено {count} старіших записів: щоб побачити їх, збільште обмеження в Налаштування > Monitor і завантажте файл знову"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "Через обмеження відсутній {count} старіший запис (Налаштування > Monitor). Повністю з {time}."
+msgstr[1] "Через обмеження відсутні {count} старіші записи (Налаштування > Monitor). Повністю з {time}."
+msgstr[2] "Через обмеження відсутні {count} старіших записів (Налаштування > Monitor). Повністю з {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "Пропущено {count} телеграму в іншому форматі фрейму"

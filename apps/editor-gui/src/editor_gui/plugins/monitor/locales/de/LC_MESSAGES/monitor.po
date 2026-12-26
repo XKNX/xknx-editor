@@ -403,6 +403,16 @@ msgid_plural "{count} entries loaded from {path}"
 msgstr[0] "{count} Eintrag aus {path} geladen"
 msgstr[1] "{count} Einträge aus {path} geladen"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "{count} älterer Eintrag wurde wegen der Obergrenze weggelassen: Um ihn zu sehen, die Obergrenze unter Einstellungen > Monitor erhöhen und die Datei erneut laden"
+msgstr[1] "{count} ältere Einträge wurden wegen der Obergrenze weggelassen: Um sie zu sehen, die Obergrenze unter Einstellungen > Monitor erhöhen und die Datei erneut laden"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "{count} älterer Eintrag fehlt wegen der Obergrenze (Einstellungen > Monitor). Vollständig ab {time}."
+msgstr[1] "{count} ältere Einträge fehlen wegen der Obergrenze (Einstellungen > Monitor). Vollständig ab {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "{count} Telegramm in einem anderen Rahmenformat wurde übersprungen"

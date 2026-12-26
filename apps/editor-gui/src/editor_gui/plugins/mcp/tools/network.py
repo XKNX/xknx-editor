@@ -183,7 +183,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         limit selects the most recent decodable entries (<=0 means all). Returns {items, count}; each
         item has {timestamp, source_type, monitor, telegram}. timestamp is ISO-formatted, source_type
         is "connection", monitor is "group_monitor" or "bus_activity", and telegram is a display
-        string. count is the returned count."""
+        string. count is the returned count. monitor_missing_entries tells how
+        many older entries the monitors no longer have because of their limit."""
         items: list[dict[str, Any]] = []
         for kind, record in reversed(monitor.merged_log()):
             if 0 < limit <= len(items):
@@ -209,7 +210,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         {timestamp, source_type, monitor, msg_code, src_addr, dst_addr, hops, raw}. timestamp is
         ISO-formatted, source_type is "connection", monitor is "group_monitor" or "bus_activity",
         and raw is space-separated hex. Non-data frames have empty addresses and null hops.
-        count is the returned count."""
+        count is the returned count. monitor_missing_entries tells how
+        many older entries the monitors no longer have because of their limit."""
         entries = monitor.merged_log()
         if limit > 0:
             entries = entries[-limit:]

@@ -403,6 +403,18 @@ msgstr[0] "Загружена {count} запись из {path}"
 msgstr[1] "Загружено {count} записи из {path}"
 msgstr[2] "Загружено {count} записей из {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "Из-за ограничения пропущена {count} более старая запись: чтобы увидеть её, увеличьте ограничение в Настройки > Monitor и загрузите файл снова"
+msgstr[1] "Из-за ограничения пропущено {count} более старые записи: чтобы увидеть их, увеличьте ограничение в Настройки > Monitor и загрузите файл снова"
+msgstr[2] "Из-за ограничения пропущено {count} более старых записей: чтобы увидеть их, увеличьте ограничение в Настройки > Monitor и загрузите файл снова"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "Из-за ограничения отсутствует {count} более старая запись (Настройки > Monitor). Полностью с {time}."
+msgstr[1] "Из-за ограничения отсутствуют {count} более старые записи (Настройки > Monitor). Полностью с {time}."
+msgstr[2] "Из-за ограничения отсутствует {count} более старых записей (Настройки > Monitor). Полностью с {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "Пропущена {count} телеграмма в другом формате кадра"

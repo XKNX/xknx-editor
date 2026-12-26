@@ -403,6 +403,16 @@ msgid_plural "{count} entries loaded from {path}"
 msgstr[0] "{count} item geladen uit {path}"
 msgstr[1] "{count} items geladen uit {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "{count} ouder item is weggelaten vanwege de limiet: verhoog die in Instellingen > Monitor en laad het bestand opnieuw om het te zien"
+msgstr[1] "{count} oudere items zijn weggelaten vanwege de limiet: verhoog die in Instellingen > Monitor en laad het bestand opnieuw om ze te zien"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "{count} ouder item ontbreekt vanwege de limiet (Instellingen > Monitor). Volledig vanaf {time}."
+msgstr[1] "{count} oudere items ontbreken vanwege de limiet (Instellingen > Monitor). Volledig vanaf {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "{count} telegram in een ander frameformaat is overgeslagen"

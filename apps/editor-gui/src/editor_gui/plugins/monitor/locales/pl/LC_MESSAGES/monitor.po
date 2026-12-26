@@ -403,6 +403,18 @@ msgstr[0] "Załadowano {count} wpis z {path}"
 msgstr[1] "Załadowano {count} wpisy z {path}"
 msgstr[2] "Załadowano {count} wpisów z {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "Pominięto {count} starszy wpis z powodu limitu: aby go zobaczyć, zwiększ limit w Ustawienia > Monitor i załaduj plik ponownie"
+msgstr[1] "Pominięto {count} starsze wpisy z powodu limitu: aby je zobaczyć, zwiększ limit w Ustawienia > Monitor i załaduj plik ponownie"
+msgstr[2] "Pominięto {count} starszych wpisów z powodu limitu: aby je zobaczyć, zwiększ limit w Ustawienia > Monitor i załaduj plik ponownie"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "Brakuje {count} starszego wpisu z powodu limitu (Ustawienia > Monitor). Kompletne od {time}."
+msgstr[1] "Brakuje {count} starszych wpisów z powodu limitu (Ustawienia > Monitor). Kompletne od {time}."
+msgstr[2] "Brakuje {count} starszych wpisów z powodu limitu (Ustawienia > Monitor). Kompletne od {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "Pominięto {count} telegram w innym formacie ramki"

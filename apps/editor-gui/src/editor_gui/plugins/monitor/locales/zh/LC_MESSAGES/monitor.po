@@ -397,6 +397,14 @@ msgid "{count} entry loaded from {path}"
 msgid_plural "{count} entries loaded from {path}"
 msgstr[0] "已从 {path} 加载 {count} 个条目"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "由于上限，{count} 个较早的条目未加载：如需查看，请在 设置 > Monitor 中提高上限并重新加载文件"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "由于上限，缺少 {count} 个较早的条目（设置 > Monitor）。自 {time} 起完整。"
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "已跳过 {count} 条其他帧格式的电报"

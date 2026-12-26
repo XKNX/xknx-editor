@@ -517,6 +517,24 @@ class MonitorStrings:
     def IMPORT_FAILED(self) -> str:
         return _("Loading failed: {error}")
 
+    def IMPORT_LEFT_OUT(self, count: int) -> str:
+        return _.plural(
+            "{count} older entry was left out because of the limit: raise it in Settings > "
+            "Monitor and load the file again to see it",
+            "{count} older entries were left out because of the limit: raise it in Settings > "
+            "Monitor and load the file again to see them",
+            count,
+        )
+
+    def ENTRIES_MISSING(self, count: int) -> str:
+        return _.plural(
+            "{count} older entry is missing because of the limit (Settings > Monitor). "
+            "Complete from {time}.",
+            "{count} older entries are missing because of the limit (Settings > Monitor). "
+            "Complete from {time}.",
+            count,
+        )
+
     def IMPORT_SKIPPED(self, count: int) -> str:
         return _.plural(
             "{count} telegram in another frame format was skipped",
