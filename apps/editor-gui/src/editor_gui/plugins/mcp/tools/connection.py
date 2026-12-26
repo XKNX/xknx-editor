@@ -911,8 +911,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``multicast_group`` strings keep their previous value; non-empty strings replace them.
         ``connection_type`` sets the transport: "tunneling" (UDP), "tunneling_tcp" (TCP, for a
         KNXnet/IP Tunnelling v2 interface) or "routing"; empty falls back to ``routing`` (True =
-        routing, False = UDP tunnelling). Disconnect before changing an active connection's
-        target."""
+        routing, False = UDP tunnelling). While the project's Bus Connection is in use, a
+        tunnelling type without ``controller_ip`` is for that connection only. Disconnect before
+        changing an active connection's target."""
         from editor_gui.plugins.connection.controller import parse_connection_type
 
         parsed = parse_connection_type(connection_type) if connection_type else None

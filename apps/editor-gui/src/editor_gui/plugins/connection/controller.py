@@ -447,6 +447,7 @@ class ConnectionController:
         self._live.transport = connection_type or (
             ConnectionType.ROUTING if routing else ConnectionType.TUNNELING
         )
+        self._live.note_own_settings(controller_ip, multicast_group)
         self._live.save_settings()
         self._live.log.info(
             "connection settings saved",
@@ -488,7 +489,10 @@ class ConnectionController:
             configured = self.configured_now(attempt) or attempt.configured
             connection_type = self.retry_type(attempt)
             where = connection_label(configured)
-            if configured.protocol != "Auto":
+            if (
+                configured.protocol != "Auto"
+                and self.tunnel_type_of(configured) == connection_type
+            ):
                 return where  # which names the protocol
         elif attempt.gateway is not None:
             where = gateway_label(attempt.gateway)
