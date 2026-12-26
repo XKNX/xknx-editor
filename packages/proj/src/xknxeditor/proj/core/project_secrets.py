@@ -109,6 +109,9 @@ _CANDIDATES = (
 
 _KDF = "pbkdf2-sha256"
 _ITERATIONS = 600_000
+# More than any version has used, and still seconds, not minutes, on a slow computer.
+_MAX_ITERATIONS = 10_000_000
+_DAMAGED_SALT = "the project file is damaged: its password data cannot be read"
 _AAD = b"xknx-editor/enc1"
 _CHECK = "xknx-editor project password"
 _ATTRIBUTE_ENTITIES = {'"': "&quot;"}
@@ -135,13 +138,24 @@ class ProjectCipher:
 
     @classmethod
     def derive(cls, password: str, salt: str) -> ProjectCipher:
-        """The cipher for ``password`` under a stored ``salt`` (see :func:`new_salt`)."""
-        kdf, iterations, raw = salt.split(":")
-        if kdf != _KDF:
+        """The cipher for ``password`` under a stored ``salt`` (see :func:`new_salt`). Raises
+        :class:`ValueError` for a salt that is damaged, whatever the password."""
+        try:
+            kdf, _, rest = salt.partition(":")
+        except TypeError as exc:
+            # A binary value in the file, which SQLite hands over as bytes.
+            raise ValueError(_DAMAGED_SALT) from exc
+        if rest and kdf != _KDF:
             raise ValueError(f"unknown key derivation {kdf!r}")
-        key = hashlib.pbkdf2_hmac(
-            "sha256", password.encode("utf-8"), base64.b64decode(raw), int(iterations)
-        )
+        try:
+            iterations_text, raw_text = rest.split(":")
+            iterations = int(iterations_text)
+            raw = base64.b64decode(raw_text)
+        except ValueError as exc:
+            raise ValueError(_DAMAGED_SALT) from exc
+        if not 1 <= iterations <= _MAX_ITERATIONS:
+            raise ValueError(_DAMAGED_SALT)
+        key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), raw, iterations)
         return cls(key)
 
     def seal(self, text: str) -> str:
