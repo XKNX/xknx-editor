@@ -47,10 +47,44 @@ MODE, TIME, OTHER = ref(1), ref(2), ref(3)
 TITLE, NOTE = ref(4), ref(5)
 
 
-def application(app: str = APP, *, lamps: int = 3, many: int = 0) -> ApplicationProgram:
+def application(
+    app: str = APP, *, lamps: int = 3, many: int = 0, more_of_lamps: bool = False
+) -> ApplicationProgram:
     """The product: two pages and ``lamps``, which are channels of their own. ``many``: a page
-    with that many parameters more."""
+    with that many parameters more. ``more_of_lamps``: each has a limit (3) in percent, which
+    needs a speed above 10 when it is above 20, a serial number (4) and an age (5) in days that
+    are read-only, a delay (6) in minutes and a lock (7), a read-only check box."""
     lamp_def = f"{app}_MD-1"
+    extra = (
+        (3, "Limit", "N", "10", 'SuffixText="%"'),
+        (4, "Serial", "T", "AB12", 'Access="Read"'),
+        (5, "Age", "N", "8", 'Access="Read" SuffixText="days"'),
+        (6, "Delay", "M", "4", ""),
+        (7, "Lock", "C", "1", 'Access="Read"'),
+    )
+    extra = extra if more_of_lamps else ()
+    lamp_parameters = "".join(
+        f'<Parameter Id="{lamp_def}_P-{n}" Name="{name}" Text="{name}"'
+        f' ParameterType="{app}_PT-{kind}" Value="{value}" {more} />'
+        for n, name, kind, value, more in extra
+    )
+    lamp_refs = "".join(
+        f'<ParameterRef Id="{lamp_def}_P-{n}_R-{n}" RefId="{lamp_def}_P-{n}" />'
+        for n, *_ in extra
+    )
+    lamp_shown = "".join(
+        f'<ParameterRefRef RefId="{lamp_def}_P-{n}_R-{n}" />' for n, *_ in extra
+    )
+    lamp_validation = (
+        f"""<ParameterValidations>
+<ParameterValidation Id="{lamp_def}_PV-1" Name="LimitNeedsSpeed"
+  ValidationFunc="limitNeedsSpeed">
+<Parameters><ParameterRefRef RefId="{lamp_def}_P-1_R-1" AliasName="speed" />
+<ParameterRefRef RefId="{lamp_def}_P-3_R-3" AliasName="limit" /></Parameters>
+</ParameterValidation></ParameterValidations>"""
+        if more_of_lamps
+        else ""
+    )
 
     def parameter(n: int, name: str, kind: str = "N", value: str = "0") -> str:
         return (
@@ -92,6 +126,13 @@ def application(app: str = APP, *, lamps: int = 3, many: int = 0) -> Application
 <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="100" />
 </ParameterType>
 <ParameterType Id="{app}_PT-T" Name="T"><TypeText SizeInBit="160" /></ParameterType>
+<ParameterType Id="{app}_PT-M" Name="M">
+<TypeTime SizeInBit="8" Unit="Minutes" minInclusive="0" maxInclusive="100" />
+</ParameterType>
+<ParameterType Id="{app}_PT-C" Name="C">
+<TypeNumber SizeInBit="1" Type="unsignedInt" minInclusive="0" maxInclusive="1"
+  UIHint="CheckBox" />
+</ParameterType>
 </ParameterTypes>
 <Parameters>{parameters}</Parameters>
 <ParameterRefs>{refs}</ParameterRefs>
@@ -110,6 +151,9 @@ def application(app: str = APP, *, lamps: int = 3, many: int = 0) -> Application
 function timeNeedsMode(input, changed, value) {{
   return input.time &lt;= 10 || input.mode != 0 ? true : "needs the mode";
 }}
+function limitNeedsSpeed(input, changed, value) {{
+  return input.limit &lt;= 20 || input.speed > 10 ? true : "needs more speed";
+}}
 </Script>
 </Static>
 <ModuleDefs><ModuleDef Id="{lamp_def}" Name="Lamp">
@@ -117,16 +161,17 @@ function timeNeedsMode(input, changed, value) {{
 <Parameters>
 <Parameter Id="{lamp_def}_P-1" Name="Speed" Text="Speed" ParameterType="{app}_PT-N" Value="5" />
 <Parameter Id="{lamp_def}_P-2" Name="Place" Text="Place" ParameterType="{app}_PT-T" Value="" />
-</Parameters>
+{lamp_parameters}</Parameters>
 <ParameterRefs>
 <ParameterRef Id="{lamp_def}_P-1_R-1" RefId="{lamp_def}_P-1" />
 <ParameterRef Id="{lamp_def}_P-2_R-2" RefId="{lamp_def}_P-2" />
-</ParameterRefs>
+{lamp_refs}</ParameterRefs>
+{lamp_validation}
 </Static>
 <Dynamic><Channel Id="{lamp_def}_CH-1" Number="1" Name="Lamp" Text="Lamp">
 <ParameterBlock Id="{lamp_def}_PB-1" Text="Lamp Settings">
 <ParameterRefRef RefId="{lamp_def}_P-1_R-1" /><ParameterRefRef RefId="{lamp_def}_P-2_R-2" />
-</ParameterBlock></Channel></Dynamic>
+{lamp_shown}</ParameterBlock></Channel></Dynamic>
 </ModuleDef></ModuleDefs>
 <Dynamic>
 <ChannelIndependentBlock>
@@ -163,6 +208,8 @@ class ParameterWindow:
         self.notified: list[str] = []
         self.texts: list[str] = []
         self.hints: dict[str, str] = {}
+        # The text of each field.
+        self.shown: dict[str, str] = {}
         catalog = CatalogService(tmp_path / "c.xknxcatalog")
         self.project = ProjectService(catalog)
         self.project.set_logger(Logger(LogService(), "project"))
@@ -218,6 +265,7 @@ class ParameterWindow:
             self.pages.clear()
             self.texts.clear()
             self.hints.clear()
+            self.shown.clear()
             imgui.set_next_window_pos(imgui.ImVec2(0, 0))
             imgui.set_next_window_size(imgui.ImVec2(1000, 700))
             imgui.begin("Editor")
@@ -294,6 +342,7 @@ _ITEMS = (
     "menu_item",
     "begin_tab_item",
     "tree_node_ex",
+    "checkbox",
 )
 
 
@@ -345,6 +394,13 @@ def open_window(
         for name in ("text", "text_disabled", "text_unformatted", "text_wrapped"):
             monkeypatch.setattr(imgui, name, noting(getattr(imgui, name)))
 
+        plain = imgui.input_text
+
+        def input_text(label: str, value: str, *args: Any) -> Any:
+            window.shown[label] = value
+            return plain(label, value, *args)
+
+        monkeypatch.setattr(imgui, "input_text", input_text)
         with_hint = imgui.input_text_with_hint
 
         def input_text_with_hint(label: str, hint: str, *args: Any) -> Any:

@@ -17,6 +17,7 @@ from editor_gui.plugins.project import device_loading
 from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
+from editor_gui.widgets import parameter_widgets
 from xknxeditor.namespaces.intermediate.application_program_static_t_extension import (
     ApplicationProgramStaticExtension,
 )
@@ -356,6 +357,149 @@ def test_the_search_in_the_channels_shows_the_matching_rows(
     window.frames(2)
     rows = [n for n in (1, 2, 3) if window.cell(a, n) in window.rects]
     assert rows == [2]
+
+
+# --- The table of the channels -----------------------------------------------
+
+_SPEED, _PLACE, _LIMIT, _SERIAL, _AGE, _DELAY, _LOCK = range(1, 8)
+
+
+@pytest.fixture
+def lamps(window: ParameterWindow) -> int:
+    """A shown device whose lamps have more parameters, with the table of its channels open."""
+    node = window.add("A", application(more_of_lamps=True))
+    window.select(node)
+    window.open_channels()
+    return node
+
+
+@pytest.fixture
+def tooltips(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The tooltips told since the list was cleared."""
+    told: list[str] = []
+    monkeypatch.setattr(imgui, "set_tooltip", told.append)
+    return told
+
+
+def _marked_red(window: ParameterWindow) -> bool:
+    """Whether the color of a refused input is in the window."""
+    window.frames()
+    imgui.render()
+    red = imgui.get_color_u32(parameter_widgets._ERROR_COLOR)
+    return any(
+        vertex.col == red
+        for part in imgui.get_draw_data().cmd_lists
+        for vertex in part.vtx_buffer
+    )
+
+
+def _hover(window: ParameterWindow, label: str) -> None:
+    left, top, right, bottom = window.rects[label]
+    imgui.get_io().add_mouse_pos_event(left + (right - left) * 0.2, (top + bottom) / 2)
+    window.frames(3)
+
+
+@pytest.mark.parametrize("tab", ["parameters", "channels"])
+@pytest.mark.parametrize(
+    ("parameter", "typed", "before", "reason"),
+    [
+        (_PLACE, "A name of 24 characters.", "", None),
+        (_LIMIT, "30", "10", "needs more speed"),
+    ],
+)
+def test_a_refused_value_stays_in_its_red_field_with_the_reason(
+    window: ParameterWindow,
+    lamps: int,
+    tooltips: list[str],
+    tab: str,
+    parameter: int,
+    typed: str,
+    before: str,
+    reason: str | None,
+) -> None:
+    ref_id = lamp(2, parameter)
+    label = window.cell(lamps, 2, parameter)
+    if tab == "parameters":
+        window.click("editor_tab_params")
+        window.click("Lamp 2")
+        window.click("Lamp Settings")
+        label = window.field(lamps, ref_id)
+    steps = window.steps
+    assert not _marked_red(window)
+    window.enter(label, typed)
+    assert window.values(ref_id) == [before]
+    assert window.steps == steps
+    assert window.shown[label] == typed
+    assert _marked_red(window)
+    error = window.project.param_error(lamps, ref_id)
+    assert error
+    assert reason is None or reason in error
+    tooltips.clear()
+    _hover(window, label)
+    assert set(tooltips) == {error}
+    # A value the product takes ends it.
+    window.enter(label, "12")
+    assert window.values(ref_id) == ["12"]
+    assert window.shown[label] == "12"
+    assert not _marked_red(window)
+
+
+def test_a_refused_value_in_the_channels_is_tried_again_after_another_edit(
+    window: ParameterWindow, lamps: int
+) -> None:
+    limit = window.cell(lamps, 2, _LIMIT)
+    window.enter(limit, "30")
+    window.enter(window.cell(lamps, 1, _SPEED), "20")
+    # The speed of another lamp does not help: the refused value is still seen.
+    assert window.values(lamp(2, _LIMIT)) == ["10"]
+    assert window.shown[limit] == "30"
+    assert _marked_red(window)
+    window.enter(window.cell(lamps, 2, _SPEED), "20")
+    assert window.values(lamp(2, _LIMIT)) == ["30"]
+    assert window.shown[limit] == "30"
+    assert not _marked_red(window)
+
+
+def test_a_read_only_parameter_in_the_channels_is_text(
+    window: ParameterWindow, lamps: int
+) -> None:
+    for parameter in (_SERIAL, _AGE):
+        assert window.cell(lamps, 1, parameter) not in window.rects
+    assert window.texts.count("AB12") == 3
+    assert window.texts.count("8") == 3
+    # A check box stays one, which a click does not change.
+    window.click(window.cell(lamps, 1, _LOCK))
+    assert window.values(lamp(1, _LOCK)) == ["1"]
+
+
+def test_the_channels_show_the_unit_after_a_value(
+    window: ParameterWindow, lamps: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    units: dict[str, list[tuple[float, float]]] = {}
+    draw_text = parameter_widgets.text_layout.draw_text
+
+    def noting(text: str) -> None:
+        start = imgui.get_cursor_screen_pos()
+        room = imgui.get_content_region_avail().x
+        width = parameter_widgets.text_layout.text_width(text)
+        assert width <= room + 1, text  # not cut off at the end of the column
+        units.setdefault(text, []).append((start.x, start.y))
+        draw_text(text)
+
+    monkeypatch.setattr(parameter_widgets.text_layout, "draw_text", noting)
+    window.frames()
+    assert {text: len(places) for text, places in units.items()} == {
+        "%": 3,
+        "days": 3,
+        "Minutes": 3,
+    }
+    for unit, parameter in (("%", _LIMIT), ("Minutes", _DELAY)):
+        for n, (x, y) in enumerate(units[unit], 1):
+            left, top, right, bottom = window.rects[window.cell(lamps, n, parameter)]
+            assert right < x and top < y < bottom
+            assert right - left >= 40
+    window.enter(window.cell(lamps, 1, _DELAY), "7")
+    assert window.values(lamp(1, _DELAY)) == ["7"]
 
 
 # --- Several at once ---------------------------------------------------------
