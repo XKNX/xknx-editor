@@ -167,7 +167,16 @@ class ProjectFilesMixin(Declared):
         """Run ``action`` now, or, if ``home`` is a location SQLite can't use (network share), ask
         the user first and run it only on consent. The mirroring itself happens in the facade.
         ``choose_again`` asks where to put a new project: offered instead of ``action`` when the
-        folder cannot be written."""
+        folder cannot be written. What is being typed into a field of the project open now, which
+        ``action`` closes, is stored before."""
+        self._after_open_edit(lambda: self._consent_then(home, action, choose_again))
+
+    def _consent_then(
+        self,
+        home: str,
+        action: Callable[[], None],
+        choose_again: Callable[[], None] | None,
+    ) -> None:
         service, path = self._project_service, Path(home)
         if not service.location_needs_local_copy(path):
             action()
@@ -558,7 +567,9 @@ class ProjectFilesMixin(Declared):
         # Open on a worker thread behind the spinner: building a large project's device view is slow.
         # A network location asks for consent first (work on a local copy), then runs the worker.
         if consented if consented is not None else password is not None:
-            self._run_bg(S.PROGRESS_OPEN_PROJECT, worker, ask_on_exit=False)
+            self._after_open_edit(
+                lambda: self._run_bg(S.PROGRESS_OPEN_PROJECT, worker, ask_on_exit=False)
+            )
             return
         self._maybe_consent_then(
             path,

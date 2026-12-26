@@ -1524,6 +1524,9 @@ msgstr "Δεν υπάρχει σύνδεση με το bus."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Δεν μπορεί να οριστεί η τιμή της παραμέτρου, επειδή απέτυχε η επικύρωση."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Δεν αποθηκεύτηκε: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Εργασίες"
 

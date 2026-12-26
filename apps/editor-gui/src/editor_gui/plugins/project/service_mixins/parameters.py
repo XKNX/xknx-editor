@@ -7,6 +7,7 @@ from collections.abc import (
 )
 from typing import TYPE_CHECKING, Any
 
+from editor_gui.concurrency import io_guarded
 from editor_gui.device import (
     Device,
     device_label,
@@ -259,6 +260,18 @@ class ParametersMixin(Declared):
             device.param_inputs.pop(ref_id, None)
         for ref_id in device.param_errors.keys() - device.param_inputs.keys():
             del device.param_errors[ref_id]
+
+    @io_guarded(list)
+    def refused_inputs(self) -> list[str]:
+        """The values typed into parameter fields that are not stored, as they were refused: one
+        text each, with the reason."""
+        texts: list[str] = []
+        for device in self._devices_cache or []:
+            for ref_id, value in device.param_inputs.items():
+                name, _ = _parameter_as_shown(device, ref_id, value, device.get_ui())
+                reason = device.param_errors.get(ref_id, S.VALIDATION_FAILED)
+                texts.append(S.INPUT_NOT_STORED.format(parameter=name, reason=reason))
+        return texts
 
     def param_error(self, node_id: int, param_id: str) -> str | None:
         """The message of the last rejected edit of a parameter, until it is edited again."""

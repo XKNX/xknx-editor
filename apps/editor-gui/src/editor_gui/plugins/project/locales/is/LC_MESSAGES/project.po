@@ -938,6 +938,9 @@ msgstr "Engin tenging við tengibraut."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Ekki er hægt að setja gildi færibreytunnar því staðfesting mistókst."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Ekki vistað: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Aðgerðir"
 

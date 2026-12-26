@@ -1527,6 +1527,9 @@ msgstr "Aucune connexion au bus."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Impossible de définir la valeur du paramètre car la validation a échoué."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Non enregistré : {parameter} : {reason}"
+
 msgid "Operations"
 msgstr "Opérations"
 

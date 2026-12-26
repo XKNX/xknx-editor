@@ -1519,6 +1519,9 @@ msgstr "バスに接続されていません。"
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "検証に失敗したため、パラメータ値を設定できません。"
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "保存されていません: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "操作"
 

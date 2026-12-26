@@ -580,6 +580,9 @@ msgstr "Geen verbinding met de bus."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "De parameterwaarde kan niet worden ingesteld, omdat de validatie is mislukt."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Niet opgeslagen: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "Bewerkingen"
 

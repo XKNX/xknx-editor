@@ -1524,6 +1524,9 @@ msgstr "Bus bağlantısı yok."
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Doğrulama başarısız olduğu için parametre değeri ayarlanamıyor."
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Kaydedilmedi: {parameter}: {reason}"
+
 msgid "Operations"
 msgstr "İşlemler"
 

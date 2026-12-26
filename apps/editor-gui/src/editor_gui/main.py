@@ -101,6 +101,7 @@ from editor_gui.app.lifecycle import (
 from editor_gui.app.menus import MenusMixin
 from editor_gui.app.menus import _bar_menu as _bar_menu  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.menus import menus_shown as menus_shown
+from editor_gui.app.open_edits import OpenEditsMixin
 from editor_gui.app.palette import PaletteItem as PaletteItem
 from editor_gui.app.palette import PaletteMixin
 from editor_gui.app.product_import import _DOWNLOAD_CHUNK as _DOWNLOAD_CHUNK  # pyright: ignore[reportPrivateUsage]
@@ -646,6 +647,7 @@ class KnxGuiApp(
     ProductImportMixin,
     CompactMixin,
     InstancesMixin,
+    OpenEditsMixin,
     UpdatesMixin,
     MenusMixin,
     FrameMixin,

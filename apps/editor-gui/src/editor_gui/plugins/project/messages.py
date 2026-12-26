@@ -2363,6 +2363,11 @@ class ProjectMessages:
         return _("Parameter value cannot be set, because validation failed.")
 
     @property
+    def INPUT_NOT_STORED(self) -> str:
+        # {parameter}: device, page and name of a parameter; {reason}: why its value was refused.
+        return _("Not saved: {parameter}: {reason}")
+
+    @property
     def OPERATION_DOWNLOAD(self) -> str:
         return _("Download")
 

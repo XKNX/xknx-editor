@@ -1518,6 +1518,9 @@ msgstr "未连接到总线。"
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "由于验证失败，因此无法设置参数值。"
 
+msgid "Not saved: {parameter}: {reason}"
+msgstr "未保存：{parameter}：{reason}"
+
 msgid "Operations"
 msgstr "操作"
 

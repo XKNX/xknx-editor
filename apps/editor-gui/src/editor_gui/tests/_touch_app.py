@@ -279,6 +279,7 @@ _ITEMS = (
     "tree_node_ex",
     "input_text",
     "input_text_with_hint",
+    "input_text_multiline",
     "slider_float",
     "text",
     "text_unformatted",

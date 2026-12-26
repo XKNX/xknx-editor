@@ -34,6 +34,7 @@ class _App:
             _bg_followups=collections.deque(),
             _short_tasks=collections.deque(),
             _import_thread=None,
+            _after_edits=(),
             _ui_executor=MainThreadExecutor(),
             _idle_frames=0,
             _log=SimpleNamespace(debug=lambda *_a, **_k: None),
