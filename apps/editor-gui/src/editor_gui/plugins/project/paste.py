@@ -3,11 +3,11 @@ trades, functions, group addresses, middle and main groups, lines and segments, 
 options of :class:`~xknxeditor.proj.core.paste.PasteOptions` say.
 
 A copy has its source's name and texts. Devices keep their device number in a line where it is
-free and get the lowest free one otherwise; the devices of a copied building part are numbered
-from the lowest free one of its line. A coupler on the main segment of a line gets 0 when that is
-free, no other pasted device does. A device copied where there is no line (a trade, a building
-part without a Current Line) gets no individual address. Copies of devices and functions link
-what the options say (see :class:`_Links`).
+free and get the lowest free one otherwise; the devices of a copied building part go to the
+Current Line of their own room, numbered from its lowest free one. A coupler on the main segment
+of a line gets 0 when that is free, no other pasted device does. A device copied where there is
+no line (a trade, a building part without a Current Line) gets no individual address. Copies of
+devices and functions link what the options say (see :class:`_Links`).
 """
 
 from __future__ import annotations
@@ -964,23 +964,13 @@ class Paster:
             count,
             self._device_addresses(devices) + _function_addresses(functions),
         )
-        target_segment = (
-            self._core.current_line_segment(self._pid, parent_id)
-            if parent_id is not None
-            else None
-        )
         created: list[int] = []
         for _ in range(count):
             links.next_copy()
             for source in sources:
-                segment_id = (
-                    self._line_segment(source.default_line_id)
-                    if source.default_line_id is not None
-                    else target_segment
-                )
                 new_id = self._space_copy(source, parent_id, links)
                 created.append(new_id)
-                self._place_devices(source, new_id, segment_id, links)
+                self._place_devices(source, new_id, links)
         return created
 
     def _line_segment(self, line_id: int) -> int:
@@ -1006,12 +996,12 @@ class Paster:
             self._space_copy(child, new_id, links)
         return new_id
 
-    def _place_devices(
-        self, source: Space, copy_id: int, segment_id: int | None, links: _Links
-    ) -> None:
+    def _place_devices(self, source: Space, copy_id: int, links: _Links) -> None:
         """Copies of the devices of ``source`` and the building parts below it into the
-        matching parts of its copy ``copy_id``, numbered from the lowest free number of the
-        segment's line (a coupler 0) in the order of their individual addresses."""
+        matching parts of its copy ``copy_id``, each on the Current Line of its part (as a
+        device added there: the part's own, else that of the nearest part above it), numbered
+        from the lowest free number of that line (a coupler 0) in the order of their individual
+        addresses."""
         copies: dict[int, int] = {}
 
         def match(origin: Space, copy: Space) -> None:
@@ -1022,14 +1012,18 @@ class Paster:
                 match(child, child_copy)
 
         match(source, self.row(Space, copy_id))
+        # The copied parts have the Current Lines of their sources.
+        segments = {
+            origin: self._core.current_line_segment(self._pid, copy)
+            for origin, copy in copies.items()
+        }
         for device in sorted(_space_devices(source), key=device_order):
             assert device.space_id is not None
+            segment_id = segments[device.space_id]
             number = (
                 self._new_number(device, segment_id) if segment_id is not None else None
             )
-            self._told_copy(
-                device, segment_id, number, copies.get(device.space_id), links
-            )
+            self._told_copy(device, segment_id, number, copies[device.space_id], links)
 
     def _paste_functions(
         self,
