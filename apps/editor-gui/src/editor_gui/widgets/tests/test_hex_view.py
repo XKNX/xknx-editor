@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.widgets import fonts
+from editor_gui.widgets import fonts, hex_view
 from editor_gui.widgets.hex_view import HexView, _character  # pyright: ignore[reportPrivateUsage]
 
 _DATA = bytes(range(0x40, 0x60)) + b"\x00\x7f\x80"
@@ -171,3 +171,18 @@ def test_paste_out_of_range_address(monkeypatch: pytest.MonkeyPatch) -> None:
     _frame(view, monkeypatch, (-1, -1), data=data)
     end = _frame(view, monkeypatch, (-1, -1), data=data)
     assert sum(text == "FF" for _, _, text in end.texts) == 16
+
+
+@pytest.mark.usefixtures("context")
+def test_choose_eight_columns_without_ascii(monkeypatch: pytest.MonkeyPatch) -> None:
+    view = HexView()
+    with monkeypatch.context() as patch:
+        patch.setattr(imgui, "button", lambda label: label.endswith("##hx_options"))
+        patch.setattr(
+            hex_view, "combo", lambda _, index, choices: (True, choices.index("8"))
+        )
+        patch.setattr(imgui, "checkbox", lambda label, value: (True, False))
+        _frame(view, monkeypatch, (-1, -1))
+    texts = _frame(view, monkeypatch, (-1, -1)).texts
+    assert [text for _, _, text in texts] == [f"{byte:02x}" for byte in _DATA]
+    assert _centre(texts, "48")[1] > _centre(texts, "47")[1]

@@ -126,11 +126,13 @@ def test_enter_displayed_month_abbreviation() -> None:
 @pytest.mark.parametrize(
     ("date", "direction", "expected"),
     [
+        ("2025-01-01", imgui.Dir.left, "2024-12-15"),
+        ("2025-01-01", imgui.Dir.right, "2025-02-15"),
         ("0001-01-01", imgui.Dir.left, "0001-01-15"),
         ("9999-12-01", imgui.Dir.right, "9999-12-15"),
     ],
 )
-def test_calendar_stays_in_range(
+def test_browse_calendar_and_pick_day(
     monkeypatch: pytest.MonkeyPatch, date: str, direction: imgui.Dir, expected: str
 ) -> None:
     monkeypatch.setattr(imgui, "button", lambda *_: True)
@@ -152,3 +154,33 @@ def test_pick_last_supported_date(monkeypatch: pytest.MonkeyPatch) -> None:
     changes: list[str] = []
     render_date_param("date", "9999-12-01", True, changes.append, False)
     assert changes == ["9999-12-31"]
+
+
+@pytest.mark.usefixtures("field")
+@pytest.mark.parametrize(
+    ("text", "finished", "expected"),
+    [(" 00aaff ", True, ["#00AAFF"]), ("#12345", True, []), ("#123456", False, [])],
+)
+def test_enter_color(
+    monkeypatch: pytest.MonkeyPatch, text: str, finished: bool, expected: list[str]
+) -> None:
+    monkeypatch.setattr(imgui, "input_text", lambda *_: (True, text))
+    monkeypatch.setattr(imgui, "is_item_deactivated_after_edit", lambda: finished)
+    changes: list[str] = []
+    render_color_param("color", "#FFFFFF", changes.append, False)
+    assert changes == expected
+
+
+@pytest.mark.usefixtures("field")
+@pytest.mark.parametrize(("year", "expected"), [("2024", ["2024-02-29"]), ("2025", [])])
+def test_enter_day_and_month_for_mixed_values(
+    monkeypatch: pytest.MonkeyPatch, year: str, expected: list[str]
+) -> None:
+    monkeypatch.setattr(
+        "editor_gui.widgets.value_pickers.regional_format", lambda: _GERMAN
+    )
+    monkeypatch.setattr(imgui, "input_text_with_hint", lambda *_: (True, "29.02"))
+    monkeypatch.setattr(imgui, "is_item_deactivated_after_edit", lambda: True)
+    changes: list[str] = []
+    render_date_param("date", f"{year}-01-01", False, changes.append, True)
+    assert changes == expected
