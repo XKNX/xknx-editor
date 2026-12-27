@@ -308,7 +308,9 @@ class ChannelLayout:
         # The definition of each module placed here, by the id of the placement.
         self.modules: dict[str, str] = {}
         self._sections: list[_Section] = []
+        # Those of the sections that are a page, and those that are a ``Channel`` element.
         self._pages: list[_Section] = []
+        self._channel_elements: list[_Section] = []
         self.channels: list[ProductChannel] = []
         self._shapes_of(dynamic, ())
         self._repeated = Counter(section.shape for section in self._sections)
@@ -373,6 +375,7 @@ class ChannelLayout:
         if isinstance(elem, ComObjectParameterBlock):
             self._pages.append(self._sections[-1])
         if isinstance(elem, ApplicationProgramChannel):
+            self._channel_elements.append(self._sections[-1])
             self.channels.append(self._product_channel(elem, self._leaves[start:]))
         return shape
 
@@ -466,9 +469,9 @@ class ChannelLayout:
 
     def channel_of(self, ref_id: str) -> _Section | None:
         """The ``Channel`` element a parameter is in."""
-        channels = [s for s in self._sections if s not in self._pages]
         places = self._places(ref_id)[:1]
-        return next((self._outermost(at, channels) for at in places), None)
+        around = (self._outermost(at, self._channel_elements) for at in places)
+        return next(around, None)
 
     def unclear(self, ref_ids: list[str]) -> bool:
         """:meth:`_unclear` for parameters or modules."""
