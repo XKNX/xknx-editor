@@ -38,12 +38,16 @@ class PluginMapping:
     # the panel appends sections produced from ``device_binary_data`` (vendor plug-in state kept
     # outside the standard parameter DOM, e.g. the Siemens classic DCA sensor/presence config).
     blob_reader: str = ""
-    # Whether the rows of the blob reader are only shown: the blob is assumed to be in the format
-    # of a related device, not yet verified for this one.
-    blob_read_only: bool = False
+    # The applications whose rows of the blob reader are only shown: their blob is assumed to be
+    # in the format of a related device, not yet verified for this one.
+    blob_read_only_prefixes: tuple[str, ...] = ()
     provider: str = ""
     plugin_ids: tuple[str, ...] = ()
     blob_names: tuple[str, ...] = ()
+
+    def blob_read_only(self, app_id: str | None) -> bool:
+        """Whether the rows of the blob reader are only shown for ``app_id``."""
+        return (app_id or "").upper().startswith(self.blob_read_only_prefixes)
 
     def match(self, parameter_name: str) -> tuple[str, int] | None:
         """Return (section_label, prefix_end_offset) for ``parameter_name``, or ``None`` if no
@@ -171,7 +175,7 @@ def _load_mapping(path_str: str) -> PluginMapping:
         title=data.get("title", ""),
         patterns=patterns,
         blob_reader=str(data.get("blob_reader", "")),
-        blob_read_only=bool(data.get("blob_read_only", False)),
+        blob_read_only_prefixes=tuple(data.get("blob_read_only_prefixes", ())),
         provider=str(data.get("provider", "")),
         plugin_ids=tuple(str(value).upper() for value in data.get("plugin_ids", [])),
         blob_names=tuple(str(value) for value in data.get("blob_names", [])),
@@ -496,7 +500,7 @@ def collect_from_device(
         )
     if mapping.blob_reader:
         blob_sections = _read_blob_sections(device, mapping.blob_reader)
-        if mapping.blob_read_only:
+        if mapping.blob_read_only(device.app.id if device.app is not None else None):
             for section in blob_sections:
                 section.parameters = [_shown_only(p) for p in section.parameters]
         sections_result.extend(blob_sections)

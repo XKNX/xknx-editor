@@ -2589,6 +2589,13 @@ class ProjectMessages:
         )
 
     @property
+    def OTHER_APPLICATION_LOADED(self) -> str:
+        return _(
+            "The application program currently loaded in the device is different from "
+            "the projected application program"
+        )
+
+    @property
     def DIFFERENT_PROGRAM_LOADED(self) -> str:
         return _(
             "The application program currently loaded in the device does not comply "

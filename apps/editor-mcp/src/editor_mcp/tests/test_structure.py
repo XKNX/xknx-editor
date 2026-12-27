@@ -547,7 +547,7 @@ async def test_dali_commissioning_of_a_gateway(
     gateway = SimpleNamespace(
         node_id=7,
         individual_address="1.1.20",
-        app=SimpleNamespace(id="M-0083_A-0153-11-ABCD"),
+        app=SimpleNamespace(id="M-0083_A-0154-40-0F69"),
         binary_data=[],  # no backup data yet: a write also reads the gateway's scenes
     )
     other = SimpleNamespace(
@@ -763,7 +763,7 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
     gateway = SimpleNamespace(
         node_id=7,
         individual_address="1.1.20",
-        app=SimpleNamespace(id="M-0083_A-0153-11-ABCD"),
+        app=SimpleNamespace(id="M-0083_A-0154-40-0F69"),
     )
     siemens = SimpleNamespace(
         node_id=9,

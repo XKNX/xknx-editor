@@ -65,6 +65,27 @@ def dali_channel_count(order_number: str | None) -> int:
     return 1
 
 
+async def layout_fits(programmer: DeviceProgrammer, app_id: str) -> bool:
+    """Whether the gateway can be used with the layout of the application ``app_id``: always,
+    unless its profile asks for a check and the gateway runs another application, or none.
+    An error of the connection is raised, it tells nothing about the application."""
+    from xknxeditor.app.device_info import same_application
+    from xknxeditor.recover import parse_application_id
+    from xknxeditor.recover.identify import (
+        OBJECT_TYPE_APPLICATION_PROGRAM,
+        PID_PROGRAM_VERSION,
+    )
+
+    profile = profile_for(app_id)
+    if profile is None or not profile.check_application:
+        return True
+    index = await programmer.locate_object(OBJECT_TYPE_APPLICATION_PROGRAM)
+    loaded = parse_application_id(
+        await programmer.read_property(index, PID_PROGRAM_VERSION)
+    )
+    return loaded is not None and same_application(app_id, loaded)
+
+
 async def run_dali_operation[T](
     xknx: XKNX,
     address: str,
@@ -83,6 +104,8 @@ async def run_dali_operation[T](
     ``app_id`` picks the ``DaliProfile`` so the connection applies per-vendor element-size overrides
     (e.g. Theben P64's 10-byte Group_Status); when ``None`` the connection uses MDT defaults.
     ``interface_max_apdu_length`` (the connected interface's maximum) limits the frames.
+    Raises ``DaliCommissioningError`` before ``op`` when the profile asks for a check of the
+    application and the gateway runs another one than ``app_id``.
     """
     target = IndividualAddress(address)
     manager = management_session(xknx, target, security)
@@ -96,6 +119,11 @@ async def run_dali_operation[T](
             await programmer.read_max_apdu_length(), interface_max_apdu_length
         )
         profile = profile_for(app_id) if app_id is not None else None
+        if app_id is not None and not await layout_fits(programmer, app_id):
+            from xknxeditor.app.plugins.project.messages import S
+            from xknxeditor.dali.connection import DaliCommissioningError
+
+            raise DaliCommissioningError(S.OTHER_APPLICATION_LOADED)
         commissioner = MdtDaliCommissioner(
             MdtDaliConnection(programmer, channel, object_index_base, profile=profile)
         )

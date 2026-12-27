@@ -1,4 +1,4 @@
-"""Offline workspace for IPAS DaliControl e64 Pro and Theben P64 V2."""
+"""Offline workspace for IPAS DaliControl e64 Pro, Theben P64 V2 and MDT Pro64."""
 
 from __future__ import annotations
 
