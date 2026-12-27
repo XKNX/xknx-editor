@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
+from pydantic import StrictInt
 
 from editor_mcp.context import (
     McpContext,
@@ -587,24 +588,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write", edits_project=True)
     def project_set_mdt_layout(
-        page_number: int,
+        page_number: StrictInt,
         name: str,
         orientation: str,
-        tiles: list[dict[str, int]],
+        tiles: list[dict[str, StrictInt]],
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
         """Replace one GTS page layout, at most 12 tiles, in one undo step. Address by node_id
         OR device_address. Use page_number, orientation and tile fields from project_mdt_layout.
+        Status pages (0, -1) must be enabled and must use the device's current orientation.
         Writes ordinary device parameters and keeps surviving object links. No bus access."""
         require_project(ctx)
 
         def apply() -> dict[str, Any]:
             device = require_device(project, node_id, device_address)
-            project.set_mdt_layout(
-                device.node_id, page_number, name, orientation, tiles
-            )
-            return project.mdt_layout(device.node_id)
+            with project.rollback_on_error():
+                project.set_mdt_layout(
+                    device.node_id, page_number, name, orientation, tiles
+                )
+                return project.mdt_layout(device.node_id)
 
         return ctx.run_locked(apply)
 
