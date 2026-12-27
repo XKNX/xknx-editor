@@ -16,6 +16,7 @@ List tools return a ``{items, count}`` envelope; single-entity mutations return 
 
 from __future__ import annotations
 
+import functools
 import re
 import threading
 from collections.abc import Callable, Collection, Generator, Mapping
@@ -39,6 +40,7 @@ from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
 from xknxeditor.app import running_tasks
+from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.device import (
     UnloadedDevice,
     com_object_display_name,
@@ -2751,6 +2753,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 sign = sign_local(
                     staged,
                     dest,
+                    build_dir=helper_build_dir(),
                     password=prepared.password or None,
                     accept_untested=accept_untested,
                 )
@@ -2994,11 +2997,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         unlinked_only: bool = False,
         compact: bool = False,
         module_ids: list[str] | None = None,
+        offset: int = 0,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         """List a project device's visible com-objects with their group-address links, as the
         Group Objects tab shows them. Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"); pass exactly one.
-        Returns {items, count}; each item has {ref_id, db_id, linkable, name, number, dpt, dpt_name,
+        Read a long list in parts with ``offset`` and ``limit``: ``total`` counts all objects that
+        match, ``count`` those returned. An edit between two parts can move entries.
+        Returns {items, count, total}; each item has {ref_id, db_id, linkable, name, number, dpt, dpt_name,
         object_size, flags, description, priority, links}. object_size is the text the tab shows
         ("1 Bit", "2 Bytes", "Variable" for a variable-length object). dpt and dpt_name are null
         when the product data gives no datapoint type: choose one for its group address by the
@@ -3021,6 +3028,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Pass ref_id as com_object_ref_id with the same device. Linking and flag edits require
         linkable=true (db_id set)."""
 
+        check_part(offset, limit)
         needle = (search or "").casefold().strip()
 
         def _matches(co: ComObject, links: list[dict[str, Any]]) -> bool:
@@ -3029,21 +3037,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             texts += [t or "" for ln in links for t in (ln["address"], ln["name"])]
             return any(needle in t.casefold() for t in texts)
 
-        def _read() -> list[dict[str, Any]]:
+        def _entry(found: tuple[ComObject, list[dict[str, Any]]]) -> dict[str, Any]:
+            co, links = found
+            row = {**com_object_dict(co), "links": links}
+            if compact:
+                keys = ("ref_id", "number", "name", "dpt", "links")
+                return {k: row[k] for k in keys}
+            return row
+
+        def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            rows: list[dict[str, Any]] = []
+            rows: list[tuple[ComObject, list[dict[str, Any]]]] = []
             for co in device.get_filtered_com_objects(module_ids):
                 links = com_object_links(project, co)
                 if (links and unlinked_only) or (linked_only and not links):
                     continue
                 if not needle or _matches(co, links):
-                    rows.append({**com_object_dict(co), "links": links})
-            if compact:
-                keys = ("ref_id", "number", "name", "dpt", "links")
-                rows = [{k: r[k] for k in keys} for r in rows]
-            return rows
+                    rows.append((co, links))
+            return list_part(rows, offset, limit, _entry)
 
-        return _items(ctx.run_locked(_read))
+        return ctx.run_locked(_read)
 
     @tool("read")
     def find_potential_com_objects(
@@ -3143,14 +3156,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         include_hidden: bool = False,
         subtree_id: str | None = None,
         tree_token: str | None = None,
+        offset: int = 0,
+        limit: int | None = None,
+        node_ids: list[int] | None = None,
+        device_addresses: list[str] | None = None,
+        parameter_ref_ids: list[str] | None = None,
     ) -> dict[str, Any]:
         """A device's visible application parameters with current value and default. Identify the
         device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
-        exactly one. ``subtree_id`` (a tab/block ``id`` from project_parameter_tree, with the
+        exactly one. Or read several devices in one call, by ``node_ids`` and/or
+        ``device_addresses`` (see below). ``subtree_id`` (a tab/block ``id`` from project_parameter_tree, with the
         ``tree_token`` of the same read) lists only that section's parameters, nested blocks
         included, as a flat list: one channel's or tile's settings in one call, e.g. with
         ``compact``.
-        Returns {items, count}; each item has ref_id, label, value, default_value, access, widget.
+        Read a long list in parts with ``offset`` and ``limit``: ``total`` counts all parameters
+        that match, ``count`` those returned. An edit between two parts can move entries.
+        Returns {items, count, total}; each item has ref_id, label, value, default_value, access, widget.
         To keep the list compact, an enum ``widget`` carries only ``choice_count`` (plus
         ``value_label`` on the item for the current value), NOT the full choice list — call
         project_get_parameter for a single parameter's complete ``choices``. ``value`` is the
@@ -3172,6 +3193,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_plan_parameter for the edits that show it. Parameters no user ever sees are not
         listed. A hidden parameter has no place in the tree yet, so ``include_hidden`` does not
         combine with ``subtree_id``; its ``section`` tells where it appears.
+        ``parameter_ref_ids`` keeps only the parameters with these ref_ids.
+
+        With ``node_ids`` / ``device_addresses`` the same filters apply to every device, e.g.
+        ``search`` to compare one setting everywhere; devices with the same application have the
+        same ref_ids. ``subtree_id`` is for a single device only. Each item then also has its
+        ``node_id``, and the result ``devices``, complete in every part: each device once, as
+        {node_id, individual_address, name, count}, ``count`` being its matching parameters (0:
+        the device shows none). A device that cannot be read has ``error`` instead of
+        ``count``, and the others are read all the same.
 
         On an MDT Glass Push Button II Smart or Push Button Smart 55, each function name text
         also has ``display``: {display, field ("half": a single button's tile; "full" on the
@@ -3195,10 +3225,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "include_hidden lists the whole device; pass it without subtree_id and use "
                 "search, each hidden parameter carries its section"
             )
+        several = node_ids is not None or device_addresses is not None
+        if several and not (node_id is None and device_address is None):
+            raise ToolError(
+                "pass one device (node_id or device_address) or several (node_ids and/or "
+                "device_addresses), not both"
+            )
+        if several and subtree_id is not None:
+            raise ToolError(
+                "subtree_id belongs to one device; pass it without node_ids"
+            )
+        check_part(offset, limit)
         words = search_words(search or "")
+        wanted = None if parameter_ref_ids is None else set(parameter_ref_ids)
 
-        def _read() -> list[dict[str, Any]]:
-            device = _require_device(node_id, device_address)
+        def _rows(device: Device) -> list[dict[str, Any]]:
             roots: list[Any] = list(device.get_ui())
             if subtree_id is not None:
                 roots = [_scoped_subtree(device, roots, subtree_id, tree_token)]
@@ -3219,9 +3260,63 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 rows += hidden_parameter_rows(
                     device, compact, modified_only=modified_only, words=words
                 )
+            if wanted is not None:
+                rows = [row for row in rows if row["ref_id"] in wanted]
             return rows
 
-        return _items(ctx.run_locked(_read))
+        if not several:
+            rows = ctx.run_locked(
+                lambda: _rows(_require_device(node_id, device_address))
+            )
+            return list_part(rows, offset, limit, lambda row: row)
+
+        require_project(ctx)
+        session = ctx.run_locked(lambda: project.download_generation)
+        rows: list[dict[str, Any]] = []
+        devices: dict[Any, dict[str, Any]] = {}
+
+        def _add(given: dict[str, Any]) -> None:
+            if project.download_generation != session:
+                raise ToolError(
+                    "the project was closed or another one opened meanwhile"
+                )
+            try:
+                device = require_device(project, **given, include_unloaded=True)
+            except ToolError as exc:
+                devices[tuple(given.items())] = {**given, "error": str(exc)}
+                return
+            if device.node_id in devices:
+                return
+            entry = devices[device.node_id] = {
+                "node_id": device.node_id,
+                "individual_address": device.individual_address or None,
+                "name": device.name,
+            }
+            if isinstance(device, UnloadedDevice):
+                entry["error"] = "the product data of the device is missing or damaged"
+                return
+            try:
+                found = _rows(device)
+            except Exception as exc:
+                # Its application is only loaded now, which fails with damaged product data.
+                ctx.log.warning(
+                    "parameters not read", device=device.node_id, error=repr(exc)
+                )
+                entry["error"] = f"its parameters cannot be read: {exc}"
+                return
+            entry["count"] = len(found)
+            rows.extend({"node_id": device.node_id, **row} for row in found)
+
+        # Each on its own, so that the window stays usable while many are read.
+        for given in (
+            *({"node_id": n} for n in node_ids or ()),
+            *({"device_address": a} for a in device_addresses or ()),
+        ):
+            ctx.run_locked(functools.partial(_add, given))
+        return {
+            **list_part(rows, offset, limit, lambda row: row),
+            "devices": list(devices.values()),
+        }
 
     @tool("read")
     def project_parameter_tree(
@@ -4833,8 +4928,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``channels`` (the ref_ids of the other channels that took the value), ``skipped_channels``
         (the names of the channels that keep their value because they do not have this parameter
         now, with their current function) and, when some refused it, ``rejected_channels``
-        ({ref_id, channel, error}); its other fields describe the edit of the parameter
-        itself."""
+        ({ref_id, channel, error}). ``lost_links`` lists the links dropped in all these
+        channels; the other fields describe the edit of the parameter itself."""
 
         def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
@@ -4868,6 +4963,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result = edit.result
             result["channels"] = edit.applied
             result["skipped_channels"] = edit.skipped
+            if edit.lost_links:
+                result["lost_links"] = [
+                    *result.get("lost_links", []),
+                    *edit.lost_links,
+                ]
             if edit.rejected:
                 result["rejected_channels"] = [
                     {"ref_id": ref_id, "channel": channel, "error": error}

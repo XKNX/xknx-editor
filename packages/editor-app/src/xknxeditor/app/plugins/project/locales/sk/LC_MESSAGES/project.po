@@ -1620,8 +1620,8 @@ msgstr "Odstrániť heslo"
 msgid "Project Password"
 msgstr "Heslo projektu"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Projekt a jeho exporty sú chránené týmto heslom; pri otváraní alebo importe sa naň zobrazí výzva. Zmenu hesla nie je možné vrátiť späť."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Projekt a jeho exporty .knxproj sú chránené týmto heslom; pri otváraní alebo importe sa naň zobrazí výzva. Zmenu hesla nie je možné vrátiť späť."
 
 msgid "Repeat Password"
 msgstr "Zopakovať heslo"
@@ -1629,8 +1629,8 @@ msgstr "Zopakovať heslo"
 msgid "The passwords do not match."
 msgstr "Heslá sa nezhodujú."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Projekt so zariadeniami KNX Secure potrebuje heslo: chráni ich kľúče v projekte a v jeho exportoch."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Projekt so zariadeniami KNX Secure potrebuje heslo: chráni ich kľúče v projekte a v jeho exportoch .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "História tohto projektu stále obsahuje kľúče zariadení KNX Secure. Bez hesla by boli v súbore projektu čitateľné."
@@ -6020,6 +6020,12 @@ msgstr "Importované údaje produktu neobsahujú súbor pomocníka výrobcu."
 
 msgid "Could not open the manufacturer help file."
 msgstr "Súbor pomocníka výrobcu sa nepodarilo otvoriť."
+
+msgid "Open Manufacturer Help"
+msgstr "Otvoriť pomocníka výrobcu"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Tento súbor pomocníka pochádza z produktových údajov projektu alebo súboru produktu a nebol skontrolovaný. Jeho otvorenie môže spustiť programy. Otvorte ho iba vtedy, ak dôverujete pôvodu produktových údajov. Otázka sa pri každom súbore zobrazí iba raz."
 
 msgid "Blink continuously"
 msgstr "Blikať nepretržite"

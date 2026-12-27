@@ -243,7 +243,7 @@ def test_the_window_asks_the_app_before_it_closes(
         "save_settings",
         "set_locale",
         "set_product_language",
-        "move_product_cache",
+        "remove_old_product_cache",
         "install_bidi",
         "configure_app_window",
         "create_docking_splits",

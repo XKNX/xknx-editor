@@ -10,6 +10,7 @@ regardless of the runner OS, so this works from any CI runner that has the dotne
 from __future__ import annotations
 
 import shutil
+import tempfile
 from pathlib import Path
 
 import xknxeditor.proj.core as _core
@@ -25,13 +26,14 @@ def main() -> None:
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
-    for build in (build_ets_export_exe, build_ets5_export_exe):
-        exe = build()
-        shutil.copy2(exe, dest / exe.name)
-        config = exe.with_name(exe.name + ".config")
-        if config.is_file():
-            shutil.copy2(config, dest / config.name)
-        print(f"bundled {exe.name} -> {dest}")
+    with tempfile.TemporaryDirectory() as build_dir:
+        for build in (build_ets_export_exe, build_ets5_export_exe):
+            exe = build(build_dir)
+            shutil.copy2(exe, dest / exe.name)
+            config = exe.with_name(exe.name + ".config")
+            if config.is_file():
+                shutil.copy2(config, dest / config.name)
+            print(f"bundled {exe.name} -> {dest}")
 
 
 if __name__ == "__main__":

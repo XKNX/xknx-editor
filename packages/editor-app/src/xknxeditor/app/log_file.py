@@ -12,6 +12,7 @@ import contextlib
 import os
 import re
 import tempfile
+import threading
 import time
 from pathlib import Path
 from typing import IO, Any
@@ -26,7 +27,21 @@ _KEEP = 10
 _LEGACY_LOG = "xknx-editor.log"
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
+# How large the file of a run becomes (octets): far more than an ordinary run writes, and all kept
+# files stay below half a gigabyte. With every frame logged (--log-frames) it may be larger.
+_MAX_SIZE = 50 << 20
+_MAX_SIZE_FRAMES = 1 << 30
+_max_size = _MAX_SIZE
+# A line of the log below an error, as the log service writes it.
+_NO_ERROR = re.compile(r"\d\d:\d\d:\d\d \[(?:debug|info|warning)\b")
+_FULL = (
+    "the log file has reached its largest size, only errors are written from here on"
+)
+
 _session: IO[str] | None = None
+# The file that has reached its size, once that is written into it.
+_full: IO[str] | None = None
+_full_lock = threading.Lock()
 
 
 def log_dir() -> Path:
@@ -84,16 +99,45 @@ def set_session_log(file: IO[str] | None) -> None:
     _session = file
 
 
+def keep_more() -> None:
+    """Let this run's log become larger, as every frame is logged."""
+    global _max_size
+    _max_size = _MAX_SIZE_FRAMES
+
+
+def _is_full(file: IO[str]) -> bool:
+    try:
+        return os.fstat(file.fileno()).st_size >= _max_size
+    except (OSError, ValueError):
+        return False  # not a file on disk, or closed
+
+
+def _tell_full(file: IO[str]) -> None:
+    """Write once into ``file`` why lines are missing from here on."""
+    global _full
+    with _full_lock:
+        if _full is file:
+            return
+        _full = file
+    file.write(f"{time.strftime('%H:%M:%S')} [warning  ] {_FULL}\n")
+
+
 class PlainTextFile:
-    """Writes to a log file without the console's colour codes. The editor goes on when that
-    fails, e.g. because the disk is full."""
+    """Writes to a log file without the console's colour codes; to one that has reached its largest
+    size only errors and what is no line of the log, e.g. a traceback. It stays open and in place
+    (crash output goes there too). The editor goes on when writing fails, e.g. because the disk is
+    full."""
 
     def __init__(self, file: IO[str]) -> None:
         self._file = file
 
     def write(self, data: str) -> int:
+        text = _ANSI.sub("", data)
         try:
-            self._file.write(_ANSI.sub("", data))
+            if _NO_ERROR.match(text) and _is_full(self._file):
+                _tell_full(self._file)
+            else:
+                self._file.write(text)
         except OSError as error:
             _tell_no_log(error)
         return len(data)

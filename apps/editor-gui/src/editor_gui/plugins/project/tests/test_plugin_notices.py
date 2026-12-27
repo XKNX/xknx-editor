@@ -136,6 +136,12 @@ def test_a_supporting_provider_replaces_the_plugin_points(
             S.PLUGIN_CONFIGURATION_APP_PARTIAL,
             "DALI (Gira)",
         ),
+        # A sibling of the Gira gateway.
+        (
+            "M-0004_A-C030-22-EE1A-O000A",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Gira)",
+        ),
         (
             "M-0083_A-0154-40-0F69-O00EF",
             S.PLUGIN_CONFIGURATION_APP_PARTIAL,
