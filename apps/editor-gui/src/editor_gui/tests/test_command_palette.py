@@ -18,6 +18,7 @@ from imgui_bundle import imgui
 from editor_gui.app import palette, palette_search
 from editor_gui.app.palette_search import PaletteItem, PaletteSearch
 from editor_gui.main import KnxGuiApp
+from editor_gui.plugins.keyring.strings import S as KEYRING_S
 from editor_gui.plugins.project.tests.device_config_copy_paste_support import (
     _add,
     _fixture,
@@ -173,12 +174,12 @@ def test_the_project_entries_are_built_again_only_after_a_change(
 @contextmanager
 def _counted(monkeypatch: pytest.MonkeyPatch) -> Iterator[Counter[str]]:
     """How often each text was compared with what is typed."""
-    real: Callable[..., int] = palette_search._compare  # pyright: ignore[reportPrivateUsage]
+    real: Callable[..., Any] = palette_search._compare  # pyright: ignore[reportPrivateUsage]
     counts: Counter[str] = Counter()
 
-    def compare(words: Any, text: str, named: int) -> int:
-        counts[text] += 1
-        return real(words, text, named)
+    def compare(words: Any, texts: Any) -> Any:
+        counts.update(texts.all)
+        return real(words, texts)
 
     with monkeypatch.context() as patch:
         patch.setattr(palette_search, "_compare", compare)
@@ -218,7 +219,9 @@ def test_changes_show_at_once(project: ProjectService) -> None:
     before = app.labels()
     ga = project.create_group_address("1/2/5", "Kitchen blind")
     assert ga is not None
-    assert app.labels() == [*before, "1/2/5  Kitchen blind"]
+    # Behind the others named so, before the function in a kitchen.
+    assert before[-1].startswith("ƒ Lamp")
+    assert app.labels() == [*before[:-1], "1/2/5  Kitchen blind", before[-1]]
     project.undo()
     assert app.labels() == before
     # A new name of the same number of entries.
@@ -287,6 +290,110 @@ def test_what_only_a_description_finds_comes_last() -> None:
         "Fan"
     ]
     assert search.find("beside hall", commands, project, 9).rows == []
+
+
+def _place(label: str, where: str) -> PaletteItem:
+    return PaletteItem(label, where, lambda: None)
+
+
+def _rows(query: str, *commands: PaletteItem, project: tuple[PaletteItem, ...] = ()):
+    found = PaletteSearch().find(query, commands, project, 9).rows
+    return [(item.label, item.where) for item in found]
+
+
+def test_the_name_typed_comes_first_then_names_then_places() -> None:
+    described = PaletteItem("Fan", "Device", lambda: None, description="Kitchen")
+    commands = (
+        described,
+        _place("Lamp", "Villa > Kitchen"),
+        _place("Kitchenette", "Villa"),
+    )
+    project = (
+        _place("Socket", "Kitchen"),
+        _place("Old kitchen", "Villa"),
+        _place("Kitchen", "Villa"),
+    )
+    assert _rows("kitchen", *commands, project=project) == [
+        ("Kitchen", "Villa"),
+        ("Kitchenette", "Villa"),
+        ("Old kitchen", "Villa"),
+        ("Lamp", "Villa > Kitchen"),
+        ("Socket", "Kitchen"),
+        ("Fan", "Device"),
+    ]
+
+
+def test_each_word_counts_for_the_order() -> None:
+    commands = (
+        _place("Show All", "View > Window"),
+        _place("Window to show", "View"),
+        _place("Show Window", "KNX Secure"),
+    )
+    # Not the name in this order, but both words are in it.
+    assert _rows("window show", *commands) == [
+        ("Window to show", "View"),
+        ("Show Window", "KNX Secure"),
+        ("Show All", "View > Window"),
+    ]
+    assert _rows("  SHOW   window ", *commands)[0] == ("Show Window", "KNX Secure")
+    # A word of the place still finds one of several of the same name.
+    assert _rows("show secure", *commands) == [("Show Window", "KNX Secure")]
+
+
+@pytest.mark.parametrize(
+    ("typed", "label"),
+    [
+        # The ellipsis of an item that opens a dialog is not typed.
+        ("settings", "Settings…"),
+        ("settings…", "Settings…"),
+        ("1/2/5 blind", "1/2/5  Blind"),
+        # Longer when its case is ignored.
+        ("strasse", "Straße"),
+        ("GERÄT", "Gerät"),
+    ],
+)
+def test_a_name_typed_in_full_is_found_as_it_is_written(typed: str, label: str) -> None:
+    other = _place(f"More {label}", "Here")
+    assert _rows(typed, other, _place(label, "Here"))[0] == (label, "Here")
+
+
+def test_nothing_typed_keeps_the_order() -> None:
+    commands = (_place("Undo", "Edit"), PaletteItem("A", "", list, description="b"))
+    project = (_place("Kitchen", "Villa"),)
+    assert [label for label, _ in _rows(" ", *commands, project=project)] == [
+        "Undo",
+        "A",
+        "Kitchen",
+    ]
+
+
+def test_show_window_in_german_is_the_one_of_knx_secure() -> None:
+    """ "Alle anzeigen" is in the menu "Fenster", so it has both words of "Fenster anzeigen" too."""
+    set_locale("de")
+    try:
+        commands = (
+            _place(S.MENU_SHOW_ALL, f"{S.MENU_VIEW} > {S.MENU_PANELS}"),
+            _place(KEYRING_S.MENU_SHOW_WINDOW, KEYRING_S.MENU_KEYRING),
+        )
+        shown = [label for label, _ in _rows("fenster anzeigen", *commands)]
+        assert shown == [KEYRING_S.MENU_SHOW_WINDOW, S.MENU_SHOW_ALL]
+    finally:
+        set_locale("en")
+
+
+def test_many_names_in_the_project_do_not_push_out_the_commands() -> None:
+    commands = [_place("Topology", "Window"), _place("Show Window", "KNX Secure")]
+    project = [_place(f"Window contact {i}", "Group Address") for i in range(9)]
+    project.append(_place("Window", "Villa"))
+    rows, more = PaletteSearch().find("window", commands, project, 5)
+    assert [item.label for item in rows] == [
+        "Window",
+        "Show Window",
+        "Window contact 0",
+        "Window contact 1",
+        "Topology",
+    ]
+    assert more == 7
 
 
 @pytest.mark.parametrize("query", ["", "lamp"])
