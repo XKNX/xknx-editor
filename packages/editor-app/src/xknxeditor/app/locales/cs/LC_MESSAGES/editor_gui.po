@@ -1918,9 +1918,6 @@ msgstr[0] "z toho {count} nová"
 msgstr[1] "z toho {count} nové"
 msgstr[2] "z toho {count} nových"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Dialog pro výběr souboru není dostupný"
 

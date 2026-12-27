@@ -1893,9 +1893,6 @@ msgid_plural "{count} of them new"
 msgstr[0] "niistä {count} uusi"
 msgstr[1] "niistä {count} uutta"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Tiedostovalinta ei ole käytettävissä"
 

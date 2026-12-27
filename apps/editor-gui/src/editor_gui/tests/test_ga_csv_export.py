@@ -5,12 +5,14 @@ from __future__ import annotations
 from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
+from imgui_bundle import imgui
 
 from editor_gui.main import KnxGuiApp
-from editor_gui.strings import S
+from editor_gui.strings import S, in_locale
+from editor_gui.widgets.tests._tree_input import input_context
 from editor_gui.widgets.toasts import log_toast
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -101,3 +103,31 @@ def test_only_what_is_affected_is_named(
     (warning,) = app.warned
     assert S.GA_EXPORT_LOSSY_ADDRESSES(1).format(count=1) in warning
     assert S.GA_EXPORT_LOSSY_GROUPS(0).format(count=0) not in warning
+
+
+def test_every_csv_format_fits_in_the_dialog() -> None:
+    """In French the last one is wider than the dialog."""
+    app = SimpleNamespace(
+        _project_service=SimpleNamespace(download_generation=1),
+        _ga_export_options_session=1,
+        _ga_export_options_requested=True,
+        _ga_export_options={
+            "format": "csv",
+            "csv_layout": "3/1",
+            "csv_header": False,
+            "csv_separator": "tab",
+        },
+    )
+    with input_context(), in_locale("fr"):
+        for _ in range(4):
+            imgui.new_frame()
+            assert imgui.calc_text_size(S.GA_EXPORT_CSV_3_3).x > 520
+            KnxGuiApp._render_ga_export_options_modal(cast(Any, app))
+            imgui.end_frame()
+        (dialog,) = [
+            w
+            for w in imgui.get_current_context().windows
+            if w.name.startswith(S.GA_EXPORT_OPTIONS_TITLE)
+        ]
+        assert dialog.size.x == 520
+        assert dialog.content_size.x + 2 * dialog.window_padding.x <= dialog.size.x

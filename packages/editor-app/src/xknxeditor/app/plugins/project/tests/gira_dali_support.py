@@ -150,7 +150,11 @@ class _PanelFakeProgrammer:
 
 
 def _gateway_app() -> Any:
-    """A one-ECG gateway application with real parameters, to be edited in a real project."""
+    """A one-ECG gateway application with real parameters, to be edited in a real project.
+
+    Its two single devices keep their short address as in the products: loaded into the device is
+    a parameter of the application, and an Assign copies it to the module, which only shows it.
+    The parameter "(Adr. 0)" has the same tag and stands for a device that is not there."""
     from xknxeditor.prod.application import parse_application_xml
 
     app_id = "M-0008_A-C030-22-0000"
@@ -179,6 +183,8 @@ def _gateway_app() -> Any:
               <ParameterType Id="{app_id}_PT-Raw" Name="Raw"><TypeRawData MaxSize="640" /></ParameterType>
               <ParameterType Id="{app_id}_PT-Text" Name="Text"><TypeText SizeInBit="320" /></ParameterType>
               <ParameterType Id="{app_id}_PT-Num" Name="Num"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" /></ParameterType>
+              <ParameterType Id="{app_id}_PT-SA" Name="_K_Kurzadresse"><TypeNumber SizeInBit="7" Type="unsignedInt" minInclusive="1" maxInclusive="64" /></ParameterType>
+              <ParameterType Id="{app_id}_PT-SA0" Name="_K_Kurzadresse IBN"><TypeNumber SizeInBit="7" Type="unsignedInt" minInclusive="0" maxInclusive="64" /></ParameterType>
             </ParameterTypes>
             <Parameters>
               <Parameter Id="{app_id}_P-1" Name="_IBN_S1_Projekt ID" Text="PID" Value="{pid_b64}" ParameterType="{app_id}_PT-Raw" />
@@ -189,6 +195,16 @@ def _gateway_app() -> Any:
               <Parameter Id="{app_id}_P-6" Name="_Allg_IBN Bezeichnung EVG" Text="EVG 0" Value="Mirror" ParameterType="{app_id}_PT-Text" />
               <Parameter Id="{app_id}_P-7" Name="_Allg_IBN Bezeichnung EVG" Text="EVG 5" Value="" ParameterType="{app_id}_PT-Text" />
               <Parameter Id="{app_id}_P-8" Name="_Allg_S1_Adressierungsart" Text="Mode" Value="3" ParameterType="{app_id}_PT-Num" />
+              <Union SizeInBit="8">
+                <Memory CodeSegment="{app_id}_AS-0000" Offset="0" BitOffset="1" />
+                <Parameter Id="{app_id}_UP-20" Name="_Allg_S1_E1_Kurzadresse (Adr. 0)" Text="SA" Access="None" Value="0" ParameterType="{app_id}_PT-SA0" Offset="0" BitOffset="0" />
+                <Parameter Id="{app_id}_UP-21" Name="_Allg_S1_E1_Kurzadresse" Text="SA" Value="1" ParameterType="{app_id}_PT-SA" Offset="0" BitOffset="0" />
+              </Union>
+              <Union SizeInBit="8">
+                <Memory CodeSegment="{app_id}_AS-0000" Offset="1" BitOffset="1" />
+                <Parameter Id="{app_id}_UP-22" Name="_Allg_S1_E2_Kurzadresse (Adr. 0)" Text="SA" Access="None" Value="0" ParameterType="{app_id}_PT-SA0" Offset="0" BitOffset="0" />
+                <Parameter Id="{app_id}_UP-23" Name="_Allg_S1_E2_Kurzadresse" Text="SA" Value="2" ParameterType="{app_id}_PT-SA" Offset="0" BitOffset="0" />
+              </Union>
             </Parameters>
             <ParameterRefs>
               <ParameterRef Id="{app_id}_P-1_R-1" RefId="{app_id}_P-1" />
@@ -199,6 +215,10 @@ def _gateway_app() -> Any:
               <ParameterRef Id="{app_id}_P-6_R-6" RefId="{app_id}_P-6" Tag="90114" />
               <ParameterRef Id="{app_id}_P-7_R-7" RefId="{app_id}_P-7" Tag="90614" />
               <ParameterRef Id="{app_id}_P-8_R-8" RefId="{app_id}_P-8" Tag="90074" />
+              <ParameterRef Id="{app_id}_UP-20_R-20" RefId="{app_id}_UP-20" Tag="90101" />
+              <ParameterRef Id="{app_id}_UP-21_R-21" RefId="{app_id}_UP-21" Tag="90101" />
+              <ParameterRef Id="{app_id}_UP-22_R-22" RefId="{app_id}_UP-22" Tag="90201" />
+              <ParameterRef Id="{app_id}_UP-23_R-23" RefId="{app_id}_UP-23" Tag="90201" />
             </ParameterRefs>
           </Static>
           <ModuleDefs>
@@ -211,16 +231,23 @@ def _gateway_app() -> Any:
                 <Parameters>
                   <Parameter Id="{app_id}_MD-1_P-9" Name="_K_A_Bezeichnung" Text="Name" Value="Channel" ParameterType="{app_id}_PT-Text" />
                   <Parameter Id="{app_id}_MD-1_P-274" Name="_K_A_Ger&#228;tetyp_mit DT8" Text="Type" Value="6" ParameterType="{app_id}_PT-Num" />
-                  <Parameter Id="{app_id}_MD-1_P-13" Name="_K_A_Kurzadresse" Text="SA" Value="0" ParameterType="{app_id}_PT-Num" />
+                  <Parameter Id="{app_id}_MD-1_P-13" Name="_K_A_Kurzadresse" Text="SA" Access="Read" Value="1" ParameterType="{app_id}_PT-SA" />
+                  <Parameter Id="{app_id}_MD-1_P-10" Name="_K_Base_Nummer" Text="No" Access="None" Value="0" BaseValue="{app_id}_MD-1_A-3" ParameterType="{app_id}_PT-Num" />
                 </Parameters>
                 <ParameterRefs>
                   <ParameterRef Id="{app_id}_MD-1_P-9_R-11" RefId="{app_id}_MD-1_P-9" />
                   <ParameterRef Id="{app_id}_MD-1_P-274_R-426" RefId="{app_id}_MD-1_P-274" />
                   <ParameterRef Id="{app_id}_MD-1_P-13_R-15" RefId="{app_id}_MD-1_P-13" />
+                  <ParameterRef Id="{app_id}_MD-1_P-10_R-12" RefId="{app_id}_MD-1_P-10" />
                 </ParameterRefs>
               </Static>
               <Dynamic>
                 <ParameterBlock Id="{app_id}_MD-1_PB-1" Text="Single">
+                  <ParameterRefRef RefId="{app_id}_MD-1_P-10_R-12" />
+                  <choose ParamRefId="{app_id}_MD-1_P-10_R-12">
+                    <when test="1"><Assign TargetParamRefRef="{app_id}_MD-1_P-13_R-15" SourceParamRefRef="{app_id}_UP-21_R-21" /></when>
+                    <when test="2"><Assign TargetParamRefRef="{app_id}_MD-1_P-13_R-15" SourceParamRefRef="{app_id}_UP-23_R-23" /></when>
+                  </choose>
                   <ParameterRefRef RefId="{app_id}_MD-1_P-9_R-11" />
                   <ParameterRefRef RefId="{app_id}_MD-1_P-274_R-426" />
                   <ParameterRefRef RefId="{app_id}_MD-1_P-13_R-15" />
@@ -239,9 +266,15 @@ def _gateway_app() -> Any:
                 <ParameterRefRef RefId="{app_id}_P-6_R-6" />
                 <ParameterRefRef RefId="{app_id}_P-7_R-7" />
                 <ParameterRefRef RefId="{app_id}_P-8_R-8" />
+                <ParameterRefRef RefId="{app_id}_UP-21_R-21" />
+                <ParameterRefRef RefId="{app_id}_UP-23_R-23" />
               </ParameterBlock>
               <Module Id="{app_id}_MD-1_M-1" RefId="{app_id}_MD-1">
                 <NumericArg RefId="{app_id}_MD-1_A-3" Value="1" />
+                <NumericArg RefId="{app_id}_MD-1_A-7" Value="1" />
+              </Module>
+              <Module Id="{app_id}_MD-1_M-2" RefId="{app_id}_MD-1">
+                <NumericArg RefId="{app_id}_MD-1_A-3" Value="2" />
                 <NumericArg RefId="{app_id}_MD-1_A-7" Value="1" />
               </Module>
             </ChannelIndependentBlock>

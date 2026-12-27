@@ -1868,9 +1868,6 @@ msgid "{count} of them new"
 msgid_plural "{count} of them new"
 msgstr[0] "其中 {count} 个是新的"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "文件对话框不可用"
 

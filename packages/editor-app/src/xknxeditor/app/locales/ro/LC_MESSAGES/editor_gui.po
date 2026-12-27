@@ -1990,9 +1990,6 @@ msgstr[0] "{count} dintre ele nouă"
 msgstr[1] "{count} dintre ele noi"
 msgstr[2] "{count} dintre ele noi"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Dialog de fișiere indisponibil"
 
