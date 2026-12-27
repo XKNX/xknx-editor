@@ -10,7 +10,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.cockpit import ui as cockpit_ui
-from editor_gui.plugins.cockpit.service import CockpitRow, CockpitService
+from editor_gui.plugins.cockpit.service import CockpitRow, CockpitService, Column
 from editor_gui.plugins.cockpit.ui import CockpitPanel
 from xknxeditor.app.plugins.health.service import Severity
 
@@ -48,7 +48,10 @@ class _Screen:
         service.skipped_count.return_value = 0
         service.rows.side_effect = lambda: self.rows
         self.opened: list[int] = []
-        self.panel = CockpitPanel(service, self.opened.append, lambda: True)
+        self.shown_spaces: list[int] = []
+        self.panel = CockpitPanel(
+            service, self.opened.append, lambda: True, self.shown_spaces.append
+        )
         # The rows drawn in the last frame, with the middle of each on the screen.
         self.places: list[tuple[int, imgui.ImVec2]] = []
         self.headers: dict[int, imgui.ImVec2] = {}
@@ -140,9 +143,9 @@ def test_a_click_after_filtering_and_sorting_opens_the_device_shown(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     screen = _Screen(_site(), monkeypatch)
-    screen.click(screen.headers[1])
+    screen.click(screen.headers[Column.NAME])
     assert screen.shown == [2, 4, 5, 3, 1]
-    screen.click(screen.headers[1])
+    screen.click(screen.headers[Column.NAME])
     assert screen.shown == [1, 3, 5, 4, 2]
     screen.panel._attention_only = True  # pyright: ignore[reportPrivateUsage]
     screen.frame()
@@ -204,9 +207,9 @@ def test_a_device_without_product_data_is_filtered_sorted_and_clicked_like_any_o
     screen = _Screen([*_site(), unknown], monkeypatch)
     # No address yet: after those that have one.
     assert screen.shown == [1, 2, 3, 4, 5, 6]
-    screen.click(screen.headers[1])
+    screen.click(screen.headers[Column.NAME])
     assert screen.shown == [2, 4, 5, 3, 6, 1]
-    screen.click(screen.headers[3])
+    screen.click(screen.headers[Column.LOADED])
     assert screen.shown == [1, 3, 4, 5, 6, 2]
     for text in ("garage", "1.5", "partial"):
         screen.panel._filter = text  # pyright: ignore[reportPrivateUsage]

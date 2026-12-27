@@ -2889,9 +2889,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Read a project device. Identify it by ``node_id`` OR ``device_address`` (an individual
         address like "1.0.30"); pass exactly one. Returns {node_id, name, individual_address,
         description, product_data_missing, pending_download_parts}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
-        product_name, manufacturer_name, additional_addresses, last_modified, last_downloaded} when
-        catalog metadata is available. individual_address is null when unset. last_modified (its
-        configuration last changed) and last_downloaded are UTC times as the project stores them
+        product_name, manufacturer_name, additional_addresses, serial_number, last_modified,
+        last_downloaded} when catalog metadata is available. individual_address is null when unset.
+        serial_number is the one the project holds ("0083:7AA2039C"), null for none. last_modified
+        (its configuration last changed) and last_downloaded are UTC times as the project stores them
         ("2026-01-24T11:38:26.8111136Z"), null for never. bus_current is its hardware's bus
         current as shown ("12 mA"; "10 mA (estimated)", or "320 mA (estimated)" for a power
         supply, when the product gives none; "-" when it needs no estimate on its line). additional_addresses lists the device's additional
@@ -2904,6 +2905,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         name, path} with path its spaces from the building down ("House > Ground Floor >
         Kitchen"), null when it is in no space; pass space_id to project_set_device_space.
         pending_download_parts lists the unloaded parts as in project_list_devices."""
+
+        from xknxeditor.app.device_info import serial_from_project, serial_text
 
         def _read() -> dict[str, Any]:
             device = require_device(
@@ -2930,6 +2933,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         _additional_address_dict(entry)
                         for entry in info.additional_addresses
                     ],
+                    "serial_number": serial_text(
+                        serial_from_project(info.serial_number)
+                    ),
                     "last_modified": info.last_modified,
                     "last_downloaded": info.last_download,
                     "bus_current": project.device_bus_current_text(device.node_id),

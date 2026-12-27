@@ -235,7 +235,7 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Griesser actuators** (MSX-2, MSX-2F, MSX-6 and MGX-9): the **Griesser** tab and MCP choose each channel's facade product and motor from Griesser's library, which sets their settings as the manufacturer's plug-in does, and copy them to the other channels. Not yet tested on a real device.
 
-**Cockpit and health checks** — a site-wide device table with live status, plus a panel that flags
+**Cockpit and health checks** — a site-wide device table with room and live status, plus a panel that flags
 issues (missing or duplicate addresses, applications missing from the catalog, unlinked objects,
 group addresses without a type or sender), grouped by check with counts; hide checks per project,
 export the list as CSV, and click a finding to jump to the device.

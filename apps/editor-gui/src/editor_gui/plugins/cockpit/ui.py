@@ -6,7 +6,12 @@ from collections.abc import Callable
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.cockpit.service import CockpitRow, CockpitService, sort_rows
+from editor_gui.plugins.cockpit.service import (
+    CockpitRow,
+    CockpitService,
+    Column,
+    sort_rows,
+)
 from editor_gui.plugins.cockpit.strings import S
 from editor_gui.plugins.health.ui import SEVERITY_KIND
 from editor_gui.theme import status_color
@@ -29,7 +34,8 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
-from xknxeditor.app.word_search import Words, has_words, search_text, search_words
+from xknxeditor.app.local_time import stamp_text
+from xknxeditor.app.word_search import Words, has_words, search_words
 
 
 def _one_line(text: str) -> str:
@@ -43,10 +49,12 @@ class CockpitPanel:
         service: CockpitService,
         on_select: Callable[[int], None],
         is_open: Callable[[], bool],
+        on_show_space: Callable[[int], None],
     ) -> None:
         self._service = service
         self._on_select = on_select
         self._is_open = is_open
+        self._on_show_space = on_show_space
         self._filter = ""
         self._attention_only = False
         self._sort: tuple[int, bool] = (0, False)
@@ -90,17 +98,7 @@ class CockpitPanel:
     def _matches(self, r: CockpitRow, words: Words) -> bool:
         if self._attention_only and not r.needs_attention:
             return False
-        if not words:
-            return True
-        texts = (
-            r.name,
-            r.description,
-            r.address_text,
-            r.product_name,
-            r.order_number,
-            r.commissioning,
-        )
-        return has_words(words, search_text(texts))
+        return not words or has_words(words, r.search_text)
 
     def _render_table(self, words: Words) -> None:
         flags = (
@@ -111,14 +109,20 @@ class CockpitPanel:
             | imgui.TableFlags_.resizable
             | imgui.TableFlags_.sortable
             | imgui.TableFlags_.reorderable
+            | imgui.TableFlags_.hideable
         )
+        # In the order of ``Column``: label, least width, share of the space left.
         columns = (
             (S.COCKPIT_COL_ADDRESS, 62.0, 0.0),
-            (S.COCKPIT_COL_NAME, 220.0, 0.4),
-            (S.COCKPIT_COL_PRODUCT, 220.0, 0.4),
+            (S.COCKPIT_COL_NAME, 160.0, 0.3),
+            (S.COCKPIT_COL_ROOM, 110.0, 0.2),
+            (S.COCKPIT_COL_PRODUCT, 150.0, 0.3),
             (S.COCKPIT_COL_LOADED, 104.0, 0.0),
+            (S.COCKPIT_COL_LAST_DOWNLOAD, 130.0, 0.0),
+            (S.COCKPIT_COL_SERIAL_NUMBER, 110.0, 0.0),
             (S.COCKPIT_COL_STATUS, 184.0, 0.2),
         )
+        hidden_at_first = (Column.LAST_DOWNLOAD, Column.SERIAL_NUMBER)
         avail = imgui.get_content_region_avail()
         style = imgui.get_style()
         sort_arrow = imgui.get_font_size() * SORT_ARROW_SCALE + style.frame_padding.x
@@ -126,17 +130,23 @@ class CockpitPanel:
             max(px(minimum), imgui.calc_text_size(label).x + sort_arrow)
             for label, minimum, _share in columns
         ]
-        extra = max(0.0, avail.x - columns_width(widths) - style.scrollbar_size)
-        # Old layouts saved stretch weights. Use a new ID for the fixed-width columns.
-        if not begin_data_table("##cockpit_fixed", len(columns), flags):
+        shown = [w for i, w in enumerate(widths) if i not in hidden_at_first]
+        extra = max(0.0, avail.x - columns_width(shown) - style.scrollbar_size)
+        # The settings of the columns are stored by this ID and the position of the column: other
+        # columns, or others in their place, need a new one.
+        if not begin_data_table("##cockpit_rooms", len(columns), flags):
             return
         imgui.table_setup_scroll_freeze(0, 1)
         for i, ((label, _minimum, share), width) in enumerate(
             zip(columns, widths, strict=True)
         ):
             column_flags = imgui.TableColumnFlags_.width_fixed
-            if i == 0:
+            if i == Column.ADDRESS:
+                # Always there: it takes the clicks of the whole row.
                 column_flags |= imgui.TableColumnFlags_.default_sort
+                column_flags |= imgui.TableColumnFlags_.no_hide
+            elif i in hidden_at_first:
+                column_flags |= imgui.TableColumnFlags_.default_hide
             imgui.table_setup_column(label, column_flags, width + extra * share)
         data_table_headers()
         rows = [r for r in self._sorted_rows() if self._matches(r, words)]
@@ -149,7 +159,7 @@ class CockpitPanel:
 
     def _render_row(self, r: CockpitRow) -> None:
         imgui.table_next_row()
-        imgui.table_set_column_index(0)
+        imgui.table_set_column_index(Column.ADDRESS)
         # Named by the device, not by its place: a click ends on the device it began on, also when
         # the rows changed under the mouse meanwhile.
         if row_selectable(
@@ -158,7 +168,34 @@ class CockpitPanel:
             imgui.SelectableFlags_.span_all_columns,
         )[0]:
             self._on_select(r.node_id)
-        imgui.table_set_column_index(1)
+        if r.place is not None and imgui.begin_popup_context_item(
+            f"##cockpit_menu{r.node_id}"
+        ):
+            if imgui.menu_item(S.COCKPIT_SHOW_ROOM, "", False)[0]:
+                self._on_show_space(r.place.space_id)
+            imgui.end_popup()
+        # A cell that does not show is left out: a tooltip asked for in it would be the one of
+        # the cell before.
+        if imgui.table_set_column_index(Column.NAME):
+            self._render_name(r)
+        if imgui.table_set_column_index(Column.ROOM):
+            text_clipped_tooltip(_one_line(r.room) or "-", disabled=True)
+            if r.place is not None and imgui.is_item_hovered():
+                imgui.set_tooltip(" / ".join(r.place.path))
+        if imgui.table_set_column_index(Column.PRODUCT):
+            text_clipped_tooltip(_one_line(r.product) or "-", disabled=True)
+        if imgui.table_set_column_index(Column.LOADED):
+            text_clipped_tooltip(r.commissioning or "-", disabled=True)
+            if r.commissioning_tooltip and imgui.is_item_hovered():
+                imgui.set_tooltip(r.commissioning_tooltip)
+        if imgui.table_set_column_index(Column.LAST_DOWNLOAD):
+            text_clipped_tooltip(stamp_text(r.last_download), disabled=True)
+        if imgui.table_set_column_index(Column.SERIAL_NUMBER):
+            text_clipped_tooltip(r.serial_number or "-", disabled=True)
+        if imgui.table_set_column_index(Column.STATUS):
+            self._render_status(r)
+
+    def _render_name(self, r: CockpitRow) -> None:
         secure = is_secure_device(r.node_id)
         name, description = _one_line(r.name), _one_line(r.description)
         long_description = shows_description_icon(r.description)
@@ -193,13 +230,8 @@ class CockpitPanel:
             imgui.text_disabled(description)
         else:
             text_clipped_tooltip(name)
-        imgui.table_set_column_index(2)
-        text_clipped_tooltip(_one_line(r.product) or "-", disabled=True)
-        imgui.table_set_column_index(3)
-        text_clipped_tooltip(r.commissioning or "-", disabled=True)
-        if r.commissioning_tooltip and imgui.is_item_hovered():
-            imgui.set_tooltip(r.commissioning_tooltip)
-        imgui.table_set_column_index(4)
+
+    def _render_status(self, r: CockpitRow) -> None:
         if r.needs_attention:
             sev = r.top_severity
             kind = SEVERITY_KIND[sev] if sev is not None else "warning"
