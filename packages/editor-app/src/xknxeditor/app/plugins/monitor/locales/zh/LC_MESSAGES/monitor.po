@@ -195,7 +195,7 @@ msgid "The saved telegrams of the Group Monitor could not be read. Their file wa
 msgstr "无法读取组监视器已保存的电报。其文件已保留为 {path}。"
 
 msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "未发送：“阻止写入总线”已开启（设置 > 连接）"
+msgstr "未发送：“阻止写入总线”已开启（配置 > 连接）"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "加载记录将替换电报并停止记录。继续吗？"
@@ -399,11 +399,11 @@ msgstr[0] "已从 {path} 加载 {count} 个条目"
 
 msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
 msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
-msgstr[0] "由于上限，{count} 个较早的条目未加载：如需查看，请在 设置 > Monitor 中提高上限并重新加载文件"
+msgstr[0] "由于上限，{count} 个较早的条目未加载：如需查看，请在 配置 > 监视器 中提高上限并重新加载文件"
 
 msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
 msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
-msgstr[0] "由于上限，缺少 {count} 个较早的条目（设置 > Monitor）。自 {time} 起完整。"
+msgstr[0] "由于上限，缺少 {count} 个较早的条目（配置 > 监视器）。自 {time} 起完整。"
 
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
@@ -495,10 +495,10 @@ msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unl
 msgstr "总线活动在丢弃最旧报文之前保留的报文数。0 = 无限制。"
 
 msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "未发送：其中包含受保护的组地址（设置 > 连接）"
+msgstr "未发送：其中包含受保护的组地址（配置 > 连接）"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
-msgstr "受保护的组地址：不会向其发送任何内容（设置 > 连接）"
+msgstr "受保护的组地址：不会向其发送任何内容（配置 > 连接）"
 
 msgid "Only Group Address {address}"
 msgstr "仅组地址 {address}"

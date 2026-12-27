@@ -1893,9 +1893,6 @@ msgid_plural "{count} of them new"
 msgstr[0] "{count} prej tyre i ri"
 msgstr[1] "{count} prej tyre të reja"
 
-msgid "Monitor"
-msgstr "Monitori"
-
 msgid "File Dialog Unavailable"
 msgstr "Dialogu i skedarëve nuk është i disponueshëm"
 

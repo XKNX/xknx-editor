@@ -1918,9 +1918,6 @@ msgstr[0] "из них {count} новая"
 msgstr[1] "из них {count} новые"
 msgstr[2] "из них {count} новых"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Диалог выбора файла недоступен"
 

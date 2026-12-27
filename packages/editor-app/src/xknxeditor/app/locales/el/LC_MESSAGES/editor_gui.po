@@ -1893,9 +1893,6 @@ msgid_plural "{count} of them new"
 msgstr[0] "{count} από αυτές νέα"
 msgstr[1] "{count} από αυτές νέες"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Μη διαθέσιμος διάλογος αρχείων"
 

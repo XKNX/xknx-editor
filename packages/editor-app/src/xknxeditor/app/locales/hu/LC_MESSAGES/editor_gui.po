@@ -1965,9 +1965,6 @@ msgid_plural "{count} of them new"
 msgstr[0] "ebből {count} új"
 msgstr[1] "ebből {count} új"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "A fájlválasztó párbeszédablak nem érhető el"
 
