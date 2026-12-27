@@ -148,7 +148,7 @@ class ProjectModelSnapshot:
         from xknxeditor.app.plugins.backups.messages import S as BACKUP_S
         from xknxeditor.app.plugins.backups.store import BackupError, snapshot, still_at
         from xknxeditor.app.plugins.base import Logger
-        from xknxeditor.app.plugins.logger.service import LogService
+        from xknxeditor.app.plugins.logger.service import SilentLog
         from xknxeditor.app.plugins.project.service import ProjectService
 
         if self.error is not None:
@@ -164,7 +164,7 @@ class ProjectModelSnapshot:
             check_cancelled(cancel)
             catalog = self.catalog()
             project = ProjectService(catalog)
-            project.set_logger(Logger(LogService(), "project_model"))
+            project.set_logger(Logger(SilentLog(), "project_model"))
             project.build_cancelled = cancel.is_set
             try:
                 project.open_model_snapshot(
