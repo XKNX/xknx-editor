@@ -526,3 +526,21 @@ def test_64_bit_values_keep_their_upper_half(source: str) -> None:
     result = machine.interpret(_info(result="i8"), code + b"\x60\x2a")
     assert result.understood
     assert result.cases[0].value == 3 << 40
+
+
+def test_references_of_constructor_and_factory_are_both_kept() -> None:
+    metadata = Metadata()
+    machine = Interpreter(metadata)
+    machine.constructors["Example"] = {"Referenced": (("First", "Second"),)}
+    code = metadata.call("Example", ".ctor", opcode=0x73) + b"\x25"
+    code += metadata.call(
+        "BJE.pp.ProductData.Application", "get_Referenced", result="object"
+    )
+    code += metadata.text("Third") + metadata.text("Fourth")
+    code += metadata.call(
+        "BJE.pp.ProductData.Referenced", "set_Item", ("string", "string")
+    )
+    result = machine.interpret(_info(), code + b"\x2a")
+    assert result.understood
+    fields = instance_fields(result.cases[0].value)
+    assert fields == {"Referenced": (("First", "Second"), ("Third", "Fourth"))}

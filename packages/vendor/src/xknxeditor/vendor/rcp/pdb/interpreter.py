@@ -828,6 +828,15 @@ class Interpreter:
                 if owner not in self.constructors:
                     raise PdbError("unresolved constructor " + owner)
                 result = _Object(owner, dict(self.constructors[owner]))
+                references = result.fields.get("Referenced")
+                if isinstance(references, tuple):
+                    # The factory may add references to those of the constructor.
+                    result.fields["Referenced"] = _Object(
+                        "references",
+                        pairs=[
+                            (r[0], r[1]) for r in references if isinstance(r, tuple)
+                        ],
+                    )
         elif name == ".ctor":
             state.effects.append(
                 Effect(
