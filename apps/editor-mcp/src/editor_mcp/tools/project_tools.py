@@ -1145,10 +1145,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``path`` (an .xknx or .knxproj file on the editor's machine, opened read-only; the open
         project is not changed), ``password`` for a protected one. Returns {devices,
         group_addresses, project, group_ranges, spaces, functions, topology, trades}, each a list
-        of {key, kind, detail} with kind added, removed or changed (key: the individual or group
-        address, "-" for a device without one; the others see below); or {error, needs_password}
-        when the other project cannot be opened (needs_password: it needs a (different)
-        password).
+        of {key, kind, only_in, detail} with kind added, removed or changed (key: the individual
+        or group address, "-" for a device without one; the others see below); or {error,
+        needs_password} when the other project cannot be opened (needs_password: it needs a
+        (different) password).
+
+        ``kind`` tells how the other project differs from the open one, not what happened first:
+        added is only in the other project, removed only in the open one, changed is in both.
+        ``only_in`` names that side: "other_project", "open_project", or null for changed.
+        Values read "<open project> -> <other project>". So against a backup or another older
+        file, what was created since is "removed" (only_in "open_project"), what was deleted
+        since is "added" (only_in "other_project"), and a new value stands before the "->".
 
         Devices are matched as the same device, not only by address: by the id of the project
         file they were imported from, then (two files of the same project) by their id, then by
@@ -1161,8 +1168,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         object channels, default flags, module arguments) is no difference where only one project
         has it stored, so a project equals its own export.
         A changed device also has ``parameters`` and ``group_objects``: the differing ones as
-        {label, kind, current, other} (their values in the open and in the other project, "" where
-        absent; a group object's value sums up DPT, flags, priority and linked group addresses). A
+        {label, kind, only_in, current, other} (their values in the open and in the other
+        project, "" where absent; a group object's value sums up DPT, flags, priority and linked group addresses). A
         parameter has its stored values there and also current_text and other_text, the values as
         the window shows them (see a_text of project_compare_devices).
 
@@ -1183,8 +1190,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         name, type, number, use (a SpaceUsage id), description, comment, status and current line.
         functions (key: "building > ... > function", type: "FT-1", ...) with name, type,
         description, comment and status; a changed one also has ``group_addresses``, the ones that
-        differ as {label, kind, current, other}, a value being "1/1/1 (role)". topology: type
-        "area", "line" or "segment" (key "1", "1.1" or "1.1 (name)") with address, name,
+        differ as {label, kind, only_in, current, other}, a value being "1/1/1 (role)". topology:
+        type "area", "line" or "segment" (key "1", "1.1" or "1.1 (name)") with address, name,
         description, comment and status, a segment also medium and domain address; the segments of
         an added or removed line are not listed. trades (key: "trade > sub-trade") with name,
         number, description, comment and status; a changed one also has ``devices`` that differ. One
@@ -1211,11 +1218,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if outcome.result is None:
             return {"error": outcome.error, "needs_password": outcome.needs_password}
 
-        def _rows(entry: Any, section: str) -> list[dict[str, str]]:
+        def _rows(entry: Any, section: str) -> list[dict[str, str | None]]:
             return [
                 {
                     "label": r.label,
                     "kind": r.kind,
+                    "only_in": r.only_in,
                     "current": r.current,
                     "other": r.other,
                 }
@@ -1223,6 +1231,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else {
                     "label": r.label,
                     "kind": r.kind,
+                    "only_in": r.only_in,
                     "current": r.stored[0],
                     "other": r.stored[1],
                     "current_text": r.current,
@@ -1238,6 +1247,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 item: dict[str, Any] = {
                     "key": e.key,
                     "kind": e.kind,
+                    "only_in": e.only_in,
                     "detail": e.detail,
                 }
                 if e.type:

@@ -38,11 +38,11 @@ def test_another_project_shows_its_own_products() -> None:
     project = _Project()
     panel = _panel(project)
     _frame(panel)
-    assert panel._describe(1) == "Binary Input"  # pyright: ignore[reportPrivateUsage]
+    assert panel._describe(project.devices[0]) == "Binary Input"  # pyright: ignore[reportPrivateUsage]
     project.switch({1: "Switch Actuator", 2: "Shutter Actuator"})
     _frame(panel)
-    assert panel._describe(1) == "Switch Actuator"  # pyright: ignore[reportPrivateUsage]
-    assert panel._describe(2) == "Shutter Actuator"  # pyright: ignore[reportPrivateUsage]
+    assert panel._describe(project.devices[0]) == "Switch Actuator"  # pyright: ignore[reportPrivateUsage]
+    assert panel._describe(project.devices[1]) == "Shutter Actuator"  # pyright: ignore[reportPrivateUsage]
 
 
 @pytest.mark.usefixtures("context")

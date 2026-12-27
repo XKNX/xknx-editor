@@ -190,6 +190,12 @@ msgstr "Existuje ako „{name}“"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Prepojené s „{name}“: nie je jasné, či je to to isté"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Prepojené s „{name}“, ktoré dostane tunajší názov"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Predtým prepojené ako poschodie alebo oblasť: nie je jasné, či je to to isté"
+
 msgid "Linked"
 msgstr "Prepojené"
 

@@ -190,6 +190,12 @@ msgstr "已存在为“{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "已关联到“{name}”：不确定是否为同一个"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "已关联到“{name}”，将改为此处的名称"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "之前关联为楼层或区域：不确定是否为同一个"
+
 msgid "Linked"
 msgstr "已关联"
 

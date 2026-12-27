@@ -75,9 +75,16 @@ def seed_new_project(
         )
     )
     # A default building (named after the project file) so the building tree is not empty. Its
-    # Current Line is the TP line, so devices added to the building land there.
+    # Current Line is the TP line, so devices added to the building land there. Like the parts
+    # added to it, it has a Puid from the start (see :mod:`.puids`).
     installation.spaces.append(
-        Space(space_type="Building", name=building_name, order=0, default_line=tp_line)
+        Space(
+            space_type="Building",
+            name=building_name,
+            order=0,
+            default_line=tp_line,
+            puid=1,
+        )
     )
     session.add(installation)
     session.commit()

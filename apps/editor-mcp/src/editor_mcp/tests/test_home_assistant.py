@@ -21,6 +21,7 @@ from xknxeditor.app.integrations.home_assistant.service import (
     GroupAddressUsage,
     HomeAssistantService,
 )
+from xknxeditor.app.integrations.home_assistant.tests.service_support import _Areas  # pyright: ignore[reportPrivateUsage]
 from xknxeditor.app.plugins.project.project_model import BuiltProjectModel
 from xknxeditor.app.plugins.project.tests._replaced_file import (
     HOW,
@@ -305,45 +306,16 @@ async def test_the_buildings_become_floors_and_areas(
 ) -> None:
     mcp, service, link = _server(tmp_path, monkeypatch)
     applied: list[dict[str, Any]] = []
-    # Home Assistant's floors and areas by id, and the links, as they grow.
-    floors: dict[str, dict[str, Any]] = {}
-    areas: dict[str, dict[str, Any]] = {}
-    links: dict[str, str] = {}
+    home = _Areas()
 
     def send(message: dict[str, Any]) -> bool:
         if message["type"] != "apply_areas":
             return _Link.send(link, message)
         applied.append(message)
-        for floor in message["floors"]:
-            floor_id = f"f{len(floors)}"
-            floors[floor_id] = {
-                "floor_id": floor_id,
-                "name": floor["name"],
-                "level": None,
-            }
-            links[floor["key"]] = floor_id
-        for area in message["areas"]:
-            area_id = f"a{len(areas)}"
-            floor_id = links.get(area["floor_key"] or "")
-            areas[area_id] = {
-                "area_id": area_id,
-                "name": area["name"],
-                "floor_id": floor_id,
-            }
-            links[area["key"]] = area_id
+        changed = home.apply(message)
         link.inbox += [
-            {
-                "type": "areas",
-                "floors": list(floors.values()),
-                "areas": list(areas.values()),
-                "links": dict(links),
-            },
-            {
-                "type": "result",
-                "id": message["id"],
-                "error": None,
-                "changed": len(message["floors"]) + len(message["areas"]),
-            },
+            {"type": "areas", **home.report()},
+            {"type": "result", "id": message["id"], "error": None, "changed": changed},
         ]
         return True
 
@@ -390,7 +362,15 @@ async def test_the_buildings_become_floors_and_areas(
         with pytest.raises(Exception, match="nothing to apply"):
             await client.call_tool("home_assistant_apply_areas", {})
 
-        # The floor and a new room on it: only done when asked for.
+        # The floor and a new room on it, with a link of an earlier version of the editor to the
+        # floor: only done when asked for.
+        ((key, floor_id),) = (
+            link for link in home.links.items() if link[1] in home.floors
+        )
+        del home.links[key]
+        home.links[f"{key.rpartition(':')[0]}:{floor['space_id']}"] = floor_id
+        link.inbox.append({"type": "areas", **home.report()})
+        service.poll()
         await _data(
             client, "project_rename_space", space_id=floor["space_id"], name="Attic"
         )
@@ -413,6 +393,22 @@ async def test_the_buildings_become_floors_and_areas(
         chosen = [floor["space_id"], bath["space_id"]]
         result = await _data(client, "home_assistant_apply_areas", space_ids=chosen)
         assert result["changed"] == 2
+        assert {r["state"] for r in result["items"]} == {"linked"}
+        assert home.names() == {"Kitchen": None, "Bath": "Attic"}
+
+        # By its lasting link a renamed one is certain.
+        await _data(
+            client, "project_rename_space", space_id=bath["space_id"], name="Sauna"
+        )
+        areas = await _data(client, "home_assistant_areas")
+        assert [
+            (r["name_in_home_assistant"], r["unclear"])
+            for r in areas["items"]
+            if r["state"] == "renamed"
+        ] == [("Bath", None)]
+        result = await _data(client, "home_assistant_apply_areas")
+        assert result["changed"] == 1
+        assert home.names() == {"Kitchen": None, "Sauna": "Attic"}
     assert service.home_assistant_areas is not None
 
 

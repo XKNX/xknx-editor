@@ -190,6 +190,12 @@ msgstr "Υπάρχει ως «{name}»"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Συνδεδεμένο με «{name}»: δεν είναι σαφές αν είναι το ίδιο"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Συνδεδεμένο με «{name}», που παίρνει το όνομα από εδώ"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Συνδέθηκε παλαιότερα ως όροφος ή περιοχή: δεν είναι σαφές αν είναι το ίδιο"
+
 msgid "Linked"
 msgstr "Συνδεδεμένο"
 

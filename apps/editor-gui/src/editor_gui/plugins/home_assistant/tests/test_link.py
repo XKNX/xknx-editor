@@ -123,10 +123,11 @@ class _Request:
 
 
 _AREA = AreaRow(
-    PlannedSpace("guid-1:1", 1, "area", "Kitchen", "Kitchen"), AreaState.NEW
+    PlannedSpace("guid-1:p1", "guid-1:1", 1, "area", "Kitchen", "Kitchen"),
+    AreaState.NEW,
 )
 _ENTITY = EntityRow(
-    EntityCandidate("guid-1:function:1", 1, "Lamp", "light", {}, (), "", "guid-1:1"),
+    EntityCandidate("guid-1:function:1", 1, "Lamp", "light", {}, (), "", 1),
     area_id=None,
     existing=(),
     check=None,

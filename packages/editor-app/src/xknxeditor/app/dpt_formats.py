@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, cast
+
+from xknxeditor.app.dpt import DPT
+from xknxeditor.app.i18n import get_locale
+from xknxeditor.app.languages import culture
 
 
 @dataclass(frozen=True, slots=True)
@@ -264,14 +269,85 @@ def master_names(master: Any) -> dict[str, str]:
     return names
 
 
-_cached_names: tuple[Any, dict[str, str]] = (None, {})
+class TypeNames(dict[str, str]):
+    """The names of the data point types in another language, by token: the English ones, with
+    the translations in place of those that have one."""
+
+    def __init__(self, english: Mapping[str, str], translated: Mapping[str, str]):
+        super().__init__({**english, **translated})
+        self.english = english
+        self.translated = frozenset(translated)
+
+
+def translated_name(token: str | None, names: Mapping[str, str]) -> str | None:
+    """The name of a type in the language of ``names``, as the master data writes it; None when
+    ``names`` are the English ones or lack a translation of it."""
+    if token is None or not isinstance(names, TypeNames):
+        return None
+    return names[token] if token in names.translated else None
+
+
+def english_name(token: str, names: Mapping[str, str]) -> str:
+    """The English name of a type, whatever the language of ``names``; empty without one."""
+    english = names.english if isinstance(names, TypeNames) else names
+    return english.get(token, "")
+
+
+def type_name(dpt: DPT, names: Mapping[str, str]) -> str:
+    """The name of ``dpt`` in the language of ``names``, else the English one it has itself."""
+    return translated_name(dpt.token, names) or dpt.name
+
+
+def translated_master_names(master: Any, language: str) -> dict[str, str]:
+    """:func:`master_names` in ``language`` ("de-DE"), a type without a translation in English.
+    The types are the same in every language. English is what the master data is written in."""
+    english = master_names(master)
+    base = language.split("-")[0].lower()
+    holder = getattr(getattr(master, "raw", None), "languages", None)
+    if base == "en" or holder is None:
+        return english
+    blocks = cast("list[Any]", holder.language)
+    block = next((b for b in blocks if b.identifier == language), None) or next(
+        (b for b in blocks if b.identifier.split("-")[0].lower() == base), None
+    )
+    translated: dict[str, str] = {}
+    for unit in cast("list[Any]", block.translation_unit) if block else []:
+        for element in unit.translation_element:
+            if element.ref_id not in english:
+                continue
+            for translation in element.translation:
+                if translation.attribute_name == "Text" and translation.text:
+                    translated[element.ref_id] = str(translation.text)
+    return TypeNames(english, translated) if translated else english
+
+
+# The names by language ("" for English) of one master data object.
+_cached_names: tuple[Any, dict[str, dict[str, str]]] = (None, {})
+
+
+def _names_of(master: Any) -> dict[str, dict[str, str]]:
+    global _cached_names
+    if _cached_names[0] is not master:
+        _cached_names = (master, {})
+    return _cached_names[1]
 
 
 def cached_master_names(master: Any) -> dict[str, str]:
     """:func:`master_names` of ``master``, computed once per master data object."""
-    global _cached_names
     if master is None:
         return {}
-    if _cached_names[0] is not master:
-        _cached_names = (master, master_names(master))
-    return _cached_names[1]
+    known = _names_of(master)
+    if "" not in known:
+        known[""] = master_names(master)
+    return known[""]
+
+
+def shown_master_names(master: Any) -> dict[str, str]:
+    """:func:`translated_master_names` in the language of the user interface, computed once per
+    master data object and language."""
+    if master is None:
+        return {}
+    known, language = _names_of(master), get_locale()
+    if language not in known:
+        known[language] = translated_master_names(master, culture(language))
+    return known[language]

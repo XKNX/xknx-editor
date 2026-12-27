@@ -6,6 +6,7 @@ code under test. The original project and compiler output are optional local tes
 
 import ast
 import re
+import struct
 import zipfile
 from collections import defaultdict
 from collections.abc import Callable, Iterable
@@ -178,6 +179,17 @@ def test_minimal_image() -> None:
     assert result.sections == ()
 
 
+@pytest.mark.parametrize(
+    ("raw", "hours_24", "am_pm"),
+    [(0b010, 0, False), (0b110, 0, True), (0b011, 1, False)],
+)
+def test_time_format(raw: int, hours_24: int, am_pm: bool) -> None:
+    image = Image()
+    image.put_flash(0x10C28, bytes((raw,)))
+    (room,) = of_type(reconstruct(image.image()), T.ROOM_CONTROL_UNIT)
+    assert (room.params[4], room.bools[3]) == (hours_24, am_pm)
+
+
 def test_catalog_text_is_the_catalog_text_of_a_german_text() -> None:
     assert catalog_text("Datum") == Text("Date", "Datum")
     # Of the patterns that match, the one with the most fixed text.
@@ -291,6 +303,21 @@ def test_reconstruction_errors(
     with pytest.raises(ReconstructionError) as caught:
         reconstruct(image.image())
     assert caught.value.vendor_text == vendor_text
+
+
+@pytest.mark.parametrize(("raw", "polarity"), [(0b10, 0), (0b00, 1)])
+def test_polarity_of_the_common_output(raw: int, polarity: int) -> None:
+    image = Image()
+    image.modules.append((CONTROLLER, 0x0010))
+    parameters = bytearray(0xDC)
+    # Heating and cooling with a common output, its polarity in bit 1.
+    parameters[0x50 - 2] = 3
+    parameters[0x56 - 2] = 1 << 7
+    parameters[0x62 - 2] = raw
+    image.put(CONTROLLER + 2, parameters)
+    (outputs,) = of_type(reconstruct(image.image()), T.CONTROLLER_OUTPUT_STATUS)
+    # The outputs for heating and for cooling hold the same polarity.
+    assert outputs.params[5:7] == (polarity, polarity)
 
 
 def test_an_image_needs_every_memory_in_full() -> None:
@@ -431,13 +458,38 @@ def test_keys_and_rockers() -> None:
 def test_an_empty_key_skips_the_next_key_too() -> None:
     image = Image()
     image.put(HEADER, b"\x19")
-    # Key 1 is empty (also its status word, which is checked for every key); key 2 would
-    # switch.
+    # Key 1 is empty; key 2 would switch.
     image.put(KEYS, _key(0xFF, 0) + _key(0x01, 0) + _key(0x01, 0) + _key(0x01, 0))
     result = reconstruct(image.image())
     assert [r.name for r in of_type(result, T.BUTTON)] == ["Taste 3", "Taste 4"]
     (actuation,) = of_type(result, T.PUSH_BUTTON_ACTUATION)
     assert actuation.params[2:4] == (0, 1)
+
+
+def test_an_unused_rocker_is_told_apart_by_its_own_status_object() -> None:
+    image = Image()
+    image.put(HEADER, b"\x1a")  # 6 keys
+    image.put(
+        KEYS,
+        # Rocker 1 with a status object, rocker 2 unused.
+        _key(0x01, 0b11_00_1_010, first=9, status=10)
+        + _key(0x01, 0b01_00_1_010, first=9, status=10)
+        + _key(0xFF, 0) * 2
+        # Key 5 without function, its LED always off; key 6 switches.
+        + _key(0xFF, 0, status=11)
+        + _key(0x01, 0, first=12),
+    )
+    result = reconstruct(image.image())
+    (actuation,) = of_type(result, T.PUSH_BUTTON_ACTUATION)
+    # The modes of the rockers: one rocker, unused, two keys.
+    assert actuation.params[2:5] == (2, 0, 1)
+    assert [r.name for r in of_type(result, T.BUTTON)] == ["Taste 5", "Taste 6"]
+    numbers = [
+        obj.params[3]
+        for key in of_type(result, T.BUTTON)
+        for obj in objects(result, key)
+    ]
+    assert numbers == [11, 12]
 
 
 def test_push_button_module_with_alarm() -> None:
@@ -485,6 +537,27 @@ def test_light_scenes() -> None:
     )
     names = [node.name for node in chain(result, scene)[1:]]
     assert names == [f"Next from Lichtszene 1 {scene.handle}"] * 12
+
+
+@pytest.mark.parametrize(
+    ("height", "text", "date"),
+    [
+        # Characters of single, double and four times the height: the columns 3 and 5 are
+        # stored minus one, times the size of a character.
+        (0, 2, 4),
+        (1, 4, 8),
+        (2, 8, 16),
+    ],
+)
+def test_columns_of_large_level_0_lines(height: int, text: int, date: int) -> None:
+    image = Image()
+    # Line 1 shows the date (function code 3).
+    image.put_flash(0x10C29, bytes((3 << 2 | height, 1 << 5, 0, text, date)))
+    result = reconstruct(image.image())
+    line = of_type(result, T.DISPLAY_LEVEL_0_LINE)[0]
+    assert (line.params[7], line.params[4]) == (height, 2)
+    assert (line.params[3], line.params[10]) == (3, 5)
+    assert not any("X-Position" in message for message in lines(result))
 
 
 LEVEL_1_LINES, LEVEL_2_LINES, DESCRIPTORS, DATA_POINTS = (
@@ -548,6 +621,64 @@ def test_switch_line() -> None:
     )
     (register,) = [r for r in children(result, line) if r.record_type == T.REGISTER]
     assert (register.name, register.params[7]) == ("Zeilenregister:Schalten, EIS 1", 1)
+
+
+@pytest.mark.parametrize(
+    ("condition", "value", "activation"),
+    [
+        # Stored as a comparison with 1: at least 1 is a 1 telegram, less than 1 a 0
+        # telegram.
+        (5, 1, 1),
+        (4, 1, 0),
+    ],
+)
+def test_switch_line_alarm(condition: int, value: int, activation: int) -> None:
+    image = Image()
+    image.put_flash(LEVEL_1_LINES, _line(1, 0b0_01_1_0000, 2))
+    image.put(DESCRIPTORS, bytes((13, 4, 0xFF, 0xFF, 0x30, 0, 0xFF, 0xFF)))
+    image.put_flash(DATA_POINTS + 0x1A, b"\0" + (0x13100).to_bytes(4, "little"))
+    image.put_flash(0x13100, b"Aus\0Off\0Ein\0On\0")
+    # Alarm 1 of data point 2: priority, value, condition, signal 2 with flashing light,
+    # its own data point 7 (plus one).
+    alarm = bytearray(0x16)
+    alarm[0:2] = 3, 2
+    alarm[6] = value
+    alarm[0x0A] = 0x02 | condition << 2
+    alarm[0x11] = 2 << 5 | 2
+    alarm[0x15] = 8
+    image.put_flash(0x125F2, alarm)
+    image.put_flash(0x13CA0, b"Fenster\0")
+    image.put_flash(0x156A0, b"Window\0")
+    # The UP controller's alarm 1: acknowledge object 0x31, data point 7.
+    image.put(0x8078, (0x31).to_bytes(2, "little") + bytes(0x16) + b"\x07" + bytes(13))
+    result = reconstruct(image.image())
+    (message,) = of_type(result, T.ALARM_MESSAGE)
+    assert (message.name, message.strings[2:4]) == (
+        "AlarmMeldung-Schalten",
+        ("Fenster", "Window"),
+    )
+    assert message.params[14] == activation
+    # Priority, light and signal.
+    assert message.params[9:12] == (9, 2, 2)
+    (line,) = of_type(result, T.LINE)
+    assert [obj.params[3] for obj in objects(result, line)] == [0x30, 0x31]
+
+
+@pytest.mark.parametrize(
+    ("factor", "display_format"), [(100 / 255, 1), (360 / 255, 2), (1.0, 0)]
+)
+def test_scaled_value_line_keeps_its_factor(factor: float, display_format: int) -> None:
+    image = Image()
+    # A line showing a 1-byte value (data point type 5) without a bit number.
+    image.put_flash(LEVEL_1_LINES, _line(1, 0b0_01_0_0010, 2))
+    image.put(DESCRIPTORS, bytes((5, 4, 0xFF, 0xFF, 0x30, 0, 0xFF, 0xFF)))
+    image.put_flash(DATA_POINTS + 0x1A + 0xD, struct.pack("<f", factor))
+    result = reconstruct(image.image())
+    (function,) = of_type(result, T.FUNCTION_VALUE)
+    # EIS 6 and how it is shown: 0..100 %, 0..360 degrees or 0..255.
+    assert (function.params[12], function.params[11]) == (3, display_format)
+    (stored,) = struct.unpack("<d", struct.pack("<ii", *function.params[9:11]))
+    assert stored == pytest.approx(factor)
 
 
 def test_menu_item_with_submenu() -> None:
@@ -658,6 +789,30 @@ def test_logic_gate() -> None:
     assert positions == [(0x20, 0x16, 0x1A), (0x21, 0x17, 0x1A), (0x22, 0x18, 0x1B)]
     # The push-button modules are reconstructed after the software modules.
     assert of_type(result, T.HARDWARE_MODULE_FOLDER)
+
+
+def test_two_point_cooling_has_the_cooling_object() -> None:
+    image = Image()
+    image.modules.append((CONTROLLER, 0x0010))
+    parameters = bytearray(0xDC)
+    # The object words from 0xA0 on: only the cooling output, object 0x30.
+    parameters[0xA0 - 2 :] = b"\xff" * (0xDE - 0xA0)
+    parameters[0xC6 - 2 : 0xC8 - 2] = (0x30).to_bytes(2, "little")
+    # Cooling with a 2-point controller, its hysteresis -0.6 K and 0.7 K.
+    parameters[0x50 - 2] = 2
+    parameters[0x56 - 2] = 2 << 2
+    parameters[0x5D - 2 : 0x5F - 2] = b"\xfa\x07"
+    image.put(CONTROLLER + 2, parameters)
+    result = reconstruct(image.image())
+    (controller,) = of_type(result, T.CONTROLLER_FUNCTION)
+    more = chain(result, controller)[1]
+    # Operating mode cooling, kind of regulation 2-point.
+    assert (controller.params[3], controller.params[17]) == (1, 2)
+    assert (more.params[8], more.params[6]) == (-6, 7)
+    (obj,) = [
+        obj for obj in objects(result, controller) if obj.name.startswith("Kühlen")
+    ]
+    assert (obj.strings[1], obj.params[3]) == ("Schaltende Stellgroesse, EIS 1", 0x30)
 
 
 def test_unknown_gate_kind_and_lock_object() -> None:

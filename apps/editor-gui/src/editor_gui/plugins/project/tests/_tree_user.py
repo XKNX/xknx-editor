@@ -1,4 +1,4 @@
-"""A user at the trees of the project plugin (Topology, Buildings, Group Addresses): real mouse and
+"""A user at the panels of the project plugin (Topology, Buildings, Group Addresses, Tools): real mouse and
 keyboard input on the panels of a real :class:`ProjectPlugin` with a small project, so that what a
 click, a drag, a menu or a key does is what it does in the editor.
 
@@ -49,6 +49,7 @@ _AREAS = {
     "buildings": ("_spaces_panel", "spaces_tree"),
     "group addresses": ("_group_addresses_panel", "ga_tree"),
     "editor": ("_configure_panel", "group_objects"),
+    "tools": ("_tools_panel", "tools"),
 }
 
 

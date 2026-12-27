@@ -190,6 +190,12 @@ msgstr "On olemassa nimellä ”{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Linkitetty kohteeseen ”{name}”: epäselvää, onko se sama"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Linkitetty kohteeseen ”{name}”, joka saa täällä olevan nimen"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Linkitetty aiemmin kerrokseksi tai huoneeksi: epäselvää, onko se sama"
+
 msgid "Linked"
 msgstr "Linkitetty"
 
