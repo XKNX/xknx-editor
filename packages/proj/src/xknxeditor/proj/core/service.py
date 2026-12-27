@@ -1196,6 +1196,15 @@ def _individual_address(device: Device) -> int | None:
     return (line.area.address << 12) | (line.address << 8) | device.address
 
 
+def _carry_last_puid(target: Session, current: Session) -> None:
+    """Take every ``Puid`` given in the project ``current`` as given in ``target`` too: what got one
+    since the backup keeps it for itself. The project's own number covers each one given here; the
+    rows with a ``Puid`` are not read, as a damaged table would fail this."""
+    given = current.scalar(select(Project.last_used_puid))
+    if given:
+        raise_last_used(target.connection(), given)
+
+
 def _cipher_of(
     session: Session, password: str | None, other: _Open
 ) -> ProjectCipher | None:
@@ -1513,23 +1522,20 @@ class ProjectService:
             backup, now = Knowledge(target), Knowledge(current)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
-            # What was given a Puid since the backup keeps it for itself. The project covers each
-            # one given here; its rows are not read, as a damaged table would fail this.
-            given = current.scalar(select(Project.last_used_puid))
-            if given:
-                raise_last_used(target.connection(), given)
+            _carry_last_puid(target, current)
             target.commit()
         return replace(carried, lost_keys=tuple(lost), protected=protected)
 
     def carry_keys_only(
         self, project_id: str, restored: Path, password: str | None = None
     ) -> Carried:
-        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers alone,
-        for an open project that is damaged: it reads less of it. What was loaded or unloaded since
-        the backup was made is not known in ``restored`` then."""
+        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers and for
+        the last ``Puid`` given, for an open project that is damaged: it reads less of it. What was
+        loaded or unloaded since the backup was made is not known in ``restored`` then."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
             lost, protected = carry_keys(target, current, backup, now, *two)
+            _carry_last_puid(target, current)
             target.commit()
         return Carried({}, frozenset(), tuple(lost), protected)
 
