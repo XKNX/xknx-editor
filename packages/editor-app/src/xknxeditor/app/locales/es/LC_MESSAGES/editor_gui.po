@@ -1760,13 +1760,13 @@ msgid "No"
 msgstr "No"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr "Clave de Firma .knxproj"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr "Clave de Firma .knxproj…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "La firma de carpetas usa una clave provisional. Introduzca una firma válida en 'Clave de Firma .knxproj…' o use el método 'Licenciar con un Dongle'."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1775,10 +1775,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Formato de Exportación"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Método de Exportación"
 
 msgid "Automatic"
 msgstr "Automático"

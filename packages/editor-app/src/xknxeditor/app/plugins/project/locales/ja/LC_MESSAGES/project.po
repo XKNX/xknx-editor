@@ -3381,31 +3381,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "ダウンロードで書き込まれるメモリをセグメントごとに表示します"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "このディスプレイにはまだ構成がありません。タイプを選択して設定するか、LVS プロジェクトを読み込んでください。"
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "ディスプレイ・タイプ"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "ディスプレイを設定"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "LVS プロジェクトを読み込む (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "LVS プロジェクト (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "LVS プロジェクトをインポートできませんでした：{error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "LVS プロジェクトをエクスポート (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "表示構成をエクスポートしました。"
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "LVS プロジェクトをエクスポートできませんでした：{error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."

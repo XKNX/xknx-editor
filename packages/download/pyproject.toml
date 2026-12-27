@@ -8,7 +8,7 @@ dependencies = [
     "xknxeditor-namespaces",
     "xknxeditor-prod",
     # Pinned: relies on P2PConnection.request(payload, expected) and the
-    # management API as published in the 3.x line.
+    # management API as published in the 4.x line.
     "xknx>=4.1.1,<5",
 ]
 

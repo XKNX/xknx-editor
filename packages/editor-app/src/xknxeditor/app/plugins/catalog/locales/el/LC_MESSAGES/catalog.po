@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "Εγγραφή…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Εναλλακτικός Κατάλογος"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Η σύνδεση απορρίφθηκε: το όνομα χρήστη ή ο κωδικός είναι λάθος, ή ο λογαριασμός δεν έχει εγκριθεί ακόμη."

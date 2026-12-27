@@ -492,7 +492,7 @@ def test_a_result_shows_for_the_device_it_came_from(
         [
             *before,
             f"{names[0]}: {S.GENERIC_PLUGIN_MATCH}",
-            f"{names[1]}: {S.GENERIC_PLUGIN_MISMATCH}",
+            f"{names[1]}: {S.MDT_SYMBOL_DIFFERS}",
             "Two differ",
         ]
     )

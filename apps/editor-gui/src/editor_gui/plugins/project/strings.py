@@ -2980,6 +2980,10 @@ class ProjectStrings:
         return _("Image holds {value}")
 
     @property
+    def MDT_SYMBOL_DIFFERS(self) -> str:
+        return _("Differs from the project")
+
+    @property
     def GENERIC_PLUGIN_NOT_IN_MEMORY(self) -> str:
         return _("Not in memory")
 
@@ -6055,10 +6059,6 @@ class ProjectStrings:
     @property
     def PLUGIN_PRODUCT_DOWNLOAD(self) -> str:
         return _("Download Product Data")
-
-    @property
-    def PLUGIN_PRODUCT_IMPORTING(self) -> str:
-        return _("Importing product data…")
 
     @property
     def PLUGIN_PRODUCT_IMPORTING_PROGRESS(self) -> str:

@@ -266,7 +266,7 @@ msgid "Register…"
 msgstr "Nýskráning…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Annar vörulisti"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Innskráningu var hafnað: notandanafn eða lykilorð er rangt, eða aðgangurinn hefur ekki enn verið samþykktur."

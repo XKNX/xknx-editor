@@ -266,7 +266,7 @@ msgid "Register…"
 msgstr "Registracija…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Alternativni katalog"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Prijava je bila zavrnjena: uporabniško ime ali geslo je napačno ali račun še ni odobren."

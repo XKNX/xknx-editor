@@ -670,7 +670,7 @@ class MdtDcaPanel:
             end_dialog()
         for slot, match in state.comparison.items():
             imgui.text(
-                f"{view['slot_info'][slot]['name']}: {S.GENERIC_PLUGIN_MATCH if match else S.GENERIC_PLUGIN_MISMATCH}"
+                f"{view['slot_info'][slot]['name']}: {S.GENERIC_PLUGIN_MATCH if match else S.MDT_SYMBOL_DIFFERS}"
             )
 
     def _start_symbols(

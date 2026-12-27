@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar, cast
 
 from sqlalchemy import inspect as sa_inspect
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.proj.core import ip_secure
@@ -24,6 +24,7 @@ from xknxeditor.proj.core.addressing import numbered_start
 from xknxeditor.proj.core.ga_security import (
     effective_mode,
     effective_modes,
+    portions,
     secure_commissioned,
 )
 from xknxeditor.proj.core.history_targets import (
@@ -5806,14 +5807,26 @@ class ImportGroupAddresses(Event):
         restore_loaded(session, self.cleared, also=_devices_resecured(session, modes))
 
     def _revert(self, session: Session) -> None:
-        for ga_id, created, old in zip(
-            reversed(self.ga_ids),
-            reversed(self.created_gas),
-            reversed(self.old_values),
-            strict=True,
-        ):
-            ga = session.get(GroupAddress, ga_id) if ga_id else None
-            if ga is None:
+        imported = list(
+            zip(self.ga_ids, self.created_gas, self.old_values, strict=True)
+        )
+        # Read together, the new ones with the links that are deleted with them.
+        new = {ga_id for ga_id, created, _ in imported if created}
+        updated = {ga_id for ga_id, _, old in imported if old} - new
+        links = (
+            selectinload(GroupAddress.links),
+            selectinload(GroupAddress.function_links),
+        )
+        rows = {
+            ga.id: ga
+            for wanted, options in ((new, links), (updated, ()))
+            for ids in portions(wanted)
+            for ga in session.query(GroupAddress)
+            .filter(GroupAddress.id.in_(ids))
+            .options(*options)
+        }
+        for ga_id, created, old in reversed(imported):
+            if (ga := rows.get(ga_id)) is None:
                 continue
             if created:
                 session.delete(ga)

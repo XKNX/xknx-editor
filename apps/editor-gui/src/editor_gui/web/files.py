@@ -11,7 +11,6 @@ import fnmatch
 import itertools
 import logging
 import os
-import tempfile
 import threading
 import zipfile
 from collections.abc import Callable, Iterable
@@ -201,9 +200,9 @@ class Downloads:
             return self._files.get(key)
 
 
-def zip_folder(folder: Path) -> Path:
-    """A ZIP archive of ``folder`` in a temporary location."""
-    target = Path(tempfile.mkdtemp(prefix="xknx-web-")) / f"{folder.name}.zip"
+def zip_folder(folder: Path, into: Path) -> Path:
+    """A ZIP archive of ``folder`` in the folder ``into``."""
+    target = into / f"{folder.name}.zip"
     root = folder.resolve()
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for child in sorted(folder.rglob("*")):

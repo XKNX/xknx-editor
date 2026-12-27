@@ -3426,31 +3426,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Afișează memoria pe care o scrie o programare, segment cu segment"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Acest afișaj nu are încă o configurație. Alegeți tipul și configurați-l sau încărcați un proiect LVS."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Tip de afișaj"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Configurare afișaj"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "Încărcare proiect LVS (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "Proiect LVS (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "Proiectul LVS nu a putut fi importat: {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "Exportare proiect LVS (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "Configurația de afișare a fost exportată."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "Proiectul LVS nu a putut fi exportat: {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."

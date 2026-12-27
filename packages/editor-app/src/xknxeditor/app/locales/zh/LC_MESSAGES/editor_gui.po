@@ -1746,13 +1746,13 @@ msgid "No"
 msgstr "否"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr ".knxproj 签名密钥"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr ".knxproj 签名密钥…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "文件夹签名使用的是占位密钥。请在“.knxproj 签名密钥…”下输入有效签名，或使用“使用加密狗授权”方式。"
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1761,10 +1761,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "导出格式"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "导出方式"
 
 msgid "Automatic"
 msgstr "自动"

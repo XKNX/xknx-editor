@@ -83,7 +83,7 @@ def panel(
     channels = (
         Channel(
             "observed-objects",
-            S.EDITOR_TAB_GROUP_OBJECTS,
+            S.RECOVERED_GROUP_OBJECTS,
             "",
             "",
             "",

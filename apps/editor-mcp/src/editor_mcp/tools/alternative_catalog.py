@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 from fastmcp.exceptions import ToolError
 
 from editor_mcp.context import McpContext, make_tool
+from editor_mcp.product_import import import_products
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -87,16 +88,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "catalog_alternative_register, before downloading"
                 ) from exc
             raise
-        # A .vd1-.vd5 product database is converted outside the lock (it can take minutes).
         parts: list[LeftOut] = []
         data = catalog.knxprod_bytes(data, left_out=parts.append)
-
-        def import_product() -> dict[str, Any]:
-            added = catalog.import_alternative_product(data)
-            ctx.api.project.refresh_catalog_resolution()
-            return with_left_out(added_products(added), parts)
-
-        return ctx.run_locked(import_product, timeout=300)
+        added = import_products(ctx, lambda: catalog.import_knxprod_data(data))
+        return with_left_out(added_products(added), parts)
 
     @tool("write", open_world=True)
     def catalog_alternative_register(

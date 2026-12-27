@@ -1368,6 +1368,10 @@ class ProjectMessages:
         return _("Western European (ISO 8859-15)")
 
     @property
+    def RECOVERED_GROUP_OBJECTS(self) -> str:
+        return _("Group Objects")
+
+    @property
     def EDITOR_TAB_GROUP_OBJECTS(self) -> str:
         return _("Group Objects ({count})")
 
@@ -1962,7 +1966,7 @@ class ProjectMessages:
 
     @property
     def CONFIGURE_PARAMETERS(self) -> str:
-        return _("Parameters ({count})")
+        return _("Parameters")
 
     @property
     def MEMORY_READ(self) -> str:
@@ -3058,6 +3062,10 @@ class ProjectMessages:
     def BUS_CURRENT_ESTIMATED(self) -> str:
         # After a bus current that is (or includes) an estimate: "10 mA (estimated)".
         return _("(estimated)")
+
+    @property
+    def PLUGIN_PRODUCT_IMPORTING(self) -> str:
+        return _("Importing product data…")
 
     # {name} etc. are the headings of the columns.
     @property
