@@ -491,3 +491,57 @@ def test_unbox_keeps_the_type_and_value_symbolic() -> None:
     result = machine.interpret(_info(result="object"), code)
     assert result.understood
     assert result.cases[0].value == Expression("unbox.any", ("System.Byte", 42))
+
+
+def test_array_elements_equal_to_zero_need_no_store() -> None:
+    metadata = Metadata()
+    # new byte[] { 0, 7 }: compilers leave out the store of the 0
+    code = b"\x18\x8d" + struct.pack("<I", 1) + b"\x25\x17\x1d\x9c\x2a"
+    result = Interpreter(metadata).interpret(_info(), code)
+    assert result.understood
+    assert result.cases[0].value == (0, 7)
+    # new string[] { null, null }
+    code = b"\x18\x8d" + struct.pack("<I", 2) + b"\x2a"
+    assert Interpreter(metadata).interpret(_info(), code).cases[0].value == (None, None)
+
+
+@pytest.mark.parametrize("kind", ["i8", "u8"])
+@pytest.mark.parametrize("source", ["static field", "helper"])
+def test_64_bit_values_keep_their_upper_half(source: str, kind: str) -> None:
+    metadata = Metadata()
+    machine = Interpreter(metadata)
+    code = b""
+    for name, value in (("Low", 1 << 40), ("High", 1 << 41)):
+        if source == "helper":
+            code += metadata.call(
+                "Helpers", name, result=kind, instance=False, opcode=0x28
+            )
+            machine.helpers[list(metadata.members.values())[-1]] = Case((), value)
+        else:
+            token = 0x04000001 + len(metadata.members)
+            metadata.members[token] = Member(
+                "Example", name, Signature(False, (), kind)
+            )
+            machine.static_fields["Example::" + name] = value
+            code += b"\x7e" + struct.pack("<I", token)
+    result = machine.interpret(_info(result=kind), code + b"\x60\x2a")
+    assert result.understood
+    assert result.cases[0].value == 3 << 40
+
+
+def test_references_of_constructor_and_factory_are_both_kept() -> None:
+    metadata = Metadata()
+    machine = Interpreter(metadata)
+    machine.constructors["Example"] = {"Referenced": (("First", "Second"),)}
+    code = metadata.call("Example", ".ctor", opcode=0x73) + b"\x25"
+    code += metadata.call(
+        "BJE.pp.ProductData.Application", "get_Referenced", result="object"
+    )
+    code += metadata.text("Third") + metadata.text("Fourth")
+    code += metadata.call(
+        "BJE.pp.ProductData.Referenced", "set_Item", ("string", "string")
+    )
+    result = machine.interpret(_info(), code + b"\x2a")
+    assert result.understood
+    fields = instance_fields(result.cases[0].value)
+    assert fields == {"Referenced": (("First", "Second"), ("Third", "Fourth"))}

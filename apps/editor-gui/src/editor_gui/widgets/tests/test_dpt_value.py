@@ -7,7 +7,7 @@ from imgui_bundle import imgui
 from xknx.dpt.payload import DPTArray, DPTBinary
 
 from editor_gui.widgets import dpt_value
-from editor_gui.widgets.dpt_value import DptValueInput, dpt_label
+from editor_gui.widgets.dpt_value import DptValueInput, dpt_label, type_label
 from xknxeditor.app.dpt_formats import (
     BitFormat,
     CompositeFormat,
@@ -15,6 +15,7 @@ from xknxeditor.app.dpt_formats import (
     FieldFormat,
     NumberFormat,
     SubtypeFormat,
+    TypeNames,
 )
 
 
@@ -414,3 +415,17 @@ def test_composite_fields_round_trip() -> None:
         "Power",
     ]
     assert value.payload() == payload
+
+
+def test_a_translated_name_is_shown_as_the_master_data_writes_it() -> None:
+    english = {"DPST-1-1": "switch", "DPST-1-2": "state of a switch"}
+    names = TypeNames(english, {"DPST-1-1": "Zustand der steuerung"})
+    assert dpt_label("DPST-1-1", names) == "1.001 Zustand der steuerung"
+    # Without a translation: the English one, which gets English title case.
+    assert dpt_label("DPST-1-2", names) == "1.002 State of a Switch"
+    # Where the English texts are not those of the master data, they stay.
+    assert type_label("DPST-1-1", names) == "1.001 Zustand der steuerung"
+    assert type_label("DPST-1-2", names) == dpt_label("DPST-1-2")
+    assert type_label("DPST-1-1", english) == "1.001 Switch"
+    assert type_label("DPT-1", TypeNames({}, {"DPT-1": "1-Bit"})) == "1.xxx 1-Bit"
+    assert type_label(None, names) == ""
