@@ -8,12 +8,12 @@ from dataclasses import dataclass
 
 from imgui_bundle import imgui
 
-from editor_gui.device_info import serial_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
+from xknxeditor.app.device_info import serial_text
 
 
 @dataclass(frozen=True, slots=True)

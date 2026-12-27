@@ -11,24 +11,7 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.dali_lamps import LampNumbers
-from editor_gui.device import Device
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operation_text import not_done
-from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
-from editor_gui.programming_siemens_dali2 import (
-    Action,
-    GuardedOperation,
-    IdentificationControl,
-    IdentificationSession,
-    Operation,
-    Result,
-    Target,
-    inventory_number,
-    prepare_operation,
-    with_lamp_numbers,
-)
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
@@ -40,6 +23,23 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from xknxeditor.app.dali_lamps import LampNumbers
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operation_text import not_done
+from xknxeditor.app.plugins.project.program_queue import QueueItem
+from xknxeditor.app.programming_siemens_dali2 import (
+    Action,
+    GuardedOperation,
+    IdentificationControl,
+    IdentificationSession,
+    Operation,
+    Result,
+    Target,
+    inventory_number,
+    prepare_operation,
+    with_lamp_numbers,
+)
 from xknxeditor.dali.siemens_dali2 import (
     ColorTemperatureState,
     GearState,
@@ -59,7 +59,7 @@ Runner = Callable[
 ]
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService
 
 
 @dataclass

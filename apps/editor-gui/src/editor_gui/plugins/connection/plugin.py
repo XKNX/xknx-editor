@@ -10,77 +10,10 @@ from xknx.io.gateway_scanner import GatewayDescriptor
 from xknx.knxip.knxip_enum import KNXMedium
 
 from editor_gui.color import color_u32
-from editor_gui.device_info import application_version_text
-from editor_gui.plugins.base import PanelDefinition
-from editor_gui.plugins.connection import bus_settings
-from editor_gui.plugins.connection.configured import (
-    ConfiguredConnection,
-    parse_fields,
-    parse_parameter,
-)
 from editor_gui.plugins.connection.configured_ui import (
     ConfiguredConnectionsDialog,
 )
-from editor_gui.plugins.connection.controller import (
-    TUNNEL_TYPES,
-    connection_label,
-    gateway_label,
-    gateway_services,
-    usb_target_label,
-)
-from editor_gui.plugins.connection.controller import (
-    connection_type_name as connection_type_name,
-)
-from editor_gui.plugins.connection.controller import (
-    parse_connection_type as parse_connection_type,
-)
-from editor_gui.plugins.connection.discovery import (
-    default_transport as default_transport,
-)
-from editor_gui.plugins.connection.discovery import (
-    join_endpoint,
-)
-from editor_gui.plugins.connection.discovery import (
-    split_endpoint as split_endpoint,
-)
-from editor_gui.plugins.connection.ip_server import (
-    IpServerSettings,
-    parse_tunnel_addresses,
-)
-from editor_gui.plugins.connection.local_network import local_network_hint
-from editor_gui.plugins.connection.messages import S as M
-from editor_gui.plugins.connection.service import (
-    SHOWN_IN_WINDOW,
-    BusmonitorState,
-    refusals_shown,
-)
-from editor_gui.plugins.connection.service import (
-    ConnectionState as ConnectionState,
-)
-from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.connection.usb import (
-    emi_type_name,
-    mask_version_text,
-    medium_name,
-    rf_domain_address_text,
-    supported_emi_type_names,
-    usb_device_name,
-)
-from editor_gui.plugins.connection.write_guard import (
-    parse_protected,
-    parse_protected_entry,
-    protected_patterns,
-)
-from editor_gui.plugins.connection.xknx_usb import (
-    USBDeviceInfo,
-)
-from editor_gui.programming import (
-    DEFAULT_INDIVIDUAL_ADDRESS,
-    DeviceOverview,
-    ScannedDevice,
-)
-from editor_gui.settings_model import Setting
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
 from editor_gui.widgets.animation import animation_time
@@ -106,11 +39,78 @@ from editor_gui.widgets.text_util import (
     text_clipped_tooltip,
 )
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.app.device_info import application_version_text
+from xknxeditor.app.plugins.base import PanelDefinition
+from xknxeditor.app.plugins.connection import bus_settings
+from xknxeditor.app.plugins.connection.configured import (
+    ConfiguredConnection,
+    parse_fields,
+    parse_parameter,
+)
+from xknxeditor.app.plugins.connection.controller import (
+    TUNNEL_TYPES,
+    connection_label,
+    gateway_label,
+    gateway_services,
+    usb_target_label,
+)
+from xknxeditor.app.plugins.connection.controller import (
+    connection_type_name as connection_type_name,
+)
+from xknxeditor.app.plugins.connection.controller import (
+    parse_connection_type as parse_connection_type,
+)
+from xknxeditor.app.plugins.connection.discovery import (
+    default_transport as default_transport,
+)
+from xknxeditor.app.plugins.connection.discovery import (
+    join_endpoint,
+)
+from xknxeditor.app.plugins.connection.discovery import (
+    split_endpoint as split_endpoint,
+)
+from xknxeditor.app.plugins.connection.ip_server import (
+    IpServerSettings,
+    parse_tunnel_addresses,
+)
+from xknxeditor.app.plugins.connection.local_network import local_network_hint
+from xknxeditor.app.plugins.connection.messages import S as M
+from xknxeditor.app.plugins.connection.service import (
+    SHOWN_IN_WINDOW,
+    BusmonitorState,
+    refusals_shown,
+)
+from xknxeditor.app.plugins.connection.service import (
+    ConnectionState as ConnectionState,
+)
+from xknxeditor.app.plugins.connection.session import ConnectionSession
+from xknxeditor.app.plugins.connection.usb import (
+    emi_type_name,
+    mask_version_text,
+    medium_name,
+    rf_domain_address_text,
+    supported_emi_type_names,
+    usb_device_name,
+)
+from xknxeditor.app.plugins.connection.write_guard import (
+    parse_protected,
+    parse_protected_entry,
+    protected_patterns,
+)
+from xknxeditor.app.plugins.connection.xknx_usb import (
+    USBDeviceInfo,
+)
+from xknxeditor.app.programming import (
+    DEFAULT_INDIVIDUAL_ADDRESS,
+    DeviceOverview,
+    ScannedDevice,
+)
+from xknxeditor.app.settings_model import Setting
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.proj.core.medium import MEDIUM_RF, format_domain_address
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.program_queue import ProgramQueue
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue
     from xknxeditor.catalog import ProductSummary
 
 # The page of the Settings window with the connection settings.

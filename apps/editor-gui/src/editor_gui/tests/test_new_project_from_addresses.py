@@ -16,7 +16,7 @@ from editor_gui.plugins.project.ui import group_addresses
 from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
-from editor_gui.tests.test_project_switch_dialogs import _App, _FileDialog
+from editor_gui.tests.project_switch_dialogs_support import _App, _FileDialog
 from editor_gui.widgets.toasts import log_toast
 from xknxeditor.proj.core.addressing import RangeNames
 

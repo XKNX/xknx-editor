@@ -5,27 +5,29 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
 
 import pytest
 
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.paste import PasteKind, PasteTarget
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.service_mixins.carry_over import shortfall_text
-from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
-from editor_gui.plugins.project.tests.test_extended_copy import _plugin
-from editor_gui.strings import get_locale, set_locale
-from xknxeditor.proj.core.medium import MEDIUM_RF, MEDIUM_TP
-from xknxeditor.proj.core.paste import PasteOptions
-
-from ._couplers import add, address_of, open_project, segment_of
-
-_NO_CURRENT_LINE = (
-    'Line and individual address: the building part has no "Current Line",'
-    ' set it in the "Device" tab'
+from editor_gui.plugins.project.tests.paste_told_support import (
+    _NO_CURRENT_LINE,
+    _NO_FREE_ADDRESS,
+    _paste,
+    _space,
 )
-_NO_FREE_ADDRESS = "Individual address: the line has no free one"
+from editor_gui.strings import get_locale, set_locale
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins.carry_over import shortfall_text
+from xknxeditor.app.plugins.project.service_mixins.plugin_copy import not_copied_text
+from xknxeditor.app.plugins.project.tests._couplers import (
+    add,
+    address_of,
+    open_project,
+    segment_of,
+)
+from xknxeditor.proj.core.medium import MEDIUM_RF, MEDIUM_TP
+
 _NO_PRODUCT_DATA = "Device without product data"
 
 
@@ -34,14 +36,6 @@ def proj(tmp_path: Path) -> Iterator[ProjectService]:
     project = open_project(tmp_path)
     yield project
     project.close()
-
-
-def _space(
-    proj: ProjectService, kind: str, name: str, parent: int | None = None
-) -> int:
-    space = proj.create_space(parent, kind, name)
-    assert space is not None
-    return space
 
 
 def _building(proj: ProjectService) -> int:
@@ -94,21 +88,6 @@ def _fill_line(
         return real(pid, line) | taken
 
     monkeypatch.setattr(core, "line_numbers_in_use", in_use)
-
-
-def _paste(
-    proj: ProjectService,
-    kind: PasteKind,
-    ids: list[int],
-    target: PasteTarget,
-    count: int = 1,
-) -> list[str]:
-    """Paste as the dialog and a drop with Ctrl held do: the messages shown."""
-    plugin: Any = _plugin(proj)
-    told: list[str] = []
-    plugin._report = lambda text: told.append(text) if text else None
-    plugin._start_paste(kind, ids, target, PasteOptions(count=count))
-    return told
 
 
 def _copies(proj: ProjectService, before: set[int]) -> set[int]:

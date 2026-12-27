@@ -10,35 +10,8 @@ from imgui_bundle import imgui
 from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import IndividualAddress
 
-from editor_gui import doc_links, web
-from editor_gui.device import ComObject, Device, device_label
-from editor_gui.device_info import (
-    application_program_label,
-    application_version_text,
-    parse_serial_text,
-    serial_from_project,
-    serial_text,
-)
-from editor_gui.device_plugins import (
-    PluginConfirmation,
-    device_plugins,
-    download_needs_plugin_confirmation,
-    parameters_in_plugin,
-    plugin_confirmation,
-)
-from editor_gui.hardware_text import bus_current_text, rail_text
-from editor_gui.local_time import stamp_text
-from editor_gui.native_pages import native_pages
+from editor_gui import web
 from editor_gui.os_open import open_url
-from editor_gui.plugins.health.service import datapoint_type_size
-from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
-from editor_gui.plugins.project.carel.strings import S as CAREL
-from editor_gui.plugins.project.griesser.strings import S as GRIESSER
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operation_text import reset_presets
-from editor_gui.plugins.project.service_mixins.carel import is_carel
-from editor_gui.plugins.project.service_mixins.griesser import is_griesser
-from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.programming_led import (
@@ -54,7 +27,6 @@ from editor_gui.plugins.project.ui.tunnel_group_addresses import (
     SuggestGroupAddresses,
     TunnelGroupAddresses,
 )
-from editor_gui.programming_abb_ibus import ibus_device
 from editor_gui.widgets.combo import end_combo
 from editor_gui.widgets.dpi import label_column_width, px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
@@ -65,6 +37,35 @@ from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header, tree_node
+from xknxeditor.app import doc_links
+from xknxeditor.app.device import ComObject, Device, device_label
+from xknxeditor.app.device_info import (
+    application_program_label,
+    application_version_text,
+    parse_serial_text,
+    serial_from_project,
+    serial_text,
+)
+from xknxeditor.app.device_plugins import (
+    PluginConfirmation,
+    device_plugins,
+    download_needs_plugin_confirmation,
+    parameters_in_plugin,
+    plugin_confirmation,
+)
+from xknxeditor.app.hardware_text import bus_current_text, rail_text
+from xknxeditor.app.local_time import stamp_text
+from xknxeditor.app.native_pages import native_pages
+from xknxeditor.app.plugins.health.service import datapoint_type_size
+from xknxeditor.app.plugins.project.abb_ibus.strings import S as IBUS
+from xknxeditor.app.plugins.project.carel.strings import S as CAREL
+from xknxeditor.app.plugins.project.griesser.strings import S as GRIESSER
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operation_text import reset_presets
+from xknxeditor.app.plugins.project.service_mixins.carel import is_carel
+from xknxeditor.app.plugins.project.service_mixins.griesser import is_griesser
+from xknxeditor.app.plugins.project.smarttouch import is_smarttouch
+from xknxeditor.app.programming_abb_ibus import ibus_device
 from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
 from xknxeditor.dali.profiles import (
     is_dali_dca_app,
@@ -84,8 +85,8 @@ from xknxeditor.proj.core.ip_settings import (
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.application_update import ApplicationChangeLoss
-    from editor_gui.plugins.project.service import (
+    from xknxeditor.app.plugins.project.application_update import ApplicationChangeLoss
+    from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
         IpSecureSettings,
         IpSettings,
@@ -93,12 +94,6 @@ if TYPE_CHECKING:
     from xknxeditor.catalog import ProductSummary, ProgramSummary
     from xknxeditor.proj.core.addressing import GroupAddressStyle
     from xknxeditor.proj.core.service import AdditionalAddressInfo, DeviceInfo
-from editor_gui.plugin_blob_readers.siemens_dali.layout import (
-    line_count as siemens_classic_line_count,
-)
-from editor_gui.plugin_params import mapping_for_device
-from editor_gui.plugin_providers import PluginCapabilities, provider_for
-from editor_gui.settings import load_settings, number, save_settings
 from editor_gui.theme import status_color
 from editor_gui.widgets import (
     ButtonActions,
@@ -145,6 +140,12 @@ from editor_gui.widgets.project_session import (
 )
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection
+from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import (
+    line_count as siemens_classic_line_count,
+)
+from xknxeditor.app.plugin_params import mapping_for_device
+from xknxeditor.app.plugin_providers import PluginCapabilities, provider_for
+from xknxeditor.app.settings import load_settings, number, save_settings
 
 _log = structlog.get_logger("configure")
 
@@ -1774,7 +1775,7 @@ class ConfigurePanel:
     def _render_manual_button(self, info: "DeviceInfo | None") -> bool:
         """Best-effort: find the device's manual and open it in the browser. Resolves via the KNX
         device database (parsed) and, failing that, a DuckDuckGo ``site:<manufacturer>`` search — see
-        editor_gui.doc_links. The lookup does network I/O, so it runs on a daemon thread and the
+        xknxeditor.app.doc_links. The lookup does network I/O, so it runs on a daemon thread and the
         browser is opened from there; the button shows a busy state meanwhile. Returns whether a
         button was shown (so the action row can place the next one beside it)."""
         if info is None or not (info.order_number or info.manufacturer_name):
@@ -2110,7 +2111,7 @@ class ConfigurePanel:
         imgui.end_child()
 
     def _dispatch_param(self, device: Device, ref_id: str, value: str) -> None:
-        from editor_gui.native_pages import NativeConfirmationRequired
+        from xknxeditor.app.native_pages import NativeConfirmationRequired
 
         try:
             self._apply_param(device, ref_id, value)
@@ -2129,7 +2130,7 @@ class ConfigurePanel:
         )
 
     def _render_native_confirmation(self, device: Device) -> None:
-        from editor_gui.native_pages import confirmed_native_changes
+        from xknxeditor.app.native_pages import confirmed_native_changes
 
         pending = self._native_confirmation
         if pending is None:

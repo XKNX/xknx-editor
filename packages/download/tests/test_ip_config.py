@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from types import SimpleNamespace
-from typing import cast
-
+from packages.download.tests.ip_config_support import _RECORDED, _application
 from xknxeditor.download.image import DownloadImage
 from xknxeditor.download.ip_config import (
     IpDeviceConfig,
@@ -26,16 +24,11 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_restart_t import LdCtrlRestart
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
 from xknxeditor.prod import Application
 
-from .test_extended_properties import ExtendedDevice
+from .extended_properties_support import ExtendedDevice
 
 # The IP interface of the recording: 1.1.1 with the additional addresses 1.1.239 down to 1.1.224,
 # one for each of its 16 tunnels (AddressIndex 1 to 16).
 _RECORDED_TUNNELS = tuple(range(1, 17))
-_RECORDED = IpDeviceConfig(
-    individual_address=0x1101,
-    friendly_name="OpenKNX: IP-Interface (Dev)",
-    additional_addresses=tuple(range(239, 223, -1)),
-)
 # (property, element count, data) as a recorded download of this configuration wrote them.
 _RECORDED_WRITES = [
     (51, 1, "0000"),
@@ -45,54 +38,6 @@ _RECORDED_WRITES = [
     (55, 1, "04"),
     (53, 16, "11ef11ee11ed11ec11eb11ea11e911e811e711e611e511e411e311e211e111e0"),
 ]
-
-
-def _application(
-    *,
-    additional: int = 16,
-    mask: str = "MV-07B0",
-    ipconfig: ApplicationProgramIpconfig = ApplicationProgramIpconfig.TOOL,
-    tunnels: tuple[int, ...] = (),
-) -> Application:
-    """An IP application with ``additional`` additional addresses and tunnelling bus interfaces
-    on the AddressIndex ``tunnels``, plus a routing one on the device's own address."""
-    bus_interfaces = (
-        SimpleNamespace(
-            bus_interface=[
-                SimpleNamespace(
-                    access_type=SimpleNamespace(value="Routing"), address_index=0
-                ),
-                *(
-                    SimpleNamespace(
-                        access_type=SimpleNamespace(value="Tunneling"),
-                        address_index=index,
-                    )
-                    for index in tunnels
-                ),
-            ]
-        )
-        if tunnels
-        else None
-    )
-    return cast(
-        "Application",
-        SimpleNamespace(
-            manufacturer_id="M-00FA",
-            program=SimpleNamespace(
-                additional_addresses_count=additional,
-                mask_version=mask,
-                ipconfig=ipconfig,
-                pei_type=0,
-                application_number=0xA502,
-                application_version=0x13,
-                is_secure_enabled=False,
-                static=SimpleNamespace(
-                    options=SimpleNamespace(supports_extended_property_services=True),
-                    bus_interfaces=bus_interfaces,
-                ),
-            ),
-        ),
-    )
 
 
 def _writes(controls: list[object]) -> list[tuple[int, int, str]]:

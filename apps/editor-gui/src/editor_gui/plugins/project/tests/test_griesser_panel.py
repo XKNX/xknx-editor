@@ -8,13 +8,17 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.griesser.strings import S
-from editor_gui.plugins.project.tests.test_griesser import device, set_value, value
-from editor_gui.plugins.project.tests.test_smarttouch import project_with
-from editor_gui.plugins.project.tests.test_smarttouch_panel import imgui_context
+from editor_gui.plugins.project.tests.smarttouch_panel_support import imgui_context
 from editor_gui.plugins.project.ui import griesser as ui
 from editor_gui.plugins.project.ui.griesser import GriesserPanel
 from packages.vendor.tests.griesser_fixtures import synthetic
+from xknxeditor.app.plugins.project.griesser.strings import S
+from xknxeditor.app.plugins.project.tests.griesser_support import (
+    device,
+    set_value,
+    value,
+)
+from xknxeditor.app.plugins.project.tests.smarttouch_support import project_with
 from xknxeditor.vendor.griesser import MOTOR, PRODUCT, parameter
 from xknxeditor.vendor.griesser.library import PRODUCT_PARAMETERS
 

@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 
 from editor_gui.plugins.recover import ui
-from editor_gui.plugins.recover.service import RecoverService
 from editor_gui.plugins.recover.ui import RecoverPanel
+from xknxeditor.app.plugins.recover.service import RecoverService
 
 from ._panel import draw, recovery
 

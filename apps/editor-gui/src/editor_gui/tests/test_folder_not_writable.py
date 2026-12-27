@@ -14,10 +14,10 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.logger.service import LogService
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.proj import ProjectUnreachableError
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 

@@ -11,7 +11,10 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.extended_copy import (
+from editor_gui.plugins.project.ui import extended_copy as tab_module
+from editor_gui.plugins.project.ui.extended_copy import OnCopied
+from editor_gui.plugins.project.ui.tools import ToolsPanel
+from xknxeditor.app.plugins.project.extended_copy import (
     AddressOption,
     ExtendedCopyOptions,
     Extension,
@@ -20,9 +23,6 @@ from editor_gui.plugins.project.extended_copy import (
     RenameOptions,
     SourceKind,
 )
-from editor_gui.plugins.project.ui import extended_copy as tab_module
-from editor_gui.plugins.project.ui.extended_copy import OnCopied
-from editor_gui.plugins.project.ui.tools import ToolsPanel
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 _DEVICE = SimpleNamespace(

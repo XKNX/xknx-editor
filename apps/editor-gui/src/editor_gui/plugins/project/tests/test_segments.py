@@ -11,24 +11,6 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import UnloadedDevice
-from editor_gui.hardware_text import bus_current_text, current_text
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.medium_text import (
-    backbone_media,
-    line_media,
-    medium_error_text,
-    segment_media,
-)
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import (
-    ProjectService,
-    format_bus_access,
-    format_domain_address,
-    interface_bus_access,
-)
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.element_details import (
     ElementDetailsPanel,
@@ -43,6 +25,24 @@ from editor_gui.plugins.project.ui.topology import (
 )
 from editor_gui.plugins.project.ui.tree_drag import Dragged
 from editor_gui.strings import get_locale, set_locale
+from xknxeditor.app.device import UnloadedDevice
+from xknxeditor.app.hardware_text import bus_current_text, current_text
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.medium_text import (
+    backbone_media,
+    line_media,
+    medium_error_text,
+    segment_media,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import (
+    ProjectService,
+    format_bus_access,
+    format_domain_address,
+    interface_bus_access,
+)
 from xknxeditor.catalog import ProductSummary
 from xknxeditor.proj.core.medium import (
     MEDIUM_IOT,
@@ -500,9 +500,9 @@ def test_segments_are_added_and_deleted_from_the_tree(
 def test_the_tree_selects_filters_takes_drops_and_compares(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui.device import Device
     from editor_gui.plugins.project.ui import add_dialog
     from editor_gui.plugins.project.ui import topology as topology_ui
+    from xknxeditor.app.device import Device
     from xknxeditor.proj.core.paste import Allocation
 
     from ._clicks import Clicks

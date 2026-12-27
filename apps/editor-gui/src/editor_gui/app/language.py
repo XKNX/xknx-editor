@@ -3,7 +3,8 @@ import unicodedata
 from collections.abc import Callable
 
 from editor_gui.app._declared import Declared
-from editor_gui.languages import (
+from editor_gui.strings import S, get_locale, set_locale
+from xknxeditor.app.languages import (
     PRODUCT_LANGUAGES,
     chosen_product_language,
     culture,
@@ -12,8 +13,7 @@ from editor_gui.languages import (
     product_text_languages,
     set_product_language,
 )
-from editor_gui.settings import load_settings, save_settings
-from editor_gui.strings import S, get_locale, set_locale
+from xknxeditor.app.settings import load_settings, save_settings
 
 
 def _alphabetical(text: str) -> str:

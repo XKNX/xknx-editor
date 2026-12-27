@@ -4,54 +4,18 @@ import json
 
 import pytest
 
-from editor_gui.plugin_providers.powertool import PROVIDER
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.plugin_export import binary_data_for_export
-from editor_gui.plugins.project.service import ProjectService
-from packages.vendor.tests.powertool_fixtures import open_archive
-from xknxeditor.prod import parse_application_xml, parse_hardware_xml
+from xknxeditor.app.plugin_providers.powertool import PROVIDER
+from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
+from xknxeditor.app.plugins.project.tests.powertool_family_support import family_project
+from xknxeditor.app.plugins.project.tests.powertool_generic_support import (
+    generic_project,
+)
+from xknxeditor.app.plugins.project.tests.powertool_support import (
+    assert_current_blob,
+    current,
+)
 from xknxeditor.vendor.powertool.family import FamilyEvaluation
 from xknxeditor.vendor.powertool.native import load
-
-from .test_powertool import assert_current_blob, current
-from .test_powertool_family import family_project
-
-
-def generic_project(tmp_path, monkeypatch, powerline=False, service=None):
-    with open_archive("all-profile-products.zip") as archive:
-        if powerline:
-            prefix = "host/M-0007/"
-            ids = [
-                next(
-                    n
-                    for n in archive.namelist()
-                    if n.startswith(prefix + "M-0007_A-6128-" + v)
-                )
-                for v in ("90-", "A0-")
-            ]
-        else:
-            prefix = "smarttouch/M-0007/"
-            hw = parse_hardware_xml(archive.read(prefix + "Hardware.xml"))
-            program = next(
-                p for p in hw.programs.values() if len(p.application_ref_ids) == 2
-            )
-            ids = [prefix + i + ".xml" for i in program.application_ref_ids]
-        apps = [parse_application_xml(archive.read(i), "M-0007")[0] for i in ids]
-    project = service or ProjectService(
-        CatalogService(tmp_path / "catalog.xknxcatalog")
-    )
-    project.set_logger(Logger(LogService(), "project"))
-    project.new(tmp_path / "project.xknx")
-    monkeypatch.setattr(
-        project, "_second_application_source", lambda _: lambda: apps[1]
-    )
-    monkeypatch.setattr(project, "_resolve_app", lambda *a: apps[0])
-    monkeypatch.setattr(project, "_application_source", lambda *a: None)
-    node = project.add_device("P-1", "HP-1", "Panel", apps[0])
-    assert node is not None
-    return project, node
 
 
 def test_smarttouch_edit_rebuild_undo_and_reopen(tmp_path, monkeypatch):

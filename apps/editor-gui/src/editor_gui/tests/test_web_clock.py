@@ -20,15 +20,15 @@ from xknx.dpt import DPTBinary
 from xknx.telegram.apci import GroupValueWrite
 
 from editor_gui import web
-from editor_gui.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
-from editor_gui.plugins.connection.service import BusmonitorState, ConnectionService
-from editor_gui.plugins.monitor.service import MonitorKind
-from editor_gui.plugins.monitor.tests.test_service import _raw as telegram_cemi
 from editor_gui.web import wake as web_wake
 from editor_gui.web.server import WebHub
 from editor_gui.web.wake import TelegramWake
 from editor_gui.widgets import dialog
 from editor_gui.widgets.animation import animation_time
+from xknxeditor.app.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
+from xknxeditor.app.plugins.connection.service import BusmonitorState, ConnectionService
+from xknxeditor.app.plugins.monitor.service import MonitorKind
+from xknxeditor.app.plugins.monitor.tests.service_support import _raw as telegram_cemi
 
 
 class _App:
@@ -414,7 +414,7 @@ def test_the_editor_has_recorded_the_telegram_when_it_wakes(
     """The frame drawn then has to show it already."""
     from editor_gui.main import KnxGuiApp
 
-    with patch("editor_gui.runtime.load_master", side_effect=OSError):
+    with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
         app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")
     monitor = app._runtime.monitor
     now = [100.0]

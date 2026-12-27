@@ -10,12 +10,6 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.paste import PasteKind, PasteTarget
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import paste_special
 from editor_gui.plugins.project.ui.paste_special import (
@@ -25,11 +19,17 @@ from editor_gui.plugins.project.ui.paste_special import (
     is_cut,
 )
 from editor_gui.plugins.project.ui.tree_drag import Dragged
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.paste import PasteKind, PasteTarget
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import PasteOptions
 
 from ._clicks import Clicks
-from .test_buildings_actions import _device
+from .buildings_actions_support import _device
 
 
 @pytest.fixture(autouse=True)

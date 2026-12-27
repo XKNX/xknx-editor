@@ -8,7 +8,7 @@ import asyncio
 import json
 import logging
 import threading
-from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Iterator
+from collections.abc import AsyncIterator, Callable, Coroutine, Iterator
 from concurrent.futures import Future
 from dataclasses import replace
 from pathlib import Path
@@ -16,11 +16,13 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from editor_mcp.server import build_server
+from editor_mcp.tests.connection_usb_support import _DEVICE
+from editor_mcp.tests.server_support import _build_ctx, _data
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 from imgui_bundle import imgui
 from xknx import XKNX
-from xknx.core.connection_state import XknxConnectionState
 from xknx.exceptions import CommunicationError, IPSecureError, RequestResponseError
 from xknx.io.connection import ConnectionConfig, ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor
@@ -28,29 +30,34 @@ from xknx.knxip.dib import TunnelingSlotStatus
 from xknx.knxip.error_code import ErrorCode
 from xknx.telegram import IndividualAddress
 
-from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.configured import ConfiguredConnection
-from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.service import SecureTunnel
 from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.connection.usb import UsbTarget, usb_device_name
-from editor_gui.plugins.connection.write_guard import protected_patterns, set_protected
-from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
-from editor_gui.plugins.keyring.service import KeyringIpSecrets
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_connection_usb import _DEVICE
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
+from editor_gui.plugins.connection.tests.connection_window_support import (
+    _Link,
+    _Network,
+)
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S as app_strings
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.connection import controller
+from xknxeditor.app.plugins.connection import session as session_module
+from xknxeditor.app.plugins.connection.configured import ConfiguredConnection
+from xknxeditor.app.plugins.connection.messages import S as M
+from xknxeditor.app.plugins.connection.service import SecureTunnel
+from xknxeditor.app.plugins.connection.tests.conftest import until
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app.plugins.connection.tests.server.conftest import (
+    FakeInterface as FakeBus,
+)
+from xknxeditor.app.plugins.connection.usb import UsbTarget, usb_device_name
+from xknxeditor.app.plugins.connection.write_guard import (
+    protected_patterns,
+    set_protected,
+)
+from xknxeditor.app.plugins.connection.xknx_server import KNXIPTunnellingServer
+from xknxeditor.app.plugins.keyring.service import KeyringIpSecrets
 from xknxeditor.download.timeouts import bus_timeouts, set_bus_timeouts
-
-from .conftest import until
-from .server.conftest import FakeInterface as FakeBus
 
 # pyright: reportPrivateUsage=false
 
@@ -84,123 +91,6 @@ def _refused(cause: BaseException) -> CommunicationError:
     error = CommunicationError("Tunnel connection could not be established")
     error.__cause__ = cause
     return error
-
-
-class _Link:
-    """Stands for the interface of one connection attempt."""
-
-    def __init__(self, network: _Network, xknx: XKNX, target: str, config: Any) -> None:
-        self.network = network
-        self.xknx = xknx
-        self.target = target
-        self.config = config
-        self.open = False
-        self.stopping = False
-        self.connection_config = ConnectionConfig()
-
-    async def start(self) -> None:
-        self.network.starting.append(self.target)
-        for step in self.network.steps.get(self.target, ()):
-            await step(self)
-        self.open = True
-        self.network.most_open = max(self.network.most_open, len(self.network.open))
-        self.set_link(True)
-
-    async def stop(self) -> None:
-        # As xknx: every call asks the interface to disconnect. The first one it confirms to ends
-        # the others with an error, and then waits for the end of its thread.
-        if not self.open:
-            return
-        self.stopping = True
-        await self.network.stop_gate.wait()
-        if not self.open:
-            raise CommunicationError("Request on KNX connection thread was cancelled.")
-        self.open = False
-        await self.network.thread_gate.wait()
-        if self.network.stop_error is not None:
-            raise self.network.stop_error
-
-    async def read_max_apdu_length(self) -> int | None:
-        await self.network.apdu_gate.wait()
-        return 254
-
-    def usb_info(self) -> None:
-        return None
-
-    def set_link(self, up: bool) -> None:
-        """The link is lost or back, as xknx notices it by itself."""
-        self.xknx.connection_manager.connection_state_changed(
-            XknxConnectionState.CONNECTED if up else XknxConnectionState.DISCONNECTED
-        )
-
-
-class _Network:
-    """What the search finds and how each interface answers, by its address."""
-
-    def __init__(self) -> None:
-        self.gateways: list[GatewayDescriptor] = []
-        self.usb: list[Any] = []
-        self.searches = 0
-        self.links: list[_Link] = []
-        self.starting: list[str] = []
-        # The most interfaces that were open at the same time.
-        self.most_open = 0
-        # What an interface does before it is open: raises, or waits.
-        self.steps: dict[str, list[Callable[[_Link], Awaitable[None]]]] = {}
-        self.description_gate = asyncio.Event()
-        self.description_gate.set()
-        self.apdu_gate = asyncio.Event()
-        self.apdu_gate.set()
-        self.stop_gate = asyncio.Event()
-        self.stop_gate.set()
-        self.thread_gate = asyncio.Event()
-        self.thread_gate.set()
-        self.stop_error: Exception | None = None
-
-    async def search_usb(self, _on_error: Any = None) -> list[Any]:
-        return list(self.usb)
-
-    async def search(self, *_args: Any) -> list[GatewayDescriptor]:
-        self.searches += 1
-        return list(self.gateways)
-
-    async def describe(self, host: str, _port: int) -> GatewayDescriptor:
-        await self.description_gate.wait()
-        for gateway in self.gateways:
-            if gateway.ip_addr == host:
-                return gateway
-        raise CommunicationError("no description")
-
-    def fail(self, target: str, error: Exception) -> None:
-        async def step(_link: _Link) -> None:
-            raise error
-
-        self.steps[target] = [step]
-
-    def hold(self, target: str) -> asyncio.Event:
-        """``target`` answers once the event is set."""
-        gate = asyncio.Event()
-
-        async def step(_link: _Link) -> None:
-            await gate.wait()
-
-        self.steps[target] = [step]
-        return gate
-
-    def ip(self, *, xknx: XKNX, connection_config: Any, **_kwargs: Any) -> _Link:
-        config = connection_config
-        target = (
-            config.multicast_group
-            if config.connection_type is ConnectionType.ROUTING
-            else config.gateway_ip
-        )
-        link = _Link(self, xknx, target, config)
-        self.links.append(link)
-        return link
-
-    @property
-    def open(self) -> list[str]:
-        return [link.target for link in self.links if link.open]
 
 
 class _Window:
@@ -2729,7 +2619,7 @@ async def _server() -> KNXIPTunnellingServer:
 
 @pytest.fixture
 def real_interface(network: _Network, monkeypatch: pytest.MonkeyPatch) -> None:
-    from editor_gui.plugins.connection import interface
+    from xknxeditor.app.plugins.connection import interface
 
     monkeypatch.setattr(
         session_module,

@@ -13,8 +13,8 @@ from collections.abc import Iterator
 
 import pytest
 
-from editor_gui import regional
-from editor_gui.regional import apply_macos_locale, macos_locales
+from xknxeditor.app import regional
+from xknxeditor.app.regional import apply_macos_locale, macos_locales
 
 _INSTALLED = [
     f"{name}.UTF-8"
@@ -172,7 +172,7 @@ def test_time_patterns_of_the_mac(icu: str, pattern: str) -> None:
 def test_interface_region_and_scripts_follow_the_mac() -> None:
     code = """
 import json
-from editor_gui.regional import apply_macos_locale, os_region, regional_format
+from xknxeditor.app.regional import apply_macos_locale, os_region, regional_format
 apply_macos_locale()
 from editor_gui.main import _detect_locale
 from xknxeditor.prod.script.compat.runtime import system_locale

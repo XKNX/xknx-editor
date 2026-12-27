@@ -28,25 +28,25 @@ from xknx.telegram.apci import (
 )
 from xknx.telegram.tpci import TAck, TDataConnected
 
-from editor_gui import programming
-from editor_gui.device import Device
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.connection import usb as usb_module
-from editor_gui.plugins.connection.lost_connection import (
+from xknxeditor.app import programming
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.connection import usb as usb_module
+from xknxeditor.app.plugins.connection.lost_connection import (
     InterfaceConnectionLost,
     connection_lost,
 )
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.plugins.connection.xknx_usb import USBTunnel
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as PROJECT_S
-from editor_gui.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule, until
+from xknxeditor.app.plugins.connection.usb import UsbTarget
+from xknxeditor.app.plugins.connection.xknx_usb import USBTunnel
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as PROJECT_S
+from xknxeditor.app.plugins.project.operations_service import OperationsService
 from xknxeditor.download.timeouts import BusTimeouts, bus_timeouts, set_bus_timeouts
 
-from .conftest import FakeHIDModule, until
-from .test_interrupted import _real_service_plugin, _tunnelling_server
-from .test_usb_connection import _DEVICE as _USB_DEVICE
+from .interrupted_support import _real_service_plugin, _tunnelling_server
+from .usb_connection_support import _DEVICE as _USB_DEVICE
 
 _ACTUATOR = Device(node_id=1, name="Actuator", app=None, individual_address="1.1.9")
 _GROUP_WRITE = Telegram(

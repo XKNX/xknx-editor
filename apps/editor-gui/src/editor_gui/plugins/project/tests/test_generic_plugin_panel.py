@@ -10,8 +10,6 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.local_time import stamp_text
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure as configure_module
 from editor_gui.plugins.project.ui import generic_plugin_panel as panel_module
@@ -25,6 +23,8 @@ from editor_gui.plugins.project.ui.generic_plugin_panel import (
     summary_lines,
     value_text,
 )
+from xknxeditor.app.local_time import stamp_text
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.vendor.siemens_generic import (
     ComparePage,
     CompareRow,
@@ -173,7 +173,7 @@ def test_render_headless(context: None, monkeypatch: pytest.MonkeyPatch) -> None
 def test_read_memory_is_inside_comparison(context, monkeypatch):
     from concurrent.futures import Future
 
-    from editor_gui.plugins.project.program_queue import QueueItem
+    from xknxeditor.app.plugins.project.program_queue import QueueItem
 
     device = cast(Any, SimpleNamespace(node_id=1, individual_address="1.1.1"))
     opened = []
@@ -544,9 +544,9 @@ def test_comparison_filters_use_shared_checkboxes(context, monkeypatch):
 
 
 def test_native_import_error_stays_with_its_device(context, tmp_path, monkeypatch):
-    from editor_gui.plugin_params import PluginMapping
-    from editor_gui.plugin_providers import PluginCapabilities
     from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
+    from xknxeditor.app.plugin_params import PluginMapping
+    from xknxeditor.app.plugin_providers import PluginCapabilities
 
     first = SimpleNamespace(node_id=1, native_error=None, last_lost_links=[])
     second = SimpleNamespace(node_id=2, native_error=None, last_lost_links=[])

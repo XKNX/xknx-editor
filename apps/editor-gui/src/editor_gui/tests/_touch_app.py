@@ -350,11 +350,11 @@ def _note_panels(phone: Phone) -> None:
 
 
 def _make_project(product: bytes, files: Path) -> None:
-    from editor_gui.plugins.base import Logger
-    from editor_gui.plugins.catalog.service import CatalogService
-    from editor_gui.plugins.logger.service import LogService
-    from editor_gui.plugins.project.service import ProjectService
-    from editor_gui.settings import config_dir
+    from xknxeditor.app.plugins.base import Logger
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.logger.service import LogService
+    from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.settings import config_dir
 
     catalog = CatalogService(config_dir() / "catalog.xknxcatalog")
     catalog.import_knxprod_data(product)
@@ -387,11 +387,12 @@ def run_app(
         os.environ[name] = str(folder)
     from imgui_bundle import hello_imgui
 
-    from editor_gui import main, runtime, web
-    from editor_gui.cache import cache_dir
-    from editor_gui.master_data import MasterDataInfo
-    from editor_gui.settings import config_dir, save_settings
+    from editor_gui import main, web
     from editor_gui.web import touch
+    from xknxeditor.app import runtime
+    from xknxeditor.app.cache import cache_dir
+    from xknxeditor.app.master_data import MasterDataInfo
+    from xknxeditor.app.settings import config_dir, save_settings
     from xknxeditor.prod.master import parse_master_xml
 
     # never the user's own data

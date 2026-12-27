@@ -8,45 +8,34 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import ComObject
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.one_step_per_click_support import (
+    _assert_undone_step_kept,
+    _state,
+    _with_undone_step,
+)
+from xknxeditor.app.device import ComObject
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import (
+    _device,
+    _join_group,
+    _secure_pair,
+)
+from xknxeditor.app.plugins.project.tests.sending_address_support import _TableLimits
 from xknxeditor.proj.core.fdsk import Fdsk
 
-from .test_bulk_undo import _device, _join_group, _reserve, _secure_pair
-from .test_bulk_undo import proj as proj
-from .test_duplicate_group_addresses import _objects, _telling
-from .test_sending_address import _TableLimits
+from .bulk_undo_support import _reserve
+from .bulk_undo_support import proj as proj
+from .duplicate_group_addresses_support import _objects, _telling
 
 type _Create = Callable[[Any, ComObject, str, str], str | None]
 
 
 def _create(plugin: ProjectPlugin) -> _Create:
     return plugin._create_and_link_ga  # pyright: ignore[reportPrivateUsage]
-
-
-def _state(proj: ProjectService) -> Any:
-    """The group addresses with their groups, the links and the history, undone steps included."""
-    return (
-        [(ga.address, ga.name, ga.datapoint_type) for ga in proj.group_addresses],
-        [(main.name, len(main.children)) for main in proj.get_group_range_tree()],
-        [(link.com_object_id, link.is_sending) for link in proj.device_links()],
-        proj.cursor,
-        proj.history(),
-    )
-
-
-def _with_undone_step(proj: ProjectService) -> None:
-    assert proj.create_group_address("5/5/5", "Redo me") is not None
-    assert proj.undo()
-
-
-def _assert_undone_step_kept(proj: ProjectService) -> None:
-    assert proj.redo()
-    assert [ga.name for ga in proj.group_addresses][-1] == "Redo me"
 
 
 def test_create_and_link_is_one_step(proj: ProjectService) -> None:

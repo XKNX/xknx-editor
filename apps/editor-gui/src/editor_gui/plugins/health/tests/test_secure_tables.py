@@ -14,27 +14,27 @@ from typing import Any
 
 import pytest
 
-from editor_gui.csv_file import separator
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.catalog.tests.test_delete_product import (
+from editor_gui.plugins.cockpit.service import CockpitService
+from xknxeditor.app.csv_file import separator
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
     _fixture,
     _project_with_device,
 )
-from editor_gui.plugins.cockpit.service import CockpitService
-from editor_gui.plugins.health.messages import S
-from editor_gui.plugins.health.service import (
+from xknxeditor.app.plugins.health.messages import S
+from xknxeditor.app.plugins.health.service import (
     CHECK_SECURE_TABLES_TOO_SMALL,
     Finding,
     HealthService,
     Severity,
     check_description,
 )
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as PROJECT_S
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_outgrown_tables import Site, make_site
-from editor_gui.plugins.project.tests.test_sending_address import _addresses
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as PROJECT_S
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.outgrown_tables_support import Site, make_site
+from xknxeditor.app.plugins.project.tests.sending_address_support import _addresses
 from xknxeditor.download.errors import TooManyEntries
 from xknxeditor.download.image import build_image
 from xknxeditor.proj import export_knxproj
@@ -44,7 +44,9 @@ from xknxeditor.proj import export_knxproj
 
 @pytest.fixture
 def proj(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[ProjectService]:
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path / "settings")
+    monkeypatch.setattr(
+        "xknxeditor.app.settings.config_dir", lambda: tmp_path / "settings"
+    )
     _, service, _ = _project_with_device(tmp_path)
     yield service
     service.close()
@@ -269,7 +271,7 @@ def test_a_project_without_secure_devices_reads_nothing_for_it(
     for read in ("security_table_sizes", "security_table_bounds"):
         monkeypatch.setattr(proj._svc, read, lambda *_a, **_k: pytest.fail("counted"))
     monkeypatch.setattr(
-        "editor_gui.plugins.project.service_mixins.security._limits",
+        "xknxeditor.app.plugins.project.service_mixins.security._limits",
         lambda _device: pytest.fail("limits read"),
     )
     assert HealthService(proj).findings()

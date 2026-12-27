@@ -9,8 +9,6 @@ from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
 from editor_gui import file_dialogs
-from editor_gui.device_info import application_version_text
-from editor_gui.plugins.recover.service import project_file
 from editor_gui.plugins.recover.strings import S
 from editor_gui.strings import S as AppS
 from editor_gui.theme import status_color
@@ -35,6 +33,8 @@ from editor_gui.widgets.tables import (
     text_table_height,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from xknxeditor.app.device_info import application_version_text
+from xknxeditor.app.plugins.recover.service import project_file
 from xknxeditor.proj.core.whole_file import write_whole_text
 from xknxeditor.recover import RecoveryEffort
 from xknxeditor.recover.recover import STAGE_GROUP_COMMUNICATION, STAGE_PARAMETERS
@@ -42,8 +42,8 @@ from xknxeditor.recover.recover import STAGE_GROUP_COMMUNICATION, STAGE_PARAMETE
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from editor_gui.plugins.recover.service import RecoverService
-    from editor_gui.plugins.recover.unanswered import ScannedDevice
+    from xknxeditor.app.plugins.recover.service import RecoverService
+    from xknxeditor.app.plugins.recover.unanswered import ScannedDevice
 
 
 def _stage_label(stage: str) -> str:

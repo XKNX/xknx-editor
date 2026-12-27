@@ -10,19 +10,19 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import device_label
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.service_mixins.carry_over import shortfall_text
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.tests.test_additional_addresses import _app
-from editor_gui.plugins.project.tests.test_replace_device import _plugin
+from editor_gui.plugins.project.tests.additional_addresses_support import _app
+from editor_gui.plugins.project.tests.replace_device_support import _plugin
+from xknxeditor.app.device import device_label
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins.carry_over import shortfall_text
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.proj.models import Device as DeviceRow
 

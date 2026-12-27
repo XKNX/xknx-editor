@@ -8,15 +8,17 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_extended_copy import (
+from editor_gui.plugins.project.tests.extended_copy_support import (
     _plugin,
     _project,
     _row,
     _set,
 )
-from editor_gui.plugins.project.tests.test_extended_copy_preview import add_supply
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.extended_copy_preview_support import (
+    add_supply,
+)
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.models import Device
 

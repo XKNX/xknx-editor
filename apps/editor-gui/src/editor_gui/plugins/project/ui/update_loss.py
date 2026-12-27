@@ -17,7 +17,7 @@ from editor_gui.widgets.dialog import (
 )
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.application_update import ApplicationUpdateLoss
+    from xknxeditor.app.plugins.project.application_update import ApplicationUpdateLoss
 
 
 def update_loss_sections(loss: ApplicationUpdateLoss) -> list[tuple[str, list[str]]]:

@@ -15,7 +15,7 @@ from xknxeditor.namespaces.intermediate.application_program_static_t_code_absolu
 from xknxeditor.prod import Application, load
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
-from .test_wire_audit import _FIXTURE
+from .image_support import _FIXTURE
 
 
 def _image(

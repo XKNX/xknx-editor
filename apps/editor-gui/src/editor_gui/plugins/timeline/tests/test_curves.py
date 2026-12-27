@@ -11,17 +11,17 @@ from xknx.dpt import DPTArray, DPTBinary
 from xknx.telegram import GroupAddress
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
-from editor_gui.plugins.connection.service import LinkInfo
-from editor_gui.plugins.monitor.records import (
+from editor_gui.plugins.timeline import curves as timeline_curves
+from editor_gui.plugins.timeline.curves import Chart, Curves, Piece, _Run
+from xknxeditor.app.plugins.connection.service import LinkInfo
+from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     LogPart,
     MonitorRecord,
     RecordKind,
 )
-from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
-from editor_gui.plugins.monitor.tests.test_service import FakeConnection, _raw
-from editor_gui.plugins.timeline import curves as timeline_curves
-from editor_gui.plugins.timeline.curves import Chart, Curves, Piece, _Run
+from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
+from xknxeditor.app.plugins.monitor.tests.service_support import FakeConnection, _raw
 
 # pyright: reportPrivateUsage=false
 

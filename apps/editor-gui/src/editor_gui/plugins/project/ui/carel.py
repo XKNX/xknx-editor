@@ -15,11 +15,6 @@ from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
 from editor_gui import file_dialogs
-from editor_gui.plugins.project.carel.strings import S
-from editor_gui.plugins.project.service_mixins.carel import (
-    CarelConfirmation,
-    knx_type_token,
-)
 from editor_gui.plugins.project.ui.refused_edit import refused
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
@@ -41,14 +36,19 @@ from editor_gui.widgets.tables import (
     text_table_height,
 )
 from editor_gui.widgets.tabs import begin_tab_bar
+from xknxeditor.app.plugins.project.carel.strings import S
+from xknxeditor.app.plugins.project.service_mixins.carel import (
+    CarelConfirmation,
+    knx_type_token,
+)
 from xknxeditor.vendor.carel import gateway, rules
 from xknxeditor.vendor.carel.files import CROSSTABLES, parse_2cf, read_variable_files
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
     from editor_gui.file_dialogs import OpenFileDialog
-    from editor_gui.plugins.project.service import ProjectService
-    from editor_gui.plugins.project.service_mixins.carel import CarelState
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service_mixins.carel import CarelState
     from xknxeditor.vendor.carel.blob import Variable
     from xknxeditor.vendor.carel.gateway import DataPoint
 

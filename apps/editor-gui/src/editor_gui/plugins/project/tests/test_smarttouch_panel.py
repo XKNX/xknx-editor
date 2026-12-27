@@ -5,24 +5,29 @@ is selected."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
 from typing import Any
 
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.smarttouch import error_text, parameter_rows
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.tests.test_smarttouch import (
-    current,
-    project_with,
-    synthetic_app,
+from editor_gui.plugins.project.tests.smarttouch_panel_support import (
+    Clicks,
+    draw,
+    imgui_context,
 )
 from editor_gui.plugins.project.ui import smarttouch as ui
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.strings import set_locale
 from packages.vendor.tests.smarttouch_fixtures import product
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.smarttouch import error_text, parameter_rows
+from xknxeditor.app.plugins.project.tests.smarttouch_panel_support import FileDialog
+from xknxeditor.app.plugins.project.tests.smarttouch_support import (
+    current,
+    project_with,
+    synthetic_app,
+)
 from xknxeditor.namespaces.intermediate import Access
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameterBlock, UiTab
 from xknxeditor.vendor.smarttouch import ROOT, SmartTouchError
@@ -40,87 +45,6 @@ def smarttouch7(tmp_path, monkeypatch):
     proj, node_id = project_with(tmp_path, monkeypatch, product())
     yield proj, node_id
     proj.close()
-
-
-@contextmanager
-def imgui_context(width: float = 1100, height: float = 900) -> Iterator[None]:
-    context = imgui.create_context()
-    try:
-        io = imgui.get_io()
-        io.display_size = imgui.ImVec2(width, height)
-        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
-        yield
-    finally:
-        imgui.destroy_context(context)
-
-
-def draw(panel: SmartTouchPanel, proj, node_id, frames: int = 1) -> None:
-    size = imgui.get_io().display_size
-    for _ in range(frames):
-        imgui.new_frame()
-        imgui.set_next_window_size(size)
-        imgui.begin("Configuration")
-        panel.render(current(proj, node_id), proj)
-        imgui.end()
-        imgui.end_frame()
-
-
-class Clicks:
-    """Makes the named items report a click in the next frame drawn, and records what was
-    drawn."""
-
-    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        self.pending: set[str] = set()
-        self.drawn: list[str] = []
-        self.why: list[tuple[str, str | None]] = []
-        self.trees: list[list[UiNode]] = []
-        self.on_change: Callable[[Any, str, str], None] | None = None
-
-        def wrap(real: Callable[..., Any], result: Callable[[str, Any], Any]) -> Any:
-            def fake(label: str, *args: Any, **kwargs: Any) -> Any:
-                self.drawn.append(label)
-                value = real(label, *args, **kwargs)
-                disabled = imgui.get_item_flags() & imgui.ItemFlags_.disabled
-                if label in self.pending and not disabled:
-                    self.pending.discard(label)
-                    return result(label, value)
-                return value
-
-            return fake
-
-        monkeypatch.setattr(
-            imgui, "button", wrap(imgui.button, lambda _label, _value: True)
-        )
-        monkeypatch.setattr(
-            imgui,
-            "invisible_button",
-            wrap(imgui.invisible_button, lambda _label, _value: True),
-        )
-        monkeypatch.setattr(
-            imgui, "arrow_button", wrap(imgui.arrow_button, lambda _l, _v: True)
-        )
-        monkeypatch.setattr(
-            ui,
-            "row_selectable",
-            wrap(ui.row_selectable, lambda _label, value: (True, value[1])),
-        )
-        monkeypatch.setattr(ui, "tree_node", wrap(ui.tree_node, lambda _l, v: v))
-        real_why = ui._why_disabled  # pyright: ignore[reportPrivateUsage]
-
-        def why(reason: str | None) -> None:
-            self.why.append((self.drawn[-1], reason))
-            real_why(reason)
-
-        monkeypatch.setattr(ui, "_why_disabled", why)
-
-        def tree(device: Any, nodes: list[UiNode], on_change: Any, **_kw: Any) -> None:
-            self.trees.append(nodes)
-            self.on_change = on_change
-
-        monkeypatch.setattr(ui, "render_ui_tree", tree)
-
-    def click(self, *labels: str) -> None:
-        self.pending.update(labels)
 
 
 def blocks(nodes: list[UiNode] | tuple[UiNode, ...]) -> Iterator[UiParameterBlock]:
@@ -573,27 +497,6 @@ def test_panel_shows_a_failed_change_as_a_refusal(synthetic, monkeypatch):
 
 
 # -- the toolbar -------------------------------------------------------------------------------
-
-
-class FileDialog:
-    """A file dialog answered at once with ``result``; records how it was opened."""
-
-    def __init__(self, result: Any, opened: list[tuple[Any, ...]]) -> None:
-        self._result = result
-        self._opened = opened
-
-    def __call__(self, title: str, **kwargs: Any) -> FileDialog:
-        self._opened.append((title, kwargs.get("default_path"), kwargs.get("filters")))
-        return self
-
-    def ready(self, timeout: int = 0) -> bool:
-        return True
-
-    def kill(self) -> bool:
-        return True
-
-    def result(self) -> Any:
-        return self._result
 
 
 TOOLBAR = (

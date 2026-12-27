@@ -6,9 +6,9 @@ from datetime import datetime
 
 import pytest
 
-from editor_gui import local_time
 from editor_gui.plugins.timeline.axis import TimeMark, time_marks
-from editor_gui.regional import RegionalFormat
+from xknxeditor.app import local_time
+from xknxeditor.app.regional import RegionalFormat
 
 _GERMAN = RegionalFormat(short_date="dd.MM.yyyy")
 _US = RegionalFormat(

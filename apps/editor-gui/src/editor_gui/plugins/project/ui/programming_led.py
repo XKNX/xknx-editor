@@ -1,5 +1,5 @@
 """The button that switches a device's programming LED, and what the device view says while the LED
-is on (see :mod:`editor_gui.programming_led`)."""
+is on (see :mod:`xknxeditor.app.programming_led`)."""
 
 from __future__ import annotations
 
@@ -8,12 +8,12 @@ from dataclasses import dataclass
 
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
-from editor_gui.programming_led import Led
 from editor_gui.theme import status_color
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.programming_led import Led
 
 
 @dataclass(frozen=True)

@@ -24,8 +24,13 @@ from xknx.dpt.dpt_16 import DPTString
 from xknx.dpt.payload import DPTArray, DPTBinary
 from xknx.exceptions import ConversionError
 
-from editor_gui.dpt import dpt_from_token, transcoder_for
-from editor_gui.dpt_fields import (
+from editor_gui.widgets.checkbox import checkbox, radio_button
+from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dpi import px
+from editor_gui.widgets.strings import S
+from xknxeditor.app.dpt import dpt_from_token, transcoder_for
+from xknxeditor.app.dpt_fields import (
     CompoundField,
     FieldError,
     FieldProblem,
@@ -34,7 +39,7 @@ from editor_gui.dpt_fields import (
     encode_fields,
     written_as,
 )
-from editor_gui.dpt_formats import (
+from xknxeditor.app.dpt_formats import (
     BitFormat,
     CompositeFormat,
     DptFormat,
@@ -42,16 +47,11 @@ from editor_gui.dpt_formats import (
     FieldFormat,
     NumberFormat,
 )
-from editor_gui.float_format import general_float, plain_number
-from editor_gui.regional import regional_format
-from editor_gui.title_case import field_title, option_text
-from editor_gui.title_case import title_case as title_case
-from editor_gui.title_case import value_text as value_text
-from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, end_combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
-from editor_gui.widgets.dpi import px
-from editor_gui.widgets.strings import S
+from xknxeditor.app.float_format import general_float, plain_number
+from xknxeditor.app.regional import regional_format
+from xknxeditor.app.title_case import field_title, option_text
+from xknxeditor.app.title_case import title_case as title_case
+from xknxeditor.app.title_case import value_text as value_text
 
 Payload = DPTBinary | DPTArray
 

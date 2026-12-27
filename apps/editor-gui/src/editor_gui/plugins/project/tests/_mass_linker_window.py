@@ -13,11 +13,11 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import ComObject
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import mass_linker
+from xknxeditor.app.device import ComObject
+from xknxeditor.app.plugins.project.service import ProjectService
 
 type Row = tuple[str, ...]
 

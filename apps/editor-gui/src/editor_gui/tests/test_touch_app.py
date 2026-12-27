@@ -247,8 +247,8 @@ def test_a_room_found_in_the_palette_shows_in_the_buildings(tmp_path: Path) -> N
 def _filter_the_monitor(phone: Phone) -> Steps:
     from imgui_bundle import hello_imgui
 
-    from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
-    from editor_gui.plugins.monitor.service import MonitorKind
+    from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
+    from xknxeditor.app.plugins.monitor.service import MonitorKind
 
     channel = phone.app._monitor_plugin.service.channel(MonitorKind.GROUP)  # pyright: ignore[reportPrivateUsage]
     yield from _open_project(phone)

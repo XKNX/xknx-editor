@@ -7,20 +7,13 @@ from pathlib import Path
 
 from imgui_bundle import imgui
 
-from editor_gui import __version__, build_info, host, self_update, web
+from editor_gui import host, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.instances import (
     _in_topmost_dialog,  # pyright: ignore[reportPrivateUsage]
 )
 from editor_gui.os_open import open_url
-from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
-from editor_gui.update_check import (
-    ReleaseAsset,
-    UpdateCheckError,
-    UpdateInfo,
-    fetch_update,
-)
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -31,6 +24,14 @@ from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.markdown import COMPACT as COMPACT_MARKDOWN
 from editor_gui.widgets.markdown import render_markdown
 from editor_gui.widgets.text_util import fit_text
+from xknxeditor.app import __version__, build_info, self_update
+from xknxeditor.app.settings import load_settings, save_settings
+from xknxeditor.app.update_check import (
+    ReleaseAsset,
+    UpdateCheckError,
+    UpdateInfo,
+    fetch_update,
+)
 
 __all__ = ["COMPACT_MARKDOWN", "UpdatesMixin"]
 
@@ -76,7 +77,7 @@ class UpdatesMixin(Declared):
 
     def _open_feedback(self, url: str) -> None:
         """Open a page of the project's GitHub issues in the default browser: a new report with
-        what the editor knows about itself filled in (see :mod:`editor_gui.feedback`), or the list."""
+        what the editor knows about itself filled in (see :mod:`xknxeditor.app.feedback`), or the list."""
         try:
             open_url(url)
         except Exception as e:

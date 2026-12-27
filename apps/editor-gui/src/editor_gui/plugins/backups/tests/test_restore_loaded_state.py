@@ -14,24 +14,27 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.device import Device
-from editor_gui.plugins.backups.service import BackupService
-from editor_gui.plugins.backups.settings import BackupSettings
-from editor_gui.plugins.backups.store import (
+from editor_gui.plugins.logger import LogService
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.backups.service import BackupService
+from xknxeditor.app.plugins.backups.settings import BackupSettings
+from xknxeditor.app.plugins.backups.store import (
     KIND_RESTORE,
     Backup,
     list_backups,
 )
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.health.service import HealthService
-from editor_gui.plugins.logger import LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests import test_filter_table_unloaded_devices as two
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.health.service import HealthService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests import (
+    filter_table_unloaded_devices_support as two,
+)
+from xknxeditor.app.plugins.project.tests.device_resolution_support import _APP_ID
 from xknxeditor.download.scope import DownloadScope
 
 # The debounce time of the first channel: no group object depends on it.
-_TIME = f"{two._APP_ID}_MD-1_M-100_MI-1_UP-35_R-137"
+_TIME = f"{_APP_ID}_MD-1_M-100_MI-1_UP-35_R-137"
 
 _ADDRESS, _APPLICATION, _PARAMETERS, _GROUPS, _MEDIUM = _ALL = (
     "individual_address",
@@ -94,12 +97,12 @@ class House:
     def add(self, beside: int, address: int) -> int:
         """Add a device of the same product on the segment ``beside`` was on."""
         products = self.catalog.get_products()
-        product = next(p for p in products if p.application_id == two._APP_ID)
+        product = next(p for p in products if p.application_id == _APP_ID)
         node_id = self.project.add_device(
             product.product_ref_id,
             product.hardware2program_ref_id,
             f"Added {address}",
-            self.catalog.get_application(two._APP_ID),
+            self.catalog.get_application(_APP_ID),
             segment_id=self.segments[beside],
             address=address,
         )

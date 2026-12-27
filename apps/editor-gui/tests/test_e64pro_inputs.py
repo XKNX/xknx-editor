@@ -1,8 +1,9 @@
 from xml.etree import ElementTree as ET
 
 import pytest
-from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
-from editor_gui.plugin_blob_readers.dali_backup.e64pro_inputs import compatible
+
+from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro as dca
+from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro_inputs import compatible
 
 
 def configuration():

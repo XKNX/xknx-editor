@@ -9,25 +9,28 @@ from types import SimpleNamespace
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import running_tasks
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
-from editor_gui.plugins.catalog import online_catalog
-from editor_gui.plugins.catalog.messages import S as M
-from editor_gui.plugins.catalog.online_catalog import (
+from editor_gui.plugins.catalog.plugin import CatalogPlugin
+from editor_gui.plugins.catalog.strings import S
+from editor_gui.plugins.catalog.ui import panel as panel_module
+from xknxeditor.app import running_tasks
+from xknxeditor.app.plugins.base.api import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.catalog import online_catalog
+from xknxeditor.app.plugins.catalog.messages import S as M
+from xknxeditor.app.plugins.catalog.online_catalog import (
     OnlineCatalogClient,
     OnlineCatalogItem,
 )
-from editor_gui.plugins.catalog.plugin import CatalogPlugin
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.catalog.strings import S
-from editor_gui.plugins.catalog.ui import panel as panel_module
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _fixture,
+    _project_with_device,
+)
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
+from .local_rows_support import context as context
 from .online_rows import _rows
-from .test_delete_product import _fixture, _project_with_device
-from .test_local_rows import context as context
 
 # Open the selected product's confirmation as its context menu does.
 # pyright: reportPrivateUsage=false

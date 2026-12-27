@@ -9,7 +9,6 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
     AddChoice,
@@ -20,6 +19,7 @@ from editor_gui.plugins.project.ui.add_dialog import (
     no_room,
     one_row,
 )
+from xknxeditor.app.plugins.project.messages import S as M
 
 
 @pytest.fixture

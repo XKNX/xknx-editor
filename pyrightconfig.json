@@ -1,6 +1,8 @@
 {
   "include": [
     "apps/editor-gui/src",
+    "apps/editor-mcp/src",
+    "packages/editor-app/src",
     "apps/editor-gui/scripts",
     "packages/catalog/src",
     "packages/dali/src",

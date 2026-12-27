@@ -79,12 +79,9 @@ from xknxeditor.namespaces.intermediate.mask_version_t_management_model import (
 )
 from xknxeditor.prod import Application, MasterData
 
-from .test_interrupted_at_every_step import (
-    _connect,  # noqa: F401  # pyright: ignore[reportPrivateUsage, reportUnusedImport]
-    _Disturbance,  # pyright: ignore[reportPrivateUsage]
-    _Disturbed,  # pyright: ignore[reportPrivateUsage]
-)
-from .test_procedure import _application  # pyright: ignore[reportPrivateUsage]
+from .interrupted_at_every_step_support import _connect as _connect
+from .interrupted_at_every_step_support import _Disturbance, _Disturbed
+from .procedure_support import _application  # pyright: ignore[reportPrivateUsage]
 
 _MASK = "MV-0912"
 _ROUTER = 1

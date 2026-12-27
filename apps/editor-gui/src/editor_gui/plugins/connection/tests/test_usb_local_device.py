@@ -22,25 +22,25 @@ from xknx.telegram import GroupAddress, IndividualAddress, Telegram, tpci
 from xknx.telegram.apci import DeviceDescriptorRead, GroupValueRead
 
 import xknxeditor.download.commissioning as commissioning
-from editor_gui import settings as app_settings
-from editor_gui.device import Device
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection.messages import S as M
-from editor_gui.plugins.connection.service import (
+from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.project.tests._clicks import Clicks
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.connection.messages import S as M
+from xknxeditor.app.plugins.connection.service import (
     BusmonitorState,
     ConnectionService,
     ConnectionState,
     LinkInfo,
     LocalDevice,
 )
-from editor_gui.plugins.connection.session import ConnectionSession
-from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.plugins.project.tests._clicks import Clicks
+from xknxeditor.app.plugins.connection.session import ConnectionSession
+from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule
+from xknxeditor.app.plugins.connection.usb import UsbTarget
 from xknxeditor.download.scope import DownloadScope
 
-from .conftest import FakeHIDModule
-from .test_usb_connection import _DEVICE, _connected, _plugin, _property_writes
+from .usb_connection_support import _DEVICE, _connected, _plugin, _property_writes
 
 _ACTUATOR = Device(node_id=1, name="Actuator", app=None, individual_address="1.0.2")
 _OTHER = Device(node_id=2, name="Sensor", app=None, individual_address="1.1.9")

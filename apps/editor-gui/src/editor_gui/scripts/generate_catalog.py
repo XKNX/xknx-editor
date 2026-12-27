@@ -42,7 +42,7 @@ def _import(catalog: CatalogService, knxprod_path: Path) -> int:
 
 
 def main() -> None:
-    from editor_gui.settings import config_dir
+    from xknxeditor.app.settings import config_dir
 
     catalog_path = config_dir() / "catalog.xknxcatalog"
     catalog_path.parent.mkdir(parents=True, exist_ok=True)

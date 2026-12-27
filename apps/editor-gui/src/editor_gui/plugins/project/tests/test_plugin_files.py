@@ -163,7 +163,7 @@ def test_a_failed_import_shows_its_error(
 def test_missing_group_addresses_ask_how_to_import(
     context: None, monkeypatch: pytest.MonkeyPatch, choice: str
 ) -> None:
-    from editor_gui.plugins.project.service import MissingGroupAddresses
+    from xknxeditor.app.plugins.project.service import MissingGroupAddresses
 
     calls: list[str] = []
     device = SimpleNamespace(node_id=4)

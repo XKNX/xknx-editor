@@ -11,11 +11,14 @@ from unittest.mock import MagicMock
 
 import pytest
 
-import editor_gui.programming as programming
-from editor_gui.plugins.connection.service import ConnectionService, DownloadProgress
+import xknxeditor.app.programming as programming
 from editor_gui.plugins.project.ui.program_queue import (
     download_progress_fraction,
     download_progress_text,
+)
+from xknxeditor.app.plugins.connection.service import (
+    ConnectionService,
+    DownloadProgress,
 )
 from xknxeditor.download.scope import DownloadScope
 
@@ -88,7 +91,7 @@ async def test_the_memory_progress_reaches_the_download(
 
 
 def test_progress_text_and_fraction(monkeypatch: pytest.MonkeyPatch) -> None:
-    from editor_gui import regional
+    from xknxeditor.app import regional
 
     # The sizes with the regional decimal separator, here a point.
     monkeypatch.setattr(
@@ -109,7 +112,7 @@ def test_memory_writes_wake_the_view_without_a_frame_per_block(
 ) -> None:
     now = 10.0
     monkeypatch.setattr(
-        "editor_gui.plugins.connection.service.time.monotonic", lambda: now
+        "xknxeditor.app.plugins.connection.service.time.monotonic", lambda: now
     )
     wake = MagicMock()
     service = ConnectionService(wake=wake)

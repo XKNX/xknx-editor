@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from editor_gui.device import Device
-from editor_gui.parameter_search import parameter_matches
-from editor_gui.word_search import Words
+from xknxeditor.app.device import Device
+from xknxeditor.app.parameter_search import parameter_matches
+from xknxeditor.app.word_search import Words
 from xknxeditor.prod.parser_v2.ui import UiParameter
 
 

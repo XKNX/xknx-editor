@@ -11,15 +11,15 @@ from unittest.mock import AsyncMock
 import pytest
 from xknx.io.connection import ConnectionType
 
-from editor_gui import settings as app_settings
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.base import API_VERSION, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
-from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.base import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection import session as session_module
+from xknxeditor.app.plugins.connection.service import ConnectionService, ConnectionState
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
 
 @pytest.fixture

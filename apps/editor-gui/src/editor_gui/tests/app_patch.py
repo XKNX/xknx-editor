@@ -6,7 +6,7 @@ from threading import Event
 
 import pytest
 
-from editor_gui.plugins.project.project_model import EvaluatedExport
+from xknxeditor.app.plugins.project.project_model import EvaluatedExport
 from xknxeditor.proj import ExportInputs
 
 

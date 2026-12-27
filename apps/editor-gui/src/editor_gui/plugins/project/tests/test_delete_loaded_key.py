@@ -10,19 +10,15 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import spaces, topology
-
-from . import test_project_switch
-from ._clicks import Clicks
-from .test_project_switch import (
-    _FIRST,
-    _SECOND,
-    Editor,
-    _frames,
-    _popup_open,
+from editor_gui.plugins.project.tests import (
+    project_switch_support as test_project_switch,
 )
+from editor_gui.plugins.project.ui import spaces, topology
+from xknxeditor.app.plugins.project.messages import S as M
+
+from ._clicks import Clicks
+from .project_switch_support import _FIRST, _SECOND, Editor, _frames, _popup_open
 
 files = test_project_switch.files
 editor = test_project_switch.editor

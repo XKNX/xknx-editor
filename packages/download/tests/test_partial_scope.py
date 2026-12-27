@@ -12,7 +12,7 @@ from xknxeditor.download.scope import DownloadScope, PartialDownload, partial_sc
 from xknxeditor.namespaces.intermediate.ld_ctrl_restart_t import LdCtrlRestart
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
 
-from .test_ip_config import _RECORDED, _application
+from .ip_config_support import _RECORDED, _application
 
 # The module, which the package's ``download`` function hides.
 download = importlib.import_module("xknxeditor.download.download")

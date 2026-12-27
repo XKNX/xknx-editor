@@ -13,6 +13,9 @@ from typing import Any, cast
 from unittest.mock import Mock
 
 import pytest
+from editor_mcp.server import build_server
+from editor_mcp.tests.server_support import _build_ctx, _data
+from editor_mcp.tests.structure_support import _device, _needs_fixture
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 from xknx import XKNX
@@ -20,30 +23,29 @@ from xknx.exceptions import CommunicationError, RequestResponseError
 from xknx.io.connection import ConnectionType
 from xknx.knxip.error_code import ErrorCode
 
-from editor_gui import settings as app_settings
-from editor_gui.device import Device
-from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.busmonitor import (
+from editor_gui.plugins.monitor.strings import S as MONITOR
+from editor_gui.plugins.monitor.table import TelegramView
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.connection import session as session_module
+from xknxeditor.app.plugins.connection.busmonitor import (
     BusmonitorConnection,
     build_busmon_ind,
     encode_tp1,
     rejection_reason,
 )
-from editor_gui.plugins.connection.messages import S
-from editor_gui.plugins.connection.service import BusmonitorState, ConnectionState
-from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
-from editor_gui.plugins.mcp.tests.test_structure import _device, _needs_fixture
-from editor_gui.plugins.monitor.records import RecordKind
-from editor_gui.plugins.monitor.service import MonitorKind
-from editor_gui.plugins.monitor.strings import S as MONITOR
-from editor_gui.plugins.monitor.table import TelegramView
+from xknxeditor.app.plugins.connection.messages import S
+from xknxeditor.app.plugins.connection.service import BusmonitorState, ConnectionState
+from xknxeditor.app.plugins.connection.tests.conftest import until
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app.plugins.connection.tests.server.conftest import (
+    FakeInterface as FakeBus,
+)
+from xknxeditor.app.plugins.connection.xknx_server import KNXIPTunnellingServer
+from xknxeditor.app.plugins.monitor.records import RecordKind
+from xknxeditor.app.plugins.monitor.service import MonitorKind
 
-from .conftest import until
-from .server.conftest import FakeInterface as FakeBus
-from .test_connection_window import _Link, _Network
+from .connection_window_support import _Link, _Network
 
 # pyright: reportPrivateUsage=false
 

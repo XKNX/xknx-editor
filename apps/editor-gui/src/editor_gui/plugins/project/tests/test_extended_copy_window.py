@@ -12,31 +12,27 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from editor_mcp.context import McpContext
+from editor_mcp.server import build_server
+from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
 from fastmcp import Client
 from imgui_bundle import imgui
 
-from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.plugins.mcp.context import McpContext
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_server import (
-    _FIXTURE,
-    _build_ctx,
-    _build_project_plugin,
-    _data,
-)
-from editor_gui.plugins.project.extended_copy import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import extended_copy as tab_module
+from editor_gui.plugins.project.ui import tools
+from editor_gui.tests.mcp.server_support import _build_project_plugin
+from editor_gui.widgets import dialog
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.plugins.project.extended_copy import (
     AddressOption,
     ExtendedCopyOptions,
     General,
     PageOptions,
     SourceKind,
 )
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import ProjectService, SecurityTablesFull
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import extended_copy as tab_module
-from editor_gui.plugins.project.ui import tools
-from editor_gui.widgets import dialog
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import ProjectService, SecurityTablesFull
 
 _WIDTH, _HEIGHT = 700, 2600
 
@@ -169,9 +165,11 @@ class _Window:
 @pytest.fixture
 def window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Window]:
     stored: dict[str, Any] = {}
-    monkeypatch.setattr("editor_gui.settings.load_settings", lambda _n: dict(stored))
     monkeypatch.setattr(
-        "editor_gui.settings.save_settings", lambda _n, data: stored.update(data)
+        "xknxeditor.app.settings.load_settings", lambda _n: dict(stored)
+    )
+    monkeypatch.setattr(
+        "xknxeditor.app.settings.save_settings", lambda _n, data: stored.update(data)
     )
     ctx = _build_ctx(tmp_path)
     ctx.api.catalog.import_knxprod(_FIXTURE)

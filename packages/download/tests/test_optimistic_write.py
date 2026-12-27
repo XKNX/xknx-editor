@@ -20,7 +20,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_set_control_variable_t import (
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
 
 from .conftest import FakeDevice
-from .test_procedure import _application
+from .procedure_support import _application
 
 
 def _device(address: int, data: bytes) -> FakeDevice:

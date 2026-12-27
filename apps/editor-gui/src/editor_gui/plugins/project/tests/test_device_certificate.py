@@ -11,17 +11,17 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import device_certificate as ui
 from editor_gui.plugins.project.ui.device_certificate import (
     CertificateState,
     certificate_prompt,
 )
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.fdsk import Fdsk
 from xknxeditor.proj.core.service import DeviceKeys
 

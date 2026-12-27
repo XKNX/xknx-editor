@@ -11,11 +11,11 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.service import ProjectTrace
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.tests.test_application_change import _setup
+from editor_gui.plugins.project.tests.application_change_support import _setup
 from editor_gui.plugins.project.ui import project_log
 from editor_gui.plugins.project.ui.project_log import ProjectLogPanel, _trace_assembly
+from xknxeditor.app.plugins.project.service import ProjectTrace
 from xknxeditor.proj import KeyExtractionError, reset_trace_key, set_trace_key
 from xknxeditor.proj.models import ProjectTrace as StoredTrace
 
@@ -141,8 +141,8 @@ def test_the_date_is_shown_in_local_time_in_the_regional_formats(
 ) -> None:
     import datetime
 
-    from editor_gui import local_time
-    from editor_gui.regional import RegionalFormat
+    from xknxeditor.app import local_time
+    from xknxeditor.app.regional import RegionalFormat
 
     regional = RegionalFormat(short_date="dd.MM.yyyy", long_time="HH:mm:ss")
     monkeypatch.setattr(local_time, "regional_format", lambda: regional)

@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from editor_gui.plugins.catalog.plugin import CatalogPlugin
-    from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.catalog.ui import CatalogPanel
+    from xknxeditor.app.plugins.catalog.service import CatalogService
 
 __all__ = [
     "CatalogPanel",
@@ -18,10 +18,10 @@ def __getattr__(name: str) -> Any:
     from importlib import import_module
 
     modules = {
-        "CatalogPlugin": "plugin",
-        "CatalogService": "service",
-        "CatalogPanel": "ui",
+        "CatalogPlugin": "editor_gui.plugins.catalog.plugin",
+        "CatalogService": "xknxeditor.app.plugins.catalog.service",
+        "CatalogPanel": "editor_gui.plugins.catalog.ui",
     }
     if name not in modules:
         raise AttributeError(name)
-    return getattr(import_module(f"{__name__}.{modules[name]}"), name)
+    return getattr(import_module(modules[name]), name)

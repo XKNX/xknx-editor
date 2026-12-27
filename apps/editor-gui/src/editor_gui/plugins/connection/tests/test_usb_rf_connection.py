@@ -15,20 +15,20 @@ from xknx.exceptions import CommunicationError
 from xknx.knxip.knxip_enum import KNXMedium
 
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection import usb
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.session import ConnectionSession
-from editor_gui.plugins.connection.usb import (
+from editor_gui.plugins.project.tests._clicks import Clicks
+from xknxeditor.app.plugins.connection import usb
+from xknxeditor.app.plugins.connection.session import ConnectionSession
+from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule
+from xknxeditor.app.plugins.connection.usb import (
     medium_name,
     parse_rf_domain_address,
     rf_domain_address_text,
 )
-from editor_gui.plugins.connection.xknx_usb.const import DeviceFeature
-from editor_gui.plugins.project.tests._clicks import Clicks
+from xknxeditor.app.plugins.connection.xknx_usb.const import DeviceFeature
 from xknxeditor.proj.core.medium import MEDIUM_RF, MEDIUM_TP
 
-from .conftest import FakeHIDModule
-from .test_usb_connection import _connected, _property_writes
+from .usb_connection_support import _connected, _property_writes
 
 DOMAIN_ADDRESS = bytes.fromhex("00fa12345678")
 
@@ -331,7 +331,7 @@ async def test_the_interface_gets_a_devices_domain_address(
 ) -> None:
     from xknx import XKNX
 
-    from editor_gui.plugins.connection.usb import ensure_rf_domain_address
+    from xknxeditor.app.plugins.connection.usb import ensure_rf_domain_address
 
     _rf(fake_hid)
     plugin = await _connected(fake_hid)
@@ -368,7 +368,7 @@ def test_an_rf_multi_usb_connection(monkeypatch: pytest.MonkeyPatch) -> None:
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
-    from editor_gui.plugins.connection import usb as usb_module
+    from xknxeditor.app.plugins.connection import usb as usb_module
 
     class _Interface:
         def __init__(self, info: object) -> None:

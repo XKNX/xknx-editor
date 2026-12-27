@@ -13,8 +13,17 @@ from typing import TYPE_CHECKING, cast
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.gira_dali import parse_group_list
-from editor_gui.gira_gateway import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.shortcuts import mac_keys
+from editor_gui.strings import S as AppStrings
+from editor_gui.widgets.checkbox import checkbox
+from editor_gui.widgets.combo import combo
+from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.slider import slider_int
+from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.tree import collapsing_header, tree_node
+from xknxeditor.app.gira_dali import parse_group_list
+from xknxeditor.app.gira_gateway import (
     RENUMBERING,
     GiraGatewayImportResult,
     configuration,
@@ -38,19 +47,13 @@ from editor_gui.gira_gateway import (
     tree_actions,
     tree_candidates,
 )
-from editor_gui.identifying import IdentifyingOperation
-from editor_gui.native_pages import NativeConfirmationRequired, confirmed_native_changes
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
-from editor_gui.plugins.project.strings import S
-from editor_gui.shortcuts import mac_keys
-from editor_gui.strings import S as AppStrings
-from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import combo
-from editor_gui.widgets.flow import button_width, same_line_if_fits
-from editor_gui.widgets.slider import slider_int
-from editor_gui.widgets.tables import begin_data_table, data_table_headers
-from editor_gui.widgets.tree import collapsing_header, tree_node
+from xknxeditor.app.identifying import IdentifyingOperation
+from xknxeditor.app.native_pages import (
+    NativeConfirmationRequired,
+    confirmed_native_changes,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.dali.gira_gateway import GiraGateway, GiraGatewayBusState
 from xknxeditor.dali.gira_gateway_model import (
     CHANNEL_ENABLED,
@@ -93,9 +96,9 @@ from xknxeditor.dali.profiles import GIRA_TW, GiraGatewayProfile
 from xknxeditor.proj.core.whole_file import write_whole, write_whole_text
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
-    from editor_gui.plugins.project.service import ProjectService
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliRunner
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.download import DeviceProgrammer
 
 

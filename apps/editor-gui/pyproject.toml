@@ -5,9 +5,10 @@ description = "XKNX Editor - KNX project editor"
 license = "GPL-2.0-only"
 requires-python = ">=3.13"
 dependencies = [
+    "xknx-editor-app",
+    "xknx-editor-mcp",
     "darkdetect>=0.8.0",
     "dbus-fast>=5.2.0; sys_platform == 'linux'",
-    "fastmcp>=4.2.6",
     "hidapi>=0.15.0",
     "httpx>=0.28.1",
     "ifaddr>=0.2.0",
@@ -46,18 +47,17 @@ dev = ["pytest", "ruff", "pyright"]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-# Single source of truth for the version: editor_gui.__version__ (bump it there for each release; the
+# Single source of truth for the version: xknxeditor.app.__version__ (bump it there for each release; the
 # packaging metadata, the About screen and the update check all read from it).
 [tool.hatch.version]
-path = "src/editor_gui/__init__.py"
+path = "../../packages/editor-app/src/xknxeditor/app/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/editor_gui"]
 
-# Stores the commit being built in the wheel (hatch_build.py), shown in About.
-[tool.hatch.build.targets.wheel.hooks.custom]
-
 [tool.uv.sources]
+xknx-editor-app = { workspace = true }
+xknx-editor-mcp = { workspace = true }
 xknxeditor-catalog = { workspace = true }
 xknxeditor-download = { workspace = true }
 xknxeditor-datasecure = { workspace = true }

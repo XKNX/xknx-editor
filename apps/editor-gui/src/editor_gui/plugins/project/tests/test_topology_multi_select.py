@@ -11,13 +11,13 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device, UnloadedDevice
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import topology
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment, TopologyPanel
+from xknxeditor.app.device import Device, UnloadedDevice
 
 from ._clicks import Clicks
-from .test_menu_separators import _SEPARATOR, _Menu
+from .menu_separators_support import _SEPARATOR, _Menu
 
 
 @pytest.fixture

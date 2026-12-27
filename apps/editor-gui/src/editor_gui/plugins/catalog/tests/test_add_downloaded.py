@@ -13,16 +13,16 @@ from typing import Any
 
 import pytest
 
-from editor_gui import running_tasks
-from editor_gui.plugins.catalog.messages import S
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.catalog.ui import panel as panel_module
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
+from editor_gui.plugins.project.tests.device_config_copy_paste_support import (
     _APP_ID,
     _fixture,
 )
-from editor_gui.runtime import RuntimeHooks, build_runtime
+from xknxeditor.app import running_tasks
+from xknxeditor.app.plugins.catalog.messages import S
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.prod import MasterData
 
 _WAIT = 10.0

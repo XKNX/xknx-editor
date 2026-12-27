@@ -12,19 +12,19 @@ from xknx.dpt import DPTBinary
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import DeviceDescriptorRead, GroupValueWrite
 
-from editor_gui.plugins.monitor.formatting import (
+from editor_gui.plugins.monitor.statistics_view import StatisticsView
+from xknxeditor.app.plugins.monitor.formatting import (
     DeviceEntry,
     GroupAddressEntry,
     ProjectIndex,
 )
-from editor_gui.plugins.monitor.records import (
+from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     MonitorRecord,
     RawSample,
     RecordKind,
 )
-from editor_gui.plugins.monitor.statistics import compute, compute_snapshot
-from editor_gui.plugins.monitor.statistics_view import StatisticsView
+from xknxeditor.app.plugins.monitor.statistics import compute, compute_snapshot
 
 
 def _raw(
@@ -174,8 +174,8 @@ class _Service:
     """A MonitorService stand-in exposing just what StatisticsView reads."""
 
     def __init__(self, records: list[MonitorRecord]) -> None:
-        from editor_gui.plugins.monitor.records import TelegramLog
-        from editor_gui.plugins.monitor.service import MonitorKind
+        from xknxeditor.app.plugins.monitor.records import TelegramLog
+        from xknxeditor.app.plugins.monitor.service import MonitorKind
 
         self.log = TelegramLog(0)
         self.log.replace(records)

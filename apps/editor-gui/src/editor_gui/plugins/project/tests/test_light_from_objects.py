@@ -10,22 +10,17 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import ComObject
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import light_from_objects
-
-from ._light import (
-    DIMMING,
-    STATE,
-    SWITCHING,
-    VALUE_STATE,
-    make_actuator,
-    make_blind,
-    make_dimming,
+from xknxeditor.app.device import ComObject
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.tests._light import make_blind, make_dimming
+from xknxeditor.app.plugins.project.tests.device_config_copy_paste_support import (
+    _com_object,
 )
+
+from ._light import DIMMING, STATE, SWITCHING, VALUE_STATE, make_actuator
 from ._tree_user import KEY, TreeUser, build_project, tree_user
-from .test_device_config_copy_paste import _com_object
 
 # pyright: reportPrivateUsage=false
 

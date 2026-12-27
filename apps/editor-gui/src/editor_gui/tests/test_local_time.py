@@ -6,8 +6,8 @@ import datetime
 
 import pytest
 
-from editor_gui import local_time
-from editor_gui.local_time import (
+from xknxeditor.app import local_time
+from xknxeditor.app.local_time import (
     MISSING,
     WIDEST,
     date_text,
@@ -18,7 +18,7 @@ from editor_gui.local_time import (
     stamp_text,
     time_text,
 )
-from editor_gui.regional import RegionalFormat, without_seconds
+from xknxeditor.app.regional import RegionalFormat, without_seconds
 
 GERMAN = RegionalFormat(
     decimal=",", group=".", short_date="dd.MM.yyyy", long_time="HH:mm:ss"
@@ -137,7 +137,7 @@ def test_a_time_pattern_without_its_seconds(pattern: str, short: str) -> None:
 
 
 def test_the_table_time_pattern_of_a_locale(monkeypatch: pytest.MonkeyPatch) -> None:
-    from editor_gui import regional
+    from xknxeditor.app import regional
     from xknxeditor.prod.script.compat import runtime
 
     monkeypatch.setattr(runtime, "system_locale", lambda: "en-US")
@@ -153,7 +153,8 @@ def test_the_browser_ui_follows_the_interface_language(
 ) -> None:
     from types import SimpleNamespace
 
-    from editor_gui import i18n, regional, web
+    from editor_gui import web
+    from xknxeditor.app import i18n, regional
 
     system = RegionalFormat(short_date="MM/dd/yy")
     monkeypatch.setattr(regional, "_system_format", lambda: system)
@@ -178,7 +179,8 @@ def test_the_browser_ui_follows_the_interface_language(
 def test_a_system_without_regional_settings_follows_the_interface_language(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui import i18n, regional, web
+    from editor_gui import web
+    from xknxeditor.app import i18n, regional
 
     monkeypatch.setattr(web, "active_hub", None)
     monkeypatch.setattr(regional, "_system_has_locale", lambda: False)
@@ -195,7 +197,7 @@ def test_the_c_locale_is_no_regional_setting(
 ) -> None:
     import locale
 
-    from editor_gui import regional
+    from xknxeditor.app import regional
 
     monkeypatch.setattr(regional.sys, "platform", "linux")
     monkeypatch.setattr(locale, "setlocale", lambda *_args: name)

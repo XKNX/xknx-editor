@@ -20,20 +20,27 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.plugins.project.device_info_view import load_state_text
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.preflight_names import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.strings import get_locale
+from editor_gui.theme import status_color
+from editor_gui.widgets.dialog import begin_tool_window
+from editor_gui.widgets.dpi import px
+from editor_gui.widgets.icon_button import ICON_COPY, icon_button
+from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.tabs import begin_tab_bar
+from xknxeditor.app.plugins.project.device_info_view import load_state_text
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.preflight_names import (
     Differences,
     TestedProject,
     explain,
 )
-from editor_gui.plugins.project.preflight_text import (
+from xknxeditor.app.plugins.project.preflight_text import (
     DifferenceRow,
     difference_rows,
     location_text,
 )
-from editor_gui.plugins.project.strings import S
-from editor_gui.programming import (
+from xknxeditor.app.programming import (
     PREFLIGHT_CONFIG,
     PREFLIGHT_DEFAULT,
     PREFLIGHT_NOT_READ,
@@ -49,13 +56,6 @@ from editor_gui.programming import (
     preflight_segment_category,
     preflight_verdict,
 )
-from editor_gui.strings import get_locale
-from editor_gui.theme import status_color
-from editor_gui.widgets.dialog import begin_tool_window
-from editor_gui.widgets.dpi import px
-from editor_gui.widgets.icon_button import ICON_COPY, icon_button
-from editor_gui.widgets.tables import begin_data_table, data_table_headers
-from editor_gui.widgets.tabs import begin_tab_bar
 from xknxeditor.download.preflight import LoadablePart
 from xknxeditor.proj.core.whole_file import write_whole_text
 
@@ -72,7 +72,7 @@ if TYPE_CHECKING:
     )
 
 # Classification of a changed location. The config/default/runtime categories come from
-# editor_gui.programming (shared with the MCP evaluate tool); _CAT_MATCH is view-only.
+# xknxeditor.app.programming (shared with the MCP evaluate tool); _CAT_MATCH is view-only.
 _CAT_CONFIG = PREFLIGHT_CONFIG
 _CAT_DEFAULT = PREFLIGHT_DEFAULT
 _CAT_RUNTIME = PREFLIGHT_RUNTIME

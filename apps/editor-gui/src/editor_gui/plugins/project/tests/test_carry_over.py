@@ -9,25 +9,26 @@ from typing import Any
 
 import pytest
 
-from editor_gui import plugin_providers
-from editor_gui.device import ComObject, com_object_display_name
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.paste import PasteTarget
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.tests.test_bulk_undo import (
-    _join_group,
-    _loaded_groups,
-    _reserve,
-    _secure_pair,
-)
-from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
+from editor_gui.plugins.project.tests.bulk_undo_support import _loaded_groups, _reserve
+from editor_gui.plugins.project.tests.device_config_copy_paste_support import (
     _add,
     _project,
 )
-from editor_gui.plugins.project.tests.test_replace_device import _plugin
+from editor_gui.plugins.project.tests.replace_device_support import _plugin
+from xknxeditor.app import plugin_providers
+from xknxeditor.app.device import ComObject, com_object_display_name
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins.carry_over import matching_object
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import (
+    _join_group,
+    _secure_pair,
+)
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.proj.models import ComObject as ObjectRow
 from xknxeditor.proj.models import ComObjectLink

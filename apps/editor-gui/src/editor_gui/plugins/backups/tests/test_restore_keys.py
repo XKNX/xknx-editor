@@ -13,30 +13,30 @@ from unittest.mock import Mock
 import pytest
 from sqlalchemy.exc import OperationalError
 
-import editor_gui.plugins.backups.service as service_mod
-from editor_gui.identifying import Identifying
-from editor_gui.plugins.backups.store import (
+import xknxeditor.app.plugins.backups.service as service_mod
+from editor_gui.plugins.backups.tests import service_support as test_service
+from editor_gui.plugins.backups.tests.service_support import Env, _errors, _wait
+from xknxeditor.app.identifying import Identifying
+from xknxeditor.app.plugins.backups.store import (
     KIND_CLOSE,
     KIND_RESTORE,
     Backup,
     BackupError,
 )
-from editor_gui.plugins.backups.tests import test_service
-from editor_gui.plugins.backups.tests.secure_device import (
+from xknxeditor.app.plugins.backups.tests.secure_device import (
     PASSWORD,
     add_device,
     give_key,
     held,
 )
-from editor_gui.plugins.backups.tests.test_service import Env, _errors, _wait
-from editor_gui.plugins.base import PluginAPI
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.program_queue import ORIGIN_MCP
-from editor_gui.plugins.project.service_mixins.project_file import (
+from xknxeditor.app.plugins.base import PluginAPI
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
+from xknxeditor.app.plugins.project.service_mixins.project_file import (
     DeviceWithKey,
     KeysLost,
 )
-from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
+from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
     _two_lines,
 )
 from xknxeditor.download.scope import DownloadScope

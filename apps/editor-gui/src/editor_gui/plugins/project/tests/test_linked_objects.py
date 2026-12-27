@@ -10,8 +10,6 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.device import com_object_display_name
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._tree_user import (
     CTRL,
@@ -23,6 +21,8 @@ from editor_gui.plugins.project.tests._tree_user import (
 )
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tests._tree_input import RIGHT
+from xknxeditor.app.device import com_object_display_name
+from xknxeditor.app.plugins.project.messages import S as M
 
 _DEVICES = ("Alpha", "Beta", "Gamma", "Delta")
 

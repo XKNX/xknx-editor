@@ -17,7 +17,7 @@ from editor_gui.plugins.recover.ui import RecoverPanel
 from editor_gui.strings import S as APP_S
 from editor_gui.widgets import replace_file
 
-from .test_project_switch import Recovery, files
+from .project_switch_support import Recovery, files
 
 __all__ = ["files"]
 

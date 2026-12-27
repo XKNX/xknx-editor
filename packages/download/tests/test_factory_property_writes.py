@@ -14,8 +14,8 @@ from xknxeditor.download.scope import DownloadScope
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
 
 from .conftest import FakeDevice
-from .test_factory_image import _image, _segment
-from .test_procedure import _application
+from .factory_image_support import _image, _segment
+from .procedure_support import _application
 
 # MV-07B0 counts its application objects from index 6.
 _FACTORY = parse_factory_image(

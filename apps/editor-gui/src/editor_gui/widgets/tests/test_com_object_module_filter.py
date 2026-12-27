@@ -7,8 +7,8 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
 from editor_gui.widgets.group_objects_widgets import GroupLink, GroupObjectsTable
+from xknxeditor.app.device import Device
 from xknxeditor.prod import load
 
 

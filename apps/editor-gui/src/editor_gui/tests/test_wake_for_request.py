@@ -19,14 +19,14 @@ from xknx.telegram.apci import IndividualAddressRead, IndividualAddressWrite
 
 from editor_gui import web, window_title
 from editor_gui.app.wiring import wake_for_request
-from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.plugins.project.program_queue import (
+from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.plugins.project.program_queue import (
     OperationState,
     ProgramQueue,
     QueueItem,
 )
-from editor_gui.runtime import RuntimeHooks, build_runtime
-from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod import MasterData
 

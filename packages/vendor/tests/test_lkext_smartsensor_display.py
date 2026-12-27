@@ -12,7 +12,7 @@ import zipfile
 from dataclasses import replace
 
 import pytest
-from test_lkext_smartsensor_model import (
+from lkext_smartsensor_model_support import (
     EDITED_DEVICE,
     FRESH_DEVICES,
     _application,

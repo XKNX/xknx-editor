@@ -8,18 +8,18 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.element_status import (
+from editor_gui.strings import get_locale, set_locale
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.element_status import (
     NO_USAGE_TEXT,
     status_label,
     status_options,
     usage_label,
     usage_options,
 )
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.strings import get_locale, set_locale
+from xknxeditor.app.plugins.project.service import ProjectService
 
 
 @pytest.fixture
@@ -123,8 +123,8 @@ def test_a_room_gets_its_use(project: ProjectService) -> None:
 
 
 def test_every_room_use_has_a_text_in_every_ui_language() -> None:
-    from editor_gui.languages import LANGUAGES
-    from editor_gui.plugins.project.space_usages import SPACE_USAGES
+    from xknxeditor.app.languages import LANGUAGES
+    from xknxeditor.app.plugins.project.space_usages import SPACE_USAGES
 
     codes = {language.code for language in LANGUAGES}
     for usage, texts in SPACE_USAGES.items():

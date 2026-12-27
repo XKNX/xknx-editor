@@ -13,11 +13,6 @@ import httpx
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.catalog import alternative as alt
-from editor_gui.plugins.catalog.alternative import (
-    AlternativeCatalogClient,
-    AlternativeSettings,
-)
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import alternative as alternative_ui
@@ -27,15 +22,19 @@ from editor_gui.plugins.catalog.ui.alternative import (
 )
 from editor_gui.strings import S as AppS
 from editor_gui.widgets import tables
-
-from .test_alternative import index, large_index
+from xknxeditor.app.plugins.catalog import alternative as alt
+from xknxeditor.app.plugins.catalog.alternative import (
+    AlternativeCatalogClient,
+    AlternativeSettings,
+)
+from xknxeditor.app.plugins.catalog.tests.alternative_support import index, large_index
 
 
 @pytest.mark.parametrize("width", [360, 1600])
 def test_expanded_forms_and_product_metadata(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, width: int
 ) -> None:
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: tmp_path)
     client = AlternativeCatalogClient(
         tmp_path,
         settings=AlternativeSettings("https://catalog.example"),
@@ -151,9 +150,8 @@ def test_download_imports_on_polling_thread_and_shutdown_discards_result(
 def test_a_downloaded_product_database_is_converted_on_the_worker(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui.plugins.catalog.service import CatalogService
-
-    from .test_alternative import vd_entry
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.catalog.tests.alternative_support import vd_entry
 
     workers: list[int] = []
 
@@ -183,7 +181,7 @@ def test_a_downloaded_product_database_is_converted_on_the_worker(
 def test_what_a_product_database_lacks_is_told(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.catalog.service import CatalogService
     from xknxeditor.prod.vd import LeftOut
 
     lost = [LeftOut("program", "Dimmer v1", "Broken")]
@@ -219,10 +217,9 @@ def test_what_a_product_database_lacks_is_told(
 def test_a_product_database_password_is_asked_for_and_the_download_kept(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.catalog.tests.alternative_support import vd_entry
     from xknxeditor.prod.errors import PasswordRequired
-
-    from .test_alternative import vd_entry
 
     known: list[bool] = [False]
 
@@ -268,10 +265,9 @@ def test_a_product_database_password_is_asked_for_and_the_download_kept(
 def test_without_a_password_dialog_the_refusal_is_shown(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.catalog.tests.alternative_support import vd_entry
     from xknxeditor.prod.errors import PasswordRequired
-
-    from .test_alternative import vd_entry
 
     def convert(data: bytes, **_: object) -> bytes:
         raise PasswordRequired("A password is required")
@@ -329,7 +325,7 @@ def test_shutdown_does_not_wait_for_stalled_network(tmp_path: Path) -> None:
 def test_all_results_scroll_select_and_filter(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, width: int
 ) -> None:
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: tmp_path)
     client = AlternativeCatalogClient(
         tmp_path,
         settings=AlternativeSettings("https://catalog.example"),
@@ -433,7 +429,7 @@ def test_all_results_scroll_select_and_filter(
 def test_settings_closed_and_the_catalog_status(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: tmp_path)
     client = AlternativeCatalogClient(
         tmp_path,
         settings=AlternativeSettings("https://catalog.example"),
@@ -542,7 +538,7 @@ def test_registration_shows_only_its_own_text(
 ) -> None:
     """A registration step's server message (in the server's language) is not shown beside the
     text the dialog has for that state."""
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: tmp_path)
     client = AlternativeCatalogClient(
         tmp_path,
         settings=AlternativeSettings("https://catalog.example"),
@@ -569,7 +565,7 @@ def test_download_says_what_is_new(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, count: int, message: str
 ) -> None:
     """A downloaded product already in the catalog isn't reported as imported."""
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: tmp_path)
     client = AlternativeCatalogClient(
         tmp_path,
         settings=AlternativeSettings("https://catalog.example"),
@@ -587,7 +583,7 @@ def test_download_says_what_is_new(
 def test_the_status_says_while_the_index_is_loaded(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: tmp_path)
     seen: list[bool] = []
     client: AlternativeCatalogClient | None = None
 

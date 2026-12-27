@@ -4,10 +4,10 @@ import time
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.button_runner import ButtonRunner
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.dialog import begin_dialog, closed_by_error, end_dialog
+from xknxeditor.app.plugins.project.button_runner import ButtonRunner
+from xknxeditor.app.plugins.project.messages import S as M
 
 _POPUP_ID = "###button_script_running"
 _FORCE_STOP_AFTER = 10.0

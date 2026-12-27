@@ -17,22 +17,25 @@ from types import ModuleType
 
 import pytest
 from editor_gui import strings
-from editor_gui.languages import TRANSLATED
 from editor_gui.widgets.strings import S as widget_strings
 
+from xknxeditor.app.languages import TRANSLATED
+
+_APP = Path(__file__).resolve().parents[3] / "packages/editor-app/src/xknxeditor/app"
 _ROOT = Path(__file__).resolve().parents[1] / "src" / "editor_gui"
 
 
 def _modules() -> list[ModuleType]:
     """The strings modules: ``strings/__init__.py`` and plugin or widget texts."""
     found: list[ModuleType] = []
-    for path in sorted(_ROOT.rglob("*.py")):
+    for path in sorted([*_ROOT.rglob("*.py"), *_APP.rglob("*.py")]):
         if "tests" in path.parts:
             continue
+        src = _APP.parents[1] if path.is_relative_to(_APP) else _ROOT.parent
         if path.name in ("strings.py", "messages.py"):
-            parts = path.relative_to(_ROOT.parent).with_suffix("").parts
+            parts = path.relative_to(src).with_suffix("").parts
         elif path.name == "__init__.py" and path.parent.name == "strings":
-            parts = path.parent.relative_to(_ROOT.parent).parts
+            parts = path.parent.relative_to(src).parts
         else:
             continue
         found.append(importlib.import_module(".".join(parts)))

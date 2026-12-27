@@ -12,6 +12,7 @@ from xknx import XKNX
 from xknx.telegram.apci import PropertyValueWrite
 from xsdata.formats.dataclass.parsers import XmlParser
 
+from packages.download.tests.second_program_support import _PEI_DATA, _pei_program
 from xknxeditor.download.image import DownloadImage, with_second_program
 from xknxeditor.download.load_state import PID_LOAD_STATE_CONTROL, LoadState
 from xknxeditor.download.merge import resolve_download_controls
@@ -27,38 +28,14 @@ from xknxeditor.namespaces.intermediate.master_data_t import (
 from xknxeditor.prod import Application, MasterData
 
 from .conftest import FakeDevice
-from .test_wire_audit import (
+from .wire_audit_support import (
     CaptureDevice,
     capture_application,
     capture_master,
     seeded_application,
 )
 
-_PEI_DATA = bytes.fromhex("00000020")
 # The PEI program's fragments, as a Busch-Jaeger presence detector's has them.
-_PEI_FRAGMENTS = """<LoadProcedures>
-  <LoadProcedure MergeId="3">
-    <LdCtrlRelSegment LsmIdx="5" Size="4" Mode="1" Fill="0" AppliesTo="full" />
-    <LdCtrlRelSegment LsmIdx="5" Size="4" Mode="0" Fill="0" AppliesTo="par" />
-  </LoadProcedure>
-  <LoadProcedure MergeId="5">
-    <LdCtrlWriteRelMem ObjIdx="5" Offset="0" Size="4" Verify="true" AppliesTo="full,par" />
-  </LoadProcedure>
-  <LoadProcedure MergeId="7">
-    <LdCtrlLoadImageProp ObjIdx="5" PropId="27" />
-  </LoadProcedure>
-</LoadProcedures>"""
-
-
-def _pei_program() -> Application:
-    app, _ = seeded_application((5, 0, _PEI_DATA))
-    app.program.application_number = 0x1234
-    app.program.application_version = 0x43
-    app.load_procedure_style = LoadProcedureStyle.MERGED_PROCEDURE  # type: ignore[misc]
-    app.load_procedures = XmlParser().from_string(  # type: ignore[misc]
-        _PEI_FRAGMENTS, LoadProcedures
-    )
-    return app
 
 
 def test_the_procedure_of_both_programs() -> None:

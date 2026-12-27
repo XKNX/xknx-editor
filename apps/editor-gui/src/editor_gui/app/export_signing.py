@@ -5,13 +5,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
-from editor_gui.myknx_oauth import (
-    load_cached_credentials as load_myknx_oauth_credentials,
-)
-from editor_gui.myknx_oauth import resolve_credentials as resolve_oauth_credentials
-from editor_gui.myknx_oauth import save_credentials as save_myknx_oauth_credentials
 from editor_gui.os_open import open_url
-from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, radio_button
@@ -29,6 +23,12 @@ from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.fonts import fitted_heading
 from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_width
 from editor_gui.widgets.tabs import begin_tab_bar
+from xknxeditor.app.myknx_oauth import (
+    load_cached_credentials as load_myknx_oauth_credentials,
+)
+from xknxeditor.app.myknx_oauth import resolve_credentials as resolve_oauth_credentials
+from xknxeditor.app.myknx_oauth import save_credentials as save_myknx_oauth_credentials
+from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.proj import (
     MYKNX_DLL_NAME,
     MyKnxError,

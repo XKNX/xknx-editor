@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import object_size_text
-from editor_gui.device_info import (
+from xknxeditor.app.device import object_size_text
+from xknxeditor.app.device_info import (
     DeviceInfo,
     GroupObjectInfo,
     application_of_id,
@@ -23,9 +23,9 @@ from editor_gui.device_info import (
     serial_text,
     size_text,
 )
-from editor_gui.plugins.project.device_info_view import Toned, device_info_sections
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.program_queue import (
+from xknxeditor.app.plugins.project.device_info_view import Toned, device_info_sections
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.program_queue import (
     DownloadTarget,
     OperationState,
     ProgramQueue,
@@ -300,9 +300,10 @@ _PLACEHOLDER = bytes(6)
 def test_another_serial_number_is_marked(
     tmp_path: Path, version: int, stored: bytes | None, read: bytes, text: str | None
 ) -> None:
-    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
-    from editor_gui.plugins.project.operations_service import OperationsService
-    from editor_gui.plugins.project.tests.test_device_reuse import _project
+    from editor_mcp.tests.server_support import _build_ctx
+
+    from editor_gui.plugins.project.tests.device_reuse_support import _project
+    from xknxeditor.app.plugins.project.operations_service import OperationsService
 
     project, (node_id, _other) = _project(tmp_path)
     try:
@@ -348,9 +349,10 @@ def test_another_serial_number_is_marked(
 
 
 def test_another_application_names_the_one_of_the_project(tmp_path: Path) -> None:
-    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
-    from editor_gui.plugins.project.operations_service import OperationsService
-    from editor_gui.plugins.project.tests.test_device_reuse import _project
+    from editor_mcp.tests.server_support import _build_ctx
+
+    from editor_gui.plugins.project.tests.device_reuse_support import _project
+    from xknxeditor.app.plugins.project.operations_service import OperationsService
 
     project, (node_id, _other) = _project(tmp_path)
     try:

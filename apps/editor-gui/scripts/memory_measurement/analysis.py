@@ -156,8 +156,7 @@ def deep_size(root: object, seen: set[int] | None = None) -> DeepSize:
 def measure_cached_app(
     cache: Path, app_id: str, manufacturer: str
 ) -> dict[str, object]:
-    from editor_gui.device_snapshot import code_fingerprint
-
+    from xknxeditor.app.device_snapshot import code_fingerprint
     from xknxeditor.prod.application import cached_applications
     from xknxeditor.prod.parse_cache import set_tree_code
 

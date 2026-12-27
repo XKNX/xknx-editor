@@ -46,9 +46,7 @@ from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
 from xknxeditor.prod import Application, MasterData, load, parse_application_xml
 
 from .conftest import FakeDevice
-from .test_preflight import (
-    _application as _with_controls,  # pyright: ignore[reportPrivateUsage]
-)
+from .preflight_support import _application as _with_controls
 
 _download = importlib.import_module("xknxeditor.download.download")
 _PRODUCT = (

@@ -18,16 +18,16 @@ import pytest
 
 from editor_gui import web
 from editor_gui.app.frame import FrameMixin
-from editor_gui.settings import SettingsProblem, report_problem
 from editor_gui.strings import S
 from editor_gui.tests._touch_app import Phone, Steps, run_app
+from xknxeditor.app.settings import SettingsProblem, report_problem
 from xknxeditor.catalog import StoreTakenIn
 
 # pyright: reportPrivateUsage=false
 
 
 def _start(folder: Path, script: Any, log_blocked: bool = False) -> None:
-    from editor_gui import log_file
+    from xknxeditor.app import log_file
 
     logs = folder / "logs"
     if log_blocked:
@@ -47,7 +47,7 @@ def _nothing(_phone: Phone) -> Steps:
 
 def _use(phone: Phone, told: list[str]) -> Steps:
     """What the user is told, a project with its devices, and an import."""
-    from editor_gui.settings import config_dir
+    from xknxeditor.app.settings import config_dir
 
     # Nobody sees the app yet: what there is to tell waits.
     yield 30

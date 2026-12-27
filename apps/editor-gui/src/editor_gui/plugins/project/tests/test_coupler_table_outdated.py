@@ -15,17 +15,23 @@ from typing import Any
 
 import pytest
 
-from editor_gui.export_snapshot import capture_export
-from editor_gui.plugins.health.service import HealthService
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.project_model import build_project_model
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
-    _device,
-    _TwoLines,
-    _with_filter_table,
+from editor_gui.plugins.project.tests.coupler_table_outdated_support import (
+    _link_both,
+    _load,
+    _object,
+)
+from editor_gui.plugins.project.tests.filter_table_unloaded_devices_support import (
     lines,
     reopen,
+)
+from xknxeditor.app.export_snapshot import capture_export
+from xknxeditor.app.plugins.health.service import HealthService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.project_model import build_project_model
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
+    _TwoLines,
+    _with_filter_table,
 )
 from xknxeditor.download import filter_table
 from xknxeditor.download.scope import DownloadScope
@@ -34,28 +40,8 @@ from xknxeditor.proj import export_knxproj
 __all__ = ["lines", "reopen"]
 
 
-def _load(project: ProjectService, node_id: int, scope: str = "full") -> None:
-    """What the editor records after a successful download."""
-    communication = project.group_communication_for(_device(project, node_id))
-    assert communication is not None
-    project.record_download(node_id, scope, filter_table=communication.filter_table)
-
-
 def _outdated(project: ProjectService, node_id: int) -> bool:
     return project.pending_download_text(node_id) == S.FILTER_TABLE_PENDING
-
-
-def _object(project: ProjectService, node_id: int) -> int:
-    return next(
-        co.db_id for co in _device(project, node_id).com_objects if co.db_id is not None
-    )
-
-
-def _link_both(project: ProjectService, lines: _TwoLines, address: str) -> None:
-    ga = project.create_group_address(address, "New")
-    assert ga is not None
-    for node_id in (lines.inside, lines.outside):
-        assert project.link_com_object_to_ga(_object(project, node_id), ga) is not None
 
 
 @pytest.fixture

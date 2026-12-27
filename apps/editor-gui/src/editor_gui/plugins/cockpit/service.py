@@ -11,13 +11,13 @@ from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from editor_gui.device import UnloadedDevice, address_order
-from editor_gui.device_info import serial_from_project, serial_text
-from editor_gui.i18n import get_locale
-from editor_gui.local_time import stamp_text
 from editor_gui.plugins.cockpit.messages import S
-from editor_gui.plugins.health.service import HealthService, Severity
-from editor_gui.plugins.project.commissioning import LOADED_PARTS
+from xknxeditor.app.device import UnloadedDevice, address_order
+from xknxeditor.app.device_info import serial_from_project, serial_text
+from xknxeditor.app.i18n import get_locale
+from xknxeditor.app.local_time import stamp_text
+from xknxeditor.app.plugins.health.service import HealthService, Severity
+from xknxeditor.app.plugins.project.commissioning import LOADED_PARTS
 
 _SEVERITY_RANK = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
 # The colon that ends the device a finding starts with ("1.1.2  Name: 10 unlinked ..."): with a
@@ -25,7 +25,7 @@ _SEVERITY_RANK = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
 _LABEL_COLON = re.compile("^\\s*[:\uff1a]\\s*")
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.proj.core.service import DeviceInfo
 
 

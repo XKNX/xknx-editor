@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from editor_gui.plugins.recover.messages import _
+from xknxeditor.app.plugins.recover.messages import _
 
 
 class RecoverStrings:

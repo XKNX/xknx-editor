@@ -13,9 +13,10 @@ from unittest.mock import patch
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import main, settings, signing_key, theme, trace_key
-from editor_gui.plugins.catalog.alternative import AlternativeSettings
-from editor_gui.settings import load_settings, save_settings, take_problems
+from editor_gui import main, theme
+from xknxeditor.app import settings, signing_key, trace_key
+from xknxeditor.app.plugins.catalog.alternative import AlternativeSettings
+from xknxeditor.app.settings import load_settings, save_settings, take_problems
 
 # What each file holds before one of them is damaged: nothing of it is a default.
 FILES: dict[str, dict[str, Any]] = {
@@ -106,7 +107,7 @@ class Editor:
     """An editor that has started, as far as it goes without a window."""
 
     def __init__(self) -> None:
-        with patch("editor_gui.runtime.load_master", side_effect=OSError):
+        with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
             self.app: Any = main.KnxGuiApp(Path("catalog.xknxcatalog"))
         # Read by the running editor.
         trace_key.apply_cached_key()
@@ -241,13 +242,11 @@ def changed_settings(folder: Path, by: str) -> dict[str, Any]:
     before = editor.values()
     writable = sorted(k for k, s in editor.settings.items() if s.set is not None)
     if by == "mcp":
+        from editor_mcp.server import build_server
+        from editor_mcp.tests.server_support import _build_ctx
         from fastmcp import Client
 
-        from editor_gui.plugins.mcp.server import build_server
-        from editor_gui.plugins.mcp.tests.test_server import (
-            _build_ctx,  # pyright: ignore[reportPrivateUsage]
-        )
-        from editor_gui.settings_model import SettingsModel
+        from xknxeditor.app.settings_model import SettingsModel
 
         ctx = _build_ctx(Path(tempfile.mkdtemp(dir=folder)))
         ctx.settings = SettingsModel(editor.app._settings_pages)
@@ -269,7 +268,7 @@ def changed_settings(folder: Path, by: str) -> dict[str, Any]:
 
     stored = load_settings("app")
     set_locale(str(stored.get("locale")))
-    from editor_gui.languages import set_product_language
+    from xknxeditor.app.languages import set_product_language
 
     set_product_language(stored.get("product_language"))
     return {

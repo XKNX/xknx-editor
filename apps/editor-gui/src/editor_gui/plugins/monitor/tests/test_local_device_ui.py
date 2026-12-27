@@ -12,12 +12,12 @@ import pytest
 from imgui_bundle import imgui
 from xknx import XKNX
 
-from editor_gui.plugins.connection.service import ConnectionService, LocalDevice
 from editor_gui.plugins.monitor import table as table_module
-from editor_gui.plugins.monitor.formatting import GroupAddressEntry, ProjectIndex
-from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.ui import MonitorPanel
+from xknxeditor.app.plugins.connection.service import ConnectionService, LocalDevice
+from xknxeditor.app.plugins.monitor.formatting import GroupAddressEntry, ProjectIndex
+from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
 
 _REASON = "group telegrams can't be sent"
 

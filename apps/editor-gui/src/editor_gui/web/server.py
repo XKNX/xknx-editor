@@ -63,7 +63,6 @@ from uvicorn.protocols.websockets.websockets_sansio_impl import (
     WebSocketsSansIOProtocol,
 )
 
-from editor_gui.browser_files import BrowserFile
 from editor_gui.strings import S
 from editor_gui.web.dialogs import DialogHost, DownloadNotice, FolderNotice, LinkNotice
 from editor_gui.web.files import Downloads, FileFolder, zip_folder
@@ -75,7 +74,8 @@ from editor_gui.web.frames import (
     TextureMirror,
     message,
 )
-from editor_gui.web.host_link import PROTOCOL, HostLink
+from xknxeditor.app.browser_files import BrowserFile
+from xknxeditor.app.integrations.home_assistant.host_link import PROTOCOL, HostLink
 
 if TYPE_CHECKING:
     from editor_gui.web.dialogs import WebDialog
@@ -882,9 +882,10 @@ class WebHub:
             await asyncio.wait(tasks)
 
     async def _host_socket(self, socket: WebSocket) -> None:
-        """The integration that started the editor (see :mod:`editor_gui.web.host_link`). It signs
+        """The integration that started the editor (see :mod:`xknxeditor.app.integrations.home_assistant.host_link`). It signs
         in like its proxy; other programs and browsers are not let in."""
-        from editor_gui import __version__, host
+        from editor_gui import host
+        from xknxeditor.app import __version__
         from xknxeditor.proj.core.xknxproject_formats import (
             SUPPORTED_VERSIONS,
         )

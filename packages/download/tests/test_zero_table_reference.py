@@ -41,7 +41,8 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_write_rel_mem_t import (
 )
 
 from .conftest import FakeDevice
-from .test_wire_audit import MAPPING, seeded_application
+from .group_communication_support import MAPPING
+from .wire_audit_support import seeded_application
 
 _DATA = b"BBBB"
 

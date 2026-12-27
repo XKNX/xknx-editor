@@ -49,8 +49,8 @@ from xknxeditor.prod import MasterData
 
 from .address_bus import FACTORY, AddressBus, Device, jump_to_the_next_timer
 from .awaited_ack import take_only_awaited_acks
-from .test_procedure import _application  # pyright: ignore[reportPrivateUsage]
-from .test_wire_audit import CaptureDevice, capture_application, capture_master
+from .procedure_support import _application  # pyright: ignore[reportPrivateUsage]
+from .wire_audit_support import CaptureDevice, capture_application, capture_master
 
 dl = importlib.import_module("xknxeditor.download.download")
 

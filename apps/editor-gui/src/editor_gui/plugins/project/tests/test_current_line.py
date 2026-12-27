@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import space_details
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
 
 @pytest.fixture
@@ -159,7 +159,7 @@ def test_a_room_s_use_and_status_are_chosen_in_its_details(
     building = project.get_space_tree()[0].id
     room = project.create_space(building, "Room", "Living")
     assert room is not None
-    from editor_gui.plugins.project.element_status import usage_options
+    from xknxeditor.app.plugins.project.element_status import usage_options
 
     use = next(usage for usage, _text in usage_options() if usage)
     monkeypatch.setattr(space_details, "usage_combo", lambda *_a: use)

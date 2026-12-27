@@ -16,23 +16,6 @@ from weakref import WeakKeyDictionary
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui.device_info import serial_text
-from editor_gui.local_time import recent_text
-from editor_gui.plugins.project.device_info_view import Toned
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operation_text import (
-    bus_operation_text,
-    operation_text,
-    state_text,
-)
-from editor_gui.plugins.project.program_queue import (
-    OperationProgress,
-    OperationState,
-    ProgramQueue,
-    QueueItem,
-    answer_question,
-    operation_progress,
-)
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import S as APP
 from editor_gui.theme import status_color
@@ -40,9 +23,26 @@ from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import label_offset, row_height, tree_node
+from xknxeditor.app.device_info import serial_text
+from xknxeditor.app.local_time import recent_text
+from xknxeditor.app.plugins.project.device_info_view import Toned
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operation_text import (
+    bus_operation_text,
+    operation_text,
+    state_text,
+)
+from xknxeditor.app.plugins.project.program_queue import (
+    OperationProgress,
+    OperationState,
+    ProgramQueue,
+    QueueItem,
+    answer_question,
+    operation_progress,
+)
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.connection.service import ConnectionService
 
 # The fill of the warning triangle.
 _WARNING = imgui.ImVec4(0.95, 0.75, 0.2, 1.0)

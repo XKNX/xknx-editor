@@ -14,7 +14,7 @@ from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.namespaces.intermediate.ld_ctrl_compare_prop_t import LdCtrlCompareProp
 
 from .conftest import FakeDevice
-from .test_wire_audit import seeded_application
+from .wire_audit_support import seeded_application
 
 
 @pytest.mark.parametrize(

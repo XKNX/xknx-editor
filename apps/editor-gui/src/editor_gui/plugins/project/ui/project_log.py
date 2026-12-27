@@ -15,10 +15,7 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
-from editor_gui import file_dialogs, trace_key, web
-from editor_gui.error_text import error_text
-from editor_gui.local_time import stamp_text
-from editor_gui.plugins.logger.service import one_line
+from editor_gui import file_dialogs, web
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.description import wrapped_tooltip
@@ -26,6 +23,10 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import same_line_if_fits
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from xknxeditor.app import trace_key
+from xknxeditor.app.error_text import error_text
+from xknxeditor.app.local_time import stamp_text
+from xknxeditor.app.plugins.logger.service import one_line
 from xknxeditor.proj import (
     TRACE_DLL_NAME,
     KeyExtractionError,
@@ -36,7 +37,7 @@ from xknxeditor.proj import (
 )
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ProjectTrace
+    from xknxeditor.app.plugins.project.service import ProjectTrace
 
 _UNKNOWN = "?"
 # The library Knx.Ets.Common.dll loads from its own folder.

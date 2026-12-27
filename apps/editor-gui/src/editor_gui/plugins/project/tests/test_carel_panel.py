@@ -6,21 +6,21 @@ from __future__ import annotations
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.service_mixins.carel import knx_type_token
-from editor_gui.plugins.project.tests.test_carel import (
-    com_object,
-    device,
-    imported,
-)
-from editor_gui.plugins.project.tests.test_smarttouch import project_with
-from editor_gui.plugins.project.tests.test_smarttouch_panel import imgui_context
+from editor_gui.plugins.project.tests.smarttouch_panel_support import imgui_context
 from editor_gui.plugins.project.ui import carel as ui
 from editor_gui.plugins.project.ui.carel import (
     CarelPanel,
     clamped,
 )
 from packages.vendor.tests.carel_fixtures import synthetic
-from packages.vendor.tests.test_carel import PLANT_2CF, PLANT_2CT
+from packages.vendor.tests.carel_support import PLANT_2CF, PLANT_2CT
+from xknxeditor.app.plugins.project.service_mixins.carel import knx_type_token
+from xknxeditor.app.plugins.project.tests.carel_support import (
+    com_object,
+    device,
+    imported,
+)
+from xknxeditor.app.plugins.project.tests.smarttouch_support import project_with
 from xknxeditor.vendor.carel import gateway, rules
 
 # pyright: reportPrivateUsage=false

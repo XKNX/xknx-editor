@@ -1,7 +1,7 @@
 """Shared widget strings (decoupled from any single plugin)."""
 
 from editor_gui.strings import BaseStrings
-from editor_gui.widgets.messages import WidgetMessages, _
+from xknxeditor.app.widgets.messages import WidgetMessages, _
 
 
 class WidgetStrings(BaseStrings, WidgetMessages):

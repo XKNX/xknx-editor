@@ -15,15 +15,12 @@ from xknx import XKNX
 from xknx.exceptions import ManagementConnectionTimeout
 from xknx.telegram.address import IndividualAddress
 from xknx.telegram.apci import (
-    AuthorizeRequest,
     DeviceDescriptorRead,
     DeviceDescriptorResponse,
-    MemoryRead,
-    PropertyDescriptionRead,
-    PropertyValueRead,
 )
 
 import xknxeditor.download.commissioning as commissioning
+from packages.download.tests.device_mask_support import _writes
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.errors import ManagementAckTimeout
 from xknxeditor.download.mask_check import (
@@ -35,21 +32,9 @@ from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod import Application, MasterData, load
 
 from .conftest import FakeDevice
-from .test_wire_audit import CaptureDevice, capture_application, capture_master
+from .wire_audit_support import CaptureDevice, capture_application, capture_master
 
 dl = importlib.import_module("xknxeditor.download.download")
-
-_READS = (
-    AuthorizeRequest,
-    DeviceDescriptorRead,
-    MemoryRead,
-    PropertyDescriptionRead,
-    PropertyValueRead,
-)
-
-
-def _writes(device: CaptureDevice) -> list[object]:
-    return [p for p in device.sent if not isinstance(p, _READS)]
 
 
 async def _download(

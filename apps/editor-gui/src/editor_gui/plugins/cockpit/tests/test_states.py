@@ -13,34 +13,39 @@ from typing import Any
 from unittest.mock import Mock
 
 import pytest
+from editor_mcp.server import build_server
+from editor_mcp.tests.server_support import _build_ctx, _data
 from fastmcp import Client
 
-from editor_gui.device import Device
-from editor_gui.device_info import serial_text, serial_to_project
-from editor_gui.plugins.base import PluginAPI
-from editor_gui.plugins.catalog.tests.test_delete_product import _fixture
 from editor_gui.plugins.cockpit.messages import S
 from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.cockpit.service import CockpitRow, CockpitService
 from editor_gui.plugins.health.plugin import HealthPlugin
-from editor_gui.plugins.health.service import CHECK_MISSING_APPLICATION, HealthService
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
-from editor_gui.plugins.project.commissioning import LOADED_PARTS
-from editor_gui.plugins.project.messages import S as PROJECT
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.program_queue import ORIGIN_MCP
-from editor_gui.plugins.project.service import DeviceProduct, ProjectService
-from editor_gui.plugins.project.tests.test_application_change import _APP, _HW
-from editor_gui.plugins.project.tests.test_apply_all_channels import _DEBOUNCE
-from editor_gui.plugins.project.tests.test_coupler_table_outdated import (
+from editor_gui.plugins.project.tests.application_change_support import _APP, _HW
+from editor_gui.plugins.project.tests.apply_all_channels_support import _DEBOUNCE
+from editor_gui.plugins.project.tests.coupler_table_outdated_support import (
     _link_both,
     _load,
 )
-from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
-    _TwoLines,
+from editor_gui.plugins.project.tests.filter_table_unloaded_devices_support import (
     lines,
     reopen,
+)
+from xknxeditor.app.device import Device
+from xknxeditor.app.device_info import serial_text, serial_to_project
+from xknxeditor.app.plugins.base import PluginAPI
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import _fixture
+from xknxeditor.app.plugins.health.service import (
+    CHECK_MISSING_APPLICATION,
+    HealthService,
+)
+from xknxeditor.app.plugins.project.commissioning import LOADED_PARTS
+from xknxeditor.app.plugins.project.messages import S as PROJECT
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
+from xknxeditor.app.plugins.project.service import DeviceProduct, ProjectService
+from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
+    _TwoLines,
 )
 from xknxeditor.download.errors import DownloadError, PartialDownloadError
 from xknxeditor.download.scope import DownloadScope

@@ -5,8 +5,6 @@ from collections.abc import Iterator
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.local_time import format_date
-from editor_gui.regional import RegionalFormat
 from editor_gui.widgets.value_pickers import (
     parse_color,
     parse_date,
@@ -14,6 +12,8 @@ from editor_gui.widgets.value_pickers import (
     render_date_param,
     shade,
 )
+from xknxeditor.app.local_time import format_date
+from xknxeditor.app.regional import RegionalFormat
 
 _DE_MONTHS = (
     "Januar", "Februar", "März", "April", "Mai", "Juni",

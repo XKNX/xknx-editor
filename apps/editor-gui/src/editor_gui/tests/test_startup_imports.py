@@ -93,9 +93,9 @@ def test_app_construction_defers_features(tmp_path: Path) -> None:
         "xknxeditor.dali.gira_test",
         "xknxeditor.dali.siemens",
         "xknxeditor.dali.siemens_dali2",
-        "editor_gui.gira_dali",
-        "editor_gui.programming_dali",
-        "editor_gui.programming_siemens_dali2",
+        "xknxeditor.app.gira_dali",
+        "xknxeditor.app.programming_dali",
+        "xknxeditor.app.programming_siemens_dali2",
         "editor_gui.plugins.project.ui.dali_commissioning",
         "editor_gui.plugins.project.ui.gira_dali",
         "editor_gui.plugins.project.ui.plugin_params_panel",
@@ -111,7 +111,7 @@ from unittest.mock import patch
 before = set(sys.modules)
 from editor_gui.main import KnxGuiApp
 
-with patch("editor_gui.runtime.load_master", side_effect=OSError):
+with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
     app = KnxGuiApp(Path("catalog.xknxcatalog"))
 assert app._home_assistant_plugin.service is app._runtime.home_assistant
 assert app._monitor_plugin.service is app._runtime.monitor
@@ -158,7 +158,11 @@ print(json.dumps([loaded, packages]))
         check=True,
     )
     loaded, packages = json.loads(result.stdout.strip().splitlines()[-1])
-    third_party = set(packages) - sys.stdlib_module_names - {"editor_gui", "xknxeditor"}
+    third_party = (
+        set(packages)
+        - sys.stdlib_module_names
+        - {"editor_gui", "editor_mcp", "xknxeditor"}
+    )
     unexpected = third_party - _STARTUP - _PLATFORM_STARTUP.get(sys.platform, set())
     assert not unexpected, (
         f"Unexpected startup imports on {sys.platform}: {sorted(unexpected)}. "
@@ -166,3 +170,14 @@ print(json.dumps([loaded, packages]))
         "Otherwise load them on first use."
     )
     assert not loaded, f"Load these modules on first use: {loaded}"
+
+
+def test_the_editor_does_not_import_fastmcp_to_start() -> None:
+    code = (
+        "import sys, editor_gui.main; "
+        "print(sorted(m for m in ('fastmcp', 'mcp', 'uvicorn') if m in sys.modules))"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    )
+    assert result.stdout.strip() == "[]"

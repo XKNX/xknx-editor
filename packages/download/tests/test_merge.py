@@ -7,6 +7,12 @@ from typing import Any, cast
 
 from xknx.telegram.address import IndividualAddress
 
+from packages.download.tests.merge_support import (
+    _MASK,
+    _application,
+    _fragment,
+    _master_with_default,
+)
 from xknxeditor.download.merge import (
     mask_authorize_levels,
     mask_has_property_services,
@@ -25,43 +31,6 @@ from xknxeditor.namespaces.intermediate.load_procedures_t_load_procedure import 
 from xknxeditor.namespaces.intermediate.master_data_t import MasterData
 from xknxeditor.namespaces.intermediate.procedure_type_t import ProcedureType
 from xknxeditor.namespaces.intermediate.resource_access_t import ResourceAccess
-
-_MASK = "MV-0705"
-
-
-def _application(style: LoadProcedureStyle, *fragments: object) -> object:
-    return SimpleNamespace(
-        load_procedure_style=style,
-        load_procedures=LoadProcedures(load_procedure=list(fragments)),  # type: ignore[arg-type]
-        program=SimpleNamespace(mask_version=_MASK),
-    )
-
-
-def _master_with_default(*controls: object) -> MasterData:
-    default = SimpleNamespace(
-        procedure_type=ProcedureType.LOAD,
-        procedure_sub_type=LdCtrlProcType.ALL,
-        access=[ResourceAccess.REMOTE],
-        choice=list(controls),
-    )
-    mask = SimpleNamespace(
-        id=_MASK,
-        hawk_configuration_data=[
-            SimpleNamespace(
-                interface_objects=None,
-                legacy_version=None,
-                procedures=SimpleNamespace(procedure=[default]),
-            )
-        ],
-    )
-    return cast(
-        "MasterData",
-        SimpleNamespace(mask_versions=SimpleNamespace(mask_version=[mask])),
-    )
-
-
-def _fragment(merge_id: int, *controls: object) -> LoadProceduresLoadProcedure:
-    return LoadProceduresLoadProcedure(merge_id=merge_id, choice=list(controls))  # type: ignore[arg-type]
 
 
 def test_product_procedure_uses_application_controls() -> None:
@@ -399,7 +368,7 @@ def test_system_b_selection_uses_scope_and_second_application() -> None:
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.namespaces.intermediate.ld_ctrl_load_t import LdCtrlLoad
 
-    from .test_group_communication import mask_fixture
+    from .group_communication_support import mask_fixture
 
     app, master = mask_fixture()
     # Put "all" first to ensure selection does not depend on template order.
@@ -427,7 +396,7 @@ def test_procedure_selection_enforces_access() -> None:
     from xknxeditor.download.errors import UnsupportedProcedureError
     from xknxeditor.download.scope import DownloadScope
 
-    from .test_group_communication import mask_fixture
+    from .group_communication_support import mask_fixture
 
     app, master = mask_fixture()
     with pytest.raises(UnsupportedProcedureError, match="access=local1"):
@@ -443,7 +412,7 @@ def test_procedure_selection_enforces_access() -> None:
 def test_partial_selection_prefers_combined_over_full_fallback() -> None:
     from xknxeditor.download.scope import DownloadScope
 
-    from .test_group_communication import mask_fixture
+    from .group_communication_support import mask_fixture
 
     app, master = mask_fixture()
     procedures = (
@@ -464,7 +433,7 @@ def test_legacy_configuration_is_not_mixed_with_current_metadata() -> None:
 
     from xknxeditor.download.scope import mask_object_types
 
-    from .test_group_communication import MAPPING, mask_fixture
+    from .group_communication_support import MAPPING, mask_fixture
 
     app, master = mask_fixture()
     configurations = master.mask_versions.mask_version[0].hawk_configuration_data

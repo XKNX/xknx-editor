@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
+from xknxeditor.app.plugins.project.messages import S as M
 
 from .gira_dali_window import GiraWindow
 from .gira_dali_window import gira_window as gira_window

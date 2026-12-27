@@ -1,0 +1,47 @@
+[project]
+name = "xknx-editor-mcp"
+dynamic = ["version"]
+license = "GPL-2.0-only"
+requires-python = ">=3.13"
+dependencies = [
+    "anyio",
+    "fastmcp>=4.2.6",
+    "httpx>=0.28.1",
+    "mcp",
+    "pydantic",
+    "pypdf>=7.4.2",
+    "uvicorn>=0.54.0",
+    "xknx-editor-app",
+    "xknx>=4.1.1,<5",
+    "xknxeditor-catalog",
+    "xknxeditor-dali",
+    "xknxeditor-datasecure",
+    "xknxeditor-download",
+    "xknxeditor-namespaces",
+    "xknxeditor-prod",
+    "xknxeditor-proj",
+    "xknxeditor-recover",
+    "xknxeditor-vendor",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "../../packages/editor-app/src/xknxeditor/app/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/editor_mcp"]
+
+[tool.uv.sources]
+xknx-editor-app = { workspace = true }
+xknxeditor-catalog = { workspace = true }
+xknxeditor-dali = { workspace = true }
+xknxeditor-datasecure = { workspace = true }
+xknxeditor-download = { workspace = true }
+xknxeditor-namespaces = { workspace = true }
+xknxeditor-prod = { workspace = true }
+xknxeditor-proj = { workspace = true }
+xknxeditor-recover = { workspace = true }
+xknxeditor-vendor = { workspace = true }

@@ -13,7 +13,6 @@ from typing import ClassVar
 
 import editor_gui.plugins.project.ui.plugin_params_panel as ppp
 import pytest
-from editor_gui.plugin_params import PluginParameter, PluginSectionView
 from editor_gui.plugins.project.ui.plugin_params_panel import (
     PluginParamsPanel,
     _default_label,
@@ -22,6 +21,8 @@ from editor_gui.plugins.project.ui.plugin_params_panel import (
     _SectionRow,
 )
 from imgui_bundle import imgui
+
+from xknxeditor.app.plugin_params import PluginParameter, PluginSectionView
 
 
 def _row(**kw: object) -> _SectionRow:

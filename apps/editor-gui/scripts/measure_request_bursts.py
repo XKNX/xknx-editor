@@ -12,12 +12,13 @@ from statistics import median, quantiles
 from tempfile import TemporaryDirectory
 from time import perf_counter, sleep
 
-from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.mcp.tools.project import _space_dict  # pyright: ignore[reportPrivateUsage]
-from editor_gui.plugins.project.service import ProjectService
+from editor_mcp.tools.project import _space_dict  # pyright: ignore[reportPrivateUsage]
+
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
 
 def measure(

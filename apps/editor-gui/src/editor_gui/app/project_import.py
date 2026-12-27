@@ -5,11 +5,9 @@ from pathlib import Path
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
-from editor_gui import file_dialogs, running_tasks
+from editor_gui import file_dialogs
 from editor_gui.app._declared import Declared
 from editor_gui.app.background import device_progress
-from editor_gui.import_note_texts import note_text, notes_intro, notes_title
-from editor_gui.runtime.projects import ProjectFiles
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
@@ -18,6 +16,9 @@ from editor_gui.widgets.dialog import (
     end_dialog,
     focus_when_appearing,
 )
+from xknxeditor.app import running_tasks
+from xknxeditor.app.import_note_texts import note_text, notes_intro, notes_title
+from xknxeditor.app.runtime.projects import ProjectFiles
 from xknxeditor.prod.errors import ImportCancelled
 from xknxeditor.proj import ProjectPasswordRequired, ProjectStorageError
 

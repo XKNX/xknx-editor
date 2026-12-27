@@ -17,7 +17,7 @@ from xknxeditor.download.project_data import (
 from xknxeditor.download.tables import Association, build_association_table
 from xknxeditor.download.tables_systemb import build_association_table_b
 
-from .test_module_objects_systemb import _APP, _INSTANCE_OBJECT, _application
+from .module_objects_systemb_support import _APP, _INSTANCE_OBJECT, _application
 
 
 def _link(ref: str, address: int, sending: bool) -> GroupObjectLink:

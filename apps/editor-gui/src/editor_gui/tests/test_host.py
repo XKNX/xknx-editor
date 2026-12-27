@@ -8,17 +8,17 @@ from typing import Any, cast
 from unittest.mock import MagicMock
 
 import pytest
+from editor_mcp.plugin import DISCOVERY_TOKENS
+from editor_mcp.settings import McpSettings
 
 from editor_gui import host, main
 from editor_gui.host import HostOptions, host_options
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.mcp.plugin import DISCOVERY_TOKENS
-from editor_gui.plugins.mcp.settings import McpSettings
-from editor_gui.ports import PortInUseError
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.markdown import COMPACT, Layout
 from editor_gui.widgets.text_selection import TextSelection
+from xknxeditor.app.ports import PortInUseError
 
 
 @pytest.fixture(autouse=True)
@@ -138,7 +138,7 @@ def test_mcp_start_failure_is_shown_and_not_saved(occupied: bool) -> None:
 def test_managed_mcp_settings_are_not_stored(monkeypatch: pytest.MonkeyPatch) -> None:
     saved: list[tuple[str, dict[str, Any]]] = []
     monkeypatch.setattr(
-        "editor_gui.plugins.mcp.settings.save_changed_settings",
+        "editor_mcp.settings.save_changed_settings",
         lambda name, value, _defaults: saved.append((name, value)),
     )
     config = McpSettings()
@@ -267,7 +267,7 @@ def test_tool_discovery_is_stored_on_its_own(
 ) -> None:
     saved: list[tuple[str, dict[str, Any]]] = []
     monkeypatch.setattr(
-        "editor_gui.plugins.mcp.settings.save_settings",
+        "editor_mcp.settings.save_settings",
         lambda name, value: saved.append((name, value)),
     )
     if managed:

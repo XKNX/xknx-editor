@@ -14,7 +14,16 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.project.extended_copy import (
+from editor_gui.plugins.project.tests.extended_copy_support import (
+    _ga,
+    _objects,
+    _plugin,
+    _project,
+    _row,
+    _set,
+    _source,
+)
+from xknxeditor.app.plugins.project.extended_copy import (
     AddressOption,
     CopyOptionsError,
     ExtendedCopyOptions,
@@ -30,16 +39,7 @@ from editor_gui.plugins.project.extended_copy import (
     plan_extended_copy,
     plan_summary,
 )
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_extended_copy import (
-    _ga,
-    _objects,
-    _plugin,
-    _project,
-    _row,
-    _set,
-    _source,
-)
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.medium import MEDIUM_PL
 from xknxeditor.proj.models import Area, Device, Installation, Line, Space

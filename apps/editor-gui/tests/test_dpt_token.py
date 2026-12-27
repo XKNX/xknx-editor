@@ -1,4 +1,4 @@
-from editor_gui.dpt import DPT_UNKNOWN, lookup_or_make_dpt
+from xknxeditor.app.dpt import DPT_UNKNOWN, lookup_or_make_dpt
 
 
 def test_main_only_code_yields_main_token() -> None:
