@@ -454,6 +454,12 @@ msgstr "Получение сертификата из MyKNX…"
 msgid "Cancelling…"
 msgstr "Отмена…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Эти тексты содержат невидимые управляющие символы, которые не могут храниться в файле. В файле они пропущены или заменены пробелом:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Эти значения параметров содержат невидимые управляющие символы, которые не могут храниться в файле. Введите значения заново и повторите экспорт:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Экспорт отменён, файл не записан"
 

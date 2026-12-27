@@ -1181,6 +1181,12 @@ msgstr "Pridobivanje potrdila iz MyKNX…"
 msgid "Cancelling…"
 msgstr "Preklicevanje…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Ta besedila vsebujejo nevidne krmilne znake, ki jih datoteka ne more vsebovati. V datoteki so bili izpuščeni ali nadomeščeni s presledkom:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Te vrednosti parametrov vsebujejo nevidne krmilne znake, ki jih datoteka ne more vsebovati. Znova vnesite vrednosti in nato ponovite izvoz:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Izvoz je preklican, nobena datoteka ni bila zapisana"
 

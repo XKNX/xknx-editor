@@ -1255,6 +1255,12 @@ msgstr "Zertifikat wird von MyKNX geholt…"
 msgid "Cancelling…"
 msgstr "Wird abgebrochen…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Diese Texte enthalten unsichtbare Steuerzeichen, die in der Datei nicht stehen können. Sie wurden in der Datei weggelassen oder durch ein Leerzeichen ersetzt:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Diese Parameterwerte enthalten unsichtbare Steuerzeichen, die in der Datei nicht stehen können. Geben Sie die Werte neu ein und wiederholen Sie dann den Export:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Export abgebrochen, es wurde keine Datei geschrieben"
 

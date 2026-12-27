@@ -1173,6 +1173,12 @@ msgstr "A tanúsítvány lekérése a MyKNX-től…"
 msgid "Cancelling…"
 msgstr "Megszakítás…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Ezek a szövegek láthatatlan vezérlőkaraktereket tartalmaznak, amelyek a fájlban nem szerepelhetnek. A fájlból kimaradtak, vagy szóköz került a helyükre:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Ezek a paraméterértékek láthatatlan vezérlőkaraktereket tartalmaznak, amelyek a fájlban nem szerepelhetnek. Adja meg újra az értékeket, majd ismételje meg az exportálást:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Az exportálás megszakítva, nem készült fájl"
 

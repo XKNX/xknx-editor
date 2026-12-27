@@ -454,6 +454,12 @@ msgstr "Отримання сертифіката з MyKNX…"
 msgid "Cancelling…"
 msgstr "Скасування…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Ці тексти містять невидимі керівні символи, які не можуть зберігатися у файлі. У файлі їх пропущено або замінено пробілом:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Ці значення параметрів містять невидимі керівні символи, які не можуть зберігатися у файлі. Введіть значення ще раз, а потім повторіть експорт:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Експорт скасовано, файл не записано"
 

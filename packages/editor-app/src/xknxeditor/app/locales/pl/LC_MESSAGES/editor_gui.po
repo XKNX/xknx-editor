@@ -454,6 +454,12 @@ msgstr "Pobieranie certyfikatu z MyKNX…"
 msgid "Cancelling…"
 msgstr "Anulowanie…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Te teksty zawierają niewidoczne znaki sterujące, których plik nie może zawierać. W pliku zostały pominięte lub zastąpione spacją:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Te wartości parametrów zawierają niewidoczne znaki sterujące, których plik nie może zawierać. Wprowadź wartości ponownie, a następnie powtórz eksport:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Eksport anulowany, nie zapisano żadnego pliku"
 

@@ -450,6 +450,12 @@ msgstr "Sertifika MyKNX'ten alınıyor…"
 msgid "Cancelling…"
 msgstr "İptal ediliyor…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Bu metinler, dosyanın içeremeyeceği görünmez denetim karakterleri içeriyor. Dosyada bunlar çıkarıldı veya yerlerine boşluk kondu:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Bu parametre değerleri, dosyanın içeremeyeceği görünmez denetim karakterleri içeriyor. Değerleri yeniden girin, ardından dışa aktarmayı tekrarlayın:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Dışa aktarma iptal edildi, dosya yazılmadı"
 

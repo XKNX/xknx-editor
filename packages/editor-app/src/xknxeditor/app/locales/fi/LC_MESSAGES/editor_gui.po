@@ -450,6 +450,12 @@ msgstr "Haetaan sertifikaattia MyKNX:stä…"
 msgid "Cancelling…"
 msgstr "Peruutetaan…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Nämä tekstit sisältävät näkymättömiä ohjausmerkkejä, joita tiedostossa ei voi olla. Ne jätettiin pois tiedostosta tai korvattiin välilyönnillä:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Nämä parametriarvot sisältävät näkymättömiä ohjausmerkkejä, joita tiedostossa ei voi olla. Syötä arvot uudelleen ja toista sitten vienti:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Vienti peruutettu, tiedostoa ei kirjoitettu"
 
