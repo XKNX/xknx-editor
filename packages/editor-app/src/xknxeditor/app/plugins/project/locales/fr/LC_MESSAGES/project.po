@@ -2084,6 +2084,9 @@ msgstr "La nouvelle installation scanne de nouveau le bus DALI et RÉATTRIBUE l'
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "La post-installation recherche de nouveaux ballasts sur le bus et met à jour leur adressage.\nCela modifie le participant. Continuer ?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Vérifiez d'abord que tous les luminaires sont alimentés : un luminaire sans alimentation peut perdre son affectation."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Écrire l'affectation des groupes sur le bus DALI. Cela applique les groupes à la\npasserelle et à ses ballasts. Continuer ?"
 

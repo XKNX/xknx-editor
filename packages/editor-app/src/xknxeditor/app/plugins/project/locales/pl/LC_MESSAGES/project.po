@@ -2084,6 +2084,9 @@ msgstr "Nowa instalacja ponownie skanuje magistralę DALI i NADAJE OD NOWA adres
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Doinstalowanie wyszukuje na magistrali nowe stateczniki i aktualizuje ich adresowanie.\nZmienia to urządzenie. Kontynuować?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Najpierw upewnij się, że wszystkie lampy mają zasilanie: lampa bez zasilania może utracić swoje przypisanie."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Zapisanie przypisania grup na magistrali DALI. Przenosi to grupy do\nbramki i jej stateczników. Kontynuować?"
 

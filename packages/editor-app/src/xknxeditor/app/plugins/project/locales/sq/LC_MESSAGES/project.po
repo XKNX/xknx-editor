@@ -2079,6 +2079,9 @@ msgstr "Instalimi i ri e skanon sërish busin DALI dhe RICAKTON adresën e shkur
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Instalimi shtesë kërkon në bus ballaste të reja dhe përditëson adresimin e tyre.\nKjo e ndryshon pajisjen. Të vazhdohet?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Sigurohuni së pari që të gjitha llambat të kenë energji: një llambë pa energji mund ta humbasë caktimin e saj."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Shkruaj caktimin e grupeve në busin DALI. Kjo i zbaton grupet në\ngateway dhe në ballastet e tij. Të vazhdohet?"
 

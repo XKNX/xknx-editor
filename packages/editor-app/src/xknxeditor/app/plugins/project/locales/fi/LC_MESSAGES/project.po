@@ -2079,6 +2079,9 @@ msgstr "Uusi asennus scannaa DALI-väylän uudelleen ja ANTAA UUDEN lyhyen\nosoi
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Jälkiasennus etsii väylältä uusia liitäntälaitteita ja päivittää niiden osoitteet.\nTämä muuttaa laitetta. Jatketaanko?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Varmista ensin, että kaikissa valaisimissa on virta: valaisin ilman virtaa voi menettää määrityksensä."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Kirjoita ryhmäjako DALI-väylään. Tämä siirtää ryhmät\nyhdyskäytävään ja sen liitäntälaitteisiin. Jatketaanko?"
 

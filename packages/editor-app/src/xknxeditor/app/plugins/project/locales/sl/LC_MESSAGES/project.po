@@ -2026,6 +2026,9 @@ msgstr "Nova namestitev znova preišče vodilo DALI in ZNOVA DODELI kratki\nnasl
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Naknadna namestitev na vodilu poišče nove predstikalne naprave in posodobi njihovo naslavljanje.\nTo spremeni napravo. Želite nadaljevati?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Najprej se prepričajte, da imajo vse svetilke napajanje: svetilka brez napajanja lahko izgubi svojo dodelitev."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Zapišite dodelitev skupin na vodilo DALI. S tem se skupine prenesejo v\nprehod in njegove predstikalne naprave. Želite nadaljevati?"
 

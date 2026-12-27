@@ -2072,6 +2072,9 @@ msgstr "新しいインストールではDALIバスを再スキャンし、全�
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "追加インストールではバス上の新しい安定器を検索し、アドレス指定を更新します。\nデバイスが変更されます。続けますか？"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "最初に、すべての照明に電源が入っていることを確認してください。電源の入っていない照明は割り当てを失うことがあります。"
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "グループ割り当てをDALIバスに書き込みます。グループがゲートウェイと\nその安定器に適用されます。続けますか？"
 

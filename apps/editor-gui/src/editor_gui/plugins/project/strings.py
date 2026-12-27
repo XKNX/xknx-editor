@@ -5485,6 +5485,12 @@ class ProjectStrings:
         )
 
     @property
+    def DALI_CONFIRM_POST_POWER(self) -> str:
+        return _(
+            "First make sure that all lamps have power: a lamp without power can lose its assignment."
+        )
+
+    @property
     def DALI_CONFIRM_GROUPS(self) -> str:
         return _(
             "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
