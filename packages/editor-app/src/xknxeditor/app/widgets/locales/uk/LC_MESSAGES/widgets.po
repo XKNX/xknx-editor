@@ -310,6 +310,9 @@ msgstr[0] "Текст може займати не більше ніж {count} �
 msgstr[1] "Текст може займати не більше ніж {count} байти."
 msgstr[2] "Текст може займати не більше ніж {count} байтів."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Нічого не вставлено, оскільки проєкт використовує інше завдання. Спробуйте ще раз за мить."
+
 msgid "{count} copied group address was deleted and is not linked:"
 msgid_plural "{count} copied group addresses were deleted and are not linked:"
 msgstr[0] "{count} скопійовану групову адресу видалено, її не пов'язано:"

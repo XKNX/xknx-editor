@@ -316,6 +316,9 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "A szöveg legfeljebb {count} bájt lehet."
 msgstr[1] "A szöveg legfeljebb {count} bájt lehet."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Semmi sem lett beillesztve, mert a projektet egy másik feladat használja. Próbálja újra egy pillanat múlva."
+
 msgid "{count} copied group address was deleted and is not linked:"
 msgid_plural "{count} copied group addresses were deleted and are not linked:"
 msgstr[0] "{count} másolt csoportcímet töröltek, ezért nem lesz összekapcsolva:"

@@ -307,6 +307,9 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Metin en fazla {count} bayt olabilir."
 msgstr[1] "Metin en fazla {count} bayt olabilir."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Proje başka bir görev tarafından kullanıldığı için hiçbir şey yapıştırılmadı. Biraz sonra yeniden deneyin."
+
 msgid "{count} copied group address was deleted and is not linked:"
 msgid_plural "{count} copied group addresses were deleted and are not linked:"
 msgstr[0] "Kopyalanan {count} grup adresi silinmiş ve bağlanmıyor:"

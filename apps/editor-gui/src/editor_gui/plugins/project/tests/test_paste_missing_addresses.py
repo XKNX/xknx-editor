@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.tests.bulk_undo_support import _hold_io_lock
 from editor_gui.plugins.project.tests.device_config_copy_paste_support import (
     _add,
     _project,
@@ -95,6 +96,8 @@ class _Editor:
     def copy(self) -> None:
         """Copy the first two objects of the first device and its configuration."""
         objects = self.device(0).get_visible_com_objects()
+        # The device shown, which is not read anew for the paste.
+        self.shown = self.device(1)
         self.table._selected = {co.id for co in objects[:2]}
         self.table._copy_checked(
             self.device(0), objects, self.plugin._links_for_com_object
@@ -104,8 +107,7 @@ class _Editor:
         )
 
     def paste_links(self) -> None:
-        device = self.device(1)
-        self.table._paste_to_checked(device, device.get_visible_com_objects())
+        self.table._paste_to_checked(self.shown, self.shown.get_visible_com_objects())
 
     def paste_config(self) -> None:
         self.plugin._paste_config_into([self.nodes[1]], True, True, True)
@@ -262,6 +264,44 @@ def test_a_paste_without_room_tells_only_that(
     assert len(editor.told) == 2 and "5/0/1 Garage door" in editor.told[1]
 
 
+@pytest.mark.parametrize("deleted", [False, True])
+def test_a_project_in_use_is_told_instead_of_deleted_addresses(
+    editor: _Editor, paste: Paste, deleted: bool
+) -> None:
+    """While another thread has the project, nothing says which addresses are left."""
+    editor.link(1, 0, editor.own, sending=True)
+    editor.copy()
+    if deleted:
+        editor.project.remove_group_address(editor.garage)
+    steps = len(editor.project.history())
+    with _hold_io_lock(editor.project):
+        paste(editor)
+    assert editor.told == [S.PASTE_PROJECT_IN_USE]
+    assert editor.links(1, 0) == [("2/0/1", True)]
+    assert editor.links(1, 1) == []
+    assert len(editor.project.history()) == steps
+    # The clipboard is still there for the next try.
+    paste(editor)
+    assert editor.links(1, 0) == (
+        [("1/1/1", True)] if deleted else [("1/1/1", False), ("5/0/1", True)]
+    )
+    assert len(editor.told) == (2 if deleted else 1)
+
+
+def test_one_object_is_not_linked_while_the_project_is_in_use(editor: _Editor) -> None:
+    target = editor.object(1, 0).db_id
+    assert target is not None
+    links = [(editor.garage, True)]
+    missing: list[MissingLinks] = []
+    with _hold_io_lock(editor.project):
+        editor.plugin._paste_com_object_links(target, links, replace=True)
+        assert not editor.project.paste_com_object_links(
+            target, links, {}, missing=missing
+        )
+    assert editor.told == [S.PASTE_PROJECT_IN_USE]
+    assert not missing and editor.links(1, 0) == []
+
+
 def test_a_long_list_is_cut(editor: _Editor) -> None:
     missing = [
         MissingLinks("1.1.1 #1 A", tuple(f"1/0/{n} L" for n in range(1, 14))),
@@ -273,3 +313,18 @@ def test_a_long_list_is_cut(editor: _Editor) -> None:
     assert lines[0] == S.PASTE_ADDRESSES_GONE(13).format(count=13)
     assert lines[1:11] == [f"1/0/{n} L" for n in range(1, 11)]
     assert lines[11] == "+ 3 more" and len(lines) == 12
+
+
+def test_a_paste_while_the_project_is_in_use_counts_nothing_as_pasted(
+    editor: _Editor,
+) -> None:
+    """Two objects copied, one target: the numbers are told once it was pasted."""
+    editor.copy()
+    editor.table._selected = {editor.shown.get_visible_com_objects()[0].id}
+    with _hold_io_lock(editor.project):
+        editor.paste_links()
+    assert editor.told == [S.PASTE_PROJECT_IN_USE]
+    editor.paste_links()
+    assert editor.told[1:] == [
+        S.PASTE_NUMBERS_DIFFER.format(copied=2, targets=1, pasted=1)
+    ]

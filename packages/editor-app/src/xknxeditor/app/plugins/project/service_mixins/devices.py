@@ -1013,7 +1013,22 @@ class DevicesMixin(Declared):
         it goes on sending on its own then. Those of group addresses deleted since are left out;
         when none is left, the object keeps the links it has. ``missing`` gets what was left
         out, named by ``addresses`` (the texts by their ids when copied). Returns whether the
-        object has the links that are left; one that is refused is told as usual."""
+        object has the links that are left; one that is refused is told as usual. While another
+        thread has the project, nothing is linked and nothing counts as deleted."""
+        with self.reading() as held:
+            return held and self._paste_com_object_links(
+                com_object_id, links, addresses, replace=replace, missing=missing
+            )
+
+    def _paste_com_object_links(
+        self,
+        com_object_id: int,
+        links: list[tuple[int, bool]],
+        addresses: Mapping[int, str],
+        *,
+        replace: bool,
+        missing: list[MissingLinks] | None,
+    ) -> bool:
         left = [link for link in links if self.has_group_address(link[0])]
         kept = bool(links) and not left
         before = [] if replace else self.get_links_for_com_object(com_object_id)

@@ -109,6 +109,13 @@ class WidgetStrings(BaseStrings, WidgetMessages):
             "{copied}, targets: {targets}, pasted: {pasted}."
         )
 
+    @property
+    def PASTE_PROJECT_IN_USE(self) -> str:
+        return _(
+            "Nothing was pasted, as the project is in use by another task. Try again in a "
+            "moment."
+        )
+
     # What pasting links tells, each followed by a list.
     def PASTE_SIZES_DIFFER(self, count: int) -> str:
         return _.plural(

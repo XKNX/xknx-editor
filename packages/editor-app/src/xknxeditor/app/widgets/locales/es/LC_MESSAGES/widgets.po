@@ -310,6 +310,9 @@ msgstr[0] "El texto puede ocupar como máximo {count} byte."
 msgstr[1] "El texto puede ocupar como máximo {count} de bytes."
 msgstr[2] "El texto puede ocupar como máximo {count} bytes."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "No se ha pegado nada porque otra tarea está usando el proyecto. Inténtelo de nuevo en un momento."
+
 msgid "{count} copied group address was deleted and is not linked:"
 msgid_plural "{count} copied group addresses were deleted and are not linked:"
 msgstr[0] "{count} dirección de grupo copiada se eliminó y no se vincula:"

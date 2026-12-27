@@ -310,6 +310,9 @@ msgstr[0] "Le texte ne peut pas dépasser {count} octet."
 msgstr[1] "Le texte ne peut pas dépasser {count} d'octets."
 msgstr[2] "Le texte ne peut pas dépasser {count} octets."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Rien n'a été collé, car le projet est utilisé par une autre tâche. Réessayez dans un instant."
+
 msgid "{count} copied group address was deleted and is not linked:"
 msgid_plural "{count} copied group addresses were deleted and are not linked:"
 msgstr[0] "{count} adresse de groupe copiée a été supprimée et n'est pas liée :"
