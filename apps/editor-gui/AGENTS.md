@@ -34,6 +34,8 @@ Plugins that need to interact (e.g. the Monitor listening to the CEMI frames of 
 
 Give each integration a package under `packages/` like `packages/home-assistant` with the service, locales and MCP tools. Only the GUI depends on it. Use the same name for its Python module and GUI plugin under `editor_gui/plugins/`. Include the package in `test_import_layers.py`, `test_translations.py` and `test_text_properties.py` and match its `messages.py` to the plugin’s `strings.py`. List its service, window and MCP registration function together in `INTEGRATIONS` in `editor_gui/app/integrations.py`. Import the tools inside that function so they load only when the server starts.
 
+An integration can supply a `program_socket` factory on `GuiIntegration` that takes the wake callback and returns a `ProgramSocket` with its path, enabled check and handler. The web server owns the route and all access checks and passes only an accepted websocket to the handler.
+
 ## Conventions
 
 - Add new `KnxGuiApp` members to the matching module in `editor_gui/app/`. Declare the attributes and methods they use from other app modules in `Declared` under `TYPE_CHECKING`.

@@ -8,6 +8,7 @@ done by :class:`~xknxeditor.home_assistant.service.HomeAssistantService`.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from functools import partial
 from typing import TYPE_CHECKING, Any, cast
 
@@ -17,6 +18,7 @@ from editor_gui.integration_plugin import IntegrationPlugin
 from editor_gui.plugins.home_assistant.strings import S
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
+from editor_gui.web.program_socket import ProgramSocket
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
@@ -47,6 +49,8 @@ from xknxeditor.home_assistant.service import (
 from xknxeditor.proj.core.addressing import format_ga
 
 if TYPE_CHECKING:
+    from starlette.websockets import WebSocket
+
     from xknxeditor.app.plugins.connection.session import ConnectionSession
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
@@ -59,11 +63,39 @@ if TYPE_CHECKING:
 SETTINGS_PAGE = "home_assistant"
 
 
+@dataclass(frozen=True)
+class HostSocket(ProgramSocket):
+    link: HostLink
+
+
+def host_socket(wake: Callable[[], None]) -> HostSocket:
+    from editor_gui import host
+    from xknxeditor.app import __version__
+    from xknxeditor.home_assistant.host_link import PROTOCOL, HostLink
+    from xknxeditor.proj.core.xknxproject_formats import SUPPORTED_VERSIONS
+
+    link = HostLink(wake)
+
+    async def serve(socket: WebSocket) -> None:
+        await link.serve(
+            socket,
+            {
+                "type": "hello",
+                "protocol": PROTOCOL,
+                "editor": __version__,
+                "xknxproject_versions": list(SUPPORTED_VERSIONS),
+            },
+        )
+
+    return HostSocket("/host", host.home_assistant, serve, link)
+
+
 def active_host_link() -> HostLink | None:
     from editor_gui import web
 
     hub = web.active_hub
-    return hub.host_link if hub is not None else None
+    program = hub.program_sockets.get("/host") if hub is not None else None
+    return program.link if isinstance(program, HostSocket) else None
 
 
 def _question_title() -> str:

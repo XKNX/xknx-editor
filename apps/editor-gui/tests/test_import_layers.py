@@ -14,6 +14,7 @@ _APP = _ROOT / "packages/editor-app/src/xknxeditor/app"
 _MCP = _ROOT / "apps/editor-mcp/src/editor_mcp"
 _HA = _ROOT / "packages/home-assistant/src/xknxeditor/home_assistant"
 _GUI = _ROOT / "apps/editor-gui/src/editor_gui"
+_WEB = _GUI / "web"
 
 
 def _sources(root: Path) -> list[Path]:
@@ -59,16 +60,26 @@ def _blocked(name: str, prefixes: tuple[str, ...]) -> bool:
         ),
         (_MCP, ("editor_gui", "imgui_bundle", "xknxeditor.home_assistant")),
         (_HA, ("editor_gui", "imgui_bundle")),
+        (
+            _WEB,
+            (
+                "xknxeditor.home_assistant",
+                "editor_gui.plugins.home_assistant",
+                "editor_gui.app.integrations",
+            ),
+        ),
     ],
 )
 def test_editor_imports(root: Path, blocked: tuple[str, ...]) -> None:
     """Check the same boundaries in tests, type annotations and runtime imports."""
     modules: list[str] = []
     src = root.parent if root == _MCP else root.parents[1]
-    for path in sorted(src.parent.rglob("*.py")):
+    for path in sorted((root if root == _WEB else src.parent).rglob("*.py")):
         for line, name in _imports(ast.parse(path.read_bytes())):
             assert not _blocked(name, blocked), f"{path}:{line}: {name}"
-    for path in _sources(root):
+    # The web package also contains platform-specific tray and console modules.
+    sources = [_WEB / "server.py"] if root == _WEB else _sources(root)
+    for path in sources:
         modules.append(
             ".".join(path.relative_to(src).with_suffix("").parts).removesuffix(
                 ".__init__"
