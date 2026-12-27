@@ -292,17 +292,22 @@ def apply_edit(
     ):
         raise ValueError("Select a supported time value")
     if names:
-        # After ``index``, where the DCA writes it; left out again when the name is emptied.
-        rest = {k: v for k, v in target.attrib.items() if k not in ("index", attr)}
-        index = target.get("index", "")
-        target.attrib.clear()
-        target.attrib.update(
-            {"index": index, **({attr: new_value} if new_value else {}), **rest}
-        )
+        set_gc16_name(target, new_value)
     else:
         target.set(attr, new_value)
     return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
         "utf-16-le"
+    )
+
+
+def set_gc16_name(item: ET.Element, name: str) -> None:
+    """Write the name of a gc16 group or scene after ``index``, where the DCA writes it, or
+    leave it out when it is empty."""
+    rest = {k: v for k, v in item.attrib.items() if k not in ("index", "description")}
+    index = item.get("index", "")
+    item.attrib.clear()
+    item.attrib.update(
+        {"index": index, **({"description": name} if name else {}), **rest}
     )
 
 

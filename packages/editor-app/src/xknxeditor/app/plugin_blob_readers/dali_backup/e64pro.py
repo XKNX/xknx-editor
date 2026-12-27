@@ -1,9 +1,15 @@
-"""Offline DCA operations on IPAS e64 Pro, Theben P64 V2 and MDT Pro64 project backups."""
+"""Offline DCA operations on DALI gateway project backups.
+
+The model was made for the backup of the IPAS e64 Pro, Theben P64 V2 and MDT Pro64
+(:data:`E64PRO`). The scenes of a ``gc16`` backup (:data:`GC16`: MDT SCN-DA641.04 and SCN-DA642.04
+and gateways built the same way) are edited with it too; what differs is in :class:`Format`.
+"""
 
 from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from functools import lru_cache
@@ -14,7 +20,9 @@ from xknxeditor.app.plugin_blob_readers.dali_backup import (
     COLOUR_FADE,
     EDITABLE_ENUMS,
     parse_device,
+    set_gc16_name,
 )
+from xknxeditor.dali.backup_store import BACKUP_STORE_BASE_NAME
 from xknxeditor.dali.profiles import profile_for
 
 if TYPE_CHECKING:
@@ -26,13 +34,53 @@ ROW_TAG = {"scenes": "SceneItem", "effects": "EffectStep", "templates": "TplCmd"
 BACKUP_NAME = "Dalie64-Backup-Store"
 
 
+@dataclass(frozen=True)
+class Format:
+    """What differs between the backups this model edits."""
+
+    type: str
+    # Name of the entry; that of a further channel ends in ``.<channel>``.
+    backup_name: str
+    group_type: str
+    ecg_type: str
+    # Whether everything can be edited, or only the scenes, with groups as new targets and with
+    # the flags in ``setting`` kept as they are.
+    complete: bool
+    # The color encodings its known files show. Another one is edited only where it is in use.
+    colours: frozenset[str]
+
+    def targets(self) -> dict[str, str]:
+        return {"groups": self.group_type, "ecgs": self.ecg_type}
+
+
+E64PRO = Format(
+    "e64pro",
+    BACKUP_NAME,
+    TARGETS["groups"],
+    TARGETS["ecgs"],
+    complete=True,
+    colours=frozenset(("1", "2", "4", "8", "16", "32")),
+)
+# No ``ctype``, so the color type of a target comes from the parameters, and a decimal comma. The
+# files show xyY and RGBW in scenes, color temperature and HSV in time control.
+GC16 = Format(
+    "gc16",
+    BACKUP_STORE_BASE_NAME,
+    "Dali.DcaApp.Group",
+    "Dali.DcaApp.ECG",
+    complete=False,
+    colours=frozenset(("1", "2", "8", "16")),
+)
+_SCENE_ACTIONS = frozenset(("description", "header", "add", "set", "colour", "remove"))
+
+
 @lru_cache(maxsize=4)
-def document(data: bytes) -> ET.Element:
+def document(data: bytes, fmt: Format = E64PRO) -> ET.Element:
     """Shared read-only snapshot. Writers copy before touching it."""
     from xknxeditor.app.plugins.project.messages import S
 
     root = parse_device(data)
-    if root is None or root.get("type") != "e64pro":
+    if root is None or root.get("type") != fmt.type:
         raise ValueError(S.E64_INVALID_CONFIGURATION)
     return root
 
@@ -221,7 +269,9 @@ DESCRIPTION_SECTIONS = (
 )
 
 
-def _description(root: ET.Element, section: str, index: str, value: str) -> None:
+def _description(
+    root: ET.Element, section: str, index: str, value: str, fmt: Format = E64PRO
+) -> None:
     from xknxeditor.app.plugins.project.messages import S
 
     if section not in (*DESCRIPTION_SECTIONS, "inputs"):
@@ -233,7 +283,10 @@ def _description(root: ET.Element, section: str, index: str, value: str) -> None
         return
     _xml_text(value)
     _validate_description(value)
-    found[0].set("description", value)
+    if fmt.complete:
+        found[0].set("description", value)
+    else:
+        set_gc16_name(found[0], value)
     if section in SLOTS:
         found[0].set("isDirty", "True")
 
@@ -500,21 +553,72 @@ SCALE_MODES = {
     "CallEffect": ("ScaleNoneEffectStop", "ScaleNoneEffectStart"),
 }
 LEGACY_KELVIN_SUFFIX = ";0;0;0"
+_FIRST_ECG = 16  # number of the first ECG as a target, after the groups
+_SEPARATOR = re.compile(r"[0-9]([.,])[0-9]")
 
 
-def colour_modes(root: ET.Element, item: ET.Element) -> tuple[str, ...]:
-    kind = next((k for k, v in TARGETS.items() if v == item.get("itemtype")), None)
+def colour_modes(
+    root: ET.Element,
+    item: ET.Element,
+    fmt: Format = E64PRO,
+    colour_types: Mapping[int, int] | None = None,
+) -> tuple[str, ...]:
+    """The color encodings the target of ``item`` can be given.
+
+    A gc16 backup does not hold the color type of its groups and ECGs. ``colour_types`` gives it
+    by target number (groups from 0, ECGs from 16), as the parameters set it. For a target that is
+    not in it, the encodings it already has in a scene are offered.
+    """
+    kind = next(
+        (k for k, v in fmt.targets().items() if v == item.get("itemtype")), None
+    )
     if kind is None:
         return ()
+    index = item.get("itemindex", "")
     target = next(
-        (
-            e
-            for e in root.findall(kind + "/*")
-            if e.get("index") == item.get("itemindex")
-        ),
-        None,
+        (e for e in root.findall(kind + "/*") if e.get("index") == index), None
     )
-    return _GROUP_COLOURS.get(target.get("ctype", ""), ()) if target is not None else ()
+    if target is None:
+        return ()
+    if fmt.complete:
+        return _GROUP_COLOURS.get(target.get("ctype", ""), ())
+    entries = root.findall("scenes/Scene/SceneItem")
+    number = int(index) + (_FIRST_ECG if kind == "ecgs" else 0)
+    if colour_types is not None and number in colour_types:
+        modes = _GROUP_COLOURS.get(str(colour_types[number]), ())
+        # Temperature and another color in one target need a flag that no gc16 file shows.
+        if len(modes) > 1:
+            return ()
+    else:
+        own = {
+            e.get("color-type", "")
+            for e in entries
+            if e.get("itemtype") == item.get("itemtype") and e.get("itemindex") == index
+        }
+        modes = tuple(mode for mode in COLOURS if mode in own)
+    known = fmt.colours | {e.get("color-type", "") for e in entries}
+    return tuple(mode for mode in modes if mode in known)
+
+
+def decimal_point(colour: str) -> str:
+    """A stored color with the decimal point this model checks and shows."""
+    return colour.replace(",", ".")
+
+
+def _separator(root: ET.Element, item: ET.Element) -> str:
+    """The decimal separator for a color of ``item`` in a gc16 backup: that of the value it has,
+    else the one used most in the backup, else the comma of the known files."""
+    own = _SEPARATOR.search(item.get("color", ""))
+    if own is not None:
+        return own[1]
+    values = [e.get("color", "") for e in root.findall("scenes/Scene/SceneItem")]
+    values += [
+        e.get("value", "")
+        for e in root.findall("templates/Tpl/Commands/TplCmd")
+        if e.get("func") in TEMPLATE_COLOURS
+    ]
+    used = [match[1] for v in values if (match := _SEPARATOR.search(v)) is not None]
+    return "." if used.count(".") > used.count(",") else ","
 
 
 def _colour_value(kind: str, value: str) -> None:
@@ -543,14 +647,29 @@ def _colour_value(kind: str, value: str) -> None:
         _number(values[3], 255)
 
 
-def _set_colour(root: ET.Element, item: ET.Element, mode: str, value: str) -> None:
+def _set_colour(
+    root: ET.Element,
+    item: ET.Element,
+    mode: str,
+    value: str,
+    fmt: Format,
+    colour_types: Mapping[int, int] | None,
+) -> None:
     from xknxeditor.app.plugins.project.messages import S
 
-    modes = colour_modes(root, item)
+    modes = colour_modes(root, item, fmt, colour_types)
     if mode not in modes:
         raise ValueError(S.E64_INVALID_COLOR)
     if mode not in VERIFIED_COLOUR_MODES:
         raise ValueError(S.E64_INVALID_COLOR)
+    if not fmt.complete:
+        if int(item.get("setting", "0")) & 4:
+            raise ValueError(S.E64_UNSUPPORTED_OPERATION)
+        value = decimal_point(value)
+        _colour_value(mode, value)
+        value = value.replace(".", _separator(root, item))
+        item.attrib.update({"color-type": mode, "color": value})
+        return
     _colour_value(mode, value)
     flags = int(item.get("setting", "0")) & ~4
     if len(modes) > 1 and mode != "2":
@@ -689,10 +808,24 @@ def fade_choices(cmd: ET.Element) -> list[str]:
     return ["VFadeIn" + str(s) for s in (*range(11), *range(20, 201, 10))]
 
 
-def apply(data: bytes, edit: Edit) -> bytes:
+def apply(
+    data: bytes,
+    edit: Edit,
+    fmt: Format = E64PRO,
+    colour_types: Mapping[int, int] | None = None,
+) -> bytes:
+    """``data`` after ``edit``, or ``data`` itself when that changes nothing. For
+    ``colour_types`` see :func:`colour_modes`."""
     from xknxeditor.app.plugins.project.messages import S
 
-    root = deepcopy(document(data))
+    before = document(data, fmt)
+    if not fmt.complete and (
+        edit.section != "scenes"
+        or edit.action not in _SCENE_ACTIONS
+        or (edit.action == "set" and edit.field not in ("value", "color"))
+    ):
+        raise ValueError(S.E64_UNSUPPORTED_OPERATION)
+    root = deepcopy(before)
     if edit.action in (
         "description",
         "assign",
@@ -701,7 +834,7 @@ def apply(data: bytes, edit: Edit) -> bytes:
         "clear_descriptions",
     ):
         if edit.action == "description":
-            _description(root, edit.section, edit.slot, edit.value)
+            _description(root, edit.section, edit.slot, edit.value, fmt)
         elif edit.action == "import_descriptions":
             from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro_descriptions import (
                 parse_descriptions,
@@ -726,7 +859,7 @@ def apply(data: bytes, edit: Edit) -> bytes:
             _import_slot(root, edit.section, edit.slot, edit.value)
         return (
             data
-            if ET.tostring(root) == ET.tostring(document(data))
+            if ET.tostring(root) == ET.tostring(before)
             else ET.tostring(root, encoding="unicode").encode("utf-16le")
         )
     slot = slot_element(root, edit.section, edit.slot)
@@ -809,11 +942,14 @@ def apply(data: bytes, edit: Edit) -> bytes:
             else:
                 parent.append(command)
         else:
-            if edit.target not in TARGETS or not any(
+            targets = fmt.targets()
+            if not fmt.complete:
+                del targets["ecgs"]  # no gc16 file shows a single ECG in a scene
+            if edit.target not in targets or not any(
                 e.get("index") == edit.index for e in root.findall(edit.target + "/*")
             ):
                 raise ValueError(S.E64_INVALID_SELECTION)
-            kind = TARGETS[edit.target]
+            kind = targets[edit.target]
             match = next(
                 (
                     e
@@ -836,22 +972,20 @@ def apply(data: bytes, edit: Edit) -> bytes:
                 attrs = {"itemtype": kind, "itemindex": edit.index}
                 if not members:
                     attrs.update(value="0", setting="0")
-                    colour_types = colour_modes(root, ET.Element("target", attrs))
+                    offered = colour_modes(
+                        root, ET.Element("target", attrs), fmt, colour_types
+                    )
                     colour_type = next(
-                        (
-                            mode
-                            for mode in colour_types
-                            if mode in VERIFIED_COLOUR_MODES
-                        ),
+                        (mode for mode in offered if mode in VERIFIED_COLOUR_MODES),
                         None,
                     )
                     if colour_type is not None:
-                        attrs.update(
-                            {
-                                "color-type": colour_type,
-                                "color": DEFAULT_COLOURS[colour_type],
-                            }
-                        )
+                        colour = DEFAULT_COLOURS[colour_type]
+                        if not fmt.complete:
+                            colour = colour.replace(
+                                ".", _separator(root, ET.Element("target"))
+                            )
+                        attrs.update({"color-type": colour_type, "color": colour})
                     if section == "effects":
                         attrs.update(fadetime="0", delay="0")
                 ET.SubElement(parent, "TplItem" if members else ROW_TAG[section], attrs)
@@ -861,11 +995,18 @@ def apply(data: bytes, edit: Edit) -> bytes:
         child = children[edit.row]
         if action == "set":
             if edit.field == "color" and section in ("scenes", "effects"):
-                _set_colour(root, child, child.get("color-type", ""), edit.value)
+                _set_colour(
+                    root,
+                    child,
+                    child.get("color-type", ""),
+                    edit.value,
+                    fmt,
+                    colour_types,
+                )
             else:
                 _set(child, edit.field, edit.value, section, False)
         elif action == "colour" and section in ("scenes", "effects"):
-            _set_colour(root, child, edit.field, edit.value)
+            _set_colour(root, child, edit.field, edit.value, fmt, colour_types)
         elif action == "remove":
             parent.remove(child)
         elif action == "copy" and section == "templates":
@@ -879,7 +1020,7 @@ def apply(data: bytes, edit: Edit) -> bytes:
             parent.insert(position, child)
         else:
             raise ValueError(S.E64_UNSUPPORTED_OPERATION)
-    if ET.tostring(root) == ET.tostring(document(data)):
+    if ET.tostring(root) == ET.tostring(before):
         return data
     slot.set("isDirty", "True")
     return ET.tostring(root, encoding="unicode").encode("utf-16le")
