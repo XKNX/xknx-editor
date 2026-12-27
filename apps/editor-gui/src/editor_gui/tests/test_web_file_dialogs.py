@@ -606,11 +606,9 @@ def test_a_folder_downloads_without_what_links_take_from_elsewhere(
     folder.mkdir()
     (folder / "a.txt").write_text("a")
     _link(folder / "link.txt", tmp_path / "outside.txt")
-    archive_path = zip_folder(folder)
+    archive_path = zip_folder(folder, tmp_path)
     with zipfile.ZipFile(archive_path) as archive:
         assert archive.namelist() == ["Store/a.txt"]
-    archive_path.unlink()
-    archive_path.parent.rmdir()
 
 
 # --- messages from the browser ----------------------------------------------------------------
