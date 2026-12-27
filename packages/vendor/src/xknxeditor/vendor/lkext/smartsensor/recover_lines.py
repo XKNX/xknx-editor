@@ -540,14 +540,18 @@ class _Line:
                 self.default("Zeit bis zur Wiedervorlage", "10 min")
             rec[0x50] = time
         raw = params.dword(6)
+        condition = params.bits(0x0A, 2, 3)
         if style == 0:
             if raw > 1:
                 raw = 1
                 self.default("Objektwert zur Aktivierung des Alarms", "1-Telegramm")
+            elif condition == 4:
+                # An alarm on a 0 telegram is stored as "less than 1".
+                raw = 0
             rec[0x54] = raw
         else:
             rec[0x84] = _value_text(raw, eis, format_)
-            compare = {4: 1, 5: 0}.get(params.bits(0x0A, 2, 3))
+            compare = {4: 1, 5: 0}.get(condition)
             if compare is None:
                 compare = 0
                 self.default("Alarm aktiv, wenn Objektwert", ">=")

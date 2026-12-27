@@ -582,6 +582,47 @@ def test_switch_line() -> None:
     assert (register.name, register.params[7]) == ("Zeilenregister:Schalten, EIS 1", 1)
 
 
+@pytest.mark.parametrize(
+    ("condition", "value", "activation"),
+    [
+        # Stored as a comparison with 1: at least 1 is a 1 telegram, less than 1 a 0
+        # telegram.
+        (5, 1, 1),
+        (4, 1, 0),
+    ],
+)
+def test_switch_line_alarm(condition: int, value: int, activation: int) -> None:
+    image = Image()
+    image.put_flash(LEVEL_1_LINES, _line(1, 0b0_01_1_0000, 2))
+    image.put(DESCRIPTORS, bytes((13, 4, 0xFF, 0xFF, 0x30, 0, 0xFF, 0xFF)))
+    image.put_flash(DATA_POINTS + 0x1A, b"\0" + (0x13100).to_bytes(4, "little"))
+    image.put_flash(0x13100, b"Aus\0Off\0Ein\0On\0")
+    # Alarm 1 of data point 2: priority, value, condition, signal 2 with flashing light,
+    # its own data point 7 (plus one).
+    alarm = bytearray(0x16)
+    alarm[0:2] = 3, 2
+    alarm[6] = value
+    alarm[0x0A] = 0x02 | condition << 2
+    alarm[0x11] = 2 << 5 | 2
+    alarm[0x15] = 8
+    image.put_flash(0x125F2, alarm)
+    image.put_flash(0x13CA0, b"Fenster\0")
+    image.put_flash(0x156A0, b"Window\0")
+    # The UP controller's alarm 1: acknowledge object 0x31, data point 7.
+    image.put(0x8078, (0x31).to_bytes(2, "little") + bytes(0x16) + b"\x07" + bytes(13))
+    result = reconstruct(image.image())
+    (message,) = of_type(result, T.ALARM_MESSAGE)
+    assert (message.name, message.strings[2:4]) == (
+        "AlarmMeldung-Schalten",
+        ("Fenster", "Window"),
+    )
+    assert message.params[14] == activation
+    # Priority, light and signal.
+    assert message.params[9:12] == (9, 2, 2)
+    (line,) = of_type(result, T.LINE)
+    assert [obj.params[3] for obj in objects(result, line)] == [0x30, 0x31]
+
+
 def test_menu_item_with_submenu() -> None:
     image = Image()
     # Line 1 opens submenu 1 and is its heading at column 7; the submenu's line 2 has no
