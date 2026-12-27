@@ -413,7 +413,11 @@ async def test_switching_to_plain_empties_the_tables() -> None:
         (DownloadScope.FULL, _TOOL_KEY, 10, True),
         (DownloadScope.APPLICATION, _TOOL_KEY, 10, True),
         (DownloadScope.GROUP_COMMUNICATION, _TOOL_KEY, 10, True),
+        (DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION, _TOOL_KEY, 10, True),
+        # The group addresses are not written, so the keys stay with them.
+        (DownloadScope.PARAMETERS, _TOOL_KEY, 10, False),
         (DownloadScope.UNLOAD, _TOOL_KEY, 10, False),
+        (DownloadScope.UNLOAD_ALL, _TOOL_KEY, 10, False),
         # Not commissioned securely, or without a Group Key Table (a coupler).
         (DownloadScope.FULL, None, 10, False),
         (DownloadScope.FULL, _TOOL_KEY, 0, False),
@@ -453,6 +457,7 @@ async def test_the_keys_go_with_the_last_secured_group_address(
         max_apdu_length=50,
         controls=controls,
         object_types=device.object_types,
+        scope=scope,
     )
     await runner.run()
     cleared = {w[1] for w in device.writes if w[2] == 0 and w[4] == bytes(2)}
