@@ -480,7 +480,8 @@ def _local_sign(
     accept_untested: bool,
     progress: Callable[[str], None] | None,
     install: EtsInstall | None,
-    build_exe: Callable[[], Path],
+    build_exe: Callable[[str | Path], Path],
+    build_dir: str | Path,
 ) -> EtsSignResult:
     # Resolve to absolute paths: the helper runs with cwd set to the install directory, so a
     # relative input/output would otherwise be read/written there instead of the caller's location.
@@ -495,7 +496,7 @@ def _local_sign(
             f"ETS {install.version} is untested; pass accept_untested to proceed"
         )
     try:
-        exe = build_exe()
+        exe = build_exe(build_dir)
     except (
         Exception
     ) as exc:  # KeyExtractionError, build timeout, OSError -> the documented error
@@ -509,6 +510,7 @@ def ets_local_sign(
     input_knxproj: str | Path,
     output_knxproj: str | Path,
     *,
+    build_dir: str | Path,
     password: str | None = None,
     ets_dir: str | None = None,
     accept_untested: bool = False,
@@ -516,7 +518,8 @@ def ets_local_sign(
 ) -> EtsSignResult:
     """Re-export ``input_knxproj`` to ``output_knxproj`` through the installed ETS 6.
 
-    ``progress`` is called with a short stage name as the run advances. Raises
+    A helper that is not prebuilt is compiled in ``build_dir``, which is made accessible to the
+    user only. ``progress`` is called with a short stage name as the run advances. Raises
     :class:`EtsExportError` on any failure (nothing is written to ``output_knxproj`` then).
     """
     return _local_sign(
@@ -527,6 +530,7 @@ def ets_local_sign(
         progress=progress,
         install=detect_ets(ets_dir),
         build_exe=build_ets_export_exe,
+        build_dir=build_dir,
     )
 
 
@@ -534,6 +538,7 @@ def ets5_local_sign(
     input_knxproj: str | Path,
     output_knxproj: str | Path,
     *,
+    build_dir: str | Path,
     password: str | None = None,
     ets_dir: str | None = None,
     accept_untested: bool = False,
@@ -541,8 +546,8 @@ def ets5_local_sign(
 ) -> EtsSignResult:
     """Re-export ``input_knxproj`` to ``output_knxproj`` through the installed ETS 5.
 
-    Requires a local dongle licence and a validated certificate. Raises :class:`EtsExportError`
-    on any failure.
+    Requires a local dongle licence and a validated certificate. ``build_dir`` and ``progress`` as
+    for :func:`ets_local_sign`. Raises :class:`EtsExportError` on any failure.
     """
     return _local_sign(
         input_knxproj,
@@ -552,4 +557,5 @@ def ets5_local_sign(
         progress=progress,
         install=detect_ets5(ets_dir),
         build_exe=build_ets5_export_exe,
+        build_dir=build_dir,
     )
