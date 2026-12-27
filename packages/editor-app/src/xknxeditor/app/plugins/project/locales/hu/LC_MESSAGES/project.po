@@ -2012,6 +2012,9 @@ msgstr "Az új telepítés újra átvizsgálja a DALI-buszt, és MINDEN előtét
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Az utólagos telepítés új előtéteket keres a buszon, és frissíti a címzésüket.\nEz módosítja a készüléket. Folytatja?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Először győződjön meg arról, hogy minden lámpa kap áramot: az áram nélküli lámpa elveszítheti a hozzárendelését."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "A csoport-hozzárendelés írása a DALI-buszra. Ez alkalmazza a csoportokat az\nátjáróra és az előtéteire. Folytatja?"
 
