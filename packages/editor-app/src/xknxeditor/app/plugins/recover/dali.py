@@ -238,6 +238,18 @@ def _group_color(ui: DynamicUI, instance: str, prefix: str) -> str:
     return str(result)
 
 
+def color_types(device: Device, channel: int) -> dict[int, int]:
+    """The colour type of each group and ECG the parameters of ``device`` set up, by its number as
+    a scene's target."""
+    root = ET.Element("device", type="gc16")
+    _logical_parameters(root, device, channel)
+    return {
+        offset + int(item.get("index", "0")): int(item.get("ctype", "0"))
+        for section, offset in (("groups", 0), ("ecgs", MAX_GROUP))
+        for item in root.findall(section + "/*")
+    }
+
+
 def _logical_parameters(root: ET.Element, device: Device, channel: int) -> None:
     ui, app = device.dynamic_ui, device.app
     if ui is None or app is None:

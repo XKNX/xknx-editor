@@ -9,7 +9,7 @@ the GUI-facing surface small and stable.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from typing import Protocol
 from xml.etree import ElementTree as ET
@@ -94,8 +94,10 @@ def build_backup_store(
     project_name: str = "",
     can_restore: bool = False,
     dca_version: str = DEFAULT_DCA_VERSION,
+    color_types: Mapping[int, int] | None = None,
 ) -> BackupStore:
-    """Build a complete backup store from the scanned gateway state."""
+    """Build a complete backup store from the scanned gateway state. ``color_types``: the colour
+    type (``COLOR_TYPES``) the project gives each scene target, by its ``target_index``."""
     store = BackupStore.defaults(
         individual_address=individual_address,
         project=project_name,
@@ -122,7 +124,7 @@ def build_backup_store(
             continue
         sc_row.fade_time = src.fade_time
         sc_row.knx_scene = src.knx_scene
-        sc_row.items = [_scene_item_from_live(v) for v in src.values]
+        sc_row.items = [_scene_item_from_live(v, color_types or {}) for v in src.values]
 
     by_tpl = {
         t.index: t for t in templates or () if 0 <= t.index < len(store.templates)
@@ -143,7 +145,12 @@ def build_backup_store(
     return store
 
 
-def _scene_item_from_live(value: SceneValue) -> BackupSceneItem:
+def _scene_item_from_live(
+    value: SceneValue, color_types: Mapping[int, int]
+) -> BackupSceneItem:
+    from xknxeditor.dali.configuration import COLOR_TYPES, color_bytes
+    from xknxeditor.dali.configuration_readback import color_text
+
     if value.target_index < MAX_GROUP:
         itemtype = "Dali.DcaApp.Group"
         itemindex = value.target_index
@@ -156,10 +163,18 @@ def _scene_item_from_live(value: SceneValue) -> BackupSceneItem:
         value=round(value.level * 100 / 255),
         setting=value.flags,
     )
+    # The gateway does not tell the kind of a colour. The project's type of the target does.
+    kinds = COLOR_TYPES.get(color_types.get(value.target_index, 0))
+    if kinds:
+        kind = kinds[-1] if value.flags & 4 else kinds[0]
+        text = color_text(kind, value.color)
+        if color_bytes(kind, text) == value.color:
+            item.color_type, item.color = kind, text
+            return item
     if any(value.color):
-        # ColorXY (2) covers the usual case; a round-trip caller that keeps the subtype in its
-        # own model is expected to drive BackupStore directly.
-        item.color_type = 2
+        # Unknown, or the bytes do not fit the type: RGBW (8) holds any four bytes as they are,
+        # so programming the scene later does not change them.
+        item.color_type = 8
         item.color = _color_csv(value.color)
     return item
 
@@ -313,6 +328,7 @@ def merge_commissioning_blob(
     state: DaliBusState,
     assignments: list[EcgAssignment],
     scenes: list[Scene],
+    color_types: Mapping[int, int] | None = None,
     individual_address: str,
     project_name: str = "",
     dca_version: str = DEFAULT_DCA_VERSION,
@@ -321,6 +337,9 @@ def merge_commissioning_blob(
     scene_levels: Sequence[Scene] = (),
 ) -> bytes:
     """Produce the ``DaliGC16-Backup-Store`` blob after a commissioning run, least-destructively.
+
+    ``color_types`` tells the kind of the scenes' colours, see :func:`build_backup_store`. A colour
+    of an unknown kind is saved as its four bytes.
 
     When ``existing`` is a blob previously written by the DCA (or by us), it is taken as the base
     so that fields we do not model - templates, group/ECG/scene descriptions, colour-control
@@ -345,6 +364,7 @@ def merge_commissioning_blob(
             project_name=project_name,
             can_restore=False,
             dca_version=dca_version,
+            color_types=color_types,
         )
     # Keep the header in step with the live project even on an existing blob.
     store.individual_address = individual_address
@@ -354,7 +374,7 @@ def merge_commissioning_blob(
     _apply_group_assignments(store, assignments)
     if existing is None:
         drop_grouped_members(store)
-    _apply_scene_edits(store, scenes)
+    _apply_scene_edits(store, scenes, color_types or {})
     if not scene_levels:
         return dump_backup_store(store)
     root = backup_store_element(store)
@@ -474,7 +494,9 @@ def _apply_group_assignments(
         row.flags = _commissioning_flag(a.group_index)
 
 
-def _apply_scene_edits(store: BackupStore, scenes: list[Scene]) -> None:
+def _apply_scene_edits(
+    store: BackupStore, scenes: list[Scene], color_types: Mapping[int, int]
+) -> None:
     by_index = {s.index: s for s in scenes if 0 <= s.index < len(store.scenes)}
     for row in store.scenes:
         src = by_index.get(row.index)
@@ -484,7 +506,7 @@ def _apply_scene_edits(store: BackupStore, scenes: list[Scene]) -> None:
         if src.knx_scene:
             row.knx_scene = src.knx_scene
         row.is_dirty = True
-        row.items = [_scene_item_from_live(v) for v in src.values]
+        row.items = [_scene_item_from_live(v, color_types) for v in src.values]
 
 
 __all__ = [

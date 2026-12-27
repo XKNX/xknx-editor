@@ -278,6 +278,7 @@ def persist_dali_backup(
     would clear the gateway's scenes and time control. Returns False when the device has no
     supported backup to update or make.
     """
+    from xknxeditor.app.plugins.recover.dali import color_types
     from xknxeditor.dali import merge_commissioning_blob, patch_assignments_in_blob
     from xknxeditor.dali.profiles import backup_blob_name
 
@@ -304,6 +305,7 @@ def persist_dali_backup(
             state=scan,
             assignments=assignments,
             scenes=[],
+            color_types=color_types(device, channel) if existing is None else None,
             individual_address=device.individual_address,
             project_name=metadata.name if metadata is not None else "",
             dca_version=profile.blob_version,
@@ -556,6 +558,7 @@ def prepare_dali_replacement(
     """Prepare replacement and refresh physical records without changing planned settings."""
     from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
     from xknxeditor.app.plugins.project.messages import S
+    from xknxeditor.app.plugins.recover.dali import color_types
     from xknxeditor.dali.backup_store import backup_store_element
     from xknxeditor.dali.profiles import backup_blob_name
     from xknxeditor.dali.project_persistence import (
@@ -590,6 +593,7 @@ def prepare_dali_replacement(
             for i in indexes
         ):
             raise ValueError(S.E64_INVALID_CONFIGURATION)
+    colors = color_types(device, channel) if expected is None else None
 
     async def execute(commissioner: MdtDaliCommissioner) -> tuple[DaliBusState, bytes]:
         if (
@@ -609,6 +613,7 @@ def prepare_dali_replacement(
             templates=templates,
             individual_address=device.individual_address,
             dca_version=profile.blob_version,
+            color_types=colors,
         )
         drop_grouped_members(store)
         fresh = backup_store_element(store)
