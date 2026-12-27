@@ -5,9 +5,9 @@
 The application follows a template/instance pattern: immutable application templates come from the
 catalog (`xknxeditor.catalog`, backed by `xknxeditor.prod`), and are instantiated into configurable
 devices inside a project (`xknxeditor.proj`). Both are standalone packages, not part of the GUI —
-`apps/editor-gui` only holds the GUI-facing facades (`plugins/catalog/service.py`,
+`packages/editor-app` (`xknxeditor.app`) holds the facades the GUI and MCP share (`plugins/catalog/service.py`,
 `plugins/project/service.py` and its [feature mixins](project.md#gui-facade-pluginsprojectservicepy) in
-`plugins/project/service_mixins/`) plus the GUI-only runtime view (`editor_gui.device.Device`).
+`plugins/project/service_mixins/`) plus the runtime view of a device (`xknxeditor.app.device.Device`).
 `ProjectService` owns shared state, edit guards, events and revision tracking. Its mixins
 declare shared dependencies in `service_mixins/_declared.py` under `TYPE_CHECKING`.
 
@@ -64,7 +64,7 @@ declare shared dependencies in `service_mixins/_declared.py` under `TYPE_CHECKIN
                               ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                      DEVICE (runtime)                             │
-│  editor_gui.device.Device                                         │
+│  xknxeditor.app.device.Device                                     │
 │                                                                    │
 │  Device                                                            │
 │    ├── node_id: int (= project Device.id)                          │
@@ -98,7 +98,7 @@ declare shared dependencies in `service_mixins/_declared.py` under `TYPE_CHECKIN
 4. **Devices are kept, not crashed, when their catalog entry is missing**: `_build_device()` in
    `plugins/project/service_mixins/device_views.py` resolves `hardware2program_ref_id` back to an `Application` via the
    catalog; if that product/program was never imported (or the catalog file was reset), the device is
-   left out of `.devices` and listed in `unloaded_devices()` instead (`editor_gui.device.UnloadedDevice`,
+   left out of `.devices` and listed in `unloaded_devices()` instead (`xknxeditor.app.device.UnloadedDevice`,
    shown without parameters) until the catalog is repopulated. See "Limitations" in
    `docs/project.md`.
 
