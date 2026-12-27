@@ -85,6 +85,35 @@ def test_compile_error_messages() -> None:
     assert err.value.message == "Expected '}'"
 
 
+@pytest.mark.parametrize(
+    "expression", ["myreturn", "a.return", "a . return", "$return"]
+)
+def test_division_before_conditional_comment(expression: str) -> None:
+    source = f"/*@cc_on @*/ var n = {expression} / 2; /*@ n++; @*/"
+    result = preprocess_cc(source)
+    assert f"{expression} / 2;" in result
+    assert result.strip().endswith("n++;")
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    [
+        "case",
+        "delete",
+        "key in",
+        "x instanceof",
+        "new",
+        "return",
+        "throw",
+        "typeof",
+        "void",
+    ],
+)
+def test_regex_after_expression_keyword(prefix: str) -> None:
+    source = f"/*@cc_on @if (false) @*/ {prefix} /[/*]/; /*@end @*/ run();"
+    assert preprocess_cc(source).strip() == "run();"
+
+
 def test_conditional_compilation() -> None:
     assert preprocess_cc("var r = 0; /*@ r = 1; @*/") == "var r = 0; /*@ r = 1; @*/"
     out = preprocess_cc(
