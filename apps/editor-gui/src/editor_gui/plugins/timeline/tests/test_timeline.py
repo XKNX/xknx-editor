@@ -453,6 +453,32 @@ def test_everything_fits_beside_each_other_in_any_width(
     )
 
 
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize(("width", "inside"), [(900, False), (220, True)])
+def test_long_numbers_stand_in_the_chart_where_it_is_narrow(
+    monkeypatch: pytest.MonkeyPatch, width: int, inside: bool
+) -> None:
+    monkeypatch.setattr(timeline_ui, "time", SimpleNamespace(time=lambda: _NOW))
+    monkeypatch.setattr(scales, "regional_format", lambda: RegionalFormat(decimal=","))
+    source = _Source(
+        [(1, "Water", "DPST-14-76")],
+        _value(1, "DPST-14-76", 1234567, 100),
+        _value(1, "DPST-14-76", 1234640, 50),
+    )
+    source.panel._pinned = {1}
+    real_size = imgui.set_next_window_size
+    monkeypatch.setattr(
+        timeline_ui.imgui,
+        "set_next_window_size",
+        lambda _size: real_size(imgui.ImVec2(width, 600)),
+    )
+    drawn = _drawn(monkeypatch, source)
+    [(left, _top, right, _bottom)] = drawn.frames
+    numbers = {text: x for x, _y, text in drawn.texts if text.endswith("m³")}
+    assert [*numbers] == ["1234640,000 m³", "1234567,000 m³"]
+    assert all((left < x < right) == inside for x in numbers.values())
+
+
 def _colors_of_rows(
     monkeypatch: pytest.MonkeyPatch, panel: TimelinePanel
 ) -> dict[str, tuple[float, ...] | None]:
