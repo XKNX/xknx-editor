@@ -2035,8 +2035,38 @@ msgstr "新建安装"
 msgid "post installation"
 msgstr "后续安装"
 
-msgid "programming the groups"
-msgstr "编程群组"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "将镇流器编号和群组写入 DALI 总线？这将更改网关及其镇流器。"
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "用项目中保存的定时控制替换网关中此 DALI 通道的全部定时控制？此操作无法在项目中撤销。"
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "项目中保存的定时控制为空。删除网关中此 DALI 通道的全部定时控制？此操作无法在项目中撤销。"
+
+msgid "programming the ECG numbers and groups"
+msgstr "编程镇流器编号和群组"
+
+msgid "programming the time control"
+msgstr "编程定时控制"
+
+msgid "ECG Number"
+msgstr "镇流器编号"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "为找到的每个灯具选择项目中的镇流器。如果其他灯具已使用此编号，则两者互换位置。"
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "这些更改与找到的灯具不再匹配，已被丢弃：{changes}"
+
+msgid "Program Assignment…"
+msgstr "编程分配…"
+
+msgid "Program Time Control…"
+msgstr "编程定时控制…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "项目中没有保存此 DALI 通道的定时控制。"
 
 msgid "programming the scenes"
 msgstr "编程场景"
@@ -2097,9 +2127,6 @@ msgstr "仅写入勾选的值。网关中的其他值保持不变。"
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "没有灯具的群组的值不会被写入：{groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "扫描在这些编号处发现了其他灯具或没有灯具。其群组更改已被丢弃：{changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "灯具现在可能有新地址。请在写入群组之前扫描总线。"
