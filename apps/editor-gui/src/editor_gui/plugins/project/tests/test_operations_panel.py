@@ -255,6 +255,139 @@ def test_an_operation_refused_once_connected_shows_why(
 
 
 @pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("frames", [1, 3])
+def test_one_refused_later_is_shown_in_a_long_history(
+    monkeypatch: pytest.MonkeyPatch, frames: int
+) -> None:
+    """Refused after connecting, or once the operation before it had ended."""
+    reason = "Block Bus Writes is on"
+
+    def refuse(item: QueueItem) -> None:
+        item.message = reason
+
+    plugin, queue, panel = _queued_operations(refuse)
+    for node_id in range(1, 21):
+        queue.enqueue(_download(node_id))
+    panel._select = False
+    _frames(panel, 3)
+    _scroll_history_down(monkeypatch, panel)
+    assert "1.1.20 D20" not in _texts(monkeypatch, panel)
+    connecting: Future[Any] = Future()
+    queue._start = lambda _item: connecting  # pyright: ignore[reportPrivateUsage]
+    queue.enqueue(_download(21))
+    assert plugin.take_operations_focus()
+    _frames(panel, frames)
+    connecting.set_exception(OperationNotStarted(reason))
+    assert _texts(monkeypatch, panel)[:2] == ["1.1.21 D21", reason]
+
+
+@pytest.mark.usefixtures("context")
+def test_one_refused_among_others_is_shown_in_a_long_history(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    reason = "Block Bus Writes is on"
+
+    def refuse(item: QueueItem) -> None:
+        item.message = reason
+
+    plugin, queue, panel = _queued_operations(refuse)
+    for node_id in range(1, 21):
+        queue.enqueue(_download(node_id))
+    panel._select = False
+    _frames(panel, 3)
+    _scroll_history_down(monkeypatch, panel)
+    futures: list[Future[Any]] = [Future(), Future()]
+    waiting = iter(futures)
+    queue._start = lambda _item: next(waiting)  # pyright: ignore[reportPrivateUsage]
+    queue.enqueue(_download(21))
+    # A page that refreshes itself waits behind it, and is the newest entry then.
+    refresh = _download(22)
+    refresh.background = True
+    queue.enqueue(refresh)
+    assert plugin.take_operations_focus()
+    _frames(panel, 3)
+    futures[0].set_exception(OperationNotStarted(reason))
+    _frames(panel, 3)
+    futures[1].set_result(None)
+    shown = _texts(monkeypatch, panel)
+    assert shown[:3] == ["1.1.22 D22", "1.1.21 D21", reason]
+
+
+@pytest.mark.usefixtures("context")
+def test_the_history_keeps_its_place_when_an_operation_ran(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def refuse(item: QueueItem) -> None:
+        item.message = "no address"
+
+    plugin, queue, panel = _queued_operations(refuse)
+    for node_id in range(1, 21):
+        queue.enqueue(_download(node_id))
+    panel._select = False
+    _frames(panel, 3)
+    _scroll_history_down(monkeypatch, panel)
+    running: Future[Any] = Future()
+    queue._start = lambda _item: running  # pyright: ignore[reportPrivateUsage]
+    queue.enqueue(_download(21))
+    assert plugin.take_operations_focus()
+    _frames(panel, 3)
+    running.set_result(None)
+    assert "1.1.21 D21" not in _texts(monkeypatch, panel)
+
+
+@pytest.mark.usefixtures("context")
+def test_the_history_stays_where_the_user_reads_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def refuse(item: QueueItem) -> None:
+        item.message = "no address"
+
+    plugin, queue, panel = _queued_operations(refuse)
+    for node_id in range(1, 21):
+        queue.enqueue(_download(node_id))
+    panel._select = False
+    _frames(panel, 3)
+    running: Future[Any] = Future()
+    queue._start = lambda _item: running  # pyright: ignore[reportPrivateUsage]
+    queue.enqueue(_download(21))
+    assert plugin.take_operations_focus()
+    _frames(panel, 3)
+    # The user goes back to the History tab and scrolls down while it runs.
+    panel._select = False
+    _frames(panel, 3)
+    _scroll_history_down(monkeypatch, panel)
+    running.set_exception(OperationNotStarted("Block Bus Writes is on"))
+    assert "1.1.21 D21" not in _texts(monkeypatch, panel)
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("frames", [1, 3])
+def test_a_periodic_refresh_does_not_move_the_history(
+    monkeypatch: pytest.MonkeyPatch, frames: int
+) -> None:
+    def refuse(item: QueueItem) -> None:
+        item.message = "no address"
+
+    _plugin, queue, panel = _queued_operations(refuse)
+    for node_id in range(1, 21):
+        queue.enqueue(_download(node_id))
+    panel._select = False
+    _frames(panel, 3)
+    _scroll_history_down(monkeypatch, panel)
+    before = _texts(monkeypatch, panel)
+    reading: Future[Any] = Future()
+    queue._start = lambda _item: reading  # pyright: ignore[reportPrivateUsage]
+    refresh = _download(21)
+    refresh.background = True
+    queue.enqueue(refresh)
+    _frames(panel, frames)
+    reading.set_result(None)
+    shown = _texts(monkeypatch, panel)
+    assert "1.1.21 D21" not in shown
+    assert "1.1.20 D20" not in shown and shown[1:] == before[1:]
+
+
+@pytest.mark.usefixtures("context")
 def test_a_periodic_refresh_that_cannot_start_stays_closed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
