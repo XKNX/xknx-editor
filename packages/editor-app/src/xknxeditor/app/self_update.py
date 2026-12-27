@@ -3,8 +3,8 @@
 The release's installer for this architecture is downloaded, checked against the SHA-256 digest
 GitHub publishes for the asset, and run silently. It keeps the installation's folder and options,
 asks the closing app's files to be released, and starts the app again with the project that was
-open (see packaging/windows/xknx-editor.iss). A portable or source run, the browser UI and other
-operating systems keep opening the release page instead.
+open (see packaging/windows/xknx-editor.iss). A portable or source run, the browser UI, other
+operating systems and an installer without a digest open the release page instead.
 """
 
 from __future__ import annotations
@@ -36,9 +36,11 @@ def installer_asset_name(machine: str) -> str:
 def pick_installer(
     assets: tuple[ReleaseAsset, ...], machine: str
 ) -> ReleaseAsset | None:
-    """The release's installer for this architecture, if it has one."""
+    """The release's installer for this architecture, if it has one with a SHA-256 digest."""
     name = installer_asset_name(machine)
-    return next((asset for asset in assets if asset.name == name), None)
+    return next(
+        (asset for asset in assets if asset.name == name and asset.sha256), None
+    )
 
 
 def installed_scope() -> str | None:
@@ -77,11 +79,13 @@ def download(
     timeout: float = 60.0,
 ) -> None:
     """Download ``asset`` to ``target`` and check that it is complete, of the size the release names,
-    and has the SHA-256 digest GitHub publishes, when it has one.
+    and has the SHA-256 digest GitHub publishes. An asset without a digest is not downloaded.
     ``progress(done, total)`` is called while it runs; ``total`` is 0 when unknown. A failed
     download or digest leaves no file behind."""
     if urlparse(asset.url).scheme != "https":
         raise ValueError("only https downloads are supported")
+    if not asset.sha256:
+        raise ValueError("the release has no SHA-256 digest for the installer")
     digest = hashlib.sha256()
     request = urllib.request.Request(asset.url, headers={"User-Agent": "xknx-editor"})
     try:
@@ -104,7 +108,7 @@ def download(
             raise ValueError(
                 "the downloaded installer is not of the size of the release"
             )
-        if asset.sha256 is not None and digest.hexdigest() != asset.sha256.lower():
+        if digest.hexdigest() != asset.sha256.lower():
             raise ValueError(
                 "the downloaded installer does not match its SHA-256 digest"
             )
