@@ -189,7 +189,7 @@ def window(
 
     for name in ("input_text", "input_text_with_hint", "input_text_multiline"):
         monkeypatch.setattr(imgui, name, noted(getattr(imgui, name), True))
-    for name in ("begin_combo", "checkbox", "selectable", "button"):
+    for name in ("begin_combo", "checkbox", "selectable", "button", "text_link"):
         monkeypatch.setattr(imgui, name, noted(getattr(imgui, name), False))
 
     def text_noted(real: Callable[..., Any], index: int) -> Callable[..., Any]:
@@ -305,6 +305,64 @@ def test_a_room_s_use_and_current_line_are_chosen_in_one_step_each(
     window.pick("##space_usage", "-", way)
     assert window.stored(room).usage == ""
     assert window.steps() == steps + 4
+
+
+def _functions(window: Window) -> list[str]:
+    """The functions in the details of a group address, as shown."""
+    return [
+        label.partition("##")[0]
+        for label in window.fields.rects
+        if "##element_function" in label
+    ]
+
+
+def test_a_group_address_shows_its_functions_and_opens_them(window: Window) -> None:
+    project = window.project
+    _kind, address = window.show("group address")
+    assert _functions(window) == []
+    _kind, light = window.elements["function"]
+    _kind, building = window.elements["building"]
+    project.rename_space(building, "House")
+    _kind, floor = window.elements["floor"]
+    hall = _made(project.create_space(floor, "Room", "Hall"))
+    scene = _made(project.create_function(hall, "FT-0", "Scene"))
+    project.add_function_group_address(light, address, "SwitchOnOff")
+    project.add_function_group_address(light, address, "InfoOnOff")
+    project.add_function_group_address(scene, address)
+    window.fields.frames(3)
+    # What it is for in each, and the room.
+    # In the order of the Buildings tree.
+    assert _functions(window) == ["Scene", "Light (Switching)", "Light (State)"]
+    texts.clear()
+    window.fields.frames()
+    assert [t for t in texts if t.startswith("House")] == [
+        "House > Floor > Hall",
+        "House > Floor > Living",
+        "House > Floor > Living",
+    ]
+    with in_locale("de"):
+        window.fields.frames(3)
+        assert _functions(window)[1] == "Light (Schalten)"
+    window.fields.frames(3)
+    steps = window.steps()
+    window.fields.click(next(r for r in window.fields.rects if r.startswith("Scene")))
+    assert project.take_requested_building_element() == ("function", scene)
+    assert project.take_focus_buildings()
+    # Only shown: nothing changes in the project.
+    assert window.steps() == steps
+
+
+def test_the_functions_of_a_group_address_follow_the_project(window: Window) -> None:
+    project = window.project
+    _kind, address = window.show("group address")
+    _kind, light = window.elements["function"]
+    link = _made(project.add_function_group_address(light, address, "SwitchOnOff"))
+    project.rename_function(light, "Lamp")
+    window.fields.frames(3)
+    assert _functions(window) == ["Lamp (Switching)"]
+    project.remove_function_group_address(link)
+    window.fields.frames(3)
+    assert _functions(window) == []
 
 
 @pytest.mark.parametrize("name", ["building", "floor"])

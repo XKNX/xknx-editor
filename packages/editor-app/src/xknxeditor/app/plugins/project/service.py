@@ -183,6 +183,9 @@ from xknxeditor.app.plugins.project.service_mixins.views import (
     FilterTableEntry as FilterTableEntry,
 )
 from xknxeditor.app.plugins.project.service_mixins.views import (
+    FunctionOfGroupAddress as FunctionOfGroupAddress,
+)
+from xknxeditor.app.plugins.project.service_mixins.views import (
     GroupAddressInfo as GroupAddressInfo,
 )
 from xknxeditor.app.plugins.project.service_mixins.views import (
