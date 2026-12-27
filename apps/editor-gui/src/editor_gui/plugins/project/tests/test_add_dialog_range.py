@@ -25,6 +25,7 @@ from editor_gui.plugins.project.ui.group_addresses import (
     group_choice,
 )
 from editor_gui.widgets.tests._tree_input import TreeInput, input_context
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import Allocation
 from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
@@ -276,14 +277,61 @@ def test_a_count_or_capacity_out_of_range_is_refused(
     opened: Callable[..., _Dialog], label: str, name: str, highest: int
 ) -> None:
     user = opened(capacity=10)
-    for text in ("0", "-3", str(highest + 1)):
+    for text in ("0", "-3", str(highest + 1), "4294967301", "1.5", ""):
         user.type(label, text)
         assert user.ok() == _allowed(name, 1, highest)
         assert user.added == []
+        row = user.dialog.request.rows[0]
+        assert text in (row.count_text, row.capacity_text)
     user.type(label, str(highest))
     assert user.ok() == ""
     (request,) = user.added
     assert highest in (request.rows[0].count, request.rows[0].capacity)
+
+
+@pytest.mark.parametrize(
+    ("label", "highest"), [("##count", 100), ("##capacity", 65535)]
+)
+def test_the_buttons_of_a_count_or_capacity_stay_in_range(
+    opened: Callable[..., _Dialog], label: str, highest: int
+) -> None:
+    user = opened(capacity=10)
+
+    def number() -> int:
+        row = user.dialog.request.rows[0]
+        return row.count if label == "##count" else row.capacity
+
+    for text, button, expected in (
+        ("5", "+", 6),
+        ("5", "-", 4),
+        ("1", "-", 1),
+        (str(highest), "+", highest),
+        ("4294967301", "+", highest),
+        ("", "-", 1),
+    ):
+        user.type(label, text)
+        user.fields.click(user, f"{button}{label}")
+        assert number() == expected
+    assert user.ok() == ""
+
+
+def test_the_rows_together_never_ask_for_more_than_there_is_room_for(
+    opened: Callable[..., _Dialog],
+) -> None:
+    user = opened(limit=5)
+    rows = user.dialog.request.rows
+    # The minus button of a row makes no room for the others.
+    for _ in range(3):
+        user.fields.click(user, "-##count")
+    user.fields.click(user, S.ADD_ROW)
+    user.type("##count", "9")
+    assert M.ADD_LIMIT_REACHED in user.fields.reason(user)
+    assert [row.count for row in rows] == [1, 4]
+    # Leaving the field shows the number that is left.
+    user.key(KEY.tab)
+    assert rows[1].count_text is None
+    assert user.ok() == ""
+    assert [row.count for row in user.added[0].rows] == [1, 4]
 
 
 def test_everything_out_of_range_is_named(opened: Callable[..., _Dialog]) -> None:

@@ -30,7 +30,9 @@ def whole_number_field(label: str, text: str, low: int, high: int) -> str:
     side = imgui.get_frame_height()
     width = max(1.0, imgui.calc_item_width() - 2 * (side + spacing))
     imgui.set_next_item_width(width)
-    _, text = imgui.input_text(label, text, imgui.InputTextFlags_.chars_decimal)
+    # A click selects the number, as in imgui's own number field: typing replaces it.
+    flags = imgui.InputTextFlags_.chars_decimal | imgui.InputTextFlags_.auto_select_all
+    _, text = imgui.input_text(label, text, flags)
     imgui.push_item_flag(imgui.ItemFlags_.button_repeat, True)
     for sign, name in ((-1, "-"), (1, "+")):
         imgui.same_line(0.0, spacing)

@@ -60,6 +60,10 @@ class AddRow:
     name: str = ""
     choice: str = ""
     capacity: int = 0
+    # What is typed for the two numbers, None while the number itself is shown. When it is out of
+    # range OK is refused, and the number is still the last one in range.
+    count_text: str | None = None
+    capacity_text: str | None = None
 
 
 @dataclass(frozen=True)
@@ -167,6 +171,16 @@ def add_rows(
                     break
 
 
+def _shown(typed: str | None, number: int) -> str:
+    """The text of a number field: what was typed in it, else its number."""
+    return str(number) if typed is None else typed
+
+
+def _in_range(text: str, highest: int) -> int | None:
+    """The number typed, None unless it is one from 1 to ``highest``."""
+    return whole_number(text, highest) or None
+
+
 class AddDialog:
     """The dialog (see the module) of one tree panel; ``dialog_id`` keeps it apart from the
     others. ``on_add`` adds what was asked for."""
@@ -219,8 +233,9 @@ class AddDialog:
         the row when it follows the row's choice. ``numbered`` shows "Generate Addresses",
         whose "Start with" takes the numbers of ``start_range`` (first and last; a function of the
         rows when it follows their choice), and ``has_room`` tells whether everything asked for
-        fits from there on. ``limit``: how many more there is room for. ``capacity`` shows a "Capacity" column (1 to 65535), starting
-        at that. False (and no dialog) when there is room for none."""
+        fits from there on. ``limit``: how many more there is room for. ``capacity`` shows a
+        "Capacity" column (1 to 65535), starting at that. False (and no dialog) when there is room
+        for none."""
         if limit is not None and limit <= 0:
             return False
         self._capacity = capacity
@@ -309,10 +324,14 @@ class AddDialog:
             return S.RANGE_ALLOWED.format(field=name, low=low, high=high)
 
         reasons: list[str] = []
-        if not all(1 <= row.count <= MAX_COUNT for row in rows):
+        if any(
+            _in_range(_shown(row.count_text, row.count), MAX_COUNT) is None
+            for row in rows
+        ):
             reasons.append(allowed(S.SPACES_COUNT, 1, MAX_COUNT))
-        if self._capacity is not None and not all(
-            1 <= row.capacity <= MAX_CAPACITY for row in rows
+        if self._capacity is not None and any(
+            _in_range(_shown(row.capacity_text, row.capacity), MAX_CAPACITY) is None
+            for row in rows
         ):
             reasons.append(allowed(S.ADD_CAPACITY, 1, MAX_CAPACITY))
         starts = self._numbered and self._request.allocation is Allocation.START_WITH
@@ -342,6 +361,7 @@ class AddDialog:
         others = sum(row.count for i, row in enumerate(rows) if i != index)
         if others + rows[index].count > self._limit:
             rows[index].count = max(1, self._limit - others)
+            rows[index].count_text = None
             self._error = M.ADD_LIMIT_REACHED
 
     def _render_rows(self) -> None:
@@ -372,13 +392,20 @@ class AddDialog:
         for index, row in enumerate(rows):
             imgui.push_id(index)
             imgui.set_next_item_width(count_width)
-            changed, row.count = imgui.input_int("##count", row.count)
-            if changed:
+            shown = _shown(row.count_text, row.count)
+            typed = whole_number_field("##count", shown, 1, MAX_COUNT)
+            if typed != shown:
+                row.count_text = typed
+                row.count = _in_range(typed, MAX_COUNT) or row.count
                 self._clip(index)
             if self._capacity is not None:
                 imgui.same_line()
                 imgui.set_next_item_width(count_width)
-                _, row.capacity = imgui.input_int("##capacity", row.capacity)
+                shown = _shown(row.capacity_text, row.capacity)
+                typed = whole_number_field("##capacity", shown, 1, MAX_CAPACITY)
+                if typed != shown:
+                    row.capacity_text = typed
+                    row.capacity = _in_range(typed, MAX_CAPACITY) or row.capacity
             imgui.same_line()
             spare = choice_width + style.item_spacing.x if self._choice else 0.0
             imgui.set_next_item_width(
