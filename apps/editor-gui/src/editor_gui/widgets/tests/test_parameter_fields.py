@@ -330,6 +330,18 @@ def test_a_number_typed_into_a_slider(
     assert fields.stored == stored
 
 
+@pytest.mark.parametrize("text", ["0,1", "0.1"])
+def test_a_decimal_typed_into_a_slider_where_the_system_writes_a_comma(
+    fields: Fields, text: str
+) -> None:
+    imgui.get_platform_io().platform_locale_decimal_point = ord(",")
+    fields.show(_FLOAT_SLIDER, "1")
+    fields.edit_slider()
+    fields.type(text)
+    fields.key(imgui.Key.enter)
+    assert fields.stored == ["0.1"]
+
+
 @pytest.mark.parametrize(
     ("widget", "value"),
     [

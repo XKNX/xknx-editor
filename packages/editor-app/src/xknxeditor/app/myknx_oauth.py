@@ -8,6 +8,7 @@ proprietary constants, never shipped: they are read at runtime from the user's o
 
 from __future__ import annotations
 
+from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.proj import default_myknx_dll_path, extract_oauth_credentials
 
@@ -43,6 +44,8 @@ def resolve_credentials() -> tuple[str, str]:
         raise RuntimeError(
             "Knx.Ets.MyKnx.dll not found (install ETS to enable 2FA sign-in)"
         )
-    client_id, client_secret = extract_oauth_credentials(dll)
+    client_id, client_secret = extract_oauth_credentials(
+        dll, build_dir=helper_build_dir()
+    )
     save_credentials(client_id, client_secret)
     return client_id, client_secret

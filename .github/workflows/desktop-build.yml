@@ -6,6 +6,11 @@ name: Desktop build
 # - workflow_dispatch / tag push: build and keep the archives as workflow artifacts.
 # - release published (created by release-please for the xknx-editor component): build and attach
 #   the per-OS archives to that GitHub Release.
+# What the builds fetch has a fixed version: actions by commit, uv and Python by their number, Python
+# packages by uv.lock, and downloads by version and SHA-256. To update a download, change both (GitHub
+# shows the SHA-256 of a release's files, python.org has it in the .spdx.json beside each archive).
+# Python comes from actions/python-versions, and only versions with a Windows and a macOS build work
+# for all jobs: 3.13.17 is the last one, 3.13.18 was only built for Linux.
 on:
   workflow_dispatch:
   push:
@@ -14,12 +19,13 @@ on:
     types: [published]
 
 permissions:
-  contents: write # needed to upload assets to the release
+  contents: read # only the attach job writes to the release
 
 jobs:
   build:
     name: Build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     # Library releases (xknxeditor-namespaces, ...) also fire 'release'; only build for the app's release.
     if: >-
       github.event_name != 'release' ||
@@ -42,18 +48,21 @@ jobs:
           - os: ubuntu-22.04
             asset: XKNX-Editor-linux.tar.gz
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Build against a python.org CPython, NOT uv's managed python-build-standalone: the latter's
       # python3xx.dll does not load under a PyInstaller bundle on Windows ("Failed to load Python
       # DLL … FormatMessageW failed"). UV_PYTHON pins every uv command to this interpreter.
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         id: setup-python
         with:
-          python-version: "3.13"
+          python-version: "3.13.17"
       - run: echo "UV_PYTHON=${{ steps.setup-python.outputs.python-path }}" >> "$GITHUB_ENV"
         shell: bash
-      - uses: astral-sh/setup-uv@v10.0.1
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         with:
+          version: "0.14.0"
           enable-cache: true
       - run: uv sync --all-packages
       - name: Bundle product-database secret
@@ -75,7 +84,7 @@ jobs:
       - name: Package with PyInstaller
         working-directory: apps/editor-gui
         run: >-
-          uv run --package xknxeditor-gui --with pyinstaller --with typer
+          uv run --package xknxeditor-gui --group desktop
           pyinstaller --noconfirm --clean xknx-editor.spec
 
       # actions/setup-python bundles its OWN OpenSSL (from actions/python-versions), whose
@@ -96,8 +105,17 @@ jobs:
           $mach = (uv run --package xknxeditor-gui python -c "import platform;print(platform.machine())").Trim()
           $abi = if ($mach -eq "ARM64") { "arm64" } else { "amd64" }
           $embed = "python-$pyver-embed-$abi.zip"
+          # Of Python 3.13.17, the version setup-python installs above.
+          $sha256 = if ($abi -eq "arm64") {
+            "7b58787a047b400edbfcb539aa3cdb4e2ed77bf0f22cae42b7c01cedd7dd6614"
+          } else {
+            "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38"
+          }
           Write-Host "Fetching official python.org OpenSSL from $embed"
           curl.exe -fL -o $embed "https://www.python.org/ftp/python/$pyver/$embed"
+          if ($LASTEXITCODE -ne 0) { throw "$embed could not be downloaded" }
+          $hash = (Get-FileHash -Algorithm SHA256 $embed).Hash.ToLowerInvariant()
+          if ($hash -ne $sha256) { throw "$embed has SHA-256 $hash, expected $sha256" }
           New-Item -ItemType Directory -Force -Path embed_openssl | Out-Null
           Expand-Archive -Force $embed -DestinationPath embed_openssl
           $internal = "dist\XKNX-Editor\_internal"
@@ -170,24 +188,23 @@ jobs:
           exec "$HERE/usr/bin/XKNX-Editor" "$@"
           APPRUN
           chmod +x AppDir/AppRun
-          curl -fL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          curl -fL -o appimagetool "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage"
+          # The part that starts the AppImage. Without --runtime-file appimagetool downloads its
+          # newest build.
+          curl -fL -o appimage-runtime "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64"
+          sha256sum -c - <<'SUMS'
+          ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool
+          2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  appimage-runtime
+          SUMS
           chmod +x appimagetool
-          ./appimagetool AppDir XKNX-Editor-x86_64.AppImage
+          ./appimagetool --runtime-file appimage-runtime AppDir XKNX-Editor-x86_64.AppImage
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: runner.os == 'Linux'
         with:
           name: XKNX-Editor-x86_64.AppImage
           path: apps/editor-gui/XKNX-Editor-x86_64.AppImage
           if-no-files-found: error
-
-      - name: Attach AppImage to release (Linux)
-        if: runner.os == 'Linux' && github.event_name == 'release'
-        shell: bash
-        working-directory: apps/editor-gui
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "XKNX-Editor-x86_64.AppImage" --clobber
 
       # Bundle the build output into a single archive (the macOS .app, or the onedir folder).
       - name: Archive (macOS)
@@ -204,19 +221,11 @@ jobs:
         working-directory: apps/editor-gui/dist
         run: tar czf "../${{ matrix.asset }}" "XKNX-Editor"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.asset }}
           path: apps/editor-gui/${{ matrix.asset }}
           if-no-files-found: error
-
-      - name: Attach to release
-        if: github.event_name == 'release'
-        shell: bash
-        working-directory: apps/editor-gui
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "${{ matrix.asset }}" --clobber
 
   # Windows "compat" build: the pip imgui-bundle wheel is OpenGL-only, and a GPU-less VM (UTM/QEMU on a
   # Mac, Windows-on-ARM x64 emulation) has no usable OpenGL driver, so the app cannot create a window.
@@ -228,20 +237,24 @@ jobs:
   build-windows-softwaregl:
     name: Build (windows x64 installer, software OpenGL)
     runs-on: windows-latest
+    timeout-minutes: 45
     if: >-
       github.event_name != 'release' ||
       (startsWith(github.event.release.tag_name, 'v') ||
        startsWith(github.event.release.tag_name, 'xknx-editor-v'))
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         id: setup-python
         with:
-          python-version: "3.13"
+          python-version: "3.13.17"
       - run: echo "UV_PYTHON=${{ steps.setup-python.outputs.python-path }}" >> "$GITHUB_ENV"
         shell: bash
-      - uses: astral-sh/setup-uv@v10.0.1
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         with:
+          version: "0.14.0"
           enable-cache: true
       - run: uv sync --all-packages
 
@@ -262,7 +275,7 @@ jobs:
       - name: Package with PyInstaller
         working-directory: apps/editor-gui
         run: >-
-          uv run --package xknxeditor-gui --with pyinstaller --with typer
+          uv run --package xknxeditor-gui --group desktop
           pyinstaller --noconfirm --clean xknx-editor.spec
 
       - name: Overlay python.org's official OpenSSL into the bundle
@@ -272,7 +285,12 @@ jobs:
           $ErrorActionPreference = "Stop"
           $pyver = (uv run --package xknxeditor-gui python -c "import platform;print(platform.python_version())").Trim()
           $embed = "python-$pyver-embed-amd64.zip"
+          # Of Python 3.13.17, the version setup-python installs above.
+          $sha256 = "9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38"
           curl.exe -fL -o $embed "https://www.python.org/ftp/python/$pyver/$embed"
+          if ($LASTEXITCODE -ne 0) { throw "$embed could not be downloaded" }
+          $hash = (Get-FileHash -Algorithm SHA256 $embed).Hash.ToLowerInvariant()
+          if ($hash -ne $sha256) { throw "$embed has SHA-256 $hash, expected $sha256" }
           New-Item -ItemType Directory -Force -Path embed_openssl | Out-Null
           Expand-Archive -Force $embed -DestinationPath embed_openssl
           $internal = "dist\XKNX-Editor\_internal"
@@ -291,15 +309,14 @@ jobs:
       - name: Bundle Mesa software OpenGL (softpipe)
         shell: pwsh
         working-directory: apps/editor-gui
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = "Stop"
-          $rel = Invoke-RestMethod "https://api.github.com/repos/pal1000/mesa-dist-win/releases/latest" -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "xknx-editor-ci" }
-          $asset = $rel.assets | Where-Object { $_.name -match "release-mingw\.7z$" } | Select-Object -First 1
-          if (-not $asset) { throw "no release-mingw.7z asset in mesa-dist-win latest release" }
-          Write-Host "Mesa: $($asset.name)"
-          curl.exe -fL -o mesa.7z $asset.browser_download_url
+          $version = "26.3.2"
+          $sha256 = "51c13c9c6fa0226d89141ccd6745a1352733fee6ecbcb99699599de64f49cbd7"
+          curl.exe -fL -o mesa.7z "https://github.com/pal1000/mesa-dist-win/releases/download/$version/mesa3d-$version-release-mingw.7z"
+          if ($LASTEXITCODE -ne 0) { throw "Mesa $version could not be downloaded" }
+          $hash = (Get-FileHash -Algorithm SHA256 mesa.7z).Hash.ToLowerInvariant()
+          if ($hash -ne $sha256) { throw "Mesa download has SHA-256 $hash, expected $sha256" }
           7z x mesa.7z -omesa_extract | Out-Null
           $og = Get-ChildItem mesa_extract -Recurse -Filter opengl32.dll | Where-Object { $_.FullName -match "\\x64\\" } | Select-Object -First 1
           if (-not $og) { $og = Get-ChildItem mesa_extract -Recurse -Filter opengl32.dll | Select-Object -First 1 }
@@ -333,27 +350,17 @@ jobs:
           Compress-Archive -Path "XKNX-Editor" -DestinationPath "..\XKNX-Editor-windows-portable-x64-softwaregl.zip" -Force
           Pop-Location
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: XKNX-Editor-windows-installer-x64.exe
           path: apps/editor-gui/XKNX-Editor-windows-installer-x64.exe
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: XKNX-Editor-windows-portable-x64-softwaregl.zip
           path: apps/editor-gui/XKNX-Editor-windows-portable-x64-softwaregl.zip
           if-no-files-found: error
-
-      - name: Attach to release
-        if: github.event_name == 'release'
-        shell: bash
-        working-directory: apps/editor-gui
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release upload "${{ github.event.release.tag_name }}" --clobber
-          "XKNX-Editor-windows-installer-x64.exe" "XKNX-Editor-windows-portable-x64-softwaregl.zip"
 
 
   # Native ARM64 software-OpenGL compat build for Windows-on-ARM VMs (UTM/QEMU) with no OpenGL driver.
@@ -363,20 +370,24 @@ jobs:
   build-windows-arm64:
     name: Build (windows arm64)
     runs-on: windows-11-arm
+    timeout-minutes: 45
     if: >-
       github.event_name != 'release' ||
       (startsWith(github.event.release.tag_name, 'v') ||
        startsWith(github.event.release.tag_name, 'xknx-editor-v'))
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         id: setup-python
         with:
-          python-version: "3.13"
+          python-version: "3.13.17"
       - run: echo "UV_PYTHON=${{ steps.setup-python.outputs.python-path }}" >> "$GITHUB_ENV"
         shell: bash
-      - uses: astral-sh/setup-uv@v10.0.1
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         with:
+          version: "0.14.0"
           enable-cache: true
       - run: uv sync --all-packages
 
@@ -397,21 +408,20 @@ jobs:
       - name: Package with PyInstaller
         working-directory: apps/editor-gui
         run: >-
-          uv run --package xknxeditor-gui --with pyinstaller --with typer
+          uv run --package xknxeditor-gui --group desktop
           pyinstaller --noconfirm --clean xknx-editor.spec
 
       - name: Bundle native ARM64 Mesa software OpenGL (llvmpipe)
         shell: pwsh
         working-directory: apps/editor-gui
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = "Stop"
-          $rel = Invoke-RestMethod "https://api.github.com/repos/mmozeiko/build-mesa/releases/latest" -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "xknx-editor-ci" }
-          $asset = $rel.assets | Where-Object { $_.name -match "mesa-llvmpipe-arm64-.*\.7z$" } | Select-Object -First 1
-          if (-not $asset) { throw "no mesa-llvmpipe-arm64 asset in mmozeiko/build-mesa latest release" }
-          Write-Host "Mesa: $($asset.name)"
-          curl.exe -fL -o mesa.7z $asset.browser_download_url
+          $version = "26.3.2"
+          $sha256 = "b71d3817287eb3ef0f4306b777f68a11e3674e9c1e869e5c83717b60adc15576"
+          curl.exe -fL -o mesa.7z "https://github.com/mmozeiko/build-mesa/releases/download/$version/mesa-llvmpipe-arm64-$version.7z"
+          if ($LASTEXITCODE -ne 0) { throw "Mesa $version could not be downloaded" }
+          $hash = (Get-FileHash -Algorithm SHA256 mesa.7z).Hash.ToLowerInvariant()
+          if ($hash -ne $sha256) { throw "Mesa download has SHA-256 $hash, expected $sha256" }
           7z x mesa.7z -omesa_extract | Out-Null
           $og = Get-ChildItem mesa_extract -Recurse -Filter opengl32.dll | Select-Object -First 1
           if (-not $og) { throw "opengl32.dll not found in Mesa arm64 archive" }
@@ -443,27 +453,44 @@ jobs:
           Compress-Archive -Path "XKNX-Editor" -DestinationPath "..\XKNX-Editor-windows-portable-arm64.zip" -Force
           Pop-Location
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: XKNX-Editor-windows-installer-arm64.exe
           path: apps/editor-gui/XKNX-Editor-windows-installer-arm64.exe
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: XKNX-Editor-windows-portable-arm64.zip
           path: apps/editor-gui/XKNX-Editor-windows-portable-arm64.zip
           if-no-files-found: error
 
-      - name: Attach to release
-        if: github.event_name == 'release'
-        shell: bash
-        working-directory: apps/editor-gui
+  # Attach the files of all builds to the release. A job of its own, so the builds need no write
+  # access. When one build fails, the files of the others are attached nevertheless, and running the
+  # failed jobs again attaches the rest. It waits for every build, so each build has a time limit.
+  attach:
+    name: Attach to release
+    runs-on: ubuntu-latest
+    needs: [build, build-windows-softwaregl, build-windows-arm64]
+    if: >-
+      !cancelled() &&
+      github.event_name == 'release' &&
+      (startsWith(github.event.release.tag_name, 'v') ||
+       startsWith(github.event.release.tag_name, 'xknx-editor-v'))
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: XKNX-Editor-*
+          merge-multiple: true
+          path: assets
+      - name: Upload the files
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release upload "${{ github.event.release.tag_name }}" --clobber
-          "XKNX-Editor-windows-installer-arm64.exe" "XKNX-Editor-windows-portable-arm64.zip"
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" assets/* --clobber
 
   # WinGet: write the manifests of this release's installers (packaging/winget/make_manifests.py) and
   # keep them as an artifact. With the repository secret WINGET_TOKEN (a classic token with
@@ -472,27 +499,37 @@ jobs:
   winget:
     name: WinGet manifests
     runs-on: windows-latest
-    needs: [build-windows-softwaregl, build-windows-arm64]
+    # After the installers are attached: the manifests name their addresses. With !cancelled(), a
+    # failed build of another system does not skip it.
+    needs: [build-windows-softwaregl, build-windows-arm64, attach]
     if: >-
+      !cancelled() &&
+      needs.build-windows-softwaregl.result == 'success' &&
+      needs.build-windows-arm64.result == 'success' &&
+      needs.attach.result == 'success' &&
       github.event_name == 'release' &&
       (startsWith(github.event.release.tag_name, 'v') ||
        startsWith(github.event.release.tag_name, 'xknx-editor-v'))
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           pattern: XKNX-Editor-windows-installer-*.exe
           merge-multiple: true
           path: installers
       - name: Write manifests
         shell: pwsh
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: >-
           python apps/editor-gui/packaging/winget/make_manifests.py
-          --tag "${{ github.event.release.tag_name }}"
+          --tag "$env:TAG"
           --x64 installers/XKNX-Editor-windows-installer-x64.exe
           --arm64 installers/XKNX-Editor-windows-installer-arm64.exe
           --out winget-manifests
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: winget-manifests
           path: winget-manifests

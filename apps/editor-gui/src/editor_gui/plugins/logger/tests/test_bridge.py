@@ -6,10 +6,13 @@ from __future__ import annotations
 import io
 import logging
 import sys
+from pathlib import Path
 
 import pytest
 
+from xknxeditor.app import log_file
 from xknxeditor.app.log_file import session_log, set_session_log
+from xknxeditor.app.plugins.logger import service
 from xknxeditor.app.plugins.logger.service import LogService
 
 
@@ -124,7 +127,60 @@ def test_only_errors_of_the_app_itself_are_logged() -> None:
     assert [(r.plugin, r.event) for r in svc.get_records()] == [("app", "failed")] * 3
 
 
-def test_frames_are_logged_with_log_frames() -> None:
+def test_the_same_warning_of_xknx_is_counted(monkeypatch: pytest.MonkeyPatch) -> None:
+    now = [100.0]
+    monkeypatch.setattr(service.time, "monotonic", lambda: now[0])
+    svc = LogService()
+    cemi = logging.getLogger("xknx.cemi")
+    for number in range(1000):
+        cemi.warning("CEMI Frame failed to parse: %s", number)
+        if number == 500:
+            cemi.warning("Could not send CEMI frame")
+            cemi.error("CEMI Frame failed to parse: %s", "an error")
+    events = [r.event for r in svc.get_records()]
+    assert events == [
+        *(f"CEMI Frame failed to parse: {number}" for number in range(10)),
+        "Could not send CEMI frame",
+        "CEMI Frame failed to parse: an error",
+    ]
+    assert "repeats" in svc.get_records()[9].payload
+    # Told once their time is over, also when nothing else is logged.
+    svc.take_new()
+    now[0] += 60
+    (told,) = svc.take_new()
+    assert (told.plugin, told.level) == ("xknx", "warning")
+    assert told.payload == {
+        "warning": "CEMI Frame failed to parse: %s",
+        "not_logged": "990",
+    }
+    # Then the next ones are logged again.
+    cemi.warning("CEMI Frame failed to parse: %s", "later")
+    assert [r.event for r in svc.take_new()] == ["CEMI Frame failed to parse: later"]
+
+
+def test_a_cleared_log_shows_a_repeated_warning_again() -> None:
+    svc = LogService()
+    cemi = logging.getLogger("xknx.cemi")
+    for _ in range(30):
+        cemi.warning("Could not send CEMI frame")
+    svc.clear()
+    assert svc.get_records() == []
+    cemi.warning("Could not send CEMI frame")
+    assert [r.event for r in svc.get_records()] == ["Could not send CEMI frame"]
+
+
+def test_the_steps_of_an_operation_are_all_logged() -> None:
+    svc = LogService()
+    for _ in range(30):
+        logging.getLogger("xknxeditor.download.procedure").warning("written again")
+        logging.getLogger("xknx.management").info("Resending Telegram")
+    assert len(svc.get_records()) == 60
+
+
+def test_frames_are_logged_with_log_frames(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(log_file, "_max_size", log_file._max_size)  # pyright: ignore[reportPrivateUsage]
     frames = logging.getLogger("xknx.raw_socket")
     level, propagate = frames.level, frames.propagate
     try:
@@ -155,6 +211,33 @@ def test_structlog_is_written_to_console_and_disk(
 
     assert "tee test" in console.getvalue()
     assert "tee test" in disk.getvalue()
+
+
+def test_a_full_log_file_does_not_grow_by_what_is_left_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(log_file, "_max_size", 1000)
+    path = tmp_path / "run.log"
+    previous = session_log()
+    with path.open("a", encoding="utf-8", buffering=1) as disk:
+        set_session_log(disk)
+        try:
+            svc = LogService()
+            for _ in range(100):
+                svc.info("started", "app")
+            size = path.stat().st_size
+            for _ in range(100):
+                svc.debug("again", "app")
+                svc.info("again", "app")
+                svc.warning("again", "app")
+            assert path.stat().st_size == size
+            svc.error("failed", "app")
+        finally:
+            set_session_log(previous)
+            LogService()  # nothing goes on to the file closed here
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert "" not in lines and "failed" in lines[-1]
+    assert "largest size" in lines[-2]
 
 
 def test_the_frozen_app_console_is_the_log_file_itself(

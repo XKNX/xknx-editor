@@ -61,9 +61,27 @@ class MyKnxError(RuntimeError):
         self.user_message = user_message or message
 
 
+# What tells whose license it is: the ``licenseNumber`` of a product, and an e-mail address (parts
+# of limited length, so a long answer without any is searched quickly).
+_LICENSE_FIELD = re.compile(
+    r'("licen[cs]e_?number"\s*:\s*)(?:"(?:[^"\\]|\\.)*(?:"|$)|[^\s",}\]]+)',
+    re.IGNORECASE,
+)
+_MAIL_ADDRESS = re.compile(
+    r"[\w.!#$%&*+=?^`{|}~'-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63})+"
+)
+
+
+def _without_owner(text: str) -> str:
+    """``text`` of an answer without the license number and e-mail addresses."""
+    text = _LICENSE_FIELD.sub(r'\1"<redacted>"', text)
+    return _MAIL_ADDRESS.sub("<e-mail>", text)
+
+
 def _server_detail(resp: bytes) -> str:
-    """Decode a MyKnx error body into readable text (the API returns a JSON string or object)."""
-    text = resp.decode("utf-8", "replace").strip()
+    """Decode a MyKnx error body into readable text (the API returns a JSON string or object), as
+    it can be shown and logged."""
+    text = _without_owner(resp.decode("utf-8", "replace").strip())
     try:
         parsed: object = json.loads(text)
     except json.JSONDecodeError:
@@ -150,13 +168,14 @@ def _body_preview(body: bytes, limit: int = 2000) -> str:
     """Return a log-safe, truncated text preview of a response body.
 
     The OAuth endpoints answer with the tokens of the user's account (:data:`_TOKEN_FIELD`), which
-    are left out. The other *bodies* carry no secrets (login returns a status string; the
+    are left out, as are the number of a license and e-mail addresses, which tell whose license it
+    is. The rest of the *bodies* carries no secrets (login returns a status string; the
     certificate endpoint returns the certificate that is embedded in the shared ``.knxproj``), so
     they are safe to log for user bug reports. The rotating ``X-OT-Token``/``X-Session-ID`` live in
     *headers*, which are deliberately never logged (see :func:`_redact_url`).
     """
     text = body.decode("utf-8", "replace").strip()
-    text = _TOKEN_FIELD.sub(r'\1"<redacted>"', text)
+    text = _without_owner(_TOKEN_FIELD.sub(r'\1"<redacted>"', text))
     return (
         text[:limit] + f"... ({len(body)} bytes total)" if len(text) > limit else text
     )
@@ -397,13 +416,17 @@ class MyKnxSession:
     def entities(self) -> list[dict[str, object]]:
         status, resp = self._req("GET", "/entity/getAll")
         if status // 100 != 2:
-            raise RuntimeError(f"entity/getAll failed: HTTP {status}: {resp[:200]!r}")
+            raise RuntimeError(
+                f"entity/getAll failed: HTTP {status}: {_body_preview(resp, 200)!r}"
+            )
         return json.loads(resp or b"[]")
 
     def products(self) -> list[dict[str, object]]:
         status, resp = self._req("GET", "/product/getAll")
         if status // 100 != 2:
-            raise RuntimeError(f"product/getAll failed: HTTP {status}: {resp[:200]!r}")
+            raise RuntimeError(
+                f"product/getAll failed: HTTP {status}: {_body_preview(resp, 200)!r}"
+            )
         return json.loads(resp or b"[]")
 
     def product_types(self) -> dict[str, dict[str, object]]:
@@ -417,7 +440,7 @@ class MyKnxSession:
         status, resp = self._req("GET", "/productType/getAll")
         if status // 100 != 2:
             raise RuntimeError(
-                f"productType/getAll failed: HTTP {status}: {resp[:200]!r}"
+                f"productType/getAll failed: HTTP {status}: {_body_preview(resp, 200)!r}"
             )
         types: list[dict[str, object]] = json.loads(resp or b"[]")
         return {str(t.get("id") or ""): t for t in types}

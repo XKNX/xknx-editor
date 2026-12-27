@@ -30,6 +30,7 @@ from xknxeditor.app.plugins.keyring.tests.rings import (
 from xknxeditor.datasecure import (
     KeyringDevice,
     KeyringSignatureError,
+    KeyringTunnel,
     create_keyring,
     load_and_decrypt,
     load_keyring,
@@ -110,6 +111,31 @@ def test_the_passwords_of_an_ip_device(loaded: KeyringService) -> None:
     assert loaded.ip_secrets("1.0.5") == KeyringIpSecrets(None, None, [])
     for unknown in ("1.0.1", "1.0.99", "", "no address"):
         assert loaded.ip_secrets(unknown) is None
+
+
+@pytest.mark.parametrize("host_listed", [False, True])
+def test_the_authentication_code_of_a_tunnel(tmp_path: Path, host_listed: bool) -> None:
+    """The code is with the tunnel also when the keyring has none with the interface."""
+    path = tmp_path / "tunnel.knxkeys"
+    devices = [KeyringDevice("1.0.0", management_password=MANAGEMENT)]
+    keyring = create_keyring(
+        PROJECT,
+        PASSWORD,
+        "2026-09-04T12:00:00",
+        tunnels=[
+            KeyringTunnel("1.0.0", "1.0.1", 2, TUNNEL_PASSWORD),
+            KeyringTunnel("1.0.0", "1.0.2", 3, TUNNEL_PASSWORD, AUTHENTICATION),
+        ],
+        devices=devices if host_listed else [],
+    )
+    path.write_bytes(serialize_keyring(keyring))
+    service = _service()
+    service.load(path, PASSWORD)
+    secrets = service.ip_secrets("1.0.0")
+    assert secrets is not None
+    assert secrets.device_authentication_code == AUTHENTICATION
+    assert secrets.management_password == (MANAGEMENT if host_listed else None)
+    assert len(secrets.tunnels) == 2
 
 
 def test_the_keys_of_the_backbone_and_the_group_addresses(

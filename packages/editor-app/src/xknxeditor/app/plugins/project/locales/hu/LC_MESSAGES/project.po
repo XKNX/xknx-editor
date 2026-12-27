@@ -1607,8 +1607,8 @@ msgstr "Jelszó eltávolítása"
 msgid "Project Password"
 msgstr "Projektjelszó"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "A projektet és az exportjait ez a jelszó védi; megnyitásukkor vagy importálásukkor a program bekéri. A jelszómódosítás nem vonható vissza."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "A projektet és a .knxproj exportjait ez a jelszó védi; megnyitásukkor vagy importálásukkor a program bekéri. A jelszómódosítás nem vonható vissza."
 
 msgid "Repeat Password"
 msgstr "Jelszó megismétlése"
@@ -1616,8 +1616,8 @@ msgstr "Jelszó megismétlése"
 msgid "The passwords do not match."
 msgstr "A jelszavak nem egyeznek."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "A KNX Secure készülékeket tartalmazó projektnek jelszó kell: ez védi a készülékek kulcsait a projektben és az exportokban."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "A KNX Secure készülékeket tartalmazó projektnek jelszó kell: ez védi a készülékek kulcsait a projektben és a .knxproj exportokban."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "A projekt előzményei még tartalmazzák KNX Secure készülékek kulcsait. Jelszó nélkül ezek olvashatók lennének a projektfájlban."
@@ -5097,8 +5097,8 @@ msgstr "A(z) {sa} ({device_type}) előtét nem felel meg a beállított {expecte
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "A(z) {device_no} egyedi eszköz nincs konfigurálva a(z) {line}. vonalon."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "A(z) {sa} előtét már hozzá van rendelve a(z) {device_no} egyedi eszközhöz."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Egy egyedi eszköznek mindig van rövid címe. A módosításához rendeljen hozzá másik előtétet. Ha az egy másik egyedi eszközé, a két eszköz rövid címet cserél."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Az előtét neve meghaladja a(z) {max_bytes} bájtos maximális hosszt."
@@ -5944,6 +5944,12 @@ msgstr "Az importált termékadatok nem tartalmaznak gyártói súgófájlt."
 
 msgid "Could not open the manufacturer help file."
 msgstr "Nem sikerült megnyitni a gyártói súgófájlt."
+
+msgid "Open Manufacturer Help"
+msgstr "Gyártói súgó megnyitása"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ez a súgófájl egy projekt vagy termékfájl termékadataiból származik, és nincs ellenőrizve. A megnyitása programokat indíthat el. Csak akkor nyissa meg, ha megbízik a termékadatok forrásában. A kérdés fájlonként csak egyszer jelenik meg."
 
 msgid "Blink continuously"
 msgstr "Folyamatos villogás"

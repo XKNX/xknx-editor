@@ -85,6 +85,35 @@ def test_compile_error_messages() -> None:
     assert err.value.message == "Expected '}'"
 
 
+@pytest.mark.parametrize(
+    "expression", ["myreturn", "a.return", "a . return", "$return"]
+)
+def test_division_before_conditional_comment(expression: str) -> None:
+    source = f"/*@cc_on @*/ var n = {expression} / 2; /*@ n++; @*/"
+    result = preprocess_cc(source)
+    assert f"{expression} / 2;" in result
+    assert result.strip().endswith("n++;")
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    [
+        "case",
+        "delete",
+        "key in",
+        "x instanceof",
+        "new",
+        "return",
+        "throw",
+        "typeof",
+        "void",
+    ],
+)
+def test_regex_after_expression_keyword(prefix: str) -> None:
+    source = f"/*@cc_on @if (false) @*/ {prefix} /[/*]/; /*@end @*/ run();"
+    assert preprocess_cc(source).strip() == "run();"
+
+
 def test_conditional_compilation() -> None:
     assert preprocess_cc("var r = 0; /*@ r = 1; @*/") == "var r = 0; /*@ r = 1; @*/"
     out = preprocess_cc(
@@ -94,3 +123,20 @@ def test_conditional_compilation() -> None:
     assert "old" not in out
     assert "r = 3" in preprocess_cc("/*@cc_on @set @v = 1 + 2 r = @v; @*/")
     assert "true, true" in preprocess_cc("/*@cc_on f(@_win32, @_x86); @*/")
+
+
+@pytest.mark.parametrize(
+    ("expr", "expected"),
+    [
+        ("~0", "-1"),
+        ("~0xffffffff", "0"),
+        ("0x80000000 | 1", "-2147483647"),
+        ("0xffffffff ^ 1", "-2"),
+        ("@undefined_flag & 1", "0"),
+    ],
+)
+def test_conditional_bitwise_operators_use_signed_int32(
+    expr: str, expected: str
+) -> None:
+    src = f"/*@cc_on @set @mask = ({expr}) var mask = @mask; @*/"
+    assert preprocess_cc(src).strip() == f"var mask = {expected};"

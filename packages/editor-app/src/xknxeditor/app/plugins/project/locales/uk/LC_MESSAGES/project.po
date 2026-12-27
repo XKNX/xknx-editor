@@ -679,8 +679,8 @@ msgstr "Видалити пароль"
 msgid "Project Password"
 msgstr "Пароль проєкту"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Проєкт і його експорти захищаються цим паролем; під час відкриття чи імпорту його буде запитано. Зміну пароля неможливо скасувати."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Проєкт і його експорти .knxproj захищаються цим паролем; під час відкриття чи імпорту його буде запитано. Зміну пароля неможливо скасувати."
 
 msgid "Repeat Password"
 msgstr "Повторити пароль"
@@ -688,8 +688,8 @@ msgstr "Повторити пароль"
 msgid "The passwords do not match."
 msgstr "Паролі не збігаються."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Проєкту з пристроями KNX Secure потрібен пароль: він захищає їхні ключі в проєкті та в його експортах."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Проєкту з пристроями KNX Secure потрібен пароль: він захищає їхні ключі в проєкті та в його експортах .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Історія цього проєкту досі містить ключі пристроїв KNX Secure. Без пароля їх можна було б прочитати у файлі проєкту."
@@ -5135,8 +5135,8 @@ msgstr "ЕПРА {sa} ({device_type}) не відповідає налаштов
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Окремий пристрій {device_no} не налаштовано на лінії {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "ЕПРА {sa} вже призначено окремому пристрою {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Окремий пристрій завжди має коротку адресу. Щоб змінити її, призначте інший ЕПРА. Якщо він призначений іншому окремому пристрою, вони обмінюються короткими адресами."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Назва ЕПРА перевищує максимальну довжину {max_bytes} байтів."
@@ -5985,6 +5985,12 @@ msgstr "Імпортовані дані продукту не містять ф�
 
 msgid "Could not open the manufacturer help file."
 msgstr "Не вдалося відкрити файл довідки виробника."
+
+msgid "Open Manufacturer Help"
+msgstr "Відкрити довідку виробника"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Цей файл довідки походить із даних продукту проєкту або файлу продукту й не перевірявся. Під час відкриття він може запускати програми. Відкривайте його, лише якщо довіряєте джерелу даних продукту. Запитання з'являється лише один раз для кожного файлу."
 
 msgid "Blink continuously"
 msgstr "Блимати безперервно"

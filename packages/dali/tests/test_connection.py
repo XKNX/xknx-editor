@@ -2,9 +2,11 @@
 
 import pytest
 from _dali_fakes import FakeProgrammer
+from xknx.exceptions import ManagementConnectionRefused, ManagementConnectionTimeout
 
 from xknxeditor.dali.connection import DaliCommissioningError, MdtDaliConnection
 from xknxeditor.dali.properties import DeviceCommand, PropertyType, object_index
+from xknxeditor.download.errors import ManagementAckTimeout
 
 
 def _conn(channel: int = 0) -> tuple[MdtDaliConnection, FakeProgrammer]:
@@ -122,3 +124,86 @@ async def test_read_cannot_fit_element_fails_without_request():
     with pytest.raises(DaliCommissioningError, match="APDU"):
         await conn.read_table(PropertyType.EVG_STATIC, 2)
     assert not prog.reads
+
+
+class _Unanswered(FakeProgrammer):
+    """Leaves the first ``missing`` reads and writes without an answer."""
+
+    def __init__(self, missing: int, error: type[Exception]) -> None:
+        super().__init__()
+        self.missing = missing
+        self.error = error
+        self.asked = self.written = 0
+
+    async def read_property(
+        self,
+        object_index: int,
+        property_id: int,
+        *,
+        count: int = 1,
+        start_index: int = 1,
+    ) -> bytes:
+        self.asked += 1
+        if self.asked <= self.missing:
+            raise self.error("no answer")
+        return await super().read_property(
+            object_index, property_id, count=count, start_index=start_index
+        )
+
+    async def write_property(
+        self,
+        object_index: int,
+        property_id: int,
+        data: bytes,
+        *,
+        count: int = 1,
+        start_index: int = 1,
+    ) -> bytes:
+        self.written += 1
+        raise self.error("no answer")
+
+
+async def test_a_read_without_an_answer_is_asked_again() -> None:
+    prog = _Unanswered(2, ManagementConnectionTimeout)
+    prog.set_read(PropertyType.SCENE_KNX_MAP, bytes((0x00, 0x10)))
+    conn = MdtDaliConnection(prog)
+    assert await conn.read_table_size(PropertyType.SCENE_KNX_MAP) == 16
+    assert prog.asked == 3
+
+
+@pytest.mark.parametrize(
+    ("missing", "error", "reads"),
+    [
+        # A device that never answers is given up on.
+        (9, ManagementConnectionTimeout, 3),
+        # Without a T_ACK the transport layer repeated the request itself.
+        (1, ManagementAckTimeout, 1),
+    ],
+)
+async def test_a_read_is_given_up(
+    missing: int, error: type[Exception], reads: int
+) -> None:
+    prog = _Unanswered(missing, error)
+    with pytest.raises(error):
+        await MdtDaliConnection(prog).read_table(PropertyType.EVG_PROP, 64)
+    assert prog.asked == reads
+
+
+async def test_a_connection_that_ends_meanwhile_still_tells_what_was_missing() -> None:
+    """A gateway that hears nothing ends the connection about when the first read is given up."""
+
+    class Ends(_Unanswered):
+        async def read_property(self, *args: int, **kwargs: int) -> bytes:
+            if self.asked:
+                raise ManagementConnectionRefused("disconnected by the peer")
+            return await super().read_property(*args, **kwargs)
+
+    with pytest.raises(ManagementConnectionTimeout, match="no answer"):
+        await MdtDaliConnection(Ends(1, ManagementConnectionTimeout)).read_firmware()
+
+
+async def test_a_command_without_an_answer_is_not_sent_again() -> None:
+    prog = _Unanswered(1, ManagementConnectionTimeout)
+    with pytest.raises(ManagementConnectionTimeout):
+        await MdtDaliConnection(prog).send_command(DeviceCommand.PLUGIN_SYNC)
+    assert prog.written == 1

@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import locale
 import threading
 from collections import deque
 from collections.abc import Callable, Iterator
@@ -431,6 +432,16 @@ def test_exports_keep_what_they_computed_in_the_cache_folder(
     assert stubs["repeat_index_cache"].folder == repeat_index_dir()
 
 
+def test_number_fields_take_the_decimal_separator_of_the_system(
+    app: _App, internet: _Internet, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _stub_setup(monkeypatch)
+    monkeypatch.setattr(locale, "localeconv", lambda: {"decimal_point": ","})
+    app.setup()
+    app.finish()
+    assert imgui.get_platform_io().platform_locale_decimal_point == ord(",")
+
+
 @pytest.mark.parametrize("enabled", [None, True, False])
 def test_nothing_is_asked_at_the_start_when_the_check_is_off(
     app: _App,
@@ -529,21 +540,8 @@ _SHORT = _PAYLOAD[:-1]
 _FAILURES: dict[str, tuple[dict[str, Any], Callable[[], _Response], str]] = {
     "broken off": ({}, lambda: _BrokenOff(_PAYLOAD, len(_PAYLOAD)), "connection lost"),
     "incomplete": ({}, lambda: _Response(_SHORT, len(_PAYLOAD)), "incomplete"),
-    "incomplete, no digest": (
-        {"digest": None},
-        lambda: _Response(_SHORT, len(_PAYLOAD)),
-        "incomplete",
-    ),
-    "incomplete, no length sent": (
-        {"digest": None},
-        lambda: _Response(_SHORT),
-        "incomplete",
-    ),
-    "another size": (
-        {"digest": None},
-        lambda: _Response(_SHORT, len(_SHORT)),
-        "size",
-    ),
+    "incomplete, no length sent": ({}, lambda: _Response(_SHORT), "incomplete"),
+    "another size": ({}, lambda: _Response(_SHORT, len(_SHORT)), "size"),
     "another content": (
         {},
         lambda: _Response(b"?" + _PAYLOAD[1:], len(_PAYLOAD)),
@@ -653,7 +651,8 @@ def test_the_update_is_dropped_when_the_operations_end_before_the_answer(
 
 
 @pytest.mark.parametrize(
-    "way", ["no installation", "browser UI", "no installer for this system"]
+    "way",
+    ["no installation", "browser UI", "no installer for this system", "no digest"],
 )
 def test_where_the_app_cannot_update_itself_the_release_page_is_offered(
     app: _App,
@@ -668,6 +667,8 @@ def test_where_the_app_cannot_update_itself_the_release_page_is_offered(
         app._update_scope = None  # macOS, Linux, the portable ZIP
     elif way == "browser UI":
         monkeypatch.setattr(web, "active_hub", MagicMock(exit_request=""))
+    elif way == "no digest":
+        internet.releases = lambda: json.dumps([_release(digest=None)]).encode()
     else:
         monkeypatch.setattr(updates.platform, "machine", lambda: "ARM64")
     app.check()
