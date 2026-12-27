@@ -51,6 +51,8 @@ internal static class ReflectionChecks
       case "constructor_ambiguous":
         Fails(() => Reflect.Ctor(typeof(Constructors), "*", "System.String"), "found 2");
         break;
+      case "arguments":
+        return PrintPassword(args);
       case "scrub":
         var scrubbed = Text.Scrub(new SecretScanner(new[] { "hunter2-password", "Jane Doe", "Example Company" }),
           "login of jane.doe@example.org with hunter2-password, session 3f2b8c1e-9d4a-4c55-b1e2-7a6f0e9d1c3b, "
@@ -86,6 +88,21 @@ internal static class ReflectionChecks
         throw new Exception("Unknown check: " + args[0]);
     }
     Console.WriteLine("PASS " + args[0]);
+    return 0;
+  }
+
+  // The password as UTF-8 bytes: the console's code page would lose characters.
+  private static int PrintPassword(string[] args)
+  {
+    string ets, input, output, password, error;
+    bool untested;
+    var rest = new string[args.Length - 2];
+    Array.Copy(args, 2, rest, 0, rest.Length);
+    var parsed = args[1] == "ets5"
+      ? Ets5Arguments.ParseArgs(rest, out ets, out input, out output, out password, out untested, out error)
+      : Ets6Arguments.ParseArgs(rest, out ets, out input, out output, out password, out untested, out error);
+    var bytes = System.Text.Encoding.UTF8.GetBytes(parsed ? password ?? "NONE" : "ERROR");
+    using (var stdout = Console.OpenStandardOutput()) stdout.Write(bytes, 0, bytes.Length);
     return 0;
   }
 

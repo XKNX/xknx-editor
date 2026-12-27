@@ -1612,8 +1612,8 @@ msgstr "Jelszó eltávolítása"
 msgid "Project Password"
 msgstr "Projektjelszó"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "A projektet és az exportjait ez a jelszó védi; megnyitásukkor vagy importálásukkor a program bekéri. A jelszómódosítás nem vonható vissza."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "A projektet és a .knxproj exportjait ez a jelszó védi; megnyitásukkor vagy importálásukkor a program bekéri. A jelszómódosítás nem vonható vissza."
 
 msgid "Repeat Password"
 msgstr "Jelszó megismétlése"
@@ -1621,8 +1621,8 @@ msgstr "Jelszó megismétlése"
 msgid "The passwords do not match."
 msgstr "A jelszavak nem egyeznek."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "A KNX Secure készülékeket tartalmazó projektnek jelszó kell: ez védi a készülékek kulcsait a projektben és az exportokban."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "A KNX Secure készülékeket tartalmazó projektnek jelszó kell: ez védi a készülékek kulcsait a projektben és a .knxproj exportokban."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "A projekt előzményei még tartalmazzák KNX Secure készülékek kulcsait. Jelszó nélkül ezek olvashatók lennének a projektfájlban."
@@ -5949,6 +5949,12 @@ msgstr "Az importált termékadatok nem tartalmaznak gyártói súgófájlt."
 
 msgid "Could not open the manufacturer help file."
 msgstr "Nem sikerült megnyitni a gyártói súgófájlt."
+
+msgid "Open Manufacturer Help"
+msgstr "Gyártói súgó megnyitása"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ez a súgófájl egy projekt vagy termékfájl termékadataiból származik, és nincs ellenőrizve. A megnyitása programokat indíthat el. Csak akkor nyissa meg, ha megbízik a termékadatok forrásában. A kérdés fájlonként csak egyszer jelenik meg."
 
 msgid "Blink continuously"
 msgstr "Folyamatos villogás"

@@ -25,7 +25,7 @@ Open the container's **WebUI** and sign in with the password.
 | App Data | `/mnt/user/appdata/xknx-editor/data` | app settings, the imported product catalog, projects not saved under a name yet, the product data cache and the logs (`/data`) |
 | Projects | `/mnt/user/appdata/xknx-editor/projects` | the folder the editor opens and saves files in (`/projects`) |
 | PUID, PGID (advanced) | `99`, `100` | the user and group the editor runs as: Unraid's `nobody` and `users` |
-| UMASK (advanced) | `000` | permissions of new files: every user of the shares may change them |
+| UMASK (advanced) | `000` | permissions of new files: every user of the shares may change them. **App Data** is open to **PUID** only |
 
 The web UI is reachable from the whole network and can program the installation, so choose a strong
 password and don't expose the port to the internet. To reach projects and exports from other
@@ -47,7 +47,8 @@ directly.
 A KNX USB interface plugged into the server is added with **Add another Path, Port, Variable,
 Label or Device** > **Device**, e.g. `/dev/hidraw0` (`ls -l /dev/hidraw*` before and after plugging
 it in shows which one it is). The editor runs as **PUID**, which needs access to it: set **PUID** to
-0, or allow it on the server with a udev rule.
+0 (and delete the folder `cache` in **App Data**, which stays unused otherwise), or allow it on the
+server with a udev rule.
 
 Offline project editing, import and export need no bus access at all.
 

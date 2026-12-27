@@ -677,8 +677,8 @@ msgstr "移除密码"
 msgid "Project Password"
 msgstr "项目密码"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "项目及其导出文件受此密码保护；打开或导入时需要输入密码。密码更改无法撤消。"
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "项目及其 .knxproj 导出文件受此密码保护；打开或导入时需要输入密码。密码更改无法撤消。"
 
 msgid "Repeat Password"
 msgstr "重复密码"
@@ -686,8 +686,8 @@ msgstr "重复密码"
 msgid "The passwords do not match."
 msgstr "密码不匹配。"
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "包含 KNX Secure 设备的项目需要密码：它保护项目及其导出文件中的设备密钥。"
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "包含 KNX Secure 设备的项目需要密码：它保护项目及其 .knxproj 导出文件中的设备密钥。"
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "此项目的历史中仍包含 KNX Secure 设备的密钥。如果没有密码，这些密钥在项目文件中将可被读取。"
@@ -5848,6 +5848,12 @@ msgstr "导入的产品数据不包含制造商帮助文件。"
 
 msgid "Could not open the manufacturer help file."
 msgstr "无法打开制造商帮助文件。"
+
+msgid "Open Manufacturer Help"
+msgstr "打开制造商帮助"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "此帮助文件来自项目或产品文件的产品数据，未经检查。打开它可能会启动程序。仅当您信任产品数据的来源时才打开。每个文件只询问一次。"
 
 msgid "Blink continuously"
 msgstr "持续闪烁"

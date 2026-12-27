@@ -679,8 +679,8 @@ msgstr "Usuń hasło"
 msgid "Project Password"
 msgstr "Hasło do projektu"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Projekt i jego eksporty są chronione tym hasłem; jest ono wymagane przy ich otwieraniu lub imporcie. Zmiany hasła nie można cofnąć."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Projekt i jego eksporty .knxproj są chronione tym hasłem; jest ono wymagane przy ich otwieraniu lub imporcie. Zmiany hasła nie można cofnąć."
 
 msgid "Repeat Password"
 msgstr "Powtórz hasło"
@@ -688,8 +688,8 @@ msgstr "Powtórz hasło"
 msgid "The passwords do not match."
 msgstr "Hasła nie pasują."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Projekt z urządzeniami KNX Secure wymaga hasła: chroni ono ich klucze w projekcie i w jego eksportach."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Projekt z urządzeniami KNX Secure wymaga hasła: chroni ono ich klucze w projekcie i w jego eksportach .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Historia tego projektu nadal zawiera klucze urządzeń KNX Secure. Bez hasła można by je odczytać w pliku projektu."
@@ -5989,6 +5989,12 @@ msgstr "Zaimportowane dane produktu nie zawierają pliku pomocy producenta."
 
 msgid "Could not open the manufacturer help file."
 msgstr "Nie udało się otworzyć pliku pomocy producenta."
+
+msgid "Open Manufacturer Help"
+msgstr "Otwórz pomoc producenta"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ten plik pomocy pochodzi z danych produktu z projektu lub pliku produktu i nie został sprawdzony. Jego otwarcie może uruchomić programy. Otwórz go tylko wtedy, gdy ufasz pochodzeniu danych produktu. Pytanie pojawia się tylko raz dla każdego pliku."
 
 msgid "Blink continuously"
 msgstr "Migaj ciągle"

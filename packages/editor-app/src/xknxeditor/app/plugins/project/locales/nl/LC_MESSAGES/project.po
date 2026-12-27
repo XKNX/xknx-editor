@@ -1609,8 +1609,8 @@ msgstr "Wachtwoord verwijderen"
 msgid "Project Password"
 msgstr "Projectwachtwoord"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Het project en zijn exports worden met dit wachtwoord beveiligd; bij het openen of importeren wordt erom gevraagd. Een wachtwoordwijziging kan niet ongedaan worden gemaakt."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Het project en zijn .knxproj-exports worden met dit wachtwoord beveiligd; bij het openen of importeren wordt erom gevraagd. Een wachtwoordwijziging kan niet ongedaan worden gemaakt."
 
 msgid "Repeat Password"
 msgstr "Wachtwoord herhalen"
@@ -1618,8 +1618,8 @@ msgstr "Wachtwoord herhalen"
 msgid "The passwords do not match."
 msgstr "De wachtwoorden komen niet overeen."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Een project met KNX Secure apparaten heeft een wachtwoord nodig: het beveiligt hun sleutels in het project en in de exports ervan."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Een project met KNX Secure apparaten heeft een wachtwoord nodig: het beveiligt hun sleutels in het project en in de .knxproj-exports ervan."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "De geschiedenis van dit project bevat nog sleutels van KNX Secure apparaten. Zonder wachtwoord zouden ze leesbaar zijn in het projectbestand."
@@ -5955,6 +5955,12 @@ msgstr "De geïmporteerde productgegevens bevatten geen helpbestand van de fabri
 
 msgid "Could not open the manufacturer help file."
 msgstr "Het helpbestand van de fabrikant kon niet worden geopend."
+
+msgid "Open Manufacturer Help"
+msgstr "Help van fabrikant openen"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Dit helpbestand komt uit de productgegevens van een project of productbestand en is niet gecontroleerd. Bij het openen kan het programma's starten. Open het alleen als u de herkomst van de productgegevens vertrouwt. De vraag verschijnt maar één keer per bestand."
 
 msgid "Blink continuously"
 msgstr "Continu knipperen"

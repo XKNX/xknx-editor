@@ -12,6 +12,7 @@ from fastmcp.exceptions import ToolError
 
 from editor_mcp.context import McpContext, make_tool
 from xknxeditor.app import myknx_oauth, signing_key, trace_key
+from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.proj import (
     KeyExtractionError,
     extract_converter_key,
@@ -64,7 +65,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         a .NET runtime (see keys_status). Returns {stored: true}; the key itself is never
         returned."""
         try:
-            modulus, private_exponent, public_exponent = extract_converter_key(path)
+            modulus, private_exponent, public_exponent = extract_converter_key(
+                path, build_dir=helper_build_dir()
+            )
         except KeyExtractionError as error:
             raise _extraction_error(error) from error
         signing_key.save_key(modulus, private_exponent, public_exponent)
@@ -86,7 +89,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         same folder. Takes a few seconds and needs a .NET runtime (see keys_status). Returns
         {stored: true}; the key itself is never returned."""
         try:
-            key, iv, marker = extract_trace_key(path)
+            key, iv, marker = extract_trace_key(path, build_dir=helper_build_dir())
         except KeyExtractionError as error:
             raise _extraction_error(error) from error
         trace_key.save_key(key, iv, marker)
@@ -99,7 +102,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         needs them. Takes a few seconds and needs a .NET runtime (see keys_status). Returns
         {stored: true}; the credentials are never returned."""
         try:
-            client_id, client_secret = extract_oauth_credentials(path)
+            client_id, client_secret = extract_oauth_credentials(
+                path, build_dir=helper_build_dir()
+            )
         except KeyExtractionError as error:
             raise _extraction_error(error) from error
         myknx_oauth.save_credentials(client_id, client_secret)
