@@ -21,6 +21,7 @@ from imgui_bundle.imgui import internal
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import e64pro as ui
+from editor_gui.plugins.project.ui import e64pro_bus
 from editor_gui.plugins.project.ui.e64pro_bus import BusView
 from editor_gui.strings import get_locale, set_locale
 from editor_gui.widgets import tables
@@ -1406,6 +1407,152 @@ def test_an_operation_that_never_reached_the_gateway_says_why(
     window.click(M.E64_READ_REPORT if view == "report" else M.E64_BUS_ACTIONS["read"])
     window.end(state, "The reason")
     assert "The reason" in window.settle()
+
+
+# --- the numbers that choose what a gateway operation reaches ----------------------------------
+
+
+def _service(window: E64Window, section: str) -> BusView:
+    window.show("service")
+    view = window.panel._e64_bus[window.device.node_id]
+    view.section = section
+    window.settle()
+    return view
+
+
+_OUT_OF_RANGE = ["over", "0", "-1", "", "4294967301"]
+
+
+@pytest.mark.parametrize("typed", _OUT_OF_RANGE)
+@pytest.mark.parametrize("enter", [True, False])
+@pytest.mark.parametrize(
+    ("section", "field", "last"),
+    [
+        ("scenes", S.E64_TARGET + "##number", 16),
+        ("effects", S.E64_TARGET + "##number", 16),
+        ("inputs", S.E64_DEVICE, 64),
+        ("ecgs", S.E64_DEVICE, 64),
+        ("mds", S.E64_TARGET + "##number", 8),
+    ],
+)
+def test_a_number_out_of_range_starts_no_operation(
+    window: E64Window, section: str, field: str, last: int, typed: str, enter: bool
+) -> None:
+    view = _service(window, section)
+    actions = {
+        "scenes": ("read", "write", "test"),
+        "effects": ("start", "stop"),
+        "inputs": ("identify", "stop_identify"),
+        "ecgs": ("function", "duration", "battery"),
+        "mds": ("read_names",),
+    }[section]
+    named = f"Enter a value from 1 to {last}."
+    (window.enter if enter else window.type)(
+        field, str(last + 1) if typed == "over" else typed
+    )
+    for action in actions:
+        window.click(M.E64_BUS_ACTIONS[action])
+        assert not window.queued and not view.error
+        assert named in window.settle()
+    window.enter(field, str(last))
+    assert named not in window.settle()
+    assert view.index == last - 1
+
+
+@pytest.mark.parametrize("number", [1, 7, 64])
+def test_a_typed_input_device_is_the_one_identified(
+    window: E64Window, number: int
+) -> None:
+    _service(window, "inputs")
+    window.type(S.E64_DEVICE, str(number))
+    window.click(M.E64_BUS_ACTIONS["identify"])
+    commissioner = SimpleNamespace(identify_input=AsyncMock())
+    window.execute(commissioner)
+    assert commissioner.identify_input.await_args.args[0] == number - 1
+
+
+@pytest.mark.parametrize(
+    ("section", "actions", "last"),
+    [
+        ("scenes", ("read", "write", "test"), 16),
+        ("effects", ("read", "write", "start", "stop"), 16),
+        ("templates", ("read", "write"), 16),
+        ("inputs", ("read", "write", "discover", "identify", "stop_identify"), 64),
+        ("ecgs", ("read_names", "function", "duration", "battery", "inhibit"), 64),
+        ("mds", ("read_motion", "read_calibration", "read_memory", "write_memory"), 8),
+    ],
+)
+def test_every_valid_number_starts_the_operation_it_names(
+    window: E64Window,
+    monkeypatch: pytest.MonkeyPatch,
+    section: str,
+    actions: tuple[str, ...],
+    last: int,
+) -> None:
+    """What is sent follows from these arguments alone."""
+    asked: list[tuple[Any, ...]] = []
+
+    def prepare(_device: Any, *args: Any, **_: Any) -> Any:
+        asked.append(args)
+        raise ValueError("only asked")
+
+    monkeypatch.setattr(e64pro_bus, "prepare_workspace_operation", prepare)
+    for index in range(last):
+        view = BusView(section=section, index=index, secondary=255, bank=199)
+        for action in actions:
+            view.start(window.device, window.project, window._queue, action)
+            assert asked.pop() == (action, section, index, 0, 10, 255, 199, False)
+    assert not asked
+
+
+def test_a_number_another_section_lacks_is_refused_there(window: E64Window) -> None:
+    view = _service(window, "ecgs")
+    window.enter(S.E64_DEVICE, "40")
+    view.section = "scenes"
+    assert "Enter a value from 1 to 16." in window.settle()
+    window.click(M.E64_BUS_ACTIONS["test"])
+    assert not window.queued
+    view.section = "ecgs"
+    window.settle()
+    assert view.index == 39
+
+
+def test_a_time_control_action_that_does_not_exist_is_not_tested(
+    window: E64Window,
+) -> None:
+    view = _service(window, "templates")
+    root = dca.document(window.data)
+    count = len(root.findall("templates/Tpl[@index='0']/Commands/TplCmd"))
+    assert count
+    window.enter(S.E64_ACTIONS, str(count + 1))
+    assert f"Enter a value from 1 to {count}." in window.settle()
+    window.click(M.E64_BUS_ACTIONS["test"])
+    assert not window.queued and not view.error
+    # Reading them all does not need it.
+    window.click(M.E64_BUS_ACTIONS["read"])
+    assert len(window.queued) == 1
+
+
+@pytest.mark.parametrize(
+    ("field", "typed", "named"),
+    [
+        (S.E64_ADDRESS, "256", "Enter a value from 0 to 255."),
+        (S.E64_ADDRESS, "4294967297", "Enter a value from 0 to 255."),
+        (S.E64_MEMORY_BANK, "1", "Enter a value from 2 to 199."),
+        (S.E64_MEMORY_BANK, "", "Enter a value from 2 to 199."),
+    ],
+)
+def test_no_other_memory_is_read_or_written(
+    window: E64Window, field: str, typed: str, named: str
+) -> None:
+    view = _service(window, "mds")
+    view.motion_section = "memory"
+    window.settle()
+    window.type(field, typed)
+    for action in ("read_memory", "write_memory"):
+        window.click(M.E64_BUS_ACTIONS[action])
+        assert not window.queued and not view.error
+    assert named in window.settle()
 
 
 # --- the buttons of a row ----------------------------------------------------------------------

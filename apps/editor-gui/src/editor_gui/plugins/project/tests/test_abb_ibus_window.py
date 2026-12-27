@@ -41,8 +41,9 @@ def test_a_page_is_read_only_after_its_button(shown: Window) -> None:
     ("column", "typed", "written"),
     [
         ("level", "55", 55),
-        ("level", "250", 100),
-        ("level", "-3", 0),
+        ("level", "250", None),
+        ("level", "-3", None),
+        ("level", "4294967301", None),
         ("level", "", None),
         ("factor", "1.25", 1.25),
         ("factor", "7", 2.0),
@@ -99,13 +100,44 @@ def test_a_cell_set_back_or_discarded_is_not_written(shown: Window) -> None:
     assert not shown.device.ran
 
 
-@pytest.mark.parametrize(("typed", "sent"), [("4", 4), ("9", 5), ("0", 1), ("", 2)])
+@pytest.mark.parametrize(
+    ("typed", "sent"), [("1", 1), ("2", 2), ("3", 3), ("4", 4), ("5", 5)]
+)
 def test_the_input_of_an_action(shown: Window, typed: str, sent: int) -> None:
     shown.type(typed, "##times", "blink", "times")
     assert not shown.sessions
     shown.click("Blink")
     shown.finish()
     assert shown.device.ran == [("status", "blink", 0, {"times": sent}, None, {}, None)]
+
+
+@pytest.mark.parametrize("typed", ["9", "0", "-4", "", "4294967301"])
+def test_an_input_out_of_range_starts_no_action(shown: Window, typed: str) -> None:
+    shown.type(typed, "##times", "blink", "times")
+    assert shown.shows("Enter a value from 1 to 5.")
+    shown.click("Blink")
+    shown.finish()
+    assert not shown.sessions and not shown.device.ran
+    assert shown.shows("Enter a value from 1 to 5.")
+    shown.type("3", "##times", "blink", "times")
+    assert not shown.shows("Enter a value")
+    shown.click("Blink")
+    shown.finish()
+    assert shown.device.ran == [("status", "blink", 0, {"times": 3}, None, {}, None)]
+
+
+def test_a_cell_out_of_range_holds_back_the_other_changes(shown: Window) -> None:
+    shown.open("Items")
+    shown.read()
+    shown.allow_changes()
+    shown.type("55", "##level", "0", "level")
+    shown.type("101", "##level", "1", "level")
+    assert shown.shows("Enter a value from 0 to 100.")
+    shown.click("Write Levels")
+    shown.finish()
+    assert not shown.device.ran
+    shown.click(S.DISCARD_CHANGES)
+    assert not shown.shows("Enter a value")
 
 
 @pytest.mark.parametrize(

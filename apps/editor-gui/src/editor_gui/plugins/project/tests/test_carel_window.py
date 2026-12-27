@@ -83,7 +83,6 @@ def names(window: CarelWindow) -> list[str]:
     ("key", "attribute", "typed", "stored"),
     [
         (gateway.SLAVE_ADDRESS, "slave_address", "12", 12),
-        (gateway.SLAVE_ADDRESS, "slave_address", "300", 247),
         (gateway.MAX_COILS, "max_coils", "0", 1),
         (gateway.MAX_REGISTERS, "max_registers", " 7 ", 7),
         (gateway.TRANSMISSION_DELAY, "transmission_delay", "61", 60),
@@ -113,15 +112,43 @@ def test_the_baud_rate(window):
 
 @pytest.mark.parametrize("typed", ["", "abc", "1.5", "-"])
 def test_what_is_no_whole_number_keeps_the_stored_one(window, typed):
-    window.enter(gateway.SLAVE_ADDRESS, "12")
+    window.enter(gateway.MAX_COILS, "12")
     with window.nothing_changes():
-        window.enter(gateway.SLAVE_ADDRESS, typed)
-    window.click(f"##{gateway.SLAVE_ADDRESS}")  # shows the stored number again
+        window.enter(gateway.MAX_COILS, typed)
+    window.click(f"##{gateway.MAX_COILS}")  # shows the stored number again
     window.key(imgui.Key.end)
     imgui.get_io().add_input_characters_utf8("0")
     window.frames(3)
     window.key(imgui.Key.enter)
-    assert window.contents().general.slave_address == 120
+    assert window.contents().general.max_coils == 120
+
+
+SLAVE_RANGE = "Enter a value from 1 to 247."
+
+
+@pytest.mark.parametrize("typed", ["300", "0", "-1", "", "abc", "4294967301"])
+def test_a_slave_address_out_of_range_is_not_changed_to_another(window, typed):
+    window.enter(gateway.SLAVE_ADDRESS, "12")
+    with window.nothing_changes():
+        window.enter(gateway.SLAVE_ADDRESS, typed)
+        assert SLAVE_RANGE in window.texts
+        # What was typed is there to correct.
+        window.datapoints()
+        window.general()
+        assert SLAVE_RANGE in window.texts
+        assert window.state.refused_address == (typed, 12)
+    with window.one_step():
+        window.enter(gateway.SLAVE_ADDRESS, "247")
+    assert SLAVE_RANGE not in window.texts
+    assert window.contents().general.slave_address == 247
+
+
+def test_a_refused_slave_address_goes_when_it_is_changed_elsewhere(window):
+    window.enter(gateway.SLAVE_ADDRESS, "300")
+    window.proj.carel_set_general(window.node_id, gateway.SLAVE_ADDRESS, 9)
+    window.frames(3)
+    assert SLAVE_RANGE not in window.texts
+    assert window.contents().general.slave_address == 9
 
 
 def test_an_edit_is_kept_when_another_tab_is_chosen(window):

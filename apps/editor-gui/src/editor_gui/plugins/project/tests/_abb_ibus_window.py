@@ -264,11 +264,22 @@ class Window(Editor):
             "checkbox",
             "selectable",
             "input_int",
+            "input_text",
             "input_double",
             "begin_combo",
             "begin_tab_item",
         ):
             wrap(name, item)
+        number_field = tab.number_field
+
+        def number(label: str, *args: Any) -> Any:
+            result = number_field(label, *args)
+            # The text field in it: the range may be drawn last.
+            rect = next(r for _, part, r in reversed(self._items) if part == "##number")
+            self._items.append((tuple(self._ids), label, rect))
+            return result
+
+        monkeypatch.setattr(tab, "number_field", number)
         for name in ("text", "text_wrapped"):
             wrap(name, text)
 
