@@ -233,6 +233,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_colours: per group index the colour spaces project_e64pro_edit takes for it in a
         scene, by the group's parameters (1 xyY, 2 Kelvin, 4 RGB, 8 RGBW, 16 HSV, 32 HSVW);
         an empty list: none.
+        template_functions: per template index the func values its commands can be given; a colour
+        that no member of the template has by its parameters is left out.
         """
         from xml.etree import ElementTree as ET
 
@@ -258,6 +260,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         index: list(e64pro.group_colours(root, index, entry[2], types))
                         for group in root.findall("groups/*")
                         if (index := group.get("index")) is not None
+                    },
+                    "template_functions": {
+                        index: list(
+                            e64pro.template_functions(root, template, entry[2], types)
+                        )
+                        for template in root.findall("templates/Tpl")
+                        if (index := template.get("index")) is not None
                     },
                 }
             return {
@@ -369,10 +378,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Entries omitted from an import remain unchanged. Invalid input is rejected atomically.
 
         For a gateway with one backup per DALI channel (see project_e64pro_read), channel (from 0)
-        chooses the one to change; the others stay as they are. Only its scenes can be changed
-        here: description (a new name has at most 20 characters), header (knxScene, fadeTime), add
-        (target groups only), remove, set (value, color) and colour, with a colour space of
-        group_colours. Decimals may have a point or a comma.
+        chooses the one to change; the others stay as they are. Only its scenes and
+        templates can be changed here. Both: description (a new name has at most 20 characters).
+        Scenes: header (knxScene, fadeTime), add (target groups only), remove, set (value, color)
+        and colour, with a colour space of group_colours. Templates: header (mode, isOverwritable),
+        member (ecgs only while the ECG is in no group), add, insert, copy, set (func out of
+        template_functions, value, fadeIn, time, weekdays), remove, sort_time, sort_function and
+        clear; there are no effects, resetOnMidnight and scaleMode. Decimals may have a point or a
+        comma.
         """
 
         from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro

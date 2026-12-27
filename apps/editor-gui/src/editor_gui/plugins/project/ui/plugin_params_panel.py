@@ -328,7 +328,8 @@ class PluginParamsPanel:
         project: ProjectService,
         details: Callable[[], None],
     ) -> None:
-        """The scenes of a gateway that keeps one gc16 backup per DALI channel, and ``details``."""
+        """The scenes and time control of a gateway that keeps one gc16 backup per DALI channel, and
+        ``details``."""
         channel = self._gc16_channels.get(device.node_id, channels[0])
         if channel not in channels:
             channel = channels[0]
