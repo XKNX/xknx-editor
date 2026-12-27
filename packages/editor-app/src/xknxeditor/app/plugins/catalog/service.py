@@ -759,18 +759,19 @@ class CatalogService:
         """How many manufacturers/products are in the cached index, and when it was built."""
         return self._online_client.index_status()
 
+    def online_index_progress(self) -> tuple[int, int] | None:
+        """(done, total) manufacturers of the fetch of the index that runs now, or None."""
+        return self._online_client.index_build_progress()
+
     def build_online_index(
         self,
         progress_cb: Callable[[int, int], None] | None = None,
         should_cancel: Callable[[], bool] | None = None,
-        *,
-        force: bool = False,
     ) -> OnlineIndexStatus:
-        """Build/refresh the full product index (hits the network, ~hundreds of MB). Resumable:
-        skips manufacturers already cached unless ``force``. Meant to run on a worker thread."""
-        return self._online_client.refresh_index(
-            progress_cb, should_cancel, force=force
-        )
+        """Fetch the full product index anew (about 62 MB), or go on with one that was canceled or
+        failed in part. Meant to run on a worker thread; see
+        :meth:`OnlineCatalogClient.refresh_index`."""
+        return self._online_client.refresh_index(progress_cb, should_cancel, renew=True)
 
     def search_online_products(
         self, query: str, limit: int = 300
