@@ -17,7 +17,7 @@ All Python commands must use `uv run` — do not activate the venv manually.
 
 ## Architecture
 
-UV monorepo: `packages/` holds nine core libraries; `apps/` holds applications.
+UV monorepo: `packages/` holds nine core libraries and the editor's services; `apps/` holds the GUI and the MCP server.
 
 **Package dependency order** (bottom to top):
 - `xknxeditor-namespaces` — foundation: KNX XML dataclass bindings for versions 10–14 and 20–23 (`files/`), one version-independent intermediate model (`intermediate/`) with `adapters` converting each version into it, plus `detect_version()`, `load_xml()`, `serialize_xml()`
@@ -29,6 +29,8 @@ UV monorepo: `packages/` holds nine core libraries; `apps/` holds applications.
 - `xknxeditor-dali` — commissioning of DALI gateways over KNX (MDT, Theben/IPAS, Siemens DALI-2; classic Siemens scan), depends on prod and download
 - `xknxeditor-vendor` — reproduces manufacturers' configuration tools (PowerTool, SmartTouch, ABB i-bus Tool, MDT, Carel, Griesser, …), which set up a device beyond its ETS parameters, depends on namespaces, prod and download
 - `xknxeditor-recover` — reconstructs devices by reading them back from the bus, depends on namespaces, prod, catalog and download
+- `xknx-editor-app` (`packages/editor-app`) — the editor's services without a user interface (project editing, connection, monitor, backups, recover, Home Assistant, …), used by both apps; depends on all packages above
+- `xknx-editor-mcp` (`apps/editor-mcp`) — the MCP server; depends on the services
 - `apps/editor-gui` — project editor GUI app; consumes all packages; see `apps/editor-gui/AGENTS.md` (also for the browser UI, `--web`, which every GUI feature has to support)
 
 **Import paths** use the `xknxeditor` namespace package (src layout):
@@ -40,6 +42,7 @@ UV monorepo: `packages/` holds nine core libraries; `apps/` holds applications.
 - `from xknxeditor.download import ...`
 - `from xknxeditor.dali import ...`
 - `from xknxeditor.vendor import ...`
+- `from xknxeditor.app import ...` (the services)
 - `from xknxeditor.recover import ...`
 
 **Outside `packages/` and `apps/`:** `scripts/build_ets_helpers.py` builds the .NET export helpers into `proj/core/_prebuilt/` (CI, before PyInstaller); `scripts/check_ha_xknxproject.py` checks daily that the editor writes project data for the xknxproject Home Assistant pins; `tools/` holds Windows-only generators whose output is committed (`jscript_oracle`, `vbscript_oracle`: golden results for the script runtimes in `packages/prod/tests/script`; `dotnet_regex_oracle`: .NET's answers for the text patterns in `packages/prod/tests/text_pattern`; `xknx_sans`: the bundled font and line-break table) and `download_cases` (local test cases from ETS recordings of downloads, compared offline); `docker/` and `unraid/` the browser-UI container image and its Unraid template.

@@ -7,6 +7,7 @@ requires-python = ">=3.13"
 dependencies = [
     "xknx-editor-app",
     "xknx-editor-mcp",
+    "certifi",
     "darkdetect>=0.8.0",
     "dbus-fast>=5.2.0; sys_platform == 'linux'",
     "hidapi>=0.15.0",
@@ -35,6 +36,7 @@ dependencies = [
     "xknxeditor-proj",
     "xknxeditor-recover",
     "xknxeditor-vendor",
+    "xknxproject",
 ]
 
 [project.scripts]

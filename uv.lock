@@ -2252,6 +2252,7 @@ requires-dist = [
 name = "xknxeditor-gui"
 source = { editable = "apps/editor-gui" }
 dependencies = [
+    { name = "certifi" },
     { name = "darkdetect" },
     { name = "dbus-fast", marker = "sys_platform == 'linux'" },
     { name = "hidapi" },
@@ -2282,6 +2283,7 @@ dependencies = [
     { name = "xknxeditor-proj" },
     { name = "xknxeditor-recover" },
     { name = "xknxeditor-vendor" },
+    { name = "xknxproject" },
 ]
 
 [package.optional-dependencies]
@@ -2293,6 +2295,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "certifi" },
     { name = "darkdetect", specifier = ">=0.8.0" },
     { name = "dbus-fast", marker = "sys_platform == 'linux'", specifier = ">=5.2.0" },
     { name = "hidapi", specifier = ">=0.15.0" },
@@ -2326,6 +2329,7 @@ requires-dist = [
     { name = "xknxeditor-proj", editable = "packages/proj" },
     { name = "xknxeditor-recover", editable = "packages/recover" },
     { name = "xknxeditor-vendor", editable = "packages/vendor" },
+    { name = "xknxproject" },
 ]
 provides-extras = ["dev"]
 
@@ -2425,6 +2429,7 @@ dependencies = [
     { name = "tzdata" },
     { name = "tzlocal" },
     { name = "xknxeditor-namespaces" },
+    { name = "xsdata" },
 ]
 
 [package.metadata]
@@ -2435,6 +2440,7 @@ requires-dist = [
     { name = "tzdata" },
     { name = "tzlocal" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
+    { name = "xsdata", specifier = ">=24.0" },
 ]
 
 [[package]]
@@ -2445,6 +2451,7 @@ dependencies = [
     { name = "cryptography" },
     { name = "pyzipper" },
     { name = "sqlalchemy" },
+    { name = "striprtf" },
     { name = "xknxeditor-namespaces" },
     { name = "xknxproject" },
 ]
@@ -2454,6 +2461,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=51.0.1" },
     { name = "pyzipper", specifier = ">=0.3.6" },
     { name = "sqlalchemy", specifier = ">=2.0.0" },
+    { name = "striprtf" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxproject", specifier = ">=3.12.0,<3.13" },
 ]
