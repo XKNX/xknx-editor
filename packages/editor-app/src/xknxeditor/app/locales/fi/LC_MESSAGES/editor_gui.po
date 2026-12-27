@@ -1846,15 +1846,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} linjalla oli sama osoite eri asennuksissa. Yhdistettäessä kustakin säilytettiin yksi."
 msgstr[1] "{count} linjalla oli sama osoite eri asennuksissa. Yhdistettäessä kustakin säilytettiin yksi."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Poista laite ja vie uudelleen"
-msgstr[1] "Poista laitteet ja vie uudelleen"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Vie ilman tätä laitetta"
+msgstr[1] "Vie ilman näitä laitteita"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "Poistettiin {count} yhteensopimaton laite; viedään uudelleen"
-msgstr[1] "Poistettiin {count} yhteensopimatonta laitetta; viedään uudelleen"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Tämä laite puuttuu tiedostosta, koska valittu ETS-versio ei pysty lukemaan sen tuotetietoja. Projektissa se on edelleen:"
+msgstr[1] "Nämä laitteet puuttuvat tiedostosta, koska valittu ETS-versio ei pysty lukemaan niiden tuotetietoja. Projektissa ne ovat edelleen:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Tämän viennin allekirjoitus voi olla virheellinen, joten ETS saattaa hylätä tuonnin: alla olevissa tiedostonimissä on erikoismerkkejä, joiden lajittelujärjestystä ei tunneta (esim. kyrillisiä tai japanilaisia). Nimeä nämä tiedostot uudelleen alkuperäisessä projektissa ja tuo se uudelleen."
@@ -1865,10 +1865,10 @@ msgstr "Varmennetta ei pyydetty, koska se ei olisi kelvollinen ilman oikeaa alle
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Tätä tiedostoa EI voi tuoda valittuun ETS-versioon: näiden valmistajien tuotetiedot ovat olemassa vain uudemmalle ETS:lle (esim. ETS 6 -tuote ETS 5 -viennissä), joten ETS hylkää koko projektin."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Poista kyseinen laite tai vie uudemmalle ETS:lle."
-msgstr[1] "Poista kyseiset laitteet tai vie uudemmalle ETS:lle."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Vie uudemmalle ETS:lle tai jätä kyseinen laite pois tiedostosta. Projektissa se säilyy."
+msgstr[1] "Vie uudemmalle ETS:lle tai jätä kyseiset laitteet pois tiedostosta. Projektissa ne säilyvät."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"

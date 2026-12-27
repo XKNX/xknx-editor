@@ -2,7 +2,7 @@ import collections
 import os
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -395,10 +395,16 @@ class WiringMixin(Declared):
         # signature on import). Acknowledged once per session; the deferred export is re-run then.
         self._signing_warning_acknowledged = False
         self._signing_warning_pending: (
-            tuple[str, int, Callable[[str, bytes, str], bytes | None] | None] | None
+            tuple[
+                str,
+                int,
+                Callable[[str, bytes, str], bytes | None] | None,
+                Sequence[str],
+            ]
+            | None
         ) = None
         # The certificate signer used for the export, kept so the export-complete window can
-        # re-export after removing a device whose product data is too new for the chosen ETS.
+        # export again without the devices whose product data is too new for the chosen ETS.
         self._export_summary_signer: (
             Callable[[str, bytes, str], bytes | None] | None
         ) = None
@@ -406,6 +412,9 @@ class WiringMixin(Declared):
         # and the project session they were exported in: their ids are only valid there.
         self._export_summary_incompat_rows: list[tuple[int, str]] = []
         self._export_summary_session = 0
+        # The devices missing in the file, and the manufacturers to leave out of the next one.
+        self._export_summary_left_out: list[tuple[int, str]] = []
+        self._export_summary_leave_out: list[str] = []
         # Set by the .knxprod load worker; the render loop opens a modal message box with it so a
         # catalog import gives explicit, click-to-dismiss feedback (not just a log line). _msg holds
         # the text while the modal is open (worker->render handoff via _result, latched into _msg).
