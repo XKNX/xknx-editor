@@ -1362,8 +1362,8 @@ msgstr "Stĺpce"
 msgid "Comments are encrypted"
 msgstr "Komentáre sú šifrované"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Porovnať otvorený projekt s iným súborom projektu (.knxproj, .xknx alebo záloha): čo bolo pridané, odstránené alebo zmenené v zariadeniach, skupinových adresách, hlavných a stredných skupinách, miestnostiach, funkciách, topológii a profesiách. Druhý projekt sa len číta; nič sa nemení."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Porovnať otvorený projekt s iným súborom projektu (.knxproj, .xknx alebo záloha): ktoré zariadenia, skupinové adresy, hlavné a stredné skupiny, miestnosti, funkcie, časti topológie a profesie sú len v jednom z nich a v čom sa ostatné líšia. Druhý projekt sa len číta; nič sa nemení."
 
 msgid "Custom grid"
 msgstr "Vlastná mriežka"
@@ -1557,17 +1557,22 @@ msgstr "Tento projekt nemá žiadne skupinové adresy."
 msgid "User"
 msgstr "Používateľ"
 
-msgid "added"
-msgstr "pridané"
+msgid "Only in the open project"
+msgstr "Len v otvorenom projekte"
 
-msgid "changed"
-msgstr "zmenené"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Len v: {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' v otvorenom projekte, '{other}' v: {name}"
 
 msgid "Compared with {name}:"
 msgstr "Porovnané s {name}:"
 
-msgid "removed"
-msgstr "odstránené"
+msgid "Different"
+msgstr "Rozdielne"
 
 msgid "Save…"
 msgstr "Uložiť…"
@@ -1985,8 +1990,38 @@ msgstr "nová inštalácia"
 msgid "post installation"
 msgstr "doinštalovanie"
 
-msgid "programming the groups"
-msgstr "programovanie skupín"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Zapísať čísla predradníkov a skupiny na zbernicu DALI? Zmení sa tým brána a jej predradníky."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Nahradiť celé časové riadenie tohto kanála DALI v bráne tým, ktoré je uložené v projekte? V projekte to nemožno vrátiť späť."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Časové riadenie uložené v projekte je prázdne. Vymazať celé časové riadenie tohto kanála DALI v bráne? V projekte to nemožno vrátiť späť."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programovanie čísel predradníkov a skupín"
+
+msgid "programming the time control"
+msgstr "programovanie časového riadenia"
+
+msgid "ECG Number"
+msgstr "Číslo predradníka"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Pre každé nájdené svietidlo vyberte predradník z projektu. Ak má toto číslo iné svietidlo, obe si vymenia miesta."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Tieto zmeny už nezodpovedajú nájdeným svietidlám a boli zahodené: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programovať priradenie…"
+
+msgid "Program Time Control…"
+msgstr "Programovať časové riadenie…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "V projekte nie je pre tento kanál DALI uložené žiadne časové riadenie."
 
 msgid "programming the scenes"
 msgstr "programovanie scén"
@@ -2047,9 +2082,6 @@ msgstr "Programujú sa len zaškrtnuté hodnoty. Všetky ostatné zostanú v br�
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Hodnoty skupín bez svietidla sa neprogramujú: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Prehľadanie našlo pri týchto číslach iné svietidlo alebo žiadne. Ich zmeny skupín boli zahodené: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Svietidlá teraz môžu mať nové adresy. Pred programovaním skupín prehľadajte zbernicu."
@@ -6809,3 +6841,27 @@ msgstr "Nie je vybraný žiadny skupinový objekt pre zastavenie."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX preň v tomto type funkcie nemá žiadnu rolu: skupinová adresa a prepojenia sa vytvoria, ale nepatria do funkcie."
+
+msgid "Wind Alarm"
+msgstr "Veterný alarm"
+
+msgid "Rain Alarm"
+msgstr "Dažďový alarm"
+
+msgid "Room Temperature"
+msgstr "Teplota miestnosti"
+
+msgid "Setpoint Temperature"
+msgstr "Žiadaná teplota"
+
+msgid "Valve Position"
+msgstr "Poloha ventilu"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Režim HVAC"
+
+msgid "Window Contact"
+msgstr "Okenný kontakt"

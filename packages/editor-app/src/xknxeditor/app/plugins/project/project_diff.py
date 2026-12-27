@@ -25,6 +25,7 @@ import json
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass, field, replace
+from typing import Literal
 
 from xknxeditor.app.float_format import same_number
 from xknxeditor.app.plugins.project.project_items import (
@@ -176,6 +177,16 @@ class ProjectSnapshot:
     trades: tuple[Item, ...] = ()
 
 
+type Side = Literal["open_project", "other_project"]
+
+
+def _only_in(kind: str) -> Side | None:
+    """The project a difference of this ``kind`` is only in, None for one in both. Neither side
+    is the newer one: the other project can be a backup as well as a later file."""
+    sides: dict[str, Side] = {"added": "other_project", "removed": "open_project"}
+    return sides.get(kind)
+
+
 @dataclass(frozen=True)
 class DetailRow:
     """One parameter or group object of a changed device, group address of a changed function or
@@ -189,6 +200,11 @@ class DetailRow:
     current: str
     other: str
     stored: tuple[str, str] | None = None
+
+    @property
+    def only_in(self) -> Side | None:
+        """The project it is only in, None for one in both."""
+        return _only_in(self.kind)
 
 
 @dataclass(frozen=True)
@@ -248,6 +264,11 @@ class DiffEntry:
     # What it is where a section has several types: "area", "line", "segment", the type of a
     # part of the building ("Room") or of a function ("FT-1").
     type: str = ""
+
+    @property
+    def only_in(self) -> Side | None:
+        """The project it is only in, None for one in both."""
+        return _only_in(self.kind)
 
 
 @dataclass

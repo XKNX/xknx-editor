@@ -334,8 +334,8 @@ msgstr "Verificação de Topologia"
 msgid "Project Diff"
 msgstr "Comparação de Projetos"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Comparar o projeto aberto com outro ficheiro de projeto (.knxproj, .xknx ou uma cópia de segurança): o que foi adicionado, removido ou alterado em dispositivos, endereços de grupo, grupos principais e intermédios, divisões, funções, topologia e especialidades. O outro projeto é apenas lido; nada é modificado."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Comparar o projeto aberto com outro ficheiro de projeto (.knxproj, .xknx ou uma cópia de segurança): que dispositivos, endereços de grupo, grupos principais e intermédios, divisões, funções, partes da topologia e especialidades estão só num dos dois e em que diferem os restantes. O outro projeto é apenas lido; nada é modificado."
 
 msgid "Choose Project to Compare…"
 msgstr "Escolher Projeto a Comparar…"
@@ -2049,8 +2049,38 @@ msgstr "nova instalação"
 msgid "post installation"
 msgstr "pós-instalação"
 
-msgid "programming the groups"
-msgstr "a programar os grupos"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Escrever os números dos balastros e os grupos no bus DALI? Isto altera o gateway e os seus balastros."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Substituir toda a programação horária deste canal DALI no gateway pela que está guardada no projeto? Isto não pode ser anulado no projeto."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "A programação horária guardada no projeto está vazia. Eliminar toda a programação horária deste canal DALI no gateway? Isto não pode ser anulado no projeto."
+
+msgid "programming the ECG numbers and groups"
+msgstr "a programar os números dos balastros e os grupos"
+
+msgid "programming the time control"
+msgstr "a escrever a programação horária"
+
+msgid "ECG Number"
+msgstr "Número do Balastro"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Escolha o balastro do projeto para cada luminária encontrada. Se outra luminária tiver este número, as duas trocam de lugar."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Estas alterações já não correspondem às luminárias encontradas e foram descartadas: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programar Atribuição…"
+
+msgid "Program Time Control…"
+msgstr "Escrever Programação Horária…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "O projeto não tem nenhuma programação horária guardada para este canal DALI."
 
 msgid "programming the scenes"
 msgstr "a programar as cenas"
@@ -2111,9 +2141,6 @@ msgstr "Só são programados os valores assinalados. O gateway mantém todos os 
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Os valores de grupos sem luminária não são programados: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "A pesquisa encontrou outra luminária ou nenhuma nestes números. As respetivas alterações de grupo foram descartadas: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "As luminárias podem ter agora novos endereços. Pesquise o barramento antes de programar os grupos."
@@ -2421,14 +2448,19 @@ msgstr "Criar intervalo de grupos {name}"
 msgid "Rename group range to {name}"
 msgstr "Renomear intervalo de grupos para {name}"
 
-msgid "added"
-msgstr "adicionado"
+msgid "Only in the open project"
+msgstr "Só no projeto aberto"
 
-msgid "removed"
-msgstr "removido"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Só em {name}"
 
-msgid "changed"
-msgstr "alterado"
+msgid "Different"
+msgstr "Diferente"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' no projeto aberto, '{other}' em {name}"
 
 msgid "Installation Hints"
 msgstr "Dicas de Instalação"
@@ -6788,3 +6820,27 @@ msgstr "Não foi escolhido nenhum objeto de grupo para a paragem."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "O KNX não prevê um papel para isto neste tipo de função: o endereço de grupo e as vinculações são criados, mas não fazem parte da função."
+
+msgid "Wind Alarm"
+msgstr "Alarme de vento"
+
+msgid "Rain Alarm"
+msgstr "Alarme de chuva"
+
+msgid "Room Temperature"
+msgstr "Temperatura ambiente"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura nominal"
+
+msgid "Valve Position"
+msgstr "Posição da válvula"
+
+msgid "Valve"
+msgstr "Válvula"
+
+msgid "HVAC Mode"
+msgstr "Modo de climatização"
+
+msgid "Window Contact"
+msgstr "Contacto de janela"

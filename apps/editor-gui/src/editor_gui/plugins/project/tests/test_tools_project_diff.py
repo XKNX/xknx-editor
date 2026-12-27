@@ -193,6 +193,11 @@ def test_what_it_was_compared_with_is_a_line_with_the_outcome(
     assert beside == [True]
 
 
+def _values(field: str, current: str, other: str) -> str:
+    """How a field that differs is shown: each value with the project it is in."""
+    return f"{field}: '{current}' in the open project, '{other}' in old.xknx"
+
+
 def _frame(panel: ToolsPanel, result: DiffResult) -> None:
     imgui.new_frame()
     imgui.begin("Tools")
@@ -264,9 +269,9 @@ def test_changed_fields_are_shown_in_the_language_of_the_editor(
     _frame(_panel(), DiffResult(devices=[entry], group_addresses=[]))
     fields = S.TOOLS_DIFF_FIELD
     assert shown == [
-        f"1/1/1  {fields['description']} 'Auto' -> '', "
-        f"{fields['security']} '{S.GA_SECURITY_AUTO}' -> '{S.SECURITY_FORCED_ON}', "
-        f"{fields['central']} '{S.BTN_YES}' -> '{S.BTN_NO}', "
+        f"1/1/1  {_values(fields['description'], 'Auto', '')}; "
+        f"{_values(fields['security'], S.GA_SECURITY_AUTO, S.SECURITY_FORCED_ON)}; "
+        f"{_values(fields['central'], S.BTN_YES, S.BTN_NO)}; "
         f"{S.TOOLS_DIFF_DIFFERS['key']}"
     ]
 
@@ -343,17 +348,18 @@ def test_every_section_is_shown_with_what_differs_in_it(
     ]
     fields = S.TOOLS_DIFF_FIELD
     assert shown == [
-        f"House  {fields['style']} '{S.GA_STYLE_THREE_LEVEL}' -> '{S.GA_STYLE_FREE}'",
+        f"House  {_values(fields['style'], S.GA_STYLE_THREE_LEVEL, S.GA_STYLE_FREE)}",
         "1/2  Lights",
-        f"{M.SPACES_TYPE_ROOM} House > Hall  {fields['type']} '{M.SPACES_TYPE_ROOM}' -> "
-        f"'{M.SPACES_TYPE_FLOOR}', {fields['usage']} '{usage_label('SU-4')}' -> ''",
-        f"House > Lamp  {fields['type']} '{M.SPACES_FN_TYPE_SWITCH}' -> "
-        f"'{M.SPACES_FN_TYPE_DIM}'",
+        f"{M.SPACES_TYPE_ROOM} House > Hall  "
+        f"{_values(fields['type'], M.SPACES_TYPE_ROOM, M.SPACES_TYPE_FLOOR)}; "
+        f"{_values(fields['usage'], usage_label('SU-4'), '')}",
+        "House > Lamp  "
+        f"{_values(fields['type'], M.SPACES_FN_TYPE_SWITCH, M.SPACES_FN_TYPE_DIM)}",
         "Light",
         "-",
         "1/1/1 (SwitchOnOff)",
-        f"{S.TOOLS_DIFF_TOPOLOGY_TYPE['line']} 1.1  {fields['status']} "
-        f"'{M.STATUS_UNDEFINED}' -> '{M.STATUS_LOCKED}'",
+        f"{S.TOOLS_DIFF_TOPOLOGY_TYPE['line']} 1.1  "
+        f"{_values(fields['status'], M.STATUS_UNDEFINED, M.STATUS_LOCKED)}",
         "Electrics",
         "Switch",
         "1.1.1",
