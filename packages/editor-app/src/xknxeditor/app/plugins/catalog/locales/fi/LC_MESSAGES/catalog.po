@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "Rekisteröidy…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Vaihtoehtoinen luettelo"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Kirjautuminen hylättiin: käyttäjätunnus tai salasana on väärä, tai tiliä ei ole vielä hyväksytty."

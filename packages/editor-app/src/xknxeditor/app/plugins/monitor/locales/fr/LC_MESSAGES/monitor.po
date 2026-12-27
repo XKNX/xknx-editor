@@ -440,19 +440,19 @@ msgstr[1] "Relecture annulée : {count} de télégrammes envoyés"
 msgstr[2] "Relecture annulée : {count} télégrammes envoyés"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "Conserver les télégrammes du moniteur de groupes"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "Sauvegarder les télégrammes du moniteur de groupes par projet et les recharger au prochain démarrage."
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "Taille maximale du fichier de télégrammes (Mo)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "Les télégrammes les plus anciens sont supprimés pour que le fichier enregistré reste sous cette taille. 0 = aucune limite."
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "Ouvrir le dossier du moniteur"
 
 msgid "Statistics"
 msgstr "Statistiques"

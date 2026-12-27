@@ -440,19 +440,19 @@ msgstr[1] "Повтор скасовано: надіслано {count} теле�
 msgstr[2] "Повтор скасовано: надіслано {count} телеграм"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "Зберігати телеграми монітора груп"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "Зберігати телеграми монітора груп окремо для кожного проєкту й знову завантажувати їх під час наступного запуску."
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "Максимальний розмір файлу телеграм (МБ)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "Найстаріші телеграми видаляються, щоб збережений файл не перевищував цей розмір. 0 = без обмежень."
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "Відкрити папку монітора"
 
 msgid "Statistics"
 msgstr "Статистика"

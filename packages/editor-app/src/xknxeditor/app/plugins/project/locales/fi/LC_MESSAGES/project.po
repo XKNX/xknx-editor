@@ -3385,31 +3385,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Näyttää muistin, jonka lataus kirjoittaa, segmentti kerrallaan"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Tällä näytöllä ei ole vielä konfiguraatiota. Valitse sen tyyppi ja ota se käyttöön tai lataa LVS-projekti."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Näytön tyyppi"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Ota näyttö käyttöön"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "Lataa LVS-projekti (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "LVS-projekti (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "LVS-projektia ei voitu tuoda: {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "Vie LVS-projekti (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "Näyttökonfiguraatio vietiin."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "LVS-projektia ei voitu viedä: {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."

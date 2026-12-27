@@ -20,6 +20,8 @@ from editor_gui.plugins.recover.tests import project_switch_support as switch
 from editor_gui.plugins.recover.tests.project_switch_support import Recovery
 from xknxeditor.app.plugins.recover.messages import S
 from xknxeditor.app.plugins.recover.service import RecoverEntry
+from xknxeditor.app.runtime.projects import add_recent, recent_files
+from xknxeditor.app.settings import load_settings
 from xknxeditor.recover import RecoveredDevice
 from xknxeditor.recover.recover import com_object_ref_by_number
 from xknxeditor.recover.tables_decode import DecodedLink
@@ -242,6 +244,24 @@ def test_a_result_not_used_for_a_loaded_key_is_added_to_a_new_project(
     assert service.create_project_and_apply(recovery.folder / "new.xknx") == 1
     assert [value for _id, _name, value in recovery.devices()] == ["5"]
     assert recovery.entry.error is None
+
+
+def test_a_new_project_is_in_open_recent(recovery: Recovery) -> None:
+    first = str(recovery.project.path)
+    add_recent(first)
+    new = recovery.folder / "new.xknx"
+    assert recovery.service.create_project_and_apply(new) == 1
+    assert recent_files(load_settings("app").get("recent_files"))[:2] == [
+        str(new),
+        first,
+    ]
+    # The one that could not be created is not.
+    with pytest.raises(FileExistsError):
+        recovery.service.create_project_and_apply(recovery.folder / "new.xknx")
+    assert recent_files(load_settings("app").get("recent_files"))[:2] == [
+        str(new),
+        first,
+    ]
 
 
 def _reset(recovery: Recovery) -> None:

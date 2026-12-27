@@ -3393,31 +3393,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Affiche la mémoire qu'écrit un téléchargement, segment par segment"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Cet écran n'a pas encore de configuration. Choisissez son type et configurez-le, ou chargez un projet LVS."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Type d'écran"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Configurer l'écran"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "Charger un projet LVS (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "Projet LVS (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "Le projet LVS n'a pas pu être importé : {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "Exporter le projet LVS (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "Configuration d'affichage exportée."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "Le projet LVS n'a pas pu être exporté : {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."

@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "注册…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "替代目录"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "登录被拒绝：用户名或密码错误，或者账户尚未获批。"

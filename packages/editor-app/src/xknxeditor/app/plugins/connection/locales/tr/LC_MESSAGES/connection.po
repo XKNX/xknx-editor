@@ -263,10 +263,10 @@ msgid "This kind of connection is not supported."
 msgstr "Bu tür bağlantı desteklenmiyor."
 
 msgid "UDP tunneling"
-msgstr "UDP tunneling"
+msgstr "UDP tünelleme"
 
 msgid "TCP tunneling"
-msgstr "TCP tunneling"
+msgstr "TCP tünelleme"
 
 msgid "Routing"
 msgstr "Routing"
@@ -278,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "Seri numarası bilinen bir cihaz, programlama düğmesine basılmadan bireysel adresini alır."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Bağlantı Tipi"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "Ağ Geçidi menüsündeki seçim gibi, bir sonraki bağlantıda geçerli olur."
 
 msgid "USB Interfaces"
 msgstr "USB arabirimleri"

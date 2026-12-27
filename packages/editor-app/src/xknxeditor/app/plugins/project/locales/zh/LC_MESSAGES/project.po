@@ -3374,31 +3374,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "按段显示下载写入的内存"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "此显示屏尚无配置。请选择其类型并进行设置，或加载 LVS 项目。"
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "显示屏类型"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "设置显示屏"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "加载 LVS 项目 (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "LVS 项目 (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "无法导入 LVS 项目：{error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "导出 LVS 项目 (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "已导出显示配置。"
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "无法导出 LVS 项目：{error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."

@@ -3412,31 +3412,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Megjeleníti a programozás által írt memóriát, szegmensenként"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Ennek a kijelzőnek még nincs konfigurációja. Válassza ki a típusát, és állítsa be, vagy töltsön be egy LVS-projektet."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Kijelzőtípus"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Kijelző beállítása"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "LVS-projekt betöltése (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "LVS-projekt (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "Az LVS-projektet nem sikerült importálni: {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "LVS-projekt exportálása (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "A kijelzőkonfiguráció exportálva."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "Az LVS-projektet nem sikerült exportálni: {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."

@@ -1753,13 +1753,13 @@ msgid "No"
 msgstr "Ei"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr ".knxproj-allekirjoitusavain"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr ".knxproj-allekirjoitusavain…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "Kansion allekirjoitus käyttää paikkamerkkiavainta. Anna kelvollinen allekirjoitus kohdassa '.knxproj-allekirjoitusavain…' tai käytä 'Lisensoi donglella' -tapaa."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1768,10 +1768,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Vientimuoto"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Vientitapa"
 
 msgid "Automatic"
 msgstr "Automaattinen"

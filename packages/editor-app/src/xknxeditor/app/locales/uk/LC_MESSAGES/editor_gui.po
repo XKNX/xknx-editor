@@ -1760,13 +1760,13 @@ msgid "No"
 msgstr "Ні"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr "Ключ підпису .knxproj"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr "Ключ підпису .knxproj…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "Підпис папки використовує ключ-заповнювач. Введіть дійсний підпис у «Ключ підпису .knxproj…» або скористайтеся способом «Ліцензувати з донглом»."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1775,10 +1775,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Формат експорту"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Спосіб експорту"
 
 msgid "Automatic"
 msgstr "Автоматично"

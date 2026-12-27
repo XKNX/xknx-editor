@@ -431,19 +431,19 @@ msgstr[0] "Uppspelningen avbruten: {count} telegram skickat"
 msgstr[1] "Uppspelningen avbruten: {count} telegram skickade"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "Behåll telegram i gruppövervakaren"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "Spara gruppövervakarens telegram per projekt och läs in dem igen vid nästa start."
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "Max storlek på telegramfil (MB)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "De äldsta telegrammen tas bort så att den sparade filen håller sig under den här storleken. 0 = obegränsat."
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "Öppna övervakarmapp"
 
 msgid "Statistics"
 msgstr "Statistik"

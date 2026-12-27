@@ -1825,13 +1825,13 @@ msgid "No"
 msgstr "Nem"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr ".knxproj-aláírókulcs"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr ".knxproj-aláírókulcs…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "A mappa-aláírás helyőrző kulcsot használ. Adjon meg érvényes aláírást a „.knxproj-aláírókulcs…” alatt, vagy használja a „Licencelés donglével” módszert."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1840,10 +1840,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Exportformátum"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Exportálási módszer"
 
 msgid "Automatic"
 msgstr "Automatikus"
