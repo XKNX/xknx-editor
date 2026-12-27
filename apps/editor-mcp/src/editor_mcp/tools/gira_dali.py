@@ -1876,8 +1876,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Address by node_id OR device_address. Uses the UI language (English/German/French,
         with fallback). Returns available, the cached server path and language,
         or an error if the imported product archive or help baggage is missing.
-        Does not open the file. In the GUI, Help opens it locally or offers it as
-        a download in the browser UI.
+        Does not open the file. In the GUI, Help opens it locally, after asking once per
+        file (it comes from the product data and is not checked), or offers it as a
+        download in the browser UI.
         """
         from xknxeditor.app.gira_gateway import help_file
 

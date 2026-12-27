@@ -5985,6 +5985,12 @@ msgstr "Importovaná data produktu neobsahují soubor nápovědy výrobce."
 msgid "Could not open the manufacturer help file."
 msgstr "Soubor nápovědy výrobce se nepodařilo otevřít."
 
+msgid "Open Manufacturer Help"
+msgstr "Otevřít nápovědu výrobce"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Tento soubor nápovědy pochází z produktových dat projektu nebo souboru produktu a nebyl zkontrolován. Jeho otevření může spustit programy. Otevřete jej jen tehdy, pokud důvěřujete původu produktových dat. Na každý soubor se dotaz zobrazí jen jednou."
+
 msgid "Blink continuously"
 msgstr "Blikat nepřetržitě"
 
