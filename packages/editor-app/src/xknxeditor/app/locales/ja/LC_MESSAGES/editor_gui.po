@@ -304,7 +304,7 @@ msgstr "1/1 - 名前/アドレス"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - メイン - ミドル - サブ・グループ名/メイン - ミドル - サブ・グループ・アドレス"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "ヘッダ行付きでエクスポートする"
 
 msgid "CSV Separator"
@@ -723,6 +723,9 @@ msgid "FPS in Status Bar"
 msgstr "ステータス・バーにFPSを表示"
 
 msgid "Enable Idling"
+msgstr "アイドリングを有効にする"
+
+msgid "Enable idling"
 msgstr "アイドリングを有効にする"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1202,7 +1205,7 @@ msgstr "その間にプロジェクトが変更されたため、削除される
 msgid "Compacting cancelled, the project was not changed"
 msgstr "最適化はキャンセルされ、プロジェクトは変更されませんでした"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "未使用の製品データを削除"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1265,7 +1268,7 @@ msgstr "フォルダー名"
 msgid "File Type"
 msgstr "ファイルの種類"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "このコンピューターにダウンロード"
 
 msgid "Uploading {name}…"

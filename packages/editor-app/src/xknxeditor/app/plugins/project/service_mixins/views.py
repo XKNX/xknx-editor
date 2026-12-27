@@ -65,7 +65,7 @@ class RemovesLinks(ValueError):
 
 @dataclass(frozen=True)
 class ChannelEdit[PrimaryResult]:
-    """What "Apply Changes to All Channels" did, besides the edit of the parameter itself."""
+    """What "Apply changes to all channels" did, besides the edit of the parameter itself."""
 
     result: PrimaryResult
     applied: list[str]  # the same parameter in the other channels that took the value

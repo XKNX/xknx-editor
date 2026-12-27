@@ -34,6 +34,9 @@ msgstr "Bağlanma"
 msgid "Block Bus Writes"
 msgstr "Hatta Yazmayı Engelle"
 
+msgid "Block bus writes"
+msgstr "Hatta Yazmayı Engelle"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Yalnızca okuma: indirmeler, adres değişiklikleri, yeniden başlatmalar veya grup yazmaları gibi hatta bir şeyi değiştirecek hiçbir şey gönderilmez. Bu, açabilen ama kapatamayan MCP istemcileri için de geçerlidir. KNX Data Secure cihazlarının okunması da engellenir."
 

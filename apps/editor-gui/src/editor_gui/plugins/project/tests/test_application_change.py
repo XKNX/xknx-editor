@@ -193,7 +193,7 @@ def test_the_loss_counts_what_the_device_holds_of_its_own(tmp_path: Path) -> Non
     assert loss == ApplicationChangeLoss(parameters=1, links=2, group_objects=1)
     assert change_loss_lines(loss) == [
         S.EDITOR_TAB_PARAMETERS.format(count=1),
-        f"{S.CONFIG_INCLUDE_LINKS} (2)",
+        f"{S.GROUP_ADDRESS_LINKS} (2)",
         S.CHANGE_APP_LOSS_OBJECTS.format(count=1),
     ]
     device = proj.devices[0]

@@ -513,7 +513,7 @@ msgstr "Map verwijderen"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Deze map en alle groepsadressen erin verwijderen? Dit kan ongedaan worden gemaakt."
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Wijzigingen op alle kanalen toepassen"
 
 msgid "Also changed in {count} other channel"
@@ -553,6 +553,9 @@ msgid "Parameters"
 msgstr "Parameters"
 
 msgid "Group Address Links"
+msgstr "Groepsadres-koppelingen"
+
+msgid "Group address links"
 msgstr "Groepsadres-koppelingen"
 
 msgid "Paste"
@@ -693,7 +696,13 @@ msgstr "Fabrikant apparaat"
 msgid "Order Number"
 msgstr "Bestelnummer"
 
+msgid "Order number"
+msgstr "Bestelnummer"
+
 msgid "Serial Number"
+msgstr "Serienummer"
+
+msgid "Serial number"
 msgstr "Serienummer"
 
 msgid "Hardware Type"
@@ -786,7 +795,7 @@ msgstr "Dit apparaat bevat een configuratie-app van de fabrikant (“{name}”) 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "De fabrikant staat het programmeren van dit apparaat alleen toe met zijn plug-in, die hier niet beschikbaar is. Zonder de plug-in kan het apparaat verkeerd geconfigureerd of in een foutstatus achterblijven."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Toch programmeren zonder de plug-in van de fabrikant"
 
 msgid "Overwrite Individual Address"
@@ -816,7 +825,7 @@ msgstr "Individueel adres via serienummer"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Hiermee wordt het individuele adres {address} geschreven naar het apparaat met het serienummer {serial}. De programmeerknop hoeft niet te worden ingedrukt."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Serienummer gebruiken"
 
 msgid "The serial number is already associated with device {device}."
@@ -1014,7 +1023,7 @@ msgstr "Logboek kopiëren"
 msgid "Created by"
 msgstr "Gemaakt door"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Aangepast raster"
 
 msgid "DALI (Bus)"
@@ -1209,7 +1218,7 @@ msgstr "IP-adres"
 msgid "IP Configuration"
 msgstr "IP-configuratie"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Fysieke adressen"
 
 msgid "Installation"
@@ -1227,7 +1236,7 @@ msgstr "KNX-project (*.knxproj *.xknx *.zip)"
 msgid "Key extracted; comments decrypted"
 msgstr "Sleutel geëxtraheerd; opmerkingen ontsleuteld"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Labelvel"
 
 msgid "Label W x H (mm)"
@@ -1236,7 +1245,7 @@ msgstr "Label B x H (mm)"
 msgid "Last Modified"
 msgstr "Laatst gewijzigd"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Legenda (volledige pagina)"
 
 msgid "Link All ({count})"
@@ -1335,7 +1344,7 @@ msgstr "Groepsobject"
 msgid "Only meaningful for a device last programmed with ETS 6: one programmed with ETS 5 stores its data in another layout and shows large false differences."
 msgstr "Alleen zinvol voor een apparaat dat het laatst met ETS 6 is geprogrammeerd: een met ETS 5 geprogrammeerd apparaat slaat zijn gegevens anders op en toont grote onjuiste verschillen."
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Alleen problemen"
 
 msgid "Order Info"
@@ -1717,13 +1726,13 @@ msgstr "Een groepsobject dat beveiligde communicatie vereist, zou op een onversl
 msgid "Later"
 msgstr "Later"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Niet vragen bij het toevoegen van apparaten"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Wachtwoorden tonen"
 
 msgid "Secure Tunneling"
@@ -2200,7 +2209,7 @@ msgstr "De fabrikant stelt de parameters van dit apparaat in met een eigen plug-
 msgid "Edit parameters anyway"
 msgstr "Parameters toch bewerken"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Alleen passend DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -3646,8 +3655,8 @@ msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "{count} EVG aanwezig op lijn {line}"
 msgstr[1] "{count} EVG's aanwezig op lijn {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Wijzigingen op {count} identiek apparaat toepassen"
 msgstr[1] "Wijzigingen op alle {count} identieke apparaten toepassen"
 
@@ -3895,8 +3904,8 @@ msgstr "Uit apparaatgeheugen lezen"
 msgid "Show device memory"
 msgstr "Apparaatgeheugen tonen"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Lees dit segment uit het apparaat en vergelijk het met het geheugenbeeld. Schrijft niets."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Lees dit segment uit het apparaat en vergelijk het met het geheugenbeeld."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Vergelijk het apparaatgeheugen zonder de opgeslagen configuratie te wijzigen."
@@ -4484,6 +4493,9 @@ msgid "Color Temperature"
 msgstr "Kleurtemperatuur"
 
 msgid "Keep Color"
+msgstr "Kleur behouden"
+
+msgid "Keep color"
 msgstr "Kleur behouden"
 
 msgid "No entries"

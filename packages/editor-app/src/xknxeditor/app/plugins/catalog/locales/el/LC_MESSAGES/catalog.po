@@ -43,8 +43,8 @@ msgstr "(στον τοπικό κατάλογο)"
 msgid "Search products, order number…"
 msgstr "Αναζήτηση προϊόντων, αριθμού παραγγελίας…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Δεν υπάρχει ακόμη Ευρετήριο Προϊόντων - κάντε λήψη του online καταλόγου για να δημιουργηθεί"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Δεν υπάρχει ακόμη Ευρετήριο Προϊόντων - κάντε λήψη του online καταλόγου για να δημιουργηθεί."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Δημιουργία Ευρετηρίου Προϊόντων… {done}/{total} κατασκευαστές"
@@ -175,7 +175,7 @@ msgstr "Αγορά:"
 msgid "All Markets"
 msgstr "Όλες οι Αγορές"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Μόνο Προϊόντα στα {language}"
 
 msgid "{shown} of {total} shown"

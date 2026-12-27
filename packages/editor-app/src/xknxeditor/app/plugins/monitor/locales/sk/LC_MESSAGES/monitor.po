@@ -271,13 +271,13 @@ msgstr "Zastaviť"
 msgid "to bus"
 msgstr "na zbernicu"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Všetky telegramy ({count})"
 
 msgid "Export Telegrams"
 msgstr "Exportovať telegramy"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Filtrované telegramy ({count})"
 
 msgid "Which telegrams?"
@@ -286,7 +286,7 @@ msgstr "Ktoré telegramy?"
 msgid "Print Telegrams"
 msgstr "Tlačiť telegramy"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Vybrané telegramy ({count})"
 
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."

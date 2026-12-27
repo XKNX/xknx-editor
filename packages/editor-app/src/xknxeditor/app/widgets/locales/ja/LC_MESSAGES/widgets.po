@@ -238,10 +238,10 @@ msgstr "オプション"
 msgid "Columns"
 msgstr "列"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "ゼロをグレー表示"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "16進数を大文字で表示"
 
 msgid "Show ASCII"

@@ -304,7 +304,7 @@ msgstr "1/1 - 名称/地址"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - 主组 - 中间组 - 子组名称/主组 - 中间组 - 子组地址"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "带表头行导出"
 
 msgid "CSV Separator"
@@ -723,6 +723,9 @@ msgid "FPS in Status Bar"
 msgstr "在状态栏中显示 FPS"
 
 msgid "Enable Idling"
+msgstr "启用空闲模式"
+
+msgid "Enable idling"
 msgstr "启用空闲模式"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1202,7 +1205,7 @@ msgstr "项目在此期间已更改，现在会移除更多内容。目前尚未
 msgid "Compacting cancelled, the project was not changed"
 msgstr "压缩已取消，项目未更改"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "移除未使用的产品数据"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1265,7 +1268,7 @@ msgstr "文件夹名称"
 msgid "File Type"
 msgstr "文件类型"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "下载到此计算机"
 
 msgid "Uploading {name}…"

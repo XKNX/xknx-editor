@@ -20,6 +20,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
 )
 from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
+    Missing,
     MonitorRecord,
     RawSample,
     RecordKind,
@@ -183,6 +184,9 @@ class _Service:
 
     def bus_load(self, window: float = 3.0) -> float:
         return 1.5
+
+    def missing(self, _kind: object) -> Missing:
+        return self.log.missing
 
 
 def test_statistics_cache_tracks_log_changes() -> None:

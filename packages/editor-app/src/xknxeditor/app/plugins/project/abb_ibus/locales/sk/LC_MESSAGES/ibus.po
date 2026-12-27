@@ -175,7 +175,7 @@ msgstr "80 %"
 msgid "90.5 s"
 msgstr "90,5 s"
 
-msgid "A Lamp Was On"
+msgid "A lamp was on"
 msgstr "Niektorá lampa svietila"
 
 msgid "ABB i-bus"
@@ -284,6 +284,9 @@ msgid "All Outputs"
 msgstr "Všetky výstupy"
 
 msgid "Allow Changes"
+msgstr "Povoliť zmeny"
+
+msgid "Allow changes"
 msgstr "Povoliť zmeny"
 
 msgid "Always"

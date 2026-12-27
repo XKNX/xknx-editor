@@ -223,13 +223,13 @@ msgstr "Tisknout telegramy"
 msgid "Which telegrams?"
 msgstr "Které telegramy?"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Všechny telegramy ({count})"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Vybrané telegramy ({count})"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Filtrované telegramy ({count})"
 
 msgid "Telegram recordings"

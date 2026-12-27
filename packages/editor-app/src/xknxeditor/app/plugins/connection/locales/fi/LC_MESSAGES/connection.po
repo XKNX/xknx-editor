@@ -34,6 +34,9 @@ msgstr "Älä yhdistä"
 msgid "Block Bus Writes"
 msgstr "Estä kirjoitukset väylälle"
 
+msgid "Block bus writes"
+msgstr "Estä kirjoitukset väylälle"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Vain luku: mitään, mikä muuttaisi jotain väylällä, ei lähetetä, kuten latauksia, osoitemuutoksia, uudelleenkäynnistyksiä tai ryhmäkirjoituksia. Tämä koskee myös MCP-asiakkaita, jotka voivat ottaa sen käyttöön mutta eivät poistaa sitä. Myös KNX Data Secure -laitteiden lukeminen estetään."
 

@@ -69,6 +69,10 @@ class ConnectionStrings:
         return _("Connect to the KNX Bus at Startup?")
 
     @property
+    def STARTUP_QUESTION_BLOCK(self) -> str:
+        return _("Block bus writes")
+
+    @property
     def STARTUP_QUESTION_TEXT(self) -> str:
         return _(
             "The editor can look for KNX interfaces and connect to one, now and at every start. "

@@ -169,7 +169,7 @@ msgstr "Имя группового адреса"
 msgid "(none)"
 msgstr "(нет)"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Только совпадающий DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "Связать все ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} готово · {amb} неоднозначно · {bad} несовместимо · {none} без пары"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Только проблемы"
 
 msgid "Ready to link."
@@ -457,7 +457,7 @@ msgstr "Выбрано {sel} из {total}"
 msgid "(out of range)"
 msgstr "(вне диапазона)"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Индивидуальные адреса"
 
 msgid "This project has no group addresses."
@@ -487,16 +487,16 @@ msgstr "Вывод"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Лист этикеток"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Легенда (вся страница)"
 
 msgid "Sheet"
 msgstr "Лист"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Своя сетка"
 
 msgid "Columns"
@@ -739,6 +739,9 @@ msgstr "На основе OpenKNXproducer"
 msgid "Order Number"
 msgstr "Номер заказа"
 
+msgid "Order number"
+msgstr "Номер заказа"
+
 msgid "Description"
 msgstr "Описание"
 
@@ -856,13 +859,16 @@ msgstr "Индивидуальный адрес по серийному номе
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Индивидуальный адрес {address} будет записан в устройство с серийным номером {serial}. Нажимать его кнопку программирования не требуется."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Использовать серийный номер"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "Серийный номер уже связан с устройством {device}."
 
 msgid "Serial Number"
+msgstr "Серийный номер"
+
+msgid "Serial number"
 msgstr "Серийный номер"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1072,7 +1078,7 @@ msgstr "Щёлкните, чтобы скопировать"
 msgid "Filter parameters…"
 msgstr "Фильтр параметров…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Применить изменения ко всем каналам"
 
 msgid "Also changed in {count} other channel"
@@ -1378,6 +1384,9 @@ msgid "Duplicate '{name}':"
 msgstr "Дублировать «{name}»:"
 
 msgid "Group Address Links"
+msgstr "Связи с групповыми адресами"
+
+msgid "Group address links"
 msgstr "Связи с групповыми адресами"
 
 msgid "Paste"
@@ -1692,7 +1701,7 @@ msgstr "Это устройство включает приложение нас
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Производитель разрешает программировать это устройство только с помощью своего плагина, который здесь недоступен. Программирование без плагина может оставить устройство неправильно настроенным или в состоянии ошибки."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Всё равно программировать без плагина производителя"
 
 msgid "Downloading"
@@ -1893,13 +1902,13 @@ msgstr "Групповой объект, требующий защищённой
 msgid "Later"
 msgstr "Позже"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Не спрашивать при добавлении устройств"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Показать пароли"
 
 msgid "Secure Tunneling"
@@ -3665,8 +3674,8 @@ msgstr[0] "{count} ECG на линии {line}"
 msgstr[1] "{count} ECG на линии {line}"
 msgstr[2] "{count} ECG на линии {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Применить изменения к {count} идентичному устройству"
 msgstr[1] "Применить изменения ко всем {count} идентичным устройствам"
 msgstr[2] "Применить изменения ко всем {count} идентичным устройствам"
@@ -3929,8 +3938,8 @@ msgstr "Прочитать память устройства"
 msgid "Show device memory"
 msgstr "Показать память устройства"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Читает этот сегмент из устройства и сравнивает его с образом. Ничего не записывает."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Читает этот сегмент из устройства и сравнивает его с образом."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Сравните память устройства без изменения сохранённой конфигурации."
@@ -4518,6 +4527,9 @@ msgid "Color Temperature"
 msgstr "Цветовая температура"
 
 msgid "Keep Color"
+msgstr "Сохранить цвет"
+
+msgid "Keep color"
 msgstr "Сохранить цвет"
 
 msgid "No entries"

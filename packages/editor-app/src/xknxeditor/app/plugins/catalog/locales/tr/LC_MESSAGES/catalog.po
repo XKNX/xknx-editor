@@ -43,8 +43,8 @@ msgstr "(yerel katalogda)"
 msgid "Search products, order number…"
 msgstr "Ürün, sipariş numarası ara…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Henüz Ürün Dizini yok - oluşturmak için çevrimiçi kataloğu getirin"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Henüz Ürün Dizini yok - oluşturmak için çevrimiçi kataloğu getirin."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Ürün Dizini oluşturuluyor… {done}/{total} üretici"
@@ -175,7 +175,7 @@ msgstr "Pazar:"
 msgid "All Markets"
 msgstr "Tüm Pazarlar"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Yalnızca {language} Ürünler"
 
 msgid "{shown} of {total} shown"

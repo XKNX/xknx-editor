@@ -16,7 +16,7 @@ msgstr "Δεν υπάρχει ανοιχτό έργο"
 msgid "Filter devices…"
 msgstr "Φιλτράρισμα συσκευών…"
 
-msgid "Needs Attention Only"
+msgid "Needs attention only"
 msgstr "Μόνο Όσα Χρειάζονται Ενέργεια"
 
 msgid "Address"

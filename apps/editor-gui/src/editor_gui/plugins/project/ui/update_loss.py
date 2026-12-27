@@ -27,7 +27,7 @@ def update_loss_sections(loss: ApplicationUpdateLoss) -> list[tuple[str, list[st
     return [
         (heading, lines)
         for heading, lines in (
-            (f"{S.CONFIG_INCLUDE_LINKS} ({len(links)})", links),
+            (f"{S.GROUP_ADDRESS_LINKS} ({len(links)})", links),
             (S.EDITOR_TAB_PARAMETERS.format(count=len(parameters)), parameters),
             (
                 S.CHANGE_APP_LOSS_OBJECTS.format(count=len(loss.group_objects)),

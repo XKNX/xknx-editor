@@ -169,7 +169,7 @@ msgstr "Ryhmäosoitteen nimi"
 msgid "(none)"
 msgstr "(ei mitään)"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Vain sopiva DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "Linkitä kaikki ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} valmis · {amb} monitulkintainen · {bad} yhteensopimaton · {none} ilman paria"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Vain ongelmat"
 
 msgid "Ready to link."
@@ -456,7 +456,7 @@ msgstr "{sel}/{total} valittu"
 msgid "(out of range)"
 msgstr "(alueen ulkopuolella)"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Yksilölliset Osoitteet"
 
 msgid "This project has no group addresses."
@@ -486,16 +486,16 @@ msgstr "Tuloste"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Tarra-arkki"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Selite (koko sivu)"
 
 msgid "Sheet"
 msgstr "Arkki"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Mukautettu ruudukko"
 
 msgid "Columns"
@@ -738,6 +738,9 @@ msgstr "Perustuu OpenKNXproduceriin"
 msgid "Order Number"
 msgstr "Tilausnumero"
 
+msgid "Order number"
+msgstr "Tilausnumero"
+
 msgid "Description"
 msgstr "Kuvaus"
 
@@ -855,13 +858,16 @@ msgstr "Yksilöllinen osoite sarjanumeron avulla"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Tämä kirjoittaa yksilöllisen osoitteen {address} laitteeseen, jonka sarjanumero on {serial}. Sen ohjelmointipainiketta ei tarvitse painaa."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Käytä SN"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "Sarjanumero on jo liitetty laitteeseen {device}."
 
 msgid "Serial Number"
+msgstr "Sarjanumero"
+
+msgid "Serial number"
 msgstr "Sarjanumero"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1071,7 +1077,7 @@ msgstr "Kopioi napsauttamalla"
 msgid "Filter parameters…"
 msgstr "Suodata parametreja…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Käytä muutoksia kaikkiin kanaviin"
 
 msgid "Also changed in {count} other channel"
@@ -1374,6 +1380,9 @@ msgid "Duplicate '{name}':"
 msgstr "Luo kopio kohteesta '{name}':"
 
 msgid "Group Address Links"
+msgstr "Ryhmäosoitelinkit"
+
+msgid "Group address links"
 msgstr "Ryhmäosoitelinkit"
 
 msgid "Paste"
@@ -1688,7 +1697,7 @@ msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Valmistaja sallii tämän laitteen ohjelmoinnin vain laajennuksellaan, joka ei ole käytettävissä täällä. Ohjelmointi ilman laajennusta voi jättää laitteen väärin konfiguroiduksi tai virhetilaan."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Ohjelmoi silti ilman valmistajan laajennusta"
 
 msgid "Downloading"
@@ -1888,13 +1897,13 @@ msgstr "Suojattua viestintää vaativa ryhmäobjekti päätyisi salaamattomaan r
 msgid "Later"
 msgstr "Myöhemmin"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Älä kysy, kun laitteita lisätään"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Näytä salasanat"
 
 msgid "Secure Tunneling"
@@ -3617,8 +3626,8 @@ msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "Linjalla {line} on {count} liitäntälaite"
 msgstr[1] "Linjalla {line} on {count} liitäntälaitetta"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Käytä muutoksia {count} samanlaiseen laitteeseen"
 msgstr[1] "Käytä muutoksia kaikkiin {count} samanlaiseen laitteeseen"
 
@@ -3864,8 +3873,8 @@ msgstr "Lue laitteen muistista"
 msgid "Show device memory"
 msgstr "Näytä laitteen muisti"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Lue tämä muistialue laitteesta ja vertaa sitä muistikuvaan. Ei kirjoita mitään."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Lue tämä muistialue laitteesta ja vertaa sitä muistikuvaan."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Vertaa laitteen muistia muuttamatta tallennettua kokoonpanoa."
@@ -4453,6 +4462,9 @@ msgid "Color Temperature"
 msgstr "Värilämpötila"
 
 msgid "Keep Color"
+msgstr "Säilytä väri"
+
+msgid "Keep color"
 msgstr "Säilytä väri"
 
 msgid "No entries"

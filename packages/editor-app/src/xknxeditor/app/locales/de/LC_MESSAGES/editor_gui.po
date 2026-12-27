@@ -658,6 +658,9 @@ msgstr "Kontexthilfe"
 msgid "Enable Idling"
 msgstr "Leerlaufmodus aktivieren"
 
+msgid "Enable idling"
+msgstr "Leerlaufmodus aktivieren"
+
 msgid "Theme"
 msgstr "Design"
 
@@ -768,7 +771,7 @@ msgstr "Das Projekt wurde inzwischen geändert und es würde jetzt mehr entfernt
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Komprimieren abgebrochen, das Projekt wurde nicht geändert"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Nicht verwendete Produktdaten entfernen"
 
 msgid "ETS 6 needs a signed and licensed .knxproj: log in to license it and set a signing key - or use the 'License with a Dongle' way below.\nETS 5: just use 'Export without Certificate'."
@@ -924,7 +927,7 @@ msgstr "1/1 - Name/Adresse"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Haupt - Mittel - Untergruppenname/Haupt - Mittel - Untergruppenadresse"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Mit Kopfzeile exportieren"
 
 msgid "CSV Separator"
@@ -1297,7 +1300,7 @@ msgstr "Ordnername"
 msgid "File Type"
 msgstr "Dateityp"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Auf diesen Computer herunterladen"
 
 msgid "Uploading {name}…"

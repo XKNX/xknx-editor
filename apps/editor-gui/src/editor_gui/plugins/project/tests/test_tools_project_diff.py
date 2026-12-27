@@ -11,6 +11,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
 from editor_gui.plugins.project.ui.tools import ToolsPanel
+from editor_gui.widgets.tab_request import TabRequest
 from xknxeditor.app.plugins.project.element_status import usage_label
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.project_diff import (
@@ -118,16 +119,16 @@ def test_a_comparison_asked_from_elsewhere_shows_the_tab() -> None:
         return job
 
     panel._on_diff_projects = start  # pyright: ignore[reportPrivateUsage]
-    panel._select_diff = False  # pyright: ignore[reportPrivateUsage]
+    request = TabRequest()
+    panel._tab_request = request  # pyright: ignore[reportPrivateUsage]
     panel.open_diff("backup.zip", "Backup of 2026-10-27 12:00", "secret")
-    assert panel._select_diff  # pyright: ignore[reportPrivateUsage]
+    assert request.flags("diff") & imgui.TabItemFlags_.set_selected
     assert panel._diff_other_name == "Backup of 2026-10-27 12:00"  # pyright: ignore[reportPrivateUsage]
     assert started == [("backup.zip", "secret")]
 
     # One still running goes on.
-    panel._select_diff = False  # pyright: ignore[reportPrivateUsage]
     panel.open_diff("other.zip", "Other", None)
-    assert panel._select_diff  # pyright: ignore[reportPrivateUsage]
+    assert request.flags("diff") & imgui.TabItemFlags_.set_selected
     assert started == [("backup.zip", "secret")]
     assert panel._diff_other_name == "Backup of 2026-10-27 12:00"  # pyright: ignore[reportPrivateUsage]
 

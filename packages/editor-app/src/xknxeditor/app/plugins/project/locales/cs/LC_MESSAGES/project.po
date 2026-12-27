@@ -169,7 +169,7 @@ msgstr "Název skupinové adresy"
 msgid "(none)"
 msgstr "(žádná)"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Jen odpovídající DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "Propojit vše ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} připraveno · {amb} nejednoznačné · {bad} nekompatibilní · {none} bez přiřazení"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Jen problémy"
 
 msgid "Ready to link."
@@ -457,7 +457,7 @@ msgstr "Vybráno {sel} z {total}"
 msgid "(out of range)"
 msgstr "(mimo rozsah)"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Individuální adresy"
 
 msgid "This project has no group addresses."
@@ -487,16 +487,16 @@ msgstr "Výstup"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Arch štítků"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Legenda (celá strana)"
 
 msgid "Sheet"
 msgstr "Arch"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Vlastní mřížka"
 
 msgid "Columns"
@@ -739,6 +739,9 @@ msgstr "Založeno na OpenKNXproducer"
 msgid "Order Number"
 msgstr "Objednací číslo"
 
+msgid "Order number"
+msgstr "Objednací číslo"
+
 msgid "Description"
 msgstr "Popis"
 
@@ -856,13 +859,16 @@ msgstr "Individuální adresa přes sériové číslo"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Tím se individuální adresa {address} zapíše do zařízení se sériovým číslem {serial}. Jeho programovací tlačítko není třeba stisknout."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Použít sériové číslo"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "Sériové číslo je již přiřazeno zařízení {device}."
 
 msgid "Serial Number"
+msgstr "Sériové číslo"
+
+msgid "Serial number"
 msgstr "Sériové číslo"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1072,7 +1078,7 @@ msgstr "Kliknutím zkopírujete"
 msgid "Filter parameters…"
 msgstr "Filtrovat parametry…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Použít změny na všechny kanály"
 
 msgid "Also changed in {count} other channel"
@@ -1378,6 +1384,9 @@ msgid "Duplicate '{name}':"
 msgstr "Duplikovat '{name}':"
 
 msgid "Group Address Links"
+msgstr "Propojení se skupinovými adresami"
+
+msgid "Group address links"
 msgstr "Propojení se skupinovými adresami"
 
 msgid "Paste"
@@ -1692,7 +1701,7 @@ msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Výrobce povoluje programovat toto zařízení jen jeho pluginem, který zde není k dispozici. Programování bez pluginu může zařízení nechat chybně nakonfigurované nebo v chybovém stavu."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Přesto programovat bez pluginu výrobce"
 
 msgid "Downloading"
@@ -1893,13 +1902,13 @@ msgstr "Skupinový objekt, který vyžaduje zabezpečenou komunikaci, by se ocit
 msgid "Later"
 msgstr "Později"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Neptat se při přidávání zařízení"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Zobrazit hesla"
 
 msgid "Secure Tunneling"
@@ -3665,8 +3674,8 @@ msgstr[0] "{count} ECG na lince {line}"
 msgstr[1] "{count} ECG na lince {line}"
 msgstr[2] "{count} ECG na lince {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Použít změny na {count} stejné zařízení"
 msgstr[1] "Použít změny na všechna {count} stejná zařízení"
 msgstr[2] "Použít změny na všech {count} stejných zařízení"
@@ -3929,8 +3938,8 @@ msgstr "Číst z paměti zařízení"
 msgid "Show device memory"
 msgstr "Zobrazit paměť zařízení"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Přečte tento segment ze zařízení a porovná jej s obrazem. Nic nezapisuje."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Přečte tento segment ze zařízení a porovná jej s obrazem."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Porovná paměť zařízení beze změny uložené konfigurace."
@@ -4518,6 +4527,9 @@ msgid "Color Temperature"
 msgstr "Teplota chromatičnosti"
 
 msgid "Keep Color"
+msgstr "Zachovat barvu"
+
+msgid "Keep color"
 msgstr "Zachovat barvu"
 
 msgid "No entries"

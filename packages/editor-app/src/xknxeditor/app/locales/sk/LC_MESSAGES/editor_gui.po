@@ -598,6 +598,9 @@ msgstr "Kontextový pomocník"
 msgid "Enable Idling"
 msgstr "Povoliť režim nečinnosti"
 
+msgid "Enable idling"
+msgstr "Povoliť režim nečinnosti"
+
 msgid "Theme"
 msgstr "Motív"
 
@@ -694,7 +697,7 @@ msgstr "Projekt sa medzitým zmenil a teraz by sa odstránilo viac údajov. Zati
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Zhutňovanie zrušené, projekt sa nezmenil"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Odstrániť nepoužívané produktové údaje"
 
 msgid "ETS 6 needs a signed and licensed .knxproj: log in to license it and set a signing key - or use the 'License with a Dongle' way below.\nETS 5: just use 'Export without Certificate'."
@@ -850,7 +853,7 @@ msgstr "1/1 - názov/adresa"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - hlavná - stredná - názov podskupiny/hlavná - stredná - adresa podskupiny"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Exportovať s riadkom hlavičky"
 
 msgid "CSV Separator"
@@ -1219,7 +1222,7 @@ msgstr "Názov priečinka"
 msgid "File Type"
 msgstr "Typ súboru"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Stiahnuť do tohto počítača"
 
 msgid "Uploading {name}…"

@@ -175,7 +175,7 @@ msgstr "80 %"
 msgid "90.5 s"
 msgstr "90,5 s"
 
-msgid "A Lamp Was On"
+msgid "A lamp was on"
 msgstr "Egy lámpa be volt kapcsolva"
 
 msgid "ABB i-bus"
@@ -284,6 +284,9 @@ msgid "All Outputs"
 msgstr "Összes kimenet"
 
 msgid "Allow Changes"
+msgstr "Módosítások engedélyezése"
+
+msgid "Allow changes"
 msgstr "Módosítások engedélyezése"
 
 msgid "Always"

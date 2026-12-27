@@ -222,13 +222,13 @@ msgstr "Printo telegramet"
 msgid "Which telegrams?"
 msgstr "Cilat telegrame?"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Të gjitha telegramet ({count})"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Telegramet e zgjedhura ({count})"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Telegramet e filtruara ({count})"
 
 msgid "Telegram recordings"

@@ -235,7 +235,7 @@ def change_loss_lines(loss: "ApplicationChangeLoss") -> list[str]:
         line
         for lost, line in (
             (loss.parameters, S.EDITOR_TAB_PARAMETERS.format(count=loss.parameters)),
-            (loss.links, f"{S.CONFIG_INCLUDE_LINKS} ({loss.links})"),
+            (loss.links, f"{S.GROUP_ADDRESS_LINKS} ({loss.links})"),
             (
                 loss.group_objects,
                 S.CHANGE_APP_LOSS_OBJECTS.format(count=loss.group_objects),

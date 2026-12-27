@@ -238,10 +238,10 @@ msgstr "Alternativer"
 msgid "Columns"
 msgstr "Kolonner"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Grå ut nuller"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Hex med store bokstaver"
 
 msgid "Show ASCII"

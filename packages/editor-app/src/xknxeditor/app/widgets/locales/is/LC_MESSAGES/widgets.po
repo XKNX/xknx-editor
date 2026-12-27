@@ -244,10 +244,10 @@ msgstr "Valkostir"
 msgid "Columns"
 msgstr "Dálkar"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Grá núll"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Hex í hástöfum"
 
 msgid "Show ASCII"

@@ -19,13 +19,13 @@ from imgui_bundle.imgui import internal
 
 from editor_gui import file_dialogs
 from editor_gui.os_open import open_path
+from editor_gui.plugins.monitor.missing_note import missing_tooltip
 from editor_gui.plugins.monitor.pdf import table_pdf
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
-from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -57,11 +57,9 @@ from xknxeditor.app.plugins.monitor.formatting import (
     PRINT_WEIGHTS,
     Column,
     ProjectIndex,
-    date_text,
     format_cells,
     record_cells,
     sample_text,
-    time_text,
 )
 from xknxeditor.app.plugins.monitor.frames import individual_address_text
 from xknxeditor.app.plugins.monitor.messages import S as M
@@ -559,14 +557,10 @@ class TelegramView:
         """An icon in the toolbar row while the oldest entries are missing because of the limit;
         its tooltip says how many, and from when on there are all."""
         missing = self._service.missing(self.kind)
-        start = missing.complete_from
-        if start is None:
+        if missing.complete_from is None:
             return
         self._toolbar_text(ICON_INFO, status_color("info"))
-        if imgui.is_item_hovered():
-            text = S.ENTRIES_MISSING(missing.entries)
-            time = f"{date_text(start)} {time_text(start)}"
-            wrapped_tooltip(text.format(count=missing.entries, time=time))
+        missing_tooltip(missing)
 
     def _render_state(self) -> bool:
         """The recording state in the toolbar row; returns whether the monitor records."""

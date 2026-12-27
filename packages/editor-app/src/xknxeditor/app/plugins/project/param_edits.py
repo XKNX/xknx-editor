@@ -395,7 +395,7 @@ class ParamEdits(BulkEdits):
     def _handle_param_change_channels(
         self, device: "Device", param_id: str, new_value: str
     ) -> None:
-        """A parameter edit with "Apply Changes to All Channels" on (one undo step)."""
+        """A parameter edit with "Apply changes to all channels" on (one undo step)."""
         try:
             with self._api.project.collect_removed_links() as removed:
                 edit = self._api.project.set_param_in_channels(
@@ -427,8 +427,8 @@ class ParamEdits(BulkEdits):
     def _handle_param_change_everywhere(
         self, device: "Device", param_id: str, new_value: str
     ) -> None:
-        """A parameter edit with both "Apply Changes to All Identical Devices" and "Apply Changes
-        to All Channels" on (one undo step)."""
+        """A parameter edit with both "Apply changes to all identical devices" and "Apply changes
+        to all channels" on (one undo step)."""
         project = self._api.project
         with project.collect_removed_links() as removed:
             edit = project.set_param_in_channels_on_matching(

@@ -1,4 +1,4 @@
-"""With "Apply Changes to All Channels" (#469), a parameter edit is made in every other channel
+"""With "Apply changes to all channels" (#469), a parameter edit is made in every other channel
 with the same parameter too, as one undo step, so one undo takes it back in all of them. The user is
 told in how many channels it was made and which ones it left out."""
 

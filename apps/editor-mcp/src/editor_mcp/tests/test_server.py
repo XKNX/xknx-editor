@@ -2727,7 +2727,7 @@ async def test_catalog_docs_exposes_basalte_partner_portal(tmp_path: Path) -> No
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_set_parameter_in_all_channels_is_one_undo_step(tmp_path: Path) -> None:
-    # As "Apply Changes to All Channels" in the parameter view (#469).
+    # As "Apply changes to all channels" in the parameter view (#469).
     program = "M-0008_A-7072-21-5CC3-O000A_MD-1"
     first = f"{program}_M-100_MI-1_P-135_R-136"  # "Use disabling function", channel 1
     second = f"{program}_M-200_MI-1_P-135_R-136"  # the same in channel 2

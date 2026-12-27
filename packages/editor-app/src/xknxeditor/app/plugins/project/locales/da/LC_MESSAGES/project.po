@@ -169,7 +169,7 @@ msgstr "Navn på gruppeadresse"
 msgid "(none)"
 msgstr "(ingen)"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Kun matchende DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "Sammenkæd alle ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} klar · {amb} tvetydige · {bad} inkompatible · {none} uden match"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Kun problemer"
 
 msgid "Ready to link."
@@ -456,7 +456,7 @@ msgstr "{sel} af {total} valgt"
 msgid "(out of range)"
 msgstr "(uden for området)"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Individuelle adresser"
 
 msgid "This project has no group addresses."
@@ -486,16 +486,16 @@ msgstr "Output"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Etiketark"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Forklaring (hel side)"
 
 msgid "Sheet"
 msgstr "Ark"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Brugerdefineret gitter"
 
 msgid "Columns"
@@ -738,6 +738,9 @@ msgstr "Baseret på OpenKNXproducer"
 msgid "Order Number"
 msgstr "Ordrenummer"
 
+msgid "Order number"
+msgstr "Ordrenummer"
+
 msgid "Description"
 msgstr "Beskrivelse"
 
@@ -855,13 +858,16 @@ msgstr "Individuel adresse via serienummer"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Dette skriver den individuelle adresse {address} til enheden med serienummeret {serial}. Dens programmeringsknap skal ikke trykkes."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Anvend SN (serienummer)"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "Serienummeret er allerede tilknyttet enheden {device}."
 
 msgid "Serial Number"
+msgstr "Serienummer"
+
+msgid "Serial number"
 msgstr "Serienummer"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1071,7 +1077,7 @@ msgstr "Klik for at kopiere"
 msgid "Filter parameters…"
 msgstr "Filtrer parametre…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Anvend ændringer på alle kanaler"
 
 msgid "Also changed in {count} other channel"
@@ -1374,6 +1380,9 @@ msgid "Duplicate '{name}':"
 msgstr "Dubliker '{name}':"
 
 msgid "Group Address Links"
+msgstr "Gruppeadressesammenkædninger"
+
+msgid "Group address links"
 msgstr "Gruppeadressesammenkædninger"
 
 msgid "Paste"
@@ -1688,7 +1697,7 @@ msgstr "Denne enhed indeholder en konfigurationsapp fra producenten (“{name}�
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Producenten tillader kun programmering af denne enhed med sit plugin, som ikke er tilgængeligt her. Programmering uden pluginet kan efterlade enheden fejlkonfigureret eller i en fejltilstand."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Programmer alligevel uden producentens plugin"
 
 msgid "Downloading"
@@ -1888,13 +1897,13 @@ msgstr "Et gruppeobjekt, der kræver sikker kommunikation, ville ende på en ukr
 msgid "Later"
 msgstr "Senere"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Spørg ikke når der tilføjes enheder"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Vis adgangskoder"
 
 msgid "Secure Tunneling"
@@ -3617,8 +3626,8 @@ msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "{count} ECG til stede på linje {line}"
 msgstr[1] "{count} ECG'er til stede på linje {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Anvend ændringer på {count} identisk enhed"
 msgstr[1] "Anvend ændringer på alle {count} identiske enheder"
 
@@ -3864,8 +3873,8 @@ msgstr "Læs fra enhedens hukommelse"
 msgid "Show device memory"
 msgstr "Vis enhedens hukommelse"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Læs dette segment fra enheden og sammenlign det med hukommelsesbilledet. Skriver intet."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Læs dette segment fra enheden og sammenlign det med hukommelsesbilledet."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Sammenlign enhedens hukommelse uden at ændre den gemte konfiguration."
@@ -4453,6 +4462,9 @@ msgid "Color Temperature"
 msgstr "Farvetemperatur"
 
 msgid "Keep Color"
+msgstr "Behold farve"
+
+msgid "Keep color"
 msgstr "Behold farve"
 
 msgid "No entries"

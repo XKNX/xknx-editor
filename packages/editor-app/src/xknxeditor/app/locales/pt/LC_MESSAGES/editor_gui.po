@@ -304,7 +304,7 @@ msgstr "1/1 - Nome/Endereço"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Nome do Principal - Intermédio - Subgrupo/Endereço do Principal - Intermédio - Subgrupo"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Exportar com Linha de Cabeçalho"
 
 msgid "CSV Separator"
@@ -731,6 +731,9 @@ msgid "FPS in Status Bar"
 msgstr "FPS na Barra de Estado"
 
 msgid "Enable Idling"
+msgstr "Ativar Modo Inativo"
+
+msgid "Enable idling"
 msgstr "Ativar Modo Inativo"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1210,7 +1213,7 @@ msgstr "Entretanto, o projeto foi alterado e agora seriam removidos mais dados. 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Compactação cancelada, o projeto não foi alterado"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Remover Dados de Produto Não Utilizados"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1273,7 +1276,7 @@ msgstr "Nome da Pasta"
 msgid "File Type"
 msgstr "Tipo de Ficheiro"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Transferir para Este Computador"
 
 msgid "Uploading {name}…"

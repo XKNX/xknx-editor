@@ -304,7 +304,7 @@ msgstr "1/1 - název/adresa"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - hlavní - střední - název podskupiny/hlavní - střední - adresa podskupiny"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Export s hlavičkovým řádkem"
 
 msgid "CSV Separator"
@@ -731,6 +731,9 @@ msgid "FPS in Status Bar"
 msgstr "FPS ve stavovém řádku"
 
 msgid "Enable Idling"
+msgstr "Povolit režim nečinnosti"
+
+msgid "Enable idling"
 msgstr "Povolit režim nečinnosti"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1210,7 +1213,7 @@ msgstr "Projekt byl mezitím změněn a nyní by se odstranilo více dat. Zatím
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Komprimace zrušena, projekt nebyl změněn"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Odebrat nepoužívaná produktová data"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1273,7 +1276,7 @@ msgstr "Název složky"
 msgid "File Type"
 msgstr "Typ souboru"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Stáhnout do tohoto počítače"
 
 msgid "Uploading {name}…"

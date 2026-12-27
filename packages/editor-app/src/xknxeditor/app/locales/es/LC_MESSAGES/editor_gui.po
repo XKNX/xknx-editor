@@ -304,7 +304,7 @@ msgstr "1/1 - Nombre/Dirección"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Nombre Principal - Intermedio - Subgrupo/Dirección Principal - Intermedio - Subgrupo"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Exportar con Línea de Encabezado"
 
 msgid "CSV Separator"
@@ -731,6 +731,9 @@ msgid "FPS in Status Bar"
 msgstr "FPS en la Barra de Estado"
 
 msgid "Enable Idling"
+msgstr "Activar Modo de Reposo"
+
+msgid "Enable idling"
 msgstr "Activar Modo de Reposo"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1210,7 +1213,7 @@ msgstr "El proyecto se ha modificado entretanto y ahora se eliminarían más dat
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Compactación cancelada, el proyecto no se ha modificado"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Eliminar Datos de Producto no Utilizados"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1273,7 +1276,7 @@ msgstr "Nombre de Carpeta"
 msgid "File Type"
 msgstr "Tipo de Archivo"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Descargar a Este Equipo"
 
 msgid "Uploading {name}…"

@@ -254,10 +254,10 @@ msgstr "Optionen"
 msgid "Columns"
 msgstr "Spalten"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Nullen ausgrauen"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Hex in Großbuchstaben"
 
 msgid "Show ASCII"

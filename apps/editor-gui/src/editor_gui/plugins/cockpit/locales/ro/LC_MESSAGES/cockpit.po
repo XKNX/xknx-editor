@@ -16,7 +16,7 @@ msgstr "Niciun proiect deschis"
 msgid "Filter devices…"
 msgstr "Filtrare dispozitive…"
 
-msgid "Needs Attention Only"
+msgid "Needs attention only"
 msgstr "Numai cele care necesită atenție"
 
 msgid "Address"

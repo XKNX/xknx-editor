@@ -17,6 +17,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import DptValueInput
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
+from editor_gui.widgets.tab_request import Tab, TabRequest
 from editor_gui.widgets.tables import (
     begin_data_table,
     data_table_headers,
@@ -84,6 +85,7 @@ class MonitorPanel:
         self._cmd_focused: MonitorRecord | None = None
         # Statistics tab (Group Monitor telegrams aggregated).
         self._statistics = StatisticsView(service)
+        self._tab_request = TabRequest()
 
     def _is_connected(self) -> bool:
         """Whether the command bars can send (also through Home Assistant's connection)."""
@@ -109,27 +111,40 @@ class MonitorPanel:
         if not begin_tab_bar("##monitor_tabs"):
             return
         index = self._get_index()
-        tabs = (
-            (S.MONITOR_TAB_GROUP, MonitorKind.GROUP, "group"),
-            (S.MONITOR_TAB_BUS, MonitorKind.BUS, "bus"),
-            (S.MONITOR_TAB_ACTIVITY, MonitorKind.ACTIVITY, "activity"),
-        )
-        for label, kind, tab_id in tabs:
-            if imgui.begin_tab_item(f"{label}###mon_tab_{tab_id}")[0]:
-                bar = (
-                    (lambda: self._render_group_command_bar(index))
-                    if kind is MonitorKind.GROUP
-                    else None
-                )
-                self._views[kind].render(index, bar)
+        for tab in self.tabs():
+            flags = self._tab_request.flags(tab.key)
+            if imgui.begin_tab_item(f"{tab.label}###mon_tab_{tab.key}", None, flags)[0]:
+                self._render_tab(tab.key, index)
                 imgui.end_tab_item()
-        if imgui.begin_tab_item(f"{S.MONITOR_TAB_GROUP_OBJECTS}###mon_tab_objects")[0]:
-            self._render_group_objects()
-            imgui.end_tab_item()
-        if imgui.begin_tab_item(f"{S.MONITOR_TAB_STATISTICS}###mon_tab_statistics")[0]:
-            self._statistics.render(index)
-            imgui.end_tab_item()
         imgui.end_tab_bar()
+
+    def tabs(self) -> list[Tab]:
+        """The tabs in their order."""
+        return [
+            Tab(MonitorKind.GROUP.value, S.MONITOR_TAB_GROUP),
+            Tab(MonitorKind.BUS.value, S.MONITOR_TAB_BUS),
+            Tab(MonitorKind.ACTIVITY.value, S.MONITOR_TAB_ACTIVITY),
+            Tab("objects", S.MONITOR_TAB_GROUP_OBJECTS),
+            Tab("statistics", S.MONITOR_TAB_STATISTICS),
+        ]
+
+    def open_tab(self, key: str) -> None:
+        """Bring a tab to the front once the panel is shown."""
+        self._tab_request.ask(key)
+
+    def _render_tab(self, key: str, index: ProjectIndex) -> None:
+        if key == "objects":
+            self._render_group_objects()
+        elif key == "statistics":
+            self._statistics.render(index)
+        else:
+            kind = MonitorKind(key)
+            bar = (
+                (lambda: self._render_group_command_bar(index))
+                if kind is MonitorKind.GROUP
+                else None
+            )
+            self._views[kind].render(index, bar)
 
     # --- Group Monitor command bar -----------------------------------------
 

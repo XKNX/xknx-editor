@@ -221,6 +221,10 @@ class ProjectMessages:
         return _("Keep Color")
 
     @property
+    def KEEP_COLOR(self) -> str:
+        return _("Keep color")
+
+    @property
     def E64_CALL_SCENE(self) -> str:
         return _("Call scene")
 
@@ -1877,7 +1881,7 @@ class ProjectMessages:
         return _("IP Address")
 
     def CHANNEL_EDIT_RESULT(self, applied: int, left_out: list[str]) -> str:
-        """What "Apply Changes to All Channels" did: in how many other channels the value was
+        """What "Apply changes to all channels" did: in how many other channels the value was
         set, and the names of those that keep theirs."""
         lines: list[str] = []
         if applied:

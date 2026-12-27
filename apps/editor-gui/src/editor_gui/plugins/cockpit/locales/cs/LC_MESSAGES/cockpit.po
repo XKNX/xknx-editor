@@ -16,7 +16,7 @@ msgstr "Není otevřen žádný projekt"
 msgid "Filter devices…"
 msgstr "Filtrovat zařízení…"
 
-msgid "Needs Attention Only"
+msgid "Needs attention only"
 msgstr "Jen vyžadující pozornost"
 
 msgid "Address"

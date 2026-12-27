@@ -34,6 +34,9 @@ msgstr "Mos u lidh"
 msgid "Block Bus Writes"
 msgstr "Blloko shkrimet në bus"
 
+msgid "Block bus writes"
+msgstr "Blloko shkrimet në bus"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Vetëm lexim: nuk dërgohet asgjë që do të ndryshonte diçka në bus, si programime, ndryshime adresash, rinisje ose shkrime grupi. Kjo vlen edhe për klientët MCP, që mund ta aktivizojnë por jo ta çaktivizojnë. Bllokohen edhe leximet e pajisjeve KNX Data Secure."
 
