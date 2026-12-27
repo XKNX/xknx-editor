@@ -158,6 +158,11 @@ def instance_fields(value: Value) -> dict[str, Value] | None:
     return result
 
 
+def _sized(value: Value, kind: str) -> _Value:
+    """Give a stored integer the width of its declared type back."""
+    return _Int(value, 64) if type(value) is int and kind in ("i8", "u8") else value
+
+
 def _integer(value: _Value) -> int:
     if not isinstance(value, int):
         raise PdbError("Expected a constant integer")
@@ -679,7 +684,11 @@ class Interpreter:
                     )
                 )
             elif op.startswith("lds") and member.full_name in self.static_fields:
-                stack.append(self.static_fields[member.full_name])
+                stack.append(
+                    _sized(
+                        self.static_fields[member.full_name], member.signature.result
+                    )
+                )
             elif op.startswith("lds"):
                 raise PdbError("unresolved static field " + member.full_name)
             else:
@@ -792,7 +801,7 @@ class Interpreter:
                 for a in ([target, *args] if member.signature.instance else args)
             )
             case = self.helpers[member]
-            result = _substitute(case.value, inputs)
+            result = _sized(_substitute(case.value, inputs), member.signature.result)
             for effect in case.effects:
                 state.effects.append(
                     Effect(

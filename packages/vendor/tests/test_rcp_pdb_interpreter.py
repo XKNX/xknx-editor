@@ -503,3 +503,26 @@ def test_array_elements_equal_to_zero_need_no_store() -> None:
     # new string[] { null, null }
     code = b"\x18\x8d" + struct.pack("<I", 2) + b"\x2a"
     assert Interpreter(metadata).interpret(_info(), code).cases[0].value == (None, None)
+
+
+@pytest.mark.parametrize("source", ["static field", "helper"])
+def test_64_bit_values_keep_their_upper_half(source: str) -> None:
+    metadata = Metadata()
+    machine = Interpreter(metadata)
+    code = b""
+    for name, value in (("Low", 1 << 40), ("High", 1 << 41)):
+        if source == "helper":
+            code += metadata.call(
+                "Helpers", name, result="i8", instance=False, opcode=0x28
+            )
+            machine.helpers[list(metadata.members.values())[-1]] = Case((), value)
+        else:
+            token = 0x04000001 + len(metadata.members)
+            metadata.members[token] = Member(
+                "Example", name, Signature(False, (), "i8")
+            )
+            machine.static_fields["Example::" + name] = value
+            code += b"\x7e" + struct.pack("<I", token)
+    result = machine.interpret(_info(result="i8"), code + b"\x60\x2a")
+    assert result.understood
+    assert result.cases[0].value == 3 << 40
