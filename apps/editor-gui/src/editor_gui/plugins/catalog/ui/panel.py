@@ -1238,11 +1238,12 @@ class CatalogPanel:
             (hidden.both, S.ONLINE_HIDDEN_BY_BOTH),
         ):
             if count:
+                imgui.align_text_to_frame_padding()
                 imgui.push_text_wrap_pos(0.0)
                 imgui.text_disabled(text(count).format(count=count))
                 imgui.pop_text_wrap_pos()
         same_line_if_fits(button_width(S.ONLINE_SHOW_HIDDEN))
-        return imgui.small_button(f"{S.ONLINE_SHOW_HIDDEN}##show_hidden_{key}")
+        return imgui.button(f"{S.ONLINE_SHOW_HIDDEN}##show_hidden_{key}")
 
     def _render_section(
         self,

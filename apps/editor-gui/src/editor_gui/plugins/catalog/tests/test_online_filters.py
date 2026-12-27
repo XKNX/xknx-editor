@@ -181,7 +181,7 @@ class _Filtered:
             return False
 
         with self._monkeypatch.context() as patch:
-            patch.setattr(imgui, "small_button", click)
+            patch.setattr(imgui, "button", click)
             self.rows(search)
         return len(clicked)
 
