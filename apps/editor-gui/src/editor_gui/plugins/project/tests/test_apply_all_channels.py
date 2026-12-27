@@ -24,7 +24,11 @@ from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.messages import S
-from xknxeditor.app.plugins.project.service import ParamMode, ProjectService
+from xknxeditor.app.plugins.project.service import (
+    ChannelEdit,
+    ParamMode,
+    ProjectService,
+)
 from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.prod.parser_v2.calculation import ChangeSet
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
@@ -342,6 +346,47 @@ def test_all_other_channels_are_edited_together(
     assert [_value(service, device_id, ref) for ref in _DOWN_TIME] == before
     assert service.redo()
     assert [_value(service, device_id, ref) for ref in _DOWN_TIME] == ["77"] * 4
+
+
+@pytest.mark.parametrize("together", [True, False])
+def test_the_links_lost_in_the_other_channels_are_told(
+    four_channels: tuple[ProjectService, int],
+    monkeypatch: pytest.MonkeyPatch,
+    together: bool,
+) -> None:
+    service, device_id = four_channels
+    # A setting of channel D that shows a group object of the channel with "0" and hides it with
+    # "1", and that object; the others are the objects of the channels A to C.
+    setting, own = f"{_ABB}P-1870_R-1870", f"{_ABB}O-129_R-1604"
+    others = {f"{_ABB}O-{o}" for o in ("39_R-61", "69_R-1460", "99_R-1532")}
+
+    def set_everywhere(value: str) -> ChannelEdit[None]:
+        device = service.find_device_by_node_id(device_id)
+        assert device is not None
+        edit = service.set_param_in_channels(device, setting, value)
+        assert edit is not None and len(edit.applied) == 3
+        return edit
+
+    assert set_everywhere("0").lost_links == []
+    device = service.find_device_by_node_id(device_id)
+    assert device is not None
+    linked: dict[str, int] = {}
+    for co in device.com_objects:
+        if co.id in {own, *others}:
+            assert co.db_id is not None
+            group = service.create_group_address()
+            assert group is not None
+            assert service.link_com_object_to_ga(co.db_id, group, is_sending=True)
+            linked[co.id] = group
+    assert linked.keys() == {own, *others}
+    if not together:
+        monkeypatch.setattr(service, "_edit_peers_together", lambda *_: False)
+
+    lost = set_everywhere("1").lost_links
+    assert {link["com_object_ref_id"]: link["group_address_id"] for link in lost} == {
+        ref_id: linked[ref_id] for ref_id in others
+    }
+    assert len(lost) == 3
 
 
 def test_when_one_channel_refuses_the_others_still_take_the_value(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import struct
+import time
 import zipfile
 import zlib
 
@@ -251,3 +252,22 @@ def test_unencrypted_dump_and_preferred_folder() -> None:
 )
 def test_is_vd_file(name: str, expected: bool) -> None:
     assert is_vd_file(name) is expected
+
+
+def test_a_long_line_of_dashes_is_read_quickly() -> None:
+    header, tables = _DUMP.split(b"-------------------------------------", 1)
+    start = time.perf_counter()
+    dump = Dump(header + b"-" * 200_000 + b"\r\nK\r\n" + b"-" * 37 + tables)
+    assert time.perf_counter() - start < 10
+    plain = Dump(_DUMP)
+    assert list(dump.tables) == list(plain.tables)
+    assert [t.rows for t in dump.tables.values()] == [
+        t.rows for t in plain.tables.values()
+    ]
+
+
+def test_a_long_table_name_without_a_line_end_is_read_quickly() -> None:
+    start = time.perf_counter()
+    with pytest.raises(ArchiveError, match="no XXX"):
+        Dump(b"EX-IM\n-----\nT 1 " + b"a" * 200_000)
+    assert time.perf_counter() - start < 10

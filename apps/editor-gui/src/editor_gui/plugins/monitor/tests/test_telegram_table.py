@@ -3,8 +3,10 @@ what is marked in it is what is copied, exported and printed, also while telegra
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Callable, Iterator
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -310,7 +312,7 @@ def test_export_and_print_take_what_the_dialog_says(
     tmp_path: Path,
     scope: str,
 ) -> None:
-    monkeypatch.setattr(table.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(table.tempfile, "tempdir", str(tmp_path))
     rows = recorded(monitor)
     monitor.click(rows[1])
     monitor.click(rows[4], SHIFT)
@@ -336,7 +338,38 @@ def test_export_and_print_take_what_the_dialog_says(
     monitor.screen.click(S.BTN_OK)
     cells = [record_cells(record, monitor.index, None) for record in expected]
     assert printed == [[row[column] for column in PRINT_COLUMNS] for row in cells]
-    assert len(list(tmp_path.glob("*.pdf"))) == 1
+    assert len(list(tmp_path.rglob("*.pdf"))) == 1
+
+
+def test_a_printed_file_is_the_users_own_and_goes_when_the_editor_ends(
+    monitor: Table,
+    printed: list[list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    at_exit: list[Callable[[], object]] = []
+    monkeypatch.setattr(
+        table.atexit,
+        "register",
+        lambda run, *args, **options: at_exit.append(partial(run, *args, **options)),
+    )
+    monkeypatch.setattr(table.tempfile, "tempdir", str(tmp_path))
+    opened = MagicMock()
+    monkeypatch.setattr(table, "open_path", opened)
+    recorded(monitor)
+
+    monitor.press(table.ICON_PRINT, S.TOOL_PRINT)
+    monitor.screen.click(S.BTN_OK)
+
+    (call,) = opened.call_args_list
+    path = Path(call.args[0])
+    assert path.read_bytes() == b"%PDF"
+    assert path.parent.parent == tmp_path
+    if sys.platform != "win32":
+        assert path.parent.stat().st_mode & 0o777 == 0o700
+    for run in at_exit:
+        run()
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_a_failed_print_is_told(

@@ -677,8 +677,8 @@ msgstr "パスワードを削除"
 msgid "Project Password"
 msgstr "プロジェクト・パスワード"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "プロジェクトとそのエクスポートはこのパスワードで保護され、開くときやインポートするときに入力を求められます。パスワードの変更は元に戻せません。"
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "プロジェクトとその.knxprojエクスポートはこのパスワードで保護され、開くときやインポートするときに入力を求められます。パスワードの変更は元に戻せません。"
 
 msgid "Repeat Password"
 msgstr "パスワードを再入力"
@@ -686,8 +686,8 @@ msgstr "パスワードを再入力"
 msgid "The passwords do not match."
 msgstr "パスワードが一致しません。"
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "KNX Secure デバイスを含むプロジェクトにはパスワードが必要です：パスワードはプロジェクトおよびそのエクスポート内のデバイスのキーを保護します。"
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "KNX Secure デバイスを含むプロジェクトにはパスワードが必要です：パスワードはプロジェクトおよびその.knxprojエクスポート内のデバイスのキーを保護します。"
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "このプロジェクトの履歴には、KNX Secure デバイスのキーがまだ含まれています。パスワードがないと、プロジェクトファイル内でキーを読み取れる状態になります。"
@@ -5844,6 +5844,12 @@ msgstr "インポートした製品データにはメーカーのヘルプファ
 
 msgid "Could not open the manufacturer help file."
 msgstr "メーカーのヘルプファイルを開けませんでした。"
+
+msgid "Open Manufacturer Help"
+msgstr "メーカーのヘルプを開く"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "このヘルプファイルはプロジェクトまたは製品ファイルの製品データに含まれていたもので、確認されていません。開くとプログラムが起動することがあります。製品データの入手元を信頼できる場合にのみ開いてください。確認はファイルごとに一度だけ表示されます。"
 
 msgid "Blink continuously"
 msgstr "連続点滅"
