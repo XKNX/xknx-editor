@@ -136,6 +136,38 @@ def test_a_stop_before_the_server_is_built_leaves_none_running(
     assert mcp._server is None
 
 
+def test_a_client_connects_before_the_server_is_built(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    release = threading.Event()
+
+    async def app(scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] != "http":
+            await _app(scope, receive, send)
+            return
+        await send({"type": "http.response.start", "status": 204, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    def slow_build(_ctx: Any, _auth: Any) -> Any:
+        release.wait(30)
+        return app
+
+    mcp = _plugin(monkeypatch, threading.Event())
+    monkeypatch.setattr(plugin, "build_http_app", slow_build)
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        address = free.getsockname()
+    mcp.start(*address)
+    try:
+        with socket.create_connection(address, timeout=5) as client:
+            release.set()
+            client.sendall(b"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
+            assert client.recv(12) == b"HTTP/1.1 204"
+    finally:
+        release.set()
+        mcp.stop()
+
+
 def test_a_port_in_use_is_reported_and_starts_nothing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

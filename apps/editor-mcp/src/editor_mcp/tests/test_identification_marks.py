@@ -111,7 +111,7 @@ async def test_mdt_and_theben(
     gateway = SimpleNamespace(
         node_id=7,
         individual_address="1.1.20",
-        app=SimpleNamespace(id="M-0083_A-0153-11-ABCD"),
+        app=SimpleNamespace(id="M-0083_A-0154-40-0F69"),
         binary_data=[],
     )
     monkeypatch.setattr(

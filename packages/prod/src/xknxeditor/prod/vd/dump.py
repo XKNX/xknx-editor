@@ -48,8 +48,9 @@ Value = int | str | bytes | None
 _CONTINUATION = b"\\\\"
 _SPACED_CONTINUATION = b"\\\\ \\\\"
 # A table starts after a separator line of dashes: "T <number> <name>", then its column lines (the
-# line break before them is not matched: the separator of the next table may follow right away).
-_TABLE_START = re.compile(rb"(?:^|\n)-{5,}[^\n]*\nT (\d+) (\S+)[^\n]*(?=\n)")
+# line break before them is not matched: the separator of the next table may follow right away). The
+# possessive "++" and "*+" keep a long line that does not match from being tried in every split.
+_TABLE_START = re.compile(rb"(?:^|\n)-{5}[^\n]*+\nT (\d++) (\S++)[^\n]*+(?=\n)")
 _ESCAPES = {"n": "\n", "r": "\r", "t": "\t", "'": "'", "\\": "\\"}
 
 # Column types of the dump: 1 = 32-bit integer, 2 = 16-bit integer, 6/8 = binary (hex), all others

@@ -332,8 +332,8 @@ msgstr "トポロジー・チェック"
 msgid "Project Diff"
 msgstr "プロジェクト比較"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "開いているプロジェクトを別のプロジェクト・ファイル（.knxproj、.xknx またはバックアップ）と比較し、デバイス、グループ・アドレス、メイン・グループとミドル・グループ、部屋、機能、トポロジー、トレードで追加・削除・変更されたものを表示します。比較先のプロジェクトは読み取り専用で、何も変更されません。"
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "開いているプロジェクトを別のプロジェクト・ファイル（.knxproj、.xknx またはバックアップ）と比較し、一方にしかないデバイス、グループ・アドレス、メイン・グループとミドル・グループ、部屋、機能、トポロジーの要素、トレードと、それ以外の相違点を表示します。比較先のプロジェクトは読み取り専用で、何も変更されません。"
 
 msgid "Choose Project to Compare…"
 msgstr "比較するプロジェクトを選択…"
@@ -536,6 +536,9 @@ msgstr "開いているプロジェクト"
 msgid "Reading the projects…"
 msgstr "プロジェクトを読み込んでいます…"
 
+msgid "Reading the project…"
+msgstr "プロジェクトを読み込んでいます…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "デバイスを比較中: {done} / {total}"
 
@@ -674,8 +677,8 @@ msgstr "パスワードを削除"
 msgid "Project Password"
 msgstr "プロジェクト・パスワード"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "プロジェクトとそのエクスポートはこのパスワードで保護され、開くときやインポートするときに入力を求められます。パスワードの変更は元に戻せません。"
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "プロジェクトとその.knxprojエクスポートはこのパスワードで保護され、開くときやインポートするときに入力を求められます。パスワードの変更は元に戻せません。"
 
 msgid "Repeat Password"
 msgstr "パスワードを再入力"
@@ -683,8 +686,8 @@ msgstr "パスワードを再入力"
 msgid "The passwords do not match."
 msgstr "パスワードが一致しません。"
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "KNX Secure デバイスを含むプロジェクトにはパスワードが必要です：パスワードはプロジェクトおよびそのエクスポート内のデバイスのキーを保護します。"
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "KNX Secure デバイスを含むプロジェクトにはパスワードが必要です：パスワードはプロジェクトおよびその.knxprojエクスポート内のデバイスのキーを保護します。"
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "このプロジェクトの履歴には、KNX Secure デバイスのキーがまだ含まれています。パスワードがないと、プロジェクトファイル内でキーを読み取れる状態になります。"
@@ -2060,6 +2063,9 @@ msgstr "新しいインストールではDALIバスを再スキャンし、全�
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "追加インストールではバス上の新しい安定器を検索し、アドレス指定を更新します。\nデバイスが変更されます。続けますか？"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "最初に、すべての照明に電源が入っていることを確認してください。電源の入っていない照明は割り当てを失うことがあります。"
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "グループ割り当てをDALIバスに書き込みます。グループがゲートウェイと\nその安定器に適用されます。続けますか？"
 
@@ -2400,23 +2406,19 @@ msgstr "グループ範囲{name}を作成"
 msgid "Rename group range to {name}"
 msgstr "グループ範囲名を{name}に変更"
 
-msgid "{device}: no individual address"
-msgstr "{device}：個別アドレスがありません"
+msgid "Only in the open project"
+msgstr "開いているプロジェクトのみ"
 
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}：不正なアドレス'{address}'"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "{name} のみ"
 
-msgid "{device}: duplicate address {address}"
-msgstr "{device}：重複アドレス{address}"
+msgid "Different"
+msgstr "相違あり"
 
-msgid "added"
-msgstr "追加"
-
-msgid "removed"
-msgstr "削除"
-
-msgid "changed"
-msgstr "変更"
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}：開いているプロジェクトでは '{current}'、{name} では '{other}'"
 
 msgid "Installation Hints"
 msgstr "インストール・ヒント"
@@ -5009,8 +5011,8 @@ msgstr "ECG {sa} ({device_type}) は設定タイプ {expected_type} と一致し
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "単独デバイス {device_no} はライン {line} に設定されていません。"
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "ECG {sa} はすでに単独デバイス {device_no} に割り当てられています。"
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "単独デバイスには常にショートアドレスがあります。変更するには別の ECG を割り当ててください。その ECG が別の単独デバイスに割り当てられている場合は、2 台のショートアドレスが入れ替わります。"
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "ECG 名が最大長 {max_bytes} バイトを超えています。"
@@ -5851,6 +5853,12 @@ msgstr "インポートした製品データにはメーカーのヘルプファ
 msgid "Could not open the manufacturer help file."
 msgstr "メーカーのヘルプファイルを開けませんでした。"
 
+msgid "Open Manufacturer Help"
+msgstr "メーカーのヘルプを開く"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "このヘルプファイルはプロジェクトまたは製品ファイルの製品データに含まれていたもので、確認されていません。開くとプログラムが起動することがあります。製品データの入手元を信頼できる場合にのみ開いてください。確認はファイルごとに一度だけ表示されます。"
+
 msgid "Blink continuously"
 msgstr "連続点滅"
 
@@ -6603,3 +6611,27 @@ msgstr "停止用のグループ・オブジェクトが選択されていませ
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNXのこの種類の機能には、この用途の役割がありません。グループ・アドレスとリンクは作成されますが、機能には含まれません。"
+
+msgid "Wind Alarm"
+msgstr "風アラーム"
+
+msgid "Rain Alarm"
+msgstr "雨アラーム"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Setpoint Temperature"
+msgstr "設定温度"
+
+msgid "Valve Position"
+msgstr "バルブ位置"
+
+msgid "Valve"
+msgstr "バルブ"
+
+msgid "HVAC Mode"
+msgstr "HVACモード"
+
+msgid "Window Contact"
+msgstr "窓接点"

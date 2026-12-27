@@ -12,6 +12,7 @@ import time
 from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
+from typing import IO, Any
 
 import psutil
 import pytest
@@ -570,3 +571,232 @@ def test_a_parse_tells_how_far_it_has_got(tmp_path: Path) -> None:
     with parse_progress(heard.append):
         parse_cache.cached_parse(xml, detect_version(xml), tmp_path)
     assert heard == [size]
+
+
+_posix = pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such modes")
+
+
+def _mode(path: Path) -> int:
+    return path.stat().st_mode & 0o777
+
+
+@_posix
+@pytest.mark.parametrize("shared", ["entry", "folder"])
+def test_an_entry_others_may_write_is_parsed_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, shared: str
+) -> None:
+    cache = tmp_path / "cache"
+    xml, other_xml = (path.read_bytes() for path in _APPLICATIONS[:2])
+    version = detect_version(xml)
+    hit = parse_cache.cached_parse(xml, version, cache)
+    other = parse_cache.cached_parse(
+        other_xml, detect_version(other_xml), tmp_path / "other"
+    )
+    assert hit.path is not None
+    assert other.path is not None
+    assert other.knx != hit.knx
+    reference = parse_cache.CacheReference(hit.path, version, len(xml))
+    reference.remember("source")
+    # A complete entry, but of another application.
+    hit.path.write_bytes(other.path.read_bytes())
+    (hit.path if shared == "entry" else cache).chmod(0o777)
+    read: list[IO[bytes]] = []
+    read_entry = parse_cache._read_entry  # pyright: ignore[reportPrivateUsage]
+
+    def note(file: IO[bytes]) -> Any:
+        read.append(file)
+        return read_entry(file)
+
+    monkeypatch.setattr(parse_cache, "_read_entry", note)
+
+    assert reference.load() is None
+    assert parse_cache.cached_for_source("source", cache) is None
+    assert parse_cache.cached_parse(xml, version, cache).knx == hit.knx
+    assert not read
+
+    # The new entry is private, so it is read.
+    assert (_mode(cache), _mode(hit.path)) == (0o700, 0o600)
+    again = reference.load()
+    assert again is not None
+    assert again.knx == hit.knx
+    assert len(read) == 1
+
+
+@_posix
+@pytest.mark.parametrize("linked", [False, True])
+def test_a_folder_others_may_write_is_replaced_by_an_empty_one(
+    tmp_path: Path, linked: bool
+) -> None:
+    kept = tmp_path / "kept"
+    kept.write_text("kept")
+    parent = tmp_path / "caches"
+    folder = parent / "cache"
+    (folder / "sub").mkdir(parents=True)
+    (folder / "sub" / "file").touch()
+    (folder / "link").symlink_to(kept)
+    folder.chmod(0o770)
+    cache = folder
+    if linked:
+        cache = tmp_path / "linked"
+        cache.symlink_to(folder)
+    xml = _APPLICATIONS[0].read_bytes()
+
+    hit = parse_cache.cached_parse(xml, detect_version(xml), cache)
+
+    assert hit.path is not None
+    assert [path.name for path in folder.iterdir()] == [hit.path.name]
+    assert _mode(folder) == 0o700
+    assert cache.is_symlink() == linked
+    assert list(parent.iterdir()) == [folder]  # nothing left beside it
+    assert kept.read_text() == "kept"
+
+
+@_posix
+def test_a_folder_others_may_only_read_is_closed_and_kept(tmp_path: Path) -> None:
+    xml = _APPLICATIONS[0].read_bytes()
+    version = detect_version(xml)
+    hit = parse_cache.cached_parse(xml, version, tmp_path)
+    assert hit.path is not None
+    written = hit.path.stat().st_mtime_ns
+    tmp_path.chmod(0o755)
+
+    assert parse_cache.cached_parse(xml, version, tmp_path).knx == hit.knx
+    assert _mode(tmp_path) == 0o700
+    assert hit.path.stat().st_mtime_ns == written
+
+
+@_posix
+def test_a_folder_that_can_not_be_closed_to_readers_is_used(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    xml = _APPLICATIONS[0].read_bytes()
+    tmp_path.chmod(0o755)
+
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise PermissionError("no permissions here")
+
+    monkeypatch.setattr(Path, "chmod", refuse)
+    hit = parse_cache.cached_parse(xml, detect_version(xml), tmp_path)
+    assert hit.path is not None
+    assert hit.path.exists()
+    assert not [r for r in caplog.records if r.levelname == "WARNING"]
+
+
+@_posix
+@pytest.mark.parametrize("failing", ["mkdtemp", "rename", "permissions"])
+def test_a_folder_that_can_not_be_made_private_is_logged_once(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    failing: str,
+) -> None:
+    xml = _APPLICATIONS[0].read_bytes()
+    version = detect_version(xml)
+    cache = tmp_path / "cache"
+    kept = parse_cache.cached_parse(xml, version, cache)
+    assert kept.path is not None
+    cache.chmod(0o777)
+    replaced: list[Path] = []
+
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise PermissionError("refused")
+
+    def replace(folder: Path) -> None:  # on a drive where every folder has these modes
+        replaced.append(folder)
+
+    if failing == "mkdtemp":
+        monkeypatch.setattr(parse_cache.tempfile, "mkdtemp", refuse)
+    elif failing == "rename":
+        monkeypatch.setattr(Path, "rename", refuse)
+    else:
+        monkeypatch.setattr(parse_cache, "_replace_folder", replace)
+
+    for _ in range(2):
+        hit = parse_cache.cached_parse(xml, version, cache)
+        assert hit.path is None
+        assert hit.knx == kept.knx
+    parse_cache.CacheReference(kept.path, version, len(xml)).remember("source")
+    assert list(cache.iterdir()) == [kept.path]
+    assert list(tmp_path.iterdir()) == [cache]
+    (warning,) = [r for r in caplog.records if r.levelname == "WARNING"]
+    assert str(cache) in warning.getMessage()
+    assert ("refused" in warning.getMessage()) == (failing != "permissions")
+    assert len(replaced) == (failing == "permissions")
+
+
+def test_windows_keeps_the_access_rights_a_folder_inherits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache = tmp_path / "parent" / "cache"
+    modes: list[int] = []
+    mkdir = Path.mkdir
+
+    def note(
+        self: Path, mode: int = 0o777, parents: bool = False, exist_ok: bool = False
+    ) -> None:
+        modes.append(mode)
+        mkdir(self, mode, parents, exist_ok)
+
+    monkeypatch.setattr(Path, "mkdir", note)
+    monkeypatch.setattr(sys, "platform", "win32")
+    assert parse_cache._private_folder(cache)  # pyright: ignore[reportPrivateUsage]
+    assert cache.is_dir()
+    assert set(modes) == {0o777}
+
+
+@_posix
+def test_noting_a_source_makes_the_folder_private(tmp_path: Path) -> None:
+    cache = tmp_path / "cache"
+    entry = cache / f"ir_{parse_cache.CACHE_VERSION}_20_abc.pkl"
+    before = os.umask(0)
+    try:
+        parse_cache.CacheReference(entry, "20", 1).remember("source")
+    finally:
+        os.umask(before)
+    assert _mode(cache) == 0o700
+    assert len(list(cache.iterdir())) == 1
+
+
+@_posix
+def test_the_cache_is_private_whatever_the_umask(tmp_path: Path) -> None:
+    cache = tmp_path / "cache"
+    old_cache = tmp_path / "old cache"
+    old_cache.mkdir()
+    old_cache.chmod(0o777)
+    xml = _APPLICATIONS[0].read_bytes()
+    version = detect_version(xml)
+    before = os.umask(0)
+    try:
+        hits = [
+            parse_cache.cached_parse(xml, version, folder)
+            for folder in (cache, old_cache)
+        ]
+    finally:
+        os.umask(before)
+    assert (_mode(cache), _mode(old_cache)) == (0o700, 0o700)
+    for hit in hits:
+        assert hit.path is not None
+        assert _mode(hit.path) == 0o600
+        reference = parse_cache.CacheReference(hit.path, version, len(xml))
+        assert reference.load() is not None
+
+
+@_posix
+def test_a_cache_folder_of_another_user_is_not_used(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    xml = _APPLICATIONS[0].read_bytes()
+    version = detect_version(xml)
+    kept = parse_cache.cached_parse(xml, version, tmp_path)
+    assert kept.path is not None
+    user = os.geteuid()
+    monkeypatch.setattr(os, "geteuid", lambda: user + 1)
+
+    assert parse_cache.CacheReference(kept.path, version, len(xml)).load() is None
+    for _ in range(2):
+        hit = parse_cache.cached_parse(xml, version, tmp_path)
+        assert hit.path is None
+        assert hit.knx == kept.knx
+    warnings = [r for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == 1
+    assert str(tmp_path) in warnings[0].getMessage()

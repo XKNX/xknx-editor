@@ -13,6 +13,7 @@ from editor_gui.plugins.project.ui.topology import TopologyPanel
 from editor_gui.widgets import description
 from editor_gui.widgets.dpt_value import dpt_label
 from xknxeditor.app.device import Device, UnloadedDevice
+from xknxeditor.app.dpt_formats import TypeNames
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
@@ -285,3 +286,22 @@ def test_product_lookup_includes_devices_without_a_line(tmp_path: Path) -> None:
         assert project.device_app_version(node_id + 1) == ""
     finally:
         project.close()
+
+
+@pytest.mark.usefixtures("context")
+def test_the_type_of_a_group_address_is_translated(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ga = GroupAddressInfo(1, 1, "0/0/1", "Light", "DPST-1-1", [], "", "", False)
+    group = GroupRangeInfo(2, "Lights", 0, 255, [], [ga])
+    panel = GroupAddressesPanel(
+        get_range_tree=lambda: [group],
+        get_assignments_for_ga=lambda _n: [],
+        get_devices=list,
+        on_create_ga_in=lambda *_a: None,
+        on_remove_ga=lambda _n: None,
+        dpt_names=lambda: TypeNames({}, {"DPST-1-1": "Schalten"}),
+    )
+    hover = Hover(monkeypatch)
+    tips = hover.at(lambda: panel._render_group_addresses(group), "row")
+    assert tips == ["1.001 Schalten"]

@@ -216,7 +216,7 @@ def _attach_fake_gira_device(
         "MD-1_P-9_R-11": "_K_A_Bezeichnung",
         "MD-1_P-277_R-429": "_K_A_Gruppentyp",
         "MD-1_P-274_R-426": "_K_A_Ger\u00e4tetyp_mit DT8",
-        "MD-1_P-13_R-15": "_K_A_Kurzadresse",
+        "R_SA_1": "_Allg_S1_E1_Kurzadresse",
     }
     param_tags = {
         "R_NAME_0": "90114",
@@ -230,6 +230,7 @@ def _attach_fake_gira_device(
         "R_SC_CNT": "500080",
         "R_SC1_NAME": "500101",
         "R_SC1_NUM": "500102",
+        "R_SA_1": "90101",
         "MD-1_P-277_R-429": "90002",
     }
     values = {
@@ -276,7 +277,7 @@ def _attach_fake_gira_device(
         "MD-1_M-4_MI-1_P-277_R-429": "1",  # TW
         "MD-1_M-4_MI-10_P-9_R-11": "Mirror Spot",
         "MD-1_M-4_MI-10_P-274_R-426": "6",  # DT8 Tc
-        "MD-1_M-4_MI-10_P-13_R-15": "0",  # Unassigned
+        "R_SA_1": "10",  # SA 9
     }
     ref_owner = {k: ("MD-1" if k.startswith("MD-1_") else None) for k in param_names}
     indexer = SimpleNamespace(

@@ -180,7 +180,7 @@ def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting():
     device = SimpleNamespace(
         individual_address="1.1.5",
         name="Gateway",
-        app=SimpleNamespace(id="M-0064_A-7313-40-94C6-O00EF"),
+        app=SimpleNamespace(id="M-0064_A-7313-11-A4B6-O00EF"),
     )
     # A caller that does not say whether it writes counts as writing.
     for options in ({"writes": True}, {}):
@@ -189,6 +189,20 @@ def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting():
         assert service.take_refusal() == M.REFUSED_READ_ONLY
     # A scan goes ahead and opens the connection.
     assert service.run_dali(device, Mock(spec=[]), writes=False) is not None
+    assert connector.users == 1
+
+
+def test_a_write_to_a_schneider_gateway_with_the_verified_version_connects():
+    from unittest.mock import Mock
+
+    service, connector = _service()
+    service.set_logger(Mock())
+    device = SimpleNamespace(
+        individual_address="1.1.5",
+        name="Gateway",
+        app=SimpleNamespace(id="M-0064_A-7313-40-94C6-O00EF"),
+    )
+    assert service.run_dali(device, Mock(spec=[]), writes=True) is not None
     assert connector.users == 1
 
 

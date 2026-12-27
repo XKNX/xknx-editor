@@ -46,6 +46,7 @@ from xknxeditor.app.programming import (
     classify_preflight,
     preflight_verdict,
 )
+from xknxeditor.prod.parser_v2.allocator import AllocatorOverflow
 from xknxeditor.proj.core.event_store import history_from, history_origin
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.models import HistoryOrigin
@@ -1279,24 +1280,33 @@ class RecoverService:
                 recovered=device,
                 origin=history_origin.get(),
             )
+            entries[device.address] = entry
             self._identify_catalog(entry, application_id=device.application_id)
             if entry.application is not None:
                 application = entry.application
                 # A snapshot of an older version can lack what the calculations compute:
                 # computed before the group objects are resolved from the values.
-                values = with_calculated_values(application, device.parameters.values)
+                try:
+                    values = with_calculated_values(
+                        application, device.parameters.values
+                    )
+                    refs = com_object_ref_by_number(
+                        application, seed_dynamic_ui(application, values)
+                    )
+                except AllocatorOverflow as exc:
+                    entry.recovered = None
+                    entry.state = S.STATE_ERROR
+                    entry.error = _error_text(exc)
+                    continue
                 device = replace(
                     device,
                     parameters=replace(device.parameters, values=values),
-                    com_object_refs=com_object_ref_by_number(
-                        application, seed_dynamic_ui(application, values)
-                    ),
+                    com_object_refs=refs,
                     # A search again compares the properties with the factory contents too.
                     factory_image=self._factory_image(entry.hardware2program_ref_id),
                 )
                 entry.recovered = device
                 entry.state = _recovered_state(device)
-            entries[device.address] = entry
         self.entries = list(entries.values())
         self.phase = "recovered"
         self.apply_status = S.SNAPSHOT_IMPORTED(len(devices)) % {
@@ -1910,6 +1920,7 @@ class RecoverService:
                     raise RuntimeError(f"{entry.address} was not added")
                 from xknxeditor.app.plugins.recover import (
                     carel,
+                    dali,
                     siemens,
                     siemens_dali2,
                     smarttouch,
@@ -1936,15 +1947,20 @@ class RecoverService:
                 elif siemens_dali2.supports(application.id):
                     siemens_dali2.apply_recovered(project, device, recovered)
                     device = project.find_device_by_node_id(device_id) or device
-                elif dali_profile(application.id) is not None:
-                    from xknxeditor.app.plugins.recover.dali import apply_recovered
-
-                    if not recovered.addin_data and self._log is not None:
+                elif (
+                    profile := dali_profile(application.id)
+                ) is not None or dali.has_capture(recovered):
+                    if (
+                        profile is None or not recovered.addin_data
+                    ) and self._log is not None:
                         self._log.warning(
-                            "recovery snapshot contains no DALI configuration",
+                            "recovery snapshot contains no DALI configuration that can be used"
+                            if recovered.addin_data
+                            else "recovery snapshot contains no DALI configuration",
                             address=entry.address,
                         )
-                    apply_recovered(project, device, recovered)
+                    # Leaves out the data of an application without a profile.
+                    dali.apply_recovered(project, device, recovered)
                     device = project.find_device_by_node_id(device_id) or device
                 elif recovered.addin_data or profile_for_application(application.id):
                     mdt_refs = project.recover_mdt_dca(device_id, recovered.addin_data)

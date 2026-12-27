@@ -10,13 +10,14 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
 from editor_mcp.settings import McpSettings
 
 from editor_gui.app.lifecycle import LifecycleMixin
 from editor_gui.main import KnxGuiApp
-from editor_gui.strings import S
+from editor_gui.strings import S, in_locale
 from xknxeditor.app import memory_cap_cache, settings, trace_key
 from xknxeditor.app.plugins.backups import settings as backup_settings
 from xknxeditor.app.plugins.catalog.filters import OnlineFilters
@@ -487,3 +488,32 @@ def test_mcp_host_field_trims_pasted_whitespace(
     app._render_mcp_host_setting()
     assert app._mcp_config.host == "192.0.2.1"
     assert settings.load_settings("mcp")["host"] == "192.0.2.1"
+
+
+def test_texts_name_a_page_of_the_settings_as_it_is_shown() -> None:
+    """In every language. The page of the monitor is named as its panel."""
+    from editor_gui.app import settings_pages
+    from editor_gui.plugins.monitor.strings import S as monitor_strings
+    from xknxeditor.app.languages import LANGUAGES
+    from xknxeditor.app.plugins.recover.messages import S as recover_messages
+
+    app: Any = settings_pages.SettingsPagesMixin()
+    app._settings_page_list = None
+    for name in ("connection", "backups", "catalog", "monitor"):
+        setattr(app, f"_{name}_plugin", MagicMock())
+    for name in ("general", "mcp", "folder"):
+        setattr(app, f"_{name}_settings", list)
+    pages = {page.key: page for page in app._settings_pages()}
+    names: set[str] = set()
+    for language in LANGUAGES:
+        with in_locale(language.code):
+            catalog = f"{S.SETTINGS_TITLE} > {pages['catalog'].title()}"
+            assert catalog in recover_messages.CATALOG_LOGIN_REQUIRED
+            title = pages["monitor"].title()
+            assert title == monitor_strings.PANEL_MONITOR
+            place = f"{S.SETTINGS_TITLE} > {title}"
+            for count in (1, 2, 5):
+                assert place in monitor_strings.IMPORT_LEFT_OUT(count)
+                assert place in monitor_strings.ENTRIES_MISSING(count)
+            names.add(title)
+    assert {"Monitor", "Moniteur", "Overvågning"} <= names

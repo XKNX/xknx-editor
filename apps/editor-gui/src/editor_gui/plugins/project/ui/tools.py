@@ -10,14 +10,15 @@ Four tabs, each a thin wrapper over existing project services:
   com-object links preserved via the project's change-address command).
 - **Labels**: pick fields and export the devices as CSV, printable Avery label sheets, or a
   full-page legend (HTML). Rendering lives in :mod:`label_render` (pure, unit-tested).
-- **Topology Check**: read-only scan for missing / duplicate / malformed individual addresses.
+- **Topology Check**: what Project Health finds about missing, duplicate and invalid individual
+  addresses, also when these checks are hidden there.
 
-The pure helpers (:func:`shifted_ia`, :func:`shifted_ga`,
-:func:`topology_findings`) hold all the logic and are unit-tested without imgui.
+The pure helpers (:func:`shifted_ia`, :func:`shifted_ga`) are unit-tested without imgui.
 """
 
 from __future__ import annotations
 
+import weakref
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +28,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.os_open import open_path
+from editor_gui.plugins.health.ui import SEVERITY_KIND, row_keys
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
@@ -36,10 +38,11 @@ from editor_gui.widgets.checkbox import checkbox, checkbox_row_height, radio_but
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
-from editor_gui.widgets.spinner import busy_bar
+from editor_gui.widgets.spinner import busy_bar, loading
 from editor_gui.widgets.tab_request import Tab, TabRequest
 from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tabs import begin_tab_bar
+from editor_gui.widgets.text_util import fit_text
 from editor_gui.widgets.tree import tree_node
 from xknxeditor.app.csv_file import csv_text, write_csv
 from xknxeditor.app.device import device_label
@@ -69,6 +72,7 @@ from xknxeditor.proj.core.whole_file import write_whole_text
 if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
     from xknxeditor.app.device import ComObject, Device, UnloadedDevice
+    from xknxeditor.app.plugins.health.service import Finding
     from xknxeditor.proj.core.service import DeviceInfo
 
 
@@ -83,12 +87,14 @@ class GroupAddressRow(Protocol):
 
 # Labels output modes (index into the radio group).
 _MODE_CSV, _MODE_SHEET, _MODE_LEGEND = 0, 1, 2
-# The status color (see ``status_color``) of each kind of difference between two projects.
-_DIFF_KIND_STATUS = {"added": "success", "removed": "error", "changed": "warning"}
+# The most of the line's width the name of the other project takes in an entry of Project Diff
+# (in a narrow window more: it stays readable there).
+_DIFF_NAME_SHARE = 0.3
 
 
-def _change_text(change: FieldChange) -> str:
-    """A field that differs, with its value in the open project and in the other one."""
+def _change_text(change: FieldChange, other_name: str) -> str:
+    """A field that differs, with its value in the open project and in the other one, which is
+    named ``other_name``."""
     if (differs := S.TOOLS_DIFF_DIFFERS.get(change.name)) is not None:
         return differs
     texts: dict[str, Callable[[str], str]] = {
@@ -114,7 +120,12 @@ def _change_text(change: FieldChange) -> str:
         return texts[change.name](text) if change.name in texts else text
 
     label = S.TOOLS_DIFF_FIELD[change.name]
-    return f"{label} '{value(change.current)}' -> '{value(change.other)}'"
+    return S.TOOLS_DIFF_VALUES.format(
+        field=label,
+        current=value(change.current),
+        other=value(change.other),
+        name=other_name,
+    )
 
 
 def _type_text(code: str) -> str:
@@ -247,47 +258,6 @@ def _why_not_replace(target: Device | None, template: Device | None) -> str:
     return ""
 
 
-def topology_findings(
-    devices: list[tuple[int, str, str]],
-) -> list[tuple[int, str, str]]:
-    """Scan ``(node_id, name, individual_address)`` triples for address problems.
-
-    Returns ``(node_id, severity, message)`` where severity is ``"error"`` or ``"warning"``."""
-    findings: list[tuple[int, str, str]] = []
-    seen: dict[str, int] = {}
-    for node_id, name, ia in devices:
-        label = name or f"#{node_id}"
-        if not ia:
-            findings.append(
-                (node_id, "warning", S.TOOLS_TOPOLOGY_NO_ADDRESS.format(device=label))
-            )
-            continue
-        parts = ia.split(".")
-        valid = len(parts) == 3 and all(p.isdigit() for p in parts)
-        if valid:
-            area, line, dev = (int(p) for p in parts)
-            valid = 0 <= area <= 15 and 0 <= line <= 15 and 0 <= dev <= 255
-        if not valid:
-            findings.append(
-                (
-                    node_id,
-                    "error",
-                    S.TOOLS_TOPOLOGY_MALFORMED.format(device=label, address=ia),
-                )
-            )
-            continue
-        if ia in seen:
-            findings.append(
-                (
-                    node_id,
-                    "error",
-                    S.TOOLS_TOPOLOGY_DUPLICATE.format(device=label, address=ia),
-                )
-            )
-        seen[ia] = node_id
-    return findings
-
-
 class ToolsPanel:
     def __init__(
         self,
@@ -323,6 +293,7 @@ class ToolsPanel:
         ),
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
         get_unloaded_devices: Callable[[], Sequence[UnloadedDevice]] = tuple,
+        get_address_findings: Callable[[], list[Finding] | None] = lambda: None,
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
@@ -333,7 +304,8 @@ class ToolsPanel:
         keeping them with ``save_copy_options`` once used. ``get_loaded_key_ids`` gives the
         devices (ids) that hold a KNX Secure key of the project, which Replace Device warns
         of, ``get_unloaded_devices`` those without product data, whose addresses Shift Addresses
-        counts as in use."""
+        counts as in use. ``get_address_findings`` gives what Topology Check shows (see
+        ``HealthService.individual_address_findings``), None while that is not known yet."""
         self._copy_tab = ExtendedCopyTab(
             get_style=get_group_address_style,
             get_segments=get_segment_choices,
@@ -360,6 +332,7 @@ class ToolsPanel:
         self._on_replace_device = on_replace_device
         self._get_loaded_key_ids = get_loaded_key_ids
         self._get_unloaded_devices = get_unloaded_devices
+        self._get_address_findings = get_address_findings
         self._get_space_path = get_space_path
         self._get_device_gas = get_device_gas
         self._get_group_addresses = get_group_addresses
@@ -410,8 +383,9 @@ class ToolsPanel:
         # Shared device multi-selection (node ids) used by Shift + Labels.
         self._selected_nodes: set[int] = set()
         self._device_filter = ""
-        # Cache of immutable device metadata (product/order/manufacturer) for the list rows.
-        self._info_cache: dict[int, DeviceInfo | None] = {}
+        # Cache of immutable device metadata (product/order/manufacturer) for the list rows, with
+        # the device it is of: a new device can get the node id of one that is gone.
+        self._info_cache: dict[int, tuple[weakref.ref[Device], DeviceInfo | None]] = {}
         # Last result line (shown under the active tab).
         self._status = ""
         # A comparison still running compares the project that was open; it is stopped.
@@ -890,14 +864,16 @@ class ToolsPanel:
     def _selected_devices(self, devices: list[Device]) -> list[Device]:
         return [d for d in devices if d.node_id in self._selected_nodes]
 
-    def _info(self, node_id: int) -> DeviceInfo | None:
-        if node_id not in self._info_cache:
-            self._info_cache[node_id] = self._get_device_info(node_id)
-        return self._info_cache[node_id]
+    def _info(self, device: Device) -> DeviceInfo | None:
+        cached = self._info_cache.get(device.node_id)
+        if cached is None or cached[0]() is not device:
+            cached = weakref.ref(device), self._get_device_info(device.node_id)
+            self._info_cache[device.node_id] = cached
+        return cached[1]
 
-    def _describe(self, node_id: int) -> str:
+    def _describe(self, device: Device) -> str:
         """Short device description for a list row: product, else order number, else manufacturer."""
-        info = self._info(node_id)
+        info = self._info(device)
         if info is None:
             return ""
         return info.product_name or info.order_number or info.manufacturer_name
@@ -907,13 +883,13 @@ class ToolsPanel:
         its name), unless its label already shows it."""
         if device.name:
             return ""
-        desc = self._describe(device.node_id)
+        desc = self._describe(device)
         return "" if desc in device_label(device) else desc
 
     def _matches(self, device: Device, flt: str) -> bool:
         if not flt:
             return True
-        hay = f"{device_label(device)} {self._describe(device.node_id)}"
+        hay = f"{device_label(device)} {self._describe(device)}"
         return flt in hay.lower()
 
     def _filtered(self, devices: list[Device], key: str) -> list[Device]:
@@ -1128,7 +1104,9 @@ class ToolsPanel:
         imgui.end_disabled()
         if self._diff_other_name:
             # What it was compared with on a line of its own, the outcome right after it.
+            imgui.push_text_wrap_pos(0.0)
             imgui.text(S.TOOLS_DIFF_COMPARED_WITH.format(name=self._diff_other_name))
+            imgui.pop_text_wrap_pos()
         compared = bool(self._diff_other_name)
 
         def outcome(text: str) -> str:
@@ -1144,7 +1122,10 @@ class ToolsPanel:
             self._render_diff_password(self._diff_password_path)
             compared = False
         if self._diff_error:
-            imgui.text_colored(status_color("error"), outcome(self._diff_error))
+            text = outcome(self._diff_error)
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(status_color("error"), text)
+            imgui.pop_text_wrap_pos()
             return
         result = self._diff_result
         if result is None:
@@ -1196,17 +1177,35 @@ class ToolsPanel:
             return
         imgui.separator_text(f"{title} ({len(entries)})")
         imgui.push_id(title)
+        width = imgui.get_content_region_avail().x
+        beside = imgui.calc_text_size(f"[{S.TOOLS_DIFF_ONLY_OTHER.format(name='')}]").x
+        room = min(max(width * _DIFF_NAME_SHARE, px(200.0)), width - beside)
+        other = fit_text(self._diff_other_name, room)
         for index, e in enumerate(entries):
-            color = status_color(_DIFF_KIND_STATUS[e.kind])
-            tag = S.TOOLS_DIFF_KIND[e.kind]
+            if e.only_in is None:
+                tag = S.TOOLS_DIFF_DIFFERENT
+            elif e.only_in == "open_project":
+                tag = S.TOOLS_DIFF_ONLY_OPEN
+            else:
+                tag = S.TOOLS_DIFF_ONLY_OTHER.format(name=other)
+            # Neither side is good or bad, so both have the same color.
+            color = status_color("warning" if e.only_in is None else "info")
             imgui.text_colored(color, f"[{tag}]")
-            imgui.same_line()
-            detail = ", ".join(map(_change_text, e.changes)) or e.detail
+            if (
+                e.only_in == "other_project"
+                and other != self._diff_other_name
+                and imgui.is_item_hovered()
+            ):
+                imgui.set_tooltip(self._diff_other_name)
+            detail = "; ".join(_change_text(c, other) for c in e.changes) or e.detail
             name = e.key
             if e.type and not e.type.startswith("FT-"):
                 kinds = S.TOOLS_DIFF_TOPOLOGY_TYPE
                 name = f"{kinds.get(e.type) or space_type_name(e.type)} {name}"
-            imgui.text_wrapped(f"{name}  {detail}".rstrip())
+            text = f"{name}  {detail}".rstrip()
+            # Beside the side, or below it where only a narrow column would be left.
+            same_line_if_fits(min(imgui.calc_text_size(text).x, px(200.0)))
+            imgui.text_wrapped(text)
             if e.rows:
                 imgui.push_id(index)
                 self._render_diff_rows(e)
@@ -1302,12 +1301,12 @@ class ToolsPanel:
     # -- Topology Check ----------------------------------------------------
 
     def _render_topology_tab(self) -> None:
-        devices = self._get_devices()
-        findings = topology_findings(
-            [(d.node_id, d.name, d.individual_address) for d in devices]
-        )
+        findings = self._get_address_findings()
         _desc(S.TOOLS_TOPOLOGY_DESC)
         imgui.separator_text(S.TOOLS_TAB_TOPOLOGY)
+        if findings is None:
+            loading("##topology_loading", S.TOOLS_TOPOLOGY_LOADING)
+            return
         if not findings:
             imgui.text_colored(status_color("success"), S.TOOLS_TOPOLOGY_OK)
             return
@@ -1316,13 +1315,14 @@ class ToolsPanel:
         )
         _help_marker(S.TOOLS_TOPOLOGY_NAV)
         if imgui.begin_child("##topo_findings"):
-            for node_id, severity, message in findings:
-                kind = "error" if severity == "error" else "warning"
-                imgui.push_style_color(imgui.Col_.text, status_color(kind))
-                clicked = imgui.selectable(f"{message}##tf{node_id}", False)[0]
+            for key, finding in zip(row_keys(findings), findings, strict=True):
+                imgui.push_style_color(
+                    imgui.Col_.text, status_color(SEVERITY_KIND[finding.severity])
+                )
+                clicked = imgui.selectable(f"{finding.message}###topo{key}", False)[0]
                 imgui.pop_style_color()
-                if clicked:
-                    self._on_navigate(node_id)
+                if clicked and finding.device_node_id is not None:
+                    self._on_navigate(finding.device_node_id)
         imgui.end_child()
 
     # -- shared ------------------------------------------------------------

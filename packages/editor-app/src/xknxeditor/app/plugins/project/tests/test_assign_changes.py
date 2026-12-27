@@ -6,10 +6,12 @@ no undo step. The rebuilds after edits go on from the stored values."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
+from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
@@ -201,6 +203,124 @@ def test_a_device_first_used_after_opening_is_calculated_anew(
     _set(proj, node_id, MODE, "1")
     _set(proj, node_id, f"{APP}_P-4_R-4", "1")
     assert _value(proj, node_id, MODE) == "1"
+
+
+def _edit(proj: ProjectService, device: Device, ref_id: str, value: str) -> None:
+    proj.edit_params(device, [(ref_id, value)])
+
+
+def _commit(proj: ProjectService, device: Device, ref_id: str, value: str) -> None:
+    active = proj.parameter_driven_com_objects(device)
+    changes = device.change_param_values([(ref_id, value)], validate=True)
+    proj.commit_param_changes(device, changes, active)
+
+
+def _script(proj: ProjectService, device: Device, ref_id: str, value: str) -> None:
+    active = proj.parameter_driven_com_objects(device)
+    ui = device.begin_script()
+    assert ui is not None
+    changes = ui.edit_parameters([(ref_id, value)], validate=True)
+    device.end_script()
+    assert proj.persist_script_changes(device.node_id, changes, "Script")
+    proj.finish_script_changes(device.node_id, active)
+
+
+@pytest.mark.parametrize("store", [_edit, _commit, _script])
+@pytest.mark.parametrize(
+    ("ref_id", "value", "type_", "redone"),
+    [
+        # Mode itself, set to the value stored before the calculation.
+        (MODE, "1", "1", "2"),
+        # Type 0 ends the Assign, which resets Mode to its default: the same value again.
+        (TYPE, "0", "0", "1"),
+    ],
+)
+def test_the_first_edit_after_opening_is_kept(
+    proj: ProjectService,
+    app: Application,
+    tmp_path: Path,
+    store: Callable[[ProjectService, Device, str, str], None],
+    ref_id: str,
+    value: str,
+    type_: str,
+    redone: str,
+) -> None:
+    # Stored is Mode 1, calculated anew Mode 2, and the edit makes it 1 again before the
+    # calculated value was stored.
+    node_id = _mode_set_directly(proj, app)
+    proj = _reopened(proj, app, tmp_path / "p.xknx")
+    history = len(proj.history())
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    store(proj, device, ref_id, value)
+    assert _row_values(proj, node_id) == {ENABLED: "1", TYPE: type_, MODE: "1"}
+    assert _value(proj, node_id, MODE) == "1"
+    assert "O-3" not in _objects(proj, node_id)
+    # A script's values and group objects are two steps.
+    steps = 2 if store is _script else 1
+    assert len(proj.history()) == history + steps
+    # The undo leads to the calculated value, not to the one before it.
+    for _ in range(steps):
+        assert proj.undo()
+    assert _row_values(proj, node_id) == {ENABLED: "1", TYPE: "1", MODE: "2"}
+    assert "O-3" in _objects(proj, node_id)
+    # Calculated anew after the redo: Type 1 assigns Mode 2 again (see below).
+    for _ in range(steps):
+        assert proj.redo()
+    assert _row_values(proj, node_id) == {ENABLED: "1", TYPE: type_, MODE: redone}
+    if (
+        store is not _script
+    ):  # Its second step sets the group objects of the first time.
+        assert ("O-3" in _objects(proj, node_id)) == (redone == "2")
+
+
+def test_a_recalculation_after_opening_starts_from_the_calculated_values(
+    proj: ProjectService, app: Application, tmp_path: Path
+) -> None:
+    node_id = _mode_set_directly(proj, app)
+    proj = _reopened(proj, app, tmp_path / "p.xknx")
+    assert proj.recalculate_params(node_id, [TYPE]) == {}
+    assert _row_values(proj, node_id)[MODE] == "2"
+    assert not proj.calculated_devices()
+
+
+@pytest.mark.parametrize("mode", ["0", "1", "2", "refused"])
+def test_the_first_edit_after_opening_starts_from_the_calculated_group_objects(
+    proj: ProjectService, tmp_path: Path, mode: str
+) -> None:
+    # Mode 1 shows object 4, Mode 2 object 3, Mode 0 none of them.
+    fourth_object = f'<ComObjectRefRef RefId="{APP}_O-4_R-4" />'
+    third_object = f'<ComObjectRefRef RefId="{APP}_O-3_R-3" />'
+    xml = _fixture().read_text(encoding="utf-8").replace(fourth_object, "")
+    assert xml.count(third_object) == 1
+    xml = xml.replace(
+        third_object, f'{third_object}</when><when test="1">{fourth_object}'
+    )
+    app = parse_application_xml(xml.encode(), "M-00FA")[0]
+    node_id = _mode_set_directly(proj, app)
+    assert "O-4" in _objects(proj, node_id)
+    proj = _reopened(proj, app, tmp_path / "p.xknx")
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    if mode == "refused":
+        with pytest.raises(ValueError):
+            proj.edit_params(device, [(MODE, "9")])
+    else:
+        proj.edit_params(device, [(MODE, mode)])
+    # The caller goes on with the device it has.
+    assert device.get_param_value(MODE) == (mode if mode != "refused" else "2")
+    shown = {"0": [], "1": ["O-4"]}.get(mode, ["O-3"])
+    current = proj.find_device_by_node_id(node_id)
+    assert current is not None
+    for objects in (current.com_objects, current.get_visible_com_objects()):
+        names = {co.id.rsplit("_", 2)[-2] for co in objects}
+        assert sorted(names & {"O-3", "O-4"}) == shown
+    # What the project stores, which an export writes.
+    assert proj._pid is not None
+    row = proj._svc.device_row(proj._pid, node_id)
+    assert row is not None
+    stored = {co.ref_id.rsplit("_", 2)[-2] for co in row.com_objects}
+    assert sorted(stored & {"O-3", "O-4"}) == shown
 
 
 @pytest.mark.parametrize("evaluated", [False, True])

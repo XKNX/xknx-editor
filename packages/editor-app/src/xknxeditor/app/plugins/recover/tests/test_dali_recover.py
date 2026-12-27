@@ -5,9 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 from xml.etree import ElementTree as ET
 
 import pytest
+from xknx.exceptions import ManagementConnectionTimeout
 
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
@@ -15,16 +17,15 @@ from xknxeditor.app.plugins.recover import dali
 from xknxeditor.app.plugins.recover.service import RecoverEntry, RecoverService
 from xknxeditor.app.plugins.recover.tests.dali_recover_support import (
     _application,
+    _Programmer,
     _project,
     _recovered,
 )
 from xknxeditor.dali.configuration import compile_configuration, inputs_from_xml
 from xknxeditor.dali.connection import DaliCommissioningError
-from xknxeditor.dali.profiles import PROFILES
+from xknxeditor.dali.profiles import PROFILES, profile_for
 from xknxeditor.dali.properties import PropertyType as P
-from xknxeditor.dali.properties import element_size_for, property_id_for
 from xknxeditor.dali.restore import prepare_restore
-from xknxeditor.dali.structs import EcgProp, EcgStatic, TemplateProp
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.proj import export_knxproj, import_knxproj
 from xknxeditor.recover import (
@@ -33,109 +34,13 @@ from xknxeditor.recover import (
 )
 
 
-class _Programmer:
-    def __init__(self, profile, count=1, *, no_map=False):
-        self.profile = profile
-        self.reads = []
-        self.tables = {}
-        self.no_map = no_map
-        for channel in range(count):
-            base = profile.object_index_base + channel
-            default = EcgProp(0, 0, 255, 255)
-            props = {3: EcgProp(8, 8, 16, 12), 7: EcgProp(8, 2, 0, 2)}
-            values = {
-                P.EVG_PROP: b"".join(props.get(i, default).encode() for i in range(64)),
-                P.EVG_STATUS: bytes(5 * 64),
-                P.EVG_STATIC: EcgStatic(0xABCDEF, 10, 2700, 6500).encode() * 64,
-                P.GROUP_DYN: bytes(6 * 16),
-                P.GROUP_STATUS: bytes(element_size_for(P.GROUP_STATUS, profile) * 16),
-                P.GROUP_FAILURE: bytes(6 * 16),
-                P.SCENE_ASSIGN: bytes([7] * 16),
-                P.SCENE_KNX_MAP: bytes(range(20, 36)),
-                P.SCENE_GROUP_VALUE: bytes((0, 0, 255, 0x34, 0x12, 0, 0, 0))
-                + bytes((1, 28, 51 + channel * 51, 1, 2, 3, 4, 0))
-                + b"\xff" * 8,
-                P.COLOUR_C_ASSIGN: b"\x01\x00" + bytes(8) + bytes(10 * 15),
-                P.COLOUR_C_EVENT: TemplateProp(
-                    0, 4, b"\xb8\x0b\x00\x00", 7, 31, 6, 30, 1, True
-                ).encode()
-                + b"\xff" * 10,
-            }
-            if profile.supports_extended_templates:
-                values |= {
-                    P.EFFECT_MODE: bytes([1] + [0] * 15),
-                    P.EFFECT_STEP: bytes((0, 0, 255, 0x10, 0x0E, 0, 0, 0, 2, 7))
-                    + b"\xff" * 10,
-                    P.INPUT_TABLE: bytes(6 * 3)
-                    + bytes.fromhex("123456036400")
-                    + bytes(6 * 60),
-                    P.INSTANCE_TABLE: bytes(8 * 100)
-                    + bytes(
-                        (
-                            3,
-                            4,
-                            7,
-                            10,
-                            0,
-                            1,
-                            0x76,
-                            0,
-                            3,
-                            1,
-                            8,
-                            1,
-                            1,
-                            0x11,
-                            0x22,
-                            0,
-                            3,
-                            2,
-                            9,
-                            8,
-                            2,
-                            0,
-                            1,
-                            0,
-                        )
-                    ),
-                    P.INPUT_STATUS: bytes(5 * 103),
-                    P.GTIN: (1234567890123).to_bytes(6, "big") * 128,
-                    P.CONSTANT_LIGHT: bytes.fromhex("3300640055CC03E80320") * 8,
-                    P.ECG_NAME: b"Gear".ljust(20, b"\0") * 64,
-                    P.GROUP_NAME: b"Living".ljust(20, b"\0") * 16,
-                    P.INPUT_NAME: b"Sensor".ljust(20, b"\0") * 8,
-                }
-            for prop, data in values.items():
-                self.tables[base, property_id_for(prop, profile)] = (
-                    element_size_for(prop, profile),
-                    data,
-                )
-
-    def property_chunk_size(self, size):
-        return min(15, 30 // size)
-
-    async def read_property(self, object_index, property_id, *, count=1, start_index=1):
-        self.reads.append((object_index, property_id, start_index, count))
-        if object_index == 0 and property_id == 25:
-            return bytes((4, 0, 1))
-        if property_id == P.SCENE_KNX_MAP and self.no_map:
-            return b""
-        size, data = self.tables[object_index, property_id]
-        if start_index == 0:
-            return (len(data) // size).to_bytes(2, "big")
-        return data[(start_index - 1) * size : (start_index - 1 + count) * size]
-
-    async def write_property(self, *args, **kwargs):
-        pytest.fail("Recovery must not write to the bus")
-
-
 @pytest.mark.parametrize(
     "profile", [p for p in PROFILES if not p.read_only], ids=lambda p: p.key
 )
 async def test_bus_snapshot_apply_undo_reopen_and_export(
     tmp_path, monkeypatch, profile
 ):
-    count = 2 if profile.key == "mdt" else 1
+    count = 2 if profile.key in ("mdt", "schneider") else 1
     app = _application(profile.app_id_prefixes[0] + "-40-0000", count)
     programmer = _Programmer(profile, count, no_map=profile.key == "mdt")
     reader = dali.addin_reader(app)
@@ -332,6 +237,39 @@ async def test_empty_bus_name_replaces_parameter_description():
     assert ET.fromstring(saved[0]).find("groups/Group").get("description") == ""
 
 
+@pytest.mark.parametrize(
+    ("app_id", "names"),
+    [
+        ("M-0083_A-0154-40-0000", ["1PROP-TEMPLATE_MODE"]),  # MDT
+        # Eelectron
+        ("M-006C_A-C030-40-0000", ["1PROP-TEMPLATE_MODE", "2PROP-TEMPLATE_MODE"]),
+        ("M-0048_A-DA11-40-0000", ["PROP-TEMPLATE_MODE"]),  # Theben
+    ],
+)
+async def test_the_mode_of_a_template_without_actions_comes_from_its_parameter(
+    app_id, names
+):
+    """The gateway keeps the mode only with the actions of a template."""
+    profile, count = profile_for(app_id), len(names)
+    modes = {}
+    for channel, name in enumerate(names):
+        modes |= {f"{name}.1": "0", f"{name}.2": "1", f"{name}.3": str(2 * channel)}
+    app = _application(app_id, count, modes=modes)
+    capture = await dali.addin_reader(app)(_Programmer(profile, count))
+    saved = []
+    project = SimpleNamespace(persist_dali_backup=lambda *args: saved.append(args[2]))
+    device = Device(node_id=1, name="DALI", app=app, individual_address="1.1.50")
+    dali.apply_recovered(project, device, _recovered(app, capture))
+    assert [
+        [tpl.get("mode") for tpl in ET.fromstring(blob).findall("templates/Tpl")][:4]
+        for blob in saved
+    ] == [
+        # The first one has an action, so its mode is what the gateway says.
+        ["Enabled", "Enabled", third, "Disabled"]
+        for third in ("Disabled", "Controlled")[:count]
+    ]
+
+
 async def test_recovery_service_selects_dali_reader_before_connection_closes(
     tmp_path, monkeypatch
 ):
@@ -479,5 +417,57 @@ def test_real_mdt_application_resolves_two_channels_and_scoped_color_overrides()
 
 def test_a_read_only_gateway_is_recovered_without_its_dali_configuration():
     # Its layout is not verified: reading it could fail the recovery of the whole device.
-    assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is None
+    assert dali.addin_reader(_application("M-0064_A-7313-11-A4B6", 2)) is None
+    assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is not None
     assert dali.addin_reader(_application("M-0083_A-0154-40-0F69", 2)) is not None
+
+
+@pytest.mark.parametrize("application", ["0083015310", "0083015321", ""])
+async def test_only_version_2_of_the_mdt_pro64_is_read_in_its_layout(application):
+    # Recover falls back to another version of the application when the catalog lacks the one
+    # the gateway runs. The rest of the gateway is recovered all the same.
+    app = _application("M-0083_A-0153-21-8829-O00EF")
+    programmer = _Programmer(PROFILES[5])
+    programmer.application = bytes.fromhex(application)
+    captured = await dali.addin_reader(app)(programmer)
+    fits = application == "0083015321"
+    assert list(captured) == ([app.id] if fits else [])
+    assert any(index == 7 for index, *_ in programmer.reads) is fits
+
+
+def test_version_1_of_the_mdt_pro64_is_recovered_without_its_dali_configuration():
+    assert dali.addin_reader(_application("M-0083_A-0153-10-297A-O00EF")) is None
+
+
+async def test_a_connection_lost_while_the_application_is_read_ends_the_recovery():
+    # The recovery connects again then and reads the gateway once more.
+    programmer = _Programmer(PROFILES[5])
+    programmer.locate_object = AsyncMock(
+        side_effect=ManagementConnectionTimeout("lost")
+    )
+    reader = dali.addin_reader(_application("M-0083_A-0153-21-8829-O00EF"))
+    with pytest.raises(ManagementConnectionTimeout):
+        await reader(programmer)
+
+
+def test_an_older_snapshot_of_version_1_is_added_without_its_dali_configuration(
+    tmp_path, monkeypatch
+):
+    # Editor versions that took it for a simple MDT gateway saved DALI data for it.
+    app = _application("M-0083_A-0153-10-297A-O00EF")
+    capture = {app.id: {"dali-recovery.json": b"[]"}}
+    project = _project(tmp_path, monkeypatch, app)
+    entry = RecoverEntry(
+        "1.1.50",
+        0x07B0,
+        application=app,
+        product_ref_id="P-1",
+        hardware2program_ref_id="HP-1",
+        recovered=_recovered(app, capture),
+    )
+    try:
+        service = RecoverService(SimpleNamespace(project=project))
+        assert service._add_recovered(entry), entry.error
+        assert not project.find_device_by_node_id(entry.device_id).binary_data
+    finally:
+        project.close()

@@ -7,7 +7,8 @@ installation, and program the groups and scenes; a programmed channel is saved i
 backup data in the project, as the tab does. Siemens KNX/DALI Gateway plus N 141/03: a read-only
 scan and programming the DALI device data the project holds for it.
 
-The Schneider MTN6725-0004 is only read so far; everything that writes is refused.
+The Schneider MTN6725-0004 is written with application version 4.0 only; with any other version
+everything that writes is refused.
 
 As in the tab, programming groups needs a scan first. Only requested ECGs enter the plan;
 the commissioner reads the other assignments immediately before writing.
@@ -34,6 +35,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.device import Device
+    from xknxeditor.app.programming_dali import GatewayTables
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.dali.siemens import SiemensN141BusState
 
@@ -147,7 +149,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Export complete offline DALI parameters as .dgwd XML with a SHA256 revision.
         Select node_id OR device_address. Returns xml and revision for project_insta_dgwd_import.
         Includes hidden fields, defaults and module instances; no bus access.
-        Supported applications: Gira C030 v21, Hager E80A v22, Steinel C031 v22.
+        Supported applications: Gira C030/C031 v21 and v22, Jung C030/C031 v22, Hager
+        E80A/E809 v22, Steinel C030/C031 v22.
         The exchange does not contain KNX group-address links.
         """
         import hashlib
@@ -433,7 +436,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         refresh: bool = True,
         timeout: float = 120.0,
     ) -> dict[str, Any]:
-        """Read IPAS e64 Pro/Theben P64 V2 diagnostics: lamp/ECG/converter counts, error counts,
+        """Read IPAS e64 Pro/Theben P64 V2/MDT Pro64 diagnostics: lamp/ECG/converter counts, error counts,
         failure percentages and saved emergency-light test results, including individual failure
         flags and converter state. Reads gateway properties only; starts no tests.
         refresh=false returns the last report shared with the GUI without bus access.
@@ -599,7 +602,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return result
 
-    @tool("write", open_world=True, queued=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_program_configuration(
         revision: str,
         channel: int = 0,
@@ -608,9 +611,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 900,
     ) -> dict[str, Any]:
         """Program the saved DCA state: mapped ECGs, full colour scenes and schedules,
-        plus effects and input assignments on IPAS/Theben gateways. All tables are validated
-        before connecting. Pass the current backup revision from project_e64pro_read.
-        This changes hardware; project undo cannot undo the bus writes. A failure can leave
+        plus effects and input assignments on IPAS/Theben/MDT Pro64 gateways. All tables are validated
+        before connecting. Pass the current backup revision from project_dali_replacement_state
+        or project_e64pro_read. This changes hardware; project undo cannot undo the bus writes. A failure can leave
         earlier tables applied. Returns the fresh scan and clears saved dirty flags after
         successful programming and project synchronization. If the project or backup changed
         during programming, reports an error and preserves those newer edits; the hardware
@@ -724,7 +727,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-    @tool("write", open_world=True, queued=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_workspace(
         revision: str,
         action: str,
@@ -740,7 +743,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 900,
         test_group: int | None = None,
     ) -> dict[str, Any]:
-        """Run a saved IPAS/Theben DCA workspace operation using its current backup revision.
+        """Run a saved IPAS/Theben/MDT Pro64 DCA workspace operation using its current backup revision.
 
         read/write: all slots of section scenes/effects/templates/inputs. Reading replaces that
         project section in one undo step; writing verifies readback before clearing dirty flags.
@@ -785,9 +788,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
     ) -> dict[str, Any]:
         """Read the backup revision needed by connection_dali_replace without bus access.
-        Address an MDT, IPAS or Theben gateway by node ID or individual address and zero-based
-        DALI channel. Returns revision and whether a saved backup exists. An absent MDT backup
-        has an empty revision; IPAS/Theben require an existing backup.
+        Address an MDT, IPAS, Theben or Schneider (application 4.0) gateway by node ID or individual
+        address and zero-based DALI channel. Returns revision and whether a saved backup exists. An
+        absent MDT or Schneider backup has an empty revision; IPAS/Theben/MDT Pro64 require an existing backup.
         """
         from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
             revision as backup_revision,
@@ -809,7 +812,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 180,
         channel: int = 0,
     ) -> dict[str, Any]:
-        """Start automatic ECG replacement on an MDT, IPAS or Theben gateway channel.
+        """Start automatic ECG replacement on a channel of an MDT, IPAS, Theben or Schneider
+        (application 4.0) gateway.
         This changes physical DALI assignments and cannot be undone through project undo.
         Requires the current revision from project_dali_replacement_state (also accepts
         project_e64pro_read revision). Returns a fresh scan and updates physical inventory
@@ -859,7 +863,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         timeout: float = 900,
     ) -> dict[str, Any]:
-        """Restore an IPAS/Theben gateway from the current DCA backup's physical inventory.
+        """Restore an IPAS/Theben/MDT Pro64 gateway from the current DCA backup's physical inventory.
         Requires CanRestore=True and no pending assignments. Validates all tables before
         connecting; restores ECG properties, input inventory, GTIN, calibration, assignments,
         scenes, effects and templates, verifies readback and restarts the gateway.
@@ -877,11 +881,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int,
         assignments: list[EcgAssignment],
         scenes: list[Scene],
-        gateway_scenes: list[Scene],
+        gateway: GatewayTables,
     ) -> bool:
         """Save the channel's state into the project's backup data, as the tab does after a
-        groups or scenes write; False without a scan to save. ``gateway_scenes``: filled by
-        :func:`_reading_gateway_scenes` when the project has no blob yet."""
+        groups or scenes write; False without a scan to save. ``gateway``: filled by
+        :func:`_reading_gateway_tables` when the project has no blob yet."""
         from xknxeditor.app.programming_dali import persist_dali_backup
 
         scan = _last_scan(device, channel)
@@ -899,22 +903,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 scenes,
                 channel,
                 label=S.DALI_PERSIST_LABEL,
-                gateway_scenes=gateway_scenes or None,
+                gateway=gateway,
             )
 
         return ctx.run_locked(_save)
 
-    def _reading_gateway_scenes(
-        device: Device, channel: int, op: Any, sink: list[Scene]
+    def _reading_gateway_tables(
+        device: Device, channel: int, op: Any, sink: GatewayTables
     ) -> Any:
-        """``op``, followed by a read of the gateway's scenes into ``sink`` when the project has
-        no backup data for the channel yet and a scan to save (as the tab does)."""
-        from xknxeditor.app.programming_dali import reading_gateway_scenes
+        """``op``, followed by a read of the gateway's scenes and time control into ``sink`` when
+        the project has no backup data for the channel yet and a scan to save (as the tab does)."""
+        from xknxeditor.app.programming_dali import reading_gateway_tables
 
         if _last_scan(device, channel) is None:
             return op
         return ctx.run_locked(
-            lambda: reading_gateway_scenes(ctx.api.project, device, channel, op, sink)
+            lambda: reading_gateway_tables(ctx.api.project, device, channel, op, sink)
         )
 
     def _assignments(scan: DaliBusState, groups: dict[int, int]) -> list[Any]:
@@ -943,7 +947,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         groups}: each present ECG has {slot (its DALI short address 0-63), ecg_number, group
         (0-15, "single", "unassigned" or null), type, sub_type, long_address, min_value, alarm};
         each group {index, ecg_count, lamp_failures, ecg_failures, run_hours}.
-        The Schneider MTN6725-0004 is only read so far: the tools that change a gateway refuse it."""
+        The tools that change a gateway refuse a Schneider MTN6725-0004 unless it has application
+        version 4.0."""
         device = _gateway(node_id, device_address, channel)
 
         def op(c: Any) -> Any:
@@ -1106,8 +1111,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 30.0,
     ) -> dict[str, Any]:
-        """Find a light on a DALI channel of an MDT or Theben gateway (by ``node_id`` OR
-        ``device_address``): ``action`` blink / stop_blink / on / off for the ECG at ``slot``
+        """Find a light on a DALI channel of an MDT, Theben, Eelectron or Schneider (application
+        4.0) gateway (by ``node_id`` OR ``device_address``): ``action`` blink / stop_blink / on / off for the ECG at ``slot``
         (0-63) or for the group ``group`` (0-15); without either, on / off switches every light
         of the channel (broadcast). Returns {node_id, channel, action, slot, group}."""
         if slot is not None and group is not None:
@@ -1178,11 +1183,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """CHANGES THE DALI BUS: run a new installation (``installation="new"``: every ECG of
         the channel gets a new short address) or a post installation ("post": only ECGs without
-        one are added) on an MDT or Theben gateway (by ``node_id`` OR ``device_address``), then
+        one are added) on an MDT, Theben, Eelectron or Schneider (application 4.0) gateway (by
+        ``node_id`` OR ``device_address``), then
         read the channel. Run it only when the user asked for it. Returns what
         connection_dali_scan returns. When it fails or is canceled midway, the lamps may have
         other addresses: scan the channel again before programming groups. The editor's window
-        asks for a scan as well, and keeps its changes not programmed yet."""
+        asks for a scan as well, and keeps its changes not programmed yet.
+        Before a post installation, all lamps must have power: a lamp without power can lose its
+        assignment, so ask the user to check this first."""
         device = _gateway(node_id, device_address, channel)
         if installation == "new":
 
@@ -1216,15 +1224,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 300.0,
     ) -> dict[str, Any]:
-        """CHANGES THE DALI BUS: program the group of the ECGs of a channel of an MDT or Theben
-        gateway (by ``node_id`` OR ``device_address``). Needs a connection_dali_scan of the channel first,
+        """CHANGES THE DALI BUS: program the group of the ECGs of a channel of an MDT, Theben,
+        Eelectron or Schneider (application 4.0) gateway (by ``node_id`` OR ``device_address``). Needs a connection_dali_scan of the channel first,
         and another one after an installation, replacement or restore in the editor's window.
         ``groups`` is a nonempty list of {slot, group} with group 0-15, "single" or "unassigned".
+        New backup data leaves out the scene values of ECGs that are in a group.
         Requested ECGs keep their scanned logical number; all other assignments are read from
         the device immediately before writing. Completed edits are saved in the project's
         backup data (one undo step); when the project has none for the channel yet, the
-        gateway's scenes are read after the write and saved with it. Returns {node_id,
-        channel, programmed, saved}."""
+        gateway's scenes and time control are read after the write and saved with it. When they
+        cannot be read, nothing is saved. Returns {node_id, channel, programmed, saved}."""
+        from xknxeditor.app.programming_dali import GatewayTables
+
         device = _gateway(node_id, device_address, channel)
         scan = _last_scan(device, channel)
         if scan is None:
@@ -1245,13 +1256,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def op(c: Any) -> Any:
             return c.commission(assignments)
 
-        gateway_scenes: list[Scene] = []
+        gateway = GatewayTables()
         _run(
             device,
             _from_scan(
                 device,
                 channel,
-                _reading_gateway_scenes(device, channel, op, gateway_scenes),
+                _reading_gateway_tables(device, channel, op, gateway),
             ),
             channel,
             timeout,
@@ -1260,7 +1271,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         for e in scan.present_ecgs:
             if e.slot in changes:
                 e.group_index = changes[e.slot]
-        saved = _persist(device, channel, assignments, [], gateway_scenes)
+        saved = _persist(device, channel, assignments, [], gateway)
         return {
             "node_id": device.node_id,
             "channel": channel,
@@ -1276,13 +1287,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 300.0,
     ) -> dict[str, Any]:
-        """CHANGES THE DALI BUS: program scenes on a channel of an MDT, Theben or Eelectron
-        gateway (by ``node_id`` OR ``device_address``). ``scenes`` is a list of {scene (0-15), levels: [{group (0-15), level (0-255)}]}; each scene
-        keeps its KNX mapping, fade time, other targets and colours. After a connection_dali_scan of the channel, these edits are saved
+        """CHANGES THE DALI BUS: program scenes on a channel of an MDT, Theben, Eelectron or
+        Schneider (application 4.0) gateway (by ``node_id`` OR ``device_address``). ``scenes`` is a list of {scene (0-15), levels: [{group (0-15), level (0-255)}]}; each scene
+        keeps its KNX mapping, fade time, other targets and colours.
+        New backup data leaves out the scene values of ECGs that are in a group. After a connection_dali_scan of the channel, these edits are saved
         into the device's backup data in the project (one undo step); when the project has
-        none for the channel yet, all scenes are read from the gateway after the write and
-        saved with it. Returns {node_id, channel,
-        programmed, saved}."""
+        none for the channel yet, all scenes and the time control are read from the gateway
+        after the write and saved with it. When they cannot be read, nothing is saved. Returns
+        {node_id, channel, programmed, saved}."""
+        from xknxeditor.app.programming_dali import GatewayTables
         from xknxeditor.dali.model import MAX_GROUP, MAX_SCENES, Scene, SceneValue
 
         device = _gateway(node_id, device_address, channel)
@@ -1320,15 +1333,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def op(c: Any) -> Any:
             return c.write_scenes(planned, levels_only=True)
 
-        gateway_scenes: list[Scene] = []
+        gateway = GatewayTables()
         _run(
             device,
-            _reading_gateway_scenes(device, channel, op, gateway_scenes),
+            _reading_gateway_tables(device, channel, op, gateway),
             channel,
             timeout,
             S.DALI_PROGRAM_SCENES,
         )
-        saved = _persist(device, channel, [], planned, gateway_scenes)
+        saved = _persist(device, channel, [], planned, gateway)
         return {
             "node_id": device.node_id,
             "channel": channel,

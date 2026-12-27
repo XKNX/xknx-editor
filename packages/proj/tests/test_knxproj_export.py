@@ -29,6 +29,7 @@ from xknxeditor.proj.core.knxproj_signing import (
     set_signing_key,
     verify_directory_signature,
 )
+from xknxeditor.proj.core.product_data import unzip_members, zip_members
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
     Device,
@@ -2334,3 +2335,25 @@ def test_export_batches_device_contents(tmp_path: Path) -> None:
         "device_addin_data",
     ):
         assert sum(f"FROM {table} WHERE" in sql for sql in reads) <= 3, table
+
+
+def test_export_leaves_out_stored_files_with_an_invalid_path(tmp_path: Path) -> None:
+    source = tmp_path / "source.xknx"
+    import_knxproj(_REAL, source)
+    with Session(make_engine(url_for(source))) as session:
+        project = session.query(Project).one()
+        members = dict(unzip_members(project.imported_product_members))
+        members |= {"M-0002/../../x.txt": b"x", "M-0002/C:/x.txt": b"x"}
+        project.imported_product_members = zip_members(members)
+        project.imported_project_files = zip_members(
+            {"UserFiles/D:x.txt": b"x", "UserFiles/kept.txt": b"x"}
+        )
+        session.commit()
+
+    out = tmp_path / "out.knxproj"
+    export_knxproj(source, out)
+
+    names = _archive_members(out).keys()
+    assert not [name for name in names if ".." in name or ":" in name]
+    assert any(name.endswith("/UserFiles/kept.txt") for name in names)
+    assert {"M-0002/Hardware.xml", "M-0002.signature"} <= names

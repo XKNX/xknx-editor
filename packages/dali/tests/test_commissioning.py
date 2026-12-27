@@ -122,7 +122,7 @@ async def test_firmware_is_read_from_three_bytes_or_the_standard_two(
     assert await MdtDaliConnection(prog, 0).read_firmware() == firmware
 
 
-@pytest.mark.parametrize("profile_index", [0, 1, 2])
+@pytest.mark.parametrize("profile_index", [0, 1, 2, 4, 5])  # Schneider, MDT Pro64
 async def test_replacement_polls_before_reading_new_inventory(profile_index):
     from unittest.mock import AsyncMock
 

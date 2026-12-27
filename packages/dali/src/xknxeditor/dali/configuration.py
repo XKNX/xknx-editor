@@ -78,10 +78,13 @@ def color_bytes(kind: int, value: str) -> bytes:
     """Encode the saved colour space without converting it through RGB."""
     if kind in (0, 255):
         return bytes(4)
+    parts = value.split(";")
     if kind == 2:
+        if len(parts) == 4 and parts[1:] != ["0", "0", "0"]:
+            # Versions up to 0.19 saved the four bytes of every scene colour as this kind.
+            return bytes(integer(v, 255) for v in parts)
         value = value.removesuffix(";0;0;0")
         return struct.pack("<H", integer(value, 65535)) + bytes(2)
-    parts = value.split(";")
     if kind in (4, 8):
         if len(parts) != 4:
             raise DaliCommissioningError("invalid RGB colour")
