@@ -401,7 +401,7 @@ def test_the_data_type_is_chosen_from_the_master_data(
     window: Window, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     names = {"DPST-1-1": "1.001 Switch", "DPST-5-1": "5.001 Percentage"}
-    monkeypatch.setattr(plugin_module, "cached_master_names", lambda _master: names)
+    monkeypatch.setattr(plugin_module, "shown_master_names", lambda _master: names)
     element = window.show("group address")
     steps = window.steps()
     window.fields.click("##element_dpt")
