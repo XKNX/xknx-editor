@@ -2,12 +2,16 @@
 
 In the browser UI the app's files live in one folder on the server (the *file folder*): uploads land
 there, a save writes there, and the browser can download what the app wrote or delete what it no
-longer needs. Only names inside that folder are accepted, and only files the app offered can be
-downloaded.
+longer needs. A name the page sends only ever means a file inside that folder, and only files the
+app offered can be downloaded.
 
 Its subfolders are reached by their names, as listed: hidden ones and links that lead outside are
 neither listed nor taken. A path inside it is written with "/", from the file folder on
-("Customers/House/House.xknx")."""
+("Customers/House/House.xknx").
+
+This keeps the files in one place, but it does not limit who signed in. Some settings take any
+folder of the server. Whoever may use the browser UI has the rights of the user the editor runs
+as."""
 
 from __future__ import annotations
 

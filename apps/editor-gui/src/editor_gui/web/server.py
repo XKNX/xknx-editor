@@ -33,6 +33,7 @@ import asyncio
 import contextlib
 import hashlib
 import html
+import ipaddress
 import json
 import logging
 import math
@@ -47,6 +48,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import quote, urlsplit
+from weakref import WeakValueDictionary
 
 import uvicorn
 from starlette.applications import Starlette
@@ -84,6 +86,7 @@ from editor_gui.web.frames import (
     TextureMirror,
     message,
 )
+from editor_gui.zoom import STEPS as ZOOM_STEPS
 from xknxeditor.app.browser_files import BrowserFile
 from xknxeditor.app.integrations.home_assistant.host_link import PROTOCOL, HostLink
 
@@ -121,13 +124,29 @@ _MAX_BEAT_SECONDS = 1.0
 _FRAMES_ON_THE_WAY = 4
 _MAX_FRAMES_ON_THE_WAY = 30
 _FRAME_DELAY_SECONDS = 0.06
+# What a page's numbers are at most: the app's size and a position in app units, the device pixels
+# per app unit, and a time stamp of the page. The page fits at least 320 app units into its shorter
+# side, so 25 pixels per unit take one of 8000 pixels. A tiny window has far less than one.
+_MAX_SIZE = 32768.0
+_MAX_POSITION = 1e6
+_MAX_SCALE = 25.0
+_MIN_SCALE = 0.01
+_MAX_MILLISECONDS = 1e15
+# The mouse buttons ImGui knows.
+_MOUSE_BUTTONS = 5
 # What a page tells about itself, not what the user did on the picture shown: always taken.
 _NO_INPUT = frozenset({"caps", "size", "upload", "blocked"})
 # What a page sends on its own as well: the user need not have done anything in it.
 _UNASKED = _NO_INPUT | {"focus", "mods"}
 _MAX_UPLOAD = 2 * 1024**3
-# A wrong password costs this many seconds, one attempt after the other (not in parallel); this
-# many wrong ones from one address within the lockout time refuse that address until it passed.
+# All browsers behind one proxy, or in one large IPv6 network (/48), together may enter as many wrong
+# passwords as ten of them alone (see _LOGIN_ATTEMPTS), and so many attempts run at once that these
+# are through in ten seconds.
+_GROUP_ATTEMPTS = 100
+_GROUP_PARALLEL = 10
+# A wrong password costs this many seconds, one attempt after the other from one address (not in
+# parallel). This many wrong ones from it within the lockout time refuse it until that passed. An
+# IPv6 network counts as one address.
 _LOGIN_DELAY = 1.0
 _LOGIN_ATTEMPTS = 10
 _LOGIN_LOCKOUT = 300.0
@@ -223,6 +242,49 @@ def event_message(event: dict[str, Any]) -> bytes:
     return message(KIND_EVENT, json.dumps(event).encode("utf-8"))
 
 
+def _number(value: object, limit: float, low: float | None = None) -> bool:
+    """Whether ``value`` is a number from ``low`` (default: ``-limit``) to ``limit``."""
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and (-limit if low is None else low) <= value <= limit
+    )
+
+
+def _complete(event: dict[str, Any]) -> bool:
+    """Whether a page's event has what its kind needs, in the range a page sends. The page leaves a
+    number out (``null``) when it comes to infinity, e.g. on a canvas without a width."""
+    kind = event.get("t")
+    x, y = event.get("x"), event.get("y")
+    if kind == "size":
+        return (
+            _number(event.get("w"), _MAX_SIZE, 1.0)
+            and _number(event.get("h"), _MAX_SIZE, 1.0)
+            and _number(event.get("r", 1.0), _MAX_SCALE, _MIN_SCALE)
+            and _number(event.get("z", 1.0), ZOOM_STEPS[-1], ZOOM_STEPS[0])
+        )
+    if kind in ("move", "wheel"):
+        return _number(x, _MAX_POSITION) and _number(y, _MAX_POSITION)
+    if kind == "button":
+        return event.get("b") in range(_MOUSE_BUTTONS) and "d" in event
+    if kind == "key":
+        return "d" in event
+    if kind == "touch":
+        # Its end and a long press come without a position.
+        return (
+            _number(event.get("x", 0), _MAX_POSITION)
+            and _number(event.get("y", 0), _MAX_POSITION)
+            and _number(event.get("ms", 0), _MAX_MILLISECONDS)
+        )
+    if kind == "pinch-wheel":
+        return bool(event.get("end")) or (
+            _number(x, _MAX_POSITION)
+            and _number(y, _MAX_POSITION)
+            and _number(event.get("steps", 0), _MAX_POSITION)
+        )
+    return isinstance(kind, str)
+
+
 _PAGE_TEXTS = (
     "WEB_RECONNECTING",
     "WEB_DENIED",
@@ -267,9 +329,18 @@ class WebHub:
         self._proxy_ips = proxy_ips
         self._idle_seconds = idle_seconds
         self._signed_in: set[str] = set()
-        # Wrong passwords: checked one after the other, and when, by address.
-        self._login_lock = asyncio.Lock()
+        # Wrong passwords: when, by the browser's address (see _login_network) and by the group it
+        # belongs to (see _login_group). Attempts from one address wait for each other, those of one
+        # group for a free place (a queue is gone once nobody waits in it).
+        self._login_queues: WeakValueDictionary[str, asyncio.Lock] = (
+            WeakValueDictionary()
+        )
+        self._group_places: WeakValueDictionary[str, asyncio.Semaphore] = (
+            WeakValueDictionary()
+        )
         self._failed_logins: dict[str, list[float]] = {}
+        self._failed_by_group: dict[str, list[float]] = {}
+        self._failed_cleared = 0.0
         self._controller_session: str | None = None
         # The page the user worked in last. It stays the same when control only passes on to another
         # tab of that browser, so that it gets control back.
@@ -790,8 +861,60 @@ class WebHub:
         # A new browser: its own session from now on.
         return self._with_session(request, page, secrets.token_urlsafe(32))
 
+    def _login_address(self, request: Request, peer: str) -> str:
+        """The address wrong passwords count for: the peer's. With ``proxy_ips`` the peer is the
+        proxy in front, and it is the browser's, which the proxy has to add itself as the last
+        address of ``X-Forwarded-For`` (the ones before it come from the browser)."""
+        if self._proxy_ips is None:
+            return peer
+        forwarded = ",".join(request.headers.getlist("x-forwarded-for"))
+        try:
+            return str(ipaddress.ip_address(forwarded.rpartition(",")[2].strip()))
+        except ValueError:
+            return peer
+
+    def _login_group(self, address: str, peer: str) -> str:
+        """Who shares the larger limit with the browser at ``address``: everyone behind the proxy
+        ``peer``, or without a proxy the IPv6 network (/48) the address is in, as one line can come
+        with many of the networks that count alone."""
+        if self._proxy_ips is not None:
+            return peer
+        return _login_network(address, 48)
+
+    def _locked_out(self, network: str, group: str) -> bool:
+        """Whether too many wrong passwords came from ``network``, or from its ``group``, within the
+        lockout time."""
+        since = time.monotonic() - _LOGIN_LOCKOUT
+
+        def recent(failures: dict[str, list[float]], sender: str) -> int:
+            return sum(t > since for t in failures.get(sender, []))
+
+        return (
+            recent(self._failed_logins, network) >= _LOGIN_ATTEMPTS
+            or recent(self._failed_by_group, group) >= _GROUP_ATTEMPTS
+        )
+
+    def _forget_old_failures(self) -> None:
+        """Remove the wrong passwords from before the lockout time, once per lockout time."""
+        now = time.monotonic()
+        if now - self._failed_cleared < _LOGIN_LOCKOUT:
+            return
+        self._failed_cleared = now
+        for failures in (self._failed_logins, self._failed_by_group):
+            for sender, failed in list(failures.items()):
+                recent = [t for t in failed if t > now - _LOGIN_LOCKOUT]
+                if recent:
+                    failures[sender] = recent
+                else:
+                    del failures[sender]
+
     async def _login(self, request: Request) -> Response:
-        if not self._host_allowed(request):
+        # Another site's request, or one without a password to check, is no wrong password.
+        if (
+            not self._host_allowed(request)
+            or self._password is None
+            or not self._same_origin(request)
+        ):
             return PlainTextResponse("Forbidden", status_code=403)
         body = b""
         try:
@@ -807,28 +930,30 @@ class WebHub:
 
         form = await Request(request.scope, read).form()
         given = str(form.get("password", "")).encode("utf-8")
-        expected = (self._password or "").encode("utf-8")
-        address = request.client.host if request.client else ""
-        async with self._login_lock:
-            now = time.monotonic()
-            failed = [
-                t
-                for t in self._failed_logins.get(address, [])
-                if now - t < _LOGIN_LOCKOUT
-            ]
-            if len(failed) >= _LOGIN_ATTEMPTS:
-                self._failed_logins[address] = failed
-                await asyncio.sleep(_LOGIN_DELAY)
+        expected = self._password.encode("utf-8")
+        peer = request.client.host if request.client else ""
+        address = self._login_address(request, peer)
+        network, group = _login_network(address), self._login_group(address, peer)
+        self._forget_old_failures()
+        if self._locked_out(network, group):
+            return _login_page(self.theme, error=True, locked=True)
+        queue = self._login_queues.setdefault(network, asyncio.Lock())
+        places = self._group_places.setdefault(
+            group, asyncio.Semaphore(_GROUP_PARALLEL)
+        )
+        # First the address's own queue: one browser never takes more than one place.
+        async with queue, places:
+            # The attempts before this one may have locked the address or its group meanwhile.
+            if self._locked_out(network, group):
                 return _login_page(self.theme, error=True, locked=True)
-            if (
-                self._password is None
-                or not self._same_origin(request)
-                or not secrets.compare_digest(given, expected)
-            ):
-                self._failed_logins[address] = [*failed, now]
+            if not secrets.compare_digest(given, expected):
+                now = time.monotonic()
+                self._failed_logins.setdefault(network, []).append(now)
+                self._failed_by_group.setdefault(group, []).append(now)
                 await asyncio.sleep(_LOGIN_DELAY)
                 return _login_page(self.theme, error=True)
-            self._failed_logins.pop(address, None)
+            # The group's count stays: it is not this browser's alone.
+            self._failed_logins.pop(network, None)
         session = secrets.token_urlsafe(32)
         self._signed_in.add(session)
         return self._with_session(
@@ -1020,7 +1145,13 @@ class WebHub:
     def _receive(self, client: _Client, text: str) -> None:
         try:
             events: object = json.loads(text)
-        except ValueError:
+            if "\\ud" in text.lower():
+                # Half a character (browsers count an emoji as two) has no UTF-8 form for ImGui.
+                whole = json.dumps(events, ensure_ascii=False).encode(
+                    "utf-8", "replace"
+                )
+                events = json.loads(whole)
+        except (ValueError, RecursionError):
             return
         if not isinstance(events, list):
             return
@@ -1030,6 +1161,8 @@ class WebHub:
             if not isinstance(item, dict):
                 continue
             event = cast("dict[str, Any]", item)
+            if not _complete(event):
+                continue
             if event.get("t") == "ping":
                 client.ordered.append(event_message({"t": "alive", "at": now}))
                 client.wake.set()
@@ -1134,6 +1267,18 @@ class WebHub:
         thread = threading.Thread(target=run, name="web-ui", daemon=True)
         thread.start()
         return thread
+
+
+def _login_network(address: str, prefix: int = 64) -> str:
+    """Whose sign-in attempts count together and wait for each other: an IPv4 address, or an IPv6
+    network (/64), as one computer can use any address of it. ``prefix``: another network size."""
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    if ip.version == 4 or ip.ipv4_mapped is not None:
+        return address
+    return ip.packed[: prefix // 8].hex()
 
 
 def _login_page(
