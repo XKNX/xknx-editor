@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import collections
     import threading
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from contextlib import AbstractContextManager
     from pathlib import Path
     from typing import Any
@@ -282,6 +282,8 @@ class Declared:
         _url_input: str
         _url_prompt_requested: bool
         _vd_password: str
+        _vd_password_files: str
+        _vd_password_given_up: Callable[[], None] | None
         _vd_password_requested: bool
         _vd_password_retry: Callable[[], None] | None
         _welcome_dismissed: bool
@@ -310,7 +312,12 @@ class Declared:
         def _ask_project_password(
             self, prompt: str, then: Callable[[], None], cancel: Callable[[], None]
         ) -> None: ...
-        def _ask_vd_password(self, retry: Callable[[], None]) -> None: ...
+        def _ask_vd_password(
+            self,
+            retry: Callable[[], None],
+            given_up: Callable[[], None] | None = None,
+            files: Sequence[str] = (),
+        ) -> None: ...
         def _begin_export_sign_prompt(self, dest: str, session: int) -> None: ...
         def _begin_progress(self, text: str) -> None: ...
         def _begin_projectstore_export(
@@ -364,7 +371,7 @@ class Declared:
         def _keep_section_shares(self) -> None: ...
         def _keep_selected_tab(self) -> None: ...
         def _last_project_to_reopen(self) -> str | None: ...
-        def _load_product(self, path: str) -> None: ...
+        def _load_product(self, *paths: str) -> None: ...
         def _maybe_consent_then(
             self,
             home: str,

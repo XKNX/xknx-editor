@@ -608,29 +608,29 @@ msgstr "ETSプロジェクトのエクスポート"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "KNX製品を読み込む（.knxprod/.vd1-.vd5）…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "URLまたはフォルダーからOpenKNXを読み込む…"
+msgid "Load Products from URL or Folder…"
+msgstr "URLまたはフォルダーから製品を読み込む…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "URLまたはファイルからOpenKNXを読み込む…"
+msgid "Load Products from URL or Files…"
+msgstr "URLまたはファイルから製品を読み込む…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "URLまたはフォルダーからOpenKNXを読み込む"
+msgid "Load Products from URL or Folder"
+msgstr "URLまたはフォルダーから製品を読み込む"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "URLまたはファイルからOpenKNXを読み込む"
+msgid "Load Products from URL or Files"
+msgstr "URLまたはファイルから製品を読み込む"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "OpenKNXのGitHubリリースURLを貼り付けてください（リリース・ページで動作します — .zipアセットは自動的に検出されます）。.knxprodまたはKNX製品XMLへの直接リンクも使用できます。\n\n例：\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "または、製品ファイル（.knxprod、.vd1-.vd5、OpenKNXリリース.zip、またはKNX製品XML）を含むローカル・フォルダーを選択して、全てインポートします。"
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "または、製品ファイル（.knxprod、.vd1-.vd5、これらのファイルを含む.zip、OpenKNXリリース.zip、またはKNX製品XML）を含むローカル・フォルダーを選択して、全てインポートします。"
 
 msgid "Choose Folder…"
 msgstr "フォルダーを選択…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "または、このコンピューターから製品ファイル（.knxprod、.vd1-.vd5、OpenKNXリリース.zip、またはKNX製品XML）をアップロードして、全てインポートします。"
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "または、このコンピューターから製品ファイル（.knxprod、.vd1-.vd5、これらのファイルを含む.zip、OpenKNXリリース.zip、またはKNX製品XML）をアップロードして、全てインポートします。"
 
 msgid "Choose Files…"
 msgstr "ファイルを選択…"
@@ -902,8 +902,8 @@ msgstr "取り消しを取り消す"
 msgid "Open KNX Product Archive"
 msgstr "KNX製品アーカイブを開く"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX製品（*.knxprod、*.vd1-*.vd5）"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX製品（*.knxprod、*.vd1-*.vd5、*.zip）"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETSプロジェクト（*.knxproj）"
@@ -1971,3 +1971,21 @@ msgstr "{device} はプログラミング LED の消灯を確認しませんで�
 
 msgid "Problems at the Last Exit"
 msgstr "前回の終了時の問題"
+
+msgid "No products found in it"
+msgstr "製品が見つかりませんでした"
+
+msgid "No password was entered"
+msgstr "パスワードが入力されませんでした"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "これは製品ファイルではなくETSプロジェクトです。「ファイル」メニューから開いてください（ZIP内にある場合は、先に展開してください）。"
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP内のZIPは読み込まれません。先に外側のZIPを展開してください。"
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "大きすぎるため、ここでは展開できません。先にZIPを展開してください。"
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIPはパスワードで保護されています。先に展開してください。"

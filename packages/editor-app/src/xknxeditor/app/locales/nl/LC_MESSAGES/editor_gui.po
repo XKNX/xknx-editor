@@ -810,8 +810,8 @@ msgstr "Opnieuw"
 msgid "Open KNX Product Archive"
 msgstr "KNX-productarchief openen"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-product (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-producten (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETS-project (*.knxproj)"
@@ -1338,14 +1338,14 @@ msgstr "Te veel verkeerde wachtwoorden. Probeer het over een paar minuten opnieu
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Poort {port} wordt al door een ander programma gebruikt, daarom kan de browserinterface daar niet starten. Start met een andere poort (bijv. --web={example}) of zonder poort om een vrije te nemen."
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "OpenKNX van URL of map laden…"
+msgid "Load Products from URL or Folder…"
+msgstr "Producten van URL of map laden…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "OpenKNX van URL of map laden"
+msgid "Load Products from URL or Folder"
+msgstr "Producten van URL of map laden"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Of kies een lokale map met productbestanden (.knxprod, .vd1-.vd5, OpenKNX-release-.zip of KNX-product-XML) om ze allemaal te importeren."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Of kies een lokale map met productbestanden (.knxprod, .vd1-.vd5, .zip met zulke bestanden, OpenKNX-release-.zip of KNX-product-XML) om ze allemaal te importeren."
 
 msgid "Choose Folder…"
 msgstr "Map kiezen…"
@@ -1365,14 +1365,14 @@ msgstr "Niets nieuws uit map geïmporteerd (geen productbestanden gevonden of al
 msgid "Import from folder failed: {error}"
 msgstr "Importeren uit map mislukt: {error}"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "OpenKNX van URL of uit bestanden laden…"
+msgid "Load Products from URL or Files…"
+msgstr "Producten van URL of uit bestanden laden…"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "OpenKNX van URL of uit bestanden laden"
+msgid "Load Products from URL or Files"
+msgstr "Producten van URL of uit bestanden laden"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Of upload productbestanden (.knxprod, .vd1-.vd5, OpenKNX-release-.zip of KNX-product-XML) van deze computer om ze allemaal te importeren."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Of upload productbestanden (.knxprod, .vd1-.vd5, .zip met zulke bestanden, OpenKNX-release-.zip of KNX-product-XML) van deze computer om ze allemaal te importeren."
 
 msgid "Choose Files…"
 msgstr "Bestanden kiezen…"
@@ -2053,3 +2053,21 @@ msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is. Als u nu af
 
 msgid "Problems at the Last Exit"
 msgstr "Problemen bij het laatste afsluiten"
+
+msgid "No products found in it"
+msgstr "Geen producten in gevonden"
+
+msgid "No password was entered"
+msgstr "Er is geen wachtwoord ingevoerd"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Dit is een ETS-project, geen productbestand. Open het via het menu Bestand (zit het in een ZIP, pak die dan eerst uit)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "Een ZIP in een ZIP wordt niet gelezen. Pak eerst de buitenste uit."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Te groot om hier uit te pakken. Pak de ZIP eerst uit."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "De ZIP is met een wachtwoord beveiligd. Pak hem eerst uit."

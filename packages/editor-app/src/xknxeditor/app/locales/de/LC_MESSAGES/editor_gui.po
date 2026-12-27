@@ -960,8 +960,8 @@ msgstr "abgelaufen"
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
 msgstr "Keine dieser Lizenzen kann online signieren. Nur ETS6-Lizenzen (oder Lizenzen einer cloudfähigen ETS-App) erzeugen ein Zertifikat; ETS5-/ältere Lizenzen nicht. Nutzen Sie stattdessen 'Mit Dongle lizenzieren'."
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-Produkt (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-Produkte (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Group-Address Export (*.xml)"
 msgstr "ETS-Gruppenadressen-Export (*.xml)"
@@ -1432,14 +1432,14 @@ msgstr "Zu viele falsche Passwörter. Bitte in einigen Minuten erneut versuchen.
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} wird bereits von einem anderen Programm verwendet, daher kann die Browser-Oberfläche dort nicht starten. Mit einem anderen Port starten (z. B. --web={example}) oder ohne Port, um einen freien zu nehmen."
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "OpenKNX von URL oder Ordner laden…"
+msgid "Load Products from URL or Folder…"
+msgstr "Produkte von URL oder Ordner laden…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "OpenKNX von URL oder Ordner laden"
+msgid "Load Products from URL or Folder"
+msgstr "Produkte von URL oder Ordner laden"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Oder einen lokalen Ordner mit Produktdateien (.knxprod, .vd1-.vd5, OpenKNX-Release-.zip oder KNX-Produkt-XML) wählen, um alle zu importieren."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Oder einen lokalen Ordner mit Produktdateien (.knxprod, .vd1-.vd5, .zip mit solchen Dateien, OpenKNX-Release-.zip oder KNX-Produkt-XML) wählen, um alle zu importieren."
 
 msgid "Choose Folder…"
 msgstr "Ordner wählen…"
@@ -1459,14 +1459,14 @@ msgstr "Nichts Neues aus Ordner importiert (keine Produktdateien gefunden oder b
 msgid "Import from folder failed: {error}"
 msgstr "Import aus Ordner fehlgeschlagen: {error}"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "OpenKNX von URL oder aus Dateien laden…"
+msgid "Load Products from URL or Files…"
+msgstr "Produkte von URL oder aus Dateien laden…"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "OpenKNX von URL oder aus Dateien laden"
+msgid "Load Products from URL or Files"
+msgstr "Produkte von URL oder aus Dateien laden"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Oder Produktdateien (.knxprod, .vd1-.vd5, OpenKNX-Release-.zip oder KNX-Produkt-XML) von diesem Computer hochladen, um alle zu importieren."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Oder Produktdateien (.knxprod, .vd1-.vd5, .zip mit solchen Dateien, OpenKNX-Release-.zip oder KNX-Produkt-XML) von diesem Computer hochladen, um alle zu importieren."
 
 msgid "Choose Files…"
 msgstr "Dateien wählen…"
@@ -2150,3 +2150,21 @@ msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist. Wenn Si
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme beim letzten Beenden"
+
+msgid "No products found in it"
+msgstr "Keine Produkte darin gefunden"
+
+msgid "No password was entered"
+msgstr "Es wurde kein Passwort eingegeben"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Das ist ein ETS-Projekt, keine Produktdatei. Öffnen Sie es im Menü „Datei“ (liegt es in einem ZIP, entpacken Sie es zuerst)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "Ein ZIP in einem ZIP wird nicht gelesen. Entpacken Sie zuerst das äußere."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Zu groß, um hier entpackt zu werden. Entpacken Sie das ZIP zuerst."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "Das ZIP ist mit einem Passwort geschützt. Entpacken Sie es zuerst."

@@ -34,6 +34,7 @@ if TYPE_CHECKING:
         OnlineIndexStatus,
         OnlineManufacturer,
     )
+    from xknxeditor.app.plugins.catalog.product_files import ProductFile
     from xknxeditor.catalog import (
         CatalogUnusableError,
         ProductDeletion,
@@ -140,33 +141,10 @@ def known_vd_passwords() -> list[bytes]:
     return [*(p.encode() for p in _entered_vd_passwords), *stored_vd_passwords()]
 
 
-def _as_knxprod(
-    data: bytes,
-    *,
-    passwords: list[bytes] | None = None,
-    cancel: threading.Event | None = None,
-    progress: Callable[[int, int], None] | None = None,
-    left_out: Callable[[LeftOut], None] | None = None,
-) -> bytes:
-    """``data`` as ``.knxprod`` bytes: a ``.vd1``-``.vd5`` product database is converted with the
-    app's master data (``cancel``, ``progress`` and ``left_out`` go to the conversion), anything
-    else is returned as is."""
-    import zipfile
-
-    from xknxeditor.prod.errors import ArchiveError
-    from xknxeditor.prod.vd import holds_vd_dump, open_zip, vd_to_knxprod
-
-    if data[:2] != b"PK":
-        return data
-    try:
-        # Some product databases keep their central directory where zipfile does not look.
-        with open_zip(data) as zf:
-            names = zf.namelist()
-    except zipfile.BadZipFile:
-        return data  # the loader reports the broken archive
-    if not holds_vd_dump(names):
-        return data
+def _master_xml() -> bytes:
+    """The app's master data, for product files that come without it."""
     from xknxeditor.app.master_data import master_xml_bytes
+    from xknxeditor.prod.errors import ArchiveError
 
     master = master_xml_bytes()
     if master is None:
@@ -174,17 +152,51 @@ def _as_knxprod(
             "KNX master data unavailable (offline and not cached): connect to the internet once "
             "so it can be downloaded, then retry"
         )
-    pwds = [*(passwords or ()), *known_vd_passwords()]
+    return master
+
+
+def _converted(
+    data: bytes,
+    *,
+    master_xml: bytes | None = None,
+    cancel: threading.Event | None = None,
+    progress: Callable[[int, int], None] | None = None,
+    left_out: Callable[[LeftOut], None] | None = None,
+) -> bytes:
+    """``data`` of any supported kind as ``.knxprod`` bytes (see ``knxprod_from_source``). The
+    app's master data (or ``master_xml``) is only asked for when the file needs it: a ``.knxprod``
+    is imported without internet."""
+    from xknxeditor.prod import knxprod_from_source
+
     with _asking_again_after_a_wrong_vd_password():
-        return vd_to_knxprod(
+        return knxprod_from_source(
             data,
-            master,
-            passwords=pwds or None,
+            _master_xml if master_xml is None else master_xml,
+            passwords=known_vd_passwords() or None,
             opened=_store_entered_vd_password,
             cancel=cancel,
             progress=progress,
             left_out=left_out,
         )
+
+
+def _as_knxprod(
+    data: bytes,
+    *,
+    cancel: threading.Event | None = None,
+    progress: Callable[[int, int], None] | None = None,
+    left_out: Callable[[LeftOut], None] | None = None,
+) -> bytes:
+    """``data`` as ``.knxprod`` bytes (see :func:`_converted`). What is no product file is
+    returned as is: the loader reports it."""
+    import zipfile
+
+    from xknxeditor.prod.errors import NotAProductFile
+
+    try:
+        return _converted(data, cancel=cancel, progress=progress, left_out=left_out)
+    except (NotAProductFile, zipfile.BadZipFile):
+        return data
 
 
 def _forget_stored_language() -> None:
@@ -480,8 +492,9 @@ class CatalogService:
         progress: Callable[[int, int], None] | None = None,
         left_out: Callable[[LeftOut], None] | None = None,
     ) -> bytes:
-        """``data`` as ``.knxprod`` bytes: a ``.vd1``-``.vd5`` product database is converted with
-        the app's master data, a ``.knxprod`` is returned as is. Converting a big database takes
+        """``data`` as ``.knxprod`` bytes: a ``.vd1``-``.vd5`` product database, an OpenKNX release
+        and a KNX product XML are converted with the app's master data, a ``.knxprod`` is returned
+        as is. Converting a big database takes
         minutes: call it on a worker thread, without the IO lock. ``left_out`` is called with each
         part that could not be converted."""
         return _as_knxprod(data, cancel=cancel, progress=progress, left_out=left_out)
@@ -560,75 +573,50 @@ class CatalogService:
             unreadable=unreadable,
         )
 
-    def import_product_source(
-        self, data: bytes, master_xml: bytes, *, cancel: threading.Event | None = None
-    ) -> list[ProductSummary]:
-        """Ingest product data from any supported source: a ``.knxprod``, an OpenKNX release ZIP, a
-        ``.vd1``-``.vd5`` product database, or a raw monolithic KNX product XML (OpenKNXproducer
-        output). ``master_xml`` supplies the ``knx_master.xml`` the others do not embed. Returns the
-        newly added product versions."""
-        from xknxeditor.prod import knxprod_from_source
-
-        with _asking_again_after_a_wrong_vd_password():
-            knxprod = knxprod_from_source(
-                data,
-                master_xml,
-                passwords=known_vd_passwords() or None,
-                opened=_store_entered_vd_password,
-                cancel=cancel,
-            )
-        return self._import_knxprod_bytes(knxprod, cancel=cancel)
-
     def import_knxprod_contents(
         self,
-        path: Path,
+        source: Path | ProductFile,
         *,
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
     ) -> ImportedProducts:
-        """Import a ``.knxprod`` (or a ``.vd1``-``.vd5`` product database) and return every product
-        version it provides, new or already in the catalog. Unlike :meth:`import_knxprod` (which
-        returns only the newly added versions), this lets a re-import still list the file's products
-        instead of dead-ending at "nothing new". ``progress`` hears the conversion of a product
-        database, ``parsed_share`` the share (0 to 1) of the application XML parsed."""
-        # A product database is converted before the lock is taken: that takes long for a big one.
-        left_out: list[LeftOut] = []
-        data = _as_knxprod(
-            path.read_bytes(),
+        """Import one product file (see :meth:`import_product_source_contents`; the files inside a
+        ZIP: ``product_files``) and return every product version it provides, new or already in
+        the catalog. Unlike :meth:`import_knxprod` (which returns only the newly added versions),
+        this lets a re-import still list the file's products instead of dead-ending at "nothing
+        new"."""
+        return self.import_product_source_contents(
+            source.read_bytes(),
             cancel=cancel,
             progress=progress,
-            left_out=left_out.append,
+            parsed_share=parsed_share,
         )
-        imported = self._import_contents(data, cancel=cancel, parsed_share=parsed_share)
-        return replace(imported, left_out=tuple(left_out))
 
     def import_product_source_contents(
         self,
         data: bytes,
-        master_xml: bytes,
+        master_xml: bytes | None = None,
         *,
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
     ) -> ImportedProducts:
-        """Like :meth:`import_product_source`, but returns every product version the source provides
-        (new or already present), so a re-import still lists the file's products. ``progress``
-        hears the conversion, ``parsed_share`` the share (0 to 1) of the application XML parsed."""
-        from xknxeditor.prod import knxprod_from_source
-
+        """Ingest product data from any supported source: a ``.knxprod``, an OpenKNX release ZIP, a
+        ``.vd1``-``.vd5`` product database, or a raw monolithic KNX product XML (OpenKNXproducer
+        output). ``master_xml`` supplies the ``knx_master.xml`` the others do not embed, else the
+        app's own. Returns every product version the source provides (new or already present).
+        ``progress`` hears the conversion, ``parsed_share`` the share (0 to 1) of the application
+        XML parsed."""
         left_out: list[LeftOut] = []
         # Converted outside the lock (a product database takes long), stored under it.
-        with _asking_again_after_a_wrong_vd_password():
-            knxprod = knxprod_from_source(
-                data,
-                master_xml,
-                passwords=known_vd_passwords() or None,
-                opened=_store_entered_vd_password,
-                cancel=cancel,
-                progress=progress,
-                left_out=left_out.append,
-            )
+        knxprod = _converted(
+            data,
+            master_xml=master_xml,
+            cancel=cancel,
+            progress=progress,
+            left_out=left_out.append,
+        )
         imported = self._import_contents(
             knxprod, cancel=cancel, parsed_share=parsed_share
         )

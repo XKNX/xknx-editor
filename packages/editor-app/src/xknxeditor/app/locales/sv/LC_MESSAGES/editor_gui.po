@@ -612,29 +612,29 @@ msgstr "Exportera ETS-projekt"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Läs in KNX-produkt (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Läs in OpenKNX från URL eller mapp…"
+msgid "Load Products from URL or Folder…"
+msgstr "Läs in produkter från URL eller mapp…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Läs in OpenKNX från URL eller filer…"
+msgid "Load Products from URL or Files…"
+msgstr "Läs in produkter från URL eller filer…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Läs in OpenKNX från URL eller mapp"
+msgid "Load Products from URL or Folder"
+msgstr "Läs in produkter från URL eller mapp"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Läs in OpenKNX från URL eller filer"
+msgid "Load Products from URL or Files"
+msgstr "Läs in produkter från URL eller filer"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Klistra in en URL till en OpenKNX-release på GitHub (releasesidan fungerar — .zip-filen hittas automatiskt). En direktlänk till en .knxprod eller en KNX-produkt-XML fungerar också.\n\nExempel:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Eller välj en lokal mapp med produktfiler (.knxprod, .vd1-.vd5, OpenKNX-release-.zip eller KNX-produkt-XML) för att importera alla."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Eller välj en lokal mapp med produktfiler (.knxprod, .vd1-.vd5, .zip med sådana filer, OpenKNX-release-.zip eller KNX-produkt-XML) för att importera alla."
 
 msgid "Choose Folder…"
 msgstr "Välj mapp…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Eller ladda upp produktfiler (.knxprod, .vd1-.vd5, OpenKNX-release-.zip eller KNX-produkt-XML) från den här datorn för att importera alla."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Eller ladda upp produktfiler (.knxprod, .vd1-.vd5, .zip med sådana filer, OpenKNX-release-.zip eller KNX-produkt-XML) från den här datorn för att importera alla."
 
 msgid "Choose Files…"
 msgstr "Välj filer…"
@@ -906,8 +906,8 @@ msgstr "Gör om"
 msgid "Open KNX Product Archive"
 msgstr "Öppna KNX-produktarkiv"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-produkt (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-produkter (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETS-projekt (*.knxproj)"
@@ -1996,3 +1996,21 @@ msgstr "{device} bekräftade inte att dess programmerings-LED är släckt. Om du
 
 msgid "Problems at the Last Exit"
 msgstr "Problem vid senaste avslutningen"
+
+msgid "No products found in it"
+msgstr "Inga produkter hittades i den"
+
+msgid "No password was entered"
+msgstr "Inget lösenord angavs"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Detta är ett ETS-projekt, inte en produktfil. Öppna det i Fil-menyn (om det ligger i en ZIP, packa upp den först)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "En ZIP i en ZIP läses inte. Packa upp den yttre först."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "För stor för att packas upp här. Packa upp ZIP-filen först."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP-filen är skyddad med ett lösenord. Packa upp den först."

@@ -612,29 +612,29 @@ msgstr "Εξαγωγή Έργου ETS"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Φόρτωση προϊόντος KNX (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Φόρτωση OpenKNX από URL ή Φάκελο…"
+msgid "Load Products from URL or Folder…"
+msgstr "Φόρτωση προϊόντων από URL ή Φάκελο…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Φόρτωση OpenKNX από URL ή Αρχεία…"
+msgid "Load Products from URL or Files…"
+msgstr "Φόρτωση προϊόντων από URL ή Αρχεία…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Φόρτωση OpenKNX από URL ή Φάκελο"
+msgid "Load Products from URL or Folder"
+msgstr "Φόρτωση προϊόντων από URL ή Φάκελο"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Φόρτωση OpenKNX από URL ή Αρχεία"
+msgid "Load Products from URL or Files"
+msgstr "Φόρτωση προϊόντων από URL ή Αρχεία"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Επικολλήστε μια διεύθυνση URL έκδοσης OpenKNX στο GitHub (λειτουργεί και η σελίδα της έκδοσης — το αρχείο .zip εντοπίζεται αυτόματα). Λειτουργεί επίσης ένας απευθείας σύνδεσμος .knxprod ή XML προϊόντος KNX.\n\nΠαραδείγματα:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Ή επιλέξτε έναν τοπικό φάκελο με αρχεία προϊόντων (.knxprod, .vd1-.vd5, .zip έκδοσης OpenKNX ή XML προϊόντος KNX) για να τα εισαγάγετε όλα."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Ή επιλέξτε έναν τοπικό φάκελο με αρχεία προϊόντων (.knxprod, .vd1-.vd5, .zip με τέτοια αρχεία, .zip έκδοσης OpenKNX ή XML προϊόντος KNX) για να τα εισαγάγετε όλα."
 
 msgid "Choose Folder…"
 msgstr "Επιλογή Φακέλου…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Ή ανεβάστε αρχεία προϊόντων (.knxprod, .vd1-.vd5, .zip έκδοσης OpenKNX ή XML προϊόντος KNX) από αυτόν τον υπολογιστή για να τα εισαγάγετε όλα."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Ή ανεβάστε αρχεία προϊόντων (.knxprod, .vd1-.vd5, .zip με τέτοια αρχεία, .zip έκδοσης OpenKNX ή XML προϊόντος KNX) από αυτόν τον υπολογιστή για να τα εισαγάγετε όλα."
 
 msgid "Choose Files…"
 msgstr "Επιλογή Αρχείων…"
@@ -906,8 +906,8 @@ msgstr "Επανάληψη"
 msgid "Open KNX Product Archive"
 msgstr "Άνοιγμα Αρχείου Προϊόντων KNX"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Προϊόν KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Προϊόντα KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "Έργο ETS (*.knxproj)"
@@ -1996,3 +1996,21 @@ msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED
 
 msgid "Problems at the Last Exit"
 msgstr "Προβλήματα κατά τον Τελευταίο Τερματισμό"
+
+msgid "No products found in it"
+msgstr "Δεν βρέθηκαν προϊόντα σε αυτό"
+
+msgid "No password was entered"
+msgstr "Δεν εισήχθη κωδικός πρόσβασης"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Αυτό είναι έργο ETS, όχι αρχείο προϊόντος. Ανοίξτε το από το μενού Αρχείο (αν βρίσκεται σε ZIP, αποσυμπιέστε το πρώτα)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "Ένα ZIP μέσα σε ZIP δεν διαβάζεται. Αποσυμπιέστε πρώτα το εξωτερικό."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Πολύ μεγάλο για να αποσυμπιεστεί εδώ. Αποσυμπιέστε πρώτα το ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "Το ZIP προστατεύεται με κωδικό πρόσβασης. Αποσυμπιέστε το πρώτα."

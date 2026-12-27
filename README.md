@@ -8,7 +8,7 @@ KNX building-automation projects, based on KNX Standard Vol. 3. It builds on the
 
 **What it does:**
 
-- Import and export `.knxproj` projects, `.knxprod` and OpenKNX product files, and the older `.vd1`-`.vd5` product databases
+- Import and export `.knxproj` projects, `.knxprod` and OpenKNX product files (also several at once or in a ZIP), and the older `.vd1`-`.vd5` product databases
 - Program devices over a real KNX bus: System B, System 7, System 300 and BCU1, KNX Secure, more than 25 mask versions
 - Recover a project straight from the bus, without a project file
 - Integrated AI MCP server to organize a project, program devices and fetch device manuals

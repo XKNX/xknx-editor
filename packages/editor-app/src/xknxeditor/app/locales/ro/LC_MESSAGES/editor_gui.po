@@ -886,8 +886,8 @@ msgstr "expirată"
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
 msgstr "Niciuna dintre aceste licențe nu poate semna online. Doar licențele ETS6 (sau ale unei aplicații ETS cu suport cloud) produc un certificat; licențele ETS5 sau mai vechi nu pot. Folosiți în schimb 'Licențiere cu dongle'."
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Produs KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Produse KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Group-Address Export (*.xml)"
 msgstr "Export adrese de grup ETS (*.xml)"
@@ -1354,14 +1354,14 @@ msgstr "Prea multe parole greșite. Încercați din nou peste câteva minute."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Portul {port} este deja folosit de alt program, așa că interfața din browser nu poate porni acolo. Porniți-o cu alt port (de ex. --web={example}) sau fără port pentru a lua unul liber."
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Încărcare OpenKNX de la URL sau din folder…"
+msgid "Load Products from URL or Folder…"
+msgstr "Încărcare produse de la URL sau din folder…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Încărcare OpenKNX de la URL sau din folder"
+msgid "Load Products from URL or Folder"
+msgstr "Încărcare produse de la URL sau din folder"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Sau alegeți un folder local cu fișiere de produs (.knxprod, .vd1-.vd5, .zip de release OpenKNX sau XML de produs KNX) pentru a le importa pe toate."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Sau alegeți un folder local cu fișiere de produs (.knxprod, .vd1-.vd5, .zip cu astfel de fișiere, .zip de release OpenKNX sau XML de produs KNX) pentru a le importa pe toate."
 
 msgid "Choose Folder…"
 msgstr "Alegere folder…"
@@ -1381,14 +1381,14 @@ msgstr "Nu s-a importat nimic nou din folder (nu s-au găsit fișiere de produs 
 msgid "Import from folder failed: {error}"
 msgstr "Importul din folder a eșuat: {error}"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Încărcare OpenKNX de la URL sau din fișiere…"
+msgid "Load Products from URL or Files…"
+msgstr "Încărcare produse de la URL sau din fișiere…"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Încărcare OpenKNX de la URL sau din fișiere"
+msgid "Load Products from URL or Files"
+msgstr "Încărcare produse de la URL sau din fișiere"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Sau încărcați fișiere de produs (.knxprod, .vd1-.vd5, .zip de release OpenKNX sau XML de produs KNX) de pe acest computer pentru a le importa pe toate."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Sau încărcați fișiere de produs (.knxprod, .vd1-.vd5, .zip cu astfel de fișiere, .zip de release OpenKNX sau XML de produs KNX) de pe acest computer pentru a le importa pe toate."
 
 msgid "Choose Files…"
 msgstr "Alegere fișiere…"
@@ -2093,3 +2093,21 @@ msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă 
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme la ultima închidere"
+
+msgid "No products found in it"
+msgstr "Nu s-au găsit produse în el"
+
+msgid "No password was entered"
+msgstr "Nu a fost introdusă nicio parolă"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Acesta este un proiect ETS, nu un fișier de produs. Deschideți-l din meniul Fișier (dacă este într-un ZIP, dezarhivați-l mai întâi)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "Un ZIP dintr-un ZIP nu este citit. Dezarhivați mai întâi fișierul exterior."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Prea mare pentru a fi dezarhivat aici. Dezarhivați mai întâi fișierul ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "Fișierul ZIP este protejat cu o parolă. Dezarhivați-l mai întâi."

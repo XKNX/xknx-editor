@@ -608,29 +608,29 @@ msgstr "导出 ETS 项目"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "加载 KNX 产品（.knxprod/.vd1-.vd5）…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "从 URL 或文件夹加载 OpenKNX…"
+msgid "Load Products from URL or Folder…"
+msgstr "从 URL 或文件夹加载产品…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "从 URL 或文件加载 OpenKNX…"
+msgid "Load Products from URL or Files…"
+msgstr "从 URL 或文件加载产品…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "从 URL 或文件夹加载 OpenKNX"
+msgid "Load Products from URL or Folder"
+msgstr "从 URL 或文件夹加载产品"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "从 URL 或文件加载 OpenKNX"
+msgid "Load Products from URL or Files"
+msgstr "从 URL 或文件加载产品"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "粘贴 OpenKNX GitHub 发布 URL（发布页面即可，会自动找到 .zip 资源）。也可使用 .knxprod 或 KNX 产品 XML 的直接链接。\n\n示例：\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "或选择包含产品文件（.knxprod、.vd1-.vd5、OpenKNX 发布 .zip 或 KNX 产品 XML）的本地文件夹，以全部导入。"
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "或选择包含产品文件（.knxprod、.vd1-.vd5、包含此类文件的 .zip、OpenKNX 发布 .zip 或 KNX 产品 XML）的本地文件夹，以全部导入。"
 
 msgid "Choose Folder…"
 msgstr "选择文件夹…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "或从此计算机上传产品文件（.knxprod、.vd1-.vd5、OpenKNX 发布 .zip 或 KNX 产品 XML），以全部导入。"
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "或从此计算机上传产品文件（.knxprod、.vd1-.vd5、包含此类文件的 .zip、OpenKNX 发布 .zip 或 KNX 产品 XML），以全部导入。"
 
 msgid "Choose Files…"
 msgstr "选择文件…"
@@ -902,8 +902,8 @@ msgstr "恢复"
 msgid "Open KNX Product Archive"
 msgstr "打开 KNX 产品归档"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX 产品（*.knxprod、*.vd1-*.vd5）"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX 产品（*.knxprod、*.vd1-*.vd5、*.zip）"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETS 项目（*.knxproj）"
@@ -1971,3 +1971,21 @@ msgstr "{device} 未确认其编程 LED 已熄灭。如果现在退出，它可�
 
 msgid "Problems at the Last Exit"
 msgstr "上次退出时的问题"
+
+msgid "No products found in it"
+msgstr "其中未找到产品"
+
+msgid "No password was entered"
+msgstr "未输入密码"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "这是 ETS 项目，不是产品文件。请在“文件”菜单中打开（如果在 ZIP 中，请先解压）。"
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "不读取 ZIP 中的 ZIP。请先解压外层 ZIP。"
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "文件太大，无法在此解压。请先解压 ZIP。"
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP 受密码保护。请先解压。"

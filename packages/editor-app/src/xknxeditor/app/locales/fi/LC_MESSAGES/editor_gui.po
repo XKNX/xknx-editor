@@ -612,29 +612,29 @@ msgstr "Vie ETS-projekti"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Lataa KNX-tuote (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Lataa OpenKNX URL-osoitteesta tai kansiosta…"
+msgid "Load Products from URL or Folder…"
+msgstr "Lataa tuotteita URL-osoitteesta tai kansiosta…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Lataa OpenKNX URL-osoitteesta tai tiedostoista…"
+msgid "Load Products from URL or Files…"
+msgstr "Lataa tuotteita URL-osoitteesta tai tiedostoista…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Lataa OpenKNX URL-osoitteesta tai kansiosta"
+msgid "Load Products from URL or Folder"
+msgstr "Lataa tuotteita URL-osoitteesta tai kansiosta"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Lataa OpenKNX URL-osoitteesta tai tiedostoista"
+msgid "Load Products from URL or Files"
+msgstr "Lataa tuotteita URL-osoitteesta tai tiedostoista"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Liitä OpenKNX:n GitHub-julkaisun URL-osoite (julkaisusivu käy — .zip-tiedosto löydetään automaattisesti). Myös suora .knxprod- tai KNX-tuote-XML-linkki käy.\n\nEsimerkkejä:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Tai valitse paikallinen kansio, jossa on tuotetiedostoja (.knxprod, .vd1-.vd5, OpenKNX-julkaisun .zip tai KNX-tuote-XML), tuodaksesi ne kaikki."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Tai valitse paikallinen kansio, jossa on tuotetiedostoja (.knxprod, .vd1-.vd5, .zip, jossa on tällaisia tiedostoja, OpenKNX-julkaisun .zip tai KNX-tuote-XML), tuodaksesi ne kaikki."
 
 msgid "Choose Folder…"
 msgstr "Valitse kansio…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Tai lähetä tuotetiedostoja (.knxprod, .vd1-.vd5, OpenKNX-julkaisun .zip tai KNX-tuote-XML) tältä tietokoneelta tuodaksesi ne kaikki."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Tai lähetä tuotetiedostoja (.knxprod, .vd1-.vd5, .zip, jossa on tällaisia tiedostoja, OpenKNX-julkaisun .zip tai KNX-tuote-XML) tältä tietokoneelta tuodaksesi ne kaikki."
 
 msgid "Choose Files…"
 msgstr "Valitse tiedostot…"
@@ -906,8 +906,8 @@ msgstr "Tee uudelleen"
 msgid "Open KNX Product Archive"
 msgstr "Avaa KNX-tuotearkisto"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-tuote (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-tuotteet (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETS-projekti (*.knxproj)"
@@ -1996,3 +1996,21 @@ msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos lope
 
 msgid "Problems at the Last Exit"
 msgstr "Ongelmia edellisessä lopetuksessa"
+
+msgid "No products found in it"
+msgstr "Siitä ei löytynyt tuotteita"
+
+msgid "No password was entered"
+msgstr "Salasanaa ei annettu"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Tämä on ETS-projekti, ei tuotetiedosto. Avaa se Tiedosto-valikosta (jos se on ZIP-tiedostossa, pura se ensin)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP-tiedoston sisällä olevaa ZIP-tiedostoa ei lueta. Pura ensin ulompi."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Liian suuri purettavaksi tässä. Pura ZIP-tiedosto ensin."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP-tiedosto on suojattu salasanalla. Pura se ensin."

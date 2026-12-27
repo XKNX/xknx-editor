@@ -612,29 +612,29 @@ msgstr "ETS Projesini Dışa Aktar"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "KNX Ürünü Yükle (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "OpenKNX'i URL'den veya Klasörden Yükle…"
+msgid "Load Products from URL or Folder…"
+msgstr "Ürünleri URL'den veya Klasörden Yükle…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "OpenKNX'i URL'den veya Dosyalardan Yükle…"
+msgid "Load Products from URL or Files…"
+msgstr "Ürünleri URL'den veya Dosyalardan Yükle…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "OpenKNX'i URL'den veya Klasörden Yükle"
+msgid "Load Products from URL or Folder"
+msgstr "Ürünleri URL'den veya Klasörden Yükle"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "OpenKNX'i URL'den veya Dosyalardan Yükle"
+msgid "Load Products from URL or Files"
+msgstr "Ürünleri URL'den veya Dosyalardan Yükle"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Bir OpenKNX GitHub sürüm URL'si yapıştırın (sürüm sayfası da çalışır — .zip dosyası otomatik bulunur). Doğrudan bir .knxprod veya KNX ürün XML bağlantısı da çalışır.\n\nÖrnekler:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Veya tümünü içe aktarmak için ürün dosyaları (.knxprod, .vd1-.vd5, OpenKNX sürüm .zip dosyası veya KNX ürün XML) içeren yerel bir klasör seçin."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Veya tümünü içe aktarmak için ürün dosyaları (.knxprod, .vd1-.vd5, bu tür dosyaları içeren .zip, OpenKNX sürüm .zip dosyası veya KNX ürün XML) içeren yerel bir klasör seçin."
 
 msgid "Choose Folder…"
 msgstr "Klasör Seç…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Veya tümünü içe aktarmak için ürün dosyalarını (.knxprod, .vd1-.vd5, OpenKNX sürüm .zip dosyası veya KNX ürün XML) bu bilgisayardan karşıya yükleyin."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Veya tümünü içe aktarmak için ürün dosyalarını (.knxprod, .vd1-.vd5, bu tür dosyaları içeren .zip, OpenKNX sürüm .zip dosyası veya KNX ürün XML) bu bilgisayardan karşıya yükleyin."
 
 msgid "Choose Files…"
 msgstr "Dosya Seç…"
@@ -906,8 +906,8 @@ msgstr "Yeniden yap"
 msgid "Open KNX Product Archive"
 msgstr "KNX Ürün Arşivini Aç"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX Ürünü (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX Ürünleri (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETS Projesi (*.knxproj)"
@@ -1996,3 +1996,21 @@ msgstr "{device} programlama LED'inin söndüğünü onaylamadı. Şimdi çıkar
 
 msgid "Problems at the Last Exit"
 msgstr "Son Çıkıştaki Sorunlar"
+
+msgid "No products found in it"
+msgstr "İçinde ürün bulunamadı"
+
+msgid "No password was entered"
+msgstr "Parola girilmedi"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Bu bir ürün dosyası değil, ETS projesidir. Dosya menüsünden açın (ZIP içindeyse önce çıkarın)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP içindeki ZIP okunmaz. Önce dıştakini çıkarın."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Burada çıkarılamayacak kadar büyük. Önce ZIP'i çıkarın."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP parola korumalı. Önce çıkarın."

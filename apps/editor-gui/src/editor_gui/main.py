@@ -378,9 +378,6 @@ from xknxeditor.app.log_file import log_dir as log_dir
 from xknxeditor.app.master_data import (
     MasterDataInfo as MasterDataInfo,
 )
-from xknxeditor.app.master_data import (
-    master_xml_bytes as master_xml_bytes,
-)
 from xknxeditor.app.plugins.base import Logger as Logger
 from xknxeditor.app.plugins.base import PanelDefinition as PanelDefinition
 from xknxeditor.app.plugins.monitor import persistence as persistence

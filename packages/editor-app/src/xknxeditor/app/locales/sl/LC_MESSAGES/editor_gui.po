@@ -890,8 +890,8 @@ msgstr "poteklo"
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
 msgstr "Nobena od teh licenc ne more podpisovati na spletu. Potrdilo ustvarijo samo licence ETS6 (ali aplikacije ETS z oblačnimi storitvami); licence ETS5 in starejše tega ne morejo. Namesto tega uporabite »Licenciraj z ključem dongle«."
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Izdelek KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Izdelki KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Group-Address Export (*.xml)"
 msgstr "Izvoz skupinskih naslovov ETS (*.xml)"
@@ -1358,14 +1358,14 @@ msgstr "Preveč napačnih gesel. Poskusite znova čez nekaj minut."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Vrata {port} že uporablja drug program, zato se brskalniški vmesnik tam ne more zagnati. Zaženite ga z drugimi vrati (npr. --web={example}) ali brez vrat, da se izberejo prosta."
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Naloži OpenKNX z URL-ja ali iz mape…"
+msgid "Load Products from URL or Folder…"
+msgstr "Naloži izdelke z URL-ja ali iz mape…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Nalaganje OpenKNX z URL-ja ali iz mape"
+msgid "Load Products from URL or Folder"
+msgstr "Nalaganje izdelkov z URL-ja ali iz mape"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Ali pa izberite lokalno mapo z datotekami izdelkov (.knxprod, .vd1-.vd5, .zip izdaje OpenKNX ali XML izdelka KNX), da jih uvozite vse."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Ali pa izberite lokalno mapo z datotekami izdelkov (.knxprod, .vd1-.vd5, .zip s takimi datotekami, .zip izdaje OpenKNX ali XML izdelka KNX), da jih uvozite vse."
 
 msgid "Choose Folder…"
 msgstr "Izberi mapo…"
@@ -1385,14 +1385,14 @@ msgstr "Iz mape ni bilo uvoženo nič novega (datotek izdelkov ni bilo mogoče n
 msgid "Import from folder failed: {error}"
 msgstr "Uvoz iz mape ni uspel: {error}"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Naloži OpenKNX z URL-ja ali iz datotek…"
+msgid "Load Products from URL or Files…"
+msgstr "Naloži izdelke z URL-ja ali iz datotek…"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Nalaganje OpenKNX z URL-ja ali iz datotek"
+msgid "Load Products from URL or Files"
+msgstr "Nalaganje izdelkov z URL-ja ali iz datotek"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Ali pa iz tega računalnika naložite datoteke izdelkov (.knxprod, .vd1-.vd5, .zip izdaje OpenKNX ali XML izdelka KNX), da jih uvozite vse."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Ali pa iz tega računalnika naložite datoteke izdelkov (.knxprod, .vd1-.vd5, .zip s takimi datotekami, .zip izdaje OpenKNX ali XML izdelka KNX), da jih uvozite vse."
 
 msgid "Choose Files…"
 msgstr "Izberi datoteke…"
@@ -2118,3 +2118,21 @@ msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če zd
 
 msgid "Problems at the Last Exit"
 msgstr "Težave ob zadnjem izhodu"
+
+msgid "No products found in it"
+msgstr "V njej ni bilo najdenih izdelkov"
+
+msgid "No password was entered"
+msgstr "Geslo ni bilo vneseno"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "To je projekt ETS, ne datoteka izdelka. Odprite ga v meniju Datoteka (če je v datoteki ZIP, jo najprej razširite)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP v datoteki ZIP se ne prebere. Najprej razširite zunanjo."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Preveliko za razširitev tukaj. Najprej razširite datoteko ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "Datoteka ZIP je zaščitena z geslom. Najprej jo razširite."

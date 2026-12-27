@@ -882,8 +882,8 @@ msgstr "útrunnið"
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
 msgstr "Ekkert þessara leyfa getur undirritað á netinu. Aðeins ETS6-leyfi (eða ETS-app með skýjatengingu) búa til vottorð; ETS5/eldri leyfi geta það ekki. Notaðu 'Leyfi með vélbúnaðarlykli' í staðinn."
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-vara (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-vörur (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Group-Address Export (*.xml)"
 msgstr "ETS-útflutningur hópvistfanga (*.xml)"
@@ -1350,14 +1350,14 @@ msgstr "Of mörg röng aðgangsorð. Reyndu aftur eftir nokkrar mínútur."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} er þegar í notkun af öðru forriti svo vafraviðmótið getur ekki ræst þar. Ræstu það með öðru porti (t.d. --web={example}) eða án ports til að taka laust port."
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Hlaða OpenKNX af URL-slóð eða úr möppu…"
+msgid "Load Products from URL or Folder…"
+msgstr "Hlaða vörum af URL-slóð eða úr möppu…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Hlaða OpenKNX af URL-slóð eða úr möppu"
+msgid "Load Products from URL or Folder"
+msgstr "Hlaða vörum af URL-slóð eða úr möppu"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Eða veldu staðbundna möppu með vöruskrám (.knxprod, .vd1-.vd5, OpenKNX-útgáfu .zip eða KNX-vöru-XML) til að flytja þær allar inn."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Eða veldu staðbundna möppu með vöruskrám (.knxprod, .vd1-.vd5, .zip með slíkum skrám, OpenKNX-útgáfu .zip eða KNX-vöru-XML) til að flytja þær allar inn."
 
 msgid "Choose Folder…"
 msgstr "Velja möppu…"
@@ -1377,14 +1377,14 @@ msgstr "Ekkert nýtt flutt inn úr möppu (engar vöruskrár fundust, eða þega
 msgid "Import from folder failed: {error}"
 msgstr "Innflutningur úr möppu mistókst: {error}"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Hlaða OpenKNX af URL-slóð eða úr skrám…"
+msgid "Load Products from URL or Files…"
+msgstr "Hlaða vörum af URL-slóð eða úr skrám…"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Hlaða OpenKNX af URL-slóð eða úr skrám"
+msgid "Load Products from URL or Files"
+msgstr "Hlaða vörum af URL-slóð eða úr skrám"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Eða hladdu upp vöruskrám (.knxprod, .vd1-.vd5, OpenKNX-útgáfu .zip eða KNX-vöru-XML) úr þessari tölvu til að flytja þær allar inn."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Eða hladdu upp vöruskrám (.knxprod, .vd1-.vd5, .zip með slíkum skrám, OpenKNX-útgáfu .zip eða KNX-vöru-XML) úr þessari tölvu til að flytja þær allar inn."
 
 msgid "Choose Files…"
 msgstr "Velja skrár…"
@@ -2068,3 +2068,21 @@ msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu. Ef þ�
 
 msgid "Problems at the Last Exit"
 msgstr "Vandamál við síðustu lokun"
+
+msgid "No products found in it"
+msgstr "Engar vörur fundust í henni"
+
+msgid "No password was entered"
+msgstr "Ekkert lykilorð var slegið inn"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Þetta er ETS-verkefni, ekki vöruskrá. Opnaðu það í valmyndinni Skrá (ef það er í ZIP-skrá skaltu afþjappa hana fyrst)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP-skrá inni í ZIP-skrá er ekki lesin. Afþjappaðu ytri skrána fyrst."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Of stórt til að afþjappa hér. Afþjappaðu ZIP-skrána fyrst."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP-skráin er varin með lykilorði. Afþjappaðu hana fyrst."
