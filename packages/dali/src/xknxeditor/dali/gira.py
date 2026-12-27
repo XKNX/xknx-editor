@@ -3,6 +3,8 @@
 Supported applications:
 - ``M-0008_A-C030-21-*`` / ``M-0008_A-C030-22-*`` (2-fold, lines 0 and 1 -> objects 11 and 12)
 - ``M-0008_A-C031-21-*`` / ``M-0008_A-C031-22-*`` (1-fold, line 0 -> object 11)
+- the same gateway (2-fold) of Jung (``M-0004_A-C030-22-*``), Hager (``M-0009_A-E80A-22-*``) and
+  Steinel (``M-008E_A-C030-22-*``)
 """
 
 from xknxeditor.dali.gira_codecs import (

@@ -656,7 +656,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         line: int = 0,
     ) -> dict[str, Any]:
         """Read saved ``IBN.*`` Gira/Insta DALI commissioning data from the open project.
-        Select by node_id OR device_address; line is zero-based (0 or 1 for 2-fold C030).
+        Select by node_id OR device_address; line is zero-based (0 or 1 for a gateway with two lines).
         Decodes ProjectID, EVG long addresses, per-ECG/group/sensor names, group memberships,
         single-device assignments, device types/subinfo, and DALI-2 sensor tables without
         accessing the KNX bus.
@@ -689,7 +689,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         line: int = 0,
     ) -> dict[str, Any]:
         """Read project-parameter configuration for one Gira/Insta DALI line.
-        Select by node_id OR device_address; line is zero-based (0 or 1 for 2-fold C030).
+        Select by node_id OR device_address; line is zero-based (0 or 1 for a gateway with two lines).
         Returns the addressing mode, active groups (with DT8 scopes and ECG limits),
         configured single-device channels (with assigned short addresses), scenes, and
         commissioning defaults (compatibility mode, adapt brightness, multi-group).
@@ -731,7 +731,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         update_project_id: bool = False,
     ) -> dict[str, Any]:
         """Edit saved ``IBN.*`` and single-device Gira/Insta DALI project data offline as one undo step.
-        Select by node_id OR device_address; line is zero-based (0 or 1 for 2-fold C030).
+        Select by node_id OR device_address; line is zero-based (0 or 1 for a gateway with two lines).
         Actions: ``set_ecg_groups`` (short_address + groups), ``set_group_members``
         (group 1..32 + members), ``move_or_swap_ecg`` (short_address + target_short_address),
         ``remove_ecg`` (short_address), ``assign_single_device`` (device_no 1..64 +
@@ -773,7 +773,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         compare_with_project: bool = True,
         timeout: float = 60,
     ) -> dict[str, Any]:
-        """Read-only bus scan of a live Gira/Insta DALI gateway (C030/C031 v2.1/v2.2).
+        """Read-only bus scan of a live Gira/Insta DALI gateway: Gira C030/C031 v2.1 and v2.2,
+        and Jung C030, Hager E80A and Steinel C030, each v2.2.
         Select by node_id OR device_address; line is zero-based (0 -> obj 11, 1 -> obj 12).
         Reads only gateway property tables via A_PropertyValue_Read; never writes to PID 209 or
         alters DALI state. Optionally queries non-destructive PID 213 EVG state/brightness
