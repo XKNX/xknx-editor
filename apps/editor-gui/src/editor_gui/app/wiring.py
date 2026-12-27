@@ -505,6 +505,7 @@ class WiringMixin(Declared):
             warn=self._warn_toast,
             not_saved=self._show_not_saved,
             run_background=self._run_bg,
+            run_counted=self._run_counted,
             run_short=self._run_short,
             after_background=self._after_bg,
             after_open_edit=partial(self._after_open_edit, resumable=True),

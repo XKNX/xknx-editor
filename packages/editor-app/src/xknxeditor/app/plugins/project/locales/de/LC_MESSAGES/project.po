@@ -1327,9 +1327,6 @@ msgstr "Einstellungen von Kommunikationsobjekten ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Namen von Kanälen ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Aktualisieren des Applikationsprogramms fehlgeschlagen"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Die Aktualisierung hat das unten Aufgeführte entfernt. Rückgängig stellt es wieder her."
 
@@ -6856,3 +6853,50 @@ msgstr "Betriebsart"
 
 msgid "Window Contact"
 msgstr "Fensterkontakt"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "{count} Gerät aktualisieren"
+msgstr[1] "{count} Geräte aktualisieren"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} Gerät mit dieser Version"
+msgstr[1] "Alle {count} Geräte mit dieser Version"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} Gerät aktualisiert. Es braucht jetzt einen vollständigen Download."
+msgstr[1] "{count} Geräte aktualisiert. Jedes davon braucht jetzt einen vollständigen Download."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} Gerät hat keine neuere Version und blieb unverändert."
+msgstr[1] "{count} Geräte haben keine neuere Version und blieben unverändert."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} aktualisiertes Gerät kann noch einmal aktualisiert werden, auf eine noch neuere Version."
+msgstr[1] "{count} aktualisierte Geräte können noch einmal aktualisiert werden, auf eine noch neuere Version."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} Gerät konnte nicht aktualisiert werden:"
+msgstr[1] "{count} Geräte konnten nicht aktualisiert werden:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Applikationsprogramm von {count} Gerät aktualisieren"
+msgstr[1] "Applikationsprogramm von {count} Geräten aktualisieren"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Aktualisierung abgebrochen, nichts wurde geändert"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Der Katalog hat keine neuere Version, die diese ersetzt"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Die neuere Version kann nicht aus dem Katalog gelesen werden"
+
+msgid "The update failed: {error}"
+msgstr "Die Aktualisierung ist fehlgeschlagen: {error}"

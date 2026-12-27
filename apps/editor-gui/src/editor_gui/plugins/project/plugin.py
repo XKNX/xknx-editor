@@ -54,7 +54,7 @@ from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioni
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
-from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
+from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog, update_summary
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
 from editor_gui.widgets.group_objects_widgets import CheckedEdits
@@ -125,6 +125,7 @@ from xknxeditor.app.plugins.project.service_mixins.topology import SegmentGone
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
+    ProjectWriteError,
 )
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
@@ -148,6 +149,9 @@ if TYPE_CHECKING:
     )
     from xknxeditor.app.device import ComObject, Device, UnloadedDevice
     from xknxeditor.app.plugins.project.preflight_names import TestedProject
+    from xknxeditor.app.plugins.project.service_mixins.app_change import (
+        ApplicationUpdates,
+    )
     from xknxeditor.app.programming_dali import GatewayTables
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
@@ -358,7 +362,9 @@ class ProjectPlugin(ParamEdits):
             on_param_change_everywhere=self._handle_param_change_everywhere,
             notify=api.notify,
             warn=api.tell_refused,
-            on_update_application=self._update_application,
+            on_update_applications=self._update_applications,
+            get_devices_with_update=self._api.project.devices_with_update,
+            get_devices_of_same_version=self._api.project.devices_of_same_version,
             get_update_version=self._api.project.newer_application_version,
             get_change_targets=self._api.project.application_change_targets,
             on_change_application=self._change_application,
@@ -1335,20 +1341,47 @@ class ProjectPlugin(ParamEdits):
         finally:
             ended()
 
-    def _update_application(self, device: "Device") -> None:
-        """Update the device to the local application version that replaces its own ("Update
-        Application Program Version"). What the new version did not take over is told in a
-        dialog."""
-        name = device_label(device)
+    def _update_applications(self, node_ids: list[int]) -> None:
+        """Update the devices to the local application versions that replace theirs ("Update
+        Application Program Version"), as one undo step. What the new versions did not take over,
+        and which of several devices could not be updated, is told in a dialog, else a toast tells
+        what was done."""
 
-        def work() -> None:
-            result = self._api.project.update_application(device)
-            if result is None:
-                self._api.tell_refused(S.UPDATE_APP_FAILED)
-            elif lost := result.lost:
-                self._on_main(lambda: self._update_loss_dialog.open(name, lost))
+        def work(
+            progress: Callable[[int, int, str], None], canceled: Callable[[], bool]
+        ) -> None:
+            try:
+                made = self._api.project.update_applications(
+                    node_ids, progress, canceled
+                )
+            except ProjectWriteError as exc:
+                error = exc
+                if self._api.not_saved is None:
+                    raise
+                tell = self._api.not_saved
+                self._on_main(lambda: tell(error))
+                return
+            self._on_main(lambda: self._tell_updates(made))
 
-        self._in_background(S.UPDATING_APPLICATION, work)
+        if self._api.run_counted is not None:
+            self._api.run_counted(S.UPDATING_APPLICATION, work)
+        else:
+            work(lambda _done, _total, _label: None, lambda: False)
+
+    def _tell_updates(self, made: "ApplicationUpdates") -> None:
+        if made.canceled:
+            text = S.UPDATE_APP_CANCELED
+        elif len(made.devices) == 1 and not made.updated:
+            (device,) = made.devices
+            self._api.tell_refused(f"{device.name}: {device.reason}")
+            return
+        elif made.failed or any(d.result and d.result.lost for d in made.updated):
+            self._update_loss_dialog.open(made)
+            return
+        else:
+            text = "\n".join(update_summary(made))
+        if text and self._api.notify is not None:
+            self._api.notify(text)
 
     def _change_application(self, device: "Device", program: "ProgramSummary") -> None:
         """Switch the device to another application program of its hardware, from that

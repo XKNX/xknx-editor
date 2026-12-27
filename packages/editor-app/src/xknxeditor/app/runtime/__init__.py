@@ -11,6 +11,7 @@ from xknxeditor.app.integrations.home_assistant.service import HomeAssistantServ
 from xknxeditor.app.master_data import MasterDataInfo, MasterDataLoader, load_master
 from xknxeditor.app.plugins.backups.service import BackupService
 from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
+from xknxeditor.app.plugins.base.api import CountedWork
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.connection.session import ConnectionSession
@@ -56,6 +57,7 @@ class RuntimeHooks:
     warn: Callable[[str], None] | None = None
     not_saved: Callable[[ProjectWriteError], None] | None = None
     run_background: Callable[[str, Callable[[], None]], None] | None = None
+    run_counted: Callable[[str, CountedWork], None] | None = None
     run_short: Callable[[str, Callable[[], None]], None] | None = None
     after_background: Callable[[Callable[[], None]], None] | None = None
     after_open_edit: Callable[[Callable[[], None]], None] | None = None
@@ -188,6 +190,7 @@ def build_runtime(
         not_saved=hooks.not_saved,
         main_thread=executor,
         run_background=hooks.run_background,
+        run_counted=hooks.run_counted,
         run_short=hooks.run_short,
         after_background=hooks.after_background,
         after_open_edit=hooks.after_open_edit,

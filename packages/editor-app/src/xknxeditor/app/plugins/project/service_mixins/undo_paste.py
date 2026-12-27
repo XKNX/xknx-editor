@@ -310,7 +310,7 @@ class UndoPasteMixin(Declared):
     @contextlib.contextmanager
     def one_undo_step(
         self,
-        label: str | Callable[[], str] | None = None,
+        label: str | Callable[[], str | None] | None = None,
         *,
         atomic: bool = False,
         structural: bool = True,

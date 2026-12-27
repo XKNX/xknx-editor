@@ -1235,9 +1235,6 @@ msgstr "Kommunikációs objektumok beállításai ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Csatornák nevei ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Az alkalmazási program frissítése nem sikerült"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "A frissítés eltávolította az alább felsoroltakat. A Visszavonás visszaállítja őket."
 
@@ -6753,3 +6750,50 @@ msgstr "HVAC-üzemmód"
 
 msgid "Window Contact"
 msgstr "Ablakérintkező"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "{count} készülék frissítése"
+msgstr[1] "{count} készülék frissítése"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} ilyen verziójú készülék"
+msgstr[1] "Mind a(z) {count} ilyen verziójú készülék"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} készülék frissítve. Most teljes letöltésre van szüksége."
+msgstr[1] "{count} készülék frissítve. Most mindegyiknek teljes letöltésre van szüksége."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} készüléknek nincs újabb verziója, ezért változatlan maradt."
+msgstr[1] "{count} készüléknek nincs újabb verziója, ezért változatlan maradt."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} frissített készülék még egyszer frissíthető, egy még újabb verzióra."
+msgstr[1] "{count} frissített készülék még egyszer frissíthető, egy még újabb verzióra."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} készüléket nem sikerült frissíteni:"
+msgstr[1] "{count} készüléket nem sikerült frissíteni:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "{count} készülék alkalmazási programjának frissítése"
+msgstr[1] "{count} készülék alkalmazási programjának frissítése"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Frissítés megszakítva, semmi sem változott"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "A katalógusban nincs újabb verzió, amely ezt felváltja"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Az újabb verzió nem olvasható be a katalógusból"
+
+msgid "The update failed: {error}"
+msgstr "A frissítés nem sikerült: {error}"
