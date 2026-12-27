@@ -82,6 +82,7 @@ def test_load_procedures_alone_do_not_enable_an_unverified_protocol(app_id):
     [
         ("M-0083_A-0154-40-0F69-O00EF", "3.9.2.0"),  # MDT
         ("M-006C_A-C030-40-CD03-O00EF", "4.0.0.0"),  # Eelectron: its app writes 4.0.0.0
+        ("M-0064_A-7313-40-94C6-O00EF", "4.0.1.0"),  # Schneider: its app writes 4.0.1.0
     ],
 )
 def test_a_new_gc16_blob_takes_the_vendor_app_version(app_id, version):
@@ -90,13 +91,23 @@ def test_a_new_gc16_blob_takes_the_vendor_app_version(app_id, version):
     assert profile.blob_version == version
 
 
-def test_only_the_pro64_is_asked_for_its_application():
-    # Its version 1 has another layout; the other gateways work as before.
-    assert [p.key for p in PROFILES if p.check_application] == ["mdt-pro64"]
+def test_only_gateways_with_another_layout_in_an_older_version_are_asked_for_it():
+    assert [p.key for p in PROFILES if p.check_application] == [
+        "schneider",
+        "mdt-pro64",
+    ]
 
 
-def test_only_the_unverified_gateway_is_read_only():
-    assert [p.key for p in PROFILES if p.read_only] == ["schneider"]
-    assert is_read_only("M-0064_A-7313-40-94C6-O00EF")
+@pytest.mark.parametrize("version", ["10-4370", "11-A4B6", "20-0000", "41-0000"])
+def test_the_schneider_gateway_is_written_only_with_the_verified_version(version):
+    # An older one is for another firmware, and nothing is known of a version to come.
+    assert [p.key for p in PROFILES if p.read_only] == ["schneider-old"]
+    assert not is_read_only("M-0064_A-7313-40-94C6-O00EF")
+    old = profile_for(f"M-0064_A-7313-{version}-O00EF")
+    assert old is not None and old.read_only
+    # It is still read, with the same layout.
+    new = profile_for("M-0064_A-7313-40-94C6-O00EF")
+    assert new is not None
+    assert old.object_index_base == new.object_index_base
     assert not is_read_only("M-006C_A-C030-40-CD03-O00EF")
     assert not is_read_only(None)

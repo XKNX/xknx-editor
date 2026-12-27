@@ -180,14 +180,22 @@ PROFILES: tuple[DaliProfile, ...] = (
     # Templates, installation and replacement have no capture yet. Its app writes version
     # 4.0.0.0 blobs; it opens MDT's 3.9.2.0 too and saves them as 4.0.0.0.
     DaliProfile("eelectron", ("M-006C_A-C030",), 6, blob_version="4.0.0.0"),
-    # Schneider SpaceLogic KNX DALI Gateway Basic REG-K/2/16/64 (MTN6725-0004). Its application
-    # names IPAS as the original manufacturer and its modules and parameters as Eelectron's does,
-    # and it takes MDT's layout. Verified on two real gateways (firmware 1.4.3): their four gc16
-    # blobs round-trip, and a scan matches them in the group, type, long address, minimum and
-    # number of all 161 ECGs. Read only: no capture of what its app writes yet. Its app writes
-    # version 4.0.1.0 blobs.
+    # Schneider SpaceLogic KNX DALI Gateway Basic REG-K/2/16/64 (MTN6725-0004), application version
+    # 4.0. Its product data is that of the MDT SCN-DA642.04 (0154), version 4.0: the same parameters
+    # at the same memory offsets, the same group objects and the same steps of the load procedure.
+    # Reading is verified on two real gateways (firmware 1.4.3): their four gc16 blobs round-trip,
+    # and a scan matches them in the group, type, long address, minimum and number of all 161 ECGs.
+    # Writing: a real one took the templates of a channel written back unchanged. Its app sent a
+    # simulated gateway the same templates and scenes (without colours) as the editor does. Changed
+    # templates, scenes, the assignment of found ECGs, installation and replacement were not tried
+    # on a real one, they are assumed from MDT's. Its app writes version 4.0.1.0 blobs. The gateway
+    # has to tell that it runs version 4.0, see "schneider-old".
     DaliProfile(
-        "schneider", ("M-0064_A-7313",), 6, blob_version="4.0.1.0", read_only=True
+        "schneider",
+        ("M-0064_A-7313-40",),
+        6,
+        blob_version="4.0.1.0",
+        check_application=True,
     ),
     # MDT DALI Control Pro64 (SCN-DA641P.04S), application version 2.1. Its product data is that
     # of the Theben P64 V2: the same parameters at the same memory offsets, and a load procedure
@@ -204,6 +212,14 @@ PROFILES: tuple[DaliProfile, ...] = (
         property_id_overrides=((212, 213),),
         supports_extended_templates=True,
         check_application=True,
+    ),
+    # Every other version of the MTN6725-0004's application. Read only, with the layout of 4.0 as an
+    # assumption: 1.1 is for an older firmware, and its group objects and some parameters differ.
+    DaliProfile(
+        "schneider-old",
+        ("M-0064_A-7313",),
+        6,
+        read_only=True,
     ),
 )
 
