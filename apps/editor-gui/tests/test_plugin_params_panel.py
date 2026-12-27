@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from types import SimpleNamespace
-from typing import ClassVar
+from typing import Any, ClassVar
 
 import editor_gui.plugins.project.ui.plugin_params_panel as ppp
 import pytest
@@ -525,7 +525,14 @@ def test_edit_buffers_are_device_local_and_external_changes_win(context, monkeyp
     assert values == ["draft", "v", "updated"]
 
 
-@pytest.mark.parametrize("app_id", ["M-00EF_A-DA11-22-A545", "M-0048_A-DA11-21-9400"])
+@pytest.mark.parametrize(
+    "app_id",
+    [
+        "M-00EF_A-DA11-22-A545",
+        "M-0048_A-DA11-21-9400",
+        "M-0083_A-0153-21-8829-O00EF",
+    ],
+)
 @pytest.mark.parametrize("vendor_blob", [False, True])
 def test_e64_panel_retains_header_note_and_program_gate(
     context, monkeypatch, app_id, vendor_blob
@@ -563,6 +570,29 @@ def test_e64_panel_retains_header_note_and_program_gate(
     assert labels == ["DALI", S.PLUGIN_PARAMS_EDIT_NOTE]
     assert rendered == [device]
     assert programmed == []
+
+
+def test_version_1_of_the_mdt_pro64_does_not_open_the_e64_workspace(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    device: Any = SimpleNamespace(
+        node_id=5,
+        app=SimpleNamespace(id="M-0083_A-0153-10-297A-O00EF"),
+        binary_data=[],
+    )
+    workspaces: list[Any] = []
+    listed: list[Any] = []
+    panel = PluginParamsPanel(
+        lambda *_: None,
+        _sections_for=lambda current, _mapping: listed.append(current) or [],
+    )
+    monkeypatch.setattr(
+        PluginParamsPanel,
+        "_render_e64",
+        lambda _self, current: workspaces.append(current),
+    )
+    _render_panel(panel, device)
+    assert listed and not workspaces
 
 
 def test_a_refused_edit_shows_its_reason_until_an_edit_is_stored(

@@ -77,16 +77,13 @@ def test_successful_pairs_share_one_undo_and_keep_the_existing_sender(
     # The project treats an object's first assignment as its sender by default.
     assert proj.link_com_object_to_ga(target.db_id, sender, is_sending=True) is not None
     real_link = proj.link_com_object_to_ga
-    target_calls = 0
 
     def link(
         co_id: int, ga_id: int, *, is_sending: bool = False, **_kwargs: object
     ) -> int | None:
-        nonlocal target_calls
-        if co_id == target.db_id:
-            target_calls += 1
-            if target_calls == 2:
-                return None
+        ga = proj.get_group_address(ga_id)
+        if co_id == target.db_id and ga is not None and ga.name == "Rejected":
+            return None
         return real_link(co_id, ga_id, is_sending=is_sending)
 
     monkeypatch.setattr(proj, "link_com_object_to_ga", link)

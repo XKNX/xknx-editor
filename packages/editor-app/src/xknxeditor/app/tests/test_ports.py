@@ -59,3 +59,10 @@ def test_port_0_takes_one_the_system_picks() -> None:
     assert sock is not None
     assert sock.getsockname()[1] != 0
     sock.close()
+
+
+def test_a_taken_port_accepts_connections_at_once() -> None:
+    sock = bind_port("127.0.0.1", 0)
+    assert sock is not None
+    with sock, socket.create_connection(sock.getsockname(), timeout=2):
+        pass

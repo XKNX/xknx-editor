@@ -25,6 +25,7 @@ from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.object_linking import (
     link_object_pairs,
+    not_as_one,
     sending_first,
 )
 from xknxeditor.app.plugins.project.paste import (
@@ -44,6 +45,7 @@ from xknxeditor.proj import (
     IndividualAddressInUseError,
 )
 from xknxeditor.proj.core.addressing import parse_ia
+from xknxeditor.proj.core.event_store import NotAsOneEvent
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
@@ -251,7 +253,7 @@ class BulkEdits:
             project.one_undo_step(label, atomic=True, structural=False),
             project.noticing_unsecured(),
         ):
-            self._create_gas(device, com_objects, start_address, name_template, result)
+            result = self._create_gas(device, com_objects, start_address, name_template)
         return result
 
     def _create_gas(
@@ -260,34 +262,43 @@ class BulkEdits:
         com_objects: list[Any],
         start_address: str,
         name_template: str,
-        result: CreatedGroupAddresses,
-    ) -> None:
-        """:meth:`auto_create_gas` within the caller's undo step, noting in ``result`` what became
-        of each object."""
+    ) -> CreatedGroupAddresses:
+        """:meth:`auto_create_gas` within the caller's undo step."""
         from xknxeditor.proj.core.addressing import parse_ga
 
         style = self._api.project.group_address_style
         base = parse_ga(start_address, style) if start_address else None
-        cut = False
         # Once for all objects: a new group address changes nothing in them.
         of_device = self._ga_device_values(device)
-        for co in com_objects:
-            values = {
-                **of_device,
-                **self._ga_object_values(co),
-                "n": result.linked + 1,
-            }
-            name = render_name_template(name_template or "{object}", values) or (
-                co.name or f"{device.name} {co.number}"
-            )
-            address = base + result.linked if base is not None else None
-            try:
-                self._create_linked_ga(co, address, name[:MAX_NAME])
-            except NotLinked as error:
-                result.refused.append((co, str(error)))
-                continue
-            result.linked += 1
-            cut = cut or len(name) > MAX_NAME
+
+        def create(*, as_one: bool) -> tuple[CreatedGroupAddresses, bool]:
+            """What became of the objects, and whether a name was cut."""
+            result, cut = CreatedGroupAddresses(), False
+            for co in com_objects:
+                values = {
+                    **of_device,
+                    **self._ga_object_values(co),
+                    "n": result.linked + 1,
+                }
+                name = render_name_template(name_template or "{object}", values) or (
+                    co.name or f"{device.name} {co.number}"
+                )
+                address = base + result.linked if base is not None else None
+                try:
+                    self._create_linked_ga(co, address, name[:MAX_NAME], as_one)
+                except NotLinked as error:
+                    if as_one:
+                        raise NotAsOneEvent from error
+                    result.refused.append((co, str(error)))
+                    continue
+                result.linked += 1
+                cut = cut or len(name) > MAX_NAME
+            return result, cut
+
+        result, cut = (
+            len(com_objects) > 1
+            and self._api.project.as_one_event(lambda: create(as_one=True))
+        ) or create(as_one=False)
         if cut:
             self._api.tell_refused(WIDGET_S.TEXT_CUT.format(limit=MAX_NAME))
         self._api.log.info(
@@ -297,11 +308,15 @@ class BulkEdits:
             count=result.linked,
             refused=[f"#{co.number}: {reason}" for co, reason in result.refused],
         )
+        return result
 
-    def _create_linked_ga(self, co: Any, address: int | None, name: str) -> None:
+    def _create_linked_ga(
+        self, co: Any, address: int | None, name: str, as_one: bool
+    ) -> None:
         """Create the group address ``address`` (None: the next free one) with the object's data
         point type and link the object to it. When that is refused, nothing is created and
-        ``NotLinked`` has the reason; an address in use raises ``GroupAddressInUseError``."""
+        ``NotLinked`` has the reason (``as_one``: ``NotAsOneEvent`` is raised, before anything
+        tells it); an address in use raises ``GroupAddressInUseError``."""
         from xknxeditor.proj.core.addressing import format_ga, is_group_address
 
         if co.db_id is None:
@@ -335,7 +350,7 @@ class BulkEdits:
                     co.db_id,
                     ga_id,
                     is_sending=not project.get_links_for_com_object(co.db_id),
-                    on_refused=reasons.append,
+                    on_refused=not_as_one if as_one else reasons.append,
                 )
                 if link_id is None:
                     raise NotLinked(*reasons)
@@ -384,52 +399,70 @@ class BulkEdits:
         """Link each (com-object, existing group-address id) pair. The first group address a
         com-object links to becomes its sending address. ``on_refused`` gets the index of each
         pair the project refused and the reason, also one it raises."""
-        count = 0
-        errors: list[str] = []
-        link_state: dict[int, tuple[set[int], bool]] = {}
+        project = self._api.project
         # Asked once for all links, as it evaluates the whole project.
-        with self._api.project.noticing_unsecured():
-            for index, (co, ga_id) in enumerate(pairs):
-                if co.db_id is None:
-                    errors.append(f"{co.name}: no persistent id")
-                    continue
-                if co.db_id not in link_state:
-                    existing = self._api.project.get_links_for_com_object(co.db_id)
-                    link_state[co.db_id] = (
-                        {link.group_address_id for link in existing},
-                        any(link.is_sending for link in existing),
-                    )
-                linked_addresses, has_sender = link_state[co.db_id]
-                if ga_id in linked_addresses:
-                    errors.append(f"{co.name}: already linked")
-                    continue
-                # First *sending* link only: keep an existing sender rather than adding a second.
-                reasons: list[str] = []
-                try:
-                    link_id = self._api.project.link_com_object_to_ga(
-                        co.db_id,
-                        ga_id,
-                        is_sending=not has_sender,
-                        on_refused=reasons.append,
-                    )
-                except ValueError as error:
-                    if on_refused is None:
-                        raise
-                    link_id = None
-                    reasons.append(str(error))
-                if link_id is None:
-                    reason = " ".join(reasons) or "link failed"
-                    errors.append(f"{co.name}: {reason}")
-                    if on_refused is not None:
-                        on_refused(index, reason)
-                    continue
-                linked_addresses.add(ga_id)
-                if not has_sender:
-                    link_state[co.db_id] = (linked_addresses, True)
-                count += 1
+        with project.noticing_unsecured():
+            count, errors = (
+                len(pairs) > 1
+                and project.as_one_event(lambda: self._link_each(pairs, as_one=True))
+            ) or self._link_each(pairs, on_refused)
         self._api.log.info(
             "mass link object->GA", plugin="project", linked=count, errors=len(errors)
         )
+        return count, errors
+
+    def _link_each(
+        self,
+        pairs: list[tuple[Any, int]],
+        on_refused: Callable[[int, str], None] | None = None,
+        *,
+        as_one: bool = False,
+    ) -> tuple[int, list[str]]:
+        """:meth:`_link_pairs` one after the other. ``as_one``: raise ``NotAsOneEvent`` for the
+        first one that is refused, before anything tells it."""
+        count = 0
+        errors: list[str] = []
+        link_state: dict[int, tuple[set[int], bool]] = {}
+        for index, (co, ga_id) in enumerate(pairs):
+            if co.db_id is None:
+                errors.append(f"{co.name}: no persistent id")
+                continue
+            if co.db_id not in link_state:
+                existing = self._api.project.get_links_for_com_object(co.db_id)
+                link_state[co.db_id] = (
+                    {link.group_address_id for link in existing},
+                    any(link.is_sending for link in existing),
+                )
+            linked_addresses, has_sender = link_state[co.db_id]
+            if ga_id in linked_addresses:
+                errors.append(f"{co.name}: already linked")
+                continue
+            # First *sending* link only: keep an existing sender rather than adding a second.
+            reasons: list[str] = []
+            try:
+                link_id = self._api.project.link_com_object_to_ga(
+                    co.db_id,
+                    ga_id,
+                    is_sending=not has_sender,
+                    on_refused=not_as_one if as_one else reasons.append,
+                )
+            except ValueError as error:
+                if on_refused is None:
+                    raise
+                link_id = None
+                reasons.append(str(error))
+            if link_id is None:
+                if as_one:
+                    raise NotAsOneEvent
+                reason = " ".join(reasons) or "link failed"
+                errors.append(f"{co.name}: {reason}")
+                if on_refused is not None:
+                    on_refused(index, reason)
+                continue
+            linked_addresses.add(ga_id)
+            if not has_sender:
+                link_state[co.db_id] = (linked_addresses, True)
+            count += 1
         return count, errors
 
     @_one_undo_step(
@@ -445,8 +478,14 @@ class BulkEdits:
         string, or empty for auto) and ``name`` are resolved per pair by the panel (first-free
         suggestion + editable override), matching the bulk linker's object<->object tab.
         ``on_refused`` gets the index of each pair that was left out and the reason."""
-        with self._api.project.noticing_unsecured():
-            count, errors = link_object_pairs(self._api.project, specs, on_refused)
+        project = self._api.project
+        with project.noticing_unsecured():
+            count, errors = (
+                len(specs) > 1
+                and project.as_one_event(
+                    lambda: link_object_pairs(project, specs, as_one=True)
+                )
+            ) or link_object_pairs(project, specs, on_refused)
         self._api.log.info(
             "mass link object<->object",
             plugin="project",

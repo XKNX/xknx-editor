@@ -22,7 +22,7 @@ import sqlite3
 from collections.abc import Callable, Collection, Generator, Iterable, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, NamedTuple, cast
 
@@ -256,6 +256,23 @@ class StepRefused(Exception):
     ``ValueError``, which an edit raises for a value it cannot take."""
 
 
+class NotAsOneEvent(Exception):
+    """Something inside :meth:`EventStore.as_one_event` needs steps of their own. No
+    ``ValueError``, which an edit raises for a value it cannot take."""
+
+
+@dataclass
+class _OneEvent:
+    """What :meth:`EventStore.as_one_event` has collected."""
+
+    # Per device whether it was loaded before, and its ``loaded_revision``.
+    loaded: dict[int, list[Any]]
+    events: list[Event] = field(default_factory=list[Event])
+    # The security tables before; None while no event could change them.
+    tables: dict[int, frozenset[Any]] | None = None
+    failed: bool = False
+
+
 history_origin: ContextVar[HistoryOrigin] = ContextVar("history_origin", default="user")
 
 
@@ -342,6 +359,8 @@ class EventStore:
         # ``keep_security_tables`` run.
         self._tables: dict[int, frozenset[Any]] | None = None
         self._keeping = 0
+        # While ``as_one_event`` runs.
+        self._as_one: _OneEvent | None = None
         # Where the devices with a grown security table are collected (see grown_tables).
         self._grown: set[int] | None = None
         # Whether the devices a step affects may change (see check_steps).
@@ -433,6 +452,7 @@ class EventStore:
         each step appended inside is only made when ``refusal`` gives no reason against the
         devices whose group communication it changes; else ``StepRefused`` has the reason. The
         steps before it stay."""
+        self.require_own_steps()
         outer, self._refusal = self._refusal, refusal
         try:
             yield
@@ -535,6 +555,7 @@ class EventStore:
         """Try steps out: what is appended, undone or redone inside is taken back at the end,
         with the history as it was. Yields a set that fills with the devices whose group
         communication the steps change, loaded or not."""
+        self.require_own_steps()
         cursor, can_redo, left = self._cursor, self._can_redo, self._left
         self._trial = affected = set[int]()
         try:
@@ -691,16 +712,33 @@ class EventStore:
             before = device_security_tables(session)
         self._tables = None
         # Read now: what runs inside marks devices itself.
-        loaded = {
+        loaded = self._loaded()
+        changed: dict[int, list[Any]] = {}
+        yield changed
+        changed |= self._compared(before, loaded, mark=mark)
+
+    def _loaded(self) -> dict[int, list[Any]]:
+        """Per device whether its group communication is loaded, and its ``loaded_revision``."""
+        return {
             device_id: [bool(is_loaded), revision]
-            for device_id, is_loaded, revision in session.query(
+            for device_id, is_loaded, revision in self._session.query(
                 Device.id, Device.communication_part_loaded, Device.loaded_revision
             )
         }
-        changed: dict[int, list[Any]] = {}
-        yield changed
+
+    def _compared(
+        self,
+        before: dict[int, frozenset[Any]],
+        loaded: dict[int, list[Any]],
+        *,
+        mark: bool,
+    ) -> dict[int, list[Any]]:
+        """The devices whose security tables were others ``before``, marked as without their
+        group communication (not with ``mark`` False), each with what ``loaded`` has for it."""
+        session = self._session
         session.flush()
         after = device_security_tables(session)
+        changed: dict[int, list[Any]] = {}
         for device_id in sorted(before.keys() | after.keys()):
             if before.get(device_id) == after.get(device_id):
                 continue
@@ -714,6 +752,7 @@ class EventStore:
                 device.communication_part_loaded = False
         if self._keeping:
             self._tables = after
+        return changed
 
     @contextmanager
     def unrecorded_change(self, *, senders: bool = False) -> Generator[None]:
@@ -743,45 +782,124 @@ class EventStore:
         ).scalar()
         return row if row is not None else 0
 
+    @contextmanager
+    def as_one_event(self) -> Generator[None]:
+        """Make the events appended inside one event, stored in one transaction at the end: the
+        security tables are compared once for all of them, and when the editor ends in the middle
+        nothing has changed. The project can be read inside as the events left it, the history
+        changes at the end.
+
+        An exception takes back all of them. So does ``NotAsOneEvent``, raised for anything inside
+        that is more than an appended event (an undo, a trial, an edit past the history)."""
+        self.require_own_steps()
+        if self._trial is not None or self._refusal is not None:
+            raise NotAsOneEvent  # each step has to tell which devices it changes
+        self._as_one = made = _OneEvent(self._loaded())
+        sa_event.listen(self._session, "before_commit", self.require_own_steps)
+        try:
+            try:
+                yield
+            finally:
+                self._as_one = None
+                sa_event.remove(self._session, "before_commit", self.require_own_steps)
+            if made.failed:
+                raise NotAsOneEvent
+            if made.events:
+                self._store_as_one(made)
+        except BaseException:
+            self._session.rollback()
+            raise
+
+    def require_own_steps(self, *_args: object) -> None:
+        """Raise ``NotAsOneEvent`` inside :meth:`as_one_event`, which then takes back all."""
+        if self._as_one is not None:
+            self._as_one.failed = True
+            raise NotAsOneEvent
+
+    def _apply_as_one(self, made: _OneEvent, event: Event) -> Event:
+        session = self._session
+        try:
+            if not made.events:
+                self._begin_step()
+                self._drop_undone()
+            session.flush()
+            if (
+                made.tables is None
+                and _changes_security(event)
+                and not _keeps_links(session, event, undo=False)
+                and not _leaves_tables(session, event, undo=False)
+            ):
+                made.tables = self._tables or device_security_tables(session)
+            event.cleared = {}
+            event.apply(session)
+            stamp_modified(session, event)
+            session.flush()
+            # The next one reads the rows anew, as after a commit.
+            session.expire_all()
+        except Exception:
+            made.failed = True
+            raise
+        made.events.append(event)
+        return event
+
+    def _store_as_one(self, made: _OneEvent) -> None:
+        event = made.events[0]
+        if len(made.events) > 1:
+            event = CompositeEvent(events=made.events)
+            event.cleared = {}
+        if made.tables is not None:
+            changed = self._compared(made.tables, made.loaded, mark=True)
+            event.cleared = {
+                **event.cleared,
+                **{str(device_id): saved for device_id, saved in changed.items()},
+            }
+        self._add_to_history(event)
+
     def append(self, event: Event) -> Event:
+        if self._as_one is not None:
+            return self._apply_as_one(self._as_one, event)
         # A failing apply/commit (e.g. a foreign-key violation from a stale id) must not leave the
         # shared session in a pending-rollback state, or every later operation raises. Roll back and
         # re-raise: the redo-branch truncation is undone too, and the cursor stays put, so the store
         # is left exactly as before the failed append.
         try:
             self._begin_step()
-            # Consecutive edits have no redo branch to discard. After opening or
-            # redoing it may still be unknown, even with the cursor at zero.
-            if self._can_redo is not False:
-                dropped = self._session.execute(
-                    delete(EventModel)
-                    .where(EventModel.id > self._cursor)
-                    .returning(EventModel.data)
-                )
-                # A rollback (of a trial) brings them back.
-                self._note_ids(dropped.scalars())
-
+            self._drop_undone()
             self._run(event, event.apply, undo=False)
             stamp_modified(self._session, event)
-
-            model = EventModel(
-                type=event.event_type,
-                data=event_data(event),
-                origin=history_origin.get(),
-                timestamp=datetime.now(UTC),
-                reverted=False,
-            )
-            self._session.add(model)
-            self._session.flush()
-            event_id = model.id
-            self.commit_history()
+            self._add_to_history(event)
         except Exception:
             self._session.rollback()
             raise
+        return event
 
+    def _drop_undone(self) -> None:
+        # Consecutive edits have no redo branch to discard. After opening or
+        # redoing it may still be unknown, even with the cursor at zero.
+        if self._can_redo is not False:
+            dropped = self._session.execute(
+                delete(EventModel)
+                .where(EventModel.id > self._cursor)
+                .returning(EventModel.data)
+            )
+            # A rollback (of a trial) brings them back.
+            self._note_ids(dropped.scalars())
+
+    def _add_to_history(self, event: Event) -> None:
+        """Store ``event``, which is applied, and commit it."""
+        model = EventModel(
+            type=event.event_type,
+            data=event_data(event),
+            origin=history_origin.get(),
+            timestamp=datetime.now(UTC),
+            reverted=False,
+        )
+        self._session.add(model)
+        self._session.flush()
+        event_id = model.id
+        self.commit_history()
         self._cursor = event_id
         self._can_redo = False
-        return event
 
     @staticmethod
     def _store(model: EventModel, event: Event) -> None:
@@ -797,7 +915,11 @@ class EventStore:
         if model.data.get("label") is not None or model.data.get("label_as"):
             return
         model.data = {**model.data, "label": label}
-        self._session.commit()
+        try:
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
 
     def group_since(self, start: int, label: str | None = None) -> None:
         """Make the events appended after the cursor ``start`` one undo step (one composite
@@ -847,6 +969,7 @@ class EventStore:
         self._can_redo = False
 
     def undo(self) -> bool:
+        self.require_own_steps()
         if not self.can_undo():
             self.require_unchanged()
             return False
@@ -918,6 +1041,7 @@ class EventStore:
         self._can_redo = bool(branch)
 
     def redo(self) -> bool:
+        self.require_own_steps()
         if not self.can_redo():
             self.require_unchanged()
             return False
@@ -991,10 +1115,11 @@ class EventStore:
         return None if model is None else (model.type, model.data)
 
     def jump_to(self, target_id: int) -> None:
-        while self._cursor > target_id and self.can_undo():
-            self.undo()
-        while self._cursor < target_id and self.can_redo():
-            self.redo()
+        with self.keep_security_tables():
+            while self._cursor > target_id and self.can_undo():
+                self.undo()
+            while self._cursor < target_id and self.can_redo():
+                self.redo()
 
     def history(self) -> list[HistoryEntry]:
         """Every event newest-first as (id, command name, payload, reverted, time in UTC, origin);

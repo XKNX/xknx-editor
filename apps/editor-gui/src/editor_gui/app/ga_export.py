@@ -8,7 +8,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from editor_gui import file_dialogs
 from editor_gui.app._declared import Declared
 from editor_gui.strings import S
-from editor_gui.widgets.checkbox import checkbox, radio_button
+from editor_gui.widgets.checkbox import (
+    checkbox,
+    radio_button,
+    wrapped_radio_button,
+)
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -103,7 +107,7 @@ class GaExportMixin(Declared):
             )
         )
         for layout, label in layouts.items():
-            if radio_button(label, options["csv_layout"] == layout):
+            if wrapped_radio_button(label, options["csv_layout"] == layout):
                 options["csv_layout"] = layout
         imgui.spacing()
         _, options["csv_header"] = checkbox(

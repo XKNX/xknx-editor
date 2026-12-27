@@ -538,6 +538,9 @@ msgstr "Открытый проект"
 msgid "Reading the projects…"
 msgstr "Чтение проектов…"
 
+msgid "Reading the project…"
+msgstr "Чтение проекта…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Сравнение устройств: {done} из {total}"
 
@@ -2413,15 +2416,6 @@ msgstr "Создать диапазон групп {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Переименовать диапазон групп в {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: нет индивидуального адреса"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: неправильный адрес «{address}»"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: повторяющийся адрес {address}"
 
 msgid "added"
 msgstr "добавлено"
@@ -5141,8 +5135,8 @@ msgstr "ЭПРА {sa} ({device_type}) не соответствует настр
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Одиночное устройство {device_no} не настроено на линии {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "ЭПРА {sa} уже назначен одиночному устройству {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "У одиночного устройства всегда есть короткий адрес. Чтобы изменить его, назначьте другой ЭПРА. Если он назначен другому одиночному устройству, они обмениваются короткими адресами."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Имя ЭПРА превышает максимальную длину {max_bytes} байт."

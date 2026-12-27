@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.proj import GroupAddressInUseError
+from xknxeditor.proj.core.event_store import NotAsOneEvent
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import ComObject
@@ -31,6 +32,11 @@ def shared_group_addresses(
     return [ga_id for ga_id in ids if ga_id in other]
 
 
+def not_as_one(_reason: str) -> None:
+    """For edits tried as one event: one of them is refused."""
+    raise NotAsOneEvent
+
+
 class _PairRejected(Exception):
     """The project rejected a step in creating a group address for a pair."""
 
@@ -39,12 +45,17 @@ def link_object_pairs(
     project: "ProjectService",
     specs: list[tuple["ComObject", "ComObject", str, str]],
     on_refused: Callable[[int, str], None] | None = None,
+    *,
+    as_one: bool = False,
 ) -> tuple[int, list[str]]:
     """Create and link one group address per pair, rolling back rejected pairs. ``on_refused``
-    gets the index of each of these and why it was rejected."""
+    gets the index of each of these and why it was rejected. ``as_one``: raise
+    ``NotAsOneEvent`` for the first of them, before anything tells it."""
     errors: list[str] = []
 
     def refuse(index: int, what: str, reason: str) -> None:
+        if as_one:
+            raise NotAsOneEvent
         errors.append(f"{what}: {reason}")
         if on_refused is not None:
             on_refused(index, reason)
@@ -69,16 +80,17 @@ def link_object_pairs(
                     project.set_group_address_dpt(ga_id, token)
                 src_existing = project.get_links_for_com_object(src.db_id)
                 reasons: list[str] = []
+                note = not_as_one if as_one else reasons.append
                 src_link = project.link_com_object_to_ga(
                     src.db_id,
                     ga_id,
                     is_sending=not any(link.is_sending for link in src_existing),
-                    on_refused=reasons.append,
+                    on_refused=note,
                 )
                 if (
                     src_link is None
                     or project.link_com_object_to_ga(
-                        tgt.db_id, ga_id, is_sending=False, on_refused=reasons.append
+                        tgt.db_id, ga_id, is_sending=False, on_refused=note
                     )
                     is None
                 ):

@@ -1,5 +1,6 @@
 """Radio buttons beside a field share its row: both centred on it, the row as high as the field.
-A checkbox with a long text wraps it at the window's edge, and a click on the text toggles it."""
+A checkbox or radio button with a long text wraps it at the window's edge, and a click on the text
+counts too."""
 
 from __future__ import annotations
 
@@ -8,7 +9,11 @@ from collections.abc import Callable, Iterator
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.widgets.checkbox import radio_beside_field, wrapped_checkbox
+from editor_gui.widgets.checkbox import (
+    radio_beside_field,
+    wrapped_checkbox,
+    wrapped_radio_button,
+)
 
 _LONG = "Create backups at regular intervals while a project is open##interval"
 
@@ -42,6 +47,36 @@ def test_a_long_checkbox_text_wraps_and_toggles_it() -> None:
     io.add_mouse_button_event(0, False)
     assert (changed, value) == (True, True)
     assert _wrapped_frame(True)[:2] == (False, True)
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+@pytest.mark.usefixtures("context")
+def test_a_long_radio_button_text_wraps_and_chooses_it(enabled: bool) -> None:
+    def frame() -> tuple[bool, imgui.ImVec2, imgui.ImVec2]:
+        imgui.new_frame()
+        imgui.set_next_window_pos(imgui.ImVec2(0, 0))
+        imgui.set_next_window_size(imgui.ImVec2(200, 200))
+        imgui.begin("Narrow", None, imgui.WindowFlags_.no_title_bar)
+        imgui.begin_disabled(not enabled)
+        pressed = wrapped_radio_button(_LONG, False)
+        low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+        imgui.end_disabled()
+        imgui.end()
+        imgui.end_frame()
+        return pressed, low, high
+
+    pressed, low, high = frame()
+    assert not pressed
+    assert high.x <= 200
+    assert high.y - low.y >= 2 * imgui.get_font_size()
+    io = imgui.get_io()
+    # On the second line of the text.
+    io.add_mouse_pos_event(low.x + 5, high.y - 3)
+    frame()
+    io.add_mouse_button_event(0, True)
+    assert frame()[0] is enabled
+    io.add_mouse_button_event(0, False)
+    assert not frame()[0]
 
 
 @pytest.fixture

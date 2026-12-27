@@ -77,6 +77,37 @@ def _left(n: FlowNode | FlowChannel) -> float:
     return _X[n.column] + (_INDENT if nested else 0.0)
 
 
+def _y_in_view(
+    origin_y: float, z: float, clip_top: float, clip_bottom: float
+) -> tuple[float, float]:
+    """The first and last ``y`` of a node that can be in the visible part, in unscaled pixels: a
+    row more on both sides, what is drawn is then checked exactly."""
+    return (
+        (clip_top - origin_y) / z - _TITLE_H - ROW,
+        (clip_bottom - origin_y) / z - _TITLE_H + ROW,
+    )
+
+
+def _links_to_draw(
+    layout: FlowLayout,
+    nodes: Mapping[NodeKey, FlowNode],
+    focus: set[NodeKey],
+    first_y: float,
+    last_y: float,
+) -> list[tuple[NodeKey, NodeKey, int]]:
+    """The links that can be in the visible part, the highlighted ones (both ends in ``focus``)
+    last, so that they are on top."""
+    others: list[tuple[NodeKey, NodeKey, int]] = []
+    lit: list[tuple[NodeKey, NodeKey, int]] = []
+    for link in layout.edges:
+        source, target, _main = link
+        y0, y1 = nodes[source].y, nodes[target].y
+        if (y0 < first_y and y1 < first_y) or (y0 > last_y and y1 > last_y):
+            continue
+        (lit if source in focus and target in focus else others).append(link)
+    return others + lit
+
+
 class LinkView:
     def __init__(
         self,
@@ -393,6 +424,8 @@ class LinkView:
         def visible(top: float, bottom: float) -> bool:
             return bottom >= clip_top and top <= clip_bottom
 
+        first_y, last_y = _y_in_view(origin.y, z, clip_top, clip_bottom)
+
         nodes = {n.key: n for n in layout.nodes}
         mouse = imgui.get_mouse_pos()
         hovered = imgui.is_window_hovered()
@@ -496,8 +529,9 @@ class LinkView:
                 )
 
         # Links first, the highlighted ones last (on top).
-        lit = [e for e in layout.edges if focus and e[0] in focus and e[1] in focus]
-        for source, target, main in [e for e in layout.edges if e not in lit] + lit:
+        for source, target, main in _links_to_draw(
+            layout, nodes, focus, first_y, last_y
+        ):
             a, b = nodes[source], nodes[target]
             p0 = to_screen(_X[a.column] + _COL_W, a.y + _BOX_H / 2)
             p3 = to_screen(_left(b), b.y + _BOX_H / 2)
@@ -552,6 +586,8 @@ class LinkView:
                 dl.add_line(to_screen(spine, y), to_screen(x, y), col, px(1.0))
 
         for n in layout.nodes:
+            if not first_y <= n.y <= last_y:
+                continue
             p0 = to_screen(_left(n), n.y)
             if not visible(p0.y, p0.y + _BOX_H * z):
                 continue

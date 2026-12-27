@@ -197,7 +197,7 @@ msgid "The saved telegrams of the Group Monitor could not be read. Their file wa
 msgstr "Não foi possível ler os telegramas guardados do monitor de grupos. O ficheiro foi mantido como {path}."
 
 msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Não enviado: «Bloquear Escritas no Barramento» está ativado (Definições > Ligação)"
+msgstr "Não enviado: «Bloquear Escritas no Barramento» está ativado (Configurações > Ligação)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Carregar uma gravação substitui os telegramas e para a gravação. Continuar?"
@@ -405,15 +405,15 @@ msgstr[2] "{count} entradas carregadas de {path}"
 
 msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
 msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
-msgstr[0] "{count} entrada mais antiga foi omitida devido ao limite: aumente-o em Definições > Monitor e carregue o ficheiro novamente para a ver"
-msgstr[1] "{count} de entradas mais antigas foram omitidas devido ao limite: aumente-o em Definições > Monitor e carregue o ficheiro novamente para as ver"
-msgstr[2] "{count} entradas mais antigas foram omitidas devido ao limite: aumente-o em Definições > Monitor e carregue o ficheiro novamente para as ver"
+msgstr[0] "{count} entrada mais antiga foi omitida devido ao limite: aumente-o em Configurações > Monitor e carregue o ficheiro novamente para a ver"
+msgstr[1] "{count} de entradas mais antigas foram omitidas devido ao limite: aumente-o em Configurações > Monitor e carregue o ficheiro novamente para as ver"
+msgstr[2] "{count} entradas mais antigas foram omitidas devido ao limite: aumente-o em Configurações > Monitor e carregue o ficheiro novamente para as ver"
 
 msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
 msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
-msgstr[0] "Falta {count} entrada mais antiga devido ao limite (Definições > Monitor). Completo a partir de {time}."
-msgstr[1] "Faltam {count} de entradas mais antigas devido ao limite (Definições > Monitor). Completo a partir de {time}."
-msgstr[2] "Faltam {count} entradas mais antigas devido ao limite (Definições > Monitor). Completo a partir de {time}."
+msgstr[0] "Falta {count} entrada mais antiga devido ao limite (Configurações > Monitor). Completo a partir de {time}."
+msgstr[1] "Faltam {count} de entradas mais antigas devido ao limite (Configurações > Monitor). Completo a partir de {time}."
+msgstr[2] "Faltam {count} entradas mais antigas devido ao limite (Configurações > Monitor). Completo a partir de {time}."
 
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
@@ -515,10 +515,10 @@ msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unl
 msgstr "Quantos telegramas a Atividade do Bus guarda antes de descartar os mais antigos. 0 = ilimitado."
 
 msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Não enviado: há um endereço de grupo protegido entre eles (Definições > Ligação)"
+msgstr "Não enviado: há um endereço de grupo protegido entre eles (Configurações > Ligação)"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
-msgstr "Endereço de grupo protegido: nada lhe é enviado (Definições > Ligação)"
+msgstr "Endereço de grupo protegido: nada lhe é enviado (Configurações > Ligação)"
 
 msgid "Only Group Address {address}"
 msgstr "Apenas o Endereço de Grupo {address}"

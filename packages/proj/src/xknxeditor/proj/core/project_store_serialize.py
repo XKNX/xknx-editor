@@ -59,6 +59,7 @@ from xknxeditor.proj.models import (
     Project,
     Space,
 )
+from xknxeditor.proj.space_usage import master_data_usage, ontology_usage
 
 #: A fixed BCU key value, as written by a genuine store (verified against two reference stores).
 _BCU_KEY = "3989547399"
@@ -344,7 +345,11 @@ class _StoreBuilder:
             Id=f"{self._pid}-0_BP-{self._s('SP', space.id)}",
             Name=space.name,
             Number=space.number or None,
-            Usage=space.usage or None,
+            Usage=(
+                master_data_usage(space.usage)
+                if self._format is StoreFormat.ETS5
+                else ontology_usage(space.usage)
+            ),
             Description=space.description or None,
             Comment=space.comment or None,
             DefaultLine=self._line_ref(space.default_line_id),

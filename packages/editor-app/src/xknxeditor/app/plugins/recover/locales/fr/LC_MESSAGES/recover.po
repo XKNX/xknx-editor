@@ -269,7 +269,7 @@ msgid "Mask compatibility data unavailable; only exact masks checked"
 msgstr "Données de compatibilité des masques indisponibles ; seuls les masques identiques ont été vérifiés"
 
 msgid "The application version missing from the local catalog was found in the alternative catalog. Downloading it needs an account for the alternative catalog. Register one, or enter your username and password, in Settings > Catalog."
-msgstr "La version de l’application absente du catalogue local a été trouvée dans le catalogue alternatif. Son téléchargement nécessite un compte pour le catalogue alternatif. Créez-en un ou saisissez votre nom d’utilisateur et votre mot de passe dans Paramètres > Catalogue."
+msgstr "La version de l’application absente du catalogue local a été trouvée dans le catalogue alternatif. Son téléchargement nécessite un compte pour le catalogue alternatif. Créez-en un ou saisissez votre nom d’utilisateur et votre mot de passe dans Réglages > Catalogue."
 
 msgid "Other Application Versions"
 msgstr "Autres versions de l’application"

@@ -536,6 +536,9 @@ msgstr "当前打开的项目"
 msgid "Reading the projects…"
 msgstr "正在读取项目…"
 
+msgid "Reading the project…"
+msgstr "正在读取项目…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "正在比较设备：{done} / {total}"
 
@@ -2398,15 +2401,6 @@ msgstr "创建组范围 {name}"
 
 msgid "Rename group range to {name}"
 msgstr "将组范围重命名为 {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}：无物理地址"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}：地址格式错误“{address}”"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}：地址重复 {address}"
 
 msgid "added"
 msgstr "已添加"
@@ -5008,8 +5002,8 @@ msgstr "镇流器 {sa} ({device_type}) 与配置的类型 {expected_type} 不匹
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "线路 {line} 上未配置单设备 {device_no}。"
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "镇流器 {sa} 已分配给单设备 {device_no}。"
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "单设备始终有一个短地址。要更改短地址，请分配另一个镇流器。如果该镇流器已分配给另一个单设备，则两者交换短地址。"
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "镇流器名称超过最大长度 {max_bytes} 字节。"

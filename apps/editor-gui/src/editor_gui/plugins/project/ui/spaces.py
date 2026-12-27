@@ -1453,7 +1453,7 @@ class SpacesPanel:
     def _render_trade_devices_popup(self, trade: "TradeInfo") -> None:
         """ "Add Devices" of a trade: the project's devices not in it yet; a click adds one."""
         if self._on_add_trade_device is None or not begin_dialog(
-            _trade_devices_dialog(trade.id)
+            _trade_devices_dialog(trade.id), undoable=True
         ):
             return
         self._trade_device_filter = filter_box(

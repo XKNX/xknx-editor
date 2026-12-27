@@ -54,6 +54,7 @@ from editor_gui.widgets.parameter_widgets import set_highlight_changes
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.toasts import Toasts
+from editor_gui.widgets.typed_numbers import use_system_decimal_separator
 from editor_gui.window_title import wake
 from xknxeditor.app import exit_notes, self_update
 from xknxeditor.app import signing_key as signing_key_store
@@ -344,7 +345,6 @@ class WiringMixin(Declared):
         )
         # Shared progress-modal state, driven by both the importer and generic background ops.
         self._progress_running = False
-        self._progress_requested = False
         self._progress_started_at = 0.0
         self._progress_text = ""
         # Optional determinate progress: fraction in [0,1] (None = indeterminate animated bar) and a
@@ -595,6 +595,7 @@ class WiringMixin(Declared):
                 (c.to_parameter(), connection_label(c))
                 for c in rt.connection_session.configured_connections
             ],
+            health=self._health_plugin.service,
         )
         self._project_plugin.show_context_help = bool(
             load_settings("app").get("show_context_help", True)
@@ -690,6 +691,7 @@ class WiringMixin(Declared):
             io = imgui.get_io()
             io.config_error_recovery_enable_debug_log = False
             io.config_error_recovery_enable_tooltip = False
+        use_system_decimal_separator()
         self._apply_memory_use()
         # Programs and devices are left out of the garbage collections (see gc_pause), which
         # would otherwise stop the user interface for seconds now and then.

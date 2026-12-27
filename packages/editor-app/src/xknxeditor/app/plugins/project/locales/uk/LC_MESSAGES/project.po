@@ -538,6 +538,9 @@ msgstr "Відкритий проєкт"
 msgid "Reading the projects…"
 msgstr "Читання проєктів…"
 
+msgid "Reading the project…"
+msgstr "Читання проєкту…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Порівняння пристроїв: {done} з {total}"
 
@@ -2413,15 +2416,6 @@ msgstr "Створити діапазон груп {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Перейменувати діапазон груп на {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: немає індивідуальної адреси"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: неправильна адреса '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: повторювана адреса {address}"
 
 msgid "added"
 msgstr "додано"
@@ -5141,8 +5135,8 @@ msgstr "ЕПРА {sa} ({device_type}) не відповідає налаштов
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Окремий пристрій {device_no} не налаштовано на лінії {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "ЕПРА {sa} вже призначено окремому пристрою {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Окремий пристрій завжди має коротку адресу. Щоб змінити її, призначте інший ЕПРА. Якщо він призначений іншому окремому пристрою, вони обмінюються короткими адресами."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Назва ЕПРА перевищує максимальну довжину {max_bytes} байтів."

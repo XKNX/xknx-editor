@@ -537,6 +537,9 @@ msgstr "Öppet projekt"
 msgid "Reading the projects…"
 msgstr "Läser projekten…"
 
+msgid "Reading the project…"
+msgstr "Läser projektet…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Jämför enheter: {done} av {total}"
 
@@ -2407,15 +2410,6 @@ msgstr "Skapa gruppintervall {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Byt namn på gruppintervall till {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: ingen individuell adress"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: felaktig adress '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: dubblerad adress {address}"
 
 msgid "added"
 msgstr "tillagd"
@@ -5076,8 +5070,8 @@ msgstr "Driftdon {sa} ({device_type}) matchar inte den konfigurerade typen {expe
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Enskild enhet {device_no} är inte konfigurerad på linje {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Driftdon {sa} är redan tilldelat enskild enhet {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "En enskild enhet har alltid en kortadress. Tilldela ett annat driftdon för att ändra den. Om en annan enskild enhet har det driftdonet byter de två kortadress med varandra."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Driftdonets namn överskrider maxlängden på {max_bytes} byte."

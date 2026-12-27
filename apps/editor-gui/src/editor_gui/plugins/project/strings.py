@@ -2217,6 +2217,10 @@ class ProjectStrings:
     def TOOLS_TOPOLOGY_OK(self) -> str:
         return _("No topology issues found.")
 
+    @property
+    def TOOLS_TOPOLOGY_LOADING(self) -> str:
+        return _("Reading the project…")
+
     def TOOLS_TOPOLOGY_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} issue",
@@ -5717,18 +5721,6 @@ class ProjectStrings:
         return _("Acknowledge Group Address")
 
     @property
-    def TOOLS_TOPOLOGY_NO_ADDRESS(self) -> str:
-        return _("{device}: no individual address")
-
-    @property
-    def TOOLS_TOPOLOGY_MALFORMED(self) -> str:
-        return _("{device}: malformed address '{address}'")
-
-    @property
-    def TOOLS_TOPOLOGY_DUPLICATE(self) -> str:
-        return _("{device}: duplicate address {address}")
-
-    @property
     def SMARTTOUCH_PARAMETERS_HINT(self) -> str:
         return _(
             "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
@@ -6074,10 +6066,6 @@ class ProjectStrings:
     @property
     def PLUGIN_PRODUCT_DOWNLOAD(self) -> str:
         return _("Download Product Data")
-
-    @property
-    def PLUGIN_PRODUCT_IMPORTING(self) -> str:
-        return _("Importing product data…")
 
     @property
     def PLUGIN_PRODUCT_IMPORTING_PROGRESS(self) -> str:

@@ -151,7 +151,8 @@ def _configured_device() -> tuple[Any, dict[str, str]]:
         "MD-1_P-9_R-11": ("_K_A_Bezeichnung", None, "MD-1"),
         "MD-1_P-277_R-429": ("_K_A_Gruppentyp", "90002", "MD-1"),
         "MD-1_P-274_R-426": ("_K_A_Ger\u00e4tetyp_mit DT8", None, "MD-1"),
-        "MD-1_P-13_R-15": ("_K_A_Kurzadresse", None, "MD-1"),
+        "R_SA_1": ("_Allg_S1_E1_Kurzadresse", "90101", None),
+        "R_SA_2": ("_Allg_S1_E2_Kurzadresse", "90201", None),
     }
     for ref_id, (name, tag, owner) in extra_params.items():
         idx.parameter_refs[ref_id] = SimpleNamespace(ref_id=f"P_{ref_id}", tag=tag)
@@ -177,10 +178,10 @@ def _configured_device() -> tuple[Any, dict[str, str]]:
             "MD-1_M-4_MI-2_P-277_R-429": "3",  # RGBW
             "MD-1_M-4_MI-10_P-9_R-11": "Mirror Spot",
             "MD-1_M-4_MI-10_P-274_R-426": "6",  # DT8 Tc
-            "MD-1_M-4_MI-10_P-13_R-15": "0",  # Unassigned
+            "R_SA_1": "10",  # SA 9
             "MD-1_M-4_MI-11_P-9_R-11": "Step Light",
             "MD-1_M-4_MI-11_P-274_R-426": "254",  # Universal
-            "MD-1_M-4_MI-11_P-13_R-15": "5",  # SA 4
+            "R_SA_2": "5",  # SA 4
         }
     )
     device.app = SimpleNamespace(

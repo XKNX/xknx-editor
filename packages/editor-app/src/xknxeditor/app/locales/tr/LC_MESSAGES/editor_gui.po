@@ -1893,9 +1893,6 @@ msgid_plural "{count} of them new"
 msgstr[0] "{count} tanesi yeni"
 msgstr[1] "{count} tanesi yeni"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Dosya İletişim Kutusu Kullanılamıyor"
 

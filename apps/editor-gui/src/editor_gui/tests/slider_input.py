@@ -9,6 +9,8 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.widgets.typed_numbers import use_system_decimal_separator
+
 
 def taken(value: Any, args: tuple[Any, ...]) -> Any:
     """What a slider called with ``args`` (minimum, maximum, format, flags) makes of the typed
@@ -25,6 +27,7 @@ def type_into_slider(render: Callable[[], object], widget: str, text: str) -> No
     io = imgui.get_io()
     io.display_size = imgui.ImVec2(600, 900)
     io.config_mac_osx_behaviors = False  # Ctrl stays Ctrl, on macOS too
+    use_system_decimal_separator()  # as the app does at its start
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     middle: list[tuple[float, float]] = []
 

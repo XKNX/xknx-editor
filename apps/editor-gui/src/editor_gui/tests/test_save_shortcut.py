@@ -57,6 +57,9 @@ class _App:
 
     def _open_palette(self) -> None: ...
 
+    def _progress_in_front(self) -> bool:
+        return False
+
     def _save_as(self) -> None:
         self.asked.append(True)
 

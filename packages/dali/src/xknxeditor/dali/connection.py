@@ -12,6 +12,8 @@ import asyncio
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol
 
+from xknx.exceptions import ManagementConnectionRefused, ManagementConnectionTimeout
+
 from xknxeditor.dali.properties import (
     DEFAULT_OBJECT_INDEX_BASE,
     FIRMWARE_OBJECT_INDEX,
@@ -24,12 +26,17 @@ from xknxeditor.dali.properties import (
     property_id_for,
 )
 from xknxeditor.dali.structs import Command, ExtCommand
+from xknxeditor.download.errors import ManagementAckTimeout
 
 if TYPE_CHECKING:
     from xknxeditor.dali.profiles import DaliProfile
 
 # A_PropertyValue_Read/Write encode the element count in 4 bits -> at most 15 elements per telegram.
 _MAX_PROPERTY_ELEMENTS = 15
+
+
+# How often a read whose request the gateway acknowledged, but did not answer, is sent again.
+_READ_REPETITIONS = 2
 
 
 class DaliCommissioningError(Exception):
@@ -145,6 +152,31 @@ class MdtDaliConnection:
                 "this gateway is only read so far; nothing was written"
             )
 
+    async def _read(
+        self, object_index: int, property_id: int, *, count: int, start_index: int
+    ) -> bytes:
+        """Read elements of a property, and again when the gateway does not answer: a table
+        takes hundreds of reads, and one lost answer would end them all. Writes and commands
+        are never repeated here."""
+        unanswered: ManagementConnectionTimeout | None = None
+        for _ in range(_READ_REPETITIONS + 1):
+            try:
+                return await self._prog.read_property(
+                    object_index, property_id, count=count, start_index=start_index
+                )
+            except ManagementAckTimeout:
+                # The transport layer repeated the request already and closed the connection.
+                raise
+            except ManagementConnectionTimeout as exc:
+                unanswered = exc
+            except ManagementConnectionRefused:
+                # The gateway ended the connection: say that it was the answer that was missing.
+                if unanswered is None:
+                    raise
+                break
+        assert unanswered is not None
+        raise unanswered
+
     async def read_firmware(self) -> tuple[int, int, int] | None:
         """Read the firmware version (object 0, property 25); None if unavailable.
 
@@ -152,7 +184,7 @@ class MdtDaliConnection:
         ``PID_VERSION`` (DPT 217.001: a 5-bit magic number, a 5-bit version and a 6-bit
         revision), returned as those three numbers.
         """
-        data = await self._prog.read_property(
+        data = await self._read(
             FIRMWARE_OBJECT_INDEX, PropertyType.HAWK_FIRMWARE, count=1, start_index=1
         )
         if len(data) >= 3:
@@ -192,7 +224,7 @@ class MdtDaliConnection:
         remaining = count
         while remaining > 0:
             request = min(remaining, chunk_size)
-            chunk = await self._prog.read_property(
+            chunk = await self._read(
                 self.object_index, wire_id, count=request, start_index=start
             )
             if len(chunk) % size:
@@ -262,7 +294,7 @@ class MdtDaliConnection:
         Returns ``None`` when the property is absent/unsupported (an empty response) — which
         must be distinguished from a real size of 0, so callers don't then try to write it.
         """
-        data = await self._prog.read_property(
+        data = await self._read(
             self.object_index,
             property_id_for(prop, self.profile),
             count=1,
@@ -316,7 +348,7 @@ class MdtDaliConnection:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + timeout
         while True:
-            data = await self._prog.read_property(
+            data = await self._read(
                 self.object_index, PropertyType.COMMAND, count=1, start_index=1
             )
             result = Command.decode(data) if len(data) >= 3 else Command(0xFE)
