@@ -93,6 +93,7 @@ def room(ctx: Context) -> None:
     else:
         ctx.default(_ROOM, "Datum", "TT.MM.JJ")
     rec[0x2C] = flash.bits_at(0x10C28, 0, 1)
+    rec[0x6B] = flash.bits_at(0x10C28, 2, 1)
     for tone, base in enumerate(_TONES):
         field = 0x30 + 0x10 * tone
         pitch = {1000: 0, 2000: 1, 3000: 2}.get(flash.word_at(base))

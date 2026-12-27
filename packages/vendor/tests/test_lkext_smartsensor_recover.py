@@ -178,6 +178,17 @@ def test_minimal_image() -> None:
     assert result.sections == ()
 
 
+@pytest.mark.parametrize(
+    ("raw", "hours_24", "am_pm"),
+    [(0b010, 0, False), (0b110, 0, True), (0b011, 1, False)],
+)
+def test_time_format(raw: int, hours_24: int, am_pm: bool) -> None:
+    image = Image()
+    image.put_flash(0x10C28, bytes((raw,)))
+    (room,) = of_type(reconstruct(image.image()), T.ROOM_CONTROL_UNIT)
+    assert (room.params[4], room.bools[3]) == (hours_24, am_pm)
+
+
 def test_catalog_text_is_the_catalog_text_of_a_german_text() -> None:
     assert catalog_text("Datum") == Text("Date", "Datum")
     # Of the patterns that match, the one with the most fixed text.
