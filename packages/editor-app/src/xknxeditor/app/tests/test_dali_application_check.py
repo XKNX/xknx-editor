@@ -187,10 +187,19 @@ def run_gira(monkeypatch: pytest.MonkeyPatch) -> Any:
     return run
 
 
+@pytest.mark.parametrize(
+    ("app_id", "application"),
+    [
+        (_GIRA, "0008C03022"),
+        ("M-0004_A-C030-22-EE1A-O000A", "0004C03022"),  # Jung
+        ("M-0009_A-E80A-22-7594-O000A", "0009E80A22"),  # Hager
+        ("M-008E_A-C030-22-0932-O000A", "008EC03022"),  # Steinel
+    ],
+)
 async def test_a_gira_gateway_with_the_projected_application_is_written(
-    run_gira: Any,
+    run_gira: Any, app_id: str, application: str
 ) -> None:
-    gateway = await run_gira(_GIRA, "0008C03022")
+    gateway = await run_gira(app_id, application)
     assert gateway.identified and len(gateway.written) == 1
 
 
@@ -209,6 +218,14 @@ async def test_another_application_in_a_gira_gateway_is_refused(
     with pytest.raises(DaliCommissioningError) as refused:
         await run_gira(_GIRA, application)
     assert str(refused.value) == S.OTHER_APPLICATION_LOADED
+    assert not run_gira.gateway.written
+
+
+async def test_a_sibling_in_place_of_the_projected_gateway_is_refused(
+    run_gira: Any,
+) -> None:
+    with pytest.raises(DaliCommissioningError):
+        await run_gira("M-0009_A-E80A-22-7594-O000A", "0008C03022")
     assert not run_gira.gateway.written
 
 

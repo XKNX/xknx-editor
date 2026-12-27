@@ -148,7 +148,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Export complete offline DALI parameters as .dgwd XML with a SHA256 revision.
         Select node_id OR device_address. Returns xml and revision for project_insta_dgwd_import.
         Includes hidden fields, defaults and module instances; no bus access.
-        Supported applications: Gira C030 v21, Hager E80A v22, Steinel C031 v22.
+        Supported applications: Gira C030/C031 v21 and v22, Jung C030/C031 v22, Hager
+        E80A/E809 v22, Steinel C030/C031 v22.
         The exchange does not contain KNX group-address links.
         """
         import hashlib

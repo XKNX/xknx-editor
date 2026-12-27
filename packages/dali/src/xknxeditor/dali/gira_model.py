@@ -7,7 +7,24 @@ from dataclasses import dataclass, field
 from enum import IntEnum, IntFlag
 from typing import Literal, Protocol
 
-_APP = re.compile(r"M-0008_A-C03([01])-(21|22)-[0-9A-F]{4}(?:-.*)?$")
+_APP = re.compile(r"(M-[0-9A-F]{4}_A-[0-9A-F]{4})-([0-9A-F]{2})-[0-9A-F]{4}(?:-.*)?$")
+
+# The supported applications: how many DALI lines, and in which versions. The manufacturer belongs
+# to it, Eelectron and Johnson Controls have other gateways with the same numbers. Insta makes all
+# of these gateways: the product data of the siblings has the parameters, group objects and load
+# procedure of Gira's C030-22 or C031-22, only a choice of hint texts and pictures differ. That they
+# take the same DALI commands is assumed from this. Even of Gira's C030-22, only scan, test and
+# search were tried on a real gateway. Compare the product data before adding another one.
+_LINES: dict[str, tuple[int, frozenset[str]]] = {
+    "M-0008_A-C030": (2, frozenset(("21", "22"))),  # Gira 2112 00
+    "M-0008_A-C031": (1, frozenset(("21", "22"))),  # Gira 2111 00
+    "M-0004_A-C030": (2, frozenset(("22",))),  # Jung 30128 1S DA2 R
+    "M-0004_A-C031": (1, frozenset(("22",))),  # Jung 30064 1S DA2 R
+    "M-0009_A-E80A": (2, frozenset(("22",))),  # Hager TYFS672D
+    "M-0009_A-E809": (1, frozenset(("22",))),  # Hager TYFS671D
+    "M-008E_A-C030": (2, frozenset(("22",))),  # Steinel DALI128 KNX-S
+    "M-008E_A-C031": (1, frozenset(("22",))),  # Steinel DALI64 KNX-S
+}
 
 # Interface-object index per DALI line (object type 0xC352): object 11 = line 0 (S1), 12 = S2.
 LINE_OBJECT_INDEX_BASE = 11
@@ -184,7 +201,8 @@ def line_count(app_id: str | None) -> int:
     match = _APP.fullmatch(app_id.upper()) if app_id else None
     if match is None:
         return 0
-    return 2 if match.group(1) == "0" else 1
+    lines, versions = _LINES.get(match[1], (0, frozenset[str]()))
+    return lines if match[2] in versions else 0
 
 
 def is_gira_dali(app_id: str | None) -> bool:
@@ -195,7 +213,7 @@ def is_gira_dali(app_id: str | None) -> bool:
 def supports_dali2_sensors(app_id: str | None) -> bool:
     """Whether ``app_id`` corresponds to a v2.2 application with DALI-2 control device tables."""
     match = _APP.fullmatch(app_id.upper()) if app_id else None
-    return bool(match and match.group(2) == "22")
+    return bool(match and match[2] == "22" and line_count(app_id))
 
 
 def object_index_for_line(line: int, *, total_lines: int = 2) -> int:
