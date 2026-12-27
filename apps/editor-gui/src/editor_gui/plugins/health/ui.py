@@ -80,7 +80,7 @@ def severity_icon(severity: Severity) -> None:
     imgui.set_cursor_pos_x(x + slot + px(_ICON_GAP))
 
 
-def _row_keys(findings: list[Finding]) -> list[str]:
+def row_keys(findings: list[Finding]) -> list[str]:
     """The id of each finding's row and context menu: from the element it is about, not from its
     place in the list. A click or an open menu then never passes to the finding that moves up when
     one above it goes. Several findings of a check about the same element are numbered."""
@@ -166,7 +166,7 @@ class HealthPanel:
         if kept is None or kept[0] is not findings or kept[1] != key:
             groups = group_findings(self.visible(findings))
             kept = self._groups = (findings, key, groups)
-            self._keys = {g.check: _row_keys(g.findings) for g in groups}
+            self._keys = {g.check: row_keys(g.findings) for g in groups}
         return kept[2]
 
     def render(self) -> None:

@@ -595,6 +595,7 @@ class WiringMixin(Declared):
                 (c.to_parameter(), connection_label(c))
                 for c in rt.connection_session.configured_connections
             ],
+            health=self._health_plugin.service,
         )
         self._project_plugin.show_context_help = bool(
             load_settings("app").get("show_context_help", True)

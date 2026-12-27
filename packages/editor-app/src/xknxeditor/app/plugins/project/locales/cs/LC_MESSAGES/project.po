@@ -538,6 +538,9 @@ msgstr "Otevřený projekt"
 msgid "Reading the projects…"
 msgstr "Načítání projektů…"
 
+msgid "Reading the project…"
+msgstr "Načítání projektu…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Porovnávání zařízení: {done} z {total}"
 
@@ -2413,15 +2416,6 @@ msgstr "Vytvořit skupinový rozsah {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Přejmenovat skupinový rozsah na {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: bez individuální adresy"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: chybná adresa '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: duplicitní adresa {address}"
 
 msgid "added"
 msgstr "přidáno"

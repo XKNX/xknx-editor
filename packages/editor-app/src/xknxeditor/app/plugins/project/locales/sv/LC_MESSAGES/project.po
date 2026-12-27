@@ -537,6 +537,9 @@ msgstr "Öppet projekt"
 msgid "Reading the projects…"
 msgstr "Läser projekten…"
 
+msgid "Reading the project…"
+msgstr "Läser projektet…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Jämför enheter: {done} av {total}"
 
@@ -2407,15 +2410,6 @@ msgstr "Skapa gruppintervall {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Byt namn på gruppintervall till {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: ingen individuell adress"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: felaktig adress '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: dubblerad adress {address}"
 
 msgid "added"
 msgstr "tillagd"

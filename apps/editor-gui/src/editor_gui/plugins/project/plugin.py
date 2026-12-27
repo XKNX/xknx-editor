@@ -81,6 +81,7 @@ from xknxeditor.app.device_info import (
 )
 from xknxeditor.app.dpt_formats import cached_master_formats, cached_master_names
 from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.health.service import HealthService
 from xknxeditor.app.plugins.project.bulk_edits import LinkResult, NotLinked
 from xknxeditor.app.plugins.project.extended_copy import (
     ExtendedCopyOptions,
@@ -179,10 +180,12 @@ class ProjectPlugin(ParamEdits):
         | None = None,
         get_interfaces: Callable[[], list[tuple[str, str, int, str]]] = list,
         get_configured_interfaces: Callable[[], list[tuple[str, str]]] = list,
+        health: HealthService | None = None,
     ) -> None:
         """``get_interfaces`` lists the KNXnet/IP interfaces found on the network, each as
         (name, IP address, port, individual address); ``get_configured_interfaces`` the
-        configured connections, each as (connection string, text)."""
+        configured connections, each as (connection string, text). ``health`` is the service of
+        the Health panel, whose findings Topology Check shows."""
         super().__init__(api)
         self._get_selected_node_ids = get_selected_node_ids
         api.project.set_logger(Logger(api.log, "project"))
@@ -682,13 +685,14 @@ class ProjectPlugin(ParamEdits):
             is_loading=lambda: api.project.loading,
         )
 
+        findings = health if health is not None else HealthService(api.project)
         self._tools_panel = ToolsPanel(
             get_devices=lambda: api.project.devices,
             get_device_info=api.project.get_device_info,
             is_open=lambda: api.project.is_open,
             on_extended_copy=self._on_extended_copy,
             on_shift_addresses=self.tools_shift_addresses,
-            on_navigate=self._select_device_by_id,
+            on_navigate=api.open_device,
             on_replace_device=self.tools_replace_device,
             get_space_path=self._device_space_path,
             get_device_gas=self._device_gas,
@@ -705,6 +709,9 @@ class ProjectPlugin(ParamEdits):
             get_copy_level=api.project.extended_copy_level,
             get_loaded_key_ids=api.project.loaded_key_ids,
             get_unloaded_devices=lambda: api.project.unloaded_devices,
+            get_address_findings=functools.partial(
+                findings.individual_address_findings, late=True
+            ),
             load_copy_options=self.extended_copy_options,
             save_copy_options=self.remember_extended_copy_options,
         )

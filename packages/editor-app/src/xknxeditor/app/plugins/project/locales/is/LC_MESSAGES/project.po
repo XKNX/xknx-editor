@@ -43,6 +43,9 @@ msgstr "Opið verkefni"
 msgid "Reading the projects…"
 msgstr "Les verkefnin…"
 
+msgid "Reading the project…"
+msgstr "Les verkefnið…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Ber saman tæki: {done} af {total}"
 
@@ -2445,15 +2448,6 @@ msgstr "Búa til hópasvið {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Endurnefna hópasvið í {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: ekkert einstaklingsvistfang"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: ógilt vistfang '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: tvítekið vistfang {address}"
 
 msgid "Installation Hints"
 msgstr "Uppsetningarleiðbeiningar"

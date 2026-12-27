@@ -537,6 +537,9 @@ msgstr "Ανοιχτό έργο"
 msgid "Reading the projects…"
 msgstr "Ανάγνωση των έργων…"
 
+msgid "Reading the project…"
+msgstr "Ανάγνωση του έργου…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Σύγκριση συσκευών: {done} από {total}"
 
@@ -2407,15 +2410,6 @@ msgstr "Δημιουργία εύρους ομάδων {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Μετονομασία εύρους ομάδων σε {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: χωρίς ατομική διεύθυνση"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: μη έγκυρη διεύθυνση '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: διπλή διεύθυνση {address}"
 
 msgid "added"
 msgstr "προστέθηκε"

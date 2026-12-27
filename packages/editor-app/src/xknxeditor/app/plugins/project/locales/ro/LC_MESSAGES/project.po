@@ -43,6 +43,9 @@ msgstr "Proiect deschis"
 msgid "Reading the projects…"
 msgstr "Se citesc proiectele…"
 
+msgid "Reading the project…"
+msgstr "Se citește proiectul…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Se compară dispozitivele: {done} din {total}"
 
@@ -2452,15 +2455,6 @@ msgstr "Creare domeniu de grupuri {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Redenumire domeniu de grupuri în {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: nicio adresă fizică"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: adresă incorectă '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: adresă duplicată {address}"
 
 msgid "Installation Hints"
 msgstr "Indicații de instalare"
