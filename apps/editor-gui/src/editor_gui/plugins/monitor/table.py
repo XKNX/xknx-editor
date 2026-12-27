@@ -7,7 +7,8 @@ import tempfile
 import threading
 import time
 from bisect import bisect_left, bisect_right
-from collections.abc import Callable
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import datetime
 from operator import attrgetter
@@ -99,6 +100,7 @@ _FLAGGED_COLOR = imgui.ImVec4(0.95, 0.6, 0.15, 1.0)
 # What separates columns and rows in copied text, so a space inside a cell.
 _SEPARATORS = str.maketrans("\t\n\r", "   ")
 _by_number = attrgetter("number")
+_LEFT, _RIGHT = imgui.MouseButton_.left, imgui.MouseButton_.right
 _FILE_NAMES = {
     MonitorKind.GROUP: "GroupMonitor",
     MonitorKind.BUS: "BusMonitor",
@@ -173,6 +175,25 @@ class _Place:
     at_end: bool = False
 
 
+@dataclass(frozen=True)
+class _Press:
+    """A mouse button pressed on a telegram."""
+
+    record: MonitorRecord
+    # It was marked before, so imgui waits with the click until the button is let go.
+    marked: bool
+
+
+@contextmanager
+def _out_of_reach(blocked: bool) -> Generator[None]:
+    """What is drawn here takes no click of this frame while ``blocked``, and looks the same."""
+    imgui.push_item_flag(imgui.ItemFlags_.disabled, blocked)
+    try:
+        yield
+    finally:
+        imgui.pop_item_flag()
+
+
 class TelegramView:
     def __init__(
         self,
@@ -231,6 +252,13 @@ class TelegramView:
         # again then: the row a range (Shift) starts from is none of the new rows.
         self._log_count = 0
         self._forget_range_start = False
+        # The telegram each mouse button was pressed on. The rest of the click belongs to it (the
+        # button let go, a second click), also when the table or its rows have moved since.
+        self._pressed: dict[int, _Press] = {}
+        # The buttons that go on with such a click in this frame.
+        self._going_on: set[int] = set()
+        self._last_frame = -1
+        self._table_hovered = False
         # The telegram the context menu is of.
         self._menu_record: MonitorRecord | None = None
         self._open_menu = False
@@ -316,6 +344,7 @@ class TelegramView:
             if not same_log:
                 self._log_count += 1
                 self._forget_range_start = True
+                self._pressed.clear()
             self._pos = 0
             if other_filter or not same_log:
                 if same_log:
@@ -439,18 +468,100 @@ class TelegramView:
     ) -> None:
         self._last_index = index
         self.update_view(index)
+        self._follow_clicks()
         self._render_toolbar()
         self._render_status()
-        if command_bar is not None:
-            command_bar()
-        self._render_filter_row()
-        self._render_address_filters(index)
-        self._render_table(index)
+        # A higher bar can put any of this under the mouse between the two clicks of a double click.
+        with _out_of_reach(bool(self._going_on)):
+            if command_bar is not None:
+                command_bar()
+            self._render_filter_row()
+            self._render_address_filters(index)
+            self._render_table(index)
+        self._finish_clicks()
         self._render_menu(index)
         self._handle_copy_shortcut()
         self._render_question()
         self._render_scope()
         self._poll_dialogs()
+
+    def _follow_clicks(self) -> None:
+        """Tell the clicks that go on in this frame from the new ones."""
+        frame = imgui.get_frame_count()
+        if frame != self._last_frame + 1:
+            self._pressed.clear()  # not shown meanwhile, so clicks may have been missed
+        self._last_frame = frame
+        self._going_on = set()
+        for button in (_LEFT, _RIGHT):
+            if imgui.get_mouse_clicked_count(button) == 1:
+                self._pressed.pop(button, None)
+            elif button in self._pressed and (
+                imgui.is_mouse_clicked(button)
+                or (button == _RIGHT and imgui.is_mouse_released(button))
+            ):
+                self._going_on.add(button)
+
+    def _note_press(self, record: MonitorRecord, marked: bool) -> None:
+        """Remember the button pressed on the row just drawn."""
+        for button in (_LEFT, _RIGHT):
+            if (
+                imgui.is_mouse_clicked(button)
+                # As imgui's own context menus: also with a menu open.
+                and imgui.is_item_hovered(
+                    imgui.HoveredFlags_.allow_when_blocked_by_popup
+                )
+            ):
+                self._pressed[button] = _Press(record, marked)
+                if button == _RIGHT:
+                    # Also one of several marked rows, which imgui leaves as they are.
+                    self._focus(record)
+
+    def _focus(self, record: MonitorRecord) -> None:
+        self.focused = self._clicked = record
+        self._anchor = self._target = None
+
+    def _finish_clicks(self) -> None:
+        """What the button let go or a second click does, for the telegram pressed first."""
+        press = self._pressed.get(_LEFT)
+        if press is not None:
+            io = imgui.get_io()
+            number = press.record.number
+            if _LEFT in self._going_on:
+                if not (io.key_ctrl or io.key_shift):
+                    self.selected = {number}
+                    self._focus(press.record)
+                if imgui.is_mouse_double_clicked(_LEFT):
+                    self._select_device(press.record)
+            elif (
+                # imgui takes this click only while the row is still under the mouse.
+                press.marked
+                and not io.key_shift
+                and imgui.is_mouse_released(_LEFT)
+                and not internal.is_mouse_drag_past_threshold(_LEFT)
+            ):
+                self.selected = self.selected - {number} if io.key_ctrl else {number}
+                self._focus(press.record)
+        press = self._pressed.get(_RIGHT)
+        if (
+            press is not None
+            and imgui.is_mouse_released(_RIGHT)
+            and self._offered_filters(press.record)
+            and (
+                self._table_hovered or not internal.is_mouse_drag_past_threshold(_RIGHT)
+            )
+        ):
+            self._menu_record = press.record
+            self._open_menu = True
+
+    def _select_device(self, record: MonitorRecord) -> None:
+        frame = record.frame if record.is_telegram else None
+        if (
+            self._on_select_device is not None
+            and frame is not None
+            and frame.is_data
+            and frame.source is not None
+        ):
+            self._on_select_device(frame.source)
 
     def _render_filter_row(self) -> None:
         """The filter box, with the Compact/Extend toggle to the right of it."""
@@ -879,10 +990,14 @@ class TelegramView:
         scroll = imgui.get_scroll_y()
         scroll_max = imgui.get_scroll_max_y()
         # imgui goes only as far as the rows of the last frame went.
-        if abs(scroll - min(self._scroll, scroll_max)) > 2.0:
+        scrolled = abs(scroll - min(self._scroll, scroll_max)) > 2.0
+        # A table that was at its end is so still when it got lower, as with a higher bar above it.
+        place = self._place
+        was_at_end = place is not None and place.at_end and self._target is None
+        at_bottom = scroll >= scroll_max - 2.0 or (was_at_end and not scrolled)
+        if scrolled:
             self._anchor = self._target = None  # the user scrolled
         self._scroll = scroll
-        at_bottom = scroll >= scroll_max - 2.0
         key = (index.revision, get_locale())
         rows = self._view
         ms_flags = (
@@ -915,7 +1030,7 @@ class TelegramView:
         target = self._target
         if target is None:
             self._note_place(at_bottom)
-            if at_bottom and len(rows) > self._last_rows:
+            if at_bottom and (len(rows) > self._last_rows or scroll < scroll_max - 2.0):
                 self._scroll_to_end()
         elif target.at_end:
             self._target = None
@@ -931,6 +1046,9 @@ class TelegramView:
                 self._target = None
                 self._note_place(at_bottom)
         self._last_rows = len(rows)
+        self._table_hovered = imgui.is_window_hovered(
+            imgui.HoveredFlags_.allow_when_blocked_by_popup
+        )
         imgui.end_table()
 
     def _scroll_to_end(self) -> None:
@@ -955,30 +1073,18 @@ class TelegramView:
         # Not its index, which changes when old telegrams drop out or the filter changes.
         imgui.set_next_item_selection_user_data(record.number)
         selected = record.number in self.selected
-        if row_selectable(
-            f"##row{self._log_count}_{record.number}",
-            selected,
-            imgui.SelectableFlags_.span_all_columns
-            | imgui.SelectableFlags_.allow_overlap,
-        )[0]:
-            self.focused = self._clicked = record
-            self._anchor = self._target = None
-        # As imgui's own context menus: when the button is let go, also with a menu open.
-        if (
-            imgui.is_mouse_released(imgui.MouseButton_.right)
-            and imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_blocked_by_popup)
-            and self._offered_filters(record)
-        ):
-            self._menu_record = record
-            self._open_menu = True
-        if (
-            self._on_select_device is not None
-            and imgui.is_item_hovered()
-            and imgui.is_mouse_double_clicked(imgui.MouseButton_.left)
-        ):
-            frame = record.frame if record.is_telegram else None
-            if frame is not None and frame.is_data and frame.source is not None:
-                self._on_select_device(frame.source)
+        # A click that goes on reaches no other row than the one it began on.
+        others = any(self._pressed[b].record is not record for b in self._going_on)
+        with _out_of_reach(others):
+            clicked = row_selectable(
+                f"##row{self._log_count}_{record.number}",
+                selected,
+                imgui.SelectableFlags_.span_all_columns
+                | imgui.SelectableFlags_.allow_overlap,
+            )[0]
+        if clicked:
+            self._focus(record)
+        self._note_press(record, selected)
         color: imgui.ImVec4 | None = None
         if not record.is_telegram:
             color = _EVENT_COLOR
