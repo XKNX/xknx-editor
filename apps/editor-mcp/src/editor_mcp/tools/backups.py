@@ -321,7 +321,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(str(e)) from e
         return {"deleted": str(backup.path)}
 
-    @tool("write")
+    @tool("destructive")
     def backup_export(path: str, dest: str) -> dict[str, Any]:
         """Write the project of the backup at ``path`` as a project file ``dest`` (.xknx) on the
         editor host, e.g. to open it beside the project; the extension is added when it is missing.

@@ -1,9 +1,11 @@
 """Static cabinet extraction, input bounds and transactional product caches."""
 
+import contextlib
 import io
 import json
 import logging
 import struct
+import tracemalloc
 import zipfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,7 +13,7 @@ from typing import ClassVar
 
 import pytest
 
-from packages.vendor.tests.rcp_importer_support import cabinet_of
+from packages.vendor.tests.rcp_importer_support import cabinet_of, understated
 from xknxeditor.vendor.rcp import RcpError
 from xknxeditor.vendor.rcp.cache import ProductCache
 from xknxeditor.vendor.rcp.importer import (
@@ -235,6 +237,17 @@ def test_cache_accepts_a_database_an_earlier_version_refused(
     assert not entry.supported
     with pytest.raises(RcpError, match="Unsupported RCP product contracts"):
         store.database(profile_for_code(15))
+
+
+def test_no_more_of_an_entry_is_unpacked_than_the_size_it_gives() -> None:
+    data = understated(NAME, bytes(50_000_000), 100)
+    tracemalloc.start()
+    try:
+        with contextlib.suppress(RcpError):
+            assert [len(file) for _, file in extract_files(data, "x.zip")] == [100]
+        assert tracemalloc.get_traced_memory()[1] < 5_000_000
+    finally:
+        tracemalloc.stop()
 
 
 def test_optional_installer_matches_product_dlls() -> None:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any, ClassVar, cast
 
@@ -73,9 +74,13 @@ class _Interface:
 class _Log:
     def __init__(self) -> None:
         self.infos: list[tuple[str, dict[str, Any]]] = []
+        self.warnings: list[str] = []
 
     def info(self, message: str, **fields: Any) -> None:
         self.infos.append((message, fields))
+
+    def warning(self, message: str, **_fields: Any) -> None:
+        self.warnings.append(message)
 
     def debug(self, *a: Any, **k: Any) -> None:
         pass
@@ -174,6 +179,22 @@ def test_the_next_user_is_tried_when_the_interface_refuses(
         and fields["project_user"] == 2
         for message, fields in plugin._log.infos
     )
+
+
+@pytest.mark.parametrize("code", ["auth", None])
+def test_a_missing_authentication_code_is_told_once(
+    monkeypatch: pytest.MonkeyPatch, code: str | None
+) -> None:
+    plugin = _plugin(monkeypatch)
+    plugin._api.connection.project_tunnels = lambda host: [
+        replace(tunnel, authentication=code) for tunnel in _TUNNELS
+    ]
+    _Interface.accepted = {2}
+    for _ in range(2):
+        _connect(plugin)
+        assert plugin._state is ConnectionState.CONNECTED
+    told = [w for w in plugin._log.warnings if "authentication code" in w]
+    assert len(told) == (0 if code else 1)
 
 
 def test_every_user_refused_reports_the_first_error(

@@ -15,6 +15,8 @@ pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture m
 
 # The Gira push-button's "combine K1/K2" selector: 1 replaces the two single-key channels.
 _COMBINE = "M-0008_A-7072-21-5CC3-O000A_P-106_R-153"
+# The function of its first channel; the second has the same. "2" takes a com-object away.
+_FUNCTION = "M-0008_A-7072-21-5CC3-O000A_MD-1_M-100_MI-1_UP-3_R-6"
 
 
 async def _device(client: Client, tmp_path: Path) -> int:
@@ -111,6 +113,67 @@ async def test_a_selector_change_names_what_it_shows_and_hides(tmp_path: Path) -
         assert {co["ref_id"] for co in op["shown_com_objects"]} == {
             co["ref_id"] for co in result["shown_com_objects"]
         }
+
+
+async def test_all_channels_names_the_lost_links_of_every_channel(
+    tmp_path: Path,
+) -> None:
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _device(client, tmp_path)
+        _, objects_before = await _visible(client, node_id)
+        for number, ref_id in enumerate(sorted(objects_before), start=1):
+            await _data(
+                client,
+                "project_link_com_object",
+                node_id=node_id,
+                com_object_ref_id=ref_id,
+                group_address=(
+                    await _data(
+                        client,
+                        "project_create_group_address",
+                        address=f"0/0/{number}",
+                    )
+                )["address"],
+            )
+        before = await _links(client, node_id)
+
+        result = await _data(
+            client,
+            "project_set_parameter",
+            node_id=node_id,
+            parameter_ref_id=_FUNCTION,
+            value="2",
+            all_channels=True,
+        )
+        lost = [
+            (link["com_object_ref_id"], link["address"])
+            for link in result["lost_links"]
+        ]
+        assert sorted(lost) == sorted(before - await _links(client, node_id))
+        # One of each channel.
+        assert [("_M-100_" in ref, "_M-200_" in ref) for ref, _ in lost] == [
+            (True, False),
+            (False, True),
+        ]
+
+        # Nothing more is lost by the same edit.
+        again = await _data(
+            client,
+            "project_set_parameter",
+            node_id=node_id,
+            parameter_ref_id=_FUNCTION,
+            value="2",
+            all_channels=True,
+        )
+        assert "lost_links" not in again
+
+
+async def _links(client: Client, node_id: int) -> set[tuple[str, str]]:
+    objects = (await _data(client, "project_list_com_objects", node_id=node_id))[
+        "items"
+    ]
+    return {(co["ref_id"], link["address"]) for co in objects for link in co["links"]}
 
 
 async def _tree_token(client: Client, node_id: int) -> str:

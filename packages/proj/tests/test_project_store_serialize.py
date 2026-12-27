@@ -376,10 +376,23 @@ def test_traversal_product_member_dropped(tmp_path: Path) -> None:
             project,
             inst,
             INSTALLER_GUID,
-            product_members={"M-0083/../../escape.xml": b"x", "M-0083/ok.xml": b"y"},
+            product_members={
+                "M-0083/../../escape.xml": b"x",
+                "C:/x": b"x",
+                "C:x": b"x",
+                "D:/x": b"x",
+                "M-0083/C:/x": b"x",
+                "M-0083\\..\\x": b"x",
+                "M-0083/ok.xml": b"y",
+                "M-0083.signature": b"z",
+            },
         )
-    assert not (tmp_path / "escape.xml").exists()
-    assert (tmp_path / PID / "M-0083" / "ok.xml").read_bytes() == b"y"
+    assert [p.name for p in tmp_path.iterdir()] == [PID]
+    folder = tmp_path / PID
+    assert (folder / "M-0083" / "ok.xml").read_bytes() == b"y"
+    assert (folder / "M-0083.signature").read_bytes() == b"z"
+    assert not [p for p in folder.rglob("*") if p.name in ("x", "C:", "C:x", "D:")]
+    assert not [p for p in folder.rglob("*") if "\\" in p.name]
 
 
 def test_a_newly_active_object_needs_its_tree() -> None:

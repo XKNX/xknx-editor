@@ -1,4 +1,6 @@
+import io
 import struct
+import zipfile
 import zlib
 
 from xknxeditor.vendor.rcp.importer import _checksum
@@ -38,3 +40,14 @@ def cabinet_of(files: list[tuple[str, bytes]], *, method: int = 1) -> bytes:
     header.extend(blocks)
     struct.pack_into("<I", header, 8, len(header))
     return bytes(header)
+
+
+def understated(name: str, content: bytes, size: int) -> bytes:
+    """A ZIP with the entry ``name``, listed with ``size``."""
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as target:
+        target.writestr(name, content)
+    data = bytearray(archive.getvalue())
+    struct.pack_into("<I", data, 22, size)
+    struct.pack_into("<I", data, data.index(b"PK\x01\x02") + 24, size)
+    return bytes(data)

@@ -69,7 +69,7 @@ def test_the_settings_behind_a_calculated_switch_are_read(
 def test_a_value_read_behind_a_computed_switch_is_an_input_of_the_calculations(
     application: Application, segments: dict[str, bytes]
 ) -> None:
-    calculated = parameters._with_calculated(  # pyright: ignore[reportPrivateUsage]
+    calculated = parameters.with_calculated_values(
         application, {_ENABLE: "1", _CODE: "77"}, None
     )
     assert calculated[_SWITCH] == "1"

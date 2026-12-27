@@ -415,7 +415,6 @@ def test_restart_after_phone_session_uses_only_current_layout(
     for name in (
         "set_locale",
         "set_product_language",
-        "move_product_cache",
         "install_bidi",
         "configure_app_window",
         "remove_leftovers",
