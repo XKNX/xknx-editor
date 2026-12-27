@@ -19,6 +19,7 @@ from editor_gui.widgets.tests.link_window_rows_support import (
     _Window,
 )
 from editor_gui.widgets.tests.link_window_rows_support import _context as _context
+from xknxeditor.app.dpt_formats import TypeNames
 
 # As high as every row of _tree(_FEW) together.
 _ALL = 8000
@@ -441,3 +442,19 @@ def test_the_texts_are_made_once_per_project_state(
         window.search(text)
     window.click_fitting()
     assert len(asked) == 3
+
+
+def test_a_translated_type_is_found_by_both_names(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = _with_types(monkeypatch, "1 Bit")
+    path = {10_000, 20_000}
+    window.search("prozent")
+    assert not window.drawn.keys() & _ALL_TYPES
+    window.names = TypeNames({"DPST-5-1": "percentage"}, {"DPST-5-1": "Prozent"})
+    window.frames(2)
+    assert window.drawn.keys() == path | {3}
+    assert window.texts[3][1][0] == "5.001 Prozent"
+    for text in ("percentage", "5.001"):
+        window.search(text)
+        assert window.drawn.keys() == path | {3}, text

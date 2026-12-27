@@ -46,6 +46,8 @@ from xknxeditor.app.dpt_formats import (
     EnumFormat,
     FieldFormat,
     NumberFormat,
+    translated_name,
+    type_name,
 )
 from xknxeditor.app.float_format import general_float, plain_number
 from xknxeditor.app.regional import regional_format
@@ -69,14 +71,27 @@ class GroupValueBus:
 
 def dpt_label(token: str | None, names: Mapping[str, str] | None = None) -> str:
     """Number and name of a DPT, e.g. ``1.001 Switch``; empty without one. ``names`` are the
-    names of the KNX master data by ``DPST-x-y`` / ``DPT-x``, used when present."""
+    names of the KNX master data by ``DPST-x-y`` / ``DPT-x``, used when present; a translated
+    one as the master data writes it."""
     dpt = dpt_from_token(token)
     if not dpt.major:
         return ""
     code = dpt.code if dpt.has_subtype else f"{dpt.major}.xxx"
     key = f"DPST-{dpt.major}-{dpt.minor}" if dpt.has_subtype else f"DPT-{dpt.major}"
-    name = (names or {}).get(key)
-    return f"{code} {title_case(name) if name else dpt.name}".strip()
+    names = names or {}
+    if (name := translated_name(key, names)) is None:
+        name = title_case(english) if (english := names.get(key)) else dpt.name
+    return f"{code} {name}".strip()
+
+
+def type_label(token: str | None, names: Mapping[str, str]) -> str:
+    """:func:`dpt_label` where the English texts are not those of the master data: only a
+    translation in ``names`` is used."""
+    dpt = dpt_from_token(token)
+    if not dpt.major:
+        return ""
+    code = dpt.code if dpt.has_subtype else f"{dpt.major}.xxx"
+    return f"{code} {type_name(dpt, names)}".strip()
 
 
 def _number_text(value: float) -> str:

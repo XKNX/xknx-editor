@@ -190,6 +190,12 @@ msgstr "Obstaja kot »{name}«"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Povezano z »{name}«: ni jasno, ali je isto"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Povezano z »{name}«, ki dobi ime od tukaj"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Prej povezano kot nadstropje ali območje: ni jasno, ali je isto"
+
 msgid "Linked"
 msgstr "Povezano"
 

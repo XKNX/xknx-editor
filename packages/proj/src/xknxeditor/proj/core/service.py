@@ -34,6 +34,7 @@ from xml.etree import ElementTree as ET
 from sqlalchemy import ColumnElement, String, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Connection, Engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import (
     InstrumentedAttribute,
     Session,
@@ -295,7 +296,9 @@ from xknxeditor.proj.core.project_secrets import (
     history_has_secure_data,
     new_salt,
     recrypt,
+    seal_left_in_the_clear,
 )
+from xknxeditor.proj.core.puids import raise_last_used
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import (
     CABINET,
@@ -604,6 +607,8 @@ class SpaceInfo:
     usage: str = ""
     # The space's own Current Line, None for none (see ``ProjectService.current_line``).
     default_line_id: int | None = None
+    # Its lasting number (see ``ProjectService.give_missing_puids``), None for none yet.
+    puid: int | None = None
 
 
 @dataclass(frozen=True)
@@ -1449,6 +1454,12 @@ class ProjectService:
                 cipher = ProjectCipher.derive(password, project.password_salt)
                 if not cipher.verify(project.password_check or ""):
                     raise InvalidProjectPassword("wrong project password")
+                try:
+                    if seal_left_in_the_clear(session, cipher):
+                        session.commit()
+                except OperationalError:
+                    # A write-protected or locked file: it opens as it is.
+                    session.rollback()
         except Exception:
             session.close()
             engine.dispose()
@@ -1502,8 +1513,25 @@ class ProjectService:
             backup, now = Knowledge(target), Knowledge(current)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
+            # What was given a Puid since the backup keeps it for itself. The project covers each
+            # one given here; its rows are not read, as a damaged table would fail this.
+            given = current.scalar(select(Project.last_used_puid))
+            if given:
+                raise_last_used(target.connection(), given)
             target.commit()
         return replace(carried, lost_keys=tuple(lost), protected=protected)
+
+    def carry_keys_only(
+        self, project_id: str, restored: Path, password: str | None = None
+    ) -> Carried:
+        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers alone,
+        for an open project that is damaged: it reads less of it. What was loaded or unloaded since
+        the backup was made is not known in ``restored`` then."""
+        with self._restoring(project_id, restored, password) as (target, current, two):
+            backup, now = Knowledge(target), Knowledge(current, noted=False)
+            lost, protected = carry_keys(target, current, backup, now, *two)
+            target.commit()
+        return Carried({}, frozenset(), tuple(lost), protected)
 
     def keys_lost_by(
         self, project_id: str, restored: Path, password: str | None = None
@@ -1522,8 +1550,16 @@ class ProjectService:
         ):
             return ()
         with self._restoring(project_id, restored, password) as (target, current, two):
-            backup, now = Knowledge(target), Knowledge(current)
+            backup, now = Knowledge(target), Knowledge(current, noted=False)
             return tuple(carry_keys(target, current, backup, now, *two)[0])
+
+    def devices_intact(self, project_id: str) -> bool:
+        """Whether SQLite finds the table of the devices intact in the open project's file. When it
+        is damaged, a query can return fewer devices without an error."""
+        rows = self.connection(project_id).exec_driver_sql(
+            f"PRAGMA integrity_check({Device.__tablename__})"
+        )
+        return [row[0] for row in rows] == ["ok"]
 
     @contextlib.contextmanager
     def _restoring(
@@ -3580,6 +3616,13 @@ class ProjectService:
         state.store.append(event)
         assert event.space_id is not None
         return event.space_id
+
+    def give_missing_puids(self, project_id: str) -> None:
+        """Give every space and function without a ``Puid`` one: a number that stays with it
+        through export and import, and that no other element gets. One added here has it from the
+        start; one of an older project, or added by an earlier version of the editor, has none.
+        No undo step."""
+        self._state(project_id).store.give_missing_puids()
 
     def rename_space(self, project_id: str, space_id: int, name: str) -> None:
         self._state(project_id).store.append(RenameSpace(space_id=space_id, name=name))
@@ -8316,6 +8359,7 @@ class ProjectService:
             Space.usage,
             Space.default_line_id,
             Space.order,
+            Space.puid,
         ).all()
         roots: list[SpaceInfo] = []
         below: dict[int, list[SpaceInfo]] = {}
@@ -8337,6 +8381,7 @@ class ProjectService:
                 functions=functions.get(space.id, []),
                 usage=space.usage,
                 default_line_id=space.default_line_id,
+                puid=space.puid,
             )
             if space.parent_id is not None:
                 below.setdefault(space.parent_id, []).append(info)

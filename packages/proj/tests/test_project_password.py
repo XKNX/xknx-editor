@@ -2,8 +2,12 @@
 the project folder of an export."""
 
 import base64
+import dataclasses
+import importlib
+import inspect
 import io
 import json
+import pkgutil
 import re
 import sqlite3
 import zipfile
@@ -16,6 +20,7 @@ import pytest
 import pyzipper
 from xknxproject.exceptions import InvalidPasswordException
 
+from xknxeditor.namespaces import files
 from xknxeditor.proj import (
     InvalidProjectPassword,
     ProjectPasswordRequired,
@@ -29,6 +34,7 @@ from xknxeditor.proj.core.knxproj_protect import (
     protected_folder_zip,
 )
 from xknxeditor.proj.core.knxproj_signing import verify_directory_signature
+from xknxeditor.proj.core.project_secrets import SECRET_ATTRIBUTES
 from xknxeditor.proj.models import Event, GroupRange
 
 _FILES = {"project.xml": b"<KNX/>", "0.xml": b"<KNX>" + b"x" * 5000 + b"</KNX>"}
@@ -107,6 +113,29 @@ def test_protected_export_round_trip(tmp_path: Path, schema: str) -> None:
     assert svc.project_password(pid) == "geheim"
     assert svc.project(pid).name == "Haus"
     svc.close(pid)
+
+
+def test_a_wrong_password_that_passes_the_check_byte_is_told_as_wrong(
+    tmp_path: Path,
+) -> None:
+    """ETS 5 archives check one byte of the password only: one wrong password in 256 passes and
+    fails later, when the data is unpacked."""
+    out = tmp_path / "out.knxproj"
+    export_knxproj(_project(tmp_path, "geheim"), out, schema="20", password="geheim")
+    with zipfile.ZipFile(out) as archive:
+        inner = archive.read("P-1234.zip")
+
+    def passes(password: str) -> bool:
+        with zipfile.ZipFile(io.BytesIO(inner)) as folder:
+            try:
+                folder.open("project.xml", pwd=password.encode()).close()
+            except RuntimeError:
+                return False
+        return True
+
+    wrong = next(p for p in (f"wrong{i}" for i in range(100_000)) if passes(p))
+    with pytest.raises(InvalidPasswordException):
+        import_knxproj(out, tmp_path / "wrong.xknx", password=wrong)
 
 
 def test_unprotected_export(tmp_path: Path) -> None:
@@ -324,3 +353,127 @@ def test_the_access_key_in_the_history_does_not_need_the_password(
     svc.set_project_password(pid, None)
     assert step.data["old"]["BCUKey"] == "1234"
     svc.close(pid)
+
+
+# Attributes named like a secret that are none, or that a project never keeps.
+_NO_SECRETS = {
+    "LoadedMasterSalt",  # a salt, not a key
+    "MasterSalt",
+    "MaxSecurityGroupKeyTableEntries",  # sizes
+    "MaxSecurityP2PKeyTableEntries",
+    "MaxSecurityProxyGroupKeyTableEntries",
+    "ProjectPassword",  # not taken over from an imported project
+    "PublicKey",
+    "RegistrationKey",  # of a product, in the product data everyone gets
+}
+
+
+def test_every_secret_of_the_schemas_is_known() -> None:
+    names: set[str] = set()
+    for version in pkgutil.iter_modules(files.__path__):
+        module = importlib.import_module(f"{files.__name__}.{version.name}")
+        for _, cls in inspect.getmembers(module, dataclasses.is_dataclass):
+            for field in dataclasses.fields(cls):
+                name = field.metadata.get("name")
+                if (
+                    name
+                    and field.metadata.get("type") == "Attribute"
+                    and re.search("Key|Password|AuthenticationCode|FDSK|Salt", name)
+                ):
+                    names.add(name)
+    assert "LoadedDeviceAuthenticationCode" in names
+    assert names - SECRET_ATTRIBUTES - _NO_SECRETS == set()
+
+
+_LOADED = {
+    "LoadedDeviceAuthenticationCode": "Loaded-Code-1",
+    "LoadedDeviceManagementPassword": "Loaded-Pass-2",
+}
+
+
+def _with_loaded_values(archive: Path, out: Path) -> None:
+    """``archive`` as a project/13 file whose device has the loaded values themselves."""
+    attributes = " ".join(f'{name}="{value}"' for name, value in _LOADED.items())
+    with zipfile.ZipFile(archive) as old, zipfile.ZipFile(out, "w") as new:
+        for name in old.namelist():
+            data = old.read(name)
+            if name.endswith(".xml"):
+                data = re.sub(rb"(http://knx.org/xml/project/)\d+", rb"\g<1>13", data)
+            if name.endswith("/0.xml"):
+                data, changed = re.subn(
+                    rb"<DeviceInstance ([^>]*?)/?>(</DeviceInstance>)?",
+                    rb"<DeviceInstance \1><Security %s /></DeviceInstance>"
+                    % attributes.encode(),
+                    data,
+                    count=1,
+                )
+                assert changed == 1
+            new.writestr(name, data)
+
+
+def _in_the_clear(path: Path) -> set[str]:
+    data = path.read_bytes()
+    return {name for name, value in _LOADED.items() if value.encode() in data}
+
+
+def test_the_loaded_values_of_an_old_schema_are_encrypted(tmp_path: Path) -> None:
+    path = tmp_path / "p.xknx"
+    svc = ProjectService()
+    pid = svc.create(path, "P-1234")
+    segment = svc.topology(pid, 0).areas[0].lines[0].segments[0].id
+    svc.add_device(pid, segment, "M-1_H-1_P-1", address=5)
+    svc.close(pid)
+    export_knxproj(path, tmp_path / "plain.knxproj", schema="14")
+    source = tmp_path / "old.knxproj"
+    _with_loaded_values(tmp_path / "plain.knxproj", source)
+
+    with pytest.raises(ProjectPasswordRequired):
+        import_knxproj(source, tmp_path / "open.xknx")
+    imported = tmp_path / "imported.xknx"
+    import_knxproj(source, imported, project_password="geheim")
+    assert _in_the_clear(imported) == set()
+
+
+def test_opening_encrypts_what_an_earlier_version_left_in_the_clear(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "p.xknx"
+    svc = ProjectService()
+    pid = svc.create(path, "P-1234")
+    svc.set_project_password(pid, "geheim")
+    device = _secured(svc, pid)
+    svc.close(pid)
+    attributes = " ".join(f'{name}="{value}"' for name, value in _LOADED.items())
+    subtrees = json.dumps({"Security": f"<Security {attributes} />"})
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute(
+            "UPDATE devices SET extra_subtrees = ? WHERE id = ?", (subtrees, device)
+        )
+        # A removed device is in the history only.
+        db.execute(
+            "INSERT INTO events (type, data, timestamp, reverted) VALUES "
+            "('RemoveDevice', ?, '2026-01-01', 0)",
+            (json.dumps({"device": {"extra_subtrees": json.loads(subtrees)}}),),
+        )
+    assert _in_the_clear(path) == set(_LOADED)
+
+    # A write-protected file still opens, as it is.
+    path.chmod(0o444)
+    svc.close(svc.open(path, "geheim"))
+    path.chmod(0o644)
+
+    pid = svc.open(path, "geheim")
+    stored = (
+        svc._state(pid)
+        .session.connection()
+        .exec_driver_sql("SELECT extra_subtrees FROM devices WHERE id = ?", (device,))
+    )
+    xml = json.loads(stored.scalar_one())["Security"].encode()
+    assert svc.reveal(pid, xml).decode() == f"<Security {attributes} />"
+    svc.close(pid)
+    assert _in_the_clear(path) == set()
+
+    # Once is enough: the next time nothing is written.
+    before = path.read_bytes()
+    svc.close(svc.open(path, "geheim"))
+    assert path.read_bytes() == before

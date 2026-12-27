@@ -90,6 +90,13 @@ def test_malformed_images_are_rejected(raw: bytes, message: str) -> None:
         parse_factory_image(raw)
 
 
+def test_an_image_larger_than_the_limit_is_rejected() -> None:
+    deflate = zlib.compressobj(wbits=-15)
+    raw = deflate.compress(bytes((64 << 20) + 1)) + deflate.flush()
+    with pytest.raises(FactoryImageError, match="more than 67108864 bytes"):
+        parse_factory_image(raw)
+
+
 def test_trailing_data_is_rejected() -> None:
     raw = struct.pack("<Ii", 0x00010001, 0) + b"\x00"
     deflate = zlib.compressobj(wbits=-15)

@@ -17,6 +17,7 @@ from editor_gui.plugins.signing.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from xknxeditor.app import signing_key
+from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.proj import (
     DLL_NAME,
     KeyExtractionError,
@@ -111,7 +112,9 @@ class SigningPanel:
 
         def _work() -> None:
             try:
-                self._result = extract_converter_key(dll_path)
+                self._result = extract_converter_key(
+                    dll_path, build_dir=helper_build_dir()
+                )
             except (KeyExtractionError, Exception) as exc:
                 self._result_error = f"{type(exc).__name__}: {exc}"
 

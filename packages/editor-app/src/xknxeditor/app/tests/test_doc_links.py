@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import tracemalloc
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from io import BytesIO
 from typing import Any
@@ -11,6 +12,11 @@ import httpx
 import pytest
 
 from xknxeditor.app import doc_links
+from xknxeditor.app.tests.doc_links_support import (
+    character_ranges,
+    one_long_character,
+    pdf_with_character_map,
+)
 
 
 def _pdf_bytes(*texts: str) -> bytes:
@@ -462,6 +468,46 @@ def test_invalid_or_oversized_pdf_is_not_a_match(
     url = "https://www.mdt.de/manual.pdf"
     _patch_pdfs(monkeypatch, {url: content})
     assert not doc_links._pdf_matches(url, "JAL-0810M.02")
+
+
+@pytest.mark.parametrize("character_map", [character_ranges, one_long_character])
+def test_a_manual_with_a_large_character_map_is_read_in_little_memory(
+    monkeypatch: Any,
+    caplog: pytest.LogCaptureFixture,
+    character_map: Callable[[int], bytes],
+) -> None:
+    url = "https://www.mdt.de/manual.pdf"
+    unpacked = 5 * 1024 * 1024
+    pdf = pdf_with_character_map(character_map(unpacked))
+    assert len(pdf) < 20_000
+    _patch_pdfs(monkeypatch, {url: pdf})
+    tracemalloc.start()
+    try:
+        matches = doc_links._pdf_matches(url, "A")
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    # A map with too many codes is refused, one with a skipped code is read without it.
+    assert matches == (character_map is one_long_character)
+    # The unpacked map and a few copies of it, not an object per character.
+    assert peak < 8 * unpacked
+    # What pypdf skipped is not quoted in the log.
+    assert [r for r in caplog.records if r.name.startswith("pypdf")] == []
+
+
+def test_a_manual_is_read_up_to_a_limit_of_unpacked_data(monkeypatch: Any) -> None:
+    from pypdf import get_configuration
+
+    url = "https://www.mdt.de/manual.pdf"
+    monkeypatch.setattr(doc_links, "_MAX_UNPACKED", 100_000)
+    default = get_configuration()
+    for size, matches in ((50_000, True), (150_000, False)):
+        _patch_pdfs(
+            monkeypatch, {url: pdf_with_character_map(one_long_character(size))}
+        )
+        assert doc_links._pdf_matches(url, "A") is matches
+    # The limit applies to reading manuals only.
+    assert get_configuration() == default
 
 
 @pytest.mark.parametrize(
