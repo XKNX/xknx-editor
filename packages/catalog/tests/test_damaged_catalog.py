@@ -9,15 +9,20 @@ import sys
 import threading
 import time
 from collections.abc import Callable, Iterator
-from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, suppress
 from pathlib import Path
+from typing import Any
 
 import pytest
+from sqlalchemy import event
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.pool import QueuePool
 
 from xknxeditor.catalog import CatalogService, CatalogUnusableError, take_damaged
 from xknxeditor.catalog import damage as damage_module
 from xknxeditor.catalog.core import service as service_module
+from xknxeditor.catalog.core import upload
 from xknxeditor.catalog.damage import put_aside
 from xknxeditor.prod.errors import ImportCancelled
 
@@ -447,6 +452,138 @@ def test_nothing_has_the_file_open_when_it_is_renamed(
     monkeypatch.setattr(service_module, "put_aside", renamed)
     services[0].mend()
     assert open_connections == [0, 0]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows renames no open file")
+def test_old_reader_cannot_roll_back_the_replacement_schema(db: Path) -> None:
+    service = CatalogService(db)
+    service.close()
+    raw = db.read_bytes()
+    db.write_bytes(raw[:4096] + b"\xa5" * (len(raw) - 4096))
+    # A connection in another editor, opened before the rename but not read yet.
+    resumed = False
+    with closing(sqlite3.connect(db)) as old:
+
+        def read_during_commit(
+            connection: Connection, _cursor: object, statement: str, *_: object
+        ) -> None:
+            nonlocal resumed
+            if statement == "BEGIN IMMEDIATE":
+                # Spill pages before commit so SQLite has written the journal header.
+                connection.exec_driver_sql("PRAGMA cache_size=1")
+            # The last insert into the new schema, just before commit.
+            if statement.startswith("INSERT INTO catalog_markers"):
+                resumed = True
+                with suppress(sqlite3.DatabaseError):
+                    old.execute("PRAGMA journal_mode=DELETE")
+
+        event.listen(Engine, "after_cursor_execute", read_during_commit)
+        try:
+            assert service.list_products() == []
+        finally:
+            event.remove(Engine, "after_cursor_execute", read_during_commit)
+    assert resumed
+    assert len(take_damaged()) == 1
+
+
+def test_recovery_does_not_wait_for_parsing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "cat.xknxcatalog"
+    service = CatalogService(path)
+    parsing = threading.Event()
+    resume = threading.Event()
+    load = upload.load
+
+    def pause(*args: Any, **kwargs: Any) -> Any:
+        parsing.set()
+        assert resume.wait(5)
+        return load(*args, **kwargs)
+
+    monkeypatch.setattr(upload, "load", pause)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        result = pool.submit(service.import_knxprod_contents, _CONTENT)
+        try:
+            assert parsing.wait(5)
+            connections = service._engine.pool  # pyright: ignore[reportPrivateUsage]
+            assert isinstance(connections, QueuePool)
+            assert connections.checkedout() == 0
+            raw = path.read_bytes()
+            path.write_bytes(raw[:4096] + b"\xa5" * (len(raw) - 4096))
+            assert service.list_products() == []
+            assert len(take_damaged()) == 1
+        finally:
+            resume.set()
+        result.result()
+    assert len(service.list_products()) == 1
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows uses rename")
+def test_recovery_without_hard_links(db: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def unsupported(*_: object) -> None:
+        raise PermissionError("hard links unavailable")
+
+    monkeypatch.setattr(os, "link", unsupported)
+    db.write_bytes(b"damaged")
+    service = CatalogService(db)
+    assert service.list_products() == []
+    assert not service.store_taken_in
+    assert _names(db) == [db.name, db.name + ".damaged"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX permissions")
+def test_replacement_keeps_catalog_permissions(db: Path) -> None:
+    db.write_bytes(b"damaged")
+    db.chmod(0o640)
+    CatalogService(db).close()
+    assert db.stat().st_mode & 0o777 == 0o640
+
+
+def test_another_editor_moved_the_file_first(
+    db: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def moved(path: Path) -> Path:
+        put_aside(path)
+        return put_aside(path)
+
+    monkeypatch.setattr(service_module, "put_aside", moved)
+    db.write_bytes(b"damaged")
+    assert not CatalogService(db).store_taken_in
+    assert take_damaged() == []
+
+
+def test_first_import_while_the_replacement_is_built(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "cat.xknxcatalog"
+    service = CatalogService(path)
+
+    def import_before_rename(db: Path) -> Path:
+        service.import_knxprod(_CONTENT)
+        service.close()
+        return put_aside(db)
+
+    monkeypatch.setattr(service_module, "put_aside", import_before_rename)
+    service.mend(unless_replaced_since=0)
+    _age(path)
+    service.tidy_store()
+    assert service.take_in_store().taken == 1
+    assert len(service.list_products()) == 1
+
+
+def test_tidy_removes_only_old_replacement_files(tmp_path: Path) -> None:
+    service = CatalogService(tmp_path / "cat.xknxcatalog")
+    old = tmp_path / ".xknxcatalog-replacement-old.tmp"
+    journal = tmp_path / (old.name + "-journal")
+    recent = tmp_path / ".xknxcatalog-replacement-new.tmp"
+    unrelated = tmp_path / "other.tmp"
+    for file in (old, journal, recent, unrelated):
+        file.touch()
+        if file != recent:
+            os.utime(file, (0, 0))
+    service.tidy_store()
+    assert not old.exists() and not journal.exists()
+    assert recent.exists() and unrelated.exists()
 
 
 def test_threads_that_find_it_together_replace_it_once(db: Path) -> None:
