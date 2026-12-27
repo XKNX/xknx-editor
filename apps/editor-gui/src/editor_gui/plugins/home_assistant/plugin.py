@@ -28,6 +28,10 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.app.integrations.home_assistant.areas import AreaRow, AreaState
+from xknxeditor.app.integrations.home_assistant.entities import (
+    AddressUse,
+    FunctionWithoutEntity,
+)
 from xknxeditor.app.integrations.home_assistant.service import (
     HISTORY_HOURS,
     EntityRow,
@@ -66,6 +70,8 @@ def _question_title() -> str:
 # unclear about it: a choice made before that became unclear (Home Assistant reported it later,
 # say) does not count for it.
 type _Choice = tuple[str, str | None]
+# The same for an entity, with what its group addresses are used for where that is a guess.
+type _EntityChoice = tuple[str, str | None, tuple[AddressUse, ...]]
 
 
 class HomeAssistantPlugin:
@@ -101,7 +107,7 @@ class HomeAssistantPlugin:
         self._service.on_areas_applied = self._areas_applied
         # The entities dialog: asked for, and what the user chose themselves.
         self._entities_requested = False
-        self._entities_choice: dict[_Choice, bool] = {}
+        self._entities_choice: dict[_EntityChoice, bool] = {}
         # The entities of removed functions chosen to be removed (never by default).
         self._orphans_chosen: set[str] = set()
         self._service.on_entities_created = self._entities_created
@@ -468,10 +474,10 @@ class HomeAssistantPlugin:
         otherwise."""
         if not _actionable(row):
             return False
-        default = row.unclear is None and (
+        default = not row.is_unclear and (
             row.changed or (row.check == "" and not row.existing)
         )
-        return self._entities_choice.get((row.candidate.key, row.unclear), default)
+        return self._entities_choice.get(_entity_choice(row), default)
 
     def _area_chosen(self, row: AreaRow) -> bool:
         """Chosen by default: whatever is not in Home Assistant as it is here, unless something
@@ -487,12 +493,13 @@ class HomeAssistantPlugin:
         service = self._service
         rows = service.entity_rows()
         service.check_entities(rows)
+        without = service.functions_without_entity(rows)
         imgui.text_wrapped(S.ENTITIES_INTRO)
         imgui.spacing()
         area_names = _area_names(service.home_assistant_areas)
-        if not rows:
+        if not rows and not without:
             imgui.text_disabled(S.ENTITIES_NONE)
-        elif begin_data_table(
+        elif rows and begin_data_table(
             "##home_assistant_entities",
             6,
             imgui.TableFlags_.borders_inner_h | imgui.TableFlags_.scroll_y,
@@ -524,13 +531,14 @@ class HomeAssistantPlugin:
                 changed, chosen = checkbox("##chosen", self._entity_chosen(row))
                 imgui.end_disabled()
                 if changed:
-                    self._entities_choice[candidate.key, row.unclear] = chosen
+                    self._entities_choice[_entity_choice(row)] = chosen
                 imgui.table_next_column()
                 imgui.text_wrapped(candidate.path)
                 imgui.table_next_column()
                 imgui.text(candidate.platform)
                 imgui.table_next_column()
-                imgui.text_wrapped(", ".join(candidate.group_addresses))
+                for use in candidate.uses:
+                    imgui.text_wrapped(_address_use_text(use))
                 imgui.table_next_column()
                 if row.area_id is not None:
                     imgui.text(area_names.get(row.area_id, row.area_id))
@@ -543,6 +551,9 @@ class HomeAssistantPlugin:
             imgui.end_table()
         if any(row.unclear for row in rows):
             imgui.text_wrapped(S.UNCLEAR_HINT)
+        if any(row.candidate.unclear_roles for row in rows):
+            imgui.text_wrapped(S.ENTITIES_UNCLEAR_ROLES_HINT)
+        self._render_functions_without_entity(without)
         orphans = service.orphans()
         if orphans:
             imgui.spacing()
@@ -591,11 +602,47 @@ class HomeAssistantPlugin:
                 service.remove_entities(removed)
             # What the user left out stays left out.
             for row in chosen:
-                self._entities_choice.pop((row.candidate.key, row.unclear), None)
+                self._entities_choice.pop(_entity_choice(row), None)
             self._orphans_chosen.clear()
         elif clicked == 1:
             imgui.close_current_popup()
         end_dialog()
+
+    def _render_functions_without_entity(
+        self, functions: list[FunctionWithoutEntity]
+    ) -> None:
+        """In the entities dialog: the functions that give no entity, and why."""
+        if not functions:
+            return
+        imgui.spacing()
+        imgui.separator_text(S.ENTITIES_WITHOUT)
+        if not begin_data_table(
+            "##home_assistant_without_entity",
+            3,
+            imgui.TableFlags_.borders_inner_h | imgui.TableFlags_.scroll_y,
+            imgui.ImVec2(0, px(130.0)),
+        ):
+            return
+        stretch = imgui.TableColumnFlags_.width_stretch
+        imgui.table_setup_column(S.ENTITIES_COLUMN_FUNCTION, stretch, 1.7)
+        imgui.table_setup_column(S.ENTITIES_COLUMN_ADDRESSES, stretch, 1.4)
+        imgui.table_setup_column(S.ENTITIES_COLUMN_REASON, stretch, 2.2)
+        data_table_headers()
+        for function in functions:
+            imgui.push_id(function.key)
+            imgui.table_next_row()
+            imgui.table_next_column()
+            imgui.text_wrapped(function.path)
+            imgui.table_next_column()
+            for use in function.uses:
+                imgui.text_wrapped(_address_use_text(use))
+            imgui.table_next_column()
+            imgui.text_wrapped(_no_entity_text(function))
+            entity = self._service.entity_links.get(function.key)
+            if entity is not None:
+                imgui.text_wrapped(S.ENTITIES_CREATED.format(entity=entity))
+            imgui.pop_id()
+        imgui.end_table()
 
     def _render_areas(self) -> None:
         if not begin_dialog(_areas_title(), width=640.0, undoable=True):
@@ -963,8 +1010,41 @@ def _actionable(row: EntityRow) -> bool:
     return row.check == ""
 
 
+def _entity_choice(row: EntityRow) -> _EntityChoice:
+    candidate = row.candidate
+    guessed = candidate.uses if candidate.unclear_roles else ()
+    return candidate.key, row.unclear, guessed
+
+
+def _role_text(role: str) -> str:
+    """What a group address is used for; what the KNX integration calls it where it has no role
+    of KNX."""
+    return S.ENTITIES_ROLES.get(role, role) if role else S.ENTITIES_ADDRESS_NOT_USED
+
+
+def _address_use_text(use: AddressUse) -> str:
+    text = S.ENTITIES_ADDRESS_USE if use.certain else S.ENTITIES_ADDRESS_USE_UNCLEAR
+    return text.format(address=use.address, use=_role_text(use.role))
+
+
+def _no_entity_text(function: FunctionWithoutEntity) -> str:
+    """Why ``function`` gives no entity."""
+    if not function.missing:
+        return S.ENTITIES_WITHOUT_TYPE
+    return S.ENTITIES_WITHOUT_ADDRESS.format(
+        uses=", ".join(map(_role_text, function.missing))
+    )
+
+
 def _entity_state_texts(row: EntityRow) -> list[str]:
     """What Home Assistant has of ``row``, and what is unclear about it."""
+    texts = _entity_link_texts(row)
+    if row.candidate.unclear_roles:
+        texts.append(S.ENTITIES_UNCLEAR_ROLES)
+    return texts
+
+
+def _entity_link_texts(row: EntityRow) -> list[str]:
     if row.unclear == "link":
         text = S.ENTITIES_UNCLEAR.format(entity=row.created)
         return [text] if row.downloaded else [text, S.ENTITIES_CHANGED_WAIT]

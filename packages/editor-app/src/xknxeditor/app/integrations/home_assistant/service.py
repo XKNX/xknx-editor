@@ -43,11 +43,14 @@ from xknxeditor.app.integrations.home_assistant.areas import (
 )
 from xknxeditor.app.integrations.home_assistant.entities import (
     EntityCandidate,
+    FunctionWithoutEntity,
     addresses_differ,
     addresses_written,
+    could_have_entity,
     entity_candidates,
     entity_request,
     existing_entities,
+    functions_without_entity,
     main_address,
     suggestion_candidates,
 )
@@ -219,6 +222,11 @@ class EntityRow:
     # kept by, can have been another function's when the project was read in), or whether the
     # area is that of its room ("area").
     unclear: Literal["link", "area"] | None = None
+
+    @property
+    def is_unclear(self) -> bool:
+        """Whether anything is not certain: ``unclear``, or what its addresses are used for."""
+        return self.unclear is not None or self.candidate.unclear_roles
 
 
 @dataclass(frozen=True)
@@ -945,18 +953,18 @@ class HomeAssistantService:
         if guid is None:
             return []
         tree = self._project.get_space_tree()
+        told = self._project.told_function_roles()
+        own_candidates = entity_candidates(tree, guid, self._lookup, told)
         if self.uses_function_suggestions and self.function_suggestions is not None:
             addresses = {
                 ga.address: (ga.raw, ga.id) for ga in self._project.group_addresses
             }
-            own = {
-                c.function_id: c for c in entity_candidates(tree, guid, self._lookup)
-            }
+            own = {c.function_id: c for c in own_candidates}
             candidates = suggestion_candidates(
                 tree, guid, self.function_suggestions, addresses, own
             )
         else:
-            candidates = entity_candidates(tree, guid, self._lookup)
+            candidates = own_candidates
         # The spaces with an area there is: one on a floor itself has none (its link is that of
         # the floor).
         area_rows = {
@@ -977,6 +985,22 @@ class HomeAssistantService:
             for c in candidates
             for area in (area_rows.get(c.space_id),)
         ]
+
+    def functions_without_entity(
+        self, rows: list[EntityRow]
+    ) -> list[FunctionWithoutEntity]:
+        """The building functions of the open project that are none of ``rows`` (all of
+        :meth:`entity_rows`)."""
+        guid = self.project_guid()
+        if guid is None:
+            return []
+        return functions_without_entity(
+            self._project.get_space_tree(),
+            guid,
+            self._lookup,
+            [row.candidate for row in rows],
+            self._project.told_function_roles(),
+        )
 
     def _entity_row(
         self,
@@ -1157,13 +1181,16 @@ class HomeAssistantService:
 
     def orphans(self) -> list[OrphanEntity]:
         """The entities created for building functions the open project no longer has (or that
-        no longer make one). A project that was read in again has its functions with other
-        numbers, so some can still be needed."""
+        no longer make one; one that only became unclear, or has the addresses for it, still
+        counts). A project that was read in again has its functions with other numbers, so some
+        can still be needed."""
         guid = self.project_guid()
         if guid is None:
             return []
         candidates = [row.candidate for row in self.entity_rows()]
-        current = {candidate.key for candidate in candidates}
+        current = {candidate.key for candidate in candidates} | could_have_entity(
+            self._project.get_space_tree(), guid, self._lookup
+        )
         prefix = f"{guid}:function:"
         found: list[OrphanEntity] = []
         for key, entity_id in sorted(self.entity_links.items()):

@@ -196,13 +196,15 @@ from xknxeditor.proj.core.function_detect import (
     may_be_load,
 )
 from xknxeditor.proj.core.function_preview import (
+    TOLD_TYPES,
     FunctionPreview,
     FunctionRequest,
     KnownAddress,
     is_command_of,
     preview_function,
+    told_roles,
 )
-from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
+from xknxeditor.proj.core.function_roles import FUNCTION_POINTS, link_roles
 from xknxeditor.proj.core.ga_export import (
     GaExport,
     GroupAddressStyleMismatch,
@@ -899,6 +901,36 @@ def _linked_object(
         transmit=flag(row.transmit_flag, "transmit"),
         links=links,
     )
+
+
+def _links_of(row: ComObject) -> tuple[tuple[int, str | None, bool], ...]:
+    """The links of a group object as :class:`LinkedObject` has them."""
+    return tuple(
+        (link.group_address_id, link.group_address.datapoint_type, link.is_sending)
+        for link in sorted(row.links, key=lambda link: link.id)
+    )
+
+
+def _device_objects(
+    device: Device,
+    facts: Mapping[int, GroupObjectFacts],
+    read_channels: Callable[[int], Mapping[int, str]] | None,
+) -> dict[int, LinkedObject]:
+    """The group objects of ``device`` by their id, with their channels; ``read_channels`` is only
+    asked when the project does not know all of them."""
+    channels: dict[int, str | None] = {}
+    tree = group_object_channels(device.group_object_tree)
+    unknown = False
+    for row in device.com_objects:
+        instance = row.instance_ref_id or relidref(row.ref_id)
+        channels[row.id] = row.channel_id or tree.get(instance)
+        unknown |= not row.channel_id and instance not in tree
+    if unknown and read_channels is not None:
+        channels.update(read_channels(device.id))
+    return {
+        row.id: _linked_object(row, channels[row.id], _links_of(row), facts)
+        for row in device.com_objects
+    }
 
 
 def _forced_by(group_range: GroupRange | None) -> ForcedSecurity | None:
@@ -3423,17 +3455,7 @@ class ProjectService:
 
         def linked_object(row: ComObject, channel_id: str | None) -> LinkedObject:
             return _linked_object(
-                row,
-                channel_id,
-                tuple(
-                    (
-                        link.group_address_id,
-                        link.group_address.datapoint_type,
-                        link.is_sending,
-                    )
-                    for link in sorted(row.links, key=lambda link: link.id)
-                ),
-                facts_of(row.device_id),
+                row, channel_id, _links_of(row), facts_of(row.device_id)
             )
 
         devices: dict[int, Device] = {}
@@ -3448,17 +3470,7 @@ class ProjectService:
             )
         objects: dict[int, LinkedObject] = {}
         for device in devices.values():
-            channels: dict[int, str | None] = {}
-            tree = group_object_channels(device.group_object_tree)
-            unknown = False
-            for row in device.com_objects:
-                instance = row.instance_ref_id or relidref(row.ref_id)
-                channels[row.id] = row.channel_id or tree.get(instance)
-                unknown |= not row.channel_id and instance not in tree
-            if unknown and read_channels is not None:
-                channels.update(read_channels(device.id))
-            for row in device.com_objects:
-                objects[row.id] = linked_object(row, channels[row.id])
+            objects.update(_device_objects(device, facts_of(device.id), read_channels))
 
         # The first one when a group address is in several.
         functions = {
@@ -3548,6 +3560,70 @@ class ProjectService:
             ),
             space_name=space.name,
         )
+
+    def told_function_roles(
+        self,
+        project_id: str,
+        installation: int,
+        *,
+        read_facts: Callable[[int], Mapping[int, GroupObjectFacts]] | None = None,
+        read_channels: Callable[[int], Mapping[int, str]] | None = None,
+    ) -> dict[int, dict[int, frozenset[str]]]:
+        """The roles the linked group objects tell of the group addresses of each function (by its
+        id, then by that of the group address, see :func:`.function_preview.told_roles`). Only for
+        functions with a role that is not certain without them (see
+        :func:`.function_roles.link_roles`). ``read_facts`` and ``read_channels`` as for
+        :meth:`preview_function`."""
+        state = self._state(project_id)
+        session = state.session
+        inst = self._installation(state, installation)
+        # By device: its objects, and their sizes.
+        read: dict[int, tuple[dict[int, LinkedObject], dict[int, str]]] = {}
+
+        def of_device(device: Device) -> tuple[dict[int, LinkedObject], dict[int, str]]:
+            if device.id not in read:
+                facts: Mapping[int, GroupObjectFacts] = (
+                    read_facts(device.id) if read_facts else {}
+                )
+                read[device.id] = (
+                    _device_objects(device, facts, read_channels),
+                    {number: known.object_size for number, known in facts.items()},
+                )
+            return read[device.id]
+
+        found: dict[int, dict[int, frozenset[str]]] = {}
+        for function in (
+            session.query(Function)
+            .join(Space, Function.space_id == Space.id)
+            .filter(
+                Space.installation_id == inst.id,
+                Function.function_type.in_(TOLD_TYPES),
+            )
+            .order_by(Function.id)
+        ):
+            links = sorted(function.group_addresses, key=lambda link: link.id)
+            roles = link_roles(
+                function.function_type,
+                [(link.role, link.group_address.datapoint_type) for link in links],
+            )
+            if all(role.certain for role in roles):
+                continue
+            objects: dict[int, LinkedObject] = {}
+            sizes: dict[int, str] = {}
+            for link in links:
+                for linked in link.group_address.links:
+                    own, own_sizes = of_device(linked.com_object.device)
+                    objects.update(own)
+                    sizes.update(own_sizes)
+            told = told_roles(
+                function.function_type,
+                {link.group_address_id for link in links},
+                objects,
+                sizes,
+            )
+            if told:
+                found[function.id] = told
+        return found
 
     # --- building spaces (location tree) ----------------------------------
 
