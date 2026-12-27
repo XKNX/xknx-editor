@@ -1950,9 +1950,6 @@ msgid_plural "{count} of them new"
 msgstr[0] "waarvan {count} nieuw"
 msgstr[1] "waarvan {count} nieuw"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Bestandsdialoog niet beschikbaar"
 

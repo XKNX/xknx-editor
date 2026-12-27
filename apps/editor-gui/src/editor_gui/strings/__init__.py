@@ -519,10 +519,6 @@ class MenuStrings:
         return _("Catalog")
 
     @property
-    def SETTINGS_PAGE_MONITOR(self) -> str:
-        return _("Monitor")
-
-    @property
     def SETTING_EXPORT_FORMAT(self) -> str:
         return _("Export Format")
 

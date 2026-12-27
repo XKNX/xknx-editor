@@ -1893,9 +1893,6 @@ msgid_plural "{count} of them new"
 msgstr[0] "{count} av dem ny"
 msgstr[1] "{count} av dem nye"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Fildialogen er ikke tilgjengelig"
 

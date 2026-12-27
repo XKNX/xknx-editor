@@ -1918,9 +1918,6 @@ msgstr[0] "{count} delas nova"
 msgstr[1] "{count} delas novas"
 msgstr[2] "{count} delas novas"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Diálogo de ficheiros indisponível"
 

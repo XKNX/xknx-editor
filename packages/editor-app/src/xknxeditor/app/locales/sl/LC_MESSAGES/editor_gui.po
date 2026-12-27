@@ -2015,9 +2015,6 @@ msgstr[1] "od tega {count} novi"
 msgstr[2] "od tega {count} nove"
 msgstr[3] "od tega {count} novih"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Pogovorno okno za datoteke ni na voljo"
 
