@@ -115,6 +115,7 @@ def test_a_snapshot_gets_the_calculated_values_before_its_objects() -> None:
         order_number="",
         application_id=application.id,
         application_version=application.program.application_version,
+        has_catalog_item=True,
     )
     api = _FakeAPI(_FakeProject(refs=[]))
     api.connection.master = None

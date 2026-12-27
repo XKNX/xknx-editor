@@ -609,6 +609,7 @@ def test_a_snapshot_is_imported_as_read(application) -> None:  # type: ignore[no
         order_number="",
         application_id=application.id,
         application_version=application.program.application_version,
+        has_catalog_item=True,
     )
     catalog = SimpleNamespace(
         io_lock=threading.RLock(),
