@@ -6415,9 +6415,6 @@ msgstr "Die Geräte an dieser DALI-Linie würden mehr als 190 mA benötigen. Ent
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Die Sensoren an dieser DALI-Linie würden mehr als 64 Adressen benötigen. Entfernen Sie zuerst einen."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} ist keine gültige Gruppenadresse. Stattdessen wurden die nächsten freien Adressen verwendet."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Die Hilfe und die Bilder von {device} können nicht aus der Produktdatei gelesen werden. Importieren Sie das Produkt erneut."
 
@@ -6824,3 +6821,12 @@ msgstr "Kein Kommunikationsobjekt für den Stopp gewählt."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX hat dafür in dieser Art von Funktion keine Rolle: Gruppenadresse und Verknüpfungen werden angelegt, gehören aber nicht zur Funktion."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Erlaubt für „{field}“: {low} bis {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Ab {start} ist nicht genug Platz für alle."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Ohne Startadresse wird die niedrigste freie verwendet."

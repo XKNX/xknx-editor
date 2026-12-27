@@ -239,7 +239,8 @@ class BulkEdits:
         ``{n:02}`` zero-pads); ``start_address`` (optional) seeds sequential addressing, else each
         gets the next free address. An object that cannot be linked gets no group address and takes
         no number; the result names it with the reason. One undo step, none when all are refused;
-        an address in use raises ``GroupAddressInUseError`` and none is created."""
+        an address in use raises ``GroupAddressInUseError``, a start address that is no group address
+        ``ValueError``, and none is created."""
         result = CreatedGroupAddresses()
 
         def label() -> str:
@@ -266,16 +267,7 @@ class BulkEdits:
         from xknxeditor.proj.core.addressing import parse_ga
 
         style = self._api.project.group_address_style
-        base: int | None = None
-        if start_address:
-            try:
-                base = parse_ga(start_address, style)
-            except (ValueError, IndexError):
-                self._tell(
-                    "invalid start address; using auto",
-                    S.GA_START_ADDRESS_INVALID.format(address=start_address),
-                    address=start_address,
-                )
+        base = parse_ga(start_address, style) if start_address else None
         cut = False
         # Once for all objects: a new group address changes nothing in them.
         of_device = self._ga_device_values(device)

@@ -27,6 +27,7 @@ from editor_gui.plugins.project.ui.add_dialog import (
     add_rows,
     no_room,
     no_undo_step,
+    numbers_fit,
     start_add,
 )
 from editor_gui.plugins.project.ui.group_address_dialogs import (
@@ -112,7 +113,7 @@ from xknxeditor.app.word_search import (
     search_words,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
-from xknxeditor.proj.core.paste import AddressPool, place_range
+from xknxeditor.proj.core.paste import AddressPool, group_base, place_range
 from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
 
 if TYPE_CHECKING:
@@ -245,6 +246,95 @@ def _scroll_into_view() -> None:
         imgui.set_scroll_here_y()
 
 
+def _group_numbers(request: AddRequest, used: set[int], highest: int) -> AddressPool:
+    """The free numbers up to ``highest`` of main or middle groups, given out as ``request``
+    says."""
+    return AddressPool(
+        0,
+        highest,
+        used,
+        request.allocation,
+        start_with=request.start_with,
+        skip_zero=False,
+    )
+
+
+def _start_base(group: "GroupRangeInfo", style: GroupAddressStyle) -> int:
+    """Where "Start with" counts from in ``group``."""
+    if style is GroupAddressStyle.FREE:
+        return 0
+    return group_base(group.range_start, style)
+
+
+def _address_pool(
+    group: "GroupRangeInfo",
+    used: set[int],
+    style: GroupAddressStyle,
+    request: AddRequest,
+) -> AddressPool:
+    """The free addresses of ``group``, given out as ``request`` says."""
+    return AddressPool(
+        group.range_start,
+        group.range_end,
+        used,
+        request.allocation,
+        start_with=request.start_with,
+        base=_start_base(group, style),
+    )
+
+
+def fit_from_start(
+    request: AddRequest,
+    group_of: "Callable[[AddRow], GroupRangeInfo | None]",
+    tree: "list[GroupRangeInfo]",
+    style: GroupAddressStyle,
+) -> bool:
+    """Whether every group (see :func:`add_group_addresses`) has room from "Start with" on for
+    all the group addresses of its rows. A group that is gone is left to the adding, which
+    tells so."""
+    used = used_addresses(tree)
+    groups: dict[int, GroupRangeInfo] = {}
+    counts: dict[int, int] = {}
+    for row in request.rows:
+        if (group := group_of(row)) is not None:
+            groups[group.id] = group
+            counts[group.id] = counts.get(group.id, 0) + row.count
+    return all(
+        _address_pool(groups[id_], used, style, request).room_from_start() >= count
+        for id_, count in counts.items()
+    )
+
+
+def group_choice(
+    groups: "list[GroupRangeInfo]",
+) -> "Callable[[AddRow], GroupRangeInfo | None]":
+    """What finds the one of ``groups`` a row's choice names."""
+    by_id = {str(group.id): group for group in groups}
+    return lambda row: by_id.get(row.choice)
+
+
+def start_range(
+    groups: "Iterable[GroupRangeInfo]", style: GroupAddressStyle
+) -> tuple[int, int]:
+    """The first and the last number "Start with" takes for new group addresses in ``groups``:
+    within its group, in the Free style the address itself."""
+    low, high = 0xFFFF, 0
+    for group in groups:
+        base = _start_base(group, style)
+        # The group address 0 is reserved.
+        low = min(low, max(group.range_start, 1) - base)
+        high = max(high, group.range_end - base)
+    return low, high
+
+
+def chosen_start_range(
+    groups: "list[GroupRangeInfo]", rows: Iterable[AddRow], style: GroupAddressStyle
+) -> tuple[int, int]:
+    """The :func:`start_range` of the ones of ``groups`` that ``rows`` choose."""
+    chosen = map(group_choice(groups), rows)
+    return start_range([g for g in chosen if g is not None] or groups, style)
+
+
 def add_group_addresses(
     request: AddRequest,
     group_of: "Callable[[AddRow], GroupRangeInfo | None]",
@@ -259,27 +349,13 @@ def add_group_addresses(
     group ``group_of`` gives it, numbered as its "Generate Addresses" says: "Start with" counts
     within the group, in the Free style it is the address itself. ``create`` makes one (group
     id, address, name) and raises ``ValueError`` when it cannot. One undo step per row."""
-    from xknxeditor.proj.core.paste import group_base
-
     used = used_addresses(tree)
 
     def add_one(row: AddRow) -> str | None:
         group = group_of(row)
         if group is None:
             return M.ADD_LIMIT_REACHED
-        base = (
-            0
-            if style is GroupAddressStyle.FREE
-            else group_base(group.range_start, style)
-        )
-        address = AddressPool(
-            group.range_start,
-            group.range_end,
-            used,
-            request.allocation,
-            start_with=request.start_with,
-            base=base,
-        ).take()
+        address = _address_pool(group, used, style, request).take()
         if address is None:
             return M.ADD_LIMIT_REACHED
         try:
@@ -1508,10 +1584,18 @@ class GroupAddressesPanel:
         """ "Add Main Groups": numbers 0 to 31, at most 32 main groups."""
         target = M.PANEL_GROUP_ADDRESSES
 
-        def add(request: AddRequest) -> None:
+        def numbers(request: AddRequest) -> AddressPool:
             used = {node.range_start >> 11 for node in self._get_range_tree()}
+            return _group_numbers(request, used, 31)
+
+        def add(request: AddRequest) -> None:
             self._add_groups(
-                request, None, used, 31, M.GA_DEFAULT_MAIN_GROUP, target, main=True
+                request,
+                None,
+                numbers(request),
+                M.GA_DEFAULT_MAIN_GROUP,
+                target,
+                main=True,
             )
 
         start_add(
@@ -1521,8 +1605,8 @@ class GroupAddressesPanel:
                 add,
                 default_name=M.GA_DEFAULT_MAIN_GROUP,
                 numbered=True,
-                start_minimum=0,
-                start_maximum=31,
+                start_range=(0, 31),
+                has_room=lambda request: numbers_fit(request, numbers(request)),
                 limit=_MAIN_GROUPS - len(tree),
             ),
             add,
@@ -1533,14 +1617,22 @@ class GroupAddressesPanel:
         """ "Add Middle Groups" below a main group: numbers 0 to 7, at most 8."""
         target = f"{node.address} {node.name}".strip()
 
+        def numbers(request: AddRequest) -> AddressPool:
+            main = self._find_range(node.id) or node
+            used = {(child.range_start >> 8) & 7 for child in main.children}
+            return _group_numbers(request, used, 7)
+
         def add(request: AddRequest) -> None:
             if self._range_deleted(node.id):
                 self._notify(M.ELEMENT_DELETED)
                 return
-            main = self._find_range(node.id) or node
-            used = {(child.range_start >> 8) & 7 for child in main.children}
             self._add_groups(
-                request, node.id, used, 7, M.GA_DEFAULT_MIDDLE_GROUP, target, main=False
+                request,
+                node.id,
+                numbers(request),
+                M.GA_DEFAULT_MIDDLE_GROUP,
+                target,
+                main=False,
             )
 
         start_add(
@@ -1550,8 +1642,8 @@ class GroupAddressesPanel:
                 add,
                 default_name=M.GA_DEFAULT_MIDDLE_GROUP,
                 numbered=True,
-                start_minimum=0,
-                start_maximum=7,
+                start_range=(0, 7),
+                has_room=lambda request: numbers_fit(request, numbers(request)),
                 limit=_MIDDLE_GROUPS - len(node.children),
             ),
             add,
@@ -1562,8 +1654,7 @@ class GroupAddressesPanel:
         self,
         request: AddRequest,
         parent: int | None,
-        used: set[int],
-        highest: int,
+        pool: AddressPool,
         default: str,
         target: str,
         *,
@@ -1572,14 +1663,6 @@ class GroupAddressesPanel:
         if self._on_create_range is None:
             return
         create = self._on_create_range
-        pool = AddressPool(
-            0,
-            highest,
-            used,
-            request.allocation,
-            start_with=request.start_with,
-            skip_zero=False,
-        )
 
         def add(row: AddRow) -> str | None:
             number = pool.take()
@@ -1611,12 +1694,8 @@ class GroupAddressesPanel:
     def _start_add_group_addresses(self, node: "GroupRangeInfo") -> None:
         """ "Add Group Addresses" to a middle group (a main group in two-level style): "Start
         with" is the address within the group."""
-        from xknxeditor.proj.core.paste import group_base
-
         style = self._style()
         free = style is GroupAddressStyle.FREE
-        # In the Free style "Start with" is the address itself.
-        base = 0 if free else group_base(node.range_start, style)
         target = f"{node.address} {node.name}".strip() or node.name
 
         def add(request: AddRequest) -> None:
@@ -1642,8 +1721,13 @@ class GroupAddressesPanel:
                 add,
                 default_name=M.GA_DEFAULT_GROUP_ADDRESS,
                 numbered=True,
-                start_minimum=node.range_start if free else 0,
-                start_maximum=node.range_end - base,
+                start_range=start_range([node], style),
+                has_room=lambda request: fit_from_start(
+                    request,
+                    lambda _row: self._find_range(node.id),
+                    self._get_range_tree(),
+                    style,
+                ),
                 limit=_address_room(node),
             ),
             add,
@@ -1659,8 +1743,6 @@ class GroupAddressesPanel:
     def _start_add_group_addresses_to(self, tree: "list[GroupRangeInfo]") -> None:
         """ "Add Group Addresses" from the panel: the group each row's go into is chosen in the
         dialog, at first the selected group (or the group of the selected group address)."""
-        from xknxeditor.proj.core.paste import group_base
-
         style = self._style()
         groups = address_groups(tree, style)
         if not groups:
@@ -1682,14 +1764,17 @@ class GroupAddressesPanel:
         free = style is GroupAddressStyle.FREE
         target = M.PANEL_GROUP_ADDRESSES
 
+        def has_room(request: AddRequest) -> bool:
+            now = self._get_range_tree()
+            return fit_from_start(
+                request, group_choice(address_groups(now, style)), now, style
+            )
+
         def add(request: AddRequest) -> None:
             now = self._get_range_tree()
-            by_id = {g.id: g for g in address_groups(now, style)}
             add_group_addresses(
                 request,
-                lambda row: (
-                    by_id.get(int(row.choice)) if row.choice.isdigit() else None
-                ),
+                group_choice(address_groups(now, style)),
                 now,
                 style,
                 self._create_ga_in,
@@ -1706,11 +1791,8 @@ class GroupAddressesPanel:
                 default_name=M.GA_DEFAULT_GROUP_ADDRESS,
                 choice=choice,
                 numbered=True,
-                # "Start with" counts within the group, in the Free style it is the address.
-                start_minimum=1 if free else 0,
-                start_maximum=0xFFFF
-                if free
-                else first.range_end - group_base(first.range_start, style),
+                start_range=lambda rows: chosen_start_range(groups, rows, style),
+                has_room=has_room,
             ),
             add,
             self._notify,
@@ -1736,24 +1818,38 @@ class GroupAddressesPanel:
         parent_id = parent.id if parent is not None else None
         target = M.PANEL_GROUP_ADDRESSES if parent is None else parent.name
 
-        def add(request: AddRequest) -> None:
+        def spans() -> list[tuple[int, int]]:
             siblings = self._get_range_tree()
             if parent is not None:
-                if self._range_deleted(parent.id):
-                    self._notify(M.ELEMENT_DELETED)
-                    return
                 siblings = (self._find_range(parent.id) or parent).children
-            taken = [(n.range_start, n.range_end) for n in siblings]
+            return [(n.range_start, n.range_end) for n in siblings]
+
+        def place(
+            request: AddRequest, row: AddRow, taken: list[tuple[int, int]]
+        ) -> int | None:
+            return place_range(
+                low, high, taken, row.capacity, request.allocation, request.start_with
+            )
+
+        def has_room(request: AddRequest) -> bool:
+            taken = spans()
+            for row in request.rows:
+                for _ in range(row.count):
+                    start = place(request, row, taken)
+                    # Without room from there on it is the lowest place.
+                    if start is None or start < request.start_with:
+                        return False
+                    taken.append((start, start + row.capacity - 1))
+            return True
+
+        def add(request: AddRequest) -> None:
+            if parent is not None and self._range_deleted(parent.id):
+                self._notify(M.ELEMENT_DELETED)
+                return
+            taken = spans()
 
             def add_one(row: AddRow) -> str | None:
-                start = place_range(
-                    low,
-                    high,
-                    taken,
-                    row.capacity,
-                    request.allocation,
-                    request.start_with,
-                )
+                start = place(request, row, taken)
                 if start is None:
                     return M.ADD_LIMIT_REACHED
                 end = start + row.capacity - 1
@@ -1787,8 +1883,8 @@ class GroupAddressesPanel:
                 add,
                 default_name=M.GA_DEFAULT_GROUP_RANGE,
                 numbered=True,
-                start_minimum=low,
-                start_maximum=high,
+                start_range=(low, high),
+                has_room=has_room,
                 capacity=capacity,
             ),
             add,

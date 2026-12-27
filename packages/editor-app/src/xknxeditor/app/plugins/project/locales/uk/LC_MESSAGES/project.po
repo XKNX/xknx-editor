@@ -6361,9 +6361,6 @@ msgstr "Пристрої на цій лінії DALI потребували б �
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Датчики на цій лінії DALI потребували б понад 64 адреси. Спочатку видаліть один із них."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} не є дійсною груповою адресою. Замість неї використано наступні вільні адреси."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Довідку та зображення для {device} не вдається прочитати з файлу продукту. Імпортуйте продукт знову."
 
@@ -6780,3 +6777,12 @@ msgstr "Не вибрано групового об'єкта для зупинк
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "У KNX для нього немає ролі у функції цього типу: групова адреса і зв'язки створюються, але до функції не входять."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Дозволено для «{field}»: від {low} до {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Починаючи з {start} недостатньо місця для всіх."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Без початкової адреси використовується найменша вільна."

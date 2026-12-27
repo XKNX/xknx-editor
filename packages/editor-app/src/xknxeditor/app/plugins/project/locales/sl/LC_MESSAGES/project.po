@@ -6463,9 +6463,6 @@ msgstr "Naprave na tej liniji DALI bi potrebovale več kot 190 mA. Najprej eno o
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Senzorji na tej liniji DALI bi potrebovali več kot 64 naslovov. Najprej enega odstranite."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} ni veljaven skupinski naslov. Namesto njega so bili uporabljeni naslednji prosti naslovi."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Pomoči in slik za {device} ni mogoče prebrati iz datoteke izdelka. Znova uvozite izdelek."
 
@@ -6892,3 +6889,12 @@ msgstr "Izbran ni noben komunikacijski objekt za ustavitev."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX zanj v tej vrsti funkcije nima vloge: skupinski naslov in povezave se ustvarijo, vendar niso del funkcije."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Dovoljeno za »{field}«: od {low} do {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Od {start} naprej ni dovolj prostora za vse."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Brez začetnega naslova se uporabi najnižji prosti."

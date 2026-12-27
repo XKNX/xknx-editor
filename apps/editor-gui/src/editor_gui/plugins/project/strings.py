@@ -1166,6 +1166,10 @@ class ProjectStrings:
         return _("Start Address")
 
     @property
+    def ML_START_HINT(self) -> str:
+        return _("Without a start address, the lowest free one is used.")
+
+    @property
     def ML_FILTER_HINT(self) -> str:
         return _("Filter…")
 
@@ -4571,6 +4575,17 @@ class ProjectStrings:
     @property
     def GA_TITLE_GROUP_RANGES(self) -> str:
         return _("Add Group Ranges")
+
+    @property
+    def RANGE_ALLOWED(self) -> str:
+        # Why what was typed in the field named is refused: the first and the last number (or
+        # group address) it takes.
+        return _('Allowed for "{field}": {low} to {high}.')
+
+    @property
+    def NO_ROOM_FROM(self) -> str:
+        # The new elements do not all fit from the start number (or group address) on.
+        return _("There is not enough room for all of them from {start} on.")
 
     @property
     def ADD_CAPACITY(self) -> str:

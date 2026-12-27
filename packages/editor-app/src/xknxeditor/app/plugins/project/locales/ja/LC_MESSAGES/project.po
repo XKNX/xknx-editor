@@ -6204,9 +6204,6 @@ msgstr "この DALI ラインのデバイスには 190 mA を超える電流が�
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "この DALI ラインのセンサーには 64 個を超えるアドレスが必要になります。先に 1 台取り外してください。"
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} は有効なグループアドレスではありません。代わりに次の空きアドレスが使用されました。"
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "{device} のヘルプと画像を製品ファイルから読み取れません。製品をもう一度インポートしてください。"
 
@@ -6603,3 +6600,12 @@ msgstr "停止用のグループ・オブジェクトが選択されていませ
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNXのこの種類の機能には、この用途の役割がありません。グループ・アドレスとリンクは作成されますが、機能には含まれません。"
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "「{field}」に使用できる範囲: {low}～{high}"
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "{start} 以降にはすべてを追加できる空きがありません。"
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "開始アドレスがない場合は、最小の空きアドレスが使用されます。"

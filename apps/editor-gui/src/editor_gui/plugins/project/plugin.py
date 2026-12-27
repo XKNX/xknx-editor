@@ -39,6 +39,7 @@ from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPane
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
+from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
@@ -125,6 +126,7 @@ from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
 )
+from xknxeditor.proj.core.addressing import parse_ga
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.proj.core.text_limits import MAX_NAME
@@ -2026,6 +2028,14 @@ class ProjectPlugin(ParamEdits):
     ) -> str | None:
         """:meth:`auto_create_gas` for the Group Objects tab, telling the user which objects were
         not linked and why. The text when nothing was created, else None."""
+        style = self._api.project.group_address_style
+        try:
+            if start_address:
+                parse_ga(start_address, style)
+        except ValueError:
+            text = start_address_allowed(WIDGET_S.GROUP_OBJECTS_BATCH_START, style)
+            self._api.tell_refused(text)
+            return text
         try:
             result = self.auto_create_gas(
                 device, com_objects, start_address, name_template

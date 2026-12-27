@@ -6387,9 +6387,6 @@ msgstr "Dispozitivele de pe această linie DALI ar avea nevoie de peste 190 mA. 
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Senzorii de pe această linie DALI ar avea nevoie de peste 64 de adrese. Eliminați mai întâi unul."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} nu este o adresă de grup validă. În schimb, au fost folosite următoarele adrese libere."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Ajutorul și imaginile pentru {device} nu pot fi citite din fișierul de produs. Importați din nou produsul."
 
@@ -6806,3 +6803,12 @@ msgstr "Nu s-a ales niciun obiect de comunicare pentru oprire."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX nu are un rol pentru acesta în acest tip de funcție: adresa de grup și legăturile se creează, dar nu fac parte din funcție."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Permis pentru „{field}”: de la {low} la {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Nu este loc suficient pentru toate începând cu {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Fără adresă de început se folosește cea mai mică liberă."

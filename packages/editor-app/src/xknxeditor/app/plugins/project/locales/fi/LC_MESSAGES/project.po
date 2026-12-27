@@ -6284,9 +6284,6 @@ msgstr "Tämän DALI-linjan laitteet tarvitsisivat yli 190 mA. Poista ensin yksi
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Tämän DALI-linjan anturit tarvitsisivat yli 64 osoitetta. Poista ensin yksi."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} ei ole kelvollinen ryhmäosoite. Sen sijaan käytettiin seuraavia vapaita osoitteita."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Laitteen {device} ohjetta ja kuvia ei voi lukea tuotetiedostosta. Tuo tuote uudelleen."
 
@@ -6693,3 +6690,12 @@ msgstr "Pysäytyksen ryhmäobjektia ei ole valittu."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX:ssä ei ole sille roolia tämäntyyppisessä toiminnossa: ryhmäosoite ja linkit luodaan, mutta ne eivät kuulu toimintoon."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Sallittu kentässä ”{field}”: {low}–{high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Kaikille ei ole tarpeeksi tilaa arvosta {start} alkaen."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Ilman alkuosoitetta käytetään alinta vapaata osoitetta."
