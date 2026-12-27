@@ -42,7 +42,10 @@ from xknxeditor.dali.verification import verify_templates
 
 def test_gating_matches_only_dali_dca_apps() -> None:
     assert is_dali_dca_app("M-0083_A-0154-40-0F69-O00EF")  # MDT
-    assert is_dali_dca_app("M-0083_A-0153-10-297A-O00EF")  # MDT
+    assert is_dali_dca_app("M-0083_A-0155-11-FA68-O00EF")  # MDT
+    assert is_dali_dca_app("M-0083_A-0153-21-8829-O00EF")  # MDT Pro64
+    # The layout of its version 1 is unknown.
+    assert not is_dali_dca_app("M-0083_A-0153-10-297A-O00EF")
     assert is_dali_dca_app("M-0048_A-DA11-21-9400-O00EF")  # Theben P64
     assert not is_dali_dca_app("M-0083_A-9999-40")  # other MDT app
     assert not is_dali_dca_app("M-0001_A-0154")  # other manufacturer
@@ -52,11 +55,13 @@ def test_gating_matches_only_dali_dca_apps() -> None:
 def test_object_index_base_is_vendor_specific() -> None:
     assert dali_object_index_base("M-0083_A-0154-40-0F69-O00EF") == 6  # MDT
     assert dali_object_index_base("M-0048_A-DA11-21-9400-O00EF") == 7  # Theben
+    assert dali_object_index_base("M-0083_A-0153-21-8829-O00EF") == 7  # MDT Pro64
     assert dali_object_index_base("M-0001_A-0154") == 6  # unknown -> default
 
 
 def test_channel_count_from_order_number() -> None:
     assert dali_channel_count("SCN-DA641.04") == 1  # 1x64 gateway
+    assert dali_channel_count("SCN-DA641P.04S") == 1  # MDT Pro64
     assert dali_channel_count("SCN-DA642.04") == 2  # 2x64 gateway
     assert dali_channel_count("scn-da642") == 2  # case-insensitive
     assert dali_channel_count("IC02D01DAL") == 2  # Eelectron 2-channel gateway
@@ -628,7 +633,12 @@ def test_the_gateway_tables_are_read_after_a_write_without_a_blob(
 
 
 @pytest.mark.parametrize(
-    ("app_id", "version"), [(_MDT, "3.9.2.0"), (_EELECTRON, "4.0.0.0")]
+    ("app_id", "version"),
+    [
+        (_MDT, "3.9.2.0"),
+        (_EELECTRON, "4.0.0.0"),
+        ("M-0064_A-7313-40-94C6-O00EF", "4.0.1.0"),
+    ],
 )
 def test_a_new_blob_has_the_gateway_tables_and_the_vendor_version(
     app_id: str, version: str
@@ -779,7 +789,12 @@ def test_the_tab_saves_the_gateway_tables_of_a_new_blob() -> None:
 
 @pytest.mark.parametrize(
     ("app_id", "read_only"),
-    [("M-0064_A-7313-40-94C6-O00EF", True), ("M-0083_A-0154-40-0F69-O00EF", False)],
+    [
+        ("M-0064_A-7313-11-A4B6-O00EF", True),
+        ("M-0064_A-7313-40-94C6-O00EF", False),
+        ("M-0083_A-0153-21-8829-O00EF", False),
+        ("M-0083_A-0154-40-0F69-O00EF", False),
+    ],
 )
 def test_a_read_only_gateway_offers_only_reading(monkeypatch, app_id, read_only):
     from imgui_bundle import imgui

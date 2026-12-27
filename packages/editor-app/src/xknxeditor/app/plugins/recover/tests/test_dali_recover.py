@@ -5,9 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 from xml.etree import ElementTree as ET
 
 import pytest
+from xknx.exceptions import ManagementConnectionTimeout
 
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
@@ -39,6 +41,10 @@ class _Programmer:
         self.reads = []
         self.tables = {}
         self.no_map = no_map
+        # What the gateway runs.
+        self.application = bytes.fromhex(
+            "0064731340" if profile.key == "schneider" else "0083015321"
+        )
         for channel in range(count):
             base = profile.object_index_base + channel
             default = EcgProp(0, 0, 255, 255)
@@ -114,10 +120,16 @@ class _Programmer:
     def property_chunk_size(self, size):
         return min(15, 30 // size)
 
+    async def locate_object(self, object_type):
+        assert object_type == 3
+        return 4
+
     async def read_property(self, object_index, property_id, *, count=1, start_index=1):
         self.reads.append((object_index, property_id, start_index, count))
         if object_index == 0 and property_id == 25:
             return bytes((4, 0, 1))
+        if (object_index, property_id) == (4, 13):
+            return self.application
         if property_id == P.SCENE_KNX_MAP and self.no_map:
             return b""
         size, data = self.tables[object_index, property_id]
@@ -135,7 +147,7 @@ class _Programmer:
 async def test_bus_snapshot_apply_undo_reopen_and_export(
     tmp_path, monkeypatch, profile
 ):
-    count = 2 if profile.key == "mdt" else 1
+    count = 2 if profile.key in ("mdt", "schneider") else 1
     app = _application(profile.app_id_prefixes[0] + "-40-0000", count)
     programmer = _Programmer(profile, count, no_map=profile.key == "mdt")
     reader = dali.addin_reader(app)
@@ -512,5 +524,57 @@ def test_real_mdt_application_resolves_two_channels_and_scoped_color_overrides()
 
 def test_a_read_only_gateway_is_recovered_without_its_dali_configuration():
     # Its layout is not verified: reading it could fail the recovery of the whole device.
-    assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is None
+    assert dali.addin_reader(_application("M-0064_A-7313-11-A4B6", 2)) is None
+    assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is not None
     assert dali.addin_reader(_application("M-0083_A-0154-40-0F69", 2)) is not None
+
+
+@pytest.mark.parametrize("application", ["0083015310", "0083015321", ""])
+async def test_only_version_2_of_the_mdt_pro64_is_read_in_its_layout(application):
+    # Recover falls back to another version of the application when the catalog lacks the one
+    # the gateway runs. The rest of the gateway is recovered all the same.
+    app = _application("M-0083_A-0153-21-8829-O00EF")
+    programmer = _Programmer(PROFILES[5])
+    programmer.application = bytes.fromhex(application)
+    captured = await dali.addin_reader(app)(programmer)
+    fits = application == "0083015321"
+    assert list(captured) == ([app.id] if fits else [])
+    assert any(index == 7 for index, *_ in programmer.reads) is fits
+
+
+def test_version_1_of_the_mdt_pro64_is_recovered_without_its_dali_configuration():
+    assert dali.addin_reader(_application("M-0083_A-0153-10-297A-O00EF")) is None
+
+
+async def test_a_connection_lost_while_the_application_is_read_ends_the_recovery():
+    # The recovery connects again then and reads the gateway once more.
+    programmer = _Programmer(PROFILES[5])
+    programmer.locate_object = AsyncMock(
+        side_effect=ManagementConnectionTimeout("lost")
+    )
+    reader = dali.addin_reader(_application("M-0083_A-0153-21-8829-O00EF"))
+    with pytest.raises(ManagementConnectionTimeout):
+        await reader(programmer)
+
+
+def test_an_older_snapshot_of_version_1_is_added_without_its_dali_configuration(
+    tmp_path, monkeypatch
+):
+    # Editor versions that took it for a simple MDT gateway saved DALI data for it.
+    app = _application("M-0083_A-0153-10-297A-O00EF")
+    capture = {app.id: {"dali-recovery.json": b"[]"}}
+    project = _project(tmp_path, monkeypatch, app)
+    entry = RecoverEntry(
+        "1.1.50",
+        0x07B0,
+        application=app,
+        product_ref_id="P-1",
+        hardware2program_ref_id="HP-1",
+        recovered=_recovered(app, capture),
+    )
+    try:
+        service = RecoverService(SimpleNamespace(project=project))
+        assert service._add_recovered(entry), entry.error
+        assert not project.find_device_by_node_id(entry.device_id).binary_data
+    finally:
+        project.close()

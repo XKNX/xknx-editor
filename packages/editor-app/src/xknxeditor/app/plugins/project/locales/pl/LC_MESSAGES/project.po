@@ -5138,8 +5138,8 @@ msgstr "Statecznik {sa} ({device_type}) nie odpowiada skonfigurowanemu typowi {e
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Pojedyncze urządzenie {device_no} nie jest skonfigurowane na linii {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Statecznik {sa} jest już przypisany do pojedynczego urządzenia {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Pojedyncze urządzenie zawsze ma adres krótki. Aby go zmienić, przypisz inny statecznik. Jeśli ma go inne pojedyncze urządzenie, oba zamieniają się adresami krótkimi."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Nazwa statecznika przekracza maksymalną długość {max_bytes} bajtów."

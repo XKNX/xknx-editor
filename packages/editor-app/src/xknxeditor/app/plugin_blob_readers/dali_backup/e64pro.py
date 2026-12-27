@@ -1,4 +1,4 @@
-"""Offline DCA operations on IPAS e64 Pro and Theben P64 V2 project backups."""
+"""Offline DCA operations on IPAS e64 Pro, Theben P64 V2 and MDT Pro64 project backups."""
 
 from __future__ import annotations
 

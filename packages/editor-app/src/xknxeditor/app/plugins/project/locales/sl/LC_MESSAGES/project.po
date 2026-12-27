@@ -5230,8 +5230,8 @@ msgstr "Predstikalna naprava {sa} ({device_type}) ne ustreza nastavljenemu tipu 
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Posamezna naprava {device_no} ni nastavljena na liniji {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Predstikalna naprava {sa} je že dodeljena posamezni napravi {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Posamezna naprava ima vedno kratki naslov. Če ga želite spremeniti, dodelite drugo predstikalno napravo. Če jo ima druga posamezna naprava, si napravi zamenjata kratka naslova."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Ime predstikalne naprave presega največjo dolžino {max_bytes} bajtov."

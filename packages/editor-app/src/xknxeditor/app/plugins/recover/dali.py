@@ -64,6 +64,12 @@ def channel_count(application: Application) -> int:
     return count
 
 
+def has_capture(recovered: RecoveredDevice) -> bool:
+    """Whether ``recovered`` holds what :func:`addin_reader` reads, also of an application that
+    an earlier version of the editor read as a DALI gateway and this one does not."""
+    return any(_CAPTURE in entries for entries in recovered.addin_data.values())
+
+
 def addin_reader(application: Application) -> AddinReader | None:
     """Capture all supported channel tables before the management connection closes."""
     from xknxeditor.app.plugins.recover import siemens, siemens_dali2
@@ -78,6 +84,12 @@ def addin_reader(application: Application) -> AddinReader | None:
     count = channel_count(application)
 
     async def read(programmer: DeviceProgrammer) -> dict[str, dict[str, bytes]]:
+        from xknxeditor.app.programming_dali import layout_fits
+
+        # The application can be another version than the one the gateway runs, when the catalog
+        # lacks that one. The rest is recovered without the DALI configuration then.
+        if not await layout_fits(programmer, application.id):
+            return {}
         channels: list[dict[str, Any]] = []
         for channel in range(count):
             commissioner = MdtDaliCommissioner(

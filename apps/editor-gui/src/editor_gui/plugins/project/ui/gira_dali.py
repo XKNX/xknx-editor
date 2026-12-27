@@ -1010,26 +1010,6 @@ class GiraDaliPanel:
             ),
         )
 
-    def _unassign_single_device(
-        self,
-        device: Device,
-        line: int,
-        device_no: int,
-    ) -> None:
-        self._run_project_edit(
-            device,
-            lambda: bool(
-                assign_single_device_sa(
-                    self._project,
-                    device,
-                    line,
-                    device_no,
-                    None,
-                    label=M.GIRA_DALI_EDIT_LABEL,
-                )
-            ),
-        )
-
     def _move_or_swap_project_ecg(
         self,
         device: Device,
@@ -1929,6 +1909,7 @@ class GiraDaliPanel:
 
                     if line_config.single_devices:
                         imgui.separator_text(S.E64_SINGLE_ECG)
+                        imgui.text_wrapped(M.GIRA_DALI_SINGLE_DEVICE_KEEPS_ADDRESS)
                         for sd in line_config.single_devices:
                             type_lbl = single_device_type_label(sd.device_type)
                             if sd.short_address is not None:
@@ -1960,13 +1941,6 @@ class GiraDaliPanel:
                                 ):
                                     self._assign_ecg_to_single_device(
                                         device, line, selected_ecg, sd
-                                    )
-                                imgui.end_disabled()
-                                same_line_if_fits(button_width(S.GIRA_DALI_UNASSIGN))
-                                imgui.begin_disabled(sd.short_address is None)
-                                if imgui.button(S.GIRA_DALI_UNASSIGN):
-                                    self._unassign_single_device(
-                                        device, line, sd.device_no
                                     )
                                 imgui.end_disabled()
                             finally:

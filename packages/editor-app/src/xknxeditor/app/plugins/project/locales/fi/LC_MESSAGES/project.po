@@ -5073,8 +5073,8 @@ msgstr "Liitäntälaite {sa} ({device_type}) ei vastaa määritettyä tyyppiä {
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Yksittäislaitetta {device_no} ei ole määritetty linjalle {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Liitäntälaite {sa} on jo liitetty yksittäislaitteeseen {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Yksittäislaitteella on aina lyhytosoite. Vaihda se liittämällä toinen liitäntälaite. Jos se on toisella yksittäislaitteella, laitteet vaihtavat lyhytosoitteensa keskenään."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Liitäntälaitteen nimi ylittää enimmäispituuden ({max_bytes} tavua)."

@@ -5138,8 +5138,8 @@ msgstr "ЭПРА {sa} ({device_type}) не соответствует настр
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Одиночное устройство {device_no} не настроено на линии {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "ЭПРА {sa} уже назначен одиночному устройству {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "У одиночного устройства всегда есть короткий адрес. Чтобы изменить его, назначьте другой ЭПРА. Если он назначен другому одиночному устройству, они обмениваются короткими адресами."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Имя ЭПРА превышает максимальную длину {max_bytes} байт."

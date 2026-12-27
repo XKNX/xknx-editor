@@ -5106,8 +5106,8 @@ msgstr "EVSA {sa} ({device_type}) komt niet overeen met het geconfigureerde type
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Afzonderlijk apparaat {device_no} is niet geconfigureerd op lijn {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "EVSA {sa} is al toegewezen aan afzonderlijk apparaat {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Een afzonderlijk apparaat heeft altijd een kort adres. Wijs een ander EVSA toe om het te wijzigen. Als een ander afzonderlijk apparaat dat EVSA heeft, wisselen de twee hun korte adressen om."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "De EVSA-naam overschrijdt de maximale lengte van {max_bytes} bytes."

@@ -5075,8 +5075,8 @@ msgstr "Το ECG {sa} ({device_type}) δεν αντιστοιχεί στον ρ�
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Η μεμονωμένη συσκευή {device_no} δεν έχει ρυθμιστεί στη γραμμή {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Το ECG {sa} έχει ήδη ανατεθεί στη μεμονωμένη συσκευή {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Μια μεμονωμένη συσκευή έχει πάντα σύντομη διεύθυνση. Για να την αλλάξετε, αναθέστε άλλο ECG. Αν το έχει άλλη μεμονωμένη συσκευή, οι δύο ανταλλάσσουν τις σύντομες διευθύνσεις τους."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Το όνομα ECG υπερβαίνει το μέγιστο μήκος των {max_bytes} byte."
