@@ -130,7 +130,7 @@ The GUI and MCP call these methods on the same service.
 The GUI's `ProjectService` wraps `xknxeditor.proj.ProjectService` and adds:
 
 - **Device resolution**: turns a `devices` row + its `parameters`/`com_objects`/`module_instances`
-  into an `editor_gui.device.Device` by resolving `hardware2program_ref_id` to an `Application` through
+  into an `xknxeditor.app.device.Device` by resolving `hardware2program_ref_id` to an `Application` through
   the catalog (`CatalogService.get_application`), with the resolved `Application` cached by program
   ref (`_app_cache`) since parsing is the expensive part.
 - **Lazy rebuild via version counter**: every mutating call bumps `self._version` (`_bump()`,
