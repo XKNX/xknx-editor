@@ -9,13 +9,15 @@ from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
-from xknx.dpt import DPTArray
+from xknx.dpt import DPTArray, DPTBinary
 from xknx.telegram import GroupAddress
 from xknx.telegram.apci import GroupValueWrite
 
+from editor_gui.plugins.timeline import scales
 from editor_gui.plugins.timeline import ui as timeline_ui
 from editor_gui.plugins.timeline.plugin import TimelinePlugin
 from editor_gui.plugins.timeline.ui import GaInfo, TimelinePanel
+from xknxeditor.app.dpt import transcoder_for
 from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     LogPart,
@@ -24,6 +26,7 @@ from xknxeditor.app.plugins.monitor.records import (
     TelegramLog,
 )
 from xknxeditor.app.plugins.monitor.tests.service_support import _raw
+from xknxeditor.app.regional import RegionalFormat
 
 # The panel's points are checked where they are made, not in the drawn picture.
 # pyright: reportPrivateUsage=false
@@ -179,7 +182,7 @@ def test_it_tells_no_values_at_all_from_none_in_the_window(
     source.panel._pinned = {1}
     source.panel._window_s = window
     _frame(source.panel)
-    assert texts == [getattr(timeline_ui.S, told) if told else "[1 .. 1]"]
+    assert texts == ([getattr(timeline_ui.S, told)] if told else [])
 
 
 class _DrawList:
@@ -189,10 +192,15 @@ class _DrawList:
         self._real = real
         self.bars: list[tuple[float, float, float, float]] = []
         self.texts: list[tuple[float, float, str]] = []
+        self.frames: list[tuple[float, float, float, float]] = []
 
     def add_rect_filled(self, a: imgui.ImVec2, b: imgui.ImVec2, color: int) -> None:
         self.bars.append((a.x, a.y, b.x, b.y))
         self._real.add_rect_filled(a, b, color)
+
+    def add_rect(self, a: imgui.ImVec2, b: imgui.ImVec2, color: int) -> None:
+        self.frames.append((a.x, a.y, b.x, b.y))
+        self._real.add_rect(a, b, color)
 
     def add_text(self, at: imgui.ImVec2, color: int, text: str) -> None:
         self.texts.append((at.x, at.y, text))
@@ -238,7 +246,10 @@ def test_a_value_is_drawn_level_until_the_next_one(
     lowest, highest, middle = (bar[1] for bar in levels)
     assert highest < middle < lowest
     # The times stand below it.
-    assert drawn.texts and all(y > lowest for _x, y, _text in drawn.texts)
+    numbers = [text for x, _y, text in drawn.texts if x < left]
+    assert numbers == ["50", "0"]
+    times = [y for x, y, _text in drawn.texts if x >= left]
+    assert times and all(y > lowest for y in times)
 
 
 @pytest.mark.usefixtures("context")
@@ -315,6 +326,131 @@ def test_the_list_does_not_jump_where_a_row_is_not_whole_pixels_high(
     for _ in range(3):
         _frame(source.panel)
     assert heights[-1] == at_the_top
+
+
+def _value(raw: int, dpt: str, value: float, ago: float) -> MonitorRecord:
+    transcoder = transcoder_for(dpt)
+    assert transcoder is not None
+    return MonitorRecord(
+        kind=RecordKind.TELEGRAM,
+        ticks=int((_NOW - ago) * TICKS_PER_SECOND),
+        raw=_raw(str(GroupAddress(raw)), GroupValueWrite(transcoder.to_knx(value))),
+    )
+
+
+def _within(
+    bars: list[tuple[float, float, float, float]],
+    frame: tuple[float, float, float, float],
+) -> list[tuple[float, float, float, float]]:
+    return [bar for bar in bars if frame[1] <= bar[1] and bar[3] <= frame[3]]
+
+
+@pytest.mark.usefixtures("context")
+def test_a_light_beside_a_brightness_reads_as_on_and_off(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(timeline_ui, "time", SimpleNamespace(time=lambda: _NOW))
+    monkeypatch.setattr(scales, "regional_format", lambda: RegionalFormat(decimal=","))
+    source = _Source(
+        [(1, "Light", "DPST-1-1"), (2, "Brightness", "DPST-9-4")],
+        MonitorRecord(
+            RecordKind.TELEGRAM,
+            ticks=int((_NOW - 100) * TICKS_PER_SECOND),
+            raw=_raw(str(GroupAddress(1)), GroupValueWrite(DPTBinary(0))),
+        ),
+        _value(2, "DPST-9-4", 100, 100),
+        MonitorRecord(
+            RecordKind.TELEGRAM,
+            ticks=int((_NOW - 50) * TICKS_PER_SECOND),
+            raw=_raw(str(GroupAddress(1)), GroupValueWrite(DPTBinary(1))),
+        ),
+        _value(2, "DPST-9-4", 20480, 50),
+    )
+    source.panel._pinned = {1, 2}
+    drawn = _drawn(monkeypatch, source)
+    measured, strip = drawn.frames
+    assert measured[3] < strip[1]
+    assert strip[3] - strip[1] < (measured[3] - measured[1]) / 2
+    # The light goes nearly from the bottom of its strip to the top: more than half of it.
+    thick = 2 * timeline_ui.px(0.9) + 0.01
+    [upright] = [
+        bar
+        for bar in _within(drawn.bars, strip)
+        if bar[2] - bar[0] <= thick and bar[3] - bar[1] > 2 * 3.5 + 0.01
+    ]
+    assert upright[3] - upright[1] > (strip[3] - strip[1]) / 2
+    left = measured[0]
+    assert [text for x, _y, text in drawn.texts if x < left] == [
+        "20480,00 lx",
+        "100,00 lx",
+        "0 … 1",
+    ]
+
+
+@pytest.mark.usefixtures("context")
+def test_repeated_telegrams_have_a_mark_each(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(timeline_ui, "time", SimpleNamespace(time=lambda: _NOW))
+    times = [100.0, 80.0, 60.0, 40.0, 40.0 - 1e-3, 20.0]
+    source = _Source(_info(5), *(_telegram(1, 7, ago=ago) for ago in times))
+    source.panel._pinned = {1}
+
+    def marks() -> list[float]:
+        drawn = _drawn(monkeypatch, source)
+        [frame] = drawn.frames
+        return [
+            round((bar[0] + bar[2]) / 2 - frame[0]) / round(frame[2] - frame[0])
+            for bar in drawn.bars
+            if bar[3] - bar[1] > 2 * 3.5 - 0.01
+        ]
+
+    # Two within a pixel are one.
+    assert marks() == pytest.approx([0, 0.2, 0.4, 0.6, 0.8], abs=0.01)
+    # The one from before the window has none where the window begins.
+    source.panel._window_s = 60.0
+    monkeypatch.setattr(timeline_ui, "time", SimpleNamespace(time=lambda: _NOW + 10))
+    assert marks() == pytest.approx([1 / 6, 0.5], abs=0.01)
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("width", [900, 560, 300])
+def test_everything_fits_beside_each_other_in_any_width(
+    monkeypatch: pytest.MonkeyPatch, width: int
+) -> None:
+    monkeypatch.setattr(timeline_ui, "time", SimpleNamespace(time=lambda: _NOW))
+    dpts = ["DPST-14-76", "DPST-9-1", "DPST-5-1"]
+    info = [(i + 1, f"Room {i + 1} with a name", dpts[i % 3]) for i in range(12)]
+    source = _Source(
+        info, *(_value(raw, dpt, 90 + raw % 4, 50) for raw, _label, dpt in info)
+    )
+    source.panel._pinned = {raw for raw, _label, _dpt in info}
+    rights: list[float] = []
+    names: list[str] = []
+    real = imgui.text_colored
+
+    def text_colored(color: imgui.ImVec4, label: str) -> None:
+        real(color, label)
+        edge = imgui.get_window_pos().x + imgui.get_window_width()
+        rights.append(edge - imgui.get_item_rect_max().x)
+        names.append(label)
+
+    real_size = imgui.set_next_window_size
+    monkeypatch.setattr(
+        timeline_ui.imgui,
+        "set_next_window_size",
+        lambda _size: real_size(imgui.ImVec2(width, 600)),
+    )
+    _frame(source.panel)
+    source.panel._filter = "nothing"  # only the legend
+    monkeypatch.setattr(timeline_ui.imgui, "text_colored", text_colored)
+    drawn = _drawn(monkeypatch, source)
+    assert names == [label for _raw, label, _dpt in info]
+    assert min(rights) >= 0
+    # A scale for each unit, one above the other.
+    assert len(drawn.frames) == 3
+    assert all(
+        above[3] < below[1]
+        for above, below in zip(drawn.frames, drawn.frames[1:], strict=False)
+    )
 
 
 def _colors_of_rows(

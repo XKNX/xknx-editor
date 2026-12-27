@@ -11,9 +11,9 @@ from dataclasses import dataclass
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.timeline.axis import time_marks
 from editor_gui.plugins.timeline.curves import Chart, Curves
-from editor_gui.plugins.timeline.looks import Look, Looks
+from editor_gui.plugins.timeline.drawing import Shown, draw_chart, line_sample
+from editor_gui.plugins.timeline.looks import Looks
 from editor_gui.plugins.timeline.strings import S
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height
 from editor_gui.widgets.combo import begin_combo, end_combo
@@ -28,8 +28,6 @@ GaInfo = tuple[int, str, str]
 _LIST_WIDTH = 240.0
 _CHART_LEAST = 320.0
 _STACKED_LIST_SHARE = 0.4
-# How long the piece of line before a name is.
-_SAMPLE_WIDTH = 22.0
 
 
 @dataclass(frozen=True)
@@ -37,6 +35,7 @@ class _Addresses:
     """The group addresses to choose from, with what the panel looks up by their raw value."""
 
     info: list[GaInfo]
+    places: dict[int, int]
     labels: dict[int, str]
     dpts: dict[int, str]
 
@@ -44,6 +43,7 @@ class _Addresses:
 def _addresses(info: list[GaInfo]) -> _Addresses:
     return _Addresses(
         info,
+        {raw: i for i, (raw, _l, _d) in enumerate(info)},
         {raw: label for raw, label, _d in info},
         {raw: dpt for raw, _l, dpt in info},
     )
@@ -133,7 +133,7 @@ class TimelinePanel:
                         imgui.text(label)
                     else:
                         if look.dashes:
-                            _line_sample(look)
+                            line_sample(look)
                         imgui.text_colored(look.color, label)
         imgui.end_child()
 
@@ -159,7 +159,16 @@ class TimelinePanel:
         elif not chart.pieces:
             imgui.text_disabled(S.TIMELINE_NOT_IN_WINDOW)
         else:
-            self._draw_chart(chart)
+            draw_chart(chart, self._addresses.dpts, self._shown(chart))
+
+    def _shown(self, chart: Chart) -> list[Shown]:
+        """The group addresses the chart has values of, in the order of the list."""
+        labels, looks = self._addresses.labels, self._looks
+        return [
+            Shown(raw, labels[raw], look)
+            for raw in sorted(chart.pieces, key=self._addresses.places.__getitem__)
+            if (look := looks.get(raw)) is not None
+        ]
 
     def _chart(self) -> Chart:
         """What the chart shows of the ticked group addresses now: its time window ends now and
@@ -169,112 +178,3 @@ class TimelinePanel:
         )
         # Asked after the log was read: a value holds up to now only while that is recorded.
         return self._curves.chart(self._window_s, time.time(), self._is_recording())
-
-    def _draw_chart(self, chart: Chart) -> None:
-        origin = imgui.get_cursor_screen_pos()
-        avail = imgui.get_content_region_avail()
-        line_height = imgui.get_text_line_height()
-        pad = px(8.0)
-        x0, y0 = origin.x + pad, origin.y + pad
-        w = max(avail.x - 2 * pad, px(32.0))
-        marks = time_marks(
-            chart.left, chart.right, w, lambda t: imgui.calc_text_size(t).x, px(16.0)
-        )
-        # Below the chart: the times, the dates when there are any, and the legend.
-        axis = px(4.0) + line_height * (2 if any(m.date for m in marks) else 1)
-        legend = imgui.get_style().item_spacing.y + line_height
-        h = max(avail.y - pad - axis - legend, px(60.0))
-        dl = imgui.get_window_draw_list()
-        frame = imgui.get_color_u32(imgui.ImVec4(0.4, 0.4, 0.45, 1.0))
-        grid = imgui.get_color_u32(imgui.ImVec4(0.4, 0.4, 0.45, 0.35))
-        text = imgui.get_color_u32(imgui.Col_.text_disabled)
-        for mark in marks:
-            x = x0 + mark.x
-            dl.add_line(imgui.ImVec2(x, y0), imgui.ImVec2(x, y0 + h), grid)
-            y = y0 + h + px(4.0)
-            dl.add_text(imgui.ImVec2(x0 + mark.text_x, y), text, mark.clock)
-            if mark.date:
-                dl.add_text(
-                    imgui.ImVec2(x0 + mark.text_x, y + line_height), text, mark.date
-                )
-        dl.add_rect(imgui.ImVec2(x0, y0), imgui.ImVec2(x0 + w, y0 + h), frame)
-
-        t_span = max(chart.right - chart.left, 1e-6)
-        v_span = chart.highest - chart.lowest
-        half = px(0.9)
-
-        def sx(t: float) -> float:
-            return x0 + (t - chart.left) / t_span * w
-
-        def sy(v: float) -> float:
-            # A value that never changes is drawn in the middle: at the bottom it looks like 0.
-            share = (v - chart.lowest) / v_span if v_span > 0 else 0.5
-            return y0 + h - share * h
-
-        def bar(xa: float, xb: float, ya: float, yb: float, color: int) -> None:
-            """A level or upright line from one point to the other, with square ends."""
-            dl.add_rect_filled(
-                imgui.ImVec2(xa - half, min(ya, yb) - half),
-                imgui.ImVec2(xb + half, max(ya, yb) + half),
-                color,
-            )
-
-        labels = self._addresses.labels
-        shown = [
-            (raw, look)
-            for raw in chart.pieces
-            if (look := self._looks.get(raw)) is not None
-        ]
-        scale = px(1.0)
-        for raw, look in shown:
-            col = imgui.get_color_u32(look.color)
-
-            def level_bar(
-                xa: float, xb: float, y: float, look: Look = look, col: int = col
-            ) -> None:
-                for start, end in look.parts(xa, xb, scale):
-                    bar(start, end, y, y, col)
-
-            for piece in chart.pieces[raw]:
-                level: float | None = None
-                x = 0.0
-                for step in piece.steps(t_span / w):
-                    x_step = sx(max(step.time, chart.left))
-                    low, high = step.lowest, step.highest
-                    if level is not None:
-                        level_bar(x, x_step, sy(level))
-                        low, high = min(low, level), max(high, level)
-                    bar(x_step, x_step, sy(low), sy(high), col)
-                    x, level = x_step, step.value
-                if level is not None:
-                    level_bar(x, sx(piece.end), sy(level))
-            # Where the last telegram came in.
-            last_time, last_value = chart.pieces[raw][-1].last
-            if last_time >= chart.left:
-                point = imgui.ImVec2(sx(last_time), sy(last_value))
-                dl.add_circle_filled(point, px(3.0), col)
-
-        # Reserve the chart area, then a compact legend + min/max readout below it.
-        imgui.dummy(imgui.ImVec2(w, pad + h + axis))
-        imgui.text_disabled(f"[{chart.lowest:g} .. {chart.highest:g}]")
-        for raw, look in shown:
-            imgui.same_line(0.0, px(16.0))
-            _line_sample(look)
-            imgui.text_colored(look.color, labels[raw])
-
-
-def _line_sample(look: Look) -> None:
-    """A short piece of the line, before the name of a group address on the same row."""
-    width, half = px(_SAMPLE_WIDTH), px(0.9)
-    at = imgui.get_cursor_screen_pos()
-    y = at.y + imgui.get_text_line_height() / 2
-    color = imgui.get_color_u32(look.color)
-    dl = imgui.get_window_draw_list()
-    for start, end in look.parts(0.0, width, px(1.0)):
-        dl.add_rect_filled(
-            imgui.ImVec2(at.x + start, y - half),
-            imgui.ImVec2(at.x + end, y + half),
-            color,
-        )
-    imgui.dummy(imgui.ImVec2(width, imgui.get_text_line_height()))
-    imgui.same_line(0.0, px(4.0))
