@@ -1832,13 +1832,13 @@ msgid "No"
 msgstr "Nu"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr "Cheie de semnare .knxproj"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr "Cheie de semnare .knxproj…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "Semnătura folderului folosește o cheie substituent. Introduceți o semnătură validă la 'Cheie de semnare .knxproj…' sau folosiți metoda 'Licențiere cu dongle'."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1847,10 +1847,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Format de export"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Metodă de export"
 
 msgid "Automatic"
 msgstr "Automat"

@@ -422,19 +422,19 @@ msgid_plural "Replay cancelled: {count} telegrams sent"
 msgstr[0] "リプレイをキャンセルしました：{count} 件のテレグラムを送信しました"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "グループ・モニターのテレグラムを保持"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "グループ・モニターのテレグラムをプロジェクトごとに保存し、次回の起動時に再度読み込みます。"
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "テレグラム・ファイルの最大サイズ (MB)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "保存ファイルをこのサイズ未満に保つため、最も古いテレグラムから破棄されます。0 = 制限なし。"
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "モニター・フォルダーを開く"
 
 msgid "Statistics"
 msgstr "統計"

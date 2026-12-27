@@ -263,10 +263,10 @@ msgid "This kind of connection is not supported."
 msgstr "Þessi gerð tengingar er ekki studd."
 
 msgid "UDP tunneling"
-msgstr "UDP tunneling"
+msgstr "UDP-smug"
 
 msgid "TCP tunneling"
-msgstr "TCP tunneling"
+msgstr "TCP-smug"
 
 msgid "Routing"
 msgstr "Routing"
@@ -278,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "Tæki með þekkt raðnúmer fær einstaklingsvistfang sitt án þess að ýtt sé á forritunarhnapp þess."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Gerð tengingar"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "Tekur gildi við næstu tengingu, líkt og valið í valmyndinni Gátt."
 
 msgid "USB Interfaces"
 msgstr "USB-skil"

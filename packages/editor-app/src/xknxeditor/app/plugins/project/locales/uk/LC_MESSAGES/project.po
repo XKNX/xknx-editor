@@ -3399,31 +3399,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Показує пам'ять, яку записує завантаження, посегментно"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Цей дисплей ще не має конфігурації. Виберіть його тип і налаштуйте його або завантажте проєкт LVS."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Тип дисплея"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Налаштувати дисплей"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "Завантажити проєкт LVS (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "Проєкт LVS (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "Не вдалося імпортувати проєкт LVS: {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "Експортувати проєкт LVS (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "Конфігурацію відображення експортовано."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "Не вдалося експортувати проєкт LVS: {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."

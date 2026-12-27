@@ -3434,31 +3434,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Prikaže pomnilnik, ki ga zapiše programiranje, segment za segmentom"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Ta zaslon še nima konfiguracije. Izberite njegovo vrsto in ga nastavite ali naložite projekt LVS."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Vrsta zaslona"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Nastavi zaslon"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "Naloži projekt LVS (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "Projekt LVS (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "Projekta LVS ni bilo mogoče uvoziti: {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "Izvozi projekt LVS (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "Konfiguracija prikaza je bila izvožena."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "Projekta LVS ni bilo mogoče izvoziti: {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."

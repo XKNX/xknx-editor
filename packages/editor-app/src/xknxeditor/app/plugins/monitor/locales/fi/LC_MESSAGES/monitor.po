@@ -431,19 +431,19 @@ msgstr[0] "Toisto peruutettu: {count} sähke lähetetty"
 msgstr[1] "Toisto peruutettu: {count} sähkettä lähetetty"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "Säilytä ryhmäseurannan telegrammit"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "Tallenna ryhmäseurannan telegrammit projektikohtaisesti ja lataa ne uudelleen seuraavassa käynnistyksessä."
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "Telegrammitiedoston enimmäiskoko (Mt)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "Vanhimmat telegrammit poistetaan, jotta tallennettu tiedosto pysyy tätä kokoa pienempänä. 0 = rajoittamaton."
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "Avaa seurantakansio"
 
 msgid "Statistics"
 msgstr "Tilastot"

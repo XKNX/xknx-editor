@@ -431,19 +431,19 @@ msgstr[0] "Tekrar oynatma iptal edildi: {count} telegram gönderildi"
 msgstr[1] "Tekrar oynatma iptal edildi: {count} telegram gönderildi"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "Grup İzleme telegramlarını sakla"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "Grup İzleme telegramlarını proje başına kaydeder ve bir sonraki başlatmada yeniden yükler."
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "Maksimum telegram dosyası boyutu (MB)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "Kaydedilen dosyanın bu boyutun altında kalması için en eski telegramlar atılır. 0 = sınır yok."
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "İzleme klasörünü aç"
 
 msgid "Statistics"
 msgstr "İstatistikler"

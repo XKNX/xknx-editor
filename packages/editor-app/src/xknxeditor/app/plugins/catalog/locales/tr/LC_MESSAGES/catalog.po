@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "Kayıt ol…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Alternatif Katalog"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Oturum açma reddedildi: kullanıcı adı veya parola yanlış ya da hesap henüz onaylanmadı."

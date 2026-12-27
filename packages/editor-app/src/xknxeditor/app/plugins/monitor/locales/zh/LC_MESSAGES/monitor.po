@@ -422,19 +422,19 @@ msgid_plural "Replay cancelled: {count} telegrams sent"
 msgstr[0] "回放已取消：已发送 {count} 条电报"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "保留组监视器报文"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "按项目保存组监视器的报文，并在下次启动时重新加载。"
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "报文文件大小上限 (MB)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "丢弃最旧的报文，使保存的文件小于此大小。0 = 无限制。"
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "打开监视器文件夹"
 
 msgid "Statistics"
 msgstr "统计"

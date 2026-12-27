@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "Registrovat…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Alternativní katalog"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Přihlášení bylo odmítnuto: uživatelské jméno nebo heslo je chybné, nebo účet ještě není schválen."

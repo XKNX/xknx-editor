@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "Registrati…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Catalogo alternativo"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Accesso rifiutato: il nome utente o la password sono errati, oppure l'account non è ancora approvato."

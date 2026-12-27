@@ -94,6 +94,46 @@ def test_texts_are_translated(
     )
 
 
+# Texts of several words that most languages rightly keep as they are in English.
+_NAMES = {
+    *("ABB i-bus", "ABB i-bus Tool (.msi, .dll)", "Home Assistant", "XKNX Editor"),
+    *("DALI (Gira)", "DALI (Siemens)", "KNX Secure", "KNX IP Secure"),
+    "KNX Master v{version} ({date})",
+    # Modbus calls them so.
+    *("Discrete input", "Holding register", "Input register"),
+    # Commands to copy into a terminal.
+    "claude mcp add --transport http xknx-editor {url}",
+    "claude mcp add --transport http xknx-editor {url} "
+    '--header "Authorization: Bearer {token}"',
+    "codex mcp add xknx-editor --url {url}",
+    "export XKNX_MCP_TOKEN='{token}'\n"
+    "codex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN",
+}
+
+
+@pytest.mark.parametrize(
+    ("module", "domain", "locale_dir"),
+    [pytest.param(*entry, id=entry[1]) for entry in _modules()],
+)
+def test_no_text_is_left_in_english(
+    module: Path, domain: str, locale_dir: Path
+) -> None:
+    """A single language can have the same words as English, most of them only for a name."""
+    catalogs = [
+        _read_mo((locale_dir / language / "LC_MESSAGES" / f"{domain}.mo").read_bytes())
+        for language in _LANGUAGES
+    ]
+    left = [
+        text
+        for text in sorted(_texts(module) - _NAMES)
+        if len(re.findall(r"[A-Za-z]{3,}", re.sub(r"\{[^}]*\}", "", text))) > 1
+        and 2 * sum(c.get(text) == text for c in catalogs) > len(catalogs)
+    ]
+    assert not left, (
+        f"{len(left)} texts in {domain} are English in most languages: {left}"
+    )
+
+
 def test_all_strings_modules_found() -> None:
     domains = {domain for _module, domain, _dir in _modules()}
     assert {"project", "editor_gui", "widgets", "monitor"} <= domains

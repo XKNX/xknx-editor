@@ -1746,13 +1746,13 @@ msgid "No"
 msgstr "いいえ"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr ".knxproj署名キー"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr ".knxproj署名キー…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "フォルダーの署名にプレースホルダー・キーが使用されています。「.knxproj署名キー…」で有効な署名を入力するか、「ドングルでライセンス」の方法を使用してください。"
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1761,10 +1761,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "エクスポート・フォーマット"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "エクスポート方法"
 
 msgid "Automatic"
 msgstr "自動"
