@@ -35,7 +35,7 @@ class _Editor:
             node_id=7,
             name="Gateway",
             individual_address="1.1.20",
-            app=SimpleNamespace(id="M-0083_A-0153-11-ABCD"),
+            app=SimpleNamespace(id="M-0083_A-0155-11-FA68"),
             binary_data=[],
         )
         monkeypatch.setattr(self.service, "_xknx", object())

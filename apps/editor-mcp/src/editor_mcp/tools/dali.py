@@ -433,7 +433,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         refresh: bool = True,
         timeout: float = 120.0,
     ) -> dict[str, Any]:
-        """Read IPAS e64 Pro/Theben P64 V2 diagnostics: lamp/ECG/converter counts, error counts,
+        """Read IPAS e64 Pro/Theben P64 V2/MDT Pro64 diagnostics: lamp/ECG/converter counts, error counts,
         failure percentages and saved emergency-light test results, including individual failure
         flags and converter state. Reads gateway properties only; starts no tests.
         refresh=false returns the last report shared with the GUI without bus access.
@@ -608,7 +608,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 900,
     ) -> dict[str, Any]:
         """Program the saved DCA state: mapped ECGs, full colour scenes and schedules,
-        plus effects and input assignments on IPAS/Theben gateways. All tables are validated
+        plus effects and input assignments on IPAS/Theben/MDT Pro64 gateways. All tables are validated
         before connecting. Pass the current backup revision from project_e64pro_read.
         This changes hardware; project undo cannot undo the bus writes. A failure can leave
         earlier tables applied. Returns the fresh scan and clears saved dirty flags after
@@ -740,7 +740,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 900,
         test_group: int | None = None,
     ) -> dict[str, Any]:
-        """Run a saved IPAS/Theben DCA workspace operation using its current backup revision.
+        """Run a saved IPAS/Theben/MDT Pro64 DCA workspace operation using its current backup revision.
 
         read/write: all slots of section scenes/effects/templates/inputs. Reading replaces that
         project section in one undo step; writing verifies readback before clearing dirty flags.
@@ -787,7 +787,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Read the backup revision needed by connection_dali_replace without bus access.
         Address an MDT, IPAS or Theben gateway by node ID or individual address and zero-based
         DALI channel. Returns revision and whether a saved backup exists. An absent MDT backup
-        has an empty revision; IPAS/Theben require an existing backup.
+        has an empty revision; IPAS/Theben/MDT Pro64 require an existing backup.
         """
         from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
             revision as backup_revision,
@@ -859,7 +859,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         timeout: float = 900,
     ) -> dict[str, Any]:
-        """Restore an IPAS/Theben gateway from the current DCA backup's physical inventory.
+        """Restore an IPAS/Theben/MDT Pro64 gateway from the current DCA backup's physical inventory.
         Requires CanRestore=True and no pending assignments. Validates all tables before
         connecting; restores ECG properties, input inventory, GTIN, calibration, assignments,
         scenes, effects and templates, verifies readback and restarts the gateway.

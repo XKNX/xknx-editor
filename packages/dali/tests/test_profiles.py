@@ -42,7 +42,9 @@ def test_object_index_uses_base_and_channel() -> None:
 @pytest.mark.parametrize(
     "app_id,key,base,stride,fade,extended,gc16",
     [
-        ("M-0083_A-0153-21-8829-O00EF", "mdt", 6, 8, 212, False, True),
+        ("M-0083_A-0154-40-0F69-O00EF", "mdt", 6, 8, 212, False, True),
+        ("M-0083_A-0155-11-FA68-O00EF", "mdt", 6, 8, 212, False, True),
+        ("M-0083_A-0153-21-8829-O00EF", "mdt-pro64", 7, 10, 213, True, False),
         ("M-006C_A-C030-40-CD03-O00EF", "eelectron", 6, 8, 212, False, True),
         ("M-0064_A-7313-40-94C6-O00EF", "schneider", 6, 8, 212, False, True),
         ("M-0048_A-DA11-21-9400-O00EF", "theben", 7, 10, 213, True, False),
@@ -63,7 +65,13 @@ def test_shared_load_procedures_preserve_vendor_protocol(
 
 
 @pytest.mark.parametrize(
-    "app_id", [None, "M-0083_A-9999-21-1234", "M-0008_A-C030-21-AA50-O000A"]
+    "app_id",
+    [
+        None,
+        "M-0083_A-9999-21-1234",
+        "M-0083_A-0153-10-297A-O00EF",  # MDT Pro64 version 1: layout unknown
+        "M-0008_A-C030-21-AA50-O000A",
+    ],
 )
 def test_load_procedures_alone_do_not_enable_an_unverified_protocol(app_id):
     assert profile_for(app_id, application_xml=LOAD_PROCEDURES) is None
@@ -72,7 +80,7 @@ def test_load_procedures_alone_do_not_enable_an_unverified_protocol(app_id):
 @pytest.mark.parametrize(
     "app_id,version",
     [
-        ("M-0083_A-0153-21-8829-O00EF", "3.9.2.0"),  # MDT
+        ("M-0083_A-0154-40-0F69-O00EF", "3.9.2.0"),  # MDT
         ("M-006C_A-C030-40-CD03-O00EF", "4.0.0.0"),  # Eelectron: its app writes 4.0.0.0
     ],
 )
@@ -80,6 +88,11 @@ def test_a_new_gc16_blob_takes_the_vendor_app_version(app_id, version):
     profile = profile_for(app_id)
     assert profile is not None
     assert profile.blob_version == version
+
+
+def test_only_the_pro64_is_asked_for_its_application():
+    # Its version 1 has another layout; the other gateways work as before.
+    assert [p.key for p in PROFILES if p.check_application] == ["mdt-pro64"]
 
 
 def test_only_the_unverified_gateway_is_read_only():

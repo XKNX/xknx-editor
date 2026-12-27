@@ -124,6 +124,9 @@ def test_a_supporting_provider_replaces_the_plugin_points(
         ("M-0008_A-C030-22-8D1A-O000A", "DALI Gateway Colour DCA", True),
         ("M-0008_A-C031-21-1234", "DALI Gateway Colour DCA", True),
         ("M-0083_A-0154-40-0F69-O00EF", "MDT DALI DCA", True),
+        ("M-0083_A-0153-21-8829-O00EF", "MDT DALI DCA", True),
+        # The layout of its version 1 is unknown.
+        ("M-0083_A-0153-10-297A-O00EF", "MDT DALI DCA", False),
         ("M-0001_A-9A1B-03-0000", "Siemens DALI DCA", True),
         ("M-0008_A-9999-10-0000", "Unknown DCA", False),
     ],
