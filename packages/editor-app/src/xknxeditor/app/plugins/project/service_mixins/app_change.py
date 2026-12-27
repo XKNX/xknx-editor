@@ -338,7 +338,7 @@ class AppChangeMixin(Declared):
             with self.rollback_on_error(group=True):
                 result = self._update_application(device)
         except ProjectWriteError:
-            # The project file cannot be written: that ends all of it.
+            # The project file cannot be written: that ends the update of all.
             raise
         except ApplicationNotUpdated as exc:
             return DeviceUpdate(node_id, name, why=exc.why, reason=str(exc))

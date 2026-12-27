@@ -9,7 +9,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -196,13 +196,18 @@ def test_a_device_that_fails_loses_only_its_own_edits(
     assert _state(project) == before
 
 
-def test_a_file_that_cannot_be_written_ends_all(
+def test_a_change_that_cannot_be_written_ends_and_takes_back_all(
     project: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     ids = _ids(project)
-    _failing_for(project, monkeypatch, ids[1], ProjectWriteError(None, "disk full"))
+    before, start = _state(project), project.cursor
+    _failing_for(
+        project, monkeypatch, ids[1], ProjectWriteError(cast(Any, None), "disk full")
+    )
     with pytest.raises(ProjectWriteError):
         project.update_applications(ids)
+    assert _state(project) == before
+    assert project.cursor == start
 
 
 def test_a_device_being_programmed_is_named_and_the_others_updated(
