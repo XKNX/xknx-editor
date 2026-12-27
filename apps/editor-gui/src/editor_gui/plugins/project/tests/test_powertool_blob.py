@@ -500,6 +500,18 @@ def test_gui_reports_readable_profile_without_generic_unsupported_banner(
     project.close()
 
 
+def test_the_parameters_of_the_device_have_a_plain_title(monkeypatch):
+    from xknxeditor.app.plugin_blob_readers import powertool
+    from xknxeditor.vendor.powertool.project_blob import SavedParameter, SavedProject
+
+    parameter = SavedParameter("devices/0/parameters/0", "Lock", 1, "V_INT")
+    saved = SavedProject("db", "1.0", 3, "T", (), (parameter,), False, 1, ())
+    monkeypatch.setattr(powertool, "read_project_blob", lambda *_: saved)
+    titles = [section.section for section in powertool.read_original(b"")]
+    assert any(title.endswith(": Parameters") for title in titles)
+    assert not any("{" in title for title in titles)
+
+
 def test_device_parameters_have_a_distinct_section_identity(monkeypatch):
     from dataclasses import replace
 
