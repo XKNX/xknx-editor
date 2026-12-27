@@ -1974,6 +1974,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor läser än så länge bara denna gateway. Använd ETS för att ändra dess DALI-konfiguration."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Projektet har ännu inga DALI-data för denna kanal; den första ändringen här sparar dem. Det som gatewayen redan innehåller visas inte och ersätts när den här planen senare programmeras."
+
 msgid "Read Time Control"
 msgstr "Läs tidsstyrning"
 

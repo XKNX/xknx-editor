@@ -1918,6 +1918,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor túto bránu zatiaľ iba číta. Jej konfiguráciu DALI zmeňte v ETS."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "V projekte zatiaľ nie sú údaje DALI tohto kanála; uloží ich prvá zmena vykonaná tu. Čo už je v bráne, sa nezobrazuje a neskoršie naprogramovanie tohto plánu to nahradí."
+
 msgid "Read Time Control"
 msgstr "Prečítať časové riadenie"
 

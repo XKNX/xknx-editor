@@ -229,7 +229,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Also reads the saved data of gateways that keep one backup per DALI channel (MDT
         SCN-DA641.04 / SCN-DA642.04, Eelectron, Schneider MTN6725-0004). channel (from 0) chooses
         it; as_export is not available. Further results for them:
-        channels: the channels with saved data. editable: false for a gateway that is only read.
+        channels: the channels that can be read here. editable: false for a gateway that is only
+        read. saved: false while the project has no data of the channel yet. xml is then what
+        planning starts with (no scenes, no time control), and the first project_e64pro_edit with
+        its revision saves it with the change. What the gateway already holds is not in it, and
+        programming the plan later replaces it.
         group_colours: per group index the colour spaces project_e64pro_edit takes for it in a
         scene, by the group's parameters (1 xyY, 2 Kelvin, 4 RGB, 8 RGBW, 16 HSV, 32 HSVW);
         an empty list: none.
@@ -243,7 +247,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def read() -> dict[str, Any]:
             project = ctx.api.project
             device = require_device(project, node_id, device_address)
-            entry = e64pro.channel_backup(device, channel)
+            entry = project.dali_channel_data(device, channel)
             if entry is None:
                 raise ValueError(S.E64_INVALID_CONFIGURATION)
             if entry[2] is not e64pro.E64PRO:
@@ -254,7 +258,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 return {
                     "revision": e64pro.revision(entry[1]),
                     "xml": ET.tostring(root, encoding="unicode"),
-                    "channels": e64pro.saved_channels(device),
+                    "saved": entry[3],
+                    "channels": project.dali_channels(device),
                     "editable": not is_read_only(device.app.id if device.app else None),
                     "group_colours": {
                         index: list(e64pro.group_colours(root, index, entry[2], types))
@@ -392,7 +397,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def change() -> str:
             device = require_device(ctx.api.project, node_id, device_address)
-            entry = e64pro.channel_backup(device, channel)
+            entry = ctx.api.project.dali_channel_data(device, channel)
             if entry is None or e64pro.revision(entry[1]) != revision:
                 raise ValueError("DALI revision changed")
             data = ctx.api.project.edit_e64pro(

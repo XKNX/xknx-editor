@@ -1923,6 +1923,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor ta prehod za zdaj samo bere. Njegovo konfiguracijo DALI spremenite v ETS."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Projekt še nima podatkov DALI tega kanala; shrani jih prva sprememba tukaj. Kar prehod že vsebuje, ni prikazano in bo zamenjano, ko bo ta načrt pozneje programiran."
+
 msgid "Read Time Control"
 msgstr "Preberi časovno krmiljenje"
 

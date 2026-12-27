@@ -8,6 +8,7 @@ from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Edit as E64Edit
+    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Format
     from xknxeditor.dali.report import DiagnosticReport
 
 
@@ -112,6 +113,68 @@ class DaliMixin(Declared):
             f"dali_color_types:{channel}", device, lambda: color_types(device, channel)
         )
 
+    def dali_channels(self, device: Device) -> list[int]:
+        """The DALI channels (from 0) that :meth:`dali_channel_data` has data for."""
+        from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+        from xknxeditor.app.programming_dali import dali_channel_count
+
+        def read() -> list[int]:
+            saved = e64pro.saved_channels(device)
+            if not self._starts_dali_data(device):
+                return saved
+            info = self.get_device_info(device.node_id)
+            count = dali_channel_count(info.order_number if info is not None else "")
+            ui = device.dynamic_ui
+            ref = (
+                ui.find_parameter_ref("name", "DEV-Number_of_DaliChannels")
+                if ui is not None
+                else None
+            )
+            if ref is not None and device.get_param_value(ref) == "2":
+                count = 2
+            return sorted({*saved, *range(count)})
+
+        return self._plugin_read("dali_channels", device, read)
+
+    @staticmethod
+    def _starts_dali_data(device: Device) -> bool:
+        """Whether a channel of ``device`` can be planned before the project has data of it."""
+        from xknxeditor.dali.profiles import is_read_only, profile_for
+
+        app_id = device.app.id if device.app is not None else None
+        profile = profile_for(app_id)
+        return profile is not None and profile.gc16 and not is_read_only(app_id)
+
+    def dali_channel_data(
+        self, device: Device, channel: int = 0
+    ) -> "tuple[str, bytes, Format, bool] | None":
+        """The data :meth:`edit_e64pro` edits for a DALI channel (from 0): the name of its entry,
+        the data, its format, and whether the project has it saved. A gateway with one backup per
+        channel has data to start with before that, which the first edit saves."""
+        from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro, gc16
+        from xknxeditor.dali.backup_store import backup_store_name
+        from xknxeditor.dali.profiles import profile_for
+
+        entry = e64pro.channel_backup(device, channel)
+        if entry is not None:
+            return (*entry, True)
+        name = backup_store_name(channel)
+        profile = profile_for(device.app.id if device.app is not None else None)
+        if profile is None or channel not in self.dali_channels(device):
+            return None
+
+        def new() -> bytes:
+            metadata = self.get_project_metadata()
+            return gc16.new_backup(
+                device,
+                channel,
+                metadata.name if metadata is not None else "",
+                profile.blob_version,
+            )
+
+        data = self._plugin_read(f"dali_new_backup:{channel}", device, new)
+        return name, data, e64pro.GC16, False
+
     def edit_e64pro(
         self,
         device: Device,
@@ -120,18 +183,20 @@ class DaliMixin(Declared):
         channel: int = 0,
     ) -> bytes:
         """Store offline DCA edits of a DALI channel (from 0) as one undo step against the
-        expected revision."""
+        expected revision, see :meth:`dali_channel_data`."""
         from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro, gc16
         from xknxeditor.dali.profiles import is_read_only
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id)
             entry = (
-                e64pro.channel_backup(current, channel) if current is not None else None
+                self.dali_channel_data(current, channel)
+                if current is not None
+                else None
             )
             if current is None or entry is None or entry[1] != expected:
                 raise ValueError(S.E64_CONFIGURATION_CHANGED)
-            name, data, fmt = entry
+            name, data, fmt, _ = entry
             operations = edit if isinstance(edit, list) else (edit,)
             if fmt is not e64pro.E64PRO:
                 if is_read_only(current.app.id if current.app is not None else None):
@@ -139,6 +204,8 @@ class DaliMixin(Declared):
                 types = self.dali_color_types(current, channel)
                 for operation in operations:
                     data = e64pro.apply(data, operation, fmt, types)
+                if data == expected:
+                    return data  # nothing to save, also where nothing is saved yet
                 edits = gc16.parameter_edits(current, name, expected, data)
                 self._persist_dali_backup(
                     current, name, data, edits, S.E64_HISTORY_EDIT, strict=True
