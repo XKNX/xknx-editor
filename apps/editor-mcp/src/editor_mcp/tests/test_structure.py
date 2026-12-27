@@ -468,6 +468,7 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
         name="Gateway",
         individual_address="1.1.20",
         app=SimpleNamespace(id="M-0064_A-7313-11-A4B6-O00EF"),
+        dynamic_ui=None,
         binary_data=[],
     )
     monkeypatch.setattr(service, "_xknx", object())
@@ -602,7 +603,7 @@ async def test_dali_commissioning_of_a_gateway(
         channel: int,
         *,
         label: str,
-        gateway_scenes: list[Any] | None = None,
+        gateway: Any = None,
     ) -> bool:
         saved.append(
             (
@@ -610,7 +611,8 @@ async def test_dali_commissioning_of_a_gateway(
                 [(a.slot, a.group_index) for a in assignments],
                 len(scenes),
                 channel,
-                len(gateway_scenes or []),
+                len(gateway.scenes),
+                len(gateway.templates),
             )
         )
 
@@ -758,8 +760,9 @@ async def test_dali_commissioning_of_a_gateway(
     assert ("scenes", [(2, 3, [(4, 128)])]) in commissioner.calls
     assert ("new",) in commissioner.calls
     # Each write persists only its own completed edits.
-    # Each write without backup data also read the gateway's 16 scenes for the new blob.
-    assert saved == [(7, [(1, 4)], 0, 0, 16), (7, [], 1, 0, 16)]
+    # Each write without backup data also read the gateway's 16 scenes and templates for the
+    # new blob.
+    assert saved == [(7, [(1, 4)], 0, 0, 16, 16), (7, [], 1, 0, 16, 16)]
 
 
 async def test_restart_reset_and_dali_run_in_the_operations_queue(

@@ -44,11 +44,12 @@ from xknxeditor.app.identifying import IdentifyingOperation
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.app.programming_dali import (
+    GatewayTables,
     GuardedDaliOperation,
     TemplateReadback,
     blink_identifies,
     compare_gateway_templates,
-    reading_gateway_scenes,
+    reading_gateway_tables,
     saved_dali_backup,
 )
 from xknxeditor.dali import DaliBusState, MdtDaliCommissioner
@@ -84,7 +85,7 @@ DaliRunner = Callable[
 ]
 
 # Persist the commissioning result into the project blob for one channel:
-# (device, scan, assignments, scenes, channel, gateway scenes for a new blob or None).
+# (device, scan, assignments, scenes, channel, what was read from the gateway for a new blob).
 DaliPersist = Callable[
     [
         Device,
@@ -92,7 +93,7 @@ DaliPersist = Callable[
         "list[EcgAssignment]",
         "list[Scene]",
         int,
-        "list[Scene] | None",
+        GatewayTables,
     ],
     bool,
 ]
@@ -222,8 +223,8 @@ class _Programmed:
     version: int  # of the lamps' numbers, as in ``_DeviceUi``
     assignments: list[EcgAssignment]
     scenes: list[Scene]
-    # The gateway's scene tables, read after the write when the project has no blob yet.
-    gateway_scenes: list[Scene] = field(default_factory=list[Scene])
+    # Read after the write when the project has no blob yet.
+    gateway: GatewayTables = field(default_factory=GatewayTables)
 
 
 @dataclass
@@ -353,8 +354,8 @@ class DaliCommissioningPanel:
             else None
         )
         if programmed is not None and self._project is not None:
-            op = reading_gateway_scenes(
-                self._project, device, channel, op, programmed.gateway_scenes
+            op = reading_gateway_tables(
+                self._project, device, channel, op, programmed.gateway
             )
         wrapped = self._wrap(
             state, label, op, store_scan, (device.node_id, channel), programmed
@@ -473,7 +474,7 @@ class DaliCommissioningPanel:
                     result.assignments,
                     result.scenes,
                     channel,
-                    result.gateway_scenes or None,
+                    result.gateway,
                 )
                 if not saved:
                     state.error = S.DALI_PROJECT_NOT_UPDATED
@@ -1110,7 +1111,7 @@ def _confirm_text(kind: str) -> str:
     """What confirming the pending ``kind`` of programming does."""
     texts = {
         "new": S.DALI_CONFIRM_NEW,
-        "post": S.DALI_CONFIRM_POST,
+        "post": f"{S.DALI_CONFIRM_POST_POWER}\n{S.DALI_CONFIRM_POST}",
         "groups": S.DALI_CONFIRM_GROUPS,
         "scenes": S.DALI_CONFIRM_SCENES,
         "replace": S.E64_REPLACE_CONFIRM,
