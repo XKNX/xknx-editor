@@ -245,3 +245,23 @@ msgstr "Enhed"
 
 msgid "Group Address"
 msgstr "Gruppeadresse"
+
+msgid "Too Many Group Addresses or Links"
+msgstr "For mange gruppeadresser eller sammenkædninger"
+
+msgid "{device}: places for group addresses: {places}, needed: {needed}"
+msgstr "{device}: pladser til gruppeadresser: {places}, nødvendige: {needed}"
+
+msgid "{device}: places for links: {places}, needed: {needed}"
+msgstr "{device}: pladser til sammenkædninger: {places}, nødvendige: {needed}"
+
+msgid ""
+"Devices with more group addresses or links than their application allows. Their next download is refused.\n"
+"- group addresses: each counts once, however many group objects use it\n"
+"- links: each group address of each group object counts\n"
+"Inactive group objects do not count."
+msgstr ""
+"Enheder med flere gruppeadresser eller sammenkædninger, end deres applikation tillader. Deres næste download afvises.\n"
+"- gruppeadresser: hver tæller én gang, uanset hvor mange gruppeobjekter der bruger den\n"
+"- sammenkædninger: hver gruppeadresse på hvert gruppeobjekt tæller\n"
+"Inaktive gruppeobjekter tæller ikke med."

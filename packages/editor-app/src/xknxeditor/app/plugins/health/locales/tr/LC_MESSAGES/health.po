@@ -245,3 +245,23 @@ msgstr "Cihaz"
 
 msgid "Group Address"
 msgstr "Grup Adresi"
+
+msgid "Too Many Group Addresses or Links"
+msgstr "Çok Fazla Grup Adresi veya Bağlantı"
+
+msgid "{device}: places for group addresses: {places}, needed: {needed}"
+msgstr "{device}: grup adresleri için yer: {places}, gereken: {needed}"
+
+msgid "{device}: places for links: {places}, needed: {needed}"
+msgstr "{device}: bağlantılar için yer: {places}, gereken: {needed}"
+
+msgid ""
+"Devices with more group addresses or links than their application allows. Their next download is refused.\n"
+"- group addresses: each counts once, however many group objects use it\n"
+"- links: each group address of each group object counts\n"
+"Inactive group objects do not count."
+msgstr ""
+"Uygulamalarının izin verdiğinden daha fazla grup adresi veya bağlantısı olan cihazlar. Bir sonraki yüklemeleri reddedilir.\n"
+"- grup adresleri: kaç grup nesnesi kullanırsa kullansın her biri bir kez sayılır\n"
+"- bağlantılar: her grup nesnesinin her grup adresi sayılır\n"
+"Etkin olmayan grup nesneleri sayılmaz."

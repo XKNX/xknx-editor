@@ -22,6 +22,14 @@ class HealthMessages:
         return _("Duplicate individual address {address}: {devices}")
 
     @property
+    def HEALTH_GROUP_ADDRESS_PLACES(self) -> str:
+        return _("{device}: places for group addresses: {places}, needed: {needed}")
+
+    @property
+    def HEALTH_LINK_PLACES(self) -> str:
+        return _("{device}: places for links: {places}, needed: {needed}")
+
+    @property
     def HEALTH_ADDITIONAL_ADDRESS(self) -> str:
         return _("{device} (additional address {index})")
 
@@ -200,6 +208,10 @@ class HealthMessages:
         return _("KNX Secure Tables Too Small")
 
     @property
+    def CHECK_GROUP_TABLES_TOO_SMALL(self) -> str:
+        return _("Too Many Group Addresses or Links")
+
+    @property
     def CHECK_SIZE_MISMATCH(self) -> str:
         return _("Group Object Size Mismatch")
 
@@ -237,6 +249,16 @@ class HealthMessages:
             "- Home Assistant\n"
             '- the mark "Written by Another Program"\n'
             "- Group Monitor telegrams from outside the project"
+        )
+
+    @property
+    def CHECK_GROUP_TABLES_TOO_SMALL_HINT(self) -> str:
+        return _(
+            "Devices with more group addresses or links than their application allows. Their "
+            "next download is refused.\n"
+            "- group addresses: each counts once, however many group objects use it\n"
+            "- links: each group address of each group object counts\n"
+            "Inactive group objects do not count."
         )
 
     @property

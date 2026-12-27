@@ -1,5 +1,6 @@
 import contextlib
 import functools
+from collections import defaultdict
 from collections.abc import (
     Callable,
     Collection,
@@ -26,7 +27,7 @@ from xknxeditor.app.device import (
     flag_letter,
     priority_text,
 )
-from xknxeditor.app.plugin_providers import fixed_priority
+from xknxeditor.app.plugin_providers import fixed_priority, provider_for
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.downloads import (
@@ -85,6 +86,7 @@ __all__ = [
     "GroupAddressUse",
     "GroupLinksMixin",
     "ObjectsChanged",
+    "OutgrownGroupTables",
     "SuggestedGroupAddresses",
     "_effective_flags",
     "_parse_group_address",
@@ -94,6 +96,37 @@ __all__ = [
 
 # The most group addresses or links a message names that nothing was changed for.
 _REFUSED_SHOWN = 10
+
+
+@dataclass(frozen=True)
+class OutgrownGroupTables:
+    """A device with more group addresses or links than its application allows, and how many of
+    each fit (``None``: any number, or not known)."""
+
+    device: Device
+    addresses: int
+    address_places: int | None
+    links: int
+    link_places: int | None
+
+    @property
+    def too_many_addresses(self) -> bool:
+        return self.address_places is not None and self.addresses > self.address_places
+
+    @property
+    def too_many_links(self) -> bool:
+        return self.link_places is not None and self.links > self.link_places
+
+
+def _tables_told(device: Device) -> bool:
+    """Whether the group objects of ``device`` tell what a download writes into its tables: not
+    those of a manufacturer's plug-in."""
+    if device.download_plugin_required or device.native_objects is not None:
+        return False
+    try:
+        return provider_for(device) is None
+    except ValueError:
+        return False
 
 
 class _NoneChanged(Exception):
@@ -834,6 +867,59 @@ class GroupLinksMixin(Declared):
             _effective_flags(link, flags.get(link.com_object_id))
             for link in self._svc.device_links(self._pid)
         ]
+
+    @io_guarded(list)
+    @revision_cached
+    def outgrown_group_tables(self) -> list[OutgrownGroupTables]:
+        """Every device with more group addresses or links than its application allows as the
+        project is now: its next download is refused."""
+        return self._outgrown_group_tables(self.devices)
+
+    def _outgrown_group_tables(
+        self, devices: Iterable[Device]
+    ) -> list[OutgrownGroupTables]:
+        """Those of ``devices`` for :meth:`outgrown_group_tables`. Counted as a download does:
+        only links of active group objects, each group address once."""
+        links: defaultdict[int, list[DeviceLinkInfo]] = defaultdict(list)
+        for link in self.device_links():
+            links[link.device_id].append(link)
+        raw: dict[int, int | None] | None = None
+        out: list[OutgrownGroupTables] = []
+        for device in devices:
+            limits = device.table_limits
+            linked = links.get(device.node_id)
+            # Mostly there is room for all links, whichever objects and addresses they have.
+            if (
+                limits is None
+                or not linked
+                or limits.hold_any(len(linked))
+                or not _tables_told(device)
+            ):
+                continue
+            if raw is None:
+                raw = {
+                    ga.id: _parse_group_address(ga.address)
+                    for ga in self.group_addresses
+                }
+            active = {co.db_id for co in device.get_visible_com_objects()}
+            addresses = [
+                address
+                for link in linked
+                if link.com_object_id in active
+                and (address := raw.get(link.group_address_id)) is not None
+            ]
+            used = len(set(addresses))
+            if not limits.hold(used, len(addresses)):
+                out.append(
+                    OutgrownGroupTables(
+                        device,
+                        used,
+                        limits.addresses,
+                        len(addresses),
+                        limits.link_places(used),
+                    )
+                )
+        return out
 
     @io_guarded(list)
     @revision_cached_by_args

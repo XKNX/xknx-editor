@@ -245,3 +245,23 @@ msgstr "Pajisja"
 
 msgid "Group Address"
 msgstr "Adresa e grupit"
+
+msgid "Too Many Group Addresses or Links"
+msgstr "Shumë adresa grupi ose lidhje"
+
+msgid "{device}: places for group addresses: {places}, needed: {needed}"
+msgstr "{device}: vende për adresa grupi: {places}, nevojiten: {needed}"
+
+msgid "{device}: places for links: {places}, needed: {needed}"
+msgstr "{device}: vende për lidhje: {places}, nevojiten: {needed}"
+
+msgid ""
+"Devices with more group addresses or links than their application allows. Their next download is refused.\n"
+"- group addresses: each counts once, however many group objects use it\n"
+"- links: each group address of each group object counts\n"
+"Inactive group objects do not count."
+msgstr ""
+"Pajisje me më shumë adresa grupi ose lidhje sesa lejon aplikacioni i tyre. Programimi i tyre i ardhshëm refuzohet.\n"
+"- adresat e grupit: secila numërohet një herë, sado objekte grupi ta përdorin\n"
+"- lidhjet: numërohet çdo adresë grupi e çdo objekti grupi\n"
+"Objektet joaktive të grupit nuk numërohen."

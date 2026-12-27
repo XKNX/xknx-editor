@@ -249,3 +249,23 @@ msgstr "Zařízení"
 
 msgid "Group Address"
 msgstr "Skupinová adresa"
+
+msgid "Too Many Group Addresses or Links"
+msgstr "Příliš mnoho skupinových adres nebo propojení"
+
+msgid "{device}: places for group addresses: {places}, needed: {needed}"
+msgstr "{device}: místa pro skupinové adresy: {places}, potřeba: {needed}"
+
+msgid "{device}: places for links: {places}, needed: {needed}"
+msgstr "{device}: místa pro propojení: {places}, potřeba: {needed}"
+
+msgid ""
+"Devices with more group addresses or links than their application allows. Their next download is refused.\n"
+"- group addresses: each counts once, however many group objects use it\n"
+"- links: each group address of each group object counts\n"
+"Inactive group objects do not count."
+msgstr ""
+"Zařízení s více skupinovými adresami nebo propojeními, než jejich aplikace dovoluje. Jejich příští nahrání bude odmítnuto.\n"
+"- skupinové adresy: každá se počítá jednou, ať ji používá jakýkoli počet skupinových objektů\n"
+"- propojení: počítá se každá skupinová adresa každého skupinového objektu\n"
+"Neaktivní skupinové objekty se nepočítají."

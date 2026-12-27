@@ -249,3 +249,23 @@ msgstr "Dispositivo"
 
 msgid "Group Address"
 msgstr "Dirección de Grupo"
+
+msgid "Too Many Group Addresses or Links"
+msgstr "Demasiadas direcciones de grupo o enlaces"
+
+msgid "{device}: places for group addresses: {places}, needed: {needed}"
+msgstr "{device}: plazas para direcciones de grupo: {places}, necesarias: {needed}"
+
+msgid "{device}: places for links: {places}, needed: {needed}"
+msgstr "{device}: plazas para enlaces: {places}, necesarias: {needed}"
+
+msgid ""
+"Devices with more group addresses or links than their application allows. Their next download is refused.\n"
+"- group addresses: each counts once, however many group objects use it\n"
+"- links: each group address of each group object counts\n"
+"Inactive group objects do not count."
+msgstr ""
+"Dispositivos con más direcciones de grupo o enlaces de los que permite su aplicación. Su próxima programación se rechaza.\n"
+"- direcciones de grupo: cada una cuenta una vez, sin importar cuántos objetos de grupo la usen\n"
+"- enlaces: cuenta cada dirección de grupo de cada objeto de grupo\n"
+"Los objetos de grupo inactivos no cuentan."
