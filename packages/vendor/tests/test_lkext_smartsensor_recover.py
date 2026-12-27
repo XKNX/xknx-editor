@@ -660,6 +660,30 @@ def test_logic_gate() -> None:
     assert of_type(result, T.HARDWARE_MODULE_FOLDER)
 
 
+def test_two_point_cooling_has_the_cooling_object() -> None:
+    image = Image()
+    image.modules.append((CONTROLLER, 0x0010))
+    parameters = bytearray(0xDC)
+    # The object words from 0xA0 on: only the cooling output, object 0x30.
+    parameters[0xA0 - 2 :] = b"\xff" * (0xDE - 0xA0)
+    parameters[0xC6 - 2 : 0xC8 - 2] = (0x30).to_bytes(2, "little")
+    # Cooling with a 2-point controller, its hysteresis -0.6 K and 0.7 K.
+    parameters[0x50 - 2] = 2
+    parameters[0x56 - 2] = 2 << 2
+    parameters[0x5D - 2 : 0x5F - 2] = b"\xfa\x07"
+    image.put(CONTROLLER + 2, parameters)
+    result = reconstruct(image.image())
+    (controller,) = of_type(result, T.CONTROLLER_FUNCTION)
+    more = chain(result, controller)[1]
+    # Operating mode cooling, kind of regulation 2-point.
+    assert (controller.params[3], controller.params[17]) == (1, 2)
+    assert (more.params[8], more.params[6]) == (-6, 7)
+    (obj,) = [
+        obj for obj in objects(result, controller) if obj.name.startswith("Kühlen")
+    ]
+    assert (obj.strings[1], obj.params[3]) == ("Schaltende Stellgroesse, EIS 1", 0x30)
+
+
 def test_unknown_gate_kind_and_lock_object() -> None:
     image = Image()
     image.modules += [(CONTROLLER, 0x0010), (LOGIC, 0x0011)]
