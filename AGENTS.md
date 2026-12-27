@@ -2,6 +2,8 @@
 
 This file provides guidance to AI coding agents when working with code in this repository. `CLAUDE.md` only refers to this file, so keep all instructions here.
 
+**Before you plan or change anything in `apps/editor-gui`, `packages/editor-app` or `apps/editor-mcp`, read `apps/editor-gui/AGENTS.md`, unless your instructions already include it at least up to its section "Feature inventory".** Not every agent loads it by itself. It holds the rules for all three: the GUI, the services (connection, project, backups, Home Assistant, …) and the MCP server.
+
 ## Commands
 
 ```bash
