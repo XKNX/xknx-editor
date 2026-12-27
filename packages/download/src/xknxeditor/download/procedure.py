@@ -3722,9 +3722,12 @@ class LoadProcedureRunner:
     def _memory_compare_data(
         self, control: LdCtrlCompareMem | LdCtrlCompareRelMem, index: int | None = None
     ) -> bytes | None:
-        """The data ``control`` compares: its inline data with the image's data laid over it.
-        Without inline data the image's own data, as far as the image goes from the address;
-        ``None`` when it has none there (nothing to compare)."""
+        """The data ``control`` compares: its inline data, whatever the image has at the address
+        (only a property compare takes the image's bits over its inline data). So the start
+        octet a procedure writes last (BCU 2 RunError at 010Dh: FF) is compared with the
+        procedure's, also where the product's data has another one. Octets past the inline
+        data are the image's. Without inline data the image's own data, as far as the image
+        goes from the address; ``None`` when it has none there (nothing to compare)."""
         if isinstance(control, LdCtrlCompareRelMem):
             address = control.offset
             runs = self._relative_runs(
@@ -3742,13 +3745,15 @@ class LoadProcedureRunner:
         else:
             address = control.address
             runs = self._memory_runs(address, control.size, control.address_space)
-        values = {
-            address + n: value
-            # Without inline data the compare checks the image's own data at the address.
-            for n, value in enumerate((control.inline_data or b"")[: control.size])
-        }
+        values: dict[int, int] = {}
         for start, data in runs or []:
             values.update({start + n: value for n, value in enumerate(data)})
+        values.update(
+            {
+                address + n: value
+                for n, value in enumerate((control.inline_data or b"")[: control.size])
+            }
+        )
         # Typed bytes, but a control without the attribute carries None.
         inline = cast("bytes | None", control.inline_data)
         if inline is None:

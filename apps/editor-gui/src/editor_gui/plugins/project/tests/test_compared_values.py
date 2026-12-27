@@ -23,6 +23,7 @@ from editor_gui.widgets.parameter_widgets import (
     differing_param_refs,
     flatten_parameters,
 )
+from xknxeditor.app import parameter_search, regional
 from xknxeditor.app.device_info import serial_to_project
 from xknxeditor.app.parameter_search import is_changed, value_display
 from xknxeditor.app.plugins.project.device_diff import (
@@ -177,7 +178,15 @@ def bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Bench]:
     bench.project.close()
 
 
-def test_values_are_shown_as_on_the_parameter_page(bench: _Bench) -> None:
+def test_values_are_shown_as_on_the_parameter_page(
+    bench: _Bench, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Numbers have the regional decimal separator, here a point.
+    monkeypatch.setattr(
+        parameter_search,
+        "regional_format",
+        lambda: regional.RegionalFormat(decimal="."),
+    )
     bench.store(
         bench.b,
         Mode="2",

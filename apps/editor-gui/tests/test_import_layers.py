@@ -89,6 +89,9 @@ def _check_test_imports() -> None:
         for path in tree.rglob("*.py"):
             if "tests" not in path.parts and path.name != "conftest.py":
                 continue
+            # An app packaged here ("build", "dist") contains the tests of other projects.
+            if path.relative_to(tree).parts[1] in ("build", "dist"):
+                continue
             source = path.read_bytes()
             if b"test_" not in source:
                 continue
