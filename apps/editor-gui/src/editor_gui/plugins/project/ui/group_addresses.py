@@ -341,6 +341,7 @@ class GroupAddressesPanel:
         link_actions: LinkActions | None = None,
         get_without_link: Callable[[], frozenset[int]] = frozenset[int],
         get_uses: "Callable[[], Mapping[int, tuple[GroupAddressUse, ...]]]" = dict,
+        integration_label: Callable[[str], str] = str,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -414,6 +415,7 @@ class GroupAddressesPanel:
         # another object after each change of the project.
         self._get_without_link = get_without_link
         self._get_uses = get_uses
+        self._integration_label = integration_label
         self._only_without_link = False
         self._without_link: frozenset[int] = frozenset()
         self._filtered_without_link: frozenset[int] | None = None
@@ -1079,7 +1081,7 @@ class GroupAddressesPanel:
                     imgui.text_colored(status_color("warning"), S.GA_USED_ELSEWHERE)
                 if imgui.is_item_hovered():
                     hovered = False
-                    imgui.set_tooltip(_uses_text(uses[ga.id]))
+                    imgui.set_tooltip(_uses_text(uses[ga.id], self._integration_label))
                 end += spacing + imgui.calc_text_size(S.GA_USED_ELSEWHERE).x
             live = (
                 self._get_latest_value(ga.text, ga.datapoint_type)
@@ -1245,7 +1247,7 @@ class GroupAddressesPanel:
         if not several:
             if self._only_without_link and (used := self._get_uses().get(ga.id)):
                 # On touch nothing can be hovered.
-                imgui.text_disabled(_uses_text(used))
+                imgui.text_disabled(_uses_text(used, self._integration_label))
                 imgui.separator()
             render_copy_group_address_item(ga.text)
             render_copy_name_path_items(ga.name, self._name_path(ga_id=ga.id))
@@ -1933,15 +1935,15 @@ class GroupAddressesPanel:
         return names
 
 
-def _uses_text(uses: "Iterable[GroupAddressUse]") -> str:
+def _uses_text(
+    uses: "Iterable[GroupAddressUse]", integration_label: Callable[[str], str]
+) -> str:
     """What uses a group address other than group objects, a line each."""
-    return "\n".join(map(_use_text, uses))
+    return "\n".join(_use_text(use, integration_label) for use in uses)
 
 
-def _use_text(use: "GroupAddressUse") -> str:
+def _use_text(use: "GroupAddressUse", integration_label: Callable[[str], str]) -> str:
     match use.kind:
-        case "home_assistant":
-            return "Home Assistant"
         case "tunnel":
             return S.GA_USE_TUNNEL.format(device=use.name)
         case "function":
@@ -1949,6 +1951,8 @@ def _use_text(use: "GroupAddressUse") -> str:
         case "another_program":
             marked = S.GA_WRITTEN_BY_ANOTHER_PROGRAM
             return f"{marked} ({use.name})" if use.name else marked
+        case _:
+            return integration_label(use.kind)
 
 
 def _contains_range(node: "GroupRangeInfo", range_id: int) -> bool:

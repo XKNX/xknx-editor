@@ -527,6 +527,7 @@ class ProjectPlugin(ParamEdits):
             ),
             get_without_link=api.project.group_addresses_without_link,
             get_uses=api.project.group_address_uses,
+            integration_label=api.project.integration_label,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
