@@ -43,8 +43,8 @@ msgstr "(в локальном каталоге)"
 msgid "Search products, order number…"
 msgstr "Поиск продуктов, номера заказа…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Индекса продуктов пока нет — получите онлайн-каталог, чтобы создать его"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Индекса продуктов пока нет — получите онлайн-каталог, чтобы создать его."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Создание индекса продуктов… {done}/{total} производителей"
@@ -175,7 +175,7 @@ msgstr "Рынок:"
 msgid "All Markets"
 msgstr "Все рынки"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Только продукты на языке: {language}"
 
 msgid "{shown} of {total} shown"
@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "Регистрация…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Альтернативный каталог"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Вход отклонён: неверное имя пользователя или пароль, либо учётная запись ещё не одобрена."

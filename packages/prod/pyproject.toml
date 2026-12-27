@@ -11,6 +11,7 @@ dependencies = [
     "tzdata",
     "tzlocal",
     "psutil>=7",
+    "xsdata>=24.0",
 ]
 
 [build-system]

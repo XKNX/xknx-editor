@@ -44,11 +44,11 @@ from ._parameter_window import (
     ref,
 )
 
-_ALL_CHANNELS = "Apply Changes to All Channels"
+_ALL_CHANNELS = "Apply changes to all channels"
 
 
 def _all_identical(count: int) -> str:
-    return f"Apply Changes to All {count} Identical Devices"
+    return f"Apply changes to all {count} identical devices"
 
 
 @pytest.fixture

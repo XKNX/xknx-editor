@@ -157,9 +157,9 @@ def test_transfer_and_comparison_after_edit(project, frame, monkeypatch, synchro
     )
     queue.return_value.ended.set_result(SimpleNamespace(message="", result={0: False}))
     name = project.mdt_symbols(node)["slot_info"][0]["name"]
-    assert f"{name}: {S.GENERIC_PLUGIN_MISMATCH}" in frame(window=panel)
+    assert f"{name}: {S.MDT_SYMBOL_DIFFERS}" in frame(window=panel)
     project.set_mdt_symbol(node, 0, "00" * 4096)
-    assert f"{name}: {S.GENERIC_PLUGIN_MISMATCH}" not in frame(window=panel)
+    assert f"{name}: {S.MDT_SYMBOL_DIFFERS}" not in frame(window=panel)
 
 
 def test_layout_edits_only_selected_page_on_save(project, frame, monkeypatch):

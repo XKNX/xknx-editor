@@ -569,6 +569,37 @@ def test_a_step_of_many_links_computes_the_tables_once_per_link(
     assert len(calls) == 6
 
 
+@pytest.mark.parametrize("tried_out", [False, True])
+def test_a_jump_in_the_history_computes_the_tables_once_per_step(
+    site: _Site, monkeypatch: pytest.MonkeyPatch, tried_out: bool
+) -> None:
+    _chain(site)
+    site.loaded()
+    svc, pid = site.svc, site.pid
+    positions = [svc.cursor(pid)]
+    marked = [site.marked()]
+    for device, address in (("B", "G3"), ("A", "G3"), ("B", "G1")):
+        site.link(device, address)
+        positions.append(svc.cursor(pid))
+        marked.append(site.marked())
+    assert marked == [set(), {"B"}, {"A", "B"}, {"A", "B"}]
+    calls = _counted(monkeypatch)
+
+    def jump(to: int) -> None:
+        """Before the first step, and after each of the three."""
+        calls.clear()
+        svc.jump_to(pid, positions[to])
+        assert len(calls) == 4
+        assert (svc.cursor(pid), site.marked()) == (positions[to], marked[to])
+
+    if tried_out:  # as while a device is being programmed
+        with svc.trial(pid):
+            jump(0)
+        assert (svc.cursor(pid), site.marked()) == (positions[3], marked[3])
+    jump(0)
+    jump(3)
+
+
 @pytest.mark.parametrize(
     "between", ["edit", "direct", "bulk", "sql", "undo", "trial", "failed"]
 )

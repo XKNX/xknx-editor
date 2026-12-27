@@ -304,7 +304,7 @@ msgstr "1/1 - Navn/adresse"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Hoved - mellom - undergruppenavn/hoved - mellom - undergruppeadresse"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Eksporter med overskriftlinje"
 
 msgid "CSV Separator"
@@ -727,6 +727,9 @@ msgid "FPS in Status Bar"
 msgstr "FPS i statuslinjen"
 
 msgid "Enable Idling"
+msgstr "Aktiver hvilemodus"
+
+msgid "Enable idling"
 msgstr "Aktiver hvilemodus"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1206,7 +1209,7 @@ msgstr "Prosjektet er endret i mellomtiden, og nå ville mer blitt fjernet. Inge
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Komprimering avbrutt, prosjektet ble ikke endret"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Fjern ubrukte produktdata"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1269,7 +1272,7 @@ msgstr "Mappenavn"
 msgid "File Type"
 msgstr "Filtype"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Last ned til denne datamaskinen"
 
 msgid "Uploading {name}…"
@@ -1750,13 +1753,13 @@ msgid "No"
 msgstr "Nei"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr ".knxproj-signeringsnøkkel"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr ".knxproj-signeringsnøkkel…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "Mappesignaturen bruker en plassholdernøkkel. Angi en gyldig signatur under «.knxproj-signeringsnøkkel…», eller bruk fremgangsmåten «Lisens med dongle»."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1765,10 +1768,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Eksportformat"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Eksportmetode"
 
 msgid "Automatic"
 msgstr "Automatisk"

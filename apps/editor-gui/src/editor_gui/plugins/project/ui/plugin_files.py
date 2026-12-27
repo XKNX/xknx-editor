@@ -17,6 +17,7 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, right_edge, same_line_if_fits
 from xknxeditor.app.plugin_providers import ProjectFileProvider
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.whole_file import write_whole
 
 from .plugin_changes import LinksQuestion, failure
@@ -207,7 +208,7 @@ class PluginFilesPanel:
             if self._future is not None:
                 progress = self._progress
                 imgui.text_unformatted(
-                    S.PLUGIN_PRODUCT_IMPORTING
+                    M.PLUGIN_PRODUCT_IMPORTING
                     if progress is None
                     else S.PLUGIN_PRODUCT_IMPORTING_PROGRESS.format(
                         done=progress[0], total=progress[1]

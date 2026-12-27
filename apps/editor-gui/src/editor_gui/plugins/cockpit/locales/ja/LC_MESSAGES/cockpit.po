@@ -16,7 +16,7 @@ msgstr "開いているプロジェクトがありません"
 msgid "Filter devices…"
 msgstr "デバイスをフィルター…"
 
-msgid "Needs Attention Only"
+msgid "Needs attention only"
 msgstr "要対応のみ"
 
 msgid "Address"

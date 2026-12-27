@@ -270,13 +270,13 @@ msgstr "Stop"
 msgid "to bus"
 msgstr "naar bus"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Alle telegrammen ({count})"
 
 msgid "Export Telegrams"
 msgstr "Telegrammen exporteren"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Gefilterde telegrammen ({count})"
 
 msgid "Which telegrams?"
@@ -285,7 +285,7 @@ msgstr "Welke telegrammen?"
 msgid "Print Telegrams"
 msgstr "Telegrammen afdrukken"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Geselecteerde telegrammen ({count})"
 
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
@@ -434,19 +434,19 @@ msgstr[0] "Afspelen geannuleerd: {count} telegram verzonden"
 msgstr[1] "Afspelen geannuleerd: {count} telegrammen verzonden"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "Telegrammen van groepsmonitor bewaren"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "De telegrammen van de groepsmonitor per project opslaan en bij de volgende start opnieuw laden."
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "Maximale grootte van telegrambestand (MB)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "De oudste telegrammen worden verwijderd om het opgeslagen bestand onder deze grootte te houden. 0 = geen limiet."
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "Monitormap openen"
 
 msgid "Statistics"
 msgstr "Statistieken"

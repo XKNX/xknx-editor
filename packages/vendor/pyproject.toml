@@ -8,7 +8,9 @@ dependencies = [
     "dnfile>=0.18.0",
     "pillow>=13.0",
     "xknxeditor-namespaces",
+    "xknxeditor-prod",
     "xknxeditor-download",
+    "xknx>=4.1.1,<5",
 ]
 
 [build-system]

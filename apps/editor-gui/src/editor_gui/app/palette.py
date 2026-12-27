@@ -3,10 +3,15 @@ from typing import NamedTuple
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import host, zoom
+from editor_gui import host, web, zoom
 from editor_gui.app._declared import Declared
 from editor_gui.app.language import product_language_items
-from editor_gui.app.menus import _view_menu_windows  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.menus import (
+    _load_from_url_label,  # pyright: ignore[reportPrivateUsage]
+    _show_panels,  # pyright: ignore[reportPrivateUsage]
+    _view_menu_windows,  # pyright: ignore[reportPrivateUsage]
+)
+from editor_gui.app.palette_places import menu_items, recent_items, tab_items
 from editor_gui.app.palette_project import PATH_SEPARATOR, project_items
 from editor_gui.app.palette_search import PaletteItem as PaletteItem
 from editor_gui.app.settings_pages import _language_items  # pyright: ignore[reportPrivateUsage]
@@ -17,7 +22,9 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.text_util import fit_text
 from xknxeditor.app import feedback
+from xknxeditor.app.cache import cache_dir
 from xknxeditor.app.languages import product_language
+from xknxeditor.app.settings import config_dir
 from xknxeditor.app.word_search import Words, has_words, search_text, search_words
 
 # Rows the command palette shows at most.
@@ -34,9 +41,15 @@ class PaletteMixin(Declared):
 
     def _palette_app(self) -> list[PaletteItem]:
         """What the command palette offers besides the project: the commands of the menus that
-        can run now, the settings, the languages and the panels."""
+        can run now, the settings, the languages, and the panels with their tabs."""
         return [
             *self._palette_commands(),
+            *self._palette_plugin_menus(),
+            *recent_items(
+                f"{S.MENU_FILE}{PATH_SEPARATOR}{S.MENU_OPEN_RECENT}",
+                self._recent_files(),
+                self._do_open_project,
+            ),
             *self._palette_settings(),
             *self._palette_languages(),
             *self._palette_panels(),
@@ -44,13 +57,12 @@ class PaletteMixin(Declared):
 
     def _palette_commands(self) -> list[PaletteItem]:
         is_open = self._project_service.is_open
-        connected = self._connection_session.connected
         running = self._mcp.is_running
         managed = host.current().mcp_managed
         theme = hello_imgui.get_runner_params().imgui_window_params.tweaked_theme.theme
         file, edit, view = S.MENU_FILE, S.MENU_EDIT, S.MENU_VIEW
         mcp, helps = S.MENU_MCP, S.MENU_HELP
-        gateway = self._connection_plugin.menu_label
+        panels = f"{view}{PATH_SEPARATOR}{S.MENU_PANELS}"
         commands: list[tuple[bool, str, str, str, Callable[[], None]]] = [
             (True, file, S.MENU_NEW_PROJECT, SHORTCUT.NEW, self._new_project),
             (True, file, S.MENU_OPEN_PROJECT, SHORTCUT.OPEN, self._open_project),
@@ -104,12 +116,24 @@ class PaletteMixin(Declared):
                 "",
                 self._choose_product_file,
             ),
+            (True, file, _load_from_url_label(), "", self._ask_load_from_url),
+            # As in the menu: not in the browser UI, which is stopped from elsewhere.
+            (web.active_hub is None, file, S.MENU_EXIT, "", self._exit),
             (
                 True,
                 file,
                 S.MENU_SETTINGS,
                 SHORTCUT.SETTINGS,
                 self._settings_window.open,
+            ),
+            (True, panels, S.MENU_SHOW_ALL, "", lambda: _show_panels(True)),
+            (True, panels, S.MENU_HIDE_ALL, "", lambda: _show_panels(False)),
+            (
+                True,
+                view,
+                S.MENU_STATUS_BAR,
+                "",
+                lambda: setattr(self, "_show_status_bar", not self._show_status_bar),
             ),
             (self._can_undo(), edit, S.MENU_UNDO, SHORTCUT.UNDO, self._undo),
             (self._can_redo(), edit, S.MENU_REDO, SHORTCUT.REDO, self._redo),
@@ -141,13 +165,6 @@ class PaletteMixin(Declared):
             *(
                 (t != theme, view, label, "", lambda n=t.name: self._set_theme(n))
                 for label, t in theme_menu_groups()[0]
-            ),
-            (
-                connected,
-                gateway,
-                self._connection_plugin.disconnect_label,
-                "",
-                self._connection_session.disconnect,
             ),
             (
                 not managed and not running,
@@ -195,6 +212,20 @@ class PaletteMixin(Declared):
             (
                 True,
                 helps,
+                S.SETTING_CONFIG_FOLDER,
+                "",
+                lambda: self._open_folder(config_dir()),
+            ),
+            (
+                True,
+                helps,
+                S.SETTING_CACHE_FOLDER,
+                "",
+                lambda: self._open_folder(cache_dir()),
+            ),
+            (
+                True,
+                helps,
                 S.MENU_ABOUT,
                 "",
                 lambda: setattr(self, "_about_requested", True),
@@ -204,6 +235,21 @@ class PaletteMixin(Declared):
             PaletteItem(label, where, action, shortcut)
             for shown, where, label, shortcut, action in commands
             if shown
+        ]
+
+    def _palette_plugin_menus(self) -> list[PaletteItem]:
+        """The menus of the plugins as they are now, and the recording of the monitors."""
+        connection, keyring = self._connection_plugin, self._keyring_plugin
+        home_assistant = self._home_assistant_plugin
+        return [
+            *menu_items(connection.menu_label, connection.menu_actions()),
+            *menu_items(keyring.menu_label, keyring.menu_actions()),
+            *(
+                menu_items(home_assistant.menu_label, home_assistant.menu_actions())
+                if home_assistant.active
+                else []
+            ),
+            *menu_items("", self._monitor_plugin.menu_actions()),
         ]
 
     def _palette_settings(self) -> list[PaletteItem]:
@@ -241,16 +287,24 @@ class PaletteMixin(Declared):
         ]
 
     def _palette_panels(self) -> list[PaletteItem]:
-        """Each panel, shown and brought to the front."""
+        """Each panel and each tab of those with tabs, shown and brought to the front."""
 
         def show(window: hello_imgui.DockableWindow) -> None:
             window.is_visible = True
             window.focus_window_at_next_frame = True
 
-        return [
-            PaletteItem(w.label.split("###")[0], S.MENU_PANELS, lambda w=w: show(w))
-            for w in _view_menu_windows()
-        ]
+        tabbed = {
+            "catalog": self._catalog_plugin.panel,
+            "monitor": self._monitor_plugin.panel,
+            "tools": self._project_plugin.tools_panel,
+        }
+        items: list[PaletteItem] = []
+        for window in _view_menu_windows():
+            label, _, name = window.label.partition("###")
+            items.append(PaletteItem(label, S.MENU_PANELS, lambda w=window: show(w)))
+            if name in tabbed:
+                items += tab_items(label, tabbed[name], lambda w=window: show(w))
+        return items
 
     def _palette_project(self) -> list[PaletteItem]:
         """The open project's devices, building parts, functions and group addresses, as their

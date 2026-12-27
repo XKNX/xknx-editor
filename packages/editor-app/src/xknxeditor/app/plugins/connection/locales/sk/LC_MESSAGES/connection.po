@@ -91,6 +91,9 @@ msgstr "Nepripájať"
 msgid "Block Bus Writes"
 msgstr "Blokovať zápisy na zbernicu"
 
+msgid "Block bus writes"
+msgstr "Blokovať zápisy na zbernicu"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Iba čítanie: neodošle sa nič, čo by na zbernici niečo zmenilo, napríklad nahrávanie, zmeny adries, reštarty alebo skupinové zápisy. Platí to aj pre klientov MCP, ktorí ho môžu zapnúť, ale nie vypnúť. Blokované je aj čítanie zariadení KNX Data Secure."
 
@@ -260,10 +263,10 @@ msgid "This kind of connection is not supported."
 msgstr "Tento druh pripojenia nie je podporovaný."
 
 msgid "UDP tunneling"
-msgstr "UDP tunneling"
+msgstr "Tunelovanie UDP"
 
 msgid "TCP tunneling"
-msgstr "TCP tunneling"
+msgstr "Tunelovanie TCP"
 
 msgid "Routing"
 msgstr "Routing"
@@ -275,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "Zariadenie so známym sériovým číslom dostane individuálnu adresu bez stlačenia programovacieho tlačidla."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Typ pripojenia"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "Použije sa pri ďalšom pripojení, rovnako ako voľba v ponuke Brána."
 
 msgid "USB Interfaces"
 msgstr "Rozhrania USB"

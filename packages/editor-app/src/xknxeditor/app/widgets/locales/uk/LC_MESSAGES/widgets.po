@@ -238,10 +238,10 @@ msgstr "Опції"
 msgid "Columns"
 msgstr "Колонки"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Показувати нулі сірим"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Hex великими літерами"
 
 msgid "Show ASCII"

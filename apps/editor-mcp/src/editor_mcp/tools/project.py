@@ -48,6 +48,7 @@ from xknxeditor.app.device import (
 from xknxeditor.app.device import (
     collect_ui_parameters as _collect_ui_parameters,
 )
+from xknxeditor.app.device_info import device_app_version
 from xknxeditor.app.device_plugins import parameters_in_plugin
 from xknxeditor.app.dpt_formats import cached_master_names
 from xknxeditor.app.export_snapshot import (
@@ -1700,21 +1701,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _read() -> list[dict[str, Any]]:
-            from xknxeditor.prod.app_id import parse_app_id
-
             rows: list[dict[str, Any]] = []
             for d in project.devices:
                 newer = project.newer_application_version(d)
                 if newer is None or d.app is None:
                     continue
-                parsed = parse_app_id(d.app.id)
                 rows.append(
                     {
                         "node_id": d.node_id,
                         "individual_address": d.individual_address or None,
                         "name": d.name,
                         "application_id": d.app.id,
-                        "current_version": parsed.version if parsed else None,
+                        "current_version": device_app_version(d),
                         "available_version": newer,
                     }
                 )
@@ -4804,7 +4802,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         instead of re-reading the whole device. A rejected value raises with the reason and does
         NOT take effect on a later edit.
 
-        ``all_channels`` does what "Apply Changes to All Channels" does in the parameter view: the
+        ``all_channels`` does what "Apply changes to all channels" does in the parameter view: the
         same value is also set in the same parameter of every other channel of the device that
         shows it for editing, also of channels set to another function, all as one undo step. A
         parameter that only has the same label is not touched. The result then also has

@@ -100,6 +100,11 @@ class CatalogPlugin:
             ),
         ]
 
+    @property
+    def panel(self) -> CatalogPanel:
+        """The Catalog panel, whose tabs the command palette opens."""
+        return self._panel
+
     def _set_line(self, segment_id: int | None) -> None:
         self._api.project.device_target_segment = segment_id
 

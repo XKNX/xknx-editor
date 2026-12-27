@@ -91,6 +91,9 @@ msgstr "Ne poveži"
 msgid "Block Bus Writes"
 msgstr "Blokiraj pisanje na vodilo"
 
+msgid "Block bus writes"
+msgstr "Blokiraj pisanje na vodilo"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Samo branje: ne pošlje se nič, kar bi kaj spremenilo na vodilu, na primer programiranje, spremembe naslovov, ponovni zagoni ali skupinski zapisi. To velja tudi za odjemalce MCP, ki ga lahko vklopijo, ne pa izklopijo. Blokirano je tudi branje naprav KNX Data Secure."
 
@@ -260,10 +263,10 @@ msgid "This kind of connection is not supported."
 msgstr "Ta vrsta povezave ni podprta."
 
 msgid "UDP tunneling"
-msgstr "UDP tunneling"
+msgstr "Tuneliranje UDP"
 
 msgid "TCP tunneling"
-msgstr "TCP tunneling"
+msgstr "Tuneliranje TCP"
 
 msgid "Routing"
 msgstr "Routing"
@@ -275,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "Naprava z znano serijsko številko dobi fizični naslov brez pritiska na programirni gumb."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Vrsta povezave"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "Uporabi se ob naslednji povezavi, tako kot izbira v meniju Prehod."
 
 msgid "USB Interfaces"
 msgstr "Vmesniki USB"

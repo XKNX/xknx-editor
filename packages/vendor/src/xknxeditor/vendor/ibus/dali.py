@@ -1036,7 +1036,7 @@ def search_page(end: Action) -> Page:
                         "first", "First ECG", minimum=1, maximum=ECG_COUNT, default=1
                     ),
                     Param("last", "Last ECG", minimum=1, maximum=ECG_COUNT, default=32),
-                    Param("lamp_on", "A Lamp Was On", "bool"),
+                    Param("lamp_on", "A lamp was on", "bool"),
                 ),
             ),
             end,

@@ -34,6 +34,9 @@ msgstr "Forbind ikke"
 msgid "Block Bus Writes"
 msgstr "Bloker skrivning til bussen"
 
+msgid "Block bus writes"
+msgstr "Bloker skrivning til bussen"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Kun læsning: der sendes intet, der ville ændre noget på bussen, f.eks. downloads, adresseændringer, genstarter eller gruppeskrivninger. Det gælder også MCP-klienter, som kan slå det til, men ikke fra. Læsning af KNX Data Secure-enheder blokeres også."
 
@@ -260,10 +263,10 @@ msgid "This kind of connection is not supported."
 msgstr "Denne type forbindelse understøttes ikke."
 
 msgid "UDP tunneling"
-msgstr "UDP tunneling"
+msgstr "UDP-tunneling"
 
 msgid "TCP tunneling"
-msgstr "TCP tunneling"
+msgstr "TCP-tunneling"
 
 msgid "Routing"
 msgstr "Routing"
@@ -275,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "En enhed, hvis serienummer er kendt, får sin individuelle adresse uden at trykke på dens programmeringsknap."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Forbindelsestype"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "Anvendes, næste gang der oprettes forbindelse, ligesom valget i menuen Gateway."
 
 msgid "USB Interfaces"
 msgstr "USB-interfaces"

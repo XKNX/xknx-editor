@@ -238,10 +238,10 @@ msgstr "Valinnat"
 msgid "Columns"
 msgstr "Sarakkeet"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Himmennä nollat"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Heksa isoilla kirjaimilla"
 
 msgid "Show ASCII"

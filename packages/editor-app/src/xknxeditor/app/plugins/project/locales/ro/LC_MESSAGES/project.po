@@ -88,6 +88,9 @@ msgstr "niciunul"
 msgid "Order Number"
 msgstr "Cod de comandă"
 
+msgid "Order number"
+msgstr "Cod de comandă"
+
 msgid "Description"
 msgstr "Descriere"
 
@@ -176,6 +179,9 @@ msgid "Mask Version"
 msgstr "Versiune mască"
 
 msgid "Serial Number"
+msgstr "Număr de serie"
+
+msgid "Serial number"
 msgstr "Număr de serie"
 
 msgid "Order Info"
@@ -726,7 +732,7 @@ msgstr "Legare toate ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "Gata: {ready} · ambigue: {amb} · incompatibile: {bad} · fără pereche: {none}"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Numai probleme"
 
 msgid "Only meaningful for a device last programmed with ETS 6: one programmed with ETS 5 stores its data in another layout and shows large false differences."
@@ -867,7 +873,7 @@ msgstr "Ștergere folder"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Ștergeți acest folder și toate adresele de grup din el? Operația poate fi anulată."
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Aplicare modificări la toate canalele"
 
 msgid "Also changed in {count} other channel"
@@ -916,6 +922,9 @@ msgid "Parameters"
 msgstr "Parametri"
 
 msgid "Group Address Links"
+msgstr "Legături adrese de grup"
+
+msgid "Group address links"
 msgstr "Legături adrese de grup"
 
 msgid "Paste"
@@ -1128,7 +1137,7 @@ msgstr "Acest dispozitiv include o aplicație de configurare a producătorului (
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Producătorul permite programarea acestui dispozitiv numai cu plugin-ul lui, care nu este disponibil aici. Programarea fără plugin poate lăsa dispozitivul configurat greșit sau într-o stare de eroare."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Programare oricum fără plugin-ul producătorului"
 
 msgid "Overwrite Individual Address"
@@ -1158,7 +1167,7 @@ msgstr "Adresă fizică prin număr de serie"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Această acțiune scrie adresa fizică {address} în dispozitivul cu numărul de serie {serial}. Nu este necesar să apăsați butonul lui de programare."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Utilizare număr de serie"
 
 msgid "The serial number is already associated with device {device}."
@@ -1353,7 +1362,7 @@ msgstr "Comentariile sunt criptate"
 msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
 msgstr "Comparați proiectul deschis cu alt fișier de proiect (.knxproj, .xknx sau o copie de rezervă): ce s-a adăugat, eliminat sau modificat la dispozitive, adrese de grup, grupe principale și mediane, încăperi, funcții, topologie și specialități. Celălalt proiect este doar citit; nu se modifică nimic."
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Grilă personalizată"
 
 msgid "DALI (Bus)"
@@ -1443,7 +1452,7 @@ msgstr "Adresă IP"
 msgid "IP Configuration"
 msgstr "Configurație IP"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Adrese fizice"
 
 msgid "Installation"
@@ -1461,13 +1470,13 @@ msgstr "Proiect KNX (*.knxproj *.xknx *.zip)"
 msgid "Key extracted; comments decrypted"
 msgstr "Cheie extrasă; comentarii decriptate"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Coală de etichete"
 
 msgid "Label W x H (mm)"
 msgstr "Etichetă L x Î (mm)"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Legendă (pagină întreagă)"
 
 msgid "MAC Address"
@@ -1725,13 +1734,13 @@ msgstr "Un obiect de comunicare care necesită comunicare securizată ar ajunge 
 msgid "Later"
 msgstr "Mai târziu"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Fără întrebare la adăugarea dispozitivelor"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Afișare parole"
 
 msgid "Secure Tunneling"
@@ -2204,7 +2213,7 @@ msgstr "Producătorul setează parametrii acestui dispozitiv în propriul dialog
 msgid "Edit parameters anyway"
 msgstr "Editare parametri oricum"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Numai DPT potrivit"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -3417,31 +3426,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Afișează memoria pe care o scrie o programare, segment cu segment"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Acest afișaj nu are încă o configurație. Alegeți tipul și configurați-l sau încărcați un proiect LVS."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Tip de afișaj"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Configurare afișaj"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "Încărcare proiect LVS (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "Proiect LVS (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "Proiectul LVS nu a putut fi importat: {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "Exportare proiect LVS (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "Configurația de afișare a fost exportată."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "Proiectul LVS nu a putut fi exportat: {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."
@@ -3692,8 +3701,8 @@ msgstr[0] "{count} balast prezent pe linia {line}"
 msgstr[1] "{count} balasturi prezente pe linia {line}"
 msgstr[2] "{count} de balasturi prezente pe linia {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Aplicare modificări la {count} dispozitiv identic"
 msgstr[1] "Aplicare modificări la toate cele {count} dispozitive identice"
 msgstr[2] "Aplicare modificări la toate cele {count} de dispozitive identice"
@@ -3956,8 +3965,8 @@ msgstr "Citește din memoria dispozitivului"
 msgid "Show device memory"
 msgstr "Afișează memoria dispozitivului"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Citește acest segment din dispozitiv și îl compară cu imaginea. Nu scrie nimic."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Citește acest segment din dispozitiv și îl compară cu imaginea."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Comparați memoria dispozitivului fără a modifica configurația salvată."
@@ -4545,6 +4554,9 @@ msgid "Color Temperature"
 msgstr "Temperatură de culoare"
 
 msgid "Keep Color"
+msgstr "Păstrează culoarea"
+
+msgid "Keep color"
 msgstr "Păstrează culoarea"
 
 msgid "No entries"

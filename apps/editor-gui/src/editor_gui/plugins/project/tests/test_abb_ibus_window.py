@@ -131,7 +131,7 @@ def test_what_changes_the_installation_needs_the_consent(shown: Window) -> None:
     for button in ("Identify", "Swap", "Write Levels"):
         shown.click(button)
     # The consent refused.
-    shown.click(S.ALLOW_CHANGES)
+    shown.click(S.ALLOW_CHANGES_OPTION)
     assert shown.shows(S.ALLOW_CHANGES_WARNING)
     shown.click(S.CANCEL)
     shown.click("Identify")
@@ -148,7 +148,7 @@ def test_what_changes_the_installation_needs_the_consent(shown: Window) -> None:
     shown.finish()
     assert shown.device.ran == [("items", "identify", 0, {}, "1", {}, None)]
     # Taken back.
-    shown.click(S.ALLOW_CHANGES)
+    shown.click(S.ALLOW_CHANGES_OPTION)
     shown.click("Identify")
     shown.finish()
     assert len(shown.device.ran) == 1

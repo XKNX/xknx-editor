@@ -238,10 +238,10 @@ msgstr "Opsionet"
 msgid "Columns"
 msgstr "Kolonat"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Zbeh zerot"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Hex me shkronja të mëdha"
 
 msgid "Show ASCII"

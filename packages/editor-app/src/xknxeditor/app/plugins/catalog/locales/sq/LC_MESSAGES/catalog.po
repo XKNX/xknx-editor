@@ -43,8 +43,8 @@ msgstr "(në katalogun lokal)"
 msgid "Search products, order number…"
 msgstr "Kërko produkte, numër porosie…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Ende pa indeks produktesh - merrni katalogun online për ta ndërtuar"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Ende pa indeks produktesh - merrni katalogun online për ta ndërtuar."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Po ndërtohet indeksi i produkteve… {done}/{total} prodhues"
@@ -175,7 +175,7 @@ msgstr "Tregu:"
 msgid "All Markets"
 msgstr "Të gjitha tregjet"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Vetëm produkte në {language}"
 
 msgid "{shown} of {total} shown"

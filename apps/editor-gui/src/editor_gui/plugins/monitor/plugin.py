@@ -9,6 +9,7 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.ui import MonitorPanel
+from editor_gui.widgets.menu_action import MenuAction
 from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
 from xknxeditor.app.plugins.monitor import persistence
 from xknxeditor.app.plugins.monitor.formatting import (
@@ -49,6 +50,32 @@ class MonitorPlugin:
             on_select_device=self._select_device,
             saved_with_project=self._project_log.saved_with_project,
         )
+
+    @property
+    def panel(self) -> MonitorPanel:
+        """The Monitor panel, whose tabs the command palette opens."""
+        return self._panel
+
+    def menu_actions(self) -> list[MenuAction]:
+        """Recording of the monitors that record the connection, for the command palette. The
+        Bus Monitor is started in its tab, which asks before it takes the connection."""
+        service = self._service
+        actions: list[MenuAction] = []
+        for kind, name in (
+            (MonitorKind.GROUP, S.MONITOR_TAB_GROUP),
+            (MonitorKind.ACTIVITY, S.MONITOR_TAB_ACTIVITY),
+        ):
+            recording = service.channels[kind].recording
+            actions.append(
+                MenuAction(
+                    S.TOOL_STOP if recording else S.TOOL_START,
+                    lambda k=kind, on=recording: (
+                        service.stop(k) if on else service.start(k)
+                    ),
+                    section=name,
+                )
+            )
+        return actions
 
     @property
     def service(self) -> MonitorService:

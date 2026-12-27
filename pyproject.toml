@@ -54,6 +54,7 @@ source = [
     "packages/prod/src",
     "packages/proj/src",
     "packages/recover/src",
+    "packages/vendor/src",
     "apps/editor-gui/src",
     "apps/editor-mcp/src",
     "packages/editor-app/src",

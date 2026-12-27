@@ -244,10 +244,10 @@ msgstr "Opțiuni"
 msgid "Columns"
 msgstr "Coloane"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Estompare zerouri"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Hex cu majuscule"
 
 msgid "Show ASCII"

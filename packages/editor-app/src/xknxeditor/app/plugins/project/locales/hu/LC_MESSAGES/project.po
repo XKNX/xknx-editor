@@ -88,6 +88,9 @@ msgstr "nincs"
 msgid "Order Number"
 msgstr "Rendelési szám"
 
+msgid "Order number"
+msgstr "Rendelési szám"
+
 msgid "Description"
 msgstr "Leírás"
 
@@ -176,6 +179,9 @@ msgid "Mask Version"
 msgstr "Maszkverzió"
 
 msgid "Serial Number"
+msgstr "Sorozatszám"
+
+msgid "Serial number"
 msgstr "Sorozatszám"
 
 msgid "Order Info"
@@ -725,7 +731,7 @@ msgstr "Összes összekapcsolása ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "Kész: {ready} · kétértelmű: {amb} · inkompatibilis: {bad} · párosítatlan: {none}"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Csak a problémák"
 
 msgid "Only meaningful for a device last programmed with ETS 6: one programmed with ETS 5 stores its data in another layout and shows large false differences."
@@ -866,7 +872,7 @@ msgstr "Mappa törlése"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Törli ezt a mappát és a benne lévő összes csoportcímet? Ez visszavonható."
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Módosítások alkalmazása az összes csatornára"
 
 msgid "Also changed in {count} other channel"
@@ -912,6 +918,9 @@ msgid "Parameters"
 msgstr "Paraméterek"
 
 msgid "Group Address Links"
+msgstr "Csoportcím-összekapcsolások"
+
+msgid "Group address links"
 msgstr "Csoportcím-összekapcsolások"
 
 msgid "Paste"
@@ -1124,7 +1133,7 @@ msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást (�
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "A gyártó ezt a készüléket csak a beépülő moduljával engedi programozni, amely itt nem érhető el. A beépülő modul nélküli programozás után a készülék hibásan konfigurált vagy hibaállapotban maradhat."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Programozás mégis a gyártó beépülő modulja nélkül"
 
 msgid "Overwrite Individual Address"
@@ -1154,7 +1163,7 @@ msgstr "Fizikai cím sorozatszám alapján"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Ez a művelet a fizikai címet a sorozatszám alapján azonosított készülékbe írja. Cím: {address}, sorozatszám: {serial}. A programozó gombot nem kell megnyomni."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Sorozatszám használata"
 
 msgid "The serial number is already associated with device {device}."
@@ -1349,7 +1358,7 @@ msgstr "A megjegyzések titkosítva vannak"
 msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
 msgstr "A megnyitott projekt összehasonlítása egy másik projektfájllal (.knxproj, .xknx vagy biztonsági mentés): mi lett hozzáadva, eltávolítva vagy módosítva a készülékekben, csoportcímekben, fő- és középcsoportokban, helyiségekben, funkciókban, a topológiában és a szakágakban. A másik projekt csak olvasható; semmi sem módosul."
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Egyéni rács"
 
 msgid "DALI (Bus)"
@@ -1439,7 +1448,7 @@ msgstr "IP-cím"
 msgid "IP Configuration"
 msgstr "IP-konfiguráció"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Fizikai címek"
 
 msgid "Installation"
@@ -1457,13 +1466,13 @@ msgstr "KNX-projekt (*.knxproj *.xknx *.zip)"
 msgid "Key extracted; comments decrypted"
 msgstr "A kulcs kinyerve; a megjegyzések visszafejtve"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Címkeív"
 
 msgid "Label W x H (mm)"
 msgstr "Címke Sz × M (mm)"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Jelmagyarázat (teljes oldal)"
 
 msgid "MAC Address"
@@ -1720,13 +1729,13 @@ msgstr "Egy biztonságos kommunikációt igénylő kommunikációs objektum titk
 msgid "Later"
 msgstr "Később"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Ne kérdezzen rá készülékek hozzáadásakor"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Jelszavak megjelenítése"
 
 msgid "Secure Tunneling"
@@ -2198,7 +2207,7 @@ msgstr "A gyártó a készülék paramétereit saját beépülőmodul-párbeszé
 msgid "Edit parameters anyway"
 msgstr "Paraméterek szerkesztése mégis"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Csak egyező DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -3409,31 +3418,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Megjeleníti a programozás által írt memóriát, szegmensenként"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Ennek a kijelzőnek még nincs konfigurációja. Válassza ki a típusát, és állítsa be, vagy töltsön be egy LVS-projektet."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Kijelzőtípus"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Kijelző beállítása"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "LVS-projekt betöltése (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "LVS-projekt (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "Az LVS-projektet nem sikerült importálni: {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "LVS-projekt exportálása (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "A kijelzőkonfiguráció exportálva."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "Az LVS-projektet nem sikerült exportálni: {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."
@@ -3644,8 +3653,8 @@ msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "Jelen lévő előtétek: {count}, vonal: {line}"
 msgstr[1] "Jelen lévő előtétek: {count}, vonal: {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Módosítások alkalmazása az összes azonos készülékre ({count})"
 msgstr[1] "Módosítások alkalmazása az összes azonos készülékre ({count})"
 
@@ -3891,8 +3900,8 @@ msgstr "Olvasás az eszköz memóriájából"
 msgid "Show device memory"
 msgstr "Eszközmemória megjelenítése"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Kiolvassa ezt a szegmenst az eszközből, és összehasonlítja a képpel. Nem ír semmit."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Kiolvassa ezt a szegmenst az eszközből, és összehasonlítja a képpel."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Az eszköz memóriájának összehasonlítása a mentett konfiguráció módosítása nélkül."
@@ -4480,6 +4489,9 @@ msgid "Color Temperature"
 msgstr "Színhőmérséklet"
 
 msgid "Keep Color"
+msgstr "Szín megtartása"
+
+msgid "Keep color"
 msgstr "Szín megtartása"
 
 msgid "No entries"

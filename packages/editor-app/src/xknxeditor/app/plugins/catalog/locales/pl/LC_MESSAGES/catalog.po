@@ -43,8 +43,8 @@ msgstr "(w katalogu lokalnym)"
 msgid "Search products, order number…"
 msgstr "Szukaj produktów, numeru zamówienia…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Brak indeksu produktów - zostanie utworzony po pobraniu katalogu online"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Brak indeksu produktów - zostanie utworzony po pobraniu katalogu online."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Tworzenie indeksu produktów… {done}/{total} producentów"
@@ -175,7 +175,7 @@ msgstr "Rynek:"
 msgid "All Markets"
 msgstr "Wszystkie rynki"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Tylko produkty w języku: {language}"
 
 msgid "{shown} of {total} shown"
@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "Zarejestruj…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Katalog alternatywny"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Logowanie odrzucone: nazwa użytkownika lub hasło są błędne albo konto nie zostało jeszcze zatwierdzone."

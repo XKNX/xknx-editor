@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 from imgui_bundle import imgui
@@ -14,6 +15,7 @@ from editor_gui.plugins.monitor import statistics_view
 from editor_gui.plugins.monitor.statistics_view import StatisticsView
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.screen import Screen
+from editor_gui.widgets.icon_button import ICON_INFO
 from xknxeditor.app.local_time import date_time_text
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.monitor.formatting import (
@@ -250,3 +252,57 @@ def test_a_long_list_draws_only_the_rows_in_view(tab: Tab) -> None:
         assert [(row[0], row[3]) for row in rows] == [
             (f"{prefix}{n}", str(n)) for n in range(120, 120 - len(rows), -1)
         ]
+
+
+@pytest.mark.parametrize("window", [700, 260, 120])
+def test_both_tables_have_the_same_height(
+    tab: Tab, monkeypatch: pytest.MonkeyPatch, window: int
+) -> None:
+    heights: list[float] = []
+    scrolled: list[float] = []
+    begin, view = statistics_view.begin_data_table, tab.screen.draw
+
+    def begin_noted(*args: Any) -> bool:
+        heights.append(args[3].y)
+        return begin(*args)
+
+    def draw() -> None:
+        view()
+        scrolled.append(imgui.get_scroll_max_y())
+
+    monkeypatch.setattr(statistics_view, "begin_data_table", begin_noted)
+    tab.screen.draw = draw
+    tab.screen.size = (600, window)
+    tab.load(*(_telegram(n, f"1.1.{n}", f"1/2/{n}") for n in range(1, 40)))
+    # The third frame knows the height of the two before.
+    rows = tab.tables()
+    tab.screen.frame()
+    sources, destinations = heights[-2:]
+    assert sources == destinations
+    # A header and at least two rows of each. A pane too low for that scrolls to the second.
+    assert sources > 3 * imgui.get_text_line_height()
+    low = window == 120
+    assert (scrolled[-1] > 0) is low
+    assert min(len(shown) for shown in rows[: 1 if low else 2]) >= 2
+
+
+def test_the_icon_tells_that_older_telegrams_are_missing(tab: Tab) -> None:
+    def notes() -> list[str]:
+        return [text for text in tab.screen.texts if "(Settings > Monitor)" in text]
+
+    tab.service.set_max_records(MonitorKind.GROUP, 10)
+    tab.load(*(_telegram(second) for second in range(10)))
+    assert ICON_INFO not in tab.texts()
+    tab.load(*(_telegram(second) for second in range(13)))
+    assert ICON_INFO in tab.summary()
+    # What is missing is said with the mouse on the icon only.
+    assert notes() == []
+    tab.screen.hover(ICON_INFO)
+    (note,) = notes()
+    assert note.startswith("3 older entries are missing")
+    # Another monitor's limit has nothing to do with the numbers here.
+    tab.service.set_max_records(MonitorKind.GROUP, 0)
+    tab.load(_telegram(0))
+    tab.service.set_max_records(MonitorKind.ACTIVITY, 10)
+    tab.service.load(MonitorKind.ACTIVITY, [_telegram(n) for n in range(13)])
+    assert ICON_INFO not in tab.texts()

@@ -19,13 +19,13 @@ from imgui_bundle.imgui import internal
 
 from editor_gui import file_dialogs
 from editor_gui.os_open import open_path
+from editor_gui.plugins.monitor.missing_note import missing_tooltip
 from editor_gui.plugins.monitor.pdf import table_pdf
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
-from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -57,11 +57,9 @@ from xknxeditor.app.plugins.monitor.formatting import (
     PRINT_WEIGHTS,
     Column,
     ProjectIndex,
-    date_text,
     format_cells,
     record_cells,
     sample_text,
-    time_text,
 )
 from xknxeditor.app.plugins.monitor.frames import individual_address_text
 from xknxeditor.app.plugins.monitor.messages import S as M
@@ -190,12 +188,21 @@ class TelegramView:
         # The rows shown: the log's records that match the filters, oldest first.
         self._source: list[MonitorRecord] = []
         self._view: list[MonitorRecord] = []
+        # What is found so far when the same log is filtered anew: the rows shown stay until this
+        # is complete. None while the filter adds to the rows shown.
+        self._next: list[MonitorRecord] | None = None
         self._pos = 0
         self._view_gen: int = -1
         self._view_filter: Words = ()
         self._view_addresses = AddressFilters()
         self._view_key: object = None
         self._last_rows = 0
+        # The place in the table as of the last frame: the number of the topmost row, how far (in
+        # rows) it is scrolled out, and whether the end was in view.
+        self._place: tuple[int, float, bool] | None = None
+        self._row_height = 0.0
+        # Rows were exchanged since: the table goes to that place again.
+        self._restore_place = False
         # Selected rows by record number, and the row clicked last.
         self.selected: set[int] = set()
         self.focused: MonitorRecord | None = None
@@ -264,9 +271,11 @@ class TelegramView:
         key = (index.revision, get_locale())
         words = search_words(self.filter)
         addresses = self.address_filters
+        other_filter: bool = (
+            words != self._view_filter or addresses != self._view_addresses
+        )
         rebuild: bool = (
-            words != self._view_filter
-            or addresses != self._view_addresses
+            other_filter
             or log.generation != self._view_gen
             or (bool(words) and key != self._view_key)
         )
@@ -277,15 +286,25 @@ class TelegramView:
             else:
                 self._source.extend(new)
         if rebuild:
+            trimmed = log.generation != self._view_gen
             self._view_gen = log.generation
             chosen = self.selected_records()
             last = self._source[-1] if self._source else None
             self._source = log.snapshot()
-            if not any(record is last for record in reversed(self._source)):
+            same_log = any(record is last for record in reversed(self._source))
+            if not same_log:
                 self._log_count += 1
                 self._forget_range_start = True
-            self._view = []
             self._pos = 0
+            if other_filter or not same_log:
+                self._view = []
+                self._next = None
+                self._place = None
+            else:
+                self._next = []
+                if trimmed:
+                    held = {id(record) for record in self._source}
+                    self._show([r for r in self._view if id(r) in held])
             self._view_filter = words
             self._view_addresses = addresses
             self._view_key = key
@@ -294,18 +313,31 @@ class TelegramView:
             known = {id(record) for record in self._source} if chosen else set[int]()
             self.selected = {r.number for r in chosen if id(r) in known}
         if not words and not addresses:
-            self._view.extend(self._source[self._pos :])
+            if self._next is not None:
+                self._next = None
+                self._show(list(self._source))
+            else:
+                self._view.extend(self._source[self._pos :])
             self._pos = len(self._source)
             return
         deadline = time.perf_counter() + _FILTER_BUDGET
         source = self._source
+        found = self._view if self._next is None else self._next
         while self._pos < len(source):
             record = source[self._pos]
             if self._matches(record, words, addresses, index, key):
-                self._view.append(record)
+                found.append(record)
             self._pos += 1
             if self._pos % 256 == 0 and time.perf_counter() > deadline:
                 break
+        if self._next is not None and not self.filtering:
+            self._next = None
+            self._show(found)
+
+    def _show(self, rows: list[MonitorRecord]) -> None:
+        """Exchange the rows shown for others of the same log, staying at the same place."""
+        self._view = rows
+        self._restore_place = True
 
     @staticmethod
     def _matches(
@@ -559,14 +591,10 @@ class TelegramView:
         """An icon in the toolbar row while the oldest entries are missing because of the limit;
         its tooltip says how many, and from when on there are all."""
         missing = self._service.missing(self.kind)
-        start = missing.complete_from
-        if start is None:
+        if missing.complete_from is None:
             return
         self._toolbar_text(ICON_INFO, status_color("info"))
-        if imgui.is_item_hovered():
-            text = S.ENTRIES_MISSING(missing.entries)
-            time = f"{date_text(start)} {time_text(start)}"
-            wrapped_tooltip(text.format(count=missing.entries, time=time))
+        missing_tooltip(missing)
 
     def _render_state(self) -> bool:
         """The recording state in the toolbar row; returns whether the monitor records."""
@@ -674,7 +702,21 @@ class TelegramView:
             width = max(width, imgui.calc_text_size(sample).x + padding)
         return width
 
+    def _place_to_restore(self) -> float | None:
+        """Where to scroll after rows were exchanged, so that the same ones are in view; None
+        when they were not."""
+        if not self._restore_place:
+            return None
+        self._restore_place = False
+        if self._place is None:
+            return None
+        number, offset, _ = self._place
+        top = bisect_left(self._view, number, key=_by_number)
+        return (top + offset) * self._row_height
+
     def _render_table(self, index: ProjectIndex) -> None:
+        if internal.get_current_window().skip_items:
+            return  # nothing is drawn, and the scroll position would go to another window
         extended = self._extended
         flags = (
             imgui.TableFlags_.resizable
@@ -707,6 +749,9 @@ class TelegramView:
                 ]
             )
         )
+        place = self._place_to_restore()
+        if place is not None:
+            imgui.set_next_window_scroll(imgui.ImVec2(-1.0, place))
         if not begin_data_table(table_id, len(COLUMNS), flags, needed_width=needed):
             return
         imgui.table_setup_scroll_freeze(0, 1)
@@ -738,7 +783,13 @@ class TelegramView:
             ),
             key=lambda column: internal.table_get_cell_bg_rect(current, column).min.x,
         )
-        at_bottom = imgui.get_scroll_y() >= imgui.get_scroll_max_y() - 2.0
+        scroll = imgui.get_scroll_y()
+        at_bottom = scroll >= imgui.get_scroll_max_y() - 2.0
+        if place is not None and self._place is not None:
+            at_bottom = self._place[2]
+            if scroll < place - 1.0:
+                # As far as the rows of the last frame went; the rest once imgui knows the new.
+                imgui.set_scroll_y(place)
         key = (index.revision, get_locale())
         rows = self._view
         ms_flags = (
@@ -761,8 +812,15 @@ class TelegramView:
                 self._render_row(rows[i], record_cells(rows[i], index, key))
         ms_io = imgui.end_multi_select()
         self._apply_requests(ms_io)
-        if at_bottom and len(rows) > self._last_rows:
+        if at_bottom and (place is not None or len(rows) > self._last_rows):
             imgui.set_scroll_here_y(1.0)
+        if place is None:
+            self._row_height = max(clipper.items_height, 0.0)
+            self._place = None
+            if rows and self._row_height:
+                top, offset = divmod(scroll / self._row_height, 1.0)
+                first = rows[min(int(top), len(rows) - 1)]
+                self._place = (first.number, offset, at_bottom)
         self._last_rows = len(rows)
         imgui.end_table()
 

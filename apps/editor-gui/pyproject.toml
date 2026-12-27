@@ -7,6 +7,7 @@ requires-python = ">=3.13"
 dependencies = [
     "xknx-editor-app",
     "xknx-editor-mcp",
+    "certifi",
     "darkdetect>=0.8.0",
     "dbus-fast>=5.2.0; sys_platform == 'linux'",
     "hidapi>=0.15.0",
@@ -27,6 +28,7 @@ dependencies = [
     "websockets>=17.3",
     "xknx>=4.1.1,<5",
     "xknxeditor-catalog",
+    "xknxeditor-dali",
     "xknxeditor-download",
     "xknxeditor-datasecure",
     "xknxeditor-namespaces",
@@ -34,6 +36,7 @@ dependencies = [
     "xknxeditor-proj",
     "xknxeditor-recover",
     "xknxeditor-vendor",
+    "xknxproject",
 ]
 
 [project.scripts]
@@ -59,6 +62,7 @@ packages = ["src/editor_gui"]
 xknx-editor-app = { workspace = true }
 xknx-editor-mcp = { workspace = true }
 xknxeditor-catalog = { workspace = true }
+xknxeditor-dali = { workspace = true }
 xknxeditor-download = { workspace = true }
 xknxeditor-datasecure = { workspace = true }
 xknxeditor-namespaces = { workspace = true }

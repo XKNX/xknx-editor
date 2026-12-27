@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from imgui_bundle import imgui
+from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import dock_menus
 from editor_gui.widgets.dialog import closed_from_tab
@@ -37,10 +37,15 @@ class _Frames:
     """Frames of a dock space with two docked windows, "Two" in front; ``buttons`` gets the close
     buttons drawn in the last one (window, box, shown)."""
 
-    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+    def __init__(
+        self, monkeypatch: pytest.MonkeyPatch, *, section: bool = False
+    ) -> None:
+        self.section = section
         self.buttons: list[tuple[str, tuple[float, float, float, float], bool]] = []
         self.dockable: dict[str, Any] = {}
         self.node: Any = None
+        if section:
+            return
         draw = dock_menus._close_button  # pyright: ignore[reportPrivateUsage]
 
         def record(
@@ -83,7 +88,9 @@ class _Frames:
                 imgui.end()
             self.node = imgui.internal.dock_builder_get_node(space)
             self.buttons.clear()
-            if imgui.internal.dock_node_begin_amend_tab_bar(self.node):
+            if self.section:
+                dock_menus.render_section_menus()
+            elif imgui.internal.dock_node_begin_amend_tab_bar(self.node):
                 dock_menus._render_tab_closes(self.node, self.dockable)  # pyright: ignore[reportPrivateUsage]
                 imgui.internal.dock_node_end_amend_tab_bar()
             imgui.end_frame()
@@ -160,3 +167,53 @@ def test_close_button_closes_the_window(monkeypatch: pytest.MonkeyPatch) -> None
     frames.run(centre, 1)
     assert section.is_visible is False
     assert not closed_from_tab("Two")
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("action", ["hide", "focus", "close"])
+def test_section_menu(monkeypatch: pytest.MonkeyPatch, action: str) -> None:
+    params = hello_imgui.RunnerParams()
+    windows = [hello_imgui.DockableWindow() for _ in _WINDOWS]
+    for window, name in zip(windows, _WINDOWS, strict=True):
+        window.label = name
+    params.docking_params.dockable_windows = windows
+    one, two = params.docking_params.dockable_windows
+    monkeypatch.setattr(hello_imgui, "get_runner_params", lambda: params)
+    frames = _Frames(monkeypatch, section=True)
+    frames.run((-1, -1))
+    if action == "close":
+        # The section close button acts on the front tab.
+        node = frames.node
+        mouse = (
+            node.pos.x + node.size.x - imgui.get_frame_height() / 2,
+            node.pos.y + imgui.get_frame_height() / 2,
+        )
+        frames.run(mouse)
+        frames.run(mouse, 1, down=True)
+        frames.run(mouse, 1)
+        assert one.is_visible and not two.is_visible
+        return
+
+    one.is_visible = action == "hide"
+    monkeypatch.setattr(
+        imgui,
+        "tab_item_button",
+        lambda label, flags: bool(flags & imgui.TabItemFlags_.leading),
+    )
+    monkeypatch.setattr(
+        imgui,
+        "checkbox",
+        lambda label, value: (action == "hide" and label.endswith("One"), not value),
+    )
+    monkeypatch.setattr(
+        imgui,
+        "selectable",
+        lambda label, selected: (
+            action == "focus" and label.startswith("One"),
+            selected,
+        ),
+    )
+    frames.run((-1, -1), 1)
+    assert one.is_visible == (action == "focus")
+    assert one.focus_window_at_next_frame == (action == "focus")
+    assert two.is_visible and not two.focus_window_at_next_frame

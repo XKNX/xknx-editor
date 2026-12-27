@@ -16,7 +16,7 @@ msgstr "Noben projekt ni odprt"
 msgid "Filter devices…"
 msgstr "Filtriraj naprave…"
 
-msgid "Needs Attention Only"
+msgid "Needs attention only"
 msgstr "Samo potrebni ukrepi"
 
 msgid "Address"

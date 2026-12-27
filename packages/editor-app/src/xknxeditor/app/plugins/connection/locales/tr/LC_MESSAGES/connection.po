@@ -34,6 +34,9 @@ msgstr "Bağlanma"
 msgid "Block Bus Writes"
 msgstr "Hatta Yazmayı Engelle"
 
+msgid "Block bus writes"
+msgstr "Hatta Yazmayı Engelle"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Yalnızca okuma: indirmeler, adres değişiklikleri, yeniden başlatmalar veya grup yazmaları gibi hatta bir şeyi değiştirecek hiçbir şey gönderilmez. Bu, açabilen ama kapatamayan MCP istemcileri için de geçerlidir. KNX Data Secure cihazlarının okunması da engellenir."
 
@@ -260,10 +263,10 @@ msgid "This kind of connection is not supported."
 msgstr "Bu tür bağlantı desteklenmiyor."
 
 msgid "UDP tunneling"
-msgstr "UDP tunneling"
+msgstr "UDP tünelleme"
 
 msgid "TCP tunneling"
-msgstr "TCP tunneling"
+msgstr "TCP tünelleme"
 
 msgid "Routing"
 msgstr "Routing"
@@ -275,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "Seri numarası bilinen bir cihaz, programlama düğmesine basılmadan bireysel adresini alır."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Bağlantı Tipi"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "Ağ Geçidi menüsündeki seçim gibi, bir sonraki bağlantıda geçerli olur."
 
 msgid "USB Interfaces"
 msgstr "USB arabirimleri"

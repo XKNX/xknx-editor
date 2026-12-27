@@ -39,6 +39,7 @@ from editor_gui.plugins.connection.tests.connection_window_support import (
 )
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S as app_strings
+from editor_gui.widgets.menu_action import MenuAction
 from xknxeditor.app import settings as app_settings
 from xknxeditor.app.plugins.connection import controller
 from xknxeditor.app.plugins.connection import session as session_module
@@ -270,6 +271,45 @@ async def window(
     await window.close()
     set_protected(patterns)
     set_bus_timeouts(timeouts)
+
+
+# --- the command palette ---------------------------------------------------------------------
+
+
+def _palette(window: _Window) -> dict[str, MenuAction]:
+    return {a.label: a for a in window.plugin.menu_actions() if a.enabled}
+
+
+async def test_the_command_palette_connects_and_disconnects(window: _Window) -> None:
+    window.network.gateways = [_gateway(_A)]
+    window.conn.add_configured_connection(ConfiguredConnection("Home", _B, 3671, "Tcp"))
+    await window.open_menu()
+    home = plugin_module.connection_label(window.conn.configured_connections[0])
+    offered = _palette(window)
+    assert list(offered) == [
+        f"Interface {_A}  ({_A})  ({M.CONN_TYPE_TCP_TUNNELING})",
+        f"Interface {_A}  ({_A})  ({M.CONN_TYPE_TUNNELING})",
+        f"Interface {_A}  ({_A})  ({M.CONN_TYPE_ROUTING})",
+        home,
+        S.MENU_CONFIGURED_CONNECTIONS,
+    ]
+    offered[f"Interface {_A}  ({_A})  ({M.CONN_TYPE_TUNNELING})"].run()
+    await window.settled()
+    (link,) = window.network.links
+    assert link.target == _A
+    assert link.config.connection_type is ConnectionType.TUNNELING
+
+    offered = _palette(window)
+    assert list(offered) == [
+        S.MENU_READ_PROGMODE,
+        S.MENU_DISCONNECT,
+        S.MENU_CONFIGURED_CONNECTIONS,
+    ]
+    offered[S.MENU_DISCONNECT].run()
+    await until(lambda: window.conn.state is ConnectionState.DISCONNECTED)
+    _palette(window)[home].run()
+    await window.settled()
+    assert window.network.links[-1].target == _B
 
 
 # --- choosing --------------------------------------------------------------------------------

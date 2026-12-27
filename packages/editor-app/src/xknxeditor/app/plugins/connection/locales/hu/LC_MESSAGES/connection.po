@@ -91,6 +91,9 @@ msgstr "Ne csatlakozzon"
 msgid "Block Bus Writes"
 msgstr "Busz írásának tiltása"
 
+msgid "Block bus writes"
+msgstr "Busz írásának tiltása"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Csak olvasás: semmi nem kerül elküldésre, ami a buszon bármit megváltoztatna, például programozás, címváltoztatás, újraindítás vagy csoportírás. Ez az MCP-kliensekre is vonatkozik, amelyek bekapcsolhatják, de ki nem. A KNX Data Secure eszközök olvasása is tiltott."
 
@@ -275,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "Az ismert sorozatszámú eszköz a programozógombja megnyomása nélkül kapja meg a fizikai címét."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Kapcsolattípus"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "A következő csatlakozáskor lép érvénybe, akárcsak az Átjáró menüben megadott választás."
 
 msgid "USB Interfaces"
 msgstr "USB-interfészek"

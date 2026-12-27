@@ -304,7 +304,7 @@ msgstr "1/1 - Όνομα/Διεύθυνση"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Όνομα Κύριας - Μεσαίας - Υπό ομάδας/Διεύθυνση Κύριας - Μεσαίας - Υπό ομάδας"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Εξαγωγή με Γραμμή Επικεφαλίδας"
 
 msgid "CSV Separator"
@@ -727,6 +727,9 @@ msgid "FPS in Status Bar"
 msgstr "FPS στη Γραμμή Κατάστασης"
 
 msgid "Enable Idling"
+msgstr "Ενεργοποίηση Αδράνειας"
+
+msgid "Enable idling"
 msgstr "Ενεργοποίηση Αδράνειας"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1206,7 +1209,7 @@ msgstr "Το έργο άλλαξε στο μεταξύ και τώρα θα αφ
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Η συμπίεση ακυρώθηκε, το έργο δεν άλλαξε"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Αφαίρεση Αχρησιμοποίητων Δεδομένων Προϊόντων"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1269,7 +1272,7 @@ msgstr "Όνομα Φακέλου"
 msgid "File Type"
 msgstr "Τύπος Αρχείου"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Λήψη σε Αυτόν τον Υπολογιστή"
 
 msgid "Uploading {name}…"
@@ -1750,13 +1753,13 @@ msgid "No"
 msgstr "Όχι"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr "Κλειδί Υπογραφής .knxproj"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr "Κλειδί Υπογραφής .knxproj…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "Η υπογραφή φακέλου χρησιμοποιεί κλειδί κράτησης θέσης. Εισαγάγετε έγκυρη υπογραφή στο «Κλειδί Υπογραφής .knxproj…» ή χρησιμοποιήστε τον τρόπο «Άδεια με Dongle»."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1765,10 +1768,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Μορφή Εξαγωγής"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Τρόπος Εξαγωγής"
 
 msgid "Automatic"
 msgstr "Αυτόματα"

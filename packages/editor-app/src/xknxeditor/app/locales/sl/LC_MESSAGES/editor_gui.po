@@ -602,6 +602,9 @@ msgstr "Kontekstna pomoč"
 msgid "Enable Idling"
 msgstr "Omogoči mirovanje"
 
+msgid "Enable idling"
+msgstr "Omogoči mirovanje"
+
 msgid "Theme"
 msgstr "Tema"
 
@@ -698,7 +701,7 @@ msgstr "Projekt je bil medtem spremenjen in zdaj bi bilo odstranjenih več podat
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Strnjevanje je preklicano, projekt ni bil spremenjen"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Odstrani neuporabljene podatke izdelkov"
 
 msgid "ETS 6 needs a signed and licensed .knxproj: log in to license it and set a signing key - or use the 'License with a Dongle' way below.\nETS 5: just use 'Export without Certificate'."
@@ -854,7 +857,7 @@ msgstr "1/1 – ime/naslov"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 – ime glavne – srednje – podskupine/naslov glavne – srednje – podskupine"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Izvozi z vrstico glave"
 
 msgid "CSV Separator"
@@ -1223,7 +1226,7 @@ msgstr "Ime mape"
 msgid "File Type"
 msgstr "Vrsta datoteke"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Prenesi v ta računalnik"
 
 msgid "Uploading {name}…"
@@ -1836,13 +1839,13 @@ msgid "No"
 msgstr "Ne"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr "Ključ za podpisovanje .knxproj"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr "Ključ za podpisovanje .knxproj…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "Podpis mape uporablja nadomestni ključ. V »Ključ za podpisovanje .knxproj…« vnesite veljaven podpis ali uporabite pot »Licenciraj z ključem dongle«."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1851,10 +1854,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Oblika izvoza"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Način izvoza"
 
 msgid "Automatic"
 msgstr "Samodejno"

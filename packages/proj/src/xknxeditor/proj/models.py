@@ -25,6 +25,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+from xknxeditor.proj.space_usage import SpaceUsageId
+
 # The values of ``CompletionStatus`` (the "Status" of the project, an area, a line, a segment, a
 # device, a space or a function), in the order the drop-down lists them; "Undefined" is the default
 # and is not written to an export.
@@ -786,8 +788,8 @@ class Space(_SourceIdentity, Base):
     space_type: Mapped[str] = mapped_column(String, nullable=False, default="")
     name: Mapped[str] = mapped_column(Text, nullable=False, default="")
     number: Mapped[str] = mapped_column(String, nullable=False, default="")
-    # Raw ``@Usage`` id (e.g. ``tag:kitchen`` / ``SU-<int>``); ``usage_text`` is its translation.
-    usage: Mapped[str] = mapped_column(String, nullable=False, default="")
+    # ``@Usage`` as an id of the master data (``SU-<int>``); ``usage_text`` is its translation.
+    usage: Mapped[str] = mapped_column(SpaceUsageId, nullable=False, default="")
     usage_text: Mapped[str] = mapped_column(Text, nullable=False, default="")
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     comment: Mapped[str] = mapped_column(Text, nullable=False, default="")

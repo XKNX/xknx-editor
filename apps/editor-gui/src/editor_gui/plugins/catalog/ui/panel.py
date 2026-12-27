@@ -43,6 +43,7 @@ from editor_gui.widgets.flow import (
 from editor_gui.widgets.project_session import GetSession, one_session
 from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.strings import S as WIDGET_S
+from editor_gui.widgets.tab_request import Tab, TabRequest
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import (
     begin_tree_area,
@@ -459,6 +460,7 @@ class CatalogPanel:
         self._fetching_missing = False
         # Full product index (all manufacturers) for cross-manufacturer order-number search.
         self._build_online_index = build_online_index
+        self._tab_request = TabRequest()
         self._get_online_index_status = get_online_index_status
         self._search_online_products = search_online_products
         self._online_filters = online_filters
@@ -519,25 +521,41 @@ class CatalogPanel:
     def _add_space_id(self, space_id: int | None) -> None:
         self._set_space(space_id)
 
+    def _tabs(self) -> list[tuple[Tab, Callable[[], None]]]:
+        """The tabs in their order, with what draws them."""
+        tabs: list[tuple[Tab, Callable[[], None]]] = [
+            (Tab("local", S.TAB_LOCAL), self._render_local_catalog)
+        ]
+        if self._get_online_manufacturers is not None:
+            tabs.append((Tab("online", S.TAB_ONLINE), self._render_online_catalog))
+        if self.render_alternative is not None:
+            tabs.append(
+                (Tab("alternative", S.TAB_ALTERNATIVE), self.render_alternative)
+            )
+        return tabs
+
+    def tabs(self) -> list[Tab]:
+        """The tabs there are."""
+        return [tab for tab, _render in self._tabs()]
+
+    def open_tab(self, key: str) -> None:
+        """Bring a tab to the front once the panel is shown."""
+        self._tab_request.ask(key)
+
+    def refresh_online(self) -> None:
+        """Fetch the online catalog, as its button does."""
+        self._start_online_refresh()
+
     def render(self) -> None:
         self._render_missing_apps_banner()
         # Local vs Online as tabs instead of stacked sections, so each gets the full panel height.
         if begin_tab_bar("##catalog_tabs"):
-            if imgui.begin_tab_item(S.TAB_LOCAL)[0]:
-                self._render_local_catalog()
-                imgui.end_tab_item()
-            if (
-                self._get_online_manufacturers is not None
-                and imgui.begin_tab_item(S.TAB_ONLINE)[0]
-            ):
-                self._render_online_catalog()
-                imgui.end_tab_item()
-            if (
-                self.render_alternative is not None
-                and imgui.begin_tab_item(S.TAB_ALTERNATIVE)[0]
-            ):
-                self.render_alternative()
-                imgui.end_tab_item()
+            for tab, render in self._tabs():
+                flags = self._tab_request.flags(tab.key)
+                label = f"{tab.label}###catalog_{tab.key}"
+                if imgui.begin_tab_item(label, None, flags)[0]:
+                    render()
+                    imgui.end_tab_item()
             imgui.end_tab_bar()
         self._render_delete_modal()
         self._render_download_error_modal()
@@ -1436,9 +1454,13 @@ class CatalogPanel:
 
     def _render_online_filters(self) -> None:
         """The market and the product language the products are shown for, with how many of the
-        index's products that leaves; the row wraps on narrow screens."""
+        index's products that leaves; the row wraps on narrow screens. Nothing before the online
+        catalog was fetched: there are no products to choose from."""
         filters = self._online_filters
         if filters is None:
+            return
+        status = self._get_online_index_status
+        if status is not None and not status().products:
             return
         markets = filters.markets()
         if markets:

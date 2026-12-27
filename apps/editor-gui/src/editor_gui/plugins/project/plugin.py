@@ -1842,6 +1842,11 @@ class ProjectPlugin(ParamEdits):
         them)."""
         self._tools_panel.show_backups = show
 
+    @property
+    def tools_panel(self) -> ToolsPanel:
+        """The Tools panel, whose tabs the command palette opens."""
+        return self._tools_panel
+
     def take_focus_tools(self) -> bool:
         """Whether the Tools panel was asked for since the last call (the app brings it to the
         front)."""

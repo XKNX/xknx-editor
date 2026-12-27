@@ -223,13 +223,13 @@ msgstr "Tisknout telegramy"
 msgid "Which telegrams?"
 msgstr "Které telegramy?"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Všechny telegramy ({count})"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Vybrané telegramy ({count})"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Filtrované telegramy ({count})"
 
 msgid "Telegram recordings"
@@ -440,19 +440,19 @@ msgstr[1] "Přehrávání zrušeno: odeslány {count} telegramy"
 msgstr[2] "Přehrávání zrušeno: odesláno {count} telegramů"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "Zachovat telegramy skupinového monitoru"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "Ukládat telegramy skupinového monitoru pro každý projekt a při příštím spuštění je znovu načíst."
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "Maximální velikost souboru telegramů (MB)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "Nejstarší telegramy se zahazují, aby uložený soubor nepřekročil tuto velikost. 0 = neomezeně."
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "Otevřít složku monitoru"
 
 msgid "Statistics"
 msgstr "Statistika"

@@ -169,7 +169,7 @@ msgstr "グループ・アドレス名"
 msgid "(none)"
 msgstr "（なし）"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "一致する DPT のみ"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "すべてリンク（{count}）"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "準備完了 {ready} · あいまい {amb} · 非互換 {bad} · 未照合 {none}"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "問題のみ"
 
 msgid "Ready to link."
@@ -455,7 +455,7 @@ msgstr "{total} 件中 {sel} 件を選択"
 msgid "(out of range)"
 msgstr "（範囲外）"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "個別アドレス"
 
 msgid "This project has no group addresses."
@@ -485,16 +485,16 @@ msgstr "出力"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "ラベル・シート"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "凡例（全ページ）"
 
 msgid "Sheet"
 msgstr "シート"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "カスタム・グリッド"
 
 msgid "Columns"
@@ -737,6 +737,9 @@ msgstr "OpenKNXproducer ベース"
 msgid "Order Number"
 msgstr "注文番号"
 
+msgid "Order number"
+msgstr "注文番号"
+
 msgid "Description"
 msgstr "説明"
 
@@ -854,13 +857,16 @@ msgstr "シリアル番号による個別アドレス"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "シリアル番号 {serial} のデバイスに個別アドレス {address} を書き込みます。プログラミング・ボタンを押す必要はありません。"
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "シリアル番号を使用"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "このシリアル番号はすでにデバイス {device} に関連付けられています。"
 
 msgid "Serial Number"
+msgstr "シリアル番号"
+
+msgid "Serial number"
 msgstr "シリアル番号"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1070,7 +1076,7 @@ msgstr "クリックしてコピー"
 msgid "Filter parameters…"
 msgstr "パラメータをフィルター…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "すべてのチャンネルに変更を適用"
 
 msgid "Also changed in {count} other channel"
@@ -1368,6 +1374,9 @@ msgid "Duplicate '{name}':"
 msgstr "「{name}」を複製："
 
 msgid "Group Address Links"
+msgstr "グループ・アドレスのリンク"
+
+msgid "Group address links"
 msgstr "グループ・アドレスのリンク"
 
 msgid "Paste"
@@ -1682,7 +1691,7 @@ msgstr "このデバイスには、XKNX Editorで直接実行できないメー�
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "メーカーはこのデバイスのプログラムを自社のプラグインでのみ許可していますが、そのプラグインはここでは利用できません。プラグインなしでプログラムすると、デバイスが誤って設定されたり、エラー状態になったりする可能性があります。"
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "メーカーのプラグインなしでプログラムを続行"
 
 msgid "Downloading"
@@ -1881,13 +1890,13 @@ msgstr "セキュア通信が必要なグループ・オブジェクトが、暗
 msgid "Later"
 msgstr "後で"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "デバイスを追加する際に確認しない"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "パスワードを表示"
 
 msgid "Secure Tunneling"
@@ -3372,31 +3381,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "ダウンロードで書き込まれるメモリをセグメントごとに表示します"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "このディスプレイにはまだ構成がありません。タイプを選択して設定するか、LVS プロジェクトを読み込んでください。"
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "ディスプレイ・タイプ"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "ディスプレイを設定"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "LVS プロジェクトを読み込む (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "LVS プロジェクト (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "LVS プロジェクトをインポートできませんでした：{error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "LVS プロジェクトをエクスポート (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "表示構成をエクスポートしました。"
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "LVS プロジェクトをエクスポートできませんでした：{error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."
@@ -3567,8 +3576,8 @@ msgid "{count} ECG present on line {line}"
 msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "ライン {line} に ECG が {count} 台あります"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "同一の全 {count} 台のデバイスに変更を適用"
 
 msgid "Editing {count} device — edits apply to all, diverging values show <differs>"
@@ -3797,8 +3806,8 @@ msgstr "デバイスメモリから読み取る"
 msgid "Show device memory"
 msgstr "デバイスのメモリを表示"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "このセグメントをデバイスから読み取り、イメージと比較します。書き込みは行いません。"
+msgid "Read this segment from the device and compare it with the image."
+msgstr "このセグメントをデバイスから読み取り、イメージと比較します。"
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "保存済みの設定を変更せずにデバイスメモリを比較します。"
@@ -4386,6 +4395,9 @@ msgid "Color Temperature"
 msgstr "色温度"
 
 msgid "Keep Color"
+msgstr "色を保持"
+
+msgid "Keep color"
 msgstr "色を保持"
 
 msgid "No entries"

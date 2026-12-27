@@ -43,8 +43,8 @@ msgstr "(paikallisessa luettelossa)"
 msgid "Search products, order number…"
 msgstr "Etsi tuotteita, tilausnumeroa…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Tuotehakemistoa ei vielä ole – hae verkkoluettelo sen luomiseksi"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Tuotehakemistoa ei vielä ole – hae verkkoluettelo sen luomiseksi."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Luodaan tuotehakemistoa… {done}/{total} valmistajaa"
@@ -175,7 +175,7 @@ msgstr "Markkina:"
 msgid "All Markets"
 msgstr "Kaikki markkinat"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Vain tuotteet, kieli: {language}"
 
 msgid "{shown} of {total} shown"
@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "Rekisteröidy…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Vaihtoehtoinen luettelo"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Kirjautuminen hylättiin: käyttäjätunnus tai salasana on väärä, tai tiliä ei ole vielä hyväksytty."

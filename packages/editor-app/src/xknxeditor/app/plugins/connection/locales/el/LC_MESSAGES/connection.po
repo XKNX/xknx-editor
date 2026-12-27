@@ -34,6 +34,9 @@ msgstr "Χωρίς Σύνδεση"
 msgid "Block Bus Writes"
 msgstr "Αποκλεισμός Εγγραφών στο Bus"
 
+msgid "Block bus writes"
+msgstr "Αποκλεισμός Εγγραφών στο Bus"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Μόνο ανάγνωση: δεν αποστέλλεται τίποτα που θα άλλαζε κάτι στο bus, όπως λήψεις, αλλαγές διευθύνσεων, επανεκκινήσεις ή εγγραφές ομάδων. Ισχύει και για πελάτες MCP, οι οποίοι μπορούν να το ενεργοποιήσουν αλλά όχι να το απενεργοποιήσουν. Αποκλείονται επίσης οι αναγνώσεις συσκευών KNX Data Secure."
 
@@ -275,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "Μια συσκευή με γνωστό σειριακό αριθμό λαμβάνει την ατομική της διεύθυνση χωρίς να πατηθεί το κουμπί προγραμματισμού της."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Τύπος Σύνδεσης"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "Ισχύει από την επόμενη σύνδεση, όπως και η επιλογή στο μενού Gateway."
 
 msgid "USB Interfaces"
 msgstr "Θύρες επικοινωνίας USB"

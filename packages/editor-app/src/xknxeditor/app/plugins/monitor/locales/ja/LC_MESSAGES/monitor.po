@@ -221,13 +221,13 @@ msgstr "テレグラムを印刷"
 msgid "Which telegrams?"
 msgstr "どのテレグラムですか？"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "すべてのテレグラム（{count}）"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "選択したテレグラム（{count}）"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "フィルター済みテレグラム（{count}）"
 
 msgid "Telegram recordings"
@@ -422,19 +422,19 @@ msgid_plural "Replay cancelled: {count} telegrams sent"
 msgstr[0] "リプレイをキャンセルしました：{count} 件のテレグラムを送信しました"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "グループ・モニターのテレグラムを保持"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "グループ・モニターのテレグラムをプロジェクトごとに保存し、次回の起動時に再度読み込みます。"
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "テレグラム・ファイルの最大サイズ (MB)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "保存ファイルをこのサイズ未満に保つため、最も古いテレグラムから破棄されます。0 = 制限なし。"
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "モニター・フォルダーを開く"
 
 msgid "Statistics"
 msgstr "統計"
