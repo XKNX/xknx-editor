@@ -20,7 +20,7 @@ from xknxeditor.dali.input_configuration import (
     logical_layout,
 )
 from xknxeditor.dali.inputs import InputDevice
-from xknxeditor.dali.model import Effect, Scene, Template
+from xknxeditor.dali.model import Effect, Scene, Template, TemplateCommand
 
 
 def color_text(kind: int, data: bytes) -> str:
@@ -140,11 +140,34 @@ def merge_effects(data: bytes | ET.Element, effects: list[Effect]) -> bytes:
     return ET.tostring(root, encoding="utf-16le")
 
 
+def template_command_attributes(command: TemplateCommand) -> dict[str, str]:
+    """How a backup saves ``command``, the reverse of :func:`.configuration.template_command`."""
+    kind = COLOR_FUNCTIONS.get(command.func)
+    if kind is not None:
+        value = color_text(kind, command.value)
+        seconds = next(
+            (k for k, v in COLOR_FADE.items() if v == command.fade_time), None
+        )
+        if seconds is None:
+            raise DaliCommissioningError("invalid colour fade time")
+        fade = f"CFadeIn{seconds}"
+    else:
+        value = str(round(command.value[0] * 100 / 255))
+        fade = "VFadeIn" + str(command.fade_time)
+        if command.func in (17, 18):
+            value = str(command.value[0])
+    return {
+        "func": next(k for k, v in FUNCTIONS.items() if v == command.func),
+        "value": value,
+        "fadeIn": fade,
+        "time": f"{command.hour:02}:{command.minute:02}",
+        "weekdays": f"{command.weekdays & 0x7F:07b}",
+    }
+
+
 def merge_templates(data: bytes | ET.Element, templates: list[Template]) -> bytes:
     root = ET.fromstring(data) if isinstance(data, bytes) else deepcopy(data)
-    funcs = {v: k for k, v in FUNCTIONS.items()}
     modes = {v: k for k, v in MODES.items()}
-    fades = {v: k for k, v in COLOR_FADE.items()}
     namespace = "Dalie64" if root.get("type") == "e64pro" else "Dali"
     for template in templates:
         slot = next(
@@ -176,32 +199,17 @@ def merge_templates(data: bytes | ET.Element, templates: list[Template]) -> byte
                     itemindex=str(index),
                 )
         for command in template.commands:
-            kind = COLOR_FUNCTIONS.get(command.func)
-            scale = "ScaleNormal"
-            if kind is not None:
-                value = color_text(kind, command.value)
-                fade = "CFadeIn" + str(fades[command.fade_time])
-            else:
-                value = str(round(command.value[0] * 100 / 255))
-                fade = "VFadeIn" + str(command.fade_time)
-                if command.func in (17, 18):
-                    value = str(command.value[0])
-                    scale = (
-                        "ScaleNoneScene"
-                        if command.func == 17
-                        else "ScaleNoneEffectStart"
-                        if command.value[1]
-                        else "ScaleNoneEffectStop"
-                    )
-            attrs = {
-                "func": funcs[command.func],
-                "value": value,
-                "fadeIn": fade,
-                "time": f"{command.hour:02}:{command.minute:02}",
-                "weekdays": f"{command.weekdays:07b}",
-            }
+            attrs = template_command_attributes(command)
             if root.get("type") == "e64pro":
-                attrs["scaleMode"] = scale
+                attrs["scaleMode"] = (
+                    "ScaleNoneScene"
+                    if command.func == 17
+                    else "ScaleNormal"
+                    if command.func != 18
+                    else "ScaleNoneEffectStart"
+                    if command.value[1]
+                    else "ScaleNoneEffectStop"
+                )
             ET.SubElement(commands, "TplCmd", attrs)
     return ET.tostring(root, encoding="utf-16le")
 

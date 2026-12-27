@@ -800,6 +800,8 @@ class MdtDaliCommissioner:
             "mdt",
             "theben",
             "ipas",
+            "mdt-pro64",
+            "schneider",
         ):
             raise DaliCommissioningError("replacement is unsupported by this profile")
         try:

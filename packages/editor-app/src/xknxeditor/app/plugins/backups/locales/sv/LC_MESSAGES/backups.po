@@ -293,3 +293,15 @@ msgstr "Utan sin nyckel kan en apparat bara användas igen efter en manuell åte
 
 msgid "Restore Anyway"
 msgstr "Återställ ändå"
+
+msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
+msgstr "Den öppna projektfilen {name} är skadad, så projektet som det är nu kan inte först sparas som en säkerhetskopia. Säkerhetskopian från {created} är intakt.\n\nÅterställa den ändå? Den skadade filen behålls under ett annat namn."
+
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "KNX Secure-nycklarna i den skadade filen kan inte läsas fullständigt. Nyare nycklar än de i säkerhetskopian kan finnas enbart i den filen, och en apparat kan inte programmeras utan sin nyckel."
+
+msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
+msgstr "Utan sin nyckel kan en apparat bara användas igen efter en manuell återställning. När säkerhetskopian har återställts finns dessa nycklar bara i den skadade filen."
+
+msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
+msgstr "Den skadade filen visar inte tillförlitligt vad som har laddats i apparaterna sedan den här säkerhetskopian skapades. Fler apparater än projektet visar kan behöva programmeras."

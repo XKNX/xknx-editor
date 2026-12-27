@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from sqlalchemy.orm import Session
 
 from xknxeditor.app.concurrency import raise_on_refusal
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
@@ -45,6 +46,7 @@ from xknxeditor.app.plugins.project.tests.sending_address_support import (
 from xknxeditor.app.plugins.project.tests.tunnel_group_addresses_support import (
     with_tunnels,
 )
+from xknxeditor.proj.core.events import ImportGroupAddresses
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 
 from .bulk_undo_support import _plugin
@@ -280,25 +282,87 @@ def test_securing_a_group_is_refused(
     )
 
 
+def _address_file(
+    folder: Path, address: str, security: str, *, by_group: bool = False
+) -> Path:
+    """A group address export with ``address`` and a new one in the same middle group. The
+    ``security`` is that of ``address``, or of the group."""
+    main, middle, sub = map(int, address.split("/"))
+    start = (main << 11) | (middle << 8)
+    given = f'Security="{security}"' if security else ""
+    of_group, of_address = (given, "") if by_group else ("", given)
+    source = folder / "addresses.xml"
+    source.write_text(
+        '<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">'
+        f'<GroupRange Name="M" RangeStart="{main << 11}" '
+        f'RangeEnd="{(main << 11) + 2047}">'
+        f'<GroupRange Name="N" RangeStart="{start}" RangeEnd="{start + 255}" {of_group}>'
+        f'<GroupAddress Name="Shared" Address="{address}" {of_address} />'
+        f'<GroupAddress Name="New" Address="{main}/{middle}/{sub ^ 128}" />'
+        "</GroupRange></GroupRange></GroupAddress-Export>",
+        encoding="utf-8",
+    )
+    return source
+
+
+def _imports_made(monkeypatch: pytest.MonkeyPatch) -> list[None]:
+    """One entry for each time an import of group addresses is made, also to try it out."""
+    made: list[None] = []
+    apply = ImportGroupAddresses.apply
+
+    def counted(self: ImportGroupAddresses, session: Session) -> None:
+        made.append(None)
+        apply(self, session)
+
+    monkeypatch.setattr(ImportGroupAddresses, "apply", counted)
+    return made
+
+
+@pytest.mark.parametrize("security", ["", "Auto"])
+@pytest.mark.parametrize("forced", [False, True])
+def test_importing_group_addresses_without_security_is_not_tried_out(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    security: str,
+    forced: bool,
+) -> None:
+    """The tables stay as they are, also when the group of the new address forces ``On``."""
+    receiver, shared, _co_id = full
+    if forced:
+        proj.set_group_range_security(_forced_range(proj, shared), "On")
+    address = next(ga.address for ga in proj.group_addresses if ga.id == shared)
+    core, pid = proj._svc, proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    before = core.security_table_sizes(pid)
+    assert before[receiver] == _table(proj, receiver)
+    made = _imports_made(monkeypatch)
+    result = proj.import_group_addresses(_address_file(tmp_path, address, security))
+    assert (result.added, result.updated) == (1, 0)
+    assert len(made) == 1
+    assert core.security_table_sizes(pid) == before
+
+
+def test_importing_security_without_a_secure_device_counts_no_tables(
+    proj: ProjectService, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        proj, "_tables_full_reason", lambda _step: pytest.fail("counted")
+    )
+    result = proj.import_group_addresses(_address_file(tmp_path, "5/1/1", "On"))
+    assert (result.added, result.updated) == (2, 0)
+
+
+@pytest.mark.parametrize("by_group", [False, True])
 def test_importing_group_addresses_that_secures_one_is_refused(
-    proj: ProjectService, full: tuple[int, int, int], tmp_path: Path
+    proj: ProjectService, full: tuple[int, int, int], tmp_path: Path, by_group: bool
 ) -> None:
     receiver, shared, co_id = full
     proj.set_group_address_security(shared, "Off")
     assert proj.link_com_object_to_ga(co_id, shared) is not None
     address = next(ga.address for ga in proj.group_addresses if ga.id == shared)
-    main, middle, _ = address.split("/")
-    start = (int(main) << 11) | (int(middle) << 8)
-    source = tmp_path / "addresses.xml"
-    source.write_text(
-        '<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">'
-        f'<GroupRange Name="M" RangeStart="{int(main) << 11}" '
-        f'RangeEnd="{(int(main) << 11) + 2047}">'
-        f'<GroupRange Name="N" RangeStart="{start}" RangeEnd="{start + 255}">'
-        f'<GroupAddress Name="Shared" Address="{address}" Security="On" />'
-        "</GroupRange></GroupRange></GroupAddress-Export>",
-        encoding="utf-8",
-    )
+    source = _address_file(tmp_path, address, "On", by_group=by_group)
     history = proj.history()
     with pytest.raises(ValueError, match="The security tables of "):
         proj.import_group_addresses(source)

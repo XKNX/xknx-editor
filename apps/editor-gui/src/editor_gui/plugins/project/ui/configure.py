@@ -559,6 +559,8 @@ class ConfigurePanel:
         ) = None
         self._reset_armed = False  # confirm checkbox in the master-reset popup
         self._reset_erase_idx = 0
+        # The device (node id) the open master-reset popup is about.
+        self._reset_node_id: int | None = None
         self._open_change_confirm = False
         # Parameter count + module ("Channels") tables, derived from the device UI tree every frame
         # otherwise (count_parameters + build_module_tables walk the whole tree with regex). Kept with
@@ -1858,9 +1860,15 @@ class ConfigurePanel:
         if imgui.button(S.BTN_RESET_DEVICE):
             self._reset_armed = False
             self._reset_erase_idx = 0
+            self._reset_node_id = device.node_id
             imgui.open_popup(M.RESET_POPUP_TITLE)
         imgui.end_disabled()
         if not begin_dialog(M.RESET_POPUP_TITLE):
+            return
+        if self._reset_node_id != device.node_id:
+            # Another device is shown, e.g. because an MCP client deleted the one asked about.
+            imgui.close_current_popup()
+            end_dialog()
             return
         imgui.push_text_wrap_pos(px(360.0))
         imgui.text_colored(status_color("warning"), S.RESET_WARNING)

@@ -582,6 +582,12 @@ msgstr "ETS installer.guid dosyasını seçin"
 msgid "ETS installer id"
 msgstr "ETS kurulum kimliği"
 
+msgid "Group Keys Not Protected"
+msgstr "Grup Anahtarları Korunmuyor"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "Proje parolası, ProjectStore'a dışa aktarmayı korumaz: dışa aktarılan klasörü açabilen herkes güvenli grup adreslerinin anahtarlarını okuyabilir. Klasörün artık ihtiyaç duymadığınız kopyalarını silin."
+
 msgid "Project Already in the Store"
 msgstr "Proje Zaten Depoda"
 
@@ -597,8 +603,8 @@ msgstr "Kopya Ekle"
 msgid "XKNX Export"
 msgstr "XKNX Dışa Aktarma"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Projeyi, kopyayı dongle lisansınızla yeniden imzalayan kendi lisanslı ETS'niz üzerinden yeniden lisanslayın:\n\nETS 6 - yerel proje deposunu kullanın:\n1. 'ProjectStore'a Dışa Aktar' düğmesine tıklayın. Bu, projenin 'P-XXXX' klasörünü doğrudan ETS 6 proje deponuza yazar. ETS bu bilgisayarda kurulu değilse depo klasörü (veya daha sonra elle kopyalayacağınız herhangi bir klasör) sorulur.\n2. Dışa aktarma için C:\\ProgramData\\KNX\\ETS6\\Installer içindeki 'installer.guid' dosyanız gerekir. Otomatik olarak bulunamazsa bu dosyayı seçmeniz istenir.\n3. ETS 6'yı yeniden başlatın - proje, proje genel bakışında görünür.\n4. Orada projenin bir kopyasını oluşturun (genel bakışta Kopyala). Kopya lisansınızla yeniden imzalanır - kopyayı açın, ardından normal şekilde kullanın veya dışa aktarın.\n\nETS 5 - proje deposu gerekmez:\nBir .knxproj kaydetmek için 'Sertifikasız Dışa Aktar' seçeneğini (sürüm olarak ETS 5 ile) ve etkin bir imza anahtarını seçin, ardından bu dosyayı ETS 5'e içe aktarın.\n\nBu işlem lisansınızın proje başına cihaz sınırıyla kısıtlıdır."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Projeyi, kopyayı dongle lisansınızla yeniden imzalayan kendi lisanslı ETS'niz üzerinden yeniden lisanslayın:\n\nETS 6 - yerel proje deposunu kullanın:\n1. 'ProjectStore'a Dışa Aktar' düğmesine tıklayın. Bu, projenin 'P-XXXX' klasörünü doğrudan ETS 6 proje deponuza yazar. ETS bu bilgisayarda kurulu değilse depo klasörü (veya daha sonra elle kopyalayacağınız herhangi bir klasör) sorulur. Proje parolası bu klasörü korumaz: güvenli grup adreslerinin anahtarları klasörde okunabilir.\n2. Dışa aktarma için C:\\ProgramData\\KNX\\ETS6\\Installer içindeki 'installer.guid' dosyanız gerekir. Otomatik olarak bulunamazsa bu dosyayı seçmeniz istenir.\n3. ETS 6'yı yeniden başlatın - proje, proje genel bakışında görünür.\n4. Orada projenin bir kopyasını oluşturun (genel bakışta Kopyala). Kopya lisansınızla yeniden imzalanır - kopyayı açın, ardından normal şekilde kullanın veya dışa aktarın.\n\nETS 5 - proje deposu gerekmez:\nBir .knxproj kaydetmek için 'Sertifikasız Dışa Aktar' seçeneğini (sürüm olarak ETS 5 ile) ve etkin bir imza anahtarını seçin, ardından bu dosyayı ETS 5'e içe aktarın.\n\nBu işlem lisansınızın proje başına cihaz sınırıyla kısıtlıdır."
 
 msgid "Sign & Export"
 msgstr "İmzala ve Dışa Aktar"
@@ -1892,9 +1898,6 @@ msgid "{count} of them new"
 msgid_plural "{count} of them new"
 msgstr[0] "{count} tanesi yeni"
 msgstr[1] "{count} tanesi yeni"
-
-msgid "Monitor"
-msgstr "Monitor"
 
 msgid "File Dialog Unavailable"
 msgstr "Dosya İletişim Kutusu Kullanılamıyor"

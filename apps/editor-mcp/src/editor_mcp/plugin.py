@@ -250,7 +250,7 @@ class McpServerPlugin:
         self._log.info("MCP server started", host=host, port=port, auth=bool(token))
 
     def _serve(self, sock: socket.socket, host: str, port: int, token: str) -> None:
-        """Build the server and run it on the bound ``sock`` until it is asked to exit (on the
+        """Build the server and run it on the listening ``sock`` until it is asked to exit (on the
         server thread)."""
         with sock:
             try:

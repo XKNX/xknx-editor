@@ -19,7 +19,8 @@ from editor_mcp.context import (
     make_tool,
     no_connection,
 )
-from xknxeditor.app.dpt_fields import CompoundType, compound_type
+from editor_mcp.simple_values import encode_simple_value
+from xknxeditor.app.dpt_fields import compound_type
 from xknxeditor.app.dpt_formats import DptFormat, cached_master_formats
 from xknxeditor.app.plugins.connection.write_guard import protected_reason
 from xknxeditor.app.plugins.monitor.address_filter import (
@@ -100,9 +101,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     def _formats() -> dict[str, DptFormat]:
         return ctx.run_on_ui(lambda: cached_master_formats(ctx.api.connection.master))
-
-    def _compound(dpt: str | None) -> CompoundType | None:
-        return compound_type(dpt, _formats())
 
     def _shown(
         payload: Any, dpt: str | None, formats: dict[str, DptFormat]
@@ -297,17 +295,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("destructive", open_world=True)
     def monitor_send_write(
         address: str, value: str | dict[str, Any], dpt: str | None = None
-    ) -> dict[str, str]:
+    ) -> dict[str, Any]:
         """Queue a GroupValueWrite to a group-address string such as "1/2/3". Requires an open
-        connection. value is encoded using dpt, or the address's project DPT when omitted; missing
-        or unsupported DPTs and values that cannot be encoded raise an error.
-        value is a text for a simple type: "on" or "off", a number, or the text to send. A compound
-        type (3.007, 10.001, 11.001, 19.001, 232.600, ...) takes an object of its fields by name,
-        e.g. {"red": 255, "green": 0, "blue": 0}. A field that is left out or null is sent as not
-        valid; it is refused where the type has no such state. The error of a refused value lists
-        all fields of the type with their ranges and texts, and monitor_latest and
+        connection. value is encoded using dpt, or the address's project DPT when omitted. Exactly
+        this value is sent or none: missing or unsupported DPTs and values the type cannot send
+        raise an error that says why and what the type takes.
+        value is a text for a simple type:
+        - 1.x: "on"/"off", "true"/"false", "yes"/"no", "1"/"0", or the name of the state in English
+          ("up", "down", "open", ...).
+        - 20.x: the number or the English name of the value, e.g. "1" or "comfort" for 20.102.
+          "on" and "off" are for 1.x only.
+        - Numbers: digits with a point or a comma as the decimal separator, whatever the language
+          of the editor is, also with an exponent ("1e3"). Refused are a separator between the
+          thousands, a fraction for a type of whole numbers, a value between two steps (7.003 has
+          steps of 10 ms) or out of range, infinite and nan.
+        - Texts (4.x, 16.x, 234.x): sent as they are, with spaces at the ends. One that is too long
+          or has characters the type does not have is refused.
+        A compound type (3.007, 10.001, 11.001, 19.001, 232.600, ...) takes an object of its fields
+        by name, e.g. {"red": 255, "green": 0, "blue": 0}. A field that is left out or null is sent
+        as not valid; it is refused where the type has no such state. The error of a refused value
+        lists all fields of the type with their ranges and texts, and monitor_latest and
         monitor_read_value return a value as such an object (fields).
-        Returns {status: "queued", address}; this does not confirm delivery or device action.
+        Returns {status: "queued", address, payload, fields, text, unit}; payload, fields, text and
+        unit are the value that is sent, as monitor_latest returns it. A type with coarse steps
+        sends the nearest one it has (5.001 has 255 steps for 100 %, 9.x about three digits), which
+        text then shows. This does not confirm delivery or device action.
         This can actuate hardware and is not reversible with project_undo; it does not edit the
         project. Inspect fresh bus feedback to verify the effect. A protected group address
         (Settings > Connection) and the broadcast address 0/0/0 are refused, in any spelling. On
@@ -330,27 +342,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         _refuse_protected(address)
         _refuse_without_secure_sender(address, write=True)
-        compound = _compound(resolved)
-        if compound is not None:
-            sent = monitor.send_payload(
-                address, encode_value(compound, resolved, value)
-            )
-        elif isinstance(value, str):
-            sent = monitor.send_write(address, resolved, value)
-        else:
-            raise ToolError(
-                f"could not encode value {value!r} for DPT {resolved!r}: this type takes "
-                "a text, not an object of fields"
-            )
-        if not sent:
+        blocked = "not sent: Block Bus Writes is on (Settings > Connection)"
+        if ctx.api.connection.writes_refused("group write"):
+            raise ToolError(blocked)
+        formats = _formats()
+        compound = compound_type(resolved, formats)
+        payload = (
+            encode_simple_value(resolved, value)
+            if compound is None
+            else encode_value(compound, resolved, value)
+        )
+        if not monitor.send_payload(address, payload):
+            # What refuses it was checked above, and has changed since.
             if ctx.api.connection.block_bus_writes:
-                raise ToolError(
-                    "not sent: Block Bus Writes is on (Settings > Connection)"
-                )
-            raise ToolError(f"could not encode value {value!r} for DPT {resolved!r}")
+                raise ToolError(blocked)
+            raise ToolError("not sent: the connection refused it, see the log")
         # Fire-and-forget: the value was encoded and queued onto the bus loop; actual delivery is not
         # awaited here. Read it back with monitor_latest to confirm the effect.
-        return {"status": "queued", "address": address}
+        return {
+            "status": "queued",
+            "address": address,
+            "payload": str(payload),
+            "fields": decode_value(compound, payload),
+            **_shown(payload, resolved, formats),
+        }
 
     @tool("read", open_world=True)
     def monitor_send_read(address: str) -> dict[str, str]:

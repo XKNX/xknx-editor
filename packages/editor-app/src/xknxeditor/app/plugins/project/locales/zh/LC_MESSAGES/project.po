@@ -332,8 +332,8 @@ msgstr "拓扑检查"
 msgid "Project Diff"
 msgstr "项目比较"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "将打开的项目与另一个项目文件（.knxproj、.xknx 或备份）进行比较：设备、组地址、主组和中间组、房间、功能、拓扑和工程作业中有哪些内容被添加、移除或更改。另一个项目为只读；不会修改任何内容。"
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "将打开的项目与另一个项目文件（.knxproj、.xknx 或备份）进行比较：哪些设备、组地址、主组和中间组、房间、功能、拓扑部分和工程作业仅存在于其中一个项目，以及其余内容有何不同。另一个项目为只读；不会修改任何内容。"
 
 msgid "Choose Project to Compare…"
 msgstr "选择要比较的项目…"
@@ -536,6 +536,9 @@ msgstr "当前打开的项目"
 msgid "Reading the projects…"
 msgstr "正在读取项目…"
 
+msgid "Reading the project…"
+msgstr "正在读取项目…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "正在比较设备：{done} / {total}"
 
@@ -674,8 +677,8 @@ msgstr "移除密码"
 msgid "Project Password"
 msgstr "项目密码"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "项目及其导出文件受此密码保护；打开或导入时需要输入密码。密码更改无法撤消。"
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "项目及其 .knxproj 导出文件受此密码保护；打开或导入时需要输入密码。密码更改无法撤消。"
 
 msgid "Repeat Password"
 msgstr "重复密码"
@@ -683,8 +686,8 @@ msgstr "重复密码"
 msgid "The passwords do not match."
 msgstr "密码不匹配。"
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "包含 KNX Secure 设备的项目需要密码：它保护项目及其导出文件中的设备密钥。"
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "包含 KNX Secure 设备的项目需要密码：它保护项目及其 .knxproj 导出文件中的设备密钥。"
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "此项目的历史中仍包含 KNX Secure 设备的密钥。如果没有密码，这些密钥在项目文件中将可被读取。"
@@ -2059,6 +2062,9 @@ msgstr "新建安装将重新扫描 DALI 总线，并重新分配每个镇流器
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "后续安装将扫描总线上的新镇流器并更新其寻址。\n这会更改设备。是否继续？"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "请先确保所有灯具均已通电：未通电的灯具可能会丢失其分配。"
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "将群组分配写入 DALI 总线。这会将群组应用到\n网关及其镇流器。是否继续？"
 
@@ -2399,23 +2405,19 @@ msgstr "创建组范围 {name}"
 msgid "Rename group range to {name}"
 msgstr "将组范围重命名为 {name}"
 
-msgid "{device}: no individual address"
-msgstr "{device}：无物理地址"
+msgid "Only in the open project"
+msgstr "仅在打开的项目中"
 
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}：地址格式错误“{address}”"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "仅在 {name} 中"
 
-msgid "{device}: duplicate address {address}"
-msgstr "{device}：地址重复 {address}"
+msgid "Different"
+msgstr "不同"
 
-msgid "added"
-msgstr "已添加"
-
-msgid "removed"
-msgstr "已移除"
-
-msgid "changed"
-msgstr "已更改"
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}：打开的项目中为 '{current}'，{name} 中为 '{other}'"
 
 msgid "Installation Hints"
 msgstr "安装提示"
@@ -5008,8 +5010,8 @@ msgstr "镇流器 {sa} ({device_type}) 与配置的类型 {expected_type} 不匹
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "线路 {line} 上未配置单设备 {device_no}。"
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "镇流器 {sa} 已分配给单设备 {device_no}。"
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "单设备始终有一个短地址。要更改短地址，请分配另一个镇流器。如果该镇流器已分配给另一个单设备，则两者交换短地址。"
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "镇流器名称超过最大长度 {max_bytes} 字节。"
@@ -5850,6 +5852,12 @@ msgstr "导入的产品数据不包含制造商帮助文件。"
 msgid "Could not open the manufacturer help file."
 msgstr "无法打开制造商帮助文件。"
 
+msgid "Open Manufacturer Help"
+msgstr "打开制造商帮助"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "此帮助文件来自项目或产品文件的产品数据，未经检查。打开它可能会启动程序。仅当您信任产品数据的来源时才打开。每个文件只询问一次。"
+
 msgid "Blink continuously"
 msgstr "持续闪烁"
 
@@ -6602,3 +6610,27 @@ msgstr "未选择用于停止的组对象。"
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX 的此类功能没有对应的角色：会创建其组地址和链接，但它们不属于该功能。"
+
+msgid "Wind Alarm"
+msgstr "风力警报"
+
+msgid "Rain Alarm"
+msgstr "降雨警报"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Setpoint Temperature"
+msgstr "设定温度"
+
+msgid "Valve Position"
+msgstr "阀门位置"
+
+msgid "Valve"
+msgstr "阀门"
+
+msgid "HVAC Mode"
+msgstr "暖通空调模式"
+
+msgid "Window Contact"
+msgstr "窗户触点"

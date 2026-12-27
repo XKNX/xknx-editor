@@ -523,8 +523,16 @@ def test_a_group_address_shift_refused_midway_changes_nothing(
     before = proj.history()
     told: list[str] = []
     proj.set_programming_guard(lambda _: None, told.append)
-    reasons = iter((None, "busy"))
-    monkeypatch.setattr(proj, "_step_conflict", lambda _step: next(reasons, None))
+
+    def conflict(step: Callable[[], object]) -> str | None:
+        """The one of ``first``, made last, alone or together with the other."""
+        if not isinstance(step, functools.partial):
+            return None  # an undo
+        given: Any = step.args[1]
+        ids = [given] if isinstance(given, int) else [ga_id for ga_id, _ in given]
+        return "busy" if first in ids else None
+
+    monkeypatch.setattr(proj, "_step_conflict", conflict)
     shift = _plugin(proj).tools_shift_group_addresses
     if raising:
         token = raise_on_refusal.set(True)
@@ -680,6 +688,8 @@ def test_shift_rolls_back_the_first_write_if_the_next_is_rejected(
         assert first is not None and second is not None
         shift = plugin.tools_shift_group_addresses
         setter = "_renumber_group_address"
+        # The whole step is refused: it goes on one after the other.
+        monkeypatch.setattr(proj, "_renumbered_together", lambda _addresses: False)
     else:
         first = _device(proj).node_id
         second = proj.clone_device(first)[0]

@@ -91,6 +91,8 @@ class Container:
 def _archive_entries(
     data: bytes, *, replacement: bytes | None = None
 ) -> tuple[list[tuple[zipfile.ZipInfo, bytes]], bytes]:
+    from xknxeditor.prod.vd.archive import read_entry
+
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             infos = archive.infolist()
@@ -105,7 +107,7 @@ def _archive_entries(
                 payload = (
                     replacement
                     if info.filename == _ENTRY and replacement is not None
-                    else archive.read(info)
+                    else read_entry(archive, info)
                 )
                 entries.append((info, payload))
             return entries, archive.comment

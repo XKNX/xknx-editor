@@ -24,6 +24,7 @@ from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import same_line_if_fits
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.app import trace_key
+from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.error_text import error_text
 from xknxeditor.app.local_time import stamp_text
 from xknxeditor.app.plugins.logger.service import one_line
@@ -202,7 +203,7 @@ class ProjectLogPanel:
 
         def _work() -> None:
             try:
-                self._result = extract_trace_key(dll_path)
+                self._result = extract_trace_key(dll_path, build_dir=helper_build_dir())
             except (KeyExtractionError, Exception) as exc:
                 if _LOG4NET in str(exc):
                     # The assembly could not load its dependency next to it.

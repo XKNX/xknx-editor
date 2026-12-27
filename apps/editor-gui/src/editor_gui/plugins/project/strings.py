@@ -9,6 +9,18 @@ class ProjectStrings:
         return _("Could not open the manufacturer help file.")
 
     @property
+    def MANUFACTURER_HELP_OPEN(self) -> str:
+        return _("Open Manufacturer Help")
+
+    @property
+    def MANUFACTURER_HELP_OPEN_CONFIRM(self) -> str:
+        return _(
+            "This help file comes from the product data of a project or product file and has not "
+            "been checked. Opening it can start programs. Only open it if you trust where the "
+            "product data comes from. You are asked only once for each file."
+        )
+
+    @property
     def GIRA_GATEWAY_HIDE_ASSIGNED(self) -> str:
         return _("Hide assigned devices")
 
@@ -1416,9 +1428,9 @@ class ProjectStrings:
     def TOOLS_DIFF_DESC(self) -> str:
         return _(
             "Compare the open project with another project file (.knxproj, .xknx or a "
-            "backup): what was added, removed or changed in devices, group addresses, main "
-            "and middle groups, rooms, functions, topology and trades. The other project is "
-            "read-only; nothing is modified."
+            "backup): which devices, group addresses, main and middle groups, rooms, "
+            "functions, parts of the topology and trades are only in one of the two, and what "
+            "differs in the others. The other project is read-only; nothing is modified."
         )
 
     @property
@@ -1576,13 +1588,24 @@ class ProjectStrings:
     def TOOLS_DIFF_PROGRESS(self) -> str:
         return _("Comparing devices: {done} of {total}")
 
+    # What an entry is in, instead of "added" or "removed": the other project can be the older
+    # one (a backup) or the newer one, which nobody but the user knows.
     @property
-    def TOOLS_DIFF_KIND(self) -> dict[str, str]:
-        return {
-            "added": _("added"),
-            "removed": _("removed"),
-            "changed": _("changed"),
-        }
+    def TOOLS_DIFF_ONLY_OPEN(self) -> str:
+        return _("Only in the open project")
+
+    @property
+    def TOOLS_DIFF_ONLY_OTHER(self) -> str:
+        return _("Only in {name}")
+
+    @property
+    def TOOLS_DIFF_DIFFERENT(self) -> str:
+        return _("Different")
+
+    # The values of a field that differs; {name} is the other project.
+    @property
+    def TOOLS_DIFF_VALUES(self) -> str:
+        return _("{field}: '{current}' in the open project, '{other}' in {name}")
 
     # A field that differs (keys match project_diff.FIELD_NAMES).
     @property
@@ -2213,6 +2236,10 @@ class ProjectStrings:
     def TOOLS_TOPOLOGY_OK(self) -> str:
         return _("No topology issues found.")
 
+    @property
+    def TOOLS_TOPOLOGY_LOADING(self) -> str:
+        return _("Reading the project…")
+
     def TOOLS_TOPOLOGY_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} issue",
@@ -2500,26 +2527,6 @@ class ProjectStrings:
         return _("The project has changed. Check what is created before you continue.")
 
     @property
-    def LIGHT_FROM_OBJECTS_ROLES(self) -> dict[str, str]:
-        # What a group object or group address of a light is for: switching it, dimming it step by
-        # step, setting its brightness, or telling whether it is on and how bright it is. Of a
-        # blind: moving it, stopping it (or turning its slats one step), the position it is to move
-        # to, and where it is.
-        return {
-            "SwitchOnOff": _("Switching"),
-            "DimmingControl": _("Dimming"),
-            "DimmingValue": _("Brightness"),
-            "InfoOnOff": _("State"),
-            "InfoDimmingValue": _("Brightness State"),
-            "MoveUpDown": _("Up/Down"),
-            "StopStepUpDown": _("Stop/Step"),
-            "TargetPositionBlindsPercentage": _("Target Position"),
-            "TargetPositionSlatPercentage": _("Target Slat Position"),
-            "CurrentAbsolutePositionBlindsPercentage": _("Current Position"),
-            "CurrentAbsolutePositionSlatPercentage": _("Current Slat Position"),
-        }
-
-    @property
     def LIGHT_FROM_OBJECTS_REASONS(self) -> dict[str, str]:
         # Why a group object is used for that, like switching or the state.
         return {
@@ -2789,8 +2796,8 @@ class ProjectStrings:
     @property
     def PROJECT_PASSWORD_PROMPT(self) -> str:
         return _(
-            "The project and its exports are protected with this password; opening or importing "
-            "them asks for it. A password change cannot be undone."
+            "The project and its .knxproj exports are protected with this password; opening or "
+            "importing them asks for it. A password change cannot be undone."
         )
 
     @property
@@ -2805,7 +2812,7 @@ class ProjectStrings:
     def PROJECT_PASSWORD_REQUIRED(self) -> str:
         return _(
             "A project with KNX Secure devices needs a password: it protects their keys in the "
-            "project and in its exports."
+            "project and in its .knxproj exports."
         )
 
     @property
@@ -5447,6 +5454,12 @@ class ProjectStrings:
         )
 
     @property
+    def DALI_CONFIRM_POST_POWER(self) -> str:
+        return _(
+            "First make sure that all lamps have power: a lamp without power can lose its assignment."
+        )
+
+    @property
     def DALI_CONFIRM_GROUPS(self) -> str:
         return _(
             "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
@@ -5700,18 +5713,6 @@ class ProjectStrings:
     @property
     def GA_ACKNOWLEDGE(self) -> str:
         return _("Acknowledge Group Address")
-
-    @property
-    def TOOLS_TOPOLOGY_NO_ADDRESS(self) -> str:
-        return _("{device}: no individual address")
-
-    @property
-    def TOOLS_TOPOLOGY_MALFORMED(self) -> str:
-        return _("{device}: malformed address '{address}'")
-
-    @property
-    def TOOLS_TOPOLOGY_DUPLICATE(self) -> str:
-        return _("{device}: duplicate address {address}")
 
     @property
     def SMARTTOUCH_PARAMETERS_HINT(self) -> str:
@@ -6059,10 +6060,6 @@ class ProjectStrings:
     @property
     def PLUGIN_PRODUCT_DOWNLOAD(self) -> str:
         return _("Download Product Data")
-
-    @property
-    def PLUGIN_PRODUCT_IMPORTING(self) -> str:
-        return _("Importing product data…")
 
     @property
     def PLUGIN_PRODUCT_IMPORTING_PROGRESS(self) -> str:

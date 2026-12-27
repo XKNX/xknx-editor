@@ -186,7 +186,7 @@ _ALL = {0: (0x111111, (1,)), 5: (0x555555, (2,))} | _FREE
             5,
             {f"{M.CONFIGURE_NAME}##edit_name": "Kitchen"},
             f"{S.E64_APPLY}##edit_name",
-            (_ALL, {0: "Mirror", 5: "Kitchen"}, None),
+            (_ALL, {0: "Mirror", 5: "Kitchen"}, 0),
         ),
         (
             5,
@@ -195,7 +195,7 @@ _ALL = {0: (0x111111, (1,)), 5: (0x555555, (2,))} | _FREE
             (
                 {0: (0x111111, (1,)), 5: (0x555555, (7,))} | _FREE,
                 {0: "Mirror"},
-                None,
+                0,
             ),
         ),
         # To a free short address, and to the one of the other ECG: they change places.
@@ -206,7 +206,7 @@ _ALL = {0: (0x111111, (1,)), 5: (0x555555, (2,))} | _FREE
             (
                 {0: (0x111111, (1,)), 9: (0x555555, (2,))} | _FREE,
                 {0: "Mirror"},
-                None,
+                0,
             ),
         ),
         (
@@ -216,14 +216,14 @@ _ALL = {0: (0x111111, (1,)), 5: (0x555555, (2,))} | _FREE
             (
                 {0: (0x555555, (2,)), 5: (0x111111, (1,))} | _FREE,
                 {5: "Mirror"},
-                None,
+                5,
             ),
         ),
         (
             5,
             {},
             f"{S.E64_REMOVE}##remove_ecg",
-            ({0: (0x111111, (1,))} | _FREE, {0: "Mirror"}, None),
+            ({0: (0x111111, (1,))} | _FREE, {0: "Mirror"}, 0),
         ),
         (6, {}, S.GIRA_DALI_ASSIGN, (_ALL, {0: "Mirror"}, 6)),
     ],
@@ -238,7 +238,7 @@ def test_a_click_edits_only_the_selected_ecg_in_one_undo_step(
 ) -> None:
     window = project_window
     before = _saved(window)
-    assert before == (_ALL, {0: "Mirror"}, None)
+    assert before == (_ALL, {0: "Mirror"}, 0)
     window.frame(connected=False)
     window.frame(_row(selected), connected=False)
     if _TARGET in inputs:
@@ -315,22 +315,14 @@ def test_an_ecg_takes_one_group_only_while_several_are_not_allowed(
 
 def test_the_single_device_clicked_is_changed(window: GiraWindow) -> None:
     _set_line(window.values, {0: 0x111111, 7: 0x777777}, {})
-    first, second = (f"MD-1_M-4_MI-{n}_P-13_R-15" for n in (10, 11))
     window.frame(connected=False)
     window.frame(_row(7), connected=False)
     # Two groups come first, then the single devices.
     window.frame(S.GIRA_DALI_ASSIGN, connected=False, skip=3)
-    assert (window.values[first], window.values[second]) == ("0", "8")
-    # One short address at two single devices is refused and shown.
+    assert (window.values["R_SA_1"], window.values["R_SA_2"]) == ("10", "8")
+    # No two single devices have the same short address: they swap theirs.
     window.frame(S.GIRA_DALI_ASSIGN, connected=False, skip=2)
-    assert (window.values[first], window.values[second]) == ("0", "8")
-    window.frame(connected=False)
-    assert (
-        M.GIRA_DALI_ERR_SINGLE_DEVICE_IN_USE.format(sa=7, device_no=2)
-        in window.messages
-    )
-    window.frame(S.GIRA_DALI_UNASSIGN, connected=False)
-    assert (window.values[first], window.values[second]) == ("0", "0")
+    assert (window.values["R_SA_1"], window.values["R_SA_2"]) == ("8", "10")
     assert len(window.edits) == 2
 
 

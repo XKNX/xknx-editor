@@ -345,15 +345,16 @@ class ComObjectsMixin(Declared):
         on_refused: Callable[[str], None] | None = None,
     ) -> int | None:
         """Link a group object to a group address; the id of the link, or None when it was
-        refused. ``on_refused`` gets the reason when KNX Secure does not allow the link."""
+        refused. ``on_refused`` gets the reason when KNX Secure does not allow the link, before
+        it is logged."""
         if self._pid is None or self._link_blocked(com_object_id, group_address_id):
             return None
         from xknxeditor.proj import GroupAddressSecurityError
 
         def refuse(reason: str) -> None:
-            self._log.error(reason)
             if on_refused is not None:
                 on_refused(reason)
+            self._log.error(reason)
 
         with self._svc.address_for_link(
             self._pid, group_address_id, com_object_id
@@ -474,7 +475,7 @@ class ComObjectsMixin(Declared):
         if not ga.datapoint_type:
             return token
         if ga.datapoint_type != token:
-            self._log.warning(
+            self._warn_of_edit(
                 "linked com-object DPT differs from group address DPT; keeping existing",
                 group_address=format_ga(ga.address, self.group_address_style),
                 existing=ga.datapoint_type,

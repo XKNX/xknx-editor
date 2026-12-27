@@ -582,6 +582,12 @@ msgstr "Välj ETS-filen installer.guid"
 msgid "ETS installer id"
 msgstr "ETS-installations-id"
 
+msgid "Group Keys Not Protected"
+msgstr "Gruppnycklar är inte skyddade"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "Projektlösenordet skyddar inte en export till ProjectStore: den som kan öppna den exporterade mappen kan läsa nycklarna till de säkrade gruppadresserna. Ta bort kopior av mappen som du inte längre behöver."
+
 msgid "Project Already in the Store"
 msgstr "Projektet finns redan i ProjectStore"
 
@@ -597,8 +603,8 @@ msgstr "Lägg till kopia"
 msgid "XKNX Export"
 msgstr "XKNX-export"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Licensiera om projektet via din egen licensierade ETS, som signerar om kopian med din dongellicens:\n\nETS 6 - använd den lokala ProjectStore:\n1. Klicka på ”Exportera till ProjectStore”. Den skriver projektets mapp ”P-XXXX” direkt till din ETS 6 ProjectStore. Om ETS inte är installerat på den här datorn tillfrågas du om store-mappen (eller valfri mapp som du sedan kopierar över manuellt).\n2. Exporten behöver din ”installer.guid” från C:\\ProgramData\\KNX\\ETS6\\Installer. Om den inte hittas automatiskt ombeds du att välja den.\n3. Starta om ETS 6 - projektet visas i projektöversikten.\n4. Gör en kopia av det där (Kopiera i översikten). Kopian signeras om med din licens - öppna den och använd eller exportera den sedan som vanligt.\n\nETS 5 - ingen ProjectStore behövs:\nVälj ”Exportera utan certifikat” (med ETS 5 som version) och en aktiv signeringsnyckel för att spara en .knxproj, och importera sedan filen i ETS 5.\n\nDetta begränsas av licensens gräns för antal apparater per projekt."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Licensiera om projektet via din egen licensierade ETS, som signerar om kopian med din dongellicens:\n\nETS 6 - använd den lokala ProjectStore:\n1. Klicka på ”Exportera till ProjectStore”. Den skriver projektets mapp ”P-XXXX” direkt till din ETS 6 ProjectStore. Om ETS inte är installerat på den här datorn tillfrågas du om store-mappen (eller valfri mapp som du sedan kopierar över manuellt). Projektlösenordet skyddar inte den här mappen: nycklarna till säkrade gruppadresser kan läsas i den.\n2. Exporten behöver din ”installer.guid” från C:\\ProgramData\\KNX\\ETS6\\Installer. Om den inte hittas automatiskt ombeds du att välja den.\n3. Starta om ETS 6 - projektet visas i projektöversikten.\n4. Gör en kopia av det där (Kopiera i översikten). Kopian signeras om med din licens - öppna den och använd eller exportera den sedan som vanligt.\n\nETS 5 - ingen ProjectStore behövs:\nVälj ”Exportera utan certifikat” (med ETS 5 som version) och en aktiv signeringsnyckel för att spara en .knxproj, och importera sedan filen i ETS 5.\n\nDetta begränsas av licensens gräns för antal apparater per projekt."
 
 msgid "Sign & Export"
 msgstr "Signera och exportera"
@@ -1892,9 +1898,6 @@ msgid "{count} of them new"
 msgid_plural "{count} of them new"
 msgstr[0] "varav {count} ny"
 msgstr[1] "varav {count} nya"
-
-msgid "Monitor"
-msgstr "Monitor"
 
 msgid "File Dialog Unavailable"
 msgstr "Fildialogen är inte tillgänglig"

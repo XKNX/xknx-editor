@@ -333,8 +333,8 @@ msgstr "Topologian Tarkastus"
 msgid "Project Diff"
 msgstr "Projektien vertailu"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Vertaa avointa projektia toiseen projektitiedostoon (.knxproj, .xknx tai varmuuskopio): mitä on lisätty, poistettu tai muutettu laitteissa, ryhmäosoitteissa, pää- ja keskiryhmissä, huoneissa, toiminnoissa, topologiassa ja vaihdoissa. Toista projektia vain luetaan; mitään ei muuteta."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Vertaa avointa projektia toiseen projektitiedostoon (.knxproj, .xknx tai varmuuskopio): mitkä laitteet, ryhmäosoitteet, pää- ja keskiryhmät, huoneet, toiminnot, topologian osat ja vaihdot ovat vain toisessa niistä ja miten muut eroavat. Toista projektia vain luetaan; mitään ei muuteta."
 
 msgid "Choose Project to Compare…"
 msgstr "Valitse verrattava projekti…"
@@ -537,6 +537,9 @@ msgstr "Avoin projekti"
 msgid "Reading the projects…"
 msgstr "Luetaan projekteja…"
 
+msgid "Reading the project…"
+msgstr "Luetaan projektia…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Verrataan laitteita: {done}/{total}"
 
@@ -675,8 +678,8 @@ msgstr "Poista salasana"
 msgid "Project Password"
 msgstr "Projektin salasana"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Projekti ja sen viennit suojataan tällä salasanalla; se kysytään niitä avattaessa tai tuotaessa. Salasanan vaihtoa ei voi kumota."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Projekti ja sen .knxproj-viennit suojataan tällä salasanalla; se kysytään niitä avattaessa tai tuotaessa. Salasanan vaihtoa ei voi kumota."
 
 msgid "Repeat Password"
 msgstr "Toista salasana"
@@ -684,8 +687,8 @@ msgstr "Toista salasana"
 msgid "The passwords do not match."
 msgstr "Salasanat eivät täsmää."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Projekti, jossa on KNX Secure -laitteita, tarvitsee salasanan: se suojaa niiden avaimet projektissa ja sen vienneissä."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Projekti, jossa on KNX Secure -laitteita, tarvitsee salasanan: se suojaa niiden avaimet projektissa ja sen .knxproj-vienneissä."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Tämän projektin historia sisältää vielä KNX Secure -laitteiden avaimia. Ilman salasanaa ne olisivat luettavissa projektitiedostossa."
@@ -2067,6 +2070,9 @@ msgstr "Uusi asennus scannaa DALI-väylän uudelleen ja ANTAA UUDEN lyhyen\nosoi
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Jälkiasennus etsii väylältä uusia liitäntälaitteita ja päivittää niiden osoitteet.\nTämä muuttaa laitetta. Jatketaanko?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Varmista ensin, että kaikissa valaisimissa on virta: valaisin ilman virtaa voi menettää määrityksensä."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Kirjoita ryhmäjako DALI-väylään. Tämä siirtää ryhmät\nyhdyskäytävään ja sen liitäntälaitteisiin. Jatketaanko?"
 
@@ -2408,23 +2414,19 @@ msgstr "Luo ryhmäalue {name}"
 msgid "Rename group range to {name}"
 msgstr "Nimeä ryhmäalue uudelleen: {name}"
 
-msgid "{device}: no individual address"
-msgstr "{device}: ei yksilöllistä osoitetta"
+msgid "Only in the open project"
+msgstr "Vain avoimessa projektissa"
 
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: virheellinen osoite '{address}'"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Vain kohteessa {name}"
 
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: päällekkäinen osoite {address}"
+msgid "Different"
+msgstr "Erilainen"
 
-msgid "added"
-msgstr "lisätty"
-
-msgid "removed"
-msgstr "poistettu"
-
-msgid "changed"
-msgstr "muutettu"
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' avoimessa projektissa, '{other}' kohteessa {name}"
 
 msgid "Installation Hints"
 msgstr "Asennusvihjeitä"
@@ -5076,8 +5078,8 @@ msgstr "Liitäntälaite {sa} ({device_type}) ei vastaa määritettyä tyyppiä {
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Yksittäislaitetta {device_no} ei ole määritetty linjalle {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Liitäntälaite {sa} on jo liitetty yksittäislaitteeseen {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Yksittäislaitteella on aina lyhytosoite. Vaihda se liittämällä toinen liitäntälaite. Jos se on toisella yksittäislaitteella, laitteet vaihtavat lyhytosoitteensa keskenään."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Liitäntälaitteen nimi ylittää enimmäispituuden ({max_bytes} tavua)."
@@ -5923,6 +5925,12 @@ msgstr "Tuodut tuotetiedot eivät sisällä valmistajan ohjetiedostoa."
 msgid "Could not open the manufacturer help file."
 msgstr "Valmistajan ohjetiedostoa ei voitu avata."
 
+msgid "Open Manufacturer Help"
+msgstr "Avaa valmistajan ohje"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Tämä ohjetiedosto on peräisin projektin tai tuotetiedoston tuotetiedoista, eikä sitä ole tarkistettu. Sen avaaminen voi käynnistää ohjelmia. Avaa se vain, jos luotat tuotetietojen alkuperään. Kysymys esitetään vain kerran tiedostoa kohden."
+
 msgid "Blink continuously"
 msgstr "Vilkuta jatkuvasti"
 
@@ -6693,3 +6701,27 @@ msgstr "Pysäytyksen ryhmäobjektia ei ole valittu."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX:ssä ei ole sille roolia tämäntyyppisessä toiminnossa: ryhmäosoite ja linkit luodaan, mutta ne eivät kuulu toimintoon."
+
+msgid "Wind Alarm"
+msgstr "Tuulihälytys"
+
+msgid "Rain Alarm"
+msgstr "Sadehälytys"
+
+msgid "Room Temperature"
+msgstr "Huonelämpötila"
+
+msgid "Setpoint Temperature"
+msgstr "Asetuslämpötila"
+
+msgid "Valve Position"
+msgstr "Venttiilin asento"
+
+msgid "Valve"
+msgstr "Venttiili"
+
+msgid "HVAC Mode"
+msgstr "LVI-tila"
+
+msgid "Window Contact"
+msgstr "Ikkunakosketin"

@@ -6,6 +6,7 @@ import asyncio
 import threading
 import warnings
 from collections.abc import Iterator
+from concurrent.futures import Future
 from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import MagicMock
@@ -18,6 +19,7 @@ from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.project.service import RouteCoupler
 from xknxeditor.download.communication_path import communication_paths
 from xknxeditor.download.scope import DownloadScope
+from xknxeditor.vendor.mdt import encode_symbol
 
 _DEVICE = SimpleNamespace(
     individual_address="1.2.20",
@@ -156,3 +158,122 @@ def test_an_operation_that_fails_to_start_frees_the_bus(
         service.evaluate_device(cast(Any, _DEVICE), DownloadScope.FULL)
     assert service.busy_operation == ("program", "1.2.21")
     assert service.take_ended_operations() == []
+
+
+@pytest.mark.parametrize("operation", ["firmware", "read", "write"])
+@pytest.mark.parametrize("failure", ["start", "bus"])
+def test_failed_mdt_operation_releases_the_connection_and_bus_slot(
+    loop: asyncio.AbstractEventLoop,
+    monkeypatch: pytest.MonkeyPatch,
+    operation: str,
+    failure: str,
+) -> None:
+    from xknxeditor.app import programming_mdt
+
+    service, xknx = _service(loop)
+    service.set_connection(None, None)
+    opening: Future[None] = Future()
+    released = threading.Event()
+    connector = MagicMock()
+    connector.submit.side_effect = lambda fn: fn()
+    connector.open.return_value = opening
+    connector.release.side_effect = released.set
+    service.operation_connector = connector
+    device = cast(
+        Any,
+        SimpleNamespace(
+            name="Display",
+            individual_address="1.2.20",
+            app=SimpleNamespace(id="M-0083_A-0054-14-0D63", manufacturer_id="M-0083"),
+        ),
+    )
+    entered = threading.Event()
+    answer: Future[None] = Future()
+
+    async def exchange(*args: Any, **kwargs: Any) -> None:
+        entered.set()
+        await asyncio.wrap_future(answer)
+
+    if failure == "start":
+        service.project_keys = MagicMock(side_effect=ValueError("project locked"))
+    for name in ("read_firmware_version", "read_symbols", "run_symbols"):
+        monkeypatch.setattr(programming_mdt, name, exchange)
+    if operation == "firmware":
+        result = service.read_mdt_firmware(device)
+    elif operation == "read":
+        result = service.read_mdt_symbols(device)
+    else:
+        result = service.run_mdt_symbols(
+            device, {19: encode_symbol(bytes(4096))}, writes=True
+        )
+    assert result is not None and service.waiting_for_connection(result)
+    service.set_connection(xknx, loop)
+    opening.set_result(None)
+    if failure == "start":
+        with pytest.raises(ValueError, match="project locked"):
+            result.result(5)
+        assert not entered.is_set()
+    else:
+        assert entered.wait(5)
+        resumed = threading.Event()
+        assert service.busy_for_queue(resumed.set)
+        answer.set_exception(ConnectionError("link lost"))
+        with pytest.raises(ConnectionError, match="link lost"):
+            result.result(5)
+        assert resumed.wait(5)
+    assert released.wait(5)
+    connector.release.assert_called_once()
+    assert service.busy_operation is None
+
+
+@pytest.mark.parametrize(
+    ("outcome", "notice"), [("success", True), ("failed", False), ("canceled", None)]
+)
+def test_interface_download_outcome_controls_notice_and_reconnect(
+    loop: asyncio.AbstractEventLoop,
+    monkeypatch: pytest.MonkeyPatch,
+    outcome: str,
+    notice: bool | None,
+) -> None:
+    from xknxeditor.app import programming
+    from xknxeditor.download.download import DownloadResult
+    from xknxeditor.download.errors import PartialDownloadError
+
+    service, _ = _service(loop)
+    service.interface_address = _DEVICE.individual_address
+    reopen = MagicMock()
+    service.set_reopen_controller(reopen)
+    writing = threading.Event()
+    proceed: Future[None] = Future()
+
+    async def download(*args: Any, **kwargs: Any) -> DownloadResult:
+        await asyncio.wrap_future(proceed)
+        if outcome == "success":
+            return DownloadResult()
+        try:
+            if outcome == "canceled":
+                writing.set()
+                await asyncio.Future()
+            raise ConnectionError("link lost")
+        except (ConnectionError, asyncio.CancelledError) as error:
+            raise PartialDownloadError("interrupted while writing") from error
+
+    monkeypatch.setattr(programming, "download_device", download)
+    result = service.program_device(cast(Any, _DEVICE), DownloadScope.FULL)
+    assert result is not None
+    finished = threading.Event()
+    result.add_done_callback(lambda _: finished.set())
+    proceed.set_result(None)
+    if outcome == "canceled":
+        assert writing.wait(5)
+        service.cancel_operation(result)
+    assert finished.wait(5)
+    if outcome == "success":
+        assert isinstance(result.result(), DownloadResult)
+        reopen.assert_called_once_with()
+    else:
+        with pytest.raises(PartialDownloadError):
+            result.result()
+        reopen.assert_not_called()
+    assert service.program_notice() is notice
+    assert service.busy_operation is None

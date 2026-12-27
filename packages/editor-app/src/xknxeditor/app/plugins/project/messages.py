@@ -1315,6 +1315,56 @@ class ProjectMessages:
     def SPACES_FN_TYPE_SOCKET(self) -> str:
         return _("Switchable Socket")
 
+    def FUNCTION_ROLE(self, role: str) -> str:
+        """What a group address is for in a building function (the role the project stores); one
+        the editor does not know as it is. A method, as the Buildings tree asks for it per row."""
+        # Of a light: switching it, dimming it step by step, setting its brightness, and telling
+        # whether it is on and how bright it is. Of a blind: moving it, stopping it (or turning its
+        # slats one step), the position it is to move to, where it is, and what moves it to safety.
+        # Of a heating: the temperature measured and the one wanted, how far the valve is open or
+        # only that it is, comfort or economy, and whether a window is open.
+        match role:
+            case "SwitchOnOff":
+                return _("Switching")
+            case "InfoOnOff":
+                return _("State")
+            case "DimmingControl":
+                return _("Dimming")
+            case "DimmingValue":
+                return _("Brightness")
+            case "InfoDimmingValue":
+                return _("Brightness State")
+            case "MoveUpDown":
+                return _("Up/Down")
+            case "StopStepUpDown":
+                return _("Stop/Step")
+            case "TargetPositionBlindsPercentage":
+                return _("Target Position")
+            case "TargetPositionSlatPercentage":
+                return _("Target Slat Position")
+            case "CurrentAbsolutePositionBlindsPercentage":
+                return _("Current Position")
+            case "CurrentAbsolutePositionSlatPercentage":
+                return _("Current Slat Position")
+            case "WindAlarm":
+                return _("Wind Alarm")
+            case "RainAlarm":
+                return _("Rain Alarm")
+            case "TempRoom":
+                return _("Room Temperature")
+            case "TempRoomSetpoint":
+                return _("Setpoint Temperature")
+            case "ValvePosition":
+                return _("Valve Position")
+            case "ValveSwitch":
+                return _("Valve")
+            case "HVACMode":
+                return _("HVAC Mode")
+            case "WindowStatus":
+                return _("Window Contact")
+            case _:
+                return role
+
     @property
     def CODE_PAGE_SYSTEM(self) -> str:
         return _("System language")
@@ -1568,8 +1618,11 @@ class ProjectMessages:
         return _("Single device {device_no} is not configured on line {line}.")
 
     @property
-    def GIRA_DALI_ERR_SINGLE_DEVICE_IN_USE(self) -> str:
-        return _("ECG {sa} is already assigned to single device {device_no}.")
+    def GIRA_DALI_SINGLE_DEVICE_KEEPS_ADDRESS(self) -> str:
+        return _(
+            "A single device always has a short address. To change it, assign another ECG. "
+            "If another single device has that ECG, the two swap their short addresses."
+        )
 
     @property
     def GIRA_DALI_ERR_ECG_NAME_TOO_LONG(self) -> str:
@@ -2589,6 +2642,13 @@ class ProjectMessages:
         )
 
     @property
+    def OTHER_APPLICATION_LOADED(self) -> str:
+        return _(
+            "The application program currently loaded in the device is different from "
+            "the projected application program"
+        )
+
+    @property
     def DIFFERENT_PROGRAM_LOADED(self) -> str:
         return _(
             "The application program currently loaded in the device does not comply "
@@ -3062,6 +3122,10 @@ class ProjectMessages:
     def BUS_CURRENT_ESTIMATED(self) -> str:
         # After a bus current that is (or includes) an estimate: "10 mA (estimated)".
         return _("(estimated)")
+
+    @property
+    def PLUGIN_PRODUCT_IMPORTING(self) -> str:
+        return _("Importing product data…")
 
     # {name} etc. are the headings of the columns.
     @property

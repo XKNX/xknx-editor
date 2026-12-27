@@ -40,7 +40,7 @@ from xknxeditor.catalog.core.translated_names import (
     read_stored_names,
     store_names,
 )
-from xknxeditor.catalog.damage import tells_damage
+from xknxeditor.catalog.damage import REPLACEMENT_PREFIX, tells_damage
 from xknxeditor.catalog.db import STORE_NOT_TAKEN_IN
 from xknxeditor.catalog.models import (
     Application,
@@ -514,6 +514,10 @@ def upload_knxprod(
                     error,
                 )
 
+            # Parsing can take minutes. Release this connection and its cached
+            # pages so recovery can replace the file before the ingest.
+            if engine.url.database and engine.url.database != ":memory:":
+                session.invalidate()
             registry = load(
                 content,
                 require_catalog=require_catalog,
@@ -622,7 +626,7 @@ def tidy_store(
     again with its product data only, under the hash of the result, and its hardware programs are
     pointed at it. The old file is not removed then but dated now: an editor that is running
     already may still read it, and the removal of unreferenced files below takes it at a later
-    start. Only files in ``dest_dir`` are ever removed.
+    start. Old temporary files from catalog replacement are cleaned up beside the catalog.
 
     Also once per catalog: the products an older version imported without a catalog item (from
     projects) are added to the catalog's list, and once per stored file the names of its products in
@@ -639,6 +643,14 @@ def tidy_store(
     An archive or file that cannot be read, written or removed is left as it is (and logged). Each
     step can run twice, so another editor tidying the same catalog at the same time does no harm;
     a database it holds locked postpones the tidying to the next start."""
+    # A crash while replacing the catalog may have left its temporary database
+    # or journal beside it. Give another editor the same grace as for imports.
+    limit = (time.time() if now is None else now) - _UNREFERENCED_AGE.total_seconds()
+    for file in dest_dir.parent.glob(f"{REPLACEMENT_PREFIX}*"):
+        if file.suffix in {".tmp", ".tmp-journal"}:
+            with contextlib.suppress(OSError):
+                if file.stat().st_mtime < limit:
+                    file.unlink()
     rewritten = 0
     with Session(engine) as session:
         try:

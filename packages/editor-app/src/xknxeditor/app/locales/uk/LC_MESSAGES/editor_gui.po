@@ -586,6 +586,12 @@ msgstr "Виберіть файл ETS installer.guid"
 msgid "ETS installer id"
 msgstr "ID інсталятора ETS"
 
+msgid "Group Keys Not Protected"
+msgstr "Групові ключі не захищені"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "Пароль проєкту не захищає експорт до ProjectStore: кожен, хто може відкрити експортовану папку, може прочитати ключі захищених групових адрес. Видаліть копії папки, які вам більше не потрібні."
+
 msgid "Project Already in the Store"
 msgstr "Проєкт уже є у сховищі"
 
@@ -601,8 +607,8 @@ msgstr "Додати копію"
 msgid "XKNX Export"
 msgstr "XKNX Export"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Повторно ліцензуйте проєкт через власну ліцензовану ETS, яка повторно підписує копію вашою ліцензією з донглом:\n\nETS 6 - використовуйте локальне сховище проєктів:\n1. Натисніть «Експорт до ProjectStore». Папку проєкту «P-XXXX» буде записано безпосередньо у ваше сховище проєктів ETS 6. Якщо ETS не встановлено на цьому комп'ютері, буде запитано папку сховища (або будь-яку папку, яку ви потім скопіюєте вручну).\n2. Для експорту потрібен ваш файл «installer.guid» з C:\\ProgramData\\KNX\\ETS6\\Installer. Якщо його не вдасться знайти автоматично, вам буде запропоновано вибрати його.\n3. Перезапустіть ETS 6 - проєкт з'явиться в огляді проєктів.\n4. Створіть там його копію («Копіювати» в огляді). Копію буде повторно підписано вашою ліцензією - відкрийте її, а потім використовуйте або експортуйте як зазвичай.\n\nETS 5 - сховище проєктів не потрібне:\nВиберіть «Експортувати без сертифіката» (з версією ETS 5) та активний ключ підпису, щоб зберегти .knxproj, а потім імпортуйте цей файл в ETS 5.\n\nЦе обмежено лімітом кількості пристроїв на проєкт вашої ліцензії."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Повторно ліцензуйте проєкт через власну ліцензовану ETS, яка повторно підписує копію вашою ліцензією з донглом:\n\nETS 6 - використовуйте локальне сховище проєктів:\n1. Натисніть «Експорт до ProjectStore». Папку проєкту «P-XXXX» буде записано безпосередньо у ваше сховище проєктів ETS 6. Якщо ETS не встановлено на цьому комп'ютері, буде запитано папку сховища (або будь-яку папку, яку ви потім скопіюєте вручну). Пароль проєкту не захищає цю папку: ключі захищених групових адрес у ній можна прочитати.\n2. Для експорту потрібен ваш файл «installer.guid» з C:\\ProgramData\\KNX\\ETS6\\Installer. Якщо його не вдасться знайти автоматично, вам буде запропоновано вибрати його.\n3. Перезапустіть ETS 6 - проєкт з'явиться в огляді проєктів.\n4. Створіть там його копію («Копіювати» в огляді). Копію буде повторно підписано вашою ліцензією - відкрийте її, а потім використовуйте або експортуйте як зазвичай.\n\nETS 5 - сховище проєктів не потрібне:\nВиберіть «Експортувати без сертифіката» (з версією ETS 5) та активний ключ підпису, щоб зберегти .knxproj, а потім імпортуйте цей файл в ETS 5.\n\nЦе обмежено лімітом кількості пристроїв на проєкт вашої ліцензії."
 
 msgid "Sign & Export"
 msgstr "Підписати й експортувати"
@@ -1917,9 +1923,6 @@ msgid_plural "{count} of them new"
 msgstr[0] "з них {count} нова"
 msgstr[1] "з них {count} нові"
 msgstr[2] "з них {count} нових"
-
-msgid "Monitor"
-msgstr "Monitor"
 
 msgid "File Dialog Unavailable"
 msgstr "Діалог вибору файлу недоступний"

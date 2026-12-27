@@ -18,6 +18,7 @@ from collections.abc import (
     Mapping,
     Sequence,
 )
+from datetime import date
 from functools import lru_cache
 from itertools import accumulate
 from typing import NamedTuple
@@ -2724,12 +2725,15 @@ def _decode_value(
         if tc.display_the_year is False:  # year not stored -> not reconstructable
             return None
         day, month, year = (raw >> 16) & 0xFF, (raw >> 8) & 0xFF, raw & 0xFF
-        if not (1 <= month <= 12 and 1 <= day <= 31):
+        if year > 99:
             return None
         # KNX DPT 11.001 century rule: a stored year of 90..99 maps to 1990..1999,
         # 0..89 to 2000..2089.
         century = 1900 if year >= 90 else 2000
-        return f"{century + year:04d}-{month:02d}-{day:02d}"
+        try:
+            return date(century + year, month, day).isoformat()
+        except ValueError:
+            return None
     if isinstance(tc, ParameterTypeTypeColor):
         data = _field_bytes(raw, size_in_bit)
         if data is None or len(data) < 3:

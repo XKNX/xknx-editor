@@ -23,6 +23,7 @@ from editor_gui.plugins.home_assistant.tests.window_support import (
     window_env,
 )
 from editor_gui.strings import S as app_strings
+from editor_gui.widgets.dialog import front_dialog, is_undoable
 from xknxeditor.app.integrations.home_assistant.messages import S as M
 from xknxeditor.app.integrations.home_assistant.service import (
     LinkState,
@@ -217,7 +218,11 @@ def rooms(env: _Env) -> dict[str, str]:
             {"area_id": "office", "name": "Office"},
             {"area_id": "hall", "name": "Entrance"},
         ],
-        links={keys["Office"]: "office", keys["Hall"]: "hall"},
+        links={
+            keys["Office"]: "office",
+            # By an earlier version of the editor.
+            f"{env.guid}:{_id(keys['Hall'])}": "hall",
+        },
     )
     env.screen.choose_in_menu(S.MENU_AREAS)
     return {"Ground": floor, **keys}
@@ -240,7 +245,8 @@ def test_only_the_ticked_floors_and_areas_are_applied(
     assert env.shows(S.AREAS_APPLYING)
     screen.click(S.BTN_APPLY)
     assert len(env.sent) == 1
-    env.answer(changed=2)
+    # The hall was linked by its lasting key first, then renamed: that counts once.
+    env.answer(changed=3)
     assert env.told == [S.AREAS_APPLIED.format(count=2)]
     assert screen.ticked() == set()
 
@@ -342,6 +348,8 @@ def test_only_the_ticked_spaces_are_taken_over_in_one_undo_step(env: _Env) -> No
     screen.click(S.BTN_ADD_TO_PROJECT)
     assert len(env.spaces()) == len(before) + 3
 
+    # In the open window too.
+    assert is_undoable(front_dialog() or "")
     assert env.project.undo()
     assert env.spaces() == before
 
@@ -428,6 +436,8 @@ def test_only_the_ticked_group_addresses_are_taken_over_in_one_undo_step(
     assert len(env.addresses()) == len(before) + 2
     assert env.sent == []
 
+    # In the open window too.
+    assert is_undoable(front_dialog() or "")
     assert env.project.undo()
     assert env.addresses() == before
 

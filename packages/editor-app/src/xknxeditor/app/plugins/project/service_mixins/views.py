@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from xknxeditor.app.plugins.project.service_mixins.carry_over import (
     ObjectSettings,
@@ -86,6 +86,8 @@ class ChannelEdit[PrimaryResult]:
     applied: list[str]  # the same parameter in the other channels that took the value
     skipped: list[str]  # names of the channels that have no such parameter to edit now
     rejected: list[tuple[str, str, str]]  # (parameter, name of its channel, message)
+    # The links the edits of the other channels removed, as in ``Device.last_lost_links``.
+    lost_links: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
 
     @property
     def left_out(self) -> list[str]:

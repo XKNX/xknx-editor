@@ -60,6 +60,7 @@ from xknxeditor.app.device import (
     priority_text,
 )
 from xknxeditor.app.dpt import dpt_from_token
+from xknxeditor.app.dpt_formats import english_name, translated_name, type_name
 from xknxeditor.app.word_search import (
     Words,
     has_words,
@@ -430,11 +431,17 @@ def _value_role(com_object: ComObject) -> tuple[str, imgui.ImVec4]:
 
 
 def _object_matches(
-    com_object: ComObject, get_links: GroupLinkResolver, words: Words
+    com_object: ComObject,
+    get_links: GroupLinkResolver,
+    words: Words,
+    names: Mapping[str, str],
 ) -> bool:
     """Whether every one of ``words`` is in a text of the object's row or in a group address
-    linked to it."""
-    left = missing_words(words, search_text(com_object_search_texts(com_object)))
+    linked to it; its type is found by its English name too when ``names`` translate it."""
+    texts = com_object_search_texts(com_object)
+    if translated := translated_name(com_object.dpt.token, names):
+        texts.append(translated)
+    left = missing_words(words, search_text(texts))
     db_id = com_object.db_id
     if not left or db_id is None:
         return not left
@@ -667,8 +674,9 @@ class GroupObjectsTable:
             com_objects = [co for co in com_objects if co.id in visible]
         words = search_words(self._object_search)
         if words:
+            names = self._dpt_names()
             com_objects = [
-                co for co in com_objects if _object_matches(co, get_links, words)
+                co for co in com_objects if _object_matches(co, get_links, words, names)
             ]
         self._selected.intersection_update(co.id for co in com_objects)
         self._checked = self._checked_targets(com_objects)
@@ -902,7 +910,7 @@ class GroupObjectsTable:
         values = self._latest_values(links, com_object)
         return (
             com_object_display_name(com_object),
-            com_object.dpt.name,
+            type_name(com_object.dpt, self._dpt_names()),
             bool(com_object.supported_dpts),
             object_size_text(com_object.object_size),
             priority_text(com_object.priority),
@@ -1021,7 +1029,7 @@ class GroupObjectsTable:
         ):
             self._module_ids = None
         words = search_words(self._object_search)
-        if not _object_matches(com_object, get_links, words):
+        if not _object_matches(com_object, get_links, words, self._dpt_names()):
             self._object_search = ""
 
     def _render_headers(self, com_objects: list[ComObject]) -> None:
@@ -1365,7 +1373,7 @@ class GroupObjectsTable:
         if self._on_set_dpt is not None and com_object.supported_dpts:
             self._render_dpt_combo(device, com_object)
         else:
-            imgui.text_disabled(getattr(com_object.dpt, "name", "") or "")
+            imgui.text_disabled(type_name(com_object.dpt, self._dpt_names()))
         self._end_cell()
 
         imgui.table_set_column_index(3)
@@ -1466,8 +1474,9 @@ class GroupObjectsTable:
         types, plus a "Default" entry that clears the override (inherit the application default)."""
         assert self._on_set_dpt is not None
         current = com_object.dpt
+        names = self._dpt_names()
         preview = (
-            f"{current.code} {current.name}"
+            f"{current.code} {type_name(current, names)}"
             if current.major
             else S.GROUP_OBJECTS_DPT_DEFAULT
         )
@@ -1486,7 +1495,7 @@ class GroupObjectsTable:
                 continue
             selected = token == com_object.datapoint_type_override
             if (
-                imgui.selectable(f"{dpt.code}  {dpt.name}", selected)[0]
+                imgui.selectable(f"{dpt.code}  {type_name(dpt, names)}", selected)[0]
                 and not selected
             ):
                 self._on_set_dpt(device, com_object.id, token)
@@ -2152,20 +2161,23 @@ def _address_reader(
     names: Mapping[str, str], type_size: TypeSize
 ) -> Callable[[Any], _PickerAddress]:
     """What makes the row of a group address; it works out each datapoint type only once."""
-    types: dict[str | None, tuple[str, str | None]] = {}
+    types: dict[str | None, tuple[str, str, str | None]] = {}
 
     def read(ga: Any) -> _PickerAddress:
         token = ga.datapoint_type
         if (found := types.get(token)) is None:
-            major = dpt_from_token(token).major
+            dpt = dpt_from_token(token)
+            major = dpt.major
+            translated = translated_name(dpt.token, names) is not None
             found = (
                 dpt_label(token, names).replace("\n", " "),
+                english_name(dpt.token or "", names) if translated else "",
                 type_size(major) if major else None,
             )
             types[token] = found
-        label, size = found
+        label, english, size = found
         text = f"{ga.text}  {ga.name}"
-        search = search_text((text, label))
+        search = search_text((text, label, english))
         return _PickerAddress(ga.id, text.replace("\n", " "), label, search, size)
 
     return read
