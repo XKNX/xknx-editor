@@ -1010,9 +1010,9 @@ def _link_annotations(
     co_dpt_token: str | None,
     co_dpt_code: str | None,
     ga_dpt_token: str | None,
-    is_sending: bool,
-    existing: list[Any],
-    group_address_id: int,
+    is_sending: bool = False,
+    existing: Collection[Any] = (),
+    group_address_id: int | None = None,
 ) -> dict[str, Any]:
     """Feedback a link should surface but the service only logs: a DPT mismatch (the GA keeps its
     own DPT, so a differing com-object DPT is a real wiring issue) and, for a sending link, the
