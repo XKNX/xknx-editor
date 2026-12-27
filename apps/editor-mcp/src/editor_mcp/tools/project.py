@@ -2970,11 +2970,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         unlinked_only: bool = False,
         compact: bool = False,
         module_ids: list[str] | None = None,
+        offset: int = 0,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         """List a project device's visible com-objects with their group-address links, as the
         Group Objects tab shows them. Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"); pass exactly one.
-        Returns {items, count}; each item has {ref_id, db_id, linkable, name, number, dpt, dpt_name,
+        Read a long list in parts with ``offset`` and ``limit``: ``total`` counts all objects that
+        match, ``count`` those returned. An edit between two parts can move entries.
+        Returns {items, count, total}; each item has {ref_id, db_id, linkable, name, number, dpt, dpt_name,
         object_size, flags, description, priority, links}. object_size is the text the tab shows
         ("1 Bit", "2 Bytes", "Variable" for a variable-length object). dpt and dpt_name are null
         when the product data gives no datapoint type: choose one for its group address by the
@@ -2997,6 +3001,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Pass ref_id as com_object_ref_id with the same device. Linking and flag edits require
         linkable=true (db_id set)."""
 
+        check_part(offset, limit)
         needle = (search or "").casefold().strip()
 
         def _matches(co: ComObject, links: list[dict[str, Any]]) -> bool:
@@ -3005,21 +3010,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             texts += [t or "" for ln in links for t in (ln["address"], ln["name"])]
             return any(needle in t.casefold() for t in texts)
 
-        def _read() -> list[dict[str, Any]]:
+        def _entry(found: tuple[ComObject, list[dict[str, Any]]]) -> dict[str, Any]:
+            co, links = found
+            row = {**com_object_dict(co), "links": links}
+            if compact:
+                keys = ("ref_id", "number", "name", "dpt", "links")
+                return {k: row[k] for k in keys}
+            return row
+
+        def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            rows: list[dict[str, Any]] = []
+            rows: list[tuple[ComObject, list[dict[str, Any]]]] = []
             for co in device.get_filtered_com_objects(module_ids):
                 links = com_object_links(project, co)
                 if (links and unlinked_only) or (linked_only and not links):
                     continue
                 if not needle or _matches(co, links):
-                    rows.append({**com_object_dict(co), "links": links})
-            if compact:
-                keys = ("ref_id", "number", "name", "dpt", "links")
-                rows = [{k: r[k] for k in keys} for r in rows]
-            return rows
+                    rows.append((co, links))
+            return list_part(rows, offset, limit, _entry)
 
-        return _items(ctx.run_locked(_read))
+        return ctx.run_locked(_read)
 
     @tool("read")
     def find_potential_com_objects(
@@ -3119,6 +3129,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         include_hidden: bool = False,
         subtree_id: str | None = None,
         tree_token: str | None = None,
+        offset: int = 0,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         """A device's visible application parameters with current value and default. Identify the
         device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
@@ -3126,7 +3138,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``tree_token`` of the same read) lists only that section's parameters, nested blocks
         included, as a flat list: one channel's or tile's settings in one call, e.g. with
         ``compact``.
-        Returns {items, count}; each item has ref_id, label, value, default_value, access, widget.
+        Read a long list in parts with ``offset`` and ``limit``: ``total`` counts all parameters
+        that match, ``count`` those returned. An edit between two parts can move entries.
+        Returns {items, count, total}; each item has ref_id, label, value, default_value, access, widget.
         To keep the list compact, an enum ``widget`` carries only ``choice_count`` (plus
         ``value_label`` on the item for the current value), NOT the full choice list — call
         project_get_parameter for a single parameter's complete ``choices``. ``value`` is the
@@ -3171,9 +3185,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "include_hidden lists the whole device; pass it without subtree_id and use "
                 "search, each hidden parameter carries its section"
             )
+        check_part(offset, limit)
         words = search_words(search or "")
 
-        def _read() -> list[dict[str, Any]]:
+        def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
             roots: list[Any] = list(device.get_ui())
             if subtree_id is not None:
@@ -3195,9 +3210,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 rows += hidden_parameter_rows(
                     device, compact, modified_only=modified_only, words=words
                 )
-            return rows
+            return list_part(rows, offset, limit, lambda row: row)
 
-        return _items(ctx.run_locked(_read))
+        return ctx.run_locked(_read)
 
     @tool("read")
     def project_parameter_tree(
