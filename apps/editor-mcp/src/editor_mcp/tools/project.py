@@ -16,6 +16,7 @@ List tools return a ``{items, count}`` envelope; single-entity mutations return 
 
 from __future__ import annotations
 
+import functools
 import re
 import threading
 from collections.abc import Callable, Collection, Generator, Mapping
@@ -3131,10 +3132,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         tree_token: str | None = None,
         offset: int = 0,
         limit: int | None = None,
+        node_ids: list[int] | None = None,
+        device_addresses: list[str] | None = None,
+        parameter_ref_ids: list[str] | None = None,
     ) -> dict[str, Any]:
         """A device's visible application parameters with current value and default. Identify the
         device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
-        exactly one. ``subtree_id`` (a tab/block ``id`` from project_parameter_tree, with the
+        exactly one. Or read several devices in one call, by ``node_ids`` and/or
+        ``device_addresses`` (see below). ``subtree_id`` (a tab/block ``id`` from project_parameter_tree, with the
         ``tree_token`` of the same read) lists only that section's parameters, nested blocks
         included, as a flat list: one channel's or tile's settings in one call, e.g. with
         ``compact``.
@@ -3162,6 +3167,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_plan_parameter for the edits that show it. Parameters no user ever sees are not
         listed. A hidden parameter has no place in the tree yet, so ``include_hidden`` does not
         combine with ``subtree_id``; its ``section`` tells where it appears.
+        ``parameter_ref_ids`` keeps only the parameters with these ref_ids.
+
+        With ``node_ids`` / ``device_addresses`` the same filters apply to every device, e.g.
+        ``search`` to compare one setting everywhere; devices with the same application have the
+        same ref_ids. ``subtree_id`` is for a single device only. Each item then also has its
+        ``node_id``, and the result ``devices``, complete in every part: each device once, as
+        {node_id, individual_address, name, count}, ``count`` being its matching parameters (0:
+        the device shows none). A device that cannot be read has ``error`` instead of
+        ``count``, and the others are read all the same.
 
         On an MDT Glass Push Button II Smart or Push Button Smart 55, each function name text
         also has ``display``: {display, field ("half": a single button's tile; "full" on the
@@ -3185,11 +3199,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "include_hidden lists the whole device; pass it without subtree_id and use "
                 "search, each hidden parameter carries its section"
             )
+        several = node_ids is not None or device_addresses is not None
+        if several and not (node_id is None and device_address is None):
+            raise ToolError(
+                "pass one device (node_id or device_address) or several (node_ids and/or "
+                "device_addresses), not both"
+            )
+        if several and subtree_id is not None:
+            raise ToolError(
+                "subtree_id belongs to one device; pass it without node_ids"
+            )
         check_part(offset, limit)
         words = search_words(search or "")
+        wanted = None if parameter_ref_ids is None else set(parameter_ref_ids)
 
-        def _read() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
+        def _rows(device: Device) -> list[dict[str, Any]]:
             roots: list[Any] = list(device.get_ui())
             if subtree_id is not None:
                 roots = [_scoped_subtree(device, roots, subtree_id, tree_token)]
@@ -3210,9 +3234,63 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 rows += hidden_parameter_rows(
                     device, compact, modified_only=modified_only, words=words
                 )
+            if wanted is not None:
+                rows = [row for row in rows if row["ref_id"] in wanted]
+            return rows
+
+        if not several:
+            rows = ctx.run_locked(
+                lambda: _rows(_require_device(node_id, device_address))
+            )
             return list_part(rows, offset, limit, lambda row: row)
 
-        return ctx.run_locked(_read)
+        require_project(ctx)
+        session = ctx.run_locked(lambda: project.download_generation)
+        rows: list[dict[str, Any]] = []
+        devices: dict[Any, dict[str, Any]] = {}
+
+        def _add(given: dict[str, Any]) -> None:
+            if project.download_generation != session:
+                raise ToolError(
+                    "the project was closed or another one opened meanwhile"
+                )
+            try:
+                device = require_device(project, **given, include_unloaded=True)
+            except ToolError as exc:
+                devices[tuple(given.items())] = {**given, "error": str(exc)}
+                return
+            if device.node_id in devices:
+                return
+            entry = devices[device.node_id] = {
+                "node_id": device.node_id,
+                "individual_address": device.individual_address or None,
+                "name": device.name,
+            }
+            if isinstance(device, UnloadedDevice):
+                entry["error"] = "the product data of the device is missing or damaged"
+                return
+            try:
+                found = _rows(device)
+            except Exception as exc:
+                # Its application is only loaded now, which fails with damaged product data.
+                ctx.log.warning(
+                    "parameters not read", device=device.node_id, error=repr(exc)
+                )
+                entry["error"] = f"its parameters cannot be read: {exc}"
+                return
+            entry["count"] = len(found)
+            rows.extend({"node_id": device.node_id, **row} for row in found)
+
+        # Each on its own, so that the window stays usable while many are read.
+        for given in (
+            *({"node_id": n} for n in node_ids or ()),
+            *({"device_address": a} for a in device_addresses or ()),
+        ):
+            ctx.run_locked(functools.partial(_add, given))
+        return {
+            **list_part(rows, offset, limit, lambda row: row),
+            "devices": list(devices.values()),
+        }
 
     @tool("read")
     def project_parameter_tree(
