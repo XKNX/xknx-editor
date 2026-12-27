@@ -46,6 +46,7 @@ from xknxeditor.app.programming import (
     classify_preflight,
     preflight_verdict,
 )
+from xknxeditor.prod.parser_v2.allocator import AllocatorOverflow
 from xknxeditor.proj.core.event_store import history_from, history_origin
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.models import HistoryOrigin
@@ -1279,24 +1280,33 @@ class RecoverService:
                 recovered=device,
                 origin=history_origin.get(),
             )
+            entries[device.address] = entry
             self._identify_catalog(entry, application_id=device.application_id)
             if entry.application is not None:
                 application = entry.application
                 # A snapshot of an older version can lack what the calculations compute:
                 # computed before the group objects are resolved from the values.
-                values = with_calculated_values(application, device.parameters.values)
+                try:
+                    values = with_calculated_values(
+                        application, device.parameters.values
+                    )
+                    refs = com_object_ref_by_number(
+                        application, seed_dynamic_ui(application, values)
+                    )
+                except AllocatorOverflow as exc:
+                    entry.recovered = None
+                    entry.state = S.STATE_ERROR
+                    entry.error = _error_text(exc)
+                    continue
                 device = replace(
                     device,
                     parameters=replace(device.parameters, values=values),
-                    com_object_refs=com_object_ref_by_number(
-                        application, seed_dynamic_ui(application, values)
-                    ),
+                    com_object_refs=refs,
                     # A search again compares the properties with the factory contents too.
                     factory_image=self._factory_image(entry.hardware2program_ref_id),
                 )
                 entry.recovered = device
                 entry.state = _recovered_state(device)
-            entries[device.address] = entry
         self.entries = list(entries.values())
         self.phase = "recovered"
         self.apply_status = S.SNAPSHOT_IMPORTED(len(devices)) % {

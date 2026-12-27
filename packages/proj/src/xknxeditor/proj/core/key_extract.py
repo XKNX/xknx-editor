@@ -16,6 +16,8 @@ Extraction runs the assembly's converter-key accessor by reflection (see ``_extr
 If no runtime is available a :class:`KeyExtractionError` explains how to enable one. Nothing here is
 bundled; extraction is entirely optional and the caller falls back to the placeholder key.
 
+What is compiled for this goes into the ``build_dir`` the caller names, a folder of the user's own.
+
 This builds on the approach of OpenKNXproducer (https://github.com/OpenKNX/OpenKNXproducer), which
 drives the same ``Knx.Ets.XmlSigning`` assembly for KNX product signing.
 """
@@ -28,7 +30,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -153,13 +154,21 @@ def _dotnet_tfm() -> str:
         return "net8.0"
 
 
+def _build_folder(build_dir: str | Path, name: str) -> Path:
+    """The folder ``name`` in ``build_dir``, which only the user can enter."""
+    root = Path(build_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    root.chmod(0o700)
+    folder = root / name
+    folder.mkdir(exist_ok=True)
+    return folder
+
+
 def _build_dotnet_exe(
-    source: Path, subdir: str, package_refs: dict[str, str] | None = None
+    source: Path, proj_dir: Path, package_refs: dict[str, str] | None = None
 ) -> Path:
-    """Compile ``source`` into a console app under a temp ``subdir`` and return the built dll."""
+    """Compile ``source`` into a console app in ``proj_dir`` and return the built dll."""
     tfm = _dotnet_tfm()
-    proj_dir = Path(tempfile.gettempdir()) / subdir
-    proj_dir.mkdir(exist_ok=True)
     packages = "".join(
         f'    <PackageReference Include="{name}" Version="{ver}" />\n'
         for name, ver in (package_refs or {}).items()
@@ -193,22 +202,25 @@ def _build_dotnet_exe(
 
 
 def _dotnet_app(
-    source: Path, key: str, package_refs: dict[str, str] | None = None
+    source: Path,
+    key: str,
+    build_dir: str | Path,
+    package_refs: dict[str, str] | None = None,
 ) -> Path:
     """The extractor assembly to run with ``dotnet``.
 
     When ``XKNX_KEYEXTRACT_DIR`` holds prebuilt extractors (the container publishes them so only the
-    .NET runtime is needed, not the SDK), use the one for ``key``; otherwise compile ``source`` on
-    demand (the desktop path, which needs the SDK)."""
+    .NET runtime is needed, not the SDK), use the one for ``key``; otherwise compile ``source`` in
+    ``build_dir`` on demand (the desktop path, which needs the SDK)."""
     if _PREBUILT_DIR:
         prebuilt = Path(_PREBUILT_DIR) / key / "xknxkeyx.dll"
         if prebuilt.is_file():
             return prebuilt
-    return _build_dotnet_exe(source, f"xknx_keyextract_{key}", package_refs)
+    return _build_dotnet_exe(source, _build_folder(build_dir, key), package_refs)
 
 
-def _extract_via_dotnet(dll: Path) -> tuple[int, int, int]:
-    app = _dotnet_app(_EXTRACT_CS, "sign")
+def _extract_via_dotnet(dll: Path, build_dir: str | Path) -> tuple[int, int, int]:
+    app = _dotnet_app(_EXTRACT_CS, "sign", build_dir)
     # Run from the DLL's directory so its sibling assemblies resolve.
     proc = _run(["dotnet", str(app), str(dll)], cwd=str(dll.parent))
     if proc.returncode != 0:
@@ -216,8 +228,8 @@ def _extract_via_dotnet(dll: Path) -> tuple[int, int, int]:
     return _parse_output(proc.stdout)
 
 
-def _extract_via_mono(dll: Path) -> tuple[int, int, int]:
-    exe = Path(tempfile.gettempdir()) / "xknx_keyextract.exe"
+def _extract_via_mono(dll: Path, build_dir: str | Path) -> tuple[int, int, int]:
+    exe = _build_folder(build_dir, "mono") / "xknx_keyextract.exe"
     build = _run(["mcs", f"-out:{exe}", str(_EXTRACT_CS)])
     if build.returncode != 0:
         raise KeyExtractionError(
@@ -275,20 +287,24 @@ def _extract_via_pythonnet(dll: Path) -> tuple[int, int, int]:
     return _to_int(p.Modulus), _to_int(p.D), _to_int(p.Exponent)
 
 
-def extract_converter_key(dll_path: str | Path) -> tuple[int, int, int]:
+def extract_converter_key(
+    dll_path: str | Path, *, build_dir: str | Path
+) -> tuple[int, int, int]:
     """Extract ``(modulus, private_exponent, public_exponent)`` from ``dll_path``.
 
-    Uses .NET (``dotnet``) if available, else Mono, else in-process pythonnet on Windows. Raises
-    :class:`KeyExtractionError` if the file is missing or no .NET runtime is available.
+    Uses .NET (``dotnet``) if available, else Mono, else in-process pythonnet on Windows. The
+    program that reads the assembly is compiled in ``build_dir``, which is made accessible to the
+    user only. Raises :class:`KeyExtractionError` if the file is missing or no .NET runtime is
+    available.
     """
     dll = Path(dll_path)
     if not dll.is_file():
         raise KeyExtractionError(f"assembly not found: {dll}")
     backend = extraction_backend()
     if backend == "dotnet":
-        return _extract_via_dotnet(dll)
+        return _extract_via_dotnet(dll, build_dir)
     if backend == "mono":
-        return _extract_via_mono(dll)
+        return _extract_via_mono(dll, build_dir)
     if backend == "pythonnet":
         return _extract_via_pythonnet(dll)
     raise KeyExtractionError(
@@ -340,9 +356,10 @@ def _prebuilt_exe(assembly: str) -> Path | None:
 
 
 def _build_net48_exe(
-    source: Path, subdir: str, assembly: str, env_override: str
+    source: Path, build_dir: str | Path, subdir: str, assembly: str, env_override: str
 ) -> Path:
-    """Return the net48 helper ``.exe``: an env override, a bundled prebuilt, else a dotnet build.
+    """Return the net48 helper ``.exe``: an env override, a bundled prebuilt, else a dotnet build
+    in ``build_dir``.
 
     Raises :class:`KeyExtractionError` when the dotnet SDK is absent and no prebuilt helper exists.
     """
@@ -357,8 +374,7 @@ def _build_net48_exe(
             "the dotnet SDK was not found; the local ETS export needs it to build the helper "
             f"(or set {env_override} to a prebuilt helper)."
         )
-    proj_dir = Path(tempfile.gettempdir()) / subdir
-    proj_dir.mkdir(exist_ok=True)
+    proj_dir = _build_folder(build_dir, subdir)
     packages = "".join(
         f'    <PackageReference Include="{name}" Version="{ver}" />\n'
         for name, ver in _ETS_EXPORT_PACKAGES.items()
@@ -417,17 +433,21 @@ def ets5_export_backend_available() -> bool:
     )
 
 
-def build_ets_export_exe() -> Path:
-    """Build the ETS 6 export helper (``_ets_export.cs``); honours ``XKNX_ETSEXPORT_EXE``."""
+def build_ets_export_exe(build_dir: str | Path) -> Path:
+    """Build the ETS 6 export helper (``_ets_export.cs``); honours ``XKNX_ETSEXPORT_EXE``.
+
+    Without a prebuilt helper it is compiled in ``build_dir``."""
     return _build_net48_exe(
-        _ETS_EXPORT_CS, "xknx_etsexport", "xknxetsx", "XKNX_ETSEXPORT_EXE"
+        _ETS_EXPORT_CS, build_dir, "ets", "xknxetsx", "XKNX_ETSEXPORT_EXE"
     )
 
 
-def build_ets5_export_exe() -> Path:
-    """Build the ETS 5 export helper (``_ets5_export.cs``); honours ``XKNX_ETS5EXPORT_EXE``."""
+def build_ets5_export_exe(build_dir: str | Path) -> Path:
+    """Build the ETS 5 export helper (``_ets5_export.cs``); honours ``XKNX_ETS5EXPORT_EXE``.
+
+    Without a prebuilt helper it is compiled in ``build_dir``."""
     return _build_net48_exe(
-        _ETS5_EXPORT_CS, "xknx_ets5export", "xknxets5x", "XKNX_ETS5EXPORT_EXE"
+        _ETS5_EXPORT_CS, build_dir, "ets5", "xknxets5x", "XKNX_ETS5EXPORT_EXE"
     )
 
 
@@ -448,16 +468,16 @@ def _parse_oauth_output(text: str) -> tuple[str, str]:
     return fields["CID"], fields["SECRET"]
 
 
-def _extract_oauth_via_dotnet(dll: Path) -> tuple[str, str]:
-    app = _dotnet_app(_EXTRACT_OAUTH_CS, "oauth")
+def _extract_oauth_via_dotnet(dll: Path, build_dir: str | Path) -> tuple[str, str]:
+    app = _dotnet_app(_EXTRACT_OAUTH_CS, "oauth", build_dir)
     proc = _run(["dotnet", str(app), str(dll)], cwd=str(dll.parent))
     if proc.returncode != 0:
         raise KeyExtractionError(f"extractor failed:\n{proc.stderr or proc.stdout}")
     return _parse_oauth_output(proc.stdout)
 
 
-def _extract_oauth_via_mono(dll: Path) -> tuple[str, str]:
-    exe = Path(tempfile.gettempdir()) / "xknx_oauthextract.exe"
+def _extract_oauth_via_mono(dll: Path, build_dir: str | Path) -> tuple[str, str]:
+    exe = _build_folder(build_dir, "mono") / "xknx_oauthextract.exe"
     build = _run(["mcs", f"-out:{exe}", str(_EXTRACT_OAUTH_CS)])
     if build.returncode != 0:
         raise KeyExtractionError(
@@ -494,20 +514,24 @@ def _extract_oauth_via_pythonnet(dll: Path) -> tuple[str, str]:
     return str(cid.GetRawConstantValue()), str(secret.GetRawConstantValue())
 
 
-def extract_oauth_credentials(dll_path: str | Path) -> tuple[str, str]:
+def extract_oauth_credentials(
+    dll_path: str | Path, *, build_dir: str | Path
+) -> tuple[str, str]:
     """Extract ``(client_id, client_secret)`` for the OAuth device-code flow from ``Knx.Ets.MyKnx.dll``.
 
-    Uses .NET (``dotnet``) if available, else Mono, else in-process pythonnet on Windows. Raises
-    :class:`KeyExtractionError` if the file is missing or no .NET runtime is available.
+    Uses .NET (``dotnet``) if available, else Mono, else in-process pythonnet on Windows. The
+    program that reads the assembly is compiled in ``build_dir``, which is made accessible to the
+    user only. Raises :class:`KeyExtractionError` if the file is missing or no .NET runtime is
+    available.
     """
     dll = Path(dll_path)
     if not dll.is_file():
         raise KeyExtractionError(f"assembly not found: {dll}")
     backend = extraction_backend()
     if backend == "dotnet":
-        return _extract_oauth_via_dotnet(dll)
+        return _extract_oauth_via_dotnet(dll, build_dir)
     if backend == "mono":
-        return _extract_oauth_via_mono(dll)
+        return _extract_oauth_via_mono(dll, build_dir)
     if backend == "pythonnet":
         return _extract_oauth_via_pythonnet(dll)
     raise KeyExtractionError(
@@ -549,10 +573,12 @@ def _parse_trace_output(text: str) -> tuple[bytes, bytes, str]:
         raise KeyExtractionError(str(exc)) from exc
 
 
-def _extract_trace_via_dotnet(dll: Path) -> tuple[bytes, bytes, str]:
+def _extract_trace_via_dotnet(
+    dll: Path, build_dir: str | Path
+) -> tuple[bytes, bytes, str]:
     from xknxeditor.proj.core.trace_crypto import TRACE_SENTINEL
 
-    app = _dotnet_app(_EXTRACT_TRACE_CS, "trace", _TRACE_PACKAGES)
+    app = _dotnet_app(_EXTRACT_TRACE_CS, "trace", build_dir, _TRACE_PACKAGES)
     proc = _run(
         [
             "dotnet",
@@ -567,10 +593,12 @@ def _extract_trace_via_dotnet(dll: Path) -> tuple[bytes, bytes, str]:
     return _parse_trace_output(proc.stdout)
 
 
-def _extract_trace_via_mono(dll: Path) -> tuple[bytes, bytes, str]:
+def _extract_trace_via_mono(
+    dll: Path, build_dir: str | Path
+) -> tuple[bytes, bytes, str]:
     from xknxeditor.proj.core.trace_crypto import TRACE_SENTINEL
 
-    exe = Path(tempfile.gettempdir()) / "xknx_traceextract.exe"
+    exe = _build_folder(build_dir, "mono") / "xknx_traceextract.exe"
     build = _run(["mcs", f"-out:{exe}", str(_EXTRACT_TRACE_CS)])
     if build.returncode != 0:
         raise KeyExtractionError(
@@ -705,21 +733,24 @@ def _extract_trace_via_pythonnet(dll: Path) -> tuple[bytes, bytes, str]:
         raise KeyExtractionError(str(exc)) from exc
 
 
-def extract_trace_key(dll_path: str | Path) -> tuple[bytes, bytes, str]:
+def extract_trace_key(
+    dll_path: str | Path, *, build_dir: str | Path
+) -> tuple[bytes, bytes, str]:
     """Extract ``(key, iv, marker)`` for project-log comments from ``Knx.Ets.Common.dll``.
 
     Needs a **complete** install directory (the encryptor loads log4net/Autofac). Uses .NET
-    (``dotnet``) if available, else Mono, else in-process pythonnet on Windows. Raises
-    :class:`KeyExtractionError` if the file is missing or no .NET runtime is available.
+    (``dotnet``) if available, else Mono, else in-process pythonnet on Windows. The program that
+    reads the assembly is compiled in ``build_dir``, which is made accessible to the user only.
+    Raises :class:`KeyExtractionError` if the file is missing or no .NET runtime is available.
     """
     dll = Path(dll_path)
     if not dll.is_file():
         raise KeyExtractionError(f"assembly not found: {dll}")
     backend = extraction_backend()
     if backend == "dotnet":
-        return _extract_trace_via_dotnet(dll)
+        return _extract_trace_via_dotnet(dll, build_dir)
     if backend == "mono":
-        return _extract_trace_via_mono(dll)
+        return _extract_trace_via_mono(dll, build_dir)
     if backend == "pythonnet":
         return _extract_trace_via_pythonnet(dll)
     raise KeyExtractionError(

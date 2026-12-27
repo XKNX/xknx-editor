@@ -1611,8 +1611,8 @@ msgstr "Eliminare parolă"
 msgid "Project Password"
 msgstr "Parolă proiect"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Proiectul și exporturile lui sunt protejate cu această parolă; la deschiderea sau importul lor, aceasta este cerută. O schimbare a parolei nu poate fi anulată."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Proiectul și exporturile lui .knxproj sunt protejate cu această parolă; la deschiderea sau importul lor, aceasta este cerută. O schimbare a parolei nu poate fi anulată."
 
 msgid "Repeat Password"
 msgstr "Repetare parolă"
@@ -1620,8 +1620,8 @@ msgstr "Repetare parolă"
 msgid "The passwords do not match."
 msgstr "Parolele nu coincid."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Un proiect cu dispozitive KNX Secure are nevoie de o parolă: ea protejează cheile acestora în proiect și în exporturile lui."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Un proiect cu dispozitive KNX Secure are nevoie de o parolă: ea protejează cheile acestora în proiect și în exporturile lui .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Istoricul acestui proiect conține încă chei ale dispozitivelor KNX Secure. Fără o parolă, ele ar putea fi citite în fișierul proiectului."
@@ -2011,6 +2011,9 @@ msgstr "Instalarea nouă scanează din nou magistrala DALI și REALOCĂ adresa s
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Postinstalarea caută balasturi noi pe magistrală și le actualizează adresarea.\nAceasta modifică dispozitivul. Continuați?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Asigurați-vă mai întâi că toate lămpile sunt alimentate: o lampă fără alimentare își poate pierde alocarea."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Se scrie alocarea grupurilor pe magistrala DALI. Aceasta aplică grupurile\nla gateway și la balasturile lui. Continuați?"
@@ -6011,6 +6014,12 @@ msgstr "Datele produsului importat nu conțin un fișier de ajutor al producăto
 
 msgid "Could not open the manufacturer help file."
 msgstr "Fișierul de ajutor al producătorului nu a putut fi deschis."
+
+msgid "Open Manufacturer Help"
+msgstr "Deschidere ajutor producător"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Acest fișier de ajutor provine din datele de produs ale unui proiect sau ale unui fișier de produs și nu a fost verificat. Deschiderea lui poate porni programe. Deschideți-l numai dacă aveți încredere în sursa datelor de produs. Întrebarea apare o singură dată pentru fiecare fișier."
 
 msgid "Blink continuously"
 msgstr "Clipește continuu"

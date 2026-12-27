@@ -95,6 +95,18 @@ def test_a_failed_release_alone_tells_of_the_lock(
     assert text in window.messages
 
 
+def test_a_gateway_with_another_application_gets_no_command(
+    monkeypatch: pytest.MonkeyPatch, window: GiraWindow
+) -> None:
+    programmer = LockProgrammer(window.gateway, "fails", releases=False)
+    programmer.application = bytes.fromhex("0008C03021")
+    item, _ = _run(monkeypatch, window, programmer, lambda: _reset(window))
+    # Neither the lock nor the command was sent: their errors are not told.
+    text = M.OTHER_APPLICATION_LOADED
+    assert (item.state, item.message) == (OperationState.FAILED, text)
+    assert text in window.messages
+
+
 @pytest.mark.parametrize("releases", [False, True])
 def test_a_canceled_command_tells_of_the_lock(
     monkeypatch: pytest.MonkeyPatch, window: GiraWindow, releases: bool

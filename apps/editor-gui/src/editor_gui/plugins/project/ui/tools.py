@@ -1108,7 +1108,10 @@ class ToolsPanel:
             self._render_diff_password(self._diff_password_path)
             compared = False
         if self._diff_error:
-            imgui.text_colored(status_color("error"), outcome(self._diff_error))
+            text = outcome(self._diff_error)
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(status_color("error"), text)
+            imgui.pop_text_wrap_pos()
             return
         result = self._diff_result
         if result is None:

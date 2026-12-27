@@ -4,7 +4,8 @@ import os
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import create_engine, event, insert
+from sqlalchemy import create_engine, event
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.engine import URL, Connection, Engine
 from sqlalchemy.exc import OperationalError
 
@@ -87,10 +88,8 @@ def create_schema(engine: Engine) -> None:
             # Another editor may have been quicker.
             new = not _tables(connection)
             Base.metadata.create_all(connection)
-            if new and _has_stored_files(engine):
-                connection.execute(
-                    insert(CatalogMarker).values(name=STORE_NOT_TAKEN_IN)
-                )
+            if new:
+                mark_stored_files(connection)
     except OperationalError as exc:
         if "already exists" not in str(exc.orig):
             raise
@@ -103,9 +102,14 @@ def _tables(connection: Connection) -> set[str]:
     return set(found.scalars())
 
 
-def _has_stored_files(engine: Engine) -> bool:
-    """Whether product files are stored beside the database (not for one in memory)."""
-    database = engine.url.database
+def mark_stored_files(connection: Connection) -> None:
+    """Keep stored products safe until the new catalog has taken them in."""
+    database = connection.engine.url.database
     if not database or database == ":memory:":
-        return False
-    return any(knxprod_dir_path(Path(database)).glob("*.knxprod"))
+        return
+    if any(knxprod_dir_path(Path(database)).glob("*.knxprod")):
+        connection.execute(
+            insert(CatalogMarker)
+            .values(name=STORE_NOT_TAKEN_IN)
+            .on_conflict_do_nothing()
+        )

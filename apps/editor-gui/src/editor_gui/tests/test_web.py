@@ -13,11 +13,13 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Coroutine, Iterator
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import urlencode
 
+import httpx
 import pytest
 from imgui_bundle import hello_imgui, imgui
 from imgui_bundle import portable_file_dialogs as pfd
@@ -304,6 +306,100 @@ def test_web_options(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert web.WebOptions(host="0.0.0.0").password() == "from the environment"
 
 
+@pytest.fixture
+def boxes(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The texts of the message boxes shown, on a computer with a desktop."""
+    shown: list[str] = []
+    monkeypatch.setattr(web.sys, "platform", "darwin")
+    monkeypatch.setattr(
+        "imgui_bundle.portable_file_dialogs.message",
+        lambda title, text, *_: (
+            shown.append(text) or SimpleNamespace(result=lambda: None)
+        ),
+    )
+    return shown
+
+
+@pytest.mark.parametrize("content", ["", "\nsecond line\n", "  \n"])
+@pytest.mark.parametrize("host", ["127.0.0.1", "0.0.0.0"])
+def test_a_password_file_without_a_password_ends_the_start(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    boxes: list[str],
+    content: str,
+    host: str,
+) -> None:
+    # The password of the environment does not stand in for the file the user named.
+    monkeypatch.setenv("XKNX_WEB_PASSWORD", "from the environment")
+    secret = tmp_path / "password.txt"
+    secret.write_text(content)
+    with pytest.raises(SystemExit) as ended:
+        web.sign_in_password(web.WebOptions(host=host, password_file=str(secret)))
+    assert ended.value.code == 2
+    assert str(secret) in capsys.readouterr().err
+    # Started from the desktop, nobody sees the terminal.
+    (box,) = boxes
+    assert str(secret) in box
+
+
+@pytest.mark.parametrize(
+    "given", [["--web-password-file="], ["--web-password-file", "password.txt"]]
+)
+def test_a_password_file_option_without_a_file_ends_the_start(
+    boxes: list[str], given: list[str]
+) -> None:
+    options = web.web_options(["app", "--web=0.0.0.0:8080", *given])
+    assert options is not None
+    with pytest.raises(SystemExit) as ended:
+        web.sign_in_password(options)
+    assert ended.value.code == 2
+    (box,) = boxes
+    assert "--web-password-file=FILE" in box
+
+
+def test_a_service_ends_without_a_message_box(boxes: list[str]) -> None:
+    options = web.WebOptions(password_file="", open_browser=False)
+    with pytest.raises(SystemExit) as ended:
+        web.sign_in_password(options)
+    assert ended.value.code == 2
+    assert boxes == []
+
+
+def test_an_empty_password_variable_ends_the_start_in_the_network(
+    monkeypatch: pytest.MonkeyPatch, boxes: list[str]
+) -> None:
+    monkeypatch.setenv("XKNX_WEB_PASSWORD", "")
+    with pytest.raises(SystemExit) as ended:
+        web.sign_in_password(web.WebOptions(host="0.0.0.0"))
+    assert ended.value.code == 2
+    assert len(boxes) == 1
+    # On this computer only, or behind a proxy that signs users in, no password is needed (a
+    # container template passes the variable on even when it is not filled in).
+    assert web.sign_in_password(web.WebOptions()) is None
+    behind = web.WebOptions(host="0.0.0.0", trust_proxy=True)
+    assert web.sign_in_password(behind) is None
+
+
+def test_the_network_without_a_password_is_told(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.delenv("XKNX_WEB_PASSWORD", raising=False)
+    assert web.sign_in_password(web.WebOptions(host="0.0.0.0")) is None
+    assert "without a password" in capsys.readouterr().err
+    assert "without a password" in caplog.text
+    # With one, or on this computer only, there is nothing to tell.
+    secret = tmp_path / "password.txt"
+    secret.write_text("secret\n")
+    given = web.WebOptions(host="0.0.0.0", password_file=str(secret))
+    assert web.sign_in_password(given) == "secret"
+    assert web.sign_in_password(web.WebOptions()) is None
+    assert capsys.readouterr().err == ""
+
+
 def test_without_a_port_a_free_one_is_taken() -> None:
     with socket.socket() as taken:
         taken.bind(("127.0.0.1", 0))
@@ -324,6 +420,13 @@ def test_a_port_given_in_use_is_reported(monkeypatch: pytest.MonkeyPatch) -> Non
     with pytest.raises(SystemExit) as ended:
         web._port_in_use(web.WebOptions(port=8080, port_given=True))
     assert ended.value.code == 2
+
+
+def test_a_port_given_in_use_shows_in_a_message_box(boxes: list[str]) -> None:
+    with pytest.raises(SystemExit):
+        web._port_in_use(web.WebOptions(port=8080, port_given=True))
+    (box,) = boxes
+    assert "8080" in box
 
 
 def test_the_server_serves_on_its_socket(hub: WebHub) -> None:
@@ -758,6 +861,21 @@ def test_only_this_computer_checks_the_name() -> None:
     assert not web.WebOptions(host="0.0.0.0").local_only(None)
 
 
+def test_a_trusted_proxy_that_is_not_named_is_told(
+    capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
+    web.tell_open_proxy(web.WebOptions(host="0.0.0.0", trust_proxy=True), None)
+    assert "--web-proxy-ip" in capsys.readouterr().err
+    assert "--web-proxy-ip" in caplog.text
+    # Nobody gets past the proxy, or there is a sign-in.
+    named = web.WebOptions(host="0.0.0.0", trust_proxy=True, proxy_ips=("192.0.2.1",))
+    web.tell_open_proxy(named, None)
+    web.tell_open_proxy(web.WebOptions(trust_proxy=True), None)
+    web.tell_open_proxy(web.WebOptions(host="0.0.0.0", trust_proxy=True), _PASSWORD)
+    web.tell_open_proxy(web.WebOptions(host="0.0.0.0"), None)
+    assert capsys.readouterr().err == ""
+
+
 def test_apply_input(context: imgui.IO) -> None:
     io = context
     for event in (
@@ -980,6 +1098,297 @@ def test_password_sign_in(tmp_path: Path) -> None:
             assert _event(socket.receive_bytes())["t"] == "texts"
 
 
+def test_another_site_is_refused_and_does_not_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    monkeypatch.setattr(server, "_LOGIN_ATTEMPTS", 3)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+    with TestClient(
+        hub.app(), base_url="http://editor.lan", follow_redirects=False
+    ) as client:
+        for _ in range(4):
+            other = client.post(
+                "/login",
+                data={"password": _PASSWORD},
+                headers={"origin": "https://other.example"},
+            )
+            assert other.status_code == 403
+        # Refused before its form is read (this one is not the sign-in page's).
+        other = client.post(
+            "/login",
+            data={"password": "nope", "more": "x"},
+            headers={"origin": "https://other.example"},
+        )
+        assert other.status_code == 403
+        own = {"origin": "http://editor.lan"}
+        right = client.post("/login", data={"password": _PASSWORD}, headers=own)
+        assert right.status_code == 303
+
+
+def test_without_a_password_nobody_signs_in(hub: WebHub) -> None:
+    with TestClient(hub.app(), base_url="http://localhost") as client:
+        assert client.post("/login", data={"password": ""}).status_code == 403
+
+
+def _sign_in(
+    hub: WebHub,
+    password: str,
+    address: str,
+    headers: dict[str, str] | None = None,
+) -> Coroutine[Any, Any, int]:
+    """The status of a sign-in from ``address``, for several at once in one event loop."""
+
+    async def post() -> int:
+        transport = httpx.ASGITransport(hub.app(), client=(address, 40000))
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://editor.lan"
+        ) as client:
+            reply = await client.post(
+                "/login", data={"password": password}, headers=headers
+            )
+            return reply.status_code
+
+    return post()
+
+
+def test_a_wrong_password_does_not_hold_up_others(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 60.0)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def run() -> None:
+        wrong = asyncio.create_task(_sign_in(hub, "nope", "192.0.2.1"))
+        async with asyncio.timeout(5):
+            while not hub._failed_logins:
+                await asyncio.sleep(0)
+        right = _sign_in(hub, _PASSWORD, "192.0.2.2")
+        assert await asyncio.wait_for(right, 5) == 303
+        assert not wrong.done()
+        wrong.cancel()
+
+    asyncio.run(run())
+
+
+def test_attempts_of_one_address_wait_for_each_other(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.01)
+    monkeypatch.setattr(server, "_LOGIN_ATTEMPTS", 3)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def run() -> list[int]:
+        attempts = [_sign_in(hub, "nope", "192.0.2.1") for _ in range(6)]
+        results = await asyncio.gather(*attempts)
+        # A locked address is told so at once.
+        monkeypatch.setattr(server, "_LOGIN_DELAY", 60.0)
+        again = _sign_in(hub, _PASSWORD, "192.0.2.1")
+        assert await asyncio.wait_for(again, 5) == 429
+        assert await _sign_in(hub, _PASSWORD, "192.0.2.2") == 303
+        return results
+
+    assert sorted(asyncio.run(run())) == [401, 401, 401, 429, 429, 429]
+    assert not hub._login_queues
+
+
+def test_one_address_has_one_attempt_checked_at_a_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 60.0)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def run() -> None:
+        attempts = [
+            asyncio.create_task(_sign_in(hub, "nope", "192.0.2.1")) for _ in range(4)
+        ]
+        await asyncio.sleep(0.3)
+        assert [len(failed) for failed in hub._failed_logins.values()] == [1]
+        assert not any(attempt.done() for attempt in attempts)
+        for attempt in attempts:
+            attempt.cancel()
+
+    asyncio.run(run())
+
+
+def test_whose_attempts_wait_for_each_other() -> None:
+    network = server._login_network
+    assert network("192.0.2.1") != network("192.0.2.2")
+    assert network("::ffff:192.0.2.1") != network("::ffff:192.0.2.2")
+    # One computer can use any address of its IPv6 network.
+    assert network("2001:db8::1") == network("2001:db8::2")
+    assert network("2001:db8::1") != network("2001:db8:0:1::1")
+    assert network("testclient") == "testclient"
+
+
+def test_behind_a_proxy_wrong_passwords_count_per_browser(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    monkeypatch.setattr(server, "_LOGIN_ATTEMPTS", 2)
+    proxy = "192.0.2.1"
+
+    def results(hub: WebHub, *attempts: tuple[str, str | None]) -> list[int]:
+        async def run() -> list[int]:
+            return [
+                await _sign_in(
+                    hub,
+                    password,
+                    proxy,
+                    None if forwarded is None else {"x-forwarded-for": forwarded},
+                )
+                for password, forwarded in attempts
+            ]
+
+        return asyncio.run(run())
+
+    # The proxy adds the browser's address last, and what stands before it is the browser's own claim.
+    known = WebHub(
+        tmp_path / "known",
+        password=_PASSWORD,
+        local_only=False,
+        proxy_ips=frozenset({proxy}),
+    )
+    assert results(
+        known,
+        ("nope", "198.51.100.1"),
+        ("nope", "203.0.113.9, 198.51.100.1"),
+        (_PASSWORD, "203.0.113.8, 198.51.100.1"),
+        (_PASSWORD, "198.51.100.2"),
+    ) == [401, 401, 429, 303]
+    # Without an address the proxy itself counts.
+    assert results(known, ("nope", None), ("nope", "unknown"), (_PASSWORD, None)) == [
+        401,
+        401,
+        429,
+    ]
+    # A peer that was not named as the proxy: its header says nothing.
+    unknown = WebHub(tmp_path / "unknown", password=_PASSWORD, local_only=False)
+    assert results(
+        unknown,
+        ("nope", "198.51.100.1"),
+        ("nope", "198.51.100.2"),
+        (_PASSWORD, "198.51.100.3"),
+    ) == [401, 401, 429]
+
+
+def test_an_ipv6_network_is_locked_out_as_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    monkeypatch.setattr(server, "_LOGIN_ATTEMPTS", 2)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def run() -> None:
+        assert await _sign_in(hub, "nope", "2001:db8::1") == 401
+        assert await _sign_in(hub, "nope", "2001:db8::2") == 401
+        assert await _sign_in(hub, _PASSWORD, "2001:db8::3") == 429
+        assert await _sign_in(hub, _PASSWORD, "2001:db8:0:1::1") == 303
+
+    asyncio.run(run())
+
+
+def test_many_ipv6_networks_of_one_line_also_count_together(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    monkeypatch.setattr(server, "_GROUP_ATTEMPTS", 3)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def run() -> None:
+        for n in range(3):
+            assert await _sign_in(hub, "nope", f"2001:db8:0:{n}::1") == 401
+        assert await _sign_in(hub, _PASSWORD, "2001:db8:0:9::1") == 429
+        assert await _sign_in(hub, _PASSWORD, "2001:db8:1::1") == 303
+        # IPv4 addresses have nothing in common.
+        for n in range(3):
+            assert await _sign_in(hub, "nope", f"192.0.2.{n}") == 401
+        assert await _sign_in(hub, _PASSWORD, "192.0.2.9") == 303
+
+    asyncio.run(run())
+
+
+def _behind_proxy(
+    tmp_path: Path,
+) -> tuple[WebHub, Callable[[str, int], Coroutine[Any, Any, int]]]:
+    """An app behind a proxy, and a sign-in there with a password from the browser with that
+    number."""
+    proxy = "192.0.2.1"
+    hub = WebHub(
+        tmp_path / "files",
+        password=_PASSWORD,
+        local_only=False,
+        proxy_ips=frozenset({proxy}),
+    )
+
+    def sign_in(password: str, browser: int) -> Coroutine[Any, Any, int]:
+        forwarded = {"x-forwarded-for": f"198.51.100.{browser}"}
+        return _sign_in(hub, password, proxy, forwarded)
+
+    return hub, sign_in
+
+
+def test_wrong_passwords_through_one_proxy_also_count_together(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    monkeypatch.setattr(server, "_GROUP_ATTEMPTS", 3)
+    hub, sign_in = _behind_proxy(tmp_path)
+
+    async def run() -> None:
+        assert await sign_in("nope", 1) == 401
+        assert await sign_in("nope", 2) == 401
+        # Someone who signs in does not start the count anew.
+        assert await sign_in(_PASSWORD, 3) == 303
+        assert await sign_in("nope", 4) == 401
+        assert await sign_in("nope", 5) == 429
+        assert await sign_in(_PASSWORD, 6) == 429
+        # Forgotten after the lockout time.
+        monkeypatch.setattr(server, "_LOGIN_LOCKOUT", 0.0)
+        assert await sign_in(_PASSWORD, 6) == 303
+
+    asyncio.run(run())
+    assert not hub._failed_logins and not hub._failed_by_group
+    assert not hub._group_places
+
+
+def test_only_some_attempts_through_one_proxy_run_at_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 60.0)
+    monkeypatch.setattr(server, "_GROUP_PARALLEL", 2)
+    hub, sign_in = _behind_proxy(tmp_path)
+
+    async def run() -> None:
+        attempts = [asyncio.create_task(sign_in("nope", n)) for n in range(1, 6)]
+        await asyncio.sleep(0.3)
+        assert len(hub._failed_logins) == 2
+        assert not any(attempt.done() for attempt in attempts)
+        for attempt in attempts:
+            attempt.cancel()
+
+    asyncio.run(run())
+
+
+def test_one_browser_behind_a_proxy_leaves_room_for_others(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 60.0)
+    monkeypatch.setattr(server, "_GROUP_PARALLEL", 2)
+    hub, sign_in = _behind_proxy(tmp_path)
+
+    async def run() -> None:
+        attempts = [asyncio.create_task(sign_in("nope", 1)) for _ in range(4)]
+        async with asyncio.timeout(5):
+            while not hub._failed_logins:
+                await asyncio.sleep(0)
+        assert await asyncio.wait_for(sign_in(_PASSWORD, 2), 5) == 303
+        for attempt in attempts:
+            attempt.cancel()
+
+    asyncio.run(run())
+
+
 def test_wrong_passwords_lock_out_for_a_while(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1071,7 +1480,7 @@ def test_sign_in_from_another_site_is_refused(
     ) as client:
         form = {"password": _PASSWORD}
         other = {"origin": "https://evil.example"}
-        assert client.post("/login", data=form, headers=other).status_code == 401
+        assert client.post("/login", data=form, headers=other).status_code == 403
         own = {"origin": "http://editor.lan"}
         assert client.post("/login", data=form, headers=own).status_code == 303
 
@@ -1192,6 +1601,92 @@ def test_socket_sends_texts_textures_and_takes_input(hub: WebHub) -> None:
     assert hub.size == (800.0, 600.0)
     assert hub.scale == 2.0
     assert hub.wake.is_set()
+
+
+def _taken(hub: WebHub, message: str) -> list[dict[str, Any]]:
+    """What the app gets of a page's message (without the release of a new connection)."""
+    with (
+        TestClient(hub.app(), base_url="http://localhost") as client,
+        _ws(client) as socket,
+    ):
+        _controls(socket, True)
+        hub.take_input()
+        socket.send_text(message)
+        # Answered once the message before it is through.
+        socket.send_text('[{"t": "ping"}]')
+        _receive_until(socket, _is_event("alive"))
+        return hub.take_input()
+
+
+@pytest.mark.parametrize(
+    "event",
+    [
+        '{"t": "size", "w": -5, "h": 100}',
+        '{"t": "size", "w": 800}',
+        '{"t": "size", "w": 800, "h": NaN}',
+        '{"t": "size", "w": 800, "h": 1e300}',
+        '{"t": "size", "w": 800, "h": 600, "r": -1}',
+        '{"t": "size", "w": 800, "h": 600, "r": 26}',
+        '{"t": "size", "w": 800, "h": 600, "z": 0.4}',
+        '{"t": "size", "w": 800, "h": 600, "z": 2.5}',
+        '{"t": "size", "w": 800, "h": 600, "z": "x"}',
+        '{"t": "move", "x": 1}',
+        '{"t": "move", "x": null, "y": 1}',
+        '{"t": "wheel", "x": "abc", "y": 1}',
+        '{"t": "wheel", "x": 0, "y": Infinity}',
+        '{"t": "button", "b": -1, "d": true}',
+        '{"t": "button", "b": 99, "d": true}',
+        '{"t": "button", "b": [], "d": true}',
+        '{"t": "button", "b": 0}',
+        '{"t": "key", "code": "KeyA"}',
+        '{"t": "touch", "p": "down", "x": null, "y": 1}',
+        '{"t": "touch", "p": "move", "x": 1, "y": 1, "ms": "x"}',
+        '{"t": "pinch-wheel", "x": 1, "y": 1, "steps": null}',
+        '{"t": "pinch-wheel", "steps": 1}',
+        '{"t": ["move"]}',
+        "{}",
+    ],
+)
+def test_an_incomplete_event_is_left_out(hub: WebHub, event: str) -> None:
+    move = {"t": "move", "x": 12.5, "y": -3}
+    assert _taken(hub, f"[{event}, {json.dumps(move)}]") == [move]
+    assert hub.size is None and hub.scale == 1.0 and hub.zoom == 1.0
+
+
+def test_the_events_of_the_page_are_taken(hub: WebHub) -> None:
+    events: list[dict[str, Any]] = [
+        {"t": "size", "w": 320.5, "h": 700, "r": 0.03, "z": 0.5},
+        {"t": "size", "w": 320, "h": 568, "r": 25, "z": 2},
+        {"t": "size", "w": 800, "h": 600},
+        {"t": "mods", "c": True, "s": False, "a": False, "m": False},
+        {"t": "wheel", "x": 0, "y": -1.2},
+        {"t": "button", "b": 4, "d": True},
+        {"t": "leave"},
+        {"t": "key", "code": "KeyA", "d": False},
+        {"t": "press", "code": "KeyV", "r": False},
+        {"t": "text", "s": "ä😀"},
+        {"t": "clip", "text": "copied"},
+        {"t": "focus", "f": True},
+        {"t": "touch", "p": "down", "x": 1, "y": 2, "ms": 9e8},
+        {"t": "touch", "p": "hold"},
+        {"t": "pinch-wheel", "x": 1, "y": 2, "steps": -1},
+        {"t": "pinch-wheel", "end": True},
+        {"t": "upload", "id": 1, "state": "start", "name": "a.knxprod"},
+        {"t": "blocked", "url": "https://example.org", "name": "", "show": False},
+    ]
+    assert _taken(hub, json.dumps(events)) == events
+    assert hub.size == (800.0, 600.0) and hub.clipboard == "copied"
+
+
+def test_half_a_character_is_replaced(hub: WebHub, context: imgui.IO) -> None:
+    (event,) = _taken(hub, '[{"t": "text", "s": "a\\ud83d"}]')
+    assert event == {"t": "text", "s": "a?"}
+    web._apply(context, event)
+
+
+@pytest.mark.parametrize("message", ["no JSON", "{}", "[1]", "[" * 100_000])
+def test_a_message_without_events_is_ignored(hub: WebHub, message: str) -> None:
+    assert _taken(hub, message) == []
 
 
 def test_zoom_and_touch_keyboard_go_to_the_controlling_browser(hub: WebHub) -> None:
@@ -1750,7 +2245,6 @@ def test_work_for_the_main_thread_starts_a_frame(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import threading
-    from types import SimpleNamespace
 
     from xknxeditor.app.concurrency import MainThreadExecutor
 

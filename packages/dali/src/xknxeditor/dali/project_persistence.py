@@ -10,6 +10,7 @@ the GUI-facing surface small and stable.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from typing import Protocol
 from xml.etree import ElementTree as ET
 
@@ -30,6 +31,8 @@ from xknxeditor.dali.backup_store import (
     dump_backup_store,
     load_backup_store,
 )
+from xknxeditor.dali.configuration import MODES
+from xknxeditor.dali.configuration_readback import template_command_attributes
 from xknxeditor.dali.model import (
     GROUP_SINGLE,
     GROUP_UNASSIGNED,
@@ -47,44 +50,9 @@ from xknxeditor.dali.model import (
     TemplateCommand,
 )
 
-# Enum names MDT writes for the TplMode / TplFunc fields; verified against a real .knxproj.
-_TPL_MODE_NAMES: dict[int, str] = {0: "Disabled", 1: "Enabled"}
-_TPL_FUNC_NAMES: dict[int, str] = {
-    0: "None",
-    1: "SetValue",
-    2: "SetMinValue",
-    3: "SetMaxValue",
-    4: "ColourTemp",
-    5: "ColourXY",
-    6: "ColourRGBW",
-    7: "ColourRGB",
-    8: "ColourHSV",
-    9: "ColourHSVW",
-    16: "SetMaxOnValue",
-    17: "CallScene",
-}
-
-
-def _tpl_mode_name(mode: int) -> str:
-    return _TPL_MODE_NAMES.get(mode, str(mode))
-
-
-def _tpl_func_name(func: int) -> str:
-    return _TPL_FUNC_NAMES.get(func, str(func))
-
-
-def _is_value_func(func: int) -> bool:
-    # Value functions (level/brightness) take the "V" fade prefix; colour functions take "C".
-    # Value set: SetValue/SetMinValue/SetMaxValue (1-3), None (0) and SetMaxOnValue (16).
-    return func < 4 or func == 16
-
 
 def _color_csv(color: bytes) -> str:
     return ";".join(str(b) for b in color)
-
-
-def _weekdays_str(mask: int) -> str:
-    return f"{mask & 0x7F:07b}"
 
 
 def build_backup_store_xml(
@@ -119,6 +87,7 @@ def build_backup_store_xml(
 def build_backup_store(
     *,
     state: DaliBusState,
+    assignments: Sequence[EcgAssignment] = (),
     scenes: list[Scene] | None = None,
     templates: list[Template] | None = None,
     individual_address: str,
@@ -137,8 +106,15 @@ def build_backup_store(
     )
 
     _seed_slots_from_scan(store, state, only_missing=False)
+    # Made since the scan. They decide which ECGs are in a group.
+    _apply_group_assignments(store, assignments)
 
-    by_scene = {s.index: s for s in scenes or () if 0 <= s.index < len(store.scenes)}
+    # Without a scene map in the gateway, a scene is read with number 0: it keeps the default.
+    by_scene = {
+        s.index: s if s.knx_mapping_available else replace(s, knx_scene=s.index + 1)
+        for s in scenes or ()
+        if 0 <= s.index < len(store.scenes)
+    }
     for i, sc_row in enumerate(store.scenes):
         src = by_scene.get(i)
         if src is None:
@@ -157,7 +133,7 @@ def build_backup_store(
         src = by_tpl.get(i)
         if src is None:
             continue
-        tpl_row.mode = _tpl_mode_name(src.mode)
+        tpl_row.mode = next(k for k, v in MODES.items() if v == src.mode)
         tpl_row.is_overwritable = src.overwritable
         tpl_row.members = [
             BackupTplMember(itemtype="Dali.DcaApp.Group", itemindex=g)
@@ -165,6 +141,7 @@ def build_backup_store(
         ] + [BackupTplMember(itemtype="Dali.DcaApp.ECG", itemindex=e) for e in src.ecgs]
         tpl_row.commands = [_cmd_from_live(c) for c in src.commands]
 
+    _drop_grouped_scene_values(store)
     return store
 
 
@@ -203,14 +180,26 @@ def _scene_item_from_live(
 
 
 def _cmd_from_live(cmd: TemplateCommand) -> BackupTplCommand:
-    prefix = "V" if _is_value_func(cmd.func) else "C"
+    saved = template_command_attributes(cmd)
     return BackupTplCommand(
-        func=_tpl_func_name(cmd.func),
-        value=_color_csv(cmd.value),
-        fade_in=f"{prefix}FadeIn{cmd.fade_time}",
-        time=f"{cmd.hour:02d}:{cmd.minute:02d}",
-        weekdays=_weekdays_str(cmd.weekdays),
+        func=saved["func"],
+        value=saved["value"],
+        fade_in=saved["fadeIn"],
+        time=saved["time"],
+        weekdays=saved["weekdays"],
     )
+
+
+def drop_grouped_members(store: BackupStore) -> None:
+    """Leave out the ECGs of a group as members of their own in the templates: the gateway may
+    still hold them, but they must not be programmed (see :func:`.configuration.templates_from_xml`)."""
+    grouped = {e.index for e in store.ecgs if e.groupindex & 0x3F < MAX_GROUP}
+    for row in store.templates:
+        row.members = [
+            m
+            for m in row.members
+            if not (m.itemtype.endswith(".ECG") and m.itemindex in grouped)
+        ]
 
 
 def patch_assignments_in_blob(
@@ -279,6 +268,18 @@ def _commissioning_flag(group: int) -> int:
     return 4 if 0 <= group & 0x3F <= GROUP_SINGLE else 1
 
 
+def _drop_grouped_scene_values(store: BackupStore) -> None:
+    """Leave out the scene values of an ECG that is in a group: the gateway may still hold them,
+    but they must not be programmed (see :func:`.configuration.scenes_from_xml`)."""
+    grouped = {e.index for e in store.ecgs if e.groupindex & 0x3F < MAX_GROUP}
+    for scene in store.scenes:
+        scene.items = [
+            item
+            for item in scene.items
+            if not (item.itemtype.endswith(".ECG") and item.itemindex in grouped)
+        ]
+
+
 def patch_scene_levels_in_blob(existing: bytes, scenes: list[Scene]) -> bytes:
     """Update selected scene levels without replacing targets or colour settings.
 
@@ -332,6 +333,7 @@ def merge_commissioning_blob(
     project_name: str = "",
     dca_version: str = DEFAULT_DCA_VERSION,
     gateway_scenes: list[Scene] | None = None,
+    gateway_templates: list[Template] | None = None,
     scene_levels: Sequence[Scene] = (),
 ) -> bytes:
     """Produce the ``DaliGC16-Backup-Store`` blob after a commissioning run, least-destructively.
@@ -342,10 +344,11 @@ def merge_commissioning_blob(
     When ``existing`` is a blob previously written by the DCA (or by us), it is taken as the base
     so that fields we do not model - templates, group/ECG/scene descriptions, colour-control
     detail - survive untouched. When it is ``None`` (no prior blob), the base is seeded from the
-    freshly scanned ``state`` and from ``gateway_scenes``, the scene tables read from the gateway
-    (``dca_version`` names the new blob's version). Only the slots named by ``assignments`` and
-    the scenes named by ``scenes`` are overwritten. Optional ``scene_levels`` update only the
-    addressed levels after merging scene settings.
+    freshly scanned ``state`` and from ``gateway_scenes`` and ``gateway_templates``, the scenes and
+    the time control read from the gateway (``dca_version`` names the new blob's version). What is
+    left out is empty in the new blob, and programming that blob clears it in the gateway. Only the
+    slots named by ``assignments`` and the scenes named by ``scenes`` are overwritten. Optional
+    ``scene_levels`` update only the addressed levels after merging scene settings.
     """
     if existing is not None:
         store = load_backup_store(existing)
@@ -354,8 +357,9 @@ def merge_commissioning_blob(
     else:
         store = build_backup_store(
             state=state,
+            assignments=assignments,
             scenes=list(gateway_scenes or []),
-            templates=[],
+            templates=list(gateway_templates or []),
             individual_address=individual_address,
             project_name=project_name,
             can_restore=False,
@@ -368,6 +372,8 @@ def merge_commissioning_blob(
         store.project = project_name
 
     _apply_group_assignments(store, assignments)
+    if existing is None:
+        drop_grouped_members(store)
     _apply_scene_edits(store, scenes, color_types or {})
     if not scene_levels:
         return dump_backup_store(store)
@@ -454,7 +460,7 @@ def _seed_slots_from_scan(
 
 
 def _apply_group_assignments(
-    store: BackupStore, assignments: list[EcgAssignment]
+    store: BackupStore, assignments: Sequence[EcgAssignment]
 ) -> None:
     """Apply group assignments to both index spaces.
 
@@ -517,6 +523,7 @@ __all__ = [
     "backup_store_name",
     "build_backup_store",
     "build_backup_store_xml",
+    "drop_grouped_members",
     "dump_backup_store",
     "load_backup_store",
     "merge_commissioning_blob",

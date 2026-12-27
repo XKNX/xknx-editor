@@ -678,8 +678,8 @@ msgstr "Ta bort lösenord"
 msgid "Project Password"
 msgstr "Projektlösenord"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Projektet och dess exporter skyddas med detta lösenord; det efterfrågas när de öppnas eller importeras. En lösenordsändring kan inte ångras."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Projektet och dess .knxproj-exporter skyddas med detta lösenord; det efterfrågas när de öppnas eller importeras. En lösenordsändring kan inte ångras."
 
 msgid "Repeat Password"
 msgstr "Upprepa lösenord"
@@ -687,8 +687,8 @@ msgstr "Upprepa lösenord"
 msgid "The passwords do not match."
 msgstr "Lösenorden överensstämmer inte."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Ett projekt med KNX Secure-apparater behöver ett lösenord: det skyddar deras nycklar i projektet och i dess exporter."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Ett projekt med KNX Secure-apparater behöver ett lösenord: det skyddar deras nycklar i projektet och i dess .knxproj-exporter."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Projektets historik innehåller fortfarande nycklar till KNX Secure-apparater. Utan lösenord skulle de vara läsbara i projektfilen."
@@ -2069,6 +2069,9 @@ msgstr "Nyinstallation avsöker DALI-bussen igen och TILLDELAR OM kortadressen\n
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Efterinstallation söker på bussen efter nya driftdon och uppdaterar deras adressering.\nDetta ändrar apparaten. Fortsätta?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Se först till att alla lampor har ström: en lampa utan ström kan förlora sin tilldelning."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Skriv grupptilldelningen till DALI-bussen. Detta överför grupperna till\ngatewayen och dess driftdon. Fortsätta?"
@@ -5916,6 +5919,12 @@ msgstr "Importerade produktdata innehåller ingen hjälpfil från tillverkaren."
 
 msgid "Could not open the manufacturer help file."
 msgstr "Det gick inte att öppna tillverkarens hjälpfil."
+
+msgid "Open Manufacturer Help"
+msgstr "Öppna tillverkarens hjälp"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Den här hjälpfilen kommer från produktdata i ett projekt eller en produktfil och har inte kontrollerats. När den öppnas kan den starta program. Öppna den bara om du litar på varifrån produktdata kommer. Du får frågan bara en gång per fil."
 
 msgid "Blink continuously"
 msgstr "Blinka kontinuerligt"
