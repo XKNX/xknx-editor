@@ -55,6 +55,7 @@ class _Editor:
         table._get_session = lambda: self.project.download_generation
         table._paste_whole = self.plugin._paste_whole
         table._on_paste_links = self.plugin._paste_com_object_links
+        table._product_flags = self.project.product_flags
         table._set_flag = lambda *_args: None
         table._paste_merge = False
         self.table = table
@@ -95,7 +96,9 @@ class _Editor:
         """Copy the first two objects of the first device and its configuration."""
         objects = self.device(0).get_visible_com_objects()
         self.table._selected = {co.id for co in objects[:2]}
-        self.table._copy_checked(objects, self.plugin._links_for_com_object)
+        self.table._copy_checked(
+            self.device(0), objects, self.plugin._links_for_com_object
+        )
         self.plugin._device_config_clipboard = self.project.copy_device_config(
             self.nodes[0]
         )

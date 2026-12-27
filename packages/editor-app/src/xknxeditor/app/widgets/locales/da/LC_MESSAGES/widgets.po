@@ -31,8 +31,19 @@ msgstr "Kopier sammenkædninger ({count})"
 msgid "Paste Links ({count})"
 msgstr "Indsæt sammenkædninger ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Tildeler de kopierede sammenkædninger og flag til de markerede objekter i rækkefølge (1. til 1., 2. til 2., …) og erstatter hvert måls nuværende sammenkædninger."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Tildeler de kopierede sammenkædninger til de markerede objekter i rækkefølge (1. til 1., 2. til 2., …) og erstatter hvert måls nuværende sammenkædninger."
+
+msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
+msgstr "Flagene overtages også, når begge objekter har de samme flag i deres produkter. Ellers beholder målet sine egne."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Antallet af kopierede gruppeobjekter er forskelligt fra antallet af mål. Kopieret: {copied}, mål: {targets}, indsat: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} gruppeobjekt blev udeladt, da det kopierede har en anden størrelse:"
+msgstr[1] "{count} gruppeobjekter blev udeladt, da de kopierede har en anden størrelse:"
 
 msgid "Merge"
 msgstr "Flet"

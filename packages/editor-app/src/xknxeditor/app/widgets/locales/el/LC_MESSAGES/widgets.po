@@ -31,8 +31,19 @@ msgstr "Αντιγραφή Συνδέσεων ({count})"
 msgid "Paste Links ({count})"
 msgstr "Επικόλληση Συνδέσεων ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Αντιστοιχίζει τις αντιγραμμένες συνδέσεις και τα flags στα επιλεγμένα αντικείμενα με τη σειρά (1ο στο 1ο, 2ο στο 2ο, …), αντικαθιστώντας τις τρέχουσες συνδέσεις κάθε προορισμού."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Αντιστοιχίζει τις αντιγραμμένες συνδέσεις στα επιλεγμένα αντικείμενα με τη σειρά (1ο στο 1ο, 2ο στο 2ο, …), αντικαθιστώντας τις τρέχουσες συνδέσεις κάθε προορισμού."
+
+msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
+msgstr "Τα flags μεταφέρονται επίσης όταν και τα δύο αντικείμενα έχουν τα ίδια flags στα προϊόντα τους. Διαφορετικά ο προορισμός διατηρεί τα δικά του."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Ο αριθμός των αντιγραμμένων αντικειμένων ομάδας διαφέρει από αυτόν των προορισμών. Αντιγράφηκαν: {copied}, προορισμοί: {targets}, επικολλήθηκαν: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} αντικείμενο ομάδας παραλείφθηκε, επειδή το αντιγραμμένο έχει άλλο μέγεθος:"
+msgstr[1] "{count} αντικείμενα ομάδας παραλείφθηκαν, επειδή τα αντιγραμμένα έχουν άλλο μέγεθος:"
 
 msgid "Merge"
 msgstr "Συνένωση"

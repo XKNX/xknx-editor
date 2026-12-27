@@ -31,13 +31,19 @@ msgstr "Koppelingen kopiëren ({count})"
 msgid "Paste Links ({count})"
 msgstr "Koppelingen plakken ({count})"
 
-msgid ""
-"Assigns the copied links and flags to the checked objects in order (1st to "
-"1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr ""
-"Wijst de gekopieerde koppelingen en flags in volgorde toe aan de aangevinkte "
-"objecten (1e aan 1e, 2e aan 2e, …) en vervangt de huidige koppelingen van elk "
-"doel."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Wijst de gekopieerde koppelingen in volgorde toe aan de aangevinkte objecten (1e aan 1e, 2e aan 2e, …) en vervangt de huidige koppelingen van elk doel."
+
+msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
+msgstr "De flags worden ook overgenomen als beide objecten in hun producten dezelfde flags hebben. Anders behoudt het doel zijn eigen flags."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Het aantal gekopieerde groepsobjecten verschilt van het aantal doelen. Gekopieerd: {copied}, doelen: {targets}, geplakt: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} groepsobject is weggelaten, omdat het gekopieerde een andere grootte heeft:"
+msgstr[1] "{count} groepsobjecten zijn weggelaten, omdat de gekopieerde een andere grootte hebben:"
 
 msgid "Merge"
 msgstr "Samenvoegen"

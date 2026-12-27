@@ -18,6 +18,7 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.secure_commissioning import (
     SecureCommissioningDialog,
 )
+from editor_gui.widgets.group_objects_widgets import PasteNotes
 from xknxeditor.app.device_info import serial_to_project
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
     _project_with_device,
@@ -234,7 +235,9 @@ def _paste_links(replace: bool) -> Callable[[ProjectService, int, int, int], Non
         plugin: Any = _plugin(proj)
         target = _output(proj, plain).db_id
         plugin._paste_whole(
-            lambda: plugin._paste_com_object_links(target, [(ga, True)], replace)
+            lambda: PasteNotes(
+                1, 1, plugin._paste_com_object_links(target, [(ga, True)], replace)
+            )
         )
 
     return paste
