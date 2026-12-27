@@ -11,10 +11,12 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
 from editor_gui.plugins.bus_diagram import links_view
 from editor_gui.plugins.bus_diagram.canvas import crisp_zoom
-from editor_gui.plugins.bus_diagram.flow import (
+from editor_gui.plugins.bus_diagram.links_view import LinkView
+from editor_gui.widgets.dpi import px
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.bus_diagram.flow import (
     FlowLayout,
     FlowNode,
     GroupObject,
@@ -22,8 +24,6 @@ from editor_gui.plugins.bus_diagram.flow import (
     Member,
     NodeKey,
 )
-from editor_gui.plugins.bus_diagram.links_view import LinkView
-from editor_gui.widgets.dpi import px
 
 # pyright: reportPrivateUsage=false
 
