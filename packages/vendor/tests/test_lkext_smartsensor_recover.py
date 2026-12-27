@@ -431,13 +431,38 @@ def test_keys_and_rockers() -> None:
 def test_an_empty_key_skips_the_next_key_too() -> None:
     image = Image()
     image.put(HEADER, b"\x19")
-    # Key 1 is empty (also its status word, which is checked for every key); key 2 would
-    # switch.
+    # Key 1 is empty; key 2 would switch.
     image.put(KEYS, _key(0xFF, 0) + _key(0x01, 0) + _key(0x01, 0) + _key(0x01, 0))
     result = reconstruct(image.image())
     assert [r.name for r in of_type(result, T.BUTTON)] == ["Taste 3", "Taste 4"]
     (actuation,) = of_type(result, T.PUSH_BUTTON_ACTUATION)
     assert actuation.params[2:4] == (0, 1)
+
+
+def test_an_unused_rocker_is_told_apart_by_its_own_status_object() -> None:
+    image = Image()
+    image.put(HEADER, b"\x1a")  # 6 keys
+    image.put(
+        KEYS,
+        # Rocker 1 with a status object, rocker 2 unused.
+        _key(0x01, 0b11_00_1_010, first=9, status=10)
+        + _key(0x01, 0b01_00_1_010, first=9, status=10)
+        + _key(0xFF, 0) * 2
+        # Key 5 without function, its LED always off; key 6 switches.
+        + _key(0xFF, 0, status=11)
+        + _key(0x01, 0, first=12),
+    )
+    result = reconstruct(image.image())
+    (actuation,) = of_type(result, T.PUSH_BUTTON_ACTUATION)
+    # The modes of the rockers: one rocker, unused, two keys.
+    assert actuation.params[2:5] == (2, 0, 1)
+    assert [r.name for r in of_type(result, T.BUTTON)] == ["Taste 5", "Taste 6"]
+    numbers = [
+        obj.params[3]
+        for key in of_type(result, T.BUTTON)
+        for obj in objects(result, key)
+    ]
+    assert numbers == [11, 12]
 
 
 def test_push_button_module_with_alarm() -> None:
