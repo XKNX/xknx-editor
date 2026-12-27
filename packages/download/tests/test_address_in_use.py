@@ -40,7 +40,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_mem_addr_space_t import (
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
 from xknxeditor.prod import MasterData
 
-from .test_wire_audit import capture_application, capture_master
+from .wire_audit_support import capture_application, capture_master
 
 dl = importlib.import_module("xknxeditor.download.download")
 

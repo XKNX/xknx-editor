@@ -12,10 +12,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.app.project_files import ProjectFilesMixin
-from editor_gui.device import ComObject, ComObjectFlags, Device
-from editor_gui.dpt import DPT_UNKNOWN
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import mass_linker
 from editor_gui.plugins.project.ui.add_dialog import AddDialog, AddRow
 from editor_gui.plugins.project.ui.project_info import ProjectInfoPanel
@@ -25,26 +22,18 @@ from editor_gui.widgets.group_objects_widgets import GroupObjectsTable
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tests._field_input import Fields, fields
 from editor_gui.widgets.toasts import Toasts
+from xknxeditor.app.device import ComObject, ComObjectFlags, Device
+from xknxeditor.app.dpt import DPT_UNKNOWN
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import _device
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.text_limits import MAX_NAME, MAX_PROJECT_NAME
 
-from .test_bulk_undo import (
-    _device,  # pyright: ignore[reportPrivateUsage]
-    _plugin,  # pyright: ignore[reportPrivateUsage]
-    proj,
-)
-from .test_device_name_field import (
-    _panel as _configure_panel,  # pyright: ignore[reportPrivateUsage]
-)
-from .test_element_details_actions import (
-    _panel as _details_panel,  # pyright: ignore[reportPrivateUsage]
-)
-from .test_mass_linker_suggestions import (
-    _object,  # pyright: ignore[reportPrivateUsage]
-)
-from .test_mass_linker_suggestions import (
-    _panel as _linker_panel,  # pyright: ignore[reportPrivateUsage]
-)
+from .bulk_undo_support import _plugin, proj
+from .device_name_field_support import _panel as _configure_panel
+from .element_details_actions_support import _panel as _details_panel
+from .mass_linker_suggestions_support import _object
+from .mass_linker_suggestions_support import _panel as _linker_panel
 
 __all__ = ["fields", "proj"]
 

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 from editor_gui.plugins.monitor.plugin import MonitorPlugin
-from editor_gui.plugins.monitor.service import MonitorKind
+from xknxeditor.app.plugins.monitor.service import MonitorKind
 
 
 class _Service:

@@ -16,12 +16,12 @@ from imgui_bundle import imgui
 from xknx.exceptions import ManagementConnectionTimeout
 from xknx.telegram import IndividualAddress
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.base.api import PluginAPI
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
 from editor_gui.widgets import toasts as toasts_module
 from editor_gui.widgets.toasts import Toasts, log_toast
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.base.api import PluginAPI
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     PartialDownloadError,

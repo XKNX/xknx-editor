@@ -6,10 +6,10 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
-from editor_gui.plugins.project.medium_text import medium_error_text
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.topology import Line, Segment
+from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.proj.core.medium import MediumError
 
 

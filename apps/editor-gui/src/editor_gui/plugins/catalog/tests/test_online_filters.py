@@ -6,19 +6,19 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.catalog import filters as filters_module
-from editor_gui.plugins.catalog.filters import OnlineFilters
-from editor_gui.plugins.catalog.online_catalog import (
+from editor_gui.plugins.catalog.ui import panel as panel_module
+from editor_gui.plugins.catalog.ui.panel import CatalogPanel
+from xknxeditor.app.plugins.catalog import filters as filters_module
+from xknxeditor.app.plugins.catalog.filters import OnlineFilters
+from xknxeditor.app.plugins.catalog.online_catalog import (
     OnlineCatalogClient,
     OnlineCatalogItem,
     OnlineMarket,
     search_index,
 )
-from editor_gui.plugins.catalog.ui import panel as panel_module
-from editor_gui.plugins.catalog.ui.panel import CatalogPanel
 
+from .local_rows_support import context as context
 from .online_rows import _rows
-from .test_local_rows import context as context
 
 pytestmark = pytest.mark.usefixtures("context")
 

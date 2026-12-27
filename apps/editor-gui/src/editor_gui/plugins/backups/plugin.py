@@ -14,27 +14,8 @@ from pathlib import Path
 
 from imgui_bundle import imgui
 
-from editor_gui import exit_notes, file_dialogs, running_tasks
-from editor_gui.file_names import with_ending
-from editor_gui.local_time import date_time_text
-from editor_gui.plugins.backups.messages import S as M
-from editor_gui.plugins.backups.service import BackupJob, BackupService, KeysLost
-from editor_gui.plugins.backups.settings import (
-    EXPIRE_DAYS,
-    INTERVAL_MINUTES,
-    KEEP_NEWEST,
-    BackupSettings,
-)
-from editor_gui.plugins.backups.store import (
-    Backup,
-    BackupError,
-    short_names,
-    unique,
-)
+from editor_gui import file_dialogs
 from editor_gui.plugins.backups.strings import S
-from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
-from editor_gui.plugins.project.service_mixins.project_file import DeviceWithKey
-from editor_gui.settings_model import Setting
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
@@ -53,6 +34,29 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.text_util import human_size
+from xknxeditor.app import exit_notes, running_tasks
+from xknxeditor.app.file_names import with_ending
+from xknxeditor.app.local_time import date_time_text
+from xknxeditor.app.plugins.backups.messages import S as M
+from xknxeditor.app.plugins.backups.service import BackupJob, BackupService
+from xknxeditor.app.plugins.backups.settings import (
+    EXPIRE_DAYS,
+    INTERVAL_MINUTES,
+    KEEP_NEWEST,
+    BackupSettings,
+)
+from xknxeditor.app.plugins.backups.store import (
+    Backup,
+    BackupError,
+    short_names,
+    unique,
+)
+from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.project.service_mixins.project_file import (
+    DeviceWithKey,
+    KeysLost,
+)
+from xknxeditor.app.settings_model import Setting
 
 # The page of the Settings window with the backup settings.
 SETTINGS_PAGE = "backups"

@@ -10,24 +10,24 @@ from imgui_bundle import imgui
 from xknx import XKNX
 from xknx.telegram import GroupAddress, IndividualAddress
 
-from editor_gui.local_time import date_time_text
-from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.monitor import statistics_view
-from editor_gui.plugins.monitor.formatting import (
+from editor_gui.plugins.monitor.statistics_view import StatisticsView
+from editor_gui.plugins.monitor.strings import S
+from editor_gui.plugins.monitor.tests.screen import Screen
+from xknxeditor.app.local_time import date_time_text
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.monitor.formatting import (
     DeviceEntry,
     GroupAddressEntry,
     ProjectIndex,
 )
-from editor_gui.plugins.monitor.records import (
+from xknxeditor.app.plugins.monitor.records import (
     MonitorRecord,
     RecordKind,
     datetime_to_ticks,
 )
-from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
-from editor_gui.plugins.monitor.statistics_view import StatisticsView
-from editor_gui.plugins.monitor.strings import S
-from editor_gui.plugins.monitor.tests.screen import Screen
-from editor_gui.plugins.monitor.xmlio import export_xml, import_xml
+from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
+from xknxeditor.app.plugins.monitor.xmlio import export_xml, import_xml
 
 _START = datetime(2026, 3, 1, 12, 0, tzinfo=UTC)
 

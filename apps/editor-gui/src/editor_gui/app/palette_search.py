@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import NamedTuple
 
-from editor_gui.word_search import Words, search_text, search_words
+from xknxeditor.app.word_search import Words, search_text, search_words
 
 
 class PaletteItem(NamedTuple):

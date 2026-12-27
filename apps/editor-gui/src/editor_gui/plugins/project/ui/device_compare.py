@@ -10,18 +10,7 @@ from dataclasses import replace
 
 from imgui_bundle import imgui
 
-from editor_gui.device import Device, device_label
-from editor_gui.plugins.project.device_diff import (
-    AddressResolver,
-    DeviceDiffResult,
-    DiffRow,
-    LinksResolver,
-    diff_devices,
-    snapshot_device,
-)
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
-from editor_gui.regional import RegionalFormat, regional_format
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
@@ -39,6 +28,17 @@ from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.app.device import Device, device_label
+from xknxeditor.app.plugins.project.device_diff import (
+    AddressResolver,
+    DeviceDiffResult,
+    DiffRow,
+    LinksResolver,
+    diff_devices,
+    snapshot_device,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.regional import RegionalFormat, regional_format
 
 # Row colours (see ``status_color``): a warning when both devices have the item but it differs; an
 # error when it is present on only one side (missing on the other — the empty cell shows which

@@ -44,9 +44,9 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteP
 from xknxeditor.namespaces.intermediate.load_procedures_t import LoadProcedures
 
 from .conftest import FakeDevice
-from .test_group_communication import MAPPING, mask_fixture
-from .test_merge import _fragment
-from .test_procedure import _application
+from .group_communication_support import MAPPING, mask_fixture
+from .merge_support import _fragment
+from .procedure_support import _application
 
 
 class PropertyDevice(FakeDevice):

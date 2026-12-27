@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
+from xknxeditor.app.plugins.project.messages import S as M
 
 from ._tree_user import CTRL, KEY, SHIFT, TreeUser, build_project, tree_user
 

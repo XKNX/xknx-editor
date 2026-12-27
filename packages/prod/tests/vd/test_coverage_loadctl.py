@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 
 from xknxeditor.prod.vd.loadctl import LoadControls
 
-from .test_coverage_helpers import (
+from .coverage_helpers import (
     APP,
     Tables,
     base,

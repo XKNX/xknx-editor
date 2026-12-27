@@ -17,7 +17,7 @@ from xknxeditor.prod import parse_cache
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
-from .test_module_instance_comes_back import _XML as _MODULES_XML
+from .module_instance_comes_back_support import _XML as _MODULES_XML
 
 _FIXTURES = Path(__file__).parent.parent / "fixtures"
 

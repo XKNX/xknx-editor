@@ -10,15 +10,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from editor_gui import settings
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.service_mixins import project_file
-from editor_gui.plugins.project.tests._no_access import HOW, no_access
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app import settings
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins import project_file
+from xknxeditor.app.plugins.project.tests._no_access import HOW, no_access
 
 # pyright: reportPrivateUsage=false
 

@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import DownloadTarget
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import DownloadTarget
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.scope import DownloadScope
 
@@ -154,7 +154,7 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
 def test_the_serial_number_of_an_ip_secure_device_downloaded_securely_is_known() -> (
     None
 ):
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService
 
     def known(
         secure: bool, ip: bool, loaded: bytes | None, has_app: bool = True
@@ -184,9 +184,9 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
     import threading
     from concurrent.futures import ThreadPoolExecutor
 
-    from editor_gui.concurrency import MainThreadExecutor
-    from editor_gui.plugins.project.messages import S
-    from editor_gui.plugins.project.program_queue import (
+    from xknxeditor.app.concurrency import MainThreadExecutor
+    from xknxeditor.app.plugins.project.messages import S
+    from xknxeditor.app.plugins.project.program_queue import (
         OperationState,
         ProgramQueue,
         QueueItem,
@@ -253,7 +253,7 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
 
 
 def test_certificate_retry_accepts_only_the_serial_added_by_the_dialog() -> None:
-    from editor_gui.plugins.project.program_queue import QueueItem
+    from xknxeditor.app.plugins.project.program_queue import QueueItem
     from xknxeditor.proj.core.fdsk import Fdsk
 
     device = SimpleNamespace(

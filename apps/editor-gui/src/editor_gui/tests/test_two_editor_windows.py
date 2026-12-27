@@ -20,23 +20,31 @@ import psutil
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import file_dialogs, instances, web
+from editor_gui import file_dialogs, web
 from editor_gui.app import instances as instances_ui
-from editor_gui.instances import BROWSER, DESKTOP, Instance, Registry, others, request
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.program_queue import (
+from editor_gui.plugins.project.tests._clicks import Clicks
+from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app import instances
+from xknxeditor.app.instances import (
+    BROWSER,
+    DESKTOP,
+    Instance,
+    Registry,
+    others,
+    request,
+)
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.program_queue import (
     OperationState,
     ProgramQueue,
     QueueItem,
 )
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests._clicks import Clicks
-from editor_gui.strings import S
-from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.download.scope import DownloadScope
 
 # pyright: reportPrivateUsage=false

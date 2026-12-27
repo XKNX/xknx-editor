@@ -3,9 +3,7 @@ project names the device added from it, and finds it under its main name too."""
 
 from __future__ import annotations
 
-import io
 import sqlite3
-import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,43 +12,26 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.languages import set_product_language
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.catalog.search_words import having_words, product_search_text
-from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.ui import panel as panel_module
 from editor_gui.plugins.catalog.ui.panel import CatalogPanel
+from xknxeditor.app.languages import set_product_language
+from xknxeditor.app.plugins.catalog.search_words import (
+    having_words,
+    product_search_text,
+)
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests.translated_names_support import (
+    _GERMAN,
+    _PRODUCT,
+    product_file,
+)
 from xknxeditor.catalog import ProductSummary
-
-from .test_delete_product import _fixture
 
 # Drives the panel's own state in place of typing and clicking.
 # pyright: reportPrivateUsage=false
 
-_PRODUCT = "M-0008_H-8.20.2F.2F.205192.2000-0-O000A_P-5192.2000"
 _MAIN = "Button interface, 2-gang Komfort"
-_GERMAN = "Tasterschnittstelle 2fach"
-
-
-def product_file() -> bytes:
-    """The test product with a German translation, which the original has not."""
-    german = (
-        '<Language Identifier="de-DE"><TranslationUnit RefId="x">'
-        f'<TranslationElement RefId="{_PRODUCT}">'
-        f'<Translation AttributeName="Text" Text="{_GERMAN}" />'
-        "</TranslationElement></TranslationUnit></Language></Languages>"
-    ).encode()
-    buffer = io.BytesIO()
-    with (
-        zipfile.ZipFile(_fixture()) as src,
-        zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as out,
-    ):
-        for name in src.namelist():
-            data = src.read(name)
-            if name.endswith("/Hardware.xml"):
-                data = data.replace(b"</Languages>", german)
-            out.writestr(name, data)
-    return buffer.getvalue()
 
 
 @pytest.fixture(autouse=True)

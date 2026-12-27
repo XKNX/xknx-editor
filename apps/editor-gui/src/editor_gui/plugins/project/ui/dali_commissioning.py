@@ -18,22 +18,8 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.concurrency import raise_on_refusal
-from editor_gui.dali_lamps import LampNumbers
-from editor_gui.device import Device
-from editor_gui.identifying import IdentifyingOperation
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import failure
-from editor_gui.programming_dali import (
-    GuardedDaliOperation,
-    TemplateReadback,
-    blink_identifies,
-    compare_gateway_templates,
-    reading_gateway_scenes,
-    saved_dali_backup,
-)
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
@@ -51,6 +37,20 @@ from editor_gui.widgets.tables import (
     text_table_height,
 )
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.dali_lamps import LampNumbers
+from xknxeditor.app.device import Device
+from xknxeditor.app.identifying import IdentifyingOperation
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
+from xknxeditor.app.programming_dali import (
+    GuardedDaliOperation,
+    TemplateReadback,
+    blink_identifies,
+    compare_gateway_templates,
+    reading_gateway_scenes,
+    saved_dali_backup,
+)
 from xknxeditor.dali import DaliBusState, MdtDaliCommissioner
 from xknxeditor.dali.model import (
     GROUP_SINGLE,
@@ -65,7 +65,7 @@ from xknxeditor.dali.model import (
 from xknxeditor.dali.profiles import profile_for
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.dali.template_comparison import CommandText, TemplateComparison
 
 # Type of the injected runner, which queues the operation: (device, op, channel, its name in
@@ -790,7 +790,7 @@ class DaliCommissioningPanel:
             self._start_replacement(device, key)
 
     def _start_replacement(self, device: Device, key: tuple[int, str]) -> None:
-        from editor_gui.programming_dali import (
+        from xknxeditor.app.programming_dali import (
             finish_dali_replacement,
             prepare_dali_replacement,
         )

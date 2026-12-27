@@ -15,14 +15,12 @@ from typing import Any
 from imgui_bundle import imgui
 
 from editor_gui import web
-from editor_gui.device import Device, address_order, device_label
 from editor_gui.plugins.bus_diagram.canvas import (
     DragToMove,
     Palette,
     crisp_zoom,
     zoom_with_wheel,
 )
-from editor_gui.plugins.bus_diagram.flow import GroupObject, Hub, Scope
 from editor_gui.plugins.bus_diagram.links_view import LinkView
 from editor_gui.plugins.bus_diagram.strings import S
 from editor_gui.shortcuts import modifier_key
@@ -37,6 +35,8 @@ from editor_gui.widgets.description import (
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
+from xknxeditor.app.device import Device, address_order, device_label
+from xknxeditor.app.plugins.bus_diagram.flow import GroupObject, Hub, Scope
 
 # Unscaled layout metrics (multiplied by the zoom factor at draw time), as in the Links view.
 _ROW_H = 30.0

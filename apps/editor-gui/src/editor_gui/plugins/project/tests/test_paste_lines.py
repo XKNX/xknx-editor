@@ -8,11 +8,21 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.paste import PasteError, PasteTarget, paste_error_text
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_extended_copy import _plugin
+from editor_gui.plugins.project.tests.extended_copy_support import _plugin
+from xknxeditor.app.plugins.project.medium_text import medium_error_text
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.paste import (
+    PasteError,
+    PasteTarget,
+    paste_error_text,
+)
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests._couplers import (
+    add,
+    address_of,
+    open_project,
+    segment_of,
+)
 from xknxeditor.proj.core.events import SetSegmentMedium
 from xknxeditor.proj.core.medium import (
     MEDIUM_IOT,
@@ -22,8 +32,6 @@ from xknxeditor.proj.core.medium import (
     MEDIUM_TP,
 )
 from xknxeditor.proj.core.paste import PasteOptions
-
-from ._couplers import add, address_of, open_project, segment_of
 
 
 @pytest.fixture

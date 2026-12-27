@@ -3,10 +3,10 @@
 from collections.abc import Callable
 from typing import Any
 
-from editor_gui.plugins.base import PanelDefinition, PluginAPI
-from editor_gui.plugins.monitor.records import LogPart, MonitorRecord
 from editor_gui.plugins.timeline.messages import S
 from editor_gui.plugins.timeline.ui import GaInfo, TimelinePanel
+from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.monitor.records import LogPart, MonitorRecord
 
 
 class TimelinePlugin:

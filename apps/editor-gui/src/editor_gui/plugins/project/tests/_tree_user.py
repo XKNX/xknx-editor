@@ -18,14 +18,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import name_focus, paste_special
 from editor_gui.widgets.tests._tree_input import (
     LEFT,
@@ -33,9 +26,16 @@ from editor_gui.widgets.tests._tree_input import (
     TreeInput,
     input_context,
 )
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.base.api import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.medium import MEDIUM_TP
 
-from .test_device_config_copy_paste import _add, _fixture
+from .device_config_copy_paste_support import _add, _fixture
 
 KEY = imgui.Key
 CTRL = KEY.mod_ctrl

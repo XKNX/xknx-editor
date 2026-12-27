@@ -35,7 +35,7 @@ from xknxeditor.prod.parser_v2.encode import (
 )
 from xknxeditor.prod.parser_v2.state import GlobalState
 
-from .test_encode_unit import _SEG_ID, _app, _param, _union_param
+from .encode_unit_support import _SEG_ID, _app, _param, _union_param
 
 
 def _program(

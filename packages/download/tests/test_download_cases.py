@@ -39,7 +39,7 @@ from xknx.telegram.apci import (
 )
 from xknx.telegram.tpci import TDataBroadcast, TDataConnected, TDataGroup
 
-from .test_compare_download_capture import (
+from .compare_download_capture_support import (
     _DEVICE,
     _TOOL,
     Exchange,

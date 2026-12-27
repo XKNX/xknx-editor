@@ -10,14 +10,14 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.import_note_texts import (
+from editor_gui.main import KnxGuiApp
+from editor_gui.strings import S
+from xknxeditor.app.import_note_texts import (
     note_text,
     notes_data,
     notes_intro,
     notes_title,
 )
-from editor_gui.main import KnxGuiApp
-from editor_gui.strings import S
 from xknxeditor.proj.core.import_notes import (
     IP_CONFIG,
     MULTI_SEGMENT,

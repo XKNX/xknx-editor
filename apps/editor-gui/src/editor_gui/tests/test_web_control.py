@@ -14,12 +14,7 @@ from urllib.parse import urlencode
 import pytest
 from starlette.testclient import TestClient
 
-from editor_gui.tests.test_web import (
-    _chromium,
-    _Network,
-    _serve,
-    _wait_until,
-)
+from editor_gui.tests.web_support import _chromium, _Network, _serve, _wait_until
 from editor_gui.web import server
 from editor_gui.web.server import WebHub
 

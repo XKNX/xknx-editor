@@ -9,15 +9,17 @@ from copy import deepcopy
 from pathlib import Path
 
 import pytest
+from editor_mcp.tests.server_support import _build, _data
 from fastmcp import Client
 from sqlalchemy import event
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.mcp.tests.test_server import _build, _data
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 from xknxeditor.proj.models import GroupAddress
 

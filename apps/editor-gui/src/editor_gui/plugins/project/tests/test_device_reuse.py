@@ -4,49 +4,16 @@ from __future__ import annotations
 
 import gc
 import weakref
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
-from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter, UiParameterBlock, UiTab
-
-_APP_ID = "M-0008_A-7072-21-5CC3-O000A"
-
-
-def _fixture() -> Path:
-    for parent in Path(__file__).resolve().parents:
-        cand = (
-            parent / "packages/prod/tests/fixtures/gira_2gang_button_interface.knxprod"
-        )
-        if cand.exists():
-            return cand
-    raise FileNotFoundError("gira_2gang_button_interface.knxprod not found")
-
-
-def _project(tmp_path: Path) -> tuple[ProjectService, list[int]]:
-    cat = CatalogService(tmp_path / "c.xknxcatalog")
-    cat.import_knxprod(_fixture())
-    product = next(p for p in cat.get_products() if p.application_id == _APP_ID)
-    app = cat.get_application(_APP_ID)
-    assert app is not None
-    proj = ProjectService(cat)
-    proj.set_logger(Logger(LogService(), "project"))
-    proj.new(tmp_path / "p.xknx")
-    ids = []
-    for name in ("A", "B"):
-        node_id = proj.add_device(
-            product.product_ref_id, product.hardware2program_ref_id, name, app
-        )
-        assert node_id is not None
-        ids.append(node_id)
-    return proj, ids
+from editor_gui.plugins.project.tests.device_reuse_support import _project, _walk
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.prod.parser_v2.ui import UiParameter
 
 
 def test_address_change_reuses_devices(tmp_path: Path) -> None:
@@ -115,13 +82,6 @@ def test_parameter_edited_in_place_is_rebuilt(tmp_path: Path) -> None:
     proj.close()
 
 
-def _walk(nodes: Sequence[UiNode]) -> Iterator[UiNode]:
-    for node in nodes:
-        yield node
-        if isinstance(node, (UiTab, UiParameterBlock)):
-            yield from _walk(node.children)
-
-
 def test_blob_change_and_undo_refresh_device_data(tmp_path: Path) -> None:
     proj, (a, b) = _project(tmp_path)
     try:
@@ -151,7 +111,7 @@ def test_blob_change_and_undo_refresh_device_data(tmp_path: Path) -> None:
 
 
 def test_linking_reuses_object_lookups_until_devices_change(tmp_path: Path) -> None:
-    from editor_gui.device import ComObject
+    from xknxeditor.app.device import ComObject
 
     scans = 0
 
@@ -354,9 +314,10 @@ def test_history_step_that_leaves_devices_alone_does_not_check_them(
 
 
 def test_device_name_reaches_the_group_addresses_panel(tmp_path: Path) -> None:
-    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
-    from editor_gui.plugins.project.operations_service import OperationsService
+    from editor_mcp.tests.server_support import _build_ctx
+
     from editor_gui.plugins.project.plugin import ProjectPlugin
+    from xknxeditor.app.plugins.project.operations_service import OperationsService
 
     proj, (a, _b) = _project(tmp_path)
     try:
@@ -411,7 +372,7 @@ def test_undo_of_a_step_that_also_moves_a_device_checks_the_devices(
 def test_history_of_a_name_reaches_a_device_without_its_application(
     tmp_path: Path,
 ) -> None:
-    from editor_gui.plugins.catalog.tests.test_delete_product import (
+    from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
         _project_with_device,
     )
 
@@ -434,9 +395,10 @@ def test_history_of_a_name_reaches_a_device_without_its_application(
 def test_the_plugin_keeps_nothing_of_a_closed_project(tmp_path: Path) -> None:
     """Its devices are freed with the applications they hold, and the help and pictures of its
     products, which grow with every product looked at."""
-    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
-    from editor_gui.plugins.project.operations_service import OperationsService
+    from editor_mcp.tests.server_support import _build_ctx
+
     from editor_gui.plugins.project.plugin import ProjectPlugin
+    from xknxeditor.app.plugins.project.operations_service import OperationsService
     from xknxeditor.prod.baggage import Baggages
 
     proj, (a, _b) = _project(tmp_path)

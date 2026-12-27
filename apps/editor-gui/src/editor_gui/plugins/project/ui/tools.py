@@ -26,30 +26,8 @@ from typing import TYPE_CHECKING, Protocol
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.csv_file import csv_text, write_csv
-from editor_gui.device import device_label
-from editor_gui.device_info import serial_from_project, serial_text
 from editor_gui.os_open import open_path
-from editor_gui.plugins.project.bulk_edits import (
-    LinkResult,
-    address_used_twice,
-    shifted_ia,
-)
-from editor_gui.plugins.project.element_status import status_label, usage_label
-from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.project_diff import (
-    DiffEntry,
-    DiffJob,
-    DiffOutcome,
-    DiffResult,
-    FieldChange,
-)
-from editor_gui.plugins.project.space_text import (
-    function_type_label,
-    space_type_name,
-)
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
 from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, OnCopy, Preview
@@ -62,12 +40,34 @@ from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import tree_node
+from xknxeditor.app.csv_file import csv_text, write_csv
+from xknxeditor.app.device import device_label
+from xknxeditor.app.device_info import serial_from_project, serial_text
+from xknxeditor.app.plugins.project.bulk_edits import (
+    LinkResult,
+    address_used_twice,
+    shifted_ia,
+)
+from xknxeditor.app.plugins.project.element_status import status_label, usage_label
+from xknxeditor.app.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.project_diff import (
+    DiffEntry,
+    DiffJob,
+    DiffOutcome,
+    DiffResult,
+    FieldChange,
+)
+from xknxeditor.app.plugins.project.space_text import (
+    function_type_label,
+    space_type_name,
+)
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.whole_file import write_whole_text
 
 if TYPE_CHECKING:
-    from editor_gui.device import ComObject, Device, UnloadedDevice
     from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
+    from xknxeditor.app.device import ComObject, Device, UnloadedDevice
     from xknxeditor.proj.core.service import DeviceInfo
 
 

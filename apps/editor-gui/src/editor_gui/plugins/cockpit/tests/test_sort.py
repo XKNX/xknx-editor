@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from editor_gui.plugins.cockpit.service import CockpitRow, sort_rows
-from editor_gui.plugins.health.service import Severity
+from xknxeditor.app.plugins.health.service import Severity
 
 
 def _row(

@@ -5,15 +5,16 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_rebuild_cancel import _project_with_device
+from editor_gui.plugins.project.tests.secured_group_moves_support import _group, _shift
 from editor_gui.plugins.project.ui.paste_special import PasteTarget
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.rebuild_cancel_support import (
+    _project_with_device,
+)
 
 
 @pytest.fixture
@@ -35,24 +36,8 @@ def project(tmp_path: Path) -> Iterator[ProjectService]:
     proj.close()
 
 
-def _group(proj: ProjectService, address: str) -> int:
-    main = next(
-        r for r in proj.get_group_range_tree() if r.address == address.split("/")[0]
-    )
-    return next((r.id for r in main.children if r.address == address), main.id)
-
-
 def _light(proj: ProjectService) -> int:
     return next(ga.id for ga in proj.group_addresses if ga.name == "Light")
-
-
-def _shift(proj: ProjectService, *ids: int) -> str | None:
-    plugin = ProjectPlugin.__new__(ProjectPlugin)
-    log = SimpleNamespace(info=lambda *_a, **_k: None, warning=lambda *_a, **_k: None)
-    plugin._api = SimpleNamespace(project=proj, log=log)  # type: ignore[attr-defined]  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
-    changed, errors = plugin.tools_shift_group_addresses([*ids], 2048)
-    assert changed == (0 if errors else len(ids))
-    return errors[0] if errors else None
 
 
 _STEPS: dict[str, Callable[[ProjectService], str | None]] = {

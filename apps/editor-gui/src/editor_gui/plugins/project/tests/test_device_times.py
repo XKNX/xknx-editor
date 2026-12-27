@@ -8,7 +8,7 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.local_time import stamp_text
+from xknxeditor.app.local_time import stamp_text
 
 
 def test_the_device_header_shows_the_times_and_the_status(

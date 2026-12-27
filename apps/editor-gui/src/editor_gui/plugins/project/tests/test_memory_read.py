@@ -7,12 +7,16 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult, PreviewSegment
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
+from xknxeditor.app.memory_read import (
+    MemoryReadRequest,
+    MemoryReadResult,
+    PreviewSegment,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 
 
 def test_read_result_cannot_follow_a_device_or_project_switch():
@@ -88,8 +92,8 @@ def test_read_button_and_save_use_device_bytes(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("change", ["generation", "address", "application", "layout"])
 def test_queued_read_rejects_changed_device(change, monkeypatch):
-    from editor_gui import memory_read
-    from editor_gui.plugins.project.program_queue import ProgramQueue
+    from xknxeditor.app import memory_read
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue
 
     device = SimpleNamespace(
         node_id=1,
@@ -179,7 +183,7 @@ def test_read_result_reports_a_layout_change():
 
 
 def test_changed_queued_read_finishes_failed_and_allows_next_operation():
-    from editor_gui.plugins.project.program_queue import BusAction, ProgramQueue
+    from xknxeditor.app.plugins.project.program_queue import BusAction, ProgramQueue
 
     device = SimpleNamespace(
         node_id=1, individual_address="1.1.1", name="Device", app=None

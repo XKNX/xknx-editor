@@ -15,21 +15,6 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.dali_lamps import LampNumbers
-from editor_gui.device import Device
-from editor_gui.plugins.project.abb_ibus.strings import S, label
-from editor_gui.plugins.project.messages import S as PROJECT
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
-from editor_gui.programming_abb_ibus import (
-    GuardedOperation,
-    format_value,
-    ibus_device,
-    keep_descriptions,
-    prepare_operation,
-    report_text,
-    with_lamp_numbers,
-)
-from editor_gui.settings import config_dir
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, checkbox_text_indent
 from editor_gui.widgets.combo import combo
@@ -43,6 +28,21 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
+from xknxeditor.app.dali_lamps import LampNumbers
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.project.abb_ibus.strings import S, label
+from xknxeditor.app.plugins.project.messages import S as PROJECT
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
+from xknxeditor.app.programming_abb_ibus import (
+    GuardedOperation,
+    format_value,
+    ibus_device,
+    keep_descriptions,
+    prepare_operation,
+    report_text,
+    with_lamp_numbers,
+)
+from xknxeditor.app.settings import config_dir
 from xknxeditor.proj.core.whole_file import write_whole_text
 from xknxeditor.vendor.ibus import missing_descriptions, read_descriptions
 from xknxeditor.vendor.ibus.bus import Programmer
@@ -77,7 +77,7 @@ Runner = Callable[
 ]
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService
 
 _REFRESH_SECONDS = 5.0
 # Page, channel and item a state was read for.

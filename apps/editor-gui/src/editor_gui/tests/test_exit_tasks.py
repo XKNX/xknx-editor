@@ -12,16 +12,17 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import running_tasks, web
+from editor_gui import web
 from editor_gui.app import instances
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.backups.service import BackupJob, BackupService
-from editor_gui.plugins.backups.store import KIND_CLOSE, KIND_INTERVAL, KIND_MANUAL
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets import dialog
+from xknxeditor.app import running_tasks
+from xknxeditor.app.plugins.backups.service import BackupJob, BackupService
+from xknxeditor.app.plugins.backups.store import KIND_CLOSE, KIND_INTERVAL, KIND_MANUAL
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.errors import ImportCancelled
 

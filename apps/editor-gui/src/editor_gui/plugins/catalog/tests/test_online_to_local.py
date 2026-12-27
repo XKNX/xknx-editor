@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.catalog.online_catalog import OnlineCatalogItem
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
-from editor_gui.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogItem
+from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.catalog import ProductSummary
 
 _PROGRAM = "M-1_H-1_HP-0001-10-AAAA"

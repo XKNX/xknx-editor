@@ -10,20 +10,20 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.function_search import FunctionSearcher
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.space_text import (
+from editor_gui.plugins.project.tests.buildings_view_support import _panel
+from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.function_search import FunctionSearcher
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.space_text import (
     add_item_text,
     add_title,
     default_name,
     space_error_text,
     space_type_name,
 )
-from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
-from editor_gui.plugins.project.ui.spaces import SpacesPanel
 from xknxeditor.proj.core.space_rules import SPACE_TYPES, SpaceRuleError
 
 
@@ -57,26 +57,6 @@ def test_the_texts_of_the_types() -> None:
         assert add_item_text(space_type).endswith("…")
     assert space_error_text(SpaceRuleError("cabinet_not_here")).startswith(
         "A building part of this type cannot be added here.\nCabinets"
-    )
-
-
-def _panel(project: ProjectService, notes: list[str]) -> SpacesPanel:
-    return SpacesPanel(
-        get_buildings_view=project.buildings_view,
-        on_select_device_id=lambda _n: None,
-        on_create_function=project.create_function,
-        on_create_space=project.create_space,
-        get_selected_space_id=lambda: project.selected_space_id,
-        on_move_space=project.move_space,
-        on_remove_space=project.remove_space,
-        on_set_device_space=project.set_device_space,
-        on_create_trade=project.create_trade,
-        on_move_trade=project.move_trade,
-        on_remove_trade=project.remove_trade,
-        on_add_trade_device=project.add_trade_device,
-        on_remove_trade_device=project.remove_trade_device,
-        get_space_devices=project.get_space_devices,
-        notify=notes.append,
     )
 
 

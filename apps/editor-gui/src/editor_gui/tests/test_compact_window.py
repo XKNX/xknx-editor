@@ -13,15 +13,14 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import cache, main
+from editor_gui import main
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
-from editor_gui.tests.test_project_switch_dialogs import (
-    _App,  # pyright: ignore[reportPrivateUsage]
-)
+from editor_gui.tests.project_switch_dialogs_support import _App
 from editor_gui.widgets.text_util import human_size
+from xknxeditor.app import cache
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 from xknxeditor.proj.core.product_data import zip_members
 from xknxeditor.proj.core.product_prune import STEP_STORE

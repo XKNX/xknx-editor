@@ -45,7 +45,7 @@ for _pkg in ("imgui_bundle", "fastmcp", "mcp", "mcp_types", "uvicorn", "xknx", "
 
 # Our own namespace packages: dynamic imports (parser_v2, model adapters, plugins) + data
 # (KNX XML schemas, i18n .mo locales, the app icon + fonts).
-for _pkg in ("xknxeditor", "editor_gui"):
+for _pkg in ("xknxeditor", "editor_gui", "editor_mcp"):
     _hiddenimports += collect_submodules(_pkg)
     _datas += collect_data_files(_pkg, include_py_files=False)
 
@@ -64,25 +64,25 @@ if sys.platform.startswith("linux"):
 
 # The frozen app ships no .py sources, so the fingerprint of the code that evaluates applications
 # (the key of the device snapshots stored in projects) is taken here, from the sources being built.
-from editor_gui.device_snapshot import BUNDLED_FINGERPRINT, source_fingerprint
+from xknxeditor.app.device_snapshot import BUNDLED_FINGERPRINT, source_fingerprint
 
 _fingerprint = os.path.join(workpath, BUNDLED_FINGERPRINT)
 os.makedirs(workpath, exist_ok=True)
 with open(_fingerprint, "w", encoding="ascii") as _f:
     _f.write(source_fingerprint())
-_datas.append((_fingerprint, "editor_gui"))
+_datas.append((_fingerprint, "xknxeditor/app"))
 
 # The commit being built, which About shows next to the version (the frozen app has no checkout).
 from pathlib import Path as _Path
 
-from editor_gui.build_info import COMMIT_FILE, git_commit
+from xknxeditor.app.build_info import COMMIT_FILE, git_commit
 
 _commit = git_commit(_Path(SPECPATH))
 if _commit:
     _commit_file = os.path.join(workpath, COMMIT_FILE)
     with open(_commit_file, "w", encoding="ascii") as _f:
         _f.write(_commit)
-    _datas.append((_commit_file, "editor_gui"))
+    _datas.append((_commit_file, "xknxeditor/app"))
 
 # Trim collected data we never ship: imgui_bundle's demo playground + its assets (the app has its
 # own fonts/icon), and .pyi type stubs (dev-only, not used at runtime). Saves ~6-7 MB. Bytecode
@@ -150,7 +150,7 @@ pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 # the Windows executable carries it in its version resource (file properties).
 import re as _re
 
-from editor_gui import __version__ as _version
+from xknxeditor.app import __version__ as _version
 
 _version_numbers = tuple(int(n) for n in _re.findall(r"\d+", _version)[:4])
 _version_numbers += (0,) * (4 - len(_version_numbers))

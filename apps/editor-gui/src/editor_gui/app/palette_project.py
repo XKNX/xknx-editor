@@ -8,14 +8,14 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from editor_gui.app.palette_search import PaletteItem
-from editor_gui.device import device_label
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.space_text import function_text, space_label
+from xknxeditor.app.device import device_label
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.space_text import function_text, space_label
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.proj.core.service import SpaceInfo
 
 # Between the building parts of a path, as between the settings and their page.

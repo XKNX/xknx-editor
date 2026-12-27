@@ -3,13 +3,13 @@ test names its differences with."""
 
 from __future__ import annotations
 
-from packages.prod.tests.parser_v2.test_stored_cells import (
-    _FIRST,  # pyright: ignore[reportPrivateUsage]
-    _OWN,  # pyright: ignore[reportPrivateUsage]
-    _SECOND,  # pyright: ignore[reportPrivateUsage]
-    _SEGMENT,  # pyright: ignore[reportPrivateUsage]
-    _SWITCH,  # pyright: ignore[reportPrivateUsage]
-    _ui,  # pyright: ignore[reportPrivateUsage]
+from packages.prod.tests.parser_v2.stored_cells_support import (
+    _FIRST,
+    _OWN,
+    _SECOND,
+    _SEGMENT,
+    _SWITCH,
+    _ui,
 )
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI

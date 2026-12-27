@@ -4,10 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from packages.prod.tests.test_channel_when_items import (
-    APP,
-    _xml,  # pyright: ignore[reportPrivateUsage]
-)
+from packages.prod.tests.channel_when_items_support import APP, _xml
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameterBlock, UiTab

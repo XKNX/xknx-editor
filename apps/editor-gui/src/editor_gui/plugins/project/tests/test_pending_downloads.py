@@ -7,14 +7,17 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.cockpit.service import CockpitService
-from editor_gui.plugins.health.service import Finding, HealthService, Severity
-from editor_gui.plugins.project.commissioning import LOADED_PARTS
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.strings import get_locale, set_locale
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.health.service import Finding, HealthService, Severity
+from xknxeditor.app.plugins.project.commissioning import LOADED_PARTS
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.device_resolution_support import (
+    _project_with_device,
+)
 
-from .test_device_resolution import _open, _project_with_device
+from .device_resolution_support import _open
 
 
 @pytest.fixture

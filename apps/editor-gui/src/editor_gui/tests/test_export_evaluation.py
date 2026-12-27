@@ -3,11 +3,9 @@ usable meanwhile, and what happens to the open project then is not in the export
 
 from __future__ import annotations
 
-import re
 import sqlite3
 import threading
 import time
-import zipfile
 from collections.abc import Callable, Iterator
 from contextlib import closing
 from pathlib import Path
@@ -17,25 +15,26 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from editor_gui import export_snapshot, settings
 from editor_gui.app import knxproj_export
-from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.home_assistant.tests.test_project_model_integration import (
-    _activate_tree_objects,  # pyright: ignore[reportPrivateUsage]
-    _import,  # pyright: ignore[reportPrivateUsage]
-    _reopen,  # pyright: ignore[reportPrivateUsage]
-    _with_allocator_application,  # pyright: ignore[reportPrivateUsage]
-    _with_tree_application,  # pyright: ignore[reportPrivateUsage]
+from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app import export_snapshot, settings
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.integrations.home_assistant.tests.project_model_integration_support import (
+    _activate_tree_objects,
+    _import,
+    _reopen,
+    _with_allocator_application,
+    _with_tree_application,
 )
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests._replaced_file import (
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests._replaced_file import (
     HOW,
     not_on_windows,
     take_file,
 )
-from editor_gui.strings import S
-from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.tests.export_evaluation_support import _content, _device
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.proj import ExportInputs
 from xknxeditor.proj.core import export_inputs
@@ -45,9 +44,7 @@ from xknxeditor.proj.core.project_store import StoreFormat
 # pyright: reportPrivateUsage=false
 
 MODES = ("archive", "ets", "store")
-_TREE = "1.1.5"
 _GUID = "8084aff1-f6d2-4368-b7f8-186ae9dadcaa"
-_TIME = re.compile(rb"20\d\d-\d\d-\d\dT[0-9:.]+(?:Z|[+-][0-9:]+)?")
 
 
 class _App(KnxGuiApp):
@@ -196,29 +193,6 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_App]:
     if made._myknx_thread is not None:
         made._myknx_thread.join(20)
     project.close()
-
-
-def _content(written: Path) -> dict[str, bytes]:
-    """The files of an export, without the time it was made."""
-    if written.is_dir():
-        files = {
-            str(f.relative_to(written)): f.read_bytes()
-            for f in written.rglob("*")
-            if f.is_file()
-        }
-    else:
-        with zipfile.ZipFile(written) as archive:
-            files = {
-                name: archive.read(name)
-                for name in archive.namelist()
-                if name.startswith("P-") and not name.endswith(".signature")
-            }
-    assert files
-    return {name: _TIME.sub(b"TIME", data) for name, data in files.items()}
-
-
-def _device(project: ProjectService) -> Any:
-    return next(d for d in project.devices if d.individual_address == _TREE)
 
 
 def _edit(app: _App) -> None:

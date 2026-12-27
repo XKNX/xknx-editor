@@ -13,21 +13,23 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import file_dialogs, settings
+from editor_gui import file_dialogs
 from editor_gui.app.frame import FrameMixin
 from editor_gui.late_views import LateViews
-from editor_gui.plugins.base import API_VERSION, PluginAPI
 from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.cockpit.service import CockpitService
-from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.health import HealthPlugin
-from editor_gui.plugins.health.service import HealthService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.monitor import MonitorPlugin, persistence
+from editor_gui.plugins.monitor import MonitorPlugin
 from editor_gui.plugins.monitor import plugin as monitor_plugin
-from editor_gui.plugins.monitor.service import MonitorKind
-from editor_gui.plugins.project.tests.test_application_change import _setup
-from editor_gui.runtime.wiring import build_monitor
+from editor_gui.plugins.project.tests.application_change_support import _setup
+from xknxeditor.app import settings
+from xknxeditor.app.plugins.base import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.health.service import HealthService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.monitor import persistence
+from xknxeditor.app.plugins.monitor.service import MonitorKind
+from xknxeditor.app.runtime.wiring import build_monitor
 
 # pyright: reportPrivateUsage=false
 

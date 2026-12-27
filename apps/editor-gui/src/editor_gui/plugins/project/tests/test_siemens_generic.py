@@ -6,11 +6,11 @@ from zipfile import ZipFile
 
 import pytest
 
-from editor_gui.plugin_providers.siemens_generic import PROVIDER, blob, sources
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugin_providers.siemens_generic import PROVIDER, blob, sources
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj import export_knxproj
 from xknxeditor.vendor.siemens_generic import parse_settings
 from xknxeditor.vendor.siemens_generic.blob import decode_text
@@ -40,13 +40,13 @@ def test_siemens_operations_parse_the_stored_xml_once(monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import Mock
 
-    from editor_gui.device import Device
-    from editor_gui.plugin_providers import siemens_generic
-    from packages.vendor.tests.test_siemens_generic_download import (
+    from packages.vendor.tests.siemens_generic_download_support import (
         DESCRIPTION_ID,
         application_xml,
         description_xml,
     )
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugin_providers import siemens_generic
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.prod import parse_application_xml
 
@@ -297,8 +297,8 @@ async def test_invalid_configuration_never_reaches_bus(
 ):
     from unittest.mock import AsyncMock
 
-    from editor_gui import programming
-    from editor_gui.plugins.connection.service import ConnectionService
+    from xknxeditor.app import programming
+    from xknxeditor.app.plugins.connection.service import ConnectionService
 
     device = project.devices[0]
     device.native_error = "Invalid Siemens configuration"
@@ -519,7 +519,7 @@ async def test_incompatible_hardware_and_missing_link_fail_before_writes(
         )
     prepared = PROVIDER.prepare(device, gc)
     if wrong_application:
-        from editor_gui.plugin_providers import siemens_generic
+        from xknxeditor.app.plugin_providers import siemens_generic
 
         source = sources(device)
         monkeypatch.setattr(
@@ -579,7 +579,7 @@ def test_link_order_number_flags_and_table_capacity(project):
     offset = 2 + 2 * (co.number - 1)
     descriptor = prepared.image.object_segments[3][offset]
     assert descriptor & 4
-    from editor_gui.device import ComObjectFlags
+    from xknxeditor.app.device import ComObjectFlags
 
     flags = co.flags
     co.flags = ComObjectFlags(
@@ -609,7 +609,7 @@ async def test_download_completion_glue_persists_only_after_success(
 ):
     from unittest.mock import AsyncMock
 
-    from editor_gui import programming
+    from xknxeditor.app import programming
     from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.errors import DownloadError
 

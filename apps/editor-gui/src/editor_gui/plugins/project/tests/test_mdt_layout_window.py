@@ -1,68 +1,26 @@
 """What the MDT layout window stores, and what its preview shows."""
 
-from typing import Any
-
 import pytest
 
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
-from xknxeditor.vendor.mdt.layout import TILE_SIZES, Tile, parameter_map
+from editor_gui.plugins.project.tests.mdt_layout_window_support import (
+    add_display,
+    expected,
+    page,
+    previewed,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.mdt_service_support import add_device
+from xknxeditor.app.plugins.project.tests.mdt_service_support import project as project
 
-from .mdt_window import Rect, Window
+from .mdt_window import Window
 from .mdt_window import window as window
-from .test_mdt_service import add_device
-from .test_mdt_service import project as project
-
-
-def add_display(project: ProjectService, *, pages: int = 1, address: int = 5) -> int:
-    """A made-up device with the function "Light"."""
-    fields = {}
-    for (param, ref), (field, _, orientation) in parameter_map().items():
-        if orientation != "H":
-            value = "Home" if field == "PageName" else "0"
-            fields[f"P-{param}_R-{max(1, ref)}"] = value
-    return add_device(
-        project,
-        "M-0083_A-018C-10-0000",
-        {2: {"P-1_R-1": "Light"}, 3: fields},
-        pages=pages,
-        address=address,
-    )
 
 
 @pytest.fixture
 def node(project: ProjectService) -> int:
     return add_display(project)
-
-
-def page(project: ProjectService, node: int, number: int = 1) -> dict[str, Any]:
-    pages = project.mdt_layout(node)["pages"]
-    return next(p for p in pages if p["number"] == number)
-
-
-def previewed(window: Window) -> list[Rect]:
-    """The tiles of the preview, in pixels of the display."""
-    (x0, y0, x1, _), _ = window.rects[0]
-    scale = (x1 - x0) / 720
-    return [
-        (
-            round((a - x0) / scale),
-            round((b - y0) / scale),
-            round((c - x0) / scale),
-            round((d - y0) / scale),
-        )
-        for (a, b, c, d), _color in window.rects[1:]
-    ]
-
-
-def expected(tiles: Any) -> list[Rect]:
-    result: list[Rect] = []
-    for tile in tiles:
-        x, y = Tile(**tile).position("V")
-        w, h = TILE_SIZES[tile["kind"]]
-        result.append((x, y, x + w, y + h))
-    return result
 
 
 def test_a_layout_is_stored_as_chosen_and_previewed(

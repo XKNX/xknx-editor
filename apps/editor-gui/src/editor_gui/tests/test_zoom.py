@@ -15,15 +15,15 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui import theme, web, window_title, zoom
 from editor_gui.app import menus
 from editor_gui.main import KnxGuiApp
-from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
+from xknxeditor.app.settings import load_settings, save_settings
 
 _CTRL, _SHIFT, _ALT = imgui.Key.mod_ctrl, imgui.Key.mod_shift, imgui.Key.mod_alt
 
 
 @pytest.fixture(autouse=True)
 def app_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: tmp_path)
     monkeypatch.setattr(web, "active_hub", None)
 
 

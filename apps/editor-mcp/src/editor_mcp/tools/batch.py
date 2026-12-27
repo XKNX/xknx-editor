@@ -1,0 +1,1176 @@
+# The @mcp.tool decorator registers each tool via its side effect, not a direct call.
+# pyright: reportUnusedFunction=false
+"""A batch tool: apply many project mutations in one call, with dry-run validation and atomic apply.
+
+Lets an LLM parametrise-and-link a device in one round-trip instead of a dozen calls (fewer lost ids,
+one place to fail). Only fast, undoable *project* mutations are allowed — no bus/programming ops.
+Atomic apply rolls back the project edits and restores history on the first failure.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from contextlib import suppress
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast, get_args
+
+from editor_mcp.context import McpContext, make_tool, require_project
+from editor_mcp.full_tables import outgrown_tables
+from editor_mcp.loaded_keys import removed_loaded_keys
+from editor_mcp.tools import carel, griesser, smarttouch
+from editor_mcp.tools.details import (
+    CommentKind,
+    Status,
+    StatusKind,
+    comment_rich_text,
+    set_comment,
+    set_description,
+    status_target,
+)
+from editor_mcp.tools.project import (
+    PLUGIN_PARAMETERS_ERROR,
+    apply_parameter,
+    change_bus_interface,
+    check_datapoint_type,
+    com_object_hidden,
+    device_text_error,
+    link_id_between,
+    no_com_object,
+    perform_link,
+    perform_set_sending,
+    perform_unlink,
+    resolve_in_scope,
+    resolve_parameter_id,
+)
+from xknxeditor.app.device_plugins import parameters_in_plugin
+from xknxeditor.app.plugins.project.service import DeviceProduct
+from xknxeditor.app.plugins.project.service_mixins.carel import CarelConfirmation
+from xknxeditor.proj import GroupAddressInUseError
+from xknxeditor.proj.core.addressing import (
+    GroupAddressStyle,
+    check_topology_number,
+    format_ga,
+    parse_ga,
+    parse_ia,
+)
+from xknxeditor.proj.core.text_limits import MAX_NAME
+
+if TYPE_CHECKING:
+    from fastmcp import FastMCP
+
+_SLOW = 300.0
+_FLAGS = ("communication", "read", "write", "transmit", "update", "read_on_init")
+_COMMENT_KINDS: tuple[str, ...] = get_args(CommentKind)
+_STATUS_KINDS: tuple[str, ...] = get_args(StatusKind)
+_STATUSES: tuple[str, ...] = get_args(Status)
+# The ops that give an element of the project a name.
+_NAMING = frozenset(
+    {
+        "add_device",
+        "rename_device",
+        "create_area",
+        "create_line",
+        "create_group_address",
+        "rename_group_address",
+        "rename_group_range",
+        "rename_function",
+    }
+)
+# The params that are true or false, by op; the ones in the second set may be null.
+_BOOLEANS = {
+    "set_com_object_flag": "value",
+    "set_group_address_central": "central",
+    "set_group_address_written_by_another_program": "written",
+    "link_com_object": "is_sending",
+    "set_parameter": "confirm",
+}
+_NULL_BOOLEANS = frozenset({"is_sending", "confirm"})
+
+
+class _BatchFailed(Exception):
+    """Trigger the atomic rollback after collecting the operation results."""
+
+
+def _placeholder(p: dict[str, Any], name: str) -> str:
+    """The hint for a param named like the op list's placeholder ``name`` ("device", "ga")."""
+    if name not in p:
+        return ""
+    return (
+        f"; {name!r} in the op list stands for that pair, it is not a param of its own"
+    )
+
+
+def _address_issue(op: str, address: object, style: GroupAddressStyle) -> str | None:
+    """Why ``address`` is none the op ``op`` can give, or None (also for an op without one)."""
+    if op not in ("set_individual_address", "create_group_address"):
+        return None
+    if op == "create_group_address" and not address:
+        return None  # the next free one
+    if not isinstance(address, str):
+        return "address must be a text"
+    if op == "set_individual_address":
+        try:
+            parse_ia(address)
+        except ValueError as exc:
+            return f"could not set individual address: {exc}"
+    else:
+        try:
+            parse_ga(address, style)
+        except ValueError as exc:
+            return f"could not create group address: {exc}"
+    return None
+
+
+def _value_issue(op: str, params: dict[str, Any]) -> str | None:
+    """Why a number, a name or a true/false param is none the op ``op`` can store, or None. The
+    schema of a tool of its own checks these before the tool runs."""
+    if op in ("create_area", "create_line"):
+        kind = op.removeprefix("create_")
+        try:
+            check_topology_number(kind, params.get(f"{kind}_number"))
+        except ValueError as exc:
+            return str(exc)
+    if op in _NAMING:
+        name = params.get("name")
+        # Null is no name, except where it is the op's only param to set.
+        if name is not None and not isinstance(name, str):
+            return "name must be a text"
+        if name is None and op.startswith("rename_") and op != "rename_device":
+            return "name must be a text"
+        if name is not None and len(name) > MAX_NAME:
+            return f"name must have at most {MAX_NAME} characters"
+    if op in ("rename_device", "set_description"):
+        description = params.get("description")
+        if not isinstance(description, str) and (
+            description is not None or op == "set_description"
+        ):
+            return "description must be a text"
+    if op in ("create_group_address", "set_group_address_dpt") and not isinstance(
+        params.get("dpt"), str | None
+    ):
+        return "dpt must be a text"
+    flag = _BOOLEANS.get(op)
+    if flag is not None:
+        value = params.get(flag)
+        if not isinstance(value, bool) and (
+            value is not None or flag not in _NULL_BOOLEANS
+        ):
+            return f"{flag} must be true or false"
+    return None
+
+
+def _free(
+    params: dict[str, Any],
+    style: GroupAddressStyle,
+    used: dict[int, dict[int, str]],
+    raw_of: dict[int, int],
+) -> None:
+    """Take the group address a remove_group_address names out of ``used``, if it names one as
+    the operation resolves it when it is applied."""
+    ga_id, address = params.get("group_address_id"), params.get("group_address")
+    if (ga_id is None) == (address is None):
+        return
+    with suppress(ValueError, TypeError):
+        if ga_id is not None:
+            used.get(raw_of.get(int(ga_id), 0), {}).pop(int(ga_id), None)
+        elif isinstance(address, str):
+            raw = parse_ga(address, style)
+            users = used.get(raw, {})
+            # Of duplicates, the printed address names none.
+            if format_ga(raw, style) == address and len(users) == 1:
+                users.clear()
+
+
+def register(mcp: FastMCP, ctx: McpContext) -> None:
+    tool = make_tool(mcp, ctx)
+    project = ctx.api.project
+
+    def _device(p: dict[str, Any]) -> Any:
+        """Resolve the batch op's device by node_id OR device_address (e.g. '1.0.30'). Exactly one
+        must be present in ``p``, so a caller can address a device by its individual address and
+        skip the project_list_devices round-trip."""
+        node_id = p.get("node_id")
+        device_address = p.get("device_address")
+        if (node_id is None) == (device_address is None):
+            raise ValueError(
+                "pass exactly one of node_id (int) or device_address (str, e.g. '1.0.30')"
+                + _placeholder(p, "device")
+            )
+        if device_address is not None:
+            matches = [
+                d for d in project.devices if d.individual_address == device_address
+            ]
+            if not matches:
+                raise ValueError(
+                    f"no device with individual_address {device_address!r}"
+                )
+            if len(matches) > 1:
+                nids = sorted(d.node_id for d in matches)
+                raise ValueError(
+                    f"individual_address {device_address!r} is ambiguous (node_ids: {nids})"
+                )
+            return matches[0]
+        assert node_id is not None  # proven by the exactly-one check above
+        device = project.find_device_by_node_id(node_id)
+        if device is None:
+            raise ValueError(f"no device with node_id {node_id}")
+        return device
+
+    def _group_address_id(p: dict[str, Any]) -> int:
+        """Resolve a GA id by group_address_id OR group_address (printed form). Exactly one."""
+        gid = p.get("group_address_id")
+        g = p.get("group_address")
+        if (gid is None) == (g is None):
+            raise ValueError(
+                "pass exactly one of group_address_id (int) or group_address (str, e.g. '10/1/2')"
+                + _placeholder(p, "ga")
+            )
+        if g is not None:
+            ids = project.group_address_ids(g) if isinstance(g, str) else []
+            if not ids:
+                raise ValueError(f"no group address {g!r}")
+            if len(ids) > 1:
+                raise ValueError(f"group_address {g!r} is ambiguous (ids: {ids})")
+            return ids[0]
+        assert gid is not None  # proven by the exactly-one check above
+        if not project.has_group_address(int(gid)):
+            raise ValueError(f"no group address with id {gid}")
+        return int(gid)
+
+    def _on_group_address(
+        apply: Callable[[int, dict[str, Any]], object],
+    ) -> Callable[[dict[str, Any]], dict[str, Any]]:
+        """An op on one group address: resolved once, before ``apply`` changes or removes it."""
+
+        def run(p: dict[str, Any]) -> dict[str, Any]:
+            ga_id = _group_address_id(p)
+            apply(ga_id, p)
+            return {"group_address_id": ga_id}
+
+        return run
+
+    def _parameters_device(p: dict[str, Any]) -> Any:
+        device = _device(p)
+        if parameters_in_plugin(device):
+            raise ValueError(PLUGIN_PARAMETERS_ERROR.format(node_id=device.node_id))
+        return device
+
+    def _op_add_device(p: dict[str, Any]) -> dict[str, Any]:
+        product = next(
+            (
+                x
+                for x in ctx.api.catalog.get_products()
+                if x.product_ref_id == p["product_ref_id"]
+            ),
+            None,
+        )
+        if product is None:
+            raise ValueError(f"unknown product {p['product_ref_id']!r}")
+        # A product without an application program (e.g. a power supply) has none to load.
+        app = (
+            ctx.api.catalog.get_application(product.application_id)
+            if product.application_id is not None
+            else None
+        )
+        if product.application_id is not None and app is None:
+            raise ValueError(f"application for {p['product_ref_id']!r} not in catalog")
+        space_id = p.get("space_id")
+        if space_id is not None and project.find_space(space_id) is None:
+            raise ValueError(f"no space with id {space_id}")
+        node_id = project.add_device(
+            product_ref_id=product.product_ref_id,
+            hardware2program_ref_id=product.hardware2program_ref_id,
+            name=p.get("name") or "",
+            app=app,
+            product=DeviceProduct.of(product, ctx.api.catalog.product_name(product)),
+            space_id=space_id,
+        )
+        return {"node_id": node_id}
+
+    def _op_set_individual_address(p: dict[str, Any]) -> dict[str, Any]:
+        # A refused address raises its reason. One like "1.1.05" is stored as "1.1.5".
+        device = _device(p)
+        node_id = device.node_id
+        project.set_device_individual_address(
+            node_id, device.individual_address, p["address"]
+        )
+        stored = _device({"node_id": node_id}).individual_address
+        return {"node_id": node_id, "address": stored}
+
+    def _op_set_parameter(p: dict[str, Any]) -> dict[str, Any]:
+        # As project_set_parameter (apply_parameter): one undo step, no silent retry of a rejected
+        # set, the effective read-back value + side effects + what the edit showed or hid.
+        device = _parameters_device(p)
+        ref = p.get("parameter_ref_id")
+        if not ref and p.get("parameter_id"):
+            # The parameter's ref NOW: an earlier op of the batch may show it under another.
+            ref = resolve_parameter_id(device, p["parameter_id"])
+        value = p.get("value")
+        # Apply-time semantic addressing: resolve {label, subtree_id, value_label} NOW, against the
+        # device state AFTER any earlier ops in this batch, so a child a prior op just activated
+        # resolves (closes the parent->child dependency the plain ref form cannot express up front).
+        if not ref:
+            label = p.get("label")
+            if not label:
+                raise ValueError(
+                    "set_parameter needs parameter_ref_id, parameter_id, or a label to resolve"
+                )
+            resolved = resolve_in_scope(
+                list(device.get_ui()),
+                p.get("subtree_id"),
+                label,
+                p.get("value_label"),
+                node_id=device.node_id,
+                tree_token=p.get("tree_token"),
+            )
+            ref = resolved["ref_id"]
+            if value is None:
+                value = resolved.get("resolved_value")
+        if value is None:
+            raise ValueError("set_parameter needs value (or value_label with a label)")
+        # The editable check runs AFTER resolution: a label op whose scope an earlier batch op just
+        # reshaped is checked against the current access, same as the standalone setter.
+        return {
+            "node_id": device.node_id,
+            **apply_parameter(
+                project, device, ref, value, confirm=p.get("confirm", False)
+            ),
+        }
+
+    def _op_link_com_object(p: dict[str, Any]) -> dict[str, Any]:
+        # Same feedback as the standalone project_link_com_object (idempotent dedup, dpt_mismatch,
+        # sending). None means the service refused the link; surface it as an error.
+        device = _device(p)
+        ref = p["com_object_ref_id"]
+        co = device.find_com_object(ref)
+        if co is None:
+            raise ValueError(no_com_object(device, ref))
+        if co.db_id is None:
+            raise ValueError(f"com-object {ref!r} is not linkable (not instantiated)")
+        ga_id = _group_address_id(p)
+        result = perform_link(
+            project,
+            device.node_id,
+            ref,
+            co,
+            ga_id,
+            p.get("is_sending"),
+            hidden=com_object_hidden(device, ref),
+        )
+        if result is None:
+            raise ValueError(
+                f"could not link com-object to group address {ga_id} "
+                "(check the group address id exists; a Security-On group address only takes "
+                "securely commissioned devices)"
+            )
+        return result
+
+    def _op_set_com_object_sending(p: dict[str, Any]) -> dict[str, Any]:
+        return perform_set_sending(
+            project, _device(p), p["com_object_ref_id"], _group_address_id(p)
+        )
+
+    def _op_unlink_com_object(p: dict[str, Any]) -> dict[str, Any]:
+        # By the link's id, or by the linked pair (device, com_object_ref_id, ga).
+        if "assignment_id" in p:
+            link_id = int(p["assignment_id"])
+        else:
+            link_id = link_id_between(
+                project, _device(p), p["com_object_ref_id"], _group_address_id(p)
+            )
+        perform_unlink(project, link_id)
+        return {"assignment_id": link_id}
+
+    def _op_change_bus_interface(p: dict[str, Any]) -> dict[str, Any]:
+        return change_bus_interface(
+            project,
+            _device(p),
+            p["interface"],
+            p["action"],
+            group_address_ids=p.get("group_address_ids"),
+            group_addresses=p.get("group_addresses"),
+            group_range_ids=p.get("group_range_ids"),
+            group_ranges=p.get("group_ranges"),
+        )
+
+    def _op_rename_device(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        project.set_device_text(
+            device.node_id,
+            name=p.get("name"),
+            description=p.get("description"),
+            expected_name=p.get("expected_name"),
+            expected_description=p.get("expected_description"),
+        )
+        return {"node_id": device.node_id}
+
+    def _op_move_device_to_segment(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        project.move_device_to_segment(device.node_id, int(p["segment_id"]))
+        return {"node_id": device.node_id}
+
+    def _op_remove_device(p: dict[str, Any]) -> dict[str, Any]:
+        node_id = _device(p).node_id
+        keys = removed_loaded_keys(project, lambda: project.remove_device(node_id))
+        if node_id in project.selected_node_ids:
+            project.set_multi_selection(None, [])
+        return {"node_id": node_id, "devices_with_loaded_key": keys}
+
+    def _op_set_comment(p: dict[str, Any]) -> dict[str, Any]:
+        kind = p["kind"]
+        if kind not in _COMMENT_KINDS:
+            raise ValueError(f"kind must be one of: {', '.join(_COMMENT_KINDS)}")
+        element_id = int(p.get("element_id", 0))
+        field = p.get("field", "comment")
+        if field not in ("comment", "installation_hints"):
+            raise ValueError("field must be comment or installation_hints")
+        text = comment_rich_text(p.get("text"), p.get("paragraphs"))
+        set_comment(project, kind, element_id, field, text)
+        return {"kind": kind, "element_id": element_id, "field": field}
+
+    def _op_set_status(p: dict[str, Any]) -> dict[str, Any]:
+        kind = p["kind"]
+        if kind not in _STATUS_KINDS:
+            raise ValueError(f"kind must be one of: {', '.join(_STATUS_KINDS)}")
+        if p["status"] not in _STATUSES:
+            raise ValueError(f"status must be one of: {', '.join(_STATUSES)}")
+        element_id = p.get("element_id", p.get("node_id"))
+        target = status_target(
+            project,
+            kind,
+            None if element_id is None else int(element_id),
+            p.get("device_address"),
+        )
+        project.set_completion_status(kind, target, p["status"])
+        return {"kind": kind, "element_id": target, "status": p["status"]}
+
+    def _op_set_com_object_flag(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        ref = p["com_object_ref_id"]
+        co = device.find_com_object(ref)
+        if co is None:
+            raise ValueError(no_com_object(device, ref))
+        if co.db_id is None:
+            raise ValueError(f"com-object {ref!r} is not editable (not instantiated)")
+        project.set_flag(device, ref, p["flag"], p["value"])
+        return {"node_id": device.node_id, "com_object_ref_id": ref}
+
+    def _op_rename_group_range(p: dict[str, Any]) -> dict[str, Any]:
+        range_id = int(p["group_range_id"])
+        if project.element_details("group_range", range_id) is None:
+            raise ValueError(f"no group range with id {range_id}")
+        project.rename_group_range(range_id, p["name"].strip())
+        return {"group_range_id": range_id}
+
+    def _op_rename_function(p: dict[str, Any]) -> dict[str, Any]:
+        function_id = int(p["function_id"])
+        if project.find_function(function_id) is None:
+            raise ValueError(f"no function with id {function_id}")
+        project.rename_function(function_id, p["name"].strip())
+        return {"function_id": function_id}
+
+    def _op_set_com_object_acknowledgement(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        co = device.find_com_object(p["com_object_ref_id"])
+        if co is None or co.db_id is None:
+            raise ValueError("Group object is not instantiated")
+        ga_id = _group_address_id(p)
+        project.set_com_object_acknowledgement(co.db_id, ga_id, p["enabled"])
+        return {
+            "node_id": device.node_id,
+            "group_address_id": ga_id,
+            "acknowledges": p["enabled"],
+        }
+
+    def _op_create_group_address(p: dict[str, Any]) -> dict[str, Any]:
+        address = p.get("address")
+        check_datapoint_type(ctx, p.get("dpt"))
+        ga_id = project.create_group_address(address, p.get("name") or "", p.get("dpt"))
+        if ga_id is None:
+            raise ValueError(
+                f"could not create group address {address!r} (invalid for the project's style)"
+            )
+        return {"group_address_id": ga_id}
+
+    def _op_create_area(p: dict[str, Any]) -> dict[str, Any]:
+        return {"area_id": project.create_area(p["area_number"], p.get("name") or "")}
+
+    def _op_create_line(p: dict[str, Any]) -> dict[str, Any]:
+        area_id = int(p["area_id"])
+        if all(area.id != area_id for area in project.get_areas()):
+            raise ValueError(f"no area with id {area_id}")
+        return {
+            "line_id": project.create_line(
+                area_id, p["line_number"], p.get("name") or ""
+            )
+        }
+
+    def _set_group_address_dpt(ga_id: int, p: dict[str, Any]) -> None:
+        check_datapoint_type(ctx, p.get("dpt"))
+        project.set_group_address_dpt(ga_id, p.get("dpt"))
+
+    def _move_group_address(ga_id: int, p: dict[str, Any]) -> None:
+        reason = project.move_group_address(ga_id, int(p["group_range_id"]))
+        if reason:
+            raise ValueError(reason)
+
+    # op name -> (required params, handler). Handlers raise ValueError on bad input. The device
+    # identifier (node_id | device_address) is NOT in `required` because the op itself picks the
+    # right form and errors clearly; same for group_address_id | group_address on link.
+    def _op_plugin(p: dict[str, Any], op: str) -> dict[str, Any]:
+        device = _device(p)
+        if op == "setup_plugin":
+            lost = project.setup_plugin(device)
+        elif op == "import_stored_plugin_config":
+            lost = project.import_stored_plugin_config(device)
+        elif op == "import_plugin_config":
+            lost = project.import_plugin_config(device, str(p["config_json"]).encode())
+        else:
+            lost = project.edit_plugin_parameter(
+                device, str(p["ref_id"]), str(p["value"])
+            )
+        return {"node_id": device.node_id, "lost_links": lost}
+
+    def _op_mdt_symbol(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        project.set_mdt_symbol(device.node_id, p["slot"], p.get("grayscale_hex"))
+        return {"node_id": device.node_id}
+
+    def _op_mdt_library(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        project.set_mdt_symbol_library(device.node_id, p["new_library"])
+        return {"node_id": device.node_id}
+
+    def _op_mdt_defaults(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        project.load_mdt_default_symbols(
+            device.node_id, new_library=p.get("new_library", False)
+        )
+        return {"node_id": device.node_id}
+
+    def _op_mdt_import_library(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        project.import_mdt_symbol_library(
+            device.node_id, Path(p["path"]).read_bytes(), invert=p.get("invert", False)
+        )
+        return {"node_id": device.node_id}
+
+    def _op_mdt_import_defaults(p: dict[str, Any]) -> dict[str, Any]:
+        from xknxeditor.vendor.mdt.symbol_resources import MAX_APP_SIZE
+
+        device = _device(p)
+        with Path(p["path"]).open("rb") as stream:
+            archive = stream.read(MAX_APP_SIZE + 1)
+        project.import_mdt_default_library(device.node_id, archive)
+        return {"node_id": device.node_id}
+
+    def _op_mdt_restore(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        project.restore_mdt_symbol(device.node_id, p["slot"])
+        return {"node_id": device.node_id}
+
+    def _op_mdt_layout(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        project.set_mdt_layout(
+            device.node_id, p["page_number"], p["name"], p["orientation"], p["tiles"]
+        )
+        return {"node_id": device.node_id}
+
+    def _op_edit_rcp(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        return {
+            "node_id": device.node_id,
+            "lost_links": project.edit_rcp(device, p["edits"]),
+        }
+
+    def _op_edit_gira_smartsensor(p: dict[str, Any]) -> dict[str, Any]:
+        from editor_mcp.tools.gira_smartsensor import confirmation_message
+        from xknxeditor.app.plugin_providers import PluginConfirmation, provider_for
+        from xknxeditor.app.plugin_providers.gira_lkext import PROVIDER as SMARTSENSOR
+        from xknxeditor.app.plugins.project.messages import S
+
+        device = _device(p)
+        if provider_for(device) is not SMARTSENSOR:
+            raise ValueError(S.GIRA_LKEXT_NOT_A_SENSOR)
+        try:
+            lost = project.edit_plugin_actions(device, p["edits"])
+        except PluginConfirmation as question:
+            raise ValueError(confirmation_message(question)) from question
+        return {"node_id": device.node_id, "lost_links": lost}
+
+    def _op_edit_carel(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        try:
+            result = carel.edit(project, device.node_id, str(p["action"]), p)
+        except CarelConfirmation as question:
+            raise ValueError(carel.confirmation_message(question)) from question
+        return {"node_id": device.node_id, **result}
+
+    def _op_set_griesser(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        griesser.change(project, device.node_id, p)
+        return {"node_id": device.node_id}
+
+    def _op_edit_smarttouch(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        item = smarttouch.edit(project, device.node_id, str(p["action"]), p)
+        return {"node_id": device.node_id, "id": item}
+
+    def _op_mdt_visucontrol(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        return {
+            "node_id": device.node_id,
+            "lost_links": project.import_mdt_visucontrol(
+                device.node_id, Path(p["path"]).read_bytes()
+            ),
+        }
+
+    def _op_edit_e64pro(p: dict[str, Any]) -> dict[str, Any]:
+        from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+
+        device = _device(p)
+        entry = e64pro.backup(device)
+        if entry is None or e64pro.revision(entry[1]) != p["revision"]:
+            raise ValueError("DALI revision changed")
+        edits: list[e64pro.Edit] = []
+        if not isinstance(p["edits"], list):
+            raise ValueError("edits must be a list")
+        for item in cast("list[object]", p["edits"]):
+            if not isinstance(item, dict):
+                raise ValueError("Each DCA edit must be an object")
+            edit = cast("dict[str, Any]", item)
+            if any(
+                type(value) is not int if key == "row" else not isinstance(value, str)
+                for key, value in edit.items()
+            ):
+                raise ValueError("DCA edits require text fields and an integer row")
+            try:
+                edits.append(e64pro.Edit(**edit))
+            except TypeError as exc:
+                raise ValueError("Invalid DCA edit fields") from exc
+        data = project.edit_e64pro(device, entry[1], edits)
+        return {"node_id": device.node_id, "revision": e64pro.revision(data)}
+
+    def _op_import_insta_dgwd(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        if not isinstance(p["xml"], str) or not isinstance(p["revision"], str):
+            raise ValueError("DALI exchange XML and revision must be text")
+        return {
+            "node_id": device.node_id,
+            "revision": project.import_insta_dgwd(
+                device, p["revision"], p["xml"].encode("utf-8")
+            ),
+        }
+
+    def _op_edit_gira_gateway(p: dict[str, Any]) -> dict[str, Any]:
+        from editor_mcp.tools.gira_dali import apply_gira_gateway_edit
+
+        return apply_gira_gateway_edit(
+            project, _device(p), p["action"], p.get("options", {})
+        )
+
+    def _op_edit_gira_dali(p: dict[str, Any]) -> dict[str, Any]:
+        from editor_mcp.tools.gira_dali import apply_gira_dali_edit
+
+        device = _device(p)
+        action = p["action"]
+        if not isinstance(action, str):
+            raise ValueError("action must be a string")
+        line = p.get("line", 0)
+        if type(line) is not int:
+            raise ValueError("line must be an integer")
+        for key in ("short_address", "target_short_address", "group", "device_no"):
+            value = p.get(key)
+            if value is not None and type(value) is not int:
+                raise ValueError(f"{key} must be an integer")
+        for key in ("groups", "members"):
+            value = p.get(key)
+            if value is not None and (
+                not isinstance(value, list)
+                or any(type(item) is not int for item in cast("list[object]", value))
+            ):
+                raise ValueError(f"{key} must be a list of integers")
+        name = p.get("name")
+        if name is not None and not isinstance(name, str):
+            raise ValueError("name must be a string")
+        allow_multiple_groups = p.get("allow_multiple_groups")
+        if allow_multiple_groups is not None and not isinstance(
+            allow_multiple_groups, bool
+        ):
+            raise ValueError("allow_multiple_groups must be a boolean")
+        update_project_id = p.get("update_project_id", False)
+        if not isinstance(update_project_id, bool):
+            raise ValueError("update_project_id must be a boolean")
+        return apply_gira_dali_edit(
+            project,
+            device,
+            action=action,
+            line=line,
+            short_address=p.get("short_address"),
+            target_short_address=p.get("target_short_address"),
+            group=p.get("group"),
+            groups=p.get("groups"),
+            members=p.get("members"),
+            device_no=p.get("device_no"),
+            name=name,
+            allow_multiple_groups=allow_multiple_groups,
+            update_project_id=update_project_id,
+        )
+
+    handlers: dict[
+        str, tuple[tuple[str, ...], Callable[[dict[str, Any]], dict[str, Any]]]
+    ] = {
+        "add_device": (("product_ref_id",), _op_add_device),
+        "rename_device": ((), _op_rename_device),
+        "move_device_to_segment": (("segment_id",), _op_move_device_to_segment),
+        "remove_device": ((), _op_remove_device),
+        "set_individual_address": (("address",), _op_set_individual_address),
+        "set_parameter": ((), _op_set_parameter),
+        "import_mdt_visucontrol": (("path",), _op_mdt_visucontrol),
+        "set_mdt_symbol": (("slot",), _op_mdt_symbol),
+        "load_mdt_default_symbols": ((), _op_mdt_defaults),
+        "import_mdt_symbol_library": (("path",), _op_mdt_import_library),
+        "import_mdt_default_library": (("path",), _op_mdt_import_defaults),
+        "restore_mdt_symbol": (("slot",), _op_mdt_restore),
+        "set_mdt_layout": (
+            ("page_number", "name", "orientation", "tiles"),
+            _op_mdt_layout,
+        ),
+        "set_mdt_symbol_library": (("new_library",), _op_mdt_library),
+        "edit_smarttouch": (("action",), _op_edit_smarttouch),
+        "edit_carel": (("action",), _op_edit_carel),
+        "set_griesser": (("channels",), _op_set_griesser),
+        "edit_rcp": (("edits",), _op_edit_rcp),
+        "edit_gira_smartsensor": (("edits",), _op_edit_gira_smartsensor),
+        "setup_plugin": ((), lambda p: _op_plugin(p, "setup_plugin")),
+        "import_stored_plugin_config": (
+            (),
+            lambda p: _op_plugin(p, "import_stored_plugin_config"),
+        ),
+        "import_plugin_config": (
+            ("config_json",),
+            lambda p: _op_plugin(p, "import_plugin_config"),
+        ),
+        "set_plugin_parameter": (
+            ("ref_id", "value"),
+            lambda p: _op_plugin(p, "set_plugin_parameter"),
+        ),
+        "edit_e64pro": (("revision", "edits"), _op_edit_e64pro),
+        "import_insta_dgwd": (("revision", "xml"), _op_import_insta_dgwd),
+        "edit_gira_dali": (("action",), _op_edit_gira_dali),
+        "edit_gira_gateway": (("action",), _op_edit_gira_gateway),
+        "set_com_object_flag": (
+            ("com_object_ref_id", "flag", "value"),
+            _op_set_com_object_flag,
+        ),
+        "set_com_object_acknowledgement": (
+            ("com_object_ref_id", "enabled"),
+            _op_set_com_object_acknowledgement,
+        ),
+        "create_group_address": ((), _op_create_group_address),
+        "rename_group_address": (
+            ("name",),
+            _on_group_address(
+                lambda ga_id, p: project.rename_group_address(ga_id, p["name"])
+            ),
+        ),
+        "set_group_address_central": (
+            ("central",),
+            _on_group_address(
+                lambda ga_id, p: project.set_group_address_central(
+                    ga_id, bool(p["central"])
+                )
+            ),
+        ),
+        "set_group_address_written_by_another_program": (
+            ("written",),
+            _on_group_address(
+                lambda ga_id, p: project.set_group_address_written_by_another_program(
+                    ga_id, bool(p["written"])
+                )
+            ),
+        ),
+        "rename_group_range": (("group_range_id", "name"), _op_rename_group_range),
+        "rename_function": (("function_id", "name"), _op_rename_function),
+        "set_group_address_dpt": (
+            (),
+            _on_group_address(_set_group_address_dpt),
+        ),
+        "move_group_address": (
+            ("group_range_id",),
+            _on_group_address(_move_group_address),
+        ),
+        "remove_group_address": (
+            (),
+            _on_group_address(lambda ga_id, _p: project.remove_group_address(ga_id)),
+        ),
+        "link_com_object": (
+            ("com_object_ref_id",),
+            _op_link_com_object,
+        ),
+        "set_com_object_sending": (
+            ("com_object_ref_id",),
+            _op_set_com_object_sending,
+        ),
+        "unlink_com_object": ((), _op_unlink_com_object),
+        "change_bus_interface_group_addresses": (
+            ("interface", "action"),
+            _op_change_bus_interface,
+        ),
+        "create_area": (("area_number",), _op_create_area),
+        "create_line": (("area_id", "line_number"), _op_create_line),
+        "set_comment": (("kind",), _op_set_comment),
+        "set_status": (("kind", "status"), _op_set_status),
+        "set_description": (
+            ("kind", "element_id", "description"),
+            lambda p: (
+                set_description(
+                    project, p["kind"], int(p["element_id"]), p["description"]
+                ),
+                {"kind": p["kind"], "element_id": int(p["element_id"])},
+            )[1],
+        ),
+    }
+
+    def _validate(
+        op: dict[str, Any], index: int, style: GroupAddressStyle
+    ) -> dict[str, Any]:
+        name = op.get("op")
+        params: dict[str, Any] = op.get("params", {}) or {}
+        if name not in handlers:
+            return {
+                "index": index,
+                "op": name,
+                "valid": False,
+                "issue": f"unknown op {name!r}; allowed: {', '.join(sorted(handlers))}",
+            }
+        required, _ = handlers[name]
+        missing = [k for k in required if k not in params]
+        if missing:
+            return {
+                "index": index,
+                "op": name,
+                "valid": False,
+                "issue": f"missing params: {', '.join(missing)}",
+            }
+        if (
+            name == "unlink_com_object"
+            and "assignment_id" not in params
+            and "com_object_ref_id" not in params
+        ):
+            return {
+                "index": index,
+                "op": name,
+                "valid": False,
+                "issue": "missing params: assignment_id, or com_object_ref_id with device and ga",
+            }
+        if name == "rename_device":
+            error = device_text_error(
+                params.get("name"),
+                params.get("description"),
+                params.get("expected_name"),
+                params.get("expected_description"),
+            )
+            if error:
+                return {"index": index, "op": name, "valid": False, "issue": error}
+        if name == "set_com_object_flag" and params.get("flag") not in _FLAGS:
+            return {
+                "index": index,
+                "op": name,
+                "valid": False,
+                "issue": f"flag must be one of: {', '.join(_FLAGS)}",
+            }
+        issue = _address_issue(name, params.get("address"), style) or _value_issue(
+            name, params
+        )
+        if issue is not None:
+            return {"index": index, "op": name, "valid": False, "issue": issue}
+        return {"index": index, "op": name, "valid": True}
+
+    def _dry_run(operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """:func:`_validate` for each operation, and whether the address of a new group address
+        is in use at its turn: by the project, or by one an earlier operation creates."""
+        style = project.group_address_style
+        # Who has an address, by its raw value: {group address id: the message}; one the batch
+        # creates has the negative number of its operation as id.
+        used: dict[int, dict[int, str]] = {}
+        raw_of: dict[int, int] = {}
+        for ga in project.group_addresses:
+            message = str(GroupAddressInUseError(ga.address, ga.id, ga.name))
+            used.setdefault(ga.raw, {})[ga.id] = message
+            raw_of[ga.id] = ga.raw
+        checks: list[dict[str, Any]] = []
+        for index, op in enumerate(operations):
+            check = _validate(op, index, style)
+            params: dict[str, Any] = op.get("params", {}) or {}
+            if check["valid"] and op["op"] == "create_group_address":
+                address = params.get("address")
+                raw = parse_ga(address, style) if address else None
+                if raw is not None and (users := used.get(raw)):
+                    check |= {"valid": False, "issue": users[min(users, key=abs)]}
+                elif raw is not None:
+                    text = format_ga(raw, style)
+                    used[raw] = {
+                        -1 - index: f"group address {text} is already created by "
+                        f"operation {index}"
+                    }
+            elif check["valid"] and op["op"] == "remove_group_address":
+                _free(params, style, used, raw_of)
+            checks.append(check)
+        return checks
+
+    @tool("destructive", edits_project=True)
+    def project_batch(
+        operations: list[dict[str, Any]],
+        atomic: bool = True,
+        dry_run: bool = False,
+    ) -> dict[str, Any]:
+        """Apply project edits in order. Each operations entry is {"op": name, "params": {...}}.
+        These are undoable project steps; applying changes to hardware requires connection tools.
+        A batch may require multiple project_undo calls. IDs must be known before the call; later
+        operations cannot reference earlier results — but a printed ``group_address`` is resolved
+        when its op runs, so it can name a group address an earlier op of the batch created.
+
+        If the project has changed since ``expected_project_revision``, the whole batch is
+        refused and nothing is applied, even when atomic is false.
+        Both dry runs and applied batches return ``project_revision``, the revision after
+        the call, including after a rollback.
+
+        Device-scoped ops accept either ``node_id`` (int) OR ``device_address`` (str, e.g. "1.0.30");
+        GA-scoped ops accept either ``group_address_id`` (int) OR ``group_address`` (str, e.g.
+        "10/1/2"). Pass exactly one of each pair. In the list below, "device" and "ga" are
+        placeholders for these pairs, not param names: write e.g. {"device_address": "1.0.30"},
+        never {"device": "1.0.30"}.
+
+        Supported ops with required params (optional params in brackets) and success result fields:
+        - add_device: product_ref_id [name, space_id] -> {node_id}; uses the first matching
+          catalog product; with space_id it is added to that space, on its Current Line. Its
+          address is the one project_add_device gives it.
+        - rename_device: device, [name] [description] (at least one) -> {node_id}.
+          For each field being written, pass [expected_name] or [expected_description] from
+          project_get_device to reject both changes on a mismatch. Null skips that check.
+          A field already at the requested value is left alone.
+        - move_device_to_segment: device, segment_id -> {node_id}; as
+          project_move_device_to_segment (several devices, also from different lines, as one
+          "Move to" of a multi-selection does).
+        - remove_device: device -> {node_id, devices_with_loaded_key}; as project_remove_device
+          (several devices in one batch, as "Delete" of a multi-selection does).
+          devices_with_loaded_key names the device when its KNX Secure key was deleted with it.
+        - set_individual_address: device, address -> {node_id, address (as stored)}.
+        - setup_plugin: device. Initialize the mapped native provider; returns lost_links.
+        - import_stored_plugin_config: device. Convert a verified stored plugin blob; returns lost_links.
+        - import_plugin_config: device, config_json. Atomic mapped-provider configuration import.
+        - set_plugin_parameter: device, ref_id, value. Native field edit in the displayed unit/format
+          (or a choice's value), not raw_value; returns lost_links.
+        - edit_e64pro: device, revision, edits -> {node_id, revision}. Pass the revision from
+          project_e64pro_read. Each edit takes the section, slot, action and optional row, field,
+          value, target and index from project_e64pro_edit. All edits for the device form one
+          undo step. Later edits use the row positions after earlier ones.
+        - import_mdt_visucontrol: device, path (local .etsvcp). Returns lost_links.
+        - set_mdt_symbol: device, slot (zero-based), grayscale_hex (4096 pixels; null removes the override).
+        - restore_mdt_symbol: device, slot (zero-based). Store the default from the attached symbol library.
+        - import_mdt_default_library: device, path (.etsapp/resource ZIP). Add shared standard pixels; retain custom symbols and selections.
+        - set_mdt_symbol_library: device, new_library (bool). Select the default symbol library.
+        - set_mdt_layout: device, page_number, name, orientation (V/H), tiles. Replace a GTS page.
+        - edit_rcp: device, edits -> {node_id, lost_links}. Native panel actions and validation
+          as project_rcp_edit, applied in one undo step.
+        - edit_gira_smartsensor: device, edits -> {node_id, lost_links}. Changes of a Gira
+          SmartSensor's configuration as project_gira_smartsensor_edit (set/add/delete/reset; a
+          question of the plug-in fails the op, send the edit again with confirm: true).
+        - edit_carel: device, action -> {node_id, number?}. One change of a Carel Modbus-KNX
+          gateway, as the project_carel_* tool of the same name with its arguments: "add"
+          (variable) -> number, "delete" (number [confirm]), "set_knx_type" (number,
+          datapoint_type [confirm]), "set" (number, field, value), "set_general" (setting,
+          value), "set_table" (table [name] [count]), "set_entry" (table, entry [value]
+          [text]). A question fails the op: send it again with confirm: true.
+        - set_griesser: device, channels [library, product, motor] [from_channel] -> {node_id}.
+          The facade product and/or motor of a Griesser actuator's channels, or a copy of
+          one channel's, as project_griesser_set.
+        - edit_smarttouch: device, action -> {node_id, id}. One change of a Busch-Jaeger
+          (or ABB) touch panel, as the project_smarttouch_* tool of the same name: action
+          "add" (kind [parent_id=1000, name, function_code, position]), "rename" (item_id,
+          name), "move" (item_id, index [parent_id]), "move_control" (control_id, position),
+          "resize_control" (control_id, columns [rows]), "delete" (item_id),
+          "set_alarms_enabled" (enabled), "set_parameter" (ref_id, value; as
+          project_smarttouch_set_parameter), "copy" / "cut" (item_id, target_id [position]),
+          "add_favourite" (control_id [name]), "rename_favourite" (index, name),
+          "delete_favourite" (index), "place_favourite" (index, page_id, position),
+          "set_mounting" (vertical) or "repair". id is the added or changed item's (a
+          favourite's index; null for set_alarms_enabled, set_parameter, set_mounting and
+          repair).
+        - set_parameter: device, optional confirm=true to approve a reported native association loss,
+          (parameter_ref_id | parameter_id | label [subtree_id tree_token]
+          [value_label]), value? -> {node_id, ref_id, requested, value, value_text?, active, tree_token,
+          changed?, lost_links?} (tree_token as for project_set_parameter: the tree after this op).
+          Address the parameter by parameter_ref_id; by parameter_id (the ref_id without its
+          trailing "_R-…", resolved AT THIS OP'S TURN to the ref the device shows the parameter
+          with, so a value after an op that switched e.g. its time base reaches the parameter's
+          new ref); or by label (resolved AT THIS OP'S TURN within subtree_id,
+          so a child a prior op in the batch just activated resolves; a SCOPED label requires
+          tree_token from the project_parameter_tree response its subtree_id came from, so an op
+          whose scope an earlier batch op invalidated fails explicitly instead of silently retargeting;
+          value_label gives an enum's value). value is read back after the edit; changed lists
+          calculated side effects; lost_links lists links a function/mode change dropped;
+          shown_parameters, hidden_parameters, shown_com_objects and hidden_com_objects (when not
+          empty) are what the edit showed or hid, as for project_set_parameter.
+        - import_insta_dgwd: device, revision, xml -> {node_id, revision}. Import complete
+          DALI gateway .dgwd parameters offline, using the revision from project_insta_dgwd_read.
+          Same validation, supported applications and undo as project_insta_dgwd_import.
+        - edit_gira_gateway: device, action, options (same options as project_gira_gateway_edit)
+        - edit_gira_dali: device, action [line=0, short_address, target_short_address, group,
+          groups, members, device_no, name, allow_multiple_groups, update_project_id=false] ->
+          updated line data as project_gira_dali_edit. Offline edit of saved ``IBN.*`` and
+          single-device Gira/Insta DALI parameters (actions: ``set_ecg_groups``,
+          ``set_group_members``, ``move_or_swap_ecg``, ``remove_ecg``, ``assign_single_device``,
+          ``rename_ecg``, ``rename_sensor``).
+        - set_com_object_flag: device, com_object_ref_id, flag, value -> {node_id, com_object_ref_id}.
+        - set_com_object_acknowledgement: device, com_object_ref_id, ga, enabled ->
+          {node_id, group_address_id, acknowledges}. Powerline links only, one undo step.
+        - create_group_address: [address, name, dpt] -> {group_address_id}; dpt as for
+          set_group_address_dpt, set in the same step. An address in use is an error that names
+          the group address that has it, with its id.
+        - rename_group_address: ga, name -> {group_address_id}.
+        - set_group_address_central: ga, central (bool) -> {group_address_id}.
+        - set_group_address_written_by_another_program: ga, written (bool) ->
+          {group_address_id}. As project_set_group_address_written_by_another_program: Health
+          then counts the group address as having a value source.
+        - rename_group_range: group_range_id, name -> {group_range_id}.
+        - rename_function: function_id, name -> {function_id}.
+        - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}.
+        - move_group_address: ga, group_range_id -> {group_address_id}; as
+          project_move_group_address. The three ops on one group address each are an undo step of
+          their own; for several group addresses in one undo step use
+          project_move_group_addresses, project_remove_group_addresses and
+          project_set_group_addresses_dpt.
+        - remove_group_address: ga -> {group_address_id}.
+        - link_com_object: device, com_object_ref_id, ga [is_sending] ->
+          {link_id, node_id, com_object_ref_id, com_object_db_id, group_address_id, is_sending,
+          already_linked, dpt_mismatch?, replaced_sending_group_address_ids?, hidden?} (same feedback
+          as the standalone tool; idempotent).
+        - set_com_object_sending: device, com_object_ref_id, ga -> {node_id, com_object_ref_id,
+          group_address_id, link_id, is_sending, replaced_sending_group_address_ids?,
+          dpt_mismatch?, hidden?}; the object sends on this linked group address from then on, as
+          project_set_com_object_sending.
+        - unlink_com_object: assignment_id, or device, com_object_ref_id, ga (the linked pair) ->
+          {assignment_id}. For several links in one undo step use project_unlink_com_objects.
+        - change_bus_interface_group_addresses: device, interface, action ("add" or "remove"),
+          group_address_ids | group_addresses | group_range_ids | group_ranges (one or more) ->
+          {node_id, changed, needs_download, bus_interface}; the group addresses of a tunnel, as
+          project_change_bus_interface_group_addresses.
+        - create_area: area_number (0-15) [name] -> {area_id}.
+        - create_line: area_id, line_number (0-15) [name] -> {line_id}.
+        - set_comment: kind [element_id] [field="comment"], text | paragraphs -> {kind, element_id,
+          field}; kind, field, text and paragraphs as for project_set_comment.
+        - set_description: kind, element_id, description -> {kind, element_id}; kind is area, line,
+          group_range, group_address, space or function.
+        - set_status: kind, status, element_id (a device: node_id or device_address; the project:
+          none) -> {kind, element_id, status}; kind and status as for project_set_status.
+
+        Use node_id from project_list_devices, product_ref_id from catalog_list_products, parameter
+        ref_id from project_list_parameters as parameter_ref_id, and object ref_id from
+        project_list_com_objects as com_object_ref_id. Use id from project_list_group_addresses as
+        group_address_id; use id from project_list_group_ranges as group_range_id and a function
+        id from project_spaces as function_id; use area id from project_topology as area_id. For
+        assignment_id, use id
+        from project_get_ga_assignments, assignment_id from project_get_com_object_links or a returned
+        link_id. Linkable objects are required for linking; is_sending as for project_link_com_object
+        (left out: the object's first link sends). flag is communication/read/write/transmit/update/read_on_init.
+
+        A name has at most 255 characters.
+
+        dry_run=true checks only operation names, required params, flag names, the numbers of new
+        areas and lines, the length of names, true/false values and whether the address
+        of create_group_address (in the project's group_address_style) and set_individual_address
+        exists (0/0/1 to 31/7/255, 0.0.0 to 15.15.255), and whether the address of a
+        create_group_address is in use at its turn: by a group address of the project, or by one an
+        earlier operation creates with an address (a remove_group_address before it frees it; the
+        addresses that operations take by themselves are not foreseen). It applies no edits and
+        validates neither referenced entities nor other values. Returns
+        {dry_run, valid, results}; each result has {index, op, valid}, plus issue when invalid.
+        index is zero-based.
+
+        With dry_run=false, returns {applied, atomic, rolled_back, ok, failed, results}. Each result
+        has {index, op, status}, plus result on "ok" or error on "error"; "skipped" has neither.
+        atomic=true (default) stops on the first reported error, rolls back the applied project edits,
+        and restores undo and redo history. Later operations are skipped.
+        atomic=false continues, so applied=true can coexist with failures.
+        A result has security_tables_too_small, as for project_remove_device, when the operation
+        left a device too little room in its KNX Secure tables.
+        ok counts successful handler returns even after rollback; inspect rolled_back and
+        each result. An operation whose value is set already is "ok" too."""
+        require_project(ctx)
+
+        def _preview() -> dict[str, Any]:
+            checks = _dry_run(operations)
+            return {
+                "dry_run": True,
+                "valid": all(c["valid"] for c in checks),
+                "results": checks,
+            }
+
+        def _apply_operations(results: list[dict[str, Any]]) -> bool:
+            failed = False
+            style = project.group_address_style
+            for i, op in enumerate(operations):
+                if failed and atomic:
+                    results.append(
+                        {"index": i, "op": op.get("op"), "status": "skipped"}
+                    )
+                    continue
+                check = _validate(op, i, style)
+                if not check["valid"]:
+                    results.append(
+                        {
+                            "index": i,
+                            "op": op.get("op"),
+                            "status": "error",
+                            "error": check["issue"],
+                        }
+                    )
+                    failed = True
+                    continue
+                handler = handlers[op["op"]][1]
+                try:
+                    with project.noticing_outgrown() as outgrown:
+                        result = handler(op.get("params", {}) or {})
+                    result = {**result, **outgrown_tables(outgrown)}
+                    results.append(
+                        {"index": i, "op": op["op"], "status": "ok", "result": result}
+                    )
+                except Exception as exc:
+                    results.append(
+                        {
+                            "index": i,
+                            "op": op["op"],
+                            "status": "error",
+                            "error": str(exc),
+                        }
+                    )
+                    failed = True
+
+            return failed
+
+        def _apply() -> dict[str, Any]:
+            results: list[dict[str, Any]] = []
+            rolled_back = False
+            with (
+                suppress(_BatchFailed),
+                project.keep_used_addresses(),
+                project.rollback_on_error(enabled=atomic),
+            ):
+                rolled_back = _apply_operations(results) and atomic
+                if rolled_back:
+                    raise _BatchFailed
+
+            return {
+                "applied": not rolled_back,
+                "atomic": atomic,
+                "rolled_back": rolled_back,
+                "ok": sum(1 for r in results if r["status"] == "ok"),
+                "failed": sum(1 for r in results if r["status"] == "error"),
+                "results": results,
+            }
+
+        if dry_run:
+            return ctx.run_project_edit(_preview)
+        return ctx.run_project_edit(_apply, timeout=_SLOW)

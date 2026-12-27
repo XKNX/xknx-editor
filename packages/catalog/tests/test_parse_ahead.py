@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from packages.catalog.tests.test_import_applications import _product, _rows
+from packages.catalog.tests.import_applications_support import _product, _rows
 from xknxeditor.catalog import CatalogService
 from xknxeditor.prod import parse_cache
 

@@ -12,7 +12,6 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.app.project_files import ProjectFilesMixin
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
     AddChoice,
@@ -21,6 +20,7 @@ from editor_gui.plugins.project.ui.add_dialog import (
 )
 from editor_gui.plugins.project.ui.group_addresses import TOOLBAR_ID
 from editor_gui.widgets.tests._tree_input import TreeInput, input_context
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 from ._tree_user import KEY, SHIFT, build_project, tree_user

@@ -1,6 +1,6 @@
 """The "Extended Copy" tab of the Tools window: what is copied (devices, building parts, trades,
 areas, lines, segments, groups or group addresses), the number of copies, the target and the
-options of :mod:`editor_gui.plugins.project.extended_copy`, page by page as the kind of source
+options of :mod:`xknxeditor.app.plugins.project.extended_copy`, page by page as the kind of source
 has them, with a preview of what is created and a Yes/No question before a copy that cannot
 create everything. The copy itself runs on a worker, which tells its result when it is over.
 
@@ -15,7 +15,20 @@ from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.extended_copy import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.theme import status_color
+from editor_gui.widgets.checkbox import checkbox, radio_beside_field
+from editor_gui.widgets.combo import combo
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
+from editor_gui.widgets.dpi import px
+from editor_gui.widgets.tables import begin_data_table, headers_row
+from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.app.plugins.project.extended_copy import (
     MAX_COPIES,
     AddressOption,
     CopyOptionsError,
@@ -32,24 +45,11 @@ from editor_gui.plugins.project.extended_copy import (
     offered,
     pages,
 )
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.strings import S
-from editor_gui.theme import status_color
-from editor_gui.widgets.checkbox import checkbox, radio_beside_field
-from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import (
-    QUESTION_WIDTH,
-    begin_dialog,
-    dialog_buttons,
-    end_dialog,
-)
-from editor_gui.widgets.dpi import px
-from editor_gui.widgets.tables import begin_data_table, headers_row
-from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
+    from xknxeditor.app.device import Device
 
 LinkResult = tuple[int, list[str]]
 # Told how many copies were made and what else to say, None for a copy that failed (which the
@@ -152,7 +152,7 @@ class ExtendedCopyTab:
     on_copied)`` starts a copy and calls ``on_copied`` on the UI thread once it is over (never
     when another project is open by then), ``show_status`` shows a text about a copy ("" for
     none) below the tab. ``on_preview(ids, options)`` returns what would be created (see
-    :func:`~editor_gui.plugins.project.extended_copy.plan_summary`) or None with the reason; its
+    :func:`~xknxeditor.app.plugins.project.extended_copy.plan_summary`) or None with the reason; its
     ``is_current()``, when there, tells whether the project is still as it was then.
     ``get_sources(kind)`` lists what can be copied as a kind other than devices,
     ``get_targets(kind, ids)`` where it can go, ``get_level(kind, ids)`` the level of group

@@ -6,13 +6,13 @@ from xml.etree import ElementTree as ET
 
 import pytest
 from editor_gui.plugins.project.ui.e64pro_bus import BusView
-from editor_gui.programming_dali import (
+from imgui_bundle import imgui
+
+from xknxeditor.app.programming_dali import (
     GuardedDaliOperation,
     finish_workspace_operation,
     prepare_workspace_operation,
 )
-from imgui_bundle import imgui
-
 from xknxeditor.dali.configuration import scenes_from_xml
 from xknxeditor.dali.connection import DaliCommissioningError
 
@@ -98,7 +98,7 @@ def test_invalid_request_fails_during_preparation(action, index, value, secondar
 
 
 async def test_written_section_is_verified_before_dirty_flags_are_cleared(monkeypatch):
-    from editor_gui.plugin_blob_readers.dali_backup import e64pro
+    from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
 
     scenes = scenes_from_xml(ET.fromstring(DATA))
     e64pro.document.cache_clear()
@@ -196,8 +196,9 @@ def template_device(func="SetValue", color_type="0", members=False):
 
 
 async def test_template_group_selection_uses_shared_plan_without_saving(monkeypatch):
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
+
+    from xknxeditor.app.plugins.project.messages import S as M
 
     target = template_device()
     original = target.binary_data[0].data
@@ -331,11 +332,10 @@ async def test_group_selection_does_not_restrict_other_actions(action, section):
 def test_complete_configuration_commits_ecg_assignments_and_guards_newer_edits(
     remove, monkeypatch
 ):
-    from editor_gui.programming_dali import (
+    from xknxeditor.app.programming_dali import (
         complete_dali_configuration,
         prepare_dali_configuration,
     )
-
     from xknxeditor.dali.restore import prepare_restore
 
     root = ET.fromstring(DATA)
@@ -394,7 +394,7 @@ def test_complete_configuration_commits_ecg_assignments_and_guards_newer_edits(
 
 
 async def test_workspace_restore_parses_saved_configuration_once(monkeypatch):
-    from editor_gui.plugin_blob_readers.dali_backup import e64pro
+    from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
 
     root = ET.fromstring(DATA)
     root.set("CanRestore", "True")

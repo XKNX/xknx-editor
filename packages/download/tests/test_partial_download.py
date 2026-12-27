@@ -33,7 +33,7 @@ from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
 from xknxeditor.prod import Application, load
 
 from .conftest import FakeDevice
-from .test_wire_audit import _FIXTURE
+from .image_support import _FIXTURE
 
 download_module = importlib.import_module("xknxeditor.download.download")
 

@@ -2,13 +2,18 @@
 
 import pytest
 
-from editor_gui.plugins.project.plugin_export import binary_data_for_export
+from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
+from xknxeditor.app.plugins.project.tests.powertool_blob_support import (
+    stored_linked_project,
+)
+from xknxeditor.app.plugins.project.tests.powertool_support import (
+    assert_current_blob,
+    current,
+    native_project,
+)
 from xknxeditor.proj import export_knxproj, import_knxproj
 from xknxeditor.vendor.powertool import BLOB_NAME
 from xknxeditor.vendor.powertool.native import compile_native, from_original
-
-from .test_powertool import assert_current_blob, current, native_project
-from .test_powertool_blob import stored_linked_project
 
 
 def test_archive_contains_current_plugin_and_links(tmp_path, monkeypatch):
@@ -215,7 +220,7 @@ def test_write_failure_keeps_blobs_links_history_and_redo(
             raise ValueError("Cannot persist plugin state")
 
         monkeypatch.setattr(
-            "editor_gui.plugin_providers.powertool.write_project_blob", reject
+            "xknxeditor.app.plugin_providers.powertool.write_project_blob", reject
         )
     else:
         from xknxeditor.proj.core.events import UpsertDeviceBinaryData
@@ -290,9 +295,10 @@ def test_legacy_family_export_keeps_current_blob_without_migration(
 ):
     from dataclasses import replace
 
+    from xknxeditor.app.plugins.project.tests.powertool_family_support import (
+        family_project,
+    )
     from xknxeditor.vendor.powertool.native import dump, load
-
-    from .test_powertool_family import family_project
 
     project, nid = family_project(tmp_path, monkeypatch, "DI-3", "ObjektRTR")
     project.setup_plugin(current(project, nid))

@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.recover import service as recover_service
-from editor_gui.plugins.recover.messages import S as M
-from editor_gui.plugins.recover.service import Verification
 from editor_gui.plugins.recover.strings import S
 from editor_gui.strings import S as APP_S
+from xknxeditor.app.plugins.recover import service as recover_service
+from xknxeditor.app.plugins.recover.messages import S as M
+from xknxeditor.app.plugins.recover.service import Verification
 from xknxeditor.download.preflight import PreflightReport, SegmentDiff
 from xknxeditor.recover import (
     AppId,

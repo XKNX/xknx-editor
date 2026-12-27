@@ -10,9 +10,9 @@ import pytest
 
 from editor_gui import host
 from editor_gui.host import HostOptions
-from editor_gui.plugins.home_assistant import service as service_module
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
-from editor_gui.plugins.project.service import (
+from xknxeditor.app.integrations.home_assistant import service as service_module
+from xknxeditor.app.plugins.project.service import (
     BusInterfaceInfo,
     SuggestedGroupAddresses,
 )
@@ -86,8 +86,8 @@ def test_the_status_bar_shows_the_model_build(
 ) -> None:
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.home_assistant.service import LinkState
     from editor_gui.plugins.home_assistant.strings import S
+    from xknxeditor.app.integrations.home_assistant.service import LinkState
 
     host.set_current(HostOptions(home_assistant=True))
     plugin = _plugin()
@@ -112,9 +112,9 @@ def test_the_status_bar_tells_when_home_assistants_xknxproject_is_unsupported(
 ) -> None:
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.home_assistant.messages import S as M
-    from editor_gui.plugins.home_assistant.service import LinkState
     from editor_gui.plugins.home_assistant.strings import S
+    from xknxeditor.app.integrations.home_assistant.messages import S as M
+    from xknxeditor.app.integrations.home_assistant.service import LinkState
 
     host.set_current(HostOptions(home_assistant=True))
     plugin = _plugin()
@@ -143,10 +143,10 @@ def test_the_held_project_date_is_the_local_regional_date(
 ) -> None:
     import datetime
 
-    from editor_gui import local_time
     from editor_gui.plugins.home_assistant import plugin as plugin_module
     from editor_gui.plugins.home_assistant.strings import S
-    from editor_gui.regional import RegionalFormat
+    from xknxeditor.app import local_time
+    from xknxeditor.app.regional import RegionalFormat
 
     regional = RegionalFormat(short_date="dd.MM.yyyy")
     monkeypatch.setattr(local_time, "regional_format", lambda: regional)

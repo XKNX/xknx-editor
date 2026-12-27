@@ -18,21 +18,22 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import host, main, self_update, settings, update_check, web
+from editor_gui import host, main, web
 from editor_gui.app import updates
-from editor_gui.cache import repeat_index_dir
-from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.host import HostOptions
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app import self_update, settings, update_check
+from xknxeditor.app.cache import repeat_index_dir
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
 from xknxeditor.download.scope import DownloadScope
 
 # pyright: reportPrivateUsage=false

@@ -9,17 +9,13 @@ from typing import TYPE_CHECKING
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
-    from editor_gui.memory_read import PreviewSegment
+    from xknxeditor.app.memory_read import PreviewSegment
     from xknxeditor.download.prepared import PreparedDownload
     from xknxeditor.prod.parser_v2.ui import UiNode
 
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.device import Device, device_label
-from editor_gui.memory_read import MemoryReadResult, preview_segments
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets import HexView
@@ -28,6 +24,10 @@ from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import begin_tool_window
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tabs import begin_tab_bar
+from xknxeditor.app.device import Device, device_label
+from xknxeditor.app.memory_read import MemoryReadResult, preview_segments
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.download.errors import ImageError
 from xknxeditor.prod.errors import EncodingError
 
@@ -305,7 +305,7 @@ class MemoryPreviewWindow:
                 S.MEMORY_SHOW_DEVICE, self._show_device_memory
             )
         if self._read_item is not None:
-            from editor_gui.plugins.project.operation_text import state_text
+            from xknxeditor.app.plugins.project.operation_text import state_text
 
             imgui.text_disabled(state_text(self._read_item))
 

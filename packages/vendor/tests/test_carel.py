@@ -6,6 +6,7 @@ from decimal import Decimal
 import pytest
 
 from packages.vendor.tests.carel_fixtures import OBJECTS, Gateway, product, synthetic
+from packages.vendor.tests.carel_support import PLANT_2CF, PLANT_2CT
 from xknxeditor.vendor.carel import gateway as g
 from xknxeditor.vendor.carel import is_carel_gateway, rules
 from xknxeditor.vendor.carel.blob import (
@@ -36,50 +37,6 @@ EXAMPLE = bytes.fromhex(
 EXAMPLE_LANGUAGES = Languages(
     "EN", (Language("EN", (Translation("K1", "Room temp"),)),)
 )
-
-PLANT_2CF = b"""<?xml version="1.0" encoding="utf-8"?>
-<FILE_2CF>
-  <HEADER GENERATOR=" 1 " />
-  <SV_VARIABLES>
-    <SV_VARIABLE VAR_MNEMONIC_NAME="Temp" LANGUAGE_DESCRIPTION_KEY="K1" VAR_TYPE="2" VAR_INDEX="1"
-      VAR_INDEX_WRITE="1" VAR_DIMENSION="16" VAR_LENGTH="16" VAR_BIT_POSITION="0"
-      SIGNED_UNSIGNED="1" VAR_RW="3" VAR_UNIT="0" VAR_VISIBILITY="" />
-    <SV_VARIABLE VAR_MNEMONIC_NAME="Alarm" LANGUAGE_DESCRIPTION_KEY="K2" VAR_TYPE="1" VAR_INDEX="5"
-      VAR_INDEX_WRITE="5" VAR_DIMENSION="1" VAR_LENGTH="1" VAR_BIT_POSITION="0"
-      SIGNED_UNSIGNED="0" VAR_RW="1" VAR_UNIT="0" VAR_VISIBILITY="" />
-    <SV_VARIABLE VAR_MNEMONIC_NAME="Hours" LANGUAGE_DESCRIPTION_KEY="K3" VAR_TYPE="3" VAR_INDEX="10"
-      VAR_INDEX_WRITE="200" VAR_DIMENSION="16" VAR_LENGTH="16" VAR_BIT_POSITION="0"
-      SIGNED_UNSIGNED="0" VAR_RW="1" VAR_UNIT="0" VAR_VISIBILITY="" />
-  </SV_VARIABLES>
-</FILE_2CF>"""
-
-PLANT_2CT = b"""<?xml version="1.0" encoding="utf-8"?>
-<FILE_2CT>
-  <LANGUAGES_DEFINITION ISO_NAME_DEFAULT="EN">
-    <LANGUAGES>
-      <LANGUAGE ISO_NAME="EN">
-        <LANGUAGE_DESCRIPTION_KEYS>
-          <LANGUAGE_DESCRIPTION_KEY NAME="K1">
-            <TRANSLATIONS><TRANSLATION DESCRIPTION="Room temp" LONG_DESCRIPTION="" /></TRANSLATIONS>
-          </LANGUAGE_DESCRIPTION_KEY>
-          <LANGUAGE_DESCRIPTION_KEY NAME="K2">
-            <TRANSLATIONS><TRANSLATION DESCRIPTION="Alarm" LONG_DESCRIPTION="General alarm" /></TRANSLATIONS>
-          </LANGUAGE_DESCRIPTION_KEY>
-          <LANGUAGE_DESCRIPTION_KEY NAME="UNUSED">
-            <TRANSLATIONS><TRANSLATION DESCRIPTION="Nobody" /></TRANSLATIONS>
-          </LANGUAGE_DESCRIPTION_KEY>
-        </LANGUAGE_DESCRIPTION_KEYS>
-      </LANGUAGE>
-      <LANGUAGE ISO_NAME="DE">
-        <LANGUAGE_DESCRIPTION_KEYS>
-          <LANGUAGE_DESCRIPTION_KEY NAME="K1">
-            <TRANSLATIONS><TRANSLATION DESCRIPTION="Raumtemperatur" /></TRANSLATIONS>
-          </LANGUAGE_DESCRIPTION_KEY>
-        </LANGUAGE_DESCRIPTION_KEYS>
-      </LANGUAGE>
-    </LANGUAGES>
-  </LANGUAGES_DEFINITION>
-</FILE_2CT>"""
 
 
 # -- binary data ---------------------------------------------------------------------------

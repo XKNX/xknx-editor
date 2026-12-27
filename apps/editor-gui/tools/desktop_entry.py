@@ -39,7 +39,7 @@ if (
     import contextlib
     import faulthandler
 
-    from editor_gui.log_file import LoggedStream, session_log
+    from xknxeditor.app.log_file import LoggedStream, session_log
 
     _log = session_log()
     # A frozen windowed app (PyInstaller console=False) has no console on Windows, so
@@ -71,7 +71,7 @@ if (
 
 # Before the editor sets the locale. After the redirection above, so an error here is logged.
 if sys.platform == "darwin":
-    from editor_gui.regional import apply_macos_locale
+    from xknxeditor.app.regional import apply_macos_locale
 
     apply_macos_locale()
 

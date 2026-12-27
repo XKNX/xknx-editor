@@ -14,17 +14,17 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 from sqlalchemy import event
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.extended_copy import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import tools
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.extended_copy import (
     ExtendedCopyOptions,
     SourceKind,
     copy_sources,
 )
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import tools
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 _KINDS = [kind for kind in SourceKind if kind is not SourceKind.DEVICES]

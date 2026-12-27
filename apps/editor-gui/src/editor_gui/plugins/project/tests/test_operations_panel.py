@@ -14,27 +14,30 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.connection.service import DownloadProgress, OperationNotStarted
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operation_text import bus_operation_text
-from editor_gui.plugins.project.operations_service import (
-    OperationsService,
-    _unqueued,  # pyright: ignore[reportPrivateUsage]
-)
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import (
-    OperationProgress,
-    OperationState,
-    ProgramQueue,
-    QueueItem,
-    operation_progress,
-)
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.program_queue import (
     ProgramQueuePanel,
 )
 from editor_gui.strings import set_locale
 from editor_gui.widgets.tabs import forget_shown_tab_bars
+from xknxeditor.app.plugins.connection.service import (
+    DownloadProgress,
+    OperationNotStarted,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operation_text import bus_operation_text
+from xknxeditor.app.plugins.project.operations_service import (
+    OperationsService,
+    _unqueued,  # pyright: ignore[reportPrivateUsage]
+)
+from xknxeditor.app.plugins.project.program_queue import (
+    OperationProgress,
+    OperationState,
+    ProgramQueue,
+    QueueItem,
+    operation_progress,
+)
 from xknxeditor.download.scope import DownloadScope, PartialDownload
 
 
@@ -302,8 +305,8 @@ def test_the_history_marks_what_failed_or_was_not_confirmed(
     kind: str | None,
     text: str,
 ) -> None:
-    from editor_gui.plugins.project.operation_text import state_text
     from editor_gui.plugins.project.ui import program_queue as ui
+    from xknxeditor.app.plugins.project.operation_text import state_text
 
     colors: list[str] = []
     icons: list[int] = []
@@ -343,8 +346,8 @@ def test_no_progress_without_a_bus_operation() -> None:
 def test_an_operation_connected_for_that_did_not_start_keeps_its_reason() -> None:
     from concurrent.futures import Future
 
-    from editor_gui.plugins.connection.service import OperationNotStarted
-    from editor_gui.plugins.project.program_queue import (
+    from xknxeditor.app.plugins.connection.service import OperationNotStarted
+    from xknxeditor.app.plugins.project.program_queue import (
         OperationState,
         QueueItem,
         _outcome,  # pyright: ignore[reportPrivateUsage]
@@ -363,8 +366,8 @@ def test_an_operation_connected_for_that_did_not_start_keeps_its_reason() -> Non
 
 
 def test_a_certificate_found_missing_after_connecting_is_asked_for() -> None:
-    from editor_gui.plugins.connection.service import DeviceCertificateRequired
-    from editor_gui.plugins.project.program_queue import QueueItem
+    from xknxeditor.app.plugins.connection.service import DeviceCertificateRequired
+    from xknxeditor.app.plugins.project.program_queue import QueueItem
 
     asked: list[int] = []
     device = SimpleNamespace(node_id=1)
@@ -387,7 +390,7 @@ def test_a_certificate_found_missing_after_connecting_is_asked_for() -> None:
 def _test_plugin(
     busy: list[bool], evaluations: list[Future[object]], shown: list[tuple[object, ...]]
 ) -> ProjectPlugin:
-    from editor_gui.plugins.project.program_queue import ProgramQueue
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue
 
     device = SimpleNamespace(
         app=None,
@@ -461,7 +464,7 @@ def test_a_failed_test_shows_the_error_as_the_operations_list() -> None:
 
 
 def test_test_programming_waits_in_the_queue_while_the_bus_is_busy() -> None:
-    from editor_gui.plugins.project.program_queue import OperationState
+    from xknxeditor.app.plugins.project.program_queue import OperationState
     from xknxeditor.download.scope import DownloadScope
 
     busy, evaluations, shown = [True], [], []
@@ -564,7 +567,7 @@ def test_an_edit_the_device_does_not_hold_refuses_its_test() -> None:
 
 
 def test_an_mcp_client_can_preview_its_edits() -> None:
-    from editor_gui.plugins.project.program_queue import ORIGIN_MCP, QueueItem
+    from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP, QueueItem
     from xknxeditor.download.scope import DownloadScope
 
     busy, evaluations, shown = [False], [], []
@@ -602,7 +605,7 @@ def test_a_result_of_an_edited_project_is_outdated_by_the_next_edit() -> None:
     "change", ["edit", "undo", "save", "other project", "closed", "download", "restart"]
 )
 def test_a_result_is_outdated_by_a_later_change(change: str) -> None:
-    from editor_gui.plugins.project.program_queue import BusAction, QueueItem
+    from xknxeditor.app.plugins.project.program_queue import BusAction, QueueItem
     from xknxeditor.download.scope import DownloadScope
 
     busy, evaluations, shown = [False], [], []
@@ -693,8 +696,8 @@ def test_test_programming_without_a_bus_connection_is_not_queued() -> None:
 
 
 def test_a_test_names_its_scope_and_reads_while_it_runs() -> None:
-    from editor_gui.plugins.project.operation_text import operation_text, state_text
-    from editor_gui.plugins.project.program_queue import OperationState, QueueItem
+    from xknxeditor.app.plugins.project.operation_text import operation_text, state_text
+    from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
     from xknxeditor.download.scope import DownloadScope
 
     item = QueueItem(
@@ -710,8 +713,8 @@ def test_a_test_names_its_scope_and_reads_while_it_runs() -> None:
 
 
 def test_a_running_operation_waiting_for_its_connection_shows_connecting() -> None:
-    from editor_gui.plugins.project.operation_text import state_text
-    from editor_gui.plugins.project.program_queue import OperationState, QueueItem
+    from xknxeditor.app.plugins.project.operation_text import state_text
+    from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 
     item = QueueItem(node_id=1, address="1.1.5", name="Dimmer", scope=None)
     item.state = OperationState.RUNNING
@@ -726,8 +729,8 @@ def test_a_running_operation_waiting_for_its_connection_shows_connecting() -> No
 def test_an_operation_waiting_for_its_connection_shows_no_bus_progress(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.project.program_queue import OperationState, QueueItem
+    from xknxeditor.app.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 
     item = QueueItem(node_id=1, address="1.1.5", name="Dimmer", scope=None)
     item.state = OperationState.RUNNING
@@ -798,12 +801,12 @@ def test_a_partial_download_queues_what_the_device_needs() -> None:
 
 
 def test_status_names_the_running_and_next_operation_without_the_panel() -> None:
-    from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
     from editor_gui.plugins.project.ui.program_queue import (
         download_progress_text,
         operation_status,
     )
+    from xknxeditor.app.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
 
     connection = ConnectionService()
     queue = ProgramQueue(
@@ -835,9 +838,9 @@ def test_status_names_the_running_and_next_operation_without_the_panel() -> None
 
 
 def test_status_shows_prompts_and_cancel_before_the_operation_name() -> None:
-    from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
     from editor_gui.plugins.project.ui.program_queue import operation_status
+    from xknxeditor.app.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
     from xknxeditor.download.scope import DownloadScope
 
     connection = ConnectionService()
@@ -884,13 +887,13 @@ def test_status_shows_prompts_and_cancel_before_the_operation_name() -> None:
 def test_status_floors_and_clamps_script_progress(
     progress: float | None, expected: str
 ) -> None:
-    from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.project.program_queue import (
+    from editor_gui.plugins.project.ui.program_queue import operation_status
+    from xknxeditor.app.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.project.program_queue import (
         ProgramQueue,
         QueueItem,
         ScriptRun,
     )
-    from editor_gui.plugins.project.ui.program_queue import operation_status
     from xknxeditor.prod.parser_v2.ui import UiButton
 
     queue = ProgramQueue(is_busy=lambda: False, start=lambda _: Future())
@@ -906,13 +909,13 @@ def test_status_floors_and_clamps_script_progress(
 def test_script_status_while_connecting_and_canceling(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.project.program_queue import (
+    from editor_gui.plugins.project.ui.program_queue import operation_status
+    from xknxeditor.app.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.project.program_queue import (
         ProgramQueue,
         QueueItem,
         ScriptRun,
     )
-    from editor_gui.plugins.project.ui.program_queue import operation_status
     from xknxeditor.prod.parser_v2.ui import UiButton
 
     connection = ConnectionService()
@@ -934,9 +937,12 @@ def test_script_status_while_connecting_and_canceling(
 
 
 def test_an_ended_bus_operation_goes_to_the_history() -> None:
-    from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.project.operation_text import operation_text, state_text
-    from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue
+    from xknxeditor.app.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.project.operation_text import operation_text, state_text
+    from xknxeditor.app.plugins.project.program_queue import (
+        OperationState,
+        ProgramQueue,
+    )
 
     connection = ConnectionService()
     plugin = OperationsService.__new__(OperationsService)
@@ -970,7 +976,7 @@ def test_an_ended_bus_operation_goes_to_the_history() -> None:
 @pytest.mark.parametrize("test", [False, True])
 @pytest.mark.parametrize("change", ["project", "address", "application"])
 def test_waiting_download_rejects_retargeting(change: str, test: bool) -> None:
-    from editor_gui.plugins.project.program_queue import OperationState
+    from xknxeditor.app.plugins.project.program_queue import OperationState
     from xknxeditor.download.scope import DownloadScope
 
     busy = [True]
@@ -1073,9 +1079,9 @@ def test_partial_download_during_project_io(
     import threading
     from concurrent.futures import ThreadPoolExecutor
 
-    from editor_gui.plugins.project.program_queue import ProgramQueue
-    from editor_gui.plugins.project.service import ProjectService
     from editor_gui.plugins.project.ui.configure import ProgramRequest
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.download.scope import DownloadScope
 
     plugin: Any = _test_plugin([False], [], [])
@@ -1141,8 +1147,11 @@ def test_partial_download_during_project_io(
 
 @pytest.mark.parametrize("switch", ["queued", "running", "never"])
 def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
-    from editor_gui.device_info import DeviceInfo
-    from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue
+    from xknxeditor.app.device_info import DeviceInfo
+    from xknxeditor.app.plugins.project.program_queue import (
+        OperationState,
+        ProgramQueue,
+    )
     from xknxeditor.recover import AppId
 
     busy = [switch == "queued"]
@@ -1205,7 +1214,7 @@ def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
 
 
 def test_project_plugin_wires_the_operations_service(tmp_path: Path) -> None:
-    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+    from editor_mcp.tests.server_support import _build_ctx
 
     api = _build_ctx(tmp_path).api
     operations = api.operations = OperationsService(api)

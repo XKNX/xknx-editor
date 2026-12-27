@@ -7,108 +7,31 @@ frames (``_Online.until``) while the connection closes."""
 from __future__ import annotations
 
 import asyncio
-import threading
 import time
-from collections.abc import Callable, Iterator
-from concurrent.futures import Future
+from collections.abc import Iterator
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any
 
 import pytest
-from fastmcp import Client
-from xknx import XKNX
 from xknx.io.connection import ConnectionType
 
-from editor_gui import identifying, programming_dali
-from editor_gui import settings as app_settings
-from editor_gui.gira_dali import gira_identifies, set_identifying
-from editor_gui.identifying import Identifies, IdentifyingOperation
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.plugin import ConnectionPlugin
-from editor_gui.plugins.connection.service import BusmonitorState, ConnectionState
-from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.plugins.mcp.context import McpContext
-from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.tests.identification_disconnect_support import (
+    _CLOSED,
+    _CLOSINGS,
+    _Monitor,
+    _Online,
+)
+from xknxeditor.app import identifying
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.gira_dali import gira_identifies, set_identifying
+from xknxeditor.app.identifying import Identifies, IdentifyingOperation
+from xknxeditor.app.plugins.connection import session as session_module
+from xknxeditor.app.plugins.connection.service import BusmonitorState, ConnectionState
+from xknxeditor.app.plugins.project.tests.identification_stop_support import (
+    _WAIT,
+)
 
-from .test_identification_stop import _WAIT, _ecg, _Editor
-
-_CLOSED = "closed"
-
-
-class _Monitor:
-    """The bus monitor connection, without a gateway."""
-
-    def __init__(self, *_: Any, **__: Any) -> None:
-        pass
-
-    async def connect(self) -> None:
-        pass
-
-    async def disconnect(self) -> None:
-        pass
-
-
-class _Online(_Editor):
-    """The editor connected through the connection plugin. ``events`` holds what each gateway was
-    sent and when the interface was closed, in order."""
-
-    def __init__(self, folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        super().__init__(folder, monkeypatch)
-        self.api.catalog = CatalogService(folder / "tools.xknxcatalog")
-        self.events: list[Any] = []
-        self.connects = 0
-        self.plugin = cast("Any", editor_session(self.api))
-        self.window = ConnectionPlugin(self.plugin)
-        self.plugin._async_loop = self.loop
-        self.plugin._controller_ip = "127.0.0.1"
-        self.plugin._connect_async = self._connect_async
-        self.plugin.scan = lambda *_a, **_k: None
-        self.on_bus(self._open())
-        session = self.bus.session
-
-        async def noted(xknx: Any, address: str, *args: Any, **options: Any) -> Any:
-            before = len(self.bus.sent(address))
-            try:
-                return await session(xknx, address, *args, **options)
-            finally:
-                self.events += self.bus.sent(address)[before:]
-
-        for name in ("dali", "gira_dali", "siemens_dali"):
-            monkeypatch.setattr(programming_dali, f"run_{name}_operation", noted)
-
-    def on_bus(self, coro: Any) -> Any:
-        return asyncio.run_coroutine_threadsafe(coro, self.loop).result(_WAIT)
-
-    async def _open(self) -> None:
-        async def stop() -> None:
-            self.events.append(_CLOSED)
-
-        xknx = XKNX()
-        self.plugin._xknx = xknx
-        self.plugin._interface = SimpleNamespace(stop=stop)
-        self.connection.set_connection(xknx, self.loop)
-        self.plugin._state = ConnectionState.CONNECTED
-
-    async def _connect_async(self, reopen: bool = False) -> None:
-        self.connects += 1
-        await self._open()
-
-    def reconnect(self) -> None:
-        self.on_bus(self._open())
-
-    @property
-    def closed(self) -> bool:
-        return _CLOSED in self.events
-
-    def wait_closed_without_a_frame(self) -> None:
-        deadline = time.monotonic() + _WAIT
-        while not self.closed:
-            assert time.monotonic() < deadline
-            time.sleep(0.002)
+from .identification_stop_support import _ecg
 
 
 @pytest.fixture(name="editor")
@@ -120,67 +43,7 @@ def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Online
     editor.end()
 
 
-def _through_mcp(editor: _Online) -> None:
-    """The MCP tool, called from another thread as by the server."""
-    context = McpContext(
-        api=editor.api,
-        run_on_ui=lambda fn, **_: editor.main.run(fn, timeout=_WAIT),
-        live_connection=editor.plugin.controller,
-        monitor=cast(Any, None),
-        keyring=cast(Any, None),
-        log=Logger(editor.log, "mcp"),
-    )
-    result: Future[Any] = Future()
-
-    async def call() -> Any:
-        async with Client(build_server(context)) as client:
-            return (await client.call_tool("connection_disconnect", {})).data
-
-    def run() -> None:
-        try:
-            result.set_result(asyncio.run(call()))
-        except BaseException as exc:
-            result.set_exception(exc)
-
-    threading.Thread(target=run, daemon=True).start()
-    editor.until(result.done)
-    assert result.result() == {"status": "disconnecting", "state": "disconnecting"}
-
-
-def _back_from_the_project(editor: _Online) -> None:
-    """The project's Bus Connection was in use, and the project has none any more."""
-    plugin = editor.plugin
-    plugin._project_bus = ("127.0.0.1", ConnectionType.TUNNELING)
-    plugin._project_restore = (
-        "127.0.0.2",
-        ConnectionType.TUNNELING,
-        None,
-        plugin._multicast_group,
-        None,
-    )
-    plugin._follow_project_bus_connection()
-
-
-def _local_device(editor: _Online) -> None:
-    editor.plugin._usb_target = UsbTarget(0x147B, 0x5120, "", "USB")
-    editor.plugin.set_usb_local_device(True)
-
-
 # What closes the connection, and whether it is opened again.
-_CLOSINGS: dict[str, tuple[Callable[[_Online], object], bool]] = {
-    "disconnect": (lambda editor: editor.plugin.disconnect(), False),
-    "mcp": (_through_mcp, False),
-    "bus monitor": (lambda editor: editor.connection.start_busmonitor(), False),
-    "transport": (
-        lambda editor: editor.plugin.switch_connection_type(
-            ConnectionType.TUNNELING_TCP
-        ),
-        True,
-    ),
-    "gateway": (lambda editor: editor.plugin.set_controller_ip("127.0.0.2"), True),
-    "project's connection": (_back_from_the_project, True),
-    "local device": (_local_device, True),
-}
 
 
 @pytest.mark.parametrize("closing", _CLOSINGS)

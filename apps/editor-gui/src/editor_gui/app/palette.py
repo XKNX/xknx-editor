@@ -3,21 +3,22 @@ from typing import NamedTuple
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import feedback, host, zoom
+from editor_gui import host, zoom
 from editor_gui.app._declared import Declared
 from editor_gui.app.language import product_language_items
 from editor_gui.app.menus import _view_menu_windows  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.palette_project import PATH_SEPARATOR, project_items
 from editor_gui.app.palette_search import PaletteItem as PaletteItem
 from editor_gui.app.settings_pages import _language_items  # pyright: ignore[reportPrivateUsage]
-from editor_gui.languages import product_language
 from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import S, get_locale
 from editor_gui.theme import theme_menu_groups
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.text_util import fit_text
-from editor_gui.word_search import Words, has_words, search_text, search_words
+from xknxeditor.app import feedback
+from xknxeditor.app.languages import product_language
+from xknxeditor.app.word_search import Words, has_words, search_text, search_words
 
 # Rows the command palette shows at most.
 _PALETTE_ROWS = 60

@@ -4,9 +4,9 @@ from concurrent.futures import Future
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import mdt_dca
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.vendor.mdt.symbols import (
     encode_symbol,
 )

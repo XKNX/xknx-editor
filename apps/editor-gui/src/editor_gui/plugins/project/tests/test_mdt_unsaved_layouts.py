@@ -7,13 +7,13 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.mdt_service_support import project as project
 
+from .mdt_layout_window_support import add_display, expected, page, previewed
 from .mdt_window import Window
 from .mdt_window import window as window
-from .test_mdt_layout_window import add_display, expected, page, previewed
-from .test_mdt_service import project as project
 
 NAME = S.PLUGIN_PARAMS_NAME
 PAGE = S.MDT_LAYOUT_FIELDS["page"]

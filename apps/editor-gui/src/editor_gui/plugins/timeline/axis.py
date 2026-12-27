@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from editor_gui.local_time import WIDEST, date_text, time_text
+from xknxeditor.app.local_time import WIDEST, date_text, time_text
 
 _DAY = 86_400
 # Seconds from one time to the next; longer ones are whole days.

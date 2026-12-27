@@ -6,6 +6,8 @@ license = "GPL-2.0-only"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"
 dependencies = [
+    "xknx-editor-app",
+    "xknx-editor-mcp",
     "xknxeditor-namespaces",
     "xknxeditor-prod",
     "xknxeditor-proj",
@@ -53,6 +55,8 @@ source = [
     "packages/proj/src",
     "packages/recover/src",
     "apps/editor-gui/src",
+    "apps/editor-mcp/src",
+    "packages/editor-app/src",
 ]
 omit = [
     "*/files/*",
@@ -80,6 +84,8 @@ exclude_also = [
 members = ["packages/*", "apps/*"]
 
 [tool.uv.sources]
+xknx-editor-app = { workspace = true }
+xknx-editor-mcp = { workspace = true }
 xknxeditor-namespaces = { workspace = true }
 xknxeditor-prod = { workspace = true }
 xknxeditor-proj = { workspace = true }

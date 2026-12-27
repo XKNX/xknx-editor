@@ -9,9 +9,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from editor_gui import settings as app_settings
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
-from editor_gui.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
 
 
 def _started(api: Any) -> Any:

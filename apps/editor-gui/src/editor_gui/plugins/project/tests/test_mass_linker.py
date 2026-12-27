@@ -15,12 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests._undo import recording_plugin as _plugin
 from editor_gui.plugins.project.ui.mass_linker import (
     MassLinkerPanel,
     _FlatGa,  # pyright: ignore[reportPrivateUsage]
@@ -29,6 +24,11 @@ from editor_gui.plugins.project.ui.mass_linker import (
     match_by_name,
     sequential_targets,
 )
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests._undo import recording_plugin as _plugin
 from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
@@ -75,7 +75,7 @@ def test_match_by_name_prefers_exact_then_contains():
 
 
 def _co(db_id, name="obj", major=1, minor=1):
-    from editor_gui.dpt import DPT
+    from xknxeditor.app.dpt import DPT
 
     return SimpleNamespace(
         db_id=db_id, name=name, dpt=DPT(major, minor, "", "", has_subtype=bool(minor))

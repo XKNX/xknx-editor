@@ -43,7 +43,7 @@ jobs:
       - name: Resolve version, owner and push decision
         id: meta
         run: |
-          version=$(python -c "import re,pathlib;print(re.search(r'__version__\s*=\s*\"([^\"]+)\"',pathlib.Path('apps/editor-gui/src/editor_gui/__init__.py').read_text()).group(1))")
+          version=$(python -c "import re,pathlib;print(re.search(r'__version__\s*=\s*\"([^\"]+)\"',pathlib.Path('packages/editor-app/src/xknxeditor/app/__init__.py').read_text()).group(1))")
           owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.push }}" = "true" ]; then
             push=true

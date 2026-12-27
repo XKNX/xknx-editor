@@ -10,10 +10,11 @@ from collections.abc import Iterator
 
 import pytest
 from editor_gui import strings
-from editor_gui.plugins.health.messages import S as health_strings
-from editor_gui.plugins.project.messages import S as PROJECT_M
 from editor_gui.plugins.project.strings import S as project_strings
-from editor_gui.plugins.recover.messages import S as recover_strings
+
+from xknxeditor.app.plugins.health.messages import S as health_strings
+from xknxeditor.app.plugins.project.messages import S as PROJECT_M
+from xknxeditor.app.plugins.recover.messages import S as recover_strings
 
 
 @pytest.fixture(autouse=True)

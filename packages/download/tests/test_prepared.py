@@ -2,7 +2,6 @@
 
 import importlib
 import xml.etree.ElementTree as ET
-from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -10,6 +9,7 @@ import pytest
 from xknx.telegram.apci import MemoryWrite, PropertyValueWrite
 from xsdata.formats.dataclass.parsers import XmlParser
 
+from packages.download.tests.prepared_support import MAPPING, applications, master
 from packages.vendor.tests.powertool_fixtures import open_archive, reference_config
 from xknxeditor.download.download import prepared_controls
 from xknxeditor.download.errors import UnsupportedProcedureError
@@ -33,26 +33,6 @@ from xknxeditor.vendor.powertool import (
 from xknxeditor.vendor.powertool.prepare import prepare_image
 
 from .conftest import FakeDevice
-
-ROOT = Path(__file__).parent / "fixtures/powertool"
-MAPPING = {0: 0, 1: 1, 2: 2, 3: 9, 4: 3, 5: 4}
-
-
-def applications(variant="01"):
-    return [
-        parse_application_xml((ROOT / f"{v}.xml").read_bytes(), "M-0007")[0]
-        for v in (["21", "31"] if variant == "01" else ["22", "32"])
-    ]
-
-
-def master():
-    root = ET.parse(ROOT / "mask.xml").getroot()
-    for node in root.iter():
-        node.tag = node.tag.split("}")[-1]
-    mask = XmlParser().from_string(ET.tostring(root, encoding="unicode"), MaskVersion)
-    return MasterData(
-        cast(Any, SimpleNamespace(mask_versions=SimpleNamespace(mask_version=[mask])))
-    )
 
 
 @pytest.mark.parametrize("short", [False, True])

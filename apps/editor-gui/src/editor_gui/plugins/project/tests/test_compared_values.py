@@ -10,31 +10,30 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from editor_mcp.server import build_server
+from editor_mcp.tests.server_support import _build_ctx, _data
 from fastmcp import Client
 
 from editor_gui import strings
-from editor_gui.device_info import serial_to_project
-from editor_gui.parameter_search import is_changed, value_display
 from editor_gui.plugins.cockpit.service import CockpitService
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_server import (
-    _build_ctx,  # pyright: ignore[reportPrivateUsage]
-    _data,  # pyright: ignore[reportPrivateUsage]
-)
-from editor_gui.plugins.project.device_diff import (
-    DiffRow,
-    diff_devices,
-    snapshot_device,
-)
-from editor_gui.plugins.project.project_diff import HIDDEN_SETTINGS
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests import test_application_update_loads as products
 from editor_gui.plugins.project.ui import device_compare, label_render
 from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
 from editor_gui.plugins.project.ui.tools import ToolsPanel
 from editor_gui.widgets.parameter_widgets import (
     differing_param_refs,
     flatten_parameters,
+)
+from xknxeditor.app.device_info import serial_to_project
+from xknxeditor.app.parameter_search import is_changed, value_display
+from xknxeditor.app.plugins.project.device_diff import (
+    DiffRow,
+    diff_devices,
+    snapshot_device,
+)
+from xknxeditor.app.plugins.project.project_diff import HIDDEN_SETTINGS
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests import (
+    application_update_loads_support as products,
 )
 from xknxeditor.prod.parser_v2.ui import UiParameter
 from xknxeditor.prod.parser_v2.ui.parameter import CheckBoxWidget, TextWidget

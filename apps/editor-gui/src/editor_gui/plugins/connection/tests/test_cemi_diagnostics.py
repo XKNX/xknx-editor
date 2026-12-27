@@ -13,11 +13,11 @@ import pytest
 from xknx import XKNX
 from xknx.cemi.cemi_handler import CEMIHandler
 
-from editor_gui.cemi_diagnostics import DiagnosticCEMIHandler, cemi_error_details
-from editor_gui.log_file import session_log, set_session_log
-from editor_gui.plugins.connection.interface import ObservableKNXIPInterfaceThreaded
-from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.logger.ui import LogPanel
+from xknxeditor.app.cemi_diagnostics import DiagnosticCEMIHandler, cemi_error_details
+from xknxeditor.app.log_file import session_log, set_session_log
+from xknxeditor.app.plugins.connection.interface import ObservableKNXIPInterfaceThreaded
+from xknxeditor.app.plugins.logger.service import LogService
 
 _BODY = "0100101f1233098281"
 _VALID = bytes.fromhex("2900bce0101f0801010081")

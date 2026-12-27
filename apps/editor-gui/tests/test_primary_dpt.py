@@ -1,6 +1,6 @@
 """The type a com object is shown and linked with, from the types its product lists in order."""
 
-from editor_gui.dpt import DPT_UNKNOWN, lookup_or_make_dpt, primary_dpt
+from xknxeditor.app.dpt import DPT_UNKNOWN, lookup_or_make_dpt, primary_dpt
 
 
 def _types(*codes: str) -> list:

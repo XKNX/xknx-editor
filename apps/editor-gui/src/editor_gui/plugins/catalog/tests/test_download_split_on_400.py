@@ -12,13 +12,13 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.catalog import online_catalog
-from editor_gui.plugins.catalog.online_catalog import (
+from editor_gui.plugins.catalog.plugin import CatalogPlugin
+from xknxeditor.app.plugins.catalog import online_catalog
+from xknxeditor.app.plugins.catalog.online_catalog import (
     OnlineCatalogError,
     OnlineCatalogHTTPError,
 )
-from editor_gui.plugins.catalog.plugin import CatalogPlugin
-from editor_gui.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.prod.errors import ArchiveError
 
 _POWER_SUPPLY = "M-0083_H-83-1_HP_CI-STV.2D0640.2E02-1"

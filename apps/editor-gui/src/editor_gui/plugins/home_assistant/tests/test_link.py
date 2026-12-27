@@ -16,30 +16,36 @@ import pytest
 
 from editor_gui import host
 from editor_gui.host import HostOptions
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device  # pyright: ignore[reportPrivateUsage]
-from editor_gui.plugins.home_assistant.areas import AreaRow, AreaState, PlannedSpace
-from editor_gui.plugins.home_assistant.entities import EntityCandidate
-from editor_gui.plugins.home_assistant.service import (
-    DEBOUNCE_SECONDS,
-    EntityRow,
-    HomeAssistantService,
-    LinkState,
-)
 from editor_gui.plugins.home_assistant.tests.integration import (
     Integration,
     Server,
     wait_until,
 )
-from editor_gui.plugins.home_assistant.tests.test_service import (
-    _Clock,  # pyright: ignore[reportPrivateUsage]
-    _ours,  # pyright: ignore[reportPrivateUsage]
-    _Project,  # pyright: ignore[reportPrivateUsage]
+from xknxeditor.app.integrations.home_assistant.areas import (
+    AreaRow,
+    AreaState,
+    PlannedSpace,
 )
-from editor_gui.plugins.keyring.tests.rings import secrets_in
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.project_model import BuiltProjectModel
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.integrations.home_assistant.entities import EntityCandidate
+from xknxeditor.app.integrations.home_assistant.service import (
+    DEBOUNCE_SECONDS,
+    EntityRow,
+    HomeAssistantService,
+    LinkState,
+)
+from xknxeditor.app.integrations.home_assistant.tests.service_support import (
+    _Clock,
+    _ours,
+    _Project,
+)
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.keyring.tests.rings import secrets_in
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.project_model import BuiltProjectModel
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.datasecure import load_and_decrypt
 from xknxeditor.proj.core.fdsk import Fdsk
 

@@ -9,23 +9,20 @@ from types import ModuleType
 from typing import Any
 
 import pytest
+from editor_mcp.tests.server_support import _build, _data
 from fastmcp import Client
 from imgui_bundle import imgui
 
-from editor_gui.device import Device, UnloadedDevice
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.mcp.tests.test_server import (
-    _build,  # pyright: ignore[reportPrivateUsage]
-    _data,  # pyright: ignore[reportPrivateUsage]
-)
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import group_addresses, spaces, topology
 from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
 from editor_gui.plugins.project.ui.spaces import SpacesPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment, TopologyPanel
+from xknxeditor.app.device import Device, UnloadedDevice
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import ProjectService
 
 Shown = Callable[[str], list[str]]
 

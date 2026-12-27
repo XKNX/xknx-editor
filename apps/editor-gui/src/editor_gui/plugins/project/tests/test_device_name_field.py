@@ -5,19 +5,22 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any
 
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.tests.device_name_field_support import _panel
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
+from xknxeditor.app.plugins.base.api import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.operations_service import OperationsService
 
 
 @pytest.fixture
@@ -29,28 +32,6 @@ def context() -> Iterator[None]:
     io.config_flags |= imgui.ConfigFlags_.nav_enable_keyboard
     yield
     imgui.destroy_context(ctx)
-
-
-def _panel(renamed: list[str]) -> ConfigurePanel:
-    def unused(*_args: Any) -> None:
-        raise AssertionError("not expected")
-
-    return ConfigurePanel(
-        get_devices=list,
-        get_selected_device=lambda: None,
-        set_selected_device=unused,
-        on_param_change=unused,
-        on_individual_address_change=unused,
-        on_name_change=lambda _device, _old, name: renamed.append(name),
-        on_description_change=lambda _device, _old, text: renamed.append(text),
-        set_flag=unused,
-        get_links_for_com_object=cast(Any, unused),
-        get_all_group_addresses=cast(Any, unused),
-        on_link_com_object=unused,
-        on_unlink_com_object=unused,
-        on_auto_create_gas=unused,
-        get_device_info=lambda _node_id: None,
-    )
 
 
 def _device(name: str) -> Any:

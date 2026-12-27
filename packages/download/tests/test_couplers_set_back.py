@@ -46,8 +46,8 @@ from xknxeditor.download.communication_path import (
     set_installation,
 )
 
+from .communication_path_support import _couplers  # pyright: ignore[reportPrivateUsage]
 from .conftest import FakeDevice
-from .test_communication_path import _couplers  # pyright: ignore[reportPrivateUsage]
 
 _ADD, _REVOKE, _RETRIGGER = 0, 1, 2
 

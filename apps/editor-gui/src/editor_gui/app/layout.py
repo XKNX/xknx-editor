@@ -6,12 +6,12 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui.app._declared import Declared
 from editor_gui.dock_proportions import SectionProportions
-from editor_gui.plugins.project.messages import S as PROJECT_M
-from editor_gui.plugins.project.space_text import space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
-from editor_gui.settings import config_dir, load_settings, save_settings
 from editor_gui.stored_layout import drop_damaged_layout
 from editor_gui.widgets.tables import reset_all_tables
+from xknxeditor.app.plugins.project.messages import S as PROJECT_M
+from xknxeditor.app.plugins.project.space_text import space_type_name
+from xknxeditor.app.settings import config_dir, load_settings, save_settings
 
 # Bumped whenever the default docking layout changes, so a stored layout is replaced once.
 _LAYOUT_VERSION = 19
@@ -262,14 +262,14 @@ def _keep_window_sections(params: hello_imgui.DockingParams) -> None:
 # live on a language change without recreating windows (see _render_language_menu).
 def _dock_label_getters() -> "dict[str, Callable[[], str]]":
     from editor_gui.plugins.bus_diagram.messages import S as _bus_diagram
-    from editor_gui.plugins.catalog.messages import S as _cat
     from editor_gui.plugins.cockpit.messages import S as _cockpit
-    from editor_gui.plugins.health.messages import S as _health
     from editor_gui.plugins.logger.messages import S as _logger
     from editor_gui.plugins.monitor.strings import S as _monitor
     from editor_gui.plugins.project.strings import S as _proj
-    from editor_gui.plugins.recover.messages import S as _recover
     from editor_gui.plugins.timeline.messages import S as _timeline
+    from xknxeditor.app.plugins.catalog.messages import S as _cat
+    from xknxeditor.app.plugins.health.messages import S as _health
+    from xknxeditor.app.plugins.recover.messages import S as _recover
 
     return {
         "topology": lambda: PROJECT_M.PANEL_TOPOLOGY,

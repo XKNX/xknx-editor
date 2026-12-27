@@ -19,26 +19,26 @@ from xknx.cemi.const import CEMIMessageCode
 from xknx.knxip import ConnectResponse, TunnellingAck, TunnellingRequest
 from xknx.telegram import GroupAddress, IndividualAddress
 
-from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection import settings_store
-from editor_gui.plugins.connection.ip_server import (
+from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.project.tests._clicks import Clicks
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.connection import settings_store
+from xknxeditor.app.plugins.connection.ip_server import (
     IpServerSettings,
     OpenTunnel,
     check_tunnel_addresses,
     parse_tunnel_addresses,
     suggest_tunnel_addresses,
 )
-from editor_gui.plugins.connection.messages import S as M
-from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
-from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
-from editor_gui.plugins.project.tests._clicks import Clicks
+from xknxeditor.app.plugins.connection.messages import S as M
+from xknxeditor.app.plugins.connection.service import ConnectionService, ConnectionState
+from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule
+from xknxeditor.app.plugins.connection.tests.server.conftest import RawClient, l_data
+from xknxeditor.app.plugins.connection.usb import UsbTarget
+from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
 
-from .conftest import FakeHIDModule
-from .server.conftest import RawClient, l_data
-from .test_usb_connection import _DEVICE, _plugin
+from .usb_connection_support import _DEVICE, _plugin
 
 _INTERFACE = IndividualAddress("1.0.2")
 

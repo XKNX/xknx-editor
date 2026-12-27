@@ -8,12 +8,12 @@ from pathlib import Path
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
-from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.keyring.strings import S
 from editor_gui.plugins.keyring.ui import KeyringPanel
 from editor_gui.strings import S as APP_S
 from editor_gui.widgets.dialog import begin_tool_window
+from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.keyring.service import KeyringService
 
 
 class KeyringPlugin:

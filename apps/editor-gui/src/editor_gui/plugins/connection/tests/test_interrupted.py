@@ -4,38 +4,39 @@ Against the simulated USB interface and a tunnelling server on this computer."""
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import AsyncIterator, Callable, Iterator
 from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
 from imgui_bundle import imgui
-from xknx import XKNX
 from xknx.io.connection import ConnectionType
 
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection import service as service_module
-from editor_gui.plugins.connection import usb as usb_module
-from editor_gui.plugins.connection.service import (
+from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.tests.interrupted_support import (
+    _real_service_plugin,
+    _stub,
+    _tunnelling_server,
+)
+from editor_gui.strings import S as app_strings
+from xknxeditor.app.plugins.connection import service as service_module
+from xknxeditor.app.plugins.connection import usb as usb_module
+from xknxeditor.app.plugins.connection.service import (
     BusmonitorState,
     ConnectionService,
     ConnectionState,
 )
-from editor_gui.plugins.connection.session import ConnectionSession
-from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
-from editor_gui.plugins.connection.xknx_usb.const import (
+from xknxeditor.app.plugins.connection.session import ConnectionSession
+from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule, until
+from xknxeditor.app.plugins.connection.usb import UsbTarget
+from xknxeditor.app.plugins.connection.xknx_usb.const import (
     DeviceFeature,
     DeviceFeatureService,
 )
-from editor_gui.plugins.connection.xknx_usb.frame import device_feature_frame
-from editor_gui.strings import S as app_strings
+from xknxeditor.app.plugins.connection.xknx_usb.frame import device_feature_frame
 
-from .conftest import FakeHIDModule, until
-from .server.conftest import FakeInterface
-from .test_usb_connection import _DEVICE, _plugin
+from .usb_connection_support import _DEVICE
 
 _LOST = app_strings.WEB_RECONNECTING
 
@@ -105,28 +106,6 @@ def _bar(plugin: Any, drawn: list[str]) -> list[str]:
 
 def _menu(plugin: Any, drawn: list[str]) -> list[str]:
     return _shown(drawn, plugin.window.render_menu)
-
-
-def _stub(connection: ConnectionService) -> Any:
-    plugin = _plugin()
-    plugin._api.connection = connection
-    # Neither a project's connection nor changed settings to follow.
-    plugin._project_bus_seen = (-1, -1)
-    plugin._reopen_when_idle = False
-    return plugin
-
-
-def _real_service_plugin() -> Any:
-    """The connection plugin with the real connection service, on the test's event loop."""
-    connection = ConnectionService()
-    connection.set_logger(MagicMock())
-    plugin = _stub(connection)
-    plugin._ensure_async_loop = asyncio.get_running_loop
-    plugin._save_current_settings = lambda: None
-    plugin.controller.offered_transports = lambda: []
-    plugin.window.open_settings = None
-    plugin.window._progmode_open = False
-    return plugin
 
 
 @pytest.fixture
@@ -201,24 +180,6 @@ async def test_connected_to_a_usb_interface_without_bus(
     finally:
         await plugin._disconnect_async()
     assert not plugin._api.connection.interrupted
-
-
-async def _tunnelling_server(port: int = 0) -> KNXIPTunnellingServer:
-    """A KNXnet/IP server on this computer only, in front of a bus that is not there."""
-    xknx = XKNX()
-    interface = FakeInterface(xknx)
-    xknx.knxip_interface._interface = interface
-    await interface.connect()
-    server = KNXIPTunnellingServer(
-        xknx,
-        individual_addresses=["1.1.240"],
-        local_ip="127.0.0.1",
-        port=port,
-        discovery=False,
-        tcp=True,
-    )
-    await server.start()
-    return server
 
 
 @pytest.mark.parametrize(

@@ -7,16 +7,16 @@ from threading import Thread
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.catalog.online_catalog import (
+from editor_gui.plugins.catalog.strings import S
+from editor_gui.plugins.catalog.ui.panel import CatalogPanel
+from xknxeditor.app.plugins.catalog.online_catalog import (
     OnlineCatalogError,
     OnlineCatalogItem,
     OnlineManufacturer,
 )
-from editor_gui.plugins.catalog.strings import S
-from editor_gui.plugins.catalog.ui.panel import CatalogPanel
 
+from .local_rows_support import context as context
 from .online_rows import _rows
-from .test_local_rows import context as context
 
 pytestmark = pytest.mark.usefixtures("context")
 

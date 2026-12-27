@@ -5,14 +5,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from editor_gui.gira_gateway import configuration, export_xml
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests.gira_gateway_support import project as project
+from editor_gui.plugins.project.tests.gira_gateway_support import ref
 from editor_gui.plugins.project.tests.gira_gateway_ui_helpers import render
 from editor_gui.plugins.project.tests.gira_gateway_ui_helpers import window as window
-from editor_gui.plugins.project.tests.test_gira_gateway import add_device, ref
-from editor_gui.plugins.project.tests.test_gira_gateway import project as project
 from editor_gui.plugins.project.ui import gira_gateway as ui
 from editor_gui.plugins.project.ui.gira_gateway import S
+from xknxeditor.app.gira_gateway import configuration, export_xml
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.gira_gateway_support import add_device
 
 
 def test_import_warns_without_manufacturer_messages(

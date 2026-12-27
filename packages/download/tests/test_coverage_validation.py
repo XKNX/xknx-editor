@@ -33,8 +33,8 @@ from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
-from .test_group_communication import MAPPING
-from .test_wire_audit import CaptureDevice, capture_application, capture_master
+from .group_communication_support import MAPPING
+from .wire_audit_support import CaptureDevice, capture_application, capture_master
 
 APP_ID = "M-00FA_A-1000-10-0001"
 

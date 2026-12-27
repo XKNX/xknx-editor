@@ -9,16 +9,16 @@ from dataclasses import dataclass, field
 
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
-from editor_gui.plugin_blob_readers.siemens_dali.layout import line_count
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operation_text import not_done
-from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import line_count
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operation_text import not_done
+from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.dali.connection import Programmer
 from xknxeditor.dali.siemens import (
     DaliDeviceType,

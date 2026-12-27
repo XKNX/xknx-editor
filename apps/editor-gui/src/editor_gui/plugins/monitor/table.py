@@ -19,33 +19,8 @@ from imgui_bundle.imgui import internal
 
 from editor_gui import file_dialogs
 from editor_gui.os_open import open_path
-from editor_gui.plugins.connection.service import BusmonitorState
-from editor_gui.plugins.monitor.address_filter import (
-    AddressFilter,
-    AddressFilters,
-    AddressKind,
-    frame_address,
-)
-from editor_gui.plugins.monitor.formatting import (
-    COLUMN_INDEX,
-    COLUMNS,
-    PRINT_COLUMNS,
-    PRINT_WEIGHTS,
-    Column,
-    ProjectIndex,
-    date_text,
-    format_cells,
-    record_cells,
-    sample_text,
-    time_text,
-)
-from editor_gui.plugins.monitor.frames import individual_address_text
-from editor_gui.plugins.monitor.messages import S as M
 from editor_gui.plugins.monitor.pdf import table_pdf
-from editor_gui.plugins.monitor.records import LogState, MonitorRecord, RecordKind
-from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.strings import S
-from editor_gui.plugins.monitor.xmlio import export_xml, import_xml
 from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
@@ -68,12 +43,37 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.text_util import fit_text
-from editor_gui.word_search import Words, has_words, search_words
+from xknxeditor.app.plugins.connection.service import BusmonitorState
+from xknxeditor.app.plugins.monitor.address_filter import (
+    AddressFilter,
+    AddressFilters,
+    AddressKind,
+    frame_address,
+)
+from xknxeditor.app.plugins.monitor.formatting import (
+    COLUMN_INDEX,
+    COLUMNS,
+    PRINT_COLUMNS,
+    PRINT_WEIGHTS,
+    Column,
+    ProjectIndex,
+    date_text,
+    format_cells,
+    record_cells,
+    sample_text,
+    time_text,
+)
+from xknxeditor.app.plugins.monitor.frames import individual_address_text
+from xknxeditor.app.plugins.monitor.messages import S as M
+from xknxeditor.app.plugins.monitor.records import LogState, MonitorRecord, RecordKind
+from xknxeditor.app.plugins.monitor.service import MonitorKind
+from xknxeditor.app.plugins.monitor.xmlio import export_xml, import_xml
+from xknxeditor.app.word_search import Words, has_words, search_words
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.monitor.service import MonitorService
+    from xknxeditor.app.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.monitor.service import MonitorService
 
 # FontAwesome 4 glyphs (the icon font the app loads).
 ICON_START = ""
@@ -645,7 +645,9 @@ class TelegramView:
         if error == "no_address":
             return S.BUSMON_NO_ADDRESS
         if error == "local_device":
-            from editor_gui.plugins.connection.messages import S as connection_strings
+            from xknxeditor.app.plugins.connection.messages import (
+                S as connection_strings,
+            )
 
             local = self._connection.local_device
             return connection_strings.LOCAL_DEVICE_NO_BUS_MONITOR.format(

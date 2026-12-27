@@ -11,7 +11,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_connect_t import LdCtrlConnect
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
 
 from .conftest import FakeDevice
-from .test_procedure import _application, _FakeManager
+from .procedure_support import _application, _FakeManager
 
 
 def _write(prop_id: int, data: bytes | None) -> LdCtrlWriteProp:

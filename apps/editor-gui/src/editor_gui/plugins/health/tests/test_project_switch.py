@@ -12,16 +12,16 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.csv_file import separator
-from editor_gui.plugins.base import API_VERSION, PluginAPI
-from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.health import HealthPlugin
-from editor_gui.plugins.health.messages import S as M
-from editor_gui.plugins.health.service import CHECK_NO_VALUE_SOURCE
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.health.ui import HealthPanel
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.tests.test_application_change import _setup
+from editor_gui.plugins.project.tests.application_change_support import _setup
+from xknxeditor.app.csv_file import separator
+from xknxeditor.app.plugins.base import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.health.messages import S as M
+from xknxeditor.app.plugins.health.service import CHECK_NO_VALUE_SOURCE
+from xknxeditor.app.plugins.logger.service import LogService
 
 # pyright: reportPrivateUsage=false
 

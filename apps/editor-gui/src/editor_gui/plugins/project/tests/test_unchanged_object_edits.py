@@ -7,8 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.project.service import ProjectService
 
 
 def _opened(tmp_path: Path) -> ProjectService:
@@ -73,7 +75,10 @@ def test_a_new_group_address_with_its_type_leaves_the_devices_alone(
 
 
 def test_a_plugin_object_keeps_its_value_without_an_edit(tmp_path, monkeypatch) -> None:
-    from editor_gui.plugins.project.tests.test_powertool import current, native_project
+    from xknxeditor.app.plugins.project.tests.powertool_support import (
+        current,
+        native_project,
+    )
 
     proj, node_id = native_project(tmp_path, monkeypatch)
     proj.setup_plugin(current(proj, node_id))
@@ -92,7 +97,10 @@ def test_a_plugin_object_keeps_its_value_without_an_edit(tmp_path, monkeypatch) 
 @pytest.mark.parametrize("field", ["flag", "description"])
 @pytest.mark.parametrize("native", [False, True])
 def test_unchanged_values_keep_the_opened_state(tmp_path, monkeypatch, field, native):
-    from editor_gui.plugins.project.tests.test_powertool import current, native_project
+    from xknxeditor.app.plugins.project.tests.powertool_support import (
+        current,
+        native_project,
+    )
 
     if native:
         proj, node = native_project(tmp_path, monkeypatch)
