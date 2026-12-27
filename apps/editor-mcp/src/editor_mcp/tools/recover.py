@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any
 from fastmcp.exceptions import ToolError
 
 from editor_mcp.context import (
+    HostPath,
     McpContext,
     make_tool,
     replace_project,
@@ -592,7 +593,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def recover_add_to_new_project(
-        path: str, overwrite: bool = False
+        path: HostPath, overwrite: bool = False
     ) -> dict[str, Any]:
         """Create a new project at ``path`` (a ".xknx" file; the extension is added when
         missing), close the open one and add every selected device read back to the new one
@@ -645,7 +646,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return snapshot
 
     @tool("write", edits_project=True)
-    def recover_import_snapshot(path: str) -> dict[str, Any]:
+    def recover_import_snapshot(path: HostPath) -> dict[str, Any]:
         """Take the devices of a snapshot file (as recover_snapshot returns it, or the window's
         Export Snapshot… writes it) as read back (Import Snapshot…): each is matched against the
         catalog like a scanned device and replaces an entry of the same address; needs no bus.

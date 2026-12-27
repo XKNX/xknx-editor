@@ -305,3 +305,9 @@ msgstr "Pa çelësin e saj, një pajisje mund të përdoret sërish vetëm pas n
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Skedari i dëmtuar nuk tregon me siguri se çfarë është ngarkuar në pajisje që kur u krijua kjo kopje rezervë. Mund të duhet të programohen më shumë pajisje sesa tregon projekti."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} nuk është shteg i plotë. Dosja e kopjeve rezervë është ende {current}.\nShkruani shtegun e plotë të dosjes. ~ tregon dosjen tuaj personale."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Dosja e kopjeve rezervë u ruajt pa shtegun e plotë: {folder}\nKopjet rezervë tani janë në {path}. Të mëparshmet mund të jenë në {earlier} ose në një dosje {folder} në vendin nga u nis atëherë redaktuesi. Zgjidhni përsëri dosjen e kopjeve rezervë me shtegun e plotë."

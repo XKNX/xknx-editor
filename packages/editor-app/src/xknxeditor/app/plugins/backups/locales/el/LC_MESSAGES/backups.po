@@ -305,3 +305,9 @@ msgstr "Χωρίς το κλειδί της, μια συσκευή μπορεί 
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Το κατεστραμμένο αρχείο δεν δείχνει αξιόπιστα τι φορτώθηκε στις συσκευές από τότε που δημιουργήθηκε αυτό το αντίγραφο ασφαλείας. Ίσως πρέπει να προγραμματιστούν περισσότερες συσκευές από όσες δείχνει το έργο."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "Το {folder} δεν είναι πλήρης διαδρομή. Ο φάκελος αντιγράφων ασφαλείας παραμένει ο {current}.\nΕισαγάγετε την πλήρη διαδρομή του φακέλου. Το ~ σημαίνει τον προσωπικό σας φάκελο."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Ο φάκελος αντιγράφων ασφαλείας αποθηκεύτηκε χωρίς την πλήρη διαδρομή του: {folder}\nΤα αντίγραφα ασφαλείας βρίσκονται πλέον στον φάκελο {path}. Παλαιότερα μπορεί να βρίσκονται στον φάκελο {earlier} ή σε έναν φάκελο {folder} στη θέση από την οποία είχε ξεκινήσει τότε ο επεξεργαστής. Επιλέξτε ξανά τον φάκελο αντιγράφων ασφαλείας με την πλήρη διαδρομή του."

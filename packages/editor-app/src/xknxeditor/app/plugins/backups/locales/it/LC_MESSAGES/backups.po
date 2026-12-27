@@ -306,3 +306,9 @@ msgstr "Senza la sua chiave, un dispositivo può essere riutilizzato solo dopo u
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Il file danneggiato non indica in modo affidabile che cosa è stato caricato nei dispositivi dopo la creazione di questo backup. Potrebbero essere da programmare più dispositivi di quanti ne mostri il progetto."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} non è un percorso completo. La cartella dei backup è ancora {current}.\nInserire il percorso completo della cartella. ~ indica la propria cartella home."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "La cartella dei backup è stata salvata senza il percorso completo: {folder}\nOra i backup si trovano in {path}. Quelli precedenti possono trovarsi in {earlier} o in una cartella {folder} nella posizione da cui era stato avviato l'editor. Scegliere di nuovo la cartella dei backup con il percorso completo."

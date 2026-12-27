@@ -48,6 +48,7 @@ from xknxeditor.app.plugins.backups.settings import (
     INTERVAL_MINUTES,
     KEEP_NEWEST,
     BackupSettings,
+    default_folder,
 )
 from xknxeditor.app.plugins.backups.store import (
     Backup,
@@ -156,6 +157,10 @@ class BackupsPlugin:
         self.open_settings: Callable[[str], None] | None = None
         # The backup folder being typed on the settings page, kept once it is left.
         self._folder_text: str | None = None
+        # Why the folder typed was refused; the text stays in the field.
+        self._folder_error = ""
+        # Whether it was told that the stored folder is not a full path.
+        self._folder_told = False
         self._folder_dialog: file_dialogs.SelectFolderDialog | None = None
         # Where to export a backup is asked in a window of its own: the backup is not the
         # ``_target``, as the list can ask about another one meanwhile.
@@ -286,6 +291,7 @@ class BackupsPlugin:
         """The list of backups, the dialogs and the outcome of finished backups; called every
         frame. A dialog asked for while the list is shown opens on top of it."""
         self._report_finished()
+        self._tell_folder_notice()
         self._poll_dialogs()
         title = f"{S.WINDOW_TITLE}###backups_list"
         if self._list_requested:
@@ -319,6 +325,19 @@ class BackupsPlugin:
             backup = job.future.result()
             if backup is not None and job.kind == "manual":
                 self._notify(S.CREATED.format(name=backup.path.name))
+
+    def _tell_folder_notice(self) -> None:
+        """Once per start: where the backups are when the stored folder is not a full path."""
+        if not self._folder_told:
+            self._folder_told = True
+            if notice := self._service.settings.folder_notice:
+                self._warn(notice)
+
+    def _render_folder_notice(self) -> None:
+        if notice := self._service.settings.folder_notice:
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(notice)
+            imgui.pop_style_color()
 
     def _notify(self, text: str) -> None:
         if self._api.notify is not None:
@@ -384,6 +403,7 @@ class BackupsPlugin:
         imgui.push_text_wrap_pos(0.0)
         imgui.text_disabled(S.FOLDER.format(path=self._service.folder()))
         imgui.pop_text_wrap_pos()
+        self._render_folder_notice()
         if not backups:
             imgui.spacing()
             imgui.text_disabled(S.NO_BACKUPS)
@@ -722,7 +742,7 @@ class BackupsPlugin:
             folder = self._folder_dialog.result()
             self._folder_dialog = None
             if folder:
-                self._change(folder=folder)
+                self._change_folder(str(Path(folder).absolute()))
         if self._export_dialog is not None and self._export_dialog.ready():
             dest = self._export_dialog.result()
             self._export_dialog = None
@@ -1010,7 +1030,7 @@ class BackupsPlugin:
                 lambda: S.BACKUP_FOLDER,
                 "custom",
                 get=lambda: self._service.settings.folder,
-                set=lambda value: self._change(folder=str(value)),
+                set=lambda value: self._change_folder(str(value)),
                 hint=lambda: S.BACKUPS_HINT,
                 render=self._render_folder,
                 wide=True,
@@ -1050,27 +1070,40 @@ class BackupsPlugin:
         settings.update(changes)
         self._service.set_settings(BackupSettings.from_dict(settings))
 
+    def _change_folder(self, folder: str) -> None:
+        """Keep ``folder`` as the backup folder, "" for the default one; raises
+        :class:`ValueError` with the reason when it is not a full path."""
+        self._service.set_settings(self._service.settings.with_folder(folder))
+        self._folder_text, self._folder_error = None, ""
+
     def _render_folder(self) -> None:
-        """The backup folder: typed (kept once the field is left), chosen, or the default."""
+        """The backup folder: typed (kept once the field is left), chosen, or the default. A text
+        that is refused stays in the field, with the reason below."""
         settings = self._service.settings
         shown = self._folder_text
         if shown is None:
-            shown = settings.folder or str(settings.root)
+            shown = str(settings.root)
         imgui.set_next_item_width(-1)
         changed, text = imgui.input_text("##backup_folder", shown)
         if changed:
             self._folder_text = text
-        if imgui.is_item_deactivated():
-            if self._folder_text is not None:
-                typed = self._folder_text.strip()
-                self._change(folder="" if typed == str(settings.root) else typed)
-            self._folder_text = None
+        if imgui.is_item_deactivated() and self._folder_text is not None:
+            typed = self._folder_text.strip()
+            try:
+                self._change_folder("" if typed == str(default_folder()) else typed)
+            except ValueError as e:
+                self._folder_error = str(e)
+        if self._folder_error:
+            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+            imgui.text_wrapped(self._folder_error)
+            imgui.pop_style_color()
+        self._render_folder_notice()
         if imgui.button(S.BTN_CHOOSE_FOLDER) and self._folder_dialog is None:
             self._folder_dialog = file_dialogs.select_folder(
                 S.CHOOSE_FOLDER_TITLE, str(settings.root)
             )
         imgui.same_line()
-        imgui.begin_disabled(not settings.folder)
+        imgui.begin_disabled(not settings.folder and not self._folder_error)
         if imgui.button(S.BTN_DEFAULT_FOLDER):
-            self._change(folder="")
+            self._change_folder("")
         imgui.end_disabled()

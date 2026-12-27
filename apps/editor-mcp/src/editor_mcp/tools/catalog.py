@@ -21,7 +21,7 @@ from urllib.parse import quote_plus, urlparse
 
 from fastmcp.exceptions import ToolError
 
-from editor_mcp.context import McpContext, make_tool
+from editor_mcp.context import HostPath, McpContext, make_tool
 from editor_mcp.product_import import import_products, others_may_import
 from xknxeditor.app.cache import docs_cache_dir
 from xknxeditor.app.doc_links import (
@@ -588,7 +588,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"items": items, "count": len(items)}
 
     @tool("write")
-    def catalog_import_product(path: str) -> dict[str, Any]:
+    def catalog_import_product(path: HostPath) -> dict[str, Any]:
         """Import a .knxprod, or an older .vd1-.vd5 product database (converted to the same product
         data first; a large database takes minutes), at path on the editor host into the local
         catalog, keeping existing versions. For a file on a remote client, use
@@ -714,7 +714,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def catalog_export_knxprod(
-        hardware2program_ref_id: str, dest: str, product_ref_id: str | None = None
+        hardware2program_ref_id: str, dest: HostPath, product_ref_id: str | None = None
     ) -> dict[str, Any]:
         """Save a local catalog product version as a .knxprod to the file ``dest`` (a path on the
         editor's machine), using hardware2program_ref_id and product_ref_id from the same

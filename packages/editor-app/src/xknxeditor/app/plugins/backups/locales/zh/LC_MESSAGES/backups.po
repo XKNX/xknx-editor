@@ -304,3 +304,9 @@ msgstr "没有密钥，设备只有在手动复位后才能再次使用。恢复
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "损坏的文件无法可靠地说明自创建此备份以来设备中加载了什么。需要下载的设备可能比项目显示的更多。"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} 不是完整路径。备份文件夹仍为 {current}。\n请输入文件夹的完整路径。~ 表示您的主文件夹。"
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "备份文件夹保存时没有完整路径：{folder}\n备份现在保存在 {path} 中。之前的备份可能位于 {earlier}，或位于当时启动编辑器的位置下的文件夹 {folder} 中。请使用完整路径重新选择备份文件夹。"

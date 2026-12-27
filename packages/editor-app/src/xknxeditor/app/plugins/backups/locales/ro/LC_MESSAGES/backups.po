@@ -306,3 +306,9 @@ msgstr "Fără cheia lui, un dispozitiv poate fi folosit din nou numai după o r
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Fișierul deteriorat nu arată în mod fiabil ce s-a încărcat în dispozitive de la crearea acestei copii de rezervă. Este posibil să trebuiască programate mai multe dispozitive decât arată proiectul."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} nu este o cale completă. Folderul copiilor de rezervă este în continuare {current}.\nIntroduceți calea completă a folderului. ~ reprezintă folderul dvs. personal."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Folderul copiilor de rezervă a fost salvat fără calea completă: {folder}\nCopiile de rezervă se află acum în {path}. Cele anterioare se pot afla în {earlier} sau într-un folder {folder} în locul din care a fost pornit atunci editorul. Alegeți din nou folderul copiilor de rezervă cu calea completă."

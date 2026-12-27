@@ -306,3 +306,9 @@ msgstr "Sem a sua chave, um dispositivo só pode voltar a ser usado após uma re
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "O ficheiro danificado não indica de forma fiável o que foi carregado nos dispositivos desde que esta cópia de segurança foi criada. Pode ser necessário programar mais dispositivos do que o projeto mostra."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} não é um caminho completo. A pasta de cópias de segurança continua a ser {current}.\nIntroduza o caminho completo da pasta. ~ representa a sua pasta pessoal."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "A pasta de cópias de segurança foi guardada sem o caminho completo: {folder}\nAs cópias de segurança estão agora em {path}. As anteriores podem estar em {earlier} ou numa pasta {folder} no local a partir do qual o editor foi então iniciado. Escolha novamente a pasta de cópias de segurança com o caminho completo."

@@ -305,3 +305,9 @@ msgstr "Uten nøkkelen sin kan en enhet bare brukes igjen etter en manuell tilba
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Den skadede filen viser ikke pålitelig hva som er lastet inn i enhetene siden denne sikkerhetskopien ble laget. Flere enheter enn prosjektet viser, må kanskje programmeres."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} er ikke en fullstendig bane. Mappen for sikkerhetskopier er fortsatt {current}.\nSkriv inn den fullstendige banen til mappen. ~ står for hjemmemappen din."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Mappen for sikkerhetskopier ble lagret uten den fullstendige banen: {folder}\nSikkerhetskopier ligger nå i {path}. Tidligere kan ligge i {earlier} eller i en mappe {folder} på stedet editoren den gangen ble startet fra. Velg mappen for sikkerhetskopier på nytt med den fullstendige banen."
