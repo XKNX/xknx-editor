@@ -186,9 +186,10 @@ def import_knxproj(
 
     Raises :class:`~xknxproject.exceptions.InvalidPasswordException` when the archive is protected
     and no/a wrong password was given (standard-zip encryption reports a wrong password only as a
-    decompression error, so any parse failure with a password set is treated as a wrong password),
-    and :class:`~xknxproject.exceptions.UnexpectedFileContent` when the file is not a readable
-    ``.knxproj`` archive. An existing ``dest`` is overwritten (an import is a fresh project).
+    decompression error, so any failure to read a protected archive with a password is treated as a
+    wrong password), and :class:`~xknxproject.exceptions.UnexpectedFileContent` when the file is not
+    a readable ``.knxproj`` archive, whether or not a password was given.
+    An existing ``dest`` is overwritten (an import is a fresh project).
     """
     logger.debug(
         "knxproj import entry",
@@ -289,9 +290,10 @@ def _parse_checked(
     except (BadZipFile, zlib.error, RuntimeError, InvalidProjectArchive) as e:
         # Standard-zip encryption has only a one-byte password check: a wrong password may
         # fail the header check (RuntimeError) or slip through and fail decompression later
-        # (zlib.error, which xknxproject reports as InvalidProjectArchive). With a password
-        # set, treat any such failure as a wrong password.
-        if password is not None:
+        # (zlib.error, which xknxproject reports as InvalidProjectArchive). So treat any such
+        # failure of a protected archive as a wrong password. In an unprotected one, or a file
+        # that is no whole archive, the password plays no part: the file is damaged.
+        if password is not None and is_password_protected(source):
             raise InvalidPasswordException("Invalid password.") from e
         raise UnexpectedFileContent(f"Not a readable .knxproj archive: {e}") from e
     except ProjectNotFoundException as e:
