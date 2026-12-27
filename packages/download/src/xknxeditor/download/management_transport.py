@@ -20,11 +20,12 @@ from xknx.exceptions import (
 )
 from xknx.management import management
 from xknx.management.management import Management, P2PConnection
-from xknx.telegram import Telegram
+from xknx.telegram import Telegram, TelegramDirection
 from xknx.telegram.apci import (
     DeviceDescriptorRead,
     DeviceDescriptorResponse,
     Restart,
+    SecureAPDU,
 )
 from xknx.telegram.tpci import TAck, TConnect, TDataConnected, TDisconnect, TNak
 
@@ -67,6 +68,33 @@ _CLOSED_HERE: dict[int, P2PConnection] = {}
 # timeout for "no device there" (NM_IndividualAddress_Check: the address is free), instead of
 # waiting for every repetition of its frame to go unacknowledged.
 _UNCONFIRMED: dict[int, P2PConnection] = {}
+
+# How long a device whose answer was not acknowledged is given to repeat it: it does so after 3 s
+# (acknowledgement timeout, 03.03.04 §5.2), and the repeated answer may have to wait for the line.
+_ANSWER_REPETITION_WAIT = 3.5
+
+
+@dataclass(slots=True, eq=False)
+class _AnswerAck:
+    """The T_ACK sent for an answer of a device."""
+
+    # Done once it was sent: when the link layer reported that nobody took it (a negative
+    # L_Data.con; the time of the loop), None when it did not.
+    not_taken_at: asyncio.Future[float | None]
+    # Done once the device repeated its answer, sent another one or ended the connection.
+    superseded: asyncio.Future[None]
+    # Not when the device did not repeat an answer whose T_ACK was reported as not taken: it
+    # seems to have got that one, so the reports on this connection are not waited for, until
+    # it does repeat an answer.
+    report_counts: bool = True
+
+    def supersede(self) -> None:
+        if not self.superseded.done():
+            self.superseded.set_result(None)
+
+
+# The last T_ACK of an answer, by id of its connection until that is closed.
+_ANSWER_ACKS: dict[int, _AnswerAck] = {}
 
 # A_Restart (see ``send_restart``). In ETS 6 recordings at bus speed about 10 ms pass between the
 # tool's last T_ACK and the restart; a device may miss a frame that follows at once.
@@ -165,9 +193,59 @@ def _numbered(connection: P2PConnection, payload: APCI, sequence: int) -> Telegr
     )
 
 
+async def _send_answer_ack(
+    connection: P2PConnection, telegram: Telegram, ack: _AnswerAck
+) -> None:
+    """Send the T_ACK, and note in ``ack`` whether the link layer took it."""
+    handler = connection.xknx.cemi_handler
+    watch = _ConfirmationWatch(connection.address.raw, TAck)
+    try:
+        with _watched(handler, watch):
+            await handler.send_telegram(telegram)
+    finally:
+        now = asyncio.get_running_loop().time()
+        ack.not_taken_at.set_result(now if watch.negative else None)
+
+
+async def _answer_acknowledged(connection: P2PConnection) -> None:
+    """Wait until the device got the T_ACK of its last answer.
+
+    A device that did not get it repeats its answer, which is acknowledged again (03.03.04
+    §5.4: A3). A Schneider DALI gateway acknowledges a request it gets before that, but never
+    answers it. The T_ACK is not sent again without such a repetition: when only its confirmation
+    was lost, a second one ends the connection."""
+    while (
+        connection._connected  # pyright: ignore[reportPrivateUsage]
+        and (ack := _ANSWER_ACKS.get(id(connection))) is not None
+    ):
+        if not ack.not_taken_at.done():
+            await asyncio.wait({ack.not_taken_at}, timeout=_ANSWER_REPETITION_WAIT)
+        if not ack.not_taken_at.done():
+            # xknx was stopped meanwhile, which cancels what it sends.
+            return
+        not_taken_at = ack.not_taken_at.result()
+        if not_taken_at is None or not ack.report_counts or _accepting(connection):
+            return
+        # Not from now on: the device repeats its answer whatever the tool does meanwhile, and
+        # ends a connection it hears nothing on after 6 s.
+        rest = (
+            not_taken_at + _ANSWER_REPETITION_WAIT - asyncio.get_running_loop().time()
+        )
+        if rest > 0 and not ack.superseded.done():
+            logger.info(
+                "%s did not take the acknowledgement of its answer (negative L_Data.con); "
+                "waiting for it to repeat the answer",
+                connection.address,
+            )
+            await asyncio.wait({ack.superseded}, timeout=rest)
+        if not ack.superseded.done():
+            ack.report_counts = False
+
+
 async def _pause_before_restart(connection: P2PConnection) -> None:
-    """Keep the distance of any request to the device's last answer, and ``_RESTART_PAUSE`` to
-    the tool's own last frame, its T_ACK of that answer, which may still be on its way."""
+    """Wait until the device got the T_ACK of its last answer, which may still be on its way, and
+    keep the distance of any request to that answer, and ``_RESTART_PAUSE`` to the T_ACK."""
+    await _answer_acknowledged(connection)
     if connection.rate_limit:
         since = time.time() - connection._last_response_time  # pyright: ignore[reportPrivateUsage]
         await asyncio.sleep(max(0.0, 1 / connection.rate_limit - since))
@@ -252,6 +330,27 @@ class _TransportP2PConnection(P2PConnection):
     xknx_process = P2PConnection.process
     xknx_connect = P2PConnection.connect
     xknx_disconnect = P2PConnection.disconnect
+    xknx_send_control = P2PConnection._send_control  # pyright: ignore[reportPrivateUsage]
+
+    def watched_send_control(self: P2PConnection, tpci: TAck | TNak) -> None:
+        """Note whether the link layer took the T_ACK of an answer (see
+        :func:`_answer_acknowledged`)."""
+        if not isinstance(tpci, TAck):
+            _TransportP2PConnection.xknx_send_control(self, tpci)
+            return
+        loop = asyncio.get_running_loop()
+        ack = _AnswerAck(loop.create_future(), loop.create_future())
+        if (before := _ANSWER_ACKS.get(id(self))) is not None:
+            repeated = tpci.sequence_number == self._expected_sequence_number - 1 & 0xF
+            ack.report_counts = before.report_counts or repeated
+            before.supersede()
+        _ANSWER_ACKS[id(self)] = ack
+        telegram = Telegram(
+            destination_address=self.address,
+            source_address=self.xknx.current_address,
+            tpci=tpci,
+        )
+        self.xknx.task_registry.background(_send_answer_ack(self, telegram, ack))
 
     async def delayed_connect(self: P2PConnection) -> None:
         """Let a restarting device come back (see :func:`hold_connections`) and traffic from a
@@ -284,6 +383,8 @@ class _TransportP2PConnection(P2PConnection):
             if self._connected:
                 _mark_failed(self)
                 self._connected = False
+            if (answer_ack := _ANSWER_ACKS.get(id(self))) is not None:
+                answer_ack.supersede()
             # Once a frame is acknowledged only its answer is waited for.
             refused = (
                 ConnectionEndedUnanswered
@@ -392,7 +493,7 @@ class _TransportP2PConnection(P2PConnection):
                     sequence,
                     ack,
                     in_doubt=lambda: (
-                        (watch.negative and not _accepting(self))
+                        (bool(watch.negative) and not _accepting(self))
                         or self.xknx.current_address != tool
                         or loop.time() - begun > _RESTART_CONNECTION_LIFETIME
                     ),
@@ -514,8 +615,10 @@ class _TransportP2PConnection(P2PConnection):
     async def guarded_send_data(
         self: P2PConnection, payload: APCI, wait_for_ack: bool = True
     ) -> None:
-        """Clean up a failed exchange before allowing another connection."""
+        """Send once the device got the acknowledgement of its last answer, and clean up a failed
+        exchange before allowing another connection."""
         try:
+            await _answer_acknowledged(self)
             if isinstance(payload, Restart) and not wait_for_ack:
                 await _TransportP2PConnection.send_restart(self, payload)
             else:
@@ -544,6 +647,8 @@ class _TransportP2PConnection(P2PConnection):
         """End a connection closed here after a failed exchange without another T_Disconnect
         and without raising (see ``_CLOSED_HERE``), one whose device restarted without raising
         (see ``_RESTARTED``); otherwise as xknx does."""
+        if (ack := _ANSWER_ACKS.pop(id(self), None)) is not None:
+            ack.supersede()
         if _UNCONFIRMED.get(id(self)) is self:
             del _UNCONFIRMED[id(self)]
         if _CLOSED_HERE.get(id(self)) is self:
@@ -575,26 +680,30 @@ class _TransportManagement(Management):
 
 @dataclass(slots=True)
 class _ConfirmationWatch:
-    """The link layer confirmation of a frame being sent to ``destination``: a T_Connect, or the
-    numbered frame of an A_Restart (``control``)."""
+    """The link layer confirmation of a frame being sent to ``destination``: a T_Connect, the
+    numbered frame of an A_Restart, or the T_ACK of an answer (``control``)."""
 
     destination: int
-    control: type[TConnect | TDataConnected]
-    negative: bool = False
+    control: type[TConnect | TDataConnected | TAck]
+    # Not known before the confirmation.
+    negative: bool | None = None
 
 
-# The watched frame being sent, by id of the cEMI handler sending it (one at a time: its send lock
-# keeps the confirmation of each frame apart from the next).
-_CONFIRMATION_WATCHES: dict[int, _ConfirmationWatch] = {}
+# The watched frames being sent, by id of the cEMI handler sending them, in the order they are
+# confirmed in: its send lock lets one frame after the other wait for its confirmation.
+_CONFIRMATION_WATCHES: dict[int, list[_ConfirmationWatch]] = {}
 
 
 @contextlib.contextmanager
 def _watched(handler: CEMIHandler, watch: _ConfirmationWatch) -> Generator[None]:
-    _CONFIRMATION_WATCHES[id(handler)] = watch
+    watches = _CONFIRMATION_WATCHES.setdefault(id(handler), [])
+    watches.append(watch)
     try:
         yield
     finally:
-        if _CONFIRMATION_WATCHES.get(id(handler)) is watch:
+        # by identity: two watches of the same kind are equal
+        watches[:] = [other for other in watches if other is not watch]
+        if not watches:
             del _CONFIRMATION_WATCHES[id(handler)]
 
 
@@ -609,11 +718,21 @@ _ACCEPTING: dict[tuple[int, int], int] = {}
 _NEGATIVE_CONNECT_CONFIRMATIONS = ("M-0009_A-2077", "M-0009_A-2078")
 
 
+def _repeats_last_answer(xknx: XKNX, data: CEMILData) -> bool:
+    """Whether the frame is the last one the device sent on its open connection, once more."""
+    connection = xknx.management._connections.get(data.src_addr)  # pyright: ignore[reportPrivateUsage]
+    return (
+        connection is not None
+        and data.dst_addr == xknx.current_address
+        and isinstance(data.tpci, TDataConnected)
+        and data.tpci.sequence_number == connection._expected_sequence_number - 1 & 0xF  # pyright: ignore[reportPrivateUsage]
+    )
+
+
 def _watched_handle_cemi_frame(self: CEMIHandler, cemi: CEMIFrame) -> None:
     """Note the link layer confirmation of a frame being watched, then handle the frame as
     xknx does - but a T_Connect from a device a connection is open to, which xknx 4.1.1
     answers with a T_Disconnect while it keeps the connection, is ignored."""
-    watch = _CONFIRMATION_WATCHES.get(id(self))
     data = cemi.data
     if (
         cemi.code is CEMIMessageCode.L_DATA_IND
@@ -630,13 +749,26 @@ def _watched_handle_cemi_frame(self: CEMIHandler, cemi: CEMIFrame) -> None:
         )
         return
     if (
-        watch is not None
-        and cemi.code is CEMIMessageCode.L_DATA_CON
+        self.data_secure is not None
+        and cemi.code is CEMIMessageCode.L_DATA_IND
         and isinstance(data, CEMILData)
-        and isinstance(data.tpci, watch.control)
-        and data.dst_addr.raw == watch.destination
+        and isinstance(data.payload, SecureAPDU)
+        and _repeats_last_answer(self.xknx, data)
     ):
-        watch.negative = data.flags.confirm_error
+        # Its KNX Data Secure sequence number was used already, so it is never taken as an
+        # answer again. The transport layer below acknowledges it all the same, and drops it.
+        self.xknx.connection_manager.cemi_count_incoming += 1
+        self.xknx.management.process(data.telegram(TelegramDirection.INCOMING))
+        return
+    if cemi.code is CEMIMessageCode.L_DATA_CON and isinstance(data, CEMILData):
+        for watch in _CONFIRMATION_WATCHES.get(id(self), ()):
+            if (
+                watch.negative is None
+                and isinstance(data.tpci, watch.control)
+                and data.dst_addr.raw == watch.destination
+            ):
+                watch.negative = data.flags.confirm_error
+                break
     _XKNX_HANDLE_CEMI_FRAME(self, cemi)
 
 
@@ -675,4 +807,5 @@ def install() -> None:
     P2PConnection.send_data = _TransportP2PConnection.guarded_send_data  # type: ignore[method-assign]
     P2PConnection.connect = _TransportP2PConnection.delayed_connect  # type: ignore[method-assign]
     P2PConnection.disconnect = _TransportP2PConnection.guarded_disconnect  # type: ignore[method-assign]
+    P2PConnection._send_control = _TransportP2PConnection.watched_send_control  # type: ignore[method-assign]  # pyright: ignore[reportPrivateUsage]
     Management.disconnect = _TransportManagement.quiet_disconnect  # type: ignore[method-assign]

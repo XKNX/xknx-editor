@@ -848,6 +848,14 @@ class Device:
         self._cached_modules = None
         self._cached_rows = None
 
+    def take_objects(self, other: Device) -> None:
+        """Take over the group objects and module instances of ``other``, the same device built
+        from what the project has now."""
+        self.com_objects = other.com_objects
+        self.module_instances = other.module_instances
+        self.com_object_instance_refs = other.com_object_instance_refs
+        self._touched()
+
     def set_param_value(self, ref_id: str, value: str) -> None:
         if native_pages(self.app.id if self.app else None) is not None:
             self.change_param_values([(ref_id, value)], validate=False)

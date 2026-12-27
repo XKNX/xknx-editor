@@ -405,7 +405,7 @@ def test_eelectron_dali_gateway_shares_the_p64_mapping() -> None:
     _load_mapping.cache_clear()
     mapping = mapping_for("M-006C_A-C030-40-CD03-O00EF")
     assert mapping is not None
-    assert mapping is mapping_for("M-0083_A-0153-10-0000")
+    assert mapping is mapping_for("M-0083_A-0154-40-0F69")
     assert mapping.blob_reader == "dali_backup"
     # Its two channels each have their template parameters, told apart by a leading number.
     assert mapping.match("2PROP-TEMPLATE_MODE.3") == (
@@ -425,8 +425,12 @@ def test_collection_ids_accept_named_bare_and_missing_labels() -> None:
     ("app_id", "editable"),
     [
         ("M-0083_A-0154-40-0F69-O00EF", True),  # MDT
-        ("M-0064_A-7313-40-94C6-O00EF", False),  # Schneider: only read so far
+        ("M-0064_A-7313-40-94C6-O00EF", True),  # Schneider
+        ("M-0064_A-7313-11-A4B6-O00EF", False),  # its older version: only read so far
         ("M-000C_A-7309-10-0000", False),  # Merten: the same mapping
+        ("M-0083_A-0153-21-8829-O00EF", True),  # MDT Pro64
+        ("M-0083_A-0153-10-297A-O00EF", False),  # its version 1: layout unknown
+        ("M-0048_A-DA11-21-9400-O00EF", True),  # Theben: shares the mapping
     ],
 )
 def test_saved_dali_data_of_an_unverified_gateway_is_shown_but_not_editable(

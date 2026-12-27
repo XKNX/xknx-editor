@@ -1568,8 +1568,11 @@ class ProjectMessages:
         return _("Single device {device_no} is not configured on line {line}.")
 
     @property
-    def GIRA_DALI_ERR_SINGLE_DEVICE_IN_USE(self) -> str:
-        return _("ECG {sa} is already assigned to single device {device_no}.")
+    def GIRA_DALI_SINGLE_DEVICE_KEEPS_ADDRESS(self) -> str:
+        return _(
+            "A single device always has a short address. To change it, assign another ECG. "
+            "If another single device has that ECG, the two swap their short addresses."
+        )
 
     @property
     def GIRA_DALI_ERR_ECG_NAME_TOO_LONG(self) -> str:
@@ -2586,6 +2589,13 @@ class ProjectMessages:
     def SERIAL_NUMBER_TAKEN_OVER(self) -> str:
         return _(
             "Serial number {serial} taken over: the download starts again with it."
+        )
+
+    @property
+    def OTHER_APPLICATION_LOADED(self) -> str:
+        return _(
+            "The application program currently loaded in the device is different from "
+            "the projected application program"
         )
 
     @property

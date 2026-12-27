@@ -734,10 +734,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Select by node_id OR device_address; line is zero-based (0 or 1 for 2-fold C030).
         Actions: ``set_ecg_groups`` (short_address + groups), ``set_group_members``
         (group 1..32 + members), ``move_or_swap_ecg`` (short_address + target_short_address),
-        ``remove_ecg`` (short_address), ``assign_single_device`` (device_no 1..64 + optional
-        short_address 0..63 or null to clear), ``rename_ecg`` (short_address + name), or
-        ``rename_sensor`` (short_address + name). Enforces addressing mode, DT8 scope/type,
-        multi-group, single-device exclusion, and group 17..32 limits. Never touches the KNX bus.
+        ``remove_ecg`` (short_address), ``assign_single_device`` (device_no 1..64 +
+        short_address 0..63), ``rename_ecg`` (short_address + name), or
+        ``rename_sensor`` (short_address + name). A single device always has a short address:
+        it cannot be cleared, ``remove_ecg`` leaves it, and assigning one that another single
+        device has swaps the two (see ``single_devices`` in the result). Enforces addressing
+        mode, DT8 scope/type, multi-group, single-device exclusion, and group 17..32 limits.
+        Never touches the KNX bus.
         """
 
         def apply_edit() -> dict[str, Any]:

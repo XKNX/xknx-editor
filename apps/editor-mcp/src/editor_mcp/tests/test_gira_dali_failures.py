@@ -264,7 +264,9 @@ async def test_invalid_edits_leave_project_untouched(tmp_path: Path) -> None:
         await refused("rename_sensor", "no sensor name", short_address=3, name="PIR")
         await refused("rename_sensor", "Short address", short_address=-1, name="PIR")
         await refused("assign_single_device", "device number", device_no=0)
-        await refused("assign_single_device", "not configured", device_no=2)
+        await refused(
+            "assign_single_device", "not configured", device_no=2, short_address=0
+        )
         await refused(
             "assign_single_device", "Short address", device_no=1, short_address=64
         )
@@ -278,7 +280,9 @@ async def test_invalid_edits_leave_project_untouched(tmp_path: Path) -> None:
         await refused(
             "set_ecg_groups", "Central addressing", groups=[], short_address=0
         )
-        await refused("assign_single_device", "Central addressing", device_no=1)
+        await refused(
+            "assign_single_device", "Central addressing", device_no=1, short_address=0
+        )
     assert edits == []
 
 
