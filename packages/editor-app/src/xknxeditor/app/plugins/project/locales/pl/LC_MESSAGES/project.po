@@ -6779,3 +6779,27 @@ msgstr "Nie wybrano obiektu grupy do zatrzymania."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX nie ma dla tego roli w tym typie funkcji: adres grupowy i powiązania zostaną utworzone, ale nie będą częścią funkcji."
+
+msgid "Wind Alarm"
+msgstr "Alarm wiatrowy"
+
+msgid "Rain Alarm"
+msgstr "Alarm deszczowy"
+
+msgid "Room Temperature"
+msgstr "Temperatura pomieszczenia"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura zadana"
+
+msgid "Valve Position"
+msgstr "Pozycja zaworu"
+
+msgid "Valve"
+msgstr "Zawór"
+
+msgid "HVAC Mode"
+msgstr "Tryb HVAC"
+
+msgid "Window Contact"
+msgstr "Styk okienny"

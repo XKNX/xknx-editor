@@ -171,7 +171,7 @@ class BuildingSearch:
                 )
                 for ref in function.group_addresses:
                     index.links[ref.id] = _joined(
-                        function_link_text(ref).replace("  ", " ")
+                        function_link_text(ref).replace("  ", " "), ref.role
                     )
         for trade in _walk_trades(view.trades):
             index.trades[trade.id] = _joined(trade_label(trade), trade.description)

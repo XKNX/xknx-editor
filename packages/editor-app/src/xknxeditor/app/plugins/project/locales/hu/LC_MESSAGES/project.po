@@ -6721,3 +6721,27 @@ msgstr "Nincs kiválasztva kommunikációs objektum a leállításhoz."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "A KNX-ben ennek nincs szerepe az ilyen típusú funkcióban: a csoportcíme és az összekapcsolásai létrejönnek, de nem részei a funkciónak."
+
+msgid "Wind Alarm"
+msgstr "Szélriasztás"
+
+msgid "Rain Alarm"
+msgstr "Esőriasztás"
+
+msgid "Room Temperature"
+msgstr "Helyiséghőmérséklet"
+
+msgid "Setpoint Temperature"
+msgstr "Alapjel-hőmérséklet"
+
+msgid "Valve Position"
+msgstr "Szelepállás"
+
+msgid "Valve"
+msgstr "Szelep"
+
+msgid "HVAC Mode"
+msgstr "HVAC-üzemmód"
+
+msgid "Window Contact"
+msgstr "Ablakérintkező"

@@ -6696,3 +6696,27 @@ msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινω
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "Το KNX δεν έχει ρόλο για αυτό σε αυτόν τον τύπο λειτουργίας: η διεύθυνση ομάδας και οι συνδέσεις δημιουργούνται, αλλά δεν ανήκουν στη λειτουργία."
+
+msgid "Wind Alarm"
+msgstr "Συναγερμός ανέμου"
+
+msgid "Rain Alarm"
+msgstr "Συναγερμός βροχής"
+
+msgid "Room Temperature"
+msgstr "Θερμοκρασία χώρου"
+
+msgid "Setpoint Temperature"
+msgstr "Επιθυμητή θερμοκρασία"
+
+msgid "Valve Position"
+msgstr "Θέση βαλβίδας"
+
+msgid "Valve"
+msgstr "Βαλβίδα"
+
+msgid "HVAC Mode"
+msgstr "Λειτουργία HVAC"
+
+msgid "Window Contact"
+msgstr "Επαφή παραθύρου"

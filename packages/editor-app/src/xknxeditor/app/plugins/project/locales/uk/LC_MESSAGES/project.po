@@ -6780,3 +6780,27 @@ msgstr "Не вибрано групового об'єкта для зупинк
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "У KNX для нього немає ролі у функції цього типу: групова адреса і зв'язки створюються, але до функції не входять."
+
+msgid "Wind Alarm"
+msgstr "Тривога вітру"
+
+msgid "Rain Alarm"
+msgstr "Тривога дощу"
+
+msgid "Room Temperature"
+msgstr "Температура в приміщенні"
+
+msgid "Setpoint Temperature"
+msgstr "Уставка температури"
+
+msgid "Valve Position"
+msgstr "Положення клапана"
+
+msgid "Valve"
+msgstr "Клапан"
+
+msgid "HVAC Mode"
+msgstr "Режим HVAC"
+
+msgid "Window Contact"
+msgstr "Віконний контакт"

@@ -6696,3 +6696,27 @@ msgstr "Nuk është zgjedhur asnjë objekt grupi për ndalimin."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX nuk ka rol për të në këtë lloj funksioni: adresa e grupit dhe lidhjet krijohen, por nuk bëjnë pjesë në funksion."
+
+msgid "Wind Alarm"
+msgstr "Alarmi i erës"
+
+msgid "Rain Alarm"
+msgstr "Alarmi i shiut"
+
+msgid "Room Temperature"
+msgstr "Temperatura e dhomës"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura e dëshiruar"
+
+msgid "Valve Position"
+msgstr "Pozicioni i valvulës"
+
+msgid "Valve"
+msgstr "Valvula"
+
+msgid "HVAC Mode"
+msgstr "Modaliteti HVAC"
+
+msgid "Window Contact"
+msgstr "Kontakti i dritares"

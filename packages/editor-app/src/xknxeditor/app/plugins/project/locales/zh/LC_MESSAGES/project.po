@@ -6602,3 +6602,27 @@ msgstr "未选择用于停止的组对象。"
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX 的此类功能没有对应的角色：会创建其组地址和链接，但它们不属于该功能。"
+
+msgid "Wind Alarm"
+msgstr "风力警报"
+
+msgid "Rain Alarm"
+msgstr "降雨警报"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Setpoint Temperature"
+msgstr "设定温度"
+
+msgid "Valve Position"
+msgstr "阀门位置"
+
+msgid "Valve"
+msgstr "阀门"
+
+msgid "HVAC Mode"
+msgstr "暖通空调模式"
+
+msgid "Window Contact"
+msgstr "窗户触点"

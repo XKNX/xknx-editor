@@ -6806,3 +6806,27 @@ msgstr "Nu s-a ales niciun obiect de comunicare pentru oprire."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX nu are un rol pentru acesta în acest tip de funcție: adresa de grup și legăturile se creează, dar nu fac parte din funcție."
+
+msgid "Wind Alarm"
+msgstr "Alarmă de vânt"
+
+msgid "Rain Alarm"
+msgstr "Alarmă de ploaie"
+
+msgid "Room Temperature"
+msgstr "Temperatura camerei"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatură de referință"
+
+msgid "Valve Position"
+msgstr "Poziție vană"
+
+msgid "Valve"
+msgstr "Vană"
+
+msgid "HVAC Mode"
+msgstr "Mod HVAC"
+
+msgid "Window Contact"
+msgstr "Contact de fereastră"
