@@ -49,6 +49,8 @@ class ValueRefused(ValueError):
 
 _ON = ("on", "true", "yes")
 _OFF = ("off", "false", "no")
+# The words for a single bit. Another type takes none of them, also not as the name of an option.
+SWITCH_WORDS = (*_ON, *_OFF)
 _NUMBER = re.compile(r"[+-]?(\d+([.,]\d*)?|[.,]\d+)([eE][+-]?\d+)?")
 
 
@@ -139,7 +141,7 @@ def _encode_option(transcoder: type[DPTEnum[Any]], text: str) -> DPTBinary | DPT
     text = text.strip()
     word = text.lower()
     value: str | int = text
-    if word in _ON or word in _OFF:
+    if word in SWITCH_WORDS:
         if transcoder.dpt_main_number != 1:
             raise ValueRefused(ValueProblem.ON_OR_OFF)
         value = int(word in _ON)
@@ -165,7 +167,7 @@ def encode_value_text(
         return None
     value = parse_number(text)
     if value is None:
-        if text.strip().lower() in (*_ON, *_OFF):
+        if text.strip().lower() in SWITCH_WORDS:
             raise ValueRefused(ValueProblem.ON_OR_OFF)
         raise ValueRefused(ValueProblem.NOT_A_NUMBER)
     return encode_number(transcoder, value)

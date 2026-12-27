@@ -13,6 +13,7 @@ from xknx.dpt.payload import DPTArray, DPTBinary
 
 from xknxeditor.app.dpt import transcoder_for
 from xknxeditor.app.dpt_values import (
+    SWITCH_WORDS,
     ValueProblem,
     ValueRefused,
     encode_value_text,
@@ -30,8 +31,13 @@ def _allowed(transcoder: type[DPTBase]) -> str:
         options = ", ".join(
             f"{int(member.value)} ({member.name.lower()})" for member in members
         )
-        words = '"on", "off", ' if transcoder.dpt_main_number == 1 else ""
-        return f"one of {words}{options}, by number or by name"
+        if transcoder.dpt_main_number == 1:
+            return f'one of "on", "off", {options}, by number or by name'
+        text = f"one of {options}, by number or by name"
+        for member in members:
+            if (name := member.name.lower()) in SWITCH_WORDS:
+                text += f" ({name} only by its number, {int(member.value)})"
+        return text
     if issubclass(transcoder, DPTNumeric):
         step = number_step(transcoder)
         text = (

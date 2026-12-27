@@ -130,6 +130,14 @@ async def test_the_refusal_says_what_the_type_takes(
     assert f"This type takes {takes}" in message
 
 
+async def test_the_refusal_says_that_an_option_named_off_goes_by_its_number(
+    editor: Editor,
+) -> None:
+    message = await editor.refused("off", "20.105")
+    assert message.endswith("by number or by name (off only by its number, 6)")
+    assert "only by its number" not in await editor.refused("warm", "20.102")
+
+
 async def test_the_answer_names_the_value_that_is_sent(editor: Editor) -> None:
     await editor.send("21.5", "9.001")
     assert editor.answer["text"] == "21,50 °C"
