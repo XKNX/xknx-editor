@@ -6812,3 +6812,39 @@ msgstr "Режим HVAC"
 
 msgid "Window Contact"
 msgstr "Віконний контакт"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "«{name}» не може бути у вибраному місці. Виберіть як ціль: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Введіть текст, який замінюють назви копій."
+
+msgid "Enter a name for each copy."
+msgstr "Введіть назву для кожної копії."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Кожній копії потрібна одна назва. Указано: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Ця назва була б задовгою: {name}"
+
+msgid "Names of the Copies"
+msgstr "Назви копій"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "По одній назві в рядку для кожної копії, наприклад Кухня, Ванна і Коридор. Вона замінює шуканий текст у всіх назвах своєї копії. Перейменування на сторінках нижче виконується після цього."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Шуканого тексту тут немає, тому кожна копія зберігає назву: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} назва"
+msgstr[1] "{count} назви"
+msgstr[2] "{count} назв"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} копія"
+msgstr[1] "{count} копії"
+msgstr[2] "{count} копій"

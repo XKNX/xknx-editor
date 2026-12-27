@@ -174,6 +174,8 @@ _SAME_AS_ENGLISH = {
     "%(count)d bytes": {"el", "es", "nl", "pt"},
     # The Dutch words are the English ones.
     "{count} items": {"nl"},
+    # The French word is the English one.
+    "{count} copies": {"fr"},
     "%(count)d parameters": {"nl"},
 }
 

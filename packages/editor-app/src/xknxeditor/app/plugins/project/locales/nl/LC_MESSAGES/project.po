@@ -6759,3 +6759,37 @@ msgstr "Klimaatmodus"
 
 msgid "Window Contact"
 msgstr "Raamcontact"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "‘{name}’ kan niet op de gekozen plaats staan. Kies als doel: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Voer de tekst in die de namen van de kopieën vervangen."
+
+msgid "Enter a name for each copy."
+msgstr "Voer voor elke kopie een naam in."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Elke kopie heeft één naam nodig. Opgegeven: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Deze naam zou te lang worden: {name}"
+
+msgid "Names of the Copies"
+msgstr "Namen van de kopieën"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Eén naam per regel voor elke kopie, bijvoorbeeld Keuken, Badkamer en Hal. Deze vervangt de te zoeken tekst in alle namen van zijn kopie. Het hernoemen op de pagina's hieronder komt daarna."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "De te zoeken tekst ontbreekt hier, dus elke kopie behoudt de naam: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} naam"
+msgstr[1] "{count} namen"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopie"
+msgstr[1] "{count} kopieën"

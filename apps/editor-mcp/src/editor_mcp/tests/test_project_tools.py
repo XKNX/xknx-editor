@@ -188,6 +188,71 @@ async def test_change_application_returns_what_was_removed(tmp_path: Path) -> No
         assert len(project.get_assignments_for_ga(ga)) == 1
 
 
+async def test_extended_copy_gives_each_copy_its_name(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.10")
+        await _data(client, "project_rename_device", node_id=node_id, name="Room 01 A")
+        house = project.create_space(None, "Building", "House")
+        room = project.create_space(house, "Room", "Room 01")
+        pantry = project.create_space(house, "Room", "Pantry")
+        assert room is not None and pantry is not None
+        assert project.set_device_space(node_id, room) is None
+        given: dict[str, Any] = {
+            "space_ids": [room],
+            "target_space_id": house,
+            "copy_names": ["Kitchen", "Bath", "Hall"],
+            "copy_names_find": "Room 01",
+        }
+        steps = len(project.history())
+        # Without a count there are as many copies as names.
+        shown = await _data(client, "project_extended_copy", preview=True, **given)
+        assert "building_parts_without_text" not in shown["preview"]
+        assert [r["name"] for r in shown["preview"]["building_parts"]] == [
+            "Kitchen",
+            "Bath",
+            "Hall",
+        ]
+        assert len(project.history()) == steps
+        copy = await _data(client, "project_extended_copy", **given)
+        assert (copy["copied"], copy["errors"]) == (3, [])
+        assert [project.find_device_by_node_id(n).name for n in copy["node_ids"]] == [
+            "Kitchen A",
+            "Bath A",
+            "Hall A",
+        ]
+        assert len(project.history()) == steps + 1
+        await _data(client, "project_undo")
+        assert len(project.devices) == 1
+
+        with_pantry = {**given, "space_ids": [room, pantry]}
+        shown = await _data(
+            client, "project_extended_copy", preview=True, **with_pantry
+        )
+        assert shown["preview"]["building_parts_without_text"] == ["Pantry"]
+
+        for preview in (True, False):
+            for text, changed in (
+                ("3 names, 2 copies", {"count": 2}),
+                ("name for each copy", {"copy_names": ["Kitchen", ""]}),
+                ("name for each copy", {"copy_names": []}),
+                ("names of the copies replace", {"copy_names_find": ""}),
+            ):
+                await _error(
+                    client,
+                    "project_extended_copy",
+                    text,
+                    preview=preview,
+                    **{**given, **changed},
+                )
+        options = await _data(client, "project_get_extended_copy_options")
+        assert not {"copy_names", "copy_names_find"} & set(options)
+        # Without names and a count there is one copy, as before.
+        copy = await _data(client, "project_extended_copy", node_ids=[node_id])
+        assert copy["copied"] == 1
+
+
 async def test_extended_copy_with_new_group_addresses(tmp_path: Path) -> None:
     mcp, project = _server(tmp_path)
     async with Client(mcp) as client:

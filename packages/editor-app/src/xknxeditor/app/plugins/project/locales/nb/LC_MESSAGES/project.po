@@ -6725,3 +6725,37 @@ msgstr "Klimamodus"
 
 msgid "Window Contact"
 msgstr "Vinduskontakt"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "«{name}» kan ikke være på det valgte stedet. Velg som mål: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Skriv inn teksten som navnene på kopiene erstatter."
+
+msgid "Enter a name for each copy."
+msgstr "Skriv inn et navn for hver kopi."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Hver kopi trenger ett navn. Oppgitt: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Dette navnet ville blitt for langt: {name}"
+
+msgid "Names of the Copies"
+msgstr "Navn på kopiene"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Ett navn per linje for hver kopi, for eksempel Kjøkken, Bad og Gang. Det erstatter teksten det søkes etter i alle navn i sin kopi. Omdøpingen på sidene nedenfor kommer etterpå."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Teksten det søkes etter mangler her, så hver kopi beholder navnet: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} navn"
+msgstr[1] "{count} navn"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopi"
+msgstr[1] "{count} kopier"

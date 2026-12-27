@@ -6634,3 +6634,35 @@ msgstr "暖通空调模式"
 
 msgid "Window Contact"
 msgstr "窗户触点"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "“{name}”不能放在所选位置。请选择以下类型作为目标：{places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "请输入要由副本名称替换的文本。"
+
+msgid "Enter a name for each copy."
+msgstr "请为每个副本输入一个名称。"
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "每个副本需要一个名称。已提供：{names}，{copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "此名称会过长：{name}"
+
+msgid "Names of the Copies"
+msgstr "副本名称"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "每个副本一行一个名称，例如厨房、浴室和走廊。它会替换其副本所有名称中要查找的文本。下方各页的重命名在此之后进行。"
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "此处没有要查找的文本，因此每个副本都保留名称：{names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} 个名称"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} 个副本"

@@ -6811,3 +6811,39 @@ msgstr "Režim HVAC"
 
 msgid "Window Contact"
 msgstr "Okenní kontakt"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}“ nemůže být na zvoleném místě. Zvolte jako cíl: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Zadejte text, který názvy kopií nahradí."
+
+msgid "Enter a name for each copy."
+msgstr "Zadejte název pro každou kopii."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Každá kopie potřebuje jeden název. Zadáno: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Tento název by byl příliš dlouhý: {name}"
+
+msgid "Names of the Copies"
+msgstr "Názvy kopií"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Jeden název na řádek pro každou kopii, například Kuchyň, Koupelna a Chodba. Ve všech názvech své kopie nahradí hledaný text. Přejmenování na stránkách níže následuje až poté."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Hledaný text zde chybí, proto si každá kopie ponechá název: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} název"
+msgstr[1] "{count} názvy"
+msgstr[2] "{count} názvů"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopie"
+msgstr[1] "{count} kopie"
+msgstr[2] "{count} kopií"

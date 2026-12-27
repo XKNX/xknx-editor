@@ -148,7 +148,8 @@ Objects…" makes a switchable or dimmable light, a socket or a blind, its group
 from the group objects you choose.
 **Extended Copy** (Tools) copies devices, building parts, trades, areas, lines, segments, groups or
 group addresses many times with what is in them, linking the same group addresses, none, or new ones
-per copy (central ones stay shared), numbered and renamed as you choose, with a preview.
+per copy (central ones stay shared), numbered and renamed as you choose, also with a name for each
+copy (Kitchen, Bath, Hall), with a preview.
 
 ![Project editor](docs/images/editor.png)
 

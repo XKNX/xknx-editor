@@ -6728,3 +6728,37 @@ msgstr "Modaliteti HVAC"
 
 msgid "Window Contact"
 msgstr "Kontakti i dritares"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "“{name}” nuk mund të jetë në vendin e zgjedhur. Zgjidhni si destinacion: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Shkruani tekstin që zëvendësojnë emrat e kopjeve."
+
+msgid "Enter a name for each copy."
+msgstr "Shkruani një emër për çdo kopje."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Çdo kopje ka nevojë për një emër. Dhënë: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Ky emër do të ishte shumë i gjatë: {name}"
+
+msgid "Names of the Copies"
+msgstr "Emrat e kopjeve"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Një emër për rresht për çdo kopje, për shembull Kuzhina, Banjo dhe Korridori. Ai zëvendëson tekstin për t'u kërkuar në të gjithë emrat e kopjes së vet. Riemërtimi në faqet më poshtë vjen pas kësaj."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Teksti për t'u kërkuar mungon këtu, prandaj çdo kopje e ruan emrin: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} emër"
+msgstr[1] "{count} emra"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopje"
+msgstr[1] "{count} kopje"

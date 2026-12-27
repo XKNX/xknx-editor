@@ -1893,6 +1893,24 @@ class ProjectStrings:
         return _("Linked by every copy: {addresses}")
 
     @property
+    def COPY_NAMES(self) -> str:
+        return _("Names of the Copies")
+
+    @property
+    def COPY_NAMES_HINT(self) -> str:
+        return _(
+            "One name per line for each copy, for example Kitchen, Bath and Hall. It takes "
+            "the place of the text to find in all names of its copy. The renaming on the "
+            "pages below comes after it."
+        )
+
+    @property
+    def COPY_WITHOUT_TEXT(self) -> str:
+        return _(
+            "The text to find is missing here, so every copy keeps the name: {names}"
+        )
+
+    @property
     def COPY_CONTINUE(self) -> str:
         return _("Do you want to continue?")
 

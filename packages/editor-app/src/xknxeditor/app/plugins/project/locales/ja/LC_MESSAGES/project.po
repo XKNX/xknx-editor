@@ -6635,3 +6635,35 @@ msgstr "HVACモード"
 
 msgid "Window Contact"
 msgstr "窓接点"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "「{name}」は選択した場所に置けません。コピー先として選択してください: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "コピーの名前で置き換えるテキストを入力してください。"
+
+msgid "Enter a name for each copy."
+msgstr "コピーごとに名前を入力してください。"
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "コピーごとに名前が 1 つ必要です。入力: {names}、{copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "この名前は長すぎます: {name}"
+
+msgid "Names of the Copies"
+msgstr "コピーの名前"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "コピーごとに 1 行に 1 つの名前を入力します (例: キッチン、浴室、廊下)。そのコピーのすべての名前で、検索するテキストがこの名前に置き換わります。下のページの名前の変更はその後に行われます。"
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "検索するテキストがここにないため、どのコピーも名前はそのままです: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} 個の名前"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} 個のコピー"
