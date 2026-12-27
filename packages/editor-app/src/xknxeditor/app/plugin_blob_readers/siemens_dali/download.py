@@ -24,6 +24,7 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import (
 )
 from xknxeditor.dali.siemens import read_table
 from xknxeditor.download import load_state
+from xknxeditor.prod.inflate import inflate
 
 if TYPE_CHECKING:
     from xknxeditor.download import DeviceProgrammer
@@ -107,7 +108,11 @@ def _compile_configuration(blob_xml: bytes, app_id: str) -> Configuration:
     if not lines or len(parts) < 4 or len(parts[3]) != 2:
         raise ValueError("Unsupported Siemens DALI application")
     application_id = bytes.fromhex("0001" + parts[2] + parts[3])
-    root = ET.fromstring(zlib.decompress(blob_xml, -15).decode("utf-16-le"))
+    try:
+        content = inflate(blob_xml)
+    except zlib.error as exc:
+        raise ValueError(f"Damaged Siemens DALI configuration: {exc}") from exc
+    root = ET.fromstring(content.decode("utf-16-le"))
     blobs = list(root.iter(_NS + "Blob"))
     if len(blobs) != 1:
         raise ValueError("Expected one current Siemens DALI configuration")

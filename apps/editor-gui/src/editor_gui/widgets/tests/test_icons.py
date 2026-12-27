@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import random
 import struct
 import subprocess
 import sys
+import tracemalloc
 import zlib
 from io import BytesIO
 
@@ -351,15 +353,16 @@ def test_icons_and_pictures_are_shown_adapted_or_as_they_are(
     icon = icons.load_icon("mixed", mixed)
     assert glyph is not None and glyph.tinted
     assert icon is not None and not icon.tinted
-    assert icons.load_icon("other", b"<svg/>") is not None
+    other = _header(9, 2)  # a PNG that is not decoded here
+    assert icons.load_icon("other", other) is not None
     assert icons.load_picture("mixed", mixed) is not None
-    assert icons.load_picture("other", b"<svg/>") is not None
+    assert icons.load_picture("other", other) is not None
     assert icons.load_picture("none", None) is None
     assert [_pixels(data)[0] for data in (shown[0], shown[1], shown[3])] == [
         (255, 255, 255, 255)
     ] * 3
     assert _pixels(shown[1])[1] == (64, 160, 64, 255)
-    assert (shown[2], shown[4]) == (b"<svg/>", b"<svg/>")
+    assert (shown[2], shown[4]) == (other, other)
 
 
 def test_nothing_is_inverted_that_stands_out_from_a_light_theme(
@@ -372,19 +375,180 @@ def test_nothing_is_inverted_that_stands_out_from_a_light_theme(
     assert shown == [src, src]
 
 
+def test_no_more_is_unpacked_than_the_pixels_need() -> None:
+    data = _with_rows(bytes(2 * 9) + bytes(20_000_000))
+    tracemalloc.start()
+    try:
+        assert white_png(data) is not None
+        assert tracemalloc.get_traced_memory()[1] < 5_000_000
+    finally:
+        tracemalloc.stop()
+
+
+def _raw_png(header: tuple[int, ...], packed: bytes) -> bytes:
+    """A PNG with the header (width, height, depth, colour type, interlaced) and the compressed
+    image data ``packed``."""
+    width, height, depth, colour, interlaced = header
+
+    def chunk(kind: bytes, payload: bytes) -> bytes:
+        crc = zlib.crc32(kind + payload)
+        return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", crc)
+
+    ihdr = struct.pack(">IIBBBBB", width, height, depth, colour, 0, 0, interlaced)
+    return (
+        _GLYPH[:8] + chunk(b"IHDR", ihdr) + chunk(b"IDAT", packed) + chunk(b"IEND", b"")
+    )
+
+
+@pytest.mark.parametrize(
+    ("header", "size"),
+    [
+        pytest.param((5, 3, 8, 6, 0), 3 * (1 + 20), id="RGBA"),
+        pytest.param((5, 3, 8, 2, 0), 3 * (1 + 15), id="RGB"),
+        pytest.param((5, 3, 8, 3, 0), 3 * (1 + 5), id="palette"),
+        pytest.param((5, 3, 4, 3, 0), 3 * (1 + 3), id="palette of 16"),
+        pytest.param((5, 3, 1, 0, 0), 3 * (1 + 1), id="black and white"),
+        pytest.param((5, 3, 16, 4, 0), 3 * (1 + 20), id="grey with alpha, 16 bit"),
+        # The passes have 1, 1, 0, 1, 3, 2 + 2 and 5 pixels.
+        pytest.param((5, 3, 8, 3, 1), 2 + 2 + 2 + 4 + 2 * 3 + 6, id="interlaced"),
+        pytest.param(
+            (5, 3, 8, 6, 1), 5 + 5 + 5 + 13 + 2 * 9 + 21, id="interlaced RGBA"
+        ),
+    ],
+)
+def test_a_png_with_much_more_image_data_than_its_pixels_need_is_not_shown(
+    shown: list[bytes],
+    monkeypatch: pytest.MonkeyPatch,
+    header: tuple[int, ...],
+    size: int,
+) -> None:
+    monkeypatch.setattr(icons, "_SPARE_DATA", 10)
+    exact, spare, larger = (
+        _raw_png(header, zlib.compress(bytes(size + more))) for more in (0, 10, 11)
+    )
+    assert icons.load_icon("larger", larger) is None
+    assert icons.load_picture("larger", larger) is None
+    assert shown == []
+    for name, data in (("exact", exact), ("spare", spare)):
+        assert icons.load_icon(name, data) is not None
+        assert icons.load_picture(name, data) is not None
+
+
+@pytest.mark.parametrize("colour", [2, 3, 6])
+def test_far_too_much_image_data_is_not_unpacked(
+    shown: list[bytes], colour: int
+) -> None:
+    data = _raw_png((5, 3, 8, colour, 0), zlib.compress(bytes(20_000_000)))
+    tracemalloc.start()
+    try:
+        assert icons.load_icon("larger", data) is None
+        assert icons.load_picture("larger", data) is None
+        assert tracemalloc.get_traced_memory()[1] < 5_000_000
+    finally:
+        tracemalloc.stop()
+    assert shown == []
+
+
+@pytest.mark.parametrize("mode", ["1", "L", "LA", "P", "RGB", "RGBA", "I;16"])
+def test_a_png_of_every_kind_is_shown(shown: list[bytes], mode: str) -> None:
+    file = BytesIO()
+    # Opaque or without grey, so shown as it is; with more image data than one step unpacks.
+    Image.effect_noise((400, 300), 50).convert(
+        "I;16" if mode == "I;16" else "RGB"
+    ).convert(mode).save(file, "PNG")
+    data = file.getvalue()
+    assert icons.load_icon("picture", data) is not None
+    assert icons.load_picture("picture", data) is not None
+    assert shown == [data, data]
+
+
+def test_image_data_is_judged_by_its_size_only(shown: list[bytes]) -> None:
+    header = (2, 2, 8, 2, 0)
+    packed = zlib.compress(bytes(2 * 7))
+    wrong_checksum = _raw_png(header, packed[:-1] + b"\0")
+    # The header names a window of 256 bytes, the data goes back further.
+    small_window = b"\x08\x1d" + zlib.compress(random.Random(1).randbytes(600) * 2)[2:]
+    assert icons.load_picture("checksum", wrong_checksum) is not None
+    window = _raw_png((1199, 1, 8, 0, 0), small_window)
+    assert icons.load_picture("window", window) is not None
+    assert len(shown) == 2
+    broken = _raw_png(header, packed[:2] + b"\xff" * 8)
+    assert icons.load_picture("broken", broken) is None
+    assert icons.load_picture("no colour type", _header(9, 5)) is None
+
+
+@pytest.mark.parametrize("image_format", ["PNG", "JPEG", "BMP", "GIF"])
+def test_an_image_with_too_many_pixels_is_not_shown(
+    shown: list[bytes], monkeypatch: pytest.MonkeyPatch, image_format: str
+) -> None:
+    monkeypatch.setattr(icons, "_MOST_PIXELS", 100)
+    images: list[bytes] = []
+    for width in (10, 11):
+        file = BytesIO()
+        Image.new("RGB", (width, 10)).save(file, image_format)
+        images.append(file.getvalue())
+    fitting, larger = images
+    assert icons.load_icon("larger", larger) is None
+    assert icons.load_picture("larger", larger) is None
+    assert shown == []
+    assert icons.load_icon("fitting", fitting) is not None
+    assert icons.load_picture("fitting", fitting) is not None
+    assert shown == [fitting, fitting]
+
+
+def test_an_image_far_too_large_is_not_shown(shown: list[bytes]) -> None:
+    huge = _GLYPH[:16] + struct.pack(">II", 60_000, 60_000) + _GLYPH[24:]
+    assert icons.load_picture("huge", huge) is None
+    assert shown == []
+
+
+def test_the_pixels_of_an_image_too_large_are_not_unpacked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert icons.decode_rgba(_GLYPH) is not None
+    monkeypatch.setattr(icons, "_MOST_PIXELS", 3)
+    monkeypatch.setattr(
+        icons.zlib, "decompressobj", lambda: pytest.fail("the pixels were unpacked")
+    )
+    assert icons.decode_rgba(_GLYPH) is None
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        pytest.param(b"<svg/>", id="no image"),
+        pytest.param(_GLYPH[:20], id="cut off in the header"),
+        pytest.param(
+            _GLYPH[:8] + struct.pack(">I", 4) + b"tEXt" + bytes(8) + _GLYPH[8:],
+            id="another chunk before the header",
+        ),
+        pytest.param(
+            b"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 2 +X 2\n" + bytes(16),
+            id="another format",
+        ),
+    ],
+)
+def test_what_does_not_begin_as_a_known_image_is_not_shown(
+    shown: list[bytes], data: bytes
+) -> None:
+    assert icons.load_icon("unknown", data) is None
+    assert icons.load_picture("unknown", data) is None
+    assert shown == []
+
+
 def test_icons_and_pictures_are_decoded_once(
     shown: list[bytes], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Neither a glyph nor in need of a change, so both checks look at its pixels.
     src = _png([_RED, _BLUE, _CLEAR, _CLEAR], 2)
     decoded: list[int] = []
-    decompress = zlib.decompress
+    decode = icons.decode_rgba
 
-    def counted(data: bytes) -> bytes:
+    def counted(data: bytes) -> icons.RgbaPng | None:
         decoded.append(len(data))
-        return decompress(data)
+        return decode(data)
 
-    monkeypatch.setattr(icons.zlib, "decompress", counted)
+    monkeypatch.setattr(icons, "decode_rgba", counted)
     assert icons.load_icon("coloured", src) is not None
     assert icons.load_icon("coloured", src) is not None
     assert shown == [src]

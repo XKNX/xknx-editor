@@ -31,6 +31,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.text_util import human_size
 from xknxeditor.app import running_tasks
+from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.export_snapshot import OtherProjectOpen, capture_export
 from xknxeditor.app.file_names import file_name
 from xknxeditor.app.import_note_texts import notes_intro
@@ -933,6 +934,7 @@ class KnxprojExportMixin(Declared):
                 sign = sign_local(
                     staged,
                     dest,
+                    build_dir=helper_build_dir(),
                     password=prepared.password or None,
                     accept_untested=accept_untested,
                     progress=stage,

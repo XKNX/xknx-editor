@@ -1793,7 +1793,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(read)
 
-    @tool("write", open_world=True)
+    @tool("destructive", open_world=True)
     def connection_gira_gateway_test_session(
         action: Literal["start", "select", "stop"],
         numbers: list[int] | None = None,

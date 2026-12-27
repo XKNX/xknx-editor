@@ -217,7 +217,9 @@ class Knowledge:
     """What a project knows of its devices: those it has, those it removed and those an earlier
     restore noted (:class:`DeviceLoad`)."""
 
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: Session, *, noted: bool = True) -> None:
+        """``noted`` False: without those an earlier restore noted, which only tell what was
+        loaded."""
         text = Event.data.cast(String)
         needed = "__model__", AddDevice.event_type, MoveDevice.event_type
         # The steps that brought a device here, moved it or can bring it back.
@@ -234,7 +236,7 @@ class Knowledge:
             .all()
         )
         table: list[dict[str, Any]] = []
-        if inspect(session.connection()).has_table(_TABLE.name):
+        if noted and inspect(session.connection()).has_table(_TABLE.name):
             rows = session.query(DeviceLoad).order_by(DeviceLoad.id)
             table = [{**_values(row), "id": row.device_id} for row in rows]
         # The devices, by id and revision, whose revision only a restore counted up.

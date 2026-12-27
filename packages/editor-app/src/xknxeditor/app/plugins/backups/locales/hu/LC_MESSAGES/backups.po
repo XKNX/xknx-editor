@@ -293,3 +293,15 @@ msgstr "A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás ut
 
 msgid "Restore Anyway"
 msgstr "Visszaállítás mindenképp"
+
+msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
+msgstr "A megnyitott {name} projektfájl sérült, ezért a projekt jelenlegi állapota nem menthető előbb biztonsági mentésként. A biztonsági mentés ép, ekkor készült: {created}.\n\nMindenképp visszaállítja? A sérült fájl más néven megmarad."
+
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "A sérült fájlban lévő KNX Secure kulcsok nem olvashatók teljesen. A biztonsági mentésben lévőknél újabb kulcsok lehet, hogy csak abban a fájlban vannak meg, és egy készülék a kulcsa nélkül nem programozható."
+
+msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
+msgstr "A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra. A visszaállítás után ezek a kulcsok csak a sérült fájlban lesznek meg."
+
+msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
+msgstr "A sérült fájlból nem derül ki megbízhatóan, mi került a készülékekbe a biztonsági mentés készítése óta. Lehet, hogy több készüléket kell programozni, mint amennyit a projekt mutat."
