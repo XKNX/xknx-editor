@@ -41,7 +41,10 @@ class _Programmer:
         self.reads = []
         self.tables = {}
         self.no_map = no_map
-        self.application = bytes.fromhex("0083015321")  # what the gateway runs
+        # What the gateway runs.
+        self.application = bytes.fromhex(
+            "0064731340" if profile.key == "schneider" else "0083015321"
+        )
         for channel in range(count):
             base = profile.object_index_base + channel
             default = EcgProp(0, 0, 255, 255)
@@ -144,7 +147,7 @@ class _Programmer:
 async def test_bus_snapshot_apply_undo_reopen_and_export(
     tmp_path, monkeypatch, profile
 ):
-    count = 2 if profile.key == "mdt" else 1
+    count = 2 if profile.key in ("mdt", "schneider") else 1
     app = _application(profile.app_id_prefixes[0] + "-40-0000", count)
     programmer = _Programmer(profile, count, no_map=profile.key == "mdt")
     reader = dali.addin_reader(app)
@@ -488,7 +491,8 @@ def test_real_mdt_application_resolves_two_channels_and_scoped_color_overrides()
 
 def test_a_read_only_gateway_is_recovered_without_its_dali_configuration():
     # Its layout is not verified: reading it could fail the recovery of the whole device.
-    assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is None
+    assert dali.addin_reader(_application("M-0064_A-7313-11-A4B6", 2)) is None
+    assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is not None
     assert dali.addin_reader(_application("M-0083_A-0154-40-0F69", 2)) is not None
 
 

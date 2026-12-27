@@ -617,7 +617,12 @@ def test_the_gateway_scenes_are_read_after_a_write_without_a_blob(
 
 
 @pytest.mark.parametrize(
-    ("app_id", "version"), [(_MDT, "3.9.2.0"), (_EELECTRON, "4.0.0.0")]
+    ("app_id", "version"),
+    [
+        (_MDT, "3.9.2.0"),
+        (_EELECTRON, "4.0.0.0"),
+        ("M-0064_A-7313-40-94C6-O00EF", "4.0.1.0"),
+    ],
 )
 def test_a_new_blob_has_the_gateway_scenes_and_the_vendor_version(
     app_id: str, version: str
@@ -688,7 +693,8 @@ def test_the_tab_saves_the_gateway_scenes_of_a_new_blob() -> None:
 @pytest.mark.parametrize(
     ("app_id", "read_only"),
     [
-        ("M-0064_A-7313-40-94C6-O00EF", True),
+        ("M-0064_A-7313-11-A4B6-O00EF", True),
+        ("M-0064_A-7313-40-94C6-O00EF", False),
         ("M-0083_A-0153-21-8829-O00EF", False),
         ("M-0083_A-0154-40-0F69-O00EF", False),
     ],

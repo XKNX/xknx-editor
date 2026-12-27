@@ -14,6 +14,7 @@ from xknxeditor.dali import MdtDaliCommissioner
 from xknxeditor.dali.connection import DaliCommissioningError
 
 _PRO64 = "M-0083_A-0153-21-8829-O00EF"
+_SCHNEIDER = "M-0064_A-7313-40-94C6-O00EF"
 
 
 class _Gateway:
@@ -85,23 +86,34 @@ async def _all_on(commissioner: MdtDaliCommissioner) -> None:
     await commissioner.broadcast(True)
 
 
-async def test_the_pro64_is_written_on_its_own_object(run: Any) -> None:
-    gateway = await run(_PRO64, "0083015321", _all_on)
+@pytest.mark.parametrize(
+    ("app_id", "application", "object_index"),
+    [(_PRO64, "0083015321", 7), (_SCHNEIDER, "0064731340", 6)],
+)
+async def test_a_checked_gateway_is_written_on_its_own_object(
+    run: Any, app_id: str, application: str, object_index: int
+) -> None:
+    gateway = await run(app_id, application, _all_on)
     assert gateway.identified
-    assert [(index, prop) for index, prop, _ in gateway.written] == [(7, 218)]
+    assert [(index, prop) for index, prop, _ in gateway.written] == [
+        (object_index, 218)
+    ]
 
 
 @pytest.mark.parametrize(
-    "application",
+    ("app_id", "application"),
     [
-        "0083015310",  # version 1 of the same application
-        "0083015440",  # another gateway at this address
-        "0048DA1121",
-        "",  # nothing loaded
+        (_PRO64, "0083015310"),  # version 1 of the same application
+        (_PRO64, "0083015440"),  # another gateway at this address
+        (_PRO64, "0048DA1121"),
+        (_PRO64, ""),  # nothing loaded
+        (_SCHNEIDER, "0064731311"),  # an older version, for an older firmware
+        (_SCHNEIDER, "0083015440"),  # its MDT sibling
+        (_SCHNEIDER, ""),
     ],
 )
-async def test_another_application_in_a_pro64_is_refused(
-    run: Any, application: str
+async def test_another_application_in_a_checked_gateway_is_refused(
+    run: Any, app_id: str, application: str
 ) -> None:
     started: list[Any] = []
 
@@ -109,7 +121,7 @@ async def test_another_application_in_a_pro64_is_refused(
         started.append(commissioner)
 
     with pytest.raises(DaliCommissioningError) as refused:
-        await run(_PRO64, application, op)
+        await run(app_id, application, op)
     assert str(refused.value) == S.OTHER_APPLICATION_LOADED
     assert not started and not run.gateway.written
 

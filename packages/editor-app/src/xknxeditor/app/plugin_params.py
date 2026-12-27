@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+from xknxeditor.dali.profiles import is_read_only
 from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.prod.parser_v2._name import apply_text_args, fill_name
 
@@ -39,7 +40,8 @@ class PluginMapping:
     # outside the standard parameter DOM, e.g. the Siemens classic DCA sensor/presence config).
     blob_reader: str = ""
     # The applications whose rows of the blob reader are only shown: their blob is assumed to be
-    # in the format of a related device, not yet verified for this one.
+    # in the format of a related device, not yet verified for this one. A DALI gateway the editor
+    # only reads needs no entry.
     blob_read_only_prefixes: tuple[str, ...] = ()
     provider: str = ""
     plugin_ids: tuple[str, ...] = ()
@@ -47,7 +49,9 @@ class PluginMapping:
 
     def blob_read_only(self, app_id: str | None) -> bool:
         """Whether the rows of the blob reader are only shown for ``app_id``."""
-        return (app_id or "").upper().startswith(self.blob_read_only_prefixes)
+        return (app_id or "").upper().startswith(
+            self.blob_read_only_prefixes
+        ) or is_read_only(app_id)
 
     def match(self, parameter_name: str) -> tuple[str, int] | None:
         """Return (section_label, prefix_end_offset) for ``parameter_name``, or ``None`` if no
