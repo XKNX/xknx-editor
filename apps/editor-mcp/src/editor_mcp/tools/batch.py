@@ -14,6 +14,9 @@ from contextlib import suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast, get_args
 
+from fastmcp.exceptions import ToolError
+from pydantic import BaseModel, ConfigDict, ValidationError
+
 from editor_mcp.context import McpContext, make_tool, require_project
 from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
@@ -28,19 +31,36 @@ from editor_mcp.tools.details import (
     status_target,
 )
 from editor_mcp.tools.project import (
+    MEDIA,
     PLUGIN_PARAMETERS_ERROR,
+    Name,
     apply_parameter,
     change_bus_interface,
     check_datapoint_type,
+    check_new_space,
     com_object_hidden,
+    create_space,
     device_text_error,
+    line_medium,
     link_id_between,
+    move_space,
     no_com_object,
     perform_link,
     perform_set_sending,
     perform_unlink,
+    rename_area,
+    rename_line,
+    rename_space,
     resolve_in_scope,
     resolve_parameter_id,
+    set_device_space,
+)
+from editor_mcp.tools.structure import (
+    FunctionType,
+    add_function_group_address,
+    check_new_functions,
+    create_function,
+    set_function_type,
 )
 from xknxeditor.app.device_plugins import parameters_in_plugin
 from xknxeditor.app.plugins.project.service import DeviceProduct
@@ -57,6 +77,8 @@ from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
+
+    from xknxeditor.app.plugins.project.service import ProjectService
 
 _SLOW = 300.0
 _FLAGS = ("communication", "read", "write", "transmit", "update", "read_on_init")
@@ -89,6 +111,160 @@ _NULL_BOOLEANS = frozenset({"is_sending", "confirm"})
 
 class _BatchFailed(Exception):
     """Trigger the atomic rollback after collecting the operation results."""
+
+
+class _ToolOp(BaseModel):
+    """The params of an op that does what the tool of the same name does, as that tool declares
+    them. One it does not know is refused."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    def check(self) -> None:
+        """Raise a ToolError for values no project can take."""
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        """Make the edit; raise a ToolError with the reason when it is refused."""
+        raise NotImplementedError
+
+
+class _CreateSpace(_ToolOp):
+    space_type: str
+    name: Name = ""
+    parent_id: int | None = None
+    usage: str = ""
+    count: int = 1
+
+    def check(self) -> None:
+        check_new_space(self.space_type, self.usage, self.count)
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return create_space(
+            project, self.space_type, self.name, self.parent_id, self.usage, self.count
+        )
+
+
+class _RenameSpace(_ToolOp):
+    space_id: int
+    name: Name
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return rename_space(project, self.space_id, self.name)
+
+
+class _MoveSpace(_ToolOp):
+    space_id: int
+    new_parent_id: int | None = None
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return move_space(project, self.space_id, self.new_parent_id)
+
+
+class _SetDeviceSpace(_ToolOp):
+    node_id: int | None = None
+    device_address: str | None = None
+    space_id: int | None = None
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return set_device_space(
+            project, self.node_id, self.device_address, self.space_id
+        )
+
+
+class _CreateFunction(_ToolOp):
+    space_id: int
+    name: Name = ""
+    function_type: FunctionType = "FT-1"
+    count: int = 1
+
+    def check(self) -> None:
+        check_new_functions(self.count)
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return create_function(
+            project, self.space_id, self.name, self.function_type, self.count
+        )
+
+
+class _SetFunctionType(_ToolOp):
+    function_id: int
+    function_type: FunctionType
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return set_function_type(project, self.function_id, self.function_type)
+
+
+class _AddFunctionGroupAddress(_ToolOp):
+    function_id: int
+    group_address_id: int | None = None
+    group_address: str | None = None
+    role: Name = ""
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return add_function_group_address(
+            project,
+            self.function_id,
+            self.group_address_id,
+            self.group_address,
+            self.role,
+        )
+
+
+class _RenameArea(_ToolOp):
+    area_id: int
+    name: Name
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return rename_area(project, self.area_id, self.name)
+
+
+class _RenameLine(_ToolOp):
+    line_id: int
+    name: Name
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return rename_line(project, self.line_id, self.name)
+
+
+_TOOL_OPS: dict[str, type[_ToolOp]] = {
+    "create_space": _CreateSpace,
+    "rename_space": _RenameSpace,
+    "move_space": _MoveSpace,
+    "set_device_space": _SetDeviceSpace,
+    "create_function": _CreateFunction,
+    "set_function_type": _SetFunctionType,
+    "add_function_group_address": _AddFunctionGroupAddress,
+    "rename_area": _RenameArea,
+    "rename_line": _RenameLine,
+}
+
+
+def _tool_op_issue(model: type[_ToolOp], params: dict[str, Any]) -> str | None:
+    """Why ``params`` are none the op can take in any project, or None."""
+    unknown = [name for name in params if name not in model.model_fields]
+    if unknown:
+        hints = "".join(
+            _placeholder(params, name) for name in ("device", "ga") if name in unknown
+        )
+        return (
+            f"unknown params: {', '.join(unknown)}; allowed: "
+            f"{', '.join(model.model_fields)}{hints}"
+        )
+    try:
+        model.model_validate(params).check()
+    except ValidationError as exc:
+        issues: list[str] = []
+        for error in exc.errors():
+            name = error["loc"][0]
+            if error["type"] == "string_type":
+                issues.append(f"{name} must be a text")
+            elif error["type"] == "string_too_long":
+                issues.append(f"{name} must have at most {MAX_NAME} characters")
+            else:
+                issues.append(f"{name}: {error['msg']}")
+        return "; ".join(issues)
+    except ToolError as exc:
+        return str(exc)
+    return None
 
 
 def _placeholder(p: dict[str, Any], name: str) -> str:
@@ -130,6 +306,9 @@ def _value_issue(op: str, params: dict[str, Any]) -> str | None:
             check_topology_number(kind, params.get(f"{kind}_number"))
         except ValueError as exc:
             return str(exc)
+        medium = params.get("medium")
+        if medium is not None and not (isinstance(medium, str) and medium in MEDIA):
+            return f"medium must be one of: {', '.join(MEDIA)}"
     if op in _NAMING:
         name = params.get("name")
         # Null is no name, except where it is the op's only param to set.
@@ -493,17 +672,27 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"group_address_id": ga_id}
 
     def _op_create_area(p: dict[str, Any]) -> dict[str, Any]:
-        return {"area_id": project.create_area(p["area_number"], p.get("name") or "")}
+        medium = p.get("medium")
+        area_id = project.create_area(
+            p["area_number"],
+            p.get("name") or "",
+            MEDIA[medium] if medium is not None else None,
+        )
+        return {"area_id": area_id, "medium": medium}
 
     def _op_create_line(p: dict[str, Any]) -> dict[str, Any]:
         area_id = int(p["area_id"])
         if all(area.id != area_id for area in project.get_areas()):
             raise ValueError(f"no area with id {area_id}")
-        return {
-            "line_id": project.create_line(
-                area_id, p["line_number"], p.get("name") or ""
-            )
-        }
+        medium = p.get("medium")
+        line_id = project.create_line(
+            area_id,
+            p["line_number"],
+            p.get("name") or "",
+            MEDIA[medium] if medium is not None else None,
+        )
+        assert line_id is not None
+        return {"line_id": line_id, "medium": line_medium(project, line_id)}
 
     def _set_group_address_dpt(ga_id: int, p: dict[str, Any]) -> None:
         check_datapoint_type(ctx, p.get("dpt"))
@@ -832,6 +1021,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ),
     }
 
+    def _as_tool(
+        model: type[_ToolOp],
+    ) -> tuple[tuple[str, ...], Callable[[dict[str, Any]], dict[str, Any]]]:
+        required = tuple(
+            name for name, field in model.model_fields.items() if field.is_required()
+        )
+        return required, lambda p: model.model_validate(p).apply(project)
+
+    handlers |= {op: _as_tool(model) for op, model in _TOOL_OPS.items()}
+
     def _validate(
         op: dict[str, Any], index: int, style: GroupAddressStyle
     ) -> dict[str, Any]:
@@ -880,9 +1079,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "valid": False,
                 "issue": f"flag must be one of: {', '.join(_FLAGS)}",
             }
-        issue = _address_issue(name, params.get("address"), style) or _value_issue(
-            name, params
-        )
+        if name in _TOOL_OPS:
+            issue = _tool_op_issue(_TOOL_OPS[name], params)
+        else:
+            issue = _address_issue(name, params.get("address"), style) or _value_issue(
+                name, params
+            )
         if issue is not None:
             return {"index": index, "op": name, "valid": False, "issue": issue}
         return {"index": index, "op": name, "valid": True}
@@ -1057,8 +1259,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           group_address_ids | group_addresses | group_range_ids | group_ranges (one or more) ->
           {node_id, changed, needs_download, bus_interface}; the group addresses of a tunnel, as
           project_change_bus_interface_group_addresses.
-        - create_area: area_number (0-15) [name] -> {area_id}.
-        - create_line: area_id, line_number (0-15) [name] -> {line_id}.
+        - create_area: area_number (0-15) [name, medium] -> {area_id, medium}; the main line is
+          made only with a medium (TP, PL, RF, IP or IoT), else medium is null.
+        - create_line: area_id, line_number (0-15) [name, medium] -> {line_id, medium}; medium as
+          for project_create_line, the result names the one the line got.
+        The next nine are the tools of the same name (project_create_space, ...), with their
+        params, results and refusals; an unknown param is refused:
+        - create_space: space_type [name, parent_id, usage, count] -> {space_id, space_ids, ...}
+        - rename_space: space_id, name
+        - move_space: space_id [new_parent_id; omitted/null: top level]
+        - set_device_space: device [space_id; omitted/null: in no space]
+        - create_function: space_id [name, function_type, count] -> {function_id, function_ids, ...}
+        - set_function_type: function_id, function_type
+        - add_function_group_address: function_id, ga [role] -> {link_id, ...}
+        - rename_area: area_id, name
+        - rename_line: line_id, name
         - set_comment: kind [element_id] [field="comment"], text | paragraphs -> {kind, element_id,
           field}; kind, field, text and paragraphs as for project_set_comment.
         - set_description: kind, element_id, description -> {kind, element_id}; kind is area, line,
@@ -1070,8 +1285,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ref_id from project_list_parameters as parameter_ref_id, and object ref_id from
         project_list_com_objects as com_object_ref_id. Use id from project_list_group_addresses as
         group_address_id; use id from project_list_group_ranges as group_range_id and a function
-        id from project_spaces as function_id; use area id from project_topology as area_id. For
-        assignment_id, use id
+        id from project_spaces as function_id; use area and line ids from project_topology and a space
+        id from project_spaces as space_id. For assignment_id, use id
         from project_get_ga_assignments, assignment_id from project_get_com_object_links or a returned
         link_id. Linkable objects are required for linking; is_sending as for project_link_com_object
         (left out: the object's first link sends). flag is communication/read/write/transmit/update/read_on_init.
@@ -1079,7 +1294,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         A name has at most 255 characters.
 
         dry_run=true checks only operation names, required params, flag names, the numbers of new
-        areas and lines, the length of names, true/false values and whether the address
+        areas and lines, media, the types of new spaces and functions, the length of names,
+        true/false values and whether the address
         of create_group_address (in the project's group_address_style) and set_individual_address
         exists (0/0/1 to 31/7/255, 0.0.0 to 15.15.255), and whether the address of a
         create_group_address is in use at its turn: by a group address of the project, or by one an

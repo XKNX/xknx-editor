@@ -93,7 +93,7 @@ from xknxeditor.proj.core.medium import (
     medium_name,
 )
 from xknxeditor.proj.core.paste import AddressPool, Allocation
-from xknxeditor.proj.core.space_rules import SpaceRuleError
+from xknxeditor.proj.core.space_rules import SPACE_TYPES, SpaceRuleError
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.vendor.mdt.display_text import display_text_fits
 
@@ -191,7 +191,7 @@ def _prune(d: dict[str, Any]) -> dict[str, Any]:
 
 # The media of lines and segments by the name a client passes.
 Medium = Literal["TP", "PL", "RF", "IP", "IoT"]
-_MEDIA: dict[str, str] = {name: medium for medium, name in MEDIUM_NAMES.items()}
+MEDIA: dict[str, str] = {name: medium for medium, name in MEDIUM_NAMES.items()}
 # A name, a number that is a text or a role in a project: no longer than the KNX project schema
 # allows.
 Name = Annotated[str, Field(max_length=MAX_NAME)]
@@ -1624,19 +1624,18 @@ def require_group_address_id(
             "pass exactly one of group_address_id (int) or group_address (str, e.g. '10/1/2')"
         )
     if group_address is not None:
-        matches = [g for g in project.group_addresses if g.address == group_address]
-        if not matches:
+        ids = sorted(project.group_address_ids(group_address))
+        if not ids:
             raise ToolError(
                 f"no group address {group_address!r}; call project_list_group_addresses "
                 "or create it with project_create_group_address first"
             )
-        if len(matches) > 1:
-            ids = sorted(g.id for g in matches)
+        if len(ids) > 1:
             raise ToolError(
                 f"group_address {group_address!r} is ambiguous "
                 f"(ids: {ids}); pass group_address_id explicitly"
             )
-        return matches[0].id
+        return ids[0]
     assert group_address_id is not None  # proven by the exactly-one check above
     if project.get_group_address(group_address_id) is None:
         raise ToolError(
@@ -1644,6 +1643,134 @@ def require_group_address_id(
             "project_list_group_addresses for valid ids"
         )
     return group_address_id
+
+
+def require_space(project: ProjectService, space_id: int) -> None:
+    if project.find_space(space_id) is None:
+        raise ToolError(f"no space with id {space_id}")
+
+
+def check_new_space(space_type: str, usage: str, count: int) -> None:
+    """Raise a ToolError for a building part no project can get, wherever it goes."""
+    if space_type not in SPACE_TYPES:
+        raise ToolError(
+            f"unknown space_type {space_type!r}; it is one of {', '.join(SPACE_TYPES)}"
+        )
+    if usage and (space_type != "Room" or usage not in SPACE_USAGES):
+        raise ToolError(
+            "usage is for a Room only and must be an id from project_list_space_usages"
+        )
+    if not 1 <= count <= _MAX_ADD_COUNT:
+        raise ToolError(f"count must be 1 to {_MAX_ADD_COUNT}")
+
+
+def create_space(
+    project: ProjectService,
+    space_type: str,
+    name: str,
+    parent_id: int | None,
+    usage: str,
+    count: int,
+) -> dict[str, Any]:
+    """project_create_space, also as an operation of project_batch."""
+    check_new_space(space_type, usage, count)
+    title = (
+        name.strip()
+        or (usage_label(usage) if usage else "")
+        or default_name(space_type)
+    )
+    if parent_id is not None:
+        require_space(project, parent_id)
+    target = project.paste_target_name(PasteTarget("space", parent_id))
+    label = (
+        PROJECT_S.HISTORY_EV_ADDED_BUILDING_PARTS(count).format(
+            count=count, target=target
+        )
+        if count > 1
+        else None
+    )
+    ids: list[int] = []
+    try:
+        with project.one_undo_step(label):
+            for _ in range(count):
+                sid = project.create_space(parent_id, space_type, title, usage)
+                if sid is None:
+                    raise ToolError("could not create space (no project open)")
+                ids.append(sid)
+    except SpaceRuleError as error:
+        raise ToolError(space_error_text(error)) from error
+    return {
+        "space_id": ids[0],
+        "space_ids": ids,
+        "parent_id": parent_id,
+        "space_type": space_type,
+        "name": title,
+    }
+
+
+def rename_space(project: ProjectService, space_id: int, name: str) -> dict[str, Any]:
+    """project_rename_space, also as an operation of project_batch."""
+    require_space(project, space_id)
+    project.rename_space(space_id, name)
+    return {"space_id": space_id, "name": name}
+
+
+def move_space(
+    project: ProjectService, space_id: int, new_parent_id: int | None
+) -> dict[str, Any]:
+    """project_move_space, also as an operation of project_batch."""
+    for sid in (space_id, new_parent_id):
+        if sid is not None:
+            require_space(project, sid)
+    reason = project.move_space(space_id, new_parent_id)
+    if reason:
+        raise ToolError(reason)
+    return {"space_id": space_id, "new_parent_id": new_parent_id}
+
+
+def set_device_space(
+    project: ProjectService,
+    node_id: int | None,
+    device_address: str | None,
+    space_id: int | None,
+) -> dict[str, Any]:
+    """project_set_device_space, also as an operation of project_batch."""
+    device = require_device(project, node_id, device_address)
+    if space_id is not None:
+        require_space(project, space_id)
+    reason = project.set_device_space(device.node_id, space_id)
+    if reason:
+        raise ToolError(reason)
+    return {"node_id": device.node_id, "space_id": space_id}
+
+
+def _topology_name(
+    project: ProjectService, kind: Literal["area", "line"], element_id: int
+) -> str:
+    """The name of the area or line; an error when there is none with this id."""
+    element = project.find_topology(kind, element_id)
+    if element is None:
+        raise ToolError(f"no {kind} with id {element_id}; see project_topology")
+    return element.name
+
+
+def rename_area(project: ProjectService, area_id: int, name: str) -> dict[str, Any]:
+    """project_rename_area, also as an operation of project_batch."""
+    project.rename_area(area_id, _topology_name(project, "area", area_id), name)
+    return {"area_id": area_id, "name": name}
+
+
+def rename_line(project: ProjectService, line_id: int, name: str) -> dict[str, Any]:
+    """project_rename_line, also as an operation of project_batch."""
+    project.rename_line(line_id, _topology_name(project, "line", line_id), name)
+    return {"line_id": line_id, "name": name}
+
+
+def line_medium(project: ProjectService, line_id: int) -> str:
+    """The short name of the medium a line has ("TP")."""
+    line = project.find_line(line_id)
+    assert line is not None
+    return medium_name(line.medium_type)
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -3917,16 +4044,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         {node_id, space_id}."""
         require_project(ctx)
 
-        def _set() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
-            if space_id is not None and project.find_space(space_id) is None:
-                raise ToolError(f"no space with id {space_id}")
-            reason = project.set_device_space(device.node_id, space_id)
-            if reason:
-                raise ToolError(reason)
-            return {"node_id": device.node_id, "space_id": space_id}
-
-        return ctx.run_locked(_set)
+        return ctx.run_locked(
+            lambda: set_device_space(project, node_id, device_address, space_id)
+        )
 
     @tool("read")
     def project_compare_devices(
@@ -4062,48 +4182,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         space_ids, parent_id, space_type, name}: space_id is the first new space, space_ids all
         of them."""
         require_project(ctx)
-        if usage and (space_type != "Room" or usage not in SPACE_USAGES):
-            raise ToolError(
-                "usage is for a Room only and must be an id from project_list_space_usages"
-            )
-        if not 1 <= count <= _MAX_ADD_COUNT:
-            raise ToolError(f"count must be 1 to {_MAX_ADD_COUNT}")
-        title = (
-            name.strip()
-            or (usage_label(usage) if usage else "")
-            or default_name(space_type)
+        return ctx.run_locked(
+            lambda: create_space(project, space_type, name, parent_id, usage, count)
         )
-
-        def _create() -> dict[str, Any]:
-            if parent_id is not None and project.find_space(parent_id) is None:
-                raise ToolError(f"no space with id {parent_id}")
-            target = project.paste_target_name(PasteTarget("space", parent_id))
-            label = (
-                PROJECT_S.HISTORY_EV_ADDED_BUILDING_PARTS(count).format(
-                    count=count, target=target
-                )
-                if count > 1
-                else None
-            )
-            ids: list[int] = []
-            try:
-                with project.one_undo_step(label):
-                    for _ in range(count):
-                        sid = project.create_space(parent_id, space_type, title, usage)
-                        if sid is None:
-                            raise ToolError("could not create space (no project open)")
-                        ids.append(sid)
-            except SpaceRuleError as error:
-                raise ToolError(space_error_text(error)) from error
-            return {
-                "space_id": ids[0],
-                "space_ids": ids,
-                "parent_id": parent_id,
-                "space_type": space_type,
-                "name": title,
-            }
-
-        return ctx.run_locked(_create)
 
     @tool("read")
     def project_list_space_usages() -> dict[str, Any]:
@@ -4188,22 +4269,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    def _require_space(space_id: int) -> None:
-        if project.find_space(space_id) is None:
-            raise ToolError(f"no space with id {space_id}")
-
     @tool("write", edits_project=True)
     def project_rename_space(space_id: int, name: Name) -> dict[str, Any]:
         """Rename a space (``id`` from project_spaces). Undoable project edit. Returns
         {space_id, name}."""
         require_project(ctx)
 
-        def _rename() -> dict[str, Any]:
-            _require_space(space_id)
-            project.rename_space(space_id, name)
-            return {"space_id": space_id, "name": name}
-
-        return ctx.run_locked(_rename)
+        return ctx.run_locked(lambda: rename_space(project, space_id, name))
 
     @tool("write", edits_project=True)
     def project_move_space(
@@ -4216,16 +4288,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         changes. Undoable project edit. Returns {space_id, new_parent_id}."""
         require_project(ctx)
 
-        def _move() -> dict[str, Any]:
-            for sid in (space_id, new_parent_id):
-                if sid is not None and project.find_space(sid) is None:
-                    raise ToolError(f"no space with id {sid}")
-            reason = project.move_space(space_id, new_parent_id)
-            if reason:
-                raise ToolError(reason)
-            return {"space_id": space_id, "new_parent_id": new_parent_id}
-
-        return ctx.run_locked(_move)
+        return ctx.run_locked(lambda: move_space(project, space_id, new_parent_id))
 
     @tool("destructive", edits_project=True)
     def project_remove_space(space_id: int) -> dict[str, Any]:
@@ -4234,7 +4297,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
-            _require_space(space_id)
+            require_space(project, space_id)
             project.remove_space(space_id)
             return {"status": "removed", "space_id": space_id}
 
@@ -5003,8 +5066,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``allocation`` "fill_up" takes the lowest free one, "append" the one after the highest
         (then the lowest free), "start_with" the first free from ``start_with`` on; each next
         one the free one after the last. A project has at most 16 areas. Undoable with
-        project_undo. Returns {area_id, area_ids, area_number, area_numbers, name}; use area_id
-        for project_create_line and area edits."""
+        project_undo. Returns {area_id, area_ids, area_number, area_numbers, name, medium},
+        medium being the main line's; use area_id for project_create_line and area edits."""
         require_project(ctx)
 
         def _create() -> dict[str, Any]:
@@ -5021,7 +5084,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             with project.one_undo_step(label):
                 for number in numbers:
                     try:
-                        area_id = project.create_area(number, name, _MEDIA[medium])
+                        area_id = project.create_area(number, name, MEDIA[medium])
                     except (MediumError, ValueError) as error:
                         raise ToolError(str(error)) from error
                     assert area_id is not None
@@ -5032,16 +5095,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "area_number": numbers[0],
                 "area_numbers": numbers,
                 "name": name,
+                "medium": medium,
             }
 
         return ctx.run_locked(_create)
-
-    def _topology_name(kind: Literal["area", "line"], element_id: int) -> str:
-        """The name of the area or line; an error when there is none with this id."""
-        element = project.find_topology(kind, element_id)
-        if element is None:
-            raise ToolError(f"no {kind} with id {element_id}; see project_topology")
-        return element.name
 
     @tool("write", edits_project=True)
     def project_rename_area(area_id: int, name: Name) -> dict[str, Any]:
@@ -5049,11 +5106,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "" for no name. Undoable with project_undo. Returns {area_id, name}."""
         require_project(ctx)
 
-        def _rename() -> dict[str, Any]:
-            project.rename_area(area_id, _topology_name("area", area_id), name)
-            return {"area_id": area_id, "name": name}
-
-        return ctx.run_locked(_rename)
+        return ctx.run_locked(lambda: rename_area(project, area_id, name))
 
     @tool("destructive", edits_project=True)
     def project_remove_area(area_id: int) -> dict[str, Any]:
@@ -5067,7 +5120,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
-            _topology_name("area", area_id)
+            _topology_name(project, "area", area_id)
             with project.noticing_outgrown() as outgrown:
                 keys = removed_loaded_keys(
                     project, lambda: project.remove_area(area_id)
@@ -5094,10 +5147,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Create a project topology line in an area (an area's id from project_topology), or
         ``count`` of them (1 to 100, one undo step) as the Add dialog does. Without
         ``line_number`` (0 to 15) the numbers are given as in project_create_area. ``medium`` (see
-        project_line_media) defaults to the one a new line there gets (its area main line's).
-        An area has at most 16 lines, its main line included. Undoable with project_undo.
-        Returns {line_id, line_ids, area_id, line_number, line_numbers}; pass line_id to line
-        edits."""
+        project_line_media) defaults to the one a new line there gets (its area main line's,
+        which is IP in a new project: pass "TP" for a line of push-buttons and actuators). An area has at most 16 lines, its main line included. Undoable with project_undo.
+        Returns {line_id, line_ids, area_id, line_number, line_numbers, medium}, medium being
+        the one the lines got; pass line_id to line edits."""
         require_project(ctx)
 
         def _create() -> dict[str, Any]:
@@ -5122,7 +5175,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             area_id,
                             number,
                             name,
-                            _MEDIA[medium] if medium is not None else None,
+                            MEDIA[medium] if medium is not None else None,
                         )
                     except (MediumError, ValueError) as error:
                         raise ToolError(str(error)) from error
@@ -5134,6 +5187,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "area_id": area_id,
                 "line_number": numbers[0],
                 "line_numbers": numbers,
+                "medium": line_medium(project, ids[0]),
             }
 
         return ctx.run_locked(_create)
@@ -5144,11 +5198,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "" for no name. Undoable with project_undo. Returns {line_id, name}."""
         require_project(ctx)
 
-        def _rename() -> dict[str, Any]:
-            project.rename_line(line_id, _topology_name("line", line_id), name)
-            return {"line_id": line_id, "name": name}
-
-        return ctx.run_locked(_rename)
+        return ctx.run_locked(lambda: rename_line(project, line_id, name))
 
     @tool("destructive", edits_project=True)
     def project_remove_line(line_id: int) -> dict[str, Any]:
@@ -5161,7 +5211,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
-            _topology_name("line", line_id)
+            _topology_name(project, "line", line_id)
             with project.noticing_outgrown() as outgrown:
                 keys = removed_loaded_keys(
                     project, lambda: project.remove_line(line_id)
@@ -5220,7 +5270,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         segment_id = project.add_segment(
                             line_id,
                             name,
-                            _MEDIA[medium] if medium is not None else None,
+                            MEDIA[medium] if medium is not None else None,
                         )
                     except MediumError as error:
                         raise ToolError(str(error)) from error
@@ -5296,9 +5346,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(f"no {kind} with id {element_id}")
             try:
                 if kind == "line":
-                    project.set_line_medium(element_id, _MEDIA[medium])
+                    project.set_line_medium(element_id, MEDIA[medium])
                 else:
-                    project.set_segment_medium(element_id, _MEDIA[medium])
+                    project.set_segment_medium(element_id, MEDIA[medium])
             except MediumError as error:
                 raise ToolError(str(error)) from error
             details = project.element_details(kind, element_id)
