@@ -19,7 +19,10 @@ input of the controlling browser for the GUI thread.
   time (``alive``), and the page sends the last one it got with its input (``seen``). Input held up
   on the way is dropped instead of carried out on whatever the app shows by then.
 - **Frames**: every browser gets only the draw lists it does not have from its previous frame. A
-  browser that falls behind skips frames, never texture messages or page events.
+  browser that falls behind skips frames, never texture messages or page events. The page confirms
+  every frame it has taken (``got``). While too many are on the way, the next one is held back, and
+  then only the newest is sent: otherwise they pile up in the buffers of the system and of every
+  proxy in between, and the page shows what the app looked like seconds ago.
 - **The page** itself only does what a browser has to: the file picker, dropped files, downloads,
   opening links. The dialogs around them are the app's own (:mod:`editor_gui.web.dialogs`); the few
   page elements (sign-in, view-only note) use the app's font and theme colours."""
@@ -105,6 +108,12 @@ _PING_SECONDS = 20.0
 # How often the server's thread shows that it runs, and what counts at most between two such signs.
 _BEAT_SECONDS = 0.5
 _MAX_BEAT_SECONDS = 1.0
+# So many frames may always be on the way to a browser, not confirmed yet. More of them, for a long
+# way that is not slow, as long as the oldest is on the way for hardly longer than the fastest one
+# was (tried out over throttled connections).
+_FRAMES_ON_THE_WAY = 4
+_MAX_FRAMES_ON_THE_WAY = 30
+_FRAME_DELAY_SECONDS = 0.06
 # What a page tells about itself, not what the user did on the picture shown: always taken.
 _NO_INPUT = frozenset({"caps", "size", "upload", "blocked"})
 # What a page sends on its own as well: the user need not have done anything in it.
@@ -140,10 +149,32 @@ class _Client:
     frame: Frame | None = None
     # The draw lists of the last frame this browser got (it keeps exactly those).
     known: frozenset[bytes] = frozenset()
+    # When each frame was sent that the page has not confirmed yet, oldest first, and the shortest
+    # time a confirmation took.
+    on_the_way: deque[float] = field(default_factory=lambda: deque[float]())
+    fastest: float | None = None
     wake: asyncio.Event = field(default_factory=asyncio.Event)
     # When the page last said something (the hub's clock), and whether it went silent since.
     heard: float = math.inf
     silent: bool = False
+
+    def takes_frame(self) -> bool:
+        """Whether to send another frame now. If not, a confirmation is still to come, which wakes
+        the sending again."""
+        if len(self.on_the_way) < _FRAMES_ON_THE_WAY:
+            return True
+        if len(self.on_the_way) >= _MAX_FRAMES_ON_THE_WAY or self.fastest is None:
+            return False
+        waited = time.monotonic() - self.on_the_way[0]
+        return waited < self.fastest + _FRAME_DELAY_SECONDS
+
+    def frame_confirmed(self) -> None:
+        """The page has taken the oldest frame on the way (they arrive in order)."""
+        if not self.on_the_way:
+            return
+        took = time.monotonic() - self.on_the_way.popleft()
+        self.fastest = took if self.fastest is None else min(self.fastest, took)
+        self.wake.set()
 
 
 class _WebSocketProtocol(WebSocketsSansIOProtocol):
@@ -923,10 +954,11 @@ class WebHub:
             client.wake.clear()
             while client.ordered:
                 await client.socket.send_bytes(client.ordered.popleft())
-            frame, client.frame = client.frame, None
-            if frame is not None:
+            if client.frame is not None and client.takes_frame():
+                frame, client.frame = client.frame, None
                 body = frame.body(client.known)
                 client.known = frame.hashes
+                client.on_the_way.append(time.monotonic())
                 await client.socket.send_bytes(message(KIND_FRAME, body))
 
     def _receive(self, client: _Client, text: str) -> None:
@@ -945,6 +977,9 @@ class WebHub:
             if event.get("t") == "ping":
                 client.ordered.append(event_message({"t": "alive", "at": now}))
                 client.wake.set()
+                continue
+            if event.get("t") == "got":
+                client.frame_confirmed()
                 continue
             if event.get("t") == "seen":
                 try:
