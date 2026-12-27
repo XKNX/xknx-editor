@@ -16,6 +16,7 @@ from sqlalchemy import event
 
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
+from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
@@ -424,16 +425,14 @@ def test_a_name_with_line_breaks_takes_one_row(window: _Window) -> None:
 
 def test_a_product_name_with_line_breaks_takes_one_row(window: _Window) -> None:
     panel = window.panel
-    device = SimpleNamespace(
-        node_id=1, name="", display_name="Dimmer", individual_address="1.1.1"
-    )
+    device = Device(1, "", None, "1.1.1", product_name="Dimmer")
     info: Any = SimpleNamespace(product_name="Dimmer 4-fold")
-    panel._get_devices = lambda: [device]  # type: ignore[list-item, return-value]  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
-    panel._info_cache[1] = info  # pyright: ignore[reportPrivateUsage]
+    panel._get_devices = lambda: [device]  # pyright: ignore[reportPrivateUsage]
+    panel._get_device_info = lambda _n: info  # pyright: ignore[reportPrivateUsage]
     window.show(SourceKind.DEVICES)
     assert window.drawn == [1]
     height = window.list_window.content_size.y
-    device.display_name = "Dimmer\nwhite"
+    device.product_name = "Dimmer\nwhite"
     info.product_name = "Dimmer 4-fold\nflush mounted"
     window.frames(3)
     assert window.list_window.content_size.y == height
