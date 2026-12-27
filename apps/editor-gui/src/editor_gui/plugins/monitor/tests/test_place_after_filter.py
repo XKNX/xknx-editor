@@ -11,8 +11,8 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui.plugins.monitor import table
-from editor_gui.plugins.monitor.tests.telegram_table_support import CTRL
-from editor_gui.plugins.monitor.tests.test_address_filters import (
+from editor_gui.plugins.monitor.tests.telegram_table_support import (
+    CTRL,
     Filtered,
     device,
     group,
