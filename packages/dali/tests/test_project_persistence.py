@@ -122,8 +122,8 @@ def test_templates_omitted_when_empty_and_appended_last_when_present() -> None:
                 func=4,
                 hour=6,
                 minute=30,
-                value=b"\x11\x22\x33\x44",
-                fade_time=2,
+                value=(3000).to_bytes(4, "little"),
+                fade_time=7,
                 weekdays=0b0111111,
             )
         ],
@@ -153,8 +153,8 @@ def test_templates_omitted_when_empty_and_appended_last_when_present() -> None:
     assert cmd is not None
     assert cmd.attrib["func"] == "ColourTemp"
     assert cmd.attrib["time"] == "06:30"
-    assert cmd.attrib["value"] == "17;34;51;68"
-    assert cmd.attrib["fadeIn"] == "CFadeIn2"  # colour func -> C prefix
+    assert cmd.attrib["value"] == "3000"
+    assert cmd.attrib["fadeIn"] == "CFadeIn5"  # colour func -> C prefix, in seconds
     assert cmd.attrib["weekdays"] == "0111111"
 
 
@@ -286,8 +286,8 @@ def test_populated_template_slot_keeps_members_and_commands() -> None:
                 func=4,
                 hour=6,
                 minute=30,
-                value=b"\x11\x22\x33\x44",
-                fade_time=2,
+                value=(3000).to_bytes(4, "little"),
+                fade_time=7,
                 weekdays=0b0111111,
             )
         ],
@@ -307,8 +307,8 @@ def test_populated_template_slot_keeps_members_and_commands() -> None:
     assert cmd is not None
     assert cmd.attrib["func"] == "ColourTemp"
     assert cmd.attrib["time"] == "06:30"
-    assert cmd.attrib["value"] == "17;34;51;68"
-    assert cmd.attrib["fadeIn"] == "CFadeIn2"
+    assert cmd.attrib["value"] == "3000"
+    assert cmd.attrib["fadeIn"] == "CFadeIn5"
     assert cmd.attrib["weekdays"] == "0111111"
 
 
@@ -462,3 +462,59 @@ def test_a_blob_keeps_the_version_its_app_wrote() -> None:
     for blob in (merged, patched, scenes):
         assert blob != original
         assert _parse(blob).get("version") == "4.0.0.0"
+
+
+@pytest.mark.parametrize("mode", [0, 1, 2])
+@pytest.mark.parametrize(
+    ("func", "value", "fade_time"),
+    [
+        (1, bytes((128, 0, 0, 0)), 5),  # a level
+        (16, bytes((255, 0, 0, 0)), 200),  # the level when switched on
+        (17, bytes((3, 0, 0, 0)), 0),  # a scene
+        (4, (3000).to_bytes(4, "little"), 7),  # a colour temperature
+        (5, bytes((1, 2, 3, 4)), 0),  # XY
+        (6, bytes((1, 2, 3, 4)), 15),  # RGBW
+        (9, bytes((1, 2, 3, 4)), 9),  # HSV and white
+    ],
+)
+def test_the_gateway_templates_of_a_new_blob_are_programmed_as_they_were_read(
+    mode: int, func: int, value: bytes, fade_time: int
+) -> None:
+    from xknxeditor.dali.configuration import compile_configuration
+    from xknxeditor.dali.project_persistence import merge_commissioning_blob
+    from xknxeditor.dali.verification import verify_templates
+
+    # A slot without commands is read as switched on, as the gateway keeps no mode for it.
+    read = [Template(index, mode=1) for index in range(16)]
+    read[3] = Template(
+        3,
+        mode,
+        True,
+        groups=(2,),
+        ecgs=(9,),
+        commands=[TemplateCommand(func, 6, 30, value, fade_time, 0b0011111)],
+    )
+    blob = merge_commissioning_blob(
+        existing=None,
+        state=_empty_state(),
+        assignments=[],
+        scenes=[],
+        individual_address="1.1.5",
+        gateway_templates=read,
+    )
+    saved = compile_configuration(blob).templates
+    verify_templates(read, saved)
+    assert saved[3] == read[3]
+    assert _parse(blob).find("templates/Tpl[@index='4']").get("mode") == "Disabled"
+
+
+def test_a_colour_fade_time_a_backup_cannot_hold_is_refused() -> None:
+    from xknxeditor.dali.connection import DaliCommissioningError
+
+    action = TemplateCommand(4, 6, 30, (3000).to_bytes(4, "little"), 2, 127)
+    with pytest.raises(DaliCommissioningError, match="colour fade time"):
+        build_backup_store_xml(
+            state=_empty_state(),
+            templates=[Template(0, commands=[action])],
+            individual_address="1.1.5",
+        )

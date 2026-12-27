@@ -185,6 +185,15 @@ __all__ = [
 ]
 
 
+@dataclass
+class GatewayTables:
+    """The scenes and the time control read from a DALI channel for a new gc16 blob; ``None``
+    while they were not read."""
+
+    scenes: list[Scene] | None = None
+    templates: list[Template] | None = None
+
+
 def persist_dali_backup(
     project: ProjectService,
     device: Device,
@@ -194,7 +203,7 @@ def persist_dali_backup(
     channel: int,
     *,
     label: str,
-    gateway_scenes: list[Scene] | None = None,
+    gateway: GatewayTables | None = None,
 ) -> bool:
     """Write a DALI channel's state back into the project blob after a bus commissioning run
     (one undo step named ``label``).
@@ -203,9 +212,10 @@ def persist_dali_backup(
     ``DaliGC16-Backup-Store`` (``.N`` for channel N+1), preserving templates/descriptions.
     Only the supplied group assignments and scene levels are updated. Other scene
     targets, fade times, mappings and colours are preserved. Without a blob yet, a new one
-    is made from the scan and ``gateway_scenes`` (the scene tables read from the gateway, see
-    :func:`reading_gateway_scenes`), with the version of the gateway's profile. Returns False
-    when the device has no supported backup to update.
+    is made from the scan and ``gateway`` (read by :func:`reading_gateway_tables`), with the
+    version of the gateway's profile. Without these tables no blob is made: programming it later
+    would clear the gateway's scenes and time control. Returns False when the device has no
+    supported backup to update or make.
     """
     from xknxeditor.dali import merge_commissioning_blob, patch_assignments_in_blob
     from xknxeditor.dali.profiles import backup_blob_name
@@ -221,6 +231,9 @@ def persist_dali_backup(
     name = backup_blob_name(profile.backup_blob_base, channel)
     existing = project.device_binary_data(device, name)
     if profile.gc16:
+        gateway = gateway or GatewayTables()
+        if existing is None and (gateway.scenes is None or gateway.templates is None):
+            return False
         metadata = project.get_project_metadata()
         blob = merge_commissioning_blob(
             existing=existing,
@@ -230,7 +243,8 @@ def persist_dali_backup(
             individual_address=device.individual_address,
             project_name=metadata.name if metadata is not None else "",
             dca_version=profile.blob_version,
-            gateway_scenes=gateway_scenes,
+            gateway_scenes=gateway.scenes,
+            gateway_templates=gateway.templates,
             scene_levels=scenes,
         )
     elif existing is not None:
@@ -302,16 +316,18 @@ def compare_gateway_templates(
         )
 
 
-def reading_gateway_scenes[T](
+def reading_gateway_tables[T](
     project: ProjectService,
     device: Device,
     channel: int,
     op: Callable[[MdtDaliCommissioner], Awaitable[T]],
-    sink: list[Scene],
+    sink: GatewayTables,
 ) -> Callable[[MdtDaliCommissioner], Awaitable[T]]:
-    """``op``, followed by a read of the channel's scene tables into ``sink`` when the project
-    has no gc16 blob for the channel yet: :func:`persist_dali_backup` then makes the new blob
-    with the gateway's scenes, not with empty ones. ``op`` itself when a blob exists."""
+    """``op``, followed by a read of the channel's scenes and time control into ``sink`` when the
+    project has no gc16 blob for the channel yet: :func:`persist_dali_backup` then makes the new
+    blob with them, not with empty ones. ``op`` itself when a blob exists. Tables that cannot be
+    read leave ``sink`` empty, as ``op`` has changed the gateway by then."""
+    from xknxeditor.dali.connection import DaliCommissioningError
     from xknxeditor.dali.profiles import backup_blob_name
 
     profile = profile_for(device.app.id if device.app is not None else None)
@@ -323,7 +339,10 @@ def reading_gateway_scenes[T](
 
     async def run(commissioner: MdtDaliCommissioner) -> T:
         result = await op(commissioner)
-        sink[:] = await commissioner.read_scenes()
+        with contextlib.suppress(DaliCommissioningError):
+            scenes = await commissioner.read_scenes()
+            sink.templates = await commissioner.read_templates()
+            sink.scenes = scenes
         return result
 
     return run

@@ -20,7 +20,7 @@ from xknxeditor.app.plugins.recover.tests.dali_recover_support import (
 )
 from xknxeditor.dali.configuration import compile_configuration, inputs_from_xml
 from xknxeditor.dali.connection import DaliCommissioningError
-from xknxeditor.dali.profiles import PROFILES
+from xknxeditor.dali.profiles import PROFILES, profile_for
 from xknxeditor.dali.properties import PropertyType as P
 from xknxeditor.dali.properties import element_size_for, property_id_for
 from xknxeditor.dali.restore import prepare_restore
@@ -330,6 +330,39 @@ async def test_empty_bus_name_replaces_parameter_description():
     device = Device(node_id=1, name="DALI", app=app, individual_address="1.1.50")
     dali.apply_recovered(project, device, _recovered(app, capture))
     assert ET.fromstring(saved[0]).find("groups/Group").get("description") == ""
+
+
+@pytest.mark.parametrize(
+    ("app_id", "names"),
+    [
+        ("M-0083_A-0154-40-0000", ["1PROP-TEMPLATE_MODE"]),  # MDT
+        # Eelectron
+        ("M-006C_A-C030-40-0000", ["1PROP-TEMPLATE_MODE", "2PROP-TEMPLATE_MODE"]),
+        ("M-0048_A-DA11-40-0000", ["PROP-TEMPLATE_MODE"]),  # Theben
+    ],
+)
+async def test_the_mode_of_a_template_without_actions_comes_from_its_parameter(
+    app_id, names
+):
+    """The gateway keeps the mode only with the actions of a template."""
+    profile, count = profile_for(app_id), len(names)
+    modes = {}
+    for channel, name in enumerate(names):
+        modes |= {f"{name}.1": "0", f"{name}.2": "1", f"{name}.3": str(2 * channel)}
+    app = _application(app_id, count, modes=modes)
+    capture = await dali.addin_reader(app)(_Programmer(profile, count))
+    saved = []
+    project = SimpleNamespace(persist_dali_backup=lambda *args: saved.append(args[2]))
+    device = Device(node_id=1, name="DALI", app=app, individual_address="1.1.50")
+    dali.apply_recovered(project, device, _recovered(app, capture))
+    assert [
+        [tpl.get("mode") for tpl in ET.fromstring(blob).findall("templates/Tpl")][:4]
+        for blob in saved
+    ] == [
+        # The first one has an action, so its mode is what the gateway says.
+        ["Enabled", "Enabled", third, "Disabled"]
+        for third in ("Disabled", "Controlled")[:count]
+    ]
 
 
 async def test_recovery_service_selects_dali_reader_before_connection_closes(

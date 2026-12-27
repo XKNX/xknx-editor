@@ -290,10 +290,11 @@ def _logical_parameters(root: ET.Element, device: Device, channel: int) -> None:
             item = _slot(root, "pbs", "BtnInput", index)
             item.set("description", _value(ui, prefix + "Description") or "")
             _button_layout(item, int(fold), int(count))
+    # A gc16 application has the modes of each channel, named by its number.
+    prefix = str(channel + 1) if root.get("type") == "gc16" else ""
     for template in root.findall("templates/Tpl"):
-        mode = _value(
-            ui, "PROP-TEMPLATE_MODE." + str(int(template.get("index", "0")) + 1)
-        )
+        number = int(template.get("index", "0")) + 1
+        mode = _value(ui, f"{prefix}PROP-TEMPLATE_MODE.{number}")
         if mode is not None:
             template.set(
                 "mode", {"0": "Disabled", "1": "Enabled", "2": "Controlled"}[mode]
