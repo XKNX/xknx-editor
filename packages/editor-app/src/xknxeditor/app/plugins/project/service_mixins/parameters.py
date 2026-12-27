@@ -160,11 +160,15 @@ class ParametersMixin(Declared):
         )
         applied: list[str] = []
         rejected: list[tuple[str, str, str]] = []
+        lost: list[dict[str, Any]] = []
         # Not structural: each edit builds its device again, and no other one changes.
         with self.one_undo_step(atomic=True, structural=False):
             result = edit_primary(device, param_id, value)
+            # An edit notes the links it removed on the device it was made on.
+            current = self.find_device_by_node_id(device.node_id) or device
             if self._edit_peers_together(device.node_id, list(found.targets), value):
-                return ChannelEdit(result, list(found.targets), found.skipped, [])
+                lost = current.last_lost_links
+                return ChannelEdit(result, list(found.targets), found.skipped, [], lost)
             for target, channel in found.targets.items():
                 # A change of the com-object set rebuilds the device.
                 current = self.find_device_by_node_id(device.node_id) or device
@@ -176,7 +180,8 @@ class ParametersMixin(Declared):
                     rejected.append((target, channel, str(exc)))
                 else:
                     applied.append(target)
-        return ChannelEdit(result, applied, found.skipped, rejected)
+                    lost += current.last_lost_links
+        return ChannelEdit(result, applied, found.skipped, rejected, lost)
 
     def _edit_peers_together(
         self, node_id: int, targets: list[str], value: str
