@@ -2137,7 +2137,8 @@ class ConnectionService(ConnectionStateMonitor):
         device securely; ``disable_security`` switches it to plain communication with the key it
         holds. For an unload of everything, ``in_programming_mode`` has the user put the device
         into programming mode first (``waiting`` is called while none is). A device in programming
-        mode gets the address before the one with ``serial_number``; ``confirm_serial_number``
+        mode gets the address before the one with ``serial_number``, unless it is a new one that
+        is not the project's secured device; ``confirm_serial_number``
         (found, stored) is asked when the secured device in programming mode has another serial
         number, ``confirm_other_device`` when a full download finds a device at the address with
         another one than ``project_serial_number``.

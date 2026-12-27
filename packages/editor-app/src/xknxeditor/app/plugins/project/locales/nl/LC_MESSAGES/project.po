@@ -6362,8 +6362,8 @@ msgstr "Het apparaat met serienummer {serial} heeft het adres {address} niet bev
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Het apparaat heeft serienummer {found}, het project heeft er {stored} voor. Controleer of het het juiste apparaat is of corrigeer het serienummer in het project."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Het apparaat in programmeermodus heeft zijn serienummer niet doorgegeven en is dus misschien niet het apparaat met serienummer {stored}. Controleer of het het juiste apparaat is en start de bewerking opnieuw."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Het apparaat in programmeermodus heeft zijn serienummer niet doorgegeven en is dus misschien niet het apparaat met serienummer {stored}. Controleer of het het juiste apparaat is en start de bewerking opnieuw. Vervangt het het apparaat van het project, voeg dan eerst het apparaatcertificaat toe aan het project."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Een ander apparaat gebruikt het adres {address} al. Geef een van de twee een ander adres en start de bewerking opnieuw."

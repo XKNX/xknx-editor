@@ -6431,8 +6431,8 @@ msgstr "Dispozitivul cu numărul de serie {serial} nu a confirmat adresa {addres
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Dispozitivul are numărul de serie {found}, proiectul are {stored} pentru el. Verificați dacă este dispozitivul corect sau corectați numărul de serie din proiect."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Dispozitivul în modul de programare nu și-a comunicat numărul de serie, deci poate nu este dispozitivul cu numărul de serie {stored}. Verificați dacă este dispozitivul corect, apoi porniți din nou operația."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Dispozitivul în modul de programare nu și-a comunicat numărul de serie, deci poate nu este dispozitivul cu numărul de serie {stored}. Verificați dacă este dispozitivul corect, apoi porniți din nou operația. Dacă înlocuiește dispozitivul din proiect, adăugați mai întâi certificatul dispozitivului în proiect."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Un alt dispozitiv folosește deja adresa {address}. Dați unuia dintre cele două altă adresă, apoi porniți din nou operația."

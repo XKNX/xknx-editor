@@ -1070,8 +1070,8 @@ async def download_individual_address(
     :func:`distinct_serial_number`), nor while a device is in programming mode, which then gets the
     address unless it is a new one reached with ``security`` that is not the project's (see
     :func:`_serial_number_unless_programming_mode`, with ``serial_number_known`` and
-    ``confirm_serial_number``). With ``security`` it is restarted only when it is in programming
-    mode as well. A device in programming mode that
+    ``confirm_serial_number``). With ``security`` it is restarted only when it was found in
+    programming mode as well. A device in programming mode that
     ``mask_check`` finds to be of another type is not taken for the replacement of a device whose
     serial number is known.
 

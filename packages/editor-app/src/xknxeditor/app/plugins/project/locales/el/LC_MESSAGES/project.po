@@ -6331,8 +6331,8 @@ msgstr "Η συσκευή με τον σειριακό αριθμό {serial} δ�
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Η συσκευή έχει τον σειριακό αριθμό {found}, το έργο έχει τον {stored} για αυτήν. Ελέγξτε ότι είναι η σωστή συσκευή ή διορθώστε τον σειριακό αριθμό στο έργο."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Η συσκευή σε κατάσταση προγραμματισμού δεν ανέφερε τον σειριακό της αριθμό, οπότε ίσως δεν είναι η συσκευή με τον σειριακό αριθμό {stored}. Ελέγξτε ότι είναι η σωστή συσκευή και ξεκινήστε ξανά τη λειτουργία."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Η συσκευή σε κατάσταση προγραμματισμού δεν ανέφερε τον σειριακό της αριθμό, οπότε ίσως δεν είναι η συσκευή με τον σειριακό αριθμό {stored}. Ελέγξτε ότι είναι η σωστή συσκευή και ξεκινήστε ξανά τη λειτουργία. Αν αντικαθιστά τη συσκευή του έργου, προσθέστε πρώτα το πιστοποιητικό συσκευής της στο έργο."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Μια άλλη συσκευή χρησιμοποιεί ήδη τη διεύθυνση {address}. Δώστε σε μία από τις δύο άλλη διεύθυνση και ξεκινήστε ξανά τη λειτουργία."

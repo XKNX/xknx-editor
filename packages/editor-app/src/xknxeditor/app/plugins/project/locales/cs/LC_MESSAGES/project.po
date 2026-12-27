@@ -6404,8 +6404,8 @@ msgstr "Zařízení se sériovým číslem {serial} nepotvrdilo adresu {address}
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Zařízení má sériové číslo {found}, projekt pro něj má {stored}. Zkontrolujte, zda jde o správné zařízení, nebo opravte sériové číslo v projektu."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Zařízení v programovacím režimu nesdělilo své sériové číslo, takže to nemusí být zařízení se sériovým číslem {stored}. Zkontrolujte, zda jde o správné zařízení, a spusťte operaci znovu."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Zařízení v programovacím režimu nesdělilo své sériové číslo, takže to nemusí být zařízení se sériovým číslem {stored}. Zkontrolujte, zda jde o správné zařízení, a spusťte operaci znovu. Pokud nahrazuje zařízení z projektu, nejprve přidejte jeho certifikát zařízení do projektu."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Adresu {address} už používá jiné zařízení. Dejte jednomu z nich jinou adresu a spusťte operaci znovu."

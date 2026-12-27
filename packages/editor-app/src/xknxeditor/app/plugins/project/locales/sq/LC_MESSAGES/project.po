@@ -6331,8 +6331,8 @@ msgstr "Pajisja me numrin serial {serial} nuk e konfirmoi adresën {address}. Ko
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Pajisja ka numrin serial {found}, projekti ka {stored} për të. Kontrolloni që të jetë pajisja e duhur ose korrigjoni numrin serial në projekt."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Pajisja në modalitetin e programimit nuk e tregoi numrin e saj serial, prandaj mund të mos jetë pajisja me numrin serial {stored}. Kontrolloni që të jetë pajisja e duhur dhe nisni përsëri veprimin."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Pajisja në modalitetin e programimit nuk e tregoi numrin e saj serial, prandaj mund të mos jetë pajisja me numrin serial {stored}. Kontrolloni që të jetë pajisja e duhur dhe nisni përsëri veprimin. Nëse zëvendëson pajisjen e projektit, shtoni më parë certifikatën e pajisjes në projekt."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Një pajisje tjetër e përdor tashmë adresën {address}. Jepini njërës prej tyre një adresë tjetër dhe nisni përsëri veprimin."

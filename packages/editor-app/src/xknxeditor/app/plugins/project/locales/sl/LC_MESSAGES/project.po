@@ -6507,8 +6507,8 @@ msgstr "Naprava s serijsko številko {serial} ni potrdila naslova {address}. Pre
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Naprava ima serijsko številko {found}, projekt ima zanjo {stored}. Preverite, ali je to prava naprava, ali popravite serijsko številko v projektu."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Naprava v programirnem načinu ni sporočila svoje serijske številke, zato morda ni naprava s serijsko številko {stored}. Preverite, ali je to prava naprava, in nato znova zaženite postopek."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Naprava v programirnem načinu ni sporočila svoje serijske številke, zato morda ni naprava s serijsko številko {stored}. Preverite, ali je to prava naprava, in nato znova zaženite postopek. Če nadomešča napravo iz projekta, najprej dodajte njen certifikat naprave v projekt."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Naslov {address} že uporablja druga naprava. Eni od njiju dodelite drug naslov in nato znova zaženite postopek."
