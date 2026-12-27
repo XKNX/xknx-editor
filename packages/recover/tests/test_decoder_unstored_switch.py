@@ -110,3 +110,28 @@ def test_what_no_linked_object_tells_stays_unknown(
     assert result.values == {_STORED: "7"}
     assert result.unknown == [f"{_APP}_P-2", f"{_APP}_P-3"]
     assert result.differing_objects == missing
+
+
+def test_a_link_cannot_select_a_switch_that_changes_the_decoded_byte() -> None:
+    xml = _XML.replace(
+        '<when test="1">',
+        f'<when test="1"><Assign TargetParamRefRef="{_STORED}" Value="9" />',
+    )
+    app = parse_application_xml(xml.encode(), "M-00FA")[0]
+    result = recover_parameters(
+        app, {_SEGMENT: b"\x07"}, linked_objects={1, 5}, parameter_decoder=_decode
+    )
+    assert result.values == {_STORED: "7"}
+    assert f"{_APP}_P-2" in result.unknown
+    assert result.differing_objects == 1
+
+
+def test_a_decoder_without_a_dynamic_section_cannot_verify_the_image() -> None:
+    xml = (
+        _XML[: _XML.index("<Dynamic>")]
+        + _XML[_XML.index("</Dynamic>") + len("</Dynamic>") :]
+    )
+    app = parse_application_xml(xml.encode(), "M-00FA")[0]
+    result = recover_parameters(app, {_SEGMENT: b"\x07"}, parameter_decoder=_decode)
+    assert result.values == {_STORED: "7"}
+    assert not result.complete

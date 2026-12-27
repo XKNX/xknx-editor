@@ -1606,8 +1606,8 @@ msgstr "Fjarlægja aðgangsorð"
 msgid "Project Password"
 msgstr "Aðgangsorð verkefnis"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Verkefnið og útflutningar þess eru varin með þessu aðgangsorði; beðið er um það þegar þau eru opnuð eða flutt inn. Ekki er hægt að afturkalla breytingu á aðgangsorði."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Verkefnið og útflutningar þess í .knxproj eru varin með þessu aðgangsorði; beðið er um það þegar þau eru opnuð eða flutt inn. Ekki er hægt að afturkalla breytingu á aðgangsorði."
 
 msgid "Repeat Password"
 msgstr "Endurtaka aðgangsorð"
@@ -1615,8 +1615,8 @@ msgstr "Endurtaka aðgangsorð"
 msgid "The passwords do not match."
 msgstr "Aðgangsorðin passa ekki saman."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Verkefni með KNX Secure-tækjum þarf aðgangsorð: það ver lykla þeirra í verkefninu og í útflutningum þess."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Verkefni með KNX Secure-tækjum þarf aðgangsorð: það ver lykla þeirra í verkefninu og í útflutningum þess í .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Saga þessa verkefnis inniheldur enn lykla KNX Secure-tækja. Án aðgangsorðs væru þeir læsilegir í verkefnisskránni."
@@ -5942,6 +5942,12 @@ msgstr "Innflutt vörugögn innihalda enga hjálparskrá frá framleiðanda."
 
 msgid "Could not open the manufacturer help file."
 msgstr "Ekki tókst að opna hjálparskrá framleiðanda."
+
+msgid "Open Manufacturer Help"
+msgstr "Opna hjálp framleiðanda"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Þessi hjálparskrá kemur úr vörugögnum verkefnis eða vöruskrár og hefur ekki verið yfirfarin. Hún getur ræst forrit þegar hún er opnuð. Opnaðu hana aðeins ef þú treystir uppruna vörugagnanna. Aðeins er spurt einu sinni fyrir hverja skrá."
 
 msgid "Blink continuously"
 msgstr "Blikka stöðugt"
