@@ -6717,3 +6717,27 @@ msgstr "Durdurma için grup nesnesi seçilmedi."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX bu fonksiyon tipinde bunun için bir rol öngörmüyor: grup adresi ve bağlantıları oluşturulur ancak fonksiyonun parçası olmaz."
+
+msgid "Wind Alarm"
+msgstr "Rüzgar alarmı"
+
+msgid "Rain Alarm"
+msgstr "Yağmur alarmı"
+
+msgid "Room Temperature"
+msgstr "Oda sıcaklığı"
+
+msgid "Setpoint Temperature"
+msgstr "Ayar sıcaklığı"
+
+msgid "Valve Position"
+msgstr "Vana konumu"
+
+msgid "Valve"
+msgstr "Vana"
+
+msgid "HVAC Mode"
+msgstr "HVAC modu"
+
+msgid "Window Contact"
+msgstr "Pencere kontağı"

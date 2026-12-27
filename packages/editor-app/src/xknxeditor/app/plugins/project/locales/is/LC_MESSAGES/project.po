@@ -6743,3 +6743,27 @@ msgstr "Enginn samskiptahlutur fyrir stöðvun er valinn."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX hefur ekkert hlutverk fyrir þetta í þessari gerð aðgerðar: hópvistfangið og tengingarnar verða til en tilheyra ekki aðgerðinni."
+
+msgid "Wind Alarm"
+msgstr "Vindviðvörun"
+
+msgid "Rain Alarm"
+msgstr "Regnviðvörun"
+
+msgid "Room Temperature"
+msgstr "Herbergishiti"
+
+msgid "Setpoint Temperature"
+msgstr "Stillihitastig"
+
+msgid "Valve Position"
+msgstr "Staða loka"
+
+msgid "Valve"
+msgstr "Loki"
+
+msgid "HVAC Mode"
+msgstr "HVAC-hamur"
+
+msgid "Window Contact"
+msgstr "Gluggasnerta"

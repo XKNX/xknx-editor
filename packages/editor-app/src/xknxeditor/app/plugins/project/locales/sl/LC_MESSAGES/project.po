@@ -6916,3 +6916,27 @@ msgstr "Izbran ni noben komunikacijski objekt za ustavitev."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX zanj v tej vrsti funkcije nima vloge: skupinski naslov in povezave se ustvarijo, vendar niso del funkcije."
+
+msgid "Wind Alarm"
+msgstr "Alarm vetra"
+
+msgid "Rain Alarm"
+msgstr "Alarm dežja"
+
+msgid "Room Temperature"
+msgstr "Sobna temperatura"
+
+msgid "Setpoint Temperature"
+msgstr "Želena temperatura"
+
+msgid "Valve Position"
+msgstr "Položaj ventila"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Način HVAC"
+
+msgid "Window Contact"
+msgstr "Okenski kontakt"

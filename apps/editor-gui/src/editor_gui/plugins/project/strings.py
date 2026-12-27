@@ -2548,26 +2548,6 @@ class ProjectStrings:
         return _("The project has changed. Check what is created before you continue.")
 
     @property
-    def LIGHT_FROM_OBJECTS_ROLES(self) -> dict[str, str]:
-        # What a group object or group address of a light is for: switching it, dimming it step by
-        # step, setting its brightness, or telling whether it is on and how bright it is. Of a
-        # blind: moving it, stopping it (or turning its slats one step), the position it is to move
-        # to, and where it is.
-        return {
-            "SwitchOnOff": _("Switching"),
-            "DimmingControl": _("Dimming"),
-            "DimmingValue": _("Brightness"),
-            "InfoOnOff": _("State"),
-            "InfoDimmingValue": _("Brightness State"),
-            "MoveUpDown": _("Up/Down"),
-            "StopStepUpDown": _("Stop/Step"),
-            "TargetPositionBlindsPercentage": _("Target Position"),
-            "TargetPositionSlatPercentage": _("Target Slat Position"),
-            "CurrentAbsolutePositionBlindsPercentage": _("Current Position"),
-            "CurrentAbsolutePositionSlatPercentage": _("Current Slat Position"),
-        }
-
-    @property
     def LIGHT_FROM_OBJECTS_REASONS(self) -> dict[str, str]:
         # Why a group object is used for that, like switching or the state.
         return {

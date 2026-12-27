@@ -6717,3 +6717,27 @@ msgstr "Pysäytyksen ryhmäobjektia ei ole valittu."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX:ssä ei ole sille roolia tämäntyyppisessä toiminnossa: ryhmäosoite ja linkit luodaan, mutta ne eivät kuulu toimintoon."
+
+msgid "Wind Alarm"
+msgstr "Tuulihälytys"
+
+msgid "Rain Alarm"
+msgstr "Sadehälytys"
+
+msgid "Room Temperature"
+msgstr "Huonelämpötila"
+
+msgid "Setpoint Temperature"
+msgstr "Asetuslämpötila"
+
+msgid "Valve Position"
+msgstr "Venttiilin asento"
+
+msgid "Valve"
+msgstr "Venttiili"
+
+msgid "HVAC Mode"
+msgstr "LVI-tila"
+
+msgid "Window Contact"
+msgstr "Ikkunakosketin"
