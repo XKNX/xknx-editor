@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import io
+import threading
 import zipfile
 from collections import Counter
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -186,3 +188,35 @@ def test_a_download_without_catalog_entry_counts_what_it_brought(
     [product] = cat.import_knxprod_data(data)
     assert product.application_id == "M-0008_A-7072-21-5CC3-O000A"
     assert cat.import_knxprod_data(data) == []
+
+
+def test_new_versions_are_told_when_the_catalog_was_busy_at_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its products cannot be listed then, but those it has are not new."""
+    cat = CatalogService(tmp_path / "c.xknxcatalog")
+    cat.import_knxprod_data(_fixture().read_bytes())
+    larger = _two_versions(tmp_path).read_bytes()
+    service = cat._service  # pyright: ignore[reportPrivateUsage]
+    store = service.import_knxprod_contents
+    started, free = threading.Event(), threading.Event()
+
+    def once_free(*args: Any, **options: Any) -> Any:
+        started.set()
+        assert free.wait(60)
+        return store(*args, **options)
+
+    monkeypatch.setattr(service, "import_knxprod_contents", once_free)
+    added: list[str] = []
+
+    def run() -> None:
+        assert cat.get_products() == []
+        added.extend(p.product_ref_id for p in cat.import_knxprod_data(larger))
+
+    thread = threading.Thread(target=run)
+    with cat.io_lock:
+        thread.start()
+        assert started.wait(60)
+    free.set()
+    thread.join()
+    assert added == [_PRODUCT_2]
