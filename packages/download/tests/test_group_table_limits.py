@@ -16,7 +16,7 @@ from packages.download.tests import (
 from packages.download.tests import (
     packed_tables_support as m112,
 )
-from packages.download.tests.test_system300_tables import _LEGACY_XML, _XML
+from packages.download.tests.system300_tables_support import _LEGACY_XML, _XML
 from xknxeditor.download.errors import TooManyEntries
 from xknxeditor.download.image import (
     GroupCommunication,
