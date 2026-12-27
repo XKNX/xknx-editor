@@ -118,6 +118,17 @@ def test_gate_values_leave_a_kind_the_block_does_not_tell() -> None:
     assert values["page_fc"] == "1"
 
 
+def test_gate_values_give_nothing_for_flags_beyond_the_end() -> None:
+    segment = bytearray(20)
+    segment[0:2] = segment[2:4] = ON
+    segment[4:6] = OFF
+    # Cut in the middle of the second instance's flag, and before the first one's.
+    values = gate_values(_control_plan(), bytes(segment[:5]))
+    assert values == {"page_fc": "1", "exists0": "1", "id0": "7"}
+    assert gate_values(_control_plan(), bytes(segment[:2])) == {"page_fc": "1"}
+    assert gate_values(_control_plan(), b"") == {}
+
+
 # -- the real SmartTouch 7 application (optional local product file) -----------------------
 
 

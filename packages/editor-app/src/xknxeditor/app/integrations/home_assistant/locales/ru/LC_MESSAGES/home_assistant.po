@@ -190,6 +190,12 @@ msgstr "Существует как «{name}»"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Связано с «{name}»: неясно, то же ли это самое"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Связано с «{name}», получит здешнее название"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Раньше связано как этаж или пространство: неясно, то же ли это самое"
+
 msgid "Linked"
 msgstr "Связано"
 
