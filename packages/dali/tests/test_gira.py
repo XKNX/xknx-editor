@@ -289,9 +289,13 @@ class _WritableFakeProgrammer(_ChunkedFakeProgrammer):
         ("M-0004_A-C030-22-EE1A-O000A", 2, True),  # Jung
         ("M-0009_A-E80A-22-7594-O000A", 2, True),  # Hager
         ("M-008E_A-C030-22-0932-O000A", 2, True),  # Steinel
+        ("M-0004_A-C031-22-FA35-O000A", 1, True),
+        ("M-0009_A-E809-22-A083-O000A", 1, True),
+        ("M-008E_A-C031-22-853A-O000A", 1, True),
         # Their product data was not compared.
         ("M-0004_A-C030-21-3B95-O000A", 0, False),
         ("M-0009_A-E80A-21-6BD2-O000A", 0, False),
+        ("M-0009_A-E809-21-C2A6-O000A", 0, False),
         ("M-008E_A-C030-21-BA4B-O000A", 0, False),
         ("M-006C_A-C030-40-CD03-O00EF", 0, False),  # Eelectron: another kind of gateway
         ("M-006C_A-C030-22-0000-O00EF", 0, False),

@@ -774,7 +774,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 60,
     ) -> dict[str, Any]:
         """Read-only bus scan of a live Gira/Insta DALI gateway: Gira C030/C031 v2.1 and v2.2,
-        and Jung C030, Hager E80A and Steinel C030, each v2.2.
+        and Jung C030/C031, Hager E80A/E809 and Steinel C030/C031, each v2.2.
         Select by node_id OR device_address; line is zero-based (0 -> obj 11, 1 -> obj 12).
         Reads only gateway property tables via A_PropertyValue_Read; never writes to PID 209 or
         alters DALI state. Optionally queries non-destructive PID 213 EVG state/brightness

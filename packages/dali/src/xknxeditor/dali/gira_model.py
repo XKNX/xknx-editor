@@ -10,17 +10,20 @@ from typing import Literal, Protocol
 _APP = re.compile(r"(M-[0-9A-F]{4}_A-[0-9A-F]{4})-([0-9A-F]{2})-[0-9A-F]{4}(?:-.*)?$")
 
 # The supported applications: how many DALI lines, and in which versions. The manufacturer belongs
-# to it, Eelectron and Johnson Controls have other gateways with the same numbers. Insta makes all of these
-# gateways: the product data of the siblings has the parameters, group objects and load procedure of
-# Gira's C030-22, only a choice of hint texts and pictures differ. That they take the same DALI
-# commands is assumed from this. Even of Gira's C030-22, only scan, test and search were tried on a
-# real gateway. Compare the product data before adding another one.
+# to it, Eelectron and Johnson Controls have other gateways with the same numbers. Insta makes all
+# of these gateways: the product data of the siblings has the parameters, group objects and load
+# procedure of Gira's C030-22 or C031-22, only a choice of hint texts and pictures differ. That they
+# take the same DALI commands is assumed from this. Even of Gira's C030-22, only scan, test and
+# search were tried on a real gateway. Compare the product data before adding another one.
 _LINES: dict[str, tuple[int, frozenset[str]]] = {
     "M-0008_A-C030": (2, frozenset(("21", "22"))),  # Gira 2112 00
     "M-0008_A-C031": (1, frozenset(("21", "22"))),  # Gira 2111 00
     "M-0004_A-C030": (2, frozenset(("22",))),  # Jung 30128 1S DA2 R
+    "M-0004_A-C031": (1, frozenset(("22",))),  # Jung 30064 1S DA2 R
     "M-0009_A-E80A": (2, frozenset(("22",))),  # Hager TYFS672D
+    "M-0009_A-E809": (1, frozenset(("22",))),  # Hager TYFS671D
     "M-008E_A-C030": (2, frozenset(("22",))),  # Steinel DALI128 KNX-S
+    "M-008E_A-C031": (1, frozenset(("22",))),  # Steinel DALI64 KNX-S
 }
 
 # Interface-object index per DALI line (object type 0xC352): object 11 = line 0 (S1), 12 = S2.
