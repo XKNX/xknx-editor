@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -13,6 +14,10 @@ from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
 )
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import _secure_pair
+from xknxeditor.proj.core import event_store
+from xknxeditor.proj.core.events import RemoveGroupAddress, SetGroupAddressAddress
+from xknxeditor.proj.models import Device
 
 _ADDRESSES = ("1/1/1", "1/1/2", "1/2/1", "2/1/1")
 
@@ -169,3 +174,153 @@ def test_the_links_of_several_are_counted(proj: ProjectService) -> None:
     assert proj.group_address_link_count(ids) == 3
     assert proj.group_address_link_count(ids[:2]) == 1
     assert proj.group_address_link_count(ids[1:2]) == 0
+
+
+def _renumber(proj: ProjectService, ga_ids: list[int], *addresses: str) -> str | None:
+    return proj.renumber_group_addresses(list(zip(ga_ids, addresses, strict=True)))
+
+
+@pytest.mark.parametrize(
+    "addresses",
+    [
+        pytest.param(("3/1/1", "3/1/2", "3/1/3"), id="renumber"),
+        pytest.param(("1/1/9", "1/1/1", "1/1/2"), id="to numbers that get free"),
+        pytest.param((), id="remove"),
+    ],
+)
+def test_the_project_is_changed_and_compared_once(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch, addresses: tuple[str, ...]
+) -> None:
+    """In one transaction, so that no device counts as loaded with other security tables when
+    the editor ends in the middle; the tables are compared before and after it."""
+    nodes, ids = _secure_pair(proj), _ids(proj)[:3]
+    for node in nodes:
+        device = proj.find_device_by_node_id(node)
+        assert device is not None
+        objects = [c.db_id for c in device.com_objects if c.db_id is not None]
+        for object_id, ga_id in zip(objects, ids, strict=False):
+            assert proj.link_com_object_to_ga(object_id, ga_id) is not None
+    for node in nodes:
+        proj.record_download(node, "full")
+    state = _state(proj)
+    steps: list[None] = []
+    compared: list[None] = []
+    append = event_store.EventStore.append
+    tables = event_store.device_security_tables
+    monkeypatch.setattr(
+        event_store.EventStore,
+        "append",
+        lambda self, event: (steps.append(None), append(self, event))[1],
+    )
+    monkeypatch.setattr(
+        event_store,
+        "device_security_tables",
+        lambda session: (compared.append(None), tables(session))[1],
+    )
+    if addresses:
+        assert _renumber(proj, ids, *addresses) is None
+    else:
+        assert proj.remove_group_addresses(ids) is None
+    assert (len(steps), len(compared)) == (1, 2)
+
+    def loaded() -> set[bool]:
+        pid = proj._pid  # pyright: ignore[reportPrivateUsage]
+        assert pid is not None
+        state = proj._svc._state(pid)  # pyright: ignore[reportPrivateUsage]
+        rows = state.session.query(Device.communication_part_loaded)
+        return {row for (row,) in rows.filter(Device.id.in_(nodes))}
+
+    assert loaded() == {False}
+    changed = _state(proj)
+    assert proj.undo()
+    assert (_state(proj), loaded()) == (state, {True})
+    assert proj.redo()
+    assert (_state(proj), loaded()) == (changed, {False})
+
+
+def test_addresses_can_take_each_others_numbers(proj: ProjectService) -> None:
+    ids, steps = _ids(proj)[:3], len(proj.history())
+    assert _renumber(proj, ids, "1/1/9", "1/1/1", "1/1/2") is None
+    addresses = {ga.id: ga.address for ga in proj.group_addresses}
+    assert [addresses[i] for i in ids] == ["1/1/9", "1/1/1", "1/1/2"]
+    assert len(proj.history()) == steps + 1
+
+
+@pytest.mark.parametrize("wrong", ["2/1/1", "1/1/7", "1/8/1", "0/0/0", "?"])
+def test_the_number_that_cannot_be_assigned_is_named(
+    proj: ProjectService, wrong: str
+) -> None:
+    """One in use, one given twice, and three that are no group address."""
+    ids, state, history = _ids(proj)[:3], _state(proj), proj.history()
+    assert _renumber(proj, ids, "1/1/7", wrong, "1/1/8") == wrong
+    assert (_state(proj), proj.history()) == (state, history)
+
+
+def test_the_same_numbers_are_no_step(proj: ProjectService) -> None:
+    history = proj.history()
+    assert _renumber(proj, _ids(proj), *_ADDRESSES) is None
+    assert proj.history() == history
+
+
+def test_the_object_sends_on_the_first_address_that_stays(proj: ProjectService) -> None:
+    ids = _ids(proj)
+    first, second, *_ = [c.db_id for c in proj.devices[0].com_objects if c.db_id]
+    for object_id, ga_ids in ((first, ids), (second, [ids[2], ids[0]])):
+        for ga_id in ga_ids:
+            assert proj.link_com_object_to_ga(object_id, ga_id) is not None
+
+    def links(object_id: int) -> dict[int, bool]:
+        found = proj.get_links_for_com_object(object_id)
+        return {link.group_address_id: link.is_sending for link in found}
+
+    before = links(first), links(second)
+    assert before == (
+        {ids[0]: True, ids[1]: False, ids[2]: False, ids[3]: False},
+        {ids[2]: True, ids[0]: False},
+    )
+    assert proj.remove_group_addresses([ids[0], ids[1], ids[0]]) is None
+    after = {ids[2]: True, ids[3]: False}, {ids[2]: True}
+    assert (links(first), links(second)) == after
+    newest = max(proj.history(), key=lambda entry: entry.id)
+    label = S.HISTORY_EV_REMOVE_GROUP_ADDRESSES(2).format(count=2)
+    assert newest.display_text == label
+    assert proj.undo() and (links(first), links(second)) == before
+    assert proj.redo() and (links(first), links(second)) == after
+
+
+@pytest.mark.parametrize("name", ["move", "remove"])
+def test_a_device_without_a_link_can_be_affected_too(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    """KNX Secure: its security tables can change with those of the others."""
+    state, history = _state(proj), proj.history()
+    monkeypatch.setattr(proj, "_step_conflict", lambda _step: "busy")
+    reason = _EDITS[name][0](proj, _ids(proj)[:3])
+    assert reason is not None and "busy" in reason
+    assert (_state(proj), proj.history()) == (state, history)
+
+
+@pytest.mark.parametrize("name", ["renumber", "remove"])
+def test_a_step_that_fails_midway_leaves_the_undone_one(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    ids = _ids(proj)[:3]
+    proj.rename_group_address(ids[0], "Undone")
+    assert proj.undo() and proj.can_redo()
+    state, history = _state(proj), proj.history()
+    event = SetGroupAddressAddress if name == "renumber" else RemoveGroupAddress
+    apply = event.apply
+    left = iter((True, False))
+
+    def fail_second(self: Any, session: Any) -> None:
+        apply(self, session)
+        if not next(left):
+            raise MemoryError
+
+    monkeypatch.setattr(event, "apply", fail_second)
+    with pytest.raises(MemoryError):
+        if name == "remove":
+            proj.remove_group_addresses(ids)
+        else:
+            _renumber(proj, ids, "3/1/1", "3/1/2", "3/1/3")
+    assert (_state(proj), proj.history(), proj.can_redo()) == (state, history, True)
