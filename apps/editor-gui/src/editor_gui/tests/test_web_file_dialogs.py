@@ -3,6 +3,7 @@ browser sends gets out of the file folder. Used with real mouse, finger and key 
 
 from __future__ import annotations
 
+import json
 import os
 import zipfile
 from collections.abc import Awaitable, Callable, Iterator
@@ -12,6 +13,7 @@ from urllib.parse import quote
 
 import pytest
 from imgui_bundle import imgui
+from starlette.testclient import TestClient
 
 from editor_gui import web
 from editor_gui.strings import S
@@ -22,9 +24,10 @@ from editor_gui.web.dialogs import (
     WebSaveFile,
     WebSelectFolder,
 )
-from editor_gui.web.files import FileInUseError, safe_name, zip_folder
+from editor_gui.web.files import FileInUseError, held_open, safe_name, zip_folder
 from editor_gui.web.server import WebHub
 from editor_gui.web.touch import ImGuiTouchUi, TouchGestures
+from xknxeditor.app.settings import save_settings
 
 _KEY = imgui.Key
 _CTRL = imgui.Key.reserved_for_mod_ctrl
@@ -161,6 +164,7 @@ def page(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Page]:
     io.display_size = imgui.ImVec2(800, 600)
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     io.config_flags |= imgui.ConfigFlags_.nav_enable_keyboard
+    save_settings("web", {})  # not the folder another test used last
     yield _Page(WebHub(tmp_path / "files"), monkeypatch)
     imgui.destroy_context(context)
 
@@ -429,14 +433,16 @@ def test_save_does_not_take_the_name_of_a_folder(page: _Page) -> None:
 def test_the_folder_clicked_or_named_is_selected(page: _Page) -> None:
     (page.root / "one").mkdir()
     dialog = page.show(WebSelectFolder(page.hub, "Folder", offer_download=True))
-    page.click("one##one", double=True)
+    page.click("one/##one")
+    assert not dialog.ready()
+    page.click(S.WEB_SELECT)
     assert dialog.result() == str(page.root / "one")
     dialog = page.show(WebSelectFolder(page.hub, "Folder", offer_download=True))
-    page.type("two")
+    page.type("two")  # in the folder used last
     page.click(S.WEB_SELECT)
-    assert dialog.result() == str(page.root / "two")
-    assert (page.root / "two").is_dir()
-    assert page.offered == [page.root / "one", page.root / "two"]
+    assert dialog.result() == str(page.root / "one" / "two")
+    assert (page.root / "one" / "two").is_dir()
+    assert page.offered == [page.root / "one", page.root / "one" / "two"]
 
 
 def test_a_folder_the_app_does_not_write_is_not_offered_for_download(
@@ -525,14 +531,24 @@ async def test_no_name_leaves_the_file_folder(
         page.hub.delete_file(name)
     saved = WebSaveFile(page.hub, "Save", name, ["Text", "*.txt"])
     saved.answer({"ok": True, "name": name})
-    assert Path(saved.result()).parent == page.root
-    Path(saved.result()).write_text("saved")  # the file system takes the name
     folder = WebSelectFolder(page.hub, "Folder", name)
     folder.answer({"ok": True, "name": f"{name} folder"})
-    assert Path(folder.result()).parent == page.root
+    if "/" in name or "\\" in name:
+        # Names with folders that are not there, or outside: refused with a message.
+        assert not saved.ready() and saved.result() == ""
+        assert saved._status  # pyright: ignore[reportPrivateUsage]
+        if len(name) > 1:
+            assert not folder.ready() and folder.result() == ""
+            assert folder._status  # pyright: ignore[reportPrivateUsage]
+        written = list[str]()
+    else:
+        assert Path(saved.result()).parent == page.root
+        Path(saved.result()).write_text("saved")  # the file system takes the name
+        assert Path(folder.result()).parent == page.root
+        written = ["saved"]
     assert await _post(page.hub, opened.id, name, [b"up"]) == 200
     assert await _post(page.hub, opened.id, name, [b"up"]) == 200
-    assert sorted(page.contents().values()) == ["saved", "up", "up"]
+    assert sorted(page.contents().values()) == [*written, "up", "up"]
     assert outside.read_text() == "outside"
     assert {p.name for p in tmp_path.iterdir()} == {"files", "outside.txt"}
 
@@ -683,7 +699,7 @@ def test_open_on_a_phone(phone: _Page) -> None:
     phone.tap("c.txt##c.txt")
     phone.tap("b.txt##b.txt")
     phone.tap(next(label for label in phone.rects if label.endswith(f"##{long}")))
-    # The list is wider than the screen: its delete buttons come with a swipe.
+    # The list is wider than the screen: its buttons come with a swipe.
     phone.swipe_left("c.txt##c.txt", 300)
     phone.tap("##delete_b.txt")
     phone.tap(S.WEB_DELETE)
@@ -748,6 +764,7 @@ def test_delete_with_the_keyboard(page: _Page) -> None:
     dialog = page.show(WebOpenFile(page.hub, "Open"))
     page.key(_KEY.tab)
     _into_the_list(page)
+    page.key(_KEY.right_arrow)  # Download
     page.key(_KEY.right_arrow)
     page.key(_KEY.enter)
     page.key(_KEY.escape)  # closes only the question
@@ -793,3 +810,540 @@ def test_select_a_folder_with_the_keyboard(page: _Page) -> None:
     page.type("new")
     page.key(_KEY.enter)
     assert dialog.result() == str(page.root / "new")
+
+
+# --- subfolders -------------------------------------------------------------------------------
+
+
+def _house(page: _Page) -> Path:
+    """The folder Customers/House with a project and another file, and a file at the top."""
+    house = page.root / "Customers" / "House"
+    house.mkdir(parents=True)
+    (house / "House.xknx").write_text("house")
+    (house / "notes.txt").write_text("notes")
+    page.write("top.txt")
+    return house
+
+
+def _status(dialog: WebDialog) -> str:
+    return dialog._status  # pyright: ignore[reportPrivateUsage]
+
+
+def _texts(page: _Page, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The texts of the next frames."""
+    shown: list[str] = []
+    real = imgui.text_wrapped
+
+    def text_wrapped(text: str) -> None:
+        shown.append(text)
+        real(text)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(imgui, "text_wrapped", text_wrapped)
+        page.frames()
+    return shown
+
+
+def test_open_goes_into_folders_and_up_again(
+    page: _Page, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    house = _house(page)
+    dialog = page.show(WebOpenFile(page.hub, "Open"))
+    assert "..##.." not in page.rects  # nothing above the file folder
+    # Folders stand above the files.
+    assert page.rects["Customers/##Customers"][1] < page.rects["top.txt##top.txt"][1]
+    page.click("Customers/##Customers")
+    page.click("House/##House")
+    assert "files/Customers/House" in _texts(page, monkeypatch)
+    page.click("..##..")
+    assert dialog.folder == house.parent and "House/##House" in page.rects
+    page.click("House/##House")
+    page.click("House.xknx##House.xknx")
+    page.click(S.WEB_OPEN)
+    assert dialog.result() == [str(house / "House.xknx")]
+
+
+def test_a_file_chosen_does_not_stay_chosen_in_another_folder(page: _Page) -> None:
+    house = _house(page)
+    (house.parent / "top.txt").write_text("another")
+    dialog = page.show(WebOpenFile(page.hub, "Open"))
+    page.click("top.txt##top.txt")
+    page.click("Customers/##Customers")
+    page.click(S.WEB_OPEN)
+    assert not dialog.ready()
+
+
+def test_a_double_click_on_a_folder_opens_nothing_in_it(page: _Page) -> None:
+    (page.root / "a").mkdir()
+    for name in ("..", "1.txt", "2.txt"):
+        if name != "..":
+            (page.root / "a" / name).write_text(name)
+    (page.root / "b").mkdir()  # its row is the one of a file in "a"
+    (page.root / "b" / "c").mkdir()
+    (page.root / "b" / "c" / "d").mkdir()
+    dialog = page.show(WebOpenFile(page.hub, "Open"))
+    page.click("b/##b", double=True)
+    assert dialog.folder == page.root / "b" and not dialog.ready()
+    page.click("..##..", double=True)
+    assert dialog.folder == page.root
+    page.click("a/##a", double=True)
+    assert dialog.folder == page.root / "a" and not dialog.ready()
+    page.click("1.txt##1.txt", double=True)  # but on a file it does
+    assert dialog.result() == [str(page.root / "a" / "1.txt")]
+
+
+def test_the_note_tells_why_a_list_is_empty(
+    page: _Page, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dialog = page.show(WebOpenFile(page.hub, "Open", filters=_TYPES))
+    assert S.WEB_NO_FILES in _texts(page, monkeypatch)
+    page.write("a.txt")
+    page.frames(150)
+    texts = _texts(page, monkeypatch)
+    assert S.WEB_FILES_HIDDEN(1).format(count=1) in texts
+    assert S.WEB_NO_FILES not in texts
+    (page.root / "sub").mkdir()
+    page.write("b.txt")
+    page.frames(150)
+    assert S.WEB_FILES_HIDDEN(2).format(count=2) in _texts(page, monkeypatch)
+    page.click("sub/##sub")
+    assert S.WEB_NO_FILES in _texts(page, monkeypatch)
+    (page.root / "sub" / "deeper").mkdir()
+    page.frames(150)
+    assert S.WEB_NO_FILES not in _texts(page, monkeypatch)
+    dialog.kill()
+    page.frames()
+    folder = page.show(WebSelectFolder(page.hub, "Folder"))
+    assert S.WEB_NO_FOLDERS not in _texts(page, monkeypatch)
+    page.click("sub/##sub")
+    page.click("deeper/##deeper")
+    assert S.WEB_NO_FOLDERS in _texts(page, monkeypatch)
+    assert folder.folder == page.root / "sub" / "deeper"
+
+
+def test_a_folder_that_cannot_be_read_is_not_called_empty(
+    page: _Page, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(_folder: Path) -> Any:
+        raise PermissionError
+
+    monkeypatch.setattr(page.hub.files, "read", refuse)
+    page.show(WebOpenFile(page.hub, "Open"))
+    texts = _texts(page, monkeypatch)
+    assert S.WEB_FOLDER_UNREADABLE in texts and S.WEB_NO_FILES not in texts
+
+
+def test_a_folder_deleted_meanwhile_leads_to_the_one_above(page: _Page) -> None:
+    house = _house(page)
+    dialog = page.show(WebOpenFile(page.hub, "Open"))
+    page.click("Customers/##Customers")
+    page.click("House/##House")
+    for path in house.iterdir():
+        path.unlink()
+    house.rmdir()
+    page.frames(150)
+    assert dialog.folder == house.parent and "..##.." in page.rects
+
+
+def test_save_writes_into_the_folder_shown(page: _Page) -> None:
+    house = _house(page)
+    dialog = page.show(WebSaveFile(page.hub, "Save", "new.txt"))
+    page.click("Customers/##Customers")
+    page.click("House/##House")
+    page.click(S.WEB_SAVE)
+    assert dialog.result() == str(house / "new.txt")
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "House/new.txt",
+        "House\\new.txt",
+        "/Customers/House/new.txt",
+        "../Customers/House/new.txt",
+    ],
+)
+def test_a_name_typed_with_folders_is_saved_there(page: _Page, name: str) -> None:
+    house = _house(page)
+    dialog = page.show(WebSaveFile(page.hub, "Save"))
+    page.click("Customers/##Customers")
+    dialog.answer({"ok": True, "name": name})
+    assert dialog.result() == str(house / "new.txt")
+
+
+def test_a_folder_typed_that_is_not_there_is_refused(page: _Page) -> None:
+    _house(page)
+    dialog = page.show(WebSaveFile(page.hub, "Save"))
+    page.type("Customers/Garage/new.txt")
+    page.click(S.WEB_SAVE)
+    assert not dialog.ready()
+    assert _status(dialog) == S.WEB_NO_SUCH_FOLDER.format(name="Customers/Garage")
+    dialog.answer({"ok": True, "name": "Customers/"})  # no file named
+    assert not dialog.ready()
+    dialog.kill()
+    page.frames()
+    folder = page.show(WebSelectFolder(page.hub, "Folder"))
+    page.type("Customers/Garage/new")
+    page.click(S.WEB_SELECT)
+    assert not folder.ready()
+    assert not (page.root / "new").exists()
+    page.click("##name")
+    page.type("Customers/Garage")  # only the last one may be new
+    page.click(S.WEB_SELECT)
+    assert folder.result() == str(page.root / "Customers" / "Garage")
+    assert (page.root / "Customers" / "Garage").is_dir()
+
+
+def test_saving_over_a_file_in_a_folder_asks_first(page: _Page) -> None:
+    house = _house(page)
+    dialog = page.show(WebSaveFile(page.hub, "Save"))
+    page.type("Customers/House/notes.txt")
+    page.click(S.WEB_SAVE)
+    assert not dialog.ready()
+    page.click(S.BTN_OVERWRITE)
+    assert dialog.result() == str(house / "notes.txt")
+
+
+def test_delete_in_a_folder_deletes_the_file_shown(page: _Page) -> None:
+    house = _house(page)
+    (house / "top.txt").write_text("another")
+    dialog = page.show(WebOpenFile(page.hub, "Open"))
+    page.click("Customers/##Customers")
+    page.click("House/##House")
+    page.click("##delete_top.txt")
+    page.click(S.WEB_DELETE)
+    assert not (house / "top.txt").exists() and (page.root / "top.txt").exists()
+    page.hub.file_in_use = lambda path: path == house / "House.xknx"
+    page.click("##delete_House.xknx")
+    page.click(S.WEB_DELETE)
+    assert (house / "House.xknx").exists()
+    assert _status(dialog) == S.WEB_FILE_IN_USE.format(name="House.xknx")
+
+
+async def test_an_upload_lands_in_the_folder_shown_when_it_began(page: _Page) -> None:
+    house = _house(page)
+    dialog = page.show(WebOpenFile(page.hub, "Open"))
+    page.click("Customers/##Customers")
+    page.click("House/##House")
+    partial: list[Path] = []
+
+    async def go_up() -> None:
+        # Beside its later place, which can be a drive of its own.
+        partial.extend(house.glob(".*.part"))
+        page.click("..##..")
+
+    assert await _post(page.hub, dialog.id, "notes.txt", [b"new"], between=go_up) == 200
+    assert len(partial) == 1 and dialog.folder == house.parent
+    assert (house / "notes (2).txt").read_text() == "new"
+    assert not list(page.root.rglob("*.part"))
+    page.hub.upload_event(
+        {
+            "id": dialog.id,
+            "state": "done",
+            "names": ["Customers/House/notes (2).txt"],
+        }
+    )
+    assert dialog.result() == [str(house / "notes (2).txt")]
+
+
+def test_dialogs_start_in_the_folder_used_last(page: _Page) -> None:
+    house = _house(page)
+    WebOpenFile(page.hub, "Open").answer(
+        {"ok": True, "names": ["Customers/House/notes.txt"]}
+    )
+    for kind in (WebOpenFile, WebSaveFile, WebSelectFolder):
+        dialog = kind(page.hub, "Files")
+        assert dialog.folder == house
+        dialog.kill()
+    # Also after a start of the editor, and at the top when it is gone.
+    assert WebOpenFile(WebHub(page.root), "Open").folder == house
+    for path in house.iterdir():
+        path.unlink()
+    house.rmdir()
+    assert WebOpenFile(page.hub, "Open").folder == page.root
+
+
+def test_save_starts_beside_the_open_project(page: _Page, tmp_path: Path) -> None:
+    house = _house(page)
+    page.hub.project_file = lambda: house / "House.xknx"
+    assert WebSaveFile(page.hub, "Save").folder == house
+    # Not a new project, which does not belong to the open one.
+    assert WebSaveFile(page.hub, "New", beside_project=False).folder == page.root
+    assert WebOpenFile(page.hub, "Open").folder == page.root
+    page.hub.project_file = lambda: tmp_path / "Untitled.xknx"  # not in the file folder
+    assert WebSaveFile(page.hub, "Save").folder == page.root
+
+
+def test_select_folder_starts_in_the_folder_given(page: _Page, tmp_path: Path) -> None:
+    """As the backups do, with the folder they are kept in now."""
+    house = _house(page)
+    dialog = page.show(WebSelectFolder(page.hub, "Folder", str(house)))
+    assert dialog.folder == house
+    page.click(S.WEB_SELECT)
+    assert dialog.result() == str(house)
+    missing = page.show(WebSelectFolder(page.hub, "Folder", str(house / "Backups")))
+    page.click(S.WEB_SELECT)
+    assert missing.result() == str(house / "Backups")
+    # One outside is only offered by its name, and not in a folder gone into.
+    outside = page.show(WebSelectFolder(page.hub, "Folder", str(tmp_path / "Safe")))
+    page.click("Backups/##Backups")
+    page.click(S.WEB_SELECT)
+    assert outside.result() == str(house / "Backups")
+
+
+def test_the_whole_file_folder_is_not_taken_for_a_folder_to_write(page: _Page) -> None:
+    written = page.show(WebSelectFolder(page.hub, "Store", offer_download=True))
+    page.click(S.WEB_SELECT)
+    assert not written.ready()
+    written.kill()
+    page.frames()
+    read = page.show(WebSelectFolder(page.hub, "Folder"))
+    page.click(S.WEB_SELECT)
+    assert read.result() == str(page.root)
+
+
+def test_links_and_hidden_folders_stay_closed_in_every_folder(
+    page: _Page, tmp_path: Path
+) -> None:
+    house = _house(page)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "secret.txt").write_text("secret")
+    (house / ".hidden").mkdir()
+    (house / ".hidden" / "a.txt").write_text("a")
+    (house / ".hidden.txt").write_text("a")
+    _link(house / "link", outside, folder=True)
+    _link(house / "link.txt", outside / "secret.txt")
+    files = page.hub.files
+    assert files.folders(house) == []
+    assert {e.name for e in files.files(house)} == {"House.xknx", "notes.txt"}
+    for name in ("link/secret.txt", "link.txt", ".hidden/a.txt", ".hidden.txt"):
+        relative = f"Customers/House/{name}"
+        assert files.file(relative) is None
+        with pytest.raises(FileNotFoundError):
+            page.hub.delete_file(relative)
+    for name in ("link", ".hidden"):
+        assert files.folder(f"Customers/House/{name}") is None
+        for kind in (WebSaveFile, WebSelectFolder):
+            dialog = kind(page.hub, "Save")
+            dialog.answer({"ok": True, "name": f"Customers/House/{name}/new.txt"})
+            assert not dialog.ready()
+            dialog.kill()
+    assert [p.name for p in outside.iterdir()] == ["secret.txt"]
+
+
+def test_a_folder_typed_in_another_spelling_is_the_one_listed(page: _Page) -> None:
+    """macOS and Windows take both for the same folder, Linux does not."""
+    house = _house(page)
+    found = page.hub.files.folder("customers/HOUSE")
+    same = (page.root / "customers").exists()
+    assert found == (house if same else None)
+    if same:
+        # So the open project is known as such whatever the spelling.
+        page.hub.file_in_use = lambda path: path == house / "House.xknx"
+        with pytest.raises(FileInUseError):
+            page.hub.delete_file("customers/HOUSE/House.xknx")
+
+
+# --- downloads from the list ------------------------------------------------------------------
+
+
+def _areas(page: _Page) -> dict[str, dict[str, Any]]:
+    """The Download buttons the page knows, by the name of their file."""
+    actions = page.hub._actions.values()  # pyright: ignore[reportPrivateUsage]
+    areas = [json.loads(action) for action in actions]
+    return {
+        area["action"]["name"]: area
+        for area in areas
+        if area["action"]["kind"] == "download"
+    }
+
+
+@pytest.mark.parametrize("kind", [WebOpenFile, WebSaveFile])
+def test_each_file_shown_can_be_downloaded(
+    page: _Page, kind: type[WebOpenFile | WebSaveFile]
+) -> None:
+    house = _house(page)
+    page.show(kind(page.hub, "Files"))
+    assert set(_areas(page)) == {"top.txt"}
+    page.click("Customers/##Customers")
+    assert _areas(page) == {}  # those of the folder left are gone
+    page.click("House/##House")
+    areas = _areas(page)
+    assert set(areas) == {"House.xknx", "notes.txt"}
+    # The page downloads from the click itself, which Safari asks for: the button is there.
+    x0, y0, x1, y1 = page.rects["##download_notes.txt"]
+    area = areas["notes.txt"]
+    assert (area["x"], area["y"]) == (x0, y0)
+    assert (area["w"], area["h"]) == pytest.approx((x1 - x0, y1 - y0))
+    with TestClient(page.hub.app(), base_url="http://localhost") as client:
+        answer = client.get(f"/{area['action']['url']}")
+    assert answer.content == (house / "notes.txt").read_bytes()
+    assert "attachment" in answer.headers["content-disposition"]
+
+
+def test_a_question_over_the_list_covers_its_download_buttons(page: _Page) -> None:
+    page.write("a.txt")
+    page.show(WebOpenFile(page.hub, "Open"))
+    page.click("##delete_a.txt")
+    assert _areas(page) == {}
+    page.key(_KEY.escape)
+    assert set(_areas(page)) == {"a.txt"}
+
+
+def test_download_with_the_keyboard(
+    page: _Page, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page.write("a.txt")
+    started: list[str] = []
+    monkeypatch.setattr(page.hub, "download", lambda _url, name: started.append(name))
+    page.show(WebOpenFile(page.hub, "Open"))
+    page.key(_KEY.tab)
+    _into_the_list(page)
+    page.key(_KEY.right_arrow)
+    page.key(_KEY.enter)
+    assert started == ["a.txt"]
+
+
+def test_the_open_project_is_downloaded_as_a_complete_copy(
+    page: _Page, tmp_path: Path
+) -> None:
+    house = _house(page)
+    project = house / "House.xknx"
+    for ending in ("-wal", "-shm", "-journal"):
+        (house / f"House.xknx{ending}").write_text("part")
+    (house / "Other.xknx-wal").write_text("not of the open project")
+    copies: list[Path] = []
+
+    def copy_to(dest: Path) -> None:
+        copies.append(dest)
+        dest.write_text("complete")
+
+    page.hub.file_in_use = lambda path: held_open(path, [project])
+    page.hub.copy_project = copy_to
+    page.show(WebOpenFile(page.hub, "Open"))
+    page.click("Customers/##Customers")
+    page.click("House/##House")
+    areas = _areas(page)
+    assert set(areas) == {"House.xknx", "notes.txt", "Other.xknx-wal"}
+    assert "House.xknx-wal##House.xknx-wal" not in page.rects
+    assert copies == []  # only made when it is downloaded
+    with TestClient(page.hub.app(), base_url="http://localhost") as client:
+        answer = client.get(f"/{areas['House.xknx']['action']['url']}")
+        assert answer.text == "complete"
+        assert 'filename="House.xknx"' in answer.headers["content-disposition"]
+        assert client.get(f"/{areas['notes.txt']['action']['url']}").text == "notes"
+    assert len(copies) == 1 and not copies[0].parent.exists()
+    assert project.read_text() == "house"
+
+
+def test_a_name_that_is_no_valid_unicode_has_an_address(page: _Page) -> None:
+    """As Linux allows it: the list with such a file still shows."""
+    assert page.hub.file_url(page.root / "a\udcff.txt").endswith("/a%3F.txt")
+
+
+def test_a_folder_gone_during_the_question_is_told(page: _Page) -> None:
+    house = _house(page)
+    dialog = page.show(WebSaveFile(page.hub, "Save"))
+    page.type("Customers/House/notes.txt")
+    page.click(S.WEB_SAVE)
+    for path in house.iterdir():
+        path.unlink()
+    house.rmdir()
+    page.frames()
+    page.click(S.BTN_OVERWRITE)
+    assert not dialog.ready()
+    assert _status(dialog) == S.WEB_NO_SUCH_FOLDER.format(name="Customers/House")
+
+
+def test_a_copy_that_fails_is_told(page: _Page) -> None:
+    page.write("House.xknx")
+    told: list[str] = []
+
+    def copy_to(_dest: Path) -> None:
+        raise OSError("disk full")
+
+    page.hub.file_in_use = lambda path: path.name == "House.xknx"
+    page.hub.copy_project = copy_to
+    page.hub.warn = told.append
+    url = page.hub.file_url(page.root / "House.xknx")
+    with TestClient(page.hub.app(), base_url="http://localhost") as client:
+        answer = client.get(f"/{url}")
+    assert answer.status_code == 500 and "content-disposition" not in answer.headers
+    assert told == [S.WEB_NOT_DOWNLOADED.format(name="House.xknx", error="disk full")]
+
+
+# --- folders on a phone, with the keyboard, and many files ------------------------------------
+
+
+def test_folders_on_a_phone(phone: _Page) -> None:
+    house = _house(phone)
+    opened = phone.show(WebOpenFile(phone.hub, "Open"))
+    phone.tap("Customers/##Customers")
+    phone.tap("House/##House")
+    phone.tap("..##..")
+    phone.tap("House/##House")
+    phone.swipe_left("notes.txt##notes.txt", 300)
+    # The Download button is on the screen, where the page expects the tap.
+    phone._spot("##download_notes.txt")  # pyright: ignore[reportPrivateUsage]
+    assert set(_areas(phone)) == {"House.xknx", "notes.txt"}
+    phone.swipe_left("##download_notes.txt", -300)
+    phone.tap("notes.txt##notes.txt")
+    phone.tap(S.WEB_OPEN)
+    assert opened.result() == [str(house / "notes.txt")]
+    saved = phone.show(WebSaveFile(phone.hub, "Save", "new", _TYPES))
+    phone.tap("..##..")
+    phone.tap(S.WEB_SAVE)
+    assert saved.result() == str(house.parent / "new.knxkeys")
+    selected = phone.show(WebSelectFolder(phone.hub, "Folder", offer_download=True))
+    phone.tap("House/##House")
+    phone.tap(S.WEB_SELECT)
+    assert selected.result() == str(house)
+
+
+def test_folders_with_the_keyboard(page: _Page) -> None:
+    house = _house(page)
+    dialog = page.show(WebOpenFile(page.hub, "Open"))
+    page.key(_KEY.tab)
+    _into_the_list(page)
+    page.key(_KEY.enter)
+    assert dialog.folder == house.parent
+    page.key(_KEY.down_arrow)  # from ".." on
+    page.key(_KEY.enter)
+    assert dialog.folder == house
+    page.key(_KEY.enter)  # "..": back, on the folder it came from
+    assert dialog.folder == house.parent
+    page.key(_KEY.enter)
+    assert dialog.folder == house and not dialog.ready()
+    page.key(_KEY.down_arrow)
+    page.key(_KEY.enter)
+    assert Path(dialog.result()[0]).parent == house
+
+
+def test_thousands_of_files_are_all_reached(
+    page: _Page, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    names = [f"{n:04}.txt" for n in range(3000)]
+    page.write(*names)
+    read = page.hub.files.read
+    readings: list[Path] = []
+
+    def counted(folder: Path) -> Any:
+        readings.append(folder)
+        return read(folder)
+
+    monkeypatch.setattr(page.hub.files, "read", counted)
+    dialog = page.show(WebOpenFile(page.hub, "Open"))
+    rows = [label for label in page.rects if label.endswith(".txt")]
+    # Only the rows in view are drawn (each with its two buttons), and not read in every frame.
+    assert 5 < len(rows) < 150 and len(readings) == 1
+    assert len(_areas(page)) < 50
+    page.key(_KEY.tab)
+    _into_the_list(page)
+    page.key(_KEY.end)
+    page.frames(10)
+    assert "2999.txt##2999.txt" in page.rects
+    # The page forgets the buttons scrolled away.
+    assert "0000.txt" not in _areas(page) and "2999.txt" in _areas(page)
+    page.click("2999.txt##2999.txt", double=True)
+    assert dialog.result() == [str(page.root / "2999.txt")]

@@ -1261,6 +1261,27 @@ msgstr "Pliki na serwerze"
 msgid "No files yet."
 msgstr "Brak plików."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} plik innego typu nie jest pokazany."
+msgstr[1] "{count} pliki innych typów nie są pokazane."
+msgstr[2] "{count} plików innych typów nie jest pokazanych."
+
+msgid "No folders here."
+msgstr "Nie ma tu folderów."
+
+msgid "This folder cannot be read."
+msgstr "Nie można odczytać tego folderu."
+
+msgid "There is no folder {name} here."
+msgstr "Nie ma tu folderu {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Bez nazwy zostanie wybrany pokazany folder."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Nie można pobrać {name}: {error}"
+
 msgid "Open"
 msgstr "Otwórz"
 

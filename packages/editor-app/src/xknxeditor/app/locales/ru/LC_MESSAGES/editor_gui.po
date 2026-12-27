@@ -1261,6 +1261,27 @@ msgstr "Файлы на сервере"
 msgid "No files yet."
 msgstr "Файлов пока нет."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} файл другого типа не показан."
+msgstr[1] "{count} файла других типов не показаны."
+msgstr[2] "{count} файлов других типов не показано."
+
+msgid "No folders here."
+msgstr "Здесь нет папок."
+
+msgid "This folder cannot be read."
+msgstr "Эту папку невозможно прочитать."
+
+msgid "There is no folder {name} here."
+msgstr "Здесь нет папки {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Без имени выбирается показанная папка."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Не удаётся скачать {name}: {error}"
+
 msgid "Open"
 msgstr "Открыть"
 

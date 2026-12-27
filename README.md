@@ -371,8 +371,9 @@ another watches and can take over with **Take Control** (or automatically after 
 
 Files go through the browser: **Open** uploads a file from your computer (or drop it on the page)
 or picks one already on the server; **Save** and **Export** write into the server's file folder and
-download the result to your computer when **Download to this computer** is ticked. The **x** in a
-file's row deletes it from the server.
+download the result to your computer when **Download to this computer** is ticked. A click on a
+folder in the list goes into it. The buttons in a file's row download it or delete it (**x**) from the
+server.
 
 ### Container and Unraid
 

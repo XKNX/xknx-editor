@@ -1257,6 +1257,26 @@ msgstr "Filer på servern"
 msgid "No files yet."
 msgstr "Inga filer ännu."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} fil av en annan filtyp visas inte."
+msgstr[1] "{count} filer av andra filtyper visas inte."
+
+msgid "No folders here."
+msgstr "Inga mappar här."
+
+msgid "This folder cannot be read."
+msgstr "Den här mappen kan inte läsas."
+
+msgid "There is no folder {name} here."
+msgstr "Det finns ingen mapp {name} här."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Utan namn väljs mappen som visas."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} kan inte laddas ned: {error}"
+
 msgid "Open"
 msgstr "Öppna"
 

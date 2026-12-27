@@ -714,6 +714,8 @@ class WiringMixin(Declared):
                 path,
                 [self._project_service.path, self._project_service.working_path],
             )
+            web.active_hub.project_file = lambda: self._project_service.path
+            web.active_hub.copy_project = self._project_service.copy_to
         # Apply a previously extracted/saved signing key so exports are signed with it.
         if signing_key_store.apply_cached_key():
             self._log.info("signing key loaded")

@@ -1191,6 +1191,26 @@ msgstr "Bestanden op de server"
 msgid "No files yet."
 msgstr "Nog geen bestanden."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} bestand van een ander type wordt niet getoond."
+msgstr[1] "{count} bestanden van andere typen worden niet getoond."
+
+msgid "No folders here."
+msgstr "Hier zijn geen mappen."
+
+msgid "This folder cannot be read."
+msgstr "Deze map kan niet worden gelezen."
+
+msgid "There is no folder {name} here."
+msgstr "Er is hier geen map {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Zonder naam wordt de getoonde map geselecteerd."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} kan niet worden gedownload: {error}"
+
 msgid "Open"
 msgstr "Openen"
 

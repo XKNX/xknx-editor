@@ -1203,6 +1203,26 @@ msgstr "Fájlok a kiszolgálón"
 msgid "No files yet."
 msgstr "Még nincsenek fájlok."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} más típusú fájl nem látható."
+msgstr[1] "{count} más típusú fájl nem látható."
+
+msgid "No folders here."
+msgstr "Itt nincsenek mappák."
+
+msgid "This folder cannot be read."
+msgstr "Ez a mappa nem olvasható."
+
+msgid "There is no folder {name} here."
+msgstr "Itt nincs {name} mappa."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Név nélkül a megjelenített mappa lesz kiválasztva."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "A(z) {name} nem tölthető le: {error}"
+
 msgid "Open"
 msgstr "Megnyitás"
 

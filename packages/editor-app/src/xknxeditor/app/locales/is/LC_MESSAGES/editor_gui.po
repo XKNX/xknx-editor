@@ -1203,6 +1203,26 @@ msgstr "Skrár á þjóninum"
 msgid "No files yet."
 msgstr "Engar skrár enn."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} skrá af annarri gerð er ekki sýnd."
+msgstr[1] "{count} skrár af öðrum gerðum eru ekki sýndar."
+
+msgid "No folders here."
+msgstr "Engar möppur hér."
+
+msgid "This folder cannot be read."
+msgstr "Ekki er hægt að lesa þessa möppu."
+
+msgid "There is no folder {name} here."
+msgstr "Hér er engin mappa {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Án heitis er mappan sem sýnd er valin."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Ekki er hægt að sækja {name}: {error}"
+
 msgid "Open"
 msgstr "Opna"
 

@@ -1211,6 +1211,28 @@ msgstr "Datoteke v strežniku"
 msgid "No files yet."
 msgstr "Datotek še ni."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} datoteka druge vrste ni prikazana."
+msgstr[1] "{count} datoteki drugih vrst nista prikazani."
+msgstr[2] "{count} datoteke drugih vrst niso prikazane."
+msgstr[3] "{count} datotek drugih vrst ni prikazanih."
+
+msgid "No folders here."
+msgstr "Tukaj ni map."
+
+msgid "This folder cannot be read."
+msgstr "Te mape ni mogoče prebrati."
+
+msgid "There is no folder {name} here."
+msgstr "Tukaj ni mape {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Brez imena se izbere prikazana mapa."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} ni mogoče prenesti: {error}"
+
 msgid "Open"
 msgstr "Odpri"
 

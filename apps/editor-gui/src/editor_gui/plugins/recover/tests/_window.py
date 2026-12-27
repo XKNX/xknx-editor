@@ -145,7 +145,7 @@ class Window:
         self._answers: dict[str, str | list[str]] = {}
         self.asked: list[str] = []
 
-        def ask(title: str, *_args: Any) -> _Chosen:
+        def ask(title: str, *_args: Any, **_kwargs: Any) -> _Chosen:
             self.asked.append(title)
             return _Chosen(self._answers.pop(title))
 

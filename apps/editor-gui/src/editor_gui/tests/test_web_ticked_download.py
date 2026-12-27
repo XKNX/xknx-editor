@@ -32,6 +32,7 @@ from editor_gui.tests.project_file_names_support import _GA_EXPORT, _App, app, f
 from editor_gui.tests.web_support import _event, _is_event, _receive_until, _ws
 from editor_gui.web import dialogs
 from editor_gui.web.dialogs import DownloadNotice, WebDialog
+from editor_gui.web.files import held_open
 from editor_gui.web.server import WebHub
 from xknxeditor.app.plugins.project.service_mixins import project_file
 from xknxeditor.app.plugins.recover.service import RecoverService
@@ -99,6 +100,28 @@ def _addresses(project: bytes, folder: Path) -> list[str]:
     with closing(sqlite3.connect(file)) as db:
         assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
         return [n for (n,) in db.execute("SELECT name FROM group_addresses ORDER BY 1")]
+
+
+def test_the_open_project_downloads_from_the_list_as_it_is_now(
+    app: _App, browser: _Browser
+) -> None:
+    """With its last change, although that may not be in its own file yet."""
+    service = app._project_service
+    house = browser.root / "Customers" / "House"
+    house.mkdir(parents=True)
+    project = house / "House.xknx"
+    service.new(project)
+    browser.hub.file_in_use = lambda path: held_open(path, [service.path])
+    browser.hub.project_file = lambda: service.path
+    browser.hub.copy_project = service.copy_to
+    app._save_as()
+    asked = app._save_as_dialog
+    assert isinstance(asked, WebDialog) and asked.folder == house
+    asked.kill()
+    service.create_group_address(address="1/2/3", name="last change")
+    browser.hub.download(browser.hub.file_url(project), project.name)
+    (downloaded,) = browser.downloads().values()
+    assert _addresses(downloaded, browser.root) == ["last change"]
 
 
 def _save_as(app: _App) -> Any:

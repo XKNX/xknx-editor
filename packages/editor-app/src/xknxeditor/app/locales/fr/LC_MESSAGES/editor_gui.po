@@ -1261,6 +1261,27 @@ msgstr "Fichiers sur le serveur"
 msgid "No files yet."
 msgstr "Aucun fichier pour l'instant."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} fichier d'un autre type n'est pas affiché."
+msgstr[1] "{count} de fichiers d'autres types ne sont pas affichés."
+msgstr[2] "{count} fichiers d'autres types ne sont pas affichés."
+
+msgid "No folders here."
+msgstr "Aucun dossier ici."
+
+msgid "This folder cannot be read."
+msgstr "Ce dossier ne peut pas être lu."
+
+msgid "There is no folder {name} here."
+msgstr "Il n'y a pas de dossier {name} ici."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Sans nom, le dossier affiché est sélectionné."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Impossible de télécharger {name} : {error}"
+
 msgid "Open"
 msgstr "Ouvrir"
 

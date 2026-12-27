@@ -1257,6 +1257,26 @@ msgstr "Skedarët në server"
 msgid "No files yet."
 msgstr "Ende pa skedarë."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} skedar i një lloji tjetër nuk shfaqet."
+msgstr[1] "{count} skedarë të llojeve të tjera nuk shfaqen."
+
+msgid "No folders here."
+msgstr "Këtu nuk ka dosje."
+
+msgid "This folder cannot be read."
+msgstr "Kjo dosje nuk mund të lexohet."
+
+msgid "There is no folder {name} here."
+msgstr "Këtu nuk ka dosje {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Pa emër zgjidhet dosja e shfaqur."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} nuk mund të shkarkohet: {error}"
+
 msgid "Open"
 msgstr "Hap"
 

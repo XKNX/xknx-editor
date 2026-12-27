@@ -37,6 +37,7 @@ import json
 import logging
 import math
 import secrets
+import shutil
 import socket
 import threading
 import time
@@ -49,6 +50,7 @@ from urllib.parse import quote, urlsplit
 
 import uvicorn
 from starlette.applications import Starlette
+from starlette.background import BackgroundTask
 from starlette.requests import ClientDisconnect, HTTPConnection, Request
 from starlette.responses import (
     FileResponse,
@@ -68,7 +70,12 @@ from uvicorn.protocols.websockets.websockets_sansio_impl import (
 from editor_gui.download_copies import DownloadCopies
 from editor_gui.strings import S
 from editor_gui.web.dialogs import DialogHost, DownloadNotice, FolderNotice, LinkNotice
-from editor_gui.web.files import Downloads, FileFolder, zip_folder
+from editor_gui.web.files import (
+    DATABASE_SIDE_FILES,
+    Downloads,
+    FileFolder,
+    zip_folder,
+)
 from editor_gui.web.frames import (
     KIND_CLIPBOARD,
     KIND_EVENT,
@@ -318,6 +325,10 @@ class WebHub:
         # Whether the app holds a file of the file folder open (the open project), set by the
         # app: such a file is not deleted.
         self.file_in_use: Callable[[Path], bool] | None = None
+        # The open project's file, and what writes the project as it is now to the file it is
+        # given (its own file is in use), set by the app.
+        self.project_file: Callable[[], Path | None] = lambda: None
+        self.copy_project: Callable[[Path], object] | None = None
         # Asked to exit from outside the app's window: "ask" (the tray icon) or "now" (a signal).
         # Taken by the app in its next frame.
         self.exit_request = ""
@@ -466,23 +477,41 @@ class WebHub:
             )
         )
 
-    def list_files(self) -> tuple[Path, list[BrowserFile]]:
-        """The file folder and its files, marking those the app holds open."""
-        root = self.files.root
+    def list_files(self, folder: str = "") -> tuple[Path, list[BrowserFile]]:
+        """The file folder, or ``folder`` in it, and its files, marking those the app holds open."""
+        shown = self._folder(folder)
         in_use = self.file_in_use
-        return root, [
+        return shown, [
             BrowserFile(
                 entry.name,
                 entry.size,
                 entry.modified,
-                bool(in_use and in_use(root / entry.name)),
+                bool(in_use and in_use(shown / entry.name)),
             )
-            for entry in self.files.files()
+            for entry in self.files.files(shown)
         ]
 
+    def list_folders(self, folder: str = "") -> list[str]:
+        """The names of the folders in the file folder, or in ``folder`` in it."""
+        return [entry.name for entry in self.files.folders(self._folder(folder))]
+
+    def _folder(self, relative: str) -> Path:
+        folder = self.files.folder(relative)
+        if folder is None:
+            raise FileNotFoundError(relative)
+        return folder
+
+    def is_open_project(self, path: Path) -> bool:
+        """Whether ``path`` is the file of the open project."""
+        return (
+            self.file_in_use is not None
+            and self.file_in_use(path)
+            and not path.name.endswith(DATABASE_SIDE_FILES)
+        )
+
     def delete_file(self, name: str) -> None:
-        """Delete a file of the file folder (see :meth:`FileFolder.delete`): never one the app
-        holds open."""
+        """Delete a file of the file folder, or of a folder in it ("Customers/House.xknx"; see
+        :meth:`FileFolder.delete`): never one the app holds open."""
         self.files.delete(name, self.file_in_use)
 
     def chosen(self, path: Path, *, download: bool) -> None:
@@ -535,7 +564,8 @@ class WebHub:
 
     def file_url(self, path: Path) -> str:
         """An address the browser can download ``path`` from (only files offered this way)."""
-        return f"files/{self.downloads.register(path)}/{quote(path.name)}"
+        name = quote(path.name, errors="replace")  # it may be no valid Unicode
+        return f"files/{self.downloads.register(path)}/{name}"
 
     def download(self, url: str, name: str) -> None:
         self._post(event_message({"t": "download", "url": url, "name": name}))
@@ -825,11 +855,25 @@ class WebHub:
         if path is None or not path.is_file():
             return PlainTextResponse("Not found", status_code=404)
         inline = request.query_params.get("show") == "1"
+        done: BackgroundTask | None = None
+        if self.copy_project is not None and self.is_open_project(path):
+            # Its own file is in use and may lack what is only in the ones SQLite keeps beside it.
+            name = path.name
+            try:
+                path = await asyncio.to_thread(self._copy, name, self.copy_project)
+            except Exception as exc:
+                logger.warning("copy of %s for a download failed", name, exc_info=True)
+                error = S.WEB_NOT_DOWNLOADED.format(name=name, error=exc)
+                if self.warn is not None:
+                    self.warn(error)
+                return PlainTextResponse(error, status_code=500)
+            done = BackgroundTask(shutil.rmtree, path.parent, ignore_errors=True)
         return FileResponse(
             path,
-            filename=path.name,
+            filename=path.name.encode("utf-8", "replace").decode("utf-8"),
             content_disposition_type="inline" if inline else "attachment",
             headers={"Cache-Control": "no-store"},
+            background=done,
         )
 
     async def _upload(self, request: Request) -> Response:
@@ -838,10 +882,14 @@ class WebHub:
         given = request.query_params.get("dialog", "")
         dialog_id = int(given) if given.isdecimal() and len(given) < 20 else 0
         closed = PlainTextResponse("No open file dialog", status_code=409)
-        if self._upload_dialog(dialog_id) is None:
+        dialog = self._upload_dialog(dialog_id)
+        if dialog is None:
             return closed
-        # A name of its own: two uploads of the same name may run at once.
-        partial = self.files.root / f".{secrets.token_hex(8)}.part"
+        # The folder shown now, also when the user goes on to another one meanwhile.
+        folder = dialog.folder
+        # A name of its own: two uploads of the same name may run at once. In the same folder: it
+        # can be a drive of its own, where no file is moved to from elsewhere.
+        partial = folder / f".{secrets.token_hex(8)}.part"
         size = 0
         try:
             with partial.open("wb") as handle:
@@ -853,8 +901,10 @@ class WebHub:
             if self._upload_dialog(dialog_id) is None:  # canceled meanwhile
                 return closed
             # Only now: a file of that name may have come while this one was sent.
-            name = self.files.unique_name(request.query_params.get("name", "upload"))
-            target = self.files.root / name
+            name = self.files.unique_name(
+                request.query_params.get("name", "upload"), folder
+            )
+            target = folder / name
             partial.replace(target)
         except ClientDisconnect:
             return PlainTextResponse("Upload broken off", status_code=400)
@@ -864,7 +914,7 @@ class WebHub:
             with contextlib.suppress(OSError):
                 partial.unlink(missing_ok=True)
         logger.info("web upload stored: %s (%d bytes)", target, size)
-        return JSONResponse({"name": name, "size": size})
+        return JSONResponse({"name": self.files.relative(target), "size": size})
 
     async def _socket(self, socket: WebSocket) -> None:
         if not self._host_allowed(socket) or not self._same_origin(socket):
