@@ -436,11 +436,17 @@ def _level_0_line(ctx: Context, parent: int, number: int) -> None:
     font = 0 if font == 3 else font
     rec[0x38] = font
     limit = (22, 11, 5)[font]
+    scale = 1 << font
     texts = [flash.text(base + TEXT_SIZE * (number - 1)) for base in _TEXTS]
     rec[0x80], more[0x80] = texts
     rec.name = texts[ctx.line_names - 1] if ctx.line_names else f"Zeile {number}"
     rec[0x28] = x_position(
-        ctx, unit, flash.byte_at(line + 3), limit, "X-Position des Textes (1..%d)"
+        ctx,
+        unit,
+        flash.byte_at(line + 3),
+        limit,
+        "X-Position des Textes (1..%d)",
+        scale=scale,
     )
     code = flash.bits_at(line, 2, 6)
     function = {1: 1, 2: 3, 3: 2, 0x3F: 0}.get(code)
@@ -452,19 +458,25 @@ def _level_0_line(ctx: Context, parent: int, number: int) -> None:
             unit, "Zeilenfunktion", "Keine Funktion" if font else "Datum + Uhrzeit"
         )
     elif function == 1:
-        _level_0_value(ctx, unit, rec, line, limit)
+        _level_0_value(ctx, unit, rec, line, limit, scale)
     elif function:
         if function in (2, 4):
             offset = 7 if function == 4 else 4
             date = flash.byte_at(line + offset)
-            rec[0x44] = x_position(ctx, unit, date, limit, "X-Position des Datums")
+            rec[0x44] = x_position(
+                ctx, unit, date, limit, "X-Position des Datums", scale=scale
+            )
         if function in (3, 4):
             time = flash.byte_at(line + 4)
-            rec[0x40] = x_position(ctx, unit, time, limit, "X-Position der Uhrzeit")
+            rec[0x40] = x_position(
+                ctx, unit, time, limit, "X-Position der Uhrzeit", scale=scale
+            )
     rec[0x2C] = function
 
 
-def _level_0_value(ctx: Context, unit: str, rec: Rec, line: int, limit: int) -> None:
+def _level_0_value(
+    ctx: Context, unit: str, rec: Rec, line: int, limit: int, scale: int
+) -> None:
     flash = ctx.flash
     total, decimals = flash.byte_at(line + 6), flash.byte_at(line + 7)
     if total > 22 or decimals > 2:
@@ -478,7 +490,12 @@ def _level_0_value(ctx: Context, unit: str, rec: Rec, line: int, limit: int) -> 
             ctx.default(unit, "Vorkommastellen (1..8)", "3")
         rec[0x48], rec[0x4C] = digits, decimals
     rec[0x34] = x_position(
-        ctx, unit, flash.byte_at(line + 4), limit, "X-Position des Wertes (1..%d)"
+        ctx,
+        unit,
+        flash.byte_at(line + 4),
+        limit,
+        "X-Position des Wertes (1..%d)",
+        scale=scale,
     )
     index = (line - _LINES) // _LINE_SIZE
     descriptor = next(

@@ -45,10 +45,18 @@ _REPEAT = {600: 0x1B, 3000: 0x1E, 6000: 0x1F, 18000: 0x21, 36000: 0x23, 54000: 0
 
 
 def x_position(
-    ctx: Context, unit: str, raw: int, limit: int, parameter: str, initial: int = 1
+    ctx: Context,
+    unit: str,
+    raw: int,
+    limit: int,
+    parameter: str,
+    initial: int = 1,
+    *,
+    scale: int = 1,
 ) -> int:
-    """A column from a byte holding it minus one; the byte wraps, so 0xFF gives 0."""
-    x = (raw + 1) & 0xFF
+    """A column from a byte holding it minus one, times ``scale`` (the size of the
+    characters); the byte wraps, so 0xFF gives 0."""
+    x = ((raw + scale) & 0xFF) // scale
     if x <= limit:
         return x
     ctx.default(unit, parameter.replace("%d", str(limit)), str(initial))

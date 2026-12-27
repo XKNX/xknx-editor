@@ -487,6 +487,27 @@ def test_light_scenes() -> None:
     assert names == [f"Next from Lichtszene 1 {scene.handle}"] * 12
 
 
+@pytest.mark.parametrize(
+    ("height", "text", "date"),
+    [
+        # Characters of single, double and four times the height: the columns 3 and 5 are
+        # stored minus one, times the size of a character.
+        (0, 2, 4),
+        (1, 4, 8),
+        (2, 8, 16),
+    ],
+)
+def test_columns_of_large_level_0_lines(height: int, text: int, date: int) -> None:
+    image = Image()
+    # Line 1 shows the date (function code 3).
+    image.put_flash(0x10C29, bytes((3 << 2 | height, 1 << 5, 0, text, date)))
+    result = reconstruct(image.image())
+    line = of_type(result, T.DISPLAY_LEVEL_0_LINE)[0]
+    assert (line.params[7], line.params[4]) == (height, 2)
+    assert (line.params[3], line.params[10]) == (3, 5)
+    assert not any("X-Position" in message for message in lines(result))
+
+
 LEVEL_1_LINES, LEVEL_2_LINES, DESCRIPTORS, DATA_POINTS = (
     0x10C49,
     0x10CA9,
