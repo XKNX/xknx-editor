@@ -278,7 +278,7 @@ class WebHub:
         self.notify: Callable[[str], None] | None = None
         # Shows why something failed (its warning toast), set by the app.
         self.warn: Callable[[str], None] | None = None
-        # The paths chosen in a save dialog with "Download to This Computer" ticked, until the
+        # The paths chosen in a save dialog with "Download to this computer" ticked, until the
         # app has saved them.
         self._ticked: set[Path] = set()
         self._ticked_lock = threading.Lock()

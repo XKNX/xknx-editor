@@ -174,7 +174,7 @@ def test_the_shown_values_are_what_is_stored(window: GatewayWindow) -> None:
     assert "2: 45, 4100 K" in window.messages
 
     window.inputs = {S.DALI_SCENE: 2, M.DALI_CHANNEL: 2}
-    window.do(M.E64_KEEP_COLOR, S.GIRA_DALI_ASSIGN)
+    window.do(M.KEEP_COLOR, S.GIRA_DALI_ASSIGN)
     (entry,) = (e for e in read_scene(window.values, 2) if e.channel == 2)
     assert (entry.brightness, entry.kelvin) == (45, RETAIN_COLOUR)
 

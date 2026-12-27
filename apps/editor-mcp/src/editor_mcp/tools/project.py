@@ -4804,7 +4804,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         instead of re-reading the whole device. A rejected value raises with the reason and does
         NOT take effect on a later edit.
 
-        ``all_channels`` does what "Apply Changes to All Channels" does in the parameter view: the
+        ``all_channels`` does what "Apply changes to all channels" does in the parameter view: the
         same value is also set in the same parameter of every other channel of the device that
         shows it for editing, also of channels set to another function, all as one undo step. A
         parameter that only has the same label is not touched. The result then also has

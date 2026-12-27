@@ -1881,7 +1881,7 @@ class ProjectMessages:
         return _("IP Address")
 
     def CHANNEL_EDIT_RESULT(self, applied: int, left_out: list[str]) -> str:
-        """What "Apply Changes to All Channels" did: in how many other channels the value was
+        """What "Apply changes to all channels" did: in how many other channels the value was
         set, and the names of those that keep theirs."""
         lines: list[str] = []
         if applied:

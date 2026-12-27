@@ -786,7 +786,7 @@ def test_scene_readback_shows_colour_only_for_tunable_white(
             imgui.end_frame()
     finally:
         imgui.destroy_context(ctx)
-    colour = ui.M.E64_KEEP_COLOR if kelvin == RETAIN_COLOUR else f"{kelvin} K"
+    colour = ui.M.KEEP_COLOR if kelvin == RETAIN_COLOUR else f"{kelvin} K"
     expected = "1: 80" + (f", {colour}" if profile.tunable_white else "")
     assert [text for text in texts if text.startswith("1: 80")] == [expected] * 2
 
@@ -1297,7 +1297,7 @@ def test_report_includes_empty_effect_steps_and_scene_calls(
     assert "04:35.6" in report and "2, 13" in report
     assert "Field 601011</td><td>7" in report
     assert "Field 21716</td><td>3" in report
-    assert M.E64_KEEP_COLOR in report and "900 K" not in report
+    assert M.KEEP_COLOR in report and "900 K" not in report
     overview = export_report(project, device, overview=True)
     assert "04:35.6" not in overview
 
