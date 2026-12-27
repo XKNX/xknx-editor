@@ -13,15 +13,15 @@ import pytest
 from xknx.telegram import IndividualAddress
 
 import xknxeditor.download.commissioning as commissioning
-from editor_gui.device_info import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui.configure import overwrite_current_address
+from xknxeditor.app.device_info import (
     parse_serial_text,
     serial_from_project,
     serial_to_project,
 )
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.configure import overwrite_current_address
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import RestartUnconfirmed
 from xknxeditor.download.scope import DownloadScope
@@ -197,7 +197,7 @@ def test_overwrite_ignores_a_serial_number(monkeypatch: pytest.MonkeyPatch) -> N
 def test_full_download_commissions_by_serial_number(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import editor_gui.programming as programming
+    import xknxeditor.app.programming as programming
 
     service, _ = _service(monkeypatch)
     downloads: list[dict[str, Any]] = []
@@ -220,8 +220,8 @@ def test_serial_number_downloads_are_on_by_default() -> None:
 def _read_serial(
     application: str, stored: bytes | None, serial: bytes = _SERIAL
 ) -> MagicMock:
-    from editor_gui.device_info import DeviceInfo
-    from editor_gui.plugins.project.operations_service import OperationsService
+    from xknxeditor.app.device_info import DeviceInfo
+    from xknxeditor.app.plugins.project.operations_service import OperationsService
     from xknxeditor.recover import AppId
 
     project = MagicMock()

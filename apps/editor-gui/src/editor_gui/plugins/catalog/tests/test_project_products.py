@@ -3,61 +3,28 @@ another project, deleted without what the open project uses, and told apart when
 
 from __future__ import annotations
 
-import io
-import re
-import zipfile
 from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.catalog.messages import S as M
 from editor_gui.plugins.catalog.strings import S
-
-from ._catalog_window import (
+from xknxeditor.app.plugins.catalog.messages import S as M
+from xknxeditor.app.plugins.catalog.tests._catalog_window import (
     BLACK,
-    BLACK_ROW,
     NEW,
     OLD,
     WHITE,
-    WHITE_ROW,
-    CatalogWindow,
-    Version,
-    knxprod,
 )
-from .test_catalog_window import empty as empty
-from .test_local_rows import context as context
+from xknxeditor.app.plugins.catalog.tests.project_products_support import (
+    project_archive,
+)
+
+from ._catalog_window import BLACK_ROW, WHITE_ROW, CatalogWindow
+from .catalog_window_support import empty as empty
+from .local_rows_support import context as context
 
 GIRA = "GIRA Giersiepen"
 PROJECT_ROW = "Button interface, 2-gang Komfort  (5192 00)  V2.1"
-
-
-def project_archive(*versions: Version, needs_none: bool = False) -> bytes:
-    """The product data of these versions as a project has them: without ``Catalog.xml``, and with
-    the application programs of their hardware programs only. With ``needs_none`` the hardware
-    programs name no application program, like that of a power supply."""
-    unused = {OLD: "-22-", NEW: "-21-"}
-    programs = {program for _product, program in versions}
-    left_out = [mark for program, mark in unused.items() if programs == {program}]
-    buffer = io.BytesIO()
-    with (
-        zipfile.ZipFile(io.BytesIO(knxprod(*versions))) as src,
-        zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as out,
-    ):
-        for name in src.namelist():
-            if name.endswith("/Catalog.xml") or any(
-                f"_A-7072{mark}" in name for mark in left_out
-            ):
-                continue
-            data = src.read(name)
-            if needs_none:
-                if "_A-7072-" in name:
-                    continue
-                if name.endswith("/Hardware.xml"):
-                    data, found = re.subn(rb"<ApplicationProgramRef [^>]*/>", b"", data)
-                    assert found
-            out.writestr(name, data)
-        out.writestr("P-0001/0.xml", b"project")
-    return buffer.getvalue()
 
 
 @pytest.fixture

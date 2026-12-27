@@ -11,13 +11,13 @@ from types import SimpleNamespace
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.preflight_names import project_under_test
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.tests import _tested_device as tested
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
-from editor_gui.programming import parameter_driven_bits, runtime_managed_addresses
 from editor_gui.strings import get_locale, set_locale
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.preflight_names import project_under_test
+from xknxeditor.app.plugins.project.tests import _tested_device as tested
+from xknxeditor.app.programming import parameter_driven_bits, runtime_managed_addresses
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
     FunctionCall,
@@ -532,7 +532,7 @@ def test_an_export_that_fails_is_told(
 def test_without_the_parameters_bits_every_difference_counts(
     draw: Callable[[PreflightResultWindow], list[str]],
 ) -> None:
-    from editor_gui.programming import EveryBit
+    from xknxeditor.app.programming import EveryBit
 
     report = PreflightReport((SegmentDiff(0x300, b"\x00", b"\x01"),), ())
     window = PreflightResultWindow()

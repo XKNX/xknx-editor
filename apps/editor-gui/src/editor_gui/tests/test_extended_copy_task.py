@@ -16,21 +16,21 @@ from imgui_bundle import imgui
 from editor_gui import main
 from editor_gui.app import background
 from editor_gui.plugins.project import ProjectPlugin
-from editor_gui.plugins.project.extended_copy import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests._clicks import Clicks
+from editor_gui.plugins.project.ui import extended_copy as tab_module
+from xknxeditor.app.plugins.project.extended_copy import (
     AddressOption,
     ExtendedCopyOptions,
     General,
     PageOptions,
     SourceKind,
 )
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.paste import Paster
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.tests._clicks import Clicks
-from editor_gui.plugins.project.ui import extended_copy as tab_module
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.paste import Paster
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 
-from .test_short_tasks import _Tasks
+from .short_tasks_support import _Tasks
 
 # pyright: reportPrivateUsage=false
 
@@ -84,9 +84,11 @@ class _Copying:
 @pytest.fixture
 def settings_file(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     stored: dict[str, Any] = {}
-    monkeypatch.setattr("editor_gui.settings.load_settings", lambda _n: dict(stored))
     monkeypatch.setattr(
-        "editor_gui.settings.save_settings", lambda _n, data: stored.update(data)
+        "xknxeditor.app.settings.load_settings", lambda _n: dict(stored)
+    )
+    monkeypatch.setattr(
+        "xknxeditor.app.settings.save_settings", lambda _n, data: stored.update(data)
     )
     return stored
 

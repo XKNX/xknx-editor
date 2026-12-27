@@ -12,9 +12,9 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 import yaml
 
-from editor_gui import __version__, feedback, self_update
 from editor_gui.main import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app import __version__, feedback, self_update
 
 
 def _forms_dir() -> Path:

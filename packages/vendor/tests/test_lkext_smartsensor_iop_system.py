@@ -15,7 +15,7 @@ from datetime import datetime
 
 import pytest
 
-from packages.vendor.tests.test_lkext_blob import ORIGINALS, PROJECT
+from packages.vendor.tests.lkext_blob_support import ORIGINALS, PROJECT
 from xknxeditor.vendor.lkext import (
     Blob,
     DBStream,

@@ -8,42 +8,43 @@ if TYPE_CHECKING:
     from pathlib import Path
     from typing import Any
 
+    from editor_mcp import McpServerPlugin
+    from editor_mcp.settings import McpSettings
+
     from editor_gui import file_dialogs
     from editor_gui.app.palette_search import PaletteItem, PaletteSearch
     from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
-    from editor_gui.concurrency import MainThreadExecutor
     from editor_gui.dock_proportions import SectionProportions
-    from editor_gui.exit_notes import ExitNote
-    from editor_gui.instances import Instance, Registry
     from editor_gui.keep_awake import KeepAwake
     from editor_gui.late_views import LateViews
-    from editor_gui.master_data import MasterDataInfo
     from editor_gui.plugins.backups import BackupsPlugin
-    from editor_gui.plugins.base import Logger, PanelDefinition
     from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
     from editor_gui.plugins.connection.plugin import ConnectionPlugin
-    from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.connection.session import ConnectionSession
     from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
     from editor_gui.plugins.keyring import KeyringPlugin
     from editor_gui.plugins.logger import LogService
-    from editor_gui.plugins.mcp import McpServerPlugin
-    from editor_gui.plugins.mcp.settings import McpSettings
     from editor_gui.plugins.monitor import MonitorPlugin
     from editor_gui.plugins.project import ProjectPlugin, ProjectService
-    from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
-    from editor_gui.plugins.project.operations_service import OperationsService
     from editor_gui.plugins.recover.plugin import RecoverPlugin
     from editor_gui.plugins.signing.plugin import SigningPlugin
     from editor_gui.portal_save import PortalSaveDialog
-    from editor_gui.runtime import FrameWork, Runtime
-    from editor_gui.settings_model import SettingsPage
     from editor_gui.settings_window import SettingsWindow
     from editor_gui.theme import ThemeWindow
-    from editor_gui.update_check import UpdateInfo
     from editor_gui.widgets.password_form import NewPasswordForm
     from editor_gui.widgets.text_selection import TextSelection
     from editor_gui.widgets.toasts import Toasts
+    from xknxeditor.app.concurrency import MainThreadExecutor
+    from xknxeditor.app.exit_notes import ExitNote
+    from xknxeditor.app.instances import Instance, Registry
+    from xknxeditor.app.master_data import MasterDataInfo
+    from xknxeditor.app.plugins.base import Logger, PanelDefinition
+    from xknxeditor.app.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.connection.session import ConnectionSession
+    from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
+    from xknxeditor.app.plugins.project.operations_service import OperationsService
+    from xknxeditor.app.runtime import FrameWork, Runtime
+    from xknxeditor.app.settings_model import SettingsPage
+    from xknxeditor.app.update_check import UpdateInfo
     from xknxeditor.proj import (
         CompactResult,
         EtsDetection,

@@ -7,10 +7,10 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import ComObject, ComObjectFlags, Device
-from editor_gui.dpt import DPT_UNKNOWN
 from editor_gui.widgets import group_objects_widgets as widgets
 from editor_gui.widgets.strings import S
+from xknxeditor.app.device import ComObject, ComObjectFlags, Device
+from xknxeditor.app.dpt import DPT_UNKNOWN
 
 
 def _device() -> tuple[Device, ComObject]:

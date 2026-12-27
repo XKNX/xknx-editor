@@ -9,7 +9,7 @@ import pytest
 
 from xknxeditor.prod.vd.context import ConversionError
 
-from .test_coverage_helpers import (
+from .coverage_helpers import (
     Tables,
     base,
     children,

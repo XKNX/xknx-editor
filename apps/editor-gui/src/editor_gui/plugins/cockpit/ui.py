@@ -29,7 +29,7 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
-from editor_gui.word_search import Words, has_words, search_text, search_words
+from xknxeditor.app.word_search import Words, has_words, search_text, search_words
 
 
 def _one_line(text: str) -> str:

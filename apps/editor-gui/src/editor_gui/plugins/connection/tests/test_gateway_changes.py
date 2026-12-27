@@ -11,13 +11,13 @@ from typing import Any, cast
 import pytest
 from xknx.io.connection import ConnectionType
 
-from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.plugin import (
     ConnectionState,
     tunnel_type,
 )
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.connection.session import ConnectionSession
+from xknxeditor.app.plugins.connection import settings_store
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.connection.session import ConnectionSession
 
 _BUS = 'Type=IpTunneling;HostAddress=192.168.16.88;ProtocolType=Udp;Name="IP-Interface"'
 _TCP_BUS = "Type=IpTunneling;HostAddress=192.168.16.89;Port=3672;ProtocolType=Tcp"

@@ -15,7 +15,7 @@ from xknxeditor.prod.application import _programs  # pyright: ignore[reportPriva
 from xknxeditor.prod.data import to_ir
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
 
-from .test_module_instance_comes_back import _XML as _MODULES_XML
+from .module_instance_comes_back_support import _XML as _MODULES_XML
 
 _FIXTURES = Path(__file__).parent.parent / "fixtures"
 # What a translation writes: the texts an element shows.

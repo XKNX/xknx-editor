@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from packages.catalog.tests.test_import_applications import _product, _rows, _xmls
+from packages.catalog.tests.import_applications_support import _product, _rows, _xmls
 from xknxeditor.catalog import CatalogService
 from xknxeditor.catalog.db import knxprod_dir_for
 

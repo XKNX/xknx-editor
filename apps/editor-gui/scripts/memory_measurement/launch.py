@@ -37,8 +37,8 @@ def simulate_pi(cores: int, available: int) -> None:
 
 def register_measurement_tools() -> None:
     """Install measurement controls in this editor only, after directory isolation."""
-    from editor_gui.plugins.mcp.context import McpContext, make_tool
-    from editor_gui.plugins.mcp.tools import project
+    from editor_mcp.context import McpContext, make_tool
+    from editor_mcp.tools import project
     from fastmcp import FastMCP
     from fastmcp.exceptions import ToolError
 
@@ -92,8 +92,7 @@ def register_measurement_tools() -> None:
 
 
 def disable_master_downloads() -> None:
-    from editor_gui import master_data
-
+    from xknxeditor.app import master_data
     from xknxeditor.proj.core import knxproj_export
 
     def offline(

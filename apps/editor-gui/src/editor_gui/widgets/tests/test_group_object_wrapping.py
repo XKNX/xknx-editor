@@ -11,13 +11,13 @@ import pytest
 from imgui_bundle import hello_imgui, imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui.device import DPT, ComObject, ComObjectFlags
-from editor_gui.languages import TRANSLATED
 from editor_gui.strings import get_locale, set_locale
 from editor_gui.widgets import bidi, text_layout
 from editor_gui.widgets import group_objects_widgets as widgets
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.strings import S
+from xknxeditor.app.device import DPT, ComObject, ComObjectFlags
+from xknxeditor.app.languages import TRANSLATED
 
 # The width of the Group Objects tab in the default layout on a screen of 1440 x 900.
 _DEFAULT_LAYOUT = 681

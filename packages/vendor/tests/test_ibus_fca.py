@@ -6,7 +6,7 @@ import struct
 
 import pytest
 
-from packages.vendor.tests.test_ibus_analog import (
+from packages.vendor.tests.ibus_analog_support import (
     MALFORMED,
     FakeDevice,
     add_input,

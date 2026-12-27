@@ -18,9 +18,9 @@ from xknxeditor.prod.vd.convert import convert
 from xknxeditor.prod.vd.database import Database
 from xknxeditor.prod.vd.signing import sign
 
-from .test_convert import MASTER, _base, _db
-from .test_dump import _DUMP, _PW, _zipcrypto
-from .test_signing import package
+from .convert_support import MASTER, _base, _db
+from .dump_support import _DUMP, _PW, _zipcrypto
+from .signing_support import package
 
 _FIXTURE = (
     Path(__file__).parents[1] / "fixtures" / "gira_2gang_button_interface.knxprod"

@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.finished_edit import finished_edit
@@ -20,6 +19,7 @@ from editor_gui.plugins.project.ui.status_field import (
 )
 from editor_gui.widgets.dpi import label_column_width
 from editor_gui.widgets.limited_text import limited_input
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:

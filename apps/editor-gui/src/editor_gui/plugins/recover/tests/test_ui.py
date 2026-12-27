@@ -10,10 +10,16 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.recover import ui
-from editor_gui.plugins.recover.matching import OnlineVersion
-from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
 from editor_gui.plugins.recover.strings import S
 from editor_gui.plugins.recover.ui import RecoverPanel
+from xknxeditor.app.plugins.recover.matching import OnlineVersion
+from xknxeditor.app.plugins.recover.service import RecoverEntry, RecoverService
+from xknxeditor.app.plugins.recover.tests.matching_support import (
+    Catalog,
+    identify,
+    master_data,
+    product,
+)
 from xknxeditor.recover import (
     RecoveredDevice,
     RecoveredParameters,
@@ -22,7 +28,6 @@ from xknxeditor.recover import (
 )
 
 from ._panel import draw, recovery
-from .test_matching import Catalog, identify, master_data, product
 
 __all__ = ["recovery"]
 

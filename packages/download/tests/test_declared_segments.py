@@ -25,7 +25,7 @@ from xknxeditor.prod import Application, load
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
 from .conftest import FakeDevice
-from .test_wire_audit import _FIXTURE
+from .image_support import _FIXTURE
 
 _EMPTY = 0x46C0
 _SIZE = 63

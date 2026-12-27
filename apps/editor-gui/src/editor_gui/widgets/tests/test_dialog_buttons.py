@@ -13,8 +13,8 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import strings
-from editor_gui.languages import TRANSLATED
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from xknxeditor.app.languages import TRANSLATED
 
 _Rect = tuple[float, float, float, float]
 _SRC = Path(__file__).resolve().parents[2]

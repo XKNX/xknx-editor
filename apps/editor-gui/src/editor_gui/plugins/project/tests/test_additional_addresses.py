@@ -11,43 +11,26 @@ from types import SimpleNamespace
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import (
-    ProjectService,
-    additional_address_error_text,
-)
-from editor_gui.plugins.project.service_mixins.history_labels import _history_label
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.tests.test_tools_project_switch import (
+from editor_gui.plugins.project.tests.additional_addresses_support import _app
+from editor_gui.plugins.project.tests.tools_project_switch_support import (
     _frame,
     _panel,
     _press,
     _Project,
 )
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import (
+    ProjectService,
+    additional_address_error_text,
+)
+from xknxeditor.app.plugins.project.service_mixins.history_labels import _history_label
 from xknxeditor.prod import Application
-from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.proj import AdditionalAddressError
-
-
-def _fixture() -> Path:
-    for parent in Path(__file__).resolve().parents:
-        cand = parent / "packages/prod/tests/fixtures/calculations_application.xml"
-        if cand.exists():
-            return cand
-    raise FileNotFoundError("calculations_application.xml not found")
-
-
-def _app(additional_addresses: int) -> Application:
-    application = parse_application_xml(_fixture().read_bytes(), "M-00FA")[0]
-    application.program.additional_addresses_count = additional_addresses
-    # Header facts are taken when the application is built, so build it after the edit.
-    return Application(
-        application.program, application.version, application.manufacturer_id
-    )
 
 
 @pytest.fixture

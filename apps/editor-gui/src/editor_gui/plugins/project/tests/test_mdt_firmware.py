@@ -5,19 +5,20 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.operations_service import OperationsService, _unqueued
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import ProgramQueue
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui.mdt_firmware import MdtFirmwarePanel
-from editor_gui.programming_mdt import read_firmware_version
-from packages.vendor.tests.test_mdt_firmware import metadata_archive
-from xknxeditor.vendor.mdt.firmware import FirmwareInfo
-
-INFO = FirmwareInfo(131, "1.2.3", bytes(8) + b"\xff\x00", bytes(6), b"\x08\x83")
+from packages.vendor.tests.mdt_firmware_support import metadata_archive
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.operations_service import (
+    OperationsService,
+    _unqueued,
+)
+from xknxeditor.app.plugins.project.program_queue import ProgramQueue
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.mdt_firmware_support import INFO
+from xknxeditor.app.programming_mdt import read_firmware_version
 
 
 @pytest.fixture
@@ -86,7 +87,7 @@ def test_catalog_import_undo_redo_and_reopen(firmware_project, tmp_path):
 
 @pytest.mark.parametrize("failure", [None, "open", "read", "cancel"])
 async def test_session_cleanup_on_success_error_and_cancellation(monkeypatch, failure):
-    from editor_gui import programming_mdt
+    from xknxeditor.app import programming_mdt
 
     manager = SimpleNamespace(open=AsyncMock(return_value=object()), close=AsyncMock())
     if failure == "open":
@@ -113,7 +114,7 @@ async def test_session_cleanup_on_success_error_and_cancellation(monkeypatch, fa
 
 
 def test_invalid_device_never_attempts_to_connect(firmware_project):
-    from editor_gui.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.connection.service import ConnectionService
 
     _, device = firmware_project
     connection = SimpleNamespace(_read_mdt_firmware=Mock())
@@ -161,8 +162,8 @@ def test_panel_never_autoreads_and_picker_uses_project_generation(
 ):
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
+    from xknxeditor.app.plugins.project.messages import S as M
 
     project, device = firmware_project
     queue = Mock(return_value=None)
@@ -434,12 +435,15 @@ async def test_firmware_wire_requests_with_bus_writes_blocked(
     from xknx.exceptions import ManagementConnectionError
     from xknx.telegram import IndividualAddress, Telegram, apci, tpci
 
-    from editor_gui import programming_mdt
-    from editor_gui.plugins.connection.write_guard import check_frame, check_telegram
-    from packages.vendor.tests.test_mdt_firmware import (
+    from packages.vendor.tests.mdt_firmware_support import (
         PropertyTransport,
         bsl_info,
         packets,
+    )
+    from xknxeditor.app import programming_mdt
+    from xknxeditor.app.plugins.connection.write_guard import (
+        check_frame,
+        check_telegram,
     )
 
     address = IndividualAddress("1.1.1")
@@ -526,7 +530,7 @@ async def test_firmware_wire_requests_with_bus_writes_blocked(
                 isinstance(p, apci.FunctionPropertyCommand) for p in transport.calls
             )
     manager.close.assert_awaited_once()
-    from editor_gui.plugins.connection.write_guard import BusWritesBlocked
+    from xknxeditor.app.plugins.connection.write_guard import BusWritesBlocked
 
     with pytest.raises(BusWritesBlocked):
         check_telegram(
@@ -562,7 +566,7 @@ def test_firmware_comparison_status_and_catalog_invalidation(
 ):
     from dataclasses import replace
 
-    from packages.vendor.tests.test_mdt_firmware import bsl_info
+    from packages.vendor.tests.mdt_firmware_support import bsl_info
 
     project, device = firmware_project
     device.order_number = "AKD-0424R.02"
@@ -582,8 +586,8 @@ async def test_live_led_controller_identity_replies(monkeypatch):
     from xknx.cemi.cemi_frame import CEMIFrame
     from xknx.telegram import IndividualAddress, Telegram, apci
 
-    from editor_gui import programming_mdt
-    from packages.vendor.tests.test_mdt_firmware import PropertyTransport
+    from packages.vendor.tests.mdt_firmware_support import PropertyTransport
+    from xknxeditor.app import programming_mdt
     from xknxeditor.vendor.mdt.firmware import bundled_catalog
 
     frames = [
@@ -640,10 +644,10 @@ def test_panel_displays_read_identity_and_matching_catalog_metadata(
 
     from imgui_bundle import imgui
 
-    from editor_gui.local_time import stamp_text
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui import mdt_firmware
+    from xknxeditor.app.local_time import stamp_text
+    from xknxeditor.app.plugins.project.messages import S as M
 
     project, device = firmware_project
     device.order_number = "AKD-0424R.02"

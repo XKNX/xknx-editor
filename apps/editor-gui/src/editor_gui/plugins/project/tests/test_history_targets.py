@@ -7,15 +7,17 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.device import Device
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.service_mixins.history_labels import _history_label
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 from editor_gui.strings import get_locale, set_locale
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins.history_labels import _history_label
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter, UiParameterBlock, UiTab
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
@@ -266,7 +268,10 @@ def test_a_step_labelled_as_an_event_is_worded_when_shown() -> None:
 
 
 def test_a_plugin_device_entry_follows_the_language(tmp_path, monkeypatch) -> None:
-    from editor_gui.plugins.project.tests.test_powertool import current, native_project
+    from xknxeditor.app.plugins.project.tests.powertool_support import (
+        current,
+        native_project,
+    )
 
     proj, node = native_project(tmp_path, monkeypatch)
     proj.setup_plugin(current(proj, node))

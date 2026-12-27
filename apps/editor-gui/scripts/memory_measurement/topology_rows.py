@@ -18,13 +18,13 @@ from time import perf_counter
 from unittest.mock import patch
 
 from editor import Recorder
-from editor_gui.device import Device
 from editor_gui.plugins.project.ui import topology
 from editor_gui.plugins.project.ui.topology import Area, Line, TopologyPanel
-from editor_gui.word_search import Words
 from imgui_bundle import imgui
 from sqlalchemy import event
 
+from xknxeditor.app.device import Device
+from xknxeditor.app.word_search import Words
 from xknxeditor.proj import ProjectService
 
 

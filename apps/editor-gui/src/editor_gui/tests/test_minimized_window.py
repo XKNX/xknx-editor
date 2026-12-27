@@ -14,14 +14,14 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui.app.minimized import draw_while_minimized
 from editor_gui.tests._touch_app import Phone, Steps
-from editor_gui.tests.test_close_while_typing import (
+from editor_gui.tests.close_while_typing_support import (
     _FIELDS,
     _close,
     _is_stored,
     _new_value,
     _type,
 )
-from editor_gui.tests.test_layout_app import _places, _run
+from editor_gui.tests.layout_app_support import _places, _run
 
 # pyright: reportPrivateUsage=false
 

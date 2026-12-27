@@ -12,16 +12,6 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.device import address_order, com_object_display_name, device_label
-from editor_gui.dpt import dpt_from_token
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewOutdated
-from editor_gui.plugins.project.space_text import (
-    DEFAULT_FUNCTION_TYPE,
-    default_function_name,
-    function_type_label,
-    space_label,
-)
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.group_addresses import address_groups, group_text
 from editor_gui.theme import status_color
@@ -45,7 +35,19 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.text_util import fit_text, text_clipped_tooltip
 from editor_gui.widgets.x_button import x_button
-from editor_gui.word_search import has_words, search_text, search_words
+from xknxeditor.app.device import address_order, com_object_display_name, device_label
+from xknxeditor.app.dpt import dpt_from_token
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service_mixins.functions import (
+    FunctionPreviewOutdated,
+)
+from xknxeditor.app.plugins.project.space_text import (
+    DEFAULT_FUNCTION_TYPE,
+    default_function_name,
+    function_type_label,
+    space_label,
+)
+from xknxeditor.app.word_search import has_words, search_text, search_words
 from xknxeditor.proj.core.function_preview import (
     PREVIEWED_TYPES,
     ChosenObject,
@@ -57,7 +59,7 @@ from xknxeditor.proj.core.function_preview import (
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.proj.core.function_preview import (
         FunctionPreview,
         PlannedAddress,

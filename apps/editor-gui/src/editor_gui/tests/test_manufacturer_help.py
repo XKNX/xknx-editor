@@ -5,9 +5,10 @@ from zipfile import ZipFile
 
 import pytest
 
-from editor_gui import manufacturer_help, os_open, web
-from editor_gui.plugins.project.messages import S as M
+from editor_gui import os_open, web
 from editor_gui.plugins.project.strings import S
+from xknxeditor.app import manufacturer_help
+from xknxeditor.app.plugins.project.messages import S as M
 
 
 @pytest.mark.parametrize(

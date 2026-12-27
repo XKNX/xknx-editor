@@ -7,17 +7,17 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_code_page import add_text_device
-from editor_gui.plugins.project.tests.test_ip_settings_service import (
-    _fixture,  # pyright: ignore[reportPrivateUsage]
-    _ip_device,  # pyright: ignore[reportPrivateUsage]
+from editor_gui.plugins.project.tests.ip_settings_service_support import (
+    _fixture,
+    _ip_device,
 )
-from editor_gui.plugins.project.unlisted_edits import (
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.code_page_support import add_text_device
+from xknxeditor.app.plugins.project.unlisted_edits import (
     _IN_NO_DEVICE,  # pyright: ignore[reportPrivateUsage]
     _LISTED,  # pyright: ignore[reportPrivateUsage]
     _LISTED_BUT_REPEATERS,  # pyright: ignore[reportPrivateUsage]
@@ -124,8 +124,8 @@ def test_a_project_not_edited_can_be_tested_before_any_download(pair: Any) -> No
 
 def test_a_shared_group_address(tmp_path: Path) -> None:
     """Its new address is in the tables of both linked devices, and in those of no other."""
-    from editor_gui.plugins.catalog.tests.test_delete_product import (
-        _project_with_device,  # pyright: ignore[reportPrivateUsage]
+    from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+        _project_with_device,
     )
 
     _cat, proj, _product = _project_with_device(tmp_path)
@@ -203,7 +203,10 @@ def test_the_codepage_concerns_the_devices_that_use_it(proj: ProjectService) -> 
 
 
 def test_the_data_of_a_plugin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from editor_gui.plugins.project.tests.test_powertool import current, native_project
+    from xknxeditor.app.plugins.project.tests.powertool_support import (
+        current,
+        native_project,
+    )
 
     proj, node = native_project(tmp_path, monkeypatch)
     proj.setup_plugin(current(proj, node))
@@ -229,7 +232,7 @@ def test_a_new_device_concerns_only_powerline_devices(
     pair: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """It can be a repeater, which the powerline devices of its domain are told of."""
-    from editor_gui.plugins.project.service_mixins import undo_paste
+    from xknxeditor.app.plugins.project.service_mixins import undo_paste
 
     proj, first, _second = pair
     app = proj.find_device_by_node_id(first).app

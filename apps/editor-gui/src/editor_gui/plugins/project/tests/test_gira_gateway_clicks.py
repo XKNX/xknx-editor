@@ -8,10 +8,10 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.gira_gateway import configuration, export_xml, parameter_defaults
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import S as AppStrings
+from xknxeditor.app.gira_gateway import configuration, export_xml, parameter_defaults
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.dali.gira_gateway_model import (
     RETAIN_COLOUR,
     GiraGatewayEffectStep,
@@ -259,7 +259,7 @@ def test_an_approval_is_for_the_values_shown_when_it_was_asked(
 ) -> None:
     """An emergency ECG (type 1) leaves its scenes and effects, which needs an approval."""
     with_emergency = {65024: "1", 65026: "1"}
-    from editor_gui.gira_gateway import edit_configuration
+    from xknxeditor.app.gira_gateway import edit_configuration
 
     edit_configuration(
         window.project, window.device, action="parameters", parameters=with_emergency
@@ -407,7 +407,7 @@ def test_a_delete_that_loses_links_is_done_after_the_second_question(
     window: GatewayWindow, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The project asks on its own when group addresses are lost."""
-    from editor_gui import gira_gateway as model
+    from xknxeditor.app import gira_gateway as model
 
     monkeypatch.setattr(model, "change_confirmation", lambda *_: "Links are lost")
     before, history = window.values, window.steps

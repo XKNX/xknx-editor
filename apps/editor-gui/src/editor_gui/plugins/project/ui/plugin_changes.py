@@ -10,12 +10,12 @@ from typing import TYPE_CHECKING
 import structlog
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from xknxeditor.app.plugins.project.messages import S as M
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import RemovesLinks
+    from xknxeditor.app.plugins.project.service import RemovesLinks
 
 _log = structlog.get_logger(__name__)
 # The links named in the question, at most.

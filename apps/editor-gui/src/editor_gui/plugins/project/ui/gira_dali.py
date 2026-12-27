@@ -10,9 +10,28 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.canceled_operation import gira_lock_hint
-from editor_gui.device import Device
-from editor_gui.gira_dali import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
+from editor_gui.theme import status_color
+from editor_gui.widgets.checkbox import checkbox, radio_button
+from editor_gui.widgets.combo import combo
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
+from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
+from editor_gui.widgets.tables import (
+    begin_data_table,
+    data_table_headers,
+    row_selectable,
+)
+from editor_gui.widgets.tabs import begin_tab_bar
+from editor_gui.widgets.tree import collapsing_header, tree_node
+from xknxeditor.app.canceled_operation import gira_lock_hint
+from xknxeditor.app.device import Device
+from xknxeditor.app.gira_dali import (
     GiraConfiguredGroup,
     GiraConfiguredSingleDevice,
     GiraGroupScope,
@@ -43,28 +62,9 @@ from editor_gui.gira_dali import (
     set_identifying,
     single_device_type_label,
 )
-from editor_gui.identifying import IdentifyingOperation
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
-from editor_gui.theme import status_color
-from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import (
-    QUESTION_WIDTH,
-    begin_dialog,
-    dialog_buttons,
-    end_dialog,
-)
-from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
-from editor_gui.widgets.tables import (
-    begin_data_table,
-    data_table_headers,
-    row_selectable,
-)
-from editor_gui.widgets.tabs import begin_tab_bar
-from editor_gui.widgets.tree import collapsing_header, tree_node
+from xknxeditor.app.identifying import IdentifyingOperation
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.dali.gira import (
     GiraChannelState,
     GiraChannelType,
@@ -115,7 +115,7 @@ from xknxeditor.dali.profiles import is_gira_gateway
 from xknxeditor.download import DeviceProgrammer
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService
 
 # Queues an operation; returns its entry in the queue, which tells how it ended.
 GiraDaliRunner = Callable[

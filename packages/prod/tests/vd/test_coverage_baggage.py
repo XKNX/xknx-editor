@@ -10,44 +10,17 @@ from typing import Any
 
 import pytest
 
+from packages.prod.tests.vd.coverage_baggage_support import (
+    _bag,
+    _zip,
+    _zip_extra,
+    program_file,
+)
 from xknxeditor.prod.vd import baggage as vd_baggage
 from xknxeditor.prod.vd.context import ConversionError
 
-from .test_coverage_files import msi
-from .test_coverage_helpers import NS, Tables, base, children, every, find, run, xml
-
-
-def _zip(*entries: tuple[str, bytes]) -> bytes:
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w") as zf:
-        for name, content in entries:
-            info = zipfile.ZipInfo(name, (2015, 7, 3, 4, 5, 6))
-            zf.writestr(info, content)
-    return buffer.getvalue()
-
-
-def program_file(version: tuple[int, int, int, int]) -> bytes:
-    """A program file with a version resource."""
-    ms = (version[0] << 16) | version[1]
-    ls = (version[2] << 16) | version[3]
-    info = "VS_VERSION_INFO".encode("utf-16-le") + b"\0\0\0\0"
-    fixed = b"\xbd\x04\xef\xfe" + struct.pack("<III", 0x10000, ms, ls)
-    return b"MZ" + bytes(100) + info + fixed + bytes(20)
-
-
-def _bag(ident: int, folder: str | None, name: str, **kw: Any) -> dict[str, Any]:
-    return {
-        "ID": ident,
-        "MANUFACTURERID": kw.get("manufacturer", 131),
-        "LOCALFILEDIR": folder,
-        "LOCALFILENAME": name,
-        "LOCALFILEATTRIBUTES": kw.get("attributes"),
-        "LOCALFILETIME": kw.get("time"),
-        "LOCALFILEVERSIONHI": kw.get("hi"),
-        "LOCALFILEVERSIONLO": kw.get("lo"),
-        "COMPRESSION": kw.get("compression"),
-        "DATA": kw.get("data"),
-    }
+from .coverage_files_support import msi
+from .coverage_helpers import NS, Tables, base, children, every, find, run, xml
 
 
 def baggage_tables(installer: bytes | None = None) -> Tables:
@@ -247,15 +220,6 @@ def _zipped_time(data: bytes) -> str | None:
         # (the Baggages.xml of the manufacturer is written without the baggage)
         return f"failed: {errors[-1].split(':')[0]}"
     return info.get("TimeInfo")
-
-
-def _zip_extra(extra: bytes, when: tuple[int, ...] = (2015, 1, 3, 4, 5, 6)) -> bytes:
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w") as zf:
-        info = zipfile.ZipInfo("f.txt", when)  # type: ignore[arg-type]
-        info.extra = extra
-        zf.writestr(info, b"zip")
-    return buffer.getvalue()
 
 
 _FILETIME = (dt.datetime(2015, 7, 3, 1, 2, 3, 456789) - dt.datetime(1601, 1, 1)) // (

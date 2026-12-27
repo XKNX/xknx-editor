@@ -12,10 +12,11 @@ from collections.abc import Callable
 
 from imgui_bundle import imgui
 
-from editor_gui import file_dialogs, signing_key
+from editor_gui import file_dialogs
 from editor_gui.plugins.signing.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from xknxeditor.app import signing_key
 from xknxeditor.proj import (
     DLL_NAME,
     KeyExtractionError,

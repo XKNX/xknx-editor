@@ -13,20 +13,21 @@ from typing import Any
 
 import pytest
 
-from editor_gui import master_data
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
-from editor_gui.plugins.catalog import online_catalog as oc
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
-from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.strings import S
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app import master_data
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.base.api import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.catalog import online_catalog as oc
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests._catalog_window import OLD, WHITE, knxprod
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
 from ._bad_server import FAILURES, BadServer, bad_server, zipped
-from ._catalog_window import OLD, WHITE, WHITE_ITEM, CatalogWindow, knxprod
-from .test_local_rows import context as context
+from ._catalog_window import WHITE_ITEM, CatalogWindow
+from .local_rows_support import context as context
 
 MASTER = (
     b'<KNX><Manufacturer KnxManufacturerId="8" Name="Gira"/>'
@@ -489,7 +490,7 @@ _KILLED = """
 import os, sys
 from pathlib import Path
 from xknxeditor.catalog.core import upload
-from editor_gui.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.service import CatalogService
 
 upload._ingest_catalog = lambda session, *_: (session.flush(), os._exit(7))
 CatalogService(Path(sys.argv[1])).import_knxprod_data(Path(sys.argv[2]).read_bytes())

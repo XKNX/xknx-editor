@@ -9,8 +9,7 @@ from collections.abc import Sequence
 from io import BytesIO
 
 import pytest
-from PIL import Image
-from test_lkext_smartsensor_compiler_display import (
+from lkext_smartsensor_compiler_display_support import (
     CHARSET,
     DISPLAY,
     LEVEL0,
@@ -18,6 +17,7 @@ from test_lkext_smartsensor_compiler_display import (
     rec,
     unit,
 )
+from PIL import Image
 
 from xknxeditor.vendor.lkext import (
     DBStream,

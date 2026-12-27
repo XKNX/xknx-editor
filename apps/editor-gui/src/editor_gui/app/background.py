@@ -7,10 +7,9 @@ from typing import Any
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import file_dialogs, running_tasks, web
+from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
-from editor_gui.error_text import error_text
 from editor_gui.strings import S
 from editor_gui.widgets.dialog import (
     begin_dialog,
@@ -21,6 +20,8 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.text_util import fit_text
+from xknxeditor.app import running_tasks
+from xknxeditor.app.error_text import error_text
 from xknxeditor.proj import ProjectWriteError
 
 # Refresh rate (Hz) once input stops, and while a progress dialog shows work going on (on the

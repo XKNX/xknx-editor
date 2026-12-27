@@ -11,10 +11,10 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.logger import ui
-from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.logger.strings import S
 from editor_gui.plugins.logger.ui import LogPanel
 from editor_gui.widgets.icon_button import ICON_CLEAR, ICON_COPY
+from xknxeditor.app.plugins.logger.service import LogService
 
 # pyright: reportPrivateUsage=false
 

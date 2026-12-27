@@ -27,10 +27,6 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.device import address_order, device_label, object_size_text
-from editor_gui.local_time import time_text
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.object_linking import shared_group_addresses
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
@@ -50,11 +46,15 @@ from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import node_label, tree_node
 from editor_gui.widgets.x_button import x_button
+from xknxeditor.app.device import address_order, device_label, object_size_text
+from xknxeditor.app.local_time import time_text
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.object_linking import shared_group_addresses
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
-    from editor_gui.device import ComObject, Device
-    from editor_gui.plugins.project.service import Assignment
+    from xknxeditor.app.device import ComObject, Device
+    from xknxeditor.app.plugins.project.service import Assignment
     from xknxeditor.proj.core.addressing import GroupAddressStyle
     from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 

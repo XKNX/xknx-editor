@@ -11,13 +11,13 @@ from dataclasses import dataclass
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.monitor.records import LogPart, MonitorRecord
 from editor_gui.plugins.timeline.axis import time_marks
 from editor_gui.plugins.timeline.curves import Chart, Curves
 from editor_gui.plugins.timeline.strings import S
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dpi import px
+from xknxeditor.app.plugins.monitor.records import LogPart, MonitorRecord
 
 # (raw group-address value, display label, dpt string)
 GaInfo = tuple[int, str, str]

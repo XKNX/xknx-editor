@@ -9,18 +9,27 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import ComObject, com_object_display_name
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from xknxeditor.app.device import ComObject, com_object_display_name
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import (
+    _device,
+    _join_group,
+    _secure_pair,
+)
+from xknxeditor.app.plugins.project.tests.sending_address_support import _TableLimits
 from xknxeditor.proj import GroupAddressInUseError
 
-from .test_bulk_undo import _device, _join_group, _reserve, _secure_pair
-from .test_bulk_undo import proj as proj
-from .test_duplicate_group_addresses import _objects, _telling
-from .test_one_step_per_click import _assert_undone_step_kept, _state, _with_undone_step
-from .test_sending_address import _TableLimits
+from .bulk_undo_support import _reserve
+from .bulk_undo_support import proj as proj
+from .duplicate_group_addresses_support import _objects, _telling
+from .one_step_per_click_support import (
+    _assert_undone_step_kept,
+    _state,
+    _with_undone_step,
+)
 
 
 def _create(

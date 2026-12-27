@@ -7,10 +7,10 @@ from unittest.mock import Mock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import mdt_dca
-from packages.vendor.tests.test_mdt_symbol_resources import symbol_archive
+from packages.vendor.tests.mdt_symbol_resources_support import symbol_archive
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.vendor.mdt.symbols import (
     encode_symbol,
     export_symbol_image,

@@ -15,14 +15,14 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.program_queue import (
+from editor_gui.plugins.project.ui import program_queue as ui
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import (
     DownloadTarget,
     OperationState,
     ProgramQueue,
     QueueItem,
 )
-from editor_gui.plugins.project.ui import program_queue as ui
 from xknxeditor.download.errors import (
     SerialNumberDeclined,
     SerialNumberMismatchError,
@@ -128,7 +128,7 @@ def test_the_other_device_with_the_number_is_named_once_the_project_can_be_read(
 
 
 def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() -> None:
-    from editor_gui.device_info import serial_to_project
+    from xknxeditor.app.device_info import serial_to_project
 
     device = SimpleNamespace(node_id=7, app=None, individual_address="1.0.58")
     recorded: list[tuple[object, bytes | None]] = []
@@ -216,7 +216,7 @@ def test_the_operations_panel_shows_the_question(at_address: bool) -> None:
 def test_takeover_cannot_restart_a_download_in_a_reopened_project(
     tmp_path: Path,
 ) -> None:
-    from editor_gui.plugins.catalog.tests.test_delete_product import (
+    from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
         _project_with_device,
     )
 
@@ -276,7 +276,7 @@ def _taken_over(project: Any, device: Any, **how: Any) -> list[QueueItem]:
 
 @pytest.fixture
 def project(tmp_path: Path) -> Iterator[Any]:
-    from editor_gui.plugins.catalog.tests.test_delete_product import (
+    from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
         _project_with_device,
     )
 
@@ -290,7 +290,7 @@ def test_the_device_at_the_address_is_taken_over_with_what_it_holds(
     project: Any, reached_with: str
 ) -> None:
     """It has the address already, and the Tool Key when it was reached with that one."""
-    from editor_gui.device_info import serial_to_project
+    from xknxeditor.app.device_info import serial_to_project
 
     device = _secured(project)
     before = project.device_keys(device)
@@ -310,7 +310,7 @@ def test_the_device_at_the_address_is_taken_over_with_what_it_holds(
 def test_the_device_before_is_still_installed(project: Any) -> None:
     """The number of a replacement was typed in, but the old device answers, with its key: that
     one counts as loaded again."""
-    from editor_gui.device_info import serial_to_project
+    from xknxeditor.app.device_info import serial_to_project
 
     device = _secured(project)
     key = project.device_keys(device).loaded_tool_key

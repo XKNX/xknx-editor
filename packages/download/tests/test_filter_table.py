@@ -24,7 +24,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_write_rel_mem_t import LdCtrlWri
 from xknxeditor.namespaces.intermediate.load_procedure_style_t import LoadProcedureStyle
 from xknxeditor.prod import Application
 
-from .test_procedure import _application
+from .procedure_support import _application
 
 
 def test_build_bit_indexing() -> None:

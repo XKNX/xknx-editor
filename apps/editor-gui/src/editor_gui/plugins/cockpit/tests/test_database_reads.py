@@ -6,22 +6,22 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from editor_mcp.server import build_server
+from editor_mcp.tests.server_support import _build_ctx, _data
 from fastmcp import Client
 from sqlalchemy import event
 
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.catalog.tests.test_delete_product import (
-    _fixture,
-    _project_with_device,
-)
 from editor_gui.plugins.cockpit.service import (
     CockpitRow,
     CockpitService,
     _commissioning,  # pyright: ignore[reportPrivateUsage]
 )
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _fixture,
+    _project_with_device,
+)
+from xknxeditor.app.plugins.project.service import ProjectService
 
 
 @pytest.fixture

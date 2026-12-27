@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.group_addresses import TOOLBAR_ID
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import Allocation
 

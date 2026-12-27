@@ -12,13 +12,6 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import web
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.space_text import (
-    default_function_name,
-    function_type_label,
-    function_type_presets,
-    space_label,
-)
 from editor_gui.plugins.project.strings import S
 from editor_gui.shortcuts import modifier_key
 from editor_gui.strings import get_locale
@@ -43,10 +36,17 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.space_text import (
+    default_function_name,
+    function_type_label,
+    function_type_presets,
+    space_label,
+)
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.function_search import FunctionSearcher
+    from xknxeditor.app.plugins.project.function_search import FunctionSearcher
     from xknxeditor.proj.core.service import (
         CandidateRoom,
         FunctionCandidate,

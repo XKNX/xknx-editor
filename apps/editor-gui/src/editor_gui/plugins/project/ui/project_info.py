@@ -6,9 +6,6 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.import_note_texts import note_text, notes_intro, notes_title
-from editor_gui.local_time import stamp_text
-from editor_gui.plugins.project.code_page import PROJECT_CODE_PAGES, code_page_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.status_field import choice_combo, status_combo
 from editor_gui.strings import S as APP_S
@@ -29,13 +26,16 @@ from editor_gui.widgets.project_session import (
     one_session,
 )
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from xknxeditor.app.import_note_texts import note_text, notes_intro, notes_title
+from xknxeditor.app.local_time import stamp_text
+from xknxeditor.app.plugins.project.code_page import PROJECT_CODE_PAGES, code_page_text
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.text_limits import MAX_PROJECT_NAME
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from editor_gui.plugins.project.service import ProjectInfo
+    from xknxeditor.app.plugins.project.service import ProjectInfo
 
 
 def _style_text(style: str) -> str:
@@ -256,7 +256,7 @@ class ProjectInfoPanel:
     def _render_certificates_dialog(self) -> None:
         """The project's device certificates: serial number and the device with it, each
         removable, and "Add Device Certificate…"."""
-        from editor_gui.device_info import serial_text
+        from xknxeditor.app.device_info import serial_text
 
         title = f"{S.PROJECT_CERTIFICATES_TITLE}###device_certificates"
         if self._certificates_open:

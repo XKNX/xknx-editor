@@ -13,7 +13,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.rich_text_edit import RichTextEdit
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service import ProjectService
 
 _HINTS = "installation_hints"
 _COMMENT = "comment"

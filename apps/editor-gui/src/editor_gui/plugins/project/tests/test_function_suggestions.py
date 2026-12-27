@@ -13,14 +13,14 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import web
-from editor_gui.plugins.project import function_search
-from editor_gui.plugins.project.function_search import FunctionSearcher
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.project_model import ProjectModelSnapshot
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.service_mixins.product_data import BuildCancelled
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import function_suggestions
+from xknxeditor.app.plugins.project import function_search
+from xknxeditor.app.plugins.project.function_search import FunctionSearcher
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins.product_data import BuildCancelled
 from xknxeditor.prod.errors import ImportCancelled
 from xknxeditor.proj.models import (
     ComObject,

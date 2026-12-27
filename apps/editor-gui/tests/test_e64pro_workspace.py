@@ -2,7 +2,8 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import pytest
-from editor_gui.plugin_blob_readers.dali_backup.e64pro import (
+
+from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
     Edit,
     apply,
     document,
@@ -198,7 +199,7 @@ def test_colour_edit_repairs_mode_flag(
       </{slot_tag}></{section}>
     </device>""".encode()
     if action == "details":
-        from editor_gui.plugin_blob_readers.dali_backup import apply_edit
+        from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit
 
         ref = f"dali_backup:Dalie64-Backup-Store:{section}:0:leaf:0:color"
         with pytest.raises(ValueError):
@@ -300,7 +301,7 @@ def test_import_export_capacity_and_repair(section, limit):
 
 @pytest.mark.parametrize("section", ["scenes", "effects", "templates"])
 def test_description_limit_in_workspace_and_details(section):
-    from editor_gui.plugin_blob_readers.dali_backup import apply_edit
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit
 
     maximum = 60
     data = FIXTURE.read_bytes()
@@ -320,7 +321,7 @@ def test_description_limit_in_workspace_and_details(section):
 
 
 def test_shared_parser_preserves_extensions_and_leaf_addresses():
-    from editor_gui.plugin_blob_readers.dali_backup import apply_edit, read
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit, read
 
     data = b"""<?xml version="1.0" encoding="utf-8"?><device type="e64pro">
       <scenes><Scene index="0" description="Scene">
@@ -354,7 +355,7 @@ def test_shared_parser_preserves_extensions_and_leaf_addresses():
     ],
 )
 def test_details_description_limit_for_controller_items(section, tag):
-    from editor_gui.plugin_blob_readers.dali_backup import apply_edit
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit
 
     data = (
         f'<device type="e64pro"><{section}>'

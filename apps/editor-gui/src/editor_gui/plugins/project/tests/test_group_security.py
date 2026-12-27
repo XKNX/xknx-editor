@@ -9,10 +9,6 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import group_addresses
 from editor_gui.plugins.project.ui.element_details import (
     ElementDetailsPanel,
@@ -22,6 +18,10 @@ from editor_gui.plugins.project.ui.group_addresses import (
     GroupAddressesPanel,
     _forced_on,
 )
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
 
 @pytest.fixture
@@ -85,7 +85,7 @@ def test_securing_needs_a_password(project: ProjectService) -> None:
 def test_a_group_is_not_forced_off_over_an_object_that_requires_security(
     project: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui.plugins.project.messages import S
+    from xknxeditor.app.plugins.project.messages import S
 
     main, middle, ga = _groups(project)
     svc, pid = project._svc, project._pid  # pyright: ignore[reportPrivateUsage]

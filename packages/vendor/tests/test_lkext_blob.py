@@ -6,10 +6,10 @@ families, and plug-in export files) is optional local test data below ``.referen
 """
 
 import zipfile
-from pathlib import Path
 
 import pytest
 
+from packages.vendor.tests.lkext_blob_support import ORIGINALS, PROJECT
 from xknxeditor.vendor.lkext import (
     Blob,
     DBStream,
@@ -22,9 +22,6 @@ from xknxeditor.vendor.lkext import (
     write_blob,
     write_stream,
 )
-
-ORIGINALS = Path(__file__).resolve().parents[3] / ".references" / "gira_smartsensor"
-PROJECT = ORIGINALS / "smarsensor.knxproj"
 
 DEVICE_ID = 0x6000A
 COMMENTS = (

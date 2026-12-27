@@ -12,16 +12,16 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from editor_mcp.settings import McpSettings
 
-from editor_gui import memory_cap_cache, settings, trace_key
 from editor_gui.app.lifecycle import LifecycleMixin
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.backups import settings as backup_settings
-from editor_gui.plugins.catalog.filters import OnlineFilters
-from editor_gui.plugins.mcp.settings import McpSettings
-from editor_gui.plugins.monitor.persistence import ProjectLog
-from editor_gui.settings import SettingsProblem
 from editor_gui.strings import S
+from xknxeditor.app import memory_cap_cache, settings, trace_key
+from xknxeditor.app.plugins.backups import settings as backup_settings
+from xknxeditor.app.plugins.catalog.filters import OnlineFilters
+from xknxeditor.app.plugins.monitor.persistence import ProjectLog
+from xknxeditor.app.settings import SettingsProblem
 
 from .app_patch import patch_app_global
 

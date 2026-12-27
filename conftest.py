@@ -24,7 +24,7 @@ _parsed: dict[tuple[bytes, str], bytes] = {}
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """The editor's data folder (``editor_gui.settings.config_dir``) is a temporary one, one per
+    """The editor's data folder (``xknxeditor.app.settings.config_dir``) is a temporary one, one per
     test process: many tests open a project or the catalog, which read and write there.
 
     Set in the environment, it also holds for modules that imported ``config_dir`` themselves and

@@ -7,20 +7,20 @@ from typing import Any
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import PanelDefinition, PluginAPI
-from editor_gui.plugins.monitor import persistence
-from editor_gui.plugins.monitor.formatting import (
+from editor_gui.plugins.monitor.strings import S
+from editor_gui.plugins.monitor.ui import MonitorPanel
+from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.monitor import persistence
+from xknxeditor.app.plugins.monitor.formatting import (
     DptFormat,
     ProjectIndex,
     build_index,
     master_formats,
 )
-from editor_gui.plugins.monitor.frames import individual_address_text
-from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
-from editor_gui.plugins.monitor.strings import S
-from editor_gui.plugins.monitor.ui import MonitorPanel
-from editor_gui.regional import regional_format
-from editor_gui.settings_model import Setting
+from xknxeditor.app.plugins.monitor.frames import individual_address_text
+from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
+from xknxeditor.app.regional import regional_format
+from xknxeditor.app.settings_model import Setting
 
 
 class MonitorPlugin:

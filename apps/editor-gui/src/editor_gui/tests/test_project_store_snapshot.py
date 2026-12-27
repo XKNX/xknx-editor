@@ -11,10 +11,11 @@ from xml.etree import ElementTree as ET
 import pytest
 from sqlalchemy.orm import Session
 
-from editor_gui import export_snapshot, main, running_tasks
-from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.plugins.backups.store import BackupError
+from editor_gui import main
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
+from xknxeditor.app import export_snapshot, running_tasks
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.plugins.backups.store import BackupError
 from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.project_store import StoreFormat
 from xknxeditor.proj.db import make_engine, url_for
@@ -183,7 +184,10 @@ def test_store_export_uses_snapshot_during_live_edit(
 
 
 def _native_app(tmp_path, monkeypatch):
-    from editor_gui.plugins.project.tests.test_powertool import current, native_project
+    from xknxeditor.app.plugins.project.tests.powertool_support import (
+        current,
+        native_project,
+    )
 
     project, nid = native_project(tmp_path, monkeypatch)
     # The copy the export evaluates is another service, with the same products.
@@ -242,7 +246,7 @@ def _start_export(app, mode, tmp_path):
 def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
     tmp_path, monkeypatch, mode, fail
 ):
-    from editor_gui.plugins.project.tests.test_powertool import current
+    from xknxeditor.app.plugins.project.tests.powertool_support import current
     from xknxeditor.proj.core.knxproj_export import (
         group_object_tree_instances,
         relidref,

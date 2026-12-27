@@ -10,7 +10,6 @@ from imgui_bundle import imgui
 from xknx.telegram.address import GroupAddress
 
 from editor_gui import file_dialogs
-from editor_gui.device import address_order
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.keyring.strings import S
 from editor_gui.theme import status_color
@@ -25,10 +24,11 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.project_session import GetSession, one_session
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.app.device import address_order
 from xknxeditor.datasecure import KeyringSignatureError
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.keyring.service import KeyringService
+    from xknxeditor.app.plugins.keyring.service import KeyringService
     from xknxeditor.datasecure import DecryptedKeyring
 
 

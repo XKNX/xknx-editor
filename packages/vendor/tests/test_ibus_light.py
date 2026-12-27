@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from packages.vendor.tests.test_ibus_dali import FakeGateway
+from packages.vendor.tests.ibus_dali_support import FakeGateway
 from xknxeditor.vendor.ibus import ABB, BUSCH_JAEGER, VIMAR, dali, light
 from xknxeditor.vendor.ibus.bus import Bus
 from xknxeditor.vendor.ibus.dali import DlrxDevice, from_percent, to_percent

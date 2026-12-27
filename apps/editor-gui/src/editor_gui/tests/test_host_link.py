@@ -16,7 +16,7 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 from websockets.sync.client import connect
 
-from editor_gui import __version__, host
+from editor_gui import host
 from editor_gui.host import HostOptions
 from editor_gui.plugins.home_assistant.tests.integration import (
     COOKIE,
@@ -26,8 +26,9 @@ from editor_gui.plugins.home_assistant.tests.integration import (
     wait_until,
 )
 from editor_gui.web import server as server_module
-from editor_gui.web.host_link import PROTOCOL, HostLink
 from editor_gui.web.server import WebHub
+from xknxeditor.app import __version__
+from xknxeditor.app.integrations.home_assistant.host_link import PROTOCOL, HostLink
 
 _PASSWORD = "integration-password"
 

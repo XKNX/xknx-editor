@@ -3,8 +3,8 @@ shows its product."""
 
 from __future__ import annotations
 
-from editor_gui.device import Device
 from editor_gui.plugins.project.ui.tools import ToolsPanel
+from xknxeditor.app.device import Device
 
 
 def _label(device: Device, description: str) -> str:

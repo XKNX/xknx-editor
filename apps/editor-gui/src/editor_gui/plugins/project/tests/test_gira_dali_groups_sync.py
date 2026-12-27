@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from editor_gui.gira_dali import read_project_line
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
+from xknxeditor.app.gira_dali import read_project_line
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.dali.gira import encode_ibn_b64
 from xknxeditor.dali.gira_codecs import encode_group_assignments
 

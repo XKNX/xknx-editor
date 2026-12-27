@@ -16,17 +16,17 @@ from unittest.mock import MagicMock
 
 import pytest
 
-import editor_gui.master_data
-from editor_gui import settings
+import xknxeditor.app.master_data
 from editor_gui.app import knxproj_export
-from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.tests.app_patch import patch_app_global
 from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
+from xknxeditor.app import settings
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.knxproj_export import export_knxproj
 from xknxeditor.proj.core.project_store import StoreFormat
 
@@ -123,7 +123,7 @@ def _offline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "config_dir", lambda: config)
     patch_app_global(monkeypatch, "config_dir", lambda: config)
     patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: False)
-    monkeypatch.setattr(editor_gui.master_data, "master_xml_bytes", lambda: None)
+    monkeypatch.setattr(xknxeditor.app.master_data, "master_xml_bytes", lambda: None)
 
     def sign(staged: Path, dest: str, **_options: Any) -> SimpleNamespace:
         Path(dest).write_bytes(Path(staged).read_bytes())

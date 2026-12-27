@@ -4,14 +4,21 @@ RoomTouch, the functions named only in the navigation data and the grids of thei
 
 from __future__ import annotations
 
-from functools import cache
-
 import pytest
 
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.tests.test_smarttouch import (
+from editor_gui.plugins.project.tests.smarttouch_panel_support import (
+    Clicks,
+    draw,
+    imgui_context,
+)
+from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.smarttouch import is_smarttouch
+from xknxeditor.app.plugins.project.tests.smarttouch_families_support import (
+    _application,
+)
+from xknxeditor.app.plugins.project.tests.smarttouch_support import (
     blob,
     current,
     expected_blob,
@@ -19,28 +26,12 @@ from editor_gui.plugins.project.tests.test_smarttouch import (
     project_with,
     touch,
 )
-from editor_gui.plugins.project.tests.test_smarttouch_panel import (
-    Clicks,
-    draw,
-    imgui_context,
-)
-from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
-from packages.vendor.tests.smarttouch_fixtures import fixture_path
-from xknxeditor.prod import Application, parse_application_xml
 from xknxeditor.vendor.smarttouch.blob import read_project_data
 
 ROOMTOUCH = "M-0007_A-4110-11-BE56-O0225"
 ST10 = "M-0007_A-6136-70-758A"
 FTS = "M-0007_A-4352-10-3524"
 PEI = "M-0007_A-8236-21-E065-O0225"
-
-
-@cache
-def _application(name: str) -> Application | None:
-    path = fixture_path(f"apps/{name}.xml")
-    if not path.is_file():
-        return None
-    return parse_application_xml(path.read_bytes(), name[:6])[0]
 
 
 @pytest.fixture

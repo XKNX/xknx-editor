@@ -5,15 +5,15 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from xknx.exceptions import ManagementConnectionError
 
-from editor_gui.plugins.project.program_queue import (
+from editor_gui.plugins.project.tests.mdt_dca_support import mdt_project
+from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel, _SymbolState
+from xknxeditor.app.plugins.project.program_queue import (
     BusAction,
     OperationState,
     ProgramQueue,
     QueueItem,
 )
-from editor_gui.plugins.project.tests.test_mdt_dca import mdt_project
-from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel, _SymbolState
-from editor_gui.programming_mdt import read_symbols
+from xknxeditor.app.programming_mdt import read_symbols
 from xknxeditor.recover.identify import AppId
 
 __all__ = ["mdt_project"]
@@ -151,7 +151,7 @@ def test_failed_or_stale_symbol_read_changes_nothing(mdt_project, change):
 
 @pytest.mark.parametrize("failure", [None, "mismatch", "timeout", "denied"])
 async def test_symbol_read_session_identity_retry_and_read_only(monkeypatch, failure):
-    from editor_gui import programming_mdt
+    from xknxeditor.app import programming_mdt
     from xknxeditor.recover import identify
 
     managers = [
@@ -254,7 +254,7 @@ def test_queue_applies_before_finishing_and_reports_apply_errors(outcome):
 
 
 def test_project_queue_symbol_read_persists_before_result(mdt_project):
-    from editor_gui.plugins.project.operations_service import (
+    from xknxeditor.app.plugins.project.operations_service import (
         OperationsService,
         _unqueued,
     )

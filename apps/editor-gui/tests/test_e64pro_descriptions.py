@@ -3,8 +3,9 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import pytest
-from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
-from editor_gui.plugin_blob_readers.dali_backup.e64pro_descriptions import (
+
+from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro as dca
+from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro_descriptions import (
     ROOTS,
     export_descriptions,
 )

@@ -12,11 +12,11 @@ from unittest.mock import MagicMock
 import pytest
 
 from editor_gui import main
-from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.connection import settings_store
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
 
 
 class _Logger:

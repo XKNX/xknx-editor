@@ -8,17 +8,17 @@ from typing import Any
 
 import pytest
 
-from editor_gui.languages import LANGUAGES
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.group_address_files import (
+from editor_gui.plugins.project.tests.group_address_import_support import _import
+from editor_gui.strings import in_locale
+from xknxeditor.app.languages import LANGUAGES
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.group_address_files import (
     _texts,  # pyright: ignore[reportPrivateUsage]
     csv_headings,
 )
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_group_address_import import _import
-from editor_gui.strings import in_locale
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.ga_export import fold_heading
 
 # pyright: reportPrivateUsage=false

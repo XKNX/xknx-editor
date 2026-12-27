@@ -9,8 +9,8 @@ import sys
 
 import pytest
 
-from editor_gui.log_file import session_log, set_session_log
-from editor_gui.plugins.logger.service import LogService
+from xknxeditor.app.log_file import session_log, set_session_log
+from xknxeditor.app.plugins.logger.service import LogService
 
 
 def test_bridge_forwards_package_logs_with_level_and_plugin():
@@ -64,7 +64,7 @@ def test_bridge_is_idempotent_across_instances():
     LogService()
     LogService()
     pkg = logging.getLogger("xknxeditor")
-    from editor_gui.plugins.logger.service import _StdlibBridgeHandler
+    from xknxeditor.app.plugins.logger.service import _StdlibBridgeHandler
 
     for name in ("xknxeditor", "xknx.management", "xknx.log", "xknx"):
         bridges = [
@@ -115,12 +115,12 @@ def test_only_errors_of_the_app_itself_are_logged() -> None:
     svc = LogService()
     for name in (
         "editor_gui.app.background",
-        "editor_gui.concurrency",
-        "editor_gui.plugins.project.operations_service",
+        "xknxeditor.app.concurrency",
+        "xknxeditor.app.plugins.project.operations_service",
     ):
         logging.getLogger(name).warning("for developers")
         logging.getLogger(name).error("failed")
-    logging.getLogger("editor_gui.programming").error("for developers")
+    logging.getLogger("xknxeditor.app.programming").error("for developers")
     assert [(r.plugin, r.event) for r in svc.get_records()] == [("app", "failed")] * 3
 
 
@@ -187,3 +187,22 @@ def test_package_logs_reach_the_log_file() -> None:
     text = disk.getvalue()
     assert "add product to workset failed: HTTP 422" in text
     assert "plugin=project" in text
+
+
+def test_editor_warnings_reach_stderr_but_not_the_panel(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Without a root handler Python writes warnings to stderr, captured by the packaged app.
+    root = logging.getLogger()
+    monkeypatch.setattr(root, "handlers", [])
+    LogService()
+    service = LogService()
+    logging.getLogger("xknxeditor.app.instances").warning("editor registry not written")
+    assert capsys.readouterr().err == "editor registry not written\n"
+
+    stream = io.StringIO()
+    root.addHandler(logging.StreamHandler(stream))
+    for name in ("xknxeditor.app.plugins.connection.ip_server", "editor_mcp.server"):
+        logging.getLogger(name).warning("server warning")
+    assert stream.getvalue() == "server warning\n" * 2
+    assert not service.get_records()

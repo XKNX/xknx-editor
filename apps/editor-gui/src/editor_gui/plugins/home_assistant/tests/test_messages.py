@@ -13,14 +13,12 @@ from imgui_bundle import imgui
 
 from editor_gui import host
 from editor_gui.host import HostOptions
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.home_assistant.imports import HomeAssistantSpace
-from editor_gui.plugins.home_assistant.service import LinkState
 from editor_gui.plugins.home_assistant.strings import S
-from editor_gui.plugins.home_assistant.tests.test_window import (
-    _Env as _Window,  # pyright: ignore[reportPrivateUsage]
-)
-from editor_gui.plugins.logger.service import LogService, log_text
+from editor_gui.plugins.home_assistant.tests.window_support import _Env as _Window
+from xknxeditor.app.integrations.home_assistant.imports import HomeAssistantSpace
+from xknxeditor.app.integrations.home_assistant.service import LinkState
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.logger.service import LogService, log_text
 
 _VALUES: tuple[object, ...] = (
     None,

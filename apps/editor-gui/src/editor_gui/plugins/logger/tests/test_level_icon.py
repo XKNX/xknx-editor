@@ -8,7 +8,6 @@ from collections.abc import Iterator
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.logger.service import LogRecord
 from editor_gui.plugins.logger.ui import LogPanel
 from editor_gui.theme import status_color
 from editor_gui.widgets.icon_button import (
@@ -17,6 +16,7 @@ from editor_gui.widgets.icon_button import (
     ICON_INFO,
     ICON_WARNING,
 )
+from xknxeditor.app.plugins.logger.service import LogRecord
 
 
 @pytest.fixture

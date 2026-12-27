@@ -8,7 +8,7 @@ compiler output and its project are optional local test data.
 import zipfile
 
 import pytest
-from test_lkext_smartsensor_compiler import DEVICE, ORACLE, PROJECT
+from lkext_smartsensor_compiler_support import DEVICE, ORACLE, PROJECT
 
 from xknxeditor.vendor.lkext import LkExtError, read_blob
 from xknxeditor.vendor.lkext.smartsensor.charset import CHARSET_SIZE, convert_charset

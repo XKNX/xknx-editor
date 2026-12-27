@@ -6,7 +6,9 @@ import pytest
 from imgui_bundle import imgui
 from xknx.dpt.payload import DPTArray, DPTBinary
 
-from editor_gui.dpt_formats import (
+from editor_gui.widgets import dpt_value
+from editor_gui.widgets.dpt_value import DptValueInput, dpt_label
+from xknxeditor.app.dpt_formats import (
     BitFormat,
     CompositeFormat,
     EnumFormat,
@@ -14,13 +16,11 @@ from editor_gui.dpt_formats import (
     NumberFormat,
     SubtypeFormat,
 )
-from editor_gui.widgets import dpt_value
-from editor_gui.widgets.dpt_value import DptValueInput, dpt_label
 
 
 @pytest.fixture(autouse=True)
 def _point_decimal(monkeypatch: pytest.MonkeyPatch) -> None:
-    from editor_gui.regional import RegionalFormat
+    from xknxeditor.app.regional import RegionalFormat
 
     monkeypatch.setattr(
         dpt_value, "regional_format", lambda: RegionalFormat(decimal=",", group=".")
@@ -298,7 +298,7 @@ class FormatReserved:
 
 
 def test_main_type_without_default_subtype() -> None:
-    from editor_gui import dpt_formats
+    from xknxeditor.app import dpt_formats
 
     marked = _master_type(
         9, 8, ("DPST-9-1", False, [FormatBit()]), ("DPST-9-2", True, [FormatBit()])

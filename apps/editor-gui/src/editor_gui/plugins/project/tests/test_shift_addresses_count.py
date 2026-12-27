@@ -10,10 +10,10 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import UnloadedDevice, device_label
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
+from xknxeditor.app.device import UnloadedDevice, device_label
+from xknxeditor.app.plugins.project.messages import S as M
 
 from ._tree_user import TreeUser, build_project, tree_user
 

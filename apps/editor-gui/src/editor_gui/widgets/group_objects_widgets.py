@@ -13,18 +13,6 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui.color import sending_green, themed
-from editor_gui.device import (
-    FLAG_LABELS,
-    ComObject,
-    Device,
-    com_object_display_name,
-    com_object_search_texts,
-    flag_letter,
-    flag_name,
-    object_size_text,
-    priority_text,
-)
-from editor_gui.dpt import dpt_from_token
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
@@ -60,7 +48,19 @@ from editor_gui.widgets.tree import (
     scroll_while_dragging,
     tree_node,
 )
-from editor_gui.word_search import (
+from xknxeditor.app.device import (
+    FLAG_LABELS,
+    ComObject,
+    Device,
+    com_object_display_name,
+    com_object_search_texts,
+    flag_letter,
+    flag_name,
+    object_size_text,
+    priority_text,
+)
+from xknxeditor.app.dpt import dpt_from_token
+from xknxeditor.app.word_search import (
     Words,
     has_words,
     missing_words,

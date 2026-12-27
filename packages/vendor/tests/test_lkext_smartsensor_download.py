@@ -9,8 +9,12 @@ from itertools import pairwise
 
 import pytest
 
-from packages.vendor.tests.test_lkext_blob import ORIGINALS
-from packages.vendor.tests.test_lkext_bootloader import ERASED, FakeEcon1Device, Pauses
+from packages.vendor.tests.lkext_blob_support import ORIGINALS
+from packages.vendor.tests.lkext_bootloader_support import (
+    ERASED,
+    FakeEcon1Device,
+    Pauses,
+)
 from xknxeditor.download.errors import CompareMismatch
 from xknxeditor.vendor.lkext.bootloader import BootloaderError, MemoryType
 from xknxeditor.vendor.lkext.records import LkExtError

@@ -1,6 +1,6 @@
 """Health window texts in the same gettext domain as the service messages."""
 
-from editor_gui.plugins.health.messages import _
+from xknxeditor.app.plugins.health.messages import _
 
 
 class HealthStrings:

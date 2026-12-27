@@ -11,15 +11,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from editor_mcp.tests.server_support import _build, _data
 from fastmcp import Client
 from sqlalchemy import event
 
 from editor_gui.plugins.cockpit.service import CockpitService
-from editor_gui.plugins.health.service import HealthService
-from editor_gui.plugins.mcp.tests.test_server import _build, _data
-from editor_gui.plugins.project.project_model import build_project_model
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_device_reuse import _project
+from editor_gui.plugins.project.tests.device_reuse_support import _project
+from xknxeditor.app.plugins.health.service import HealthService
+from xknxeditor.app.plugins.project.project_model import build_project_model
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj import export_knxproj
 
 _KINDS = ["area", "line", "segment"]

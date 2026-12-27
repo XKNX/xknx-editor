@@ -32,8 +32,8 @@ from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
 from .conftest import FakeDevice
-from .test_merge import _application as _styled_application
-from .test_merge import _fragment, _master_with_default
+from .merge_support import _application as _styled_application
+from .merge_support import _fragment, _master_with_default
 
 _APP = "M-00FA_A-0006-01-0000"
 _NOTE = f"{_APP}_MD-1"

@@ -9,19 +9,19 @@ from dataclasses import replace
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.carel.strings import S
-from editor_gui.plugins.project.service_mixins.carel import CarelConfirmation
 from editor_gui.plugins.project.tests.carel_window import (
     CarelWindow,
     carel_window,
     contents,
     links,
 )
-from editor_gui.plugins.project.tests.test_carel import com_object
-from editor_gui.plugins.project.tests.test_smarttouch import project_with
 from editor_gui.plugins.project.ui.refused_edit import refused_since
 from packages.vendor.tests.carel_fixtures import synthetic
-from packages.vendor.tests.test_carel import PLANT_2CF, PLANT_2CT
+from packages.vendor.tests.carel_support import PLANT_2CF, PLANT_2CT
+from xknxeditor.app.plugins.project.carel.strings import S
+from xknxeditor.app.plugins.project.service_mixins.carel import CarelConfirmation
+from xknxeditor.app.plugins.project.tests.carel_support import com_object
+from xknxeditor.app.plugins.project.tests.smarttouch_support import project_with
 from xknxeditor.vendor.carel import gateway, rules
 
 # The variables of the plant file, which has no header here and so asks for no crosstable.

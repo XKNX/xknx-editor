@@ -26,7 +26,7 @@ def _start(
     code = f"""
 import os, runpy, sys, tempfile, types
 from pathlib import Path
-from editor_gui import log_file
+from xknxeditor.app import log_file
 tempfile.tempdir = {str(tmp_path)!r}
 log_file.log_dir = lambda: Path({str(tmp_path)!r})
 def main():

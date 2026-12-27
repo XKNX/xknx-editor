@@ -37,9 +37,9 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMe
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
 
 from .conftest import FakeDevice
-from .test_preflight import _application
-from .test_preview_reads import _BASE, _device
-from .test_preview_reads import _runner as _relative_runner
+from .preflight_support import _application
+from .preview_reads_support import _BASE, _device
+from .preview_reads_support import _runner as _relative_runner
 
 
 class _RefusesProperty(FakeDevice):

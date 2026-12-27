@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Callable, Iterator
-from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -13,22 +12,28 @@ from unittest.mock import Mock
 
 import pytest
 
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests.sending_address_support import _senders
 from editor_gui.widgets.strings import S as WIDGET_S
 from packages.download.tests.conftest import FakeDevice
-from packages.download.tests.test_group_communication import MAPPING, mask_fixture
-from xknxeditor.prod import Application
-
-from .test_bulk_undo import (
+from packages.download.tests.group_communication_support import MAPPING, mask_fixture
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import (
     _join_group,
-    _loaded_groups,
-    _plugin,
-    _refused_both_ways,
-    _reserve,
     _secure_pair,
 )
+from xknxeditor.app.plugins.project.tests.sending_address_support import (
+    _addresses,
+    _full_receiver,
+    _output,
+    _security_table,
+    _TableLimits,
+)
+
+from .bulk_undo_support import _loaded_groups, _plugin, _refused_both_ways, _reserve
 
 
 @pytest.fixture
@@ -36,48 +41,6 @@ def proj(tmp_path: Path) -> Iterator[ProjectService]:
     _, service, _ = _project_with_device(tmp_path)
     yield service
     service.close()
-
-
-def _limit(name: str) -> property:
-    def write(limits: _TableLimits, value: int) -> None:
-        app = limits.app
-        app._facts = replace(app.facts, **{name: value})  # pyright: ignore[reportPrivateUsage]
-
-    return property(lambda limits: getattr(limits.app.facts, name), write)
-
-
-class _TableLimits:
-    """How large an application lets the security tables be, to be read and set."""
-
-    max_security_group_key_table_entries = _limit(
-        "max_security_group_key_table_entries"
-    )
-    max_security_individual_address_entries = _limit(
-        "max_security_individual_address_entries"
-    )
-
-    def __init__(self, app: Application) -> None:
-        self.app = app
-
-
-def _output(proj: ProjectService, node_id: int) -> Any:
-    """The object of the push-button that transmits."""
-    device = proj.find_device_by_node_id(node_id)
-    assert device is not None
-    return next(co for co in device.get_visible_com_objects() if co.flags.transmit)
-
-
-def _addresses(proj: ProjectService, *names: str) -> list[int]:
-    created = [proj.create_group_address(None, name) for name in names]
-    return [ga for ga in created if ga is not None]
-
-
-def _senders(proj: ProjectService, co_id: int) -> list[int]:
-    return [
-        link.group_address_id
-        for link in proj.get_links_for_com_object(co_id)
-        if link.is_sending
-    ]
 
 
 @pytest.fixture
@@ -267,36 +230,6 @@ def test_a_table_too_large_already_is_no_obstacle_unless_it_grows(
         program.max_security_group_key_table_entries = limit
 
 
-def _security_table(proj: ProjectService, node_id: int) -> tuple[int, int]:
-    """How many group keys and senders a download writes into the device."""
-    device = proj.find_device_by_node_id(node_id)
-    assert device is not None
-    security = proj._group_security(device)  # pyright: ignore[reportPrivateUsage]
-    assert security is not None
-    return len(security.keys), len(security.senders)
-
-
-def _full_receiver(
-    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
-) -> tuple[int, int, int]:
-    """A device whose table has room for one sender and holds one already, the group address
-    it listens to besides, and an object without links of another device that can send."""
-    first, receiver = _secure_pair(proj)
-    other = proj.clone_device(receiver)[0]
-    device = proj.find_device_by_node_id(other)
-    assert device is not None and device.app is not None
-    proj.set_secure_commissioning(device, True)
-    heard, shared = _addresses(proj, "Heard", "Shared")
-    assert proj.link_com_object_to_ga(_output(proj, other).db_id, heard) is not None
-    _join_group(proj, receiver, heard)
-    _join_group(proj, receiver, shared)
-    assert _security_table(proj, receiver) == (2, 1)
-    monkeypatch.setattr(
-        _TableLimits(device.app), "max_security_individual_address_entries", 1
-    )
-    return receiver, shared, _output(proj, first).db_id
-
-
 @pytest.fixture
 def full_receiver(
     proj: ProjectService, monkeypatch: pytest.MonkeyPatch
@@ -440,7 +373,7 @@ def _import_panel(proj: ProjectService, source: int, target: int) -> int:
 
 
 def _recover(proj: ProjectService, source: int, target: int) -> int:
-    from editor_gui.plugins.recover.service import RecoverService
+    from xknxeditor.app.plugins.recover.service import RecoverService
     from xknxeditor.recover.tables_decode import DecodedLink
 
     links = [DecodedLink(ga, 1, sending) for ga, sending in _raw_links(proj, source)]

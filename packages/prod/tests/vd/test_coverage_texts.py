@@ -12,7 +12,7 @@ from xknxeditor.prod.vd.convert import ConversionError
 from xknxeditor.prod.vd.database import Database
 from xknxeditor.prod.vd.text import _decode, code_page, from_db, two_letter
 
-from .test_coverage_helpers import Tables, base, program, run, text, translations, xml
+from .coverage_helpers import Tables, base, program, run, text, translations, xml
 
 
 def _ansi(value: str, cp: int) -> str:

@@ -2,8 +2,9 @@
 
 import pytest
 
-from editor_gui.device import Device
-from editor_gui.gira_gateway import (
+from editor_gui.plugins.project.tests.gira_gateway_support import project as project
+from xknxeditor.app.device import Device
+from xknxeditor.app.gira_gateway import (
     configuration,
     edit_configuration,
     export_report,
@@ -13,53 +14,14 @@ from editor_gui.gira_gateway import (
     tree_action,
     tree_actions,
 )
-from editor_gui.plugins.project.tests.test_gira_gateway import project as project
-from editor_gui.plugins.project.tests.test_gira_gateway import synthetic_application
+from xknxeditor.app.plugins.project.tests.gira_classic_support import (
+    add_classic,
+    classic_application,
+)
 from xknxeditor.dali.gira_xml import parse
 from xknxeditor.dali.profiles import GIRA_CLASSIC
 from xknxeditor.namespaces.intermediate import Access
 from xknxeditor.prod.parser_v2.ui import UiParameter, UiParameterBlock, UiTab
-
-
-def classic_application():
-    return synthetic_application(
-        {
-            721: "0",
-            722: "0",
-            723: "0",
-            737: "16777216",
-            742: "0",
-            746: "1",
-            804: "",
-            16100: "0",
-            16101: "Group 16",
-            16102: "1",
-            16103: "173",
-            16108: "173",
-            16123: "0",
-            16420: "89",
-            16500: "0",
-            32101: "Group 32",
-            32123: "0",
-            32102: "1",
-            32103: "173",
-            1601: "Scene",
-            16602: "0",
-            1641: "173",
-            464: "Last gear",
-            564: "0",
-            664: "0",
-        },
-        profile=GIRA_CLASSIC,
-        objects=True,
-    )
-
-
-def add_classic(project):
-    node = project.add_device(
-        "P-Classic", "HP-Classic", "Classic", classic_application()
-    )
-    return project.find_device_by_node_id(node)
 
 
 def test_classic_transactions_xml_links_report_and_undo(project):
@@ -108,7 +70,7 @@ def test_classic_transactions_xml_links_report_and_undo(project):
     report = export_report(project, restored)
     assert "Window" in report and "Evening" in report and "Reading" in report
     assert "Color Temperature" not in report and "2700 K" not in report
-    from editor_gui.plugins.project.messages import S as M
+    from xknxeditor.app.plugins.project.messages import S as M
 
     for overview in (False, True):
         report = export_report(project, restored, overview=overview)
@@ -191,7 +153,7 @@ def test_classic_pages_expose_hidden_group16_fields_without_duplicates():
 
     walk(device.get_ui())
     # Page construction is also checked with the hidden fields in their own groups.
-    from editor_gui.gira_gateway import _ParameterPages
+    from xknxeditor.app.gira_gateway import _ParameterPages
 
     builder = DynamicTreeBuilder(app.program)
     pages = _ParameterPages(builder)
@@ -224,7 +186,7 @@ def test_classic_visible_scene_feedback_stays_on_its_own_page():
 
 @pytest.mark.asyncio
 async def test_app_routes_bus_profile_and_rejects_unsupported_operations(project):
-    from packages.dali.tests.test_gira_classic import ClassicConnection
+    from packages.dali.tests.gira_classic_support import ClassicConnection
     from xknxeditor.download import DeviceProgrammer
 
     device = add_classic(project)
@@ -254,8 +216,8 @@ async def test_app_routes_bus_profile_and_rejects_unsupported_operations(project
 
 @pytest.mark.asyncio
 async def test_discovery_reports_shared_counts_and_discards_old_project(project):
-    from editor_gui.gira_gateway import discovery_callback, discovery_counts
-    from packages.dali.tests.test_gira_classic import ClassicConnection
+    from packages.dali.tests.gira_classic_support import ClassicConnection
+    from xknxeditor.app.gira_gateway import discovery_callback, discovery_counts
     from xknxeditor.dali.gira_gateway import GiraGateway
     from xknxeditor.download import DeviceProgrammer
 
@@ -276,9 +238,9 @@ async def test_discovery_reports_shared_counts_and_discards_old_project(project)
 def test_classic_panel_renders_only_supported_controls(project, monkeypatch):
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui import gira_gateway as ui
+    from xknxeditor.app.plugins.project.messages import S as M
 
     device = add_classic(project)
     panel = ui.GiraGatewayPanel(lambda *_: None, project)

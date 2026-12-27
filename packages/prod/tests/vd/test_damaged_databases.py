@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from packages.prod.tests.vd.damaged_databases_support import _vd
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.prod.loader import load
 from xknxeditor.prod.vd import Dump, read_dump, vd_to_knxprod
@@ -28,14 +29,9 @@ from xknxeditor.prod.vd.msi import (
 )
 from xknxeditor.prod.vd.pefile import file_version, pe_version
 
-from .test_coverage_baggage import (
-    _bag,  # pyright: ignore[reportPrivateUsage]
-    _zip,  # pyright: ignore[reportPrivateUsage]
-    _zip_extra,  # pyright: ignore[reportPrivateUsage]
-    program_file,
-)
-from .test_coverage_files import msi
-from .test_coverage_helpers import (
+from .coverage_baggage_support import _bag, _zip, _zip_extra, program_file
+from .coverage_files_support import msi
+from .coverage_helpers import (
     MASTER,
     Tables,
     base,
@@ -47,16 +43,9 @@ from .test_coverage_helpers import (
     text,
     xml,
 )
-from .test_coverage_package import device_tables, ex_im
-from .test_coverage_package import master as master
-from .test_dump import _DUMP, _PW, _zipcrypto  # pyright: ignore[reportPrivateUsage]
-
-
-def _vd(dump: bytes) -> bytes:
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("Data/db.vd_", dump)
-    return buffer.getvalue()
+from .coverage_package_support import device_tables, ex_im
+from .coverage_package_support import master as master
+from .dump_support import _DUMP, _PW, _zipcrypto  # pyright: ignore[reportPrivateUsage]
 
 
 def _convert(tables: Tables, master_xml: bytes = MASTER) -> bytes:

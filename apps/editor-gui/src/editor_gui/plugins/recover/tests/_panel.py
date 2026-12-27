@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.recover.service import RecoverService
 from editor_gui.plugins.recover.ui import RecoverPanel
+from xknxeditor.app.plugins.recover.service import RecoverService
 
 
 @pytest.fixture

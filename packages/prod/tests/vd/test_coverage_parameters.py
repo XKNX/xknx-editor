@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 
 import pytest
 
-from .test_coverage_helpers import (
+from .coverage_helpers import (
     APP,
     Tables,
     base,

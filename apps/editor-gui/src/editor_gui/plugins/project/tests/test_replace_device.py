@@ -14,14 +14,16 @@ from unittest.mock import Mock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.replace_device_support import _plugin
 from editor_gui.plugins.project.ui import tools
 from editor_gui.plugins.project.ui.tools import ToolsPanel
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.project.medium_text import medium_error_text
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj import AdditionalAddressError
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.medium import MEDIUM_RF, MEDIUM_TP, MediumError
@@ -42,13 +44,6 @@ def context() -> Iterator[None]:
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     yield
     imgui.destroy_context(ctx)
-
-
-def _plugin(proj: ProjectService) -> ProjectPlugin:
-    plugin = ProjectPlugin.__new__(ProjectPlugin)
-    log = SimpleNamespace(info=lambda *_a, **_k: None, warning=lambda *_a, **_k: None)
-    plugin._api = SimpleNamespace(project=proj, log=log, run_short=None)  # type: ignore[assignment]  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
-    return plugin
 
 
 def _linked_pair(proj: ProjectService) -> tuple[int, int, int]:

@@ -6,36 +6,26 @@ starting. Each script runs in the app (see :mod:`editor_gui.tests._touch_app`)."
 from __future__ import annotations
 
 import json
-import multiprocessing
 import shutil
 from collections.abc import Callable
-from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from editor_gui.tests._touch_app import SCREEN, Phone, Steps, run_app
+from editor_gui.tests._touch_app import SCREEN, Phone, Steps
+from editor_gui.tests.layout_app_support import (
+    _WIDE,
+    _open_project,
+    _places,
+    _run,
+    _tabs,
+)
 
 # pyright: reportPrivateUsage=false
 
-_WIDE = (1440, 900)
 _INI = "XKNX_Editor.ini"
-
-
-def _run(folder: Path, *scripts: Any, screen: tuple[int, int] = _WIDE) -> None:
-    """Each script in a new start of the editor, in a process of its own."""
-    for script in scripts:
-        with ProcessPoolExecutor(1, multiprocessing.get_context("spawn")) as process:
-            process.submit(run_app, folder, script, screen).result()
-
-
-def _tabs() -> dict[str, Any]:
-    from imgui_bundle import hello_imgui
-
-    windows = hello_imgui.get_runner_params().docking_params.dockable_windows
-    return {w.label.split("###")[-1]: w for w in windows}
 
 
 def _hidden() -> set[str]:
@@ -49,34 +39,8 @@ def _section(name: str) -> int:
     return imgui.internal.find_window_by_name(_tabs()[name].label).dock_id
 
 
-def _places() -> dict[str, tuple[int, ...] | None]:
-    """Where each tab's section is on the screen; None for one that is in no section."""
-    from imgui_bundle import imgui
-
-    places: dict[str, tuple[int, ...] | None] = {}
-    for name, tab in _tabs().items():
-        if tab.is_visible:
-            node: Any = imgui.internal.find_window_by_name(tab.label).dock_node
-            places[name] = node and tuple(
-                round(v) for v in (node.pos.x, node.pos.y, node.size.x, node.size.y)
-            )
-    return places
-
-
 def _form(phone: Phone, form: str) -> Steps:
     yield from phone.until(lambda: phone.app._form == form, f"the layout {form!r}")
-    yield 20
-
-
-def _open_project(phone: Phone) -> Steps:
-    from editor_gui.settings import config_dir
-
-    yield 20
-    phone.app._do_open_project(str(config_dir() / "files" / "house.xknx"))
-    yield from phone.until(
-        lambda: phone.project.is_open and not phone.app._progress_running,
-        "the project",
-    )
     yield 20
 
 
@@ -415,7 +379,7 @@ def test_no_button_is_cut_off(
 
 
 def _write_places(name: str, phone: Phone) -> Steps:
-    from editor_gui.settings import config_dir
+    from xknxeditor.app.settings import config_dir
 
     yield 30
     assert all(place is not None for place in _places().values())
@@ -502,7 +466,7 @@ def test_a_project_is_compacted_on_a_phone(tmp_path: Path) -> None:
 
 
 def _clear_the_cache(phone: Phone) -> Steps:
-    from editor_gui.cache import cache_dir
+    from xknxeditor.app.cache import cache_dir
 
     app = phone.app
     yield from _form(phone, "rows")

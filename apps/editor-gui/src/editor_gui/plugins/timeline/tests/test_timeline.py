@@ -13,17 +13,17 @@ from xknx.dpt import DPTArray
 from xknx.telegram import GroupAddress
 from xknx.telegram.apci import GroupValueWrite
 
-from editor_gui.plugins.monitor.records import (
+from editor_gui.plugins.timeline import ui as timeline_ui
+from editor_gui.plugins.timeline.plugin import TimelinePlugin
+from editor_gui.plugins.timeline.ui import GaInfo, TimelinePanel
+from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     LogPart,
     MonitorRecord,
     RecordKind,
     TelegramLog,
 )
-from editor_gui.plugins.monitor.tests.test_service import _raw
-from editor_gui.plugins.timeline import ui as timeline_ui
-from editor_gui.plugins.timeline.plugin import TimelinePlugin
-from editor_gui.plugins.timeline.ui import GaInfo, TimelinePanel
+from xknxeditor.app.plugins.monitor.tests.service_support import _raw
 
 # The panel's points are checked where they are made, not in the drawn picture.
 # pyright: reportPrivateUsage=false

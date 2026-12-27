@@ -1,7 +1,7 @@
 """The Links view of the Bus Diagram: which devices talk to which over their group addresses.
 
 Sending devices on the left, the group addresses in the middle, receiving devices on the right (see
-:mod:`editor_gui.plugins.bus_diagram.flow`). The view shows one part of the project at a time, chosen
+:mod:`xknxeditor.app.plugins.bus_diagram.flow`). The view shows one part of the project at a time, chosen
 above it: the whole project, a room, a main group or a channel of the device shown. Clicking a
 device, a channel or a group address shows that one with everything linked to it, Back returns;
 hovering highlights a node's links. The arrow on a device lists the group objects it links with,
@@ -15,14 +15,19 @@ from typing import Any
 
 from imgui_bundle import imgui
 
-from editor_gui.device import Device, device_label
 from editor_gui.plugins.bus_diagram.canvas import (
     DragToMove,
     Palette,
     crisp_zoom,
     zoom_with_wheel,
 )
-from editor_gui.plugins.bus_diagram.flow import (
+from editor_gui.plugins.bus_diagram.strings import S
+from editor_gui.widgets.bidi import visual_order
+from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.description import wrapped_tooltip
+from editor_gui.widgets.dpi import px
+from xknxeditor.app.device import Device, device_label
+from xknxeditor.app.plugins.bus_diagram.flow import (
     HEADING_ROW,
     ROW,
     FlowChannel,
@@ -36,11 +41,6 @@ from editor_gui.plugins.bus_diagram.flow import (
     chosen_device,
     main_of,
 )
-from editor_gui.plugins.bus_diagram.strings import S
-from editor_gui.widgets.bidi import visual_order
-from editor_gui.widgets.combo import begin_combo, end_combo
-from editor_gui.widgets.description import wrapped_tooltip
-from editor_gui.widgets.dpi import px
 
 # Unscaled geometry: margins, the column titles above, the three columns and the gaps for the links.
 _PAD = 16.0

@@ -4,14 +4,12 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import replace
-from pathlib import Path
 from types import SimpleNamespace
-from typing import cast
 
 import pytest
 from xknx.telegram.apci import PropertyValueRead, PropertyValueWrite
-from xsdata.formats.dataclass.parsers import XmlParser
 
+from packages.download.tests.group_communication_support import MAPPING, mask_fixture
 from xknxeditor.download.errors import ImageError, UnsupportedProcedureError
 from xknxeditor.download.group_communication import (
     materialize_group_communication_controls,
@@ -22,9 +20,6 @@ from xknxeditor.download.merge import resolve_download_controls
 from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope, mask_object_types
-from xknxeditor.namespaces.intermediate.hawk_configuration_data_t import (
-    HawkConfigurationData,
-)
 from xknxeditor.namespaces.intermediate.ld_ctrl_load_completed_t import (
     LdCtrlLoadCompleted,
 )
@@ -34,38 +29,8 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_rel_segment_t import LdCtrlRelSe
 from xknxeditor.namespaces.intermediate.ld_ctrl_restart_t import LdCtrlRestart
 from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_rel_mem_t import LdCtrlWriteRelMem
-from xknxeditor.namespaces.intermediate.load_procedure_style_t import LoadProcedureStyle
-from xknxeditor.namespaces.intermediate.master_data_t import MasterData
-from xknxeditor.prod import Application
 
 from .conftest import FakeDevice
-
-MAPPING = {0: 0, 1: 1, 2: 2, 3: 9, 4: 3, 5: 4}
-
-
-def mask_fixture() -> tuple[Application, MasterData]:
-    configuration = XmlParser().from_path(
-        Path(__file__).parent / "fixtures/systemb_master.xml", HawkConfigurationData
-    )
-    mask = SimpleNamespace(id="MV-07B0", hawk_configuration_data=[configuration])
-    master = cast(
-        "MasterData",
-        SimpleNamespace(mask_versions=SimpleNamespace(mask_version=[mask])),
-    )
-    application = cast(
-        "Application",
-        SimpleNamespace(
-            manufacturer_id="M-00FA",
-            load_procedure_style=LoadProcedureStyle.DEFAULT_PROCEDURE,
-            load_procedures=None,
-            program=SimpleNamespace(
-                mask_version="MV-07B0",
-                application_number=0x0200,
-                application_version=0x10,
-            ),
-        ),
-    )
-    return application, master
 
 
 def _image(*relative: RelativeSegment) -> DownloadImage:

@@ -5,20 +5,22 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from editor_gui import plugin_providers, programming
-from editor_gui.plugin_params import PluginMapping, mapping_for_device
-from editor_gui.plugin_providers import (
+from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
+from xknxeditor.app import plugin_providers, programming
+from xknxeditor.app.plugin_params import PluginMapping, mapping_for_device
+from xknxeditor.app.plugin_providers import (
     handles_parameter,
     prepared_for,
     programming_error,
     provider_for,
 )
-from editor_gui.plugin_providers.powertool import PROVIDER
-from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
+from xknxeditor.app.plugin_providers.powertool import PROVIDER
+from xknxeditor.app.plugins.project.tests.powertool_support import (
+    current,
+    native_project,
+)
 from xknxeditor.download.errors import UnsupportedProcedureError
 from xknxeditor.vendor.powertool import BLOB_NAME
-
-from .test_powertool import current, native_project
 
 
 def test_shared_mapping_uses_plugin_identity_and_keeps_profile_gate(
@@ -86,7 +88,7 @@ def test_family_mapping_does_not_grant_unknown_version_support(tmp_path, monkeyp
 
 
 def test_unregistered_provider_never_falls_back(tmp_path, monkeypatch):
-    from editor_gui import plugin_params
+    from xknxeditor.app import plugin_params
 
     proj, nid = native_project(tmp_path, monkeypatch)
     device = current(proj, nid)
@@ -102,7 +104,7 @@ def test_unregistered_provider_never_falls_back(tmp_path, monkeypatch):
 
 
 def test_orphaned_native_blob_never_falls_back(tmp_path, monkeypatch):
-    from editor_gui import plugin_params
+    from xknxeditor.app import plugin_params
 
     proj, nid = native_project(tmp_path, monkeypatch)
     proj.setup_plugin(current(proj, nid))
@@ -117,7 +119,7 @@ def test_orphaned_native_blob_never_falls_back(tmp_path, monkeypatch):
 async def test_another_registered_provider_uses_all_shared_paths(tmp_path, monkeypatch):
     from imgui_bundle import imgui
 
-    from editor_gui import plugin_params
+    from xknxeditor.app import plugin_params
 
     calls = []
 

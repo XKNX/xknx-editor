@@ -10,12 +10,6 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.medium_text import (
-    backbone_media,
-    line_media,
-    segment_media,
-)
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.finished_edit import finished_edit
@@ -32,11 +26,17 @@ from editor_gui.widgets.dpt_select import dpt_combo
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.text_layout import text_width, widest_word
 from editor_gui.widgets.wrapping import wrap_lines, wrapped_text
+from xknxeditor.app.plugins.project.medium_text import (
+    backbone_media,
+    line_media,
+    segment_media,
+)
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.medium import has_domain_address
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ElementDetails
+    from xknxeditor.app.plugins.project.service import ElementDetails
 
 
 _Choices = list[tuple[str, str]]
@@ -52,7 +52,7 @@ def bus_connection_choices(
     ``bus_connection``) unless it is one of the others, the ``configured`` connections and the
     interfaces ``found`` that are none of them. A choice that is the same interface as the
     stored one (address and port) is the current one."""
-    from editor_gui.plugins.connection.configured import parse_parameter
+    from xknxeditor.app.plugins.connection.configured import parse_parameter
 
     def same(a: str, b: str) -> bool:
         first, second = parse_parameter(a), parse_parameter(b)

@@ -9,27 +9,24 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from editor_mcp.context import McpContext
+from editor_mcp.server import build_server
+from editor_mcp.tests.server_support import _build_ctx, _data
 from fastmcp import Client
 from imgui_bundle import imgui
 
-from editor_gui.plugins.mcp.context import McpContext
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_server import (
-    _build_ctx,  # pyright: ignore[reportPrivateUsage]
-    _build_project_plugin,  # pyright: ignore[reportPrivateUsage]
-    _data,  # pyright: ignore[reportPrivateUsage]
-)
 from editor_gui.plugins.project import plugin as plugin_module
-from editor_gui.plugins.project.element_status import status_label, usage_label
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import element_details, name_focus
 from editor_gui.plugins.project.ui.finished_edit import (
     _entered,  # pyright: ignore[reportPrivateUsage]
 )
 from editor_gui.strings import get_locale, in_locale, set_locale
+from editor_gui.tests.mcp.server_support import _build_project_plugin
 from editor_gui.widgets.tests._field_input import Fields, fields
+from xknxeditor.app.plugins.project.element_status import status_label, usage_label
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.models import Area, Space
 
 __all__ = ["fields"]
@@ -299,7 +296,7 @@ def test_a_room_s_use_and_current_line_are_chosen_in_one_step_each(
     assert window.stored(room).default_line_id is None
     assert window.steps() == steps + 2
     # The use with the keyboard; the list is long, so the mouse takes one of the first.
-    from editor_gui.plugins.project.element_status import usage_options
+    from xknxeditor.app.plugins.project.element_status import usage_options
 
     usage, text = usage_options()[2]
     window.pick("##space_usage", text, way)
@@ -318,7 +315,10 @@ def test_only_a_room_has_a_use(window: Window, name: str) -> None:
 
 
 def test_every_status_and_every_use_can_be_chosen(window: Window) -> None:
-    from editor_gui.plugins.project.element_status import status_options, usage_options
+    from xknxeditor.app.plugins.project.element_status import (
+        status_options,
+        usage_options,
+    )
 
     room = window.show("room")
     for status, text in [*status_options()[1:], status_options()[0]]:
