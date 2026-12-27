@@ -190,6 +190,12 @@ msgstr "Istnieje jako „{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Powiązane z „{name}”: nie wiadomo, czy to to samo"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Powiązane z „{name}”, które otrzyma nazwę stąd"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Wcześniej powiązane jako piętro lub obszar: nie wiadomo, czy to to samo"
+
 msgid "Linked"
 msgstr "Powiązane"
 

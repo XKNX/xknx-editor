@@ -217,7 +217,11 @@ def rooms(env: _Env) -> dict[str, str]:
             {"area_id": "office", "name": "Office"},
             {"area_id": "hall", "name": "Entrance"},
         ],
-        links={keys["Office"]: "office", keys["Hall"]: "hall"},
+        links={
+            keys["Office"]: "office",
+            # By an earlier version of the editor.
+            f"{env.guid}:{_id(keys['Hall'])}": "hall",
+        },
     )
     env.screen.choose_in_menu(S.MENU_AREAS)
     return {"Ground": floor, **keys}
@@ -240,7 +244,8 @@ def test_only_the_ticked_floors_and_areas_are_applied(
     assert env.shows(S.AREAS_APPLYING)
     screen.click(S.BTN_APPLY)
     assert len(env.sent) == 1
-    env.answer(changed=2)
+    # The hall was linked by its lasting key first, then renamed: that counts once.
+    env.answer(changed=3)
     assert env.told == [S.AREAS_APPLIED.format(count=2)]
     assert screen.ticked() == set()
 

@@ -62,8 +62,9 @@ def _question_title() -> str:
     return f"{S.QUESTION_TITLE}###home_assistant_question"
 
 
-# A row by its key and what is unclear about it: a choice made before that became unclear (Home
-# Assistant reported it later, say) does not count for it.
+# A row by its key (a space by its old one, which it keeps when it gets a lasting one) and what is
+# unclear about it: a choice made before that became unclear (Home Assistant reported it later,
+# say) does not count for it.
 type _Choice = tuple[str, str | None]
 
 
@@ -478,7 +479,7 @@ class HomeAssistantPlugin:
         if row.state is AreaState.LINKED:
             return False
         default = self._areas_by_default and row.unclear is None
-        return self._areas_choice.get((row.planned.key, row.unclear), default)
+        return self._areas_choice.get((row.planned.old_key, row.unclear), default)
 
     def _render_entities(self) -> None:
         if not begin_dialog(_entities_title(), width=760.0):
@@ -631,7 +632,7 @@ class HomeAssistantPlugin:
                 changed, chosen = checkbox("##chosen", self._area_chosen(row))
                 imgui.end_disabled()
                 if changed:
-                    self._areas_choice[planned.key, row.unclear] = chosen
+                    self._areas_choice[planned.old_key, row.unclear] = chosen
                 imgui.table_next_column()
                 imgui.text(planned.path)
                 imgui.table_next_column()
@@ -990,14 +991,20 @@ def _entity_state_text(row: EntityRow) -> str:
 
 
 def _area_state_text(row: AreaRow) -> str:
+    if row.state is AreaState.LINKED:
+        return S.AREAS_LINKED
+    if row.state is AreaState.RENAMED:
+        if row.unclear == "link":
+            return S.AREAS_RENAMED.format(name=row.current_name)
+        if row.current_name.casefold() != row.planned.name.casefold():
+            return S.AREAS_RENAME.format(name=row.current_name)
+    if row.unclear == "link":
+        # Linked as a floor and now an area, or the other way round.
+        return S.AREAS_OTHER_KIND
     if row.state is AreaState.NEW:
         return S.AREAS_NEW
-    if row.unclear == "link":
-        return S.AREAS_RENAMED.format(name=row.current_name)
     # Of the same name, linked or not (then at most written in another case).
-    if row.state in (AreaState.MATCH, AreaState.RENAMED):
-        return S.AREAS_MATCH.format(name=row.current_name)
-    return S.AREAS_LINKED
+    return S.AREAS_MATCH.format(name=row.current_name)
 
 
 def _use_text(user: dict[str, Any]) -> str:

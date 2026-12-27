@@ -14,7 +14,7 @@ A step brings its rows back with the ids it remembers. SQLite gives the id of a 
 next one, and some rows are stored past the history (what a calculation of a device writes). So
 the rows of a device get their ids here, none a second time (see ``EventStore._number_rows``).
 Building parts and functions do too, each with their own count, as Home Assistant remembers them by
-their ids.
+their ids. They also get their ``Puid`` here (see :mod:`.puids`).
 """
 
 import json
@@ -79,6 +79,12 @@ from xknxeditor.proj.core.events import (
 )
 from xknxeditor.proj.core.ga_security import device_security_tables
 from xknxeditor.proj.core.modified import stamp_modified
+from xknxeditor.proj.core.puids import (
+    RESERVED,
+    highest_puid,
+    numbered_by_exports,
+    raise_last_used,
+)
 from xknxeditor.proj.core.security_steps import leaves_tables
 from xknxeditor.proj.models import (
     ComObject,
@@ -353,6 +359,11 @@ class EventStore:
         # The same for each of _KNOWN_OUTSIDE.
         self._highest_outside = {m: self._last_id(m) for m in _KNOWN_OUTSIDE}
         self._outside_read = False
+        # The highest Puid given, read when the first one is given or a row with one goes.
+        self._highest_puid: int | None = None
+        # The Puids of the building parts and functions that went, by their ids: redoing the
+        # step that added one brings it back with its own.
+        self._puids_of_removed: dict[tuple[type[Any], int], int] = {}
         sa_event.listen(session, "before_flush", self._number_rows)
 
     def _last_id(self, model: type[Any]) -> int:
@@ -383,7 +394,9 @@ class EventStore:
             if isinstance(row, (Space, Function)):
                 model = type(row)
                 self._highest_outside[model] = max(self._highest_outside[model], row.id)
+                self._keep_puid(session, row)
         new = [row for row in session.new if isinstance(row, (Space, Function))]
+        self._give_puids(session, [row for row in new if row.puid is None])
         new = [row for row in new if cast("int | None", row.id) is None]
         if not new:
             return
@@ -398,6 +411,55 @@ class EventStore:
         for row in new:
             self._highest_outside[type(row)] += 1
             row.id = self._highest_outside[type(row)]
+
+    def _keep_puid(self, session: Session, removed: Space | Function) -> None:
+        """Keep the ``Puid`` of a row that goes from being given again."""
+        if removed.puid is not None:
+            self._puids_of_removed[type(removed), removed.id] = removed.puid
+            raise_last_used(session.connection(), self._last_puid(session))
+
+    def _last_puid(self, session: Session) -> int:
+        if self._highest_puid is None:
+            conn = session.connection()
+            self._highest_puid = highest_puid(conn) + numbered_by_exports(conn)
+        return self._highest_puid
+
+    def _next_puid(self, session: Session) -> int:
+        self._highest_puid = self._last_puid(session) + 1
+        raise_last_used(session.connection(), self._highest_puid, reserve=RESERVED)
+        return self._highest_puid
+
+    def _give_puids(self, session: Session, rows: Iterable[Space | Function]) -> None:
+        for row in rows:
+            row_id = cast("int | None", row.id)
+            if row_id is not None:
+                row.puid = self._puids_of_removed.get((type(row), row_id))
+            if row.puid is None:
+                row.puid = self._next_puid(session)
+
+    def give_missing_puids(self) -> None:
+        """Give the building parts and functions without a ``Puid`` one, and those that have
+        that of another (the later ones of them): rows of a project that was made, or added to,
+        by an earlier version of the editor. No undo step."""
+        session = self._session
+        missing: list[Space | Function] = []
+        for model in _KNOWN_OUTSIDE:
+            known = set[int]()
+            for row in session.query(model).order_by(model.id):
+                if row.puid is None or row.puid <= 0 or row.puid in known:
+                    missing.append(row)
+                else:
+                    known.add(row.puid)
+        if not missing:
+            return
+        try:
+            self._begin_step()
+            for row in missing:
+                row.puid = self._next_puid(session)
+            self.commit()
+        except Exception:
+            session.rollback()
+            raise
 
     def _note_known_outside(self, step: Any) -> None:
         for model, highest in _highest_known_outside(step).items():

@@ -295,6 +295,7 @@ from xknxeditor.proj.core.project_secrets import (
     new_salt,
     recrypt,
 )
+from xknxeditor.proj.core.puids import highest_puid, raise_last_used
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import (
     CABINET,
@@ -603,6 +604,8 @@ class SpaceInfo:
     usage: str = ""
     # The space's own Current Line, None for none (see ``ProjectService.current_line``).
     default_line_id: int | None = None
+    # Its lasting number (see ``ProjectService.give_missing_puids``), None for none yet.
+    puid: int | None = None
 
 
 @dataclass(frozen=True)
@@ -1501,6 +1504,10 @@ class ProjectService:
             backup, now = Knowledge(target), Knowledge(current)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
+            # What was given a Puid since the backup keeps it for itself.
+            given = highest_puid(current.connection())
+            if given > highest_puid(target.connection()):
+                raise_last_used(target.connection(), given)
             target.commit()
         return replace(carried, lost_keys=tuple(lost), protected=protected)
 
@@ -3581,6 +3588,13 @@ class ProjectService:
         state.store.append(event)
         assert event.space_id is not None
         return event.space_id
+
+    def give_missing_puids(self, project_id: str) -> None:
+        """Give every space and function without a ``Puid`` one: a number that stays with it
+        through export and import, and that no other element gets. One added here has it from the
+        start; one of an older project, or added by an earlier version of the editor, has none.
+        No undo step."""
+        self._state(project_id).store.give_missing_puids()
 
     def rename_space(self, project_id: str, space_id: int, name: str) -> None:
         self._state(project_id).store.append(RenameSpace(space_id=space_id, name=name))
@@ -8260,6 +8274,7 @@ class ProjectService:
             Space.usage,
             Space.default_line_id,
             Space.order,
+            Space.puid,
         ).all()
         roots: list[SpaceInfo] = []
         below: dict[int, list[SpaceInfo]] = {}
@@ -8281,6 +8296,7 @@ class ProjectService:
                 functions=functions.get(space.id, []),
                 usage=space.usage,
                 default_line_id=space.default_line_id,
+                puid=space.puid,
             )
             if space.parent_id is not None:
                 below.setdefault(space.parent_id, []).append(info)
