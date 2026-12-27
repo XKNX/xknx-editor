@@ -15,6 +15,7 @@ from editor_gui.plugins.monitor import statistics_view
 from editor_gui.plugins.monitor.statistics_view import StatisticsView
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.screen import Screen
+from editor_gui.widgets.icon_button import ICON_INFO
 from xknxeditor.app.local_time import date_time_text
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.monitor.formatting import (
@@ -283,3 +284,25 @@ def test_both_tables_have_the_same_height(
     low = window == 120
     assert (scrolled[-1] > 0) is low
     assert min(len(shown) for shown in rows[: 1 if low else 2]) >= 2
+
+
+def test_the_icon_tells_that_older_telegrams_are_missing(tab: Tab) -> None:
+    def notes() -> list[str]:
+        return [text for text in tab.screen.texts if "(Settings > Monitor)" in text]
+
+    tab.service.set_max_records(MonitorKind.GROUP, 10)
+    tab.load(*(_telegram(second) for second in range(10)))
+    assert ICON_INFO not in tab.texts()
+    tab.load(*(_telegram(second) for second in range(13)))
+    assert ICON_INFO in tab.summary()
+    # What is missing is said with the mouse on the icon only.
+    assert notes() == []
+    tab.screen.hover(ICON_INFO)
+    (note,) = notes()
+    assert note.startswith("3 older entries are missing")
+    # Another monitor's limit has nothing to do with the numbers here.
+    tab.service.set_max_records(MonitorKind.GROUP, 0)
+    tab.load(_telegram(0))
+    tab.service.set_max_records(MonitorKind.ACTIVITY, 10)
+    tab.service.load(MonitorKind.ACTIVITY, [_telegram(n) for n in range(13)])
+    assert ICON_INFO not in tab.texts()

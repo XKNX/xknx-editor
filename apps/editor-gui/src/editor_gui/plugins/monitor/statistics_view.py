@@ -7,8 +7,12 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.plugins.monitor.missing_note import missing_tooltip
 from editor_gui.plugins.monitor.strings import S
+from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.flow import same_line_if_fits, text_width
+from editor_gui.widgets.icon_button import ICON_INFO
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from xknxeditor.app.local_time import date_time_text
@@ -88,6 +92,12 @@ class StatisticsView:
             imgui.text_disabled(
                 S.STATS_SPAN.format(span=_span_text(stats.span_seconds))
             )
+        # The numbers lack what the Group Monitor no longer has.
+        missing = self._service.missing(MonitorKind.GROUP)
+        if missing.complete_from is not None:
+            same_line_if_fits(text_width(ICON_INFO))
+            imgui.text_colored(status_color("info"), ICON_INFO)
+            missing_tooltip(missing)
         imgui.separator()
         height = _table_height()
         imgui.text(S.STATS_SOURCES)
