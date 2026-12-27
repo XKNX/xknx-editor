@@ -291,6 +291,15 @@ def apply_edit(
         and new_value not in EDITABLE_ENUMS[attr]
     ):
         raise ValueError("Select a supported time value")
+    if root.get("type") == "gc16" and container == "scenes" and len(parts) == 7:
+        from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+
+        # The color has to fit its type, and no known file shows a flag in ``setting``.
+        if attr in ("color", "setting"):
+            slot = e64pro.slot_element(root, container, index)
+            row = e64pro.rows(slot, container).index(target)
+            edit = e64pro.Edit(container, index, "set", row, attr, new_value)
+            return e64pro.apply(data, edit, e64pro.GC16)
     if names:
         set_gc16_name(target, new_value)
     else:
@@ -446,6 +455,8 @@ def _container_rows(
                 if key in _TARGET_ATTRS:
                     continue
                 writable, choices, shown = _field(key, value)
+                if key == "setting" and root.get("type") == "gc16":
+                    writable = False  # its flags are not known from any file
                 if key == "func" and root.get("type") != "e64pro":
                     choices = tuple((k, v) for k, v in choices if k != "CallEffect")
                 ref = (

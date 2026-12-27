@@ -11,7 +11,7 @@ import hashlib
 import re
 from collections.abc import Mapping
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import TYPE_CHECKING
 from xml.etree import ElementTree as ET
@@ -23,7 +23,7 @@ from xknxeditor.app.plugin_blob_readers.dali_backup import (
     set_gc16_name,
 )
 from xknxeditor.dali.backup_store import BACKUP_STORE_BASE_NAME
-from xknxeditor.dali.profiles import profile_for
+from xknxeditor.dali.profiles import backup_blob_name, profile_for
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
@@ -46,8 +46,6 @@ class Format:
     # Whether everything can be edited, or only the scenes, with groups as new targets and with
     # the flags in ``setting`` kept as they are.
     complete: bool
-    # The color encodings its known files show. Another one is edited only where it is in use.
-    colours: frozenset[str]
 
     def targets(self) -> dict[str, str]:
         return {"groups": self.group_type, "ecgs": self.ecg_type}
@@ -59,18 +57,18 @@ E64PRO = Format(
     TARGETS["groups"],
     TARGETS["ecgs"],
     complete=True,
-    colours=frozenset(("1", "2", "4", "8", "16", "32")),
 )
 # No ``ctype``, so the color type of a target comes from the parameters, and a decimal comma. The
-# files show xyY and RGBW in scenes, color temperature and HSV in time control.
+# files show xyY and RGBW in scenes, color temperature and HSV in time control. No file shows RGB
+# and HSVW: they are written like those of the e64 Pro, as the programming code reads them.
 GC16 = Format(
     "gc16",
     BACKUP_STORE_BASE_NAME,
     "Dali.DcaApp.Group",
     "Dali.DcaApp.ECG",
     complete=False,
-    colours=frozenset(("1", "2", "8", "16")),
 )
+_CHANNELS = 2
 _SCENE_ACTIONS = frozenset(("description", "header", "add", "set", "colour", "remove"))
 
 
@@ -101,6 +99,30 @@ def backup(device: Device) -> tuple[str, bytes] | None:
         if entry.name == BACKUP_NAME and entry.data:
             return entry.name, bytes(entry.data)
     return None
+
+
+def channel_backup(
+    device: Device, channel: int = 0
+) -> tuple[str, bytes, Format] | None:
+    """The saved entry of a DALI channel (from 0) this model edits: its name, data and format."""
+    profile = profile_for(device.app.id if device.app is not None else None)
+    if profile is None:
+        return None
+    fmt = GC16 if profile.gc16 else E64PRO
+    name = backup_blob_name(fmt.backup_name, channel)
+    return next(
+        (
+            (name, bytes(e.data), fmt)
+            for e in device.binary_data
+            if e.name == name and e.data
+        ),
+        None,
+    )
+
+
+def saved_channels(device: Device) -> list[int]:
+    """The DALI channels (from 0) with a saved entry."""
+    return [n for n in range(_CHANNELS) if channel_backup(device, n) is not None]
 
 
 def import_configuration(data: bytes, address: str, project: str) -> bytes:
@@ -582,22 +604,25 @@ def colour_modes(
         return ()
     if fmt.complete:
         return _GROUP_COLOURS.get(target.get("ctype", ""), ())
-    entries = root.findall("scenes/Scene/SceneItem")
     number = int(index) + (_FIRST_ECG if kind == "ecgs" else 0)
     if colour_types is not None and number in colour_types:
         modes = _GROUP_COLOURS.get(str(colour_types[number]), ())
         # Temperature and another color in one target need a flag that no gc16 file shows.
-        if len(modes) > 1:
-            return ()
-    else:
-        own = {
-            e.get("color-type", "")
-            for e in entries
-            if e.get("itemtype") == item.get("itemtype") and e.get("itemindex") == index
-        }
-        modes = tuple(mode for mode in COLOURS if mode in own)
-    known = fmt.colours | {e.get("color-type", "") for e in entries}
-    return tuple(mode for mode in modes if mode in known)
+        return modes if len(modes) == 1 else ()
+    own = {
+        e.get("color-type", "")
+        for e in root.findall("scenes/Scene/SceneItem")
+        if e.get("itemtype") == item.get("itemtype") and e.get("itemindex") == index
+    }
+    return tuple(mode for mode in COLOURS if mode in own)
+
+
+def group_colours(
+    root: ET.Element, index: str, fmt: Format, colour_types: Mapping[int, int] | None
+) -> tuple[str, ...]:
+    """The color encodings a group can be given in a scene, see :func:`colour_modes`."""
+    item = ET.Element("target", itemtype=fmt.group_type, itemindex=index)
+    return colour_modes(root, item, fmt, colour_types)
 
 
 def decimal_point(colour: str) -> str:
@@ -825,6 +850,9 @@ def apply(
         or (edit.action == "set" and edit.field not in ("value", "color"))
     ):
         raise ValueError(S.E64_UNSUPPORTED_OPERATION)
+    if not fmt.complete and (edit.action, edit.field) == ("header", "description"):
+        # The name has its own place in the entry and is left out when it is empty.
+        edit = replace(edit, action="description", field="")
     root = deepcopy(before)
     if edit.action in (
         "description",

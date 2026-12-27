@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 
 import pytest
 
+from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit, read
 from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
     E64PRO,
     GC16,
@@ -15,9 +16,10 @@ from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
     apply,
     colour_modes,
     document,
+    group_colours,
 )
 from xknxeditor.app.plugins.project.messages import S
-from xknxeditor.dali.configuration import scenes_from_xml
+from xknxeditor.dali.configuration import color_bytes, scenes_from_xml
 
 FIXTURES = (
     next(p for p in Path(__file__).parents if (p / "packages/dali").exists())
@@ -26,8 +28,8 @@ FIXTURES = (
 COLOUR = (FIXTURES / "mdt_dali_backup_ch0_colour.dat").read_bytes()
 CHANNEL_2 = (FIXTURES / "mdt_dali_backup_ch1.dat").read_bytes()
 FILES = sorted(FIXTURES.glob("mdt_dali_backup_*.dat"))
-# Group 1 RGBW, group 2 color temperature, group 3 XY, group 4 HSV, group 5 RGB, group 6 none.
-TYPES = {0: 6, 1: 4, 2: 5, 3: 8, 4: 7, 5: 0, 6: 10}
+# RGBW, color temperature, XY, HSV, RGB, none, color temperature with RGBW, and HSVW.
+TYPES = {0: 6, 1: 4, 2: 5, 3: 8, 4: 7, 5: 0, 6: 10, 7: 9}
 
 
 def _edit(
@@ -71,7 +73,8 @@ def test_the_unknown_is_kept() -> None:
         ("1", {"color-type": "2", "color": "3000"}),
         ("2", {"color-type": "1", "color": "0,3300;0,3300;1,0000"}),
         ("3", {"color-type": "16", "color": "0,0000;0,0000;0,0000"}),
-        ("4", {}),  # no file shows RGB
+        ("4", {"color-type": "4", "color": "0;0;0;0"}),
+        ("7", {"color-type": "32", "color": "0,0000;0,0000;0,0000;0"}),
         ("5", {}),
         ("6", {}),  # color temperature and RGBW together
     ],
@@ -110,16 +113,61 @@ def test_without_a_known_type_a_group_keeps_to_the_colors_it_has() -> None:
     assert colour_modes(root, item, GC16, {1: 4, 17: 5}) == ("1",)
 
 
-def test_an_encoding_no_file_shows_is_edited_where_it_is_in_use() -> None:
-    text = COLOUR.decode("utf-16-le").replace(
-        'color-type="8" color="255;0;0;255"', 'color-type="4" color="255;0;0;0"'
-    )
+@pytest.mark.parametrize(
+    ("group", "mode", "value", "expected"),
+    [
+        ("0", "8", "1;2;3;4", bytes((1, 2, 3, 4))),
+        ("1", "2", "2700", bytes((0x8C, 0x0A, 0, 0))),
+        ("2", "1", "0.5000;0.2500;1.0000", bytes((0x00, 0x80, 0x00, 0x40))),
+        ("3", "16", "0.5000;1.0000;0.2000", bytes((128, 255, 51, 0))),
+        ("4", "4", "255;128;7;0", bytes((255, 128, 7, 0))),
+        ("7", "32", "0.5000;1.0000;0.2000;9", bytes((128, 255, 51, 9))),
+    ],
+)
+def test_a_saved_color_is_programmed_as_the_bytes_meant(
+    group: str, mode: str, value: str, expected: bytes
+) -> None:
+    after, _ = _edit(COLOUR, Edit("scenes", "1", "add", target="groups", index=group))
+    _, items = _edit(after, Edit("scenes", "1", "colour", 0, mode, value))
+    assert items[0]["color"] == value.replace(".", ",")
+    assert color_bytes(int(items[0]["color-type"]), items[0]["color"]) == expected
+
+
+def test_a_color_kept_as_bytes_does_not_make_rgbw_offered() -> None:
+    # A scene read from a gateway whose color type was not known then has the type 8.
+    root = document(COLOUR, GC16)
+    assert group_colours(root, "0", GC16, None) == ("8",)
+    assert group_colours(root, "0", GC16, {0: 8}) == ("16",)
     _, items = _edit(
-        text.encode("utf-16-le"),
-        Edit("scenes", "0", "set", 0, "color", "1;2;3;0"),
-        {0: 7},
+        COLOUR, Edit("scenes", "0", "colour", 0, "16", "0.5000;1.0000;1.0000"), {0: 8}
     )
-    assert (items[0]["color-type"], items[0]["color"]) == ("4", "1;2;3;0")
+    assert items[0]["color-type"] == "16"
+
+
+def test_the_name_typed_in_the_window_is_the_same_edit() -> None:
+    header = Edit("scenes", "1", "header", field="description", value="Cinema")
+    named = apply(COLOUR, header, GC16)
+    assert named == apply(
+        COLOUR, Edit("scenes", "1", "description", value="Cinema"), GC16
+    )
+    emptied = apply(
+        named, Edit("scenes", "1", "header", field="description"), GC16
+    ).decode("utf-16-le")
+    assert '<Scene index="1" isDirty="True" fadeTime="0"' in emptied
+
+
+def test_the_list_of_all_data_keeps_a_color_that_fits_its_type() -> None:
+    ref = "dali_backup:DaliGC16-Backup-Store:scenes:0:leaf:1:"
+    data = apply_edit(COLOUR, ref + "color", "0.4000;0.3300;1.0000")
+    assert 'color="0,4000;0,3300;1,0000"' in data.decode("utf-16-le")
+    for value in ("1;2;3;4", "2000", "red"):
+        with pytest.raises(ValueError, match=re.escape(S.E64_INVALID_COLOR)):
+            apply_edit(COLOUR, ref + "color", value)
+    with pytest.raises(ValueError, match=re.escape(S.E64_UNSUPPORTED_OPERATION)):
+        apply_edit(COLOUR, ref + "setting", "1")
+    rows = [p for section in read(COLOUR) for p in section.parameters]
+    settings = [p for p in rows if p.label.endswith(": Setting")]
+    assert settings and not any(p.writable for p in settings)
 
 
 @pytest.mark.parametrize("typed", ["0.4000;0.3300;1.0000", "0,4000;0,3300;1,0000"])
