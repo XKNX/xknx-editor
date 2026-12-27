@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import TYPE_CHECKING, Any, cast
 from xml.etree import ElementTree as ET
 
@@ -18,6 +18,7 @@ from xknxeditor.dali.configuration_readback import (
 )
 from xknxeditor.dali.inputs import InputDevice, InputInstance
 from xknxeditor.dali.model import (
+    MAX_GROUP,
     DaliBusState,
     EcgState,
     Effect,
@@ -200,6 +201,18 @@ def _templates(rows: list[dict[str, Any]]) -> list[Template]:
             row["reset_on_midnight"],
         )
         for row in rows
+    ]
+
+
+def _without_grouped_ecgs(
+    templates: list[Template], state: DaliBusState
+) -> list[Template]:
+    """``templates`` without the ECGs that are in a group: the gateway may still hold them as
+    members of their own, but they must not be programmed."""
+    grouped = {e.ets_ecg_index for e in state.ecgs if e.group_index & 0x3F < MAX_GROUP}
+    return [
+        replace(t, ecgs=tuple(index for index in t.ecgs if index not in grouped))
+        for t in templates
     ]
 
 
@@ -469,7 +482,7 @@ def apply_recovered(
                 ET.SubElement(parent, "Effect", index=str(effect.index))
         _logical_parameters(root, device, channel)
         payload = merge_scenes(ET.tostring(root, encoding="utf-16le"), scenes)
-        payload = merge_templates(payload, templates)
+        payload = merge_templates(payload, _without_grouped_ecgs(templates, state))
         if profile.supports_extended_templates:
             payload = merge_effects(payload, _effects(row["effects"]))
             inputs = _inputs(row["inputs"])
