@@ -91,6 +91,9 @@ msgstr "Ne poveži"
 msgid "Block Bus Writes"
 msgstr "Blokiraj pisanje na vodilo"
 
+msgid "Block bus writes"
+msgstr "Blokiraj pisanje na vodilo"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Samo branje: ne pošlje se nič, kar bi kaj spremenilo na vodilu, na primer programiranje, spremembe naslovov, ponovni zagoni ali skupinski zapisi. To velja tudi za odjemalce MCP, ki ga lahko vklopijo, ne pa izklopijo. Blokirano je tudi branje naprav KNX Data Secure."
 

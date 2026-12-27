@@ -88,6 +88,9 @@ msgstr "žiadny"
 msgid "Order Number"
 msgstr "Objednávacie číslo"
 
+msgid "Order number"
+msgstr "Objednávacie číslo"
+
 msgid "Description"
 msgstr "Popis"
 
@@ -176,6 +179,9 @@ msgid "Mask Version"
 msgstr "Verzia masky"
 
 msgid "Serial Number"
+msgstr "Sériové číslo"
+
+msgid "Serial number"
 msgstr "Sériové číslo"
 
 msgid "Order Info"
@@ -726,7 +732,7 @@ msgstr "Prepojiť všetko ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "Pripravené: {ready} · nejednoznačné: {amb} · nekompatibilné: {bad} · bez priradenia: {none}"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Len problémy"
 
 msgid "Only meaningful for a device last programmed with ETS 6: one programmed with ETS 5 stores its data in another layout and shows large false differences."
@@ -867,7 +873,7 @@ msgstr "Odstrániť priečinok"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Odstrániť tento priečinok a všetky skupinové adresy v ňom? Túto akciu je možné vrátiť späť."
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Použiť zmeny na všetky kanály"
 
 msgid "Also changed in {count} other channel"
@@ -916,6 +922,9 @@ msgid "Parameters"
 msgstr "Parametre"
 
 msgid "Group Address Links"
+msgstr "Prepojenia so skupinovými adresami"
+
+msgid "Group address links"
 msgstr "Prepojenia so skupinovými adresami"
 
 msgid "Paste"
@@ -1128,7 +1137,7 @@ msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}�
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Výrobca povoľuje programovať toto zariadenie len jeho pluginom, ktorý tu nie je k dispozícii. Programovanie bez pluginu môže zariadenie nechať chybne nakonfigurované alebo v chybovom stave."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Napriek tomu programovať bez pluginu výrobcu"
 
 msgid "Overwrite Individual Address"
@@ -1158,7 +1167,7 @@ msgstr "Individuálna adresa cez sériové číslo"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Týmto sa individuálna adresa {address} zapíše do zariadenia so sériovým číslom {serial}. Jeho programovacie tlačidlo netreba stlačiť."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Použiť sériové číslo"
 
 msgid "The serial number is already associated with device {device}."
@@ -1353,7 +1362,7 @@ msgstr "Komentáre sú šifrované"
 msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
 msgstr "Porovnať otvorený projekt s iným súborom projektu (.knxproj, .xknx alebo záloha): čo bolo pridané, odstránené alebo zmenené v zariadeniach, skupinových adresách, hlavných a stredných skupinách, miestnostiach, funkciách, topológii a profesiách. Druhý projekt sa len číta; nič sa nemení."
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Vlastná mriežka"
 
 msgid "DALI (Bus)"
@@ -1443,7 +1452,7 @@ msgstr "IP adresa"
 msgid "IP Configuration"
 msgstr "Konfigurácia IP"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Individuálne adresy"
 
 msgid "Installation"
@@ -1461,13 +1470,13 @@ msgstr "Projekt KNX (*.knxproj *.xknx *.zip)"
 msgid "Key extracted; comments decrypted"
 msgstr "Kľúč extrahovaný; komentáre dešifrované"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Hárok štítkov"
 
 msgid "Label W x H (mm)"
 msgstr "Štítok Š x V (mm)"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Legenda (celá strana)"
 
 msgid "MAC Address"
@@ -1725,13 +1734,13 @@ msgstr "Skupinový objekt, ktorý vyžaduje zabezpečenú komunikáciu, by sa oc
 msgid "Later"
 msgstr "Neskôr"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Nepýtať sa pri pridávaní zariadení"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Zobraziť heslá"
 
 msgid "Secure Tunneling"
@@ -2204,7 +2213,7 @@ msgstr "Výrobca nastavuje parametre tohto zariadenia vo vlastnom dialógu plugi
 msgid "Edit parameters anyway"
 msgstr "Napriek tomu upraviť parametre"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Len zodpovedajúci DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -3692,8 +3701,8 @@ msgstr[0] "{count} predradník na línii {line}"
 msgstr[1] "{count} predradníky na línii {line}"
 msgstr[2] "{count} predradníkov na línii {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Použiť zmeny na {count} rovnaké zariadenie"
 msgstr[1] "Použiť zmeny na všetky {count} rovnaké zariadenia"
 msgstr[2] "Použiť zmeny na všetkých {count} rovnakých zariadení"
@@ -4545,6 +4554,9 @@ msgid "Color Temperature"
 msgstr "Teplota farby"
 
 msgid "Keep Color"
+msgstr "Zachovať farbu"
+
+msgid "Keep color"
 msgstr "Zachovať farbu"
 
 msgid "No entries"

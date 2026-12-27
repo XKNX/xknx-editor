@@ -244,10 +244,10 @@ msgstr "Možnosti"
 msgid "Columns"
 msgstr "Stĺpce"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Zošednúť nuly"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Hex veľkými písmenami"
 
 msgid "Show ASCII"

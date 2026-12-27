@@ -270,13 +270,13 @@ msgstr "Stop"
 msgid "to bus"
 msgstr "naar bus"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Alle telegrammen ({count})"
 
 msgid "Export Telegrams"
 msgstr "Telegrammen exporteren"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Gefilterde telegrammen ({count})"
 
 msgid "Which telegrams?"
@@ -285,7 +285,7 @@ msgstr "Welke telegrammen?"
 msgid "Print Telegrams"
 msgstr "Telegrammen afdrukken"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Geselecteerde telegrammen ({count})"
 
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."

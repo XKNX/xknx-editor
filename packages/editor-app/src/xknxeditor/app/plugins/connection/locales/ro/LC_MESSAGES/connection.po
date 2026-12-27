@@ -91,6 +91,9 @@ msgstr "Fără conectare"
 msgid "Block Bus Writes"
 msgstr "Blocare scrieri pe magistrală"
 
+msgid "Block bus writes"
+msgstr "Blocare scrieri pe magistrală"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Doar citire: nu se trimite nimic ce ar schimba ceva pe magistrală, precum programări, schimbări de adresă, reporniri sau scrieri de grup. Se aplică și clienților MCP, care o pot activa, dar nu o pot dezactiva. Sunt blocate și citirile dispozitivelor KNX Data Secure."
 

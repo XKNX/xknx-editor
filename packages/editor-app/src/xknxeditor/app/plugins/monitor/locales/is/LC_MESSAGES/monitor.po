@@ -270,13 +270,13 @@ msgstr "Stöðva"
 msgid "to bus"
 msgstr "á tengibraut"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Öll skeyti ({count})"
 
 msgid "Export Telegrams"
 msgstr "Flytja út skeyti"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Síuð skeyti ({count})"
 
 msgid "Which telegrams?"
@@ -285,7 +285,7 @@ msgstr "Hvaða skeyti?"
 msgid "Print Telegrams"
 msgstr "Prenta skeyti"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Valin skeyti ({count})"
 
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."

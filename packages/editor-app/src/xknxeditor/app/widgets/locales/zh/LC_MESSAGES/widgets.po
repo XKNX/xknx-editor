@@ -238,10 +238,10 @@ msgstr "选项"
 msgid "Columns"
 msgstr "列"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "零值灰显"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "十六进制大写"
 
 msgid "Show ASCII"

@@ -304,7 +304,7 @@ msgstr "1/1 - Nimi/Osoite"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Pää - Keski - Alaryhmän nimi/Pää - Keski - Alaryhmän osoite"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Vie otsikkorivin kanssa"
 
 msgid "CSV Separator"
@@ -727,6 +727,9 @@ msgid "FPS in Status Bar"
 msgstr "FPS tilarivillä"
 
 msgid "Enable Idling"
+msgstr "Ota joutokäynti käyttöön"
+
+msgid "Enable idling"
 msgstr "Ota joutokäynti käyttöön"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1206,7 +1209,7 @@ msgstr "Projektia on muutettu sillä välin, ja nyt poistettaisiin enemmän. Mit
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Tiivistys peruutettu, projektia ei muutettu"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Poista käyttämättömät tuotetiedot"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1269,7 +1272,7 @@ msgstr "Kansion nimi"
 msgid "File Type"
 msgstr "Tiedostotyyppi"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Lataa tähän tietokoneeseen"
 
 msgid "Uploading {name}…"

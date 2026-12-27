@@ -304,7 +304,7 @@ msgstr "1/1 - Emri/Adresa"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Emri i grupit kryesor - të mesëm - nëngrupit/Adresa e grupit kryesor - të mesëm - nëngrupit"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Eksporto me rresht titujsh"
 
 msgid "CSV Separator"
@@ -727,6 +727,9 @@ msgid "FPS in Status Bar"
 msgstr "FPS në shiritin e gjendjes"
 
 msgid "Enable Idling"
+msgstr "Kursim energjie në pritje"
+
+msgid "Enable idling"
 msgstr "Kursim energjie në pritje"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1206,7 +1209,7 @@ msgstr "Ndërkohë projekti u ndryshua dhe tani do të hiqeshin më shumë të d
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Ngjeshja u anulua, projekti nuk ndryshoi"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Hiq të dhënat e papërdorura të produkteve"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1269,7 +1272,7 @@ msgstr "Emri i dosjes"
 msgid "File Type"
 msgstr "Lloji i skedarit"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Shkarko në këtë kompjuter"
 
 msgid "Uploading {name}…"

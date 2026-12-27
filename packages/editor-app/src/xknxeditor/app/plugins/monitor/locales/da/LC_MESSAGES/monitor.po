@@ -222,13 +222,13 @@ msgstr "Udskriv telegrammer"
 msgid "Which telegrams?"
 msgstr "Hvilke telegrammer?"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Alle telegrammer ({count})"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Valgte telegrammer ({count})"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Filtrerede telegrammer ({count})"
 
 msgid "Telegram recordings"

@@ -304,7 +304,7 @@ msgstr "1/1 - Ім'я/Адреса"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Головна - Середня - Ім'я підгрупи/Головна - Середня - Адреса підгрупи"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Експорт з рядком назв"
 
 msgid "CSV Separator"
@@ -731,6 +731,9 @@ msgid "FPS in Status Bar"
 msgstr "FPS у рядку стану"
 
 msgid "Enable Idling"
+msgstr "Увімкнути режим простою"
+
+msgid "Enable idling"
 msgstr "Увімкнути режим простою"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1210,7 +1213,7 @@ msgstr "Проєкт тим часом було змінено, і тепер б
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Стиснення скасовано, проєкт не змінено"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Видалити невикористані дані продуктів"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1273,7 +1276,7 @@ msgstr "Ім'я папки"
 msgid "File Type"
 msgstr "Тип файлу"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Завантажити на цей комп'ютер"
 
 msgid "Uploading {name}…"

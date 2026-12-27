@@ -88,6 +88,9 @@ msgstr "ekkert"
 msgid "Order Number"
 msgstr "Pöntunarnúmer"
 
+msgid "Order number"
+msgstr "Pöntunarnúmer"
+
 msgid "Description"
 msgstr "Lýsing"
 
@@ -176,6 +179,9 @@ msgid "Mask Version"
 msgstr "Útgáfa masks"
 
 msgid "Serial Number"
+msgstr "Raðnúmer"
+
+msgid "Serial number"
 msgstr "Raðnúmer"
 
 msgid "Order Info"
@@ -724,7 +730,7 @@ msgstr "Tengja allt ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "Tilbúin: {ready} · tvíræð: {amb} · ósamhæf: {bad} · án samsvörunar: {none}"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Aðeins vandamál"
 
 msgid "Only meaningful for a device last programmed with ETS 6: one programmed with ETS 5 stores its data in another layout and shows large false differences."
@@ -865,7 +871,7 @@ msgstr "Eyða möppu"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Eyða þessari möppu og öllum hópvistföngum í henni? Hægt er að afturkalla þetta."
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Nota breytingar á allar rásir"
 
 msgid "Also changed in {count} other channel"
@@ -911,6 +917,9 @@ msgid "Parameters"
 msgstr "Færibreytur"
 
 msgid "Group Address Links"
+msgstr "Tengingar hópvistfanga"
+
+msgid "Group address links"
 msgstr "Tengingar hópvistfanga"
 
 msgid "Paste"
@@ -1123,7 +1132,7 @@ msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}�
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Framleiðandinn leyfir aðeins forritun þessa tækis með viðbót sinni, sem er ekki tiltæk hér. Forritun án viðbótarinnar getur skilið tækið eftir rangt stillt eða í villuástandi."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Forrita samt án viðbótar framleiðandans"
 
 msgid "Overwrite Individual Address"
@@ -1153,7 +1162,7 @@ msgstr "Einstaklingsvistfang um raðnúmer"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Þetta skrifar einstaklingsvistfangið {address} í tækið með raðnúmerið {serial}. Ekki þarf að ýta á forritunarhnapp þess."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Nota raðnúmer"
 
 msgid "The serial number is already associated with device {device}."
@@ -1348,7 +1357,7 @@ msgstr "Athugasemdir eru dulritaðar"
 msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
 msgstr "Bera opna verkefnið saman við aðra verkefnisskrá (.knxproj, .xknx eða öryggisafrit): hverju var bætt við, það fjarlægt eða því breytt í tækjum, hópvistföngum, aðal- og miðhópum, herbergjum, aðgerðum, grannfræði og iðngreinum. Hitt verkefnið er aðeins lesið; engu er breytt."
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Sérsniðið net"
 
 msgid "DALI (Bus)"
@@ -1438,7 +1447,7 @@ msgstr "IP-tala"
 msgid "IP Configuration"
 msgstr "IP-stillingar"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Einstaklingsvistföng"
 
 msgid "Installation"
@@ -1456,13 +1465,13 @@ msgstr "KNX-verkefni (*.knxproj *.xknx *.zip)"
 msgid "Key extracted; comments decrypted"
 msgstr "Lykill dreginn út; athugasemdir afkóðaðar"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Merkimiðaörk"
 
 msgid "Label W x H (mm)"
 msgstr "Merkimiði B x H (mm)"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Skýringar (heil síða)"
 
 msgid "MAC Address"
@@ -1719,13 +1728,13 @@ msgstr "Samskiptahlutur sem krefst öruggra samskipta myndi lenda á ódulrituð
 msgid "Later"
 msgstr "Síðar"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Ekki spyrja þegar tækjum er bætt við"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Sýna aðgangsorð"
 
 msgid "Secure Tunneling"
@@ -2197,7 +2206,7 @@ msgstr "Framleiðandinn stillir færibreytur þessa tækis í eigin viðbótargl
 msgid "Edit parameters anyway"
 msgstr "Breyta færibreytum samt"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Aðeins samsvarandi DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -3643,8 +3652,8 @@ msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "{count} straumfestir til staðar á línu {line}"
 msgstr[1] "{count} straumfestar til staðar á línu {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Nota breytingar á {count} eins tæki"
 msgstr[1] "Nota breytingar á öll {count} eins tæki"
 
@@ -4479,6 +4488,9 @@ msgid "Color Temperature"
 msgstr "Lithitastig"
 
 msgid "Keep Color"
+msgstr "Halda lit"
+
+msgid "Keep color"
 msgstr "Halda lit"
 
 msgid "No entries"

@@ -186,6 +186,9 @@ msgstr "Contexthulp"
 msgid "Enable Idling"
 msgstr "Inactiviteitsmodus inschakelen"
 
+msgid "Enable idling"
+msgstr "Inactiviteitsmodus inschakelen"
+
 msgid "Theme"
 msgstr "Thema"
 
@@ -296,7 +299,7 @@ msgstr "Het project is intussen gewijzigd en er zou nu meer worden verwijderd. E
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Comprimeren geannuleerd, het project is niet gewijzigd"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Ongebruikte productgegevens verwijderen"
 
 msgid ""
@@ -571,7 +574,7 @@ msgstr "1/1 - Naam/Adres"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Hoofd - midden - subgroepnaam/Hoofd - midden - subgroepadres"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Exporteren met kopregel"
 
 msgid "CSV Separator"
@@ -1203,7 +1206,7 @@ msgstr "Mapnaam"
 msgid "File Type"
 msgstr "Bestandstype"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Downloaden naar deze computer"
 
 msgid "Uploading {name}…"

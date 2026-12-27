@@ -760,7 +760,7 @@ class MenuStrings:
 
     @property
     def GA_EXPORT_CSV_HEADER(self) -> str:
-        return _("Export with Header Line")
+        return _("Export with header line")
 
     @property
     def GA_EXPORT_CSV_SEPARATOR(self) -> str:
@@ -1516,6 +1516,10 @@ class MenuStrings:
     @property
     def SETTING_IDLING(self) -> str:
         return _("Enable Idling")
+
+    @property
+    def STATUS_ENABLE_IDLING(self) -> str:
+        return _("Enable idling")
 
     @property
     def STATUS_FPS(self) -> str:
@@ -2300,7 +2304,7 @@ class MenuStrings:
 
     @property
     def EXPORT_REMOVE_UNUSED(self) -> str:
-        return _("Remove Unused Product Data")
+        return _("Remove unused product data")
 
     @property
     def EXPORT_REMOVE_UNUSED_HELP(self) -> str:
@@ -2394,7 +2398,7 @@ class MenuStrings:
 
     @property
     def WEB_DOWNLOAD_AFTER(self) -> str:
-        return _("Download to This Computer")
+        return _("Download to this computer")
 
     @property
     def WEB_UPLOADING(self) -> str:

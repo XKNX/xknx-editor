@@ -982,7 +982,7 @@ class ToolsPanel:
     def _render_field_picker(self) -> None:
         """Checkboxes for the label fields, in canonical order, wrapped across the width."""
         imgui.separator_text(S.TOOLS_LABELS_FIELDS_TITLE)
-        labels = S.TOOLS_LABEL_FIELDS
+        labels = S.TOOLS_LABEL_FIELD_OPTIONS
         for index, fid in enumerate(label_render.FIELD_IDS):
             label = f"{labels.get(fid, fid)}##fld_{fid}"
             if index:

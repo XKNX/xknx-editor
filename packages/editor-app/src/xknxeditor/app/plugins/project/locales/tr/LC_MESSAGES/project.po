@@ -169,7 +169,7 @@ msgstr "Grup Adresi Adı"
 msgid "(none)"
 msgstr "(yok)"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Yalnızca Uyan DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "Tümünü Bağla ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} hazır · {amb} belirsiz · {bad} uyumsuz · {none} eşleşmemiş"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Yalnızca Sorunlar"
 
 msgid "Ready to link."
@@ -456,7 +456,7 @@ msgstr "{sel} / {total} seçili"
 msgid "(out of range)"
 msgstr "(aralık dışında)"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Bireysel Adresler"
 
 msgid "This project has no group addresses."
@@ -486,16 +486,16 @@ msgstr "Çıktı"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Etiket Sayfası"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Açıklama (Tam Sayfa)"
 
 msgid "Sheet"
 msgstr "Sayfa"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Özel Izgara"
 
 msgid "Columns"
@@ -738,6 +738,9 @@ msgstr "OpenKNXproducer tabanlı"
 msgid "Order Number"
 msgstr "Sipariş Numarası"
 
+msgid "Order number"
+msgstr "Sipariş Numarası"
+
 msgid "Description"
 msgstr "Tanım"
 
@@ -855,13 +858,16 @@ msgstr "Seri Numarasıyla Bireysel Adres"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Bu işlem {address} bireysel adresini {serial} seri numaralı cihaza yazar. Programlama düğmesine basılması gerekmez."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Seri Numarasını Kullan"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "Seri numarası zaten şu cihazla ilişkili: {device}."
 
 msgid "Serial Number"
+msgstr "Seri Numarası"
+
+msgid "Serial number"
 msgstr "Seri Numarası"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1071,7 +1077,7 @@ msgstr "Kopyalamak için tıklayın"
 msgid "Filter parameters…"
 msgstr "Parametreleri filtrele…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Değişiklikleri Tüm Kanallara Uygula"
 
 msgid "Also changed in {count} other channel"
@@ -1374,6 +1380,9 @@ msgid "Duplicate '{name}':"
 msgstr "'{name}' kopyasını oluştur:"
 
 msgid "Group Address Links"
+msgstr "Grup Adresi Bağlantıları"
+
+msgid "Group address links"
 msgstr "Grup Adresi Bağlantıları"
 
 msgid "Paste"
@@ -1688,7 +1697,7 @@ msgstr "Bu cihaz, doğrudan XKNX Editor'de çalıştırılamayan bir üretici ya
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Üretici bu cihazın yalnızca kendi eklentisiyle programlanmasına izin veriyor; bu eklenti burada mevcut değil. Eklenti olmadan programlamak cihazı hatalı yapılandırılmış veya hata durumunda bırakabilir."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Yine de Üreticinin Eklentisi Olmadan Programla"
 
 msgid "Downloading"
@@ -1888,13 +1897,13 @@ msgstr "Güvenli iletişim gerektiren bir grup nesnesi şifrelenmemiş bir grup 
 msgid "Later"
 msgstr "Daha Sonra"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Cihaz Eklerken Sorma"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Parolaları Göster"
 
 msgid "Secure Tunneling"
@@ -3617,8 +3626,8 @@ msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "{line} hattında {count} ECG mevcut"
 msgstr[1] "{line} hattında {count} ECG mevcut"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Değişiklikleri Tüm {count} Özdeş Cihaza Uygula"
 msgstr[1] "Değişiklikleri Tüm {count} Özdeş Cihaza Uygula"
 
@@ -4453,6 +4462,9 @@ msgid "Color Temperature"
 msgstr "Renk sıcaklığı"
 
 msgid "Keep Color"
+msgstr "Rengi koru"
+
+msgid "Keep color"
 msgstr "Rengi koru"
 
 msgid "No entries"

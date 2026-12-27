@@ -594,6 +594,9 @@ msgstr "Samhengishjálp"
 msgid "Enable Idling"
 msgstr "Virkja biðham"
 
+msgid "Enable idling"
+msgstr "Virkja biðham"
+
 msgid "Theme"
 msgstr "Þema"
 
@@ -690,7 +693,7 @@ msgstr "Verkefninu var breytt í millitíðinni og nú yrði meira fjarlægt. Ek
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Hætt við þjöppun, verkefninu var ekki breytt"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Fjarlægja ónotuð vörugögn"
 
 msgid "ETS 6 needs a signed and licensed .knxproj: log in to license it and set a signing key - or use the 'License with a Dongle' way below.\nETS 5: just use 'Export without Certificate'."
@@ -846,7 +849,7 @@ msgstr "1/1 - Heiti/Vistfang"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Heiti aðal - mið - undirhóps/Vistfang aðal - mið - undirhóps"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Flytja út með hauslínu"
 
 msgid "CSV Separator"
@@ -1215,7 +1218,7 @@ msgstr "Heiti möppu"
 msgid "File Type"
 msgstr "Skráargerð"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Sækja í þessa tölvu"
 
 msgid "Uploading {name}…"

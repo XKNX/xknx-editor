@@ -244,10 +244,10 @@ msgstr "Beállítások"
 msgid "Columns"
 msgstr "Oszlopok"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Nullák szürkítése"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Nagybetűs hex"
 
 msgid "Show ASCII"

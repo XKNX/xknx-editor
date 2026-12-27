@@ -221,6 +221,10 @@ class ProjectMessages:
         return _("Keep Color")
 
     @property
+    def KEEP_COLOR(self) -> str:
+        return _("Keep color")
+
+    @property
     def E64_CALL_SCENE(self) -> str:
         return _("Call scene")
 

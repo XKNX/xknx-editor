@@ -222,13 +222,13 @@ msgstr "Tulosta sähkeet"
 msgid "Which telegrams?"
 msgstr "Mitkä sähkeet?"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Kaikki sähkeet ({count})"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Valitut sähkeet ({count})"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Suodatetut sähkeet ({count})"
 
 msgid "Telegram recordings"

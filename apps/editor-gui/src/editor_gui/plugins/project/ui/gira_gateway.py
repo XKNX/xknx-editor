@@ -1038,7 +1038,7 @@ class GiraGatewayPanel:
         if not state.profile.tunable_white:
             return
         if stored:
-            changed, retain = checkbox(M.E64_KEEP_COLOR, levels.kelvin == RETAIN_COLOUR)
+            changed, retain = checkbox(M.KEEP_COLOR, levels.kelvin == RETAIN_COLOUR)
             if changed:
                 levels.kelvin = RETAIN_COLOUR if retain else 2700
         imgui.begin_disabled(stored and levels.kelvin == RETAIN_COLOUR)
@@ -1087,7 +1087,7 @@ class GiraGatewayPanel:
                     (
                         ", "
                         + (
-                            M.E64_KEEP_COLOR
+                            M.KEEP_COLOR
                             if entry.kelvin == RETAIN_COLOUR
                             else f"{entry.kelvin} K"
                         )
@@ -1179,7 +1179,7 @@ class GiraGatewayPanel:
                     (
                         ", "
                         + (
-                            M.E64_KEEP_COLOR
+                            M.KEEP_COLOR
                             if entry.kelvin == RETAIN_COLOUR
                             else f"{entry.kelvin} K"
                         )
@@ -1407,7 +1407,7 @@ class GiraGatewayPanel:
                 text = f"{entry.channel}: {entry.brightness}"
                 if state.profile.tunable_white:
                     text += ", " + (
-                        M.E64_KEEP_COLOR
+                        M.KEEP_COLOR
                         if entry.kelvin == RETAIN_COLOUR
                         else f"{entry.kelvin} K"
                     )

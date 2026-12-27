@@ -85,8 +85,8 @@ msgstr "Versiune program"
 msgid "Search products, order number…"
 msgstr "Căutare produse, cod de comandă…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Încă nu există un index de produse - preluați catalogul online pentru a-l construi"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Încă nu există un index de produse - preluați catalogul online pentru a-l construi."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Se construiește indexul de produse… {done}/{total} producători"
@@ -178,7 +178,7 @@ msgstr "Piață:"
 msgid "All Markets"
 msgstr "Toate piețele"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Numai produse în limba: {language}"
 
 msgid "{shown} of {total} shown"

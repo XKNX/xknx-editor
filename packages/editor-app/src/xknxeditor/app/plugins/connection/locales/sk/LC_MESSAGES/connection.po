@@ -91,6 +91,9 @@ msgstr "Nepripájať"
 msgid "Block Bus Writes"
 msgstr "Blokovať zápisy na zbernicu"
 
+msgid "Block bus writes"
+msgstr "Blokovať zápisy na zbernicu"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Iba čítanie: neodošle sa nič, čo by na zbernici niečo zmenilo, napríklad nahrávanie, zmeny adries, reštarty alebo skupinové zápisy. Platí to aj pre klientov MCP, ktorí ho môžu zapnúť, ale nie vypnúť. Blokované je aj čítanie zariadení KNX Data Secure."
 

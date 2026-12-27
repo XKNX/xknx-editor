@@ -220,7 +220,7 @@ class CatalogStrings:
 
     @property
     def ONLINE_INDEX_NONE(self) -> str:
-        return _("No Product Index yet - fetch the online catalog to build it")
+        return _("No product index yet - fetch the online catalog to build it.")
 
     @property
     def ONLINE_INDEX_BUILDING(self) -> str:
@@ -418,7 +418,7 @@ class CatalogStrings:
 
     @property
     def ONLINE_ONLY_PRODUCT_LANGUAGE(self) -> str:
-        return _("Only Products in {language}")
+        return _("Only products in {language}")
 
     @property
     def ONLINE_FILTERED_COUNT(self) -> str:

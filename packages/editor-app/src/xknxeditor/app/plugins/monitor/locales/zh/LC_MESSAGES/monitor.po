@@ -221,13 +221,13 @@ msgstr "打印电报"
 msgid "Which telegrams?"
 msgstr "哪些电报？"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "所有电报（{count}）"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "所选电报（{count}）"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "已过滤的电报（{count}）"
 
 msgid "Telegram recordings"

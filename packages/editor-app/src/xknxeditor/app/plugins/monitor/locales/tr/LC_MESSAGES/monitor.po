@@ -222,13 +222,13 @@ msgstr "Telegramları Yazdır"
 msgid "Which telegrams?"
 msgstr "Hangi telegramlar?"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Tüm Telegramlar ({count})"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Seçili Telegramlar ({count})"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Filtrelenmiş Telegramlar ({count})"
 
 msgid "Telegram recordings"

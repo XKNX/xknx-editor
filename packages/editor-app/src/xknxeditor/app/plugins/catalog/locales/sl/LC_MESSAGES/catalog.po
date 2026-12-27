@@ -85,8 +85,8 @@ msgstr "Različica programa"
 msgid "Search products, order number…"
 msgstr "Iskanje izdelkov, naročilne številke…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Kazala izdelkov še ni – za izdelavo pridobite spletni katalog"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Kazala izdelkov še ni – za izdelavo pridobite spletni katalog."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Gradnja kazala izdelkov… proizvajalci: {done}/{total}"
@@ -178,7 +178,7 @@ msgstr "Trg:"
 msgid "All Markets"
 msgstr "Vsi trgi"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Samo izdelki v jeziku: {language}"
 
 msgid "{shown} of {total} shown"

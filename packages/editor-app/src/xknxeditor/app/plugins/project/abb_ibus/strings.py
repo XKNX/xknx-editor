@@ -48,6 +48,10 @@ class IbusStrings:
         return _("Allow Changes")
 
     @property
+    def ALLOW_CHANGES_OPTION(self) -> str:
+        return _("Allow changes")
+
+    @property
     def ALLOW_CHANGES_WARNING(self) -> str:
         return _(
             "Changes made here affect the running installation. Make sure the necessary "

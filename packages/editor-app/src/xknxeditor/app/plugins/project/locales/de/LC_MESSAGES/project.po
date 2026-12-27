@@ -88,6 +88,9 @@ msgstr "keine"
 msgid "Order Number"
 msgstr "Bestellnummer"
 
+msgid "Order number"
+msgstr "Bestellnummer"
+
 msgid "Description"
 msgstr "Beschreibung"
 
@@ -180,6 +183,9 @@ msgid "Mask Version"
 msgstr "Maskenversion"
 
 msgid "Serial Number"
+msgstr "Seriennummer"
+
+msgid "Serial number"
 msgstr "Seriennummer"
 
 msgid "Order Info"
@@ -807,7 +813,7 @@ msgid ""
 msgstr ""
 "{ready} bereit · {amb} mehrdeutig · {bad} inkompatibel · {none} ungepaart"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Nur Probleme"
 
 msgid "Only meaningful for a device last programmed with ETS 6: one programmed with ETS 5 stores its data in another layout and shows large false differences."
@@ -954,7 +960,7 @@ msgstr "Ordner löschen"
 msgid "Delete this folder and every group address in it? This can be undone."
 msgstr "Diesen Ordner und alle enthaltenen Gruppenadressen löschen? Kann rückgängig gemacht werden."
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Änderungen auf alle Kanäle anwenden"
 
 msgid "Also changed in {count} other channel"
@@ -1004,6 +1010,9 @@ msgid "Parameters"
 msgstr "Parameter"
 
 msgid "Group Address Links"
+msgstr "Gruppenadress-Verbindungen"
+
+msgid "Group address links"
 msgstr "Gruppenadress-Verbindungen"
 
 msgid "Paste"
@@ -1216,7 +1225,7 @@ msgstr "Dieses Gerät enthält eine Hersteller-Konfigurations-App (“{name}”)
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Der Hersteller erlaubt das Programmieren dieses Geräts nur mit seinem Plugin, das hier nicht verfügbar ist. Ohne das Plugin kann das Gerät falsch konfiguriert oder in einem Fehlerzustand zurückbleiben."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Trotzdem ohne das Plugin des Herstellers programmieren"
 
 msgid "Overwrite Individual Address"
@@ -1246,7 +1255,7 @@ msgstr "Physikalische Adresse über Seriennummer"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Dies schreibt die physikalische Adresse {address} in das Gerät mit der Seriennummer {serial}. Seine Programmiertaste muss nicht gedrückt werden."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Seriennummer verwenden"
 
 msgid "The serial number is already associated with device {device}."
@@ -1441,7 +1450,7 @@ msgstr "Kommentare sind verschlüsselt"
 msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
 msgstr "Das geöffnete Projekt mit einer anderen Projektdatei (.knxproj, .xknx oder einer Sicherung) vergleichen: was bei Geräten, Gruppenadressen, Haupt- und Mittelgruppen, Räumen, Funktionen, Topologie und Gewerken hinzugefügt, entfernt oder geändert wurde. Das andere Projekt wird nur gelesen; es wird nichts verändert."
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Eigenes Raster"
 
 msgid "DALI (Bus)"
@@ -1531,7 +1540,7 @@ msgstr "IP-Adresse"
 msgid "IP Configuration"
 msgstr "IP-Konfiguration"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Physikalische Adressen"
 
 msgid "Installation"
@@ -1549,13 +1558,13 @@ msgstr "KNX-Projekt (*.knxproj *.xknx *.zip)"
 msgid "Key extracted; comments decrypted"
 msgstr "Schlüssel extrahiert; Kommentare entschlüsselt"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Etikettenbogen"
 
 msgid "Label W x H (mm)"
 msgstr "Etikett B x H (mm)"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Legende (ganze Seite)"
 
 msgid "MAC Address"
@@ -1812,13 +1821,13 @@ msgstr "Ein Kommunikationsobjekt, das sichere Kommunikation erfordert, käme auf
 msgid "Later"
 msgstr "Später"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Beim Hinzufügen von Geräten nicht fragen"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Passwörter anzeigen"
 
 msgid "Secure Tunneling"
@@ -2295,7 +2304,7 @@ msgstr "Der Hersteller stellt die Parameter dieses Geräts in einem eigenen Plug
 msgid "Edit parameters anyway"
 msgstr "Parameter trotzdem bearbeiten"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Nur passender DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -3741,8 +3750,8 @@ msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "{count} EVG auf Linie {line} vorhanden"
 msgstr[1] "{count} EVG auf Linie {line} vorhanden"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Änderungen auf {count} baugleiches Gerät anwenden"
 msgstr[1] "Änderungen auf alle {count} baugleichen Geräte anwenden"
 
@@ -4579,6 +4588,9 @@ msgid "Color Temperature"
 msgstr "Farbtemperatur"
 
 msgid "Keep Color"
+msgstr "Farbe beibehalten"
+
+msgid "Keep color"
 msgstr "Farbe beibehalten"
 
 msgid "No entries"

@@ -43,8 +43,8 @@ msgstr "(i lokal katalog)"
 msgid "Search products, order number…"
 msgstr "Sök produkter, beställningsnummer…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Inget produktindex ännu - hämta onlinekatalogen för att bygga det"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Inget produktindex ännu - hämta onlinekatalogen för att bygga det."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Bygger produktindex… {done}/{total} tillverkare"
@@ -175,7 +175,7 @@ msgstr "Marknad:"
 msgid "All Markets"
 msgstr "Alla marknader"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Endast produkter på {language}"
 
 msgid "{shown} of {total} shown"

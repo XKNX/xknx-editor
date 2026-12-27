@@ -43,8 +43,8 @@ msgstr "(v místním katalogu)"
 msgid "Search products, order number…"
 msgstr "Hledat produkty, objednací číslo…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Index produktů zatím neexistuje – pro jeho vytvoření načtěte online katalog"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Index produktů zatím neexistuje – pro jeho vytvoření načtěte online katalog."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Vytváření indexu produktů… výrobci {done}/{total}"
@@ -175,7 +175,7 @@ msgstr "Trh:"
 msgid "All Markets"
 msgstr "Všechny trhy"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Pouze produkty v jazyce: {language}"
 
 msgid "{shown} of {total} shown"

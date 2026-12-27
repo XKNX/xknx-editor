@@ -271,13 +271,13 @@ msgstr "Oprire"
 msgid "to bus"
 msgstr "spre magistrală"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Toate telegramele ({count})"
 
 msgid "Export Telegrams"
 msgstr "Export telegrame"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Telegrame filtrate ({count})"
 
 msgid "Which telegrams?"
@@ -286,7 +286,7 @@ msgstr "Ce telegrame?"
 msgid "Print Telegrams"
 msgstr "Tipărire telegrame"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Telegrame selectate ({count})"
 
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."

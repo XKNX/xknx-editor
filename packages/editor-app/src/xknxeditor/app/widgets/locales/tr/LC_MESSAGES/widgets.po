@@ -238,10 +238,10 @@ msgstr "Seçenekler"
 msgid "Columns"
 msgstr "Kolonlar"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Sıfırları Soluklaştır"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Büyük Harf Hex"
 
 msgid "Show ASCII"

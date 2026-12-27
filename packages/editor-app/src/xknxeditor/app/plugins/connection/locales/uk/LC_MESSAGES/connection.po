@@ -34,6 +34,9 @@ msgstr "Не під'єднуватися"
 msgid "Block Bus Writes"
 msgstr "Блокувати запис на шину"
 
+msgid "Block bus writes"
+msgstr "Блокувати запис на шину"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Лише читання: не надсилається нічого, що змінило б щось на шині, наприклад завантаження, зміни адрес, перезапуски чи груповий запис. Це стосується й клієнтів MCP, які можуть увімкнути блокування, але не вимкнути. Читання пристроїв KNX Data Secure також блокується."
 

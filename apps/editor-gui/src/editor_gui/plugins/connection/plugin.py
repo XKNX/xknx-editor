@@ -458,7 +458,7 @@ class ConnectionPlugin:
         chosen = self._startup_question_block
         imgui.begin_disabled(self.session.block_bus_writes_forced)
         changed, block = wrapped_checkbox(
-            f"{S.SETTING_BLOCK_BUS_WRITES}##startup_question_block",
+            f"{S.STARTUP_QUESTION_BLOCK}##startup_question_block",
             self.session.api.connection.block_bus_writes if chosen is None else chosen,
         )
         imgui.end_disabled()

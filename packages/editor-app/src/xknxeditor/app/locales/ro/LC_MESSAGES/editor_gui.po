@@ -598,6 +598,9 @@ msgstr "Ajutor contextual"
 msgid "Enable Idling"
 msgstr "Activare mod inactiv"
 
+msgid "Enable idling"
+msgstr "Activare mod inactiv"
+
 msgid "Theme"
 msgstr "Temă"
 
@@ -694,7 +697,7 @@ msgstr "Între timp proiectul a fost modificat și acum s-ar elimina mai multe d
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Compactare întreruptă, proiectul nu a fost modificat"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Eliminare date de produs nefolosite"
 
 msgid "ETS 6 needs a signed and licensed .knxproj: log in to license it and set a signing key - or use the 'License with a Dongle' way below.\nETS 5: just use 'Export without Certificate'."
@@ -850,7 +853,7 @@ msgstr "1/1 - nume/adresă"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - nume grupă principală - mediană - subgrupă/adresă grupă principală - mediană - subgrupă"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Export cu rând de antet"
 
 msgid "CSV Separator"
@@ -1219,7 +1222,7 @@ msgstr "Nume folder"
 msgid "File Type"
 msgstr "Tip fișier"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Descărcare pe acest computer"
 
 msgid "Uploading {name}…"

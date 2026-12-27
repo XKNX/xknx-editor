@@ -483,7 +483,7 @@ class AbbIbusPanel:
                     min(state.channel, len(found.channels) - 1),
                     list(found.channels),
                 )
-            changed, allow = checkbox(S.ALLOW_CHANGES, state.allow_changes)
+            changed, allow = checkbox(S.ALLOW_CHANGES_OPTION, state.allow_changes)
             if changed:
                 if allow:
                     state.asking_changes = True

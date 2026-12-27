@@ -223,13 +223,13 @@ msgstr "Imprimer les télégrammes"
 msgid "Which telegrams?"
 msgstr "Quels télégrammes ?"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Tous les télégrammes ({count})"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Télégrammes sélectionnés ({count})"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Télégrammes filtrés ({count})"
 
 msgid "Telegram recordings"

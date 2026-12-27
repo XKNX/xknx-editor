@@ -34,6 +34,9 @@ msgstr "Forbind ikke"
 msgid "Block Bus Writes"
 msgstr "Bloker skrivning til bussen"
 
+msgid "Block bus writes"
+msgstr "Bloker skrivning til bussen"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Kun læsning: der sendes intet, der ville ændre noget på bussen, f.eks. downloads, adresseændringer, genstarter eller gruppeskrivninger. Det gælder også MCP-klienter, som kan slå det til, men ikke fra. Læsning af KNX Data Secure-enheder blokeres også."
 

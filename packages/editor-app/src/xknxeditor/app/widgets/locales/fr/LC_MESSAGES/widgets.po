@@ -238,10 +238,10 @@ msgstr "Options"
 msgid "Columns"
 msgstr "Colonnes"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Griser les zéros"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Hex en majuscules"
 
 msgid "Show ASCII"

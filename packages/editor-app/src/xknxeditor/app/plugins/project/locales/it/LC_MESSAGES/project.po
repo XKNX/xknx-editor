@@ -169,7 +169,7 @@ msgstr "Nome Indirizzo di Gruppo"
 msgid "(none)"
 msgstr "(nessuno)"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Solo DPT corrispondente"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "Collega tutti ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} pronti · {amb} ambigui · {bad} incompatibili · {none} senza corrispondenza"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Solo problemi"
 
 msgid "Ready to link."
@@ -457,7 +457,7 @@ msgstr "{sel} di {total} selezionati"
 msgid "(out of range)"
 msgstr "(fuori intervallo)"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Indirizzi individuali"
 
 msgid "This project has no group addresses."
@@ -487,16 +487,16 @@ msgstr "Uscita"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Foglio etichette"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Legenda (pagina intera)"
 
 msgid "Sheet"
 msgstr "Foglio"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Griglia personalizzata"
 
 msgid "Columns"
@@ -739,6 +739,9 @@ msgstr "Basato su OpenKNXproducer"
 msgid "Order Number"
 msgstr "Numero Ordine"
 
+msgid "Order number"
+msgstr "Numero Ordine"
+
 msgid "Description"
 msgstr "Descrizione"
 
@@ -856,13 +859,16 @@ msgstr "Indirizzo individuale tramite numero seriale"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Questa operazione scrive l'indirizzo individuale {address} nel dispositivo con numero seriale {serial}. Non è necessario premere il suo tasto di programmazione."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Usa numero seriale"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "Il numero seriale è già associato al dispositivo {device}."
 
 msgid "Serial Number"
+msgstr "Numero Seriale"
+
+msgid "Serial number"
 msgstr "Numero Seriale"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1072,7 +1078,7 @@ msgstr "Fare clic per copiare"
 msgid "Filter parameters…"
 msgstr "Filtra parametri…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Applica modifiche a tutti i canali"
 
 msgid "Also changed in {count} other channel"
@@ -1379,6 +1385,9 @@ msgid "Duplicate '{name}':"
 msgstr "Duplica '{name}':"
 
 msgid "Group Address Links"
+msgstr "Collegamenti indirizzi di gruppo"
+
+msgid "Group address links"
 msgstr "Collegamenti indirizzi di gruppo"
 
 msgid "Paste"
@@ -1693,7 +1702,7 @@ msgstr "Questo dispositivo include un'app di configurazione del costruttore (“
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Il costruttore consente di programmare questo dispositivo solo con il suo plugin, che qui non è disponibile. Programmarlo senza il plugin può lasciare il dispositivo configurato in modo errato o in uno stato di errore."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Programma comunque senza il plugin del costruttore"
 
 msgid "Downloading"
@@ -1894,13 +1903,13 @@ msgstr "Un oggetto di comunicazione che richiede una comunicazione sicura finire
 msgid "Later"
 msgstr "In seguito"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Non chiedere quando aggiungo dispositivi"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Mostra password"
 
 msgid "Secure Tunneling"
@@ -3666,8 +3675,8 @@ msgstr[0] "{count} ECG presente sulla linea {line}"
 msgstr[1] "{count} di ECG presenti sulla linea {line}"
 msgstr[2] "{count} ECG presenti sulla linea {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Applica modifiche a {count} dispositivo identico"
 msgstr[1] "Applica modifiche a tutti i {count} di dispositivi identici"
 msgstr[2] "Applica modifiche a tutti i {count} dispositivi identici"
@@ -4523,6 +4532,9 @@ msgid "Color Temperature"
 msgstr "Temperatura di colore"
 
 msgid "Keep Color"
+msgstr "Mantieni colore"
+
+msgid "Keep color"
 msgstr "Mantieni colore"
 
 msgid "No entries"

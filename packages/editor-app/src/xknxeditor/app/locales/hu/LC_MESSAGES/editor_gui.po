@@ -594,6 +594,9 @@ msgstr "Környezetfüggő súgó"
 msgid "Enable Idling"
 msgstr "Üresjárati mód engedélyezése"
 
+msgid "Enable idling"
+msgstr "Üresjárati mód engedélyezése"
+
 msgid "Theme"
 msgstr "Téma"
 
@@ -690,7 +693,7 @@ msgstr "A projekt időközben megváltozott, és most több adat törlődne. Mé
 msgid "Compacting cancelled, the project was not changed"
 msgstr "A tömörítés megszakítva, a projekt nem változott"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Nem használt termékadatok eltávolítása"
 
 msgid "ETS 6 needs a signed and licensed .knxproj: log in to license it and set a signing key - or use the 'License with a Dongle' way below.\nETS 5: just use 'Export without Certificate'."
@@ -846,7 +849,7 @@ msgstr "1/1 – név/cím"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 – fő – közép – alcsoport neve/fő – közép – alcsoport címe"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Exportálás fejléccel"
 
 msgid "CSV Separator"
@@ -1215,7 +1218,7 @@ msgstr "Mappanév"
 msgid "File Type"
 msgstr "Fájltípus"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Letöltés erre a számítógépre"
 
 msgid "Uploading {name}…"

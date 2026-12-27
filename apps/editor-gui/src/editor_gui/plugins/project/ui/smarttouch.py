@@ -1621,7 +1621,7 @@ class SmartTouchPanel:
 
     def _question_dialog(self, state: _State, project: ProjectService) -> None:
         """Ask before a change that removes group address links."""
-        title = f"{S.CONFIG_INCLUDE_LINKS}###smarttouch_links"
+        title = f"{S.GROUP_ADDRESS_LINKS}###smarttouch_links"
         if state.open_question:
             state.open_question = False
             imgui.open_popup(title)

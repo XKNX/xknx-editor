@@ -223,13 +223,13 @@ msgstr "Друк телеграм"
 msgid "Which telegrams?"
 msgstr "Які телеграми?"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Усі телеграми ({count})"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Вибрані телеграми ({count})"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Відфільтровані телеграми ({count})"
 
 msgid "Telegram recordings"

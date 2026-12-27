@@ -221,13 +221,13 @@ msgstr "テレグラムを印刷"
 msgid "Which telegrams?"
 msgstr "どのテレグラムですか？"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "すべてのテレグラム（{count}）"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "選択したテレグラム（{count}）"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "フィルター済みテレグラム（{count}）"
 
 msgid "Telegram recordings"
