@@ -180,6 +180,15 @@ def test_a_value_outside_the_limits_is_refused_with_the_range(
         assert window.saved == before
 
 
+def test_a_name_that_is_too_long_is_refused_with_the_limit(window: Gc16Window) -> None:
+    window.show_scene(1)
+    before = window.saved
+    texts = window.enter(S.E64_DESCRIPTION, "x" * 21)
+    message = M.E64_DESCRIPTION_LIMIT.format(maximum=20)
+    assert any(message in text for text in texts)
+    assert window.saved == before
+
+
 def test_a_colour_with_a_decimal_comma_is_changed_with_the_picker(
     window: Gc16Window,
 ) -> None:

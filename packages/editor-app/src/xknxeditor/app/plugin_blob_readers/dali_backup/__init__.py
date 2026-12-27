@@ -301,6 +301,10 @@ def apply_edit(
             edit = e64pro.Edit(container, index, "set", row, attr, new_value)
             return e64pro.apply(data, edit, e64pro.GC16)
     if names:
+        if container == "scenes":
+            from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+
+            e64pro.validate_description(new_value, e64pro.GC16)
         set_gc16_name(target, new_value)
     else:
         target.set(attr, new_value)

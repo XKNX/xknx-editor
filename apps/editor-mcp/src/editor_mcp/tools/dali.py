@@ -356,9 +356,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         For a gateway with one backup per DALI channel (see project_e64pro_read), channel (from 0)
         chooses the one to change; the others stay as they are. Only its scenes can be changed
-        here: description, header (knxScene, fadeTime), add (target groups only), remove, set
-        (value, color) and colour, with a colour space of group_colours. Decimals may have a
-        point or a comma.
+        here: description (a new name has at most 20 characters), header (knxScene, fadeTime), add
+        (target groups only), remove, set (value, color) and colour, with a colour space of
+        group_colours. Decimals may have a point or a comma.
         """
 
         from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro

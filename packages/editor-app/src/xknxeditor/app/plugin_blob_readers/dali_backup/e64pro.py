@@ -46,6 +46,8 @@ class Format:
     # Whether everything can be edited, or only the scenes, with groups as new targets and with
     # the flags in ``setting`` kept as they are.
     complete: bool
+    # Longest name that can be given; a longer one that is there already is kept.
+    name_length: int
 
     def targets(self) -> dict[str, str]:
         return {"groups": self.group_type, "ecgs": self.ecg_type}
@@ -57,16 +59,19 @@ E64PRO = Format(
     TARGETS["groups"],
     TARGETS["ecgs"],
     complete=True,
+    name_length=60,
 )
 # No ``ctype``, so the color type of a target comes from the parameters, and a decimal comma. The
 # files show xyY and RGBW in scenes, color temperature and HSV in time control. No file shows RGB
 # and HSVW: they are written like those of the e64 Pro, as the programming code reads them.
+# The length of a name is from the manual of the Schneider MTN6725-0003/-0004, chapter 12.1.
 GC16 = Format(
     "gc16",
     BACKUP_STORE_BASE_NAME,
     "Dali.DcaApp.Group",
     "Dali.DcaApp.ECG",
     complete=False,
+    name_length=20,
 )
 _CHANNELS = 2
 _SCENE_ACTIONS = frozenset(("description", "header", "add", "set", "colour", "remove"))
@@ -235,7 +240,7 @@ def _import_slot(root: ET.Element, section: str, index: str, data: str) -> None:
                 command.set("value", "100")
     _validate_slot(imported, section, root)
     if imported.get("description", "") != old.get("description", ""):
-        _validate_description(imported.get("description", ""))
+        validate_description(imported.get("description", ""))
     imported.set("index", index)
     imported.set("isDirty", "True")
     parent = root.find(section)
@@ -304,7 +309,7 @@ def _description(
     if found[0].get("description", "") == value:
         return
     _xml_text(value)
-    _validate_description(value)
+    validate_description(value, fmt)
     if fmt.complete:
         found[0].set("description", value)
     else:
@@ -713,12 +718,11 @@ def _check_capacity(root: ET.Element, section: str, additional: int = 0) -> None
         raise ValueError(message)
 
 
-def _validate_description(value: str) -> None:
+def validate_description(value: str, fmt: Format = E64PRO) -> None:
     from xknxeditor.app.plugins.project.messages import S
 
-    maximum = 60
-    if len(value.encode("utf-16le")) // 2 > maximum:
-        raise ValueError(S.E64_DESCRIPTION_LIMIT.format(maximum=maximum))
+    if len(value.encode("utf-16le")) // 2 > fmt.name_length:
+        raise ValueError(S.E64_DESCRIPTION_LIMIT.format(maximum=fmt.name_length))
 
 
 def _set(
@@ -763,7 +767,7 @@ def _set(
         element.set("setting", str(flags | mask if value == "True" else flags & ~mask))
         return
     if field == "description":
-        _validate_description(value)
+        validate_description(value)
     if field == "setting":
         _number(value, 255)
     if field == "knxScene":

@@ -264,6 +264,58 @@ def test_the_name_of_a_scene_is_where_the_app_writes_it() -> None:
     )
 
 
+NAME_REF = "dali_backup:DaliGC16-Backup-Store:scenes:1:description"
+
+
+def _named(data: bytes, name: str) -> bytes:
+    text = data.decode("utf-16-le")
+    assert text.count('<Scene index="1" ') == 1
+    return text.replace(
+        '<Scene index="1" ', f'<Scene index="1" description="{name}" '
+    ).encode("utf-16-le")
+
+
+@pytest.mark.parametrize("name", ["x" * 20, "ä" * 20])
+def test_a_scene_can_have_a_name_of_20_characters(name: str) -> None:
+    for data in (
+        apply(COLOUR, Edit("scenes", "1", "description", value=name), GC16),
+        apply_edit(COLOUR, NAME_REF, name),
+    ):
+        scene = document(data, GC16).findall("scenes/Scene")[1]
+        assert scene.get("description") == name
+
+
+def test_a_longer_name_of_a_scene_is_refused_with_the_limit() -> None:
+    message = re.escape(S.E64_DESCRIPTION_LIMIT.format(maximum=20))
+    name = "x" * 21
+    for edit in (
+        Edit("scenes", "1", "description", value=name),
+        Edit("scenes", "1", "header", field="description", value=name),
+    ):
+        with pytest.raises(ValueError, match=message):
+            apply(COLOUR, edit, GC16)
+    with pytest.raises(ValueError, match=message):
+        apply_edit(COLOUR, NAME_REF, name)
+
+
+def test_a_longer_name_that_is_there_is_kept() -> None:
+    name = "x" * 40
+    data = _named(COLOUR, name)
+    assert apply(data, Edit("scenes", "1", "description", value=name), GC16) == data
+    assert apply_edit(data, NAME_REF, name) == data
+    edits = (
+        Edit("scenes", "1", "header", field="knxScene", value="9"),
+        Edit("scenes", "1", "add", target="groups", index="7"),
+    )
+    for edit in edits:
+        changed = apply(data, edit, GC16)
+        assert changed != data
+        scene = document(changed, GC16).findall("scenes/Scene")[1]
+        assert scene.get("description") == name
+    changed = apply_edit(data, NAME_REF.replace("description", "knxScene"), "9")
+    assert f'description="{name}"' in changed.decode("utf-16-le")
+
+
 @pytest.mark.parametrize(
     ("edit", "message"),
     [
