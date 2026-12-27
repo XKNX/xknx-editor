@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -15,6 +16,7 @@ from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.prod.application import parse_application_xml
+from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.prod.script import ParameterValidationError
 
 APP = "M-00FA_A-0002-01-0000"
@@ -260,3 +262,29 @@ def test_a_jump_in_the_history_forgets_a_rejected_input(
     assert _device(proj, node_id).get_param_value(_OTHER) == "0"
     proj.set_param(_device(proj, node_id), _MODE, "1")
     assert _device(proj, node_id).get_param_value(_TIME) == "0"
+
+
+def test_a_rejected_input_does_not_make_every_edit_evaluate_the_device_again(
+    proj: ProjectService, node_id: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It is checked again after each edit, and evaluated only once that accepts it."""
+    evaluated: list[None] = []
+    evaluate = DynamicUI._eval_settled  # pyright: ignore[reportPrivateUsage]
+
+    def counted(self: DynamicUI, *args: Any, **kwargs: Any) -> Any:
+        evaluated.append(None)
+        return evaluate(self, *args, **kwargs)
+
+    monkeypatch.setattr(DynamicUI, "_eval_settled", counted)
+
+    def evaluations(value: str) -> int:
+        evaluated.clear()
+        proj.set_param(_device(proj, node_id), _OTHER, value)
+        _device(proj, node_id).get_ui()  # as the panel does next
+        return len(evaluated)
+
+    evaluations("1")
+    without = evaluations("2")
+    _reject_time(proj, node_id)
+    assert evaluations("3") == without
+    assert _device(proj, node_id).param_inputs == {_TIME: "20"}

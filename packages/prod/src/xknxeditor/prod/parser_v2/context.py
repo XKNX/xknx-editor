@@ -1663,7 +1663,9 @@ class EvalContext:
     def allocate(
         self, def_ref_id: str, alloc_id: str, arg_ref_id: str, base: int = 0
     ) -> int:
-        """Take the next address from the pool, bump the scope position, and return it."""
+        """Take the next address from the pool, bump its position, and return it. All modules
+        of the device share an allocator of the application, also those placed inside another
+        module's instances; one of a module definition starts anew in each of its instances."""
         if self._idx is None:
             raise RuntimeError("allocate() requires an ApplicationIndexer")
         # A module argument's Allocator may be defined on the module definition, on the
@@ -1685,20 +1687,40 @@ class EvalContext:
             # to the base address so the module's content still renders.
             return base
         allocates, alignment = arg_allocs[arg_ref_id]
-        position = self._scope.alloc_position(alloc_id, alloc.start)
+        scope = self._scope
+        if alloc_id in self._idx.app_allocators:
+            scope = scope.root()
+        position = scope.alloc_position(alloc_id, alloc.start)
         # An explore pass evaluates every branch, also those no configuration has together
         # (each placing a module): its allocations may run past the allocator's end.
         address, next_position = alloc.resolve(
             position, allocates, alignment, base, bounded=self._explore is None
         )
-        self._scope.set_alloc_position(alloc_id, next_position)
+        scope.set_alloc_position(alloc_id, next_position)
         return address
 
     def alloc_positions(self) -> dict[str, int]:
-        return self._scope.alloc_positions()
+        """The positions of the allocators a module placed here can take from: those of this
+        scope and, in a module instance, those of the application."""
+        positions = self._scope.alloc_positions()
+        root = self._scope.root()
+        return (
+            positions
+            if root is self._scope
+            else {**root.alloc_positions(), **positions}
+        )
 
     def set_alloc_positions(self, positions: dict[str, int]) -> None:
-        self._scope.set_alloc_positions(positions)
+        """Set the positions :meth:`alloc_positions` gave, each in the scope it is of."""
+        root = self._scope.root()
+        if root is self._scope or self._idx is None:
+            self._scope.set_alloc_positions(positions)
+            return
+        shared = self._idx.app_allocators
+        root.set_alloc_positions({k: v for k, v in positions.items() if k in shared})
+        self._scope.set_alloc_positions(
+            {k: v for k, v in positions.items() if k not in shared}
+        )
 
     @property
     def repeat_idx(self) -> int:

@@ -169,7 +169,7 @@ msgstr "Gruppadressnamn"
 msgid "(none)"
 msgstr "(inga)"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Endast matchande DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "Förbind alla ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} klara · {amb} tvetydiga · {bad} inkompatibla · {none} utan par"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Endast problem"
 
 msgid "Ready to link."
@@ -456,7 +456,7 @@ msgstr "{sel} av {total} markerade"
 msgid "(out of range)"
 msgstr "(utanför intervallet)"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Individuella adresser"
 
 msgid "This project has no group addresses."
@@ -486,16 +486,16 @@ msgstr "Utdata"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Etikettark"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Förteckning (helsida)"
 
 msgid "Sheet"
 msgstr "Ark"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Eget rutnät"
 
 msgid "Columns"
@@ -738,6 +738,9 @@ msgstr "Baserad på OpenKNXproducer"
 msgid "Order Number"
 msgstr "Beställningsnummer"
 
+msgid "Order number"
+msgstr "Beställningsnummer"
+
 msgid "Description"
 msgstr "Beskrivning"
 
@@ -855,13 +858,16 @@ msgstr "Individuell adress via serienummer"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Detta skriver den individuella adressen {address} till apparaten med serienumret {serial}. Dess programmeringsknapp behöver inte tryckas in."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Använd serienummer"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "Serienumret är redan kopplat till apparaten {device}."
 
 msgid "Serial Number"
+msgstr "Serienummer"
+
+msgid "Serial number"
 msgstr "Serienummer"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1071,7 +1077,7 @@ msgstr "Klicka för att kopiera"
 msgid "Filter parameters…"
 msgstr "Filtrera parametrar…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Tillämpa ändringar på alla kanaler"
 
 msgid "Also changed in {count} other channel"
@@ -1374,6 +1380,9 @@ msgid "Duplicate '{name}':"
 msgstr "Duplicera '{name}':"
 
 msgid "Group Address Links"
+msgstr "Gruppadresskopplingar"
+
+msgid "Group address links"
 msgstr "Gruppadresskopplingar"
 
 msgid "Paste"
@@ -1688,7 +1697,7 @@ msgstr "Den här apparaten innehåller en konfigurationsapp från tillverkaren (
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Tillverkaren tillåter att den här apparaten bara programmeras med sitt plugin, som inte är tillgängligt här. Om den programmeras utan pluginet kan apparaten bli felkonfigurerad eller hamna i ett feltillstånd."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Programmera ändå utan tillverkarens plugin"
 
 msgid "Downloading"
@@ -1888,13 +1897,13 @@ msgstr "Ett gruppobjekt som kräver säker kommunikation skulle hamna på en okr
 msgid "Later"
 msgstr "Senare"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Fråga inte när apparater läggs till"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Visa lösenord"
 
 msgid "Secure Tunneling"
@@ -3382,31 +3391,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Visar minnet som en programmering skriver, segment för segment"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Den här displayen har ingen konfiguration ännu. Välj dess typ och konfigurera den, eller läs in ett LVS-projekt."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Displaytyp"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Konfigurera display"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "Läs in LVS-projekt (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "LVS-projekt (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "LVS-projektet kunde inte importeras: {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "Exportera LVS-projekt (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "Visningskonfigurationen har exporterats."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "LVS-projektet kunde inte exporteras: {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."
@@ -3617,8 +3626,8 @@ msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "{count} ECG finns på linje {line}"
 msgstr[1] "{count} ECG:er finns på linje {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Tillämpa ändringar på {count} identisk apparat"
 msgstr[1] "Tillämpa ändringar på alla {count} identiska apparater"
 
@@ -3864,8 +3873,8 @@ msgstr "Läs från enhetens minne"
 msgid "Show device memory"
 msgstr "Visa enhetens minne"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Läs detta segment från enheten och jämför det med minnesbilden. Skriver ingenting."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Läs detta segment från enheten och jämför det med minnesbilden."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Jämför enhetens minne utan att ändra den sparade konfigurationen."
@@ -4453,6 +4462,9 @@ msgid "Color Temperature"
 msgstr "Färgtemperatur"
 
 msgid "Keep Color"
+msgstr "Behåll färg"
+
+msgid "Keep color"
 msgstr "Behåll färg"
 
 msgid "No entries"

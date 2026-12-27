@@ -333,7 +333,7 @@ async def test_a_learned_scene_is_stored_in_one_step(window: GatewayWindow) -> N
     await window.execute()
     window.frame()
     assert "1: 20, 3500 K" in window.messages
-    assert f"35: 30, {M.E64_KEEP_COLOR}" in window.messages
+    assert f"35: 30, {M.KEEP_COLOR}" in window.messages
     assert window.values == before
     window.do(SYNC_SCENE)
     assert [e.brightness for e in ui.read_scene(window.values, 2)] == [20, 30]

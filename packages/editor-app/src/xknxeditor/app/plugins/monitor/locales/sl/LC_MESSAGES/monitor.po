@@ -272,13 +272,13 @@ msgstr "Ustavi"
 msgid "to bus"
 msgstr "na vodilo"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Vsi telegrami ({count})"
 
 msgid "Export Telegrams"
 msgstr "Izvoz telegramov"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Filtrirani telegrami ({count})"
 
 msgid "Which telegrams?"
@@ -287,7 +287,7 @@ msgstr "Kateri telegrami?"
 msgid "Print Telegrams"
 msgstr "Tiskanje telegramov"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Izbrani telegrami ({count})"
 
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
@@ -452,19 +452,19 @@ msgstr[2] "Predvajanje je preklicano, poslani so {count} telegrami"
 msgstr[3] "Predvajanje je preklicano, poslanih je {count} telegramov"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "Ohrani telegrame skupinskega monitorja"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "Shrani telegrame skupinskega monitorja za vsak projekt in jih ob naslednjem zagonu znova naloži."
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "Največja velikost datoteke telegramov (MB)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "Najstarejši telegrami se zavržejo, da shranjena datoteka ne preseže te velikosti. 0 = neomejeno."
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "Odpri mapo monitorja"
 
 msgid "Statistics"
 msgstr "Statistika"

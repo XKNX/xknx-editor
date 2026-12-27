@@ -257,10 +257,10 @@ msgstr "Opties"
 msgid "Columns"
 msgstr "Kolommen"
 
-msgid "Grey Out Zeros"
+msgid "Grey out zeros"
 msgstr "Nullen grijs weergeven"
 
-msgid "Uppercase Hex"
+msgid "Uppercase hex"
 msgstr "Hex in hoofdletters"
 
 msgid "Show ASCII"

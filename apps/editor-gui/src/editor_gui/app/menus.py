@@ -35,6 +35,20 @@ def _view_menu_windows() -> list[hello_imgui.DockableWindow]:
     return [w for w in docking.dockable_windows if w.include_in_view_menu]
 
 
+def _show_panels(visible: bool) -> None:
+    """Show all panels, or hide all that can be closed."""
+    for window in _view_menu_windows():
+        if visible or window.can_be_closed:
+            window.is_visible = visible
+
+
+def _load_from_url_label() -> str:
+    """In the browser UI the files come from the browser instead of a folder."""
+    if web.active_hub is not None:
+        return S.MENU_LOAD_FROM_URL_FILES
+    return S.MENU_LOAD_FROM_URL
+
+
 def menus_shown(widths: Sequence[float], room: float, overflow: float) -> int:
     """How many menus ``widths`` wide fit side by side in ``room``: all, or as many as fit
     beside the one menu ``overflow`` wide that holds the others."""
@@ -280,14 +294,8 @@ class MenusMixin(Declared):
         imgui.separator()
         if imgui.menu_item(S.MENU_LOAD_PRODUCT, "", False)[0]:
             self._choose_product_file()
-        load_from_url = (
-            S.MENU_LOAD_FROM_URL_FILES
-            if web.active_hub is not None
-            else S.MENU_LOAD_FROM_URL
-        )
-        if imgui.menu_item(load_from_url, "", False)[0]:
-            self._url_input = ""
-            self._url_prompt_requested = True
+        if imgui.menu_item(_load_from_url_label(), "", False)[0]:
+            self._ask_load_from_url()
         imgui.separator()
         if imgui.menu_item(S.MENU_SETTINGS, SHORTCUT.SETTINGS, False)[0]:
             self._settings_window.open()
@@ -297,6 +305,11 @@ class MenusMixin(Declared):
             imgui.separator()
             if imgui.menu_item(S.MENU_EXIT, "", False)[0]:
                 self._exit()
+
+    def _ask_load_from_url(self) -> None:
+        """Ask for the address or folder to load products from."""
+        self._url_input = ""
+        self._url_prompt_requested = True
 
     def _render_edit_menu(self) -> None:
         if imgui.menu_item(S.MENU_UNDO, SHORTCUT.UNDO, False, self._can_undo())[0]:
@@ -349,12 +362,9 @@ class MenusMixin(Declared):
         # The panels in a submenu of their own: they are many.
         if imgui.begin_menu(S.MENU_PANELS):
             if imgui.menu_item(S.MENU_SHOW_ALL, "", False)[0]:
-                for w in windows:
-                    w.is_visible = True
+                _show_panels(True)
             if imgui.menu_item(S.MENU_HIDE_ALL, "", False)[0]:
-                for w in windows:
-                    if w.can_be_closed:
-                        w.is_visible = False
+                _show_panels(False)
             imgui.separator()
             for w in windows:
                 changed, visible = imgui.menu_item(

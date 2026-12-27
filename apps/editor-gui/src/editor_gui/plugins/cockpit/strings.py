@@ -14,7 +14,7 @@ class CockpitStrings:
 
     @property
     def COCKPIT_ATTENTION_ONLY(self) -> str:
-        return _("Needs Attention Only")
+        return _("Needs attention only")
 
     def COCKPIT_SKIPPED(self, count: int) -> str:
         return _.plural(

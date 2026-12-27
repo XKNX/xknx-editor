@@ -1,4 +1,4 @@
-"""In the browser UI, a ticked "Download to This Computer" brings the file that was really saved:
+"""In the browser UI, a ticked "Download to this computer" brings the file that was really saved:
 once, and not at a later change. The save dialogs, the app and the page's messages are the real
 ones."""
 

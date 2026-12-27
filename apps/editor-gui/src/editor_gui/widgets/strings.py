@@ -444,11 +444,11 @@ class WidgetStrings(BaseStrings, WidgetMessages):
 
     @property
     def HEX_GREY_ZEROS(self) -> str:
-        return _("Grey Out Zeros")
+        return _("Grey out zeros")
 
     @property
     def HEX_UPPERCASE(self) -> str:
-        return _("Uppercase Hex")
+        return _("Uppercase hex")
 
     @property
     def HEX_SHOW_ASCII(self) -> str:

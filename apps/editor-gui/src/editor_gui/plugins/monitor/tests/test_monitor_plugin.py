@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.monitor import table
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.saved_with_project_support import (
     Editor,
@@ -94,6 +95,47 @@ def test_the_names_follow_the_project(monkeypatch: pytest.MonkeyPatch) -> None:
     assert editor.plugin._project_index().devices == {}
 
 
+def test_the_filtered_rows_stay_while_the_project_changes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """In the panel, filtered for the name of the sender."""
+    editor = Editor(monkeypatch, persist=False)
+    project = _project(editor)
+    api: Any = editor.plugin._api
+    api.late_view = lambda _name: True
+    # The senders of the telegrams: 1.0.47 and, in every second one, 1.1.1.
+    project.devices = [_device("1.0.47", "Switch"), _device("1.1.1", "Dimmer")]
+    other = bytes.fromhex("2900BCE011011820010081")
+    for ticks in range(1000):
+        record = _telegram(ticks)
+        if ticks % 2:
+            record.raw = other
+        editor.log.append(record)
+    view = editor.plugin._panel._views[MonitorKind.GROUP]
+    view.filter = "switch"
+    editor.screen.frame()
+    while view.filtering:
+        editor.screen.frame()
+    switch = [r for r in editor.log.snapshot() if r.raw != other and r.is_telegram]
+    assert view.view == switch and len(switch) == 500
+    monkeypatch.setattr(table, "_FILTER_BUDGET", -1.0)
+    # A parameter was changed: the names are the same.
+    project.revision += 1
+    editor.screen.frame()
+    assert view.filtering
+    while view.filtering:
+        assert view.view == switch
+        editor.screen.frame()
+    assert view.view == switch
+    project.devices = [_device("1.0.47", "Sensor"), _device("1.1.1", "Switch")]
+    project.revision += 1
+    editor.screen.frame()
+    assert view.filtering and view.view == switch
+    while view.filtering:
+        editor.screen.frame()
+    assert view.view == [r for r in editor.log.snapshot() if r.raw == other]
+
+
 def test_a_source_selects_its_device(monkeypatch: pytest.MonkeyPatch) -> None:
     editor = Editor(monkeypatch, persist=False)
     project = _project(editor)
@@ -161,3 +203,40 @@ def test_the_folder_button_opens_the_folder(monkeypatch: pytest.MonkeyPatch) -> 
     assert folder.render is not None
     Screen(monkeypatch, folder.render).click(S.SETTING_OPEN_FOLDER)
     assert opened == [persistence.monitor_dir()] and opened[0].is_dir()
+
+
+# --- the command palette ---
+
+
+def test_recording_is_started_and_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monitor = Editor(monkeypatch, persist=False)
+
+    def offered() -> list[tuple[str, str]]:
+        return [(a.label, a.section) for a in monitor.plugin.menu_actions()]
+
+    service = monitor.plugin.service
+    service.stop(MonitorKind.GROUP)
+    service.stop(MonitorKind.ACTIVITY)
+    assert offered() == [
+        (S.TOOL_START, S.MONITOR_TAB_GROUP),
+        (S.TOOL_START, S.MONITOR_TAB_ACTIVITY),
+    ]
+    monitor.plugin.menu_actions()[0].run()
+    assert service.channels[MonitorKind.GROUP].recording
+    assert not service.channels[MonitorKind.ACTIVITY].recording
+    assert offered()[0] == (S.TOOL_STOP, S.MONITOR_TAB_GROUP)
+    monitor.plugin.menu_actions()[0].run()
+    assert not service.channels[MonitorKind.GROUP].recording
+
+
+def test_a_tab_asked_for_is_shown(monkeypatch: pytest.MonkeyPatch) -> None:
+    monitor = Editor(monkeypatch, persist=False)
+    panel, screen = monitor.plugin.panel, monitor.screen
+    screen.frame()
+    screen.frame()
+    assert not screen.shows(S.STATS_EMPTY)
+    panel.open_tab("statistics")
+    for _ in range(3):
+        screen.frame()
+    assert screen.shows(S.STATS_EMPTY)
+    assert [tab.label for tab in panel.tabs()][-1] == S.MONITOR_TAB_STATISTICS

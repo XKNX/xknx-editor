@@ -43,8 +43,8 @@ msgstr "（ローカル・カタログ内）"
 msgid "Search products, order number…"
 msgstr "製品、注文番号を検索…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "製品インデックスがまだありません。オンライン・カタログを取得して作成してください"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "製品インデックスがまだありません。オンライン・カタログを取得して作成してください。"
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "製品インデックスを作成中… メーカー {done}/{total}"
@@ -175,7 +175,7 @@ msgstr "マーケット："
 msgid "All Markets"
 msgstr "すべてのマーケット"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "{language}の製品のみ"
 
 msgid "{shown} of {total} shown"
@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "登録…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "代替カタログ"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "ログインが拒否されました。ユーザー名またはパスワードが正しくないか、アカウントがまだ承認されていません。"

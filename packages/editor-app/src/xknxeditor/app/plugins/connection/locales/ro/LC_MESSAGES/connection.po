@@ -91,6 +91,9 @@ msgstr "Fără conectare"
 msgid "Block Bus Writes"
 msgstr "Blocare scrieri pe magistrală"
 
+msgid "Block bus writes"
+msgstr "Blocare scrieri pe magistrală"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "Doar citire: nu se trimite nimic ce ar schimba ceva pe magistrală, precum programări, schimbări de adresă, reporniri sau scrieri de grup. Se aplică și clienților MCP, care o pot activa, dar nu o pot dezactiva. Sunt blocate și citirile dispozitivelor KNX Data Secure."
 
@@ -260,10 +263,10 @@ msgid "This kind of connection is not supported."
 msgstr "Acest tip de conexiune nu este acceptat."
 
 msgid "UDP tunneling"
-msgstr "UDP tunneling"
+msgstr "Tunelare UDP"
 
 msgid "TCP tunneling"
-msgstr "TCP tunneling"
+msgstr "Tunelare TCP"
 
 msgid "Routing"
 msgstr "Routing"
@@ -275,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "Un dispozitiv al cărui număr de serie este cunoscut primește adresa fizică fără apăsarea butonului de programare."
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "Tip de conexiune"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "Se aplică la următoarea conectare, la fel ca alegerea din meniul Gateway."
 
 msgid "USB Interfaces"
 msgstr "Interfețe USB"

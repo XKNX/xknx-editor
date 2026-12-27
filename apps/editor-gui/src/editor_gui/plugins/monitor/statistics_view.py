@@ -7,8 +7,12 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.plugins.monitor.missing_note import missing_tooltip
 from editor_gui.plugins.monitor.strings import S
+from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.flow import same_line_if_fits, text_width
+from editor_gui.widgets.icon_button import ICON_INFO
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from xknxeditor.app.local_time import date_time_text
@@ -19,6 +23,9 @@ from xknxeditor.app.plugins.monitor.statistics import AddressCount, Statistics, 
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.monitor.service import MonitorService
+
+# The least height of a table: its header and two rows.
+_MIN_TABLE_HEIGHT = 72.0
 
 
 def _span_text(seconds: float) -> str:
@@ -31,6 +38,15 @@ def _span_text(seconds: float) -> str:
     if minutes:
         return S.STATS_SPAN_MS.format(minutes=minutes, seconds=f"{secs:02d}")
     return S.STATS_SPAN_S.format(seconds=secs)
+
+
+def _table_height() -> float:
+    """The height of each of the two tables: they share what is left of the tab evenly. In a tab
+    too low for that both show a few rows, and the tab scrolls."""
+    spacing = imgui.get_style().item_spacing.y
+    titles = 2 * imgui.get_text_line_height_with_spacing()
+    half = (imgui.get_content_region_avail().y - titles - spacing) / 2
+    return max(half, px(_MIN_TABLE_HEIGHT))
 
 
 class StatisticsView:
@@ -76,13 +92,18 @@ class StatisticsView:
             imgui.text_disabled(
                 S.STATS_SPAN.format(span=_span_text(stats.span_seconds))
             )
+        # The numbers lack what the Group Monitor no longer has.
+        missing = self._service.missing(MonitorKind.GROUP)
+        if missing.complete_from is not None:
+            same_line_if_fits(text_width(ICON_INFO))
+            imgui.text_colored(status_color("info"), ICON_INFO)
+            missing_tooltip(missing)
         imgui.separator()
-        avail = imgui.get_content_region_avail()
-        height = max(avail.y / 2 - imgui.get_frame_height_with_spacing(), px(120.0))
+        height = _table_height()
         imgui.text(S.STATS_SOURCES)
         self._render_counts("##stats_sources", stats.sources, height)
         imgui.text(S.STATS_DESTINATIONS)
-        self._render_counts("##stats_destinations", stats.destinations, 0.0)
+        self._render_counts("##stats_destinations", stats.destinations, height)
 
     @staticmethod
     def _render_counts(table_id: str, rows: list[AddressCount], height: float) -> None:
@@ -93,8 +114,7 @@ class StatisticsView:
             | imgui.TableFlags_.scroll_y
             | imgui.TableFlags_.reorderable
         )
-        size = imgui.ImVec2(0.0, height) if height > 0 else None
-        if not begin_data_table(table_id, 4, flags, size):
+        if not begin_data_table(table_id, 4, flags, imgui.ImVec2(0.0, height)):
             return
         stretch = imgui.TableColumnFlags_.width_stretch
         imgui.table_setup_column(S.STATS_ADDRESS, stretch, 0.2)

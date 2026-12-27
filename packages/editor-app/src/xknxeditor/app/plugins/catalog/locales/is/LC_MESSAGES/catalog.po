@@ -85,8 +85,8 @@ msgstr "Útgáfa forrits"
 msgid "Search products, order number…"
 msgstr "Leita að vörum, pöntunarnúmeri…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Engin vöruskrá enn - sæktu vörulistann á netinu til að búa hana til"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Engin vöruskrá enn - sæktu vörulistann á netinu til að búa hana til."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Býr til vöruskrá… {done}/{total} framleiðendur"
@@ -178,7 +178,7 @@ msgstr "Markaður:"
 msgid "All Markets"
 msgstr "Allir markaðir"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Aðeins vörur á tungumálinu {language}"
 
 msgid "{shown} of {total} shown"
@@ -266,7 +266,7 @@ msgid "Register…"
 msgstr "Nýskráning…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Annar vörulisti"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Innskráningu var hafnað: notandanafn eða lykilorð er rangt, eða aðgangurinn hefur ekki enn verið samþykktur."

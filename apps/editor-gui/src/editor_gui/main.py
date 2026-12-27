@@ -132,6 +132,7 @@ from editor_gui.certs import ensure_ca_bundle
 from editor_gui.dock_menus import render_section_menus as render_section_menus
 from editor_gui.dock_proportions import SectionProportions as SectionProportions
 from editor_gui.dock_proportions import stored_dock_size
+from editor_gui.download_copies import remove_leftovers
 from editor_gui.draw_guard import protect_drawing as protect_drawing
 from editor_gui.keep_awake import KeepAwake as KeepAwake
 from editor_gui.os_open import open_url as open_url
@@ -813,6 +814,8 @@ def _main() -> None:
     # Editors running already are offered first; --new-instance starts another without asking.
     if "--new-instance" not in sys.argv:
         app.running_editors = others()
+    # Beside the start: a copy of a large project takes a moment to delete.
+    threading.Thread(target=remove_leftovers, name="left-copies", daemon=True).start()
 
     # Start on the Welcome screen (New / Open / Recent) unless a project is given or Open Last
     # Project on Startup is on (off by default); the recent list gives one-click access.

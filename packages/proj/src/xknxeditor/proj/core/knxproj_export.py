@@ -151,6 +151,7 @@ from xknxeditor.proj.models import (
     Trade,
     installation_hints,
 )
+from xknxeditor.proj.space_usage import master_data_usage
 
 logger = logging.getLogger(__name__)
 
@@ -2487,7 +2488,7 @@ class _Writer:
             Id=f"{pid}-0_{self._ids.id('BP', space, space.source_id)}",
             Name=space.name,
             Number=space.number or None,
-            Usage=space.usage or None,
+            Usage=master_data_usage(space.usage),
             Description=space.description or None,
             Comment=space.comment or None,
             CompletionStatus=_status(space.completion_status),

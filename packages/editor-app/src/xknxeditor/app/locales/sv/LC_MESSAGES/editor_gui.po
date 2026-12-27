@@ -304,7 +304,7 @@ msgstr "1/1 - Namn/Adress"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Huvud - Mellan - Undergruppnamn/Huvud - Mellan - Undergruppadress"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Export med huvudinformation"
 
 msgid "CSV Separator"
@@ -727,6 +727,9 @@ msgid "FPS in Status Bar"
 msgstr "FPS i statusfältet"
 
 msgid "Enable Idling"
+msgstr "Aktivera viloläge"
+
+msgid "Enable idling"
 msgstr "Aktivera viloläge"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1206,7 +1209,7 @@ msgstr "Projektet har ändrats under tiden och nu skulle mer tas bort. Inget har
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Komprimeringen avbröts, projektet ändrades inte"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Ta bort oanvända produktdata"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1269,7 +1272,7 @@ msgstr "Mappnamn"
 msgid "File Type"
 msgstr "Filtyp"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Ladda ner till den här datorn"
 
 msgid "Uploading {name}…"
@@ -1750,13 +1753,13 @@ msgid "No"
 msgstr "Nej"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr ".knxproj-signeringsnyckel"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr ".knxproj-signeringsnyckel…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "Mappsignaturen använder en platshållarnyckel. Ange en giltig signatur under ”.knxproj-signeringsnyckel…” eller använd vägen ”Licensiera med en dongel”."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1765,10 +1768,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Exportformat"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Exportmetod"
 
 msgid "Automatic"
 msgstr "Automatiskt"

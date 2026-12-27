@@ -169,7 +169,7 @@ msgstr "Emri i adresës së grupit"
 msgid "(none)"
 msgstr "(asnjë)"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Vetëm me DPT që përputhet"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "Lidh të gjitha ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} gati · {amb} të paqarta · {bad} të papërputhshme · {none} pa përputhje"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Vetëm problemet"
 
 msgid "Ready to link."
@@ -456,7 +456,7 @@ msgstr "{sel} nga {total} të zgjedhura"
 msgid "(out of range)"
 msgstr "(jashtë diapazonit)"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Adresat individuale"
 
 msgid "This project has no group addresses."
@@ -486,16 +486,16 @@ msgstr "Dalja"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Fletë etiketash"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Legjendë (faqe e plotë)"
 
 msgid "Sheet"
 msgstr "Fleta"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Rrjetë e personalizuar"
 
 msgid "Columns"
@@ -738,6 +738,9 @@ msgstr "Bazuar në OpenKNXproducer"
 msgid "Order Number"
 msgstr "Numri i porosisë"
 
+msgid "Order number"
+msgstr "Numri i porosisë"
+
 msgid "Description"
 msgstr "Përshkrimi"
 
@@ -855,13 +858,16 @@ msgstr "Adresa individuale përmes numrit serial"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Kjo e shkruan adresën individuale {address} në pajisjen me numër serial {serial}. Nuk është e nevojshme të shtypet butoni i saj i programimit."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Përdor numrin serial"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "Numri serial është tashmë i lidhur me pajisjen {device}."
 
 msgid "Serial Number"
+msgstr "Numri serial"
+
+msgid "Serial number"
 msgstr "Numri serial"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1071,7 +1077,7 @@ msgstr "Klikoni për ta kopjuar"
 msgid "Filter parameters…"
 msgstr "Filtro parametrat…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Zbato ndryshimet te të gjitha kanalet"
 
 msgid "Also changed in {count} other channel"
@@ -1374,6 +1380,9 @@ msgid "Duplicate '{name}':"
 msgstr "Dyfisho '{name}':"
 
 msgid "Group Address Links"
+msgstr "Lidhjet e adresave të grupeve"
+
+msgid "Group address links"
 msgstr "Lidhjet e adresave të grupeve"
 
 msgid "Paste"
@@ -1688,7 +1697,7 @@ msgstr "Kjo pajisje përfshin një aplikacion konfigurimi të prodhuesit (“{na
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Prodhuesi lejon programimin e kësaj pajisjeje vetëm me plugin-in e vet, i cili nuk është i disponueshëm këtu. Programimi pa plugin mund ta lërë pajisjen të konfiguruar gabim ose në gjendje gabimi."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Programo gjithsesi pa plugin-in e prodhuesit"
 
 msgid "Downloading"
@@ -1888,13 +1897,13 @@ msgstr "Një objekt grupi që kërkon komunikim të sigurt do të përfundonte n
 msgid "Later"
 msgstr "Më vonë"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Mos pyet kur shtohen pajisje"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Shfaq fjalëkalimet"
 
 msgid "Secure Tunneling"
@@ -3617,8 +3626,8 @@ msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "{count} ECG e pranishme në linjën {line}"
 msgstr[1] "{count} ECG të pranishme në linjën {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Zbato ndryshimet te {count} pajisje identike"
 msgstr[1] "Zbato ndryshimet te të gjitha {count} pajisjet identike"
 
@@ -3864,8 +3873,8 @@ msgstr "Lexo nga memoria e pajisjes"
 msgid "Show device memory"
 msgstr "Shfaq memorien e pajisjes"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Lexon këtë segment nga pajisja dhe e krahason me imazhin. Nuk shkruan asgjë."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Lexon këtë segment nga pajisja dhe e krahason me imazhin."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Krahasoni memorien e pajisjes pa ndryshuar konfigurimin e ruajtur."
@@ -4453,6 +4462,9 @@ msgid "Color Temperature"
 msgstr "Temperatura e ngjyrës"
 
 msgid "Keep Color"
+msgstr "Ruaj ngjyrën"
+
+msgid "Keep color"
 msgstr "Ruaj ngjyrën"
 
 msgid "No entries"

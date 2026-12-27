@@ -29,6 +29,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import label_column_width, px, px_vec2
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.menu_action import MenuAction
 from editor_gui.widgets.spinner import loading, spinner
 from editor_gui.widgets.tables import (
     begin_data_table,
@@ -458,7 +459,7 @@ class ConnectionPlugin:
         chosen = self._startup_question_block
         imgui.begin_disabled(self.session.block_bus_writes_forced)
         changed, block = wrapped_checkbox(
-            f"{S.SETTING_BLOCK_BUS_WRITES}##startup_question_block",
+            f"{S.STARTUP_QUESTION_BLOCK}##startup_question_block",
             self.session.api.connection.block_bus_writes if chosen is None else chosen,
         )
         imgui.end_disabled()
@@ -1178,10 +1179,6 @@ class ConnectionPlugin:
     def menu_label(self) -> str:
         return S.MENU_GATEWAY
 
-    @property
-    def disconnect_label(self) -> str:
-        return S.MENU_DISCONNECT
-
     def render_menu(self) -> None:
         """The Gateway menu's content (the app draws the menu itself, see ``menu_label``)."""
         lost = self._shown_as_lost
@@ -1241,6 +1238,75 @@ class ConnectionPlugin:
             and imgui.menu_item(app_strings.MENU_SETTINGS, "", False)[0]
         ):
             self.open_settings(SETTINGS_PAGE)
+
+    def menu_actions(self) -> list[MenuAction]:
+        """What the menu offers now, for the command palette: also the interfaces found and
+        configured, to connect to one."""
+        session = self.session
+        state = session.state
+        actions: list[MenuAction] = []
+        if session.busmonitor_active:
+            running = session.api.connection.busmonitor_state is BusmonitorState.RUNNING
+            actions.append(
+                MenuAction(S.MENU_STOP_BUSMONITOR, session.stop_busmonitor, running)
+            )
+        elif state == ConnectionState.CONNECTED:
+            if session.is_usb:
+                actions.append(
+                    MenuAction(S.MENU_USB_INTERFACE, self.open_usb_interface)
+                )
+            actions.append(MenuAction(S.MENU_READ_PROGMODE, self._open_progmode_window))
+            actions.append(MenuAction(S.MENU_DISCONNECT, session.disconnect))
+        elif state == ConnectionState.CONNECTING:
+            actions.append(MenuAction(S.SELECT_CONNECTION_CANCEL, session.disconnect))
+        elif state == ConnectionState.ERROR or state.can_connect:
+            target = session.retry_target
+            if state == ConnectionState.ERROR and target is not None:
+                actions.append(
+                    MenuAction(
+                        S.MENU_RETRY.format(target=target),
+                        session.retry,
+                        session.retry_refusal is None,
+                    )
+                )
+            actions += self._connect_actions()
+        actions.append(
+            MenuAction(S.MENU_CONFIGURED_CONNECTIONS, self.open_configured_connections)
+        )
+        return actions
+
+    def _connect_actions(self) -> list[MenuAction]:
+        """Connecting to each interface the menu offers, over each type a gateway has."""
+        session = self.session
+        return [
+            *(
+                MenuAction(
+                    f"{gateway_label(gw)}  ({label})",
+                    lambda gw=gw, ctype=ctype: session.connect_to_gateway(
+                        gw, connection_type=ctype
+                    ),
+                    section=S.MENU_CONNECT,
+                )
+                for gw in session.found_gateways
+                for ctype, label in _gateway_transports(gw)
+            ),
+            *(
+                MenuAction(
+                    connection_label(connection),
+                    lambda c=connection: session.connect_to_configured(c),
+                    section=S.MENU_CONNECT,
+                )
+                for connection in session.configured
+            ),
+            *(
+                MenuAction(
+                    self._usb_option_label(device).split("##")[0],
+                    lambda d=device: session.connect_to_usb(d),
+                    section=S.MENU_CONNECT,
+                )
+                for device in session.found_usb
+            ),
+        ]
 
     def _render_retry(self) -> None:
         """Retry, with what it connects to; when that is gone, why it cannot."""
@@ -1578,15 +1644,8 @@ class ConnectionPlugin:
         to the gateway over that type (the picker shows only while not connected, so a pick
         always starts a fresh connection)."""
         imgui.text(gateway_label(gw))
-        transports: list[tuple[ConnectionType, str]] = []
-        if gw.supports_tunnelling_tcp:
-            transports.append((ConnectionType.TUNNELING_TCP, M.CONN_TYPE_TCP_TUNNELING))
-        if gw.supports_tunnelling:
-            transports.append((ConnectionType.TUNNELING, M.CONN_TYPE_TUNNELING))
-        if gw.supports_routing:
-            transports.append((ConnectionType.ROUTING, M.CONN_TYPE_ROUTING))
         preferred = join_endpoint(gw.ip_addr, gw.port) == self.session.last_interface
-        for index, (ctype, label) in enumerate(transports):
+        for index, (ctype, label) in enumerate(_gateway_transports(gw)):
             if index:
                 imgui.same_line()
             if radio_button(
@@ -1604,6 +1663,18 @@ class ConnectionPlugin:
 
     def on_unload(self) -> None:
         self.session.shutdown()
+
+
+def _gateway_transports(gw: GatewayDescriptor) -> list[tuple[ConnectionType, str]]:
+    """The connection types a discovered gateway offers, with their names."""
+    transports: list[tuple[ConnectionType, str]] = []
+    if gw.supports_tunnelling_tcp:
+        transports.append((ConnectionType.TUNNELING_TCP, M.CONN_TYPE_TCP_TUNNELING))
+    if gw.supports_tunnelling:
+        transports.append((ConnectionType.TUNNELING, M.CONN_TYPE_TUNNELING))
+    if gw.supports_routing:
+        transports.append((ConnectionType.ROUTING, M.CONN_TYPE_ROUTING))
+    return transports
 
 
 def _parses(item: str) -> bool:

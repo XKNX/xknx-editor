@@ -82,13 +82,13 @@ def _modified(timestamp: float) -> str:
 
 
 def _download_default(filters: list[tuple[str, list[str]]]) -> bool:
-    """Whether "Download to This Computer" starts ticked: not when a project is saved, which
+    """Whether "Download to this computer" starts ticked: not when a project is saved, which
     stays on the server, but for exports."""
     return not any("*.xknx" in patterns for _, patterns in filters[:1])
 
 
 def _download_wanted(title: str, default: bool) -> bool:
-    """Whether "Download to This Computer" starts ticked in a dialog of this title: as the user
+    """Whether "Download to this computer" starts ticked in a dialog of this title: as the user
     left it there, when that differs from ``default`` (saving a project on the server and
     exporting one are asked separately)."""
     choices = load_settings("web").get("download_choices")

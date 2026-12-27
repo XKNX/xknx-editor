@@ -169,7 +169,7 @@ msgstr "Όνομα Διεύθυνσης Ομάδας"
 msgid "(none)"
 msgstr "(καμία)"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "Μόνο Αντίστοιχο DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "Σύνδεση Όλων ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} έτοιμα · {amb} ασαφή · {bad} μη συμβατά · {none} χωρίς αντιστοίχιση"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Μόνο Προβλήματα"
 
 msgid "Ready to link."
@@ -456,7 +456,7 @@ msgstr "{sel} από {total} επιλεγμένα"
 msgid "(out of range)"
 msgstr "(εκτός εύρους)"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Ατομικές Διευθύνσεις"
 
 msgid "This project has no group addresses."
@@ -486,16 +486,16 @@ msgstr "Έξοδος"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Φύλλο Ετικετών"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Υπόμνημα (Πλήρης Σελίδα)"
 
 msgid "Sheet"
 msgstr "Φύλλο"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Προσαρμοσμένο Πλέγμα"
 
 msgid "Columns"
@@ -738,6 +738,9 @@ msgstr "Βασισμένο στο OpenKNXproducer"
 msgid "Order Number"
 msgstr "Αριθμός Παραγγελίας"
 
+msgid "Order number"
+msgstr "Αριθμός Παραγγελίας"
+
 msgid "Description"
 msgstr "Περιγραφή"
 
@@ -855,13 +858,16 @@ msgstr "Ατομική Διεύθυνση μέσω Σειριακού Αριθμ
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Αυτό γράφει την ατομική διεύθυνση {address} στη συσκευή με σειριακό αριθμό {serial}. Δεν χρειάζεται να πατηθεί το πλήκτρο προγραμματισμού της."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Χρήση Σειρ.Αρ."
 
 msgid "The serial number is already associated with device {device}."
 msgstr "Ο σειριακός αριθμός έχει ήδη συσχετιστεί με τη συσκευή {device}."
 
 msgid "Serial Number"
+msgstr "Σειριακός Αριθμός"
+
+msgid "Serial number"
 msgstr "Σειριακός Αριθμός"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1071,7 +1077,7 @@ msgstr "Κάντε κλικ για αντιγραφή"
 msgid "Filter parameters…"
 msgstr "Φιλτράρισμα παραμέτρων…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Εφαρμογή Αλλαγών σε Όλα τα Κανάλια"
 
 msgid "Also changed in {count} other channel"
@@ -1374,6 +1380,9 @@ msgid "Duplicate '{name}':"
 msgstr "Αντιγραφή του '{name}':"
 
 msgid "Group Address Links"
+msgstr "Συνδέσεις Διευθύνσεων Ομάδων"
+
+msgid "Group address links"
 msgstr "Συνδέσεις Διευθύνσεων Ομάδων"
 
 msgid "Paste"
@@ -1688,7 +1697,7 @@ msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμο�
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Ο κατασκευαστής επιτρέπει τον προγραμματισμό αυτής της συσκευής μόνο με το δικό του plugin, το οποίο δεν είναι διαθέσιμο εδώ. Ο προγραμματισμός χωρίς το plugin μπορεί να αφήσει τη συσκευή με λανθασμένη διαμόρφωση ή σε κατάσταση σφάλματος."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Προγραμματισμός Παρ’ Όλα Αυτά Χωρίς το Plugin του Κατασκευαστή"
 
 msgid "Downloading"
@@ -1888,13 +1897,13 @@ msgstr "Ένα αντικείμενο επικοινωνίας που απαιτ
 msgid "Later"
 msgstr "Αργότερα"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Χωρίς Ερώτηση κατά την Προσθήκη Συσκευών"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Εμφάνιση Κωδικών"
 
 msgid "Secure Tunneling"
@@ -3382,31 +3391,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Εμφάνιση της μνήμης που γράφει μια φόρτιση, τμήμα προς τμήμα"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Αυτή η οθόνη δεν έχει ακόμη διαμόρφωση. Επιλέξτε τον τύπο της και ρυθμίστε την ή φορτώστε ένα έργο LVS."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Τύπος Οθόνης"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Ρύθμιση Οθόνης"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "Φόρτωση Έργου LVS (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "Έργο LVS (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "Δεν ήταν δυνατή η εισαγωγή του έργου LVS: {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "Εξαγωγή Έργου LVS (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "Η διαμόρφωση οθόνης εξήχθη."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "Δεν ήταν δυνατή η εξαγωγή του έργου LVS: {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."
@@ -3617,8 +3626,8 @@ msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "{count} ECG παρόν στη γραμμή {line}"
 msgstr[1] "{count} ECG παρόντα στη γραμμή {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Εφαρμογή Αλλαγών σε {count} Ίδια Συσκευή"
 msgstr[1] "Εφαρμογή Αλλαγών σε Όλες τις {count} Ίδιες Συσκευές"
 
@@ -3864,8 +3873,8 @@ msgstr "Ανάγνωση από τη μνήμη της συσκευής"
 msgid "Show device memory"
 msgstr "Εμφάνιση μνήμης συσκευής"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Διαβάζει αυτό το τμήμα από τη συσκευή και το συγκρίνει με την εικόνα. Δεν γράφει τίποτα."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Διαβάζει αυτό το τμήμα από τη συσκευή και το συγκρίνει με την εικόνα."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Σύγκριση της μνήμης της συσκευής χωρίς αλλαγή της αποθηκευμένης διαμόρφωσης."
@@ -4453,6 +4462,9 @@ msgid "Color Temperature"
 msgstr "Θερμοκρασία χρώματος"
 
 msgid "Keep Color"
+msgstr "Διατήρηση χρώματος"
+
+msgid "Keep color"
 msgstr "Διατήρηση χρώματος"
 
 msgid "No entries"

@@ -183,7 +183,6 @@ class Registry:
         sock = bind_port("127.0.0.1", 0)
         if sock is None:
             raise OSError("no local port for the editor's requests")
-        sock.listen()
         self._sock = sock
         self.entry = Instance(
             os.getpid(),

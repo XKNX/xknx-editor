@@ -270,13 +270,13 @@ msgstr "Leállítás"
 msgid "to bus"
 msgstr "a buszra"
 
-msgid "All Telegrams ({count})"
+msgid "All telegrams ({count})"
 msgstr "Minden távirat ({count})"
 
 msgid "Export Telegrams"
 msgstr "Táviratok exportálása"
 
-msgid "Filtered Telegrams ({count})"
+msgid "Filtered telegrams ({count})"
 msgstr "Szűrt táviratok ({count})"
 
 msgid "Which telegrams?"
@@ -285,7 +285,7 @@ msgstr "Mely táviratok?"
 msgid "Print Telegrams"
 msgstr "Táviratok nyomtatása"
 
-msgid "Selected Telegrams ({count})"
+msgid "Selected telegrams ({count})"
 msgstr "Kijelölt táviratok ({count})"
 
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
@@ -434,19 +434,19 @@ msgstr[0] "Visszajátszás megszakítva: {count} távirat elküldve"
 msgstr[1] "Visszajátszás megszakítva: {count} távirat elküldve"
 
 msgid "Persist Group Monitor Telegrams"
-msgstr "Persist Group Monitor Telegrams"
+msgstr "Csoportmonitor telegramjainak megőrzése"
 
 msgid "Save the group monitor's telegrams per project and reload them on the next start."
-msgstr "Save the group monitor's telegrams per project and reload them on the next start."
+msgstr "A csoportmonitor telegramjainak mentése projektenként és újbóli betöltése a következő indításkor."
 
 msgid "Maximum Telegram File (MB)"
-msgstr "Maximum Telegram File (MB)"
+msgstr "Telegramfájl maximális mérete (MB)"
 
 msgid "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
-msgstr "The oldest telegrams are dropped to keep the saved file under this size. 0 = no limit."
+msgstr "A legrégebbi telegramok elvetésre kerülnek, hogy a mentett fájl e méret alatt maradjon. 0 = nincs korlát."
 
 msgid "Open Monitor Folder"
-msgstr "Open Monitor Folder"
+msgstr "Monitormappa megnyitása"
 
 msgid "Statistics"
 msgstr "Statisztika"

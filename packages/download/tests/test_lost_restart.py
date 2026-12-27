@@ -48,6 +48,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 from xknxeditor.prod import MasterData
 
 from .address_bus import FACTORY, AddressBus, Device, jump_to_the_next_timer
+from .awaited_ack import take_only_awaited_acks
 from .procedure_support import _application  # pyright: ignore[reportPrivateUsage]
 from .wire_audit_support import CaptureDevice, capture_application, capture_master
 
@@ -428,6 +429,16 @@ async def test_an_answer_that_never_comes_leaves_it_open(line: _Line) -> None:
     confirmed, _ = await line.restart()
     assert not confirmed
     assert line.restarts == 0
+
+
+async def test_an_xknx_that_takes_only_the_awaited_ack_tells_a_device_that_is_still_there(
+    line: _Line, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    take_only_awaited_acks(monkeypatch)
+    line.lost_restarts = 1
+    line.answer_after = 3
+    confirmed, _ = await line.restart()
+    assert not confirmed
 
 
 async def test_a_refused_restart_is_sent_again(line: _Line) -> None:

@@ -9,10 +9,13 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import gira_gateway as ui
 from editor_gui.strings import S as AppStrings
 from xknxeditor.app.gira_gateway import configuration, export_xml, parameter_defaults
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.dali.gira_gateway_model import (
+    REPORT_COMPLETE_TITLE,
+    REPORT_OVERVIEW_TITLE,
     RETAIN_COLOUR,
     GiraGatewayEffectStep,
     GiraGatewayEffectValue,
@@ -174,7 +177,7 @@ def test_the_shown_values_are_what_is_stored(window: GatewayWindow) -> None:
     assert "2: 45, 4100 K" in window.messages
 
     window.inputs = {S.DALI_SCENE: 2, M.DALI_CHANNEL: 2}
-    window.do(M.E64_KEEP_COLOR, S.GIRA_DALI_ASSIGN)
+    window.do(M.KEEP_COLOR, S.GIRA_DALI_ASSIGN)
     (entry,) = (e for e in read_scene(window.values, 2) if e.channel == 2)
     assert (entry.brightness, entry.kelvin) == (45, RETAIN_COLOUR)
 
@@ -569,6 +572,29 @@ def test_the_report_is_the_chosen_one(window: GatewayWindow) -> None:
     overview = window.path.read_text(encoding="utf-8")
     assert "Effect 1" in complete and "Effect 1" not in overview
     assert "Lamp 1" in complete and "Lamp 1" in overview
+
+
+def test_the_reports_have_names_without_titles_in_the_application(
+    window: GatewayWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    titles = {REPORT_COMPLETE_TITLE, REPORT_OVERVIEW_TITLE}
+    shown: dict[str, list[str]] = {}
+    combo = ui.combo
+
+    def noted(label: str, value: int, items: list[str]) -> tuple[bool, int]:
+        shown[label] = items
+        return combo(label, value, items)
+
+    monkeypatch.setattr(ui, "combo", noted)
+    monkeypatch.setattr(
+        ui,
+        "configuration",
+        lambda device: {
+            n: text for n, text in configuration(device).items() if n not in titles
+        },
+    )
+    window.do(S.GIRA_GATEWAY_EXPORT_REPORT)
+    assert shown["###gira-gateway-report-kind"] == ["Parameters", "Groups"]
 
 
 def test_copy_cut_and_paste_in_the_tree(window: GatewayWindow) -> None:

@@ -175,7 +175,7 @@ msgstr "80 %"
 msgid "90.5 s"
 msgstr "90,5 s"
 
-msgid "A Lamp Was On"
+msgid "A lamp was on"
 msgstr "Una lámpara estaba encendida"
 
 msgid "ABB i-bus"
@@ -284,6 +284,9 @@ msgid "All Outputs"
 msgstr "Todas las salidas"
 
 msgid "Allow Changes"
+msgstr "Permitir cambios"
+
+msgid "Allow changes"
 msgstr "Permitir cambios"
 
 msgid "Always"

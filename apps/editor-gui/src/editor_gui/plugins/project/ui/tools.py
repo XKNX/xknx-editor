@@ -37,6 +37,7 @@ from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
 from editor_gui.widgets.spinner import busy_bar
+from editor_gui.widgets.tab_request import Tab, TabRequest
 from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import tree_node
@@ -349,7 +350,8 @@ class ToolsPanel:
         self._get_project_generation = get_project_generation
         self._project_generation = get_project_generation()
         # Show the compare tab on the next frame (asked from a device's context menu).
-        self._select_compare = False
+        # The tab to bring to the front.
+        self._tab_request = TabRequest()
         self._get_devices = get_devices
         self._get_device_info = get_device_info
         self._is_open = is_open
@@ -385,7 +387,6 @@ class ToolsPanel:
         self._diff_job: DiffJob | None = None
         self._diff_job_path = ""
         # Show the Project Diff tab on the next frame (asked from a backup).
-        self._select_diff = False
         self._reset_project_state()
 
     def _reset_project_state(self) -> None:
@@ -444,50 +445,45 @@ class ToolsPanel:
         self._poll_label_dialog()
         self._poll_diff_dialog()
         if begin_tab_bar("##tools_tabs"):
-            if imgui.begin_tab_item(S.TOOLS_TAB_COPY)[0]:
-                self._render_copy_tab()
-                imgui.end_tab_item()
-            if imgui.begin_tab_item(S.TOOLS_TAB_REPLACE)[0]:
-                self._render_replace_tab()
-                imgui.end_tab_item()
-            if self._compare is not None:
-                flags = (
-                    imgui.TabItemFlags_.set_selected
-                    if self._select_compare
-                    else imgui.TabItemFlags_.none
-                )
-                self._select_compare = False
-                if imgui.begin_tab_item(
-                    f"{S.COMPARE_TITLE}###tools_compare", None, flags
-                )[0]:
-                    self._compare.render()
+            for tab, render in self._tabs():
+                flags = self._tab_request.flags(tab.key)
+                label = f"{tab.label}###tools_{tab.key}"
+                if imgui.begin_tab_item(label, None, flags)[0]:
+                    render()
                     imgui.end_tab_item()
-            if imgui.begin_tab_item(S.TOOLS_TAB_SHIFT)[0]:
-                self._render_shift_tab()
-                imgui.end_tab_item()
-            if imgui.begin_tab_item(S.TOOLS_TAB_LABELS)[0]:
-                self._render_labels_tab()
-                imgui.end_tab_item()
-            flags = (
-                imgui.TabItemFlags_.set_selected
-                if self._select_diff
-                else imgui.TabItemFlags_.none
-            )
-            self._select_diff = False
-            if imgui.begin_tab_item(f"{S.TOOLS_TAB_DIFF}###tools_diff", None, flags)[0]:
-                self._render_diff_tab()
-                imgui.end_tab_item()
-            if imgui.begin_tab_item(S.TOOLS_TAB_TOPOLOGY)[0]:
-                self._render_topology_tab()
-                imgui.end_tab_item()
             imgui.end_tab_bar()
+
+    def _tabs(self) -> list[tuple[Tab, Callable[[], None]]]:
+        """The tabs in their order, with what draws them."""
+        compare = self._compare
+        return [
+            (Tab("copy", S.TOOLS_TAB_COPY), self._render_copy_tab),
+            (Tab("replace", S.TOOLS_TAB_REPLACE), self._render_replace_tab),
+            *(
+                [(Tab("compare", S.COMPARE_TITLE), compare.render)]
+                if compare is not None
+                else []
+            ),
+            (Tab("shift", S.TOOLS_TAB_SHIFT), self._render_shift_tab),
+            (Tab("labels", S.TOOLS_TAB_LABELS), self._render_labels_tab),
+            (Tab("diff", S.TOOLS_TAB_DIFF), self._render_diff_tab),
+            (Tab("topology", S.TOOLS_TAB_TOPOLOGY), self._render_topology_tab),
+        ]
+
+    def tabs(self) -> list[Tab]:
+        """The tabs there are; none without a project."""
+        return [tab for tab, _render in self._tabs()] if self._is_open() else []
+
+    def open_tab(self, key: str) -> None:
+        """Bring a tab to the front once the panel is shown."""
+        self._tab_request.ask(key)
 
     def open_diff(self, path: str, name: str, password: str | None = None) -> None:
         """Show the Project Diff tab comparing with the project file ``path``, named ``name``
         there; ``password`` opens a protected one (else it is asked for). A comparison still
         running goes on."""
         self._follow_project()
-        self._select_diff = True
+        self._tab_request.ask("diff")
         if self._diff_job is not None:
             return
         self._diff_other_name = name
@@ -499,7 +495,7 @@ class ToolsPanel:
         self._follow_project()
         if self._compare is not None:
             self._compare.set_primary(node_id)
-            self._select_compare = True
+            self._tab_request.ask("compare")
 
     # -- Extended Copy -----------------------------------------------------
 
@@ -982,7 +978,7 @@ class ToolsPanel:
     def _render_field_picker(self) -> None:
         """Checkboxes for the label fields, in canonical order, wrapped across the width."""
         imgui.separator_text(S.TOOLS_LABELS_FIELDS_TITLE)
-        labels = S.TOOLS_LABEL_FIELDS
+        labels = S.TOOLS_LABEL_FIELD_OPTIONS
         for index, fid in enumerate(label_render.FIELD_IDS):
             label = f"{labels.get(fid, fid)}##fld_{fid}"
             if index:

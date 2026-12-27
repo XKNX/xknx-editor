@@ -1400,7 +1400,7 @@ def export_report(
                         str(v.channel),
                         str(v.brightness),
                         *colour_fields(
-                            S.E64_KEEP_COLOR
+                            S.KEEP_COLOR
                             if v.kelvin == RETAIN_COLOUR
                             else f"{v.kelvin} K"
                         ),
@@ -1459,7 +1459,7 @@ def export_report(
                             str(v.channel),
                             str(v.brightness),
                             *colour_fields(
-                                S.E64_KEEP_COLOR
+                                S.KEEP_COLOR
                                 if v.kelvin == RETAIN_COLOUR
                                 else f"{v.kelvin} K"
                             ),

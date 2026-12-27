@@ -2202,14 +2202,16 @@ name = "xknxeditor-dali"
 version = "0.1.0"
 source = { editable = "packages/dali" }
 dependencies = [
+    { name = "xknx" },
     { name = "xknxeditor-download" },
-    { name = "xknxeditor-namespaces" },
+    { name = "xknxeditor-prod" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "xknx", specifier = ">=4.1.1,<5" },
     { name = "xknxeditor-download", editable = "packages/download" },
-    { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
+    { name = "xknxeditor-prod", editable = "packages/prod" },
 ]
 
 [[package]]
@@ -2250,6 +2252,7 @@ requires-dist = [
 name = "xknxeditor-gui"
 source = { editable = "apps/editor-gui" }
 dependencies = [
+    { name = "certifi" },
     { name = "darkdetect" },
     { name = "dbus-fast", marker = "sys_platform == 'linux'" },
     { name = "hidapi" },
@@ -2272,6 +2275,7 @@ dependencies = [
     { name = "xknx-editor-app" },
     { name = "xknx-editor-mcp" },
     { name = "xknxeditor-catalog" },
+    { name = "xknxeditor-dali" },
     { name = "xknxeditor-datasecure" },
     { name = "xknxeditor-download" },
     { name = "xknxeditor-namespaces" },
@@ -2279,6 +2283,7 @@ dependencies = [
     { name = "xknxeditor-proj" },
     { name = "xknxeditor-recover" },
     { name = "xknxeditor-vendor" },
+    { name = "xknxproject" },
 ]
 
 [package.optional-dependencies]
@@ -2290,6 +2295,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "certifi" },
     { name = "darkdetect", specifier = ">=0.8.0" },
     { name = "dbus-fast", marker = "sys_platform == 'linux'", specifier = ">=5.2.0" },
     { name = "hidapi", specifier = ">=0.15.0" },
@@ -2315,6 +2321,7 @@ requires-dist = [
     { name = "xknx-editor-app", editable = "packages/editor-app" },
     { name = "xknx-editor-mcp", editable = "apps/editor-mcp" },
     { name = "xknxeditor-catalog", editable = "packages/catalog" },
+    { name = "xknxeditor-dali", editable = "packages/dali" },
     { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
     { name = "xknxeditor-download", editable = "packages/download" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
@@ -2322,6 +2329,7 @@ requires-dist = [
     { name = "xknxeditor-proj", editable = "packages/proj" },
     { name = "xknxeditor-recover", editable = "packages/recover" },
     { name = "xknxeditor-vendor", editable = "packages/vendor" },
+    { name = "xknxproject" },
 ]
 provides-extras = ["dev"]
 
@@ -2421,6 +2429,7 @@ dependencies = [
     { name = "tzdata" },
     { name = "tzlocal" },
     { name = "xknxeditor-namespaces" },
+    { name = "xsdata" },
 ]
 
 [package.metadata]
@@ -2431,6 +2440,7 @@ requires-dist = [
     { name = "tzdata" },
     { name = "tzlocal" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
+    { name = "xsdata", specifier = ">=24.0" },
 ]
 
 [[package]]
@@ -2441,6 +2451,7 @@ dependencies = [
     { name = "cryptography" },
     { name = "pyzipper" },
     { name = "sqlalchemy" },
+    { name = "striprtf" },
     { name = "xknxeditor-namespaces" },
     { name = "xknxproject" },
 ]
@@ -2450,6 +2461,7 @@ requires-dist = [
     { name = "cryptography", specifier = ">=51.0.1" },
     { name = "pyzipper", specifier = ">=0.3.6" },
     { name = "sqlalchemy", specifier = ">=2.0.0" },
+    { name = "striprtf" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxproject", specifier = ">=3.12.0,<3.13" },
 ]
@@ -2464,7 +2476,6 @@ dependencies = [
     { name = "xknxeditor-download" },
     { name = "xknxeditor-namespaces" },
     { name = "xknxeditor-prod" },
-    { name = "xknxeditor-proj" },
 ]
 
 [package.metadata]
@@ -2474,7 +2485,6 @@ requires-dist = [
     { name = "xknxeditor-download", editable = "packages/download" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxeditor-prod", editable = "packages/prod" },
-    { name = "xknxeditor-proj", editable = "packages/proj" },
 ]
 
 [[package]]
@@ -2484,16 +2494,20 @@ source = { editable = "packages/vendor" }
 dependencies = [
     { name = "dnfile" },
     { name = "pillow" },
+    { name = "xknx" },
     { name = "xknxeditor-download" },
     { name = "xknxeditor-namespaces" },
+    { name = "xknxeditor-prod" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "dnfile", specifier = ">=0.18.0" },
     { name = "pillow", specifier = ">=13.0" },
+    { name = "xknx", specifier = ">=4.1.1,<5" },
     { name = "xknxeditor-download", editable = "packages/download" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
+    { name = "xknxeditor-prod", editable = "packages/prod" },
 ]
 
 [[package]]

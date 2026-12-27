@@ -355,7 +355,7 @@ class Window(Editor):
         self.finish()
 
     def allow_changes(self) -> None:
-        self.click(tab.S.ALLOW_CHANGES)
+        self.click(tab.S.ALLOW_CHANGES_OPTION)
         self.click(tab.S.CONTINUE)
 
 

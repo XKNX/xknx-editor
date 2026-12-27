@@ -600,7 +600,7 @@ def test_the_consent_is_asked_for(fake, monkeypatch):
     target = device()
     state = panel._state(target)
     monkeypatch.setattr(
-        imgui, "checkbox", lambda text, value: (text == S.ALLOW_CHANGES, True)
+        imgui, "checkbox", lambda text, value: (text == S.ALLOW_CHANGES_OPTION, True)
     )
     _click(monkeypatch, "", dialog=None)
     _render(panel, target, frames=1)

@@ -43,8 +43,8 @@ msgstr "(i lokal katalog)"
 msgid "Search products, order number…"
 msgstr "Søk etter produkter, artikkelnummer…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Ingen produktindeks ennå – hent nettkatalogen for å bygge den"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Ingen produktindeks ennå – hent nettkatalogen for å bygge den."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Bygger produktindeks… {done}/{total} produsenter"
@@ -175,7 +175,7 @@ msgstr "Marked:"
 msgid "All Markets"
 msgstr "Alle markeder"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Bare produkter på {language}"
 
 msgid "{shown} of {total} shown"
@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "Registrer…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Alternativ katalog"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "Innloggingen ble avvist: brukernavnet eller passordet er feil, eller kontoen er ikke godkjent ennå."

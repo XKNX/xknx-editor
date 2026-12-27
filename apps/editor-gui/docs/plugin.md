@@ -34,9 +34,8 @@ Besides the services, `PluginAPI` (`plugins/base/api.py`) carries UI callbacks s
 sets `ask_device_certificate`. The operations service sets `queue_program`, `queue_action` and
 `cancel_operation`.
 
-`main.py::KnxGuiApp.__init__` instantiates and wires every plugin directly — there is no dynamic
-plugin loading despite `base/registry.PluginRegistry` (entry-point discovery scaffolding) existing;
-it isn't called anywhere.
+`app/wiring.py::WiringMixin.__init__` instantiates and wires every plugin directly; there is no
+dynamic plugin loading.
 
 ## Plugin Protocol
 
@@ -100,7 +99,7 @@ window or a status area via its own methods, called directly from `main.py`.
 | `KeyringPlugin` | *(none, own window)* | KNX Secure keyring import, browse and export |
 | `BackupsPlugin` | *(none, own window)* | Project backups (by hand, on close, at an interval) and restore |
 | `SigningPlugin` | *(none, dialog)* | Signing key for `.knxproj` export |
-| `McpServerPlugin` | *(none)* | Embedded MCP server (`plugins/mcp`), not in `_plugins`; started and stopped by `main.py` |
+| `McpServerPlugin` | *(none)* | Embedded MCP server (`apps/editor-mcp`), not in `_plugins`; started and stopped by `main.py` |
 
 `LoggerPlugin` is constructed with a `LogService` directly rather than a full `PluginAPI` — it
 predates (or simply doesn't need) the shared-service pattern the others use. Several plugins also
@@ -127,7 +126,7 @@ connection.run_async(coro) -> Future | None        # run on the KNX-Async event 
 connection.xknx -> XKNX | None
 ```
 
-`TelegramSource` (`editor_gui.net`) tags every dispatched frame with where it came from
+`TelegramSource` (`xknxeditor.app.net`) tags every dispatched frame with where it came from
 (`CONNECTION`, the bus connection).
 
 ### ProjectService / CatalogService
@@ -289,7 +288,7 @@ uv run --with babel pybabel compile -d src/editor_gui/plugins/myplugin/locales -
 
 A missing catalog falls back to the literal string (`create_translator` catches
 `FileNotFoundError`), but `tests/test_translations.py` requires every msgid to be translated in every
-language of `editor_gui.languages`.
+language of `xknxeditor.app.languages`.
 
 ### Language Detection
 

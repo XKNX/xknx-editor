@@ -111,6 +111,7 @@ from xknxeditor.proj.models import (
     Trade,
     TradeDevice,
 )
+from xknxeditor.proj.space_usage import LOCATION_USAGES, usage_id
 
 logger = logging.getLogger(__name__)
 
@@ -801,6 +802,7 @@ def _parse(
                 lambda: _name_addressless_devices(contents, parser, extras),
                 None,
             )
+        _best_effort("room uses", lambda: _name_space_usages(contents, parser), None)
         # The devices on no line xknxproject read are devices on no line now; only those it could
         # not read stay captured verbatim.
         extras.unassigned_ids = without_address.unassigned
@@ -816,6 +818,30 @@ def _parse(
         len(extras.traces),
     )
     return parser, extras
+
+
+def _name_space_usages(contents: Any, parser: XMLParser) -> None:
+    """Fill the texts of the room uses ETS 6.4 writes, whose tags xknxproject does not know (see
+    :mod:`xknxeditor.proj.space_usage`)."""
+
+    def tagged(spaces: list[XMLSpace]) -> Iterator[XMLSpace]:
+        for space in spaces:
+            if space.usage_id in LOCATION_USAGES and not space.usage_text:
+                yield space
+            yield from tagged(space.spaces)
+
+    spaces = list(tagged(parser.spaces))
+    if not spaces:
+        return
+    from xknxproject.loader import KNXMasterLoader
+
+    master, _language = KNXMasterLoader.load(
+        knx_proj_contents=contents,
+        knx_master_file=contents.root_path / "knx_master.xml",
+        language=parser.language_code,
+    )
+    for space in spaces:
+        space.usage_text = master.get_space_usage_name(usage_id(space.usage_id or ""))
 
 
 def _name_addressless_devices(

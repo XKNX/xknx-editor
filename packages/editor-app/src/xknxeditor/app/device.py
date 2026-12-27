@@ -886,6 +886,13 @@ class Device:
         finally:
             self._touched()
 
+    def check_param_value(self, ref_id: str, value: str) -> None:
+        """Raise the ``ValueError`` an edit is rejected with, where that shows without making it
+        (see ``DynamicUI.check_edit``; not for a device with native pages)."""
+        dyn = self._ensure_dynamic_ui()
+        if dyn is not None and native_pages(self.app.id if self.app else None) is None:
+            dyn.check_edit(ref_id, value)
+
     def apply_param_values(self, values: Mapping[str, str | None]) -> None:
         """Set (``None``: clear) values as they are, without calculations."""
         dyn = self._ensure_dynamic_ui()

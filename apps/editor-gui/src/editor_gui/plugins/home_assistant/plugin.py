@@ -25,6 +25,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.app.integrations.home_assistant.areas import AreaRow, AreaState
 from xknxeditor.app.integrations.home_assistant.service import (
@@ -177,87 +178,7 @@ class HomeAssistantPlugin:
         imgui.text_disabled(self._detail(state))
         imgui.pop_text_wrap_pos()
         imgui.separator()
-        can_send = state in (
-            LinkState.NOT_LINKED,
-            LinkState.OLDER_COPY,
-            LinkState.PENDING,
-            LinkState.UP_TO_DATE,
-            LinkState.FAILED,
-        )
-        label = S.MENU_UPDATE_NOW if service.linked else S.MENU_USE_PROJECT
-        if imgui.menu_item(label, "", False, can_send)[0]:
-            if service.linked and state is not LinkState.OLDER_COPY:
-                service.send_now()
-            else:
-                self._open_question()
-        if imgui.menu_item(
-            S.MENU_AREAS,
-            "",
-            False,
-            service.connected and self._project.is_open,
-        )[0]:
-            self._areas_requested = True
-        if imgui.menu_item(
-            S.MENU_ENTITIES,
-            "",
-            False,
-            service.connected and service.knx_loaded and self._project.is_open,
-        )[0]:
-            self._entities_requested = True
-        if imgui.menu_item(
-            S.MENU_ADDRESSES,
-            "",
-            False,
-            service.connected and service.knx_loaded and self._project.is_open,
-        )[0]:
-            self._addresses_requested = True
-        if imgui.menu_item(
-            S.MENU_TIME_SERVER,
-            "",
-            False,
-            service.connected and service.knx_loaded and self._project.is_open,
-        )[0]:
-            self._time_requested = True
-        if imgui.menu_item(
-            S.MENU_KEYS,
-            "",
-            False,
-            service.connected and service.knx_loaded and self._project.is_open,
-        )[0]:
-            self._keys_requested = True
-        target = service.connection_target()
-        own = self._api.connection.xknx is not None
-        if (
-            imgui.menu_item(
-                S.MENU_CONNECT_LIKE,
-                "",
-                False,
-                target is not None and not own and self.connect_like is not None,
-            )[0]
-            and target is not None
-            and self.connect_like is not None
-        ):
-            self.connect_like(*target)
-        if target is not None and imgui.is_item_hovered(
-            imgui.HoveredFlags_.for_tooltip
-        ):
-            imgui.set_tooltip(S.CONNECT_LIKE_HINT)
-        elif target is None and imgui.is_item_hovered(
-            imgui.HoveredFlags_.for_tooltip | imgui.HoveredFlags_.allow_when_disabled
-        ):
-            # Why it is not offered.
-            imgui.set_tooltip(S.CONNECT_LIKE_UNAVAILABLE)
-        if imgui.menu_item(
-            S.MENU_LOAD_TELEGRAMS,
-            "",
-            False,
-            service.connected and service.knx_loaded and not service.history_loading,
-        )[0]:
-            service.request_history()
-        if imgui.is_item_hovered(imgui.HoveredFlags_.for_tooltip):
-            imgui.set_tooltip(
-                S.LOAD_TELEGRAMS_HINT(HISTORY_HOURS).format(hours=HISTORY_HOURS)
-            )
+        render_menu_actions(self.menu_actions())
         if service.history_error is not None:
             imgui.text_colored(
                 status_color("error"),
@@ -267,6 +188,64 @@ class HomeAssistantPlugin:
             imgui.separator()
             if imgui.menu_item(app_strings.MENU_SETTINGS, "", False)[0]:
                 self.open_settings(SETTINGS_PAGE)
+
+    def menu_actions(self) -> list[MenuAction]:
+        """What the menu offers, also in the command palette."""
+        service, project = self._service, self._project
+        state = service.state
+        can_send = state in (
+            LinkState.NOT_LINKED,
+            LinkState.OLDER_COPY,
+            LinkState.PENDING,
+            LinkState.UP_TO_DATE,
+            LinkState.FAILED,
+        )
+
+        def send() -> None:
+            if service.linked and state is not LinkState.OLDER_COPY:
+                service.send_now()
+            else:
+                self._open_question()
+
+        def ask(request: str) -> Callable[[], None]:
+            return lambda: setattr(self, request, True)
+
+        with_areas = service.connected and project.is_open
+        with_knx = with_areas and service.knx_loaded
+        target, connect_like = service.connection_target(), self.connect_like
+        own = self._api.connection.xknx is not None
+
+        def connect() -> None:
+            if target is not None and connect_like is not None:
+                connect_like(*target)
+
+        return [
+            MenuAction(
+                S.MENU_UPDATE_NOW if service.linked else S.MENU_USE_PROJECT,
+                send,
+                can_send,
+            ),
+            MenuAction(S.MENU_AREAS, ask("_areas_requested"), with_areas),
+            MenuAction(S.MENU_ENTITIES, ask("_entities_requested"), with_knx),
+            MenuAction(S.MENU_ADDRESSES, ask("_addresses_requested"), with_knx),
+            MenuAction(S.MENU_TIME_SERVER, ask("_time_requested"), with_knx),
+            MenuAction(S.MENU_KEYS, ask("_keys_requested"), with_knx),
+            MenuAction(
+                S.MENU_CONNECT_LIKE,
+                connect,
+                target is not None and not own and connect_like is not None,
+                S.CONNECT_LIKE_HINT,
+                S.CONNECT_LIKE_UNAVAILABLE if target is None else "",
+            ),
+            MenuAction(
+                S.MENU_LOAD_TELEGRAMS,
+                service.request_history,
+                service.connected
+                and service.knx_loaded
+                and not service.history_loading,
+                S.LOAD_TELEGRAMS_HINT(HISTORY_HOURS).format(hours=HISTORY_HOURS),
+            ),
+        ]
 
     def settings(self) -> list[Setting]:
         """The settings of the Home Assistant page of the Settings window (and MCP)."""

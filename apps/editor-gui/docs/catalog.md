@@ -96,7 +96,7 @@ Registration follows the site's session/CSRF API: `/api/me`, `/api/auth/register
 `/api/auth/register/verify`, `/api/auth/register/resend`, and `/api/auth/login` to resume with
 saved credentials. Verification completes the email step; administrator approval remains separate.
 Settings are saved with the shared private settings writer, tokens and session cookies are only
-held in memory. The GUI and `mcp/tools/alternative_catalog.py` use the same client and service.
+held in memory. The GUI and `editor_mcp/tools/alternative_catalog.py` use the same client and service.
 
 ## Product / Application / Hardware IDs
 
@@ -119,7 +119,7 @@ unloaded (shown without parameters) with a warning log rather than crashing — 
 
 ## File Location
 
-Default catalog used by the GUI: `catalog.xknxcatalog` in `editor_gui.settings.config_dir()` (the
+Default catalog used by the GUI: `catalog.xknxcatalog` in `xknxeditor.app.settings.config_dir()` (the
 per-user data folder from `platformdirs`; a legacy `./config` folder is migrated there once), also
 filled by `uv run generate-catalog` (see `src/editor_gui/scripts/generate_catalog.py`). The
 `.xknxcatalog` extension is just a naming convention — it's a plain SQLite file and can be inspected

@@ -1239,7 +1239,7 @@ class ProjectStrings:
 
     @property
     def ML_MATCHING_DPT_ONLY(self) -> str:
-        return _("Matching DPT Only")
+        return _("Matching DPT only")
 
     @property
     def ML_MATCHING_DPT_TIP(self) -> str:
@@ -1306,7 +1306,7 @@ class ProjectStrings:
 
     @property
     def ML_SHOW_PROBLEMS(self) -> str:
-        return _("Only Problems")
+        return _("Only problems")
 
     @property
     def ML_STATUS_READY(self) -> str:
@@ -2085,11 +2085,11 @@ class ProjectStrings:
 
     @property
     def TOOLS_SHIFT_MODE_IA(self) -> str:
-        return _("Individual Addresses")
+        return _("Individual addresses")
 
     @property
     def TOOLS_SHIFT_MODE_GA(self) -> str:
-        return _("Group Addresses")
+        return _("Group addresses")
 
     @property
     def TOOLS_SHIFT_NO_GAS(self) -> str:
@@ -2144,6 +2144,16 @@ class ProjectStrings:
         }
 
     @property
+    def TOOLS_LABEL_FIELD_OPTIONS(self) -> dict[str, str]:
+        """The fields as the checkboxes that choose them name them."""
+        return {
+            **self.TOOLS_LABEL_FIELDS,
+            "order": _("Order number"),
+            "serial": _("Serial number"),
+            "gas": _("Group addresses"),
+        }
+
+    @property
     def TOOLS_LABELS_FIELDS_TITLE(self) -> str:
         return _("Fields")
 
@@ -2157,11 +2167,11 @@ class ProjectStrings:
 
     @property
     def TOOLS_LABELS_MODE_SHEET(self) -> str:
-        return _("Label Sheet")
+        return _("Label sheet")
 
     @property
     def TOOLS_LABELS_MODE_LEGEND(self) -> str:
-        return _("Legend (Full Page)")
+        return _("Legend (full page)")
 
     @property
     def TOOLS_LABELS_SHEET(self) -> str:
@@ -2169,7 +2179,7 @@ class ProjectStrings:
 
     @property
     def TOOLS_LABELS_SHEET_CUSTOM(self) -> str:
-        return _("Custom Grid")
+        return _("Custom grid")
 
     @property
     def TOOLS_LABELS_GRID_COLS(self) -> str:
@@ -2970,6 +2980,10 @@ class ProjectStrings:
         return _("Image holds {value}")
 
     @property
+    def MDT_SYMBOL_DIFFERS(self) -> str:
+        return _("Differs from the project")
+
+    @property
     def GENERIC_PLUGIN_NOT_IN_MEMORY(self) -> str:
         return _("Not in memory")
 
@@ -3607,7 +3621,7 @@ class ProjectStrings:
 
     @property
     def PROGRAM_USE_SERIAL_NUMBER(self) -> str:
-        return _("Use Serial Number")
+        return _("Use serial number")
 
     @property
     def CONFIGURE_SERIAL_NUMBER(self) -> str:
@@ -3831,14 +3845,14 @@ class ProjectStrings:
 
     def CONFIGURE_APPLY_ALL(self, count: int) -> str:
         return _.plural(
-            "Apply Changes to {count} Identical Device",
-            "Apply Changes to All {count} Identical Devices",
+            "Apply changes to {count} identical device",
+            "Apply changes to all {count} identical devices",
             count,
         )
 
     @property
     def CONFIGURE_APPLY_ALL_CHANNELS(self) -> str:
-        return _("Apply Changes to All Channels")
+        return _("Apply changes to all channels")
 
     def CONFIGURE_MULTI_EDIT(self, count: int) -> str:
         return _.plural(
@@ -3903,9 +3917,7 @@ class ProjectStrings:
 
     @property
     def MEMORY_READ_HINT(self) -> str:
-        return _(
-            "Read this segment from the device and compare it with the image. Writes nothing."
-        )
+        return _("Read this segment from the device and compare it with the image.")
 
     @property
     def MEMORY_DIFF(self) -> str:
@@ -4381,8 +4393,12 @@ class ProjectStrings:
         return _("Group object flags")
 
     @property
-    def CONFIG_INCLUDE_LINKS(self) -> str:
+    def GROUP_ADDRESS_LINKS(self) -> str:
         return _("Group Address Links")
+
+    @property
+    def CONFIG_INCLUDE_LINKS(self) -> str:
+        return _("Group address links")
 
     @property
     def CONFIG_NO_LINKS_OTHER_PROJECT(self) -> str:
@@ -4866,7 +4882,7 @@ class ProjectStrings:
 
     @property
     def PLUGIN_DOWNLOAD_CONFIRM(self) -> str:
-        return _("Program Without the Manufacturer's Plugin Anyway")
+        return _("Program without the manufacturer's plugin anyway")
 
     @property
     def SERIAL_NUMBER_DIFFERENT(self) -> str:
@@ -5200,7 +5216,7 @@ class ProjectStrings:
 
     @property
     def DEVICE_CERTIFICATE_DONT_ASK(self) -> str:
-        return _("Don't Ask When Adding Devices")
+        return _("Don't ask when adding devices")
 
     @property
     def CONFIGURE_IP_SECURE(self) -> str:
@@ -5208,7 +5224,7 @@ class ProjectStrings:
 
     @property
     def CONFIGURE_IP_SECURE_SHOW(self) -> str:
-        return _("Show Passwords")
+        return _("Show passwords")
 
     @property
     def CONFIGURE_IP_SECURE_TUNNELLING(self) -> str:

@@ -85,8 +85,8 @@ msgstr "Programverzió"
 msgid "Search products, order number…"
 msgstr "Termékek, rendelési szám keresése…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "Még nincs termékindex – a létrehozásához kérje le az online katalógust"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "Még nincs termékindex – a létrehozásához kérje le az online katalógust."
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "Termékindex létrehozása… {done}/{total} gyártó"
@@ -178,7 +178,7 @@ msgstr "Piac:"
 msgid "All Markets"
 msgstr "Minden piac"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "Csak a következő nyelvű termékek: {language}"
 
 msgid "{shown} of {total} shown"
@@ -266,7 +266,7 @@ msgid "Register…"
 msgstr "Regisztráció…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "Alternatív katalógus"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "A bejelentkezés elutasítva: a felhasználónév vagy a jelszó hibás, vagy a fiók még nincs jóváhagyva."

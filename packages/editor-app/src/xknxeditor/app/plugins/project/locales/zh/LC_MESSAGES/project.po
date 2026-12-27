@@ -169,7 +169,7 @@ msgstr "组地址名称"
 msgid "(none)"
 msgstr "（无）"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "仅匹配的 DPT"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "全部链接（{count}）"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} 就绪 · {amb} 不明确 · {bad} 不兼容 · {none} 未匹配"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "仅显示问题"
 
 msgid "Ready to link."
@@ -455,7 +455,7 @@ msgstr "已选择 {sel}/{total}"
 msgid "(out of range)"
 msgstr "（超出范围）"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "物理地址"
 
 msgid "This project has no group addresses."
@@ -485,16 +485,16 @@ msgstr "输出"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "标签页"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "图例（整页）"
 
 msgid "Sheet"
 msgstr "标签纸"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "自定义网格"
 
 msgid "Columns"
@@ -737,6 +737,9 @@ msgstr "基于 OpenKNXproducer"
 msgid "Order Number"
 msgstr "订货号"
 
+msgid "Order number"
+msgstr "订货号"
+
 msgid "Description"
 msgstr "说明"
 
@@ -854,13 +857,16 @@ msgstr "通过系列号设置物理地址"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "这会将物理地址 {address} 写入系列号为 {serial} 的设备。无需按下其编程按钮。"
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "使用系列号"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "该系列号已关联到设备 {device}。"
 
 msgid "Serial Number"
+msgstr "系列号"
+
+msgid "Serial number"
 msgstr "系列号"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1070,7 +1076,7 @@ msgstr "点击复制"
 msgid "Filter parameters…"
 msgstr "过滤参数…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "将更改应用到所有通道"
 
 msgid "Also changed in {count} other channel"
@@ -1367,6 +1373,9 @@ msgid "Duplicate '{name}':"
 msgstr "创建“{name}”的副本："
 
 msgid "Group Address Links"
+msgstr "组地址链接"
+
+msgid "Group address links"
 msgstr "组地址链接"
 
 msgid "Paste"
@@ -1681,7 +1690,7 @@ msgstr "此设备包含无法在 XKNX Editor 中直接运行的厂家配置应�
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "厂家仅允许使用其插件对此设备编程，但此处没有该插件。不使用插件编程可能导致设备配置错误或处于错误状态。"
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "不使用厂家插件仍然编程"
 
 msgid "Downloading"
@@ -1880,13 +1889,13 @@ msgstr "需要安全通信的组对象将被放到明文组地址上。"
 msgid "Later"
 msgstr "稍后"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "添加设备时不再询问"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "显示密码"
 
 msgid "Secure Tunneling"
@@ -3371,31 +3380,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "按段显示下载写入的内存"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "此显示屏尚无配置。请选择其类型并进行设置，或加载 LVS 项目。"
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "显示屏类型"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "设置显示屏"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "加载 LVS 项目 (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "LVS 项目 (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "无法导入 LVS 项目：{error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "导出 LVS 项目 (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "已导出显示配置。"
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "无法导出 LVS 项目：{error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."
@@ -3566,8 +3575,8 @@ msgid "{count} ECG present on line {line}"
 msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "线路 {line} 上存在 {count} 个 ECG"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "将更改应用到全部 {count} 个相同设备"
 
 msgid "Editing {count} device — edits apply to all, diverging values show <differs>"
@@ -3796,8 +3805,8 @@ msgstr "读取设备内存"
 msgid "Show device memory"
 msgstr "显示设备内存"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "从设备读取此段并与映像比较。不写入任何数据。"
+msgid "Read this segment from the device and compare it with the image."
+msgstr "从设备读取此段并与映像比较。"
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "比较设备内存，不更改已保存的配置。"
@@ -4385,6 +4394,9 @@ msgid "Color Temperature"
 msgstr "色温"
 
 msgid "Keep Color"
+msgstr "保持颜色"
+
+msgid "Keep color"
 msgstr "保持颜色"
 
 msgid "No entries"

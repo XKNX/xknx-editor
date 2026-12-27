@@ -991,10 +991,11 @@ class EventStore:
         return None if model is None else (model.type, model.data)
 
     def jump_to(self, target_id: int) -> None:
-        while self._cursor > target_id and self.can_undo():
-            self.undo()
-        while self._cursor < target_id and self.can_redo():
-            self.redo()
+        with self.keep_security_tables():
+            while self._cursor > target_id and self.can_undo():
+                self.undo()
+            while self._cursor < target_id and self.can_redo():
+                self.redo()
 
     def history(self) -> list[HistoryEntry]:
         """Every event newest-first as (id, command name, payload, reverted, time in UTC, origin);

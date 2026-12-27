@@ -304,7 +304,7 @@ msgstr "1/1 - Nimi/Osoite"
 msgid "3/3 - Main - Middle - Sub group name/Main - Middle - Sub group address"
 msgstr "3/3 - Pää - Keski - Alaryhmän nimi/Pää - Keski - Alaryhmän osoite"
 
-msgid "Export with Header Line"
+msgid "Export with header line"
 msgstr "Vie otsikkorivin kanssa"
 
 msgid "CSV Separator"
@@ -727,6 +727,9 @@ msgid "FPS in Status Bar"
 msgstr "FPS tilarivillä"
 
 msgid "Enable Idling"
+msgstr "Ota joutokäynti käyttöön"
+
+msgid "Enable idling"
 msgstr "Ota joutokäynti käyttöön"
 
 msgid "FPS: {fps:.1f}{idling}"
@@ -1206,7 +1209,7 @@ msgstr "Projektia on muutettu sillä välin, ja nyt poistettaisiin enemmän. Mit
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Tiivistys peruutettu, projektia ei muutettu"
 
-msgid "Remove Unused Product Data"
+msgid "Remove unused product data"
 msgstr "Poista käyttämättömät tuotetiedot"
 
 msgid "(only in the export, the project stays unchanged)"
@@ -1269,7 +1272,7 @@ msgstr "Kansion nimi"
 msgid "File Type"
 msgstr "Tiedostotyyppi"
 
-msgid "Download to This Computer"
+msgid "Download to this computer"
 msgstr "Lataa tähän tietokoneeseen"
 
 msgid "Uploading {name}…"
@@ -1750,13 +1753,13 @@ msgid "No"
 msgstr "Ei"
 
 msgid ".knxproj Signing Key"
-msgstr ".knxproj Signing Key"
+msgstr ".knxproj-allekirjoitusavain"
 
 msgid ".knxproj Signing Key…"
-msgstr ".knxproj Signing Key…"
+msgstr ".knxproj-allekirjoitusavain…"
 
 msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
+msgstr "Kansion allekirjoitus käyttää paikkamerkkiavainta. Anna kelvollinen allekirjoitus kohdassa '.knxproj-allekirjoitusavain…' tai käytä 'Lisensoi donglella' -tapaa."
 
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
@@ -1765,10 +1768,10 @@ msgid "How many telegrams the Group Monitor keeps before dropping the oldest."
 msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
-msgstr "Export Format"
+msgstr "Vientimuoto"
 
 msgid "Export Method"
-msgstr "Export Method"
+msgstr "Vientitapa"
 
 msgid "Automatic"
 msgstr "Automaattinen"

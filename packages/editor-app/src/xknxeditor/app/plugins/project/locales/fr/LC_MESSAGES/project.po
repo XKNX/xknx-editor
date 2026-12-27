@@ -169,7 +169,7 @@ msgstr "Nom d'Adresse de Groupe"
 msgid "(none)"
 msgstr "(aucun)"
 
-msgid "Matching DPT Only"
+msgid "Matching DPT only"
 msgstr "DPT correspondant uniquement"
 
 msgid "Only group addresses with the object's main datapoint type, and those without one (they take the object's type when linked)."
@@ -214,7 +214,7 @@ msgstr "Tout lier ({count})"
 msgid "{ready} ready · {amb} ambiguous · {bad} incompatible · {none} unmatched"
 msgstr "{ready} prêts · {amb} ambigus · {bad} incompatibles · {none} sans correspondance"
 
-msgid "Only Problems"
+msgid "Only problems"
 msgstr "Problèmes uniquement"
 
 msgid "Ready to link."
@@ -457,7 +457,7 @@ msgstr "{sel} sur {total} sélectionnés"
 msgid "(out of range)"
 msgstr "(hors plage)"
 
-msgid "Individual Addresses"
+msgid "Individual addresses"
 msgstr "Adresses individuelles"
 
 msgid "This project has no group addresses."
@@ -487,16 +487,16 @@ msgstr "Sortie"
 msgid "CSV"
 msgstr "CSV"
 
-msgid "Label Sheet"
+msgid "Label sheet"
 msgstr "Planche d'étiquettes"
 
-msgid "Legend (Full Page)"
+msgid "Legend (full page)"
 msgstr "Légende (pleine page)"
 
 msgid "Sheet"
 msgstr "Planche"
 
-msgid "Custom Grid"
+msgid "Custom grid"
 msgstr "Grille personnalisée"
 
 msgid "Columns"
@@ -739,6 +739,9 @@ msgstr "Basé sur OpenKNXproducer"
 msgid "Order Number"
 msgstr "Numéro de commande"
 
+msgid "Order number"
+msgstr "Numéro de commande"
+
 msgid "Description"
 msgstr "Description"
 
@@ -856,13 +859,16 @@ msgstr "Adresse individuelle via le numéro de série"
 msgid "This writes the individual address {address} to the device with the serial number {serial}. Its programming button does not need to be pressed."
 msgstr "Cette opération écrit l'adresse individuelle {address} dans le participant de numéro de série {serial}. Il n'est pas nécessaire d'appuyer sur son bouton de programmation."
 
-msgid "Use Serial Number"
+msgid "Use serial number"
 msgstr "Utiliser le numéro de série"
 
 msgid "The serial number is already associated with device {device}."
 msgstr "Le numéro de série est déjà associé au participant {device}."
 
 msgid "Serial Number"
+msgstr "Numéro de Série"
+
+msgid "Serial number"
 msgstr "Numéro de Série"
 
 msgid "Enter the serial number as 12 hexadecimal digits, e.g. 0083:7AA2039C."
@@ -1072,7 +1078,7 @@ msgstr "Cliquez pour copier"
 msgid "Filter parameters…"
 msgstr "Filtrer les paramètres…"
 
-msgid "Apply Changes to All Channels"
+msgid "Apply changes to all channels"
 msgstr "Appliquer les modifications à tous les canaux"
 
 msgid "Also changed in {count} other channel"
@@ -1378,6 +1384,9 @@ msgid "Duplicate '{name}':"
 msgstr "Dupliquer « {name} » :"
 
 msgid "Group Address Links"
+msgstr "Liaisons aux adresses de groupe"
+
+msgid "Group address links"
 msgstr "Liaisons aux adresses de groupe"
 
 msgid "Paste"
@@ -1692,7 +1701,7 @@ msgstr "Ce participant comprend une application de configuration du fabricant (�
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Le fabricant n'autorise la programmation de ce participant qu'avec son plugin, qui n'est pas disponible ici. Le programmer sans le plugin peut laisser le participant mal configuré ou en état d'erreur."
 
-msgid "Program Without the Manufacturer's Plugin Anyway"
+msgid "Program without the manufacturer's plugin anyway"
 msgstr "Programmer quand même sans le plugin du fabricant"
 
 msgid "Downloading"
@@ -1893,13 +1902,13 @@ msgstr "Un objet de groupe qui exige une communication sécurisée se retrouvera
 msgid "Later"
 msgstr "Plus tard"
 
-msgid "Don't Ask When Adding Devices"
+msgid "Don't ask when adding devices"
 msgstr "Ne pas demander lors de l'ajout de participants"
 
 msgid "KNX IP Secure"
 msgstr "KNX IP Secure"
 
-msgid "Show Passwords"
+msgid "Show passwords"
 msgstr "Afficher les mots de passe"
 
 msgid "Secure Tunneling"
@@ -3390,31 +3399,31 @@ msgid "Show the memory a download writes, segment by segment"
 msgstr "Affiche la mémoire qu'écrit un téléchargement, segment par segment"
 
 msgid "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
-msgstr "This display has no configuration yet. Choose its type and set it up, or load an LVS project."
+msgstr "Cet écran n'a pas encore de configuration. Choisissez son type et configurez-le, ou chargez un projet LVS."
 
 msgid "Display Type"
-msgstr "Display Type"
+msgstr "Type d'écran"
 
 msgid "Set Up Display"
-msgstr "Set Up Display"
+msgstr "Configurer l'écran"
 
 msgid "Load LVS Project (.prj)…"
-msgstr "Load LVS Project (.prj)…"
+msgstr "Charger un projet LVS (.prj)…"
 
 msgid "LVS project (*.prj)"
-msgstr "LVS project (*.prj)"
+msgstr "Projet LVS (*.prj)"
 
 msgid "The LVS project could not be imported: {error}"
-msgstr "The LVS project could not be imported: {error}"
+msgstr "Le projet LVS n'a pas pu être importé : {error}"
 
 msgid "Export LVS Project (.prj)…"
-msgstr "Export LVS Project (.prj)…"
+msgstr "Exporter le projet LVS (.prj)…"
 
 msgid "Exported the display configuration."
-msgstr "Exported the display configuration."
+msgstr "Configuration d'affichage exportée."
 
 msgid "The LVS project could not be exported: {error}"
-msgstr "The LVS project could not be exported: {error}"
+msgstr "Le projet LVS n'a pas pu être exporté : {error}"
 
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."
@@ -3665,8 +3674,8 @@ msgstr[0] "{count} ECG présent sur la ligne {line}"
 msgstr[1] "{count} d'ECG présents sur la ligne {line}"
 msgstr[2] "{count} ECG présents sur la ligne {line}"
 
-msgid "Apply Changes to {count} Identical Device"
-msgid_plural "Apply Changes to All {count} Identical Devices"
+msgid "Apply changes to {count} identical device"
+msgid_plural "Apply changes to all {count} identical devices"
 msgstr[0] "Appliquer les modifications à {count} participant identique"
 msgstr[1] "Appliquer les modifications aux {count} de participants identiques"
 msgstr[2] "Appliquer les modifications aux {count} participants identiques"
@@ -3933,8 +3942,8 @@ msgstr "Lire la mémoire de l’appareil"
 msgid "Show device memory"
 msgstr "Afficher la mémoire de l’appareil"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Lit ce segment depuis l’appareil et le compare à l’image. N’écrit rien."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Lit ce segment depuis l’appareil et le compare à l’image."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Comparez la mémoire de l’appareil sans modifier la configuration enregistrée."
@@ -4522,6 +4531,9 @@ msgid "Color Temperature"
 msgstr "Température de couleur"
 
 msgid "Keep Color"
+msgstr "Conserver la couleur"
+
+msgid "Keep color"
 msgstr "Conserver la couleur"
 
 msgid "No entries"

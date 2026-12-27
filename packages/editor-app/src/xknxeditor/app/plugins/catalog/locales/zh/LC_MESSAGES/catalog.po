@@ -43,8 +43,8 @@ msgstr "（在本地产品目录中）"
 msgid "Search products, order number…"
 msgstr "搜索产品、订货号…"
 
-msgid "No Product Index yet - fetch the online catalog to build it"
-msgstr "尚无产品索引——获取在线产品目录以建立索引"
+msgid "No product index yet - fetch the online catalog to build it."
+msgstr "尚无产品索引——获取在线产品目录以建立索引。"
 
 msgid "Building Product Index… {done}/{total} manufacturers"
 msgstr "正在建立产品索引… {done}/{total} 个厂家"
@@ -175,7 +175,7 @@ msgstr "市场："
 msgid "All Markets"
 msgstr "所有市场"
 
-msgid "Only Products in {language}"
+msgid "Only products in {language}"
 msgstr "仅限{language}产品"
 
 msgid "{shown} of {total} shown"
@@ -263,7 +263,7 @@ msgid "Register…"
 msgstr "注册…"
 
 msgid "Alternative Catalog"
-msgstr "Alternative Catalog"
+msgstr "替代目录"
 
 msgid "The login was refused: the username or password is wrong, or the account is not approved yet."
 msgstr "登录被拒绝：用户名或密码错误，或者账户尚未获批。"

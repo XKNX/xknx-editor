@@ -43,6 +43,17 @@ def test_a_free_port_is_taken_quickly() -> None:
     assert elapsed < 0.25
 
 
+def test_a_connection_before_the_server_runs_waits_for_it() -> None:
+    sock = bind_port("127.0.0.1", 0)
+    assert sock is not None
+    try:
+        # Nobody accepts yet: the connection waits instead of being refused.
+        with socket.create_connection(sock.getsockname(), timeout=1):
+            pass
+    finally:
+        sock.close()
+
+
 def test_port_0_takes_one_the_system_picks() -> None:
     sock = bind_port("127.0.0.1", 0)
     assert sock is not None

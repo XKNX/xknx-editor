@@ -53,6 +53,8 @@ async def test_read_apply_report_and_undo_preserve_native_recovery(
     assert links(project, node_id) == {"1 Bit": {(0x901, True)}}
     observed = project.rcp_panel(device)
     assert len(observed.objects) == 2
+    # The page adds the number of its rows.
+    assert observed.functions[0].channels[0].name == "Group Objects"
     assert observed.objects[0].size == "1 Bit"
     assert observed.objects[0].dpt == ""
     assert observed.objects[1].links[0].internal

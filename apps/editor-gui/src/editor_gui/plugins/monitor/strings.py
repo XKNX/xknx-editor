@@ -477,15 +477,15 @@ class MonitorStrings:
 
     @property
     def SCOPE_ALL(self) -> str:
-        return _("All Telegrams ({count})")
+        return _("All telegrams ({count})")
 
     @property
     def SCOPE_SELECTED(self) -> str:
-        return _("Selected Telegrams ({count})")
+        return _("Selected telegrams ({count})")
 
     @property
     def SCOPE_FILTERED(self) -> str:
-        return _("Filtered Telegrams ({count})")
+        return _("Filtered telegrams ({count})")
 
     @property
     def FILE_FILTER(self) -> str:

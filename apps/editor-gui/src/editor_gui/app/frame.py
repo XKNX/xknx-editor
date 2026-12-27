@@ -328,7 +328,7 @@ class FrameMixin(Declared):
                 imgui.get_text_line_height()
                 + style.frame_padding.y / 2
                 + style.item_inner_spacing.x
-                + imgui.calc_text_size(S.SETTING_IDLING).x
+                + imgui.calc_text_size(S.STATUS_ENABLE_IDLING).x
                 + style.item_spacing.x
             )
         return width
@@ -351,7 +351,9 @@ class FrameMixin(Declared):
             # The checkbox, a little higher than the text, centred on the text line so the status
             # bar keeps its height.
             imgui.set_cursor_pos_y(imgui.get_cursor_pos_y() - style.frame_padding.y / 4)
-            _, idling.enable_idling = checkbox(S.SETTING_IDLING, idling.enable_idling)
+            _, idling.enable_idling = checkbox(
+                S.STATUS_ENABLE_IDLING, idling.enable_idling
+            )
             imgui.same_line()
         imgui.text_disabled(fps)
 

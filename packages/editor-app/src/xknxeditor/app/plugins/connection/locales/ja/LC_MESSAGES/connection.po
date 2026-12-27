@@ -34,6 +34,9 @@ msgstr "接続しない"
 msgid "Block Bus Writes"
 msgstr "バスへの書き込みをブロック"
 
+msgid "Block bus writes"
+msgstr "バスへの書き込みをブロック"
+
 msgid "Reads only: nothing that would change something on the bus is sent, such as downloads, address changes, restarts or group writes. This holds for MCP clients too, which can turn it on but not off. Reads of KNX Data Secure devices are blocked as well."
 msgstr "読み取りのみ：ダウンロード、アドレス変更、再起動、グループ書き込みなど、バス上の何かを変更するものは送信されません。MCP クライアントにも適用され、オンにはできますがオフにはできません。KNX Data Secure デバイスの読み取りもブロックされます。"
 
@@ -260,10 +263,10 @@ msgid "This kind of connection is not supported."
 msgstr "この種類の接続はサポートされていません。"
 
 msgid "UDP tunneling"
-msgstr "UDP tunneling"
+msgstr "UDP トンネリング"
 
 msgid "TCP tunneling"
-msgstr "TCP tunneling"
+msgstr "TCP トンネリング"
 
 msgid "Routing"
 msgstr "Routing"
@@ -275,10 +278,10 @@ msgid "A device whose serial number is known gets its individual address without
 msgstr "シリアル番号がわかっているデバイスは、プログラミング・ボタンを押さなくても個別アドレスを受け取ります。"
 
 msgid "Connection Type"
-msgstr "Connection Type"
+msgstr "接続タイプ"
 
 msgid "Applies on the next connect, like the Gateway menu's choice."
-msgstr "Applies on the next connect, like the Gateway menu's choice."
+msgstr "「ゲートウェイ」メニューの選択と同様に、次回の接続時に適用されます。"
 
 msgid "USB Interfaces"
 msgstr "USBインターフェイス"
