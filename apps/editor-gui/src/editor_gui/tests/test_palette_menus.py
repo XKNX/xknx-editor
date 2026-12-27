@@ -169,11 +169,18 @@ def test_a_menu_draws_and_runs_the_same_actions(
             MenuAction("Read", lambda: ran.append("read"), hint="Reads it"),
             MenuAction("Write", list, False, "Writes it", "Not connected"),
             MenuAction("Erase", list, False, "Erases it"),
+            MenuAction("Close", list, False),
         ]
     )
-    assert drawn == [("Read", True), ("Write", False), ("Erase", False)]
+    assert drawn == [
+        ("Read", True),
+        ("Write", False),
+        ("Erase", False),
+        ("Close", False),
+    ]
     assert ran == ["read"]
-    assert tooltips == ["Reads it", "Not connected"]
+    # What a disabled item does is told as well when nothing tells why it is disabled.
+    assert tooltips == ["Reads it", "Not connected", "Erases it"]
 
 
 def test_a_tab_is_brought_to_the_front_once() -> None:

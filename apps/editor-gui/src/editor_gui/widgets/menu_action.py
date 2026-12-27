@@ -14,7 +14,7 @@ class MenuAction(NamedTuple):
     label: str
     run: Callable[[], object]
     enabled: bool = True
-    # The tooltips: of the item, and why it is disabled.
+    # The tooltip, and the one of a disabled item in its place that tells why it is disabled.
     hint: str = ""
     why_not: str = ""
     # Where it is inside the menu, for the command palette.
@@ -26,11 +26,9 @@ def render_menu_actions(actions: Iterable[MenuAction]) -> None:
     for action in actions:
         if imgui.menu_item(action.label, "", False, action.enabled)[0]:
             action.run()
-        tooltip = imgui.HoveredFlags_.for_tooltip
-        if action.enabled:
-            if action.hint and imgui.is_item_hovered(tooltip):
-                imgui.set_tooltip(action.hint)
-        elif action.why_not and imgui.is_item_hovered(
-            tooltip | imgui.HoveredFlags_.allow_when_disabled
+        why_not = "" if action.enabled else action.why_not
+        tooltip = why_not or action.hint
+        if tooltip and imgui.is_item_hovered(
+            imgui.HoveredFlags_.for_tooltip | imgui.HoveredFlags_.allow_when_disabled
         ):
-            imgui.set_tooltip(action.why_not)
+            imgui.set_tooltip(tooltip)
