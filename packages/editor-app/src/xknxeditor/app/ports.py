@@ -18,9 +18,9 @@ class PortInUseError(OSError):
 
 
 def bind_port(host: str, port: int) -> socket.socket | None:
-    """A socket bound to ``host``:``port`` for a server, None when the port is in use. Also a
-    program already answering there counts (Windows lets a socket bind to an address another
-    program listens on for all its addresses)."""
+    """A socket listening on ``host``:``port`` for a server, None when the port is in use. Also
+    a program already answering there counts (Windows lets a socket bind to an address another
+    program listens on for all its addresses). Connections wait until the server accepts them."""
     if port:
         probe = {"0.0.0.0": "127.0.0.1", "::": "::1", "": "127.0.0.1"}.get(host, host)
         try:
@@ -38,6 +38,7 @@ def bind_port(host: str, port: int) -> socket.socket | None:
         else:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         sock.bind((host, port))
+        sock.listen()
     except OSError:
         sock.close()
         return None
