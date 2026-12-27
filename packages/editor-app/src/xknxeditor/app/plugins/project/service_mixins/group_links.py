@@ -442,10 +442,12 @@ class GroupLinksMixin(Declared):
     ) -> str | None:
         """Give several group addresses (id and new address) another number in this order, each
         as :meth:`set_group_address_address` does, one undo step: either all of them or none.
-        The address that cannot be assigned, or None. Raises as that does."""
-        if not addresses:
+        The address that cannot be assigned, or None. Raises as that does. The security tables
+        of the devices need room only for the result, not in between."""
+        if not addresses or self._renumbered_together(addresses):
             return None
 
+        # One after the other: that tells which of them is refused, and why.
         def renumber(one: Callable[[int, str], bool]) -> None:
             for ga_id, address in addresses:
                 if not one(ga_id, address):
@@ -476,6 +478,32 @@ class GroupLinksMixin(Declared):
             return str(exc)
         return None
 
+    def _renumbered_together(self, addresses: Sequence[tuple[int, str]]) -> bool:
+        """Renumber group addresses (see :meth:`renumber_group_addresses`) with one edit of the
+        project, checked as a whole. Changes nothing and gives False when that is refused."""
+        ids = dict.fromkeys(ga_id for ga_id, _ in addresses)
+        if (
+            self._pid is None
+            or len(ids) < len(addresses)
+            or self.group_address_conflict(ids)
+        ):
+            return False
+        try:
+            values = self._typed_group_addresses(address for _, address in addresses)
+            step = functools.partial(
+                self._svc.set_group_address_addresses,
+                self._pid,
+                list(zip(ids, values, strict=True)),
+                requires_security=self.com_object_requires_security,
+            )
+            if self._step_conflict(step) or self._group_place_full(step):
+                return False
+            with self.one_undo_step(atomic=True), self._native_group_edit():
+                step()
+        except ValueError:
+            return False
+        return True
+
     def _addresses_directly_in(self, range_id: int) -> list[int]:
         """The ids of the group addresses in the group ``range_id`` itself."""
         stack = list(self.get_group_range_tree())
@@ -492,13 +520,11 @@ class GroupLinksMixin(Declared):
 
         def remove() -> int:
             assert self._pid is not None
-            for ga_id in ga_ids:
-                step = functools.partial(
-                    self._svc.remove_group_address, self._pid, ga_id
-                )
-                self._step_blocked(step)
-                step()
-            return len(ga_ids)
+            ids = list(dict.fromkeys(ga_ids))
+            step = functools.partial(self._svc.remove_group_addresses, self._pid, ids)
+            self._step_blocked(step)
+            step()
+            return len(ids)
 
         return self._edit_group_addresses(
             ga_ids,
