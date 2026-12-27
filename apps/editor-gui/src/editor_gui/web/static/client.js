@@ -53,9 +53,7 @@
 
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();  // else the browser does not give it back
-    lost.querySelector("span").textContent = T.WEB_DRAWING_LOST;
-    lost.querySelector("button").textContent = T.WEB_RELOAD;
-    lost.hidden = false;
+    offerReload(T.WEB_DRAWING_LOST);
   });
   canvas.addEventListener("webglcontextrestored", async () => {
     if (!mayReload()) return;
@@ -69,6 +67,12 @@
     } catch (e) { /* no storage */ }
     location.reload();
   });
+
+  function offerReload(text) {
+    lost.querySelector("span").textContent = text;
+    lost.querySelector("button").textContent = T.WEB_RELOAD;
+    lost.hidden = false;
+  }
 
   function mayReload() {
     try {
@@ -446,9 +450,16 @@
     uploadTarget = null;
     hideChooser();
     requestDraw();
-    if (denied) setTimeout(() => location.reload(), 1500);
+    if (denied) signInAgain();
     else if (answers) connect();
     else reconnect();
+  }
+
+  // The server no longer knows this browser's sign-in (it was started again) and answers the page's
+  // address with the sign-in page now. The tab that had control gets it back after signing in.
+  function signInAgain() {
+    if (mayReload()) setTimeout(reloadAsBefore, 1500);
+    else offerReload(T.WEB_DENIED);
   }
 
   // A network that goes silent does not close the connection. So the page asks every second, and

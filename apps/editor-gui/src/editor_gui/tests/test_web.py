@@ -965,9 +965,9 @@ def test_password_sign_in(tmp_path: Path) -> None:
         assert 'name="password"' in form.text
         with (
             pytest.raises(WebSocketDisconnect) as closed,
-            _ws(client),
+            _ws(client) as socket,
         ):
-            pass
+            socket.receive_bytes()  # accepted, but nothing comes before the end
         assert closed.value.code == 4403
         wrong = client.post("/login", data={"password": "nope"})
         assert wrong.status_code == 401
