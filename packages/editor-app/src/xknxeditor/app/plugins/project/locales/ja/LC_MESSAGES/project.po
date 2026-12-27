@@ -2036,8 +2036,38 @@ msgstr "新しいインストール"
 msgid "post installation"
 msgstr "追加インストール"
 
-msgid "programming the groups"
-msgstr "グループをプログラム中"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "安定器番号とグループを DALI バスに書き込みますか？ゲートウェイとその安定器が変更されます。"
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "ゲートウェイ内のこの DALI チャンネルの時間制御全体を、プロジェクトに保存されているものに置き換えますか？プロジェクトでは元に戻せません。"
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "プロジェクトに保存されている時間制御は空です。ゲートウェイ内のこの DALI チャンネルの時間制御全体を削除しますか？プロジェクトでは元に戻せません。"
+
+msgid "programming the ECG numbers and groups"
+msgstr "安定器番号とグループをプログラム中"
+
+msgid "programming the time control"
+msgstr "時間制御をプログラム中"
+
+msgid "ECG Number"
+msgstr "安定器番号"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "見つかった照明ごとに、プロジェクトの安定器を選択してください。別の照明がこの番号を使用している場合は、2 つの照明が入れ替わります。"
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "これらの変更は見つかった照明に合わなくなったため、破棄されました: {changes}"
+
+msgid "Program Assignment…"
+msgstr "割り当てをプログラム…"
+
+msgid "Program Time Control…"
+msgstr "時間制御をプログラム…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "この DALI チャンネルの時間制御はプロジェクトに保存されていません。"
 
 msgid "programming the scenes"
 msgstr "シーンをプログラム中"
@@ -2098,9 +2128,6 @@ msgstr "チェックした値だけが書き込まれます。その他の値は
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "照明のないグループの値は書き込まれません: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "スキャンの結果、これらの番号には別の照明があるか、照明がありませんでした。グループの変更は破棄されました: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "照明のアドレスが変わった可能性があります。グループを書き込む前にバスをスキャンしてください。"

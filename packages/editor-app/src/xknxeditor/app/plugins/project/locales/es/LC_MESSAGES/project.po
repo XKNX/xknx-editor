@@ -2048,8 +2048,38 @@ msgstr "nueva instalación"
 msgid "post installation"
 msgstr "instalación posterior"
 
-msgid "programming the groups"
-msgstr "programando los grupos"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "¿Escribir los números de balasto y los grupos en el bus DALI? Esto cambia la pasarela y sus balastos."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "¿Sustituir toda la programación horaria de este canal DALI en la pasarela por la guardada en el proyecto? Esto no se puede deshacer en el proyecto."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "La programación horaria guardada en el proyecto está vacía. ¿Eliminar toda la programación horaria de este canal DALI en la pasarela? Esto no se puede deshacer en el proyecto."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programando los números de balasto y los grupos"
+
+msgid "programming the time control"
+msgstr "programando la programación horaria"
+
+msgid "ECG Number"
+msgstr "Número de balasto"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Elija el balasto del proyecto para cada luminaria encontrada. Si otra luminaria tiene este número, las dos intercambian su lugar."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Estos cambios ya no corresponden a las luminarias encontradas y se descartaron: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programar asignación…"
+
+msgid "Program Time Control…"
+msgstr "Escribir programación horaria…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "El proyecto no tiene guardada ninguna programación horaria para este canal DALI."
 
 msgid "programming the scenes"
 msgstr "programando las escenas"
@@ -2110,9 +2140,6 @@ msgstr "Solo se programan los valores marcados. La pasarela conserva todos los d
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Los valores de los grupos sin luminaria no se programan: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "El escaneo encontró otra luminaria o ninguna en estos números. Se descartaron sus cambios de grupo: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Las luminarias pueden tener ahora direcciones nuevas. Escanee el bus antes de programar los grupos."
