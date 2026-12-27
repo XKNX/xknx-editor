@@ -1971,3 +1971,6 @@ msgstr "{device} はプログラミング LED の消灯を確認しませんで�
 
 msgid "Problems at the Last Exit"
 msgstr "前回の終了時の問題"
+
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "ファイルは{dir}にあります。置換する前に、中のプロジェクトはバックアップとして保存されます。その後、次の場所から復元できます: {menu}"

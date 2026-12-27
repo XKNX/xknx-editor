@@ -239,7 +239,7 @@ class WiringMixin(Declared):
         # Overwrite guard: the portable file dialog does not confirm replacing an existing file on
         # macOS (it wraps AppleScript's "choose file name"), so we ask here. Requests queue as
         # (target, action) pairs so a second dialog resolving mid-confirmation cannot drop the first.
-        self._overwrite_queue: list[tuple[str, Callable[[], None]]] = []
+        self._overwrite_queue: list[tuple[str, Callable[[], None], str]] = []
         self._myknx_thread: threading.Thread | None = None
         # MyKnx sign-on-export prompt: after the save dialog, ask whether to also request a
         # project certificate. Credentials are prefilled from the environment for convenience.

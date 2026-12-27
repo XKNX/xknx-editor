@@ -320,3 +320,15 @@ msgstr "De latere stappen kunnen niet als back-up worden opgeslagen: {error}\n\n
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Het project is gewijzigd terwijl de back-up werd gemaakt, dus de stap is niet hersteld. Probeer het opnieuw."
+
+msgid "Before import"
+msgstr "Voor import"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Het project dat vóór de import in {name} stond, is als back-up bewaard, zie {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Er stond geen onbeschadigd project in {name}, dus er is geen back-up van gemaakt. Het bestand is bewaard als {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} is niet vervangen, omdat er geen back-up van kon worden gemaakt in de back-upmap {folder}: {error}"

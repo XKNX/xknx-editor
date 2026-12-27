@@ -1996,3 +1996,6 @@ msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur. Nëse
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme në mbylljen e fundit"
+
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Ndodhet në {dir}. Projekti në të ruhet si kopje rezervë para se të zëvendësohet. Më pas mund ta riktheni këtu: {menu}"

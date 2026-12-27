@@ -2093,3 +2093,6 @@ msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă 
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme la ultima închidere"
+
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Se află în {dir}. Proiectul din el este păstrat ca o copie de rezervă înainte de a fi înlocuit. După aceea îl puteți restaura aici: {menu}"

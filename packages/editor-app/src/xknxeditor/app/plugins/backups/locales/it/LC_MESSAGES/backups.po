@@ -321,3 +321,15 @@ msgstr "I passaggi successivi non possono essere salvati come backup: {error}\n\
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Il progetto è cambiato durante la creazione del backup, quindi il passaggio non è stato ripristinato. Riprova."
+
+msgid "Before import"
+msgstr "Prima dell'importazione"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Il progetto che si trovava in {name} prima dell'importazione è stato conservato come backup, vedere {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "In {name} non c'era alcun progetto integro, quindi non ne è stato creato un backup. Il file è stato conservato come {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} non è stato sostituito, perché non è stato possibile crearne un backup nella cartella dei backup {folder}: {error}"

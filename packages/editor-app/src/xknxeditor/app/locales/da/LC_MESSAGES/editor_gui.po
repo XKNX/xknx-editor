@@ -1996,3 +1996,6 @@ msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket. Hvis d
 
 msgid "Problems at the Last Exit"
 msgstr "Problemer ved sidste afslutning"
+
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Den ligger i {dir}. Projektet i den gemmes som sikkerhedskopi, før den erstattes. Bagefter kan du gendanne det her: {menu}"

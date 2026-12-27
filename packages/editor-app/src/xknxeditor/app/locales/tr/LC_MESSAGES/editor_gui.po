@@ -1996,3 +1996,6 @@ msgstr "{device} programlama LED'inin söndüğünü onaylamadı. Şimdi çıkar
 
 msgid "Problems at the Last Exit"
 msgstr "Son Çıkıştaki Sorunlar"
+
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Dosya şurada: {dir}. İçindeki proje, değiştirilmeden önce yedek olarak saklanır. Sonra buradan geri yükleyebilirsiniz: {menu}"

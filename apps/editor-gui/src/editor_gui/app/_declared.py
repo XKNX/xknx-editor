@@ -209,7 +209,7 @@ class Declared:
         _open_password_requested: bool
         _open_project_dialog: file_dialogs.OpenFileDialog | None
         _operations: OperationsService
-        _overwrite_queue: list[tuple[str, Callable[[], None]]]
+        _overwrite_queue: list[tuple[str, Callable[[], None], str]]
         _palette_focus: bool
         _palette_index: int
         _palette_open: bool
@@ -378,6 +378,10 @@ class Declared:
             *,
             save_in_place_ok: bool = False,
             confirmed: bool = False,
+            prompt: str | None = None,
+        ) -> None: ...
+        def _maybe_replace_by_import(
+            self, path: str, action: Callable[[], None]
         ) -> None: ...
         @staticmethod
         def _mcp_managed_text() -> str: ...

@@ -207,7 +207,7 @@ def _language() -> Callable[[], None]:
 
 
 def _overwrite() -> Callable[[], None]:
-    app = _app(_overwrite_queue=[("a.xknx", lambda: None)])
+    app = _app(_overwrite_queue=[("a.xknx", lambda: None, "Replace?")])
     return lambda: KnxGuiApp._render_overwrite_modal(app)
 
 

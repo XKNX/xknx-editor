@@ -2021,3 +2021,6 @@ msgstr "{device} nie potwierdziło, że jego dioda programowania zgasła. Jeśli
 
 msgid "Problems at the Last Exit"
 msgstr "Problemy podczas ostatniego zamykania"
+
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Znajduje się w {dir}. Zawarty w nim projekt zostanie przed zastąpieniem zachowany jako kopia zapasowa. Potem można go przywrócić tutaj: {menu}"

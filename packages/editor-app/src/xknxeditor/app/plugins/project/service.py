@@ -315,6 +315,12 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
+        # Saves the project in a file as a backup before an import replaces it (see
+        # BackupService.back_up_replaced, which sets it), and where the last import saved it.
+        self.back_up_replaced: Callable[[Path, Path, bool], Path | None] | None = None
+        self.replaced_backups: tuple[Path, ...] = ()
+        # Whether the open project is closing because an import replaces it.
+        self.being_replaced = False
         # The group addresses edits put in the clear, not told yet (see noticing_unsecured), and
         # whether the running edit looks for them.
         self._unsecured: set[int] = set()

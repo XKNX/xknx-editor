@@ -321,3 +321,15 @@ msgstr "Los pasos posteriores no se pueden guardar como copia de seguridad: {err
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "El proyecto cambió mientras se creaba la copia de seguridad, por lo que no se restauró el paso. Inténtelo de nuevo."
+
+msgid "Before import"
+msgstr "Antes de importar"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "El proyecto que había en {name} antes de la importación se guardó como copia de seguridad, consulte {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "No había ningún proyecto intacto en {name}, por lo que no se creó una copia de seguridad. El archivo se conservó como {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "No se reemplazó {name}, porque no se pudo crear una copia de seguridad en la carpeta de copias de seguridad {folder}: {error}"

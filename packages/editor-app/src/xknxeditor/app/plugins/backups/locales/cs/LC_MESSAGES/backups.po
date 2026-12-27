@@ -321,3 +321,15 @@ msgstr "Pozdější kroky nelze uložit jako zálohu: {error}\n\nPřesto obnovit
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt se během vytváření zálohy změnil, proto krok nebyl obnoven. Zkuste to znovu."
+
+msgid "Before import"
+msgstr "Před importem"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekt, který byl v {name} před importem, byl uložen jako záloha, viz {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "V {name} nebyl neporušený projekt, proto nebyla vytvořena jeho záloha. Soubor byl uchován jako {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} nebyl nahrazen, protože jeho zálohu nebylo možné vytvořit ve složce záloh {folder}: {error}"

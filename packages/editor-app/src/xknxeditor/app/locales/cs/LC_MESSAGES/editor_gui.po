@@ -2021,3 +2021,6 @@ msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá. Pokud nyn�
 
 msgid "Problems at the Last Exit"
 msgstr "Problémy při posledním ukončení"
+
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Nachází se v {dir}. Projekt v něm se před nahrazením uloží jako záloha. Poté jej můžete obnovit zde: {menu}"

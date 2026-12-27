@@ -2011,10 +2011,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         Both paths are on the editor host. ``password`` is required for encrypted projects; it
         then protects the new project too. An archive with KNX Secure data but without a password
-        needs ``project_password`` to protect the new project. An existing file at ``dest`` is
-        replaced and bundled product data is imported into the local catalog; neither the file
-        replacement nor the catalog import is undoable with project_undo. Returns
-        {open, path, notices, import_notes} (``notices`` as in project_close). ``import_notes``
+        needs ``project_password`` to protect the new project. Bundled product data is imported
+        into the local catalog; neither the file replacement nor the catalog import is undoable
+        with project_undo.
+
+        An existing file at ``dest`` is replaced; the project in it is saved as a backup before
+        (kind "import", see backup_list), also when automatic backups are off, with the steps undone
+        in it. ``replaced_backups`` has the paths of the backups made ([] when nothing was
+        replaced): tell the user. backup_restore brings that project back. When the backup cannot
+        be written, the import is refused and nothing is replaced. A file at ``dest`` without an
+        intact project gets no backup and is kept beside it under another name, which ``notices``
+        tells.
+
+        Returns {open, path, notices, replaced_backups, import_notes} (``notices`` as in
+        project_close, and what became of the file replaced). ``import_notes``
         lists {code, count, detail, message} of what the editor could not take over from the
         archive as it is; tell the user the ``message``. Whole parts are missing with the codes
         "newer_project_schema" and "newer_product_schema" (the archive has a newer format than
@@ -2030,6 +2040,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself. While an import runs, also one started in the window, other calls fail with
         "project busy" and change nothing."""
         import_notes: list[dict[str, Any]] = []
+        replaced: list[str] = []
 
         def _import() -> None:
             notes = files.import_knxproj(
@@ -2039,12 +2050,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 project_password=project_password,
             )
             import_notes.extend(notes_data(notes))
+            replaced.extend(map(str, project.replaced_backups))
 
         notices = _switch(_import)
         return {
             "open": True,
             "path": str(project.path) if project.path else None,
             "notices": notices,
+            "replaced_backups": replaced,
             "import_notes": import_notes,
         }
 
@@ -2482,9 +2495,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``source`` is read as in project_import_group_addresses. The project has the address style
         of the file and no devices.
 
-        An existing file at ``dest`` is replaced and the current project closed; this is NOT
-        undoable with project_undo. When the import fails, the open project and the file at
-        ``dest`` stay as they were. Returns {open, path, notices, added, invalid, repeated,
+        An existing file at ``dest`` is replaced; the project in it is saved as a backup before
+        (kind "import", see backup_list), also when automatic backups are off, with the steps undone
+        in it. ``replaced_backups`` has the paths of the backups made ([] when nothing was
+        replaced): tell the user. backup_restore brings that project back. When the backup cannot
+        be written, the import is refused and nothing is replaced. A file at ``dest`` without an
+        intact project gets no backup and is kept beside it under another name, which ``notices``
+        tells.
+
+        The current project is closed; this is NOT undoable with project_undo. When the import
+        fails, the open project and the file at ``dest`` stay as they were. Returns {open, path,
+        notices, replaced_backups, added, invalid, repeated,
         left_out_columns, unknown_types, swallowed}: ``notices`` as in project_close, the others as in
         project_import_group_addresses."""
         result: dict[str, Any] = {}
@@ -2493,6 +2514,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             made = project.import_ga_export(Path(source), Path(dest))
             files.remember(str(project.path))
             result.update(
+                replaced_backups=[str(p) for p in project.replaced_backups],
                 added=made.added,
                 invalid=list(made.invalid),
                 repeated=list(made.repeated),

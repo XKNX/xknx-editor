@@ -320,3 +320,15 @@ msgstr "De senare stegen kan inte sparas som säkerhetskopia: {error}\n\nÅterst
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projektet ändrades medan säkerhetskopian skapades, så steget återställdes inte. Försök igen."
+
+msgid "Before import"
+msgstr "Före import"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projektet som fanns i {name} före importen sparades som säkerhetskopia, se {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Det fanns inget oskadat projekt i {name}, så ingen säkerhetskopia av det gjordes. Filen behölls som {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} ersattes inte, eftersom ingen säkerhetskopia av den kunde göras i säkerhetskopieringsmappen {folder}: {error}"

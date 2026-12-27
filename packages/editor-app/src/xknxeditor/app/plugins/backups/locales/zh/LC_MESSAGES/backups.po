@@ -319,3 +319,15 @@ msgstr "无法将之后的步骤保存为备份：{error}\n\n仍要恢复所选�
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "创建备份期间项目发生了更改，因此未恢复该步骤。请重试。"
+
+msgid "Before import"
+msgstr "导入前"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "导入前 {name} 中的项目已保留为备份，请参阅 {menu}：{path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "{name} 中没有完好的项目，因此未创建其备份。该文件已保留为 {path}。"
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "未替换 {name}，因为无法在备份文件夹 {folder} 中创建其备份：{error}"

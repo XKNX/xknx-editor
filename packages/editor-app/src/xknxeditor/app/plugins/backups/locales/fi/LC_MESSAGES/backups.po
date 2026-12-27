@@ -320,3 +320,15 @@ msgstr "Myöhempiä vaiheita ei voi tallentaa varmuuskopioksi: {error}\n\nPalaut
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekti muuttui varmuuskopion luonnin aikana, joten vaihetta ei palautettu. Yritä uudelleen."
+
+msgid "Before import"
+msgstr "Ennen tuontia"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekti, joka oli tiedostossa {name} ennen tuontia, säilytettiin varmuuskopiona, katso {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Tiedostossa {name} ei ollut ehjää projektia, joten siitä ei tehty varmuuskopiota. Tiedosto säilytettiin nimellä {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Tiedostoa {name} ei korvattu, koska siitä ei voitu tehdä varmuuskopiota varmuuskopiokansioon {folder}: {error}"

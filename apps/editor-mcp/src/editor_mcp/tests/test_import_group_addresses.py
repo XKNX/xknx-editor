@@ -103,6 +103,7 @@ async def test_a_new_project_from_a_file(
         "open": True,
         "path": str(dest),
         "notices": [],
+        "replaced_backups": [],
         "added": 2,
         **_LEFT_OUT,
     }

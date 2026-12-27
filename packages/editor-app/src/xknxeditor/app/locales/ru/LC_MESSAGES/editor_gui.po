@@ -2021,3 +2021,6 @@ msgstr "{device} не подтвердило, что светодиод прог
 
 msgid "Problems at the Last Exit"
 msgstr "Проблемы при последнем выходе"
+
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Он находится в {dir}. Перед заменой проект из него сохраняется как резервная копия. Затем его можно восстановить здесь: {menu}"

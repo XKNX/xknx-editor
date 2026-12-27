@@ -319,3 +319,15 @@ msgstr "以降のステップをバックアップとして保存できません
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "バックアップの作成中にプロジェクトが変更されたため、ステップは復元されませんでした。もう一度お試しください。"
+
+msgid "Before import"
+msgstr "インポート前"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "インポート前に{name}にあったプロジェクトは、バックアップとして保存されました。{menu}を参照してください: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "{name}には破損のないプロジェクトがなかったため、バックアップは作成されませんでした。ファイルは{path}として保存されました。"
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "バックアップフォルダー{folder}に{name}のバックアップを作成できなかったため、置換されませんでした: {error}"

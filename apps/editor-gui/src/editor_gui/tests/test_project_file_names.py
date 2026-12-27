@@ -87,7 +87,7 @@ def test_replacing_is_asked_for_the_file_that_is_written(
     there.write_bytes(b"another project")
     start(app, folder / "Haus 2.0")
     app._poll_dialogs()
-    assert [path for path, _ in app._overwrite_queue] == [str(there)]
+    assert [path for path, *_ in app._overwrite_queue] == [str(there)]
     assert there.read_bytes() == b"another project"
 
     app._overwrite_queue.pop()[1]()
@@ -119,7 +119,7 @@ def test_an_export_ends_with_knxproj(
         assert app._overwrite_queue == []
     else:
         asked.assert_not_called()
-        assert [p for p, _ in app._overwrite_queue] == [str(folder / written)]
+        assert [p for p, *_ in app._overwrite_queue] == [str(folder / written)]
 
 
 @pytest.mark.parametrize("file_format", ["xml", "csv"])
@@ -230,7 +230,7 @@ def test_a_new_project_that_cannot_take_its_place_is_told(
     with monkeypatch.context() as patch:
         patch.setattr(project_file.os, "replace", refuse)
         app._poll_dialogs()
-        for _path, replace in app._overwrite_queue:
+        for _path, replace, _text in app._overwrite_queue:
             replace()
 
     assert project.path == before

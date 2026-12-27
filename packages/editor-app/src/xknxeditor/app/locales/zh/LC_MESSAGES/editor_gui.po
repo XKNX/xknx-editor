@@ -1971,3 +1971,6 @@ msgstr "{device} 未确认其编程 LED 已熄灭。如果现在退出，它可�
 
 msgid "Problems at the Last Exit"
 msgstr "上次退出时的问题"
+
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "它位于 {dir} 中。替换之前，其中的项目会保留为备份。之后可以在此处恢复：{menu}"
