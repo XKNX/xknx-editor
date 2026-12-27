@@ -93,6 +93,7 @@ from xknxeditor.proj.core.medium import (
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SpaceRuleError
 from xknxeditor.proj.core.text_limits import MAX_NAME
+from xknxeditor.proj.core.whole_file import whole_file
 from xknxeditor.vendor.mdt.display_text import display_text_fits
 
 # A device whose parameters only the manufacturer's plugin dialog sets.
@@ -112,6 +113,7 @@ if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.activation import ActivationPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult, ExportInputs
+    from xknxeditor.proj.core.knxproj_export import ExportResult
 
 PROJECT_URI = "xknx://editor/project"
 
@@ -2542,7 +2544,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return prepared.evaluate(threading.Event(), lambda _done, _text: None)
 
     @tool("destructive")
-    def project_export_knxproj(dest: str) -> dict[str, Any]:
+    def project_export_knxproj(
+        dest: str, leave_out_incompatible: bool = False
+    ) -> dict[str, Any]:
         """Export the open project to a .knxproj archive at ``dest`` (the extension is added when it
         is missing; with manufacturer bundle), in the format of the ``export_format`` setting
         (project/23 by default, or project/20). The current PowerTool plugin blob is included after consistency validation.
@@ -2557,7 +2561,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         not be determined for: the archive is complete, but ETS may reject its signature.
         ``incompatible_devices`` (only when not empty) lists {node_id, name} of the devices whose
         product data only exists for a newer ETS than the export format is for: that ETS rejects
-        the whole project. Remove them or export for the newer ETS.
+        the whole project. Export for the newer ETS, or again with ``leave_out_incompatible``.
+        ``leave_out_incompatible=True`` leaves these devices out of the file, with their links, their
+        places in rooms and trades, and the product data of their manufacturers; group addresses and
+        rooms stay. The open project keeps the devices. ``left_out_devices`` (only when not empty)
+        lists {node_id, name} of the devices missing in the file for this reason: tell the user.
         ``import_notes`` (only when not empty) lists what the import of the project could not take
         over, as in project_import_knxproj: the export can lack it too.
         ``long_names`` (only when not empty) lists {kind, element_id, name, length, limit} of the
@@ -2569,6 +2577,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         missing_refs: list[str] = []
         unsigned_files: list[str] = []
         incompatible_devices: list[dict[str, Any]] = []
+        left_out_devices: list[dict[str, Any]] = []
         import_notes: list[dict[str, Any]] = []
         long_names: list[dict[str, Any]] = []
         dest = str(with_ending(dest, ".knxproj"))
@@ -2581,12 +2590,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ),
             _exported_copy() as prepared,
         ):
-            inputs = _evaluated(prepared)
-            with writing(dest):
-                result = export_knxproj(
+            schema = export_schema()
+
+            def _write(target: Path) -> ExportResult:
+                inputs = _evaluated(prepared)
+                return export_knxproj(
                     prepared.source,
-                    Path(dest),
-                    schema=export_schema(),
+                    target,
+                    schema=schema,
                     password=prepared.password,
                     catalog_sources=prepared.catalog_sources,
                     # The current signed master, cached with the app's master data.
@@ -2597,6 +2608,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
                 )
+
+            with writing(dest):
+                if leave_out_incompatible:
+                    # Only an export tells the devices. The file asked for is replaced at the end.
+                    with whole_file(dest) as partial:
+                        result = _write(partial)
+                        if folders := result.schema_incompatible_products:
+                            left_out_devices.extend(
+                                {"node_id": node_id, "name": name}
+                                for node_id, name in prepared.leave_out(folders)
+                            )
+                            result = _write(partial)
+                else:
+                    result = _write(Path(dest))
             import_notes.extend(notes_data(result.import_notes))
             long_names.extend(
                 {
@@ -2636,7 +2661,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"the chosen format (project/{result.schema}), so that ETS rejects the whole "
                     "project: "
                     + ", ".join(result.schema_incompatible_products)
-                    + " (remove the incompatible_devices or export for the newer ETS)"
+                    + " (export for the newer ETS, or with leave_out_incompatible)"
                 )
         # Missing references mean ETS aborts the import ("key not present"), so the archive is not a
         # usable export: report it as incomplete rather than a success.
@@ -2649,6 +2674,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             out["unsigned_files"] = unsigned_files
         if incompatible_devices:
             out["incompatible_devices"] = incompatible_devices
+        if left_out_devices:
+            out["left_out_devices"] = left_out_devices
         if import_notes:
             out["import_notes"] = import_notes
         if long_names:

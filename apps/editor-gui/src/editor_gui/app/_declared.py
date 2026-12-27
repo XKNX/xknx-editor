@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import collections
     import threading
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from contextlib import AbstractContextManager
     from pathlib import Path
     from typing import Any
@@ -110,6 +110,8 @@ class Declared:
         _export_summary: ExportResult | None
         _export_summary_at: str
         _export_summary_incompat_rows: list[tuple[int, str]]
+        _export_summary_leave_out: list[str]
+        _export_summary_left_out: list[tuple[int, str]]
         _export_summary_path: str
         _export_summary_requested: bool
         _export_summary_schema: str
@@ -251,7 +253,13 @@ class Declared:
         _signing_plugin: SigningPlugin
         _signing_warning_acknowledged: bool
         _signing_warning_pending: (
-            tuple[str, int, Callable[[str, bytes, str], bytes | None] | None] | None
+            tuple[
+                str,
+                int,
+                Callable[[str, bytes, str], bytes | None] | None,
+                Sequence[str],
+            ]
+            | None
         )
         _status_full: bool
         _status_reserved: float
@@ -338,6 +346,7 @@ class Declared:
             dest: str,
             session: int,
             signer: Callable[[str, bytes, str], bytes | None] | None = None,
+            leave_out: Sequence[str] = (),
         ) -> None: ...
         def _do_export_via_ets(
             self, dest: str, session: int, *, accept_untested: bool

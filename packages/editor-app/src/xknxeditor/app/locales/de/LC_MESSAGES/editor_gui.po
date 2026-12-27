@@ -2000,15 +2000,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} Linie hatte in verschiedenen Anlagen dieselbe Adresse. Beim Zusammenfassen wurde je eine behalten."
 msgstr[1] "{count} Linien hatten in verschiedenen Anlagen dieselbe Adresse. Beim Zusammenfassen wurde je eine behalten."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Gerät entfernen & neu exportieren"
-msgstr[1] "Geräte entfernen & neu exportieren"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Ohne dieses Gerät exportieren"
+msgstr[1] "Ohne diese Geräte exportieren"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} inkompatibles Gerät entfernt; wird neu exportiert"
-msgstr[1] "{count} inkompatible Geräte entfernt; wird neu exportiert"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Dieses Gerät fehlt in der Datei, da die gewählte ETS-Version seine Produktdaten nicht lesen kann. Im Projekt ist es weiterhin vorhanden:"
+msgstr[1] "Diese Geräte fehlen in der Datei, da die gewählte ETS-Version ihre Produktdaten nicht lesen kann. Im Projekt sind sie weiterhin vorhanden:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Die Signatur dieses Exports ist möglicherweise ungültig, daher lehnt ETS den Import eventuell ab: Die folgenden Dateinamen enthalten Sonderzeichen, deren Sortierreihenfolge nicht bekannt ist (z. B. kyrillische oder japanische). Benennen Sie diese Dateien im ursprünglichen Projekt um und importieren Sie es erneut."
@@ -2019,10 +2019,10 @@ msgstr "Es wurde kein Zertifikat angefordert, da es ohne korrekte Signatur nicht
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Diese Datei lässt sich NICHT in die gewählte ETS-Version importieren: Die Produktdaten dieser Hersteller gibt es nur für eine neuere ETS (z. B. ein ETS-6-Produkt in einem ETS-5-Export), daher lehnt ETS das ganze Projekt ab."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Entfernen Sie das betroffene Gerät oder exportieren Sie für die neuere ETS."
-msgstr[1] "Entfernen Sie die betroffenen Geräte oder exportieren Sie für die neuere ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exportieren Sie für die neuere ETS oder lassen Sie das betroffene Gerät in der Datei weg. Im Projekt bleibt es erhalten."
+msgstr[1] "Exportieren Sie für die neuere ETS oder lassen Sie die betroffenen Geräte in der Datei weg. Im Projekt bleiben sie erhalten."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
