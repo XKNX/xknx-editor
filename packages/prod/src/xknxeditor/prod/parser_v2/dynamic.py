@@ -2633,6 +2633,20 @@ class DynamicUI:
     ) -> tuple[ParameterState, str]:
         """Strict-check, validate and journal one user edit (no calculations). The caller
         invalidates the evaluated tree."""
+        scope, local, value = self._check_direct_edit(ref_id, value, validate=validate)
+        journal.set(ref_id, value)
+        return scope, local
+
+    def check_edit(self, ref_id: str, value: str) -> None:
+        """Raise the ``ValueError`` :meth:`edit_parameters` rejects a user edit with before it
+        changes anything. One that passes can still be rejected, by a calculation or an
+        allocator."""
+        self._check_direct_edit(ref_id, value, validate=True)
+
+    def _check_direct_edit(
+        self, ref_id: str, value: str, *, validate: bool
+    ) -> tuple[ParameterState, str, str]:
+        """The scope and local id of an edited parameter, and the value to store."""
         scope, local = self._locate(ref_id)
         tc = self._idx.type_of(local)
         if local not in self._idx.parameter_refs or tc is None:
@@ -2652,8 +2666,7 @@ class DynamicUI:
             )
         if validate:
             self._validate(scope, local, ref_id, value)
-        journal.set(ref_id, value)
-        return scope, local
+        return scope, local, value
 
     def edit_parameters(
         self,

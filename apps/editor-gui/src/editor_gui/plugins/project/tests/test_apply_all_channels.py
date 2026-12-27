@@ -160,9 +160,21 @@ def test_rejected_inputs_are_submitted_again_once_after_all_channels(
         submitted.extend(edits)
         return original(current, edits, mode=mode)
 
+    checked: list[tuple[str, str]] = []
+    check = Device.check_param_value
+
+    def check_again(current: Device, ref_id: str, value: str) -> None:
+        checked.append((ref_id, value))
+        # After all channels, not between them.
+        assert submitted == [(_FIRST, "1"), (_SECOND, "1")]
+        check(current, ref_id, value)
+
     monkeypatch.setattr(service, "edit_params", edit)
+    monkeypatch.setattr(Device, "check_param_value", check_again)
     assert _applied(service, device, _FIRST, "1") == [_SECOND]
-    assert submitted == [(_FIRST, "1"), (_SECOND, "1"), (_DEBOUNCE, "not a number")]
+    # Still rejected, which shows without the edit.
+    assert checked == [(_DEBOUNCE, "not a number")]
+    assert submitted == [(_FIRST, "1"), (_SECOND, "1")]
     assert service.undo()
     assert _value(service, device_id, _FIRST) == "0"
     assert _value(service, device_id, _SECOND) == "0"

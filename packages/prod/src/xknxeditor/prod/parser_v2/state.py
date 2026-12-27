@@ -864,6 +864,13 @@ class ParameterState:
             result |= child.com_obj_instance_ref_ids()
         return result
 
+    def root(self) -> ParameterState:
+        """The application's scope: the one all module instances are in."""
+        scope: ParameterState = self
+        while scope._parent is not None:
+            scope = scope._parent
+        return scope
+
     def alloc_position(self, alloc_id: str, default: int) -> int:
         return self._alloc_positions.get(alloc_id, default)
 
@@ -1213,9 +1220,7 @@ class ParameterState:
         counted (``..._MI-1_SM-1_M-1_MI-1-1-2`` for ``..._MI-1_SM-1_M-1_MI-1-1-1-2``). Such
         an id stood for the submodule instance of several instances, so each of them reads
         it. ``None`` when there is none."""
-        root: ParameterState = self
-        while root._parent is not None:
-            root = root._parent
+        root = self.root()
         if legacy in root._active_module_keys:
             return None
         # Set aside when the first evaluation did not reach it (see trim_to_active).
@@ -1235,9 +1240,7 @@ class ParameterState:
         """The state of the submodule instance ``key`` of this module instance that a project
         or seeding stored at the root (instances are stored side by side, see
         :meth:`GlobalState.from_project`), taken from there; ``None`` if there is none."""
-        root: ParameterState = self
-        while root._parent is not None:
-            root = root._parent
+        root = self.root()
         if root is self or key in root._active_module_keys:
             return None
         # A stored instance the first evaluation did not reach was set aside there (see
