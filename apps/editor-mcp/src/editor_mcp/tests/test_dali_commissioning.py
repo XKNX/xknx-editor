@@ -15,7 +15,12 @@ from fastmcp import Client
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
 from editor_mcp.tests.structure_support import _error
+from xknxeditor.app import programming_dali
 from xknxeditor.app.plugins.project.tests.dali_window import Gateway, lamp
+from xknxeditor.dali.connection import DaliCommissioningError
+from xknxeditor.dali.model import Template, TemplateCommand
+
+_persist_dali_backup = programming_dali.persist_dali_backup
 
 _GROUPS = "connection_dali_program_groups"
 _SCENES = "connection_dali_program_scenes"
@@ -37,6 +42,7 @@ class _Editor:
             individual_address="1.1.20",
             app=SimpleNamespace(id="M-0083_A-0155-11-FA68"),
             binary_data=[],
+            dynamic_ui=None,
         )
         monkeypatch.setattr(self.service, "_xknx", object())
         monkeypatch.setattr(
@@ -199,3 +205,71 @@ async def test_a_scan_of_another_application_is_not_used(editor: _Editor) -> Non
         editor.device.app = SimpleNamespace(id="M-0083_A-0154-40-0F69-O00EF")
         change = {"groups": [{"slot": 0, "group": 6}]}
         await _error(client, _GROUPS, "scan the channel first", node_id=7, **change)
+
+
+@pytest.mark.parametrize("readable", [True, False])
+@pytest.mark.parametrize(
+    ("tool", "change"),
+    [
+        (_GROUPS, {"groups": [{"slot": 0, "group": 6}]}),
+        (_SCENES, {"scenes": [{"scene": 0, "levels": [{"group": 1, "level": 9}]}]}),
+    ],
+)
+async def test_the_first_backup_keeps_the_time_control_of_the_gateway(
+    editor: _Editor,
+    monkeypatch: pytest.MonkeyPatch,
+    tool: str,
+    change: dict[str, Any],
+    readable: bool,
+) -> None:
+    """Programming the saved configuration later must not clear it."""
+    read = [Template(index, mode=1) for index in range(16)]
+    action = TemplateCommand(1, 6, 30, bytes((128, 0, 0, 0)), 5, 0b0011111)
+    read[2] = Template(2, 2, True, groups=(1,), commands=[action])
+
+    async def read_templates() -> list[Template]:
+        if not readable:
+            raise DaliCommissioningError("inconsistent template metadata received")
+        return read
+
+    on = editor.gateway.on
+
+    def with_templates(channel: int) -> Any:
+        commissioner = on(channel)
+        commissioner.read_templates = read_templates
+        return commissioner
+
+    def store(_device: Any, name: str, data: bytes, **_: Any) -> None:
+        editor.device.binary_data.append(SimpleNamespace(name=name, data=data))
+
+    monkeypatch.setattr(editor.gateway, "on", with_templates)
+    monkeypatch.setattr(programming_dali, "persist_dali_backup", _persist_dali_backup)
+    monkeypatch.setattr(editor.project, "persist_dali_backup", store)
+    monkeypatch.setattr(
+        editor.project,
+        "device_binary_data",
+        lambda device, name: next(
+            (b.data for b in device.binary_data if b.name == name), None
+        ),
+    )
+    async with Client(editor.server) as client:
+        await _data(client, "connection_dali_scan", node_id=7)
+        result = await _data(client, tool, node_id=7, **change)
+    assert result["saved"] is readable
+    assert len(editor.gateway.sent) == 1  # written in either case
+    assert len(editor.device.binary_data) == readable
+    if readable:
+        plan = programming_dali.prepare_dali_configuration(editor.device).configuration
+        assert plan.templates[2] == read[2]
+
+
+async def test_a_client_learns_that_a_post_installation_needs_power(
+    editor: _Editor,
+) -> None:
+    async with Client(editor.server) as client:
+        (tool,) = [
+            tool
+            for tool in await client.list_tools()
+            if tool.name == "connection_dali_installation"
+        ]
+    assert "all lamps must have power" in " ".join((tool.description or "").split())

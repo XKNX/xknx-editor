@@ -196,7 +196,7 @@ def _edit(window: DaliWindow) -> None:
     ("button", "question"),
     [
         (NEW, S.DALI_CONFIRM_NEW),
-        (POST, S.DALI_CONFIRM_POST),
+        (POST, f"{S.DALI_CONFIRM_POST_POWER}\n{S.DALI_CONFIRM_POST}"),
         (REPLACE, S.E64_REPLACE_CONFIRM),
         (GROUPS, S.DALI_CONFIRM_GROUPS),
         (SCENES, S.DALI_CONFIRM_SCENES),

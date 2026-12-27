@@ -2006,6 +2006,9 @@ msgstr "Ný uppsetning leitar aftur á DALI-brautinni og ÚTHLUTAR AÐ NÝJU stu
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Viðbótaruppsetning leitar að nýjum straumfestum á brautinni og uppfærir vistföng þeirra.\nÞetta breytir tækinu. Halda áfram?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Gakktu fyrst úr skugga um að allir lampar hafi straum: lampi án straums getur tapað úthlutun sinni."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Skrifa hópaúthlutunina á DALI-brautina. Þetta setur hópana í\ngáttina og straumfesta hennar. Halda áfram?"
 

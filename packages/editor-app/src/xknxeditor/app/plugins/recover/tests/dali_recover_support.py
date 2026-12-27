@@ -8,7 +8,7 @@ from xknxeditor.prod import parse_application_xml
 from xknxeditor.recover import RecoveredDevice, RecoveredParameters
 
 
-def _application(app_id, count=1, *, sensors=None):
+def _application(app_id, count=1, *, sensors=None, modes=None):
     modules, uses = [], []
     layouts = [
         (
@@ -66,22 +66,23 @@ def _application(app_id, count=1, *, sensors=None):
             uses.append(
                 f'<Module Id="{mid}_M-1" RefId="{mid}"><NumericArg RefId="{mid}_A-1" Value="{number}" /></Module>'
             )
-    buttons = (
-        [("NumberOfButton", "2"), ("NumberOfInstances", "3")]
+    extras = (
+        [("DPB1-NumberOfButton", "2"), ("DPB1-NumberOfInstances", "3")]
         if sensors is not None
         else []
     )
+    extras += (modes or {}).items()  # parameters of the time control templates
     extra_parameters = "".join(
-        f'<Parameter Id="{app_id}_P-{i}" Name="DPB1-{name}" Text="{name}" ParameterType="{app_id}_PT-1" Value="{value}" />'
-        for i, (name, value) in enumerate(buttons, 2)
+        f'<Parameter Id="{app_id}_P-{i}" Name="{name}" Text="{name}" ParameterType="{app_id}_PT-1" Value="{value}" />'
+        for i, (name, value) in enumerate(extras, 2)
     )
     extra_refs = "".join(
         f'<ParameterRef Id="{app_id}_P-{i}_R-{i}" RefId="{app_id}_P-{i}" />'
-        for i in range(2, 2 + len(buttons))
+        for i in range(2, 2 + len(extras))
     )
     extra_dynamic = "".join(
         f'<ParameterRefRef RefId="{app_id}_P-{i}_R-{i}" />'
-        for i in range(2, 2 + len(buttons))
+        for i in range(2, 2 + len(extras))
     )
     xml = f'''<KNX xmlns="http://knx.org/xml/project/20"><ManufacturerData>
       <Manufacturer RefId="{app_id.split("_")[0]}"><ApplicationPrograms>
