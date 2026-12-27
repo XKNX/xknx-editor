@@ -293,3 +293,15 @@ msgstr "Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn pa
 
 msgid "Restore Anyway"
 msgstr "Palauta silti"
+
+msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
+msgstr "Avoin projektitiedosto {name} on vioittunut, joten projektin nykyistä tilaa ei voi ensin tallentaa varmuuskopioksi. Varmuuskopio ajalta {created} on eheä.\n\nPalautetaanko se silti? Vioittunut tiedosto säilytetään toisella nimellä."
+
+msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Vioittuneen tiedoston KNX Secure -avaimia ei voi lukea. Varmuuskopion avaimia uudemmat avaimet voivat olla vain siinä tiedostossa, eikä laitetta voi ohjelmoida ilman sen avainta."
+
+msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
+msgstr "Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen. Varmuuskopion palauttamisen jälkeen nämä avaimet ovat vain vioittuneessa tiedostossa."
+
+msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
+msgstr "Vioittuneesta tiedostosta ei selviä luotettavasti, mitä laitteisiin on ladattu tämän varmuuskopion luomisen jälkeen. Ohjelmoitavia laitteita voi olla enemmän kuin projekti näyttää."

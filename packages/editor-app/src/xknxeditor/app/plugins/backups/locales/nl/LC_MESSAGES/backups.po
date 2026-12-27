@@ -293,3 +293,15 @@ msgstr "Zonder zijn sleutel is een apparaat pas na een handmatige reset weer te 
 
 msgid "Restore Anyway"
 msgstr "Toch herstellen"
+
+msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
+msgstr "Het geopende projectbestand {name} is beschadigd, dus het project zoals het nu is kan niet eerst als back-up worden opgeslagen. De back-up van {created} is intact.\n\nToch herstellen? Het beschadigde bestand wordt onder een andere naam bewaard."
+
+msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "De KNX Secure-sleutels in het beschadigde bestand kunnen niet worden gelezen. Nieuwere sleutels dan die in de back-up staan mogelijk alleen in dat bestand, en zonder zijn sleutel kan een apparaat niet worden geprogrammeerd."
+
+msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
+msgstr "Zonder zijn sleutel is een apparaat pas na een handmatige reset weer te gebruiken. Na het herstellen staan deze sleutels alleen nog in het beschadigde bestand."
+
+msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
+msgstr "Uit het beschadigde bestand blijkt niet betrouwbaar wat er sinds deze back-up in de apparaten is geladen. Mogelijk moeten er meer apparaten worden geprogrammeerd dan het project toont."

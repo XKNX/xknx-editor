@@ -224,6 +224,35 @@ class BackupStrings:
         )
 
     @property
+    def OPEN_DAMAGED_TEXT(self) -> str:
+        return _(
+            "The open project file {name} is damaged, so the project as it is now cannot be saved "
+            "as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The "
+            "damaged file is kept under another name."
+        )
+
+    @property
+    def KEYS_UNREADABLE(self) -> str:
+        return _(
+            "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the "
+            "backup may be only in that file, and a device cannot be programmed without its key."
+        )
+
+    @property
+    def KEYS_ONLY_IN_DAMAGED(self) -> str:
+        return _(
+            "Without its key, a device can only be used again after a reset by hand. After the "
+            "restore, only the damaged file has these keys."
+        )
+
+    @property
+    def DOWNLOADS_NOT_KNOWN(self) -> str:
+        return _(
+            "The damaged file does not reliably tell what was loaded into the devices since this "
+            "backup was made. More devices than the project shows may need a download."
+        )
+
+    @property
     def BTN_RESTORE_ANYWAY(self) -> str:
         return _("Restore Anyway")
 

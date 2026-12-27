@@ -24,6 +24,7 @@ from xknxeditor.app import exit_notes
 from xknxeditor.app import settings as app_settings
 from xknxeditor.app.plugins.backups import settings as backup_settings
 from xknxeditor.app.plugins.backups.store import read_backup, write_backup
+from xknxeditor.app.plugins.backups.tests.damage import damage
 from xknxeditor.app.plugins.backups.tests.secure_device import PASSWORD, give_key, held
 from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
     _lose_product,
@@ -88,6 +89,82 @@ async def test_restore_tells_whose_keys_the_backup_does_not_have(
         assert project.unloaded_devices == []
         backups = (await _data(client, "backup_list"))["backups"]
         assert (backups[0]["kind"], backups[0]["pinned"]) == ("restore", True)
+
+
+@pytest.mark.parametrize("table", ["function_group_addresses", "project_origins"])
+async def test_restore_over_a_damaged_project(tmp_path: Path, table: str) -> None:
+    mcp, ctx = _server(tmp_path)
+    project, path = ctx.api.project, tmp_path / "home.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(path))
+        made = await _data(client, "backup_create")
+        await _data(client, "project_set_name", name="Changed")
+        project.close()
+        damage(path, table)
+        project.open(path)
+        content = path.read_bytes()
+
+        with pytest.raises(Exception, match=r"project file .* is damaged") as error:
+            await client.call_tool("backup_restore", {"path": made["path"]})
+        assert "The backup is intact, and nothing was changed" in str(error.value)
+        assert "over_damaged=true" in str(error.value)
+        assert "without_keys" not in str(error.value)
+        assert path.read_bytes() == content
+        assert len((await _data(client, "backup_list"))["backups"]) == 1
+
+        restored = await _data(
+            client, "backup_restore", path=made["path"], over_damaged=True
+        )
+        assert Path(restored["damaged_file_kept"]).read_bytes() == content
+        assert restored["devices_to_download"] == []
+        assert restored["devices_to_download_complete"] is False
+        assert project.get_project_metadata().name != "Changed"
+
+        # It is not damaged any more: over_damaged changes nothing then.
+        await _data(client, "project_set_name", name="Changed")
+        again = await _data(
+            client, "backup_restore", path=made["path"], over_damaged=True
+        )
+        assert again["damaged_file_kept"] is None
+        assert again["devices_to_download_complete"] is True
+        assert len((await _data(client, "backup_list"))["backups"]) == 2
+
+
+@pytest.mark.parametrize("readable", [True, False])
+async def test_restore_over_a_damaged_project_with_keys(
+    tmp_path: Path, readable: bool
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    project, path = ctx.api.project, tmp_path / "home.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(path))
+        made = await _data(client, "backup_create")
+        key = give_key(project, path)
+        damage(path, "function_group_addresses" if readable else "devices")
+        told = r"Sensor \(node_id" if readable else "keys in the damaged file cannot be"
+
+        for arguments, needed in (
+            ({}, "pass over_damaged=true and without_keys=true, only"),
+            ({"over_damaged": True}, "pass without_keys=true, only"),
+            ({"without_keys": True}, "pass over_damaged=true, only"),
+        ):
+            with pytest.raises(Exception, match=told) as error:
+                await client.call_tool(
+                    "backup_restore", {"path": made["path"], **arguments}
+                )
+            assert needed in str(error.value)
+            assert key not in str(error.value)
+
+        await _data(
+            client,
+            "backup_restore",
+            path=made["path"],
+            over_damaged=True,
+            without_keys=True,
+        )
+        assert project.unloaded_devices == []
 
 
 async def test_settings_are_read_and_changed(tmp_path: Path) -> None:

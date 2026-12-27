@@ -294,3 +294,15 @@ msgstr "Bez swojego klucza urządzenia można znów używać dopiero po ręcznym
 
 msgid "Restore Anyway"
 msgstr "Przywróć mimo to"
+
+msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
+msgstr "Otwarty plik projektu {name} jest uszkodzony, więc obecnego stanu projektu nie można najpierw zapisać jako kopii zapasowej. Kopia zapasowa z {created} jest nienaruszona.\n\nPrzywrócić ją mimo to? Uszkodzony plik zostanie zachowany pod inną nazwą."
+
+msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Nie można odczytać kluczy KNX Secure z uszkodzonego pliku. Nowsze klucze niż w kopii zapasowej mogą być tylko w tym pliku, a bez swojego klucza urządzenia nie można zaprogramować."
+
+msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
+msgstr "Bez swojego klucza urządzenia można znów używać dopiero po ręcznym zresetowaniu. Po przywróceniu te klucze będą tylko w uszkodzonym pliku."
+
+msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
+msgstr "Uszkodzony plik nie pokazuje wiarygodnie, co wgrano do urządzeń od czasu utworzenia tej kopii zapasowej. Zaprogramowania może wymagać więcej urządzeń, niż pokazuje projekt."

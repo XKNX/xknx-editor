@@ -294,3 +294,15 @@ msgstr "Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom rese
 
 msgid "Restore Anyway"
 msgstr "Napriek tomu obnoviť"
+
+msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
+msgstr "Otvorený súbor projektu {name} je poškodený, takže aktuálny stav projektu sa nedá najprv uložiť ako záloha. Záloha z {created} je neporušená.\n\nNapriek tomu ju obnoviť? Poškodený súbor sa zachová pod iným názvom."
+
+msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Kľúče KNX Secure v poškodenom súbore sa nedajú prečítať. Novšie kľúče než v zálohe môžu byť len v tomto súbore a bez svojho kľúča sa zariadenie nedá naprogramovať."
+
+msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
+msgstr "Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom resete. Po obnovení bude mať tieto kľúče len poškodený súbor."
+
+msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
+msgstr "Poškodený súbor spoľahlivo neuvádza, čo sa do zariadení nahralo od vytvorenia tejto zálohy. Naprogramovať môže byť potrebné viac zariadení, než projekt ukazuje."

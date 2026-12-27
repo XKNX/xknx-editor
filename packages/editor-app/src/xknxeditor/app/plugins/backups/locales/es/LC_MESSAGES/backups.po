@@ -294,3 +294,15 @@ msgstr "Sin su clave, un dispositivo solo puede volver a usarse tras un restable
 
 msgid "Restore Anyway"
 msgstr "Restaurar de todos modos"
+
+msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
+msgstr "El archivo de proyecto abierto {name} está dañado, por lo que el proyecto tal como está ahora no se puede guardar antes como copia de seguridad. La copia de seguridad del {created} está intacta.\n\n¿Restaurarla de todos modos? El archivo dañado se conserva con otro nombre."
+
+msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Las claves KNX Secure del archivo dañado no se pueden leer. Es posible que claves más recientes que las de la copia de seguridad estén solo en ese archivo, y un dispositivo no se puede programar sin su clave."
+
+msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
+msgstr "Sin su clave, un dispositivo solo puede volver a usarse tras un restablecimiento manual. Después de la restauración, solo el archivo dañado tiene estas claves."
+
+msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
+msgstr "El archivo dañado no indica de forma fiable qué se ha cargado en los dispositivos desde que se creó esta copia de seguridad. Puede que deban programarse más dispositivos de los que muestra el proyecto."

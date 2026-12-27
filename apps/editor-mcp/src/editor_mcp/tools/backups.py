@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
@@ -24,6 +25,9 @@ if TYPE_CHECKING:
 
     from xknxeditor.app.plugins.backups.service import BackupService
     from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service_mixins.project_file import (
+        DeviceWithKey,
+    )
 
 # Restoring replaces and reopens the project, which takes a while on a large one.
 _SLOW = 600.0
@@ -136,10 +140,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         backed up on another computer. A backup's path also works as the other project of
         project_compare_projects."""
         require_project(ctx)
-        meta = ctx.run_locked(lambda: service().meta())
-        if meta is None:
+        guid = ctx.run_locked(lambda: service().project_guid())
+        if not guid:
             raise ToolError("the project is busy; retry shortly")
-        found = list_backups(service().root, meta.guid)
+        found = list_backups(service().root, guid)
         folder = found[0].path.parent if found else service().root
         return {
             "folder": str(folder),
@@ -174,7 +178,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", edits_project=True)
     def backup_restore(
-        path: str, password: str | None = None, without_keys: bool = False
+        path: str,
+        password: str | None = None,
+        without_keys: bool = False,
+        over_damaged: bool = False,
     ) -> dict[str, Any]:
         """Restore the open project to the state of its backup at ``path`` (see backup_list).
         Look at its ``of_open_file`` and ``source`` in backup_list first: when it is false, the
@@ -184,7 +191,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         as a backup first (kind "restore"), so a restore can be taken back by restoring that one;
         the undo history is the backup's. ``password``: the project's password when the backup was made,
         when it differs from the current one. Returns {restored: true, path, created, notices,
-        devices_to_download} (``notices`` as in project_close).
+        devices_to_download, devices_to_download_complete, damaged_file_kept} (``notices`` as in
+        project_close).
 
         Restoring changes the project, not the devices. ``devices_to_download`` lists the devices
         that hold something other than the restored state, as they were loaded or unloaded since the
@@ -200,12 +208,54 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         and nothing is changed. A serial number behind a device says that the key is that of the
         device it was before or after a replacement. Without its key, a device cannot be programmed
         until it is reset by hand. Pass ``without_keys=true`` only after the user confirmed that; the
-        state before, with the keys, is then a new, pinned backup."""
+        state before, with the keys, is then a new, pinned backup.
+
+        When the file of the open project is damaged (not the backup), its state before cannot be
+        saved: the restore is refused and nothing is changed. Pass ``over_damaged=true`` only after
+        the user confirmed it: the damaged file is then kept under another name, its path is
+        ``damaged_file_kept`` (else null), and no backup is made of it. What cannot be read from it
+        is lost to the restored project, so ``devices_to_download`` may lack devices then
+        (``devices_to_download_complete`` false); tell the user. When the backup lacks KNX Secure
+        keys, or the keys in the damaged file cannot be read, the error says so, and
+        ``without_keys=true`` is needed too: only the damaged file has them afterwards."""
+        from xknxeditor.app.plugins.backups.service import ProjectDamaged
         from xknxeditor.app.plugins.project.service_mixins.project_file import KeysLost
         from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
 
         backup = find(path)
         to_download: list[dict[str, Any]] = []
+        kept: list[Path] = []
+
+        def names(devices: list[DeviceWithKey]) -> str:
+            return ", ".join(f"{d.label} (node_id {d.node_id})" for d in devices)
+
+        def restore_over_damaged(question: ProjectDamaged) -> tuple[int, ...]:
+            lost = question.keys_lost
+            needed = [
+                *(["over_damaged=true"] if not over_damaged else []),
+                *(["without_keys=true"] if lost != [] and not without_keys else []),
+            ]
+            if needed:
+                text = f"{question}. The backup is intact, and nothing was changed."
+                if lost is None:
+                    text += (
+                        " The KNX Secure keys in the damaged file cannot be read: newer keys than "
+                        "those in the backup may be only in that file, and a device cannot be "
+                        "programmed without its key."
+                    )
+                elif lost:
+                    text += (
+                        f" The backup does not have the KNX Secure keys of: {names(lost)}. Only the "
+                        "damaged file has them after the restore, and a device cannot be programmed "
+                        "without its key until it is reset by hand."
+                    )
+                raise ToolError(
+                    f"{text} To restore anyway, keeping the damaged file under another name, pass "
+                    f"{' and '.join(needed)}, only if the user explicitly confirmed that"
+                ) from question
+            done = service().restore_over_damaged(backup, password, without_keys=lost)
+            kept.append(done.kept)
+            return done.devices
 
         def restore() -> None:
             try:
@@ -217,12 +267,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     node_ids = service().restore(
                         backup, password, without_keys=e.devices
                     )
+                except ProjectDamaged as e:
+                    node_ids = restore_over_damaged(e)
             except KeysLost as e:
-                names = ", ".join(
-                    f"{device.label} (node_id {device.node_id})" for device in e.devices
-                )
                 raise ToolError(
-                    f"the backup does not have the KNX Secure keys of: {names}. With it restored, "
+                    f"the backup does not have the KNX Secure keys of: {names(e.devices)}. With it restored, "
                     "the project cannot program a device with such a key until it is reset by hand; "
                     "pass without_keys=true only if the user explicitly confirmed that"
                 ) from e
@@ -236,7 +285,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "the backup has another password than the project; pass password"
                 ) from e
             raise ToolError("wrong password for the backup") from e
-        except (BackupError, OSError) as e:
+        except (BackupError, ProjectDamaged, OSError) as e:
             raise ToolError(str(e)) from e
         return {
             "restored": True,
@@ -244,6 +293,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "created": backup.info.created.isoformat(),
             "notices": notices,
             "devices_to_download": to_download,
+            "devices_to_download_complete": not kept,
+            "damaged_file_kept": str(kept[0]) if kept else None,
         }
 
     @tool("write")

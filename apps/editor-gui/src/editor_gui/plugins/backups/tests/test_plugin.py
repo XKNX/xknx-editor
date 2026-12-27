@@ -43,6 +43,7 @@ from xknxeditor.app.plugins.backups.store import (
     project_folder,
     write_backup,
 )
+from xknxeditor.app.plugins.backups.tests.damage import damage
 from xknxeditor.app.plugins.backups.tests.secure_device import PASSWORD, give_key
 from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -864,6 +865,100 @@ def test_no_restore_when_the_state_before_cannot_be_kept(
     assert "No space left on device" in warning
     assert env.name() == "Changed"
     assert _files(env.root) == before
+
+
+def _damaged(env: Env, password: str | None = None) -> bytes:
+    """Damage a page of the project, which opens all the same."""
+    env.project.close()
+    content = damage(env.path, "function_group_addresses")
+    env.project.open(env.path, password)
+    return content
+
+
+def test_a_damaged_project_is_told_from_the_backup(env: Env, screen: Screen) -> None:
+    backup = env.backup()
+    env.project.set_project_name("Changed")
+    damaged = _damaged(env)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    question = S.OPEN_DAMAGED_TEXT.format(
+        name="home.xknx", created=when(backup.info.created)
+    )
+    assert question in screen.texts
+    assert S.KEYS_MISSING_TEXT not in screen.texts
+    assert S.KEYS_UNREADABLE not in screen.texts
+    screen.click(S.BTN_CANCEL)
+    assert S.BTN_RESTORE_ANYWAY not in screen.rects
+    assert env.name() == "Changed"
+    assert env.path.read_bytes() == damaged
+
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    screen.click(S.BTN_RESTORE_ANYWAY)
+    assert env.name() == "Home"
+    (kept,) = env.path.parent.glob("home (damaged *.xknx")
+    assert kept.read_bytes() == damaged
+    # Shown until it is confirmed.
+    (told,) = [t for t in screen.texts if kept.name in t]
+    assert told.split("\n\n") == [
+        S.RESTORED.format(created=when(backup.info.created)),
+        S.DAMAGED_KEPT.format(name=kept.name),
+        S.DOWNLOADS_NOT_KNOWN,
+    ]
+    assert env.warnings == []
+    assert not any(S.DAMAGED_KEPT.format(name=kept.name) in note for note in env.notes)
+
+
+def test_the_keys_only_the_damaged_project_has(env: Env, screen: Screen) -> None:
+    backup = env.backup()
+    key = give_key(env.project, env.path)
+    _damaged(env, PASSWORD)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    (device,) = env.project.unloaded_devices
+    shown = "\n".join(screen.texts)
+    assert S.KEYS_MISSING_TEXT in screen.texts
+    assert S.KEYS_ONLY_IN_DAMAGED in screen.texts
+    # No backup is kept that could give them back.
+    assert S.KEYS_MISSING_HINT not in screen.texts
+    assert f"{device.individual_address} Sensor" in shown
+    assert key not in shown
+    screen.click(S.BTN_RESTORE_ANYWAY)
+    assert env.project.unloaded_devices == []
+
+
+def test_the_keys_in_the_damaged_project_cannot_be_read(
+    env: Env, screen: Screen
+) -> None:
+    backup = env.backup()
+    give_key(env.project, env.path)
+    screen.choose(backup)
+    damage(env.path, "devices")
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    assert S.KEYS_UNREADABLE in screen.texts
+    screen.click(S.BTN_RESTORE_ANYWAY)
+    assert env.project.unloaded_devices == []
+    assert env.warnings == []
+
+
+def test_a_restore_over_a_damaged_project_that_fails(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    backup = env.backup()
+    env.project.set_project_name("Changed")
+    damaged = _damaged(env)
+    monkeypatch.setattr(local_copy.shutil, "copyfile", _disk_full)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    screen.click(S.BTN_RESTORE_ANYWAY)
+    (warning,) = env.warnings
+    assert "No space left on device" in warning
+    assert env.name() == "Changed"
+    assert env.path.read_bytes() == damaged
 
 
 def test_the_project_stays_open_when_the_restored_one_cannot_be_written(

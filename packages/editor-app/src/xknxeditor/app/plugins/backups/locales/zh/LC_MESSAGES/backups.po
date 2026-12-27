@@ -292,3 +292,15 @@ msgstr "没有密钥，设备只有在手动复位后才能再次使用。\n\n�
 
 msgid "Restore Anyway"
 msgstr "仍然恢复"
+
+msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
+msgstr "打开的项目文件 {name} 已损坏，因此无法先将项目的当前状态保存为备份。{created} 的备份完好。\n\n仍然恢复该备份吗？损坏的文件会以另一个名称保留。"
+
+msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "无法读取损坏文件中的 KNX Secure 密钥。比备份中更新的密钥可能只存在于该文件中，而没有密钥就无法对设备进行下载。"
+
+msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
+msgstr "没有密钥，设备只有在手动复位后才能再次使用。恢复后，只有损坏的文件中还有这些密钥。"
+
+msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
+msgstr "损坏的文件无法可靠地说明自创建此备份以来设备中加载了什么。需要下载的设备可能比项目显示的更多。"
