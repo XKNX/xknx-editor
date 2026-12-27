@@ -6,25 +6,23 @@ from __future__ import annotations
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
-from typing import Any
 
 import pytest
 
 from editor_gui.tests._touch_app import Phone, Steps, ref
-from editor_gui.tests.test_layout_app import (
-    _open_project,
-    _run,
+from editor_gui.tests.close_while_typing_support import (
+    _FIELDS,
+    _close,
+    _device,
+    _is_stored,
+    _new_value,
+    _select_all,
+    _select_device,
+    _type,
 )
+from editor_gui.tests.layout_app_support import _open_project, _run
 
 # pyright: reportPrivateUsage=false
-
-
-def _close(phone: Phone) -> None:
-    """The close button of the window and Cmd+Q, as hello_imgui handles them."""
-    from imgui_bundle import hello_imgui
-
-    if phone.app.confirm_exit():
-        hello_imgui.get_runner_params().app_shall_exit = True
 
 
 def _exit_entry(phone: Phone) -> None:
@@ -46,94 +44,6 @@ _WAYS: dict[str, Callable[[Phone], None]] = {
 }
 
 
-def _select_all(phone: Phone) -> Steps:
-    from imgui_bundle import imgui
-
-    yield 2
-    context = imgui.get_current_context()
-    assert context.active_id == context.input_text_state.id_ != 0, "no field in use"
-    context.input_text_state.select_all()
-    yield 1
-
-
-def _type(phone: Phone, label: str, text: str) -> Steps:
-    """Replace the text of the field, and stay in it."""
-    yield from phone.click(label)
-    yield from _select_all(phone)
-    phone.send(t="text", s=text)
-    yield 4
-
-
-def _device(phone: Phone) -> Any:
-    return next(
-        d for d in phone.project.devices if d.node_id == phone.project.selected_node_id
-    )
-
-
-def _select_device(phone: Phone) -> Steps:
-    yield from _open_project(phone)
-    phone.project.selected_node_id = min(d.node_id for d in phone.project.devices)
-    yield 20
-
-
-def _select_group_address(phone: Phone) -> Steps:
-    yield from _open_project(phone)
-    (address,) = phone.project.group_addresses
-    phone.project.select_element("group_address", address.id)
-    yield 20
-
-
-def _select_room(phone: Phone) -> Steps:
-    yield from _open_project(phone)
-    phone.project.selected_space_id = _room(phone).id
-    yield 20
-
-
-def _room(phone: Phone) -> Any:
-    (building,) = phone.project.get_space_tree()
-    return building.children[0]
-
-
-def _show_project(phone: Phone) -> Steps:
-    yield from _open_project(phone)
-    yield from phone.click("tab:project_info")
-
-
-_FIELDS: dict[str, tuple[Callable[[Phone], Steps], str, Callable[[Phone], str]]] = {
-    "device name": (_select_device, "##name", lambda phone: _device(phone).name),
-    "device description": (
-        _select_device,
-        "##description",
-        lambda phone: _device(phone).description,
-    ),
-    "text parameter": (
-        _select_device,
-        f"##1_{ref('Text')}",
-        lambda phone: _device(phone).get_param_value(ref("Text")),
-    ),
-    "number parameter": (
-        _select_device,
-        f"##1_{ref('Number')}",
-        lambda phone: _device(phone).get_param_value(ref("Number")),
-    ),
-    "group address": (
-        _select_group_address,
-        "##element_name",
-        lambda phone: phone.project.group_addresses[0].name,
-    ),
-    "room": (_select_room, "##space_name", lambda phone: _room(phone).name),
-    "project": (
-        _show_project,
-        "##project_name",
-        lambda phone: phone.project.get_project_metadata().name,
-    ),
-}
-
-
-def _new_value(field: str) -> str:
-    return "42" if field == "number parameter" else "Typed"
-
-
 def _type_and_end(field: str, way: str, phone: Phone) -> Steps:
     show, label, stored = _FIELDS[field]
     yield from show(phone)
@@ -144,16 +54,6 @@ def _type_and_end(field: str, way: str, phone: Phone) -> Steps:
     _WAYS[way](phone)
     yield 60
     raise AssertionError("the editor did not end")
-
-
-def _is_stored(field: str, phone: Phone) -> Steps:
-    show, _, stored = _FIELDS[field]
-    yield from show(phone)
-    assert stored(phone) == _new_value(field)
-    # Closing the project stores nothing else: the text is one step.
-    phone.project.undo()
-    yield 10
-    assert stored(phone) != _new_value(field)
 
 
 def _end_while_typing(folder: Path, field: str, way: str) -> None:
@@ -243,8 +143,8 @@ def test_ctrl_s_tells_why_a_value_is_not_saved(tmp_path: Path) -> None:
 
 
 def _save_a_taken_address(phone: Phone) -> Steps:
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.strings import S
+    from xknxeditor.app.plugins.project.messages import S as M
 
     yield from _open_project(phone)
     (first,) = phone.project.group_addresses
@@ -332,7 +232,7 @@ def _open_another(how: str, phone: Phone) -> Steps:
     import shutil
     from concurrent.futures import ThreadPoolExecutor
 
-    from editor_gui.plugins.mcp.context import change_project
+    from editor_mcp.context import change_project
 
     yield from _select_device(phone)
     file = phone.project.path
@@ -376,7 +276,7 @@ def _fail_to_open_another(what: str, phone: Phone) -> Steps:
     or the project is another one by then."""
     from concurrent.futures import ThreadPoolExecutor
 
-    from editor_gui.plugins.mcp.context import change_project
+    from editor_mcp.context import change_project
 
     yield from _select_device(phone)
     file = phone.project.path
@@ -424,7 +324,7 @@ def _fail_a_switch(phone: Phone, meanwhile: Callable[[], None]) -> Steps:
     the field was left and gets the keyboard back."""
     from concurrent.futures import ThreadPoolExecutor
 
-    from editor_gui.plugins.mcp.context import change_project
+    from editor_mcp.context import change_project
 
     def change() -> None:
         meanwhile()

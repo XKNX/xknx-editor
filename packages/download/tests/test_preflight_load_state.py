@@ -37,7 +37,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_load_t import LdCtrlLoad
 from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 
 from .conftest import FakeDevice
-from .test_preflight import _application
+from .preflight_support import _application
 
 APPLICATION = LoadablePart.APPLICATION_PROGRAM
 ADDRESSES = LoadablePart.ADDRESS_TABLE

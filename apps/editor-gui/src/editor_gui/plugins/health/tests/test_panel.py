@@ -13,8 +13,11 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.plugins.health import ui as health_ui
-from editor_gui.plugins.health.messages import S as M
-from editor_gui.plugins.health.service import (
+from editor_gui.plugins.health.strings import S
+from editor_gui.plugins.health.ui import COLLAPSE_ABOVE, SEVERITY_ICON, HealthPanel
+from editor_gui.strings import get_locale, set_locale
+from xknxeditor.app.plugins.health.messages import S as M
+from xknxeditor.app.plugins.health.service import (
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_ADDRESS,
     CHECK_NO_ADDRESS,
@@ -25,9 +28,6 @@ from editor_gui.plugins.health.service import (
     Severity,
     check_name,
 )
-from editor_gui.plugins.health.strings import S
-from editor_gui.plugins.health.ui import COLLAPSE_ABOVE, SEVERITY_ICON, HealthPanel
-from editor_gui.strings import get_locale, set_locale
 
 
 @pytest.fixture

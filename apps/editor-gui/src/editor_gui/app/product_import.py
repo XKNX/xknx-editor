@@ -13,10 +13,7 @@ from imgui_bundle import portable_file_dialogs as pfd
 from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.updates import _link  # pyright: ignore[reportPrivateUsage]
-from editor_gui.error_text import error_text
 from editor_gui.left_out import left_out_text
-from editor_gui.local_time import date_text
-from editor_gui.master_data import master_xml_bytes
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
@@ -33,6 +30,9 @@ from editor_gui.widgets.tables import (
     text_table_height,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from xknxeditor.app.error_text import error_text
+from xknxeditor.app.local_time import date_text
+from xknxeditor.app.master_data import master_xml_bytes
 from xknxeditor.catalog import ProductSummary
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.errors import (
@@ -558,7 +558,7 @@ class ProductImportMixin(Declared):
             self._vd_password,
             imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
         )
-        from editor_gui.plugins.catalog.service import (
+        from xknxeditor.app.plugins.catalog.service import (
             use_vd_password,
             wrong_vd_password_entered,
         )

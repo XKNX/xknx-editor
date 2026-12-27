@@ -12,10 +12,11 @@ import darkdetect
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import settings, theme
-from editor_gui.settings import load_settings, save_settings
+from editor_gui import theme
 from editor_gui.strings import S
 from editor_gui.tests.slider_input import type_into_slider
+from xknxeditor.app import settings
+from xknxeditor.app.settings import load_settings, save_settings
 
 
 @pytest.mark.parametrize(

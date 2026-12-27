@@ -6,36 +6,22 @@ from unittest.mock import AsyncMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.dali_lamps import LampNumbers
 from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
-from editor_gui.programming_siemens_dali2 import prepare_operation
+from xknxeditor.app.dali_lamps import LampNumbers
+from xknxeditor.app.plugins.project.tests.siemens_dali2_support import APP, inventory
+from xknxeditor.app.programming_siemens_dali2 import prepare_operation
 from xknxeditor.dali.siemens_dali2 import (
     ColorTemperatureState,
-    Device,
     GearState,
-    Instance,
     RgbwState,
-    Scan,
     line_count,
     uses_legacy_identification,
 )
-
-APP = "M-0001_A-9A1C-30-B1F5"
 
 
 def device():
     return SimpleNamespace(
         node_id=3, app=SimpleNamespace(id=APP), individual_address="1.1.20"
-    )
-
-
-def inventory(sensors=False, line=0):
-    return Scan(
-        line,
-        sensors,
-        1,
-        (Device(7, 0x123456, 0, 2, (6, 8), 24, (Instance(3, 4, 12),)),),
-        b"\x08\x01",
     )
 
 
@@ -128,7 +114,7 @@ async def test_gear_tests_use_shared_plan_on_selected_line(monkeypatch, version)
         return commissioner
 
     monkeypatch.setattr(
-        "editor_gui.programming_siemens_dali2.SiemensDali2Commissioner", create
+        "xknxeditor.app.programming_siemens_dali2.SiemensDali2Commissioner", create
     )
     gateway = device()
     gateway.app.id = f"M-0001_A-9A1C-{version}-ABCD"
@@ -153,7 +139,7 @@ async def test_gear_tests_use_shared_plan_on_selected_line(monkeypatch, version)
 
 
 async def test_a_click_on_a_list_that_just_got_old_is_refused():
-    from editor_gui.plugins.project.messages import S as M
+    from xknxeditor.app.plugins.project.messages import S as M
 
     calls = []
     panel = SiemensDali2Panel(lambda *args: calls.append(args))
@@ -195,7 +181,7 @@ async def test_color_plan_and_panel_preserve_target_and_actual_result(
         rgbw=AsyncMock(return_value=result),
     )
     monkeypatch.setattr(
-        "editor_gui.programming_siemens_dali2.SiemensDali2Commissioner",
+        "xknxeditor.app.programming_siemens_dali2.SiemensDali2Commissioner",
         lambda *args: commissioner,
     )
     gateway = device()
@@ -259,8 +245,8 @@ def test_color_cache_cleared_by_line_refresh_and_gateway_address_change():
 @pytest.mark.parametrize("action", ["temperature", "rgbw"])
 @pytest.mark.parametrize("write", [False, True])
 async def test_color_buttons_reach_selected_gear(monkeypatch, action, write):
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
+    from xknxeditor.app.plugins.project.messages import S as M
 
     queued = []
     panel = SiemensDali2Panel(lambda *args: queued.append(args))
@@ -312,7 +298,7 @@ async def test_failed_color_test_drops_both_previous_colors(monkeypatch, action)
         rgbw=AsyncMock(side_effect=ValueError("color failed")),
     )
     monkeypatch.setattr(
-        "editor_gui.programming_siemens_dali2.SiemensDali2Commissioner",
+        "xknxeditor.app.programming_siemens_dali2.SiemensDali2Commissioner",
         lambda *args: commissioner,
     )
     queued = []
@@ -334,8 +320,8 @@ async def test_failed_color_test_drops_both_previous_colors(monkeypatch, action)
 async def test_gear_test_button_queues_selected_gear_on_second_line(
     monkeypatch, action
 ):
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
+    from xknxeditor.app.plugins.project.messages import S as M
 
     queued = []
     result = GearState(1, 7, None, None, 1, 2)
@@ -344,7 +330,7 @@ async def test_gear_test_button_queues_selected_gear_on_second_line(
         set_level=AsyncMock(return_value=result),
     )
     monkeypatch.setattr(
-        "editor_gui.programming_siemens_dali2.SiemensDali2Commissioner",
+        "xknxeditor.app.programming_siemens_dali2.SiemensDali2Commissioner",
         lambda *args: commissioner,
     )
     label = M.E64_STATUS if action == "status" else S.E64_TEST
@@ -383,7 +369,7 @@ async def test_failed_status_refresh_drops_previous_values_and_releases_panel(
         read_gear_state=AsyncMock(side_effect=ValueError("query failed"))
     )
     monkeypatch.setattr(
-        "editor_gui.programming_siemens_dali2.SiemensDali2Commissioner",
+        "xknxeditor.app.programming_siemens_dali2.SiemensDali2Commissioner",
         lambda *args: commissioner,
     )
     queued = []
@@ -445,7 +431,7 @@ async def test_panel_uses_shared_plans_and_keeps_completed_scan(monkeypatch):
         change_short_address=AsyncMock(return_value=scan),
     )
     monkeypatch.setattr(
-        "editor_gui.programming_siemens_dali2.SiemensDali2Commissioner",
+        "xknxeditor.app.programming_siemens_dali2.SiemensDali2Commissioner",
         lambda *args: commissioner,
     )
     panel = SiemensDali2Panel(lambda *args: calls.append(args))
@@ -473,7 +459,7 @@ async def test_panel_uses_shared_plans_and_keeps_completed_scan(monkeypatch):
 
 
 async def test_panel_selects_second_line_and_input_inventory(monkeypatch):
-    from editor_gui.plugins.project.messages import S as M
+    from xknxeditor.app.plugins.project.messages import S as M
 
     calls = []
     scan = inventory(sensors=True, line=1)
@@ -485,7 +471,7 @@ async def test_panel_selects_second_line_and_input_inventory(monkeypatch):
         return commissioner
 
     monkeypatch.setattr(
-        "editor_gui.programming_siemens_dali2.SiemensDali2Commissioner", create
+        "xknxeditor.app.programming_siemens_dali2.SiemensDali2Commissioner", create
     )
     monkeypatch.setattr(
         "editor_gui.plugins.project.ui.siemens_dali2.combo", lambda *_: (True, 1)
@@ -539,7 +525,7 @@ async def test_panel_displays_execution_and_queue_errors(monkeypatch):
         read_cached=AsyncMock(side_effect=ValueError("broken cache"))
     )
     monkeypatch.setattr(
-        "editor_gui.programming_siemens_dali2.SiemensDali2Commissioner",
+        "xknxeditor.app.programming_siemens_dali2.SiemensDali2Commissioner",
         lambda *args: commissioner,
     )
     gateway = device()
@@ -607,7 +593,7 @@ async def test_legacy_panel_stop_interrupts_running_session_and_keeps_slot_until
     done = stopped
     commissioner = SimpleNamespace(identify_legacy=identify)
     monkeypatch.setattr(
-        "editor_gui.programming_siemens_dali2.SiemensDali2Commissioner",
+        "xknxeditor.app.programming_siemens_dali2.SiemensDali2Commissioner",
         lambda *args: commissioner,
     )
     gateway = device()
@@ -643,7 +629,7 @@ def test_legacy_panel_stop_before_queue_start_and_cancelled_queue_cleanup():
 
 
 def test_identification_control_separates_projects_and_propagates_cleanup_error():
-    from editor_gui.programming_siemens_dali2 import IdentificationControl
+    from xknxeditor.app.programming_siemens_dali2 import IdentificationControl
 
     control = IdentificationControl()
     target = (1, 7, APP, "1.1.20", 0, False)
@@ -661,8 +647,8 @@ def test_identification_control_separates_projects_and_propagates_cleanup_error(
 
 
 def test_hint_before_a_scan_names_the_scan_buttons(monkeypatch):
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
+    from xknxeditor.app.plugins.project.messages import S as M
 
     buttons: list[str] = []
     hints: list[str] = []

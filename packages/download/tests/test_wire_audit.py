@@ -7,34 +7,31 @@ network connection, or device. The fake models allocation fill and device CRCs.
 from __future__ import annotations
 
 import importlib
-import json
-from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
 
 import pytest
 from xknx import XKNX
 from xknx.telegram.apci import MemoryWrite, PropertyValueRead, PropertyValueWrite
-from xsdata.formats.dataclass.parsers import XmlParser
 
-from xknxeditor.download.crc import segment_crc
+from packages.download.tests.wire_audit_support import (
+    WIRE,
+    WIRE_WRITES,
+    CaptureDevice,
+    capture_application,
+    capture_master,
+    seeded_application,
+)
 from xknxeditor.download.errors import (
     CompareMismatch,
     PartialDownloadError,
     UnexpectedAnswer,
 )
-from xknxeditor.download.image import DownloadImage, RelativeSegment, build_image
-from xknxeditor.download.load_state import LoadState
+from xknxeditor.download.image import DownloadImage, build_image
 from xknxeditor.download.merge import resolve_download_controls
 from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
-from xknxeditor.namespaces.intermediate.application_program_static_t_code_relative_segment import (
-    ApplicationProgramStaticCodeRelativeSegment,
-)
-from xknxeditor.namespaces.intermediate.hawk_configuration_data_t import (
-    HawkConfigurationData,
-)
 from xknxeditor.namespaces.intermediate.ld_ctrl_base_t import LdCtrlBase
 from xknxeditor.namespaces.intermediate.ld_ctrl_base_t_on_error import LdCtrlBaseOnError
 from xknxeditor.namespaces.intermediate.ld_ctrl_compare_prop_t import LdCtrlCompareProp
@@ -46,64 +43,12 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_proc_type_t import LdCtrlProcTyp
 from xknxeditor.namespaces.intermediate.ld_ctrl_rel_segment_t import LdCtrlRelSegment
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_rel_mem_t import LdCtrlWriteRelMem
-from xknxeditor.namespaces.intermediate.load_procedure_style_t import LoadProcedureStyle
-from xknxeditor.namespaces.intermediate.load_procedures_t import LoadProcedures
-from xknxeditor.namespaces.intermediate.master_data_t import (
-    MasterData as RawMasterData,
-)
-from xknxeditor.prod import Application, MasterData, load
+from xknxeditor.prod import MasterData, load
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
 from .conftest import FakeDevice
-from .test_group_communication import MAPPING, mask_fixture
-from .test_image import _FIXTURE
-
-WIRE = json.loads((Path(__file__).parent / "fixtures/wire_capture.json").read_text())
-WIRE_WRITES = json.loads(
-    (Path(__file__).parent / "fixtures/wire_capture_writes.json").read_text()
-)
-
-
-def seeded_application(
-    *segments: tuple[int, int, bytes],
-) -> tuple[Application, DynamicUI]:
-    original = next(iter(load(_FIXTURE).applications.values()))
-    program = original.program
-    assert program.static.code is not None
-    declarations = [
-        ApplicationProgramStaticCodeRelativeSegment(
-            id=f"segment-{n}",
-            size=len(data),
-            data=data,
-            load_state_machine=index,
-            offset=offset,
-        )
-        for n, (index, offset, data) in enumerate(segments)
-    ]
-    program.static.code.absolute_segment = []
-    program.static.code.relative_segment = declarations
-    program.application_number = 0x200
-    program.application_version = 0x10
-    if program.static.options is not None:
-        program.static.options.prefer_partial_download_if_application_loaded = False
-    app = cast(
-        Application,
-        SimpleNamespace(
-            program=program, manufacturer_id="M-00FA", load_procedures=None
-        ),
-    )
-    ui = cast(
-        DynamicUI,
-        SimpleNamespace(
-            segment_base_addrs=lambda: {s.id: s.offset for s in declarations},
-            encode_to_memory_masked=lambda: {
-                s.id: (s.data, b"\x00" * s.size) for s in declarations
-            },
-            encode_to_typed_properties_masked=lambda: {},
-            module_load_controls=lambda: {},
-        ),
-    )
-    return app, ui
+from .group_communication_support import MAPPING, mask_fixture
+from .image_support import _FIXTURE
 
 
 def test_initialized_real_gira_header_survives_full_image() -> None:
@@ -178,114 +123,6 @@ async def test_relative_write_uses_device_resolved_object_index(preview) -> None
         assert [
             (p.address, p.data) for p in device.sent if isinstance(p, MemoryWrite)
         ] == [(0x4000, b"BBBB")]
-
-
-class CaptureDevice(FakeDevice):
-    """Serialize every request and model the captured System B memory lifecycle."""
-
-    def __init__(self) -> None:
-        super().__init__(MAPPING, 0x07B0)
-        self.table_references = {int(i): row["base"] for i, row in WIRE.items()}
-        self.allocations: dict[int, int] = {}
-        self.load_states = {i: LoadState.LOADED for i in range(1, 5)}
-        self.load_states[5] = LoadState.UNLOADED
-        for i, row in WIRE.items():
-            self.memory.update(
-                {row["base"] + n: b for n, b in enumerate(bytes.fromhex(row["data"]))}
-            )
-            self.properties[int(i), 27] = bytes.fromhex(row["mcb"])
-        self.properties[4, 13] = bytes.fromhex("00fa020010")
-        self.compare_checkpoints: list[dict[int, LoadState]] = []
-
-    async def send_data(self, payload, wait_for_ack=True):
-        payload.to_knx()
-        assert payload.calculated_length() <= 15
-        await super().send_data(payload, wait_for_ack)
-
-    async def request(self, payload, expected):
-        payload.to_knx()
-        assert payload.calculated_length() <= 15
-        if (
-            isinstance(payload, PropertyValueRead)
-            and self.load_states[4] == 2
-            and (payload.object_index, payload.property_id) == (4, 27)
-        ):
-            self.compare_checkpoints.append(dict(self.load_states))
-        return await super().request(payload, expected)
-
-    def _handle_property_write(self, payload: PropertyValueWrite) -> None:
-        super()._handle_property_write(payload)
-        index, data = payload.object_index, payload.data
-        if payload.property_id != 5:
-            return
-        if data[:2] == b"\x03\x0b":
-            size = int.from_bytes(data[2:6], "big")
-            self.allocations[index] = size
-            if data[6] & 1:
-                self.memory.update(
-                    {self.table_references[index] + n: data[7] for n in range(size)}
-                )
-        elif data[0] == 2:
-            size = self.allocations[index]
-            actual = bytes(
-                self.memory[self.table_references[index] + n] for n in range(size)
-            )
-            access = 0x32 if index == 4 else 0x33
-            self.properties[index, 27] = (
-                size.to_bytes(4, "big")
-                + bytes([0, access])
-                + segment_crc(actual).to_bytes(2, "big")
-            )
-
-
-def capture_application(
-    *merge2_controls: LdCtrlBase,
-) -> tuple[Application, DownloadImage]:
-    """Build the captured application and splice optional early property gates."""
-    data = bytes.fromhex(WIRE["4"]["data"])
-    app, ui = seeded_application((4, 0, data))
-    app.load_procedure_style = LoadProcedureStyle.MERGED_PROCEDURE  # type: ignore[misc]
-    app.program.id = "M-00FA_A-1000-10-0001"
-    # The captured download used A_Memory_Write: the device's application declares no
-    # extended memory services (the fixture's Gira application does).
-    assert app.program.static.options is not None
-    app.program.static.options.supports_extended_memory_services = False
-    app.program.is_secure_enabled = False
-    app.load_procedures = XmlParser().from_path(  # type: ignore[misc]
-        Path(__file__).parent / "fixtures/systemb_fragments.xml", LoadProcedures
-    )
-    app.load_procedures.load_procedure[0].choice.extend(merge2_controls)
-    built = build_image(app, ui=ui)
-    image = DownloadImage(
-        built.segments,
-        built.properties,
-        tuple(
-            RelativeSegment(MAPPING[i], bytes.fromhex(WIRE[str(i)]["data"]))
-            for i in (1, 2, 3)
-        ),
-        object_segments=built.object_segments,
-        application_segments=built.application_segments,
-    )
-    return app, image
-
-
-def capture_master() -> RawMasterData:
-    configuration = XmlParser().from_path(
-        Path(__file__).parent / "fixtures/systemb_procedures.xml",
-        HawkConfigurationData,
-    )
-    return cast(
-        RawMasterData,
-        SimpleNamespace(
-            mask_versions=SimpleNamespace(
-                mask_version=[
-                    SimpleNamespace(
-                        id="MV-07B0", hawk_configuration_data=[configuration]
-                    )
-                ]
-            )
-        ),
-    )
 
 
 async def run_capture_download(
@@ -573,7 +410,7 @@ async def test_inline_size_limits_writes_and_rejects_short_data_before_unload(
     from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
     from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     write = (
         LdCtrlWriteRelMem(obj_idx=4, offset=0, size=1, inline_data=b"ABCD", verify=True)
@@ -604,7 +441,7 @@ async def test_inline_size_limits_writes_and_rejects_short_data_before_unload(
 
 
 async def test_verified_property_chunks_serialize_without_oversize_readback() -> None:
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     device = CaptureDevice()
     control = LdCtrlWriteProp(
@@ -622,7 +459,7 @@ async def test_verified_property_chunks_serialize_without_oversize_readback() ->
 async def test_property_preflight_chunks_to_response_apdu_budget(width, count) -> None:
     from xknx.telegram.apci import PropertyValueRead
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     device = CaptureDevice()
     data = bytes(range(width * count))
@@ -683,7 +520,7 @@ async def test_malformed_pid7_never_becomes_write_address(data) -> None:
 async def test_max_length_emits_relative_allocation() -> None:
     from xknxeditor.namespaces.intermediate.ld_ctrl_max_length_t import LdCtrlMaxLength
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     device = FakeDevice(MAPPING)
     r = LoadProcedureRunner(
@@ -709,7 +546,7 @@ async def test_control_variable_suppresses_segment_write() -> None:
         LdCtrlSetControlVariable,
     )
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     controls = [
         LdCtrlSetControlVariable(
@@ -749,7 +586,7 @@ async def test_verify_on_write_direct_verifies_inline_and_can_skip_it() -> None:
     )
     from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     verified = [
         LdCtrlSetControlVariable(
@@ -794,7 +631,7 @@ async def test_verify_on_write_direct_verifies_inline_and_can_skip_it() -> None:
 async def test_wrong_property_write_echo_fails_immediately() -> None:
     from xknxeditor.download.errors import VerificationError
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     class WrongEcho(CaptureDevice):
         async def request(self, payload, expected):
@@ -979,7 +816,7 @@ async def test_property_element_slice_and_inline_padding_use_declared_width() ->
     )
     from xknxeditor.namespaces.intermediate.prop_type_t import PropType
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     declaration = LdCtrlDeclarePropDesc(
         obj_idx=4,
@@ -1012,7 +849,7 @@ async def test_property_element_slice_and_inline_padding_use_declared_width() ->
 async def test_short_inline_data_leaves_the_property_to_its_image() -> None:
     from xknxeditor.download.image import PropertyValue
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     # Inline data shorter than the write (as the Hager applications carry: 10 zero octets
     # for longer properties) is not used: the property comes from its image.
@@ -1035,7 +872,7 @@ async def test_inline_data_filling_the_write_is_kept_where_no_parameter_writes(
 ) -> None:
     from xknxeditor.download.image import PropertyValue
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     control = LdCtrlWriteProp(
         obj_idx=4, prop_id=60, count=2, inline_data=b"xy", verify=True
@@ -1070,7 +907,7 @@ async def test_property_without_inline_data_keeps_what_no_parameter_writes(
 ) -> None:
     from xknxeditor.download.image import PropertyValue
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     # The device keeps its value of what no parameter writes, also in a full load.
     control = LdCtrlWriteProp(obj_idx=4, prop_id=60, count=2, verify=True)
@@ -1106,7 +943,7 @@ async def test_partial_property_capture_keeps_the_device_value(
         LdCtrlLoadImageProp,
     )
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     device = FakeDevice()
     device.properties[4, 60] = b"ABCD"
@@ -1143,7 +980,7 @@ async def test_application_identity_resolves_type_addressed_control() -> None:
 async def test_property_image_occurrence_matches_resolved_object(indexed_image) -> None:
     from xknxeditor.download.image import PropertyValue
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     device = FakeDevice({0: 0, 1: 3, 2: 3})
     image = DownloadImage(
@@ -1179,7 +1016,7 @@ async def test_memory_capture_populates_later_write(relative) -> None:
     )
     from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     capture = (
         LdCtrlLoadImageRelMem(obj_idx=4, offset=0, size=4)
@@ -1209,7 +1046,7 @@ async def test_short_memory_compare_mask_defaults_to_ff() -> None:
         LdCtrlCompareMem,
     )
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     control = LdCtrlCompareMem(address=0x100, size=2, inline_data=b"AB", mask=b"\xff")
     device = FakeDevice()
@@ -1241,7 +1078,7 @@ async def test_unsupported_error_filter_fails_before_unload() -> None:
     from xknxeditor.namespaces.intermediate.ld_ctrl_map_error_t import LdCtrlMapError
     from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     error_filter = LdCtrlMapError(
         ld_ctrl_filter=255, original_error=0xC0042B08, mapped_error=0
@@ -1262,7 +1099,7 @@ async def test_unload_error_filter_does_not_hide_property_write_failure() -> Non
     from xknxeditor.namespaces.intermediate.ld_ctrl_map_error_t import LdCtrlMapError
     from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     device = FakeDevice(MAPPING)
     device.absent_objects = {4}
@@ -1315,7 +1152,7 @@ async def test_memory_capture_overlays_compare_placeholder() -> None:
         LdCtrlLoadImageMem,
     )
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     device = FakeDevice()
     device.memory = {0x100: 65, 0x101: 66}
@@ -1345,7 +1182,7 @@ async def test_inline_memory_data_is_written_as_it_is_and_captures_fill_the_imag
     )
     from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     device = FakeDevice(MAPPING, descriptor=0x07B0)
     device.table_references[4] = 0x100
@@ -1400,7 +1237,7 @@ async def test_memory_captures_are_keyed_by_address_space() -> None:
     )
     from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     device = FakeDevice()
     device.memory = {0x100: ord("A")}
@@ -1432,7 +1269,7 @@ async def test_error_mapping_reset_and_registration_order(
     from xknxeditor.namespaces.intermediate.ld_ctrl_map_error_t import LdCtrlMapError
     from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 
-    from .test_procedure import _application
+    from .procedure_support import _application
 
     original, remapped = 0xC0042B08, 0xC0042B28
     wildcard = LdCtrlMapError(original_error=original, mapped_error=0)

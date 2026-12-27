@@ -13,16 +13,20 @@ import pytest
 from imgui_bundle import imgui
 from xknx.io.connection import ConnectionType
 
-from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import configured_ui, settings_store
-from editor_gui.plugins.connection.configured import ConfiguredConnection, export_xml
+from editor_gui.plugins.connection import configured_ui
 from editor_gui.plugins.connection.configured_ui import (
     ConfiguredConnectionsDialog,
     connection_label,
 )
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.strings import S
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.connection import settings_store
+from xknxeditor.app.plugins.connection.configured import (
+    ConfiguredConnection,
+    export_xml,
+)
+from xknxeditor.app.plugins.connection.session import ConnectionSession
 
 _HOME = ConfiguredConnection("Home", "192.168.0.221")
 _OTHER = ConfiguredConnection("Brücktal", "192.168.97.24", 3700, "Udp", use_nat=True)

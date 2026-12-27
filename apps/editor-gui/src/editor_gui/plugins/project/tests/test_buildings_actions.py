@@ -12,17 +12,18 @@ import pytest
 from imgui_bundle import imgui
 from sqlalchemy import event
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.element_status import usage_label
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.space_text import add_item_text
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.buildings_actions_support import _device
 from editor_gui.plugins.project.ui import add_dialog, spaces
 from editor_gui.plugins.project.ui.add_dialog import AddRow
 from editor_gui.plugins.project.ui.spaces import SpacesPanel
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.element_status import usage_label
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.space_text import add_item_text
 from xknxeditor.proj.core.service import SpaceDeviceInfo
 
 from ._clicks import Clicks
@@ -96,24 +97,6 @@ def _frames(panel: SpacesPanel, count: int = 3) -> None:
         panel.render()
         imgui.end()
         imgui.end_frame()
-
-
-def _device(project: ProjectService, address: int) -> int:
-    svc, pid = project._svc, project._pid  # pyright: ignore[reportPrivateUsage]
-    assert pid is not None
-    segment = next(
-        s.id
-        for a in svc.topology(pid, 0).areas
-        if a.address == 1
-        for ln in a.lines
-        if ln.address == 1
-        for s in ln.segments
-    )
-    device = svc.add_device(
-        pid, segment, "M-1_H-1_P-1", address=address, name=f"D{address}"
-    )
-    project._bump()  # pyright: ignore[reportPrivateUsage]
-    return device
 
 
 def _names(project: ProjectService) -> list[object]:

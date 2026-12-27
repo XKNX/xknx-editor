@@ -11,7 +11,6 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._tree_user import (
     CTRL,
@@ -22,6 +21,7 @@ from editor_gui.plugins.project.tests._tree_user import (
     tree_user,
 )
 from editor_gui.plugins.project.ui import group_address_dialogs
+from xknxeditor.app.plugins.project.messages import S as M
 
 # The rows: main groups 1 and 2 with the middle groups 1/1 (One, Two), 1/2 (Three), 2/1 (Four).
 _MAIN_1, _MAIN_2 = "##gr1", "##gr4"

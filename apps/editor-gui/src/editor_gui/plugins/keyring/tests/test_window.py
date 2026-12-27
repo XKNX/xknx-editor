@@ -15,15 +15,21 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.keyring import ui as ui_mod
 from editor_gui.plugins.keyring.plugin import KeyringPlugin
 from editor_gui.plugins.keyring.strings import S
-from editor_gui.plugins.keyring.tests.rings import (
+from editor_gui.plugins.logger import LogService
+from editor_gui.strings import S as APP_S
+from editor_gui.widgets import dialog
+from editor_gui.widgets.tests.screen import Screen
+from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.keyring.tests.rings import (
     KEYS,
     PASSWORD,
     PASSWORDS,
@@ -32,12 +38,8 @@ from editor_gui.plugins.keyring.tests.rings import (
     secrets_in,
     write_keyring,
 )
-from editor_gui.plugins.logger import LogService
-from editor_gui.plugins.logger.service import log_text
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.strings import S as APP_S
-from editor_gui.widgets import dialog
-from editor_gui.widgets.tests.screen import Screen
+from xknxeditor.app.plugins.logger.service import log_text
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.datasecure import DecryptedKeyring, load_and_decrypt
 from xknxeditor.proj.core.fdsk import Fdsk
 

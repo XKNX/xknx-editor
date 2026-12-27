@@ -8,9 +8,9 @@ from unittest.mock import MagicMock
 import pytest
 
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.recover.service import RecoverService
-from editor_gui.runtime import Runtime, RuntimeHooks, RuntimeOptions, build_runtime
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.plugins.recover.service import RecoverService
+from xknxeditor.app.runtime import Runtime, RuntimeHooks, RuntimeOptions, build_runtime
 from xknxeditor.prod import MasterData
 
 

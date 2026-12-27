@@ -1,0 +1,1272 @@
+"""GUI adapter: caching, path-based import, online catalog, and new-product reporting."""
+
+from __future__ import annotations
+
+import contextlib
+import logging
+import os
+import tempfile
+import threading
+from collections.abc import Generator
+from dataclasses import dataclass, replace
+from functools import cached_property, partial
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
+
+from xknxeditor.app.concurrency import io_guarded
+from xknxeditor.app.languages import product_language, product_text_languages
+from xknxeditor.app.plugins.catalog.filters import OnlineFilters
+from xknxeditor.prod import Application
+from xknxeditor.prod.application import ApplicationSource
+
+logger = logging.getLogger(__name__)
+
+# The settings file the download language was stored in (see _forget_stored_language).
+_CATALOG_SETTINGS = "catalog"
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+
+    from xknxeditor.app.plugins.catalog.alternative import AlternativeCatalogClient
+    from xknxeditor.app.plugins.catalog.online_catalog import (
+        OnlineCatalogClient,
+        OnlineCatalogItem,
+        OnlineIndexStatus,
+        OnlineManufacturer,
+    )
+    from xknxeditor.catalog import (
+        CatalogUnusableError,
+        ProductDeletion,
+        ProductFacts,
+        ProductSummary,
+        ProgramSummary,
+        StoreTakenIn,
+    )
+    from xknxeditor.catalog.core.hardware import FactoryData
+    from xknxeditor.prod.loader import ParsedMembers
+    from xknxeditor.prod.registry import ApplicationFacts
+    from xknxeditor.prod.vd import LeftOut
+
+
+def _version_key(product: ProductSummary) -> tuple[str, str]:
+    """What tells a product version apart: its product and its hardware program."""
+    return (product.product_ref_id, product.hardware2program_ref_id)
+
+
+@dataclass(frozen=True)
+class ImportedProducts:
+    """The product versions an imported file provides, and the ones that were new."""
+
+    products: list[ProductSummary]
+    # the version keys (product, hardware program) the catalog didn't have before
+    new: frozenset[tuple[str, str]]
+    # what the conversion of a product database could not convert
+    left_out: tuple[LeftOut, ...] = ()
+
+    def is_new(self, product: ProductSummary) -> bool:
+        """Whether ``product`` was added by the import."""
+        return _version_key(product) in self.new
+
+
+def _stored_strings(raw: object) -> list[str]:
+    if not isinstance(raw, list):
+        return []
+    return [p for p in cast("list[object]", raw) if isinstance(p, str) and p]
+
+
+# Product-database passwords entered since the start that have opened no file yet: kept in memory
+# only, so a wrong one is never stored.
+_entered_vd_passwords: list[str] = []
+
+
+def stored_vd_passwords() -> list[bytes]:
+    """Product-database passwords that opened a file before, kept in the catalog settings."""
+    from xknxeditor.app.settings import load_settings
+
+    raw = load_settings(_CATALOG_SETTINGS).get("vd_passwords", [])
+    return [p.encode() for p in _stored_strings(raw)]
+
+
+def use_vd_password(password: str) -> None:
+    """Try ``password`` for the product databases imported from now on. It is stored once it has
+    opened one."""
+    if password and password not in _entered_vd_passwords:
+        _entered_vd_passwords.append(password)
+
+
+def _store_entered_vd_password(password: bytes) -> None:
+    """Store ``password``, which opened a product database, in the catalog settings for later
+    imports, unless it was not entered (stored already, or built in)."""
+    from xknxeditor.app.settings import load_settings, save_settings
+
+    # A built-in password need not be UTF-8.
+    entered = next((p for p in _entered_vd_passwords if p.encode() == password), None)
+    if entered is None:
+        return
+    data = load_settings(_CATALOG_SETTINGS)
+    kept = _stored_strings(data.get("vd_passwords"))
+    if entered not in kept:
+        data["vd_passwords"] = [*kept, entered]
+        save_settings(_CATALOG_SETTINGS, data)
+    # Settings that cannot be written lose nothing until the editor ends.
+    if password in stored_vd_passwords():
+        _entered_vd_passwords.remove(entered)
+
+
+@contextlib.contextmanager
+def _asking_again_after_a_wrong_vd_password() -> Generator[None]:
+    """Around the reading of a product database. When a password only seemed to fit it, the
+    entered ones are forgotten and the import fails: the file may be damaged as well, so asking at
+    once could go on forever, but the next import asks for the password. Without an entered one,
+    the ``PasswordRequired`` stays, so the user is asked right away."""
+    from xknxeditor.prod.errors import ArchiveError, DamagedOrWrongPassword
+
+    try:
+        yield
+    except DamagedOrWrongPassword as exc:
+        if not _entered_vd_passwords:
+            raise
+        _entered_vd_passwords.clear()
+        raise ArchiveError(str(exc)) from exc
+
+
+def wrong_vd_password_entered() -> bool:
+    """Whether a password was entered since the start that has opened no product database."""
+    return bool(_entered_vd_passwords)
+
+
+def known_vd_passwords() -> list[bytes]:
+    """The product-database passwords to try: the ones entered, then the stored ones."""
+    return [*(p.encode() for p in _entered_vd_passwords), *stored_vd_passwords()]
+
+
+def _as_knxprod(
+    data: bytes,
+    *,
+    passwords: list[bytes] | None = None,
+    cancel: threading.Event | None = None,
+    progress: Callable[[int, int], None] | None = None,
+    left_out: Callable[[LeftOut], None] | None = None,
+) -> bytes:
+    """``data`` as ``.knxprod`` bytes: a ``.vd1``-``.vd5`` product database is converted with the
+    app's master data (``cancel``, ``progress`` and ``left_out`` go to the conversion), anything
+    else is returned as is."""
+    import zipfile
+
+    from xknxeditor.prod.errors import ArchiveError
+    from xknxeditor.prod.vd import holds_vd_dump, open_zip, vd_to_knxprod
+
+    if data[:2] != b"PK":
+        return data
+    try:
+        # Some product databases keep their central directory where zipfile does not look.
+        with open_zip(data) as zf:
+            names = zf.namelist()
+    except zipfile.BadZipFile:
+        return data  # the loader reports the broken archive
+    if not holds_vd_dump(names):
+        return data
+    from xknxeditor.app.master_data import master_xml_bytes
+
+    master = master_xml_bytes()
+    if master is None:
+        raise ArchiveError(
+            "KNX master data unavailable (offline and not cached): connect to the internet once "
+            "so it can be downloaded, then retry"
+        )
+    pwds = [*(passwords or ()), *known_vd_passwords()]
+    with _asking_again_after_a_wrong_vd_password():
+        return vd_to_knxprod(
+            data,
+            master,
+            passwords=pwds or None,
+            opened=_store_entered_vd_password,
+            cancel=cancel,
+            progress=progress,
+            left_out=left_out,
+        )
+
+
+def _forget_stored_language() -> None:
+    """Remove the download language earlier versions let the user choose and stored: the
+    editor's language decides it now. Its file goes when nothing else is in it."""
+    from xknxeditor.app.settings import config_dir, load_settings, save_settings
+
+    data = load_settings(_CATALOG_SETTINGS)
+    if "language" not in data:
+        return
+    del data["language"]
+    if data:
+        save_settings(_CATALOG_SETTINGS, data)
+        return
+    with contextlib.suppress(OSError):
+        (config_dir() / f"{_CATALOG_SETTINGS}.json").unlink()
+
+
+def _capability_name(value: object) -> str | None:
+    """The XML name of an RF capability enum value."""
+    if value is None:
+        return None
+    return str(getattr(value, "value", value))
+
+
+def _unusable_text(error: CatalogUnusableError) -> str:
+    from xknxeditor.app.messages import S
+
+    return S.CATALOG_NOT_USABLE_NOW.format(error=error.detail)
+
+
+class CatalogService:
+    def __init__(
+        self,
+        catalog_path: Path,
+        io_lock: threading.RLock | None = None,
+        parse_cache_dir: Path | None = None,
+        *,
+        snapshot_language: str | None = None,
+    ) -> None:
+        from xknxeditor.app.settings import SettingsProblem, report_problem
+        from xknxeditor.catalog import CatalogService as _CatalogService
+        from xknxeditor.catalog import CatalogUnusableError
+
+        # Holds an empty catalog for this run when the user's cannot be opened.
+        self._substitute: tempfile.TemporaryDirectory[str] | None = None
+        try:
+            self._service = _CatalogService(catalog_path, parse_cache_dir)
+        except CatalogUnusableError as exc:
+            if snapshot_language is not None:
+                raise
+            report_problem(
+                SettingsProblem("catalog_unusable", catalog_path, detail=exc.detail)
+            )
+            self._substitute = tempfile.TemporaryDirectory(
+                prefix="xknx-editor-catalog-", ignore_cleanup_errors=True
+            )
+            self._service = _CatalogService(
+                Path(self._substitute.name) / catalog_path.name, parse_cache_dir
+            )
+        self._service.unusable_text = _unusable_text
+        self._catalog_path = catalog_path
+        self._snapshot_language = snapshot_language
+        # Filling a new catalog from the stored product files (see tend).
+        self._fill_wanted = False
+        self._filling: threading.Thread | None = None
+        self._stop_filling = threading.Event()
+        self._filled: StoreTakenIn | None = None
+        # Called on the worker thread once a new catalog is filled.
+        self.on_filled: Callable[[], None] | None = None
+        # Older versions stored a project's product data with the whole project: rewrite those
+        # archives (once), and remove store files nothing refers to.
+        if snapshot_language is None:
+            self._fill_wanted = self._service.tidy_store().not_taken_in
+        self._products: list[ProductSummary] | None = None
+        self._product_index: dict[str, ProductSummary] | None = None
+        # The products as shown in a language, with it and the generation they are of.
+        self._shown: list[ProductSummary] | None = None
+        self._shown_for: tuple[str, int] | None = None
+        self._programs: dict[str, list[ProgramSummary]] = {}
+        self._replaces: dict[str, list[int]] = {}
+        # Product files by hardware program id (the device page asks every frame for its help).
+        self._sources: dict[str, tuple[str, str] | None] = {}
+        # What is known of hardware programs and their hardware, see _fact.
+        self._facts: dict[tuple[str, str], Any] = {}
+        # Counts the changes of the catalog's products, for caches of what is read from them.
+        self.generation = 0
+        # Factory images (``LoadedImage`` and ``CheckSums``) by hardware program id, read once.
+        self._factory_images: dict[str, FactoryData | None] = {}
+        # Second application programs (PEI programs) by hardware program id, read once.
+        self._second_applications: dict[str, Application | None] = {}
+        self._rf_capabilities: dict[str, tuple[str | None, str | None]] = {}
+        # Shared with the project service so a background import can hold both while it writes.
+        self._io_lock = io_lock or threading.RLock()
+        # A download language chosen for this session (over MCP), else the editor's languages.
+        self._language: str | None = None
+        # The online products last listed per manufacturer, for their text languages on download.
+        self._browsed: dict[int, list[OnlineCatalogItem]] = {}
+        if snapshot_language is None:
+            _forget_stored_language()
+
+    # --- a damaged catalog ------------------------------------------------
+
+    def tend(self) -> None:
+        """Every frame, on the main thread: have the user told of a damaged catalog that was
+        replaced, and fill the new one from the stored product files in the background."""
+        from xknxeditor.app.settings import SettingsProblem, report_problem
+        from xknxeditor.catalog import take_damaged
+
+        for found in take_damaged():
+            report_problem(
+                SettingsProblem("catalog_damaged", found.path, kept=found.kept)
+            )
+            self._forget_products()
+            self._fill_wanted = True
+        if self._fill_wanted and not self.filling:
+            self._fill_wanted = False
+            self._start_filling()
+
+    @property
+    def filling(self) -> bool:
+        """Whether a new catalog is being filled from the stored product files."""
+        return self._filling is not None and self._filling.is_alive()
+
+    def take_filled(self) -> StoreTakenIn | None:
+        """What filling a new catalog came to, once."""
+        filled, self._filled = self._filled, None
+        return filled
+
+    def stop_filling(self, timeout: float = 5.0) -> None:
+        """The editor ends: the next start goes on with the files left."""
+        self._stop_filling.set()
+        if (thread := self._filling) is not None:
+            thread.join(timeout)
+
+    def _start_filling(self) -> None:
+        from xknxeditor.app import running_tasks
+        from xknxeditor.app.messages import S
+
+        self._filling = running_tasks.start(
+            S.FILLING_CATALOG,
+            self._fill,
+            name="catalog-filling",
+            asks=False,
+            cancel=self._stop_filling.set,
+        )
+
+    def _fill(self) -> None:
+        """Without the IO lock, as the import of a download: the user goes on meanwhile."""
+        from xknxeditor.prod.errors import ImportCancelled
+
+        try:
+            filled = self._service.take_in_store(
+                cancel=self._stop_filling, taken_in=self._forget_products
+            )
+            if filled.taken or filled.failed:
+                self._filled = filled
+            if filled.taken and self.on_filled is not None:
+                self.on_filled()
+        except ImportCancelled:
+            logger.info("filling the new catalog stopped; the next start goes on")
+        except Exception:
+            logger.warning("the new catalog was not filled", exc_info=True)
+        finally:
+            self._forget_products()
+
+    # The clients of the online and the alternative catalog are made when first used: a snapshot
+    # session (the project data worker) uses neither, and does not read their settings.
+
+    @cached_property
+    def _online_client(self) -> OnlineCatalogClient:
+        """Manufacturer list from the KNX online catalog service (cached next to the db), named
+        from the app's own master data."""
+        from xknxeditor.app.master_data import master_xml_bytes
+        from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogClient
+
+        return OnlineCatalogClient(
+            self._catalog_path.parent, master_xml=master_xml_bytes
+        )
+
+    @cached_property
+    def online_filters(self) -> OnlineFilters:
+        """The market and product language the online catalog shows products for."""
+        return OnlineFilters(self._online_client)
+
+    @cached_property
+    def alternative(self) -> AlternativeCatalogClient:
+        from xknxeditor.app.plugins.catalog.alternative import AlternativeCatalogClient
+
+        return AlternativeCatalogClient(self._catalog_path.parent)
+
+    def import_alternative_product(self, data: bytes) -> list[ProductSummary]:
+        """Import verified download bytes on the UI thread; returns new product versions.
+        Refuse while a background project open/import is using the shared session."""
+        if not self._io_lock.acquire(blocking=False):
+            raise ValueError("catalog busy; an import or project open is in progress")
+        try:
+            return self.import_knxprod_data(data)
+        finally:
+            self._io_lock.release()
+
+    @property
+    def online_languages(self) -> list[str]:
+        """The languages products are downloaded in (KNX language ids such as ``de-DE``): the
+        preferred product language first, then the editor's languages."""
+        from xknxeditor.app.i18n import get_locale
+        from xknxeditor.app.plugins.catalog.online_catalog import download_languages
+
+        if self._language:
+            return [self._language]
+        # The preferred product language first, then the editor's languages.
+        first = product_language()
+        return [first, *(c for c in download_languages(get_locale()) if c != first)]
+
+    @property
+    def online_language(self) -> str:
+        """The first download language (KNX language id, e.g. ``de-DE``)."""
+        return self.online_languages[0]
+
+    def set_online_language(self, code: str) -> None:
+        """Download in ``code`` only, for the rest of the session."""
+        self._language = code
+
+    def online_manufacturers(self) -> list[OnlineManufacturer] | None:
+        """The cached online manufacturer list, or None when the cache is empty.
+
+        Never touches the network: the panel reads this every frame."""
+        return self._online_client.cached_manufacturers()
+
+    def refresh_online_manufacturers(self) -> list[OnlineManufacturer]:
+        """Download the manufacturer list now; raises OnlineCatalogError on failure."""
+        return self._online_client.refresh_manufacturers()
+
+    @property
+    def io_lock(self) -> threading.RLock:
+        """The re-entrant lock a background import holds while writing catalog + project data."""
+        return self._io_lock
+
+    @io_guarded(list)
+    def get_products(self) -> list[ProductSummary]:
+        """Cached product list for the browse panel, with the names in the product language. The
+        same list until the catalog or the product language changes."""
+        generation = self.generation
+        wanted = (self.product_languages(), generation)
+        if self._shown is not None and self._shown_for == wanted:
+            return self._shown
+        products = self._products
+        if products is None:
+            products = self._service.list_products()
+            # A download is imported without the lock: a list read meanwhile may lack its products.
+            if generation != self.generation:
+                return self._in_language(products)
+            self._products = products
+        self._shown, self._shown_for = self._in_language(products), wanted
+        self._product_index = None
+        return self._shown
+
+    def _in_language(self, products: list[ProductSummary]) -> list[ProductSummary]:
+        """``products`` with their names in the product language, else their main names."""
+        language = self.product_languages()
+        return [product.in_language(language) for product in products]
+
+    def find_product(self, product_ref_id: str) -> ProductSummary | None:
+        """The catalog product ``product_ref_id`` (any of its versions), or ``None``."""
+        products = self.get_products()
+        if self._shown is not products:
+            # The catalog is busy: what was read before, else try again next time.
+            return (self._product_index or {}).get(product_ref_id)
+        if self._product_index is None:
+            index: dict[str, ProductSummary] = {}
+            for product in products:
+                index.setdefault(product.product_ref_id, product)
+            self._product_index = index
+        return self._product_index.get(product_ref_id)
+
+    # The imports below take ``cancel``: once it is set, they stop with ``ImportCancelled`` before
+    # anything is stored. ``progress`` reports the conversion of a product database (application
+    # programs done, all).
+
+    def import_knxprod(
+        self, path: Path, *, cancel: threading.Event | None = None
+    ) -> list[ProductSummary]:
+        """Import a .knxprod file or a .vd1-.vd5 product database (converted with the app's master
+        data); returns the newly added product versions."""
+        data = _as_knxprod(path.read_bytes(), cancel=cancel)
+        return self._import_knxprod_bytes(data, cancel=cancel)
+
+    @staticmethod
+    def knxprod_bytes(
+        data: bytes,
+        *,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        left_out: Callable[[LeftOut], None] | None = None,
+    ) -> bytes:
+        """``data`` as ``.knxprod`` bytes: a ``.vd1``-``.vd5`` product database is converted with
+        the app's master data, a ``.knxprod`` is returned as is. Converting a big database takes
+        minutes: call it on a worker thread, without the IO lock. ``left_out`` is called with each
+        part that could not be converted."""
+        return _as_knxprod(data, cancel=cancel, progress=progress, left_out=left_out)
+
+    def import_knxprod_data(
+        self, data: bytes, *, cancel: threading.Event | None = None
+    ) -> list[ProductSummary]:
+        """Import ``.knxprod`` bytes; returns the newly added product versions."""
+        return self._import_knxprod_bytes(data, cancel=cancel)
+
+    def import_project_products(
+        self,
+        path: Path,
+        *,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
+        unreadable: Callable[[str], None] | None = None,
+    ) -> list[ProductSummary]:
+        """Ingest the product data embedded in a ``.knxproj`` (which omits ``Catalog.xml``), so the
+        imported project's devices resolve their applications (see :meth:`import_project_archive`).
+        ``parsed`` is what :meth:`parse_project_products` returned for it. An application
+        program that cannot be read is left out: ``unreadable`` hears the hardware programs missing
+        for it. Returns the newly added product versions."""
+        return self.import_project_archive(
+            path.read_bytes(),
+            cancel=cancel,
+            progress=progress,
+            parsed_share=parsed_share,
+            parsed=parsed,
+            unreadable=unreadable,
+        )
+
+    def parse_project_products(
+        self,
+        path: Path,
+        *,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        parsed_share: Callable[[float], None] | None = None,
+    ) -> ParsedMembers:
+        """Parse the application programs of a ``.knxproj`` that the catalog lacks in helper
+        processes, for :meth:`import_project_products` to store them later. The catalog does not
+        change, so this needs no IO lock and may run beside other work (any thread)."""
+        return self._service.parse_ahead(
+            path.read_bytes(),
+            cancel=cancel,
+            progress=progress,
+            parsed_share=parsed_share,
+        )
+
+    def import_project_archive(
+        self,
+        data: bytes,
+        *,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
+        unreadable: Callable[[str], None] | None = None,
+    ) -> list[ProductSummary]:
+        """Ingest product data a project carries (a ``.knxproj``, or the archive of an ``.xknx``
+        project's product data): only programs the catalog lacks, or whose product file is gone,
+        are added, and ``Catalog.xml`` may be missing. ``progress`` hears the application programs
+        parsed, out of how many, ``parsed_share`` the share (0 to 1) of their XML parsed.
+        ``unreadable`` hears the hardware programs missing because their application program cannot
+        be read. Returns the newly added product versions."""
+        return self._import_knxprod_bytes(
+            data,
+            require_catalog=False,
+            cancel=cancel,
+            progress=progress,
+            parsed_share=parsed_share,
+            parsed=parsed,
+            unreadable=unreadable,
+        )
+
+    def import_product_source(
+        self, data: bytes, master_xml: bytes, *, cancel: threading.Event | None = None
+    ) -> list[ProductSummary]:
+        """Ingest product data from any supported source: a ``.knxprod``, an OpenKNX release ZIP, a
+        ``.vd1``-``.vd5`` product database, or a raw monolithic KNX product XML (OpenKNXproducer
+        output). ``master_xml`` supplies the ``knx_master.xml`` the others do not embed. Returns the
+        newly added product versions."""
+        from xknxeditor.prod import knxprod_from_source
+
+        with _asking_again_after_a_wrong_vd_password():
+            knxprod = knxprod_from_source(
+                data,
+                master_xml,
+                passwords=known_vd_passwords() or None,
+                opened=_store_entered_vd_password,
+                cancel=cancel,
+            )
+        return self._import_knxprod_bytes(knxprod, cancel=cancel)
+
+    def import_knxprod_contents(
+        self,
+        path: Path,
+        *,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        parsed_share: Callable[[float], None] | None = None,
+    ) -> ImportedProducts:
+        """Import a ``.knxprod`` (or a ``.vd1``-``.vd5`` product database) and return every product
+        version it provides, new or already in the catalog. Unlike :meth:`import_knxprod` (which
+        returns only the newly added versions), this lets a re-import still list the file's products
+        instead of dead-ending at "nothing new". ``progress`` hears the conversion of a product
+        database, ``parsed_share`` the share (0 to 1) of the application XML parsed."""
+        # A product database is converted before the lock is taken: that takes long for a big one.
+        left_out: list[LeftOut] = []
+        data = _as_knxprod(
+            path.read_bytes(),
+            cancel=cancel,
+            progress=progress,
+            left_out=left_out.append,
+        )
+        imported = self._import_contents(data, cancel=cancel, parsed_share=parsed_share)
+        return replace(imported, left_out=tuple(left_out))
+
+    def import_product_source_contents(
+        self,
+        data: bytes,
+        master_xml: bytes,
+        *,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        parsed_share: Callable[[float], None] | None = None,
+    ) -> ImportedProducts:
+        """Like :meth:`import_product_source`, but returns every product version the source provides
+        (new or already present), so a re-import still lists the file's products. ``progress``
+        hears the conversion, ``parsed_share`` the share (0 to 1) of the application XML parsed."""
+        from xknxeditor.prod import knxprod_from_source
+
+        left_out: list[LeftOut] = []
+        # Converted outside the lock (a product database takes long), stored under it.
+        with _asking_again_after_a_wrong_vd_password():
+            knxprod = knxprod_from_source(
+                data,
+                master_xml,
+                passwords=known_vd_passwords() or None,
+                opened=_store_entered_vd_password,
+                cancel=cancel,
+                progress=progress,
+                left_out=left_out.append,
+            )
+        imported = self._import_contents(
+            knxprod, cancel=cancel, parsed_share=parsed_share
+        )
+        return replace(imported, left_out=tuple(left_out))
+
+    def _import_contents(
+        self,
+        data: bytes,
+        *,
+        cancel: threading.Event | None,
+        parsed_share: Callable[[float], None] | None = None,
+    ) -> ImportedProducts:
+        """Store ``.knxprod`` bytes; every product version they provide (also the ones the catalog
+        has from another file), and which are new."""
+        with self._io_lock:
+            # Asked of the file, not of the catalog's list: a version without a catalog item
+            # (a product database converted without catalog entries) is in no list.
+            try:
+                before, products = self._service.import_knxprod_contents(
+                    data, cancel=cancel, parsed_share=parsed_share
+                )
+            finally:
+                # Also after an error: it can come when the products are stored already.
+                self._forget_products()
+        # A version several catalog items name (each with its own text) is one version.
+        products = list({_version_key(p): p for p in reversed(products)}.values())[::-1]
+        products = self._in_language(products)
+        return ImportedProducts(
+            products,
+            frozenset(_version_key(p) for p in products)
+            - {_version_key(p) for p in before},
+        )
+
+    def _import_knxprod_bytes(
+        self,
+        data: bytes,
+        *,
+        require_catalog: bool = True,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
+        unreadable: Callable[[str], None] | None = None,
+    ) -> list[ProductSummary]:
+        """Each product version (product and hardware program) new in the catalog."""
+        before = {_version_key(p) for p in self.get_products()}
+        # A version without a catalog item (a product database converted without catalog
+        # entries) is in no list: the file's own versions are asked too.
+        in_file: set[tuple[str, str]] = set()
+        file_products: list[ProductSummary] = []
+        try:
+            if require_catalog:
+                previous_file_products, file_products = (
+                    self._service.import_knxprod_contents(
+                        data,
+                        cancel=cancel,
+                        progress=progress,
+                        parsed_share=parsed_share,
+                    )
+                )
+                in_file = {_version_key(p) for p in previous_file_products}
+            else:
+                self._service.import_knxprod(
+                    data,
+                    require_catalog=False,
+                    cancel=cancel,
+                    progress=progress,
+                    parsed_share=parsed_share,
+                    parsed=parsed,
+                    unreadable=unreadable,
+                )
+        finally:
+            # Also after an error: it can come when the products are stored already.
+            self._forget_products()
+        added: dict[tuple[str, str], ProductSummary] = {}
+        for product in self.get_products():
+            if (key := _version_key(product)) not in before:
+                added.setdefault(key, product)
+        for product in self._in_language(file_products):
+            key = _version_key(product)
+            if key not in in_file and key not in before:
+                added.setdefault(key, product)
+        return [added[key] for key in sorted(added)]
+
+    @io_guarded(lambda: None)
+    def plan_delete_product(
+        self,
+        product_ref_id: str,
+        hardware_program_id: str | None = None,
+        *,
+        needed: Collection[str] = (),
+    ) -> ProductDeletion | None:
+        """What deleting ``product_ref_id`` would remove, without changing anything; ``needed``
+        as in :meth:`delete_product`."""
+        return self._service.plan_product_deletion(
+            product_ref_id, hardware_program_id, needed=needed
+        )
+
+    def delete_product(
+        self,
+        product_ref_id: str,
+        hardware_program_id: str | None = None,
+        *,
+        needed: Collection[str] = (),
+    ) -> ProductDeletion | None:
+        """Delete a product from the local catalog, holding :attr:`io_lock` while it writes. One
+        that came with a project without a catalog item only leaves the list while its hardware
+        program or application program is among ``needed`` (``product_data_in_use`` of the
+        project service)."""
+        with self._io_lock:
+            deletion = self._service.delete_product(
+                product_ref_id, hardware_program_id, needed=needed
+            )
+            self._forget_products()
+        return deletion
+
+    def online_catalog_items(self, manufacturer_id: int) -> list[OnlineCatalogItem]:
+        """Downloadable products a manufacturer offers in the online catalog (hits the network)."""
+        items = self._online_client.catalog_items(manufacturer_id)
+        self._browsed[manufacturer_id] = items
+        return items
+
+    def online_index(self) -> dict[int, list[OnlineCatalogItem]] | None:
+        """The full cached product index (all manufacturers), or None if never built. No network."""
+        return self._online_client.cached_index()
+
+    def online_index_status(self) -> OnlineIndexStatus:
+        """How many manufacturers/products are in the cached index, and when it was built."""
+        return self._online_client.index_status()
+
+    def build_online_index(
+        self,
+        progress_cb: Callable[[int, int], None] | None = None,
+        should_cancel: Callable[[], bool] | None = None,
+        *,
+        force: bool = False,
+    ) -> OnlineIndexStatus:
+        """Build/refresh the full product index (hits the network, ~hundreds of MB). Resumable:
+        skips manufacturers already cached unless ``force``. Meant to run on a worker thread."""
+        return self._online_client.refresh_index(
+            progress_cb, should_cancel, force=force
+        )
+
+    def search_online_products(
+        self, query: str, limit: int = 300
+    ) -> tuple[list[OnlineCatalogItem], int]:
+        """Flat cross-manufacturer product search over the cached index, of the products the
+        market and language filters show; (results, total)."""
+        from xknxeditor.app.plugins.catalog.online_catalog import search_index
+
+        index = self._online_client.cached_index()
+        if not index:
+            return [], 0
+        return search_index(index, query, limit, self.online_filters.predicate())
+
+    def download_online_products(
+        self,
+        catalog_item_ids: list[str],
+        language_ids: list[str] | None = None,
+        *,
+        on_failure: Callable[[str, Exception], None] | None = None,
+    ) -> list[ProductSummary]:
+        """Download a ``.knxprod`` for the given catalog items and import it; returns the new
+        product versions.
+
+        Defaults to the editor's languages (:attr:`online_languages`), with the variants of them
+        the products offer (a manufacturer may label its texts "de" or "es-MX").
+
+        The service refuses (400 Bad Request) a request that bundles a product without an
+        application, such as a power supply, with any other product, although it hands out each of
+        them on its own. A refused request for several items is therefore repeated per item. An
+        item that fails on its own, in the download or in the import, is logged with its id, given
+        to ``on_failure`` and skipped, so the others still arrive; the error is raised only when
+        none of the items arrived."""
+        from xknxeditor.app.plugins.catalog.online_catalog import (
+            OnlineCatalogHTTPError,
+            with_variants,
+        )
+
+        if language_ids is None:
+            language_ids = with_variants(
+                self.online_languages, self._offered_languages(catalog_item_ids)
+            )
+        try:
+            data = self._online_client.download_product(catalog_item_ids, language_ids)
+        except OnlineCatalogHTTPError as exc:
+            if exc.http_status != 400 or len(catalog_item_ids) < 2:
+                raise
+            return self._download_item_by_item(
+                catalog_item_ids, language_ids, on_failure
+            )
+        return self._import_knxprod_bytes(data)
+
+    def _download_item_by_item(
+        self,
+        catalog_item_ids: list[str],
+        language_ids: list[str],
+        on_failure: Callable[[str, Exception], None] | None,
+    ) -> list[ProductSummary]:
+        """Download and import each item on its own, skipping (and logging) the ones that fail."""
+        added: list[ProductSummary] = []
+        arrived = 0
+        first_error: Exception | None = None
+        for item_id in catalog_item_ids:
+            try:
+                data = self._online_client.download_product([item_id], language_ids)
+                added += self._import_knxprod_bytes(data)
+            except Exception as exc:  # a broken archive raises errors of many kinds
+                logger.warning(
+                    "Online catalog item %s could not be downloaded: %s", item_id, exc
+                )
+                if on_failure is not None:
+                    on_failure(item_id, exc)
+                first_error = first_error or exc
+                continue
+            arrived += 1
+        if not arrived and first_error is not None:
+            raise first_error
+        return added
+
+    def online_order_number(self, item_id: str) -> str:
+        """The order number of an online product, as the products listed while browsing or the
+        cached index give it; empty when they do not. No network."""
+        listed = [
+            *self._browsed.values(),
+            *(self._online_client.cached_index() or {}).values(),
+        ]
+        return next(
+            (
+                item.order_number
+                for items in listed
+                for item in items
+                if item.id == item_id
+            ),
+            "",
+        )
+
+    def _offered_languages(self, catalog_item_ids: list[str]) -> list[str]:
+        """The text languages of the given catalog items, as the cached index or the products
+        listed while browsing give them."""
+        wanted = set(catalog_item_ids)
+        offered: list[str] = []
+        listed = [
+            *(self._online_client.cached_index() or {}).values(),
+            *self._browsed.values(),
+        ]
+        for items in listed:
+            for item in items:
+                if item.id in wanted:
+                    offered += [c for c in item.languages if c not in offered]
+        return offered
+
+    @io_guarded(list)
+    def hardware_programs(self, hardware_id: str) -> list[ProgramSummary]:
+        """Every program of a hardware with the application it loads (cached)."""
+        programs = self._programs.get(hardware_id)
+        if programs is None:
+            programs = self._service.list_hardware_programs(hardware_id)
+            self._programs[hardware_id] = programs
+        return programs
+
+    @io_guarded(list)
+    def replaces_versions(self, program_id: str) -> list[int]:
+        """The application versions the program's application can update (cached)."""
+        versions = self._replaces.get(program_id)
+        if versions is None:
+            versions = self._service.get_replaces_versions(program_id)
+            self._replaces[program_id] = versions
+        return versions
+
+    @io_guarded(lambda: None)
+    def get_program_application_id(self, program_id: str) -> str | None:
+        """The application id a hardware program loads, whether or not a catalog item lists it."""
+        return self._service.get_program_application_id(program_id)
+
+    @io_guarded(lambda: False)
+    def is_program_without_application(self, program_id: str) -> bool:
+        """Whether a known hardware program loads no application (e.g. a power supply's)."""
+        known = self._fact(
+            "application", program_id, self._service.get_program_application_id
+        )
+        # Not kept without one: another editor can add it to the same catalog.
+        return known is None and self._service.is_program_without_application(
+            program_id
+        )
+
+    @io_guarded(lambda: "")
+    def program_resolution_hint(self, program_ref: str) -> str:
+        """A one-line diagnostic (for logs) on why a device program did not resolve: whether its
+        manufacturer's product data is in the catalog and how many programs it holds - telling
+        'not ingested' apart from an id mismatch."""
+        mid = program_ref.split("_", 1)[0]
+        present, count = self._service.manufacturer_catalog_status(mid)
+        if not present:
+            return f"manufacturer {mid} not in catalog (product data not ingested)"
+        return (
+            f"manufacturer {mid} present with {count} hardware program(s), "
+            "none matching this ref (id mismatch)"
+        )
+
+    @io_guarded(lambda: None)
+    def product_facts(self, hardware2program_ref_id: str) -> ProductFacts | None:
+        """Mask version, KNX Secure flag, registration number/date and media of a product version
+        (by its ``hardware2program_ref_id``); ``None`` while a background import holds the lock."""
+        return self._service.product_facts(hardware2program_ref_id)
+
+    def product_name(self, product: ProductSummary) -> str:
+        """The name of ``product`` in the product language, where its file has a translation into
+        it; else its main name. A new device shows it until it is renamed."""
+        if text := product.translated_name(self.product_languages()):
+            return text
+        # The catalog may not have read the names of the file yet.
+        # Not while a background import holds the catalog: the add does not wait for it.
+        if self._io_lock.acquire(blocking=False):
+            try:
+                text = self._service.product_text(
+                    product.hardware2program_ref_id,
+                    product.product_ref_id,
+                    product_text_languages(),
+                )
+            finally:
+                self._io_lock.release()
+            if text:
+                return text
+        return product.main_name or product.name or ""
+
+    @io_guarded(lambda: None)
+    def get_application(self, application_id: str) -> Application | None:
+        # Localize device labels (parameter/tab/block names) to the preferred product language,
+        # else the UI language, when the .knxprod ships it.
+        return self._service.get_application(application_id, self.product_languages())
+
+    def product_languages(self) -> str:
+        """The ordered product languages, fixed for an isolated project snapshot."""
+        return (
+            self._snapshot_language
+            if self._snapshot_language is not None
+            else product_text_languages()
+        )
+
+    def snapshot_catalog(self) -> Callable[[], CatalogService]:
+        """Capture a factory for a worker-owned catalog with independent sessions and lock."""
+        return partial(
+            CatalogService,
+            self._service.path,
+            parse_cache_dir=self._service.parse_cache_dir,
+            snapshot_language=self.product_languages(),
+        )
+
+    def close_snapshot_catalog(self) -> None:
+        """Release the worker catalog's pooled connections."""
+        self._service.close()
+
+    @io_guarded(lambda: None)
+    def application_source(self, application_id: str) -> str | None:
+        """What ``application_id`` is read from, in the current language; ``None`` when it is not
+        in the catalog."""
+        source = self._service.application_source(application_id)
+        return None if source is None else f"{source}|{self.product_languages()}"
+
+    @io_guarded(lambda: None)
+    def _application_facts(self, application_id: str) -> ApplicationFacts | None:
+        return self._service.application_facts(application_id)
+
+    def unloaded_application(
+        self, application_id: str, name: str, version: str, manufacturer_id: str
+    ) -> Application:
+        """``application_id`` known by its name and versions, parsed in the current language when
+        first used (on any thread)."""
+        language = self.product_languages()
+        source = self._service.application_source(application_id)
+
+        def load() -> Application:
+            return self._service.load_application(application_id, language)
+
+        return Application.unloaded(
+            application_id,
+            name,
+            version,
+            manufacturer_id,
+            load,
+            facts=partial(self._application_facts, application_id),
+            source=ApplicationSource(
+                Path(source.split("|", 1)[0]).stem,
+                language,
+                self._service.parse_cache_dir,
+            )
+            if source is not None
+            else None,
+        )
+
+    @io_guarded(list)
+    def find_products_for_application(
+        self,
+        *,
+        manufacturer_id: str,
+        application_number: int,
+        application_version: int | None = None,
+        mask_version: str | None = None,
+    ) -> list[ProductSummary]:
+        """Catalog products matching an application id read off a device (for recover)."""
+        return self._service.find_products_for_application(
+            manufacturer_id=manufacturer_id,
+            application_number=application_number,
+            application_version=application_version,
+            mask_version=mask_version,
+        )
+
+    @io_guarded(lambda: False)
+    def requires_download_plugin(self, hardware2program_id: str) -> bool:
+        """Whether a product's hardware may only be programmed with the manufacturer's plugin."""
+        return self._hardware(hardware2program_id)[0]
+
+    def factory_image(self, hardware2program_id: str) -> FactoryData | None:
+        """The image devices of a hardware program leave the factory with (its
+        ``LoadedImage``) and its stamp, or ``None`` when the product has no image. Not skipped while an import
+        runs: a download must not go without it."""
+        if hardware2program_id not in self._factory_images:
+            self._factory_images[hardware2program_id] = self._service.get_factory_image(
+                hardware2program_id
+            )
+        return self._factory_images[hardware2program_id]
+
+    def second_application(self, hardware2program_id: str) -> Application | None:
+        """The second application program of a hardware program (its PEI program, loaded with
+        the application), or ``None`` when it has none. Not skipped while an import runs: a
+        download must not go without it."""
+        if hardware2program_id not in self._second_applications:
+            self._second_applications[hardware2program_id] = (
+                self._service.get_second_application(hardware2program_id)
+            )
+        return self._second_applications[hardware2program_id]
+
+    @io_guarded(lambda: False)
+    def hardware_is_ip_enabled(self, hardware2program_id: str) -> bool:
+        """Whether a product's hardware is an IP device (``IsIPEnabled``)."""
+        return self._hardware(hardware2program_id)[1]
+
+    @io_guarded(lambda: None)
+    def product_text(self, hardware2program_id: str, product_ref_id: str) -> str | None:
+        """The product's own text (``Product/@Text`` of its hardware data), which can differ
+        from the name of its catalog entry; ``None`` when the product file lacks it."""
+        from xknxeditor.prod import parse_hardware_xml
+        from xknxeditor.prod.archive import Archive
+
+        source = self.get_program_source(hardware2program_id)
+        if source is None:
+            return None
+        path, manufacturer = source
+        with Archive(path, require_catalog=False) as archive:
+            hardware = parse_hardware_xml(archive.get_hardware_xml(manufacturer))
+        product = hardware.products.get(product_ref_id)
+        return product.name if product is not None else None
+
+    def hardware_is_powerline_repeater(self, hardware2program_id: str) -> bool:
+        """Read the repeater capability from the program's original hardware data."""
+        from xknxeditor.prod import parse_hardware_xml
+        from xknxeditor.prod.archive import Archive
+
+        source = self.get_program_source(hardware2program_id)
+        if source is None:
+            raise ValueError("Powerline hardware data is missing")
+        path, manufacturer = source
+        with Archive(path, require_catalog=False) as archive:
+            hardware = parse_hardware_xml(archive.get_hardware_xml(manufacturer))
+        for hardware_id, programs in hardware.hardware_to_program.items():
+            if hardware2program_id in programs:
+                return hardware.hardware[hardware_id].raw.is_power_line_repeater
+        raise ValueError("Powerline hardware program is missing")
+
+    @io_guarded(lambda: (None, None))
+    def rf_capabilities(
+        self, hardware2program_id: str
+    ) -> tuple[str | None, str | None]:
+        """The KNX RF capabilities of a hardware program, as its ``RFTxCapabilities`` and
+        ``RFRxCapabilities`` name them (e.g. ``Ready``, ``ReadyFastSlow``); ``None`` when it has
+        none or the catalog lacks it. Read from the product's archive, cached."""
+        cached = self._rf_capabilities.get(hardware2program_id)
+        if cached is not None:
+            return cached
+        from xknxeditor.prod import parse_hardware_xml
+        from xknxeditor.prod.archive import Archive
+
+        result: tuple[str | None, str | None] = (None, None)
+        source = self.get_program_source(hardware2program_id)
+        if source is not None:
+            path, manufacturer = source
+            with Archive(path, require_catalog=False) as archive:
+                hardware = parse_hardware_xml(archive.get_hardware_xml(manufacturer))
+            program = hardware.programs.get(hardware2program_id)
+            if program is not None:
+                raw = program.raw
+                result = (
+                    _capability_name(raw.rftx_capabilities),
+                    _capability_name(raw.rfrx_capabilities),
+                )
+        self._rf_capabilities[hardware2program_id] = result
+        return result
+
+    @io_guarded(lambda: None)
+    def ip_config(self, hardware2program_id: str) -> str | None:
+        """Who sets the IP configuration of a product's application: "Tool" or "Custom"
+        (``IPConfig``); ``None`` when the catalog lacks it."""
+        return self._service.get_ip_config(hardware2program_id)
+
+    @io_guarded(lambda: set[str]())
+    def coupler_capabilities(self, hardware2program_id: str) -> set[str]:
+        """The coupler capabilities of a hardware program (e.g. ``SecurityProxy``)."""
+
+        def read(program_id: str) -> set[str] | None:
+            if self.program_media(program_id) is None:
+                return None
+            return self._service.coupler_capabilities(program_id)
+
+        return set(self._fact("coupler_capabilities", hardware2program_id, read) or ())
+
+    @io_guarded(lambda: None)
+    def program_media(self, hardware2program_id: str) -> tuple[set[str], bool] | None:
+        """The media a hardware program supports and whether it is a coupler; None when the
+        catalog lacks the program."""
+        found = self._fact("media", hardware2program_id, self._service.program_media)
+        return None if found is None else (set(found[0]), found[1])
+
+    @io_guarded(dict)
+    def program_roles(
+        self, hardware2program_ids: list[str]
+    ) -> dict[str, tuple[bool, str]]:
+        """Per hardware program the catalog has: whether its hardware is a coupler, and the
+        mask version of its application."""
+        return self._facts_of(
+            "roles",
+            hardware2program_ids,
+            self._service.program_roles,
+            # Without a mask version: another editor can add the application.
+            complete=lambda role: bool(role[1]),
+        )
+
+    @io_guarded(dict)
+    def program_power(
+        self, hardware2program_ids: list[str]
+    ) -> dict[str, tuple[float | None, bool, bool]]:
+        """Per hardware program the catalog has: its hardware's bus current (mA, None for
+        none), whether it is a power supply, and whether it is a coupler."""
+        return self._facts_of(
+            "power", hardware2program_ids, self._service.program_power
+        )
+
+    @io_guarded(lambda: False)
+    def has_application(self, application_id: str) -> bool:
+        """Whether a hardware program in the catalog loads ``application_id``."""
+        return self._service.has_application(application_id)
+
+    @io_guarded(lambda: None)
+    def get_program_source(self, program_id: str) -> tuple[str, str] | None:
+        """Return ``(knxprod_path, manufacturer_id)`` for a hardware program id, or ``None``
+        (cached)."""
+        if program_id not in self._sources:
+            self._sources[program_id] = self._service.get_program_source(program_id)
+        return self._sources[program_id]
+
+    @io_guarded(lambda: False)
+    def has_product_file(self, program_id: str) -> bool:
+        """Whether the catalog has a hardware program and its product file is there."""
+        source = self.get_program_source(program_id)
+        return source is not None and os.path.exists(source[0])
+
+    @io_guarded(lambda: None)
+    def product_archive(self, program_id: str) -> bytes | None:
+        """A ``.knxprod`` with the product data of a hardware program (its manufacturer's and its
+        application program's), ``None`` for an unknown program. Raises :class:`OSError` or
+        :class:`~xknxeditor.prod.errors.ArchiveError` when none can be made, a
+        :class:`~xknxeditor.catalog.core.product_members.NoCatalogError` when the product data
+        comes from a project without ``Catalog.xml``."""
+        return self._service.product_archive(program_id)
+
+    def refresh(self) -> None:
+        self._forget_products()
+
+    def _forget_products(self) -> None:
+        self._products = None
+        self._shown = None
+        self._product_index = None
+        self._programs = {}
+        self._replaces = {}
+        self._sources = {}
+        self._rf_capabilities = {}
+        self._facts = {}
+        # Last: what is read for the new count is not from before.
+        self.generation += 1
+
+    def _fact[T](
+        self,
+        kind: str,
+        key: str,
+        read: Callable[[str], T | None],
+        complete: Callable[[T], bool] = lambda _fact: True,
+    ) -> T | None:
+        """What ``read`` gives for ``key`` (a hardware program), read once until the catalog
+        changes: the views ask after every edit of the project, for every product in it. None,
+        for one the catalog lacks, and what is not ``complete`` is not kept: another editor can
+        add the rest to the same catalog."""
+        # The import of a download, which runs without the lock, puts a new dict in its place:
+        # an answer from before it ends in the old one.
+        facts = self._facts
+        fact = facts.get((kind, key))
+        if fact is None and (fact := read(key)) is not None and complete(fact):
+            facts[kind, key] = fact
+        return cast("T | None", fact)
+
+    def _hardware(self, hardware2program_id: str) -> tuple[bool, bool]:
+        """Whether a product's hardware needs the manufacturer's plugin for a download, and
+        whether it is an IP device."""
+
+        def read(hardware_id: str) -> tuple[bool, bool] | None:
+            hardware = self._service.get_hardware(hardware_id)
+            if hardware is None:
+                return None
+            return bool(hardware.no_download_without_plugin), bool(
+                hardware.is_ip_enabled
+            )
+
+        hardware_id = hardware2program_id.split("_HP-", 1)[0]
+        return self._fact("hardware", hardware_id, read) or (False, False)
+
+    def _facts_of[T](
+        self,
+        kind: str,
+        program_ids: list[str],
+        read: Callable[[list[str]], dict[str, T]],
+        complete: Callable[[T], bool] = lambda _fact: True,
+    ) -> dict[str, T]:
+        """:meth:`_fact` of several programs, without those the catalog lacks."""
+        facts = {
+            program_id: self._fact(
+                kind, program_id, lambda p: read([p]).get(p), complete
+            )
+            for program_id in program_ids
+        }
+        return {
+            program_id: fact for program_id, fact in facts.items() if fact is not None
+        }

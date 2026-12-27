@@ -19,9 +19,9 @@ from typing import Any
 import pytest
 
 from editor_gui.main import KnxGuiApp, _import_summary
-from editor_gui.plugins.catalog.service import ImportedProducts
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.plugins.catalog.service import ImportedProducts
 from xknxeditor.prod.errors import ImportCancelled
 
 

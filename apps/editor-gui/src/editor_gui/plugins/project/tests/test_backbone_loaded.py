@@ -11,12 +11,12 @@ from unittest.mock import patch
 
 import pytest
 
-from editor_gui.device import Device
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.keyring.service import KeyringIpSecrets
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.keyring.service import KeyringIpSecrets
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.download.ip_config import applies, ip_config_controls
 from xknxeditor.download.ip_secure import ip_secure_controls
 from xknxeditor.download.scope import DownloadScope, PartialDownload
@@ -242,7 +242,7 @@ def test_keys_and_passwords_of_the_loaded_keyring(
     """A download takes them from the editor's keyring for a device the project has none for."""
     from editor_gui.main import KnxGuiApp
 
-    with patch("editor_gui.runtime.load_master", side_effect=OSError):
+    with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
         app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")
     _ip_products(app._catalog_service, monkeypatch)
     project: ProjectService = app._project_service

@@ -7,16 +7,8 @@ from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 
-from editor_gui.concurrency import raise_on_refusal
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import cells, failure, pick, table
-from editor_gui.programming_dali import (
-    GuardedDaliOperation,
-    finish_workspace_operation,
-    prepare_workspace_operation,
-)
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
@@ -25,11 +17,19 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import QueueItem
+from xknxeditor.app.programming_dali import (
+    GuardedDaliOperation,
+    finish_workspace_operation,
+    prepare_workspace_operation,
+)
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
-    from editor_gui.plugins.project.service import ProjectService
     from editor_gui.plugins.project.ui.dali_commissioning import DaliRunner
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.dali import MdtDaliCommissioner
 
 

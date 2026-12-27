@@ -10,22 +10,22 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.connection.service import LinkInfo
-from editor_gui.plugins.monitor.formatting import date_text, time_text
-from editor_gui.plugins.monitor.records import (
+from editor_gui.plugins.monitor.strings import S
+from editor_gui.plugins.monitor.tests.screen import Screen
+from editor_gui.plugins.monitor.tests.telegram_view_support import Monitor, telegram
+from editor_gui.theme import status_color
+from editor_gui.widgets.icon_button import ICON_INFO
+from xknxeditor.app.plugins.connection.service import LinkInfo
+from xknxeditor.app.plugins.monitor.formatting import date_text, time_text
+from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     Missing,
     MonitorRecord,
     RecordKind,
     TelegramLog,
 )
-from editor_gui.plugins.monitor.service import MonitorKind
-from editor_gui.plugins.monitor.strings import S
-from editor_gui.plugins.monitor.tests.screen import Screen
-from editor_gui.plugins.monitor.tests.test_telegram_view import Monitor, telegram
-from editor_gui.plugins.monitor.xmlio import export_xml
-from editor_gui.theme import status_color
-from editor_gui.widgets.icon_button import ICON_INFO
+from xknxeditor.app.plugins.monitor.service import MonitorKind
+from xknxeditor.app.plugins.monitor.xmlio import export_xml
 
 NOTHING = Missing(0, None)
 _LINK = LinkInfo("Home Assistant", "", 0, "IpTunneling")

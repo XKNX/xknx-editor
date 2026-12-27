@@ -7,10 +7,8 @@ recordings are made here from a simulated device.
 
 from __future__ import annotations
 
-import asyncio
 import copy
 import importlib
-import io
 import sys
 import zipfile
 from collections.abc import Callable
@@ -19,7 +17,6 @@ from types import ModuleType, SimpleNamespace
 from typing import Any, cast
 
 import pytest
-from xknx import XKNX
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.const import CEMIMessageCode
 from xknx.telegram import IndividualAddress, Telegram
@@ -53,7 +50,6 @@ from xknx.telegram.apci import (
     UserMemoryWrite,
 )
 from xknx.telegram.tpci import (
-    TPCI,
     TAck,
     TConnect,
     TDataBroadcast,
@@ -71,11 +67,25 @@ from xknxeditor.namespaces.intermediate.load_procedure_style_t import LoadProced
 from xknxeditor.namespaces.intermediate.load_procedures_t import LoadProcedures
 from xknxeditor.prod import Application, MasterData
 
+from . import compare_download_capture_support
+from .compare_download_capture_support import (
+    _DEVICE,
+    _PRODUCT,
+    _TOOL,
+    Exchange,
+    Recorder,
+    _editor_download,
+    _frame,
+    _project,
+    _recording,
+    _system_b_exchange,
+    _xml,
+)
 from .conftest import FakeDevice
-from .test_full_segment_writes import _absolute
-from .test_second_program import _PEI_DATA, _pei_program
-from .test_wire_audit import (
-    MAPPING,
+from .full_segment_writes_support import _absolute
+from .group_communication_support import MAPPING
+from .second_program_support import _PEI_DATA, _pei_program
+from .wire_audit_support import (
     WIRE,
     WIRE_WRITES,
     CaptureDevice,
@@ -84,15 +94,8 @@ from .test_wire_audit import (
 )
 
 _TOOLS = Path(__file__).parents[1] / "tools"
-_PRODUCT = (
-    Path(__file__).parents[3]
-    / "packages/prod/tests/fixtures/gira_2gang_button_interface.knxprod"
-)
-_DEVICE = "1.1.5"
-_TOOL = "1.1.250"
 
 # (sent by the device, payload)
-Exchange = list[tuple[bool, APCI]]
 
 
 @pytest.fixture(name="tool")
@@ -112,61 +115,6 @@ def _forget_tools() -> Any:
 def _system_b() -> tuple[Application, DownloadImage]:
     """The captured device's application and image; loading them takes a second."""
     return capture_application()
-
-
-class Recorder:
-    """The bus between a tool and ``device``, writing down both directions."""
-
-    def __init__(self, device: FakeDevice) -> None:
-        self.device = device
-        self.exchange: Exchange = []
-
-    async def send_data(self, payload: APCI, wait_for_ack: bool = True) -> None:
-        self.exchange.append((False, payload))
-        await self.device.send_data(payload, wait_for_ack)
-
-    async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
-        self.exchange.append((False, payload))
-        telegram = await self.device.request(payload, expected)
-        assert isinstance(telegram.payload, APCI)
-        self.exchange.append((True, telegram.payload))
-        return telegram
-
-
-def _frame(from_device: bool, payload: APCI | None, tpci: TPCI) -> str:
-    source, target = (_DEVICE, _TOOL) if from_device else (_TOOL, _DEVICE)
-    telegram = Telegram(
-        IndividualAddress(target),
-        payload=payload,
-        source_address=IndividualAddress(source),
-        tpci=tpci,
-    )
-    frame = CEMIFrame(
-        code=CEMIMessageCode.L_DATA_IND,
-        data=CEMILData.init_from_telegram(telegram),
-    )
-    return frame.to_knx().hex()
-
-
-def _xml(path: Path, frames: list[str]) -> Path:
-    rows = "".join(f'<Telegram RawData="{frame}" />' for frame in frames)
-    path.write_text(
-        f'<CommunicationLog xmlns="http://knx.org/xml/telegrams/01">{rows}'
-        "</CommunicationLog>"
-    )
-    return path
-
-
-def _recording(path: Path, exchange: Exchange) -> Path:
-    """A group monitor export of ``exchange``, over one connection."""
-    frames = [_frame(False, None, TConnect())]
-    sequence = {False: 0, True: 0}
-    for from_device, payload in exchange:
-        number = sequence[from_device]
-        frames.append(_frame(from_device, payload, TDataConnected(number)))
-        frames.append(_frame(not from_device, None, TAck(number)))
-        sequence[from_device] = (number + 1) % 16
-    return _xml(path, frames)
 
 
 async def _ets_system_b() -> Exchange:
@@ -419,30 +367,6 @@ async def test_a_recording_without_the_tables_place_says_so(
     assert result.stopped is not None
     assert "property 4/7" in result.unanswered
     assert not result.matches
-
-
-async def _editor_download(
-    monkeypatch: pytest.MonkeyPatch,
-    device: FakeDevice,
-    app: Application,
-    image: DownloadImage,
-    **options: Any,
-) -> Exchange:
-    """What the editor and ``device`` exchange in a download."""
-    dl = importlib.import_module("xknxeditor.download.download")
-    bus = Recorder(device)
-
-    class OfflineConnection:
-        async def open(self) -> Recorder:
-            return bus
-
-        async def close(self) -> None:
-            pass
-
-    with monkeypatch.context() as patch:
-        patch.setattr(dl, "_connection_manager", lambda *a: OfflineConnection())
-        await dl.download(cast(XKNX, object()), _DEVICE, app, image=image, **options)
-    return bus.exchange
 
 
 async def test_a_product_with_a_second_program(
@@ -1275,35 +1199,6 @@ async def test_memory_services_the_device_never_answered(
     assert "0xf1" in result.stopped
 
 
-def _project(tmp_path: Path) -> tuple[Path, Path]:
-    """A saved project with one device at 1.1.5, and the catalog with its product."""
-    from xknxeditor.catalog import CatalogService
-    from xknxeditor.proj import ProjectService
-
-    content = _PRODUCT.read_bytes()
-    catalog = tmp_path / "catalog.xknxcatalog"
-    service = CatalogService(catalog)
-    service.import_knxprod(content)
-    with zipfile.ZipFile(io.BytesIO(content)) as archive:
-        (tmp_path / "knx_master.xml").write_bytes(archive.read("knx_master.xml"))
-    product = service.list_products()[0]
-    path = tmp_path / "project.xknx"
-    projects = ProjectService()
-    pid = projects.create(path, "P-ABCD")
-    area = next(a for a in projects.topology(pid, 0).areas if a.address == 1)
-    segment = next(line for line in area.lines if line.address == 1).segments[0].id
-    projects.add_device(
-        pid,
-        segment,
-        product.product_ref_id,
-        address=5,
-        hardware2program_ref_id=product.hardware2program_ref_id,
-        application_program_ref_id=product.application_id,
-    )
-    projects.close(pid)
-    return path, catalog
-
-
 def test_the_command_line(
     tool: ModuleType,
     tmp_path: Path,
@@ -1530,21 +1425,6 @@ def test_a_telegram_of_the_device_that_cannot_be_read_is_no_match(
     assert "RESULT match" in out
 
 
-def _system_b_exchange(
-    tool: ModuleType, monkeypatch: pytest.MonkeyPatch, project: Path, catalog: Path
-) -> Exchange:
-    """The download of the project's device into a simulated one."""
-    editor = tool.editor_download(project, catalog, _DEVICE, None)
-    device = FakeDevice({**MAPPING, 0: 0}, 0x07B0)
-    device.table_references = {index: 0x4000 * index for index in range(1, 6)}
-    device.property_element_sizes[2, 23] = 4
-    return asyncio.run(
-        _editor_download(
-            monkeypatch, device, editor.application, editor.image, master=editor.master
-        )
-    )
-
-
 _APP = "M-0008_A-7072-21-5CC3-O000A"
 _FREE = 7701
 
@@ -1643,7 +1523,7 @@ def test_parameters_are_evaluated_as_in_the_editor(
     from xknxeditor.proj import ProjectService
 
     product = _changed_product(tmp_path, _with_verify_parameters)
-    monkeypatch.setattr(sys.modules[__name__], "_PRODUCT", product)
+    monkeypatch.setattr(compare_download_capture_support, "_PRODUCT", product)
     path, catalog = _project(tmp_path)
     projects = ProjectService()
     pid = projects.open(path)

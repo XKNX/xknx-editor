@@ -11,11 +11,11 @@ import pytest
 from imgui_bundle import hello_imgui, imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui.device import DPT, ComObject, ComObjectFlags
-from editor_gui.dpt import dpt_from_token
 from editor_gui.widgets import group_objects_widgets as widgets
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.object_jump import ObjectJump
+from xknxeditor.app.device import DPT, ComObject, ComObjectFlags
+from xknxeditor.app.dpt import dpt_from_token
 
 _LAMP = "Dining room pendant light above the table"
 _Script = Callable[["_Table"], None]

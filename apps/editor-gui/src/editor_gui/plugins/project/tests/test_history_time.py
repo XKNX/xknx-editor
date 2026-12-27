@@ -6,9 +6,9 @@ import datetime
 
 import pytest
 
-from editor_gui import local_time
 from editor_gui.plugins.project.ui.history import history_time_text
-from editor_gui.regional import RegionalFormat
+from xknxeditor.app import local_time
+from xknxeditor.app.regional import RegionalFormat
 
 
 @pytest.fixture(autouse=True)

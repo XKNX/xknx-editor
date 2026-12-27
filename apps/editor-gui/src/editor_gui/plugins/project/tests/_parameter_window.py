@@ -11,18 +11,18 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import configure
 from editor_gui.widgets import module_table, parameter_widgets
 from editor_gui.widgets.tests._tree_input import LEFT, RIGHT, input_context
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.base.api import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.namespaces.intermediate import ApplicationProgram
 from xknxeditor.prod.application import parse_application_xml
 

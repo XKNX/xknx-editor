@@ -11,9 +11,9 @@ import pytest
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
 _LONG = "Living room ceiling light, second group from the window, dimmed value " * 3

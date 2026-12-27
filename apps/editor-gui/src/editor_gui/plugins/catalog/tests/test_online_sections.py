@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import json
 
-from editor_gui.plugins.catalog.online_catalog import (
+from editor_gui.plugins.catalog.ui.panel import section_tree
+from xknxeditor.app.plugins.catalog.online_catalog import (
     download_languages,
     parse_catalog_items,
 )
-from editor_gui.plugins.catalog.ui.panel import section_tree
 
 
 def _section(

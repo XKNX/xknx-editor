@@ -1,0 +1,444 @@
+import functools
+from collections.abc import (
+    Callable,
+)
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, cast
+
+from xknxeditor.app.concurrency import (
+    io_guarded,
+)
+from xknxeditor.app.device import (
+    Device,
+)
+from xknxeditor.app.plugins.project.application_update import (
+    ApplicationChangeLoss,
+    ApplicationUpdateLoss,
+    LostParameter,
+    change_loss,
+    channel_names,
+    has_carried_settings,
+    has_other_value,
+)
+from xknxeditor.app.plugins.project.service_mixins._declared import Declared
+from xknxeditor.app.plugins.project.service_mixins.com_objects import (
+    object_history_target,
+)
+from xknxeditor.app.plugins.project.service_mixins.parameters import parameter_place
+from xknxeditor.app.plugins.project.service_mixins.views import RemovedLink
+from xknxeditor.prod import Application
+
+if TYPE_CHECKING:
+    from collections.abc import Collection, Sequence
+
+    from xknxeditor.catalog import ProgramSummary
+    from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
+    from xknxeditor.proj.models import ComObject as ComObjectRow
+    from xknxeditor.proj.models import Device as DeviceRow
+
+
+@dataclass(frozen=True)
+class UpdateApplicationResult:
+    """Outcome of an application update: the version updated to and how many parameter/
+    com-object rows carried over vs were dropped as incompatible. ``lost`` names what of the
+    user's it did not carry over."""
+
+    new_version: int
+    kept: int
+    dropped: int
+    lost: ApplicationUpdateLoss
+
+
+class AppChangeMixin(Declared):
+    # --- application update ("Update Application Program") -------------
+
+    def _device_program(self, node_id: int) -> str | None:
+        if self._pid is None:
+            return None
+        return self._svc.device(self._pid, node_id).hardware2program_ref_id
+
+    @io_guarded(list)
+    def application_change_targets(self, device: Device) -> "list[ProgramSummary]":
+        """The other application programs of the device's hardware in the local catalog, for
+        "Change Application Program": every program that loads an application and is not
+        unregistered, older or newer. Cached (see _device_read): the device settings ask every
+        frame."""
+        return self._device_read(
+            "application_change_targets",
+            device.node_id,
+            lambda: self._application_change_targets(device.node_id),
+        )
+
+    def _application_change_targets(self, node_id: int) -> "list[ProgramSummary]":
+        current = self._device_program(node_id)
+        if current is None or "_HP-" not in current:
+            return []
+        hardware_id = current.split("_HP-", 1)[0]
+        return [
+            program
+            for program in self._catalog.hardware_programs(hardware_id)
+            if program.id != current
+            and program.application_id is not None
+            and program.application_version is not None
+            and program.registration_status != "Unregistered"
+        ]
+
+    def application_change_loss(self, device: Device) -> ApplicationChangeLoss:
+        """What :meth:`change_application` would remove from ``device``. It is the same for
+        every program: the device starts from the defaults of the new one."""
+        with self._io_lock:
+            rows = self._svc.devices(self._pid) if self._pid is not None else []
+            row = next((r for r in rows if r.id == device.node_id), None)
+            return change_loss(device, row)
+
+    @io_guarded(lambda: None)
+    def local_update_target(self, device: Device) -> "ProgramSummary | None":
+        """The local program "Update Application Program Version" switches to: the highest
+        version of the same application whose ``ReplacesVersions`` names the current version.
+        Cached (see _device_read): the device settings ask every frame."""
+        if device.app is None:
+            return None
+        return self._device_read(
+            "local_update_target",
+            device.node_id,
+            lambda: self._local_update_target(device),
+        )
+
+    def _local_update_target(self, device: Device) -> "ProgramSummary | None":
+        assert device.app is not None
+        # Not from the program: asked for every device of a project, whose programs may not fit in
+        # memory together and would then be loaded again for each.
+        current = device.app.facts
+        candidates = [
+            program
+            for program in self.application_change_targets(device)
+            if program.application_number == current.application_number
+            and current.application_version
+            in self._catalog.replaces_versions(program.id)
+        ]
+        return max(
+            candidates,
+            key=lambda program: program.application_version or 0,
+            default=None,
+        )
+
+    def _device_read[T](self, name: str, node_id: int, read: Callable[[], T]) -> T:
+        """``read()`` for a device, cached until the project or the catalog changes: for reads
+        from both that the device settings make every frame. Changing a device's application is
+        an edit, importing or removing a product a catalog change."""
+        stamp = (self.revision, self._catalog.generation)
+        key = (name, node_id)
+        hit = self._device_reads.get(key)
+        if hit is not None and hit[0] == stamp:
+            return cast("T", hit[1])
+        value = read()
+        self._device_reads[key] = (stamp, value)
+        return value
+
+    @io_guarded(lambda: None)
+    def newer_application_version(self, device: Device) -> int | None:
+        """The application version "Update" switches the device to, or ``None``."""
+        target = self.local_update_target(device)
+        return target.application_version if target is not None else None
+
+    def update_application(self, device: Device) -> UpdateApplicationResult | None:
+        """See :meth:`_update_application`; holds the IO lock so it can run on a worker."""
+        with self._io_lock:
+            if self._edit_blocked(device.node_id):
+                return None
+            return self._update_application(device)
+
+    def _update_application(self, device: Device) -> UpdateApplicationResult | None:
+        """Update ``device`` to the local application version that replaces its own ("Update
+        Application Program Version"). Every parameter of the old device is matched by
+        ParameterRef number and set on the new one in the old application's order, its value or,
+        without one, its old default, as an edit sets it (see ``carry_values``): a value the new
+        version refuses is left out and logged, one whose calculations fail is kept and logged.
+        Group objects of the same size carry over by ComObjectRef number with their flags,
+        priority, datapoint type, description and links. Returns the outcome, or
+        ``None`` when there is no such version or it cannot be resolved."""
+        from xknxeditor.app.plugins.project.application_update import (
+            carry_com_objects,
+            carry_parameters,
+            carry_values,
+            in_application_order,
+            module_instances,
+            unstored_defaults,
+            with_argument_values,
+        )
+        from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
+
+        if self._pid is None or device.app is None:
+            return None
+        target = self.local_update_target(device)
+        if (
+            target is None
+            or target.application_id is None
+            or target.application_version is None
+        ):
+            return None
+        new_app = self._catalog.get_application(target.application_id)
+        row = next(
+            (r for r in self._svc.devices(self._pid) if r.id == device.node_id), None
+        )
+        if new_app is None or row is None:
+            return None
+        indexer = ApplicationIndexer(new_app.program)
+        old_ui = device.dynamic_ui
+        old_indexer = (
+            old_ui.indexer
+            if old_ui is not None
+            else ApplicationIndexer(device.app.program)
+        )
+        stored_rows = in_application_order(
+            [(p.ref_id, p.value) for p in row.parameters], old_indexer
+        )
+        parameters = carry_parameters(stored_rows, device.app.id, new_app.id, indexer)
+        values = parameters.values
+        stored = {ref for ref, _ in values}
+        # Every parameter of the old device in the old application's order: its values and
+        # the defaults of the parameters it holds none for, each as the parameter has it (a
+        # module parameter that takes the value of an argument has the argument's).
+        old_refs = (
+            old_ui.parameter_ref_ids()
+            if old_ui is not None
+            else [
+                ref
+                for ref in old_indexer.parameter_refs
+                if old_indexer.ref_owner.get(ref) is None
+            ]
+        )
+        defaults = unstored_defaults(
+            old_refs, (ref for ref, _ in stored_rows), device.app.id, old_indexer
+        )
+        old_values = in_application_order([*stored_rows, *defaults], old_indexer)
+        if old_ui is not None:
+            old_values = with_argument_values(old_values, old_ui)
+        everything = carry_parameters(
+            old_values, device.app.id, new_app.id, indexer
+        ).values
+        not_taken = 0
+        refused_refs: set[str] = set()
+        probe = self._initial_device(device.name, new_app, [])
+        ui = probe.dynamic_ui
+        if ui is not None:
+
+            def refused(ref: str, value: str, message: str) -> None:
+                self._log.warning(
+                    "application update: value not taken over",
+                    device=device.node_id,
+                    parameter=ref,
+                    value=value,
+                    reason=message,
+                )
+
+            def failed(ref: str, value: str, message: str) -> None:
+                self._log.warning(
+                    "application update: calculation of a value taken over failed",
+                    device=device.node_id,
+                    parameter=ref,
+                    value=value,
+                    reason=message,
+                )
+
+            carried = carry_values(
+                ui,
+                everything,
+                stored,
+                module_instances(old_refs, device.app.id, new_app.id),
+                refused,
+                failed,
+            )
+            values = carried.values
+            refused_refs = stored & carried.not_taken
+            not_taken = len(refused_refs)
+        # The change removes the binary data: what follows the parameters is made anew.
+        binary_data = self._updated_binary_data(device, probe)
+        probe.release_dynamic_ui()
+        instances, new_objects = self._initial_rows(device.name, new_app, values)
+        objects = carry_com_objects(
+            row.com_objects,
+            {co.id: co.object_size for co in device.com_objects},
+            device.app.id,
+            [(co.id, co.object_size) for co in new_objects],
+            new_app.id,
+        )
+        step = functools.partial(
+            self._svc.change_device_application,
+            self._pid,
+            device.node_id,
+            hardware2program_ref_id=target.id,
+            new_app_id=new_app.id,
+            com_objects=[(co.id, None) for co in new_objects],
+            module_instances=instances or None,
+            parameters=values,
+            com_object_data=objects.data,
+            additional_addresses=new_app.facts.additional_addresses_count or 0,
+            binary_data=binary_data,
+            bus_interfaces=self._changed_bus_interfaces(device, new_app),
+        )
+        if self._step_blocked(step):
+            return None
+        # Named while the device still has its old application.
+        lost = self._update_loss(
+            device,
+            row,
+            old_indexer,
+            {
+                old
+                for new, old in parameters.old_refs.items()
+                if new not in refused_refs
+            },
+            objects.lost,
+            binary_data or {},
+        )
+        step()
+        self._complete_ip_secrets(device.node_id, new_app, target.id)
+        self._app_cache[target.id] = new_app
+        self._bump()
+        # Of the new application: calculated anew, as on the project's next open, so the device
+        # stays as the update leaves it.
+        self._calculate_anew({device.node_id}, now=True)
+        # The values the device held that the new one took, and those it did not.
+        kept = len(stored) - not_taken + objects.kept
+        dropped = parameters.dropped + not_taken + objects.dropped
+        self._log.info(
+            "application updated",
+            device=device.node_id,
+            to_version=target.application_version,
+            kept=kept,
+            dropped=dropped,
+        )
+        return UpdateApplicationResult(
+            new_version=target.application_version,
+            kept=kept,
+            dropped=dropped,
+            lost=lost,
+        )
+
+    def _update_loss(
+        self,
+        device: Device,
+        row: "DeviceRow",
+        indexer: "ApplicationIndexer",
+        taken: "Collection[str]",
+        lost_objects: "Sequence[ComObjectRow]",
+        kept_data: "Collection[str]",
+    ) -> ApplicationUpdateLoss:
+        """What an update removes from ``device``, stored as ``row``, of the application
+        ``indexer`` indexes: the new one takes the parameters ``taken`` and the plug-in data
+        ``kept_data``, but not the group objects ``lost_objects``."""
+        parameters: list[LostParameter] = []
+        ui = None
+        for stored in row.parameters:
+            changed = stored.ref_id not in taken and has_other_value(stored, indexer)
+            if not changed and not stored.customized_text:
+                continue
+            ui = device.get_ui() if ui is None else ui
+            place, value = parameter_place(device, stored.ref_id, stored.value, ui)
+            if changed:
+                parameters.append(LostParameter(place, value))
+            if stored.customized_text:
+                parameters.append(LostParameter(place, stored.customized_text))
+        shown = {co.db_id: co for co in device.com_objects}
+        links: list[RemovedLink] = []
+        settings: list[str] = []
+        for lost in lost_objects:
+            co = shown.get(lost.id)
+            if co is not None:
+                name = object_history_target(device, co)
+            else:  # in a module not shown now, whose instances share the ref id
+                name = lost.instance_ref_id or lost.ref_id
+            for link in lost.links:
+                group = self.get_group_address(link.group_address_id)
+                address = f"{group.address} {group.name}".strip() if group else "?"
+                links.append(RemovedLink(name, address))
+            if has_carried_settings(lost):
+                settings.append(name)
+        data = [r.name for r in row.binary_data if r.name not in kept_data]
+        data += [r.app_id for r in row.addin_data]
+        return ApplicationUpdateLoss(
+            parameters=tuple(parameters),
+            links=tuple(links),
+            group_objects=tuple(settings),
+            channels=tuple(
+                channel_names((row.extra_subtrees or {}).get("ChannelInstances"))
+            ),
+            plugin_data=tuple(dict.fromkeys(data)),
+        )
+
+    def _changed_bus_interfaces(
+        self, device: Device, new_app: Application
+    ) -> dict[str, str]:
+        """The ids the device's bus interfaces have in ``new_app``, by the stored ones: its
+        tunnels keep their passwords, names and group addresses. A tunnel ``new_app`` does not
+        have stays stored as it is, for the change back."""
+        assert self._pid is not None and device.app is not None
+        refs = self._svc.bus_interface_refs(self._pid, device.node_id)
+        return self._bus_interface_names(refs, new_app, device.app)
+
+    def _updated_binary_data(
+        self, device: Device, updated: Device
+    ) -> dict[str, bytes] | None:
+        """The binary data that follows the parameters of ``updated``, ``device`` after an
+        application update: a SmartTouch panel's navigation data, with what only the old one
+        holds."""
+        from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
+
+        if not self.is_smarttouch(updated):
+            return None
+        navigation = self._smarttouch_blob(
+            updated, self.device_binary_data(device, BLOB_NAME)
+        )
+        return None if navigation is None else {BLOB_NAME: navigation}
+
+    def change_application(self, device: Device, program: "ProgramSummary") -> bool:
+        """See :meth:`_change_application`; holds the IO lock so it can run on a worker."""
+        with self._io_lock:
+            if self._edit_blocked(device.node_id):
+                return False
+            return self._change_application(device, program)
+
+    def _change_application(self, device: Device, program: "ProgramSummary") -> bool:
+        """Switch ``device`` to another application program of its hardware, starting from that
+        application's defaults ("Change Application Program"). Returns whether it changed."""
+        if self._pid is None or device.app is None or program.application_id is None:
+            return False
+        new_app = self._catalog.get_application(program.application_id)
+        if new_app is None:
+            self._log.warning(
+                "change application: application not resolvable",
+                device=device.node_id,
+                application=program.application_id,
+            )
+            return False
+        # What a calculation anew wrote belongs to the old application: stored before the step,
+        # not into the changed device after it.
+        self._store_calculated()
+        module_instances, com_objects = self._initial_rows(device.name, new_app, [])
+        step = functools.partial(
+            self._svc.change_device_application,
+            self._pid,
+            device.node_id,
+            hardware2program_ref_id=program.id,
+            new_app_id=new_app.id,
+            com_objects=[(co.id, None) for co in com_objects],
+            module_instances=module_instances or None,
+            additional_addresses=new_app.facts.additional_addresses_count or 0,
+            bus_interfaces=self._changed_bus_interfaces(device, new_app),
+        )
+        if self._step_blocked(step):
+            return False
+        step()
+        self._complete_ip_secrets(device.node_id, new_app, program.id)
+        self._app_cache[program.id] = new_app
+        self._bump()
+        # Of the new application: calculated anew, as on the project's next open.
+        self._calculate_anew({device.node_id}, now=True)
+        self._log.info(
+            "application changed",
+            device=device.node_id,
+            old=device.app.id,
+            new=new_app.id,
+        )
+        return True

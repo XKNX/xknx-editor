@@ -10,11 +10,12 @@ import pytest
 from xknx.dpt.dpt import DPTBase
 from xknx.dpt.payload import DPTBinary
 
-from editor_gui.device import UnloadedDevice
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.health.messages import S
-from editor_gui.plugins.health.service import (
+from editor_gui.plugins.project.tests.application_change_support import _setup
+from xknxeditor.app.device import UnloadedDevice
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.health.messages import S
+from xknxeditor.app.plugins.health.service import (
     CHECK_DUPLICATE_ADDRESS,
     CHECK_DUPLICATE_GROUP_ADDRESS,
     CHECK_INVALID_ADDRESS,
@@ -26,11 +27,15 @@ from editor_gui.plugins.health.service import (
     Severity,
     datapoint_type_size,
 )
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_application_change import _setup
-
-from .test_service import _ComObject, _Device, _Ga, _link, _Project
+from xknxeditor.app.plugins.health.tests.service_support import (
+    _ComObject,
+    _Device,
+    _Ga,
+    _link,
+    _Project,
+)
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
 _FIXTURES = Path(__file__).parents[7] / "packages/proj/tests/fixtures"
 

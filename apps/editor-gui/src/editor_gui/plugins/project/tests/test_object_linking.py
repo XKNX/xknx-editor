@@ -2,12 +2,12 @@
 
 import pytest
 
-from editor_gui.device import ComObject
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.device import ComObject
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import ProjectService
 
-from .test_bulk_undo import _hold_io_lock, _plugin
-from .test_bulk_undo import proj as proj
+from .bulk_undo_support import _hold_io_lock, _plugin
+from .bulk_undo_support import proj as proj
 
 
 def _pair(proj: ProjectService) -> tuple[ComObject, ComObject]:

@@ -46,7 +46,7 @@ function Install-Inno {
 }
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$init = Join-Path $here "..\..\src\editor_gui\__init__.py"
+$init = Join-Path $here "..\..\..\..\packages\editor-app\src\xknxeditor\app\__init__.py"
 $match = Select-String -Path $init -Pattern '__version__\s*=\s*"([^"]+)"'
 if (-not $match) { throw "no __version__ in $init" }
 $version = $match.Matches[0].Groups[1].Value

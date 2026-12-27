@@ -16,29 +16,31 @@ import pytest
 from xknx.telegram import GroupAddress
 
 from editor_gui import main
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.connection.group_security import ConnectionDataSecure
-from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
-from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.plugins.keyring.service import KeyringService
-from editor_gui.plugins.keyring.tests.rings import (
+from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.connection.group_security import ConnectionDataSecure
+from xknxeditor.app.plugins.connection.service import ConnectionService, ConnectionState
+from xknxeditor.app.plugins.connection.tests.conftest import FakeHIDModule
+from xknxeditor.app.plugins.connection.usb import UsbTarget
+from xknxeditor.app.plugins.keyring.service import KeyringService
+from xknxeditor.app.plugins.keyring.tests.rings import (
     GROUP_ADDRESS,
     GROUP_KEY,
     PASSWORD,
     write_keyring,
 )
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_bulk_undo import _secure_pair
-from editor_gui.plugins.project.tests.test_snapshot_recheck import (
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import _secure_pair
+from xknxeditor.app.plugins.project.tests.snapshot_recheck_support import (
     _from_other_code,
     _rechecked,
 )
-from editor_gui.runtime.wiring import use_project_lookups
-from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.runtime.wiring import use_project_lookups
 
-from .conftest import FakeHIDModule
-from .test_usb_connection import _DEVICE, _plugin
+from .usb_connection_support import _DEVICE, _plugin
 
 _PASSWORD = "test"
 _IN_A, _IN_B = "1/1/1", "1/1/2"

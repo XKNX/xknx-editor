@@ -49,13 +49,8 @@ from xknxeditor.namespaces.intermediate.load_procedures_t import LoadProcedures
 from xknxeditor.prod import Application, MasterData
 
 from .conftest import FakeDevice
-from .test_wire_audit import (
-    MAPPING,
-    WIRE,
-    CaptureDevice,
-    capture_master,
-    seeded_application,
-)
+from .group_communication_support import MAPPING
+from .wire_audit_support import WIRE, CaptureDevice, capture_master, seeded_application
 
 _ADDRESS = "1.1.5"
 _SIZE = 600

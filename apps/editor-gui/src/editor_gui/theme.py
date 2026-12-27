@@ -11,7 +11,6 @@ from typing import Any, cast
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.choice import ChoiceColors, set_choice_colors
@@ -22,6 +21,7 @@ from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.hint_colors import BoxColors, HintColors, set_hint_colors
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from xknxeditor.app.settings import load_settings, save_settings
 
 # Display names of the themes; one missing here (a newer imgui_bundle) shows its own name.
 _THEME_NAMES: dict[hello_imgui.ImGuiTheme_, str] = {

@@ -1,18 +1,18 @@
 """Live application settings shared by the Settings pages and MCP."""
 
 from editor_gui.app._declared import Declared
-from editor_gui.languages import product_language
-from editor_gui.settings import load_settings, save_settings
+from xknxeditor.app.languages import product_language
+from xknxeditor.app.settings import load_settings, save_settings
 
 
 class SettingsValuesMixin(Declared):
     def _memory_use(self) -> str:
-        from editor_gui.memory_use import normalized
+        from xknxeditor.app.memory_use import normalized
 
         return normalized(load_settings("app").get("memory_use"))
 
     def _set_memory_use(self, mode: str) -> None:
-        from editor_gui.memory_use import normalized
+        from xknxeditor.app.memory_use import normalized
 
         data = load_settings("app")
         data["memory_use"] = normalized(mode)
@@ -22,7 +22,11 @@ class SettingsValuesMixin(Declared):
     def _apply_memory_use(self) -> None:
         """Size what stays in memory to switch between devices (see :mod:`memory_use`):
         at the start and when the setting changes."""
-        from editor_gui.memory_use import applications_now, available_memory, memory_use
+        from xknxeditor.app.memory_use import (
+            applications_now,
+            available_memory,
+            memory_use,
+        )
         from xknxeditor.prod.application import set_resident_budget
 
         mode = self._memory_use()

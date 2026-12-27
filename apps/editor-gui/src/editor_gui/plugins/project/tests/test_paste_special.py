@@ -10,23 +10,23 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.paste import PasteKind, PasteTarget
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import group_addresses, paste_special, spaces
 from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.tree_drag import Dragged
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.paste import PasteKind, PasteTarget
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import Allocation, GroupAddressCopy, PasteOptions
 
 from ._clicks import Clicks
 from ._drops import drop_on
-from .test_buildings_actions import _device
-from .test_buildings_view import _panel as _buildings
+from .buildings_actions_support import _device
+from .buildings_view_support import _panel as _buildings
 
 Pasted = tuple[PasteKind, list[int], PasteTarget, PasteOptions]
 

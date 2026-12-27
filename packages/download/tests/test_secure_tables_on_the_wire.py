@@ -52,11 +52,7 @@ from xknxeditor.download.secure_config import (
 from xknxeditor.namespaces.intermediate.ld_ctrl_restart_t import LdCtrlRestart
 from xknxeditor.prod import Application
 
-from .test_secure_config import (
-    _application,  # pyright: ignore[reportPrivateUsage]
-    _Manager,  # pyright: ignore[reportPrivateUsage]
-    _SecurityDevice,  # pyright: ignore[reportPrivateUsage]
-)
+from .secure_config_support import _application, _Manager, _SecurityDevice
 
 _TOOL_KEY = bytes(range(32, 48))
 _FDSK = bytes(range(48, 64))

@@ -33,9 +33,9 @@ from xknxeditor.namespaces.intermediate.load_procedures_t_load_procedure import 
 )
 
 from .conftest import FakeDevice
-from .test_merge import _application as _styled_application
-from .test_merge import _master_with_default
-from .test_procedure import _application, _FakeManager
+from .merge_support import _application as _styled_application
+from .merge_support import _master_with_default
+from .procedure_support import _application, _FakeManager
 
 
 def _delay(ms: int) -> LdCtrlDelay:

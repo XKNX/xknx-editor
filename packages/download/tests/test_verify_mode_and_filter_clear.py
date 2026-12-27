@@ -24,6 +24,12 @@ from xknx.telegram.apci import (
     UserMemoryWrite,
 )
 
+from packages.download.tests.verify_mode_and_filter_clear_support import (
+    _ROUTER,
+    _app,
+    _coupler,
+    _filter_write,
+)
 from xknxeditor.download.errors import CompareMismatch
 from xknxeditor.download.image import DownloadImage
 from xknxeditor.download.procedure import (
@@ -38,50 +44,20 @@ from xknxeditor.namespaces.intermediate.application_program_static_t_options imp
 from xknxeditor.namespaces.intermediate.ld_ctrl_clear_lcfilter_table_t import (
     LdCtrlClearLcfilterTable,
 )
-from xknxeditor.namespaces.intermediate.ld_ctrl_connect_t import LdCtrlConnect
-from xknxeditor.namespaces.intermediate.ld_ctrl_disconnect_t import LdCtrlDisconnect
 from xknxeditor.namespaces.intermediate.ld_ctrl_mem_addr_space_t import (
     LdCtrlMemAddrSpace,
 )
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
 
 from .conftest import FakeDevice
-from .test_procedure import _application
 
 if TYPE_CHECKING:
     from xknxeditor.prod import Application
-
-_ROUTER = 6
-
-
-def _app(mask: str, *controls: object, legacy: bool = False) -> Application:
-    application = _application(LdCtrlConnect(), *controls, LdCtrlDisconnect())
-    program = cast("SimpleNamespace", application.program)
-    program.mask_version = mask
-    if legacy:
-        program.static = SimpleNamespace(
-            options=ApplicationProgramStaticOptions(legacy_no_memory_verify_mode=True)
-        )
-    return application
-
-
-def _coupler() -> FakeDevice:
-    return FakeDevice(object_types={0: 0, 1: _ROUTER}, descriptor=0x0912)
 
 
 def _write_mem(address: int, data: bytes) -> LdCtrlWriteMem:
     return LdCtrlWriteMem(
         address=address, size=len(data), verify=True, inline_data=data
-    )
-
-
-def _filter_write(size: int) -> LdCtrlWriteMem:
-    return LdCtrlWriteMem(
-        address=0x200,
-        size=size,
-        verify=True,
-        inline_data=None,
-        address_space=LdCtrlMemAddrSpace.LC_FILTER,
     )
 
 

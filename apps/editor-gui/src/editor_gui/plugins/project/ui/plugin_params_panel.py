@@ -16,19 +16,6 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.plugin_blob_readers.dali_backup import e64pro
-from editor_gui.plugin_blob_readers.dali_backup import read as dali_details
-from editor_gui.plugin_params import (
-    CollectionBinding,
-    PluginAction,
-    PluginMapping,
-    PluginSectionView,
-    collect_from_device,
-    collection_item_id,
-    mapping_for_device,
-)
-from editor_gui.plugin_providers import PluginConfirmation
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import EditHandler, Workspace
 from editor_gui.plugins.project.ui.e64pro_bus import BusView
@@ -43,14 +30,27 @@ from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tree import begin_tree_area, collapsing_header, tree_node
+from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+from xknxeditor.app.plugin_blob_readers.dali_backup import read as dali_details
+from xknxeditor.app.plugin_params import (
+    CollectionBinding,
+    PluginAction,
+    PluginMapping,
+    PluginSectionView,
+    collect_from_device,
+    collection_item_id,
+    mapping_for_device,
+)
+from xknxeditor.app.plugin_providers import PluginConfirmation
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.triton import DeviceType
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
     from editor_gui.file_dialogs import OpenFileDialog, SaveFileDialog
-    from editor_gui.plugins.project.service import ProjectService
     from editor_gui.plugins.project.ui.dali_commissioning import DaliRunner
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.service import ProjectService
 
 
 # The triton LCD display types the setup dropdown offers, as (enum value, product label). The
@@ -232,7 +232,7 @@ class PluginParamsPanel:
             imgui.text_colored(status_color("error"), error)
         self._render_confirmation(device)
         if self._dgwd_project is not None:
-            from editor_gui.insta_dgwd import supports
+            from xknxeditor.app.insta_dgwd import supports
 
             if supports(device):
                 self._dgwd_views.setdefault(device.node_id, DgwdExchange()).render(
@@ -845,7 +845,7 @@ class PluginParamsPanel:
         """Make a change of the device; whether it was made. One the plug-in asks about, or one
         that removes group address links, is made only once the user has ``confirmed`` it. The
         reason of one refused is shown under the title, after ``label``."""
-        from editor_gui.plugins.project.service import RemovesLinks
+        from xknxeditor.app.plugins.project.service import RemovesLinks
 
         node_id = device.node_id
         self._confirmations.pop(node_id, None)
@@ -1014,7 +1014,7 @@ def _filter_rows(section: PluginSectionView, needle: str) -> list[_SectionRow]:
 
 def _has_vendor_blob(device: Device) -> bool:
     """Does the device carry a non-empty BinaryData entry? Gates the Program-DCA button."""
-    from editor_gui.plugin_blob_readers.siemens_dali.layout import line_count
+    from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import line_count
 
     if device.app is None or not line_count(device.app.id):
         return False

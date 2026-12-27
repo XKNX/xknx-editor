@@ -10,21 +10,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui import file_dialogs, running_tasks
-from editor_gui.device_info import application_version_text
-from editor_gui.hardware_text import bus_current_text, rail_text
-from editor_gui.languages import product_text_languages
-from editor_gui.local_time import MISSING, date_text, parse_stamp, stamp_text
-from editor_gui.plugins.catalog.messages import S as M
-from editor_gui.plugins.catalog.online_catalog import (
-    BLOCKED_NO_MARKET,
-    OnlineCatalogError,
-    OnlineCatalogHTTPError,
-)
-from editor_gui.plugins.catalog.search_words import (
-    having_words,
-    product_search_text,
-)
+from editor_gui import file_dialogs
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.project.ui.move_menu import render_move_menu
 from editor_gui.plugins.project.ui.paste_special import (
@@ -67,10 +53,25 @@ from editor_gui.widgets.tree import (
     row_height,
     tree_node,
 )
+from xknxeditor.app import running_tasks
+from xknxeditor.app.device_info import application_version_text
+from xknxeditor.app.hardware_text import bus_current_text, rail_text
+from xknxeditor.app.languages import product_text_languages
+from xknxeditor.app.local_time import MISSING, date_text, parse_stamp, stamp_text
+from xknxeditor.app.plugins.catalog.messages import S as M
+from xknxeditor.app.plugins.catalog.online_catalog import (
+    BLOCKED_NO_MARKET,
+    OnlineCatalogError,
+    OnlineCatalogHTTPError,
+)
+from xknxeditor.app.plugins.catalog.search_words import (
+    having_words,
+    product_search_text,
+)
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.catalog.filters import OnlineFilters
-    from editor_gui.plugins.catalog.online_catalog import (
+    from xknxeditor.app.plugins.catalog.filters import OnlineFilters
+    from xknxeditor.app.plugins.catalog.online_catalog import (
         OnlineCatalogItem,
         OnlineCatalogSection,
         OnlineIndexStatus,

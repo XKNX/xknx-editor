@@ -16,25 +16,10 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
-from xknx import XKNX
 
-from editor_gui import gira_gateway, identifying, programming_dali
-from editor_gui import settings as app_settings
-from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.dali_lamps import LampNumbers
-from editor_gui.gira_dali import GiraIdentified, gira_identifies, set_identifying
-from editor_gui.identifying import Identifies, IdentifyingOperation
-from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
-from editor_gui.plugins.connection.session import ConnectionSession
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import QueueItem
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.identification_stop_support import _CLOSINGS, _ecg
 from editor_gui.plugins.project.ui import e64pro_bus
 from editor_gui.plugins.project.ui import gira_dali as ui
 from editor_gui.plugins.project.ui.dali_commissioning import (
@@ -42,155 +27,26 @@ from editor_gui.plugins.project.ui.dali_commissioning import (
     _blink,
 )
 from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
-from editor_gui.programming_dali import PreparedDaliOperation, blink_identifies
-from editor_gui.programming_siemens_dali2 import prepare_operation
+from xknxeditor.app import gira_gateway, identifying, programming_dali
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.dali_lamps import LampNumbers
+from xknxeditor.app.gira_dali import GiraIdentified, gira_identifies, set_identifying
+from xknxeditor.app.identifying import Identifies, IdentifyingOperation
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.tests.identification_stop_support import (
+    _WAIT,
+    _Editor,
+)
+from xknxeditor.app.programming_dali import PreparedDaliOperation, blink_identifies
+from xknxeditor.app.programming_siemens_dali2 import prepare_operation
 from xknxeditor.dali.profiles import GIRA_TW
 
-from .gira_dali_window import Gateway, GiraWindow, imgui_screen
-from .test_gira_dali import _gateway_app
+from .gira_dali_window import GiraWindow, imgui_screen
 
-_WAIT = 20.0
 # How long a state may take on a busy runner. Longer than ``_WAIT``, which other tests also use for
 # what hangs and for what has to stay well below it.
-_REACHED_WITHIN = 60.0
 # Siemens gateways that blink only while the operation runs, and until they are stopped.
 _SIEMENS_APPS = ("M-0001_A-9A1C-01-33CF", "M-0001_A-9A1C-30-B1F5")
-
-
-def _ecg(short_address: int, active: bool, function: int = 2) -> bytes:
-    """The telegram that starts or stops an identification: function, bitmap, state."""
-    return bytes([function]) + (1 << short_address).to_bytes(8, "big") + bytes([active])
-
-
-class _Bus:
-    """The sessions the editor opens with devices, by individual address."""
-
-    def __init__(self) -> None:
-        self.gateways: dict[str, Any] = {}
-        # Addresses that do not answer, and how many sessions were opened with each.
-        self.silent: set[str] = set()
-        self.opened: list[str] = []
-        self.canceled: list[str] = []
-        # A session waits here before anything is sent in it.
-        self.hold: asyncio.Event | None = None
-
-    async def session(
-        self, _xknx: Any, address: str, _security: Any, *args: Any, **_: Any
-    ) -> Any:
-        self.opened.append(address)
-        try:
-            if address in self.silent:
-                await asyncio.sleep(_WAIT)
-            if self.hold is not None:
-                await self.hold.wait()
-            return await args[-1](self.gateways.setdefault(address, Gateway()))
-        except asyncio.CancelledError:
-            self.canceled.append(address)
-            raise
-
-    def sent(self, address: str = "1.1.30") -> list[bytes]:
-        gateway = self.gateways.get(address)
-        return [] if gateway is None else [data for _, data in gateway.sent]
-
-
-class _Editor:
-    def __init__(self, folder: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        self.folder = folder
-        self.bus = _Bus()
-        for name in ("dali", "gira_dali", "siemens_dali"):
-            monkeypatch.setattr(
-                programming_dali, f"run_{name}_operation", self.bus.session
-            )
-        log = LogService()
-        self.log = log
-        self.project = ProjectService(CatalogService(folder / "catalog.xknxcatalog"))
-        self.project.set_logger(Logger(log, "project"))
-        self.connection = ConnectionService()
-        self.connection.set_logger(Logger(log, "connection"))
-        self.main = MainThreadExecutor()
-        self.api = PluginAPI(
-            API_VERSION,
-            self.project,
-            cast(Any, None),
-            self.connection,
-            log,
-            main_thread=self.main,
-        )
-        self.operations = OperationsService(self.api)
-        self.api.operations = self.operations
-        self.loop = asyncio.new_event_loop()
-        self._thread = threading.Thread(target=self.loop.run_forever, daemon=True)
-        self._thread.start()
-        self.connect()
-
-    def connect(self) -> None:
-        async def make() -> XKNX:
-            return XKNX()
-
-        xknx = asyncio.run_coroutine_threadsafe(make(), self.loop).result(_WAIT)
-        self.connection.set_connection(xknx, self.loop)
-        self.connection.state = ConnectionState.CONNECTED
-
-    def new_project(self, name: str = "house", address: str = "1.1.30") -> Any:
-        self.project.new(self.folder / f"{name}.xknx")
-        return self.add_gateway(address)
-
-    def add_gateway(self, address: str) -> Any:
-        known = {d.node_id for d in self.project.devices}
-        assert self.project.add_device(
-            "M-0008_H-C030-1_P-1",
-            "M-0008_H-C030-1_HP-C030-22-0000",
-            "Gira GW",
-            _gateway_app(),
-        )
-        (device,) = (d for d in self.project.devices if d.node_id not in known)
-        self.renumber(device, address)
-        return next(d for d in self.project.devices if d.individual_address == address)
-
-    def renumber(self, device: Any, address: str) -> None:
-        assert self.project.set_device_individual_address(
-            device.node_id, device.individual_address, address
-        )
-
-    def queue(self, device: Any, op: Any, kind: str = "gira_dali") -> QueueItem:
-        item = self.operations.enqueue_action(
-            device.node_id, kind, op=op, text="Blink", writes=True
-        )
-        assert item is not None
-        return item
-
-    def blink(self, device: Any, *what: GiraIdentified) -> QueueItem:
-        """Queue what makes ``what`` blink."""
-
-        async def op(programmer: Any) -> None:
-            for one in what:
-                await set_identifying(programmer, one, True)
-
-        return self.queue(device, IdentifyingOperation(op, gira_identifies(start=what)))
-
-    def until(self, reached: Callable[[], bool]) -> None:
-        """Draw frames until ``reached``."""
-        deadline = time.monotonic() + _REACHED_WITHIN
-        while not reached():
-            assert time.monotonic() < deadline
-            self.main.drain()
-            self.operations.program_queue.tick()
-            time.sleep(0.002)
-
-    def finish(self, item: QueueItem) -> None:
-        assert item.ended is not None
-        self.until(item.ended.done)
-
-    def blinking(self, device: Any, *what: GiraIdentified) -> None:
-        self.finish(self.blink(device, *what))
-
-    def warnings(self) -> list[str]:
-        return [r.event for r in self.log.get_records() if "go on blinking" in r.event]
-
-    def end(self) -> None:
-        self.project.close()
-        self.loop.call_soon_threadsafe(self.loop.stop)
-        self._thread.join(_WAIT)
 
 
 @pytest.fixture(name="editor")
@@ -199,35 +55,6 @@ def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Editor
     editor = _Editor(tmp_path, monkeypatch)
     yield editor
     editor.end()
-
-
-def _quit(editor: _Editor) -> None:
-    """The editor ends: the connection closes first, then the project."""
-    plugin: Any = ConnectionSession.__new__(ConnectionSession)
-    plugin._api = editor.api
-    plugin._busmonitor = plugin._interface = plugin._async_loop = None
-    plugin._state = ConnectionState.CONNECTED
-    plugin._session = 0
-    plugin.shutdown()
-    editor.connection.set_connection(None, None)
-    editor.project.close()
-
-
-def _open_another(editor: _Editor) -> None:
-    other = ProjectService(CatalogService(editor.folder / "other.xknxcatalog"))
-    other.set_logger(Logger(editor.log, "project"))
-    other.new(editor.folder / "another.xknx")
-    other.close()
-    editor.project.open(editor.folder / "another.xknx")
-
-
-_CLOSINGS: dict[str, Callable[[_Editor], object]] = {
-    "close": lambda editor: editor.project.close(),
-    "open": _open_another,
-    "new": lambda editor: editor.project.new(editor.folder / "new.xknx"),
-    "save as": lambda editor: editor.project.save_as(editor.folder / "copy.xknx"),
-    "quit": _quit,
-}
 
 
 @pytest.mark.parametrize("closing", _CLOSINGS)

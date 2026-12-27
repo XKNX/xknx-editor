@@ -4,8 +4,6 @@ from collections.abc import Callable
 
 from imgui_bundle import imgui
 
-from editor_gui.local_time import WIDEST, time_text
-from editor_gui.plugins.logger.service import LogRecord, log_text
 from editor_gui.plugins.logger.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
@@ -24,6 +22,8 @@ from editor_gui.widgets.icon_button import (
     icon_button_width,
 )
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from xknxeditor.app.local_time import WIDEST, time_text
+from xknxeditor.app.plugins.logger.service import LogRecord, log_text
 
 # The status color (see ``status_color``) of the levels that report a problem.
 _LEVEL_STATUS = {"warning": "warning", "error": "error", "critical": "error"}

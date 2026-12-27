@@ -6,16 +6,16 @@ from dataclasses import replace
 
 import pytest
 
-from editor_gui.plugins.catalog.online_catalog import (
+from editor_gui.plugins.catalog.strings import S
+from editor_gui.plugins.catalog.ui.panel import CatalogPanel
+from xknxeditor.app.plugins.catalog.online_catalog import (
     OnlineCatalogItem,
     search_index,
 )
-from editor_gui.plugins.catalog.strings import S
-from editor_gui.plugins.catalog.ui.panel import CatalogPanel
 
+from .local_rows_support import _product
+from .local_rows_support import context as context
 from .online_rows import _rows
-from .test_local_rows import _product
-from .test_local_rows import context as context
 
 pytestmark = pytest.mark.usefixtures("context")
 

@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
 
 def _project(tmp_path: Path) -> ProjectService:
@@ -51,8 +51,15 @@ def test_commissioning_record_does_not_count_as_edit(tmp_path: Path) -> None:
 def test_reselecting_object_override_keeps_test_programming_available(
     tmp_path, monkeypatch, field, explicit, native
 ):
-    from .test_device_resolution import _open, _project_with_device
-    from .test_powertool import current, native_project
+    from xknxeditor.app.plugins.project.tests.device_resolution_support import (
+        _project_with_device,
+    )
+    from xknxeditor.app.plugins.project.tests.powertool_support import (
+        current,
+        native_project,
+    )
+
+    from .device_resolution_support import _open
 
     if native:
         proj, node = native_project(tmp_path, monkeypatch, variant="02")

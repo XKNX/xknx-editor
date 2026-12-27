@@ -16,20 +16,22 @@ from xknx.io.gateway_scanner import GatewayDescriptor, GatewayScanner
 from xknx.io.tunnel import SecureTunnel, TCPTunnel, UDPTunnel
 from xknx.knxip import HPAI, KNXIPFrame, TunnellingRequest
 
-from editor_gui.cemi_diagnostics import (
+from editor_gui.plugins.logger.ui import LogPanel
+from xknxeditor.app.cemi_diagnostics import (
     DiagnosticCEMIHandler,
     cemi_error_details,
     current_knxip_packet,
 )
-from editor_gui.log_file import session_log, set_session_log
-from editor_gui.plugins.connection.diagnostic_transport import DiagnosticTCPTransport
-from editor_gui.plugins.connection.interface import (
+from xknxeditor.app.log_file import session_log, set_session_log
+from xknxeditor.app.plugins.connection.diagnostic_transport import (
+    DiagnosticTCPTransport,
+)
+from xknxeditor.app.plugins.connection.interface import (
     ObservableKNXIPInterface,
     ObservableKNXIPInterfaceThreaded,
     read_device_management_max_apdu_length,
 )
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.logger.ui import LogPanel
+from xknxeditor.app.plugins.logger.service import LogService
 
 _MALFORMED = bytes.fromhex("290005006a21bce010e68045276000")
 _VALID = bytes.fromhex("2900bce0101f0801010081")
@@ -298,7 +300,8 @@ async def test_diagnostic_tunnel_still_supports_device_management() -> None:
     management.read_property.return_value = b"\x00\xf8"
     factory = Mock(return_value=management)
     with patch(
-        "editor_gui.plugins.connection.interface.TCPDeviceManagementConnection", factory
+        "xknxeditor.app.plugins.connection.interface.TCPDeviceManagementConnection",
+        factory,
     ):
         length = await read_device_management_max_apdu_length(interface._interface)
     assert length == 248

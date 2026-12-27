@@ -15,23 +15,23 @@ from imgui_bundle import imgui
 
 from editor_gui import host
 from editor_gui.host import HostOptions
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.home_assistant import plugin as plugin_module
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
-from editor_gui.plugins.home_assistant.service import (
+from editor_gui.plugins.home_assistant.strings import S
+from editor_gui.plugins.home_assistant.tests.screen import Screen
+from xknxeditor.app.integrations.home_assistant.service import (
     DEBOUNCE_SECONDS,
     HomeAssistantService,
     LinkState,
 )
-from editor_gui.plugins.home_assistant.strings import S
-from editor_gui.plugins.home_assistant.tests.screen import Screen
-from editor_gui.plugins.home_assistant.tests.test_service import (
-    _Clock,  # pyright: ignore[reportPrivateUsage]
-    _Link,  # pyright: ignore[reportPrivateUsage]
+from xknxeditor.app.integrations.home_assistant.tests.service_support import (
+    _Clock,
+    _Link,
 )
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core import modified
 
 # What the integration reports of the project the KNX integration holds.

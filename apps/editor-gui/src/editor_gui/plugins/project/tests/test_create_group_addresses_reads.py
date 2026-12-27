@@ -8,13 +8,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from editor_mcp.tests.server_support import _FIXTURE, _data
 from fastmcp import Client
 from sqlalchemy import event
 
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.mcp.tests.test_server import _FIXTURE, _data
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_bulk_undo import _plugin
+from editor_gui.plugins.project.tests.bulk_undo_support import _plugin
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.project.service import ProjectService
 
 _USED = 5
 
@@ -103,7 +105,7 @@ def test_the_addresses_in_use_are_read_once(
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 @pytest.mark.parametrize("atomic", [False, True])
 async def test_a_batch_reads_them_once(tmp_path: Path, atomic: bool) -> None:
-    from editor_gui.plugins.mcp.tests.test_project_tools import _server
+    from editor_mcp.tests.project_tools_support import _server
 
     mcp, project = _server(tmp_path)
     async with Client(mcp) as client:

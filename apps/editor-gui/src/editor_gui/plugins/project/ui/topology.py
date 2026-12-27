@@ -4,15 +4,7 @@ from typing import TYPE_CHECKING, cast
 
 from imgui_bundle import imgui
 
-from editor_gui.device import Device, UnloadedDevice, address_order, device_label
-from editor_gui.device_info import device_app_version_text
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
-from editor_gui.plugins.project.medium_text import (
-    medium_error_text,
-    segment_display_name,
-)
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
     AddChoice,
@@ -76,7 +68,15 @@ from editor_gui.widgets.tree import (
     row_out_of_view,
     tree_node,
 )
-from editor_gui.word_search import (
+from xknxeditor.app.device import Device, UnloadedDevice, address_order, device_label
+from xknxeditor.app.device_info import device_app_version_text
+from xknxeditor.app.plugins.project.medium_text import (
+    medium_error_text,
+    segment_display_name,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.word_search import (
     Words,
     has_words,
     missing_words,
@@ -96,7 +96,7 @@ from xknxeditor.proj.core.medium import (
 from xknxeditor.proj.core.paste import AddressPool
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import CouplerFilterTable
+    from xknxeditor.app.plugins.project.service import CouplerFilterTable
 
 TreeDevice = Device | UnloadedDevice
 

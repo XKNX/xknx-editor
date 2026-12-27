@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 from editor_gui.plugins.cockpit.service import CockpitRow, CockpitService
-from editor_gui.plugins.health.service import Severity
+from xknxeditor.app.plugins.health.service import Severity
 
 
 class _Project:
@@ -140,10 +140,10 @@ def test_a_full_width_colon_ends_the_device_too() -> None:
 
 
 def test_the_last_download_is_shown_in_local_time() -> None:
-    from editor_gui.local_time import stamp_text
     from editor_gui.plugins.cockpit.service import (
         _commissioning,  # pyright: ignore[reportPrivateUsage]
     )
+    from xknxeditor.app.local_time import stamp_text
 
     stored = "2026-01-24T11:38:26.8111136Z"
     info = SimpleNamespace(

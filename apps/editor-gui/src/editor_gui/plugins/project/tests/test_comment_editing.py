@@ -9,10 +9,6 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui.comment import CommentPanel
 from editor_gui.widgets.rich_text_edit import RichTextEdit
 from editor_gui.widgets.tests._rich_text_input import (
@@ -21,6 +17,10 @@ from editor_gui.widgets.tests._rich_text_input import (
     headless_context,
     point,
 )
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.rich_text import (
     Span,
     parse_rich_text,
@@ -28,7 +28,7 @@ from xknxeditor.proj.core.rich_text import (
     rich_text_rtf,
 )
 
-from .test_device_config_copy_paste import _add, _fixture
+from .device_config_copy_paste_support import _add, _fixture
 
 
 class _Tab(RichTextInput):

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from editor_gui.plugin_providers.siemens_generic import describes_application
+
+from xknxeditor.app.plugin_providers.siemens_generic import describes_application
 
 
 @pytest.mark.parametrize(

@@ -11,15 +11,18 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import settings
-from editor_gui.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
-from editor_gui.plugins.connection.service import BusmonitorState
-from editor_gui.plugins.monitor import persistence
-from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
-from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.strings import S
+from editor_gui.plugins.monitor.tests.saved_with_project_support import (
+    Editor,
+    _telegram,
+)
 from editor_gui.plugins.monitor.tests.screen import Screen
-from editor_gui.plugins.monitor.tests.test_saved_with_project import Editor, _telegram
+from xknxeditor.app import settings
+from xknxeditor.app.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
+from xknxeditor.app.plugins.connection.service import BusmonitorState
+from xknxeditor.app.plugins.monitor import persistence
+from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
+from xknxeditor.app.plugins.monitor.service import MonitorKind
 
 # pyright: reportPrivateUsage=false
 

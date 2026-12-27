@@ -14,16 +14,21 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from editor_mcp.server import build_server
+from editor_mcp.tests.server_support import _build_ctx, _data
 from fastmcp import Client
 from imgui_bundle import imgui
 
-from editor_gui.csv_file import separator
-from editor_gui.device import ComObject, Device
-from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.cockpit.service import CockpitService
 from editor_gui.plugins.health import HealthPlugin
-from editor_gui.plugins.health.messages import S as M
-from editor_gui.plugins.health.service import (
+from editor_gui.plugins.health.strings import S
+from editor_gui.plugins.health.ui import HealthPanel
+from editor_gui.plugins.project.tests.device_resolution_support import _open
+from xknxeditor.app.csv_file import separator
+from xknxeditor.app.device import ComObject, Device
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.health.messages import S as M
+from xknxeditor.app.plugins.health.service import (
     CHECK_COUPLER_WITHOUT_FILTER_TABLE,
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_ADDRESS,
@@ -49,23 +54,16 @@ from editor_gui.plugins.health.service import (
     HealthService,
     Severity,
 )
-from editor_gui.plugins.health.strings import S
-from editor_gui.plugins.health.ui import HealthPanel
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
-from editor_gui.plugins.project.tests._couplers import (
+from xknxeditor.app.plugins.project.tests._couplers import (
     add,
     segment_of,
     write_products,
 )
-from editor_gui.plugins.project.tests.test_device_resolution import (
-    _fixture,
-    _open,
-)
-from editor_gui.plugins.project.tests.test_duplicate_group_addresses import (
+from xknxeditor.app.plugins.project.tests.device_resolution_support import _fixture
+from xknxeditor.app.plugins.project.tests.duplicate_group_addresses_support import (
     make_duplicate,
 )
-from editor_gui.plugins.project.tests.test_outgrown_tables import make_site
+from xknxeditor.app.plugins.project.tests.outgrown_tables_support import make_site
 from xknxeditor.proj.core.medium import MEDIUM_TP
 from xknxeditor.proj.models import Device as DeviceRow
 from xknxeditor.proj.models import DeviceAdditionalAddress
@@ -273,7 +271,9 @@ class Editor:
 
 @pytest.fixture
 def editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Editor]:
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path / "settings")
+    monkeypatch.setattr(
+        "xknxeditor.app.settings.config_dir", lambda: tmp_path / "settings"
+    )
     context = imgui.create_context()
     io_ = imgui.get_io()
     io_.set_ini_filename("")

@@ -13,14 +13,14 @@ from xml.etree import ElementTree as ET
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
-from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import e64pro as ui
 from editor_gui.plugins.project.ui import e64pro_bus, e64pro_colour, e64pro_report
 from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro as dca
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
+from xknxeditor.app.plugins.project.service import ProjectService
 
 Rect = tuple[float, float, float, float]
 # (where, attribute, before, after); None where the element or the attribute is not there.

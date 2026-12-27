@@ -18,18 +18,18 @@ from imgui_bundle import imgui
 from editor_gui.app import palette, palette_search
 from editor_gui.app.palette_search import PaletteItem, PaletteSearch
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
-    _add,  # pyright: ignore[reportPrivateUsage]
-    _fixture,  # pyright: ignore[reportPrivateUsage]
+from editor_gui.plugins.project.tests.device_config_copy_paste_support import (
+    _add,
+    _fixture,
 )
-from editor_gui.settings_model import Setting, SettingsModel, SettingsPage, matches
 from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S, set_locale
 from editor_gui.widgets.tests._tree_input import input_context
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.settings_model import Setting, SettingsModel, SettingsPage, matches
 
 
 @pytest.fixture

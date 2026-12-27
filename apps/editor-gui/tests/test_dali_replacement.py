@@ -4,14 +4,14 @@ from unittest.mock import AsyncMock, Mock
 from xml.etree import ElementTree as ET
 
 import pytest
-from editor_gui.dali_lamps import LampNumbers
 from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
-from editor_gui.programming_dali import (
+
+from xknxeditor.app.dali_lamps import LampNumbers
+from xknxeditor.app.programming_dali import (
     finish_dali_replacement,
     prepare_dali_replacement,
     prepare_workspace_operation,
 )
-
 from xknxeditor.dali.model import (
     DaliBusState,
     EcgState,
@@ -31,9 +31,8 @@ async def test_full_replacement_reads_chunked_tables_and_clears_absent_slots(
     profile_index,
     monkeypatch,
 ):
-    from editor_gui.plugin_blob_readers.dali_backup import e64pro
-
     from packages.dali.tests._dali_fakes import FakeProgrammer
+    from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
     from xknxeditor.dali.commissioning import MdtDaliCommissioner
     from xknxeditor.dali.connection import MdtDaliConnection
     from xknxeditor.dali.properties import PropertyType, element_size_for
@@ -357,9 +356,8 @@ async def test_replacement_persistence_is_one_undo_step(
 ):
     from dataclasses import replace
 
-    from editor_gui.plugins.catalog.service import CatalogService
-    from editor_gui.plugins.project.service import ProjectService
-
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.prod import parse_application_xml
     from xknxeditor.prod.application import Application
 

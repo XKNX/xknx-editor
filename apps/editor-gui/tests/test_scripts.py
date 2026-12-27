@@ -67,7 +67,7 @@ def test_generate_catalog_main(
 ) -> None:
     """``generate-catalog`` with files, from internal/knxprod, and without either."""
     config = tmp_path / "config"
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: config)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: config)
     _module_in(generate_catalog, tmp_path / "app", monkeypatch)
     catalog_path = config / "catalog.xknxcatalog"
 
@@ -129,7 +129,7 @@ def test_generate_demo_main(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     config = tmp_path / "config"
     config.mkdir()
     _catalog(config / "catalog.xknxcatalog")
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: config)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: config)
     (tmp_path / "app").mkdir()
     _module_in(generate_demo, tmp_path / "app", monkeypatch)
 

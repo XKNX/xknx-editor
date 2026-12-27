@@ -10,10 +10,10 @@ from unittest.mock import MagicMock
 import pytest
 from xknx.io.connection import ConnectionType
 
-from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
-from editor_gui.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.connection import settings_store
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
 from xknxeditor.download.timeouts import BusTimeouts, bus_timeouts, set_bus_timeouts
 
 

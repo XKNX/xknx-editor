@@ -14,16 +14,21 @@ import pytest
 from xknx import XKNX
 
 import xknxeditor.download.commissioning as commissioning
-from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions
-from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.programming import download_device
+from xknxeditor.app.plugins.project.extended_copy import ExtendedCopyOptions
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests._couplers import (
+    add,
+    address_of,
+    master_data,
+    open_project,
+    segment_of,
+)
+from xknxeditor.app.programming import download_device
 from xknxeditor.download.errors import ManagementAckTimeout
 from xknxeditor.proj.core.medium import MEDIUM_PL, MEDIUM_RF, MEDIUM_TP
 from xknxeditor.proj.core.paste import PasteOptions
-
-from ._couplers import add, address_of, master_data, open_project, segment_of
 
 
 @pytest.fixture

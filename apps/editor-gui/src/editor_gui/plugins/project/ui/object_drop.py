@@ -11,7 +11,7 @@ from editor_gui.plugins.project.ui.tree_drag import Dragged, dragging, drop_targ
 if TYPE_CHECKING:
     from imgui_bundle.imgui import internal
 
-    from editor_gui.device import ComObject
+    from xknxeditor.app.device import ComObject
 
 
 class GroupObjectDrop:

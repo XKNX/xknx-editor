@@ -9,16 +9,22 @@ from threading import Event, Thread
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import ComObject, Device
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from xknxeditor.app.device import ComObject, Device
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import _secure_pair
+from xknxeditor.app.plugins.project.tests.sending_address_support import (
+    _full_receiver,
+    _output,
+)
 
 from ._mass_linker_frame import mass_linker_context
 from ._mass_linker_window import MassLinkerWindow
-from .test_apply_all_channels import _FUNCTION_SECOND
-from .test_security_tables_full import _full_receiver, _output, _secure_pair
+from .apply_all_channels_support import _FUNCTION_SECOND
 
 # The four objects of the push-button, in the order of its rows.
 STATUS_1, SWITCH_1, STATUS_2, SWITCH_2 = 254, 253, 262, 261

@@ -19,16 +19,15 @@ from xknx.exceptions import CommunicationError, ManagementConnectionError
 from xknx.telegram import IndividualAddress, tpci
 from xknx.telegram.apci import MemoryWrite
 
-from editor_gui import programming
-from editor_gui import settings as app_settings
-from editor_gui.device import Device
-from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.project.program_queue import ProgramQueue
-
-from .simulated_device import SimulatedDevice
+from xknxeditor.app import programming
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.connection import session as session_module
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app.plugins.connection.tests.simulated_device import SimulatedDevice
+from xknxeditor.app.plugins.project.program_queue import ProgramQueue
 
 _ADDRESS = "1.1.9"
 _DEVICE = Device(node_id=1, name="Actuator", app=None, individual_address=_ADDRESS)

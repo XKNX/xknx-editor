@@ -31,7 +31,7 @@ from xknxeditor.namespaces.intermediate.load_procedures_t_load_procedure import 
 from xknxeditor.prod import Application
 
 from .conftest import FakeDevice
-from .test_extended_properties import ExtendedDevice
+from .extended_properties_support import ExtendedDevice
 
 # The manufacturer object whose PID 5 the ise KNX Remote Access steps through its load states.
 _LOAD_STATE_OBJECT = 40960

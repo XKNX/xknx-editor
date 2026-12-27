@@ -12,13 +12,13 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
-from editor_gui.native_pages import NativeConfirmationRequired
-from editor_gui.plugins.project import device_loading
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 from editor_gui.widgets import parameter_widgets
+from xknxeditor.app.device import Device
+from xknxeditor.app.native_pages import NativeConfirmationRequired
+from xknxeditor.app.plugins.project import device_loading
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.namespaces.intermediate.application_program_static_t_extension import (
     ApplicationProgramStaticExtension,
 )

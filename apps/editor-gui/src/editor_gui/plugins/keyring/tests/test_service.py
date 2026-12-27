@@ -9,9 +9,11 @@ from xml.etree.ElementTree import ParseError
 import pytest
 from xknx.telegram.address import IndividualAddress
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.keyring.service import KeyringIpSecrets, KeyringService
-from editor_gui.plugins.keyring.tests.rings import (
+from editor_gui.plugins.keyring.tests.rings import sign_file
+from editor_gui.plugins.logger import LogService
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.keyring.service import KeyringIpSecrets, KeyringService
+from xknxeditor.app.plugins.keyring.tests.rings import (
     AUTHENTICATION,
     BACKBONE,
     GROUP_ADDRESS,
@@ -23,10 +25,8 @@ from editor_gui.plugins.keyring.tests.rings import (
     TOOL_KEY,
     TUNNEL_PASSWORD,
     material,
-    sign_file,
     write_keyring,
 )
-from editor_gui.plugins.logger import LogService
 from xknxeditor.datasecure import (
     KeyringDevice,
     KeyringSignatureError,

@@ -5,7 +5,6 @@ from dataclasses import replace
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
 from editor_gui.widgets import parameter_widgets
 from editor_gui.widgets.parameter_widgets import (
     ParameterPage,
@@ -14,7 +13,8 @@ from editor_gui.widgets.parameter_widgets import (
     filter_pages,
     render_ui_tree,
 )
-from editor_gui.word_search import search_words
+from xknxeditor.app.device import Device
+from xknxeditor.app.word_search import search_words
 from xknxeditor.namespaces.intermediate.parameter_block_layout_t import (
     ParameterBlockLayout,
 )

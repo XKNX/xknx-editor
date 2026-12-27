@@ -11,9 +11,9 @@ from typing import Any, cast
 import pytest
 from sqlalchemy import event
 
-from editor_gui.plugins.project.service import GroupAddressInfo, ProjectService
-from editor_gui.plugins.project.service_mixins import group_links
-from editor_gui.plugins.project.tests.test_application_change import _setup
+from editor_gui.plugins.project.tests.application_change_support import _setup
+from xknxeditor.app.plugins.project.service import GroupAddressInfo, ProjectService
+from xknxeditor.app.plugins.project.service_mixins import group_links
 from xknxeditor.download.filter_table import (
     addresses_in_filter_table,
     compute_coupler_filter_table,

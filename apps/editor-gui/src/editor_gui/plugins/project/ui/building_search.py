@@ -9,17 +9,17 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from editor_gui.plugins.project.space_text import (
+from editor_gui.strings import get_locale
+from xknxeditor.app.plugins.project.space_text import (
     function_link_text,
     function_text,
     space_label,
     space_type_name,
     trade_label,
 )
-from editor_gui.strings import get_locale
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import BuildingsView
+    from xknxeditor.app.plugins.project.service import BuildingsView
     from xknxeditor.proj.core.service import (
         FunctionInfo,
         SpaceDeviceInfo,

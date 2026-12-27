@@ -17,24 +17,21 @@ import pytest
 from imgui_bundle import imgui
 from xknx import XKNX
 
-from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
-from editor_gui.plugins.base.logger import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import QueueItem
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.tabs import forget_shown_tab_bars
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.plugins.base.api import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.base.logger import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import QueueItem
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests._siemens_dali_window import MODERN
 
-CLASSIC = "M-0001_A-9837-11-0000"
-CLASSIC_TWIN = "M-0001_A-9834-11-0000"
-LEGACY = "M-0001_A-9A1C-01-33CF"
-MODERN = "M-0001_A-9A1C-30-B1F5"
 MODERN_SINGLE = "M-0001_A-9A1B-02-ABCD"
 
 _Rect = tuple[float, float, float, float]
@@ -264,7 +261,7 @@ class Editor:
             return await op(_Session(self.gateway, address, twin))
 
         monkeypatch.setattr(
-            "editor_gui.programming_dali.run_siemens_dali_operation", session
+            "xknxeditor.app.programming_dali.run_siemens_dali_operation", session
         )
         self._loop = asyncio.new_event_loop()
         self._thread = threading.Thread(target=self._loop.run_forever, daemon=True)

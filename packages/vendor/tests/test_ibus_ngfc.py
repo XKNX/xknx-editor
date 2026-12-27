@@ -7,7 +7,7 @@ from collections.abc import Iterator, Mapping
 
 import pytest
 
-from packages.vendor.tests.test_ibus_epos import FakeEpos, Fn, assert_real, load
+from packages.vendor.tests.ibus_epos_support import FakeEpos, Fn, assert_real, load
 from xknxeditor.vendor.ibus import ABB, BUSCH_JAEGER, _epos, ngfc
 from xknxeditor.vendor.ibus._epos import DISABLED, float16
 from xknxeditor.vendor.ibus.bus import Bus

@@ -12,8 +12,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from editor_gui.plugin_blob_readers.siemens_dali import reader, writer
-from editor_gui.plugin_blob_readers.siemens_dali.download import compile_configuration
+from xknxeditor.app.plugin_blob_readers.siemens_dali import reader, writer
+from xknxeditor.app.plugin_blob_readers.siemens_dali.download import (
+    compile_configuration,
+)
 
 _BLOB = Path(__file__).parent / "fixtures" / "siemens_n141_blob_para.dat"
 
@@ -105,12 +107,12 @@ def test_programming_reuses_validated_blob_and_refreshes_timestamp(monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import Mock
 
-    from editor_gui.plugin_blob_readers.siemens_dali import download
-    from editor_gui.plugin_blob_readers.siemens_dali.encoder import (
+    from xknxeditor.app.plugin_blob_readers.siemens_dali import download
+    from xknxeditor.app.plugin_blob_readers.siemens_dali.encoder import (
         encode_date,
         encode_time,
     )
-    from editor_gui.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.connection.service import ConnectionService
 
     data = _blob()
     service = ConnectionService()

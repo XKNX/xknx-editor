@@ -15,10 +15,6 @@ from imgui_bundle.imgui import internal
 
 from editor_gui import file_dialogs
 from editor_gui.color import themed
-from editor_gui.device import com_object_display_name
-from editor_gui.plugins.project.group_address_files import GroupAddressImport
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
     AddChoice,
@@ -104,7 +100,11 @@ from editor_gui.widgets.tree import (
     same_row,
     tree_node,
 )
-from editor_gui.word_search import (
+from xknxeditor.app.device import com_object_display_name
+from xknxeditor.app.plugins.project.group_address_files import GroupAddressImport
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.word_search import (
     Words,
     has_words,
     missing_words,
@@ -116,9 +116,11 @@ from xknxeditor.proj.core.paste import AddressPool, place_range
 from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
-    from editor_gui.plugins.project.service import Assignment
-    from editor_gui.plugins.project.service_mixins.group_links import GroupAddressUse
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.service import Assignment
+    from xknxeditor.app.plugins.project.service_mixins.group_links import (
+        GroupAddressUse,
+    )
     from xknxeditor.proj.core.ga_export import NewGaProject
     from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 

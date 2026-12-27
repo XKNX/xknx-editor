@@ -9,11 +9,11 @@ from collections.abc import Iterator
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device, UnloadedDevice
 from editor_gui.plugins.project.ui import group_addresses, topology
 from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, TopologyPanel
 from editor_gui.widgets.tests._tree_input import RIGHT, TreeInput, input_context
+from xknxeditor.app.device import Device, UnloadedDevice
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 

@@ -8,11 +8,11 @@ from typing import cast
 
 import pytest
 
-from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.runtime import RuntimeHooks, build_runtime
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.prod import MasterData
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 
@@ -103,7 +103,7 @@ def test_a_request_still_running_after_the_longer_wait_says_so():
 def test_a_burst_yields_between_requests_and_wakes_the_next_frame(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui import concurrency
+    from xknxeditor.app import concurrency
 
     now = 0.0
     monkeypatch.setattr(concurrency, "perf_counter", lambda: now)
@@ -134,7 +134,7 @@ def test_a_burst_yields_between_requests_and_wakes_the_next_frame(
 def test_a_slow_request_can_submit_more_work_without_starving_rendering(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui import concurrency
+    from xknxeditor.app import concurrency
 
     now = 0.0
     monkeypatch.setattr(concurrency, "perf_counter", lambda: now)

@@ -4,17 +4,18 @@ from pathlib import Path
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import feedback, host, web, zoom
+from editor_gui import host, web, zoom
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.settings_pages import _MCP_SETTINGS_PAGE  # pyright: ignore[reportPrivateUsage]
-from editor_gui.cache import cache_dir
 from editor_gui.plugins.project.ui.refused_edit import refused_since
-from editor_gui.settings import config_dir
 from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import S
 from editor_gui.theme import theme_menu_groups
 from editor_gui.widgets.dpi import px
+from xknxeditor.app import feedback
+from xknxeditor.app.cache import cache_dir
+from xknxeditor.app.settings import config_dir
 
 # The one menu that holds the menus that do not fit side by side (Font Awesome "bars").
 _ICON_MENU = ""

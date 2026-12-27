@@ -11,8 +11,8 @@ from __future__ import annotations
 import json
 
 import pytest
-from editor_gui.plugin_blob_readers.triton_lcd import BLOB_NAME, apply_edit, read
 
+from xknxeditor.app.plugin_blob_readers.triton_lcd import BLOB_NAME, apply_edit, read
 from xknxeditor.vendor.triton.model import (
     DeviceType,
     DisplayLine,

@@ -10,7 +10,7 @@ import zipfile
 from collections.abc import Mapping, Sequence
 
 import pytest
-from test_lkext_smartsensor_compiler import DEVICE, ORACLE, PROJECT, Probe, rec
+from lkext_smartsensor_compiler_support import DEVICE, ORACLE, PROJECT, Probe, rec
 
 from xknxeditor.vendor.lkext import Record, RecordType, read_blob
 from xknxeditor.vendor.lkext.smartsensor.compiler import (

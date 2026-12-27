@@ -1,6 +1,6 @@
 """Tests for the revision_cached decorator (per-frame DB read memoisation)."""
 
-from editor_gui.concurrency import revision_cached
+from xknxeditor.app.concurrency import revision_cached
 
 
 class _Fake:

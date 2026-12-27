@@ -20,10 +20,10 @@ from sqlalchemy.exc import OperationalError
 from editor_gui import main
 from editor_gui.app import background
 from editor_gui.plugins.project.tests._clicks import Clicks
-from editor_gui.plugins.recover.messages import S
 from editor_gui.plugins.recover.strings import S as UI
 from editor_gui.strings import S as APP_S
-from editor_gui.tests.test_short_tasks import _Tasks
+from editor_gui.tests.short_tasks_support import _Tasks
+from xknxeditor.app.plugins.recover.messages import S
 
 from ._window import KNOWN, Window, files, window
 

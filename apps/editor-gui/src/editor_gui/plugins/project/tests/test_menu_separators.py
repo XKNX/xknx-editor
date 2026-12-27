@@ -10,20 +10,15 @@ from typing import Any
 
 import pytest
 from imgui_bundle import imgui
-from imgui_bundle.imgui import internal
 
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.menu_separators_support import _SEPARATOR, _Menu
 from editor_gui.plugins.project.ui import group_addresses, paste_special, topology
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 from ._clicks import Clicks
-from .test_tree_keys_and_links import (
-    _frames,  # pyright: ignore[reportPrivateUsage]
-    _free_panel,  # pyright: ignore[reportPrivateUsage]
-    _paster,  # pyright: ignore[reportPrivateUsage]
-    _project,  # pyright: ignore[reportPrivateUsage]
-)
+from .tree_keys_and_links_support import _frames, _free_panel, _paster, _project
 
 
 @pytest.fixture
@@ -51,39 +46,6 @@ def free(tmp_path: Path) -> Iterator[ProjectService]:
 
 
 _CLIPBOARD = {S.CONTEXT_COPY, S.CONTEXT_CUT, S.CONTEXT_PASTE, S.CONTEXT_PASTE_SPECIAL}
-_SEPARATOR = "---"
-
-
-class _Menu:
-    """Records what the open context menu shows, in order (``---`` for a separator)."""
-
-    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        self.shown: list[str] = []
-        real_separator = imgui.separator
-        real_menu_item = imgui.menu_item
-        real_begin_menu = imgui.begin_menu
-
-        def in_popup() -> bool:
-            return bool(internal.get_current_window().flags & imgui.WindowFlags_.popup)
-
-        def separator() -> None:
-            if in_popup():
-                self.shown.append(_SEPARATOR)
-            real_separator()
-
-        def menu_item(label: str, *args: Any) -> Any:
-            if in_popup():
-                self.shown.append(label)
-            return real_menu_item(label, *args)
-
-        def begin_menu(label: str, *args: Any) -> bool:
-            if in_popup():
-                self.shown.append(label)
-            return real_begin_menu(label, *args)
-
-        monkeypatch.setattr(imgui, "separator", separator)
-        monkeypatch.setattr(imgui, "menu_item", menu_item)
-        monkeypatch.setattr(imgui, "begin_menu", begin_menu)
 
 
 def _shown(clicks: Clicks, menu: _Menu, render: Any, context_id: str) -> list[str]:
@@ -172,8 +134,8 @@ def test_topology_menus_are_grouped(
 
 @pytest.mark.usefixtures("context")
 def test_a_device_menu_is_grouped(monkeypatch: pytest.MonkeyPatch) -> None:
-    from editor_gui.device import Device
     from editor_gui.plugins.project.ui.topology import Area, Line, TopologyPanel
+    from xknxeditor.app.device import Device
 
     dialog = paste_special.PasteSpecialDialog(
         "test",

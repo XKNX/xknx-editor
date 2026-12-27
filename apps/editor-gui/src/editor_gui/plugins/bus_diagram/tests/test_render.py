@@ -11,16 +11,16 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
 from editor_gui.plugins.bus_diagram import links_view
 from editor_gui.plugins.bus_diagram import ui as ui_module
 from editor_gui.plugins.bus_diagram.canvas import crisp_zoom
-from editor_gui.plugins.bus_diagram.flow import GroupObject, Hub, Member, Scope
 from editor_gui.plugins.bus_diagram.links_view import LinkView
 from editor_gui.plugins.bus_diagram.strings import S
 from editor_gui.plugins.bus_diagram.ui import BusDiagramPanel
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.widgets.dpi import px
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.bus_diagram.flow import GroupObject, Hub, Member, Scope
 
 _DEVICES = [
     Device(1, "Dimmer", None, "1.1.1", description="Hall"),

@@ -8,9 +8,12 @@ from collections.abc import Iterator
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.element_status import usage_label
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.project_diff import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import tools
+from editor_gui.plugins.project.ui.tools import ToolsPanel
+from xknxeditor.app.plugins.project.element_status import usage_label
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.project_diff import (
     DetailRow,
     DiffEntry,
     DiffJob,
@@ -18,9 +21,6 @@ from editor_gui.plugins.project.project_diff import (
     DiffResult,
     FieldChange,
 )
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import tools
-from editor_gui.plugins.project.ui.tools import ToolsPanel
 
 
 @pytest.fixture
@@ -231,7 +231,7 @@ def test_a_changed_device_lists_its_parameters_and_group_objects(
 def test_changed_fields_are_shown_in_the_language_of_the_editor(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui.plugins.project.project_diff import FIELD_NAMES
+    from xknxeditor.app.plugins.project.project_diff import FIELD_NAMES
 
     # Every field has a text.
     assert {*S.TOOLS_DIFF_FIELD, *S.TOOLS_DIFF_DIFFERS} == set(FIELD_NAMES)

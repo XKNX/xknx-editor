@@ -9,8 +9,8 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.tests.test_name_limits import (
-    _configure_panel,  # pyright: ignore[reportPrivateUsage]
+from editor_gui.plugins.project.tests.device_name_field_support import (
+    _panel as _configure_panel,
 )
 from editor_gui.plugins.project.ui import refused_edit
 from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel

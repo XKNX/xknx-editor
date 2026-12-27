@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from packages.prod.tests.vd.test_coverage_files import msi
-from packages.vendor.tests.test_ibus_epos import Fn, description_files
-from packages.vendor.tests.test_rcp_importer import cabinet_of
+from packages.prod.tests.vd.coverage_files_support import msi
+from packages.vendor.tests.ibus_epos_support import Fn, description_files
+from packages.vendor.tests.rcp_importer_support import cabinet_of
 from xknxeditor.vendor.ibus import _epos, dali, missing_descriptions, ngfc, sahs
 
 MARKER = b".Description.Xml.Files."

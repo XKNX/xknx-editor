@@ -5,54 +5,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import DeviceConfigClipboard, ProjectService
-
-_APP_ID = "M-0008_A-7072-21-5CC3-O000A"
-
-
-def _fixture() -> Path:
-    p = Path(__file__).resolve()
-    for parent in p.parents:
-        cand = (
-            parent
-            / "packages"
-            / "prod"
-            / "tests"
-            / "fixtures"
-            / "gira_2gang_button_interface.knxprod"
-        )
-        if cand.exists():
-            return cand
-    raise FileNotFoundError("gira_2gang_button_interface.knxprod not found")
-
-
-def _project(tmp_path: Path) -> tuple[ProjectService, CatalogService]:
-    cat = CatalogService(tmp_path / "c.xknxcatalog")
-    cat.import_knxprod(_fixture())
-    proj = ProjectService(cat)
-    proj.set_logger(Logger(LogService(), "project"))
-    proj.new(tmp_path / "p.xknx")
-    return proj, cat
-
-
-def _add(proj: ProjectService, cat: CatalogService, name: str) -> int:
-    product = next(p for p in cat.get_products() if p.application_id == _APP_ID)
-    app = cat.get_application(_APP_ID)
-    assert app is not None
-    dev_id = proj.add_device(
-        product.product_ref_id, product.hardware2program_ref_id, name, app
-    )
-    assert dev_id is not None
-    return dev_id
-
-
-def _com_object(proj: ProjectService, node_id: int, suffix: str):
-    device = proj.find_device_by_node_id(node_id)
-    assert device is not None
-    return next(co for co in device.get_visible_com_objects() if co.id.endswith(suffix))
+from editor_gui.plugins.project.tests.device_config_copy_paste_support import (
+    _APP_ID,
+    _add,
+    _project,
+)
+from xknxeditor.app.plugins.project.service import DeviceConfigClipboard, ProjectService
+from xknxeditor.app.plugins.project.tests.device_config_copy_paste_support import (
+    _com_object,
+)
 
 
 def test_paste_links_onto_identical_device(tmp_path: Path) -> None:

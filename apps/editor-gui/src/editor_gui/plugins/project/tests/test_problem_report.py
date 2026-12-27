@@ -13,31 +13,33 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from editor_mcp.tests.server_support import _build_ctx
 from imgui_bundle import imgui
 
-from editor_gui import feedback, web
-from editor_gui.plugins.connection.service import EndedBusOperation
-from editor_gui.plugins.logger.service import LogRecord, LogService
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _build_project_plugin
+from editor_gui import web
 from editor_gui.plugins.project import plugin as plugin_module
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.problem_report import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import problem_report as dialog_ui
+from editor_gui.plugins.project.ui import program_queue as panel_ui
+from editor_gui.strings import set_locale
+from editor_gui.tests.mcp.server_support import _build_project_plugin
+from editor_gui.widgets.tabs import forget_shown_tab_bars
+from xknxeditor.app import feedback
+from xknxeditor.app.plugins.connection.service import EndedBusOperation
+from xknxeditor.app.plugins.logger.service import LogRecord, LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.problem_report import (
     NAME_REMOVED,
     operation_log,
     report_fields,
     without_names,
 )
-from editor_gui.plugins.project.program_queue import (
+from xknxeditor.app.plugins.project.program_queue import (
     BusAction,
     OperationState,
     QueueItem,
 )
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import problem_report as dialog_ui
-from editor_gui.plugins.project.ui import program_queue as panel_ui
-from editor_gui.strings import set_locale
-from editor_gui.widgets.tabs import forget_shown_tab_bars
 from xknxeditor.download.scope import DownloadScope
 
 from ._clicks import Clicks
@@ -487,7 +489,10 @@ class _Screen:
 
     def show(self, item: QueueItem) -> None:
         """The History tab with the details of ``item`` open."""
-        from editor_gui.plugins.project.operation_text import operation_text, state_text
+        from xknxeditor.app.plugins.project.operation_text import (
+            operation_text,
+            state_text,
+        )
 
         self.plugin._program_queue_panel._select = False  # pyright: ignore[reportPrivateUsage]
         self.clicks.open.add(f"{operation_text(item)}: {state_text(item)}###status")

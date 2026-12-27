@@ -1,7 +1,7 @@
 """A parameter edited while searching stays shown."""
 
-from editor_gui.device import Device
 from editor_gui.widgets.parameter_search import SearchHits
+from xknxeditor.app.device import Device
 from xknxeditor.prod.parser_v2.ui.parameter import NumberWidget, UiParameter
 
 

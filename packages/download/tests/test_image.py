@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
 
 import pytest
 
+from packages.download.tests.image_support import _FIXTURE
 from xknxeditor.download.errors import ImageError
 from xknxeditor.download.image import (
     DownloadImage,
@@ -20,15 +20,7 @@ from xknxeditor.namespaces.intermediate import ComObjectInstanceRef, ComObjectPr
 from xknxeditor.prod import load
 from xknxeditor.prod.application import parse_application_xml
 
-from .test_parameters_download_tables import _APP, _TABLE, _XML
-
-_FIXTURE = (
-    Path(__file__).resolve().parents[2]
-    / "prod"
-    / "tests"
-    / "fixtures"
-    / "gira_2gang_button_interface.knxprod"
-)
+from .parameters_download_tables_support import _APP, _TABLE, _XML
 
 
 def test_read_within_segment() -> None:

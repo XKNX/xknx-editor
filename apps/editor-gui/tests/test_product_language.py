@@ -6,7 +6,9 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 import pytest
-from editor_gui.languages import (
+from editor_gui.strings import get_locale, set_locale
+
+from xknxeditor.app.languages import (
     PRODUCT_LANGUAGES,
     chosen_product_language,
     default_locale,
@@ -14,7 +16,6 @@ from editor_gui.languages import (
     product_text_languages,
     set_product_language,
 )
-from editor_gui.strings import get_locale, set_locale
 
 
 @pytest.fixture(autouse=True)
@@ -81,7 +82,7 @@ def test_the_product_language_menu_reads_alphabetically() -> None:
 def test_downloads_ask_for_the_preferred_product_language_first() -> None:
     from typing import Any
 
-    from editor_gui.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.catalog.service import CatalogService
 
     service: Any = CatalogService.__new__(CatalogService)
     service._language = None

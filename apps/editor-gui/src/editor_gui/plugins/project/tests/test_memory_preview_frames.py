@@ -13,14 +13,14 @@ import pytest
 from imgui_bundle import imgui
 from sqlalchemy import event
 
-from editor_gui.device import Device
-from editor_gui.memory_read import preview_segments
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_application_change import _setup
+from editor_gui.plugins.project.tests.application_change_support import _setup
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
+from xknxeditor.app.device import Device
+from xknxeditor.app.memory_read import preview_segments
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter
 

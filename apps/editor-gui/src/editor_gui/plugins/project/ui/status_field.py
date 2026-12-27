@@ -5,13 +5,13 @@ from __future__ import annotations
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.element_status import (
+from editor_gui.widgets.combo import begin_combo, combo, end_combo
+from xknxeditor.app.plugins.project.element_status import (
     status_label,
     status_options,
     usage_label,
     usage_options,
 )
-from editor_gui.widgets.combo import begin_combo, combo, end_combo
 
 # Rows the "Use" list shows before it scrolls (it has 28 entries).
 USAGE_ROWS = 16

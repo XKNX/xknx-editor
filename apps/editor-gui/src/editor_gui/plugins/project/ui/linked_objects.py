@@ -30,7 +30,7 @@ from editor_gui.widgets.text_util import text_clipped_tooltip
 from editor_gui.widgets.tree import keyboard_moved_here, row_selectable
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import Assignment
+    from xknxeditor.app.plugins.project.service import Assignment
 
 
 @dataclass(frozen=True)

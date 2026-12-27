@@ -20,7 +20,7 @@ from xknxeditor.download.errors import NoAnswerAfterRestart
 from xknxeditor.prod import MasterData
 
 from .address_bus import FACTORY, AddressBus, Device, jump_to_the_next_timer
-from .test_wire_audit import capture_application, capture_master
+from .wire_audit_support import capture_application, capture_master
 
 dl = importlib.import_module("xknxeditor.download.download")
 

@@ -12,8 +12,10 @@ from pathlib import Path
 from typing import cast
 
 import pytest
-from editor_gui.languages import TRANSLATED
 
+from xknxeditor.app.languages import TRANSLATED
+
+_APP = Path(__file__).resolve().parents[3] / "packages/editor-app/src/xknxeditor/app"
 _ROOT = Path(__file__).resolve().parents[1] / "src" / "editor_gui"
 _LANGUAGES = TRANSLATED
 
@@ -21,7 +23,7 @@ _LANGUAGES = TRANSLATED
 def _modules() -> list[tuple[Path, str, Path]]:
     """``(module, domain, locale dir)`` of every strings module with a translator."""
     found: list[tuple[Path, str, Path]] = []
-    for module in sorted(_ROOT.rglob("*.py")):
+    for module in sorted([*_ROOT.rglob("*.py"), *_APP.rglob("*.py")]):
         if "tests" in module.parts or not (
             module.name in ("strings.py", "messages.py")
             or module.parent.name == "strings"
@@ -33,7 +35,16 @@ def _modules() -> list[tuple[Path, str, Path]]:
         base = module.parent.parent if module.name == "__init__.py" else module.parent
         found.append((module, match.group(1), base / "locales"))
         if module.name == "messages.py":
-            strings = base / ("strings/__init__.py" if base == _ROOT else "strings.py")
+            relative = (
+                base.relative_to(_APP)
+                if base.is_relative_to(_APP)
+                else base.relative_to(_ROOT)
+            )
+            strings = (
+                _ROOT
+                / relative.as_posix().replace("integrations/", "plugins/")
+                / ("strings/__init__.py" if base == _APP else "strings.py")
+            )
             found.append((strings, match.group(1), base / "locales"))
     return found
 
@@ -324,7 +335,7 @@ def test_abb_ibus_device_labels_are_translated(language: str) -> None:
     """The ABB i-bus tab's page labels come from the device modules, not a strings module."""
     from xknxeditor.vendor.ibus import labels
 
-    locales = _ROOT / "plugins" / "project" / "abb_ibus" / "locales"
+    locales = _APP / "plugins" / "project" / "abb_ibus" / "locales"
     catalog = locales / language / "LC_MESSAGES" / "ibus.mo"
     assert catalog.exists(), f"no {language} catalog for ibus"
     translations = _read_mo(catalog.read_bytes())
@@ -339,7 +350,7 @@ def test_gira_smartsensor_labels_are_translated(language: str) -> None:
     """The SmartSensor's element names, fields, choices and messages come from its catalog."""
     from xknxeditor.vendor.lkext.smartsensor.catalog import labels
 
-    locales = _ROOT / "plugins" / "project" / "gira_lkext" / "locales"
+    locales = _APP / "plugins" / "project" / "gira_lkext" / "locales"
     catalog = locales / language / "LC_MESSAGES" / "lkext.mo"
     assert catalog.exists(), f"no {language} catalog for lkext"
     translations = _read_mo(catalog.read_bytes())

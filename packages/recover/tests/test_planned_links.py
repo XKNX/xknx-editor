@@ -7,13 +7,13 @@ from collections.abc import Sequence
 
 import pytest
 
-from packages.download.tests.test_bcu1_tables import (
-    _BASE,  # pyright: ignore[reportPrivateUsage]
-    _SEGMENT,  # pyright: ignore[reportPrivateUsage]
-    _UI,  # pyright: ignore[reportPrivateUsage]
-    _application,  # pyright: ignore[reportPrivateUsage]
-    _com_object,  # pyright: ignore[reportPrivateUsage]
-    _seed,  # pyright: ignore[reportPrivateUsage]
+from packages.download.tests.bcu1_tables_support import (
+    _BASE,
+    _SEGMENT,
+    _UI,
+    _application,
+    _com_object,
+    _seed,
 )
 from xknxeditor.download import GroupCommunication, GroupObjectLink
 from xknxeditor.download.image import (

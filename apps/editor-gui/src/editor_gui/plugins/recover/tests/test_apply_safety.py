@@ -12,14 +12,14 @@ from contextlib import contextmanager
 from typing import Any
 
 import pytest
-
-from editor_gui.plugins.mcp.tools.recover import (
+from editor_mcp.tools.recover import (
     _entry,  # pyright: ignore[reportPrivateUsage]
 )
-from editor_gui.plugins.recover.messages import S
-from editor_gui.plugins.recover.service import RecoverEntry
-from editor_gui.plugins.recover.tests import test_project_switch as switch
-from editor_gui.plugins.recover.tests.test_project_switch import Recovery
+
+from editor_gui.plugins.recover.tests import project_switch_support as switch
+from editor_gui.plugins.recover.tests.project_switch_support import Recovery
+from xknxeditor.app.plugins.recover.messages import S
+from xknxeditor.app.plugins.recover.service import RecoverEntry
 from xknxeditor.recover import RecoveredDevice
 from xknxeditor.recover.recover import com_object_ref_by_number
 from xknxeditor.recover.tables_decode import DecodedLink

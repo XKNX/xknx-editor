@@ -15,14 +15,14 @@ from xknx.dpt import DPTBinary
 from xknx.telegram import GroupAddress
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.connection.write_guard import set_protected
-from editor_gui.plugins.monitor.formatting import GroupAddressEntry, ProjectIndex
-from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
-from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.screen import Screen
 from editor_gui.plugins.monitor.ui import MonitorPanel
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.connection.write_guard import set_protected
+from xknxeditor.app.plugins.monitor.formatting import GroupAddressEntry, ProjectIndex
+from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
+from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 # A received write of 1 to 3/0/32.

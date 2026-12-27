@@ -12,29 +12,31 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import Device
-from editor_gui.native_pages import NativeConfirmationRequired
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ParamMode, ProjectService
+from editor_gui.plugins.project.tests.apply_all_channels_support import (
+    _DEBOUNCE,
+    _FUNCTION_SECOND,
+    _PROG,
+)
+from xknxeditor.app.device import Device
+from xknxeditor.app.native_pages import NativeConfirmationRequired
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import ParamMode, ProjectService
 from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.prod.parser_v2.calculation import ChangeSet
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter, UiParameterBlock, UiTab
 from xknxeditor.prod.parser_v2.ui.channel_parameters import flatten_parameters
 
-_PROG = "M-0008_A-7072-21-5CC3-O000A_MD-1"
 # "Use disabling function" (a checkbox) of the two channels, M-100 and M-200.
 _FIRST = f"{_PROG}_M-100_MI-1_P-135_R-136"
 _SECOND = f"{_PROG}_M-200_MI-1_P-135_R-136"
 # "Debounce time" (a number) of the two channels.
-_DEBOUNCE = f"{_PROG}_M-100_MI-1_UP-35_R-137"
 _DEBOUNCE_SECOND = f"{_PROG}_M-200_MI-1_UP-35_R-137"
 # "Function" of the second channel, and "When pressed" of both for "Switching".
-_FUNCTION_SECOND = f"{_PROG}_M-200_MI-1_P-2_R-2"
 _PRESSED = f"{_PROG}_M-100_MI-1_UP-3_R-6"
 _PRESSED_SECOND = f"{_PROG}_M-200_MI-1_UP-3_R-6"
 _FORCED_SECOND = f"{_PROG}_M-200_MI-1_UP-151_R-1002"  # with "Forced position"
@@ -404,7 +406,9 @@ def test_native_pages_edit_channel_by_channel(
     # Their edits have rules of their own and can ask the user.
     service, device_id = four_channels
     made = _record_edits(service, monkeypatch)
-    monkeypatch.setattr("editor_gui.native_pages.native_pages", lambda _app: object())
+    monkeypatch.setattr(
+        "xknxeditor.app.native_pages.native_pages", lambda _app: object()
+    )
     assert not service._edit_peers_together(device_id, _DOWN_TIME[1:], "77")  # pyright: ignore[reportPrivateUsage]
     assert made == []
 

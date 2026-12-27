@@ -1,6 +1,6 @@
 """Connection window texts in the same gettext domain as the service messages."""
 
-from editor_gui.plugins.connection.messages import _
+from xknxeditor.app.plugins.connection.messages import _
 
 
 class ConnectionStrings:

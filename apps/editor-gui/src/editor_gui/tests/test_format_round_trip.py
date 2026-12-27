@@ -8,10 +8,10 @@ from dataclasses import replace
 
 import pytest
 
-from editor_gui.float_format import format_float, parse_float
-from editor_gui.local_time import format_date
-from editor_gui.regional import RegionalFormat
 from editor_gui.widgets.value_pickers import parse_date
+from xknxeditor.app.float_format import format_float, parse_float
+from xknxeditor.app.local_time import format_date
+from xknxeditor.app.regional import RegionalFormat
 
 _EN = RegionalFormat().months
 _DE = tuple(

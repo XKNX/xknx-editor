@@ -8,16 +8,16 @@ from unittest.mock import Mock
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.base.api import PluginAPI
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import mdt_dca
-from packages.vendor.tests.test_mdt_symbol_resources import symbol_archive
+from packages.vendor.tests.mdt_symbol_resources_support import symbol_archive
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.base.api import PluginAPI
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.vendor.mdt.symbols import (
     encode_symbol,
     export_symbol_image,

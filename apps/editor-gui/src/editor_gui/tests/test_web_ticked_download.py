@@ -24,22 +24,17 @@ from editor_gui import file_dialogs, web
 from editor_gui.plugins.keyring.ui import KeyringPanel
 from editor_gui.plugins.monitor.table import TelegramView
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service_mixins import project_file
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
-from editor_gui.plugins.recover.service import RecoverService
 from editor_gui.plugins.recover.ui import RecoverPanel
 from editor_gui.strings import S
-from editor_gui.tests.test_project_file_names import (
-    _GA_EXPORT,
-    _App,
-    app,
-    folder,
-)
-from editor_gui.tests.test_web import _event, _is_event, _receive_until, _ws
+from editor_gui.tests.project_file_names_support import _GA_EXPORT, _App, app, folder
+from editor_gui.tests.web_support import _event, _is_event, _receive_until, _ws
 from editor_gui.web import dialogs
 from editor_gui.web.dialogs import DownloadNotice, WebDialog
 from editor_gui.web.server import WebHub
+from xknxeditor.app.plugins.project.service_mixins import project_file
+from xknxeditor.app.plugins.recover.service import RecoverService
 
 # pyright: reportPrivateUsage=false, reportUnusedImport=false
 

@@ -15,11 +15,11 @@ from xknxeditor.prod.vd import LeftOut, ProductWithoutProgram
 from xknxeditor.prod.vd import baggage as vd_baggage
 from xknxeditor.prod.vd.left_out import reason_text
 
-from .test_coverage_baggage import _bag, _zip  # pyright: ignore[reportPrivateUsage]
-from .test_coverage_helpers import MASTER, Tables, param, program, ptype
-from .test_coverage_package import device_tables, ex_im
-from .test_coverage_package import master as master
-from .test_damaged_databases import _vd  # pyright: ignore[reportPrivateUsage]
+from .coverage_baggage_support import _bag, _zip  # pyright: ignore[reportPrivateUsage]
+from .coverage_helpers import MASTER, Tables, param, program, ptype
+from .coverage_package_support import device_tables, ex_im
+from .coverage_package_support import master as master
+from .damaged_databases_support import _vd  # pyright: ignore[reportPrivateUsage]
 
 _HARDWARE = "M-0083_H-D1-2"
 

@@ -12,7 +12,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.cockpit import ui as cockpit_ui
 from editor_gui.plugins.cockpit.service import CockpitRow, CockpitService
 from editor_gui.plugins.cockpit.ui import CockpitPanel
-from editor_gui.plugins.health.service import Severity
+from xknxeditor.app.plugins.health.service import Severity
 
 _COUNT = 500
 

@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.csv_file import csv_text, write_csv
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
@@ -25,9 +24,10 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import dpt_label
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from xknxeditor.app.csv_file import csv_text, write_csv
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import CouplerFilterTable
+    from xknxeditor.app.plugins.project.service import CouplerFilterTable
 
 # The dialog's width and the table's height, at 100 % scaling.
 DIALOG_WIDTH = 640.0

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from editor_gui.device import Device as _Device
+from xknxeditor.app.device import Device as _Device
 from xknxeditor.catalog import CatalogService
 from xknxeditor.proj import ProjectService
 
@@ -87,7 +87,7 @@ def _tp_segment(svc: ProjectService, pid: str) -> int:
 
 
 def main() -> None:
-    from editor_gui.settings import config_dir
+    from xknxeditor.app.settings import config_dir
 
     base_path = Path(__file__).parent.parent.parent.parent
     output_path = base_path / "demo.xknx"
