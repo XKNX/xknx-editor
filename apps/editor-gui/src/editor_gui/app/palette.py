@@ -342,9 +342,12 @@ class PaletteMixin(Declared):
             imgui.set_keyboard_focus_here()
             self._palette_focus = False
         # The search field with its clear button, as everywhere; as wide as the list below.
-        self._palette_query = filter_box(
-            "##cmd_query", S.PALETTE_HINT, self._palette_query
-        )
+        query = filter_box("##cmd_query", S.PALETTE_HINT, self._palette_query)
+        # Other rows: Enter runs the best match again, not the row the arrow keys had reached.
+        typed = query != self._palette_query
+        if typed:
+            self._palette_query = query
+            self._palette_index = 0
         found, more = self._palette_search.find(
             self._palette_query,
             self._palette_app(),
@@ -359,7 +362,7 @@ class PaletteMixin(Declared):
             elif imgui.is_key_pressed(imgui.Key.up_arrow):
                 self._palette_index = (self._palette_index - 1) % len(found)
             else:
-                keyed = False
+                keyed = typed
             chosen = -1
             if imgui.is_key_pressed(imgui.Key.enter) or imgui.is_key_pressed(
                 imgui.Key.keypad_enter
@@ -402,7 +405,7 @@ class PaletteMixin(Declared):
         row: "_PaletteRow", index: int, current: bool, keyed: bool
     ) -> bool:
         """One row, whose texts are laid out. Whether it was clicked. ``keyed``: the row moved to
-        with the arrow keys (the ``current`` one) stays in sight."""
+        with the arrow keys or by typing (the ``current`` one) stays in sight."""
         start = imgui.get_cursor_pos()
         # The visible width, without the scrollbar (the row's highlight reaches under it).
         right = start.x + imgui.get_content_region_avail().x

@@ -17,7 +17,7 @@ class PaletteItem(NamedTuple):
     where: str
     action: Callable[[], object]
     shortcut: str = ""
-    # Found as well, but listed after what is found by its label or where it is.
+    # Found as well, but listed last.
     description: str = ""
     # Whether ``where`` tells it apart from others of the same name (a room): it always shows.
     show_where: bool = False
@@ -30,17 +30,47 @@ class PaletteMatches(NamedTuple):
     more: int
 
 
-def _compare(words: Words, text: str, named: int) -> int:
-    """How ``words`` find an entry: 0 not at all, 1 only with its description, which starts at
-    ``named`` in ``text``, 2 without it."""
-    how = 2
+class _Texts(NamedTuple):
+    """What is searched of each entry, ignoring case: its name, that with where it is, and all."""
+
+    names: list[str]
+    shown: list[str]
+    all: list[str]
+
+
+# Which entries (their indices) are found by each way, the best first: the name is what is typed,
+# every word is in the name, a word only in where it is, or only in the description.
+_EXACT, _NAME, _PLACE, _DESCRIPTION = range(4)
+type _Found = tuple[Sequence[int], ...]
+_NOTHING: _Found = ((), (), (), ())
+
+
+def _with_words(words: Words, texts: list[str], those: Sequence[int]) -> Sequence[int]:
+    """Which of ``those`` have every word."""
     for word in words:
-        at = text.find(word)
-        if at < 0:
-            return 0
-        if at >= named:
-            how = 1
-    return how
+        those = [i for i in those if word in texts[i]]
+    return those
+
+
+def _without(those: Sequence[int], others: Sequence[int]) -> Sequence[int]:
+    """``those`` that are not among ``others``, which are some of them."""
+    if len(those) == len(others):
+        return ()
+    left_out = set(others)
+    return [i for i in those if i not in left_out]
+
+
+def _compare(words: Words, texts: _Texts) -> _Found:
+    """Which entries ``words`` find. One pass over all of them, then only over what it found."""
+    found = _with_words(words, texts.all, range(len(texts.all)))
+    named = _with_words(words, texts.names, found)
+    rest = _without(found, named)
+    placed = _with_words(words, texts.shown, rest)
+    # Also without the "…" of what opens a dialog.
+    name = " ".join(words)
+    names = {name, f"{name}…"}
+    exact = [i for i in named if texts.names[i] in names]
+    return exact, _without(named, exact), placed, _without(rest, placed)
 
 
 def _shown_texts(item: PaletteItem) -> tuple[str, str, str]:
@@ -52,20 +82,15 @@ class _Entries:
 
     def __init__(self) -> None:
         self._items: Sequence[PaletteItem] = ()
-        # Each text to search in, and where the description starts in it.
-        self._texts: list[tuple[str, int]] | None = None
+        self._texts: _Texts | None = None
         self._words: Words | None = None
-        self._named: Sequence[int] = ()
-        self._described: Sequence[int] = ()
+        self._found: _Found = _NOTHING
 
-    def find(
-        self, items: Sequence[PaletteItem], words: Words
-    ) -> tuple[Sequence[int], Sequence[int]]:
-        """Which of ``items`` (their indices) ``words`` find by name, and which only by their
-        description."""
+    def find(self, items: Sequence[PaletteItem], words: Words) -> _Found:
+        """Which of ``items`` ``words`` find, by the way they do."""
         if not items:
             # Nothing is compared again when they come back: another thread held the project.
-            return (), ()
+            return _NOTHING
         if items is not self._items:
             if len(items) != len(self._items) or any(
                 _shown_texts(new) != _shown_texts(old)
@@ -76,27 +101,27 @@ class _Entries:
         elif self._texts is None:
             # In the frame after the list came, so that neither showing it nor the first letter
             # typed waits for both.
-            self._texts = [_searched(item) for item in items]
+            self._texts = _searched(items)
         if not words:
-            return range(len(items)), ()
+            return (range(len(items)), *_NOTHING[1:])
         if self._texts is None:
-            self._texts = [_searched(item) for item in items]
+            self._texts = _searched(items)
         if self._words != words:
-            named: list[int] = []
-            described: list[int] = []
-            for index, (text, end) in enumerate(self._texts):
-                how = _compare(words, text, end)
-                if how:
-                    (named if how == 2 else described).append(index)
-            self._words, self._named, self._described = words, named, described
-        return self._named, self._described
+            self._words, self._found = words, _compare(words, self._texts)
+        return self._found
 
 
-def _searched(item: PaletteItem) -> tuple[str, int]:
-    text = search_text((item.label, item.where))
-    if not item.description:
-        return text, len(text)
-    return f"{text}\n{item.description.casefold()}", len(text)
+def _searched(items: Sequence[PaletteItem]) -> _Texts:
+    shown = [search_text((item.label, item.where)) for item in items]
+    return _Texts(
+        # With one space between address and name, as the words typed are put together.
+        [item.label.casefold().replace("  ", " ") for item in items],
+        shown,
+        [
+            f"{text}\n{item.description.casefold()}" if item.description else text
+            for text, item in zip(shown, items, strict=True)
+        ],
+    )
 
 
 class PaletteSearch:
@@ -114,18 +139,25 @@ class PaletteSearch:
         project: Sequence[PaletteItem],
         rows: int,
     ) -> PaletteMatches:
-        """The first ``rows`` entries with every word of ``query``, in their order; those found
-        only by their description come last."""
+        """Up to ``rows`` entries with every word of ``query``. The one named so comes first, then
+        those with the words in their name, in where they are, and in their description; those
+        found alike keep their order. When there are more, the commands are kept: hundreds of
+        group addresses do not push them out."""
         words = search_words(query)
-        found = (
-            (commands, self._commands.find(commands, words)),
-            (project, self._project.find(project, words)),
-        )
-        shown: list[PaletteItem] = []
-        count = 0
-        for by_description in (False, True):
-            for items, indices in found:
-                those = indices[by_description]
-                count += len(those)
-                shown.extend(items[i] for i in those[: rows - len(shown)])
-        return PaletteMatches(shown, count - len(shown))
+        own = self._commands.find(commands, words)
+        others = self._project.find(project, words)
+        kept: list[tuple[int, PaletteItem]] = []
+        for way, items, found in (
+            (_EXACT, commands, own),
+            (_EXACT, project, others),
+            (_NAME, commands, own),
+            (_PLACE, commands, own),
+            (_NAME, project, others),
+            (_PLACE, project, others),
+            (_DESCRIPTION, commands, own),
+            (_DESCRIPTION, project, others),
+        ):
+            kept.extend((way, items[i]) for i in found[way][: rows - len(kept)])
+        kept.sort(key=lambda entry: entry[0])
+        count = sum(map(len, own)) + sum(map(len, others))
+        return PaletteMatches([item for _, item in kept], count - len(kept))
