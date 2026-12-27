@@ -3055,11 +3055,11 @@ class ProjectMessages:
         # After a bus current that is (or includes) an estimate: "10 mA (estimated)".
         return _("(estimated)")
 
-    # {name} etc. are the headings of the columns.
     @property
     def PLUGIN_PRODUCT_IMPORTING(self) -> str:
         return _("Importing product data…")
 
+    # {name} etc. are the headings of the columns.
     @property
     def GA_IMPORT_NO_ADDRESSES(self) -> str:
         return _(
