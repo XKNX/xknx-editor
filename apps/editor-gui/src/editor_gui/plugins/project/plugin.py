@@ -1866,6 +1866,13 @@ class ProjectPlugin(ParamEdits):
         tree: its name there takes the keyboard; the app brings the tab to the front)."""
         return name_focus.take_tab_request()
 
+    @staticmethod
+    def take_focus_tree() -> str:
+        """The label of the panel whose tree takes the keyboard back since the last call (a name
+        was edited with F2; the app brings the panel to the front when it is hidden); "" for
+        none."""
+        return name_focus.take_panel_request()
+
     def take_focus_catalog(self) -> bool:
         """Whether the catalog was asked for since the last call ("Add → Devices…" in the
         Topology tree; the app brings it to the front)."""
@@ -2220,6 +2227,7 @@ class ProjectPlugin(ParamEdits):
         try:
             self._api.project.set_device_name(device.node_id, old_name, new_name)
         except ValueError as exc:
+            name_focus.name_refused()
             self._api.tell_refused(str(exc))
 
     def _handle_description_change(

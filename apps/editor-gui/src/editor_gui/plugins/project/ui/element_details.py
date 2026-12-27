@@ -505,6 +505,7 @@ class ElementDetailsPanel:
         name_focus.select_name()
         if finished_edit(before, self._name) and self._name != details.name:
             self._on_rename(details.kind, details.element_id, self._name.strip())
+        name_focus.give_keyboard_back()
         if not imgui.is_item_active() and self._name != details.name:
             self._name = details.name
 

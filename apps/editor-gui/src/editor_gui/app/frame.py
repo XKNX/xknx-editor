@@ -450,6 +450,11 @@ class FrameMixin(Declared):
                 if asked.get(_dock_window_name(window)):
                     window.is_visible = True
                     window.focus_window_at_next_frame = True
+        # The tree F2 was pressed in, once the name is edited: behind the Device tab when both are
+        # in the same place.
+        tree = self._project_plugin.take_focus_tree()
+        if tree and not _window_shown(tree):
+            hello_imgui.get_runner_params().docking_params.focus_dockable_window(tree)
         if self._recover_plugin.take_focus_request():
             # Shown again when it was closed, and in front of the other tabs of its dock.
             for (
