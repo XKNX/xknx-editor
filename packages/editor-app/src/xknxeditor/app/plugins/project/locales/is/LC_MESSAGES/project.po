@@ -3899,8 +3899,8 @@ msgstr "Lesa úr minni tækis"
 msgid "Show device memory"
 msgstr "Sýna minni tækis"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Lestu þetta minnissvæði úr tækinu og berðu það saman við minnismyndina. Skrifar ekkert."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Lestu þetta minnissvæði úr tækinu og berðu það saman við minnismyndina."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Berðu saman minni tækisins án þess að breyta vistuðum stillingum."

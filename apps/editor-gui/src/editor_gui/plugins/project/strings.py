@@ -3913,9 +3913,7 @@ class ProjectStrings:
 
     @property
     def MEMORY_READ_HINT(self) -> str:
-        return _(
-            "Read this segment from the device and compare it with the image. Writes nothing."
-        )
+        return _("Read this segment from the device and compare it with the image.")
 
     @property
     def MEMORY_DIFF(self) -> str:

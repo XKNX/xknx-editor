@@ -3965,8 +3965,8 @@ msgstr "Citește din memoria dispozitivului"
 msgid "Show device memory"
 msgstr "Afișează memoria dispozitivului"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Citește acest segment din dispozitiv și îl compară cu imaginea. Nu scrie nimic."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Citește acest segment din dispozitiv și îl compară cu imaginea."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Comparați memoria dispozitivului fără a modifica configurația salvată."

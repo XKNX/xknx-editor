@@ -3873,8 +3873,8 @@ msgstr "Cihaz belleğinden oku"
 msgid "Show device memory"
 msgstr "Cihaz belleğini göster"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Bu bölümü cihazdan okur ve görüntüyle karşılaştırır. Hiçbir şey yazmaz."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Bu bölümü cihazdan okur ve görüntüyle karşılaştırır."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Kaydedilen yapılandırmayı değiştirmeden cihaz belleğini karşılaştırın."

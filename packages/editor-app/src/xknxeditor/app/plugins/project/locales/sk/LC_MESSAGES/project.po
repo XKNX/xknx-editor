@@ -3965,8 +3965,8 @@ msgstr "Čítať z pamäte zariadenia"
 msgid "Show device memory"
 msgstr "Zobraziť pamäť zariadenia"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Prečíta tento segment zo zariadenia a porovná ho s obrazom. Nič nezapisuje."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Prečíta tento segment zo zariadenia a porovná ho s obrazom."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Porovnajte pamäť zariadenia bez zmeny uloženej konfigurácie."

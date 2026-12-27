@@ -3938,8 +3938,8 @@ msgstr "Číst z paměti zařízení"
 msgid "Show device memory"
 msgstr "Zobrazit paměť zařízení"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Přečte tento segment ze zařízení a porovná jej s obrazem. Nic nezapisuje."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Přečte tento segment ze zařízení a porovná jej s obrazem."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Porovná paměť zařízení beze změny uložené konfigurace."

@@ -3805,8 +3805,8 @@ msgstr "读取设备内存"
 msgid "Show device memory"
 msgstr "显示设备内存"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "从设备读取此段并与映像比较。不写入任何数据。"
+msgid "Read this segment from the device and compare it with the image."
+msgstr "从设备读取此段并与映像比较。"
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "比较设备内存，不更改已保存的配置。"

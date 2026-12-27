@@ -3904,8 +3904,8 @@ msgstr "Uit apparaatgeheugen lezen"
 msgid "Show device memory"
 msgstr "Apparaatgeheugen tonen"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Lees dit segment uit het apparaat en vergelijk het met het geheugenbeeld. Schrijft niets."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Lees dit segment uit het apparaat en vergelijk het met het geheugenbeeld."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Vergelijk het apparaatgeheugen zonder de opgeslagen configuratie te wijzigen."

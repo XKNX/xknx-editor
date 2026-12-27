@@ -3873,8 +3873,8 @@ msgstr "Läs från enhetens minne"
 msgid "Show device memory"
 msgstr "Visa enhetens minne"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Läs detta segment från enheten och jämför det med minnesbilden. Skriver ingenting."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Läs detta segment från enheten och jämför det med minnesbilden."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Jämför enhetens minne utan att ändra den sparade konfigurationen."

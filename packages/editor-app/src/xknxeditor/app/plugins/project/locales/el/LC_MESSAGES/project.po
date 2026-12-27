@@ -3873,8 +3873,8 @@ msgstr "Ανάγνωση από τη μνήμη της συσκευής"
 msgid "Show device memory"
 msgstr "Εμφάνιση μνήμης συσκευής"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Διαβάζει αυτό το τμήμα από τη συσκευή και το συγκρίνει με την εικόνα. Δεν γράφει τίποτα."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Διαβάζει αυτό το τμήμα από τη συσκευή και το συγκρίνει με την εικόνα."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Σύγκριση της μνήμης της συσκευής χωρίς αλλαγή της αποθηκευμένης διαμόρφωσης."

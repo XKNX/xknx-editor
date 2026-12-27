@@ -3942,8 +3942,8 @@ msgstr "Lire la mémoire de l’appareil"
 msgid "Show device memory"
 msgstr "Afficher la mémoire de l’appareil"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Lit ce segment depuis l’appareil et le compare à l’image. N’écrit rien."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Lit ce segment depuis l’appareil et le compare à l’image."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Comparez la mémoire de l’appareil sans modifier la configuration enregistrée."

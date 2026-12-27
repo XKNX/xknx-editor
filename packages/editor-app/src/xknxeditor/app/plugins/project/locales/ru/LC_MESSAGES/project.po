@@ -3938,8 +3938,8 @@ msgstr "Прочитать память устройства"
 msgid "Show device memory"
 msgstr "Показать память устройства"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Читает этот сегмент из устройства и сравнивает его с образом. Ничего не записывает."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Читает этот сегмент из устройства и сравнивает его с образом."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Сравните память устройства без изменения сохранённой конфигурации."

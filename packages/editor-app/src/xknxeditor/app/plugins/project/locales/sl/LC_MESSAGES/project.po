@@ -4030,8 +4030,8 @@ msgstr "Preberi iz pomnilnika naprave"
 msgid "Show device memory"
 msgstr "Prikaži pomnilnik naprave"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Prebere ta segment iz naprave in ga primerja s sliko. Ničesar ne zapiše."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Prebere ta segment iz naprave in ga primerja s sliko."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Primerjajte pomnilnik naprave brez spreminjanja shranjene konfiguracije."

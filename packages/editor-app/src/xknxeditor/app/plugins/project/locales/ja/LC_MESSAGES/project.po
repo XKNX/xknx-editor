@@ -3806,8 +3806,8 @@ msgstr "デバイスメモリから読み取る"
 msgid "Show device memory"
 msgstr "デバイスのメモリを表示"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "このセグメントをデバイスから読み取り、イメージと比較します。書き込みは行いません。"
+msgid "Read this segment from the device and compare it with the image."
+msgstr "このセグメントをデバイスから読み取り、イメージと比較します。"
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "保存済みの設定を変更せずにデバイスメモリを比較します。"

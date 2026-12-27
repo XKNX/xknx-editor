@@ -3873,8 +3873,8 @@ msgstr "Læs fra enhedens hukommelse"
 msgid "Show device memory"
 msgstr "Vis enhedens hukommelse"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Læs dette segment fra enheden og sammenlign det med hukommelsesbilledet. Skriver intet."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Læs dette segment fra enheden og sammenlign det med hukommelsesbilledet."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Sammenlign enhedens hukommelse uden at ændre den gemte konfiguration."

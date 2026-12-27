@@ -3873,8 +3873,8 @@ msgstr "Lue laitteen muistista"
 msgid "Show device memory"
 msgstr "Näytä laitteen muisti"
 
-msgid "Read this segment from the device and compare it with the image. Writes nothing."
-msgstr "Lue tämä muistialue laitteesta ja vertaa sitä muistikuvaan. Ei kirjoita mitään."
+msgid "Read this segment from the device and compare it with the image."
+msgstr "Lue tämä muistialue laitteesta ja vertaa sitä muistikuvaan."
 
 msgid "Compare device memory without changing the saved configuration."
 msgstr "Vertaa laitteen muistia muuttamatta tallennettua kokoonpanoa."
