@@ -1719,13 +1719,19 @@ class RecoverService:
         the open project."""
         from xknxeditor.app.plugins.recover.messages import S
 
+        # Imported here: the runtime imports this module.
+        from xknxeditor.app.runtime.projects import add_recent
+
         if self.is_open_project(path):
             raise FileExistsError(f"{path} is the open project and is not replaced")
         if path.exists() and not replace:
             raise FileExistsError(f"{path} already exists")
         # Live auto-apply may have added devices to a previously-open project; the
         # new project is empty, so re-add all recovered devices to it.
-        self._api.project.new(path)
+        project = self._api.project
+        project.new(path)
+        if project.path is not None:
+            add_recent(str(project.path))
         for entry in self.entries:
             entry.applied = False
             entry.auto_tried = False
