@@ -234,6 +234,8 @@ class ParametersMixin(Declared):
                 continue  # an input accepted before it set this parameter
             try:
                 if self._shows_parameter(device, ref_id):
+                    # Mostly still rejected: without the evaluations an edit starts with.
+                    device.check_param_value(ref_id, value)
                     with unconfirmed_native_changes():
                         self.edit_params(device, [(ref_id, value)], mode="edit")
             except NativeConfirmationRequired:

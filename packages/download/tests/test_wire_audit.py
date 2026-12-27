@@ -1144,7 +1144,15 @@ async def test_rejected_read_uses_read_error_identity() -> None:
     assert caught.value.error_code == 0xC0042B07
 
 
-async def test_memory_capture_overlays_compare_placeholder() -> None:
+@pytest.mark.parametrize(
+    ("inline", "same"), [(b"AB", True), (b"xx", False), (None, True)]
+)
+async def test_a_memory_compare_takes_its_inline_data_alone(
+    inline: bytes | None, same: bool
+) -> None:
+    """Neither the image nor a LoadImage capture is laid over it; without inline data the
+    capture is compared."""
+    from xknxeditor.download.image import MemorySegment
     from xknxeditor.namespaces.intermediate.ld_ctrl_compare_mem_t import (
         LdCtrlCompareMem,
     )
@@ -1158,11 +1166,17 @@ async def test_memory_capture_overlays_compare_placeholder() -> None:
     device.memory = {0x100: 65, 0x101: 66}
     controls = [
         LdCtrlLoadImageMem(address=0x100, size=2),
-        LdCtrlCompareMem(address=0x100, size=2, inline_data=b"xx"),
+        LdCtrlCompareMem(address=0x100, size=2, inline_data=inline),
     ]
-    await LoadProcedureRunner(
-        _application(*controls), DownloadImage((), ()), DeviceProgrammer(device)
-    ).run()
+    image = DownloadImage((MemorySegment(0x100, b"\0\0"),) if inline else (), ())
+    runner = LoadProcedureRunner(
+        _application(*controls), image, DeviceProgrammer(device)
+    )
+    if same:
+        await runner.run()
+        return
+    with pytest.raises(CompareMismatch):
+        await runner.run()
 
 
 @pytest.mark.parametrize("relative", [False, True])
