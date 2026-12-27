@@ -133,8 +133,8 @@ msgstr "Maxim"
 msgid "Search Again"
 msgstr "Caută din Nou"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Caută din nou setările dispozitivelor incomplete selectate în ce s-a citit din ele, cu efortul de căutare ales. Nu are nevoie de magistrală. Un dispozitiv deja adăugat în proiect este înlocuit (un pas de anulare)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "Caută din nou setările dispozitivelor incomplete selectate în ce s-a citit din ele, cu efortul de căutare ales. Nu are nevoie de magistrală. Un dispozitiv deja adăugat în proiect primește noii parametri, noile indicatoare și legături (un pas de anulare). Numele, descrierea, comentariul, indicațiile de instalare, starea, camera și specialitatea rămân. Dacă setările lui au fost modificate după adăugare, nu este înlocuit."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Se caută din nou %(address)s  (%(done)d/%(total)d)…"
@@ -303,6 +303,9 @@ msgstr "Neînlocuit în proiect: dispozitivul adăugat anterior a fost eliminat 
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Neînlocuit în proiect: dispozitivul a fost descărcat securizat, iar cheia lui KNX Secure ar fi ștearsă odată cu el. Noul rezultat se păstrează aici."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Neînlocuit în proiect: setări ale dispozitivului (de ex. parametri, indicatoare sau legături) au fost modificate după adăugare, iar aceste modificări s-ar pierde. Noul rezultat se păstrează aici. Pentru a-l folosi, ștergeți dispozitivul și alegeți „Adăugare la proiectul deschis”."
 
 msgid "Adding the devices to the project…"
 msgstr "Se adaugă dispozitivele la proiect…"

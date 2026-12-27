@@ -127,8 +127,8 @@ msgstr "Максимальний"
 msgid "Search Again"
 msgstr "Шукати Знову"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Повторно шукає параметри вибраних неповних пристроїв у зчитаних із них даних з вибраним обсягом пошуку. Шина не потрібна. Пристрій, уже доданий до проєкту, замінюється (один крок скасування)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "Повторно шукає параметри вибраних неповних пристроїв у зчитаних із них даних з вибраним обсягом пошуку. Шина не потрібна. Пристрій, уже доданий до проєкту, отримує нові параметри, прапорці та зв'язки (один крок скасування). Його назва, опис, коментар, підказки інсталяції, статус, приміщення та добірка пристроїв зберігаються. Якщо його налаштування змінено після додавання, він не замінюється."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Повторний пошук для %(address)s  (%(done)d/%(total)d)…"
@@ -297,6 +297,9 @@ msgstr "Не замінено в проєкті: доданий раніше п�
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Не замінено в проєкті: пристрій завантажено захищено, і разом із ним було б видалено його ключ KNX Secure. Новий результат зберігається тут."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Не замінено в проєкті: налаштування пристрою (наприклад, параметри, прапорці або зв'язки) змінено після його додавання, і ці зміни було б втрачено. Новий результат зберігається тут. Щоб використати його, видаліть пристрій і виберіть «Додати до відкритого проєкту»."
 
 msgid "Adding the devices to the project…"
 msgstr "Додавання пристроїв до проєкту…"

@@ -502,6 +502,7 @@ def test_search_again_replaces_the_device_it_added(
     assert service.apply_to_open_project() == 2
     assert entry.device_id == 7
     assert service.can_search_again()
+    project.pretend_exists = True
 
     searched: list[tuple[str, RecoveryEffort]] = []
     cancels: list[Any] = []
@@ -548,6 +549,9 @@ def test_search_again_replaces_the_device_it_added(
     assert entry.state == S.STATE_RECOVERED
     assert project.removed == [7]
     assert project.add_calls == 3
+    # The new one has the name and the place of the one before.
+    assert project.names[-1] == "Its name"
+    assert project.places == [project.device_place(7)]
     assert ("R-1", "1") in project.params
     assert not service.can_search_again()
     # Stop ends a running search: the search asks the service.

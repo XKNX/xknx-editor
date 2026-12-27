@@ -10,6 +10,7 @@ that holds it (see :meth:`RecoverService._run_shortly`), everything else on the 
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import re
 import threading
 from concurrent.futures import Future
@@ -72,9 +73,11 @@ if TYPE_CHECKING:
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.base import Logger, PluginAPI
     from xknxeditor.app.plugins.project.service import DeviceProduct
+    from xknxeditor.app.plugins.project.service_mixins.carry_over import DevicePlace
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.download.preflight import PreflightReport
     from xknxeditor.prod import Application
+    from xknxeditor.proj.core.service import DeviceSettings
     from xknxeditor.recover import LinkWarning, RecoveredDevice
     from xknxeditor.recover.parameters import ParameterDecoder
     from xknxeditor.recover.recover import KnownValues
@@ -141,8 +144,11 @@ class RecoverEntry:
     # its details.
     kept_reason: str | None = None
     # The device this recovery added to the project, which a search again replaces (unless it
-    # holds a loaded KNX Secure key).
+    # holds a loaded KNX Secure key, or its settings were changed since).
     device_id: int | None = None
+    # Each device it was added as in that project (an undo can bring an earlier one back) with
+    # what was set on it then, to tell whether it was changed since.
+    added: tuple[tuple[int, DeviceSettings | None], ...] = ()
     # The project session ``applied`` and ``device_id`` belong to: in another project, that id
     # is another device's.
     session: int | None = None
@@ -1103,8 +1109,9 @@ class RecoverService:
 
     def _replace_searched(self) -> None:
         """Replace the devices this recovery added to the project open now by their new results
-        (one undo step each). One that was removed or changed since, or that holds a loaded KNX
-        Secure key, is left alone."""
+        (one undo step each), which keep what no search can find (see :meth:`_take_over`). One
+        that was removed or whose settings were changed since, or that holds a loaded KNX Secure
+        key, is left alone."""
         from xknxeditor.app.plugins.recover.messages import S
 
         entries, self._searched = self._searched, []
@@ -1115,11 +1122,11 @@ class RecoverService:
                 or not self.is_applied(entry)
             ):
                 continue
-            if not self._is_added_device(entry, entry.device_id):
-                entry.device_id = None
+            entry.device_id = self._added_device(entry)
+            if entry.device_id is None:
                 entry.error = S.NOT_REPLACED
-            elif self._holds_loaded_key(entry.device_id):
-                entry.error = S.NOT_REPLACED_LOADED_KEY
+            elif reason := self._why_kept(entry, entry.device_id):
+                entry.error = reason
             else:
                 with history_from(entry.origin):
                     self._add_recovered(entry, replace=entry.device_id)
@@ -1131,25 +1138,61 @@ class RecoverService:
             if self._log is not None:
                 self._log.warning("device not replaced", address=entry.address)
 
+    def _why_kept(self, entry: RecoverEntry, device_id: int) -> str | None:
+        """Why the device ``device_id``, which ``entry`` was added as, must not be replaced; None
+        when it can be."""
+        from xknxeditor.app.plugins.recover.messages import S
+
+        if self._holds_loaded_key(device_id):
+            return S.NOT_REPLACED_LOADED_KEY
+        settings = self._api.project.device_settings(device_id)
+        if (device_id, settings) not in entry.added:
+            return S.NOT_REPLACED_CHANGED
+        return None
+
+    def _take_over(
+        self, device_id: int, name: str, serial: str, place: DevicePlace
+    ) -> None:
+        """Give the device ``device_id`` what no search can find of the one it replaces: its
+        name and serial number, and what :meth:`ProjectService.device_place` tells (texts,
+        status, room, trades, additional addresses, IP settings). Raises when a part of it cannot
+        be taken over, so that nothing is lost."""
+        from xknxeditor.app.plugins.project.messages import S
+
+        project = self._api.project
+        lost = project.take_over_place(device_id, place)
+        # Secure commissioning goes with its key, which no device holds yet.
+        if lost := [what for what in lost if what != S.CONFIGURE_SECURE_COMMISSIONING]:
+            raise RuntimeError(", ".join(lost))
+        project.set_device_text(device_id, name=name)
+        if serial:
+            project.set_device_commissioning(device_id, serial_number=serial)
+
     def _holds_loaded_key(self, device_id: int) -> bool:
         """Whether the device ``device_id`` was downloaded securely: the key it holds, the only
         one it can be reached with, is deleted with it."""
         return device_id in self._api.project.loaded_key_ids()
 
-    def _is_added_device(self, entry: RecoverEntry, device_id: int) -> bool:
-        """Whether the device ``device_id`` is still the one ``entry`` was added as. The database
-        gives the id of a removed device to the next one, so the address and the product have
-        to be the same too."""
+    def _added_device(self, entry: RecoverEntry) -> int | None:
+        """The device in the open project that ``entry`` was added as, None when it is not there
+        any more. The database gives the id of a removed device to the next one, so the address
+        and the product have to be the same too."""
         project = self._api.project
-        device = project.find_device_by_node_id(device_id)
-        info = project.get_device_info(device_id)
-        return (
-            device is not None
-            and info is not None
-            and device.individual_address == entry.address
-            and info.product_ref_id == entry.product_ref_id
-            and info.hardware2program_ref_id == entry.hardware2program_ref_id
-        )
+        device = project.find_device_by_address(entry.address)
+        if (
+            device is None
+            or entry.session != project.download_generation
+            or all(device.node_id != device_id for device_id, _settings in entry.added)
+        ):
+            return None
+        info = project.get_device_info(device.node_id)
+        if (
+            info is None
+            or info.product_ref_id != entry.product_ref_id
+            or info.hardware2program_ref_id != entry.hardware2program_ref_id
+        ):
+            return None
+        return device.node_id
 
     # --- read-only round-trip verification --------------------------------
 
@@ -1816,7 +1859,8 @@ class RecoverService:
         self, entry: RecoverEntry, *, replace: int | None = None
     ) -> bool:
         """Add a recovered device to the project; with ``replace`` instead of the device of
-        that node id (in the same undo step). Returns whether it was added."""
+        that node id (in the same undo step), of which it keeps what no search can find.
+        Returns whether it was added."""
         from xknxeditor.app.plugins.recover.messages import S
 
         project = self._api.project
@@ -1830,17 +1874,17 @@ class RecoverService:
         existing = (
             project.find_device_by_address(entry.address) if replace is None else None
         )
-        if (
-            existing is not None
-            and existing.node_id == entry.device_id
-            and entry.session == project.download_generation
-            and self._holds_loaded_key(existing.node_id)
-        ):
-            # The device this recovery added and a search again did not replace: say why again.
-            entry.error = S.NOT_REPLACED_LOADED_KEY
-            return False
+        if existing is not None and self._added_device(entry) == existing.node_id:
+            # The device this recovery added and a search again did not replace: say why again,
+            # or replace it now that nothing speaks against it any more.
+            if reason := self._why_kept(entry, existing.node_id):
+                entry.error = reason
+                return False
+            replace, existing = existing.node_id, None
         if existing is not None:
             entry.applied = True
+            if entry.session != project.download_generation:
+                entry.added = ()
             entry.session = project.download_generation
             # Not the device an earlier add may have made, in another project.
             entry.device_id = None
@@ -1857,15 +1901,29 @@ class RecoverService:
         try:
             # The device with its settings, flags, group addresses and links: one undo step.
             with project.one_undo_step():
+                place = name = None
+                serial = ""
                 if replace is not None:
+                    place = project.device_place(replace)
+                    info = project.get_device_info(replace)
+                    if place is None or info is None:
+                        raise RuntimeError(f"{entry.address} is not in the project")
+                    # What it names as lost was there when the device was added: it is what
+                    # was read, and the new result has it again.
+                    place = dataclasses.replace(place, lost=())
+                    name, serial = info.name, info.serial_number
                     project.remove_device(replace)
                 # Place the device on the segment for its own area/line (creating them
                 # if needed) and set the address at creation, so no fragile post-hoc
                 # "move".
                 # Always the line of its address, on a segment of a medium its hardware
                 # supports (an empty line of another medium is changed to one).
-                segment_id = project.find_or_create_segment_for_address(
-                    entry.address, entry.hardware2program_ref_id
+                segment_id = (
+                    place.segment_id
+                    if place is not None
+                    else project.find_or_create_segment_for_address(
+                        entry.address, entry.hardware2program_ref_id
+                    )
                 )
                 try:
                     device_octet = int(entry.address.split(".")[-1])
@@ -1998,6 +2056,8 @@ class RecoverService:
                 )
                 if smarttouch.supports(application):
                     smarttouch.apply_recovered(project, device_id, recovered)
+                if place is not None and name is not None:
+                    self._take_over(device_id, name, serial, place)
                 entry.device_id = device_id
                 added = True
         except Exception as exc:  # never crash the render loop / batch on one device
@@ -2022,7 +2082,12 @@ class RecoverService:
                     )
             return False
         entry.applied = True
+        if entry.session != project.download_generation:
+            entry.added = ()
         entry.session = project.download_generation
+        assert entry.device_id is not None
+        added_as = (entry.device_id, project.device_settings(entry.device_id))
+        entry.added = (*entry.added, added_as)
         # Not "skipped" or "failed" any more, as an earlier attempt may have left it.
         entry.state = _recovered_state(recovered)
         entry.error = None

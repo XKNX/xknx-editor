@@ -127,8 +127,8 @@ msgstr "Maximal"
 msgid "Search Again"
 msgstr "Sök Igen"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Söker igen efter inställningarna för de valda ofullständiga enheterna i det som lästes från dem, med vald sökinsats. Behöver ingen buss. En enhet som redan lagts till i projektet ersätts (ett ångra-steg)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "Söker igen efter inställningarna för de valda ofullständiga enheterna i det som lästes från dem, med vald sökinsats. Behöver ingen buss. En enhet som redan lagts till i projektet får de nya parametrarna, flaggorna och länkarna (ett ångra-steg). Namn, beskrivning, kommentar, installationstips, status, rum och anläggningsfunktion behålls. Om inställningarna har ändrats sedan den lades till ersätts den inte."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Söker igen i %(address)s  (%(done)d/%(total)d)…"
@@ -283,6 +283,9 @@ msgstr "Inte ersatt i projektet: enheten som lades till tidigare har tagits bort
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Inte ersatt i projektet: enheten har programmerats säkert, och dess KNX Secure-nyckel skulle tas bort tillsammans med den. Det nya resultatet behålls här."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Inte ersatt i projektet: enhetens inställningar (t.ex. parametrar, flaggor eller länkar) har ändrats sedan den lades till, och ändringarna skulle gå förlorade. Det nya resultatet behålls här. Om du vill använda det tar du bort enheten och väljer ”Lägg till i öppet projekt”."
 
 msgid "Adding the devices to the project…"
 msgstr "Lägger till enheterna i projektet…"

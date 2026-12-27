@@ -127,8 +127,8 @@ msgstr "En Yüksek"
 msgid "Search Again"
 msgstr "Yeniden Ara"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Seçili eksik cihazların ayarlarını, onlardan okunan veride seçilen arama kapsamıyla yeniden arar. Hat bağlantısı gerekmez. Projeye zaten eklenmiş bir cihaz değiştirilir (tek geri alma adımı)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "Seçili eksik cihazların ayarlarını, onlardan okunan veride seçilen arama kapsamıyla yeniden arar. Hat bağlantısı gerekmez. Projeye zaten eklenmiş bir cihaz yeni parametreleri, bayrakları ve bağlantıları alır (tek geri alma adımı). Adı, açıklaması, yorumu, kurulum ipuçları, durumu, odası ve ticareti korunur. Ayarları eklendikten sonra değiştirildiyse cihaz değiştirilmez."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "%(address)s yeniden aranıyor  (%(done)d/%(total)d)…"
@@ -283,6 +283,9 @@ msgstr "Projede değiştirilmedi: daha önce eklenen cihaz kaldırıldı ya da a
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Projede değiştirilmedi: cihaz güvenli olarak yüklenmiş ve KNX Secure anahtarı da onunla birlikte silinirdi. Yeni sonuç burada saklanır."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Projede değiştirilmedi: cihazın ayarları (ör. parametreler, bayraklar veya bağlantılar) eklendikten sonra değiştirildi ve bu değişiklikler kaybolurdu. Yeni sonuç burada saklanır. Kullanmak için cihazı silin ve \"Açık Projeye Ekle\" seçeneğini seçin."
 
 msgid "Adding the devices to the project…"
 msgstr "Cihazlar projeye ekleniyor…"

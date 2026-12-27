@@ -127,8 +127,8 @@ msgstr "最大"
 msgid "Search Again"
 msgstr "重新搜索"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "以所选搜索强度，在从所选不完整设备读取的数据中重新搜索其设置。无需总线。已添加到项目中的设备将被替换（一个撤销步骤）。"
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "以所选搜索强度，在从所选不完整设备读取的数据中重新搜索其设置。无需总线。已添加到项目中的设备将获得新的参数、标志和链接（一个撤销步骤）。其名称、描述、备注、安装提示、状态、房间和工程作业保持不变。如果其设置在添加后被更改，则不会替换。"
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "正在重新搜索 %(address)s  (%(done)d/%(total)d)…"
@@ -269,6 +269,9 @@ msgstr "未在项目中替换：之前添加的设备已被删除，或其地址
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "未在项目中替换：该设备已安全下载，替换会同时删除其 KNX Secure 密钥。新结果保留在此处。"
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "未在项目中替换：该设备的设置（例如参数、标志或链接）在添加后已被更改，替换会丢失这些更改。新结果保留在此处。要使用新结果，请删除该设备并选择“添加到打开的项目”。"
 
 msgid "Adding the devices to the project…"
 msgstr "正在将设备添加到项目…"

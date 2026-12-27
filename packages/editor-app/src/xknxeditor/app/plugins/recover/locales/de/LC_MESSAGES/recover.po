@@ -135,8 +135,8 @@ msgstr "Maximal"
 msgid "Search Again"
 msgstr "Erneut suchen"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Sucht die Einstellungen der ausgewählten unvollständigen Geräte erneut in den von ihnen gelesenen Daten, mit dem gewählten Suchaufwand. Benötigt keinen Bus. Ein bereits zum Projekt hinzugefügtes Gerät wird ersetzt (ein Rückgängig-Schritt)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "Sucht die Einstellungen der ausgewählten unvollständigen Geräte erneut in den von ihnen gelesenen Daten, mit dem gewählten Suchaufwand. Benötigt keinen Bus. Ein bereits zum Projekt hinzugefügtes Gerät erhält die neuen Parameter, Flags und Verknüpfungen (ein Rückgängig-Schritt). Name, Beschreibung, Kommentar, Installationshinweise, Status, Raum und Gewerk bleiben. Wurden seine Einstellungen seit dem Hinzufügen geändert, wird es nicht ersetzt."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Erneute Suche für %(address)s  (%(done)d/%(total)d)…"
@@ -291,6 +291,9 @@ msgstr "Im Projekt nicht ersetzt: Das zuvor hinzugefügte Gerät wurde entfernt,
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Im Projekt nicht ersetzt: Das Gerät wurde sicher geladen, und sein KNX-Secure-Schlüssel würde mit ihm gelöscht. Das neue Ergebnis bleibt hier erhalten."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Im Projekt nicht ersetzt: Einstellungen des Geräts (z. B. Parameter, Flags oder Verknüpfungen) wurden seit dem Hinzufügen geändert, und diese Änderungen gingen verloren. Das neue Ergebnis bleibt hier erhalten. Um es zu verwenden, löschen Sie das Gerät und wählen Sie „Zum geöffneten Projekt hinzufügen“."
 
 msgid "Adding the devices to the project…"
 msgstr "Geräte werden zum Projekt hinzugefügt…"

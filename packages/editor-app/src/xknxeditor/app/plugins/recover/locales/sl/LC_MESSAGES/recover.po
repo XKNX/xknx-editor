@@ -133,8 +133,8 @@ msgstr "Največ"
 msgid "Search Again"
 msgstr "Išči Znova"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Znova poišče nastavitve izbranih nepopolnih naprav v podatkih, prebranih iz njih, z izbranim obsegom iskanja. Ne potrebuje vodila. Naprava, ki je že dodana v projekt, se zamenja (en korak razveljavitve)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "Znova poišče nastavitve izbranih nepopolnih naprav v podatkih, prebranih iz njih, z izbranim obsegom iskanja. Ne potrebuje vodila. Naprava, ki je že dodana v projekt, dobi nove parametre, zastavice in povezave (en korak razveljavitve). Njeno ime, opis, komentar, navodila za montažo, stanje, prostor in stroka ostanejo. Če so bile njene nastavitve po dodajanju spremenjene, se ne zamenja."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Ponovno iskanje za %(address)s  (%(done)d/%(total)d)…"
@@ -317,6 +317,9 @@ msgstr "V projektu ni zamenjano: prej dodana naprava je bila odstranjena ali pa 
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "V projektu ni zamenjano: naprava je bila naložena varno in z njo bi se izbrisal tudi njen ključ KNX Secure. Novi rezultat ostane tukaj."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "V projektu ni zamenjano: nastavitve naprave (npr. parametri, zastavice ali povezave) so bile po dodajanju spremenjene in te spremembe bi se izgubile. Novi rezultat ostane tukaj. Če ga želite uporabiti, izbrišite napravo in izberite »Dodaj v odprti projekt«."
 
 msgid "Adding the devices to the project…"
 msgstr "Dodajanje naprav v projekt…"

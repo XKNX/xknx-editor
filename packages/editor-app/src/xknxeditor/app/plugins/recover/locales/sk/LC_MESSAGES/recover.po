@@ -133,8 +133,8 @@ msgstr "Maximálny"
 msgid "Search Again"
 msgstr "Hľadať Znova"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Znova vyhľadá nastavenia vybraných neúplných zariadení v údajoch z nich prečítaných, so zvoleným rozsahom hľadania. Nepotrebuje zbernicu. Zariadenie už pridané do projektu sa nahradí (jeden krok späť)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "Znova vyhľadá nastavenia vybraných neúplných zariadení v údajoch z nich prečítaných, so zvoleným rozsahom hľadania. Nepotrebuje zbernicu. Zariadenie už pridané do projektu dostane nové parametre, príznaky a prepojenia (jeden krok späť). Jeho názov, popis, komentár, pokyny na inštaláciu, stav, miestnosť a profesia zostanú. Ak sa jeho nastavenia od pridania zmenili, nenahradí sa."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Nové hľadanie pre %(address)s  (%(done)d/%(total)d)…"
@@ -303,6 +303,9 @@ msgstr "V projekte nenahradené: predtým pridané zariadenie bolo odstránené 
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "V projekte nenahradené: zariadenie bolo nahrané zabezpečene a spolu s ním by sa odstránil aj jeho kľúč KNX Secure. Nový výsledok zostáva tu."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "V projekte nenahradené: nastavenia zariadenia (napr. parametre, príznaky alebo prepojenia) sa od jeho pridania zmenili a tieto zmeny by sa stratili. Nový výsledok zostáva tu. Ak ho chcete použiť, odstráňte zariadenie a vyberte „Pridať do otvoreného projektu“."
 
 msgid "Adding the devices to the project…"
 msgstr "Zariadenia sa pridávajú do projektu…"

@@ -382,6 +382,77 @@ async def test_an_incomplete_device_is_searched_again(
         assert keys.loaded_tool_key.hex() not in json.dumps([result, added]).lower()
 
 
+@pytest.mark.parametrize("changed", [False, True])
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+async def test_searching_again_takes_nothing_from_the_device(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, changed: bool
+) -> None:
+    """As in the window: the texts stay, and a device whose settings were changed stays as it
+    is until the client removes it."""
+    mcp, service = _server(tmp_path)
+
+    def search(
+        device: RecoveredDevice, *_args: object, **_kwargs: object
+    ) -> RecoveredDevice:
+        return dataclasses.replace(
+            device, parameters=RecoveredParameters(values={}, unknown=[])
+        )
+
+    monkeypatch.setattr("xknxeditor.app.plugins.recover.service.search_again", search)
+    async with Client(mcp) as client:
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0]
+        application = service._api.catalog.get_application(product["application_id"])
+        assert application is not None
+        service.entries = [
+            RecoverEntry(
+                address="1.1.3",
+                mask_version=0x07B0,
+                product_ref_id=product["product_ref_id"],
+                hardware2program_ref_id=product["hardware2program_ref_id"],
+                product_name=product["name"],
+                application=application,
+                recovered=RecoveredDevice(
+                    address="1.1.3",
+                    application_id=application.id,
+                    device_address=0x1103,
+                    group_addresses=[],
+                    links=[],
+                    group_objects={},
+                    parameters=RecoveredParameters(
+                        values={}, unknown=[], differing_bytes=4, limited=True
+                    ),
+                ),
+            )
+        ]
+        service.phase = "recovered"
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _data(client, "recover_add_to_project")
+        project = service._api.project
+        (device,) = project.devices
+        project.set_device_text(device.node_id, name="Hall", description="Left")
+        if changed:
+            com_object = next(co for co in device.com_objects if co.db_id is not None)
+            project.set_com_object_description(device, com_object.id, "Lamp")
+        cursor = project.cursor
+        again = (await _data(client, "recover_search_again", timeout=30.0))["entries"][
+            0
+        ]
+        assert (project.cursor == cursor) is changed
+        assert again["applied"] is not changed
+        assert again["error"] == (S.NOT_REPLACED_CHANGED if changed else None)
+        (device,) = project.devices
+        assert (device.name, device.description) == ("Hall", "Left")
+        if not changed:
+            return
+        added = await _data(client, "recover_add_to_project")
+        assert (added["added"], added["failed"]) == (0, 1)
+        assert added["entries"][0]["error"] == S.NOT_REPLACED_CHANGED
+        assert project.cursor == cursor
+        project.remove_device(device.node_id)
+        assert (await _data(client, "recover_add_to_project"))["added"] == 1
+
+
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_a_snapshot_is_imported_without_the_bus(tmp_path: Path) -> None:
     from xknxeditor.recover import snapshots_json

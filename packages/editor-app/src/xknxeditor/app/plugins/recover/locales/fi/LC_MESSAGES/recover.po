@@ -127,8 +127,8 @@ msgstr "Suurin"
 msgid "Search Again"
 msgstr "Hae Uudelleen"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Hakee valittujen keskeneräisten laitteiden asetukset uudelleen niistä luetusta, valitulla haun laajuudella. Ei tarvitse väylää. Projektiin jo lisätty laite korvataan (yksi kumoamisvaihe)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "Hakee valittujen keskeneräisten laitteiden asetukset uudelleen niistä luetusta, valitulla haun laajuudella. Ei tarvitse väylää. Projektiin jo lisätty laite saa uudet parametrit, liput ja linkit (yksi kumoamisvaihe). Sen nimi, kuvaus, kommentti, asennusvihjeet, tila, huone ja vaihto säilyvät. Jos sen asetuksia on muutettu lisäämisen jälkeen, sitä ei korvata."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Haetaan uudelleen: %(address)s  (%(done)d/%(total)d)…"
@@ -283,6 +283,9 @@ msgstr "Ei korvattu projektissa: aiemmin lisätty laite on poistettu tai sen oso
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Ei korvattu projektissa: laite on ladattu suojatusti, ja sen KNX Secure -avain poistettaisiin sen mukana. Uusi tulos säilyy täällä."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Ei korvattu projektissa: laitteen asetuksia (esim. parametreja, lippuja tai linkkejä) on muutettu lisäämisen jälkeen, ja muutokset menetettäisiin. Uusi tulos säilyy täällä. Jos haluat käyttää sitä, poista laite ja valitse ”Lisää avoimeen projektiin”."
 
 msgid "Adding the devices to the project…"
 msgstr "Lisätään laitteita projektiin…"

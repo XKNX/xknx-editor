@@ -133,8 +133,8 @@ msgstr "Maximaal"
 msgid "Search Again"
 msgstr "Opnieuw zoeken"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Zoekt de instellingen van de geselecteerde onvolledige apparaten opnieuw in wat ervan is gelezen, met de gekozen zoekinspanning. Heeft geen bus nodig. Een apparaat dat al aan het project is toegevoegd, wordt vervangen (één ongedaan-maakstap)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "Zoekt de instellingen van de geselecteerde onvolledige apparaten opnieuw in wat ervan is gelezen, met de gekozen zoekinspanning. Heeft geen bus nodig. Een apparaat dat al aan het project is toegevoegd, krijgt de nieuwe parameters, vlaggen en koppelingen (één ongedaan-maakstap). Naam, beschrijving, opmerking, installatietips, status, ruimte en technisch gebouw blijven behouden. Als de instellingen sinds het toevoegen zijn gewijzigd, wordt het niet vervangen."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "%(address)s opnieuw zoeken  (%(done)d/%(total)d)…"
@@ -289,6 +289,9 @@ msgstr "Niet vervangen in het project: het eerder toegevoegde apparaat is verwij
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Niet vervangen in het project: het apparaat is beveiligd geladen en zijn KNX Secure-sleutel zou samen met het apparaat worden verwijderd. Het nieuwe resultaat blijft hier bewaard."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Niet vervangen in het project: instellingen van het apparaat (bijv. parameters, vlaggen of koppelingen) zijn gewijzigd sinds het is toegevoegd, en die wijzigingen zouden verloren gaan. Het nieuwe resultaat blijft hier bewaard. Verwijder het apparaat en kies \"Aan geopend project toevoegen\" om het te gebruiken."
 
 msgid "Adding the devices to the project…"
 msgstr "Apparaten worden aan het project toegevoegd…"

@@ -127,8 +127,8 @@ msgstr "Максимальный"
 msgid "Search Again"
 msgstr "Искать Снова"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Повторно ищет параметры выбранных неполных устройств в считанных из них данных с выбранным объёмом поиска. Шина не нужна. Устройство, уже добавленное в проект, заменяется (один шаг отмены)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "Повторно ищет параметры выбранных неполных устройств в считанных из них данных с выбранным объёмом поиска. Шина не нужна. Устройство, уже добавленное в проект, получает новые параметры, флаги и связи (один шаг отмены). Его название, описание, комментарий, советы по установке, статус, помещение и система сохраняются. Если его настройки изменены после добавления, оно не заменяется."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Повторный поиск для %(address)s  (%(done)d/%(total)d)…"
@@ -297,6 +297,9 @@ msgstr "Не заменено в проекте: добавленное ране
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Не заменено в проекте: устройство загружено защищённо, и вместе с ним удалился бы его ключ KNX Secure. Новый результат сохраняется здесь."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Не заменено в проекте: настройки устройства (например, параметры, флаги или связи) изменены после его добавления, и эти изменения были бы потеряны. Новый результат сохраняется здесь. Чтобы использовать его, удалите устройство и выберите «Добавить в открытый проект»."
 
 msgid "Adding the devices to the project…"
 msgstr "Добавление устройств в проект…"

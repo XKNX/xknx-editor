@@ -127,8 +127,8 @@ msgstr "最大"
 msgid "Search Again"
 msgstr "再検索"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "選択した不完全なデバイスの設定を、読み取ったデータの中から選択した検索の範囲で再検索します。バスは不要です。プロジェクトに追加済みのデバイスは置き換えられます（1 回の元に戻す操作）。"
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
+msgstr "選択した不完全なデバイスの設定を、読み取ったデータの中から選択した検索の範囲で再検索します。バスは不要です。プロジェクトに追加済みのデバイスには、新しいパラメーター、フラグ、リンクが設定されます（1 回の元に戻す操作）。名前、説明、コメント、インストール・ヒント、状態、部屋、トレードはそのまま残ります。追加後に設定が変更されたデバイスは置き換えられません。"
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "%(address)s を再検索中  (%(done)d/%(total)d)…"
@@ -269,6 +269,9 @@ msgstr "プロジェクト内で置き換えませんでした。以前に追加
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "プロジェクト内で置き換えませんでした。デバイスはセキュアにダウンロードされており、置き換えるとその KNX Secure キーも削除されます。新しい結果はここに保持されます。"
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "プロジェクト内で置き換えませんでした。デバイスの設定（パラメーター、フラグ、リンクなど）が追加後に変更されており、置き換えるとその変更が失われます。新しい結果はここに保持されます。使用するには、デバイスを削除して「開いているプロジェクトに追加」を選択してください。"
 
 msgid "Adding the devices to the project…"
 msgstr "デバイスをプロジェクトに追加中…"

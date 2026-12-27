@@ -701,6 +701,45 @@ class ModelSource:
     trades: list[Trade]
 
 
+# What can be set on a group object, besides its links.
+_OBJECT_SETTINGS = (
+    *COM_OBJECT_FLAGS,
+    *(f"{flag}_override" for flag in COM_OBJECT_FLAGS),
+    "text_override",
+    "function_text_override",
+    "description_override",
+    "priority",
+    "datapoint_type_override",
+    "acknowledges",
+)
+
+
+def _named_parts(subtrees: Mapping[str, str]) -> list[str]:
+    """What the user gave the channels, tunnels and fast acknowledge slots in a device's
+    ``extra_subtrees``: without which channels are active, which follows from the parameters,
+    and without the KNX Secure data."""
+    parts: list[str] = []
+    for name, tag in (
+        ("ChannelInstances", "ChannelInstance"),
+        ("BusInterfaces", "BusInterface"),
+    ):
+        if not (raw := subtrees.get(name)):
+            continue
+        try:
+            root = ET.fromstring(raw)
+        except ET.ParseError:
+            parts.append(raw)
+            continue
+        for element in root.iter(tag):
+            own = [element.get("Name", ""), element.get("Description", "")]
+            own += [ET.tostring(child, encoding="unicode") for child in element]
+            if any(own):
+                parts.append(" ".join([element.get("RefId", ""), *own]))
+    if slots := subtrees.get("RfFastAckSlots"):
+        parts.append(slots)
+    return sorted(parts)
+
+
 @dataclass(frozen=True)
 class DevicePlacement:
     """A device's segment and line (both None on no line), its device number (None for none)
@@ -710,6 +749,28 @@ class DevicePlacement:
     line_id: int | None
     address: int | None
     hardware2program_ref_id: str | None
+
+
+@dataclass(frozen=True)
+class DeviceSettings:
+    """What is set on a device and a removed and added one would lose: to compare with what was
+    set at another time. Not what says where and what it is (texts, status, room, trades,
+    additional addresses, IP settings), its KNX Secure data or what is loaded into it. Nothing in
+    here is a row id, so undoing and redoing gives the same again."""
+
+    # (reference, value, own text, whether the end customer may edit it) per parameter
+    parameters: tuple[tuple[str | None, ...], ...]
+    # (reference, reference of the instance, what is set on it, its links as (group address,
+    # sending)) per group object
+    com_objects: tuple[
+        tuple[str, str, tuple[Any, ...], tuple[tuple[int, bool], ...]], ...
+    ]
+    modules: tuple[tuple[str, str], ...]
+    # (name, digest) per attachment of a manufacturer's plug-in
+    plugin_data: tuple[tuple[str, str], ...]
+    # The names of its channels and tunnels, the group addresses of its tunnels, and its fast
+    # acknowledge slots
+    parts: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -1856,6 +1917,70 @@ class ProjectService:
             line_id=device.segment.line_id if device.segment is not None else None,
             address=device.address,
             hardware2program_ref_id=device.hardware2program_ref_id,
+        )
+
+    def device_settings(self, project_id: str, device_id: int) -> DeviceSettings:
+        """What is set on a device now. Raises ``KeyError`` for an unknown device."""
+        session = self._state(project_id).session
+        device = session.get(Device, device_id)
+        if device is None:
+            raise KeyError(f"No device with id {device_id}")
+        links: dict[int, list[tuple[int, bool]]] = {}
+        for object_id, address, is_sending in session.execute(
+            select(
+                ComObjectLink.com_object_id,
+                GroupAddress.address,
+                ComObjectLink.is_sending,
+            )
+            .join(GroupAddress, GroupAddress.id == ComObjectLink.group_address_id)
+            .join(ComObject, ComObject.id == ComObjectLink.com_object_id)
+            .where(ComObject.device_id == device_id)
+        ):
+            links.setdefault(object_id, []).append((address, is_sending))
+        com_objects = [
+            (
+                com_object.ref_id,
+                com_object.instance_ref_id,
+                tuple(getattr(com_object, name) for name in _OBJECT_SETTINGS),
+                tuple(sorted(links.get(com_object.id, ()))),
+            )
+            for com_object in session.scalars(
+                select(ComObject).where(ComObject.device_id == device_id)
+            )
+        ]
+        plugin_data = [
+            *(
+                (f"{row.app_id} {row.suffix}", row.data + row.metadata_xml.encode())
+                for row in device.addin_data
+            ),
+            *((row.name, row.data + row.ref_id.encode()) for row in device.binary_data),
+        ]
+        return DeviceSettings(
+            parameters=tuple(
+                sorted(
+                    (
+                        (
+                            parameter.ref_id,
+                            parameter.value,
+                            parameter.customized_text,
+                            parameter.grant_use_by_customer,
+                        )
+                        for parameter in device.parameters
+                    ),
+                    key=repr,
+                )
+            ),
+            com_objects=tuple(sorted(com_objects, key=repr)),
+            modules=tuple(
+                sorted((row.instance_id, row.ref_id) for row in device.module_instances)
+            ),
+            plugin_data=tuple(
+                sorted(
+                    (name, hashlib.sha256(data).hexdigest())
+                    for name, data in plugin_data
+                )
+            ),
+            parts=tuple(_named_parts(device.extra_subtrees or {})),
         )
 
     def rename_segment(self, project_id: str, segment_id: int, name: str) -> None:
