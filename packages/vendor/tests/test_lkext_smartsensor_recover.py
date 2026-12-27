@@ -304,6 +304,21 @@ def test_reconstruction_errors(
     assert caught.value.vendor_text == vendor_text
 
 
+@pytest.mark.parametrize(("raw", "polarity"), [(0b10, 0), (0b00, 1)])
+def test_polarity_of_the_common_output(raw: int, polarity: int) -> None:
+    image = Image()
+    image.modules.append((CONTROLLER, 0x0010))
+    parameters = bytearray(0xDC)
+    # Heating and cooling with a common output, its polarity in bit 1.
+    parameters[0x50 - 2] = 3
+    parameters[0x56 - 2] = 1 << 7
+    parameters[0x62 - 2] = raw
+    image.put(CONTROLLER + 2, parameters)
+    (outputs,) = of_type(reconstruct(image.image()), T.CONTROLLER_OUTPUT_STATUS)
+    # The outputs for heating and for cooling hold the same polarity.
+    assert outputs.params[5:7] == (polarity, polarity)
+
+
 def test_an_image_needs_every_memory_in_full() -> None:
     image = Image().image()
     with pytest.raises(LkExtError, match="eeprom"):
