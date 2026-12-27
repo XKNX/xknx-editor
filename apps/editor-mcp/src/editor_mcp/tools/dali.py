@@ -1224,6 +1224,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Eelectron or Schneider (application 4.0) gateway (by ``node_id`` OR ``device_address``). Needs a connection_dali_scan of the channel first,
         and another one after an installation, replacement or restore in the editor's window.
         ``groups`` is a nonempty list of {slot, group} with group 0-15, "single" or "unassigned".
+        New backup data leaves out the scene values of ECGs that are in a group.
         Requested ECGs keep their scanned logical number; all other assignments are read from
         the device immediately before writing. Completed edits are saved in the project's
         backup data (one undo step); when the project has none for the channel yet, the
@@ -1282,7 +1283,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """CHANGES THE DALI BUS: program scenes on a channel of an MDT, Theben, Eelectron or
         Schneider (application 4.0) gateway (by ``node_id`` OR ``device_address``). ``scenes`` is a list of {scene (0-15), levels: [{group (0-15), level (0-255)}]}; each scene
-        keeps its KNX mapping, fade time, other targets and colours. After a connection_dali_scan of the channel, these edits are saved
+        keeps its KNX mapping, fade time, other targets and colours.
+        New backup data leaves out the scene values of ECGs that are in a group. After a connection_dali_scan of the channel, these edits are saved
         into the device's backup data in the project (one undo step); when the project has
         none for the channel yet, all scenes are read from the gateway after the write and
         saved with it. Returns {node_id, channel,

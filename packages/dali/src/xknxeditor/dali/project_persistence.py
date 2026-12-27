@@ -119,6 +119,7 @@ def build_backup_store_xml(
 def build_backup_store(
     *,
     state: DaliBusState,
+    assignments: Sequence[EcgAssignment] = (),
     scenes: list[Scene] | None = None,
     templates: list[Template] | None = None,
     individual_address: str,
@@ -135,6 +136,8 @@ def build_backup_store(
     )
 
     _seed_slots_from_scan(store, state, only_missing=False)
+    # Made since the scan. They decide which ECGs are in a group.
+    _apply_group_assignments(store, assignments)
 
     by_scene = {s.index: s for s in scenes or () if 0 <= s.index < len(store.scenes)}
     for i, sc_row in enumerate(store.scenes):
@@ -163,6 +166,7 @@ def build_backup_store(
         ] + [BackupTplMember(itemtype="Dali.DcaApp.ECG", itemindex=e) for e in src.ecgs]
         tpl_row.commands = [_cmd_from_live(c) for c in src.commands]
 
+    _drop_grouped_scene_values(store)
     return store
 
 
@@ -264,6 +268,18 @@ def _commissioning_flag(group: int) -> int:
     return 4 if 0 <= group & 0x3F <= GROUP_SINGLE else 1
 
 
+def _drop_grouped_scene_values(store: BackupStore) -> None:
+    """Leave out the scene values of an ECG that is in a group: the gateway may still hold them,
+    but they must not be programmed (see :func:`.configuration.scenes_from_xml`)."""
+    grouped = {e.index for e in store.ecgs if e.groupindex & 0x3F < MAX_GROUP}
+    for scene in store.scenes:
+        scene.items = [
+            item
+            for item in scene.items
+            if not (item.itemtype.endswith(".ECG") and item.itemindex in grouped)
+        ]
+
+
 def patch_scene_levels_in_blob(existing: bytes, scenes: list[Scene]) -> bytes:
     """Update selected scene levels without replacing targets or colour settings.
 
@@ -335,6 +351,7 @@ def merge_commissioning_blob(
     else:
         store = build_backup_store(
             state=state,
+            assignments=assignments,
             scenes=list(gateway_scenes or []),
             templates=[],
             individual_address=individual_address,
@@ -434,7 +451,7 @@ def _seed_slots_from_scan(
 
 
 def _apply_group_assignments(
-    store: BackupStore, assignments: list[EcgAssignment]
+    store: BackupStore, assignments: Sequence[EcgAssignment]
 ) -> None:
     """Apply group assignments to both index spaces.
 
