@@ -153,7 +153,13 @@ class ProjectInfoMixin(Declared):
         resolve = resolve_app or self._resolve_app
         base = read_project(mine, mine_pid, "current")
         theirs = read_project(other, other_pid, name)
-        names = renumbered_addresses(base.snapshot, theirs.snapshot)
+        # Another project has a history of its own, and its ids do not count.
+        reused = (
+            mine.reused_ids(mine_pid, other, other_pid)
+            if base.snapshot.project_id == theirs.snapshot.project_id
+            else {}
+        )
+        names = renumbered_addresses(base.snapshot, theirs.snapshot, reused)
 
         def details(a: "DeviceSnap", b: "DeviceSnap") -> "list[DetailRow] | None":
             if canceled():
@@ -168,7 +174,7 @@ class ProjectInfoMixin(Declared):
                 )
                 return []
 
-        return diff_projects(base.snapshot, theirs.snapshot, details, progress)
+        return diff_projects(base.snapshot, theirs.snapshot, details, progress, reused)
 
     def resolve_application(
         self, program_ref: str | None, application_ref: str | None = None

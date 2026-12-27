@@ -1159,7 +1159,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         Devices are matched as the same device, not only by address: by the id of the project
         file they were imported from, then (two files of the same project) by their id, then by
-        individual address (those without one by name, product, application and location); so a
+        individual address (those without one by name, product, application and location). An id
+        given again to a device added after another one was deleted does not count: the history of
+        the two files tells, and the two are two entries unless they have the same address. So a
         device with another address is one changed device ("address '1.1.5' -> '1.1.7'" in its
         detail). The detail of a changed device names its differing address, name, product, order
         number, application, location (building > ... > room), description, comment, status,
@@ -1174,9 +1176,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the window shows them (see a_text of project_compare_devices).
 
         Everything else is matched the same way: by the id from the project file, then by the id in
-        the project, then by its place (a number, or the name below the same item). So one that was
-        renamed or got another number or place is one changed entry, and what is only linked with
-        it or in it is no difference. The detail of a changed group address names its differing
+        the project (not one given again to a new element), then by its place (a number, or the
+        name below the same item). So one that was renamed or got another number or place is one
+        changed entry, and what is only linked with it or in it is no difference. The detail of a changed group address names its differing
         address, name, DPT, description, comment ("formatting of the comment differs" for the same text),
         security (Auto, On or Off, as a main or middle group may force it), central and
         unfiltered (yes or no), each with the value in the open and in the other project. Of a

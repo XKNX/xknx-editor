@@ -10,7 +10,8 @@ differing attributes).
 Devices are matched as the same device, not only by their address, so a device that got another
 individual address is one changed device: first by the id the project file it was imported from
 gave it, then (both files being the same project) by its id in the project, then by its address,
-then, without an address, by what it is.
+then, without an address, by what it is. An id the two files gave to different elements, as one
+was deleted and another created since they parted, does not count (:data:`ReusedIds`).
 Everything else is matched alike (see ``project_items``): by the two ids, then by its place, so
 what was renamed or moved is one changed entry. What only follows from it is no difference of
 its own: a device in a room that was renamed, or one linked with a group address that got another
@@ -175,6 +176,11 @@ class ProjectSnapshot:
     lines: tuple[Item, ...] = ()
     segments: tuple[Item, ...] = ()
     trades: tuple[Item, ...] = ()
+
+
+# The ids that stand for different elements in two files of one project, by the kind of element
+# ("Device", "GroupAddress", "GroupRange", "Space", ...; see ``ProjectService.reused_ids``).
+type ReusedIds = Mapping[str, Collection[int]]
 
 
 type Side = Literal["open_project", "other_project"]
@@ -354,20 +360,25 @@ def diff_projects(
     other: ProjectSnapshot,
     details: DeviceDetails | None = None,
     progress: DiffProgress | None = None,
+    reused: ReusedIds | None = None,
 ) -> DiffResult:
     """Report how ``other`` differs from ``base``; ``details`` lists the differing parameters
     and group objects of a device whose settings differ, and ``progress`` learns how many of
-    those devices are compared."""
+    those devices are compared. ``reused``: for two files of one project."""
     same_project = _same_project(base, other)
-    addresses = _match_addresses(base, other)
-    lines, topology = _diff_topology(base, other, same_project)
-    spaces = _match(base.spaces, other.spaces, same_project)
+    reused = reused or {}
+    addresses = _match_addresses(base, other, reused)
+    lines, topology = _diff_topology(base, other, same_project, reused)
+    spaces = _match(
+        base.spaces, other.spaces, same_project, reused=reused.get("Space", ())
+    )
     rooms = _ids(spaces.pairs)
     devices = match_devices(
         base.devices,
         _with_addresses(other.devices, _address_names(addresses)),
         same_project=same_project,
         rooms=rooms,
+        reused=reused.get("Device", ()),
     )
     device_ids = {b.id: o.id for b, o in devices if b and o}
     return DiffResult(
@@ -375,17 +386,30 @@ def diff_projects(
         devices=_diff_devices(devices, details, progress, rooms),
         group_addresses=_diff_addresses(addresses),
         group_ranges=_diff_items(
-            _match(base.group_ranges, other.group_ranges, same_project)
+            _match(
+                base.group_ranges,
+                other.group_ranges,
+                same_project,
+                reused=reused.get("GroupRange", ()),
+            )
         ),
         spaces=_diff_items(spaces, lines=lines),
         functions=_diff_items(
-            _match(base.functions, other.functions, same_project, rooms),
+            _match(
+                base.functions,
+                other.functions,
+                same_project,
+                rooms,
+                reused.get("Function", ()),
+            ),
             above=rooms,
             members=("group_address", _ids(addresses.pairs)),
         ),
         topology=topology,
         trades=_diff_items(
-            _match(base.trades, other.trades, same_project),
+            _match(
+                base.trades, other.trades, same_project, reused=reused.get("Trade", ())
+            ),
             members=("device", device_ids),
         ),
     )
@@ -406,15 +430,16 @@ def match_devices(
     *,
     same_project: bool = False,
     rooms: Mapping[int, int] | None = None,
+    reused: Collection[int] = (),
 ) -> list[tuple[DeviceSnap | None, DeviceSnap | None]]:
     """Pair the devices of two projects that are the same device: by the id of the project file
     they were imported from, then (``same_project``: two files of one project) by their id for
-    those added in the editor, then by their individual address. Those without an address are
-    paired by name, product, application and location (``rooms``: the same rooms in both
-    projects), the ones with the same settings first. A device left over is only in its project
-    (the pair's other side is None)."""
+    those added in the editor, except for one ``reused`` for another device, then by their
+    individual address. Those without an address are paired by name, product, application and
+    location (``rooms``: the same rooms in both projects), the ones with the same settings first.
+    A device left over is only in its project (the pair's other side is None)."""
     matcher = Matcher(base, other)
-    matcher.by_id(same_project=same_project)
+    matcher.by_id(same_project=same_project, reused=reused)
     matcher.by(lambda d: d.ia or None)
     for same_settings in (True, False):
         for left, device in list(matcher.left.items()):
@@ -430,19 +455,23 @@ def match_devices(
     return matcher.all()
 
 
-def _match_addresses(base: ProjectSnapshot, other: ProjectSnapshot) -> Matcher[GaSnap]:
+def _match_addresses(
+    base: ProjectSnapshot, other: ProjectSnapshot, reused: ReusedIds
+) -> Matcher[GaSnap]:
     matcher = Matcher(base.group_addresses.values(), other.group_addresses.values())
-    matcher.by_id(same_project=_same_project(base, other))
+    matcher.by_id(
+        same_project=_same_project(base, other), reused=reused.get("GroupAddress", ())
+    )
     matcher.by(lambda g: g.place)
     return matcher
 
 
 def renumbered_addresses(
-    base: ProjectSnapshot, other: ProjectSnapshot
+    base: ProjectSnapshot, other: ProjectSnapshot, reused: ReusedIds | None = None
 ) -> dict[str, str]:
     """What the group addresses of ``other`` are called in ``base``, for those that are called
     something else there, so that a link with the same group address is the same."""
-    return _address_names(_match_addresses(base, other))
+    return _address_names(_match_addresses(base, other, reused or {}))
 
 
 def _address_names(matcher: Matcher[GaSnap]) -> dict[str, str]:
@@ -513,25 +542,38 @@ def _match(
     other: Sequence[Item],
     same_project: bool,
     above: Mapping[int, int] | None = None,
+    reused: Collection[int] = (),
 ) -> Matcher[Item]:
     return match_items(
         base,
         other,
         same_project=same_project,
         above=above,
+        reused=reused,
         alike=lambda b, o: not _mapping_changes(b.fields, o.fields),
     )
 
 
 def _diff_topology(
-    base: ProjectSnapshot, other: ProjectSnapshot, same_project: bool
+    base: ProjectSnapshot,
+    other: ProjectSnapshot,
+    same_project: bool,
+    reused: ReusedIds,
 ) -> tuple[dict[int, int], list[DiffEntry]]:
     """The lines that are the same, and what differs in areas, lines and segments."""
-    areas = _match(base.areas, other.areas, same_project)
+    areas = _match(base.areas, other.areas, same_project, reused=reused.get("Area", ()))
     in_areas = _ids(areas.pairs)
-    lines = _match(base.lines, other.lines, same_project, in_areas)
+    lines = _match(
+        base.lines, other.lines, same_project, in_areas, reused.get("Line", ())
+    )
     in_lines = _ids(lines.pairs)
-    segments = _match(base.segments, other.segments, same_project, in_lines)
+    segments = _match(
+        base.segments,
+        other.segments,
+        same_project,
+        in_lines,
+        reused.get("Segment", ()),
+    )
     # A line is added or removed with its segments: they are no differences of their own.
     for alone, of_lines in (
         (segments.left, lines.left),
