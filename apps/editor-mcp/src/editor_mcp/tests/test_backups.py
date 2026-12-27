@@ -329,6 +329,26 @@ async def test_restore_brings_a_state_back(tmp_path: Path) -> None:
         assert sorted(kinds) == ["manual", "restore"]
 
 
+async def test_restore_keeps_the_steps_undone_before(tmp_path: Path) -> None:
+    mcp, ctx = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(tmp_path / "home.xknx"))
+        made = await _data(client, "backup_create")
+        await _data(client, "project_set_name", name="Changed")
+        ctx.api.project.undo()
+
+        await _data(client, "backup_restore", path=made["path"])
+        assert not ctx.api.project.can_redo()
+        backups = (await _data(client, "backup_list"))["backups"]
+        [before] = [b for b in backups if b["kind"] == "restore"]
+
+        await _data(client, "backup_restore", path=before["path"])
+        assert ctx.api.project.redo()
+        info = ctx.api.project.get_project_metadata()
+        assert info is not None and info.name == "Changed"
+
+
 @pytest.mark.parametrize("product_missing", [False, True])
 async def test_restore_lists_the_devices_that_hold_something_else(
     tmp_path: Path, product_missing: bool
