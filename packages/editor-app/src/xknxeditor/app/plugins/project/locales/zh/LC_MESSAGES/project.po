@@ -1687,8 +1687,17 @@ msgstr "此设备还需使用厂家的单独软件进行配置。"
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "此设备包含 XKNX Editor 无法运行的厂家配置应用（“{name}”）。仍可对设备的标准参数进行编程，但无法使用该应用提供的附加功能。"
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "此设备包含无法在 XKNX Editor 中直接运行的厂家配置应用（“{name}”），但该应用已被移植，因此其最重要的功能可在此使用（参见 DALI 选项卡）。"
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor 无法运行厂家插件，但其部分功能可在此处的“{tab}”选项卡中使用。"
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor 无法运行厂家插件。数据在此处仅供查看，见“{tab}”选项卡。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "此设备包含无法在 XKNX Editor 中直接运行的厂家配置应用（“{name}”），但其部分功能可在此处的“{tab}”选项卡中使用。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "此设备包含 XKNX Editor 无法运行的厂家配置应用（“{name}”）。数据在此处仅供查看，见“{tab}”选项卡。仍可对设备的标准参数进行编程。"
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "厂家仅允许使用其插件对此设备编程，但此处没有该插件。不使用插件编程可能导致设备配置错误或处于错误状态。"

@@ -398,6 +398,7 @@ class ProjectPlugin(ParamEdits):
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
             ),
             plugin_capabilities=api.project.plugin_capabilities,
+            get_manufacturer_tool=api.project.manufacturer_tool,
             on_navigate_ga=self._navigate_to_group_address,
             on_paste_links=self._paste_com_object_links,
             paste_whole=self._paste_whole,

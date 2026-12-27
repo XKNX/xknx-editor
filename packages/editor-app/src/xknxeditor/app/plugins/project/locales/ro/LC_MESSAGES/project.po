@@ -1134,8 +1134,17 @@ msgstr "Acest dispozitiv se configurează și cu un software separat al producă
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) pe care XKNX Editor nu o poate rula. Parametrii standard ai dispozitivului pot fi totuși programați, dar nu și funcțiile suplimentare oferite de acea aplicație."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) care nu poate rula direct în XKNX Editor — dar a fost portată, așa că funcțiile ei cele mai importante pot fi folosite aici (vedeți fila DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nu poate rula plugin-ul producătorului, dar o parte din funcțiile lui este disponibilă aici în fila {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nu poate rula plugin-ul producătorului. Datele sunt doar afișate aici, în fila {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) care nu poate rula direct în XKNX Editor, dar o parte din funcțiile ei este disponibilă aici în fila {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) pe care XKNX Editor nu o poate rula. Datele sunt doar afișate aici, în fila {tab}. Parametrii standard ai dispozitivului pot fi totuși programați."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Producătorul permite programarea acestui dispozitiv numai cu plugin-ul lui, care nu este disponibil aici. Programarea fără plugin poate lăsa dispozitivul configurat greșit sau într-o stare de eroare."

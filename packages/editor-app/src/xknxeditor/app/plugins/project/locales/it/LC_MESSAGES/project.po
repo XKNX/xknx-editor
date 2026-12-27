@@ -1699,8 +1699,17 @@ msgstr "Questo dispositivo viene configurato anche con un software separato del 
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Questo dispositivo include un'app di configurazione del costruttore (“{name}”) che XKNX Editor non può eseguire. I parametri standard del dispositivo possono comunque essere programmati, ma non le funzioni aggiuntive fornite dall'app."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Questo dispositivo include un'app di configurazione del costruttore (“{name}”) che non può essere eseguita direttamente in XKNX Editor — ma è stata portata, quindi le sue funzioni più importanti sono utilizzabili qui (vedere la scheda DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor non può eseguire il plugin del costruttore, ma una parte delle sue funzioni è disponibile qui nella scheda {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor non può eseguire il plugin del costruttore. I dati sono soltanto visualizzati qui, nella scheda {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Questo dispositivo include un'app di configurazione del costruttore (“{name}”) che non può essere eseguita direttamente in XKNX Editor, ma una parte delle sue funzioni è disponibile qui nella scheda {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Questo dispositivo include un'app di configurazione del costruttore (“{name}”) che XKNX Editor non può eseguire. I dati sono soltanto visualizzati qui, nella scheda {tab}. I parametri standard del dispositivo possono comunque essere programmati."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Il costruttore consente di programmare questo dispositivo solo con il suo plugin, che qui non è disponibile. Programmarlo senza il plugin può lasciare il dispositivo configurato in modo errato o in uno stato di errore."
