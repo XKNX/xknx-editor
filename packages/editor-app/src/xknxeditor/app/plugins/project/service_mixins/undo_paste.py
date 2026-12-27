@@ -323,23 +323,39 @@ class UndoPasteMixin(Declared):
         if self._pid is None:
             yield
             return
-        pid, start = self._pid, self._svc.cursor(self._pid)
+        pid = self._pid
         # Once for all edits: one can fill a table that a later one empties, and each look at
         # what is secured evaluates the whole project.
-        with self.noticing_outgrown(), self._noticing_unsecured_once():
-            try:
-                with (
-                    self._svc.keep_security_tables(pid),
-                    self._svc.keep_used_addresses(pid),
-                    self.rollback_on_error(enabled=atomic, group=True),
-                ):
-                    yield
-            finally:
-                if self._pid == pid and self._svc.cursor(pid) > start:
-                    self._svc.group_since(
-                        pid, start, label() if callable(label) else label
-                    )
-                    self._bump(structural=structural)
+        with (
+            self.noticing_outgrown(),
+            self._noticing_unsecured_once(),
+            self.grouped_steps(label, structural=structural),
+            self._svc.keep_security_tables(pid),
+            self._svc.keep_used_addresses(pid),
+            self.rollback_on_error(enabled=atomic, group=True),
+        ):
+            yield
+
+    @contextlib.contextmanager
+    def grouped_steps(
+        self,
+        label: str | Callable[[], str] | None = None,
+        *,
+        structural: bool = True,
+    ) -> Generator[None]:
+        """The edits made inside as one undo step, as :meth:`one_undo_step` makes them, but each
+        still tells for itself what it puts in the clear and which security tables it outgrows,
+        for a caller that reports every edit."""
+        if self._pid is None:
+            yield
+            return
+        pid, start = self._pid, self._svc.cursor(self._pid)
+        try:
+            yield
+        finally:
+            if self._pid == pid and self._svc.cursor(pid) > start:
+                self._svc.group_since(pid, start, label() if callable(label) else label)
+                self._bump(structural=structural)
 
     def as_one_event[T](self, edits: Callable[[], T]) -> T | None:
         """Make ``edits``, which gives something but None, with one change of the project: much

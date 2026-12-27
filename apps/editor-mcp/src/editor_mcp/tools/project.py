@@ -19,7 +19,7 @@ from __future__ import annotations
 import functools
 import re
 import threading
-from collections.abc import Callable, Collection, Generator, Mapping
+from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -111,7 +111,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
     )
-    from xknxeditor.prod.parser_v2.activation import ActivationPlan, PlanStep
+    from xknxeditor.prod.parser_v2.activation import Goal, GoalsPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult, ExportInputs
 
@@ -1285,18 +1285,16 @@ def resolve_parameter_id(device: Any, parameter_id: str) -> str:
     )
 
 
-def activation_plan(
-    device: Any, ref_id: str, value: str | None = None
-) -> ActivationPlan:
-    """The edits that show ``ref_id`` on ``device`` (and set ``value``), see plan_activation;
-    raises ToolError with the reason when no plan does."""
-    from xknxeditor.prod.parser_v2.activation import ActivationError, plan_activation
+def activation_plan(device: Any, goals: Sequence[Goal]) -> GoalsPlan:
+    """The edits that reach ``goals`` on ``device`` together, see plan_goals; raises ToolError
+    with the reason when no plan does."""
+    from xknxeditor.prod.parser_v2.activation import ActivationError, plan_goals
 
     ui = device.dynamic_ui
     if ui is None:
         raise ToolError(f"device {device.node_id} has no application parameters")
     try:
-        return plan_activation(ui, ref_id, value)
+        return plan_goals(ui, goals)
     except ActivationError as exc:
         raise ToolError(str(exc)) from exc
 
@@ -1309,8 +1307,10 @@ def _step_text(step: PlanStep) -> str:
 
 def _activation_hint(device: Any, ref_id: str) -> str:
     """What shows a hidden ``ref_id``, for the message that rejects setting it."""
+    from xknxeditor.prod.parser_v2.activation import Goal
+
     try:
-        plan = activation_plan(device, ref_id)
+        plan = activation_plan(device, [Goal((ref_id,))])
     except ToolError as exc:
         return str(exc)
     if not plan.steps:
@@ -3454,13 +3454,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_plan_parameter(
-        parameter_ref_id: str,
+        parameter_ref_id: str | None = None,
         node_id: int | None = None,
         device_address: str | None = None,
         value: str | None = None,
         value_label: str | None = None,
+        targets: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
-        """The edits that show a parameter the current configuration hides, so it can be set.
+        """The edits that show a parameter the current configuration hides, so it can be set, or
+        that set several parameters of a device together (``targets``).
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. ``parameter_ref_id`` is a ref_id from
         project_list_parameters(include_hidden=True), or one a set was rejected for as not visible.
@@ -3475,29 +3477,46 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         With ``value`` (or ``value_label``, an enum choice's text) the plan ends with setting the
         parameter, and the value is checked too.
 
-        Returns {node_id, parameter_ref_id, label, steps, operations, also_shown, also_hidden}:
+        To configure several parameters, e.g. a whole push-button, pass ``targets`` instead of
+        parameter_ref_id, value and value_label: a list of {parameter_ref_id | parameter_id,
+        value | value_label}, shown or hidden ones, in any order. One without a value is only
+        shown. parameter_id (the ref_id without its trailing "_R-…") is for a parameter another
+        target may show under another ref, e.g. a time whose base changes. One plan reaches them
+        all: a switch that is a target itself gets the value asked for, any other one a value
+        that shows them all. When there is none, the error names the targets that cannot be
+        reached, or why they exclude each other.
+
+        Returns {node_id, parameter_ref_id, label, steps, operations, also_shown, also_hidden},
+        with ``targets`` a list ``targets`` of {parameter_ref_id, label} instead of those two:
         ``steps`` in order, each {parameter_ref_id, label, section, value, value_label?,
         current_value}; ``operations`` the same edits as project_batch operations
         ({op: "set_parameter", params: {node_id, parameter_ref_id, value}}) — pass them to
-        project_batch unchanged to apply the plan as one batch; ``also_shown`` / ``also_hidden``
+        project_batch unchanged, with one_undo_step=true, to apply the plan as one undo step;
+        its results tell the links it dropped (lost_links). ``also_shown`` / ``also_hidden``
         how many other parameters the plan shows or hides. No steps means the parameter is shown
         already. A parameter no plan shows raises with the reason: it is never shown to users,
         a switch on its way is set by the application, or no value selects its part."""
+        if (parameter_ref_id is None) == (targets is None):
+            raise ToolError("pass exactly one of parameter_ref_id or targets")
+        if targets is not None and not (value is None and value_label is None):
+            raise ToolError("pass the value of each target in targets")
+        if targets is not None and not targets:
+            raise ToolError("targets is empty")
+        wanted = targets or [
+            {
+                "parameter_ref_id": parameter_ref_id,
+                "value": value,
+                "value_label": value_label,
+            }
+        ]
 
         def _plan() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
             if parameters_in_plugin(device):
                 raise ToolError(PLUGIN_PARAMETERS_ERROR.format(node_id=device.node_id))
-            target_value = value
-            if value_label is not None:
-                parameter = _planned_parameter(device, parameter_ref_id)
-                try:
-                    target_value = _resolve_enum_value(
-                        parameter.widget, value_label, parameter.label
-                    )
-                except ValueError as exc:
-                    raise ToolError(str(exc)) from exc
-            plan = activation_plan(device, parameter_ref_id, target_value)
+            known = _plannable_parameters(device)
+            goals = [_goal(device, target, known) for target in wanted]
+            plan = activation_plan(device, goals)
             ui = device.dynamic_ui
             nid = device.node_id
             steps: list[dict[str, Any]] = []
@@ -3512,10 +3531,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     row["value_label"] = step.value_label
                 row["current_value"] = ui.get_value(step.ref_id) if ui else None
                 steps.append(row)
+            planned = [
+                {
+                    "parameter_ref_id": ref_id,
+                    # Another target may only make it, e.g. the number of channels.
+                    "label": known[ref_id].label if ref_id in known else label,
+                }
+                for ref_id, label in zip(plan.targets, plan.labels, strict=True)
+            ]
             return {
                 "node_id": nid,
-                "parameter_ref_id": parameter_ref_id,
-                "label": _planned_parameter(device, parameter_ref_id).label,
+                **(planned[0] if targets is None else {"targets": planned}),
                 "steps": steps,
                 "operations": [
                     {
@@ -3534,16 +3560,55 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_plan)
 
-    def _planned_parameter(device: Device, ref_id: str) -> UiParameter:
-        """The parameter ``ref_id`` as shown, else as it appears once shown."""
-        for p in _collect_ui_parameters(device.get_ui()):
-            if p.ref_id == ref_id:
-                return p
+    def _plannable_parameters(device: Device) -> dict[str, UiParameter]:
+        """The parameters of ``device`` by ref id: as shown, else as they appear once shown."""
+        known = {p.ref_id: p for p in _collect_ui_parameters(device.get_ui())}
         ui = device.dynamic_ui
         for placement in ui.explore_parameters() if ui is not None else []:
-            if placement.parameter.ref_id == ref_id:
-                return placement.parameter
-        raise ToolError(f"no parameter {ref_id!r} on device {device.node_id}")
+            known.setdefault(placement.parameter.ref_id, placement.parameter)
+        return known
+
+    def _goal(
+        device: Device, target: dict[str, Any], known: Mapping[str, UiParameter]
+    ) -> Goal:
+        """What an entry of project_plan_parameter's ``targets`` asks for."""
+        from xknxeditor.prod.parser_v2.activation import Goal
+
+        given = {key: item for key, item in target.items() if item is not None}
+        names = ("parameter_ref_id", "parameter_id")
+        if unknown := given.keys() - {*names, "value", "value_label"}:
+            raise ToolError(
+                f"unknown keys in a target: {', '.join(sorted(unknown))}; it takes "
+                "parameter_ref_id or parameter_id, and value or value_label"
+            )
+        if sum(name in given for name in names) != 1:
+            raise ToolError(
+                "a target needs exactly one of parameter_ref_id or parameter_id"
+            )
+        if "value" in given and "value_label" in given:
+            raise ToolError("pass a target's value or its value_label, not both")
+        if "parameter_id" in given:
+            name = str(given["parameter_id"])
+            refs = tuple(ref for ref in known if _parameter_of(ref) == name)
+        else:
+            name = str(given["parameter_ref_id"])
+            refs = (name,)
+        if not refs:
+            raise ToolError(f"no parameter {name!r} on device {device.node_id}")
+        wanted = given.get("value")
+        if isinstance(wanted, bool):
+            wanted = int(wanted)  # a checkbox has 1 and 0
+        if "value_label" in given:
+            parameter = known.get(refs[0])
+            if parameter is None:
+                raise ToolError(f"no parameter {name!r} on device {device.node_id}")
+            try:
+                wanted = _resolve_enum_value(
+                    parameter.widget, str(given["value_label"]), parameter.label
+                )
+            except ValueError as exc:
+                raise ToolError(f"{name}: {exc}") from exc
+        return Goal(refs, None if wanted is None else str(wanted))
 
     @tool("read")
     def project_resolve_parameter(

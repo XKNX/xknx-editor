@@ -10,7 +10,7 @@ Atomic apply rolls back the project edits and restores history on the first fail
 from __future__ import annotations
 
 from collections.abc import Callable
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast, get_args
 
@@ -924,10 +924,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         operations: list[dict[str, Any]],
         atomic: bool = True,
         dry_run: bool = False,
+        one_undo_step: bool = False,
     ) -> dict[str, Any]:
         """Apply project edits in order. Each operations entry is {"op": name, "params": {...}}.
         These are undoable project steps; applying changes to hardware requires connection tools.
-        A batch may require multiple project_undo calls. IDs must be known before the call; later
+        A batch may require multiple project_undo calls; with one_undo_step=true a single one
+        takes back all its edits. IDs must be known before the call; later
         operations cannot reference earlier results — but a printed ``group_address`` is resolved
         when its op runs, so it can name a group address an earlier op of the batch created.
 
@@ -1038,8 +1040,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - rename_function: function_id, name -> {function_id}.
         - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}.
         - move_group_address: ga, group_range_id -> {group_address_id}; as
-          project_move_group_address. The three ops on one group address each are an undo step of
-          their own; for several group addresses in one undo step use
+          project_move_group_address. For the same change of several group addresses use
           project_move_group_addresses, project_remove_group_addresses and
           project_set_group_addresses_dpt.
         - remove_group_address: ga -> {group_address_id}.
@@ -1052,7 +1053,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           dpt_mismatch?, hidden?}; the object sends on this linked group address from then on, as
           project_set_com_object_sending.
         - unlink_com_object: assignment_id, or device, com_object_ref_id, ga (the linked pair) ->
-          {assignment_id}. For several links in one undo step use project_unlink_com_objects.
+          {assignment_id}. For several links use project_unlink_com_objects.
         - change_bus_interface_group_addresses: device, interface, action ("add" or "remove"),
           group_address_ids | group_addresses | group_range_ids | group_ranges (one or more) ->
           {node_id, changed, needs_download, bus_interface}; the group addresses of a tunnel, as
@@ -1155,6 +1156,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             rolled_back = False
             with (
                 suppress(_BatchFailed),
+                project.grouped_steps() if one_undo_step else nullcontext(),
                 project.keep_used_addresses(),
                 project.rollback_on_error(enabled=atomic),
             ):
