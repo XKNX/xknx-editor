@@ -296,6 +296,21 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Teksti mund të ketë më së shumti {count} bajt."
 msgstr[1] "Teksti mund të ketë më së shumti {count} bajte."
 
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} adresë grupi e kopjuar u fshi dhe nuk lidhet:"
+msgstr[1] "{count} adresa grupi të kopjuara u fshinë dhe nuk lidhen:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} objekt grupi duhej të dërgonte në një adresë grupi të fshirë dhe tani dërgon në një tjetër:"
+msgstr[1] "{count} objekte grupi duhej të dërgonin në një adresë grupi të fshirë dhe tani dërgojnë në një tjetër:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Asnjë nga adresat e kopjuara të grupit nuk ka mbetur për {count} objekt grupi, i cili i ruan lidhjet e veta:"
+msgstr[1] "Asnjë nga adresat e kopjuara të grupit nuk ka mbetur për {count} objekte grupi, të cilat i ruajnë lidhjet e veta:"
+
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} ndryshim"

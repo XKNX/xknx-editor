@@ -305,6 +305,21 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Textinn má mest vera {count} bæti."
 msgstr[1] "Textinn má mest vera {count} bæti."
 
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} afrituðu hópvistfangi var eytt og það er ekki tengt:"
+msgstr[1] "{count} afrituðum hópvistföngum var eytt og þau eru ekki tengd:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} hóphlutur átti að senda á eytt hópvistfang og sendir nú á annað:"
+msgstr[1] "{count} hóphlutir áttu að senda á eytt hópvistfang og senda nú á annað:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Ekkert afrituðu hópvistfanganna er eftir fyrir {count} hóphlut, sem heldur tengingum sínum:"
+msgstr[1] "Ekkert afrituðu hópvistfanganna er eftir fyrir {count} hóphluti, sem halda tengingum sínum:"
+
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} frávik"

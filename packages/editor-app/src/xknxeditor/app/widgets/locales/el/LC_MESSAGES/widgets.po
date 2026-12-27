@@ -296,6 +296,21 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Το κείμενο μπορεί να έχει έως {count} byte."
 msgstr[1] "Το κείμενο μπορεί να έχει έως {count} byte."
 
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} αντιγραμμένη διεύθυνση ομάδας διαγράφηκε και δεν συνδέεται:"
+msgstr[1] "{count} αντιγραμμένες διευθύνσεις ομάδας διαγράφηκαν και δεν συνδέονται:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} αντικείμενο ομάδας επρόκειτο να στέλνει σε διαγραμμένη διεύθυνση ομάδας και τώρα στέλνει σε άλλη:"
+msgstr[1] "{count} αντικείμενα ομάδας επρόκειτο να στέλνουν σε διαγραμμένη διεύθυνση ομάδας και τώρα στέλνουν σε άλλη:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Δεν απομένει καμία από τις αντιγραμμένες διευθύνσεις ομάδας για {count} αντικείμενο ομάδας, το οποίο διατηρεί τις συνδέσεις του:"
+msgstr[1] "Δεν απομένει καμία από τις αντιγραμμένες διευθύνσεις ομάδας για {count} αντικείμενα ομάδας, τα οποία διατηρούν τις συνδέσεις τους:"
+
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} διαφορά"

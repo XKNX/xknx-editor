@@ -122,6 +122,7 @@ from editor_gui.widgets.group_objects_widgets import (
     CheckedEdits,
     GroupAddressCatalog,
     GroupLinkResolver,
+    PasteLinks,
     RowDrop,
 )
 from editor_gui.widgets.icons import Icon, Picture
@@ -429,8 +430,7 @@ class ConfigurePanel:
         plugin_capabilities: Callable[[Device], PluginCapabilities | None]
         | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
-        on_paste_links: Callable[[int, list[tuple[int, bool]], bool], None]
-        | None = None,
+        on_paste_links: PasteLinks | None = None,
         paste_whole: Callable[[Callable[[], None]], None] = lambda paste: paste(),
         ga_menu: Callable[[int, ComObject], None] | None = None,
         buttons: ButtonActions | None = None,

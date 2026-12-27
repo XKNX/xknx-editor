@@ -186,6 +186,9 @@ from xknxeditor.app.plugins.project.service_mixins.views import (
     GroupAddressInfo as GroupAddressInfo,
 )
 from xknxeditor.app.plugins.project.service_mixins.views import (
+    MissingLinks as MissingLinks,
+)
+from xknxeditor.app.plugins.project.service_mixins.views import (
     ProjectInfo as ProjectInfo,
 )
 from xknxeditor.app.plugins.project.service_mixins.views import (
