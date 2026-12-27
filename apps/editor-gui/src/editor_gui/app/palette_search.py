@@ -21,6 +21,8 @@ class PaletteItem(NamedTuple):
     description: str = ""
     # Whether ``where`` tells it apart from others of the same name (a room): it always shows.
     show_where: bool = False
+    # Whether ``label`` is the path of a file: its name shows, and its whole folder.
+    is_path: bool = False
 
 
 class PaletteMatches(NamedTuple):
