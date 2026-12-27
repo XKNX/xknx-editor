@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 import threading
 from collections.abc import Iterator
@@ -417,6 +418,8 @@ class _CcParser:
         self.i += 1
         if tok == "!":
             return not _truthy(self._unary())
+        if tok == "~":
+            return float(~_cc_int32(self._unary()))
         if tok == "-":
             return -self._num(self._unary())
         if tok == "+":
@@ -444,6 +447,13 @@ class _CcParser:
             right = self._binary(prec + 1)
             left = _cc_apply(op, left, right)
         return left
+
+
+def _cc_int32(value: float | bool) -> int:
+    if not math.isfinite(value):
+        return 0
+    unsigned = int(value) & 0xFFFFFFFF
+    return unsigned if unsigned < 0x80000000 else unsigned - 0x100000000
 
 
 def _cc_apply(op: str, a: float | bool, b: float | bool) -> float | bool:
@@ -474,7 +484,7 @@ def _cc_apply(op: str, a: float | bool, b: float | bool) -> float | bool:
         return x / y
     if op == "%":
         return x % y
-    ix, iy = int(x), int(y)
+    ix, iy = _cc_int32(x), _cc_int32(y)
     if op == "&":
         return float(ix & iy)
     if op == "|":

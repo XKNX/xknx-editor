@@ -123,3 +123,20 @@ def test_conditional_compilation() -> None:
     assert "old" not in out
     assert "r = 3" in preprocess_cc("/*@cc_on @set @v = 1 + 2 r = @v; @*/")
     assert "true, true" in preprocess_cc("/*@cc_on f(@_win32, @_x86); @*/")
+
+
+@pytest.mark.parametrize(
+    ("expr", "expected"),
+    [
+        ("~0", "-1"),
+        ("~0xffffffff", "0"),
+        ("0x80000000 | 1", "-2147483647"),
+        ("0xffffffff ^ 1", "-2"),
+        ("@undefined_flag & 1", "0"),
+    ],
+)
+def test_conditional_bitwise_operators_use_signed_int32(
+    expr: str, expected: str
+) -> None:
+    src = f"/*@cc_on @set @mask = ({expr}) var mask = @mask; @*/"
+    assert preprocess_cc(src).strip() == f"var mask = {expected};"
