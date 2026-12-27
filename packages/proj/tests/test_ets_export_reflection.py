@@ -37,8 +37,20 @@ def reflection_checks(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, Pa
     scanner = source.split("  internal sealed class SecretScanner\n", 1)[1].split(
         "  internal static class Digest\n", 1
     )[0]
+    arguments = ""
+    for name, helper in (("Ets6", "_ets_export.cs"), ("Ets5", "_ets5_export.cs")):
+        program = (
+            Path(__file__).parents[1] / "src/xknxeditor/proj/core" / helper
+        ).read_text(encoding="utf-8")
+        start = program.index("    private static bool ParseArgs(")
+        end = program.index("    private static bool VersionAllowed(")
+        arguments += f"internal static class {name}Arguments {{\n" + program[
+            start:end
+        ].replace("private static bool ParseArgs", "internal static bool ParseArgs")
+        arguments += "}\n"
     (directory / "Reflect.cs").write_text(
-        "using System;\nusing System.Collections.Generic;\nusing System.Linq;\n"
+        "using System;\nusing System.Collections.Generic;\nusing System.IO;\n"
+        "using System.Linq;\n"
         "using System.Linq.Expressions;\nusing System.Reflection;\n"
         "using System.Runtime.ExceptionServices;\nusing System.Text;\n"
         "using System.Text.RegularExpressions;\nnamespace EtsSignExport {\n"
@@ -50,6 +62,7 @@ def reflection_checks(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, Pa
         + text
         + "internal sealed class SecretScanner\n"
         + scanner
+        + arguments
         + "}\n",
         encoding="utf-8",
     )
@@ -108,3 +121,32 @@ def test_text_from_ets_loses_secrets(reflection_checks: tuple[str, Path]) -> Non
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.strip() == "PASS scrub"
+
+
+@pytest.mark.parametrize("helper", ["ets6", "ets5"])
+@pytest.mark.parametrize(
+    ("given", "options", "result"),
+    [
+        ("Pässwort-€\n", ["--password-stdin"], "Pässwort-€"),
+        ("Pässwort-€\r\n", ["--password-stdin", "--accept-untested"], "Pässwort-€"),
+        ("", ["--password-stdin"], "ERROR"),
+        ("unread\n", [], "NONE"),
+        ("unread\n", ["--password", "word"], "ERROR"),
+    ],
+)
+def test_helper_reads_the_password_from_the_standard_input(
+    reflection_checks: tuple[str, Path],
+    helper: str,
+    given: str,
+    options: list[str],
+    result: str,
+) -> None:
+    dotnet, checks = reflection_checks
+    run = subprocess.run(
+        [dotnet, str(checks), "arguments", helper, "ets", "in", "out", *options],
+        input=given.encode(),
+        capture_output=True,
+        timeout=30,
+    )
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert run.stdout.decode().strip() == result

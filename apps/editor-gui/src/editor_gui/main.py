@@ -309,7 +309,7 @@ from xknxeditor.app.cache import (
     clear_cache as clear_cache,
 )
 from xknxeditor.app.cache import (
-    move_product_cache,
+    remove_old_product_cache,
 )
 from xknxeditor.app.device import device_label as device_label
 from xknxeditor.app.export_snapshot import OtherProjectOpen as OtherProjectOpen
@@ -798,8 +798,8 @@ def _main() -> None:
     # other runtime data, rather than cluttering the source tree.
     catalog_path = config_dir() / "catalog.xknxcatalog"
     catalog_path.parent.mkdir(parents=True, exist_ok=True)
-    # Parsed product data lived in the data folder before; it belongs to the cache folder.
-    move_product_cache(config_dir() / "ir_cache")
+    # Parsed product data was kept in the data folder before, now in the cache folder.
+    remove_old_product_cache(config_dir() / "ir_cache")
     app = KnxGuiApp(catalog_path)
     app.startup_file = startup_file(sys.argv)
     app.startup_password_file = startup_password_file(sys.argv)

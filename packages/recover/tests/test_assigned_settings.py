@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from xknxeditor.prod.application import Application, parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
-from xknxeditor.recover.parameters import recover_parameters
+from xknxeditor.recover.parameters import RecoveryEffort, recover_parameters
 
 _APP = "M-00FA_A-00F2-01-0000"
 _SEGMENT = f"{_APP}_AS-0000"
@@ -169,3 +169,37 @@ def test_a_copy_written_over_by_a_fixed_value_does_not_count() -> None:
     )
     recovered = recover_parameters(application, segments)
     assert recovered.values[_SHOWN] == "7"
+
+
+def test_a_candidate_explains_only_one_of_two_contradictory_copies() -> None:
+    application = _application()
+    segments = _device(application, **{_SHOWN: "7", _MODE: "1"})
+    segments[_SEGMENT] = segments[_SEGMENT][:3] + b"\x08"
+    recovered = recover_parameters(
+        application,
+        segments,
+        effort=RecoveryEffort.FAST,
+        parameter_candidates=({_SHOWN: "7"}, {_SHOWN: "6"}),
+    )
+    assert recovered.values[_SHOWN] == "7"
+    assert recovered.differing_bytes == 1
+    assert not recovered.complete
+
+
+def test_a_candidate_must_reproduce_the_copies_of_a_different_type() -> None:
+    # The source has a narrower range than its copies, so they cannot be read directly.
+    xml = _XML.replace(
+        f'Name="Shown" ParameterType="{_APP}_PT-N" Text="Shown" Value="5"',
+        f'Name="Shown" ParameterType="{_APP}_PT-B" Text="Shown" Value="0"',
+    )
+    application = parse_application_xml(xml.encode(), "M-00FA")[0]
+    segments = _device(application, **{_SHOWN: "1"})
+    recovered = recover_parameters(
+        application,
+        segments,
+        effort=RecoveryEffort.FAST,
+        parameter_candidates=({_SHOWN: "1"}, {_SHOWN: "0"}),
+    )
+    assert recovered.complete
+    assert recovered.values[_SHOWN] == "1"
+    assert _device(application, **recovered.values) == segments

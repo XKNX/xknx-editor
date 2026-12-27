@@ -557,7 +557,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write")
+    @tool("destructive")
     def project_smarttouch_export_project(
         path: str, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -605,7 +605,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write")
+    @tool("destructive")
     def project_smarttouch_export_pid(
         path: str, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:

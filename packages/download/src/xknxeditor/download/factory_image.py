@@ -34,6 +34,8 @@ import zlib
 from dataclasses import dataclass
 from enum import Enum
 
+from xknxeditor.prod.inflate import inflate
+
 _VERSION = 0x00010001
 _SEGMENT_HEADER = struct.Struct("<IHHII")
 _LOCATION = struct.Struct("<IHHI")
@@ -177,7 +179,7 @@ def parse_factory_image(raw: bytes | None) -> FactoryImage | None:
     if not raw:
         return None
     try:
-        data = zlib.decompress(raw, -15)
+        data = inflate(raw)
     except zlib.error as exc:
         raise FactoryImageError(f"factory image does not decompress: {exc}") from exc
     if len(data) < 8:
