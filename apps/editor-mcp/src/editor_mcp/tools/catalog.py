@@ -882,7 +882,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         download_block_reason is why an item is not downloadable ("requires external software",
         "not offered in any market"), else "". Application fields are integers, or null when
         unknown; version is the raw byte (0x10 = 1.0). Collect id values from downloadable items
-        into catalog_item_ids for catalog_download_online_products."""
+        into catalog_item_ids for catalog_download_online_products. The products of every market
+        and language are listed: the filters of the editor's Online tab do not apply."""
         items = [
             {
                 "id": item.id,

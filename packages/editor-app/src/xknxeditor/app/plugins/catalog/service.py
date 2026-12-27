@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from xknxeditor.app.concurrency import io_guarded
 from xknxeditor.app.languages import product_language, product_text_languages
-from xknxeditor.app.plugins.catalog.filters import OnlineFilters
+from xknxeditor.app.plugins.catalog.filters import OnlineFilters, OnlineHits
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import ApplicationSource
 
@@ -774,16 +774,14 @@ class CatalogService:
         return self._online_client.refresh_index(progress_cb, should_cancel, renew=True)
 
     def search_online_products(
-        self, query: str, limit: int = 300
-    ) -> tuple[list[OnlineCatalogItem], int]:
+        self, query: str, limit: int = 300, show_hidden: bool = False
+    ) -> OnlineHits:
         """Flat cross-manufacturer product search over the cached index, of the products the
-        market and language filters show; (results, total)."""
-        from xknxeditor.app.plugins.catalog.online_catalog import search_index
-
+        market and language filters show, with how many they hide; with ``show_hidden`` of all."""
         index = self._online_client.cached_index()
         if not index:
-            return [], 0
-        return search_index(index, query, limit, self.online_filters.predicate())
+            return OnlineHits([], 0)
+        return self.online_filters.search(index, query, limit, show_hidden=show_hidden)
 
     def download_online_products(
         self,
