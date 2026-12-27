@@ -296,11 +296,7 @@ class ParametersMixin(Declared):
         depend on each other, evaluated once (see ``DynamicUI.edit_parameters``)."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return {}
-        old_active = (
-            device.active_parameter_driven_com_object_ref_ids()
-            if self._co_reconcile_enabled
-            else set[str]()
-        )
+        old_active = self.parameter_driven_com_objects(device)
         # Read before the edit: a channel that gets another function is not shown until its group
         # objects are stored.
         ui = device.get_ui() if label is None else None
@@ -350,17 +346,19 @@ class ParametersMixin(Declared):
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None or self._edit_blocked(node_id):
             return {}
-        old_active = (
-            device.active_parameter_driven_com_object_ref_ids()
-            if self._co_reconcile_enabled
-            else set[str]()
-        )
+        old_active = self.parameter_driven_com_objects(device)
         changes = device.recalculate_params(ref_ids, stored=stored)
         self.commit_param_changes(device, changes, old_active)
         return changes
 
     def parameter_driven_com_objects(self, device: Device) -> set[str]:
-        """The active com-object set a later :meth:`commit_param_changes` diffs against."""
+        """The active com-object set a later :meth:`commit_param_changes` diffs against. Called
+        before each edit of the live device: what its calculation anew changed is stored first,
+        so that the edit starts from it. Stored after the edit, it would write over a value the
+        edit set back to the one before the calculation."""
+        device.dynamic_ui  # noqa: B018 - its first evaluation calculates it anew
+        if device.node_id in self.calculated_devices():
+            self._store_calculated(edited=device)
         if not self._co_reconcile_enabled:
             return set[str]()
         return device.active_parameter_driven_com_object_ref_ids()
