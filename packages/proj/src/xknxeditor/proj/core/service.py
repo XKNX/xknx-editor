@@ -295,7 +295,7 @@ from xknxeditor.proj.core.project_secrets import (
     new_salt,
     recrypt,
 )
-from xknxeditor.proj.core.puids import highest_puid, raise_last_used
+from xknxeditor.proj.core.puids import raise_last_used
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import (
     CABINET,
@@ -1504,9 +1504,10 @@ class ProjectService:
             backup, now = Knowledge(target), Knowledge(current)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
-            # What was given a Puid since the backup keeps it for itself.
-            given = highest_puid(current.connection())
-            if given > highest_puid(target.connection()):
+            # What was given a Puid since the backup keeps it for itself. The project covers each
+            # one given here; its rows are not read, as a damaged table would fail this.
+            given = current.scalar(select(Project.last_used_puid))
+            if given:
                 raise_last_used(target.connection(), given)
             target.commit()
         return replace(carried, lost_keys=tuple(lost), protected=protected)

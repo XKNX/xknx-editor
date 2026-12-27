@@ -378,6 +378,27 @@ def test_what_was_given_since_a_backup_is_not_given_after_restoring_it(
     assert {"space Up", "space Down"} < set(project.seen.values())
 
 
+@pytest.mark.parametrize("table", ["function_group_addresses", "functions", "trades"])
+def test_a_restore_reads_no_more_of_the_open_project_for_the_numbers(
+    project: _Project, tmp_path: Path, table: str
+) -> None:
+    backup = tmp_path / "backup.xknx"
+    shutil.copy(project.path, backup)
+    project.add("Up")
+    # One that is gone counts too, and only the project still tells its number.
+    project.svc.remove_space(project.pid, project.add("Bath"))
+    last = project.last_used()
+    # Reading it fails, as that of a damaged one does.
+    project.sql(f"DROP TABLE {table}")
+    project.svc.carry_loaded_state(project.pid, backup)
+    project.svc.close(project.pid)
+    project.path = backup
+    project.open()
+    assert last is not None and project.last_used() == last
+    project.add("Down")
+    assert project.puids()["space Down"] == last + 1
+
+
 def test_a_number_of_a_device_kept_aside_is_not_given(project: _Project) -> None:
     project.sql(
         "UPDATE installations SET unassigned_devices_xml ="
