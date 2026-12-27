@@ -307,14 +307,17 @@ msgstr "ETS 5 (schema 14)"
 msgid "MCP Server"
 msgstr "Server MCP"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Relicențiați proiectul prin propriul ETS licențiat, care resemnează copia cu licența dongle-ului dumneavoastră:\n\nETS 6 - folosiți ProjectStore-ul local de mai jos:\n   1. Faceți clic pe 'Export în ProjectStore'. Folderul 'P-XXXX' al proiectului este scris direct în ProjectStore-ul ETS 6. Dacă ETS nu este instalat pe acest computer, vi se cere folderul store-ului (sau orice folder din care îl copiați apoi manual).\n   2. Exportul are nevoie de fișierul 'installer.guid' din C:\\ProgramData\\KNX\\ETS6\\Installer. Dacă nu poate fi găsit automat, vi se cere să-l selectați.\n   3. Reporniți ETS 6 - proiectul apare în prezentarea generală a proiectelor.\n   4. Faceți acolo o copie a lui (Copy în prezentarea generală). Copia este resemnată cu licența dumneavoastră - deschideți-o, apoi folosiți-o sau exportați-o normal.\n\nAcest lucru este limitat de numărul maxim de dispozitive per proiect al licenței dumneavoastră."
-
 msgid "Select the ETS installer.guid file"
 msgstr "Selectați fișierul ETS installer.guid"
 
 msgid "ETS installer id"
 msgstr "ID instalare ETS"
+
+msgid "Group Keys Not Protected"
+msgstr "Cheile de grup nu sunt protejate"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "Parola proiectului nu protejează un export în ProjectStore: oricine poate deschide folderul exportat poate citi cheile adreselor de grup securizate. Ștergeți copiile folderului de care nu mai aveți nevoie."
 
 msgid "Project Already in the Store"
 msgstr "Proiectul există deja în store"
@@ -1282,9 +1285,6 @@ msgstr "Autentificare"
 msgid "(only in the export, the project stays unchanged)"
 msgstr "(doar în export, proiectul rămâne neschimbat)"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Relicențiați proiectul prin propriul ETS licențiat, care resemnează copia cu licența dongle-ului dumneavoastră:\n\nETS 6 - folosiți ProjectStore-ul local:\n1. Faceți clic pe 'Export în ProjectStore'. Folderul 'P-XXXX' al proiectului este scris direct în ProjectStore-ul ETS 6. Dacă ETS nu este instalat pe acest computer, vi se cere folderul store-ului (sau orice folder din care îl copiați apoi manual).\n2. Exportul are nevoie de fișierul 'installer.guid' din C:\\ProgramData\\KNX\\ETS6\\Installer. Dacă nu poate fi găsit automat, vi se cere să-l selectați.\n3. Reporniți ETS 6 - proiectul apare în prezentarea generală a proiectelor.\n4. Faceți acolo o copie a lui (Copy în prezentarea generală). Copia este resemnată cu licența dumneavoastră - deschideți-o, apoi folosiți-o sau exportați-o normal.\n\nETS 5 - nu este nevoie de ProjectStore:\nAlegeți 'Export fără certificat' (cu ETS 5 ca versiune) și o cheie de semnare activă pentru a salva un fișier .knxproj, apoi importați acest fișier în ETS 5.\n\nAcest lucru este limitat de numărul maxim de dispozitive per proiect al licenței dumneavoastră."
-
 msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
 msgstr "Necesar doar pentru conturile cu autentificare cu doi factori. Autentificarea 2FA se deschide automat în browser când o autentificare normală este respinsă. Introduceți ID-ul/secretul clientului OAuth sau extrageți-le din ETS-ul instalat: alegeți 'Knx.Ets.MyKnx.dll' din folderul de program ETS (de ex. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternativ, dacă aveți instalat orice ETS licențiat, renunțați complet la semnarea online și folosiți în schimb ProjectStore-ul local - vedeți 'Licențiere cu dongle'."
 
@@ -2044,8 +2044,6 @@ msgstr "Proiectul nu a putut fi creat ca {path}: {error}"
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nu a fost salvat ca {path}: între timp proiectul a fost închis sau a fost deschis altul."
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nu a fost exportat în {path}: între timp proiectul a fost închis sau a fost deschis altul."
 
@@ -2159,3 +2157,6 @@ msgstr "Metodă de export pentru ETS 5"
 
 msgid "The ways to export without it are in the Export Project window."
 msgstr "Metodele de export fără certificat se găsesc în fereastra 'Export proiect'."
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Relicențiați proiectul prin propriul ETS licențiat, care resemnează copia cu licența dongle-ului dumneavoastră:\n\nETS 6 - folosiți ProjectStore-ul local:\n1. Faceți clic pe 'Export în ProjectStore'. Folderul 'P-XXXX' al proiectului este scris direct în ProjectStore-ul ETS 6. Dacă ETS nu este instalat pe acest computer, vi se cere folderul store-ului (sau orice folder din care îl copiați apoi manual). Parola proiectului nu protejează acest folder: cheile adreselor de grup securizate pot fi citite în el.\n2. Exportul are nevoie de fișierul 'installer.guid' din C:\\ProgramData\\KNX\\ETS6\\Installer. Dacă nu poate fi găsit automat, vi se cere să-l selectați.\n3. Reporniți ETS 6 - proiectul apare în prezentarea generală a proiectelor.\n4. Faceți acolo o copie a lui (Copy în prezentarea generală). Copia este resemnată cu licența dumneavoastră - deschideți-o, apoi folosiți-o sau exportați-o normal.\n\nAcest lucru este limitat de numărul maxim de dispozitive per proiect al licenței dumneavoastră."

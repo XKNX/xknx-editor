@@ -33,6 +33,7 @@ from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.fonts import fitted_heading
 from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_width
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.export_outcome import ExportOutcome, ExportTarget, export_target
 from xknxeditor.app.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
@@ -837,7 +838,9 @@ class ExportSigningMixin(Declared):
 
         def _work() -> None:
             try:
-                client_id, client_secret = extract_oauth_credentials(dll_path)
+                client_id, client_secret = extract_oauth_credentials(
+                    dll_path, build_dir=helper_build_dir()
+                )
                 self._myknx_client_id = client_id
                 self._myknx_client_secret = client_secret
                 save_myknx_oauth_credentials(client_id, client_secret)

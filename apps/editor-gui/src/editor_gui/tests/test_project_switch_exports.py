@@ -4,6 +4,7 @@ goes on with the same project, and so does the export."""
 
 from __future__ import annotations
 
+import base64
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
@@ -29,6 +30,7 @@ from editor_gui.tests.project_switch_exports_support import (
     target,
 )
 from xknxeditor.proj.core.knxproj_export import ExportResult
+from xknxeditor.proj.models import GroupAddress
 
 # pyright: reportPrivateUsage=false
 
@@ -783,4 +785,87 @@ def test_an_export_without_devices_waiting_for_the_lock_is_not_of_another_projec
     app.frames()
     app.switch_while_waiting = True
     assert app.press(S.EXPORT_INCOMPAT_LEAVE_OUT(1))
+    assert app.exported == ["A"]
+
+
+def _with_group_keys(app: _ExportApp, password: str | None = "secret") -> None:
+    """The group address of the open project is secured, so it has a key."""
+    project = app._project_service
+    if password is not None:
+        project.set_project_password(password)
+    pid = project.pid
+    assert pid is not None
+    session = project._svc._state(pid).session
+    session.query(GroupAddress).update(
+        {GroupAddress.security_key: base64.b64encode(bytes(range(16))).decode()}
+    )
+    session.commit()
+    project._bump(structural=False)
+
+
+def test_a_protected_project_is_not_put_in_the_store_unasked(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> None:
+    """The folder has the group keys in the clear, which the project password protects."""
+    _with_group_keys(app)
+    store = _store(tmp_path)
+    _choose_store(app, dialog, target)
+    dialog.answer = str(store)
+    app.frames()
+    assert _popup_open()
+    assert app.exported == []
+    assert app.press(S.BTN_CANCEL)
+    assert not _popup_open()
+    assert app.exported == []
+
+    _choose_store(app, dialog, target)
+    dialog.answer = str(store)
+    app.frames()
+    assert app.press(S.SIGNING_WARNING_EXPORT_ANYWAY)
+    assert not _popup_open()
+    assert app.exported == ["A"]
+
+
+def test_the_question_about_the_keys_comes_before_that_about_the_folder(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> None:
+    _with_group_keys(app)
+    _store_question(app, dialog, target, tmp_path)
+    assert not app.press(S.MYKNX_DONGLE_OVERWRITE)
+    assert app.press(S.SIGNING_WARNING_EXPORT_ANYWAY)
+    assert app.exported == []
+    assert app.press(S.MYKNX_DONGLE_OVERWRITE)
+    assert app.exported == ["A"]
+
+
+def test_the_question_about_the_keys_closes_with_its_project(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> None:
+    _with_group_keys(app)
+    store = _store(tmp_path)
+    _choose_store(app, dialog, target)
+    dialog.answer = str(store)
+    app.frames()
+    assert _popup_open()
+    app.switch()
+    app.frames()
+    assert not _popup_open()
+    assert app.told == _refused(store)
+    assert app.exported == []
+
+
+@pytest.mark.parametrize("keys", [False, True])
+def test_a_store_export_that_reveals_nothing_is_not_asked_about(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path, keys: bool
+) -> None:
+    """A password without keys, or keys that no password protects."""
+    if keys:
+        _with_group_keys(app, password=None)
+    else:
+        app._project_service.set_project_password("secret")
+    store = _store(tmp_path)
+    _choose_store(app, dialog, target)
+    dialog.answer = str(store)
+    app.frames()
+    assert not _popup_open()
     assert app.exported == ["A"]

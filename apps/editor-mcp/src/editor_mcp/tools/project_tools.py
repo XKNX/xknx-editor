@@ -493,7 +493,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write")
+    @tool("destructive")
     def project_export_mdt_symbol_library(
         path: str, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -531,7 +531,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
         )
 
-    @tool("write")
+    @tool("destructive")
     def project_export_mdt_visucontrol(
         path: str, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -685,7 +685,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             device_address,
         )
 
-    @tool("write")
+    @tool("destructive")
     def project_export_mdt_symbol(
         path: str,
         slot: int,
@@ -2096,7 +2096,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_import)
 
-    @tool("write")
+    @tool("destructive")
     def project_export_triton_prj(
         path: str,
         node_id: int | None = None,

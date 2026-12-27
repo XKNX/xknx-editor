@@ -573,6 +573,12 @@ msgstr "Velg ETS-filen installer.guid"
 msgid "ETS installer id"
 msgstr "ETS-installasjons-ID"
 
+msgid "Group Keys Not Protected"
+msgstr "Gruppenøkler er ikke beskyttet"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "Prosjektpassordet beskytter ikke en eksport til ProjectStore: Den som kan åpne den eksporterte mappen, kan lese nøklene til de sikrede gruppeadressene. Slett kopier av mappen som du ikke lenger trenger."
+
 msgid "Project Already in the Store"
 msgstr "Prosjektet finnes allerede i lageret"
 
@@ -587,9 +593,6 @@ msgstr "Legg til kopi"
 
 msgid "XKNX Export"
 msgstr "XKNX-eksport"
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Lisensier prosjektet på nytt via din egen lisensierte ETS, som signerer kopien på nytt med donglelisensen din:\n\nETS 6 - bruk det lokale prosjektlageret:\n1. Klikk på «Eksporter til ProjectStore». Den skriver prosjektets «P-XXXX»-mappe direkte inn i ETS 6-prosjektlageret ditt. Hvis ETS ikke er installert på denne datamaskinen, blir du bedt om lagermappen (eller en hvilken som helst mappe som du deretter kopierer over manuelt).\n2. Eksporten trenger «installer.guid» fra C:\\ProgramData\\KNX\\ETS6\\Installer. Hvis den ikke finnes automatisk, blir du bedt om å velge den.\n3. Start ETS 6 på nytt - prosjektet vises i prosjektoversikten.\n4. Lag en kopi av det der (Kopier i oversikten). Kopien signeres på nytt med lisensen din - åpne den, og bruk eller eksporter den deretter som vanlig.\n\nDette begrenses av lisensens grense for antall enheter per prosjekt."
 
 msgid "Export ETS Project"
 msgstr "Eksporter ETS-prosjekt"
@@ -1947,8 +1950,6 @@ msgstr "Prosjektet kunne ikke opprettes som {path}: {error}"
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ikke lagret som {path}: Prosjektet ble lukket, eller et annet ble åpnet i mellomtiden."
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ikke eksportert til {path}: Prosjektet ble lukket, eller et annet ble åpnet i mellomtiden."
 
@@ -2062,3 +2063,6 @@ msgstr "Eksportmåte for ETS 5"
 
 msgid "The ways to export without it are in the Export Project window."
 msgstr "Måtene å eksportere uten sertifikat på finner du i vinduet «Eksporter prosjekt»."
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Lisensier prosjektet på nytt via din egen lisensierte ETS, som signerer kopien på nytt med donglelisensen din:\n\nETS 6 - bruk det lokale prosjektlageret:\n1. Klikk på «Eksporter til ProjectStore». Den skriver prosjektets «P-XXXX»-mappe direkte inn i ETS 6-prosjektlageret ditt. Hvis ETS ikke er installert på denne datamaskinen, blir du bedt om lagermappen (eller en hvilken som helst mappe som du deretter kopierer over manuelt). Prosjektpassordet beskytter ikke denne mappen: Nøklene til sikrede gruppeadresser kan leses i den.\n2. Eksporten trenger «installer.guid» fra C:\\ProgramData\\KNX\\ETS6\\Installer. Hvis den ikke finnes automatisk, blir du bedt om å velge den.\n3. Start ETS 6 på nytt - prosjektet vises i prosjektoversikten.\n4. Lag en kopi av det der (Kopier i oversikten). Kopien signeres på nytt med lisensen din - åpne den, og bruk eller eksporter den deretter som vanlig.\n\nDette begrenses av lisensens grense for antall enheter per prosjekt."

@@ -1343,6 +1343,18 @@ class MenuStrings:
         return _("ETS installer id")
 
     @property
+    def PROJECTSTORE_KEYS_TITLE(self) -> str:
+        return _("Group Keys Not Protected")
+
+    @property
+    def PROJECTSTORE_KEYS_PROMPT(self) -> str:
+        return _(
+            "The project password does not protect an export to the ProjectStore: whoever can open "
+            "the exported folder can read the keys of the secured group addresses. Delete copies "
+            "of the folder you no longer need."
+        )
+
+    @property
     def MYKNX_DONGLE_EXISTS_TITLE(self) -> str:
         return _("Project Already in the Store")
 
@@ -1374,7 +1386,9 @@ class MenuStrings:
             "ETS 6 - use the local project store:\n"
             "1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder "
             "straight into your ETS 6 project store. If ETS is not installed on this computer, you "
-            "are asked for the store folder (or any folder you then copy over manually).\n"
+            "are asked for the store folder (or any folder you then copy over manually). The "
+            "project password does not protect this folder: the keys of secured group addresses "
+            "can be read in it.\n"
             "2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. "
             "If it cannot be found automatically, you are asked to select it.\n"
             "3. Restart ETS 6 - the project appears in the project overview.\n"

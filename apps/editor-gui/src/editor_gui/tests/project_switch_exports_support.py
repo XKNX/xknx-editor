@@ -64,6 +64,7 @@ class _ExportApp(_App):
         self._signing_warning_pending = None
         self._projectstore_format = StoreFormat.ETS6
         self._projectstore_confirm = None
+        self._projectstore_keys_confirm = None
         self._pending_store = None
         # The projects written, by name.
         self.exported: list[str] = []
@@ -104,6 +105,7 @@ class _ExportApp(_App):
             self._poll_dialogs()
             self._render_overwrite_modal()
             self._render_ga_export_options_modal()
+            self._render_projectstore_keys_modal()
             self._render_projectstore_confirm_modal()
             self._render_myknx_sign_modal()
             self._render_export_summary_modal()

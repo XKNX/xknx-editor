@@ -573,6 +573,12 @@ msgstr "Επιλέξτε το αρχείο installer.guid του ETS"
 msgid "ETS installer id"
 msgstr "ID εγκατάστασης ETS"
 
+msgid "Group Keys Not Protected"
+msgstr "Τα κλειδιά ομάδων δεν προστατεύονται"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "Ο κωδικός του έργου δεν προστατεύει μια εξαγωγή στο ProjectStore: όποιος μπορεί να ανοίξει τον εξαγόμενο φάκελο μπορεί να διαβάσει τα κλειδιά των ασφαλών διευθύνσεων ομάδων. Διαγράψτε τα αντίγραφα του φακέλου που δεν χρειάζεστε πια."
+
 msgid "Project Already in the Store"
 msgstr "Το Έργο Υπάρχει Ήδη στο Store"
 
@@ -587,9 +593,6 @@ msgstr "Προσθήκη Αντιγράφου"
 
 msgid "XKNX Export"
 msgstr "Εξαγωγή XKNX"
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Αδειοδοτήστε ξανά το έργο μέσω του δικού σας αδειοδοτημένου ETS, το οποίο υπογράφει εκ νέου το αντίγραφο με την άδεια dongle σας:\n\nETS 6 - χρησιμοποιήστε το τοπικό project store:\n1. Κάντε κλικ στο «Εξαγωγή σε ProjectStore». Γράφει τον φάκελο 'P-XXXX' του έργου απευθείας στο project store του ETS 6. Αν το ETS δεν είναι εγκατεστημένο σε αυτόν τον υπολογιστή, θα σας ζητηθεί ο φάκελος του store (ή οποιοσδήποτε φάκελος, τον οποίο στη συνέχεια αντιγράφετε χειροκίνητα).\n2. Η εξαγωγή χρειάζεται το 'installer.guid' σας από το C:\\ProgramData\\KNX\\ETS6\\Installer. Αν δεν μπορεί να βρεθεί αυτόματα, θα σας ζητηθεί να το επιλέξετε.\n3. Επανεκκινήστε το ETS 6 - το έργο εμφανίζεται στην επισκόπηση έργων.\n4. Δημιουργήστε εκεί ένα αντίγραφό του (Αντιγραφή στην επισκόπηση). Το αντίγραφο υπογράφεται εκ νέου με την άδειά σας - ανοίξτε το και, στη συνέχεια, χρησιμοποιήστε το ή εξαγάγετέ το κανονικά.\n\nΑυτό περιορίζεται από το όριο συσκευών ανά έργο της άδειάς σας."
 
 msgid "Export ETS Project"
 msgstr "Εξαγωγή Έργου ETS"
@@ -1947,8 +1950,6 @@ msgstr "Δεν ήταν δυνατή η δημιουργία του έργου �
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Δεν αποθηκεύτηκε ως {path}: το έργο έκλεισε ή άνοιξε άλλο στο μεταξύ."
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Δεν έγινε εξαγωγή σε {path}: το έργο έκλεισε ή άνοιξε άλλο στο μεταξύ."
 
@@ -2062,3 +2063,6 @@ msgstr "Τρόπος Εξαγωγής για το ETS 5"
 
 msgid "The ways to export without it are in the Export Project window."
 msgstr "Οι τρόποι εξαγωγής χωρίς πιστοποιητικό βρίσκονται στο παράθυρο «Εξαγωγή Έργου»."
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Αδειοδοτήστε ξανά το έργο μέσω του δικού σας αδειοδοτημένου ETS, το οποίο υπογράφει εκ νέου το αντίγραφο με την άδεια dongle σας:\n\nETS 6 - χρησιμοποιήστε το τοπικό project store:\n1. Κάντε κλικ στο «Εξαγωγή σε ProjectStore». Γράφει τον φάκελο 'P-XXXX' του έργου απευθείας στο project store του ETS 6. Αν το ETS δεν είναι εγκατεστημένο σε αυτόν τον υπολογιστή, θα σας ζητηθεί ο φάκελος του store (ή οποιοσδήποτε φάκελος, τον οποίο στη συνέχεια αντιγράφετε χειροκίνητα). Ο κωδικός του έργου δεν προστατεύει αυτόν τον φάκελο: τα κλειδιά των ασφαλών διευθύνσεων ομάδων είναι αναγνώσιμα σε αυτόν.\n2. Η εξαγωγή χρειάζεται το 'installer.guid' σας από το C:\\ProgramData\\KNX\\ETS6\\Installer. Αν δεν μπορεί να βρεθεί αυτόματα, θα σας ζητηθεί να το επιλέξετε.\n3. Επανεκκινήστε το ETS 6 - το έργο εμφανίζεται στην επισκόπηση έργων.\n4. Δημιουργήστε εκεί ένα αντίγραφό του (Αντιγραφή στην επισκόπηση). Το αντίγραφο υπογράφεται εκ νέου με την άδειά σας - ανοίξτε το και, στη συνέχεια, χρησιμοποιήστε το ή εξαγάγετέ το κανονικά.\n\nΑυτό περιορίζεται από το όριο συσκευών ανά έργο της άδειάς σας."

@@ -32,6 +32,7 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.schema import (
     humanize_token,
     resolve_token,
 )
+from xknxeditor.prod.inflate import inflate
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugin_params import CollectionBinding, PluginSectionView
@@ -99,7 +100,7 @@ def read(binary_data: bytes) -> list[PluginSectionView]:
     from xknxeditor.app.plugin_params import PluginParameter, PluginSectionView
 
     try:
-        xml_text = zlib.decompress(binary_data, -15).decode("utf-16-le")
+        xml_text = inflate(binary_data).decode("utf-16-le")
     except (zlib.error, UnicodeDecodeError):
         return []
     try:

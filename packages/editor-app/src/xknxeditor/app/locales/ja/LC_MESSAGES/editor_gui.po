@@ -569,6 +569,12 @@ msgstr "ETSのinstaller.guidファイルを選択"
 msgid "ETS installer id"
 msgstr "ETSインストーラーID"
 
+msgid "Group Keys Not Protected"
+msgstr "グループ・キーは保護されません"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "プロジェクトのパスワードは、ProjectStoreへのエクスポートを保護しません。エクスポートされたフォルダーを開ける人は誰でも、セキュアなグループ・アドレスのキーを読み取れます。不要になったフォルダーのコピーは削除してください。"
+
 msgid "Project Already in the Store"
 msgstr "プロジェクトはすでにストアにあります"
 
@@ -583,9 +589,6 @@ msgstr "コピーを追加"
 
 msgid "XKNX Export"
 msgstr "XKNXエクスポート"
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "ライセンス済みのご自身のETSでプロジェクトを再ライセンスします。ETSがドングル・ライセンスでコピーに再署名します：\n\nETS 6 - ローカルのプロジェクト・ストアを使用：\n1. 「ProjectStoreにエクスポート」をクリックします。プロジェクトの'P-XXXX'フォルダーがETS 6のプロジェクト・ストアに直接書き込まれます。このコンピューターにETSがインストールされていない場合は、ストア・フォルダー（または後で手動でコピーする任意のフォルダー）を尋ねられます。\n2. エクスポートには、C:\\ProgramData\\KNX\\ETS6\\Installerにある'installer.guid'が必要です。自動的に見つからない場合は、選択するよう求められます。\n3. ETS 6を再起動します。プロジェクトがプロジェクト一覧に表示されます。\n4. そこでプロジェクトのコピーを作成します（一覧の「コピー」）。コピーはご自身のライセンスで再署名されます。コピーを開いて、通常どおり使用またはエクスポートしてください。\n\nこれはライセンスのプロジェクトあたりのデバイス数の上限に制限されます。"
 
 msgid "Export ETS Project"
 msgstr "ETSプロジェクトのエクスポート"
@@ -1922,8 +1925,6 @@ msgstr "プロジェクトを {path} として作成できませんでした: {e
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} として保存しませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} にエクスポートしませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"
 
@@ -2037,3 +2038,6 @@ msgstr "ETS 5のエクスポート方法"
 
 msgid "The ways to export without it are in the Export Project window."
 msgstr "証明書なしでエクスポートする方法は「プロジェクトのエクスポート」ウィンドウにあります。"
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "ライセンス済みのご自身のETSでプロジェクトを再ライセンスします。ETSがドングル・ライセンスでコピーに再署名します：\n\nETS 6 - ローカルのプロジェクト・ストアを使用：\n1. 「ProjectStoreにエクスポート」をクリックします。プロジェクトの'P-XXXX'フォルダーがETS 6のプロジェクト・ストアに直接書き込まれます。このコンピューターにETSがインストールされていない場合は、ストア・フォルダー（または後で手動でコピーする任意のフォルダー）を尋ねられます。プロジェクトのパスワードはこのフォルダーを保護しません。セキュアなグループ・アドレスのキーはフォルダー内で読み取れます。\n2. エクスポートには、C:\\ProgramData\\KNX\\ETS6\\Installerにある'installer.guid'が必要です。自動的に見つからない場合は、選択するよう求められます。\n3. ETS 6を再起動します。プロジェクトがプロジェクト一覧に表示されます。\n4. そこでプロジェクトのコピーを作成します（一覧の「コピー」）。コピーはご自身のライセンスで再署名されます。コピーを開いて、通常どおり使用またはエクスポートしてください。\n\nこれはライセンスのプロジェクトあたりのデバイス数の上限に制限されます。"

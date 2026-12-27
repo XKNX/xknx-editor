@@ -6,10 +6,16 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
+from typing import cast
 from zipfile import BadZipFile, ZipFile
 
 from xknxeditor.app.cache import cache_dir
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.settings import load_settings, save_settings
+
+# The settings file and key with the SHA-256 of the help files the user agreed to open.
+_SETTINGS = "app"
+_ACCEPTED = "accepted_help_files"
 
 
 @dataclass(frozen=True)
@@ -49,3 +55,29 @@ def extract_help(
     except (OSError, BadZipFile) as exc:
         return HelpFile(error=str(exc))
     return HelpFile(error=S.MANUFACTURER_HELP_FILE_MISSING)
+
+
+def _accepted() -> list[str]:
+    stored = load_settings(_SETTINGS).get(_ACCEPTED)
+    entries = cast("list[object]", stored) if isinstance(stored, list) else []
+    return [str(entry) for entry in entries]
+
+
+def is_accepted(path: Path) -> bool:
+    """Whether the user agreed to open a help file of this content before."""
+    try:
+        return sha256(path.read_bytes()).hexdigest() in _accepted()
+    except OSError:
+        return False
+
+
+def accept(path: Path) -> None:
+    """Remember by its content that the user agreed to open the help file ``path``."""
+    try:
+        digest = sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return
+    if digest not in (accepted := _accepted()):
+        settings = load_settings(_SETTINGS)
+        settings[_ACCEPTED] = [*accepted, digest]
+        save_settings(_SETTINGS, settings)
