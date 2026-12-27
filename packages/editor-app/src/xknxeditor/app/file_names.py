@@ -34,8 +34,7 @@ def full_path(text: str) -> str:
     """The full path of the file or folder ``text`` (see :func:`in_home`); one that is not full
     counts from the folder the editor was started from. A text that names nothing stays as it
     is."""
-    path = in_home(text)
-    return str(path.absolute()) if path.name else text
+    return str(in_home(text).absolute()) if Path(text).name else text
 
 
 def file_name(name: str) -> str:

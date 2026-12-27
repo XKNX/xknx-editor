@@ -1510,6 +1510,16 @@ def test_a_typed_backup_folder_without_its_full_path_is_refused(
     assert more not in folder_page.texts
 
 
+def test_the_backup_folder_as_settings_set_changes_it(env: Env, home: Path) -> None:
+    (setting,) = [s for s in env.plugin.settings() if s.key == "backup_folder"]
+    assert setting.set is not None and setting.get is not None
+    with pytest.raises(ValueError, match="Backups is not a full path"):
+        setting.set("Backups")
+    assert setting.get() == str(env.root)
+    setting.set("~/Backups")
+    assert setting.get() == str(home / "Backups")
+
+
 def test_the_default_folder_after_a_refused_one(
     env: Env, folder_page: Screen, home: Path
 ) -> None:
