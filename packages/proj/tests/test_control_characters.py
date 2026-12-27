@@ -12,13 +12,13 @@ from xml.etree import ElementTree as ET
 import pytest
 from sqlalchemy.orm import Session
 
+from packages.proj.tests.named_elements_support import _TEXTS, _imported, _set
 from packages.proj.tests.project_store_serialize_support import (
     INSTALLER_GUID,
     PID,
     _project,
     _session,
 )
-from packages.proj.tests.test_text_limits import _TEXTS, _imported, _set
 from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
 from xknxeditor.proj.core.control_characters import UnwritableText
 from xknxeditor.proj.core.ga_export import (
