@@ -756,6 +756,10 @@ def test_the_store_export_goes_on_after_save_as(
     app.frames()
     assert app.press(getattr(S, button))
     assert app.exported == ["A"]
+    # Also after this way the user is told whether ETS opens it, and what is left to do.
+    assert app._ets_result == (
+        f"{S.EXPORT_OPENS.format(ets='ETS 6')}\n\n{S.MYKNX_DONGLE_DONE}"
+    )
 
 
 def test_an_open_installer_guid_dialog_belongs_to_the_export_it_was_opened_for(

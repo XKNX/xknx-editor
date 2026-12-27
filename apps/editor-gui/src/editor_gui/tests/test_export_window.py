@@ -331,6 +331,14 @@ def test_an_export_for_the_editor_asks_nothing_about_ets(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _key(monkeypatch, False)
+    export = main.export_knxproj
+
+    def export_without_key(*args: Any, **options: Any) -> ExportResult:
+        result = export(*args, **options)
+        result.placeholder_key = True
+        return result
+
+    patch_app_global(monkeypatch, "export_knxproj", export_without_key)
     app._export_schema = "20"
     _choose(app, dialog, target)
     seen.look(app, "for_editor")
@@ -456,3 +464,8 @@ def test_the_files_are_those_the_former_window_wrote(
     assert [_members(target)] == expected
     assert version.called is (way == "ets")
     other.assert_not_called()
+    if way == "ets":
+        # The window after it starts with the same line.
+        assert app._ets_result is not None
+        said = way_outcome(target_of, ExportWay.ETS, signing_key=has_key).text
+        assert app._ets_result.startswith(f"{said}\n")
