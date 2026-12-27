@@ -23,9 +23,37 @@ from xknxeditor.prod.parser_v2.activation import (
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
 APP = "M-00FA_A-0003-01-0000"
-XML = (
-    Path(__file__).parents[1] / "fixtures" / "activation_application.xml"
-).read_bytes()
+FIXTURE = Path(__file__).parents[1] / "fixtures" / "activation_application.xml"
+
+
+def _with_more_behind_mode(xml: str) -> bytes:
+    """The product with two more parameters behind "Mode" (P-5): "Expert" (P-12) at 2, and "Time"
+    (P-13) under one ref (R-13) at 0 and 1 and another (R-14) at 2."""
+
+    def ref(number: int, name: str) -> str:
+        return f'<ParameterRefRef RefId="{APP}_P-{number}_R-{name}" />'
+
+    additions = {
+        "</Parameters>\n            <ParameterRefs>": "".join(
+            f'<Parameter Id="{APP}_P-{n}" Name="{text}" ParameterType="{APP}_PT-N" '
+            f'Text="{text}" Value="{value}" />'
+            for n, text, value in ((12, "Expert", 0), (13, "Time", 7))
+        ),
+        "</ParameterRefs>\n            <ParameterCalculations>": "".join(
+            f'<ParameterRef Id="{APP}_P-{n}_R-{r}" RefId="{APP}_P-{n}" />'
+            for n, r in ((12, 12), (13, 13), (13, 14))
+        ),
+        ref(7, "7"): f'<choose ParamRefId="{APP}_P-5_R-5">'
+        f'<when test="0 1">{ref(13, "13")}</when>'
+        f'<when test="2">{ref(12, "12")}{ref(13, "14")}</when></choose>',
+    }
+    for place, added in additions.items():
+        assert xml.count(place) == 1, place
+        xml = xml.replace(place, added + place)
+    return xml.encode()
+
+
+XML = _with_more_behind_mode(FIXTURE.read_text("utf-8"))
 
 
 def _ref(n: int) -> str:

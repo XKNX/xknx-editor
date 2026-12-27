@@ -48,8 +48,6 @@
               <Parameter Id="M-00FA_A-0003-01-0000_P-9" Name="BehindLock" ParameterType="M-00FA_A-0003-01-0000_PT-N" Text="Behind the Lock" Value="0" />
               <Parameter Id="M-00FA_A-0003-01-0000_P-10" Name="Channels" ParameterType="M-00FA_A-0003-01-0000_PT-C" Text="Channels" Value="1" />
               <Parameter Id="M-00FA_A-0003-01-0000_P-11" Name="Many" ParameterType="M-00FA_A-0003-01-0000_PT-YN" Text="Many Channels" Value="0" />
-              <Parameter Id="M-00FA_A-0003-01-0000_P-12" Name="Expert" ParameterType="M-00FA_A-0003-01-0000_PT-N" Text="Expert" Value="0" />
-              <Parameter Id="M-00FA_A-0003-01-0000_P-13" Name="Time" ParameterType="M-00FA_A-0003-01-0000_PT-N" Text="Time" Value="7" />
             </Parameters>
             <ParameterRefs>
               <ParameterRef Id="M-00FA_A-0003-01-0000_P-1_R-1" RefId="M-00FA_A-0003-01-0000_P-1" />
@@ -63,9 +61,6 @@
               <ParameterRef Id="M-00FA_A-0003-01-0000_P-9_R-9" RefId="M-00FA_A-0003-01-0000_P-9" />
               <ParameterRef Id="M-00FA_A-0003-01-0000_P-10_R-10" RefId="M-00FA_A-0003-01-0000_P-10" />
               <ParameterRef Id="M-00FA_A-0003-01-0000_P-11_R-11" RefId="M-00FA_A-0003-01-0000_P-11" Access="None" />
-              <ParameterRef Id="M-00FA_A-0003-01-0000_P-12_R-12" RefId="M-00FA_A-0003-01-0000_P-12" />
-              <ParameterRef Id="M-00FA_A-0003-01-0000_P-13_R-13" RefId="M-00FA_A-0003-01-0000_P-13" />
-              <ParameterRef Id="M-00FA_A-0003-01-0000_P-13_R-14" RefId="M-00FA_A-0003-01-0000_P-13" />
             </ParameterRefs>
             <ParameterCalculations>
               <ParameterCalculation Id="M-00FA_A-0003-01-0000_PC-1" Name="PC-1" Language="JavaScript" LRTransformationFunc="many" RLTransformationFunc="nothing"><LParameters><ParameterRefRef RefId="M-00FA_A-0003-01-0000_P-10_R-10" AliasName="channels" /></LParameters><RParameters><ParameterRefRef RefId="M-00FA_A-0003-01-0000_P-11_R-11" AliasName="many" /></RParameters></ParameterCalculation>
@@ -125,15 +120,6 @@ function nothing(input, output) {}
                   </when>
                   <when default="true">
                     <ParameterRefRef RefId="M-00FA_A-0003-01-0000_P-6_R-6" />
-                  </when>
-                </choose>
-                <choose ParamRefId="M-00FA_A-0003-01-0000_P-5_R-5">
-                  <when test="0 1">
-                    <ParameterRefRef RefId="M-00FA_A-0003-01-0000_P-13_R-13" />
-                  </when>
-                  <when test="2">
-                    <ParameterRefRef RefId="M-00FA_A-0003-01-0000_P-12_R-12" />
-                    <ParameterRefRef RefId="M-00FA_A-0003-01-0000_P-13_R-14" />
                   </when>
                 </choose>
                 <ParameterRefRef RefId="M-00FA_A-0003-01-0000_P-7_R-7" />
