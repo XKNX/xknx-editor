@@ -322,9 +322,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "kind": planned.kind,
             "name": planned.name,
             "path": planned.path,
-            "floor_space_id": (
-                int(planned.floor_key.rsplit(":", 1)[1]) if planned.floor_key else None
-            ),
+            "floor_space_id": planned.floor_space_id,
             "level": planned.level,
             "state": row.state.value,
             "name_in_home_assistant": row.current_name or None,
@@ -339,11 +337,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Assistant; with several buildings a floor's starts with its building's), path,
         floor_space_id (an area's floor), level (a floor's, from its number), state,
         name_in_home_assistant, unclear}. state: "new" (Home Assistant has none of this name),
-        "match" (it has one, not linked yet), "linked", or "renamed" (linked, but named otherwise
-        there). unclear (null: nothing) tells what is not certain, as spaces get new numbers when
-        a project is read in again: "link" ("renamed", by more than upper and lower case:
-        the space was renamed, or the floor or area is that of another space) or "floor" (not there or not linked yet, and the
-        link of its floor is unclear: it could get on a wrong floor)."""
+        "match" (it has one, not linked yet or only by an earlier version of the editor), "linked",
+        or "renamed" (linked, but named otherwise there: the space was renamed). A link stays with
+        its space when the project is exported and read in again. unclear (null: nothing) tells
+        what is not certain: "link" (with "renamed", an earlier version of the editor made the
+        link, which can be that of another space; with "new" or "match", the space was linked as a
+        floor and is an area now, or the other way round) or "floor" (not there or not linked yet,
+        and the link of its floor is unclear: it could get on a wrong floor)."""
         require_project(ctx)
         return _items(
             ctx.run_locked(lambda: [area_row(r) for r in service().area_rows()])
@@ -357,7 +357,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         to ones of the same name, or rename linked ones as here (Floors and Areas…, Apply);
         without space_ids every one not linked as it is here, except the unclear ones (see
         home_assistant_areas): pass their space_ids only if name_in_home_assistant is the right
-        one, as applying renames it. Nothing in Home Assistant is removed. Waits until Home Assistant took them; returns {changed} and the rows as
+        one, as applying renames it. Links of an earlier version of the editor are replaced by
+        ones that last. Nothing in Home Assistant is removed. Waits until Home Assistant took them; returns {changed} and the rows as
         home_assistant_areas gives them."""
         require_project(ctx)
         applied: list[int] = []
