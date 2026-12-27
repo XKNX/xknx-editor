@@ -19,7 +19,7 @@ from editor_gui.app.export_ways import WAYS, ExportWay, chosen_way, way_outcome
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.project_switch_dialogs_support import _FileDialog
-from editor_gui.tests.test_project_switch_exports import (
+from editor_gui.tests.project_switch_exports_support import (
     _choose,
     _ExportApp,
     app,
