@@ -3,6 +3,7 @@ converted is left out and named; nothing is converted halfway or without a limit
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import io
 import logging
@@ -686,6 +687,23 @@ def test_installer_whose_sectors_go_in_circles_is_read_once(
     struct.pack_into("<I", directory, _SECTOR + 4, 1)
     compound = _Compound(bytes(directory))
     assert len(compound.entries) <= len(directory) // 128 + _SECTOR // 128
+
+
+@pytest.mark.parametrize("sector", [0, 127])  # within the small sectors, behind them
+def test_a_small_stream_that_goes_in_circles_is_read_once(sector: int) -> None:
+    data = bytearray(msi({"ProductVersion": "1.0"}, extra=(("!Small", b"MSCF"),)))
+    struct.pack_into("<I", data, 0x38, 0xFFFFFFFF)  # every stream counts as small
+    (small_sectors,) = struct.unpack_from("<I", data, 0x3C)
+    at = (small_sectors + 1) * _SECTOR + 4 * sector
+    struct.pack_into("<I", data, at, sector)
+    for entry in range(2 * _SECTOR, (small_sectors + 1) * _SECTOR, 128):
+        if data[entry + 66] == 2:
+            struct.pack_into("<IQ", data, entry + 116, sector, 1 << 20)
+    compound = _Compound(bytes(data))
+    assert len(compound.read(sector, 1 << 20)) <= len(compound.ministream)
+    assert product_version(bytes(data)) is None
+    with contextlib.suppress(ValueError):  # the streams overlap
+        cabinets(bytes(data))
 
 
 def test_cabinets_that_share_their_sectors_are_refused() -> None:
