@@ -9,10 +9,10 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.plugin_providers import provider_named
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
+from xknxeditor.app.plugin_providers import provider_named
+from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.proj.core.whole_file import write_whole
 
 from .plugin_changes import LinksQuestion, failure
@@ -21,9 +21,9 @@ from .plugin_files import ButtonRows, PluginFilesPanel
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from editor_gui.device import Device
-    from editor_gui.plugin_providers import PluginCapabilities
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugin_providers import PluginCapabilities
+    from xknxeditor.app.plugins.project.service import ProjectService
 
 
 class NativePluginPanel:
@@ -135,7 +135,7 @@ class NativePluginPanel:
     ) -> None:
         """Make a change of the device ``key``; one that removes group address links only once
         the user has ``confirmed`` it. Its refusal or failure is shown with the device."""
-        from editor_gui.plugins.project.service import RemovesLinks
+        from xknxeditor.app.plugins.project.service import RemovesLinks
 
         self._question.drop(key[1])
         self._errors.pop(key, None)

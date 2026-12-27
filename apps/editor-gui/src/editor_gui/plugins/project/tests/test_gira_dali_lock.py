@@ -11,22 +11,23 @@ from typing import Any, cast
 
 import pytest
 
-from editor_gui import programming_dali
-from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import gira_dali as ui
+from xknxeditor.app import programming_dali
+from xknxeditor.app.canceled_operation import CanceledWithHint, gira_lock_hint
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import (
     BusAction,
     OperationState,
     ProgramQueue,
     QueueItem,
 )
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import gira_dali as ui
-from editor_gui.tests.gira_bus import (
+from xknxeditor.app.plugins.project.tests.gira_dali_support import _PanelFakeProgrammer
+from xknxeditor.app.tests.gira_bus import (
     FIRST_ERROR,
     RELEASE_ERROR,
     LockProgrammer,
@@ -37,7 +38,6 @@ from xknxeditor.dali.gira_commissioning import reset_evgs
 
 from .gira_dali_window import GiraWindow
 from .gira_dali_window import gira_window as gira_window
-from .test_gira_dali import _PanelFakeProgrammer
 
 
 def _run(

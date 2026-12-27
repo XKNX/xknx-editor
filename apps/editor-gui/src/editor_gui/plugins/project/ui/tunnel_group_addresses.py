@@ -41,7 +41,7 @@ from editor_gui.widgets.tree import (
 from editor_gui.widgets.x_button import x_button
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import (
+    from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
         CouplerRouting,
         SuggestedGroupAddresses,

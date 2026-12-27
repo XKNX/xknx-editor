@@ -74,18 +74,18 @@ These rules apply to every English text the GUI shows (the msgids in each `strin
 - **Ellipsis:** a button or menu item that opens a dialog or a file picker ends with "…" (the single character U+2026, not three dots), e.g. "Save…", "Load KNX Product (.knxprod/.vd1-.vd5)…".
 - **Texts from data** (KNX master data, xknx field names) shown as labels go through `editor_gui.widgets.dpt_value.title_case`.
 - **Counts:** a text with a number in it uses the right singular or plural word, in English and in every language, never a suffix like "device(s)" or "Gerät(e)". It goes through the translator's plural form (gettext `msgid_plural`, one `msgstr[n]` per form the language's `Plural-Forms` has, e.g. three in Czech, Polish and Russian, one in Japanese and Chinese). A sentence with several counts is put together from parts, each with its own count. A count that only stands beside a label ("Parameters (12)", "3/20") needs no plural form.
-- **Translations** (`locales/<language>`, one folder per UI language in `editor_gui.languages`) follow the conventions of their own language, not these rules.
+- **Translations** (`locales/<language>`, one folder per UI language in `xknxeditor.app.languages`) follow the conventions of their own language, not these rules.
   - When a msgid changes, update the entry in the `.po` file of every language and compile them to `.mo` again.
-  - Compile with Babel, which needs no gettext installation (same on Windows, Linux and macOS): `uv run --with babel pybabel compile -d <locales dir> -D <domain>` compiles every language of a domain, `-l <language>` only one. The domain is the name of the `.po` file, e.g. `project` in `apps/editor-gui/src/editor_gui/plugins/project/locales`, or `editor_gui` in `apps/editor-gui/src/editor_gui/locales`.
+  - Compile with Babel, which needs no gettext installation (same on Windows, Linux and macOS): `uv run --with babel pybabel compile -d <locales dir> -D <domain>` compiles every language of a domain, `-l <language>` only one. The domain is the name of the `.po` file, e.g. `project` in `packages/editor-app/src/xknxeditor/app/plugins/project/locales`, or `editor_gui` in `packages/editor-app/src/xknxeditor/app/locales`.
   - `apps/editor-gui/tests/test_translations.py` checks that every msgid is translated; `test_text_properties.py` that every text can be shown in every language, keeps the `{placeholders}` of the English text, and that a label per field (a dict) has no label twice.
 
 ## MCP
 
 Every new UI feature gets MCP access in the same change:
-- **Read and write:** whatever the user can see in the GUI, an MCP client can read; whatever the user can change, it can change too. Add or extend the tools in `apps/editor-gui/src/editor_gui/plugins/mcp/tools`, plus a `project_batch` op where bulk edits are likely.
+- **Read and write:** whatever the user can see in the GUI, an MCP client can read; whatever the user can change, it can change too. Add or extend the tools in `apps/editor-mcp/src/editor_mcp/tools`, plus a `project_batch` op where bulk edits are likely.
 - **Same behaviour as the GUI:** use the service methods the GUI uses, so every edit is one undo step with the same checks and messages.
-- **Documented and tested:** describe parameters and results in the tool's docstring (the client only sees that), and test the tools in `apps/editor-gui/src/editor_gui/plugins/mcp/tests`.
-- **Kind declared:** register each tool with `@tool("read")`, `@tool("write")` or `@tool("destructive")`, plus `open_world=True` when it reaches the bus, the network or the internet; the kinds are defined at `ToolKind` in `plugins/mcp/context.py` and reach the client as MCP tool annotations.
+- **Documented and tested:** describe parameters and results in the tool's docstring (the client only sees that), and test the tools in `apps/editor-mcp/src/editor_mcp/tests`.
+- **Kind declared:** register each tool with `@tool("read")`, `@tool("write")` or `@tool("destructive")`, plus `open_world=True` when it reaches the bus, the network or the internet; the kinds are defined at `ToolKind` in `apps/editor-mcp/src/editor_mcp/context.py` and reach the client as MCP tool annotations.
 - **Addressing:** a tool on a device takes `node_id` OR `device_address`, a tool on a group address `group_address_id` OR `group_address` (its printed address); a list takes the ids and/or the addresses (`node_ids` / `device_addresses`), a second device a prefixed pair (`template_node_id` / `template_device_address`). `test_addressing.py` checks every tool.
 
 ## Command-Line Options

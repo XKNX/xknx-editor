@@ -11,39 +11,39 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from editor_mcp.tests.server_support import _build_ctx
+from editor_mcp.tools.connection import not_started
 from xknx.exceptions import ConfirmationError
 from xknx.io.connection import ConnectionType
 
-from editor_gui import settings as app_settings
-from editor_gui.error_text import without_credentials
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.connection import controller
-from editor_gui.plugins.connection import service as service_module
-from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.lost_connection import UnconfirmedConnectionLost
-from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
-from editor_gui.plugins.connection.service import (
+from editor_gui.plugins.connection.strings import S
+from editor_gui.strings import get_locale, set_locale
+from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.error_text import without_credentials
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.connection import controller
+from xknxeditor.app.plugins.connection import service as service_module
+from xknxeditor.app.plugins.connection import session as session_module
+from xknxeditor.app.plugins.connection.lost_connection import UnconfirmedConnectionLost
+from xknxeditor.app.plugins.connection.messages import S as M
+from xknxeditor.app.plugins.connection.service import (
     BusmonitorState,
     ConnectionService,
     ConnectionState,
     OperationNotStarted,
     refusals_shown,
 )
-from editor_gui.plugins.connection.session import ConnectionSession
-from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.plugins.connection.write_guard import (
+from xknxeditor.app.plugins.connection.session import ConnectionSession
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app.plugins.connection.usb import UsbTarget
+from xknxeditor.app.plugins.connection.write_guard import (
     BusWritesBlocked,
     ProtectedRefused,
 )
-from editor_gui.plugins.logger.service import LogRecord, LogService
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx
-from editor_gui.plugins.mcp.tools.connection import not_started
-from editor_gui.runtime import RuntimeHooks, build_runtime
-from editor_gui.strings import get_locale, set_locale
-from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app.plugins.logger.service import LogRecord, LogService
+from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.download.scope import DownloadScope
 
 # pyright: reportPrivateUsage=false
@@ -226,7 +226,7 @@ def test_blocked_writes_and_a_test_of_an_address_are_told(editor: _Editor) -> No
 def test_a_device_for_the_plugin_of_its_manufacturer_is_told(
     editor: _Editor, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui import device_plugins
+    from xknxeditor.app import device_plugins
 
     monkeypatch.setattr(
         device_plugins, "download_needs_plugin_confirmation", lambda _device: True

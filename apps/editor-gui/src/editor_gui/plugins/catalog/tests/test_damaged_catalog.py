@@ -12,10 +12,10 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui import running_tasks, settings
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.settings import SettingsProblem
 from editor_gui.strings import S
+from xknxeditor.app import running_tasks, settings
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.settings import SettingsProblem
 from xknxeditor.catalog import CatalogService as Catalog
 from xknxeditor.catalog import CatalogUnusableError, StoreTakenIn
 from xknxeditor.prod.errors import ImportCancelled

@@ -9,9 +9,9 @@ from typing import Any
 
 import pytest
 
-from editor_gui import languages
 from editor_gui.main import KnxGuiApp
 from editor_gui.strings import S, get_locale, set_locale
+from xknxeditor.app import languages
 
 
 @pytest.fixture(autouse=True)

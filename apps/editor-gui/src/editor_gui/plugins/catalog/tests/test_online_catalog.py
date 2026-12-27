@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from editor_gui.plugins.catalog import online_catalog as oc
-from editor_gui.plugins.catalog.online_catalog import (
+from xknxeditor.app.plugins.catalog import online_catalog as oc
+from xknxeditor.app.plugins.catalog.online_catalog import (
     OnlineCatalogClient,
     OnlineCatalogError,
     OnlineCatalogItem,

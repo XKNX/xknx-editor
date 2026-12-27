@@ -9,7 +9,6 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._tree_user import (
     TreeUser,
@@ -18,6 +17,7 @@ from editor_gui.plugins.project.tests._tree_user import (
 )
 from editor_gui.widgets import icons
 from editor_gui.widgets.strings import S as WIDGET_S
+from xknxeditor.app.device import Device
 
 
 @pytest.fixture(scope="module")

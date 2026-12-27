@@ -1,7 +1,7 @@
-from editor_gui.plugins.base import PanelDefinition
 from editor_gui.plugins.logger.messages import S
-from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.logger.ui import LogPanel
+from xknxeditor.app.plugins.base import PanelDefinition
+from xknxeditor.app.plugins.logger.service import LogService
 
 
 class LoggerPlugin:

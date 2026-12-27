@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.project.paste import PasteTarget
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests._couplers import add, open_project, segment_of
 from xknxeditor.proj.core.medium import MEDIUM_TP
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.proj.core.service import SpaceInfo
 
-from ._couplers import add, open_project, segment_of
-from .test_paste_told import _NO_CURRENT_LINE, _NO_FREE_ADDRESS, _paste, _space
+from .paste_told_support import _NO_CURRENT_LINE, _NO_FREE_ADDRESS, _paste, _space
 
 
 @pytest.fixture

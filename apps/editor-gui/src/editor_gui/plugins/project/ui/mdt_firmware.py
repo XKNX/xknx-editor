@@ -10,20 +10,20 @@ from typing import TYPE_CHECKING, Any
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.local_time import stamp_text
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.program_queue import OperationState
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.app.local_time import stamp_text
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import OperationState
 from xknxeditor.vendor.mdt.firmware import MAX_ARCHIVE_SIZE
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
-    from editor_gui.plugins.project.program_queue import QueueItem
-    from editor_gui.plugins.project.service import ProjectService
-    from editor_gui.programming_mdt import FirmwareReadTarget
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.program_queue import QueueItem
+    from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.programming_mdt import FirmwareReadTarget
 
 
 @dataclass

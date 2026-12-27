@@ -11,10 +11,10 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.plugins.project.carel.strings import S
-from editor_gui.plugins.project.tests.test_carel import com_object, device
-from editor_gui.plugins.project.tests.test_smarttouch_panel import imgui_context
+from editor_gui.plugins.project.tests.smarttouch_panel_support import imgui_context
 from editor_gui.plugins.project.ui.carel import CarelPanel
+from xknxeditor.app.plugins.project.carel.strings import S
+from xknxeditor.app.plugins.project.tests.carel_support import com_object, device
 
 _ITEMS = (
     "button",

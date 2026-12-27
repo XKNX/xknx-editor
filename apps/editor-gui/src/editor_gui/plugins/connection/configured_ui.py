@@ -12,7 +12,15 @@ from pathlib import Path
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.plugins.connection.configured import (
+from editor_gui.plugins.connection.strings import S
+from editor_gui.strings import S as app_strings
+from editor_gui.theme import status_color
+from editor_gui.widgets.checkbox import checkbox
+from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dpi import px
+from editor_gui.widgets.flow import button_width, same_line_if_fits
+from xknxeditor.app.plugins.connection.configured import (
     PROTOCOLS,
     ConfiguredConnection,
     Conflict,
@@ -26,18 +34,10 @@ from editor_gui.plugins.connection.configured import (
     merge_imported,
     unique_name,
 )
-from editor_gui.plugins.connection.controller import (
+from xknxeditor.app.plugins.connection.controller import (
     connection_label as connection_label,
 )
-from editor_gui.plugins.connection.messages import S as M
-from editor_gui.plugins.connection.strings import S
-from editor_gui.strings import S as app_strings
-from editor_gui.theme import status_color
-from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
-from editor_gui.widgets.dpi import px
-from editor_gui.widgets.flow import button_width, same_line_if_fits
+from xknxeditor.app.plugins.connection.messages import S as M
 from xknxeditor.proj.core.whole_file import write_whole
 
 # Applied with OK: the connections, the one marked as the project's connection (None: none), and

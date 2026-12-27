@@ -10,25 +10,25 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from editor_mcp.server import build_server
+from editor_mcp.tests.connection_usb_support import _DEVICE
+from editor_mcp.tests.server_support import _build_ctx, _data
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 from imgui_bundle import imgui
 from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor
 
-from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
-from editor_gui.plugins.connection.service import BusmonitorState, ConnectionState
 from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_connection_usb import _DEVICE
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
 from editor_gui.plugins.monitor.strings import S as monitor_strings
 from editor_gui.plugins.monitor.table import TelegramView
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.connection import session as session_module
+from xknxeditor.app.plugins.connection.service import BusmonitorState, ConnectionState
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app.plugins.connection.usb import UsbTarget
 
 # pyright: reportPrivateUsage=false
 

@@ -18,16 +18,16 @@ from xknx.exceptions import CommunicationError
 from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor
 
-from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.connection.session import ConnectionSession
-from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
-from editor_gui.plugins.monitor.records import RecordKind
-from editor_gui.plugins.monitor.service import LINK_LAYER_KINDS, MonitorService
+from xknxeditor.app.plugins.connection import session as session_module
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.connection.session import ConnectionSession
+from xknxeditor.app.plugins.connection.tests.conftest import until
+from xknxeditor.app.plugins.connection.tests.server.conftest import FakeInterface
+from xknxeditor.app.plugins.connection.xknx_server import KNXIPTunnellingServer
+from xknxeditor.app.plugins.monitor.records import RecordKind
+from xknxeditor.app.plugins.monitor.service import LINK_LAYER_KINDS, MonitorService
 
-from .conftest import until
-from .server.conftest import FakeInterface
-from .test_usb_connection import _plugin as _connectable_plugin
+from .usb_connection_support import _plugin as _connectable_plugin
 
 
 def _plugin(*, usb: bool = False) -> Any:

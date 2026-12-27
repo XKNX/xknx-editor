@@ -11,16 +11,8 @@ from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 
-from editor_gui import running_tasks
 from editor_gui.left_out import left_out_text
-from editor_gui.local_time import WIDEST, date_time_text
 from editor_gui.os_open import open_url
-from editor_gui.plugins.catalog.alternative import (
-    AlternativeCatalogClient,
-    AlternativeCatalogError,
-    AlternativeEntry,
-    program_version_text,
-)
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui.panel import fetched_date, updated_time
 from editor_gui.strings import S as AppS
@@ -37,6 +29,14 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import collapsing_header, tree_node
+from xknxeditor.app import running_tasks
+from xknxeditor.app.local_time import WIDEST, date_time_text
+from xknxeditor.app.plugins.catalog.alternative import (
+    AlternativeCatalogClient,
+    AlternativeCatalogError,
+    AlternativeEntry,
+    program_version_text,
+)
 from xknxeditor.prod.errors import PasswordRequired
 
 if TYPE_CHECKING:
@@ -149,7 +149,7 @@ class AlternativeCatalogPanel:
         return self._convert(self._client.download(entry.id))
 
     def _convert(self, data: bytes) -> bytes:
-        from editor_gui.plugins.catalog.service import CatalogService
+        from xknxeditor.app.plugins.catalog.service import CatalogService
 
         # Kept for converting it again once a password it needs is given.
         self._downloaded = data

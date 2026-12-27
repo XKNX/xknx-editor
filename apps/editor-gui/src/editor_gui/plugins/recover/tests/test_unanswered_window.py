@@ -7,14 +7,14 @@ import threading
 from typing import Any
 
 import pytest
-from xknx.telegram import IndividualAddress
-
-from editor_gui.plugins.mcp.tools.recover import (
+from editor_mcp.tools.recover import (
     _scan_result,  # pyright: ignore[reportPrivateUsage]
 )
-from editor_gui.plugins.project.tests.test_device_config_copy_paste import _add
+from xknx.telegram import IndividualAddress
+
+from editor_gui.plugins.project.tests.device_config_copy_paste_support import _add
 from editor_gui.plugins.recover.strings import S
-from editor_gui.plugins.recover.unanswered import ScannedDevice
+from xknxeditor.app.plugins.recover.unanswered import ScannedDevice
 
 from ._window import KNOWN, Window, files, window
 

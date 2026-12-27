@@ -12,13 +12,14 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from editor_gui.plugin_blob_readers.dali_backup import PluginParameter, read
+
+from xknxeditor.app.plugin_blob_readers.dali_backup import PluginParameter, read
 
 _FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def test_fade_time_choices_use_seconds_and_write_the_code():
-    from editor_gui.plugin_blob_readers.dali_backup import apply_edit
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit
 
     data = (_FIXTURES / "dali_gc16_backup.dat").read_bytes()
     row = next(
@@ -132,7 +133,7 @@ def test_group_colour_fields_are_readable_readonly_labels() -> None:
 def test_writable_rows_are_names_enums_bools_or_editable_scalars() -> None:
     # A row is writable only when it is a known-editable field: a select box (choices), the
     # item name, or a plain config scalar. Physical / derived fields stay read-only.
-    from editor_gui.plugin_blob_readers.dali_backup import _EDITABLE_SCALARS
+    from xknxeditor.app.plugin_blob_readers.dali_backup import _EDITABLE_SCALARS
 
     for s in read(
         (_FIXTURES / "dali_gc16_backup.dat").read_bytes(), name="DaliGC16-Backup-Store"
@@ -169,7 +170,7 @@ def test_scene_colour_value_is_editable_but_type_is_a_readonly_label() -> None:
 
 
 def test_nested_scene_value_is_editable_and_round_trips() -> None:
-    from editor_gui.plugin_blob_readers.dali_backup import apply_edit, read
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit, read
 
     data = (_FIXTURES / "dali_gc16_backup.dat").read_bytes()
     row = next(
@@ -236,7 +237,7 @@ def test_param_mirrored_enum_is_readonly_label() -> None:
 
 
 def test_apply_edit_changes_value_and_is_byte_exact_on_noop() -> None:
-    from editor_gui.plugin_blob_readers.dali_backup import apply_edit, read
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit, read
 
     data = (_FIXTURES / "dali_gc16_backup.dat").read_bytes()
     # Edit a blob-only scalar (scene KNX number).
@@ -259,7 +260,7 @@ def test_apply_edit_changes_value_and_is_byte_exact_on_noop() -> None:
 
 
 def test_apply_edit_rejects_foreign_or_missing_refs() -> None:
-    from editor_gui.plugin_blob_readers.dali_backup import apply_edit
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit
 
     data = (_FIXTURES / "dali_gc16_backup.dat").read_bytes()
     with pytest.raises(ValueError):
@@ -269,7 +270,7 @@ def test_apply_edit_rejects_foreign_or_missing_refs() -> None:
 
 
 def test_second_channel_sections_are_disambiguated() -> None:
-    from editor_gui.plugin_blob_readers.dali_backup import read
+    from xknxeditor.app.plugin_blob_readers.dali_backup import read
 
     data = (_FIXTURES / "dali_gc16_backup.dat").read_bytes()
     base = {s.section for s in read(data, name="DaliGC16-Backup-Store")}
@@ -280,8 +281,7 @@ def test_second_channel_sections_are_disambiguated() -> None:
 
 def test_an_edit_keeps_the_version_the_blob_came_with() -> None:
     # Eelectron's app writes the gc16 layout as version 4.0.0.0.
-    from editor_gui.plugin_blob_readers.dali_backup import apply_edit, parse_device
-
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit, parse_device
     from xknxeditor.dali.backup_store import BackupStore, dump_backup_store
 
     store = BackupStore.defaults(individual_address="1.1.5", version="4.0.0.0")
@@ -295,8 +295,7 @@ def test_an_edit_keeps_the_version_the_blob_came_with() -> None:
 
 
 def test_a_gc16_group_or_scene_without_a_name_can_be_given_one() -> None:
-    from editor_gui.plugin_blob_readers.dali_backup import apply_edit
-
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit
     from xknxeditor.dali.backup_store import BackupStore, dump_backup_store
 
     def blob(group: str = "", scene: str = "") -> bytes:

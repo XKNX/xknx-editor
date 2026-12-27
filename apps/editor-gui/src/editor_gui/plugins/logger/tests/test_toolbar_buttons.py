@@ -9,9 +9,9 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.logger import ui
-from editor_gui.plugins.logger.service import LogRecord
 from editor_gui.plugins.logger.ui import LogPanel
 from editor_gui.widgets.icon_button import ICON_CLEAR, ICON_COPY
+from xknxeditor.app.plugins.logger.service import LogRecord
 
 
 @pytest.fixture

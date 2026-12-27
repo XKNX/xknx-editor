@@ -11,8 +11,8 @@ from typing import Any, NamedTuple
 
 from xknx.dpt.dpt import DPTEnumData
 
-from editor_gui.dpt import transcoder_for
-from editor_gui.plugins.monitor.records import (
+from xknxeditor.app.dpt import transcoder_for
+from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     LogPart,
     MonitorRecord,

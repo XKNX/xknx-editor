@@ -8,23 +8,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests.ip_settings_service_support import (
+    _fixture,
+    _ip_device,
+)
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.registry import ApplicationFacts
-
-
-def _fixture() -> Path:
-    for parent in Path(__file__).resolve().parents:
-        cand = parent / "packages/prod/tests/fixtures/calculations_application.xml"
-        if cand.exists():
-            return cand
-    raise FileNotFoundError("calculations_application.xml not found")
 
 
 @pytest.fixture
@@ -38,19 +34,6 @@ def proj(tmp_path: Path) -> ProjectService:
     service.set_logger(Logger(LogService(), "project"))
     service.new(tmp_path / "p.xknx")
     return service
-
-
-def _ip_device(
-    proj: ProjectService,
-    app: Application,
-    monkeypatch: pytest.MonkeyPatch,
-    ip_config: str = "Tool",
-) -> int:
-    monkeypatch.setattr(proj._catalog, "hardware_is_ip_enabled", lambda _ref: True)
-    monkeypatch.setattr(proj._catalog, "ip_config", lambda _ref: ip_config)
-    node_id = proj.add_device("P-1", "HP-1", "Router", app)
-    assert node_id is not None
-    return node_id
 
 
 def test_only_ip_devices_have_ip_settings(

@@ -7,7 +7,6 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui import file_dialogs
 from editor_gui.app._declared import Declared
-from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.dialog import (
@@ -16,6 +15,7 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
+from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.prod.errors import ImportCancelled
 from xknxeditor.proj import ProjectStorageError
 from xknxeditor.proj.core.ga_export import CSV_LAYOUTS, CSV_SEPARATORS, GaCsvExport

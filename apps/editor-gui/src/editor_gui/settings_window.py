@@ -8,7 +8,6 @@ from collections.abc import Callable, Sequence
 
 from imgui_bundle import imgui
 
-from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
@@ -21,6 +20,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.text_util import control_hint
+from xknxeditor.app.settings_model import Setting, SettingsModel, SettingsPage
 
 # Below this width (unscaled pixels) the pages are a drop-down above the settings, and a name is
 # above its control.

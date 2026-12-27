@@ -5,17 +5,15 @@ from __future__ import annotations
 
 import random
 from collections import Counter
-from collections.abc import Iterator
-from contextlib import contextmanager
 from typing import Any
 
 import pytest
-from sqlalchemy import event
+from loaded_secure_peers_support import _chain, _Site, site
+from security_steps_support import _random_event, _random_project, project, proxied
 from sqlalchemy.exc import IntegrityError, SAWarning
 from sqlalchemy.orm import Session
-from test_loaded_secure_peers import _chain, _Site, site
-from test_security_steps import _random_event, _random_project, project, proxied
 
+from packages.proj.tests.security_table_reads_support import _rows_read
 from xknxeditor.proj import ProjectService
 from xknxeditor.proj.core import ga_security
 from xknxeditor.proj.core.event_store import EventStore
@@ -69,26 +67,6 @@ class _Asked(SecurityContext):
 
 def _session(svc: ProjectService, pid: str) -> Session:
     return svc._state(pid).session  # type: ignore[attr-defined]
-
-
-@contextmanager
-def _rows_read(session: Session, having: str = "") -> Iterator[list[int]]:
-    """The number of rows each query inside (of those ``having`` this) gives."""
-    asked: list[tuple[str, Any]] = []
-    rows: list[int] = []
-
-    def note(_connection: Any, _cursor: Any, statement: str, given: Any, *_: Any):
-        if having in " ".join(statement.split()):
-            asked.append((statement, given))
-
-    engine = session.get_bind()
-    event.listen(engine, "before_cursor_execute", note)
-    try:
-        yield rows
-    finally:
-        event.remove(engine, "before_cursor_execute", note)
-    connection = session.connection()
-    rows += [len(connection.exec_driver_sql(*query).all()) for query in asked]
 
 
 def _assign(

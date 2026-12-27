@@ -2,9 +2,9 @@
 
 from unittest.mock import Mock
 
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import mdt_dca
+from xknxeditor.app.plugins.project.messages import S as M
 
 from .mdt_panel import frame as frame
 from .mdt_panel import project as project

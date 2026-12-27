@@ -11,21 +11,22 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.project import extended_copy
-from editor_gui.plugins.project.extended_copy import (
+from editor_gui.plugins.project.tests.extended_copy_preview_support import (
+    _check,
+    _installation,
+    _Site,
+)
+from editor_gui.plugins.project.tests.extended_copy_support import _plugin, _row
+from xknxeditor.app.plugins.project import extended_copy
+from xknxeditor.app.plugins.project.extended_copy import (
     ExtendedCopyOptions,
     General,
     PageOptions,
     SourceKind,
 )
-from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_extended_copy import _plugin, _row
-from editor_gui.plugins.project.tests.test_extended_copy_preview import (
-    _check,
-    _installation,
-    _Site,
-)
+from xknxeditor.app.plugins.project.medium_text import medium_error_text
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests._couplers import add, open_project, segment_of
 from xknxeditor.proj.core.medium import (
     MEDIUM_IOT,
     MEDIUM_IP,
@@ -36,8 +37,6 @@ from xknxeditor.proj.core.medium import (
     sub_segment_media,
 )
 from xknxeditor.proj.models import Line
-
-from ._couplers import add, open_project, segment_of
 
 COUPLERS = (
     "line coupler",

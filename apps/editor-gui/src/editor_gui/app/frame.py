@@ -14,11 +14,7 @@ from editor_gui.app.layout import (
 )
 from editor_gui.dock_menus import render_section_menus
 from editor_gui.draw_guard import protect_drawing
-from editor_gui.local_time import iso_date_text
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.connection.messages import S as _connection_strings
 from editor_gui.plugins.project.ui.program_queue import operation_status
-from editor_gui.settings import SettingsProblem, take_problems
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets import limited_text
@@ -32,6 +28,10 @@ from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.text_util import fit_text
 from editor_gui.widgets.toasts import log_toast
 from editor_gui.window_title import set_window_title
+from xknxeditor.app.local_time import iso_date_text
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.connection.messages import S as _connection_strings
+from xknxeditor.app.settings import SettingsProblem, take_problems
 from xknxeditor.proj.db import frame_db_profiler
 
 

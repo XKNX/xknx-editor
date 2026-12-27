@@ -12,49 +12,44 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import com_object_display_name
-from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
-from editor_gui.plugin_providers import gira_lkext as lkext
-from editor_gui.plugin_providers import provider_for
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.plugin_export import binary_data_for_export
-from editor_gui.plugins.project.service import DeviceProduct, ProjectService
-from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
-from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import (
-    links,
-    rcp_project,
-)
-from editor_gui.plugins.project.tests.test_carel import carel, imported
-from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
+from editor_gui.plugins.project.tests.device_config_copy_paste_support import (
     _add,
     _project,
 )
-from editor_gui.plugins.project.tests.test_gc16 import NAME as GC16
-from editor_gui.plugins.project.tests.test_gc16 import SECOND, gateway
-from editor_gui.plugins.project.tests.test_gira_smartsensor import (
-    _link,
-    app,
-    config,
-    model,
-    sensor,
-)
-from editor_gui.plugins.project.tests.test_powertool import native_project
-from editor_gui.plugins.project.tests.test_rcp_groups import configured
-from editor_gui.plugins.project.tests.test_replace_device import _plugin
-from editor_gui.plugins.project.tests.test_smarttouch import synthetic
-from packages.vendor.tests.test_rcp_groups import actions
-from packages.vendor.tests.test_siemens_generic_download import (
+from editor_gui.plugins.project.tests.gc16_support import NAME as GC16
+from editor_gui.plugins.project.tests.gc16_support import SECOND, gateway
+from editor_gui.plugins.project.tests.gira_smartsensor_support import _link, app, config
+from editor_gui.plugins.project.tests.rcp_groups_support import configured
+from editor_gui.plugins.project.tests.replace_device_support import _plugin
+from packages.vendor.tests.rcp_groups_support import actions
+from packages.vendor.tests.siemens_generic_download_support import (
     APPLICATION,
     DESCRIPTION_ID,
     description_xml,
     setup_id,
 )
+from xknxeditor.app.device import com_object_display_name
+from xknxeditor.app.plugin_providers import busch_jaeger_rcp as rcp
+from xknxeditor.app.plugin_providers import gira_lkext as lkext
+from xknxeditor.app.plugin_providers import provider_for
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.extended_copy import ExtendedCopyOptions
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
+from xknxeditor.app.plugins.project.service import DeviceProduct, ProjectService
+from xknxeditor.app.plugins.project.service_mixins.plugin_copy import not_copied_text
+from xknxeditor.app.plugins.project.tests.busch_jaeger_rcp_support import (
+    links,
+    rcp_project,
+)
+from xknxeditor.app.plugins.project.tests.carel_support import carel, imported
+from xknxeditor.app.plugins.project.tests.gira_smartsensor_support import model, sensor
+from xknxeditor.app.plugins.project.tests.powertool_support import native_project
+from xknxeditor.app.plugins.project.tests.smarttouch_support import synthetic
 from xknxeditor.dali.backup_store import dump_backup_store, load_backup_store
 from xknxeditor.dali.configuration import compile_configuration
 from xknxeditor.dali.model import DaliBusState, EcgAssignment, EcgState

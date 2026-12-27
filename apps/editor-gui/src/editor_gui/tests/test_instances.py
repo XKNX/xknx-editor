@@ -15,7 +15,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from editor_gui.instances import (
+from editor_gui.main import KnxGuiApp, writes_note
+from xknxeditor.app.instances import (
     BROWSER,
     DESKTOP,
     Instance,
@@ -24,7 +25,6 @@ from editor_gui.instances import (
     request,
     with_project,
 )
-from editor_gui.main import KnxGuiApp, writes_note
 
 
 def _registry(folder: Path, received: list[dict[str, Any]]) -> Registry:
@@ -115,12 +115,14 @@ def test_the_entry_of_an_editor_no_longer_running_is_dropped_without_asking(
     registry = _registry(tmp_path, received)
     try:
         other = _as_other(tmp_path, registry)
-        monkeypatch.setattr("editor_gui.instances.psutil.pid_exists", lambda pid: False)
+        monkeypatch.setattr(
+            "xknxeditor.app.instances.psutil.pid_exists", lambda pid: False
+        )
 
         def ask(*_: object) -> None:
             raise AssertionError("asked an editor that no longer runs")
 
-        monkeypatch.setattr("editor_gui.instances._exchange", ask)
+        monkeypatch.setattr("xknxeditor.app.instances._exchange", ask)
         assert others(tmp_path) == []
         assert not (tmp_path / f"{other.pid}.json").exists()
     finally:

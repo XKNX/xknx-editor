@@ -21,40 +21,41 @@ from imgui_bundle import imgui
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
-from editor_gui import file_dialogs, running_tasks
-from editor_gui.concurrency import MainThreadExecutor
+from editor_gui import file_dialogs
 from editor_gui.draw_guard import guarded
-from editor_gui.plugins.backups import service as service_mod
-from editor_gui.plugins.backups import settings as backup_settings
-from editor_gui.plugins.backups import store as store_mod
-from editor_gui.plugins.backups.messages import S as M
 from editor_gui.plugins.backups.plugin import BackupsPlugin, when
-from editor_gui.plugins.backups.settings import BackupSettings
-from editor_gui.plugins.backups.store import (
+from editor_gui.plugins.backups.strings import S
+from editor_gui.plugins.backups.tests.screen import Screen
+from editor_gui.plugins.logger import LogService
+from editor_gui.strings import S as app_strings
+from editor_gui.widgets import dialog
+from xknxeditor.app import running_tasks
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.plugins.backups import service as service_mod
+from xknxeditor.app.plugins.backups import settings as backup_settings
+from xknxeditor.app.plugins.backups import store as store_mod
+from xknxeditor.app.plugins.backups.messages import S as M
+from xknxeditor.app.plugins.backups.settings import BackupSettings
+from xknxeditor.app.plugins.backups.store import (
     KIND_MANUAL,
     Backup,
     BackupInfo,
     project_folder,
     write_backup,
 )
-from editor_gui.plugins.backups.strings import S
-from editor_gui.plugins.backups.tests.screen import Screen
-from editor_gui.plugins.backups.tests.secure_device import PASSWORD, give_key
-from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger import LogService
-from editor_gui.plugins.project import local_copy
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests._damage import (
+from xknxeditor.app.plugins.backups.tests.secure_device import PASSWORD, give_key
+from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.project import local_copy
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests._damage import (
     damaged_page,
     damaged_text,
     undecodable_schema,
 )
-from editor_gui.plugins.project.tests._no_access import HOW, no_access
-from editor_gui.settings_model import Setting
-from editor_gui.strings import S as app_strings
-from editor_gui.widgets import dialog
+from xknxeditor.app.plugins.project.tests._no_access import HOW, no_access
+from xknxeditor.app.settings_model import Setting
 
 _needs_permissions = pytest.mark.skipif(
     os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),

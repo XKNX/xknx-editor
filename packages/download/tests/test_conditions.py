@@ -12,7 +12,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_compare_prop_t import LdCtrlComp
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
 
 from .conftest import FakeDevice
-from .test_prepared import applications
+from .prepared_support import applications
 
 
 @pytest.mark.parametrize("preflight", [True, False])

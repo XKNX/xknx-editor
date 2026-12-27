@@ -11,21 +11,23 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import Device, device_label
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.connection.messages import S as CONNECTION_S
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.program_queue import DownloadTarget
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_device_reuse import (
+from editor_gui.plugins.project.tests.device_reuse_support import (
     _APP_ID,
     _fixture,
     _walk,
 )
 from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app.device import Device, device_label
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.connection.messages import S as CONNECTION_S
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.program_queue import DownloadTarget
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.prod.parser_v2.ui import UiParameter
 
 _BEFORE = ["1.1.1", "1.1.2", "1.1.3", "1.1.4"]

@@ -17,9 +17,6 @@ import structlog
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import RemovesLinks
-from editor_gui.plugins.project.smarttouch import error_text, is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.refused_edit import refused
 from editor_gui.widgets.bidi import visual_order
@@ -47,13 +44,16 @@ from editor_gui.widgets.tree import (
     row_selectable,
     tree_node,
 )
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import RemovesLinks
+from xknxeditor.app.plugins.project.smarttouch import error_text, is_smarttouch
 from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.smarttouch import ALARMS, ROOT, cells
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
     from editor_gui.file_dialogs import OpenFileDialog, SaveFileDialog
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.prod.parser_v2.ui import UiNode
 
 _log = structlog.get_logger("smarttouch")

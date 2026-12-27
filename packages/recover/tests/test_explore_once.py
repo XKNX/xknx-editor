@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from test_fixed_datapoint_types import _COUNT, _application, _device, _type
+from fixed_datapoint_types_support import _COUNT, _application, _device, _type
 
 from xknxeditor.prod.parser_v2.context import Explorer
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI

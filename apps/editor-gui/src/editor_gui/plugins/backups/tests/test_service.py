@@ -10,11 +10,10 @@ import shutil
 import sqlite3
 import sys
 import zipfile
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from concurrent.futures import Future
 from contextlib import closing
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -23,12 +22,13 @@ from unittest.mock import Mock
 import pytest
 from sqlalchemy.exc import OperationalError
 
-from editor_gui.device import Device
-from editor_gui.identifying import Identifying
-from editor_gui.plugins.backups import service as service_mod
-from editor_gui.plugins.backups.service import BackupService
-from editor_gui.plugins.backups.settings import BackupSettings
-from editor_gui.plugins.backups.store import (
+from editor_gui.plugins.backups.tests.service_support import _START, Env, _errors, _wait
+from editor_gui.plugins.backups.tests.service_support import env as env
+from xknxeditor.app.device import Device
+from xknxeditor.app.identifying import Identifying
+from xknxeditor.app.plugins.backups import service as service_mod
+from xknxeditor.app.plugins.backups.settings import BackupSettings
+from xknxeditor.app.plugins.backups.store import (
     KIND_CLOSE,
     KIND_INTERVAL,
     KIND_MANUAL,
@@ -38,70 +38,16 @@ from editor_gui.plugins.backups.store import (
     extract_project,
     list_backups,
 )
-from editor_gui.plugins.base import Logger, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger import LogService
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.program_queue import ORIGIN_MCP
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
+from xknxeditor.app.plugins.base import PluginAPI
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
     _two_lines,
 )
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
 from xknxeditor.proj import ProjectService as CoreProjectService
-
-_START = datetime(2026, 10, 27, 12, 0, tzinfo=UTC)
-
-
-@dataclass
-class Env:
-    project: ProjectService
-    backups: BackupService
-    path: Path
-    root: Path
-    now: list[datetime]
-    clock: list[float]
-    guid: str
-    log: LogService
-
-    def later(self, **delta: float) -> None:
-        self.now[0] += timedelta(**delta)
-
-    def made(self) -> list[Backup]:
-        """The project's backups once the ones asked for are written."""
-        self.backups.wait_idle(30)
-        return list_backups(self.root, self.guid)
-
-
-@pytest.fixture
-def env(tmp_path: Path) -> Iterator[Env]:
-    log = LogService()
-    catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
-    project = ProjectService(catalog)
-    project.set_logger(Logger(log, "project"))
-    now, clock = [_START], [0.0]
-    backups = BackupService(
-        project,
-        catalog.io_lock,
-        Logger(log, "backups"),
-        now=lambda: now[0],
-        clock=lambda: clock[0],
-    )
-    root = tmp_path / "backups"
-    backups.set_settings(BackupSettings(folder=str(root)))
-    path = tmp_path / "home.xknx"
-    project.new(path, name="Home")
-    yield Env(project, backups, path, root, now, clock, project.ensure_guid(), log)
-    if project.is_open:
-        project.close()
-    backups.wait_idle(30)
-
-
-def _wait(job: service_mod.BackupJob) -> Backup:
-    backup = job.future.result(timeout=30)
-    assert backup is not None
-    return backup
 
 
 def _name(env: Env) -> str:
@@ -633,10 +579,6 @@ def temporary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     folder.mkdir()
     monkeypatch.setattr(service_mod.tempfile, "tempdir", str(folder))
     return folder
-
-
-def _errors(env: Env) -> list[str]:
-    return [r.event for r in env.log.get_records() if r.level == "error"]
 
 
 @_not_on_windows

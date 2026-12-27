@@ -2,9 +2,9 @@
 
 import pytest
 
-from editor_gui.device import ComObject, ComObjectFlags, Device
-from editor_gui.dpt import DPT_UNKNOWN, dpt_from_token
 from editor_gui.widgets import group_objects_widgets as widgets
+from xknxeditor.app.device import ComObject, ComObjectFlags, Device
+from xknxeditor.app.dpt import DPT_UNKNOWN, dpt_from_token
 from xknxeditor.namespaces.intermediate import ComObjectInstanceRef, ComObjectPriority
 
 

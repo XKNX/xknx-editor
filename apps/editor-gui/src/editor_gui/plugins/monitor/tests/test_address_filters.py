@@ -12,25 +12,26 @@ import pytest
 from imgui_bundle import imgui
 from xknx.telegram import GroupAddress, IndividualAddress
 
-from editor_gui.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
-from editor_gui.plugins.monitor import address_filter, table
-from editor_gui.plugins.monitor.address_filter import (
+from editor_gui.plugins.monitor import table
+from editor_gui.plugins.monitor.strings import S
+from editor_gui.plugins.monitor.tests.telegram_table_support import SHIFT, Table
+from xknxeditor.app.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
+from xknxeditor.app.plugins.monitor import address_filter
+from xknxeditor.app.plugins.monitor.address_filter import (
     AddressFilter,
     AddressFilters,
     AddressKind,
 )
-from editor_gui.plugins.monitor.formatting import (
+from xknxeditor.app.plugins.monitor.formatting import (
     DeviceEntry,
     GroupAddressEntry,
     ProjectIndex,
 )
-from editor_gui.plugins.monitor.frames import FrameInfo
-from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
-from editor_gui.plugins.monitor.service import MonitorKind
-from editor_gui.plugins.monitor.statistics import compute
-from editor_gui.plugins.monitor.strings import S
-from editor_gui.plugins.monitor.tests.test_telegram_table import SHIFT, Table
-from editor_gui.plugins.monitor.xmlio import import_xml
+from xknxeditor.app.plugins.monitor.frames import FrameInfo
+from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
+from xknxeditor.app.plugins.monitor.service import MonitorKind
+from xknxeditor.app.plugins.monitor.statistics import compute
+from xknxeditor.app.plugins.monitor.xmlio import import_xml
 
 GROUP, DEVICE = AddressKind.GROUP_ADDRESS, AddressKind.DEVICE
 

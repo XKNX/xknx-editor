@@ -11,11 +11,13 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project import plugin
 from editor_gui.widgets import group_objects_widgets as widgets
 from editor_gui.widgets.strings import S
+from xknxeditor.app.plugins.project.tests.device_config_copy_paste_support import (
+    _com_object,
+)
 
-from .test_device_config_copy_paste import _com_object
-from .test_project_switch import _OBJECT, _SECOND, Editor
-from .test_project_switch import editor as editor
-from .test_project_switch import files as files
+from .project_switch_support import _OBJECT, _SECOND, Editor
+from .project_switch_support import editor as editor
+from .project_switch_support import files as files
 
 
 def test_the_types_of_a_projects_addresses_are_shown(

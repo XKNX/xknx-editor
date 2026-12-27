@@ -7,23 +7,7 @@ from typing import TYPE_CHECKING, Any
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui.plugins.project.element_status import usage_label, usage_options
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.paste import PasteTarget
-from editor_gui.plugins.project.space_text import (
-    DEFAULT_FUNCTION_TYPE,
-    add_item_text,
-    add_title,
-    default_function_name,
-    default_name,
-    function_label,
-    function_link_text,
-    function_text,
-    function_type_presets,
-    space_label,
-    trade_label,
-)
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
     AddChoice,
@@ -96,12 +80,28 @@ from editor_gui.widgets.tree import (
     row_selectable,
     tree_node,
 )
+from xknxeditor.app.plugins.project.element_status import usage_label, usage_options
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.space_text import (
+    DEFAULT_FUNCTION_TYPE,
+    add_item_text,
+    add_title,
+    default_function_name,
+    default_name,
+    function_label,
+    function_link_text,
+    function_text,
+    function_type_presets,
+    space_label,
+    trade_label,
+)
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import group_base
 from xknxeditor.proj.core.space_rules import ROOM, child_types, holds_devices
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import BuildingsView
+    from xknxeditor.app.plugins.project.service import BuildingsView
     from xknxeditor.proj.core.service import (
         FunctionGroupAddressInfo,
         FunctionInfo,

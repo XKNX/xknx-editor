@@ -39,7 +39,7 @@ from xknxeditor.download.errors import (
 from xknxeditor.download.secure_session import SecureConnectionManager
 
 from .address_bus import AddressBus, Device, jump_to_the_next_timer
-from .test_data_secure import DEVICE, TOOL, TOOL_KEY, _cemi, _device_sync_response
+from .data_secure_support import DEVICE, TOOL, TOOL_KEY, _cemi, _device_sync_response
 
 
 class _FakeCemiHandler:

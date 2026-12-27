@@ -2,6 +2,6 @@
 KNXnet/IP server.
 
 Import from the modules (``plugin``, ``service``, ``interface``): this package imports nothing
-itself, as ``editor_gui.cemi_diagnostics`` builds on ``xknx_server.compat`` and the modules here
-build on ``editor_gui.cemi_diagnostics``.
+itself, as ``xknxeditor.app.cemi_diagnostics`` builds on ``xknx_server.compat`` and the modules here
+build on ``xknxeditor.app.cemi_diagnostics``.
 """

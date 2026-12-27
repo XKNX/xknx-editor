@@ -3,20 +3,23 @@
 import sqlite3
 from pathlib import Path
 
-from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.health import HealthPlugin
-from editor_gui.plugins.health.messages import S
-from editor_gui.plugins.health.service import (
+from editor_gui.plugins.project.tests.application_change_support import _setup
+from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.health.messages import S
+from xknxeditor.app.plugins.health.service import (
     CHECK_NO_VALUE_SOURCE,
     Finding,
     HealthService,
 )
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_application_change import _setup
-from editor_gui.plugins.project.tests.test_module_instance_objects import _XML, ON
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.module_instance_objects_support import (
+    _XML,
+    ON,
+)
 from xknxeditor.prod.application import parse_application_xml
 
 

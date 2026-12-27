@@ -3,16 +3,16 @@
 from unittest.mock import AsyncMock
 
 import pytest
+from editor_mcp.server import build_server
+from editor_mcp.tests.gira_gateway_support import data
+from editor_mcp.tests.server_support import _build_ctx
 from fastmcp import Client
 from xknx import XKNX
 from xknx.telegram.apci import MemoryWrite, PropertyValueWrite
 
-from editor_gui.gira_gateway import configuration
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_gira_gateway import data
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx
-from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
 from packages.recover.tests._fakes import FakeConnection
+from xknxeditor.app.gira_gateway import configuration
+from xknxeditor.app.plugins.recover.service import RecoverEntry, RecoverService
 from xknxeditor.dali.gira_gateway_model import dimming_time
 from xknxeditor.dali.profiles import GIRA_CLASSIC
 from xknxeditor.download import build_image

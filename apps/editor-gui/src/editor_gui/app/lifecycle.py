@@ -3,18 +3,13 @@ import shutil
 import sys
 from pathlib import Path
 
+from editor_mcp.settings import should_autostart
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
-from editor_gui import exit_notes, file_dialogs, host, web
+from editor_gui import file_dialogs, host, web
 from editor_gui.app._declared import Declared
-from editor_gui.error_text import error_text
-from editor_gui.file_names import with_ending
-from editor_gui.local_time import date_time_text
-from editor_gui.plugins.mcp.settings import should_autostart
 from editor_gui.portal_save import PortalSaveDialog
-from editor_gui.ports import PortInUseError
-from editor_gui.settings import load_settings
 from editor_gui.strings import S
 from editor_gui.widgets.dialog import (
     begin_dialog,
@@ -23,6 +18,12 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.icon_button import text_with_copy_button
+from xknxeditor.app import exit_notes
+from xknxeditor.app.error_text import error_text
+from xknxeditor.app.file_names import with_ending
+from xknxeditor.app.local_time import date_time_text
+from xknxeditor.app.ports import PortInUseError
+from xknxeditor.app.settings import load_settings
 
 _LINUX_FILE_DIALOG_HELPERS = ("zenity", "kdialog", "matedialog", "qarma")
 

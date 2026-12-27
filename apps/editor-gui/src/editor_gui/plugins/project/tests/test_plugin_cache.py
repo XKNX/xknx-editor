@@ -5,14 +5,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from editor_gui import plugin_params, plugin_providers
-from editor_gui.device import Device
-from editor_gui.plugin_params import PluginMapping, PluginSectionView
-from editor_gui.plugin_providers import PluginCapabilities
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app import plugin_params, plugin_providers
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugin_params import PluginMapping, PluginSectionView
+from xknxeditor.app.plugin_providers import PluginCapabilities
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
 
 def test_plugin_cache_refreshes_values_errors_and_product_changes(
@@ -46,7 +46,9 @@ def test_plugin_cache_refreshes_values_errors_and_product_changes(
         "provider_for",
         lambda _: SimpleNamespace(capabilities=capabilities),
     )
-    monkeypatch.setattr("editor_gui.languages.product_language", lambda: language[0])
+    monkeypatch.setattr(
+        "xknxeditor.app.languages.product_language", lambda: language[0]
+    )
     try:
         initial = project.plugin_sections(device, project.plugin_mapping(device))
         initial_caps = project.plugin_capabilities(device)
@@ -83,7 +85,10 @@ def test_plugin_cache_refreshes_values_errors_and_product_changes(
 
 
 def test_native_sections_and_capabilities_follow_edit_undo_redo(tmp_path, monkeypatch):
-    from .test_powertool import current, native_project
+    from xknxeditor.app.plugins.project.tests.powertool_support import (
+        current,
+        native_project,
+    )
 
     project, node_id = native_project(tmp_path, monkeypatch)
 

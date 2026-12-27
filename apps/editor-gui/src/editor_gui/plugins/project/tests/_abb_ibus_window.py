@@ -17,22 +17,20 @@ import pytest
 from imgui_bundle import imgui
 from xknx import XKNX
 
-from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
-from editor_gui.plugins.base.logger import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import QueueItem
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_abb_ibus import (
-    APP,
-    FakeDevice,
-)
+from editor_gui.plugins.project.tests.abb_ibus_support import APP
 from editor_gui.plugins.project.ui import abb_ibus as tab
 from editor_gui.widgets.tabs import forget_shown_tab_bars
+from xknxeditor.app.concurrency import MainThreadExecutor
+from xknxeditor.app.plugins.base.api import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.base.logger import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import QueueItem
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.abb_ibus_support import FakeDevice
 from xknxeditor.vendor.ibus.bus import Bus
 from xknxeditor.vendor.ibus.model import Label, PageState, ParamValue, Row
 
@@ -160,7 +158,7 @@ class Editor:
             type(self.project), "devices", property(lambda _: [*devices.values()])
         )
         monkeypatch.setattr(
-            "editor_gui.programming_abb_ibus.device_for",
+            "xknxeditor.app.programming_abb_ibus.device_for",
             lambda app_id: self.device if app_id == APP else None,
         )
         # The sessions opened, by the address of the device.
@@ -173,7 +171,7 @@ class Editor:
             return await op(_Programmer())
 
         monkeypatch.setattr(
-            "editor_gui.programming_dali.run_gira_dali_operation", session
+            "xknxeditor.app.programming_dali.run_gira_dali_operation", session
         )
         self._loop = asyncio.new_event_loop()
         self._thread = threading.Thread(target=self._loop.run_forever, daemon=True)

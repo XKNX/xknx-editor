@@ -16,10 +16,10 @@ import pytest
 from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import draw_guard, main, web
-from editor_gui.log_file import set_session_log
-from editor_gui.plugins.logger.service import LogRecord, LogService
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app.log_file import set_session_log
+from xknxeditor.app.plugins.logger.service import LogRecord, LogService
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 
 _FRAMES = 8

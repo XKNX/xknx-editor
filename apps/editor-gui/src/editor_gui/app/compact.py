@@ -3,7 +3,6 @@ import time
 from imgui_bundle import imgui
 
 from editor_gui.app._declared import Declared
-from editor_gui.cache import cache_has_files, clear_cache
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
@@ -15,6 +14,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.app.cache import cache_has_files, clear_cache
 from xknxeditor.proj import CompactCancelled, CompactChanged, ProjectWriteError
 from xknxeditor.proj.core.product_prune import (
     STEP_DEVICES,

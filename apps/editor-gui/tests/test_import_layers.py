@@ -1,134 +1,145 @@
-"""Keep core packages independent of the editor and shared editor logic independent of UI."""
+"""Keep libraries, the application and MCP independent of their callers."""
 
 import ast
 import subprocess
 import sys
 from collections.abc import Iterator
-from importlib.util import resolve_name
 from pathlib import Path
+from textwrap import dedent
+
+import pytest
 
 _ROOT = Path(__file__).resolve().parents[3]
-_SRC = _ROOT / "apps/editor-gui/src"
-_GUI = _SRC / "editor_gui"
-
-# UI modules outside the dedicated UI packages.
-_UI_MODULES = {
-    # Application windows, drawing and desktop integration.
-    "editor_gui.cli",
-    "editor_gui.color",
-    "editor_gui.dock_menus",
-    "editor_gui.dock_proportions",
-    "editor_gui.draw_guard",
-    "editor_gui.file_dialogs",
-    "editor_gui.late_views",
-    "editor_gui.main",
-    "editor_gui.settings_window",
-    "editor_gui.shortcuts",
-    "editor_gui.theme",
-    "editor_gui.web.wake",
-    "editor_gui.web.wake_frame",
-    "editor_gui.window_title",
-    "editor_gui.zoom",
-    # Plugin views and dialogs that live alongside their services.
-    "editor_gui.plugins.bus_diagram.canvas",
-    "editor_gui.plugins.bus_diagram.links_view",
-    "editor_gui.plugins.connection.configured_ui",
-    "editor_gui.plugins.monitor.statistics_view",
-    "editor_gui.plugins.monitor.table",
-}
+_APP = _ROOT / "packages/editor-app/src/xknxeditor/app"
+_MCP = _ROOT / "apps/editor-mcp/src/editor_mcp"
+_GUI = _ROOT / "apps/editor-gui/src/editor_gui"
 
 
-# Plugin entry points wire up panels, except for the embedded MCP server.
-_PANEL_PLUGINS = {
-    path for path in (_GUI / "plugins").glob("*/plugin.py") if path.parent.name != "mcp"
-}
-
-
-def _editor_sources() -> Iterator[tuple[Path, str]]:
-    for path in _GUI.rglob("*.py"):
-        relative = path.relative_to(_GUI)
-        if (
-            "tests" in relative.parts
-            or relative.parts[0] in ("scripts", "web")
-            or path.name == "conftest.py"
-        ):
-            continue
-        module = ".".join(path.relative_to(_SRC).with_suffix("").parts).removesuffix(
-            ".__init__"
-        )
-        if path in _PANEL_PLUGINS:
-            continue
-        if not _is_ui(module):
-            yield path, module
-
-
-def _is_launcher(module: str) -> bool:
-    return any(
-        module == root or module.startswith(root + ".")
-        for root in ("editor_gui.host", "editor_gui.web")
+def _sources(root: Path) -> list[Path]:
+    return sorted(
+        path
+        for path in root.rglob("*.py")
+        if "tests" not in path.parts and path.name != "conftest.py"
     )
 
 
-def _is_ui(module: str) -> bool:
-    parts = module.split(".")
-    if parts[:3] == ["editor_gui", "widgets", "messages"]:
-        return False
-    return (
-        parts[0] == "imgui_bundle"
-        or module in _UI_MODULES
-        or parts[:2]
-        in (["editor_gui", "app"], ["editor_gui", "strings"], ["editor_gui", "widgets"])
-        or (
-            parts[:2] == ["editor_gui", "plugins"]
-            and parts[3:4] in (["ui"], ["strings"])
-        )
-    )
-
-
-class _Imports(ast.NodeVisitor):
-    """Collect runtime imports, including lazy imports, and optionally type imports."""
-
-    def __init__(self, package: str, *, include_types: bool = False) -> None:
-        self.include_types = include_types
-        self.package = package
-        self.imports: list[tuple[int, str]] = []
-
-    def visit_If(self, node: ast.If) -> None:
-        if self.include_types:
-            self.generic_visit(node)
-            return
-        match node.test:
-            case (
-                ast.Name(id="TYPE_CHECKING")
-                | ast.Attribute(value=ast.Name(id="typing"), attr="TYPE_CHECKING")
-            ):
-                for statement in node.orelse:
-                    self.visit(statement)
-            case _:
-                self.generic_visit(node)
-
-    def visit_Import(self, node: ast.Import) -> None:
-        for alias in node.names:
-            self.imports.append((node.lineno, alias.name))
-
-    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
-        module = resolve_name("." * node.level + (node.module or ""), self.package)
-        self.imports.append((node.lineno, module))
-        # Also catch "from editor_gui import widgets" and "from ...project import ui".
-        if not _is_ui(module) and not _is_launcher(module):
+def _imports(tree: ast.AST) -> Iterator[tuple[int, str]]:
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
             for alias in node.names:
-                target = f"{module}.{alias.name}"
-                if (
-                    _is_ui(target)
-                    or _is_launcher(target)
-                    or target == "editor_gui.plugins.mcp"
-                ):
-                    self.imports.append((node.lineno, target))
+                yield node.lineno, alias.name
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                yield node.lineno, f"{node.module or ''}.{alias.name}"
+        elif (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and "import " in node.value
+        ):
+            # Some tests pass a Python script to a separate interpreter.
+            try:
+                script = ast.parse(dedent(node.value))
+            except SyntaxError:
+                continue
+            for _, name in _imports(script):
+                yield node.lineno, name
+
+
+@pytest.mark.parametrize(
+    ("root", "blocked"),
+    [
+        (_APP, ("editor_gui", "editor_mcp", "imgui_bundle")),
+        (_MCP, ("editor_gui", "imgui_bundle")),
+    ],
+)
+def test_editor_imports(root: Path, blocked: tuple[str, ...]) -> None:
+    """Check the same boundaries in tests, type annotations and runtime imports."""
+    modules: list[str] = []
+    src = root.parents[1] if root == _APP else root.parent
+    for path in sorted(src.parent.rglob("*.py")):
+        for line, name in _imports(ast.parse(path.read_bytes())):
+            assert name.partition(".")[0] not in blocked, f"{path}:{line}: {name}"
+    for path in _sources(root):
+        modules.append(
+            ".".join(path.relative_to(src).with_suffix("").parts).removesuffix(
+                ".__init__"
+            )
+        )
+    code = """
+import sys
+from importlib import import_module
+
+for name in sys.argv[1:]:
+    sys.modules[name] = None
+for name in sys.stdin.read().splitlines():
+    import_module(name)
+"""
+    subprocess.run(
+        [sys.executable, "-I", "-c", code, *blocked],
+        input="\n".join(modules),
+        text=True,
+        check=True,
+        timeout=300,
+    )
+
+
+def _check_test_imports() -> None:
+    # Helpers belong in support modules so pytest only collects tests in their own file.
+    for tree in (_ROOT / "packages", _ROOT / "apps"):
+        for path in tree.rglob("*.py"):
+            if "tests" not in path.parts and path.name != "conftest.py":
+                continue
+            source = path.read_bytes()
+            if b"test_" not in source:
+                continue
+            for line, name in _imports(ast.parse(source)):
+                assert not any(part.startswith("test_") for part in name.split(".")), (
+                    f"{path}:{line}: import helpers from a support module instead of {name}"
+                )
+
+
+def test_core_imports() -> None:
+    _check_test_imports()
+    forbidden = ("editor_gui", "editor_mcp", "imgui_bundle", "xknxeditor.app")
+    for package in (_ROOT / "packages").glob("*/src/xknxeditor"):
+        if package == _APP.parent:
+            continue
+        for path in _sources(package):
+            source = path.read_bytes()
+            if not any(name.encode() in source for name in (*forbidden, "import app")):
+                continue
+            for node in ast.walk(ast.parse(source)):
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    names = [f"{node.module}.{alias.name}" for alias in node.names]
+                else:
+                    continue
+                for name in names:
+                    assert not any(
+                        name == prefix or name.startswith(prefix + ".")
+                        for prefix in forbidden
+                    ), f"{path}:{node.lineno}: {name}"
+
+
+def test_services_import_without_imgui() -> None:
+    """The browser wake hook can be used before the first window opens."""
+    code = """
+import sys
+
+sys.modules["imgui_bundle"] = None
+sys.modules["editor_gui.strings"] = None
+from xknxeditor.app.concurrency import MainThreadExecutor
+from editor_gui.web import wake_frame
+
+wake_frame()
+"""
+    subprocess.run([sys.executable, "-I", "-c", code], check=True, timeout=30)
 
 
 def test_translation_imports() -> None:
     """Shared messages only need the standard library and the translator."""
-    for path in (_GUI / "i18n.py", _GUI / "messages.py", _GUI / "widgets/messages.py"):
+    for path in (_APP / "i18n.py", _APP / "messages.py", _APP / "widgets/messages.py"):
         for node in ast.walk(ast.parse(path.read_bytes(), filename=str(path))):
             if isinstance(node, ast.Import):
                 modules = [alias.name for alias in node.names]
@@ -139,28 +150,8 @@ def test_translation_imports() -> None:
                 continue
             for module in modules:
                 assert module.partition(".")[0] in sys.stdlib_module_names or (
-                    path.name == "messages.py" and module == "editor_gui.i18n"
+                    path.name == "messages.py" and module == "xknxeditor.app.i18n"
                 ), f"{path}:{node.lineno}: unexpected translation dependency {module}"
-
-
-def test_core_imports() -> None:
-    errors: list[str] = []
-    for path in (_ROOT / "packages").glob("*/src/xknxeditor/**/*.py"):
-        source = path.read_bytes()
-        # Avoid parsing thousands of generated bindings without either name.
-        if b"editor_gui" not in source and b"imgui_bundle" not in source:
-            continue
-        package = ".".join(path.parent.relative_to(_ROOT / "packages").parts[2:])
-        visitor = _Imports(package)
-        visitor.visit(ast.parse(source, filename=str(path)))
-        for line, module in visitor.imports:
-            if module.partition(".")[0] in ("editor_gui", "imgui_bundle"):
-                errors.append(
-                    f"{path.relative_to(_ROOT)}:{line}: {module}: "
-                    "Core packages must not import the editor or ImGui."
-                )
-
-    assert not errors, "\n" + "\n".join(sorted(errors))
 
 
 def test_plugin_packages_defer_panels() -> None:
@@ -179,94 +170,13 @@ for name in sys.argv[1:]:
             sys.executable,
             "-c",
             code,
-            *sorted(path.parent.name for path in _PANEL_PLUGINS),
+            *sorted(
+                path.parent.name for path in (_GUI / "plugins").glob("*/plugin.py")
+            ),
         ],
         check=True,
         timeout=30,
     )
-
-
-def test_services_import_without_imgui() -> None:
-    """Catch transitive UI imports, including those in package initializers."""
-    modules = sorted(module for _, module in _editor_sources())
-    code = """
-import sys
-from importlib import import_module
-
-sys.modules["imgui_bundle"] = None
-sys.modules["editor_gui.strings"] = None
-for name in sys.stdin.read().splitlines():
-    import_module(name)
-
-from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.web import wake_frame
-
-wake_frame()
-"""
-    subprocess.run(
-        [sys.executable, "-c", code],
-        input="\n".join(modules),
-        text=True,
-        check=True,
-        timeout=300,
-    )
-
-
-def test_mcp_does_not_import_browser_ui() -> None:
-    for path in (_GUI / "plugins/mcp").rglob("*.py"):
-        if "tests" in path.parts:
-            continue
-        visitor = _Imports(
-            ".".join(path.parent.relative_to(_SRC).parts), include_types=True
-        )
-        visitor.visit(ast.parse(path.read_bytes(), filename=str(path)))
-        for line, module in visitor.imports:
-            assert module.split(".")[:2] != ["editor_gui", "web"], (
-                f"{path.relative_to(_ROOT)}:{line}: {module}: "
-                "Pass browser services through McpContext."
-            )
-
-
-def test_editor_imports() -> None:
-    errors: list[str] = []
-    for path, importer in _editor_sources():
-        package = ".".join(path.parent.relative_to(_SRC).parts)
-        visitor = _Imports(package)
-        visitor.visit(ast.parse(path.read_bytes(), filename=str(path)))
-        for line, module in visitor.imports:
-            if importer.startswith("editor_gui.runtime") and module.split(".")[:3] == [
-                "editor_gui",
-                "plugins",
-                "mcp",
-            ]:
-                errors.append(
-                    f"{path.relative_to(_ROOT)}:{line}: {module}: "
-                    "Attach MCP in the launcher."
-                )
-            if (
-                importer.startswith("editor_gui.runtime")
-                or importer
-                in (
-                    "editor_gui.plugins.connection.session",
-                    "editor_gui.plugins.mcp.settings",
-                )
-            ) and _is_launcher(module):
-                errors.append(
-                    f"{importer} must receive launcher settings and the host link at startup instead of importing {module}"
-                )
-            if importer == "editor_gui.feedback" and _is_launcher(module):
-                errors.append(
-                    f"{path.relative_to(_ROOT)}:{line}: {module}: "
-                    "The app supplies the report context at startup."
-                )
-            if not _is_ui(module):
-                continue
-            errors.append(
-                f"{path.relative_to(_ROOT)}:{line}: {module}: "
-                f"{importer} must not import UI code. Move shared logic out of the UI."
-            )
-
-    assert not errors, "\n" + "\n".join(sorted(errors))
 
 
 def test_runtime_edits_project_without_ui(tmp_path: Path) -> None:
@@ -278,11 +188,11 @@ from pathlib import Path
 os.environ["XDG_DATA_HOME"] = os.environ["WIN_PD_OVERRIDE_LOCAL_APPDATA"] = os.getcwd()
 
 sys.modules["imgui_bundle"] = None
-sys.modules["editor_gui.strings"] = None
-from editor_gui.plugins.monitor import persistence
-from editor_gui.settings import save_settings
-from editor_gui.runtime import RuntimeHooks, RuntimeOptions, build_runtime
-from editor_gui.runtime.projects import ProjectFiles
+sys.modules["editor_gui"] = None
+from xknxeditor.app.plugins.monitor import persistence
+from xknxeditor.app.settings import save_settings
+from xknxeditor.app.runtime import RuntimeHooks, RuntimeOptions, build_runtime
+from xknxeditor.app.runtime.projects import ProjectFiles
 from xknxeditor.prod import MasterData
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
@@ -295,9 +205,9 @@ runtime = build_runtime(
     master=master,
 )
 try:
-    assert "editor_gui.plugins.mcp" not in sys.modules
-    from editor_gui.plugins.mcp import McpServerPlugin
-    from editor_gui.plugins.mcp.settings import McpSettings
+    assert "editor_mcp" not in sys.modules
+    from editor_mcp import McpServerPlugin
+    from editor_mcp.settings import McpSettings
     config = McpSettings(managed_endpoint=("localhost", 41000))
     mcp = McpServerPlugin.attach(runtime, config)
     assert config.host == "localhost"

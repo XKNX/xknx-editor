@@ -10,8 +10,8 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.bus_diagram import plugin as plugin_module
-from editor_gui.plugins.bus_diagram.flow import GroupObject
 from editor_gui.plugins.bus_diagram.plugin import BusDiagramPlugin
+from xknxeditor.app.plugins.bus_diagram.flow import GroupObject
 
 
 def test_group_objects_get_their_channels_once_the_application_is_loaded(
@@ -62,9 +62,7 @@ def test_group_objects_get_their_channels_once_the_application_is_loaded(
 
 
 def test_physical_view_shows_a_changed_name_and_description(tmp_path: Path) -> None:
-    from editor_gui.plugins.project.tests.test_device_reuse import (
-        _project,  # pyright: ignore[reportPrivateUsage]
-    )
+    from editor_gui.plugins.project.tests.device_reuse_support import _project
 
     project, (a, _b) = _project(tmp_path)
     try:

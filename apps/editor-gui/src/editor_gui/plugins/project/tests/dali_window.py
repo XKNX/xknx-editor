@@ -4,132 +4,26 @@ of the editor's real operations queue and a simulated gateway."""
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
 from concurrent.futures import Future
-from copy import deepcopy
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import ProgramQueue
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import dali_commissioning as ui
-from xknxeditor.dali.model import (
-    DaliBusState,
-    EcgAssignment,
-    EcgState,
-    Scene,
-    SceneValue,
-)
-from xknxeditor.dali.profiles import profile_for
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import ProgramQueue
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.dali_window import Gateway
 
 from .e64pro_window import E64Window
-
-APP_ID = "M-0083_A-0154-40-0F69-O00EF"
-
-
-def lamp(slot: int, group: int, address: int) -> EcgState:
-    return EcgState(
-        slot,
-        True,
-        ecg_type=6,
-        group_index=group,
-        ets_ecg_index=slot,
-        long_address=address,
-    )
-
-
-class Gateway:
-    """The gateway's DALI channels: what is written changes them, and every write is recorded."""
-
-    def __init__(self) -> None:
-        self.lamps = {
-            0: [lamp(0, 1, 0xA0), lamp(1, 2, 0xA1), lamp(2, 16, 0xA2)],
-            1: [lamp(0, 3, 0xB0), lamp(1, 4, 0xB1)],
-        }
-        # The lamps an installation finds, by channel.
-        self.found: dict[int, list[EcgState]] = {}
-        self.sent: list[tuple[Any, ...]] = []
-        # Raised by the next operation once it reached the gateway.
-        self.failure: BaseException | None = None
-
-    def on(self, channel: int) -> Any:
-        """The commissioner of a channel."""
-
-        async def scan() -> DaliBusState:
-            self._reached()
-            return self._state(channel)
-
-        async def commission(assignments: list[EcgAssignment]) -> bool:
-            groups = {a.slot: (a.ets_index, a.group_index) for a in assignments}
-            self.sent.append(("groups", channel, groups))
-            self._reached()
-            for ecg in self.lamps[channel]:
-                if ecg.slot in groups:
-                    ecg.group_index = groups[ecg.slot][1]
-            return True
-
-        async def write_scenes(scenes: list[Scene], *, levels_only: bool) -> None:
-            assert levels_only
-            levels = {
-                s.index: {v.target_index: v.level for v in s.values} for s in scenes
-            }
-            self.sent.append(("scenes", channel, levels))
-            self._reached()
-
-        async def read_scenes() -> list[Scene]:
-            return [Scene(3, values=[SceneValue(3, 1, 200)])]
-
-        def install(kind: str) -> Callable[..., Awaitable[DaliBusState]]:
-            async def run(*, on_progress: Any = None) -> DaliBusState:
-                self.sent.append((kind, channel))
-                self.lamps[channel] = self.found.get(channel, self.lamps[channel])
-                self._reached()
-                return self._state(channel)
-
-            return run
-
-        async def broadcast(on: bool) -> None:
-            self.sent.append(("all", channel, on))
-            self._reached()
-
-        async def blink_ecg(slot: int, on: bool) -> None:
-            self.sent.append(("blink", channel, slot, on))
-            self._reached()
-
-        async def read_templates() -> list[Any]:
-            return []
-
-        return SimpleNamespace(
-            connection=SimpleNamespace(profile=profile_for(APP_ID), channel=channel),
-            read_templates=read_templates,
-            scan=scan,
-            commission=commission,
-            write_scenes=write_scenes,
-            read_scenes=read_scenes,
-            new_installation=install("new"),
-            post_installation=install("post"),
-            replace_ecg=install("replace"),
-            broadcast=broadcast,
-            blink_ecg=blink_ecg,
-        )
-
-    def _state(self, channel: int) -> DaliBusState:
-        return DaliBusState(channel, (1, 2, 3), deepcopy(self.lamps[channel]))
-
-    def _reached(self) -> None:
-        failure, self.failure = self.failure, None
-        if failure is not None:
-            raise failure
 
 
 class DaliWindow(E64Window):
@@ -153,7 +47,7 @@ class DaliWindow(E64Window):
         self.connection.set_logger(Logger(LogService(), "connection"))
         self.connection._xknx = object()
         monkeypatch.setattr(
-            "editor_gui.programming_dali.run_dali_operation", self._operation
+            "xknxeditor.app.programming_dali.run_dali_operation", self._operation
         )
         monkeypatch.setattr(self.connection, "run_async", self._run_async)
         self.plugin = self._plugin()

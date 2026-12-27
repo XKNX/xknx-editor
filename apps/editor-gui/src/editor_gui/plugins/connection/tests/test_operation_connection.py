@@ -5,9 +5,8 @@ selects a connection ("Select Connection"), or cancels the operation."""
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Coroutine, Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import CancelledError, Future, ThreadPoolExecutor
-from contextlib import nullcontext
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -16,55 +15,25 @@ from imgui_bundle import imgui
 from xknx.io.connection import ConnectionType
 
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.plugin import (
-    ConnectionPlugin,
     ConnectionState,
     join_endpoint,
     split_endpoint,
     tunnel_host,
 )
-from editor_gui.plugins.connection.service import (
+from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.tests.operation_connection_support import (
+    _plugin,
+    _service,
+)
+from editor_gui.plugins.project.tests._clicks import Clicks
+from xknxeditor.app.plugins.connection.messages import S as M
+from xknxeditor.app.plugins.connection.service import (
     ConnectionService,
     OperationNotStarted,
 )
-from editor_gui.plugins.connection.session import ConnectionSession
-from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.project.tests._clicks import Clicks
 
 _BUS = 'Type=IpTunneling;HostAddress=192.168.16.88;ProtocolType=Udp;Name="IP-Interface"'
-
-
-class _Connector:
-    """An OperationConnector whose connection the test opens."""
-
-    def __init__(self) -> None:
-        self.opening: Future[None] = Future()
-        self.users = 0
-        self.asked = 0
-        self.opened = False
-
-    def open(self) -> Future[None]:
-        self.asked += 1
-        self.users += 1
-        return self.opening
-
-    def release(self) -> None:
-        self.users -= 1
-
-    def opened_for_operations(self) -> bool:
-        return self.opened
-
-    def submit(self, fn: Callable[[], None]) -> None:
-        fn()
-
-
-def _service() -> tuple[ConnectionService, _Connector]:
-    service = ConnectionService()
-    service.set_logger(cast(Any, SimpleNamespace(error=lambda *_a, **_k: None)))
-    connector = _Connector()
-    service.operation_connector = connector
-    return service, connector
 
 
 def test_the_operation_runs_once_connected_and_releases_the_connection() -> None:
@@ -277,38 +246,6 @@ def test_the_connection_goes_to_the_port_of_the_interface() -> None:
     plugin._gateway_info = None
     link = plugin._link_info()
     assert (link.host, link.port) == ("10.0.0.5", 3700)
-
-
-def _plugin(bus: tuple[str, str] | None) -> Any:
-    api = SimpleNamespace(
-        project=SimpleNamespace(
-            is_open=True,
-            backbone_bus_connection=lambda: bus,
-            reading=lambda: nullcontext(True),
-        ),
-        connection=ConnectionService(),
-        log=None,
-        notify=None,
-        tell_refused=lambda _text: None,
-        main_thread=None,
-    )
-    plugin = cast(Any, ConnectionSession(cast(Any, api)))
-    plugin.bind_service()
-    plugin.window = ConnectionPlugin(plugin)
-    plugin._log = SimpleNamespace(
-        info=lambda *_a, **_k: None, error=lambda *_a, **_k: None
-    )
-    plugin._controller_ip = "10.0.0.1"
-    plugin._connection_type = ConnectionType.ROUTING
-    plugin.started = []
-
-    def run_async(coro: Coroutine[Any, Any, None]) -> None:
-        plugin.started.append(coro.cr_code.co_name)
-        coro.close()
-
-    plugin._run_async = run_async
-    plugin.scan = lambda: None
-    return plugin
 
 
 def test_the_bus_connection_is_opened_and_closed_for_the_operations() -> None:
@@ -604,7 +541,7 @@ def test_the_dialog_takes_the_local_device_access_setting(
 ) -> None:
     """The connection made for the operations through a USB interface takes the local device
     access of the connection settings; the dialog itself offers no checkbox for it."""
-    from editor_gui.plugins.connection.xknx_usb import USBDeviceInfo
+    from xknxeditor.app.plugins.connection.xknx_usb import USBDeviceInfo
 
     plugin = _plugin(None)
     plugin._usb_local_device = True

@@ -13,13 +13,13 @@ import pytest
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.project.tests._clicks import Clicks
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.connection import controller
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
 
 Start = Callable[..., Any]
 _POPUP = f"{S.STARTUP_QUESTION_TITLE}###startup_question"

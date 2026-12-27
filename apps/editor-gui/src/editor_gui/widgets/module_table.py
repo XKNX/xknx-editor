@@ -19,15 +19,15 @@ from dataclasses import dataclass
 
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
-from editor_gui.parameter_search import parameter_search_text
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icons import Icon
 from editor_gui.widgets.parameter_search import SearchHits
 from editor_gui.widgets.parameter_widgets import device_images, render_table_param
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
-from editor_gui.word_search import (
+from xknxeditor.app.device import Device
+from xknxeditor.app.parameter_search import parameter_search_text
+from xknxeditor.app.word_search import (
     Words,
     has_words,
     missing_words,

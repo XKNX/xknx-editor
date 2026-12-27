@@ -22,19 +22,23 @@ from xknx.dpt.dpt import DPTComplex, DPTComplexData, DPTEnumData
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueWrite
 
-from editor_gui import local_time
-from editor_gui.device import ComObject, ComObjectFlags
-from editor_gui.dpt import dpt_from_token, transcoder_for
-from editor_gui.dpt_formats import (
+from editor_gui.plugins.monitor.tests.screen import Screen
+from editor_gui.plugins.monitor.ui import MonitorPanel
+from editor_gui.strings import in_locale
+from editor_gui.widgets.group_objects_widgets import GroupObjectsTable
+from xknxeditor.app import local_time
+from xknxeditor.app.device import ComObject, ComObjectFlags
+from xknxeditor.app.dpt import dpt_from_token, transcoder_for
+from xknxeditor.app.dpt_formats import (
     BitFormat,
     CompositeFormat,
     DptFormat,
     FieldFormat,
     master_formats,
 )
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.monitor import formatting
-from editor_gui.plugins.monitor.formatting import (
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.monitor import formatting
+from xknxeditor.app.plugins.monitor.formatting import (
     COLUMN_INDEX,
     PRINT_COLUMNS,
     GroupAddressEntry,
@@ -45,15 +49,11 @@ from editor_gui.plugins.monitor.formatting import (
     group_value_text,
     record_cells,
 )
-from editor_gui.plugins.monitor.messages import S
-from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
-from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
-from editor_gui.plugins.monitor.tests.screen import Screen
-from editor_gui.plugins.monitor.ui import MonitorPanel
-from editor_gui.regional import RegionalFormat
-from editor_gui.strings import in_locale
-from editor_gui.widgets.group_objects_widgets import GroupObjectsTable
-from editor_gui.word_search import has_words, search_words
+from xknxeditor.app.plugins.monitor.messages import S
+from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
+from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
+from xknxeditor.app.regional import RegionalFormat
+from xknxeditor.app.word_search import has_words, search_words
 from xknxeditor.prod import parse_master_xml
 
 Payload = DPTBinary | DPTArray
@@ -454,7 +454,7 @@ def _frame(address: str, payload: Payload) -> bytes:
 @pytest.fixture
 def service(master: Any, monkeypatch: pytest.MonkeyPatch) -> MonitorService:
     """A monitor that received :data:`_VALUES`."""
-    monkeypatch.setattr("editor_gui.regional.regional_format", lambda: GERMAN)
+    monkeypatch.setattr("xknxeditor.app.regional.regional_format", lambda: GERMAN)
     connection = ConnectionService()
     monkeypatch.setattr(type(connection), "master", master, raising=False)
     service = MonitorService(connection)

@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING
 import structlog
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.griesser.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.tables import (
@@ -18,12 +17,13 @@ from editor_gui.widgets.tables import (
     columns_width,
     data_table_headers,
 )
+from xknxeditor.app.plugins.project.griesser.strings import S
 from xknxeditor.vendor import griesser
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
-    from editor_gui.plugins.project.service import ProjectService
-    from editor_gui.plugins.project.service_mixins.griesser import GriesserChannel
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.service_mixins.griesser import GriesserChannel
 
 _log = structlog.get_logger(__name__)
 

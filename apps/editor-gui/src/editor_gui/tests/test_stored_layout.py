@@ -16,8 +16,8 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import main, web
 from editor_gui.main import KnxGuiApp, create_docking_splits
-from editor_gui.settings import load_settings, save_settings
 from editor_gui.stored_layout import drop_damaged_layout
+from xknxeditor.app.settings import load_settings, save_settings
 
 _PANELS = {
     "buildings": "LeftSpace",
@@ -34,7 +34,7 @@ _VERSION = main._LAYOUT_VERSION  # pyright: ignore[reportPrivateUsage]
 @pytest.fixture
 def settings(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     """The app's settings in a folder of the test."""
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: tmp_path)
     return tmp_path
 
 

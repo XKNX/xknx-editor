@@ -11,8 +11,8 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from test_calculated_switches import _CODE, _DELAY, _ENABLE, _FUNCTION, _SWITCH
-from test_calculated_switches import _XML as _SWITCHES_XML
+from calculated_switches_support import _CODE, _DELAY, _ENABLE, _FUNCTION, _SWITCH
+from calculated_switches_support import _XML as _SWITCHES_XML
 
 import xknxeditor.recover.parameters as parameters
 from xknxeditor.prod.application import Application, parse_application_xml

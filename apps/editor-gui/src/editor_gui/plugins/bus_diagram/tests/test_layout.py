@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from editor_gui.device import Device
 from editor_gui.plugins.bus_diagram.ui import BusDiagramPanel
+from xknxeditor.app.device import Device
 
 
 def _device(node_id: int, address: str, description: str = "") -> Device:

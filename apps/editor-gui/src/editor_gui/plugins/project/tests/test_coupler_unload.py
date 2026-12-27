@@ -15,14 +15,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure
-from editor_gui.programming import unloaded_individual_address
-from editor_gui.runtime import RuntimeHooks, build_runtime
-from xknxeditor.download.scope import DownloadScope
-from xknxeditor.download.unload import unloaded_address
-from xknxeditor.prod.master import MasterData
-
-from ._clicks import Clicks
-from ._couplers import (
+from xknxeditor.app.plugins.project.tests._couplers import (
     PRODUCTS,
     _ids,  # pyright: ignore[reportPrivateUsage]
     add,
@@ -30,7 +23,14 @@ from ._couplers import (
     segment_of,
     write_products,
 )
-from .test_project_switch import _frames, _popup_open
+from xknxeditor.app.programming import unloaded_individual_address
+from xknxeditor.app.runtime import RuntimeHooks, build_runtime
+from xknxeditor.download.scope import DownloadScope
+from xknxeditor.download.unload import unloaded_address
+from xknxeditor.prod.master import MasterData
+
+from ._clicks import Clicks
+from .project_switch_support import _frames, _popup_open
 
 
 @pytest.fixture(scope="module")
@@ -66,7 +66,7 @@ class House:
 def house(
     tmp_path: Path, master: MasterData, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[House]:
-    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path)
+    monkeypatch.setattr("xknxeditor.app.settings.config_dir", lambda: tmp_path)
     house = House(tmp_path, master)
     yield house
     house.project.close()

@@ -16,26 +16,26 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 from xknx.io.connection import ConnectionType
 
-from editor_gui import settings as app_settings
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection import configured_ui
-from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.configured import (
-    ConfiguredConnection,
-    export_xml,
-)
 from editor_gui.plugins.connection.configured_ui import (
     ConfiguredConnectionsDialog,
     connection_label,
 )
-from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.strings import S
-from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.strings import S as app_strings
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection import session as session_module
+from xknxeditor.app.plugins.connection.configured import (
+    ConfiguredConnection,
+    export_xml,
+)
+from xknxeditor.app.plugins.connection.messages import S as M
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
 _HOME = ConfiguredConnection("Home", "192.0.2.1")
 _SITE = ConfiguredConnection("Brücktal", "192.0.2.2", 3700, "Udp", use_nat=True)

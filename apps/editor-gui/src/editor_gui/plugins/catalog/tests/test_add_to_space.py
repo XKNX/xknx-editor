@@ -11,54 +11,17 @@ from typing import Any, cast
 
 import pytest
 
-from editor_gui.plugins.catalog.messages import S as M
-from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.catalog.strings import S
-from editor_gui.plugins.project.medium_text import medium_error_text
+from editor_gui.plugins.catalog.tests.add_to_space_support import (
+    _plugin,
+    _space,
+    _SyncThread,
+)
+from xknxeditor.app.plugins.catalog.messages import S as M
+from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.catalog import ProductSummary
 from xknxeditor.prod.errors import ParseError
 from xknxeditor.proj.core.medium import MediumError
-
-
-def _space(sid: int, name: str, space_type: str, *children: Any) -> Any:
-    return SimpleNamespace(
-        id=sid, name=name, space_type=space_type, children=list(children)
-    )
-
-
-def _plugin(
-    project: Any,
-    notices: list[str],
-    refused: list[str] | None = None,
-    **api: Any,
-) -> CatalogPlugin:
-    """The plugin on ``project``: confirmations go to ``notices``, refusals to ``refused``;
-    ``api`` sets more of the plugin API (without a progress dialog and a user interface thread,
-    the work runs at once)."""
-    plugin = CatalogPlugin.__new__(CatalogPlugin)
-    # The lines and the room of a project that names none.
-    project.segment_choices = lambda: [(5, "1.1"), (12, "1.2"), (30, "1.3")]
-    if not hasattr(project, "get_space_tree"):
-        project.is_open = True
-        project.get_space_tree = lambda: [_space(3, "Kitchen", "Room")]
-    fields: dict[str, Any] = {
-        "project": project,
-        "notify": notices.append,
-        "tell_refused": (refused if refused is not None else []).append,
-        "ask_device_certificate": None,
-        "run_background": None,
-        "main_thread": None,
-        # Product names in the product language: the catalog's own.
-        "catalog": SimpleNamespace(
-            product_name=lambda p: p.name or "", io_lock=threading.RLock()
-        ),
-    }
-    plugin._api = cast(Any, SimpleNamespace(**(fields | api)))  # pyright: ignore[reportPrivateUsage]
-    plugin._log = cast(  # pyright: ignore[reportPrivateUsage]
-        Any,
-        SimpleNamespace(warning=lambda *_a, **_k: None, info=lambda *_a, **_k: None),
-    )
-    return plugin
 
 
 def test_the_room_picker_lists_the_spaces_that_hold_devices() -> None:
@@ -388,16 +351,6 @@ def test_a_product_is_selected_added_by_the_button_and_added_to_a_line(
     assert to_line == [("P", 6, 3)]
 
 
-class _SyncThread:
-    """A thread that runs its target when started (the download of a test)."""
-
-    def __init__(self, target: Any, args: tuple[Any, ...] = (), **_options: Any):
-        self._target, self._args = target, args
-
-    def start(self) -> None:
-        self._target(*self._args)
-
-
 def test_an_online_product_is_added_and_downloaded_first_when_not_local(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -469,8 +422,8 @@ def test_the_catalog_names_a_product_in_the_product_language(
 ) -> None:
     import threading
 
-    from editor_gui import languages
-    from editor_gui.plugins.catalog.service import CatalogService
+    from xknxeditor.app import languages
+    from xknxeditor.app.plugins.catalog.service import CatalogService
 
     catalog = CatalogService(tmp_path / "c.xknxcatalog")
     asked: list[tuple[str, str, str]] = []

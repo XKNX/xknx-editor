@@ -11,23 +11,23 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.gira_dali import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.gira_dali_clicks_support import _queued_plugin
+from editor_gui.plugins.project.ui import gira_dali as ui
+from xknxeditor.app.gira_dali import (
     read_ecg_names,
     read_line_config,
     read_project_line,
     read_sensor_names,
 )
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import gira_dali as ui
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import OperationState
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.gira_dali_support import _gateway_app
 from xknxeditor.dali.gira import encode_ibn_b64
 from xknxeditor.dali.gira_codecs import (
     encode_device_types_table,
@@ -45,7 +45,6 @@ from xknxeditor.dali.gira_model import (
 
 from .gira_dali_window import GiraWindow, imgui_screen
 from .gira_dali_window import gira_window as gira_window
-from .test_gira_dali import _gateway_app
 
 _LINE = f"{M.DALI_CHANNEL}##gira_line"
 _SHORT_ADDRESS = f"{M.E64_SHORT_ADDRESS} (0..63)"
@@ -105,7 +104,7 @@ def _add_second_line(window: GiraWindow) -> None:
 
 
 def _other_gateway(node_id: int = 31, address: str = "1.1.31") -> Any:
-    from .test_gira_dali import _configured_device
+    from .gira_dali_support import _configured_device
 
     device, _ = _configured_device()
     device.node_id = node_id
@@ -1046,23 +1045,6 @@ def test_a_question_cannot_be_answered_once_the_connection_ended(
     assert S.GIRA_DALI_CONNECT_FIRST in window.messages
     window.frame(S.DALI_CANCEL, connected=False)
     assert window.clicked
-
-
-def _queued_plugin(window_project: Any, connection: Any) -> Any:
-    """The project plugin with its real queue in front of ``connection``."""
-    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
-    plugin._api = SimpleNamespace(
-        connection=connection, main_thread=None, project=window_project
-    )
-    plugin.operations = OperationsService.__new__(OperationsService)
-    plugin.operations._api = plugin._api
-    plugin.operations.program_queue = ProgramQueue(
-        is_busy=lambda: False,
-        start=plugin.operations._start_program,
-        on_finished=plugin.operations._on_operation_finished,
-        error_text=plugin.operations.program_error_text,
-    )
-    return plugin
 
 
 def test_block_bus_writes_sends_nothing_and_the_window_says_why(

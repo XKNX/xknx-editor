@@ -11,20 +11,20 @@ from typing import Any
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui.languages import LANGUAGES
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import (
-    ElementDetails,
-    ProjectService,
-)
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import element_details
 from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
 from editor_gui.strings import get_locale, set_locale
 from editor_gui.widgets import bidi, text_layout, wrapping
+from xknxeditor.app.languages import LANGUAGES
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import (
+    ElementDetails,
+    ProjectService,
+)
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 Rect = tuple[float, float, float, float]

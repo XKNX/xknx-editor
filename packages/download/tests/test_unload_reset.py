@@ -34,12 +34,9 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_master_reset_t import LdCtrlMast
 from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 from xknxeditor.prod import MasterData
 
-from .test_factory_optimization import (
-    _FACTORY,  # pyright: ignore[reportPrivateUsage]
-    _PRODUCT_STAMP,  # pyright: ignore[reportPrivateUsage]
-)
-from .test_secure_config import _tables  # pyright: ignore[reportPrivateUsage]
-from .test_wire_audit import CaptureDevice, capture_application, capture_master
+from .factory_optimization_support import _FACTORY, _PRODUCT_STAMP
+from .secure_config_support import _tables  # pyright: ignore[reportPrivateUsage]
+from .wire_audit_support import CaptureDevice, capture_application, capture_master
 
 
 class _HeldDevice(CaptureDevice):

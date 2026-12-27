@@ -14,17 +14,19 @@ from typing import Any
 import httpx
 import pytest
 
-from editor_gui.plugins.catalog import alternative as alt
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
-from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui.alternative import AlternativeCatalogPanel
-from editor_gui.settings import load_settings
+from xknxeditor.app.plugins.catalog import alternative as alt
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.tests._catalog_window import OLD, WHITE, knxprod
+from xknxeditor.app.plugins.catalog.tests.alternative_support import client, index
+from xknxeditor.app.plugins.catalog.tests.alternative_support import (
+    isolated_settings as isolated_settings,
+)
+from xknxeditor.app.settings import load_settings
 
 from ._bad_server import WEB_PAGE
-from ._catalog_window import OLD, WHITE, knxprod
-from .test_alternative import client, index
-from .test_alternative import isolated_settings as isolated_settings
 
 Reply = Callable[[httpx.Request], httpx.Response]
 

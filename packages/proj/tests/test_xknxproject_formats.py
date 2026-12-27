@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 
+from packages.proj.tests.project_model_core_support import TOOL, _source  # pyright: ignore[reportPrivateUsage]
 from packages.proj.tests.project_model_fixture import (
     fixture_model,
     with_trades_and_tree,
 )
-from packages.proj.tests.test_project_model_core import TOOL, _source  # pyright: ignore[reportPrivateUsage]
 from xknxeditor.proj.core import xknxproject_formats
 from xknxeditor.proj.core.project_model import _Builder  # pyright: ignore[reportPrivateUsage]
 from xknxeditor.proj.core.xknxproject_formats import (

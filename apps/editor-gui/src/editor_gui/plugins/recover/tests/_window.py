@@ -20,16 +20,16 @@ from imgui_bundle import imgui
 from xknx import XKNX
 from xknx.core.connection_state import XknxConnectionState
 
-from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_device_config_copy_paste import _APP_ID
-from editor_gui.plugins.recover import service as recover_service
+from editor_gui.plugins.project.tests.device_config_copy_paste_support import _APP_ID
 from editor_gui.plugins.recover import ui
 from editor_gui.plugins.recover.plugin import RecoverPlugin
-from editor_gui.plugins.recover.service import RecoverEntry
+from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.recover import service as recover_service
+from xknxeditor.app.plugins.recover.service import RecoverEntry
 from xknxeditor.recover import (
     AppId,
     DiscoveredDevice,
@@ -39,7 +39,7 @@ from xknxeditor.recover import (
     RecoveredParameters,
 )
 
-from .test_project_switch import files
+from .project_switch_support import files
 
 __all__ = ["KNOWN", "Bus", "Window", "device_names", "files", "window"]
 

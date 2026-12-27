@@ -5,13 +5,13 @@ the segment at any length, inside it from a write's worth of octets on."""
 
 from __future__ import annotations
 
-import base64
 from types import SimpleNamespace
 from typing import cast
 
 import pytest
 from xknx.telegram.apci import MemoryWrite
 
+from packages.download.tests.full_segment_writes_support import _SEGMENT, _absolute
 from xknxeditor.download.image import (
     DownloadImage,
     build_image,
@@ -32,12 +32,12 @@ from xknxeditor.namespaces.intermediate.load_procedures_t import LoadProcedures
 from xknxeditor.namespaces.intermediate.load_procedures_t_load_procedure import (
     LoadProceduresLoadProcedure,
 )
-from xknxeditor.prod import Application, load, parse_application_xml
+from xknxeditor.prod import Application, load
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
 from .conftest import FakeDevice
-from .test_group_communication import MAPPING
-from .test_image import _FIXTURE
+from .group_communication_support import MAPPING
+from .image_support import _FIXTURE
 
 _BASE = 0x4000
 _SIZE = 48
@@ -309,47 +309,6 @@ def test_a_relative_segment_of_a_second_program_is_written_whole_with_data_only(
         )
         or None
     ) == written
-
-
-_APP = "M-00FA_A-00FB-01-0000"
-_SEGMENT = f"{_APP}_AS-4000"
-
-
-def _absolute(
-    mask: bytes | None = None, *, data: bytes | None = b"\x07\x08"
-) -> Application:
-    """An MV-0705 application with an absolute code segment of 8 octets at 0x4000 (the mask
-    keeps 0x4001-0x4002 for itself), its Data the first two octets (none with ``data`` None),
-    a parameter of 9 at 0x4005."""
-    masked = f"<Mask>{base64.b64encode(mask).decode()}</Mask>" if mask else ""
-    given = f"<Data>{base64.b64encode(data).decode()}</Data>" if data else ""
-    xml = f"""<?xml version="1.0" encoding="utf-8"?>
-<KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
-  <ManufacturerData><Manufacturer RefId="M-00FA"><ApplicationPrograms>
-    <ApplicationProgram Id="{_APP}" ApplicationNumber="251" ApplicationVersion="1"
-        ProgramType="ApplicationProgram" MaskVersion="MV-0705" Name="Whole"
-        LoadProcedureStyle="ProductProcedure" PeiType="0" DefaultLanguage="en-US"
-        DynamicTableManagement="false" Linkable="false" MinEtsVersion="4.0">
-      <Static>
-        <Code><AbsoluteSegment Id="{_SEGMENT}" Address="16384" Size="8">{given}{masked}</AbsoluteSegment></Code>
-        <ParameterTypes>
-          <ParameterType Id="{_APP}_PT-V" Name="V"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" /></ParameterType>
-        </ParameterTypes>
-        <Parameters>
-          <Parameter Id="{_APP}_P-1" Name="Value" ParameterType="{_APP}_PT-V" Text="Value" Value="9">
-            <Memory CodeSegment="{_SEGMENT}" Offset="5" BitOffset="0" />
-          </Parameter>
-        </Parameters>
-        <ParameterRefs><ParameterRef Id="{_APP}_P-1_R-1" RefId="{_APP}_P-1" /></ParameterRefs>
-      </Static>
-      <Dynamic><ChannelIndependentBlock><ParameterBlock Id="{_APP}_PB-1" Text="General">
-        <ParameterRefRef RefId="{_APP}_P-1_R-1" />
-      </ParameterBlock></ChannelIndependentBlock></Dynamic>
-    </ApplicationProgram>
-  </ApplicationPrograms></Manufacturer></ManufacturerData>
-</KNX>
-"""
-    return parse_application_xml(xml.encode(), "M-00FA")[0]
 
 
 def test_an_absolute_segment_without_a_mask_is_written_whole_but_reserved_octets() -> (

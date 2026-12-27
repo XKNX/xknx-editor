@@ -6,60 +6,8 @@ from typing import TYPE_CHECKING, Any, cast
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui import file_dialogs
-from editor_gui.concurrency import raise_on_refusal
-from editor_gui.device import (
-    ComObject,
-    com_object_display_name,
-    device_label,
-)
-from editor_gui.device_info import (
-    serial_from_project,
-    serial_text,
-)
-from editor_gui.dpt_formats import cached_master_formats, cached_master_names
 from editor_gui.os_open import open_url
-from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
-from editor_gui.plugins.project.bulk_edits import LinkResult, NotLinked
-from editor_gui.plugins.project.extended_copy import (
-    ExtendedCopyOptions,
-)
-from editor_gui.plugins.project.function_search import FunctionSearcher
-from editor_gui.plugins.project.ga_name_template import (
-    render_name_template,
-)
-from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.object_linking import sending_first
-from editor_gui.plugins.project.operation_text import scope_label
-from editor_gui.plugins.project.param_edits import ParamEdits
-from editor_gui.plugins.project.paste import (
-    PasteError,
-    PasteKind,
-    PasteTarget,
-    paste_error_text,
-)
-from editor_gui.plugins.project.program_queue import (
-    DownloadTarget,
-    OperationState,
-    ProgramQueue,
-    QueueItem,
-    operation_progress,
-)
-from editor_gui.plugins.project.project_file_diff import start_project_diff
-from editor_gui.plugins.project.service import (
-    DeviceConfigClipboard,
-    ElementDetails,
-    RemovedLink,
-    SecurityTablesFull,
-    additional_address_error_text,
-    interface_bus_access,
-    object_history_target,
-)
-from editor_gui.plugins.project.service_mixins.carry_over import shortfall_text
-from editor_gui.plugins.project.service_mixins.group_links import ObjectsChanged
-from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
-from editor_gui.plugins.project.service_mixins.topology import SegmentGone
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import (
     ConfigurePanel,
@@ -121,6 +69,58 @@ from editor_gui.widgets.icons import (
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
+from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.device import (
+    ComObject,
+    com_object_display_name,
+    device_label,
+)
+from xknxeditor.app.device_info import (
+    serial_from_project,
+    serial_text,
+)
+from xknxeditor.app.dpt_formats import cached_master_formats, cached_master_names
+from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.project.bulk_edits import LinkResult, NotLinked
+from xknxeditor.app.plugins.project.extended_copy import (
+    ExtendedCopyOptions,
+)
+from xknxeditor.app.plugins.project.function_search import FunctionSearcher
+from xknxeditor.app.plugins.project.ga_name_template import (
+    render_name_template,
+)
+from xknxeditor.app.plugins.project.medium_text import medium_error_text
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.object_linking import sending_first
+from xknxeditor.app.plugins.project.operation_text import scope_label
+from xknxeditor.app.plugins.project.param_edits import ParamEdits
+from xknxeditor.app.plugins.project.paste import (
+    PasteError,
+    PasteKind,
+    PasteTarget,
+    paste_error_text,
+)
+from xknxeditor.app.plugins.project.program_queue import (
+    DownloadTarget,
+    OperationState,
+    ProgramQueue,
+    QueueItem,
+    operation_progress,
+)
+from xknxeditor.app.plugins.project.project_file_diff import start_project_diff
+from xknxeditor.app.plugins.project.service import (
+    DeviceConfigClipboard,
+    ElementDetails,
+    RemovedLink,
+    SecurityTablesFull,
+    additional_address_error_text,
+    interface_bus_access,
+    object_history_target,
+)
+from xknxeditor.app.plugins.project.service_mixins.carry_over import shortfall_text
+from xknxeditor.app.plugins.project.service_mixins.group_links import ObjectsChanged
+from xknxeditor.app.plugins.project.service_mixins.plugin_copy import not_copied_text
+from xknxeditor.app.plugins.project.service_mixins.topology import SegmentGone
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
@@ -133,8 +133,6 @@ from xknxeditor.proj.core.whole_file import write_whole
 if TYPE_CHECKING:
     from concurrent.futures import Future
 
-    from editor_gui.device import ComObject, Device, UnloadedDevice
-    from editor_gui.plugins.project.preflight_names import TestedProject
     from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
     from editor_gui.plugins.project.ui.carel import CarelPanel
     from editor_gui.plugins.project.ui.configure import ProgramRequest
@@ -147,6 +145,8 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.tunnel_group_addresses import (
         SuggestGroupAddresses,
     )
+    from xknxeditor.app.device import ComObject, Device, UnloadedDevice
+    from xknxeditor.app.plugins.project.preflight_names import TestedProject
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.scope import DownloadScope
@@ -1178,7 +1178,7 @@ class ProjectPlugin(ParamEdits):
 
     def _set_ga_name_template(self, template: str) -> None:
         """Persist the group-address name template program-wide (``app.json``)."""
-        from editor_gui.settings import load_settings, save_settings
+        from xknxeditor.app.settings import load_settings, save_settings
 
         data = load_settings("app")
         data["ga_name_template"] = template
@@ -1187,12 +1187,12 @@ class ProjectPlugin(ParamEdits):
     def _keep_link_window(self) -> bool:
         """Whether the window for linking a group object stays open after a link
         (``app.json``)."""
-        from editor_gui.settings import load_settings
+        from xknxeditor.app.settings import load_settings
 
         return load_settings("app").get("keep_link_window") is True
 
     def _set_keep_link_window(self, keep: bool) -> None:
-        from editor_gui.settings import load_settings, save_settings
+        from xknxeditor.app.settings import load_settings, save_settings
 
         data = load_settings("app")
         data["keep_link_window"] = keep
@@ -1485,8 +1485,8 @@ class ProjectPlugin(ParamEdits):
         gateway_scenes: "list[Scene] | None" = None,
     ) -> bool:
         """Write a DALI channel's state back into the project blob after a bus commissioning
-        run (see :func:`editor_gui.programming_dali.persist_dali_backup`)."""
-        from editor_gui.programming_dali import persist_dali_backup
+        run (see :func:`xknxeditor.app.programming_dali.persist_dali_backup`)."""
+        from xknxeditor.app.programming_dali import persist_dali_backup
 
         return persist_dali_backup(
             self._api.project,
@@ -2371,7 +2371,7 @@ class ProjectPlugin(ParamEdits):
     def _ask_certificate_on_add(self, node_id: int) -> None:
         """A device was added with secure commissioning: ask for its certificate right away,
         unless the user chose not to be asked ("Later" postpones it to the download)."""
-        from editor_gui.settings import load_settings
+        from xknxeditor.app.settings import load_settings
 
         if not load_settings(_SECURITY_SETTINGS).get("ask_certificate_on_add", True):
             return
@@ -2382,7 +2382,7 @@ class ProjectPlugin(ParamEdits):
 
     @staticmethod
     def _dont_ask_certificate(dont_ask: bool) -> None:
-        from editor_gui.settings import load_settings, save_settings
+        from xknxeditor.app.settings import load_settings, save_settings
 
         data = load_settings(_SECURITY_SETTINGS)
         data["ask_certificate_on_add"] = not dont_ask
@@ -2616,7 +2616,7 @@ class ProjectPlugin(ParamEdits):
         return None
 
     def _unloaded_address(self, device: "Device") -> str:
-        from editor_gui.programming import unloaded_individual_address
+        from xknxeditor.app.programming import unloaded_individual_address
 
         return unloaded_individual_address(device, self._api.connection.master)
 

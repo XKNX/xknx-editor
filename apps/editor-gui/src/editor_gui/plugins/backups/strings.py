@@ -1,6 +1,6 @@
 """Backups window texts in the same gettext domain as the service messages."""
 
-from editor_gui.plugins.backups.messages import _
+from xknxeditor.app.plugins.backups.messages import _
 
 
 class BackupStrings:

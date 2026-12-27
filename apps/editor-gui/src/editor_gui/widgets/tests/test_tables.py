@@ -11,8 +11,8 @@ import pytest
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui import settings
 from editor_gui.widgets import tables
+from xknxeditor.app import settings
 
 
 @pytest.fixture(autouse=True)

@@ -20,42 +20,42 @@ from xknx.core.connection_state import XknxConnectionState
 from xknx.exceptions import CommunicationError, ManagementConnectionError
 from xknx.telegram import IndividualAddress, Telegram, tpci
 
-from editor_gui import programming
-from editor_gui.plugins.connection import usb as usb_module
 from editor_gui.plugins.connection.plugin import ConnectionState
-from editor_gui.plugins.connection.usb import (
-    ObservableUSBInterfaceThreaded,
-    UsbBusmonitorConnection,
-    UsbTarget,
-)
-from editor_gui.plugins.connection.xknx_usb import (
-    USBTunnel,
-    control_pipe,
-    find_usb_interfaces,
-    hid_device,
-)
-from editor_gui.plugins.connection.xknx_usb import tunnel as usb_tunnel
-from editor_gui.plugins.connection.xknx_usb.const import (
-    EMIID,
-    DeviceFeature,
-    DeviceFeatureService,
-    ProtocolID,
-)
-from editor_gui.plugins.connection.xknx_usb.frame import (
-    USBTransferFrame,
-    device_feature_frame,
-)
-from editor_gui.plugins.connection.xknx_usb.hid_device import HIDDevice
-
-from .conftest import (
+from xknxeditor.app import programming
+from xknxeditor.app.plugins.connection import usb as usb_module
+from xknxeditor.app.plugins.connection.tests.conftest import (
     SPACELOGIC_ENUMERATION,
     FakeHIDModule,
     FakeInterface,
     make_emi_interface,
     until,
 )
+from xknxeditor.app.plugins.connection.usb import (
+    ObservableUSBInterfaceThreaded,
+    UsbBusmonitorConnection,
+    UsbTarget,
+)
+from xknxeditor.app.plugins.connection.xknx_usb import (
+    USBTunnel,
+    control_pipe,
+    find_usb_interfaces,
+    hid_device,
+)
+from xknxeditor.app.plugins.connection.xknx_usb import tunnel as usb_tunnel
+from xknxeditor.app.plugins.connection.xknx_usb.const import (
+    EMIID,
+    DeviceFeature,
+    DeviceFeatureService,
+    ProtocolID,
+)
+from xknxeditor.app.plugins.connection.xknx_usb.frame import (
+    USBTransferFrame,
+    device_feature_frame,
+)
+from xknxeditor.app.plugins.connection.xknx_usb.hid_device import HIDDevice
+
 from .downloading_editor import _BLOCKS, _DEVICE, _write_blocks
-from .test_interrupted import _real_service_plugin
+from .interrupted_support import _real_service_plugin
 
 CONNECTED = XknxConnectionState.CONNECTED
 DISCONNECTED = XknxConnectionState.DISCONNECTED

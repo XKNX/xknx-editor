@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.project.tests.test_application_change import _setup
+from editor_gui.plugins.project.tests.application_change_support import _setup
 
 
 def test_the_views_read_from_the_caches_afterwards(

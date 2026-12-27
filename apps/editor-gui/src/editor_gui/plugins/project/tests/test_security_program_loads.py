@@ -8,17 +8,21 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import (
+    _join_group,
+    _secure_pair,
+)
 from xknxeditor.namespaces.intermediate.com_object_security_requirements_t import (
     ComObjectSecurityRequirements,
 )
 from xknxeditor.prod import application as applications
 from xknxeditor.prod.application import Application
 from xknxeditor.proj.core import application_digest as digests
-
-from .test_bulk_undo import _join_group, _secure_pair
 
 
 @pytest.fixture

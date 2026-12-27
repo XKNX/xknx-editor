@@ -5,24 +5,12 @@ from typing import Any
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import running_tasks, web
+from editor_gui import web
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.open_edits import edit_open
-from editor_gui.instances import (
-    BROWSER,
-    DESKTOP,
-    Instance,
-    Registry,
-    allow_foreground,
-    request,
-    same_file,
-    still_runs,
-)
 from editor_gui.os_open import open_url
-from editor_gui.plugins.project.program_queue import operations_pending
 from editor_gui.plugins.project.ui.program_queue import operation_status
-from editor_gui.running_tasks import RunningTask
 from editor_gui.strings import S
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
@@ -33,6 +21,19 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.window_title import bring_to_front, wake
+from xknxeditor.app import running_tasks
+from xknxeditor.app.instances import (
+    BROWSER,
+    DESKTOP,
+    Instance,
+    Registry,
+    allow_foreground,
+    request,
+    same_file,
+    still_runs,
+)
+from xknxeditor.app.plugins.project.program_queue import operations_pending
+from xknxeditor.app.running_tasks import RunningTask
 
 # The part of the exit question's title that stays the same in every language.
 _EXIT_QUESTION = "###exit-pending"

@@ -14,13 +14,13 @@ from typing import Any
 
 import pytest
 
-from editor_gui.dali_lamps import LampNumbers
 from editor_gui.plugins.project.ui.dali_commissioning import (
     DaliCommissioningPanel,
     _assignments_from,
     _scenes_from,
 )
-from editor_gui.programming_dali import (
+from xknxeditor.app.dali_lamps import LampNumbers
+from xknxeditor.app.programming_dali import (
     dali_channel_count,
     dali_object_index_base,
     is_dali_dca_app,
@@ -231,7 +231,7 @@ def test_failed_write_does_not_persist():
 
 
 def test_missing_e64_backup_is_not_reported_saved():
-    from editor_gui.programming_dali import persist_dali_backup
+    from xknxeditor.app.programming_dali import persist_dali_backup
 
     device = _device()
     device.app = SimpleNamespace(id="M-00EF_A-DA11-22-A545")
@@ -274,7 +274,7 @@ def test_queued_completion_persists_on_ui_thread():
     import threading
     from concurrent.futures import Future
 
-    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
 
     ui_calls, operations, saved_on = [], [], []
     future = Future()
@@ -426,8 +426,8 @@ def test_siemens_twin_scan_uses_selected_line(monkeypatch):
 
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
+    from xknxeditor.app.plugins.project.messages import S as M
     from xknxeditor.dali.siemens import SiemensN141BusState
 
     queued = []
@@ -515,7 +515,7 @@ def test_widget_state_is_scoped_to_project_device_and_channel(monkeypatch, sieme
 def test_gc16_backups_are_merged_with_the_scan(
     monkeypatch: pytest.MonkeyPatch, app_id: str, merged: bool
 ) -> None:
-    from editor_gui.programming_dali import persist_dali_backup
+    from xknxeditor.app.programming_dali import persist_dali_backup
 
     calls: list[str] = []
     monkeypatch.setattr(
@@ -589,7 +589,7 @@ def _read_scene() -> Scene:
 def test_the_gateway_scenes_are_read_after_a_write_without_a_blob(
     app_id: str, blob: bytes | None, reads: bool
 ) -> None:
-    from editor_gui.programming_dali import reading_gateway_scenes
+    from xknxeditor.app.programming_dali import reading_gateway_scenes
 
     device = _gateway(app_id)
     calls: list[str] = []
@@ -619,7 +619,7 @@ def test_a_new_blob_has_the_gateway_scenes_and_the_vendor_version(
 ) -> None:
     from xml.etree import ElementTree as ET
 
-    from editor_gui.programming_dali import persist_dali_backup
+    from xknxeditor.app.programming_dali import persist_dali_backup
 
     device = _gateway(app_id)
     saved: list[bytes] = []
@@ -687,8 +687,8 @@ def test_the_tab_saves_the_gateway_scenes_of_a_new_blob() -> None:
 def test_a_read_only_gateway_offers_only_reading(monkeypatch, app_id, read_only):
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
+    from xknxeditor.app.plugins.project.messages import S as M
 
     module = "editor_gui.plugins.project.ui.dali_commissioning"
     panel = DaliCommissioningPanel(lambda *_: None, lambda *_: True)
@@ -782,7 +782,7 @@ def _schneider(blob: bytes | None, name: str = "DaliGC16-Backup-Store.1") -> Any
 
 
 def test_the_gateway_templates_are_compared_with_those_of_their_channel() -> None:
-    from editor_gui.programming_dali import compare_gateway_templates
+    from xknxeditor.app.programming_dali import compare_gateway_templates
 
     read = _gateway_templates()
     same = compare_gateway_templates(_schneider(_time_control_blob()), 1, read)
@@ -814,7 +814,7 @@ def test_the_gateway_templates_are_compared_with_those_of_their_channel() -> Non
 def test_a_damaged_index_keeps_the_templates_read(row: str, index: str | None) -> None:
     from xml.etree import ElementTree as ET
 
-    from editor_gui.programming_dali import compare_gateway_templates
+    from xknxeditor.app.programming_dali import compare_gateway_templates
 
     root = ET.fromstring(_time_control_blob())
     item = root.find(f"{row.lower()}s/{row}[@index='5']")
@@ -829,7 +829,7 @@ def test_a_damaged_index_keeps_the_templates_read(row: str, index: str | None) -
 
 
 def test_a_saved_member_that_must_not_be_programmed_is_still_compared() -> None:
-    from editor_gui.programming_dali import compare_gateway_templates
+    from xknxeditor.app.programming_dali import compare_gateway_templates
 
     blob = _time_control_blob(ecg_in_group=True)
     result = compare_gateway_templates(_schneider(blob), 1, _gateway_templates())
@@ -952,13 +952,13 @@ def test_every_table_keeps_a_height_below_an_opened_time_control(monkeypatch, si
 
 
 def test_the_values_and_members_are_named_as_the_user_knows_them() -> None:
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui.dali_commissioning import (
         _template_settings,
         _value_text,
     )
-    from editor_gui.programming_dali import compare_gateway_templates
+    from xknxeditor.app.plugins.project.messages import S as M
+    from xknxeditor.app.programming_dali import compare_gateway_templates
     from xknxeditor.dali.model import TemplateCommand
     from xknxeditor.dali.template_comparison import command_text
 

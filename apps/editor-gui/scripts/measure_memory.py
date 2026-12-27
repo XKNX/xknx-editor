@@ -437,8 +437,7 @@ async def verify(args: argparse.Namespace, root: Path, password: str | None) -> 
 
 
 def app_probe(args: argparse.Namespace, root: Path) -> None:
-    from editor_gui.device_snapshot import code_fingerprint
-
+    from xknxeditor.app.device_snapshot import code_fingerprint
     from xknxeditor.prod import parse_application_xml
     from xknxeditor.prod.parse_cache import set_tree_code
 

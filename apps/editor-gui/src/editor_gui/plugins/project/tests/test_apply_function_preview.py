@@ -8,24 +8,19 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewOutdated
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins.functions import (
+    FunctionPreviewOutdated,
+)
+from xknxeditor.app.plugins.project.tests._light import make_blind, make_dimming
 from xknxeditor.proj.core.function_preview import (
     ChosenObject,
     FunctionPreview,
     FunctionRequest,
 )
 
-from ._light import (
-    DIMMING,
-    STATE,
-    SWITCHING,
-    VALUE_STATE,
-    LightProject,
-    make_blind,
-    make_dimming,
-)
+from ._light import DIMMING, STATE, SWITCHING, VALUE_STATE, LightProject
 
 
 @pytest.fixture

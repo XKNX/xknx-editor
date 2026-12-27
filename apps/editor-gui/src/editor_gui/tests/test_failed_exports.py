@@ -10,18 +10,8 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
-from fastmcp.exceptions import ToolError
-from imgui_bundle import imgui
-
-from editor_gui.plugins.catalog.export import ProductExport
-from editor_gui.plugins.connection.configured_ui import ConfiguredConnectionsDialog
-from editor_gui.plugins.health.ui import HealthPanel
-from editor_gui.plugins.keyring.service import KeyringService
-from editor_gui.plugins.keyring.tests.rings import PASSWORD, write_keyring
-from editor_gui.plugins.mcp.tests.test_server import (
-    _build_ctx,  # pyright: ignore[reportPrivateUsage]
-)
-from editor_gui.plugins.mcp.tools import (
+from editor_mcp.tests.server_support import _build_ctx
+from editor_mcp.tools import (
     catalog,
     gira_smartsensor,
     keyring,
@@ -30,6 +20,11 @@ from editor_gui.plugins.mcp.tools import (
     rcp,
     smarttouch,
 )
+from fastmcp.exceptions import ToolError
+from imgui_bundle import imgui
+
+from editor_gui.plugins.connection.configured_ui import ConfiguredConnectionsDialog
+from editor_gui.plugins.health.ui import HealthPanel
 from editor_gui.plugins.monitor.table import TelegramView
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.ui import gira_gateway
@@ -47,6 +42,9 @@ from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.tools import ToolsPanel
 from editor_gui.plugins.recover.ui import RecoverPanel
+from xknxeditor.app.plugins.catalog.export import ProductExport
+from xknxeditor.app.plugins.keyring.service import KeyringService
+from xknxeditor.app.plugins.keyring.tests.rings import PASSWORD, write_keyring
 
 # pyright: reportPrivateUsage=false
 
@@ -317,7 +315,7 @@ def _product(path: Path) -> str:
     ctx.run_locked = lambda fn, **_kwargs: fn()  # pyright: ignore[reportUnknownLambdaType]
     export = ProductExport(b"new", frozenset())
     with patch(
-        "editor_gui.plugins.catalog.export.export_products", return_value=export
+        "xknxeditor.app.plugins.catalog.export.export_products", return_value=export
     ):
         tool = _tools(catalog, ctx)["catalog_export_knxprod"]
         return _refusal(tool, "H2P-1", str(path))

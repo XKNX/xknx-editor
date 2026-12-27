@@ -5,8 +5,8 @@ from types import SimpleNamespace
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugin_params import PluginParameter, PluginSectionView
 from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
+from xknxeditor.app.plugin_params import PluginParameter, PluginSectionView
 
 
 @pytest.mark.parametrize("width", [380, 1000])
@@ -132,9 +132,9 @@ def test_selection_is_scoped_to_project_generation():
 
 
 def test_section_action_asks_and_runs_once_confirmed(monkeypatch):
-    from editor_gui.plugin_params import PluginAction
-    from editor_gui.plugin_providers import PluginConfirmation
     from editor_gui.plugins.project.strings import S
+    from xknxeditor.app.plugin_params import PluginAction
+    from xknxeditor.app.plugin_providers import PluginConfirmation
 
     context = imgui.create_context()
     io = imgui.get_io()
@@ -279,7 +279,7 @@ class _Dialog:
 
 def test_file_actions_open_a_file_for_the_edit_and_save_theirs(monkeypatch, tmp_path):
     from editor_gui import file_dialogs
-    from editor_gui.plugin_params import PluginAction
+    from xknxeditor.app.plugin_params import PluginAction
 
     actions = []
     panel = PluginParamsPanel(
