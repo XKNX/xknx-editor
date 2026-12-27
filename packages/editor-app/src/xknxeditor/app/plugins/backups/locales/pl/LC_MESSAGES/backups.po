@@ -306,3 +306,18 @@ msgstr "Bez swojego klucza urządzenia można znów używać dopiero po ręcznym
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Uszkodzony plik nie pokazuje wiarygodnie, co wgrano do urządzeń od czasu utworzenia tej kopii zapasowej. Zaprogramowania może wymagać więcej urządzeń, niż pokazuje projekt."
+
+msgid "Before going back in the history"
+msgstr "Przed cofnięciem w historii"
+
+msgid "Restore Step"
+msgstr "Przywróć krok"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Następna zmiana usunie późniejsze kroki z historii. Pozostają one w kopii zapasowej z {created} (Plik > Kopie zapasowe)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Późniejszych kroków nie można zapisać jako kopii zapasowej: {error}\n\nPrzywrócić wybrany krok mimo to? Następna zmiana usunie wtedy późniejsze kroki na stałe."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Projekt zmienił się podczas tworzenia kopii zapasowej, dlatego krok nie został przywrócony. Spróbuj ponownie."

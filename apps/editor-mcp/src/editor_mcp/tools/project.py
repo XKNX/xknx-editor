@@ -105,6 +105,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.device import ComObject, Device
+    from xknxeditor.app.plugins.backups.service import StepRestore
     from xknxeditor.app.plugins.project.service import BusInterfaceInfo, ProjectService
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
@@ -117,6 +118,8 @@ PROJECT_URI = "xknx://editor/project"
 
 # Slow, file/parse-heavy operations get a generous main-thread budget (they briefly hold the frame).
 _SLOW = 300.0
+# How long project_jump_to waits for the backup of the later steps.
+_BACKUP_SECONDS = 600.0
 # The most spaces or trades one add creates, as the Add dialog's Count allows.
 _MAX_ADD_COUNT = 100
 
@@ -6201,20 +6204,64 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_read)
 
     @tool("write", edits_project=True)
-    def project_jump_to(event_id: int) -> dict[str, str]:
+    def project_jump_to(event_id: int, without_backup: bool = False) -> dict[str, Any]:
         """Move the project undo/redo cursor to a history entry, passing id from project_history as
         event_id, or 0 to undo every step. This reverts or reapplies project edits; bus changes and
         file replacements are outside this history.
-        Returns {status: "jumped", event_id, project_revision} with event_id as a string
-        and the revision after the jump."""
-        require_project(ctx)
 
-        def _jump() -> dict[str, str]:
+        The steps after that entry stay in the history as reverted ones, but the next change
+        deletes them from the project: an edit, and also the record of a download or of a serial
+        number read from a device. So the project is saved as a backup first (kind "history", see
+        backup_list), also when automatic backups are off, unless a backup has all its steps
+        already; backup_restore brings them back. When the backup cannot be written, the jump is
+        refused and nothing is changed: pass ``without_backup=true`` only after the user confirmed
+        that the later steps are lost with the next change.
+
+        Returns {status: "jumped", event_id, later_steps_backup, project_revision} with event_id
+        as a string, the path of the backup with the later steps (null when none are left behind
+        or without_backup was needed) and the revision after the jump."""
+        from xknxeditor.app.plugins.backups.service import StepsChanged
+
+        require_project(ctx)
+        backups = ctx.backups
+        if backups is None:
+            raise ToolError("backups are not available")
+
+        def _begin() -> StepRestore:
             if event_id != 0 and all(e.id != event_id for e in project.history()):
                 raise ToolError(
                     f"no history entry with id {event_id}; see project_history"
                 )
-            project.jump_to(event_id)
-            return {"status": "jumped", "event_id": str(event_id)}
+            return backups.begin_step(event_id)
 
-        return ctx.run_project_edit(_jump)
+        try:
+            step = ctx.run_locked(_begin)
+        except BackupError as exc:
+            raise ToolError(str(exc)) from exc
+        if step.job is not None:
+            try:
+                error = step.job.future.exception(timeout=_BACKUP_SECONDS)
+            except TimeoutError as exc:
+                raise ToolError(
+                    f"the backup of the later steps was not written within {_BACKUP_SECONDS:g} s; "
+                    "nothing was changed"
+                ) from exc
+            if error is not None and not without_backup:
+                raise ToolError(
+                    f"the later steps cannot be saved as a backup: {error}. Nothing was changed. "
+                    "Pass without_backup=true only if the user explicitly confirmed that the next "
+                    "change deletes them for good"
+                ) from error
+
+        def _jump() -> dict[str, Any]:
+            backups.finish_step(step, without_backup=without_backup)
+            return {
+                "status": "jumped",
+                "event_id": str(event_id),
+                "later_steps_backup": str(step.kept.path) if step.kept else None,
+            }
+
+        try:
+            return ctx.run_project_edit(_jump)
+        except StepsChanged as exc:
+            raise ToolError(f"{exc}; see project_history and try again") from exc

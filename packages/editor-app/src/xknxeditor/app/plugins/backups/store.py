@@ -49,7 +49,9 @@ KIND_MANUAL = "manual"
 KIND_CLOSE = "close"
 KIND_INTERVAL = "interval"
 KIND_RESTORE = "restore"  # the project as it was before a restore
-KINDS = (KIND_MANUAL, KIND_CLOSE, KIND_INTERVAL, KIND_RESTORE)
+# The project with all its steps, before it went back to an older step of its history.
+KIND_HISTORY = "history"
+KINDS = (KIND_MANUAL, KIND_CLOSE, KIND_INTERVAL, KIND_RESTORE, KIND_HISTORY)
 
 # Progress of a long step: (bytes or pages done, total).
 Progress = Callable[[int, int], None]
@@ -68,7 +70,9 @@ class BackupInfo:
     """What ``backup.json`` says about a backup. ``created`` is in UTC; ``source`` is the project
     file the backup was made from and ``state`` the project's state key then (see
     ``ProjectService.state_key``). ``undone`` is the key of the undone steps it holds (see
-    ``ProjectService.undone_key``), empty without any and in a backup of an older version."""
+    ``ProjectService.undone_key``), empty without any and in a backup of an older version.
+    ``steps`` is the key of all steps it holds, made and undone ones (see
+    ``ProjectService.steps_key``), empty in a backup of an older version."""
 
     project_guid: str
     project_name: str
@@ -81,6 +85,7 @@ class BackupInfo:
     state: str = ""
     app_version: str = ""
     undone: str = ""
+    steps: str = ""
 
     def to_json(self) -> str:
         data = asdict(self)
@@ -126,6 +131,7 @@ class BackupInfo:
             state=text_of("state"),
             app_version=text_of("app_version"),
             undone=text_of("undone"),
+            steps=text_of("steps"),
         )
 
 

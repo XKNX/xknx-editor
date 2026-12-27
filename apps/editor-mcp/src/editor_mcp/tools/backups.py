@@ -131,8 +131,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def backup_list() -> dict[str, Any]:
         """The backups of the open project, the newest first: {folder, backups: [{path,
-        created (ISO time, UTC), kind (manual, close, interval, or restore: the project as it
-        was before a restore), comment, user, machine, source (the project file it was made
+        created (ISO time, UTC), kind (manual, close, interval, restore: the project as it
+        was before a restore, or history: the project with all its steps before it went back in
+        its history, see project_jump_to), comment, user, machine, source (the project file it was made
         from, "" when not known), of_open_file (whether that is the file of the open project; null
         when not known), size (bytes), pinned}]}. The backups of every file of the same project
         are listed, e.g. of a copy someone goes on working with: with ``of_open_file`` false, the

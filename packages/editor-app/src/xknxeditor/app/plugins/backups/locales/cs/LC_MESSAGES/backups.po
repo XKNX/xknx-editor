@@ -306,3 +306,18 @@ msgstr "Bez svého klíče lze zařízení znovu použít až po ručním resetu
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Poškozený soubor spolehlivě neuvádí, co bylo do zařízení nahráno od vytvoření této zálohy. Naprogramovat může být třeba více zařízení, než projekt ukazuje."
+
+msgid "Before going back in the history"
+msgstr "Před návratem v historii"
+
+msgid "Restore Step"
+msgstr "Obnovit krok"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Další změna smaže pozdější kroky z historie. Zůstanou uložené v záloze z {created} (Soubor > Zálohy)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Pozdější kroky nelze uložit jako zálohu: {error}\n\nPřesto obnovit vybraný krok? Další změna pak pozdější kroky nenávratně smaže."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Projekt se během vytváření zálohy změnil, proto krok nebyl obnoven. Zkuste to znovu."

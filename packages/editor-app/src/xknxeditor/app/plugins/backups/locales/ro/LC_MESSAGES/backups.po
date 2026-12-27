@@ -306,3 +306,18 @@ msgstr "Fără cheia lui, un dispozitiv poate fi folosit din nou numai după o r
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Fișierul deteriorat nu arată în mod fiabil ce s-a încărcat în dispozitive de la crearea acestei copii de rezervă. Este posibil să trebuiască programate mai multe dispozitive decât arată proiectul."
+
+msgid "Before going back in the history"
+msgstr "Înainte de revenirea în istoric"
+
+msgid "Restore Step"
+msgstr "Restaurare pas"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Următoarea modificare șterge pașii ulteriori din istoric. Aceștia se păstrează în copia de rezervă din {created} (Fișier > Copii de rezervă)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Pașii ulteriori nu pot fi salvați ca o copie de rezervă: {error}\n\nRestaurați oricum pasul ales? Următoarea modificare șterge atunci definitiv pașii ulteriori."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Proiectul s-a modificat în timpul creării copiei de rezervă, așa că pasul nu a fost restaurat. Încercați din nou."

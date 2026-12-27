@@ -307,3 +307,18 @@ msgstr "Brez svojega ključa je napravo mogoče znova uporabiti šele po ročni 
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Poškodovana datoteka ne pove zanesljivo, kaj je bilo naloženo v naprave po nastanku te varnostne kopije. Morda je treba programirati več naprav, kot jih kaže projekt."
+
+msgid "Before going back in the history"
+msgstr "Pred vrnitvijo v zgodovini"
+
+msgid "Restore Step"
+msgstr "Obnovi korak"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Naslednja sprememba izbriše poznejše korake iz zgodovine. Ohranjeni so v varnostni kopiji z dne {created} (Datoteka > Varnostne kopije)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Poznejših korakov ni mogoče shraniti kot varnostno kopijo: {error}\n\nVseeno obnoviti izbrani korak? Naslednja sprememba nato dokončno izbriše poznejše korake."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Projekt se je med izdelavo varnostne kopije spremenil, zato korak ni bil obnovljen. Poskusite znova."

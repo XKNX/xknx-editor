@@ -306,3 +306,18 @@ msgstr "Sans sa clé, un participant n'est réutilisable qu'après une réinitia
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Le fichier endommagé n'indique pas de façon fiable ce qui a été chargé dans les participants depuis cette sauvegarde. Il peut y avoir plus de participants à programmer que le projet n'en indique."
+
+msgid "Before going back in the history"
+msgstr "Avant retour dans l'historique"
+
+msgid "Restore Step"
+msgstr "Restaurer l'étape"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "La prochaine modification supprime les étapes ultérieures de l'historique. Elles sont conservées dans la sauvegarde du {created} (Fichier > Sauvegardes)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Les étapes ultérieures ne peuvent pas être enregistrées comme sauvegarde : {error}\n\nRestaurer quand même l'étape choisie ? La prochaine modification supprimera alors définitivement les étapes ultérieures."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Le projet a changé pendant la création de la sauvegarde, l'étape n'a donc pas été restaurée. Réessayez."

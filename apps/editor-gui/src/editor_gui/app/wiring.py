@@ -648,6 +648,7 @@ class WiringMixin(Declared):
             compare=self._project_plugin.open_project_diff,
         )
         self._project_plugin.set_show_backups(self._backups_plugin.show_window)
+        self._project_plugin.restore_step = self._backups_plugin.restore_step
         self._project_plugin.group_address_extras = (
             self._home_assistant_plugin.render_group_address
         )
