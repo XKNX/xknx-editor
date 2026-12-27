@@ -1,0 +1,39 @@
+name: xknx development version
+
+# Runs the tests of what talks to the bus with xknx's main branch. The editor replaces some
+# methods of xknx and uses private ones (management_transport.py, response_matching.py), so a
+# change there can break every download. This shows it before xknx releases it. Not on pull
+# requests: it checks xknx, not the change.
+on:
+  schedule:
+    - cron: "47 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Bus tests with xknx main
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          enable-cache: true
+      - run: uv sync
+      # In place of the version in uv.lock. The second line shows the commit in the log.
+      - run: |
+          uv pip install "xknx @ git+https://github.com/XKNX/xknx@main"
+          uv pip freeze | grep "^xknx @"
+      # --no-sync: otherwise uv installs the version of uv.lock again.
+      - run: >-
+          uv run --no-sync pytest -n auto
+          packages/dali packages/datasecure packages/download packages/recover packages/vendor
+          packages/editor-app/src/xknxeditor/app/plugins/connection
+          packages/editor-app/src/xknxeditor/app/plugins/monitor
+          packages/editor-app/src/xknxeditor/app/plugins/recover
+          apps/editor-gui/src/editor_gui/plugins/connection
+          apps/editor-gui/src/editor_gui/plugins/monitor
+          apps/editor-gui/src/editor_gui/plugins/recover
