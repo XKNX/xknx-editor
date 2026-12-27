@@ -68,13 +68,14 @@ _INTERVAL_CHECK = 60.0
 class ProjectMeta:
     """What a backup of the open project records, read while it is open. ``file`` is the file at
     ``working`` then, to notice another one put in its place, and ``generation`` tells the
-    project from one opened later."""
+    project from one opened later. ``undone`` is the key of its undone steps."""
 
     guid: str
     name: str
     source: Path
     working: Path
     state: str
+    undone: str
     file: os.stat_result | None
     generation: int
 
@@ -217,7 +218,7 @@ class BackupService:
             file = None
             with contextlib.suppress(OSError):
                 file = working.stat()
-            state = project.state_key()
+            state, undone = project.state_key(), project.undone_key()
             info = project.get_project_metadata()
             if not state or info is None:
                 return None
@@ -227,6 +228,7 @@ class BackupService:
                 source,
                 working,
                 state,
+                undone,
                 file,
                 project.generation,
             )
@@ -420,6 +422,7 @@ class BackupService:
             source=str(meta.source),
             state=meta.state,
             app_version=__version__,
+            undone=meta.undone,
         )
 
     def _make_live(
@@ -495,6 +498,14 @@ class BackupService:
         """Whether the newest backup holds the project's state already."""
         found = list_backups(root, meta.guid)
         return bool(found) and found[0].info.state == meta.state
+
+    def _kept(self, root: Path, meta: ProjectMeta) -> bool:
+        """Whether the newest backup holds all that a restore replaces: the project's state and
+        the steps undone in it."""
+        found = list_backups(root, meta.guid)
+        if not found or found[0].info.state != meta.state:
+            return False
+        return not meta.undone or found[0].info.undone == meta.undone
 
     def _on_closing(self) -> None:
         self._closing = self._closing_copy = None
@@ -603,9 +614,9 @@ class BackupService:
         *,
         without_keys: Collection[DeviceWithKey] = (),
     ) -> tuple[int, ...]:
-        """Replace the open project by the state of ``backup``, after saving its current state
-        as a backup (so the restore can be taken back). ``password`` opens a backup protected
-        with another password than the project's now (raises ``ProjectPasswordRequired`` /
+        """Replace the open project by the state of ``backup``, after saving its current state,
+        with its undone steps, as a backup (so the restore can be taken back). ``password`` opens a
+        backup protected with another password than the project's now (raises ``ProjectPasswordRequired`` /
         ``InvalidProjectPassword`` before anything changes). Runs in the caller's thread, which
         holds the project meanwhile.
 
@@ -639,7 +650,7 @@ class BackupService:
                 lost = self._project.keys_lost_by(restored, password)
             if not set(lost) <= set(without_keys):
                 raise KeysLost(lost)
-            if lost or not self._unchanged(self.root, meta):
+            if lost or not self._kept(self.root, meta):
                 root = self.root
                 job = BackupJob(KIND_RESTORE, meta.source, root)
                 try:

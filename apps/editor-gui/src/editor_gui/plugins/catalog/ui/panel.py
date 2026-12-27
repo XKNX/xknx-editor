@@ -464,8 +464,9 @@ class CatalogPanel:
         self._get_online_index_status = get_online_index_status
         self._search_online_products = search_online_products
         self._online_filters = online_filters
-        # The filters the flat search results were computed with.
+        # The filters and the index the flat search results were computed with.
         self._flat_filters: object = None
+        self._flat_index: OnlineIndexStatus | None = None
         self._index_building = False
         self._index_progress: tuple[int, int] = (0, 0)
         self._index_cancel = False
@@ -1108,10 +1109,17 @@ class CatalogPanel:
         """The online products below the search: those found for ``query``, else the
         manufacturers to open."""
         filters = self._online_filters.key() if self._online_filters else None
+        # The index can also be fetched by an MCP client; one this panel fetches counts once done.
+        index = self._flat_index
+        if self._get_online_index_status is not None and not self._index_building:
+            index = self._get_online_index_status()
         if (
-            query != self._flat_query or filters != self._flat_filters
+            query != self._flat_query
+            or filters != self._flat_filters
+            or index != self._flat_index
         ):  # None sentinel (after a build) always forces a recompute
             self._flat_filters = filters
+            self._flat_index = index
             self._recompute_flat(query)
         if query:
             self._render_flat_results(leaf_flags)
@@ -1423,8 +1431,9 @@ class CatalogPanel:
         imgui.same_line()
         if self._index_building:
             done, total = self._index_progress
-            imgui.text_disabled(
-                S.ONLINE_INDEX_BUILDING.format(done=done, total=total or "?")
+            loading(
+                "##index-building",
+                S.ONLINE_INDEX_BUILDING.format(done=done, total=total or "?"),
             )
             imgui.same_line()
             if imgui.button(S.ONLINE_INDEX_CANCEL):
@@ -1555,8 +1564,9 @@ class CatalogPanel:
         return out
 
     def _run_build_index(self) -> None:
-        """Build the full product index (resumable). Runs inline on the online-fetch worker thread
-        after the manufacturer list is fetched, so no separate button/thread is needed."""
+        """Fetch the full product index anew, or go on with an unfinished one. Runs inline on the
+        online-fetch worker thread after the manufacturer list is fetched, so no separate
+        button/thread is needed."""
         if self._build_online_index is None or self._index_building:
             return
         self._index_building = True
@@ -1566,6 +1576,11 @@ class CatalogPanel:
             self._build_online_index(
                 self._on_build_progress, lambda: self._index_cancel
             )
+            status = self._get_online_index_status
+            if status is not None and not status().remaining:
+                # The products of the manufacturers opened before are as old as the old index.
+                with self._online_lock:
+                    self._online_items = {}
         except Exception:
             self._online_error = True  # already logged by the plugin
         finally:
@@ -1602,6 +1617,6 @@ class CatalogPanel:
             self._online_loading = False
             return
         self._online_loading = False
-        # Build the full product index right after fetching, so order-number search works across
-        # all manufacturers without a separate button. Resumable, so re-fetching is cheap.
+        # Fetch the full product index right after it, so order-number search works across all
+        # manufacturers without a separate button.
         self._run_build_index()

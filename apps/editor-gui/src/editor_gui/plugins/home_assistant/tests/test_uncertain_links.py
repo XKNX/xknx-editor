@@ -1,6 +1,8 @@
 """Floors, areas and entities of Home Assistant that can be those of another room or function:
-rooms and functions are remembered there by their number in the project, which reading the project
-in again gives anew. Nothing is done for them by default, and the windows say what is unclear."""
+functions are remembered there by their number in the project, which reading the project in again
+gives anew, as were floors and rooms by earlier versions of the editor (those here; for lasting
+links see ``test_lasting_links.py``). Nothing is done for them by default, and the windows say
+what is unclear."""
 
 from __future__ import annotations
 
@@ -45,7 +47,8 @@ class _Suggested:
 
 class _Home:
     """What Home Assistant made of the project ``env``: its floors, areas and entities, and which
-    space or function each was made from. ``take`` makes what the project has now."""
+    space or function each was made from. ``take`` makes what the project has now, as an earlier
+    version of the editor had it linked."""
 
     def __init__(self, env: _Env) -> None:
         self.env = env
@@ -64,7 +67,7 @@ class _Home:
                 self.floors.append({"floor_id": ha_id, "name": name})
             else:
                 self.areas.append({"area_id": ha_id, "name": name})
-            self.links[row.planned.key] = ha_id
+            self.links[row.planned.old_key] = ha_id
         for row in self.env.service.entity_rows():
             entity_id = f"light.{row.candidate.name.lower()}"
             self.entities[row.candidate.key] = entity_id
@@ -98,7 +101,7 @@ def read_in_again(env: _Env, tmp_path: Path) -> Iterator[_Home]:
     home = _Home(env)
     home.take()
     rows = env.service.area_rows()
-    assert {r.state for r in rows} == {AreaState.LINKED}
+    assert {(r.state, r.old_link) for r in rows} == {(AreaState.MATCH, True)}
     (bath,) = (r.planned.space_id for r in rows if r.planned.name == "Bath")
     env.project.remove_space(bath)
     _read_in_again(env, tmp_path / "once.xknx", tmp_path / "twice.xknx")
@@ -110,10 +113,16 @@ def test_no_area_is_renamed_by_default_after_reading_the_project_in_again(
     env: _Env,
     read_in_again: _Home,
 ) -> None:
+    # Rooms have got the numbers, and with them the links, of others. All find theirs by its name.
+    links = read_in_again.links
+    rows = env.service.area_rows()
+    assert {r.state for r in rows} == {AreaState.MATCH}
+    others = [r for r in rows if links.get(r.planned.old_key) != r.planned.name.lower()]
+    assert len(others) >= 2
+    # But not one that was renamed too.
+    env.project.rename_space(others[0].planned.space_id, "Studio")
     wrong = [r for r in env.service.area_rows() if r.state is AreaState.RENAMED]
-    # Rooms have got the numbers, and with them the areas, of others.
-    assert len(wrong) >= 2
-    # Those linked to nothing find theirs by its name.
+    assert [r.planned.name for r in wrong] == ["Studio"]
     found = {
         r.planned.key: r.current_name
         for r in env.service.area_rows()
@@ -242,7 +251,9 @@ def test_a_choice_made_before_it_became_unclear_does_not_count(
     env.screen.tick(kitchen)
     env.screen.tick(kitchen)
     areas = [{"area_id": "hall", "name": "Hall"}]
-    env.report("areas", floors=[], areas=areas, links={kitchen: "hall"})
+    env.report(
+        "areas", floors=[], areas=areas, links={f"{env.guid}:{_id(kitchen)}": "hall"}
+    )
     assert env.screen.ticked() == {bath}
 
 
@@ -267,14 +278,14 @@ def test_a_new_room_or_function_does_not_take_over_those_of_a_removed_one(
     env.project.remove_function(_id(lamp))
     env.space("Room", "Bath")
     env.light(hall, "Spot", 0x0902)
-    assert areas() == {"Hall": "linked", "Bath": "new"}
+    assert areas() == {"Hall": "match", "Bath": "new"}
     assert created() == {"Spot": None}
     assert [o.entity_id for o in env.service.orphans()] == ["light.lamp"]
 
     # Undone up to where they were: linked as before.
     while "Kitchen" not in areas():
         assert env.project.undo()
-    assert areas() == {"Hall": "linked", "Kitchen": "linked"}
+    assert areas() == {"Hall": "match", "Kitchen": "match"}
     assert created() == {"Lamp": "light.lamp"}
     assert env.service.orphans() == []
 

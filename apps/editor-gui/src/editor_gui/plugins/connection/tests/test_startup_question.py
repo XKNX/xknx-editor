@@ -43,14 +43,14 @@ def start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Start:
 
     def _start(
         *,
-        home_assistant: bool = False,
+        connect_unasked: bool = False,
         no_connect: bool = False,
         no_bus_writes: bool = False,
     ) -> Any:
         api = MagicMock()
         api.connection.busmonitor_active = False
         plugin = cast(
-            Any, ConnectionPlugin(editor_session(api, home_assistant=home_assistant))
+            Any, ConnectionPlugin(editor_session(api, connect_unasked=connect_unasked))
         )
         plugin.session._state = ConnectionState.DISCONNECTED
         plugin.scans = []
@@ -299,15 +299,23 @@ def test_no_connect_asks_nothing_and_leaves_the_question_to_the_next_start(
     assert _frames(start())
 
 
-def test_inside_home_assistant_it_connects_without_asking(
+def test_connect_unasked_skips_the_startup_question(
     start: Start, clicks: Clicks
 ) -> None:
-    plugin = start(home_assistant=True)
+    plugin = start(connect_unasked=True)
     assert plugin.scans == [(True, False)]
     assert not plugin.session.startup_question_open
     assert not _frames(plugin)
     plugin.session._save_current_settings()
     assert _stored()["connect_at_startup"] is True
+
+
+def test_saved_false_overrides_connect_unasked(start: Start, clicks: Clicks) -> None:
+    app_settings.save_settings("connection", {"connect_at_startup": False})
+    plugin = start(connect_unasked=True)
+    assert plugin.scans == []
+    assert not plugin.session.startup_question_open
+    assert not _frames(plugin)
 
 
 def test_it_waits_for_another_dialog_and_comes_back_after_one(

@@ -1428,9 +1428,9 @@ class ProjectStrings:
     def TOOLS_DIFF_DESC(self) -> str:
         return _(
             "Compare the open project with another project file (.knxproj, .xknx or a "
-            "backup): what was added, removed or changed in devices, group addresses, main "
-            "and middle groups, rooms, functions, topology and trades. The other project is "
-            "read-only; nothing is modified."
+            "backup): which devices, group addresses, main and middle groups, rooms, "
+            "functions, parts of the topology and trades are only in one of the two, and what "
+            "differs in the others. The other project is read-only; nothing is modified."
         )
 
     @property
@@ -1588,13 +1588,24 @@ class ProjectStrings:
     def TOOLS_DIFF_PROGRESS(self) -> str:
         return _("Comparing devices: {done} of {total}")
 
+    # What an entry is in, instead of "added" or "removed": the other project can be the older
+    # one (a backup) or the newer one, which nobody but the user knows.
     @property
-    def TOOLS_DIFF_KIND(self) -> dict[str, str]:
-        return {
-            "added": _("added"),
-            "removed": _("removed"),
-            "changed": _("changed"),
-        }
+    def TOOLS_DIFF_ONLY_OPEN(self) -> str:
+        return _("Only in the open project")
+
+    @property
+    def TOOLS_DIFF_ONLY_OTHER(self) -> str:
+        return _("Only in {name}")
+
+    @property
+    def TOOLS_DIFF_DIFFERENT(self) -> str:
+        return _("Different")
+
+    # The values of a field that differs; {name} is the other project.
+    @property
+    def TOOLS_DIFF_VALUES(self) -> str:
+        return _("{field}: '{current}' in the open project, '{other}' in {name}")
 
     # A field that differs (keys match project_diff.FIELD_NAMES).
     @property
@@ -5440,6 +5451,12 @@ class ProjectStrings:
     def DALI_CONFIRM_POST(self) -> str:
         return _(
             "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
+        )
+
+    @property
+    def DALI_CONFIRM_POST_POWER(self) -> str:
+        return _(
+            "First make sure that all lamps have power: a lamp without power can lose its assignment."
         )
 
     @property

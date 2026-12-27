@@ -22,8 +22,12 @@ _FIXTURE = (
 )
 
 
-def test_import_populates_catalog(tmp_path: Path) -> None:
-    svc = CatalogService(tmp_path / "cat.xknxcatalog")
+@pytest.mark.parametrize("database", ["cat.xknxcatalog", ":memory:"])
+def test_import_populates_catalog(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, database: str
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    svc = CatalogService(database)
     svc.import_knxprod(_FIXTURE.read_bytes())
     assert len(svc.list_products()) > 0
 

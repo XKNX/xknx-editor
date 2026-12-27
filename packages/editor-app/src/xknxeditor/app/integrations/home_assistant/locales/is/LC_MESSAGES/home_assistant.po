@@ -190,6 +190,12 @@ msgstr "Er til sem „{name}“"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Tengt við „{name}“: óljóst hvort það er það sama"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Tengt við „{name}“, sem fær nafnið héðan"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Áður tengt sem hæð eða svæði: óljóst hvort það er það sama"
+
 msgid "Linked"
 msgstr "Tengt"
 

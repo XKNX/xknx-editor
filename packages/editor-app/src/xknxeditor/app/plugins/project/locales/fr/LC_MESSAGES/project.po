@@ -334,8 +334,8 @@ msgstr "Vérification de topologie"
 msgid "Project Diff"
 msgstr "Comparaison de projets"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Compare le projet ouvert avec un autre fichier de projet (.knxproj, .xknx ou une sauvegarde) : ce qui a été ajouté, supprimé ou modifié dans les participants, les adresses de groupe, les groupes principaux et médians, les pièces, les fonctions, la topologie et les métiers. L'autre projet est en lecture seule ; rien n'est modifié."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Compare le projet ouvert avec un autre fichier de projet (.knxproj, .xknx ou une sauvegarde) : quels participants, adresses de groupe, groupes principaux et médians, pièces, fonctions, parties de la topologie et métiers ne sont que dans l'un des deux, et en quoi les autres diffèrent. L'autre projet est en lecture seule ; rien n'est modifié."
 
 msgid "Choose Project to Compare…"
 msgstr "Choisir le projet à comparer…"
@@ -2075,6 +2075,9 @@ msgstr "La nouvelle installation scanne de nouveau le bus DALI et RÉATTRIBUE l'
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "La post-installation recherche de nouveaux ballasts sur le bus et met à jour leur adressage.\nCela modifie le participant. Continuer ?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Vérifiez d'abord que tous les luminaires sont alimentés : un luminaire sans alimentation peut perdre son affectation."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Écrire l'affectation des groupes sur le bus DALI. Cela applique les groupes à la\npasserelle et à ses ballasts. Continuer ?"
 
@@ -2417,14 +2420,19 @@ msgstr "Créer la plage de groupes {name}"
 msgid "Rename group range to {name}"
 msgstr "Renommer la plage de groupes en {name}"
 
-msgid "added"
-msgstr "ajouté"
+msgid "Only in the open project"
+msgstr "Uniquement dans le projet ouvert"
 
-msgid "removed"
-msgstr "supprimé"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Uniquement dans {name}"
 
-msgid "changed"
-msgstr "modifié"
+msgid "Different"
+msgstr "Différent"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field} : '{current}' dans le projet ouvert, '{other}' dans {name}"
 
 msgid "Installation Hints"
 msgstr "Astuces d'installation"

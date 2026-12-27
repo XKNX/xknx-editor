@@ -333,8 +333,8 @@ msgstr "Topologikontroll"
 msgid "Project Diff"
 msgstr "Projektjämförelse"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Jämför det öppna projektet med en annan projektfil (.knxproj, .xknx eller en säkerhetskopia): vad som har lagts till, tagits bort eller ändrats i apparater, gruppadresser, huvud- och mellangrupper, rum, funktioner, topologi och anläggningsfunktioner. Det andra projektet är skrivskyddat; inget ändras."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Jämför det öppna projektet med en annan projektfil (.knxproj, .xknx eller en säkerhetskopia): vilka apparater, gruppadresser, huvud- och mellangrupper, rum, funktioner, delar av topologin och anläggningsfunktioner som bara finns i det ena av de två, och vad som skiljer sig i de övriga. Det andra projektet är skrivskyddat; inget ändras."
 
 msgid "Choose Project to Compare…"
 msgstr "Välj projekt att jämföra…"
@@ -2070,6 +2070,9 @@ msgstr "Nyinstallation avsöker DALI-bussen igen och TILLDELAR OM kortadressen\n
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Efterinstallation söker på bussen efter nya driftdon och uppdaterar deras adressering.\nDetta ändrar apparaten. Fortsätta?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Se först till att alla lampor har ström: en lampa utan ström kan förlora sin tilldelning."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Skriv grupptilldelningen till DALI-bussen. Detta överför grupperna till\ngatewayen och dess driftdon. Fortsätta?"
 
@@ -2411,14 +2414,19 @@ msgstr "Skapa gruppintervall {name}"
 msgid "Rename group range to {name}"
 msgstr "Byt namn på gruppintervall till {name}"
 
-msgid "added"
-msgstr "tillagd"
+msgid "Only in the open project"
+msgstr "Bara i det öppna projektet"
 
-msgid "removed"
-msgstr "borttagen"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Bara i {name}"
 
-msgid "changed"
-msgstr "ändrad"
+msgid "Different"
+msgstr "Olika"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' i det öppna projektet, '{other}' i {name}"
 
 msgid "Installation Hints"
 msgstr "Installationstips"

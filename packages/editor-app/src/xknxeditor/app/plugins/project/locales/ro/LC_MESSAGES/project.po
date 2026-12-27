@@ -1362,8 +1362,8 @@ msgstr "Coloane"
 msgid "Comments are encrypted"
 msgstr "Comentariile sunt criptate"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Comparați proiectul deschis cu alt fișier de proiect (.knxproj, .xknx sau o copie de rezervă): ce s-a adăugat, eliminat sau modificat la dispozitive, adrese de grup, grupe principale și mediane, încăperi, funcții, topologie și specialități. Celălalt proiect este doar citit; nu se modifică nimic."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Comparați proiectul deschis cu alt fișier de proiect (.knxproj, .xknx sau o copie de rezervă): ce dispozitive, adrese de grup, grupe principale și mediane, încăperi, funcții, părți ale topologiei și specialități se află doar în unul dintre cele două și prin ce diferă celelalte. Celălalt proiect este doar citit; nu se modifică nimic."
 
 msgid "Custom grid"
 msgstr "Grilă personalizată"
@@ -1557,17 +1557,22 @@ msgstr "Acest proiect nu are adrese de grup."
 msgid "User"
 msgstr "Utilizator"
 
-msgid "added"
-msgstr "adăugat"
+msgid "Only in the open project"
+msgstr "Doar în proiectul deschis"
 
-msgid "changed"
-msgstr "modificat"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Doar în {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' în proiectul deschis, '{other}' în {name}"
 
 msgid "Compared with {name}:"
 msgstr "Comparat cu {name}:"
 
-msgid "removed"
-msgstr "eliminat"
+msgid "Different"
+msgstr "Diferit"
 
 msgid "Save…"
 msgstr "Salvare…"
@@ -2011,6 +2016,9 @@ msgstr "Instalarea nouă scanează din nou magistrala DALI și REALOCĂ adresa s
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Postinstalarea caută balasturi noi pe magistrală și le actualizează adresarea.\nAceasta modifică dispozitivul. Continuați?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Asigurați-vă mai întâi că toate lămpile sunt alimentate: o lampă fără alimentare își poate pierde alocarea."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Se scrie alocarea grupurilor pe magistrala DALI. Aceasta aplică grupurile\nla gateway și la balasturile lui. Continuați?"

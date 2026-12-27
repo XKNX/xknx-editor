@@ -333,8 +333,8 @@ msgstr "Topoloji Kontrolü"
 msgid "Project Diff"
 msgstr "Proje Karşılaştırma"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Açık projeyi başka bir proje dosyasıyla (.knxproj, .xknx veya bir yedek) karşılaştırın: cihazlarda, grup adreslerinde, ana ve orta gruplarda, odalarda, fonksiyonlarda, topolojide ve iş kollarında ne eklendi, kaldırıldı veya değiştirildi. Diğer proje yalnızca okunur; hiçbir şey değiştirilmez."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Açık projeyi başka bir proje dosyasıyla (.knxproj, .xknx veya bir yedek) karşılaştırın: hangi cihazlar, grup adresleri, ana ve orta gruplar, odalar, fonksiyonlar, topoloji bölümleri ve iş kolları ikisinden yalnızca birinde var ve diğerlerinde ne farklı. Diğer proje yalnızca okunur; hiçbir şey değiştirilmez."
 
 msgid "Choose Project to Compare…"
 msgstr "Karşılaştırılacak Projeyi Seç…"
@@ -2070,6 +2070,9 @@ msgstr "Yeni tesisat DALI bus'ını yeniden tarar ve HER balastın kısa\nadresi
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Sonradan tesisat, bus'ta yeni balastları arar ve adreslemelerini günceller.\nBu işlem cihazı değiştirir. Devam edilsin mi?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Önce tüm lambaların elektriği olduğundan emin olun: elektriği olmayan bir lamba atamasını kaybedebilir."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Grup atamasını DALI bus'ına yaz. Bu işlem grupları ağ geçidine\nve balastlarına uygular. Devam edilsin mi?"
 
@@ -2411,14 +2414,19 @@ msgstr "Grup aralığı oluştur: {name}"
 msgid "Rename group range to {name}"
 msgstr "Grup aralığını yeniden adlandır: {name}"
 
-msgid "added"
-msgstr "eklendi"
+msgid "Only in the open project"
+msgstr "Yalnızca açık projede"
 
-msgid "removed"
-msgstr "kaldırıldı"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Yalnızca şurada: {name}"
 
-msgid "changed"
-msgstr "değiştirildi"
+msgid "Different"
+msgstr "Farklı"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: açık projede '{current}', şurada '{other}': {name}"
 
 msgid "Installation Hints"
 msgstr "Kurulum İpuçları"

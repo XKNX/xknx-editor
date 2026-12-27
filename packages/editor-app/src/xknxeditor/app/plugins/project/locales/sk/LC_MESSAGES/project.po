@@ -1362,8 +1362,8 @@ msgstr "Stĺpce"
 msgid "Comments are encrypted"
 msgstr "Komentáre sú šifrované"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Porovnať otvorený projekt s iným súborom projektu (.knxproj, .xknx alebo záloha): čo bolo pridané, odstránené alebo zmenené v zariadeniach, skupinových adresách, hlavných a stredných skupinách, miestnostiach, funkciách, topológii a profesiách. Druhý projekt sa len číta; nič sa nemení."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Porovnať otvorený projekt s iným súborom projektu (.knxproj, .xknx alebo záloha): ktoré zariadenia, skupinové adresy, hlavné a stredné skupiny, miestnosti, funkcie, časti topológie a profesie sú len v jednom z nich a v čom sa ostatné líšia. Druhý projekt sa len číta; nič sa nemení."
 
 msgid "Custom grid"
 msgstr "Vlastná mriežka"
@@ -1557,17 +1557,22 @@ msgstr "Tento projekt nemá žiadne skupinové adresy."
 msgid "User"
 msgstr "Používateľ"
 
-msgid "added"
-msgstr "pridané"
+msgid "Only in the open project"
+msgstr "Len v otvorenom projekte"
 
-msgid "changed"
-msgstr "zmenené"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Len v: {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' v otvorenom projekte, '{other}' v: {name}"
 
 msgid "Compared with {name}:"
 msgstr "Porovnané s {name}:"
 
-msgid "removed"
-msgstr "odstránené"
+msgid "Different"
+msgstr "Rozdielne"
 
 msgid "Save…"
 msgstr "Uložiť…"
@@ -2011,6 +2016,9 @@ msgstr "Nová inštalácia znova prehľadá zbernicu DALI a ZNOVA PRIDELÍ krát
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Doinštalovanie prehľadá zbernicu, či neobsahuje nové predradníky, a aktualizuje ich adresovanie.\nTým sa zariadenie zmení. Pokračovať?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Najprv sa uistite, že sú všetky svietidlá pod napätím: svietidlo bez napájania môže stratiť svoje priradenie."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Zapísať priradenie skupín na zbernicu DALI. Tým sa skupiny prenesú do\nbrány a jej predradníkov. Pokračovať?"

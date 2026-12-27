@@ -920,8 +920,9 @@ class SmartTouch:
             if ref is None:
                 raise ValueError(f"{item_id} has no ParentId parameter")
             edits.append((ref, str(new)))
-            # An orphan's parent does not exist: there are no siblings to number.
-            if self._exists(old):
+            # An orphan's parent does not exist or holds other items: there are no siblings to
+            # number.
+            if self._holds(old, kind):
                 edits += self._numbered(
                     old,
                     [s for s in self._children(old, kind) if s.id != item.id],
@@ -942,8 +943,10 @@ class SmartTouch:
                 edits.append((ref, wanted))
         return edits
 
-    def _exists(self, parent: int) -> bool:
-        return parent == ROOT or parent in self._items
+    def _holds(self, parent: int, kind: type[Page | Room | Floor]) -> bool:
+        """Whether ``parent`` exists and items of ``kind`` can be in it."""
+        owner = Room if kind is Page else Floor
+        return parent == ROOT or isinstance(self._items.get(parent), owner)
 
     # -- deleting ----------------------------------------------------------------------------
 
@@ -987,8 +990,8 @@ class SmartTouch:
         edits = self._reset(self._scope(item))
         if isinstance(item, (Page, Room, Floor)):
             parent = ROOT if isinstance(item, Floor) else item.parent
-            if self._exists(parent):
-                kind = type(item)
+            kind = type(item)
+            if self._holds(parent, kind):
                 edits += self._numbered(
                     parent,
                     [s for s in self._children(parent, kind) if s.id != item.id],
