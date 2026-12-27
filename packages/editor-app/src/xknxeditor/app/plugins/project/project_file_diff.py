@@ -128,9 +128,10 @@ def _compare_with_file(
             extract_project(src, xknx_path)
         else:
             # The temporary conversion is protected like any project: with the archive's
-            # password, else (KNX Secure data in an unprotected archive) a throwaway one.
-            password = password or secrets.token_urlsafe(16)
-            import_knxproj(src, xknx_path, password=password, project_password=password)
+            # password, else (KNX Secure data in an unprotected archive) a throwaway one. Only
+            # the given one is tried on the archive, so a missing one is told as missing.
+            given, password = password, password or secrets.token_urlsafe(16)
+            import_knxproj(src, xknx_path, password=given, project_password=password)
         svc = CoreProjectService()
         pid = svc.open(xknx_path, password)
         try:

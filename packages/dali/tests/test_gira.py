@@ -286,6 +286,19 @@ class _WritableFakeProgrammer(_ChunkedFakeProgrammer):
         ("m-0008_a-c031-22-abcd", 1, True),
         ("M-0008_A-C031-21-9ABC-O000A", 1, False),
         ("M-0008_A-C030-20-1234", 0, False),
+        ("M-0004_A-C030-22-EE1A-O000A", 2, True),  # Jung
+        ("M-0009_A-E80A-22-7594-O000A", 2, True),  # Hager
+        ("M-008E_A-C030-22-0932-O000A", 2, True),  # Steinel
+        ("M-0004_A-C031-22-FA35-O000A", 1, True),
+        ("M-0009_A-E809-22-A083-O000A", 1, True),
+        ("M-008E_A-C031-22-853A-O000A", 1, True),
+        # Their product data was not compared.
+        ("M-0004_A-C030-21-3B95-O000A", 0, False),
+        ("M-0009_A-E80A-21-6BD2-O000A", 0, False),
+        ("M-0009_A-E809-21-C2A6-O000A", 0, False),
+        ("M-008E_A-C030-21-BA4B-O000A", 0, False),
+        ("M-006C_A-C030-40-CD03-O00EF", 0, False),  # Eelectron: another kind of gateway
+        ("M-006C_A-C030-22-0000-O00EF", 0, False),
         ("M-0001_A-9A1C-30-B1F5", 0, False),
         ("M-0083_A-0154-40-0F69-O00EF", 0, False),
         (None, 0, False),

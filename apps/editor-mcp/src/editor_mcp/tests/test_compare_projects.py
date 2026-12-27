@@ -740,3 +740,36 @@ async def test_secure_commissioning_is_compared_without_its_keys(
         assert "ToolKey" in key and "ToolKey" not in json.dumps(result)
         exported = editor.export()
         assert await editor.compare(exported, "correct horse") == _SAME
+
+
+async def test_a_damaged_archive_is_told_as_damaged_not_as_protected(
+    tmp_path: Path,
+) -> None:
+    whole = _IMPORTED.read_bytes()
+    damaged = tmp_path / "damaged.knxproj"
+    editor = _Editor(tmp_path)
+    async with editor.client:
+        await editor("project_new", path=str(tmp_path / "p.xknx"))
+        for content in (whole[: len(whole) // 2], b"", b"<html></html>"):
+            damaged.write_bytes(content)
+            for password in (None, "geheim"):
+                told = await editor.compare(damaged, password)
+                assert told["needs_password"] is False
+                assert "may be damaged" in told["error"]
+
+
+@pytest.mark.parametrize("schema", ["20", "23"])
+async def test_a_protected_archive_asks_for_its_password(
+    tmp_path: Path, schema: str
+) -> None:
+    editor = _Editor(tmp_path)
+    async with editor.client:
+        await editor("project_new", path=str(tmp_path / "p.xknx"))
+        editor.project.set_project_password("geheim")
+        exported = editor.export(schema)
+        missing = await editor.compare(exported)
+        assert missing == {"error": "", "needs_password": True}
+        wrong = await editor.compare(exported, "falsch")
+        assert wrong["needs_password"] is True
+        assert "Wrong password" in wrong["error"]
+        assert await editor.compare(exported, "geheim") == _SAME

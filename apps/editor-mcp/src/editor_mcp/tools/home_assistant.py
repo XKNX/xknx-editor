@@ -285,7 +285,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read)
 
-    @tool("destructive")
+    @tool("destructive", open_world=True)
     def home_assistant_load_telegrams(hours: int = 24) -> dict[str, Any]:
         """Load the group telegrams Home Assistant's KNX integration recorded in the last
         ``hours`` hours into the Group Monitor, in place of its entries (Load Telegrams from

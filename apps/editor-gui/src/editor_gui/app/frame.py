@@ -478,6 +478,7 @@ class FrameMixin(Declared):
         # Asked from the Settings window inside it, else (the command palette) here.
         if not self._settings_window.is_open():
             self._render_language_question()
+        self._render_projectstore_keys_modal()
         self._render_projectstore_confirm_modal()
         self._render_url_prompt_modal()
         self._render_new_project_modal()

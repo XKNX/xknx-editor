@@ -3,12 +3,14 @@ what is easily set back, or is destructive; and whether it reaches the bus or th
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fastmcp import Client, FastMCP
 
+from editor_mcp import tools as tools_package
 from editor_mcp.context import make_tool, tool_annotations
 from editor_mcp.tests.server_support import _build, _build_ctx
 
@@ -37,7 +39,35 @@ _EXPECTED = {
     "monitor_send_write": (False, True, True),
     "gira_smartsensor_charset_import": (False, True, False),
     "project_gira_smartsensor_compile": (False, True, False),
+    "backup_export": (False, True, False),
+    "connection_dali_program_configuration": (False, True, True),
+    "connection_dali_workspace": (False, True, True),
+    "connection_gira_gateway_test_session": (False, True, True),
+    "home_assistant_load_telegrams": (False, True, True),
 }
+
+
+def _tools_writing_a_file() -> set[str]:
+    """The tools whose function calls ``write_file``, by their source."""
+    found: set[str] = set()
+    for path in Path(tools_package.__file__).parent.glob("*.py"):
+        for function in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(function, ast.FunctionDef):
+                continue
+            is_tool = any(
+                isinstance(decorator, ast.Call)
+                and isinstance(decorator.func, ast.Name)
+                and decorator.func.id == "tool"
+                for decorator in function.decorator_list
+            )
+            if is_tool and any(
+                isinstance(call, ast.Call)
+                and isinstance(call.func, ast.Name)
+                and call.func.id == "write_file"
+                for call in ast.walk(function)
+            ):
+                found.add(function.name)
+    return found
 
 
 async def _tools(tmp_path: Path) -> dict[str, Any]:
@@ -72,6 +102,16 @@ async def test_tools_are_classified_by_what_they_do(tmp_path: Path) -> None:
     tools = await _tools(tmp_path)
     for name, expected in _EXPECTED.items():
         assert _hints(tools[name].annotations) == expected, name
+
+
+async def test_a_tool_writing_a_file_the_client_names_is_destructive(
+    tmp_path: Path,
+) -> None:
+    writing = _tools_writing_a_file()
+    assert "project_rcp_export" in writing and len(writing) >= 11
+    tools = await _tools(tmp_path)
+    kinds = {name: tools[name].annotations.destructive_hint for name in writing}
+    assert [name for name, destructive in kinds.items() if not destructive] == []
 
 
 def test_the_annotations_of_each_kind() -> None:

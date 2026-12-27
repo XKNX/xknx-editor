@@ -678,8 +678,8 @@ msgstr "Poista salasana"
 msgid "Project Password"
 msgstr "Projektin salasana"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Projekti ja sen viennit suojataan tällä salasanalla; se kysytään niitä avattaessa tai tuotaessa. Salasanan vaihtoa ei voi kumota."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Projekti ja sen .knxproj-viennit suojataan tällä salasanalla; se kysytään niitä avattaessa tai tuotaessa. Salasanan vaihtoa ei voi kumota."
 
 msgid "Repeat Password"
 msgstr "Toista salasana"
@@ -687,8 +687,8 @@ msgstr "Toista salasana"
 msgid "The passwords do not match."
 msgstr "Salasanat eivät täsmää."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Projekti, jossa on KNX Secure -laitteita, tarvitsee salasanan: se suojaa niiden avaimet projektissa ja sen vienneissä."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Projekti, jossa on KNX Secure -laitteita, tarvitsee salasanan: se suojaa niiden avaimet projektissa ja sen .knxproj-vienneissä."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Tämän projektin historia sisältää vielä KNX Secure -laitteiden avaimia. Ilman salasanaa ne olisivat luettavissa projektitiedostossa."
@@ -5921,6 +5921,12 @@ msgstr "Tuodut tuotetiedot eivät sisällä valmistajan ohjetiedostoa."
 
 msgid "Could not open the manufacturer help file."
 msgstr "Valmistajan ohjetiedostoa ei voitu avata."
+
+msgid "Open Manufacturer Help"
+msgstr "Avaa valmistajan ohje"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Tämä ohjetiedosto on peräisin projektin tai tuotetiedoston tuotetiedoista, eikä sitä ole tarkistettu. Sen avaaminen voi käynnistää ohjelmia. Avaa se vain, jos luotat tuotetietojen alkuperään. Kysymys esitetään vain kerran tiedostoa kohden."
 
 msgid "Blink continuously"
 msgstr "Vilkuta jatkuvasti"

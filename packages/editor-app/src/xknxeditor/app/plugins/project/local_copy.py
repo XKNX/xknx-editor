@@ -196,12 +196,18 @@ def is_damaged(path: Path) -> bool:
             # One transaction, so nothing can lock the file between two reads.
             db.execute("BEGIN")
             return project_damage(db) is not None
-    except sqlite3.OperationalError as e:
-        # The general code stands for a content that makes no sense, the others for the access.
-        code = getattr(e, "sqlite_errorcode", sqlite3.SQLITE_ERROR)
-        return code & 0xFF == sqlite3.SQLITE_ERROR
-    except (sqlite3.Error, UnicodeDecodeError):
+    except (sqlite3.Error, UnicodeDecodeError) as e:
+        return tells_damage(e)
+
+
+def tells_damage(error: sqlite3.Error | UnicodeDecodeError) -> bool:
+    """Whether ``error``, raised by reading a project file, says that its content is damaged, rather
+    than that it cannot be read for now."""
+    if not isinstance(error, sqlite3.OperationalError):
         return True
+    # The general code stands for a content that makes no sense, the others for the access.
+    code = getattr(error, "sqlite_errorcode", sqlite3.SQLITE_ERROR)
+    return code & 0xFF == sqlite3.SQLITE_ERROR
 
 
 def _modified(path: Path) -> datetime.datetime | None:
@@ -365,7 +371,7 @@ class LocalCopy:
         else:
             kept = None
             if incoming.damaged:
-                kept = self._keep(self.file, "damaged local copy")
+                kept = self.keep_damaged()
             elif self.file.is_file() and (incoming.chosen or self.unwritten):
                 kept = self._keep(self.file, "local copy")
             os.replace(incoming.file, self.file)
@@ -440,6 +446,11 @@ class LocalCopy:
         if self._home_digest() != self._read_record().digest and not self.unwritten:
             # Else it would look unchanged, and a file changed on the drive would replace it.
             self._write_record(None)
+
+    def keep_damaged(self) -> Path:
+        """Keep the damaged copy, which is about to be replaced, as a file of its own, and return
+        that. Raises ``OSError`` when it cannot be written."""
+        return self._keep(self.file, "damaged local copy")
 
     def release(self) -> Path | None:
         """Remove the copy, as another project takes the place of ``home``: the file there now is
