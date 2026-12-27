@@ -7524,6 +7524,17 @@ class ProjectService:
             yield
 
     @contextlib.contextmanager
+    def as_one_event(self, project_id: str) -> Generator[None]:
+        """Make the edits inside one event of the history (see
+        :meth:`.EventStore.as_one_event`)."""
+        with self._state(project_id).store.as_one_event():
+            yield
+
+    def require_own_steps(self, project_id: str) -> None:
+        """Raise ``NotAsOneEvent`` inside :meth:`as_one_event`."""
+        self._state(project_id).store.require_own_steps()
+
+    @contextlib.contextmanager
     def keep_used_addresses(self, project_id: str) -> Generator[None]:
         """For many edits in a row: :meth:`next_free_group_address` reads the group addresses in
         use only once, unless an edit other than the creation of one changes them."""

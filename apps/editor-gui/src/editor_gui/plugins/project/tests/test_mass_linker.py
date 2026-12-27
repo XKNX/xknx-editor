@@ -102,6 +102,9 @@ class FakeProject:
 
         return nullcontext()
 
+    def as_one_event(self, _edits):
+        return None  # one after the other
+
     @property
     def group_address_style(self) -> GroupAddressStyle:
         return GroupAddressStyle.THREE_LEVEL

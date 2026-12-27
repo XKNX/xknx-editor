@@ -98,7 +98,7 @@ class GroupAddressesMixin(Declared):
             try:
                 value = parse_ga(address, style)
             except (ValueError, IndexError):
-                self._log.warning("invalid group address", address=address)
+                self._warn_of_edit("invalid group address", address=address)
                 return None
         else:
             value = self._svc.next_free_group_address(self._pid, _INSTALLATION)
