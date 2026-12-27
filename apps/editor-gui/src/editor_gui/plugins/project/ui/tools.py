@@ -65,6 +65,7 @@ from xknxeditor.app.plugins.project.space_text import (
     function_type_label,
     space_type_name,
 )
+from xknxeditor.app.word_search import has_words, search_text, search_words
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.whole_file import write_whole_text
 
@@ -293,6 +294,7 @@ class ToolsPanel:
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
         get_unloaded_devices: Callable[[], Sequence[UnloadedDevice]] = tuple,
         get_address_findings: Callable[[], list[Finding] | None] = lambda: None,
+        get_project_name: Callable[[], str] = lambda: "",
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
@@ -304,7 +306,8 @@ class ToolsPanel:
         devices (ids) that hold a KNX Secure key of the project, which Replace Device warns
         of, ``get_unloaded_devices`` those without product data, whose addresses Shift Addresses
         counts as in use. ``get_address_findings`` gives what Topology Check shows (see
-        ``HealthService.individual_address_findings``), None while that is not known yet."""
+        ``HealthService.individual_address_findings``), None while that is not known yet.
+        ``get_project_name`` gives the name the labels and the legend show in their heading."""
         self._copy_tab = ExtendedCopyTab(
             get_style=get_group_address_style,
             get_segments=get_segment_choices,
@@ -333,6 +336,7 @@ class ToolsPanel:
         self._get_unloaded_devices = get_unloaded_devices
         self._get_address_findings = get_address_findings
         self._get_space_path = get_space_path
+        self._get_project_name = get_project_name
         self._get_device_gas = get_device_gas
         self._get_group_addresses = get_group_addresses
         self._get_group_address_style = get_group_address_style
@@ -382,6 +386,8 @@ class ToolsPanel:
         # Shared device multi-selection (node ids) used by Shift + Labels.
         self._selected_nodes: set[int] = set()
         self._device_filter = ""
+        # The heading typed for the legend; None: the usual one, with the name of the project.
+        self._legend_heading: str | None = None
         # Cache of immutable device metadata (product/order/manufacturer) for the list rows.
         self._info_cache: dict[int, DeviceInfo | None] = {}
         # Last result line (shown under the active tab).
@@ -888,6 +894,31 @@ class ToolsPanel:
         hay = f"{device_label(device)} {self._describe(device.node_id)}"
         return flt in hay.lower()
 
+    def _filtered_with_places(self, devices: list[Device]) -> list[Device]:
+        """Render the filter box of the Labels tab and return the devices matching it: each word
+        anywhere in the row's text, the product or the place, so that the name of a distribution
+        board finds the devices in it."""
+        self._device_filter = filter_box(
+            "##flt_labels", S.TOOLS_LABELS_FILTER_HINT, self._device_filter
+        )
+        words = search_words(self._device_filter)
+        if not words:
+            return devices
+        return [
+            d
+            for d in devices
+            if has_words(
+                words,
+                search_text(
+                    (
+                        device_label(d),
+                        self._describe(d.node_id),
+                        self._get_space_path(d.node_id),
+                    )
+                ),
+            )
+        ]
+
     def _filtered(self, devices: list[Device], key: str) -> list[Device]:
         """Render the filter box for ``key`` and return the devices matching it."""
         self._device_filter = filter_box(
@@ -920,7 +951,7 @@ class ToolsPanel:
         _desc(S.TOOLS_LABELS_DESC)
         # Devices to include.
         imgui.separator_text(S.TOOLS_TAB_LABELS)
-        shown = self._filtered(devices, "labels")
+        shown = self._filtered_with_places(devices)
         self._device_toolbar(devices, shown)
         if imgui.begin_child("##label_list", px_vec2(0.0, 200.0), True):
             for d in shown:
@@ -976,6 +1007,25 @@ class ToolsPanel:
         imgui.new_line()
         if self._label_mode == _MODE_SHEET:
             self._render_sheet_controls()
+        elif self._label_mode == _MODE_LEGEND:
+            self._render_heading()
+
+    def _render_heading(self) -> None:
+        """The heading of the legend, which follows the project's name until it is changed."""
+        usual = self._page_title(S.TOOLS_LABELS_LEGEND_TITLE)
+        imgui.text_disabled(S.TOOLS_LABELS_HEADING)
+        imgui.set_next_item_width(-1)
+        changed, typed = imgui.input_text(
+            "##legend_heading",
+            usual if self._legend_heading is None else self._legend_heading,
+        )
+        if changed:
+            self._legend_heading = None if typed == usual else typed
+
+    def _page_title(self, kind: str) -> str:
+        """``kind`` of page (labels or legend) with the name of the project."""
+        name = " ".join(self._get_project_name().split())
+        return f"{kind}: {name}" if name else kind
 
     def _render_sheet_controls(self) -> None:
         _, self._label_use_custom = checkbox(
@@ -1019,9 +1069,18 @@ class ToolsPanel:
                 if self._label_use_custom
                 else label_render.SHEET_L7651
             )
-            self._label_content = label_render.render_labels_html(rows, sheet)
+            self._label_content = label_render.render_labels_html(
+                rows,
+                sheet,
+                title=self._page_title(S.TOOLS_LABELS_SHEET_TITLE),
+                shortened=S.TOOLS_LABELS_SHORTENED,
+            )
         else:
-            self._label_content = label_render.render_legend_html(header, rows)
+            title = self._page_title(S.TOOLS_LABELS_LEGEND_TITLE)
+            heading = title if self._legend_heading is None else self._legend_heading
+            self._label_content = label_render.render_legend_html(
+                header, rows, fields, heading=heading.strip(), title=title
+            )
         self._label_open_after = True
         self._label_dialog = file_dialogs.save_file(
             S.TOOLS_LABELS_EXPORT_HTML, "labels.html", ["HTML", "*.html"]
@@ -1032,7 +1091,7 @@ class ToolsPanel:
         info = self._get_device_info(device.node_id)
         rec: dict[str, str] = {
             "ia": device.individual_address,
-            "name": device.name,
+            "name": device.name or self._shown_without_name(device),
             "application": device.app.name if device.app else "",
         }
         if info is not None:
@@ -1044,12 +1103,27 @@ class ToolsPanel:
                 hardware=info.hardware_name,
                 serial=serial_text(serial_from_project(info.serial_number)) or "",
             )
+            # On paper, the product is not printed again beside a name that already shows it. A
+            # CSV file keeps it: there it is data, in a column of its own.
+            if (
+                not device.name
+                and self._label_mode != _MODE_CSV
+                and "name" in self._label_fields
+                and info.product_name in rec["name"]
+            ):
+                rec["product"] = ""
         # Lazily resolve the two expensive fields only when the user selected them.
         if "location" in self._label_fields:
             rec["location"] = self._get_space_path(device.node_id)
         if "gas" in self._label_fields:
             rec["gas"] = "; ".join(self._get_device_gas(device))
         return rec
+
+    def _shown_without_name(self, device: Device) -> str:
+        """What the list shows instead of the name of a device that has none of its own."""
+        shown = device.display_name or "?"
+        desc = self._unnamed_description(device)
+        return f"{shown}  ·  {desc}" if desc else shown
 
     def _poll_label_dialog(self) -> None:
         if self._label_dialog is None or not self._label_dialog.ready():

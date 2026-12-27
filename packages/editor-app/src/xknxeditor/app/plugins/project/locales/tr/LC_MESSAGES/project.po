@@ -516,6 +516,22 @@ msgstr "Aralık X/Y (mm)"
 msgid "Export HTML…"
 msgstr "HTML Dışa Aktar…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Cihazları filtrele (ad, adres, konum)…"
+
+msgid "Heading"
+msgstr "Başlık"
+
+msgid "KNX Legend"
+msgstr "KNX Açıklaması"
+
+msgid "KNX Labels"
+msgstr "KNX Etiketleri"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Metni kısaltılan etiketler: {count}"
+
 msgid "Select at least one field."
 msgstr "En az bir alan seçin."
 

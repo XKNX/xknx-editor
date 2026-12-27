@@ -55,6 +55,7 @@ from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
 from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
+from editor_gui.strings import get_locale
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
 from editor_gui.widgets.group_objects_widgets import CheckedEdits
@@ -122,6 +123,7 @@ from xknxeditor.app.plugins.project.service_mixins.carry_over import shortfall_t
 from xknxeditor.app.plugins.project.service_mixins.group_links import ObjectsChanged
 from xknxeditor.app.plugins.project.service_mixins.plugin_copy import not_copied_text
 from xknxeditor.app.plugins.project.service_mixins.topology import SegmentGone
+from xknxeditor.app.plugins.project.space_text import space_type_name
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
@@ -685,6 +687,8 @@ class ProjectPlugin(ParamEdits):
             is_loading=lambda: api.project.loading,
         )
 
+        # The space tree and the language the places of the devices were worked out for, and these.
+        self._places: tuple[object, str, dict[int, str]] | None = None
         findings = health if health is not None else HealthService(api.project)
         self._tools_panel = ToolsPanel(
             get_devices=lambda: api.project.devices,
@@ -694,7 +698,8 @@ class ProjectPlugin(ParamEdits):
             on_shift_addresses=self.tools_shift_addresses,
             on_navigate=api.open_device,
             on_replace_device=self.tools_replace_device,
-            get_space_path=self._device_space_path,
+            get_space_path=lambda node_id: self._device_places().get(node_id, ""),
+            get_project_name=self._project_name,
             get_device_gas=self._device_gas,
             get_group_addresses=lambda: api.project.group_addresses,
             get_group_address_style=lambda: api.project.group_address_style,
@@ -1139,20 +1144,31 @@ class ProjectPlugin(ParamEdits):
 
         return walk(self._api.project.get_space_tree()) or ""
 
-    def _device_space_path(self, node_id: int) -> str:
-        """Full 'Building / Floor / Room' path of the space containing ``node_id``, or "" if none."""
+    def _project_name(self) -> str:
+        info = self._api.project.get_project_metadata()
+        return info.name if info is not None else ""
 
-        def walk(spaces: list[Any], trail: list[str]) -> str | None:
+    def _device_places(self) -> dict[int, str]:
+        """The full 'Building / Floor / Room' path of the space each device is in, by its node
+        id; an unnamed space shows its type, as in the Buildings tree. Worked out once for each
+        state of the tree, as the filter of the Labels tab asks for every device."""
+        tree = self._api.project.get_space_tree()
+        language = get_locale()
+        kept = self._places
+        if kept is not None and kept[0] is tree and kept[1] == language:
+            return kept[2]
+        places: dict[int, str] = {}
+
+        def walk(spaces: list[Any], trail: list[str]) -> None:
             for space in spaces:
-                here = [*trail, space.name]
-                if any(d.id == node_id for d in space.devices):
-                    return " / ".join(here)
-                hit = walk(space.children, here)
-                if hit:
-                    return hit
-            return None
+                here = [*trail, space.name or space_type_name(space.space_type)]
+                for device in space.devices:
+                    places.setdefault(device.id, " / ".join(here))
+                walk(space.children, here)
 
-        return walk(self._api.project.get_space_tree(), []) or ""
+        walk(tree, [])
+        self._places = (tree, language, places)
+        return places
 
     def _device_gas(self, device: "Device") -> list[str]:
         """Every group address a device links, as 'address name' strings (deduplicated, in order)."""

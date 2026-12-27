@@ -1486,6 +1486,22 @@ msgstr "ETS verschlüsselt die Kommentare im Protokoll. Extrahieren Sie den Ents
 msgid "Export HTML…"
 msgstr "HTML exportieren…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Geräte filtern (Name, Adresse, Ort)…"
+
+msgid "Heading"
+msgstr "Überschrift"
+
+msgid "KNX Legend"
+msgstr "KNX-Legende"
+
+msgid "KNX Labels"
+msgstr "KNX-Etiketten"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etiketten mit gekürztem Text: {count}"
+
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Aus Knx.Ets.Common.dll extrahieren…"
 

@@ -1398,6 +1398,22 @@ msgstr "ETS criptează comentariile din jurnal. Extrageți cheia de decriptare d
 msgid "Export HTML…"
 msgstr "Export HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrare dispozitive (nume, adresă, locație)…"
+
+msgid "Heading"
+msgstr "Titlu"
+
+msgid "KNX Legend"
+msgstr "Legendă KNX"
+
+msgid "KNX Labels"
+msgstr "Etichete KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etichete cu text scurtat: {count}"
+
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Extragere din Knx.Ets.Common.dll…"
 

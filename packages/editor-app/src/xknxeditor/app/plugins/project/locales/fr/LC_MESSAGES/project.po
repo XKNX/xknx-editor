@@ -517,6 +517,22 @@ msgstr "Espacement X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Exporter en HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrer les participants (nom, adresse, emplacement)…"
+
+msgid "Heading"
+msgstr "Titre"
+
+msgid "KNX Legend"
+msgstr "Légende KNX"
+
+msgid "KNX Labels"
+msgstr "Étiquettes KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Étiquettes au texte abrégé : {count}"
+
 msgid "Select at least one field."
 msgstr "Sélectionnez au moins un champ."
 

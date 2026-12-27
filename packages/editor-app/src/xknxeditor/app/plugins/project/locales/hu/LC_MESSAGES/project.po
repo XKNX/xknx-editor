@@ -1394,6 +1394,22 @@ msgstr "Az ETS titkosítja a napló megjegyzéseit. Az olvasásukhoz nyerje ki a
 msgid "Export HTML…"
 msgstr "HTML exportálása…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Készülékek szűrése (név, cím, hely)…"
+
+msgid "Heading"
+msgstr "Címsor"
+
+msgid "KNX Legend"
+msgstr "KNX jelmagyarázat"
+
+msgid "KNX Labels"
+msgstr "KNX címkék"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Rövidített szövegű címkék: {count}"
+
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Kinyerés a Knx.Ets.Common.dll fájlból…"
 

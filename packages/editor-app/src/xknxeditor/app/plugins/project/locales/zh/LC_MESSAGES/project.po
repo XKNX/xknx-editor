@@ -515,6 +515,22 @@ msgstr "间距 X/Y (mm)"
 msgid "Export HTML…"
 msgstr "导出 HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "过滤设备（名称、地址、位置）…"
+
+msgid "Heading"
+msgstr "标题"
+
+msgid "KNX Legend"
+msgstr "KNX 图例"
+
+msgid "KNX Labels"
+msgstr "KNX 标签"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "文本已缩短的标签：{count}"
+
 msgid "Select at least one field."
 msgstr "请至少选择一个字段。"
 
