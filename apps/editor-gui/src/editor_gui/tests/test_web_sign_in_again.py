@@ -15,8 +15,13 @@ import pytest
 from websockets.exceptions import ConnectionClosed, InvalidStatus
 from websockets.sync.client import connect
 
-from editor_gui.tests.test_web_control import _Outage, _told
-from editor_gui.tests.web_support import _chromium, _serve, _wait_until
+from editor_gui.tests.web_support import (
+    _chromium,
+    _Outage,
+    _serve,
+    _told,
+    _wait_until,
+)
 from editor_gui.web.server import WebHub
 
 _PASSWORD = "secret password for the tests"
