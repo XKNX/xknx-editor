@@ -1278,6 +1278,9 @@ class RecoverService:
             self.apply_error = S.SNAPSHOT_UNREADABLE % {"file": name, "error": exc}
             return 0
         entries = {entry.address: entry for entry in self.entries}
+        if entries.keys() <= {device.address for device in devices}:
+            # All are matched with the present catalog here, so not once more afterwards.
+            self._matched_generation = self._api.catalog.generation
         for device in devices:
             entry = RecoverEntry(
                 address=device.address,

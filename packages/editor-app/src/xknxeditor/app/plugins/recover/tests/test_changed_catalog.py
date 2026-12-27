@@ -24,6 +24,7 @@ from xknxeditor.app.plugins.recover.tests.matching_support import (
     master_data,
     product,
 )
+from xknxeditor.recover import RecoveredDevice, RecoveredParameters, snapshots_json
 
 
 def _scanned(*items: Any) -> tuple[RecoverService, Catalog]:
@@ -208,6 +209,40 @@ def test_a_device_of_a_snapshot_keeps_what_was_read() -> None:
     assert entry.recovered is not None and entry.recovered.factory_image is not None
     assert entry.recovered.property_values == read.property_values
     assert entry.state == S.STATE_INCOMPLETE
+
+
+def test_an_imported_snapshot_is_not_matched_twice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """It is matched with the present catalog on import: a second time would only hold the
+    catalog, and refuse the next edit over MCP."""
+    catalog = _Products(red=_image(7))
+    catalog.generation = 3
+    service, _ = _imported(catalog)
+    # A match would never end, so it could not be missed.
+    monkeypatch.setattr(service, "_match_again", lambda: None)
+    service.match_changed_catalog()
+    assert not service.busy
+
+
+def test_an_imported_snapshot_leaves_the_other_devices_to_be_matched() -> None:
+    service, catalog = _scanned()
+    other = replace(service.entries[0], address="1.1.6")
+    device = RecoveredDevice(
+        address="1.1.7",
+        application_id="A-none",
+        device_address=0x1107,
+        group_addresses=[],
+        links=[],
+        group_objects={},
+        parameters=RecoveredParameters(values={}, unknown=[]),
+        mask_version=0x0013,
+    )
+    service.entries = [other]
+    catalog.add(product("one"))
+    assert service.import_snapshot(snapshots_json([device]), "site.json") == 1
+    entry = _tick(service)
+    assert (entry.address, entry.product_ref_id) == ("1.1.6", "P-one")
 
 
 def test_a_device_read_can_take_a_product_imported_since() -> None:
