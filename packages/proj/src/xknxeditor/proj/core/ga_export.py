@@ -147,6 +147,14 @@ class GaExport:
     unknown_types: tuple[str, ...] = ()
     swallowed: tuple[str, ...] = ()
 
+    @property
+    def has_security(self) -> bool:
+        """Whether the file gives a group address or a group a Security (``On``/``Off``)."""
+        ranges = list(self.ranges)
+        for group_range in ranges:
+            ranges += group_range.children
+        return any(entry.security for entry in (*self.addresses, *ranges))
+
 
 @dataclass(frozen=True)
 class NewGaProject:

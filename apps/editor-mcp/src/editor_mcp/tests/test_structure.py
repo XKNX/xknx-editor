@@ -467,7 +467,7 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
         node_id=7,
         name="Gateway",
         individual_address="1.1.20",
-        app=SimpleNamespace(id="M-0064_A-7313-40-94C6-O00EF"),
+        app=SimpleNamespace(id="M-0064_A-7313-11-A4B6-O00EF"),
         binary_data=[],
     )
     monkeypatch.setattr(service, "_xknx", object())
@@ -533,6 +533,26 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
             await _error(client, tool, "only read this DALI", node_id=7, **options)
         assert commissioner.calls == read
 
+        # Application version 4.0 of the same gateway is written.
+        gateway.app = SimpleNamespace(id="M-0064_A-7313-40-94C6-O00EF")
+
+        def write(
+            device: Any, op: Any, *, channel: int = 0, writes: bool = True
+        ) -> Any:
+            assert writes and not service.read_only_refused(device)
+            return _done(asyncio.run(op(commissioner)))
+
+        monkeypatch.setattr(service, "run_dali", write)
+        await _data(
+            client,
+            "connection_dali_identify",
+            node_id=7,
+            channel=1,
+            action="blink",
+            slot=1,
+        )
+        assert len(commissioner.calls) == len(read) + 1
+
 
 async def test_dali_commissioning_of_a_gateway(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -547,7 +567,7 @@ async def test_dali_commissioning_of_a_gateway(
     gateway = SimpleNamespace(
         node_id=7,
         individual_address="1.1.20",
-        app=SimpleNamespace(id="M-0083_A-0153-11-ABCD"),
+        app=SimpleNamespace(id="M-0083_A-0154-40-0F69"),
         binary_data=[],  # no backup data yet: a write also reads the gateway's scenes
     )
     other = SimpleNamespace(
@@ -763,7 +783,7 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
     gateway = SimpleNamespace(
         node_id=7,
         individual_address="1.1.20",
-        app=SimpleNamespace(id="M-0083_A-0153-11-ABCD"),
+        app=SimpleNamespace(id="M-0083_A-0154-40-0F69"),
     )
     siemens = SimpleNamespace(
         node_id=9,

@@ -328,6 +328,8 @@ class ProjectService(
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
+        # The warnings about the edits tried in as_one_event, while it runs.
+        self._warnings_of_attempt: list[tuple[str, dict[str, Any]]] | None = None
         # Whether the user was told that the changes of the open project stay in the local copy.
         self._told_unwritable = False
         # What became of the local copy of the project closed last; None without one.

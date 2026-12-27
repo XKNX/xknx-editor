@@ -23,6 +23,7 @@ from editor_gui.plugins.home_assistant.plugin import (
     SETTINGS_PAGE as HOME_ASSISTANT_SETTINGS_PAGE,
 )
 from editor_gui.plugins.home_assistant.strings import S as _home_assistant_strings
+from editor_gui.plugins.monitor.strings import S as _monitor_strings
 from editor_gui.strings import S, get_locale
 from editor_gui.theme import (
     FontScaleSlider,
@@ -240,7 +241,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 ),
                 SettingsPage(
                     "monitor",
-                    lambda: S.SETTINGS_PAGE_MONITOR,
+                    lambda: _monitor_strings.PANEL_MONITOR,
                     self._monitor_plugin.settings(self._open_folder),
                 ),
             ]

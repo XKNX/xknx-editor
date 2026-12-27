@@ -110,7 +110,7 @@ class _Editor:
         self.plugin.render_menu()
         imgui.end()
         self.plugin.render_window()
-        # The app's command palette, which Ctrl+P opens over any dialog.
+        # Another popup of the app that takes the place of the dialog.
         if self.open_palette:
             imgui.open_popup("palette")
             self.open_palette = False

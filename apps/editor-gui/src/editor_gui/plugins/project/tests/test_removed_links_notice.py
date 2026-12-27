@@ -27,8 +27,13 @@ from xknxeditor.app.device import ComObject, Device, device_label
 from xknxeditor.app.native_pages import NativeConfirmationRequired
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.param_edits import _REMOVED_LINKS_SHOWN
-from xknxeditor.app.plugins.project.service import ParamMode, ProjectService
+from xknxeditor.app.plugins.project.service import (
+    ParamMode,
+    ProjectService,
+    RemovesLinks,
+)
 from xknxeditor.prod.parser_v2.calculation import ChangeSet
+from xknxeditor.proj.core import ga_security
 
 # "Combine K1/K2": "1" replaces the two single-key channels and their group objects.
 _COMBINE = f"{_APP_ID}_P-106_R-153"
@@ -203,6 +208,42 @@ def test_a_long_list_is_shortened(editor: _Editor) -> None:
     editor.plugin._configure_panel._apply_all = True
     editor.edit(_COMBINE, "1")
     assert len(_check_one_notice(editor, before)) > _REMOVED_LINKS_SHOWN
+
+
+def test_the_links_are_named_without_the_security_of_the_project(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Whether a group address is secured depends on every link in the project."""
+    for index in range(2):
+        editor.link_all(index)
+    before, lines = editor.links(), editor.lines()
+    project = editor.project
+    for link in before:
+        if link[0] == editor.nodes[0]:
+            project.rename_group_address(link[2], "")
+            lines[link] = lines[link].removesuffix(" Light")
+    evaluated: list[None] = []
+    evaluate = ga_security.ProjectSecurity.__init__
+
+    def counted(self: ga_security.ProjectSecurity, *args: Any, **options: Any) -> None:
+        evaluated.append(None)
+        evaluate(self, *args, **options)
+
+    monkeypatch.setattr(ga_security.ProjectSecurity, "__init__", counted)
+    with project.refuse_removed_links(), pytest.raises(RemovesLinks) as refused:
+        project.set_param(editor.device(), _COMBINE, "1")
+    assert editor.links() == before
+    with project.collect_removed_links() as collected:
+        project.set_param_on_matching(editor.device(), _COMBINE, "1")
+    assert not evaluated
+    monkeypatch.undo()
+
+    removed = before - editor.links()
+    assert {node for node, _, _ in removed} == set(editor.nodes)
+    named = [f"{link.group_object}: {link.group_address}" for link in collected]
+    assert sorted(named) == sorted(lines[link] for link in removed)
+    of_first = sum(node == editor.nodes[0] for node, _, _ in removed)
+    assert refused.value.links == collected[:of_first]
 
 
 def test_all_channels_make_one_notice(editor: _Editor) -> None:

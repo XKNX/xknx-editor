@@ -71,6 +71,18 @@ def radio_button(label: str, active: bool, *, centred: bool = False) -> bool:
     return pressed
 
 
+def wrapped_radio_button(label: str, active: bool) -> bool:
+    """A :func:`radio_button` whose text wraps at the window's edge instead of being cut off there;
+    a click on the text chooses it too. ``label`` may end with an ``##id``."""
+    text, _, key = label.partition("##")
+    pressed = radio_button(f"##{key or text}", active)
+    imgui.same_line(0.0, imgui.get_style().item_inner_spacing.x)
+    imgui.push_text_wrap_pos(0.0)
+    imgui.text(text)
+    imgui.pop_text_wrap_pos()
+    return pressed or imgui.is_item_clicked()
+
+
 def radio_button_width(text: str) -> float:
     """How wide a :func:`radio_button` with ``text`` (no ``##id``) is: its circle, and its text
     after the inner spacing."""

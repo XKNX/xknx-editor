@@ -205,14 +205,19 @@ class DeviceViewsMixin(Declared):
             self._store_calculated()
 
     def _store_calculated(
-        self, *, rebuilt: int | None = None, refresh: bool = True
+        self,
+        *,
+        rebuilt: int | None = None,
+        edited: Device | None = None,
+        refresh: bool = True,
     ) -> None:
         """Store the values that calculations anew changed (see Device.calculate_anew), as a
         calculation stores what it writes: not as an undo step. With them, as with an edit,
         the module instances they make or end, and the group objects they activate or
         deactivate; such a device is built again (with ``refresh``, except ``rebuilt``, which its
-        caller builds again). Compared with what the project has now: edits may have come
-        since."""
+        caller builds again, and ``edited``, which its caller goes on editing: that one takes
+        over the new group objects). Compared with what the project has now: edits may have
+        come since."""
         if self._pid is None:
             return
         with self._calculated_lock:
@@ -279,9 +284,25 @@ class DeviceViewsMixin(Declared):
                 ):
                     rebuild.append(node_id)
         for node_id in rebuild:
-            self._refresh_device(node_id)
+            if edited is not None and node_id == edited.node_id:
+                self._take_stored_objects(edited)
+            else:
+                self._refresh_device(node_id)
         if stored_any:
             self._bump(structural=False)
+
+    def _take_stored_objects(self, device: Device) -> None:
+        """Give the live ``device`` the group objects and module instances the project has for
+        it now; its parameters stay as they are evaluated."""
+        assert self._pid is not None
+        row = self._svc.device_row(self._pid, device.node_id)
+        stored = None if row is None else self._build_device(row)
+        self._store_snapshots()
+        if stored is None:
+            return
+        self._note_senders(device, stored)
+        device.take_objects(stored)
+        self._object_index = None
 
     @io_guarded(lambda: None)
     def take_calculated_values(self) -> None:

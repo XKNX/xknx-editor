@@ -22,6 +22,7 @@ import sqlite3
 import unicodedata
 import zipfile
 from bisect import bisect_left
+from collections import Counter
 from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
@@ -33,6 +34,7 @@ from xml.etree import ElementTree as ET
 from sqlalchemy import ColumnElement, String, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Connection, Engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import (
     InstrumentedAttribute,
     Session,
@@ -294,6 +296,7 @@ from xknxeditor.proj.core.project_secrets import (
     history_has_secure_data,
     new_salt,
     recrypt,
+    seal_left_in_the_clear,
 )
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import (
@@ -1448,6 +1451,12 @@ class ProjectService:
                 cipher = ProjectCipher.derive(password, project.password_salt)
                 if not cipher.verify(project.password_check or ""):
                     raise InvalidProjectPassword("wrong project password")
+                try:
+                    if seal_left_in_the_clear(session, cipher):
+                        session.commit()
+                except OperationalError:
+                    # A write-protected or locked file: it opens as it is.
+                    session.rollback()
         except Exception:
             session.close()
             engine.dispose()
@@ -1504,6 +1513,18 @@ class ProjectService:
             target.commit()
         return replace(carried, lost_keys=tuple(lost), protected=protected)
 
+    def carry_keys_only(
+        self, project_id: str, restored: Path, password: str | None = None
+    ) -> Carried:
+        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers alone,
+        for an open project that is damaged: it reads less of it. What was loaded or unloaded since
+        the backup was made is not known in ``restored`` then."""
+        with self._restoring(project_id, restored, password) as (target, current, two):
+            backup, now = Knowledge(target), Knowledge(current, noted=False)
+            lost, protected = carry_keys(target, current, backup, now, *two)
+            target.commit()
+        return Carried({}, frozenset(), tuple(lost), protected)
+
     def keys_lost_by(
         self, project_id: str, restored: Path, password: str | None = None
     ) -> tuple[LostKey, ...]:
@@ -1521,8 +1542,16 @@ class ProjectService:
         ):
             return ()
         with self._restoring(project_id, restored, password) as (target, current, two):
-            backup, now = Knowledge(target), Knowledge(current)
+            backup, now = Knowledge(target), Knowledge(current, noted=False)
             return tuple(carry_keys(target, current, backup, now, *two)[0])
+
+    def devices_intact(self, project_id: str) -> bool:
+        """Whether SQLite finds the table of the devices intact in the open project's file. When it
+        is damaged, a query can return fewer devices without an error."""
+        rows = self.connection(project_id).exec_driver_sql(
+            f"PRAGMA integrity_check({Device.__tablename__})"
+        )
+        return [row[0] for row in rows] == ["ok"]
 
     @contextlib.contextmanager
     def _restoring(
@@ -2431,7 +2460,7 @@ class ProjectService:
             .filter(GroupAddress.group_range_id.in_(ranges))
         }
         self._append_keeping_senders(
-            state, RemoveGroupRange(target_id=range_id), removed
+            state, [RemoveGroupRange(target_id=range_id)], removed
         )
 
     def import_group_addresses(
@@ -2488,9 +2517,7 @@ class ProjectService:
             ],
             label=label,
         )
-        if any(addr.security for addr in export.addresses) or any(
-            len(entry) > 4 and entry[4] for entry in ranges
-        ):
+        if export.has_security:
             self._check_import_security(state, event, requires_security)
         state.store.append(event)
         return event
@@ -4038,15 +4065,22 @@ class ProjectService:
 
     def remove_group_address(self, project_id: str, group_address_id: int) -> None:
         """Remove a group address with its links (see :meth:`_keep_senders`)."""
+        self.remove_group_addresses(project_id, [group_address_id])
+
+    def remove_group_addresses(
+        self, project_id: str, group_address_ids: Collection[int]
+    ) -> None:
+        """Remove group addresses with their links as one step (see :meth:`_keep_senders`)."""
         state = self._state(project_id)
         removed = {
             link_id
-            for (link_id,) in state.session.query(ComObjectLink.id).filter_by(
-                group_address_id=group_address_id
+            for ids in portions(group_address_ids)
+            for (link_id,) in state.session.query(ComObjectLink.id).filter(
+                ComObjectLink.group_address_id.in_(ids)
             )
         }
         self._append_keeping_senders(
-            state, RemoveGroupAddress(target_id=group_address_id), removed
+            state, [RemoveGroupAddress(target_id=i) for i in group_address_ids], removed
         )
 
     def unlink_com_object(
@@ -4057,18 +4091,25 @@ class ProjectService:
         in the same step (see :meth:`_keep_senders`)."""
         state = self._state(project_id)
         self._append_keeping_senders(
-            state, UnlinkComObject(target_id=link_id, target=target), {link_id}
+            state, [UnlinkComObject(target_id=link_id, target=target)], {link_id}
         )
 
     def _append_keeping_senders(
-        self, state: _Open, event: Event, removed_links: set[int]
+        self, state: _Open, events: Sequence[Event], removed_links: set[int]
     ) -> None:
-        """Append ``event``, which removes ``removed_links``, with the sending links it takes
+        """Append ``events``, which remove ``removed_links``, with the sending links they take
         from group objects that keep other links (see :meth:`_keep_senders`) as one step."""
-        events = [event, *self._keep_senders(state, removed_links)]
-        state.store.append(
-            events[0] if len(events) == 1 else CompositeEvent(events=events)
+        self._append_together(
+            state, [*events, *self._keep_senders(state, removed_links)]
         )
+
+    @staticmethod
+    def _append_together(state: _Open, events: list[Event]) -> None:
+        """Append ``events`` as one step; none when there is none."""
+        if events:
+            state.store.append(
+                events[0] if len(events) == 1 else CompositeEvent(events=events)
+            )
 
     @staticmethod
     def _keep_senders(state: _Open, removed_links: set[int]) -> list[Event]:
@@ -6211,50 +6252,82 @@ class ProjectService:
         the same installation already uses it, and ``GroupAddressSecurityError`` when its devices
         cannot take the Security of its new groups (see :meth:`move_group_address`).
         """
-        state = self._state(project_id)
-        ga = state.session.get(GroupAddress, group_address_id)
-        if ga is None:
-            raise ValueError(f"unknown group address {group_address_id}")
-        if new_address == ga.address:
-            return  # no-op: changing nothing must not append an event (would drop the redo branch)
-        if not (1 <= new_address <= 0xFFFF):
-            raise ValueError(
-                f"address {new_address} is outside the valid range 1..65535"
-            )
-        installation_id = ga.group_range.installation_id
-        clash = (
-            state.session.query(GroupAddress.id)
-            .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
-            .filter(
-                GroupRange.installation_id == installation_id,
-                GroupAddress.address == new_address,
-                GroupAddress.id != group_address_id,
-            )
-            .first()
+        self.set_group_address_addresses(
+            project_id,
+            [(group_address_id, new_address)],
+            requires_security=requires_security,
         )
-        if clash is not None:
-            raise ValueError(f"address {new_address} is already in use")
+
+    def set_group_address_addresses(
+        self,
+        project_id: str,
+        addresses: Sequence[tuple[int, int]],
+        *,
+        requires_security: Callable[[int], bool] | None = None,
+    ) -> None:
+        """Renumber group addresses (each id once, with its new address) in this order, each as
+        :meth:`set_group_address_address` does, as one step: all of them or none."""
+        state = self._state(project_id)
+        rows = {
+            ga.id: ga
+            for ids in portions([ga_id for ga_id, _ in addresses])
+            for ga in state.session.query(GroupAddress).filter(GroupAddress.id.in_(ids))
+        }
         # Free style has no address-derived folder hierarchy: keep the group address under its
         # current range (empty levels) rather than forcing it into the catch-all range, which the
         # range-start match cannot place correctly against imported non-canonical Free ranges.
         style = self._style(state)
-        levels = (
-            []
-            if style is GroupAddressStyle.FREE
-            else ranges_for(new_address, style, self.range_names())
-        )
-        stored = self._stored_levels(state, installation_id, levels)
-        if stored:
-            place = self._last_range(state.session, installation_id, stored)
-            self._check_new_place(state, ga, place, requires_security)
-        state.store.append(
-            SetGroupAddressAddress(
-                group_address_id=group_address_id,
-                installation_id=installation_id,
-                address=new_address,
-                levels=stored,
+        free, names = style is GroupAddressStyle.FREE, self.range_names()
+        # How often each of the new addresses is in use, per installation.
+        in_use: dict[int, Counter[int]] = {}
+        for numbers in portions({number for _, number in addresses}):
+            for installation_id, number in (
+                state.session.query(GroupRange.installation_id, GroupAddress.address)
+                .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
+                .filter(GroupAddress.address.in_(numbers))
+            ):
+                in_use.setdefault(installation_id, Counter())[number] += 1
+        # Per installation and the start addresses of the levels.
+        places: dict[
+            tuple[int, tuple[int, ...]], tuple[list[list[Any]], GroupRange | None]
+        ] = {}
+        events: list[Event] = []
+        for ga_id, new_address in addresses:
+            if (ga := rows.get(ga_id)) is None:
+                raise ValueError(f"unknown group address {ga_id}")
+            if new_address == ga.address:
+                continue  # changing nothing must not append an event (would drop the redo branch)
+            if not (1 <= new_address <= 0xFFFF):
+                raise ValueError(
+                    f"address {new_address} is outside the valid range 1..65535"
+                )
+            installation_id = ga.group_range.installation_id
+            used = in_use.setdefault(installation_id, Counter())
+            used[ga.address] -= 1
+            if used[new_address] > 0:
+                raise ValueError(f"address {new_address} is already in use")
+            used[new_address] += 1
+            stored: list[list[Any]] = []
+            if not free:
+                levels = ranges_for(new_address, style, names)
+                key = installation_id, tuple(start for start, _, _ in levels)
+                if key not in places:
+                    stored = self._stored_levels(state, installation_id, levels)
+                    places[key] = (
+                        stored,
+                        self._last_range(state.session, installation_id, stored),
+                    )
+                stored, place = places[key]
+                self._check_new_place(state, ga, place, requires_security)
+            events.append(
+                SetGroupAddressAddress(
+                    group_address_id=ga_id,
+                    installation_id=installation_id,
+                    address=new_address,
+                    levels=[list(level) for level in stored],
+                )
             )
-        )
+        self._append_together(state, events)
 
     @staticmethod
     def _last_range(
@@ -7477,6 +7550,17 @@ class ProjectService:
         :meth:`.EventStore.keep_security_tables`)."""
         with self._state(project_id).store.keep_security_tables():
             yield
+
+    @contextlib.contextmanager
+    def as_one_event(self, project_id: str) -> Generator[None]:
+        """Make the edits inside one event of the history (see
+        :meth:`.EventStore.as_one_event`)."""
+        with self._state(project_id).store.as_one_event():
+            yield
+
+    def require_own_steps(self, project_id: str) -> None:
+        """Raise ``NotAsOneEvent`` inside :meth:`as_one_event`."""
+        self._state(project_id).store.require_own_steps()
 
     @contextlib.contextmanager
     def keep_used_addresses(self, project_id: str) -> Generator[None]:

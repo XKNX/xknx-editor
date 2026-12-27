@@ -160,11 +160,15 @@ class ParametersMixin(Declared):
         )
         applied: list[str] = []
         rejected: list[tuple[str, str, str]] = []
+        lost: list[dict[str, Any]] = []
         # Not structural: each edit builds its device again, and no other one changes.
         with self.one_undo_step(atomic=True, structural=False):
             result = edit_primary(device, param_id, value)
+            # An edit notes the links it removed on the device it was made on.
+            current = self.find_device_by_node_id(device.node_id) or device
             if self._edit_peers_together(device.node_id, list(found.targets), value):
-                return ChannelEdit(result, list(found.targets), found.skipped, [])
+                lost = current.last_lost_links
+                return ChannelEdit(result, list(found.targets), found.skipped, [], lost)
             for target, channel in found.targets.items():
                 # A change of the com-object set rebuilds the device.
                 current = self.find_device_by_node_id(device.node_id) or device
@@ -176,7 +180,8 @@ class ParametersMixin(Declared):
                     rejected.append((target, channel, str(exc)))
                 else:
                     applied.append(target)
-        return ChannelEdit(result, applied, found.skipped, rejected)
+                    lost += current.last_lost_links
+        return ChannelEdit(result, applied, found.skipped, rejected, lost)
 
     def _edit_peers_together(
         self, node_id: int, targets: list[str], value: str
@@ -296,11 +301,7 @@ class ParametersMixin(Declared):
         depend on each other, evaluated once (see ``DynamicUI.edit_parameters``)."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return {}
-        old_active = (
-            device.active_parameter_driven_com_object_ref_ids()
-            if self._co_reconcile_enabled
-            else set[str]()
-        )
+        old_active = self.parameter_driven_com_objects(device)
         # Read before the edit: a channel that gets another function is not shown until its group
         # objects are stored.
         ui = device.get_ui() if label is None else None
@@ -350,17 +351,19 @@ class ParametersMixin(Declared):
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None or self._edit_blocked(node_id):
             return {}
-        old_active = (
-            device.active_parameter_driven_com_object_ref_ids()
-            if self._co_reconcile_enabled
-            else set[str]()
-        )
+        old_active = self.parameter_driven_com_objects(device)
         changes = device.recalculate_params(ref_ids, stored=stored)
         self.commit_param_changes(device, changes, old_active)
         return changes
 
     def parameter_driven_com_objects(self, device: Device) -> set[str]:
-        """The active com-object set a later :meth:`commit_param_changes` diffs against."""
+        """The active com-object set a later :meth:`commit_param_changes` diffs against. Called
+        before each edit of the live device: what its calculation anew changed is stored first,
+        so that the edit starts from it. Stored after the edit, it would write over a value the
+        edit set back to the one before the calculation."""
+        device.dynamic_ui  # noqa: B018 - its first evaluation calculates it anew
+        if device.node_id in self.calculated_devices():
+            self._store_calculated(edited=device)
         if not self._co_reconcile_enabled:
             return set[str]()
         return device.active_parameter_driven_com_object_ref_ids()
@@ -505,13 +508,16 @@ class ParametersMixin(Declared):
         # A group object that goes takes its links with it, also from the tables of others.
         if target is not None and (reason := self._step_conflict(step)):
             raise ValueError(reason)
+        removed: list[RemovedLink] = []
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
-            if self._refuse_removed_links and device.last_lost_links:
-                raise RemovesLinks(self._links_as_shown(device))
+            # Named while they are there.
+            removed = self._links_as_shown(device)
+            if self._refuse_removed_links and removed:
+                raise RemovesLinks(removed)
         with self.noticing_outgrown():
             step()
-        self._report_removed_links(device)
+        self._report_removed_links(device, removed)
         self._forget_replaced_inputs(device, changes)
         # Rebuild the device so that subsequent reads of ``parameter_instance_refs`` and
         # ``module_instances`` reflect the just-committed state. Without this, panels that
@@ -537,12 +543,12 @@ class ParametersMixin(Declared):
             if co.id not in removed_ids or co.db_id is None:
                 continue
             for a in self.get_links_for_com_object(co.db_id):
-                g = self.get_group_address(a.group_address_id)
+                group = self.linked_group_address(co.db_id, a.group_address_id)
                 lost.append(
                     {
                         "com_object_ref_id": co.id,
                         "group_address_id": a.group_address_id,
-                        "address": g.address if g else None,
+                        "address": group[0] if group else None,
                     }
                 )
         return lost
@@ -570,24 +576,25 @@ class ParametersMixin(Declared):
             self._refuse_removed_links = outer
 
     def _links_as_shown(self, device: Device) -> list[RemovedLink]:
-        """The device's ``last_lost_links`` as the user reads them."""
+        """The device's ``last_lost_links``, which are still there, as the user reads them."""
         objects = {co.id: co for co in device.com_objects}
         links: list[RemovedLink] = []
         for link in device.last_lost_links:
-            group = self.get_group_address(link["group_address_id"])
+            co = objects[link["com_object_ref_id"]]
+            assert co.db_id is not None
+            group = self.linked_group_address(co.db_id, link["group_address_id"])
             links.append(
                 RemovedLink(
-                    object_history_target(device, objects[link["com_object_ref_id"]]),
-                    f"{group.address} {group.name}".strip() if group else "?",
+                    object_history_target(device, co),
+                    " ".join(group).strip() if group else "?",
                 )
             )
         return links
 
-    def _report_removed_links(self, device: Device) -> None:
+    def _report_removed_links(self, device: Device, removed: list[RemovedLink]) -> None:
         """Log the links the change just stored removed, and add them to those collected."""
-        if not device.last_lost_links:
+        if not removed:
             return
-        removed = self._links_as_shown(device)
         self._log.info(
             "parameter change removed links",
             device=device.node_id,

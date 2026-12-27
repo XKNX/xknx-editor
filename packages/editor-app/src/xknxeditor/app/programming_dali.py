@@ -65,6 +65,39 @@ def dali_channel_count(order_number: str | None) -> int:
     return 1
 
 
+async def layout_fits(programmer: DeviceProgrammer, app_id: str) -> bool:
+    """Whether the gateway can be used with the layout of the application ``app_id``: always,
+    unless its profile asks for a check and the gateway runs another application, or none."""
+    profile = profile_for(app_id)
+    if profile is None or not profile.check_application:
+        return True
+    return await runs_application(programmer, app_id)
+
+
+async def runs_application(programmer: DeviceProgrammer, app_id: str) -> bool:
+    """Whether the application loaded in the device is ``app_id``. An error of the connection is
+    raised, it tells nothing about the application."""
+    from xknxeditor.app.device_info import same_application
+    from xknxeditor.recover import parse_application_id
+    from xknxeditor.recover.identify import (
+        OBJECT_TYPE_APPLICATION_PROGRAM,
+        PID_PROGRAM_VERSION,
+    )
+
+    index = await programmer.locate_object(OBJECT_TYPE_APPLICATION_PROGRAM)
+    loaded = parse_application_id(
+        await programmer.read_property(index, PID_PROGRAM_VERSION)
+    )
+    return loaded is not None and same_application(app_id, loaded)
+
+
+def _other_application() -> Exception:
+    from xknxeditor.app.plugins.project.messages import S
+    from xknxeditor.dali.connection import DaliCommissioningError
+
+    return DaliCommissioningError(S.OTHER_APPLICATION_LOADED)
+
+
 async def run_dali_operation[T](
     xknx: XKNX,
     address: str,
@@ -83,6 +116,8 @@ async def run_dali_operation[T](
     ``app_id`` picks the ``DaliProfile`` so the connection applies per-vendor element-size overrides
     (e.g. Theben P64's 10-byte Group_Status); when ``None`` the connection uses MDT defaults.
     ``interface_max_apdu_length`` (the connected interface's maximum) limits the frames.
+    Raises ``DaliCommissioningError`` before ``op`` when the profile asks for a check of the
+    application and the gateway runs another one than ``app_id``.
     """
     target = IndividualAddress(address)
     manager = management_session(xknx, target, security)
@@ -96,6 +131,8 @@ async def run_dali_operation[T](
             await programmer.read_max_apdu_length(), interface_max_apdu_length
         )
         profile = profile_for(app_id) if app_id is not None else None
+        if app_id is not None and not await layout_fits(programmer, app_id):
+            raise _other_application()
         commissioner = MdtDaliCommissioner(
             MdtDaliConnection(programmer, channel, object_index_base, profile=profile)
         )
@@ -140,10 +177,14 @@ async def run_gira_dali_operation[T](
     security: DeviceSecurity | None,
     op: Callable[[DeviceProgrammer], Awaitable[T]],
     *,
+    app_id: str | None = None,
     interface_max_apdu_length: int | None = None,
 ) -> T:
     """Open a connection to ``address``, run ``op`` against a ``DeviceProgrammer``, then close.
 
+    With the ``app_id`` of a gateway of the "DALI (Gira)" tab, raises ``DaliCommissioningError``
+    before ``op`` when the gateway runs another application: another device may have something else
+    on these objects.
     Negotiates APDU length against both the target device and ``interface_max_apdu_length``
     before running Gira/Insta DALI bus operations (scans, ``PID 213`` test/query commands,
     or ``PID 209`` commissioning) and those of the ABB i-bus Tool devices.
@@ -161,6 +202,12 @@ async def run_gira_dali_operation[T](
                 await programmer.read_max_apdu_length(),
                 interface_max_apdu_length,
             )
+            if (
+                app_id is not None
+                and is_gira_dali(app_id)
+                and not await runs_application(programmer, app_id)
+            ):
+                raise _other_application()
             return await op(programmer)
         finally:
             with contextlib.suppress(Exception):

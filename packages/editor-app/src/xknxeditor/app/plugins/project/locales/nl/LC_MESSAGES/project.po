@@ -31,6 +31,9 @@ msgstr "Geopend project"
 msgid "Reading the projects…"
 msgstr "Projecten worden gelezen…"
 
+msgid "Reading the project…"
+msgstr "Project wordt gelezen…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Apparaten worden vergeleken: {done} van {total}"
 
@@ -1601,8 +1604,8 @@ msgstr "Wachtwoord verwijderen"
 msgid "Project Password"
 msgstr "Projectwachtwoord"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Het project en zijn exports worden met dit wachtwoord beveiligd; bij het openen of importeren wordt erom gevraagd. Een wachtwoordwijziging kan niet ongedaan worden gemaakt."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Het project en zijn .knxproj-exports worden met dit wachtwoord beveiligd; bij het openen of importeren wordt erom gevraagd. Een wachtwoordwijziging kan niet ongedaan worden gemaakt."
 
 msgid "Repeat Password"
 msgstr "Wachtwoord herhalen"
@@ -1610,8 +1613,8 @@ msgstr "Wachtwoord herhalen"
 msgid "The passwords do not match."
 msgstr "De wachtwoorden komen niet overeen."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Een project met KNX Secure apparaten heeft een wachtwoord nodig: het beveiligt hun sleutels in het project en in de exports ervan."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Een project met KNX Secure apparaten heeft een wachtwoord nodig: het beveiligt hun sleutels in het project en in de .knxproj-exports ervan."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "De geschiedenis van dit project bevat nog sleutels van KNX Secure apparaten. Zonder wachtwoord zouden ze leesbaar zijn in het projectbestand."
@@ -2448,15 +2451,6 @@ msgstr "Groepsbereik {name} aanmaken"
 
 msgid "Rename group range to {name}"
 msgstr "Groepsbereik hernoemen naar {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: geen individueel adres"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: ongeldig adres '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: dubbel adres {address}"
 
 msgid "Installation Hints"
 msgstr "Installatietips"
@@ -5109,8 +5103,8 @@ msgstr "EVSA {sa} ({device_type}) komt niet overeen met het geconfigureerde type
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Afzonderlijk apparaat {device_no} is niet geconfigureerd op lijn {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "EVSA {sa} is al toegewezen aan afzonderlijk apparaat {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Een afzonderlijk apparaat heeft altijd een kort adres. Wijs een ander EVSA toe om het te wijzigen. Als een ander afzonderlijk apparaat dat EVSA heeft, wisselen de twee hun korte adressen om."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "De EVSA-naam overschrijdt de maximale lengte van {max_bytes} bytes."
@@ -5956,6 +5950,12 @@ msgstr "De geïmporteerde productgegevens bevatten geen helpbestand van de fabri
 
 msgid "Could not open the manufacturer help file."
 msgstr "Het helpbestand van de fabrikant kon niet worden geopend."
+
+msgid "Open Manufacturer Help"
+msgstr "Help van fabrikant openen"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Dit helpbestand komt uit de productgegevens van een project of productbestand en is niet gecontroleerd. Bij het openen kan het programma's starten. Open het alleen als u de herkomst van de productgegevens vertrouwt. De vraag verschijnt maar één keer per bestand."
 
 msgid "Blink continuously"
 msgstr "Continu knipperen"

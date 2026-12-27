@@ -538,6 +538,9 @@ msgstr "Proyecto abierto"
 msgid "Reading the projects…"
 msgstr "Leyendo los proyectos…"
 
+msgid "Reading the project…"
+msgstr "Leyendo el proyecto…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Comparando dispositivos: {done} de {total}"
 
@@ -676,8 +679,8 @@ msgstr "Quitar Contraseña"
 msgid "Project Password"
 msgstr "Contraseña del Proyecto"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "El proyecto y sus exportaciones están protegidos con esta contraseña; al abrirlos o importarlos se solicita. Un cambio de contraseña no se puede deshacer."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "El proyecto y sus exportaciones .knxproj están protegidos con esta contraseña; al abrirlos o importarlos se solicita. Un cambio de contraseña no se puede deshacer."
 
 msgid "Repeat Password"
 msgstr "Repetir Contraseña"
@@ -685,8 +688,8 @@ msgstr "Repetir Contraseña"
 msgid "The passwords do not match."
 msgstr "Las contraseñas no coinciden."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Un proyecto con dispositivos KNX Secure necesita una contraseña: protege sus claves en el proyecto y en sus exportaciones."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Un proyecto con dispositivos KNX Secure necesita una contraseña: protege sus claves en el proyecto y en sus exportaciones .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "El historial de este proyecto todavía contiene claves de dispositivos KNX Secure. Sin contraseña serían legibles en el archivo del proyecto."
@@ -2413,15 +2416,6 @@ msgstr "Crear rango de grupos {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Renombrar rango de grupos a {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: sin dirección individual"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: dirección mal formada '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: dirección duplicada {address}"
 
 msgid "added"
 msgstr "añadido"
@@ -5145,8 +5139,8 @@ msgstr "El balasto {sa} ({device_type}) no coincide con el tipo configurado {exp
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "El dispositivo individual {device_no} no está configurado en la línea {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "El balasto {sa} ya está asignado al dispositivo individual {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Un dispositivo individual siempre tiene una dirección corta. Para cambiarla, asigne otro balasto. Si otro dispositivo individual tiene ese balasto, los dos intercambian sus direcciones cortas."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "El nombre del balasto supera la longitud máxima de {max_bytes} bytes."
@@ -5995,6 +5989,12 @@ msgstr "Los datos del producto importado no contienen ningún archivo de ayuda d
 
 msgid "Could not open the manufacturer help file."
 msgstr "No se pudo abrir el archivo de ayuda del fabricante."
+
+msgid "Open Manufacturer Help"
+msgstr "Abrir la ayuda del fabricante"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Este archivo de ayuda procede de los datos de producto de un proyecto o de un archivo de producto y no se ha comprobado. Al abrirlo puede iniciar programas. Ábralo solo si confía en el origen de los datos de producto. Se pregunta solo una vez por cada archivo."
 
 msgid "Blink continuously"
 msgstr "Parpadear continuamente"

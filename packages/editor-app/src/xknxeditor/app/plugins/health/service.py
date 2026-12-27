@@ -92,6 +92,11 @@ CHECKS = (
     CHECK_SEVERAL_SENDERS,
 )
 
+# The checks of the individual addresses of the devices, which Topology Check shows too.
+INDIVIDUAL_ADDRESS_CHECKS = frozenset(
+    {CHECK_NO_ADDRESS, CHECK_DUPLICATE_ADDRESS, CHECK_INVALID_ADDRESS}
+)
+
 # The check that reports what is wrong with a fixed IP address; an address no device can have for
 # all others.
 _CHECK_OF_IP_FAULT = {
@@ -341,6 +346,8 @@ class HealthService:
         self.may_follow: Callable[[], bool] = lambda: True
         # The project and the language the last findings are of.
         self._cache_of: tuple[object, str] | None = None
+        # Those of the individual addresses among the findings, and the list they were taken from.
+        self._address_findings: tuple[list[Finding], list[Finding]] | None = None
         self._hidden: frozenset[str] = frozenset()
         self._hidden_key: tuple[Any, ...] | None = None
         self._project_key: str | None = None
@@ -379,6 +386,34 @@ class HealthService:
             return self._cache
         finally:
             lock.release()
+
+    def individual_address_findings(
+        self, *, late: bool = False
+    ) -> list[Finding] | None:
+        """The findings about missing, invalid and duplicate individual addresses, also of a check
+        that is hidden; ``late`` as for :meth:`findings`. None while a background task holds the
+        project and nothing is known of it yet, as while it is opened: an empty list says that
+        nothing is wrong."""
+        lock = self._project.io_lock
+        if lock.acquire(blocking=False):
+            try:
+                findings = self.findings(late=late)
+            finally:
+                lock.release()
+        else:
+            generation = getattr(self._project, "generation", None)
+            if (
+                self._cache is None
+                or self._cache_of is None
+                or self._cache_of[0] != generation
+            ):
+                return None
+            findings = self._cache
+        kept = self._address_findings
+        if kept is None or kept[0] is not findings:
+            found = [f for f in findings if f.check in INDIVIDUAL_ADDRESS_CHECKS]
+            kept = self._address_findings = (findings, found)
+        return kept[1]
 
     # --- hidden checks ----------------------------------------------------
 

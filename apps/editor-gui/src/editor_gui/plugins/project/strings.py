@@ -9,6 +9,18 @@ class ProjectStrings:
         return _("Could not open the manufacturer help file.")
 
     @property
+    def MANUFACTURER_HELP_OPEN(self) -> str:
+        return _("Open Manufacturer Help")
+
+    @property
+    def MANUFACTURER_HELP_OPEN_CONFIRM(self) -> str:
+        return _(
+            "This help file comes from the product data of a project or product file and has not "
+            "been checked. Opening it can start programs. Only open it if you trust where the "
+            "product data comes from. You are asked only once for each file."
+        )
+
+    @property
     def GIRA_GATEWAY_HIDE_ASSIGNED(self) -> str:
         return _("Hide assigned devices")
 
@@ -2213,6 +2225,10 @@ class ProjectStrings:
     def TOOLS_TOPOLOGY_OK(self) -> str:
         return _("No topology issues found.")
 
+    @property
+    def TOOLS_TOPOLOGY_LOADING(self) -> str:
+        return _("Reading the project…")
+
     def TOOLS_TOPOLOGY_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} issue",
@@ -2789,8 +2805,8 @@ class ProjectStrings:
     @property
     def PROJECT_PASSWORD_PROMPT(self) -> str:
         return _(
-            "The project and its exports are protected with this password; opening or importing "
-            "them asks for it. A password change cannot be undone."
+            "The project and its .knxproj exports are protected with this password; opening or "
+            "importing them asks for it. A password change cannot be undone."
         )
 
     @property
@@ -2805,7 +2821,7 @@ class ProjectStrings:
     def PROJECT_PASSWORD_REQUIRED(self) -> str:
         return _(
             "A project with KNX Secure devices needs a password: it protects their keys in the "
-            "project and in its exports."
+            "project and in its .knxproj exports."
         )
 
     @property
@@ -5702,18 +5718,6 @@ class ProjectStrings:
         return _("Acknowledge Group Address")
 
     @property
-    def TOOLS_TOPOLOGY_NO_ADDRESS(self) -> str:
-        return _("{device}: no individual address")
-
-    @property
-    def TOOLS_TOPOLOGY_MALFORMED(self) -> str:
-        return _("{device}: malformed address '{address}'")
-
-    @property
-    def TOOLS_TOPOLOGY_DUPLICATE(self) -> str:
-        return _("{device}: duplicate address {address}")
-
-    @property
     def SMARTTOUCH_PARAMETERS_HINT(self) -> str:
         return _(
             "The panel's pages, rooms, controls and functions are configured in the {tab} tab."
@@ -6059,10 +6063,6 @@ class ProjectStrings:
     @property
     def PLUGIN_PRODUCT_DOWNLOAD(self) -> str:
         return _("Download Product Data")
-
-    @property
-    def PLUGIN_PRODUCT_IMPORTING(self) -> str:
-        return _("Importing product data…")
 
     @property
     def PLUGIN_PRODUCT_IMPORTING_PROGRESS(self) -> str:

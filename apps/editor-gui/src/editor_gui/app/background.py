@@ -15,6 +15,7 @@ from editor_gui.widgets.dialog import (
     begin_dialog,
     dialog_buttons,
     end_dialog,
+    front_dialog,
     screen_room,
 )
 from editor_gui.widgets.dpi import px
@@ -64,6 +65,9 @@ def device_progress(app: Declared) -> Callable[[int, int, str], None]:
 
 
 class BackgroundMixin(Declared):
+    # The progress modal opens in this frame.
+    _progress_requested = False
+
     def _begin_progress(self, text: str) -> None:
         self._progress_text = text
         self._progress_running = True
@@ -151,6 +155,10 @@ class BackgroundMixin(Declared):
     def _cancel_no_longer_possible(self) -> None:
         """Hide Cancel from the progress modal (called by a worker that started storing)."""
         self._progress_cancel = None
+
+    def _progress_in_front(self) -> bool:
+        """Whether the progress modal is the topmost dialog, or opens in this frame."""
+        return self._progress_requested or front_dialog() == S.PROGRESS_TITLE
 
     def _render_progress_modal(self) -> None:
         # Without input the window drops to the idle refresh rate, at which a progress bar looks

@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import subprocess
 import sys
 import threading
+import time
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
@@ -72,9 +74,74 @@ def test_a_request_without_the_token_is_refused(tmp_path: Path) -> None:
     received: list[dict[str, Any]] = []
     registry = _registry(tmp_path, received)
     try:
+        registry.set_project("/projects/House.xknx")
+        answer = request(registry.entry, {"cmd": "ping"})
+        assert answer is not None and answer["project"] == "/projects/House.xknx"
         forged = replace(registry.entry, token="0" * 32)
-        answer = request(forged, {"cmd": "activate"})
-        assert answer is not None and not answer["ok"]
+        assert request(forged, {"cmd": "activate"}) == {"ok": False}
+        assert received == []
+    finally:
+        registry.close()
+
+
+def test_a_request_that_never_ends_does_not_hold_up_others(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("xknxeditor.app.instances._TIMEOUT", 0.5)
+    registry = _registry(tmp_path, [])
+    stop = threading.Event()
+    connected = threading.Event()
+
+    def trickle() -> None:
+        with socket.create_connection(("127.0.0.1", registry.entry.port)) as slow:
+            connected.set()
+            while not stop.wait(0.05):
+                try:
+                    slow.sendall(b" ")
+                except OSError:
+                    return
+
+    sender = threading.Thread(target=trickle, daemon=True)
+    try:
+        sender.start()
+        assert connected.wait(5)
+        answer = None
+        end = time.monotonic() + 5
+        while answer is None and time.monotonic() < end:
+            answer = request(registry.entry, {"cmd": "ping"})
+        assert answer is not None and answer["ok"]
+    finally:
+        stop.set()
+        sender.join(5)
+        registry.close()
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        pytest.param(b'{"cmd": "' + b"x" * 100_000 + b'"}\n', id="too long"),
+        pytest.param(b"[" * 60_000 + b"\n", id="nested too deep"),
+        pytest.param(b"\xff\xfe\n", id="no text"),
+        pytest.param(b"", id="empty"),
+    ],
+)
+def test_an_editor_answers_on_after_a_request_it_cannot_read(
+    tmp_path: Path, line: bytes
+) -> None:
+    received: list[dict[str, Any]] = []
+    registry = _registry(tmp_path, received)
+    try:
+        with socket.create_connection(
+            ("127.0.0.1", registry.entry.port), timeout=5
+        ) as other:
+            try:
+                other.sendall(line)
+                other.shutdown(socket.SHUT_WR)
+                assert other.recv(100) == b""
+            except OSError:
+                pass  # closed while the rest was still on its way
+        answer = request(registry.entry, {"cmd": "ping"})
+        assert answer is not None and answer["ok"]
         assert received == []
     finally:
         registry.close()
@@ -106,6 +173,31 @@ def test_the_open_project_is_shared(tmp_path: Path) -> None:
         assert with_project(str(tmp_path / "Other.xknx"), running) == []
     finally:
         registry.close()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such modes")
+@pytest.mark.parametrize("existing", [False, True])
+def test_only_the_user_can_read_the_entry(tmp_path: Path, existing: bool) -> None:
+    folder = tmp_path / "instances"
+    entry = folder / f"{os.getpid()}.json"
+    umask = os.umask(0o022)
+    try:
+        if existing:
+            folder.mkdir()
+        registry = _registry(folder, [])
+        try:
+            assert folder.stat().st_mode & 0o777 == 0o700
+            assert entry.stat().st_mode & 0o777 == 0o600
+            registry.set_project("/projects/House.xknx")
+            assert entry.stat().st_mode & 0o777 == 0o600
+            assert json.loads(entry.read_text("utf-8"))["project"] == (
+                "/projects/House.xknx"
+            )
+            assert list(folder.iterdir()) == [entry]
+        finally:
+            registry.close()
+    finally:
+        os.umask(umask)
 
 
 def test_the_entry_of_an_editor_no_longer_running_is_dropped_without_asking(

@@ -15,11 +15,16 @@ Options:
 - ``--web-files=DIR``: the folder the browser's files go to (default: ``files`` in the app's data
   folder).
 - ``--web-password-file=FILE`` or ``XKNX_WEB_PASSWORD``: browsers sign in with this password. A
-  server reachable in the network needs it, or ``--web-trust-proxy`` when a proxy in front signs
-  users in itself (e.g. Home Assistant Ingress); otherwise the web mode does not start.
+  file without one in its first line ends the start. A server reachable in the network should have
+  it, or ``--web-trust-proxy`` when a proxy in front signs users in itself (e.g. Home Assistant
+  Ingress). Without either it starts with a warning.
 - ``--web-proxy-ip=IP[,IP...]``: answer only connections whose peer is one of these addresses (the
   proxy in front). The Home Assistant add-on sets it to the Ingress address (``172.30.32.2``) so no
-  other add-on on the host can reach the editor directly, bypassing the login.
+  other add-on on the host can reach the editor directly, bypassing the login. Wrong passwords
+  then count for the browser's address the proxy adds last to ``X-Forwarded-For``, and in a larger
+  number for all browsers behind the proxy together. The proxy has to set or extend that header
+  itself, not just pass on the browser's. Without this option the header is not used, and all
+  browsers behind a proxy count as one.
 - ``--web-idle=MINUTES``: after that long without input from the controlling browser, a browser
   that connects gets control (default 10).
 - ``--web-no-browser``: served on this computer only, the default browser opens the page once the
@@ -45,7 +50,7 @@ import webbrowser
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, NoReturn, cast
 
 from editor_gui.web.wake import wake_frame as wake_frame
 from xknxeditor.app.ports import bind_port
@@ -135,10 +140,19 @@ class WebOptions:
         return self.local and password is None and not self.trust_proxy
 
     def password(self) -> str | None:
-        """The sign-in password: the file's first line, else ``XKNX_WEB_PASSWORD``."""
-        if self.password_file:
+        """The sign-in password: the file's first line, else ``XKNX_WEB_PASSWORD``. Raises
+        ``ValueError`` when the file has none."""
+        if self.password_file is not None:
+            if not self.password_file:
+                raise ValueError(
+                    "--web-password-file names no file, write --web-password-file=FILE"
+                )
             lines = Path(self.password_file).read_text(encoding="utf-8").splitlines()
-            return (lines[0] if lines else "") or None
+            if not lines or not lines[0].strip():
+                raise ValueError(
+                    f"the first line of {self.password_file} holds no password"
+                )
+            return lines[0]
         return os.environ.get("XKNX_WEB_PASSWORD") or None
 
 
@@ -159,6 +173,9 @@ def web_options(argv: list[str]) -> WebOptions | None:
             port_given = bool(given_port)
         elif arg in ("--web-trust-proxy", "--web-no-browser", "--web-no-tray"):
             values[arg] = "1"
+        elif arg == "--web-password-file":
+            # The file after a space instead of "=" is not taken, which must not go unnoticed.
+            values[arg] = ""
         elif arg.startswith(
             (
                 "--web-cert=",
@@ -180,7 +197,7 @@ def web_options(argv: list[str]) -> WebOptions | None:
         values.get("--web-cert") or None,
         values.get("--web-key") or None,
         values.get("--web-files") or None,
-        values.get("--web-password-file") or None,
+        values.get("--web-password-file"),
         "--web-trust-proxy" in values,
         float(values.get("--web-idle") or 10.0),
         "--web-no-browser" not in values,
@@ -190,8 +207,55 @@ def web_options(argv: list[str]) -> WebOptions | None:
     )
 
 
+def _tell(level: int, text: str) -> None:
+    """Tell something about the start in the terminal and in the log."""
+    print(f"XKNX Editor web UI: {text}", file=sys.stderr, flush=True)
+    logger.log(level, "web UI: %s", text)
+
+
+def _show_box(options: WebOptions, text: str) -> None:
+    """Show why the start ends in a message box, for those who started from the desktop (a
+    shortcut) and see no terminal."""
+    desktop = sys.platform in ("win32", "darwin") or bool(
+        os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
+    )
+    if options.open_browser and desktop:
+        from imgui_bundle import portable_file_dialogs as pfd
+
+        from editor_gui.strings import S
+
+        pfd.message(S.APP_TITLE, text, pfd.choice.ok, pfd.icon.error).result()
+
+
+def _refuse_start(options: WebOptions, reason: str) -> NoReturn:
+    text = f"{reason}. The editor does not start."
+    _tell(logging.ERROR, text)
+    _show_box(options, text)
+    raise SystemExit(2)
+
+
+def sign_in_password(options: WebOptions) -> str | None:
+    """The password browsers sign in with, None without one. A password that was meant to be set
+    but is empty ends the start: nobody would notice that there is no sign-in."""
+    try:
+        password = options.password()
+    except ValueError as exc:
+        _refuse_start(options, str(exc))
+    if options.local or password is not None or options.trust_proxy:
+        return password
+    if "XKNX_WEB_PASSWORD" in os.environ:
+        _refuse_start(options, "XKNX_WEB_PASSWORD is set but empty")
+    # Allowed (it may be protected otherwise, e.g. by the network), but not unnoticed.
+    _tell(
+        logging.WARNING,
+        f"{options.host} is reachable from the network without a password: anyone reaching it can "
+        "use the editor. A password: XKNX_WEB_PASSWORD or --web-password-file=FILE.",
+    )
+    return None
+
+
 def server_socket(options: WebOptions) -> socket.socket | None:
-    """The bound socket the server listens on: the port given, or without one the default port
+    """The listening socket of the server: the port given, or without one the default port
     and when that is in use the next free one (then one the system picks). None when the port
     given is in use."""
     if options.port_given:
@@ -212,14 +276,26 @@ def _port_in_use(options: WebOptions) -> None:
     text = S.WEB_PORT_IN_USE.format(port=options.port, example=example)
     print(f"XKNX Editor web UI: {text}", file=sys.stderr, flush=True)
     logger.error("web UI port %d in use", options.port)
-    desktop = sys.platform in ("win32", "darwin") or bool(
-        os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
-    )
-    if options.open_browser and desktop:
-        from imgui_bundle import portable_file_dialogs as pfd
-
-        pfd.message(S.APP_TITLE, text, pfd.choice.ok, pfd.icon.error).result()
+    _show_box(options, text)
     raise SystemExit(2)
+
+
+def tell_open_proxy(options: WebOptions, password: str | None) -> None:
+    """Tell that the sign-in of the proxy in front does not cover those who reach the editor
+    without it: in the network, trusting a proxy but not saying which one."""
+    if (
+        options.local
+        or not options.trust_proxy
+        or options.proxy_ips
+        or password is not None
+    ):
+        return
+    text = (
+        f"{options.host} is reachable from the network without the proxy in front: anyone "
+        "reaching it directly can use the editor. Answer only the proxy: --web-proxy-ip=IP."
+    )
+    print(f"XKNX Editor web UI: {text}", file=sys.stderr, flush=True)
+    logger.warning("web UI: %s", text)
 
 
 def windowless(runner_params: hello_imgui.RunnerParams) -> None:
@@ -274,17 +350,9 @@ def enable_web_mode(
     from editor_gui.widgets import dialog
     from xknxeditor.app.settings import config_dir
 
-    password = options.password()
-    if not options.local and password is None and not options.trust_proxy:
-        # Allowed (it may be protected otherwise, e.g. by the network), but not unnoticed.
-        print(
-            f"XKNX Editor web UI: {options.host} is reachable from the network without a "
-            "password: anyone reaching it can use the editor. A password: XKNX_WEB_PASSWORD or "
-            "--web-password-file=FILE.",
-            file=sys.stderr,
-            flush=True,
-        )
+    password = sign_in_password(options)
     files = Path(options.files) if options.files else config_dir() / "files"
+    tell_open_proxy(options, password)
     hub = WebHub(
         files,
         password=password,

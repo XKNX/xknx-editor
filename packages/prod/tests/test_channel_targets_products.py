@@ -13,6 +13,8 @@ import pytest
 from xknxeditor.prod import Application, load, parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.prod.parser_v2.ui.channel_parameters import (
+    ChannelLayout,
+    _Section,  # pyright: ignore[reportPrivateUsage]
     find_channel_targets,
     find_shown_counterparts,
     flatten_parameters,
@@ -117,6 +119,72 @@ def test_what_the_product_can_show_is_worked_out_once() -> None:
         assert find_channel_targets(ui.ui(), f"{_ABB}P-214_R-214", ui).targets
         layouts.append(ui.indexer.channel_layouts[""])
     assert layouts[0] is layouts[1]
+
+
+def _pages_compared(channels: int, monkeypatch: pytest.MonkeyPatch) -> int:
+    """How often two pages or channels are compared to find the targets of the first parameter
+    of a product whose ``channels`` have ten pages each."""
+    pages = 10
+    app = _application(
+        "".join(
+            _channel(
+                n,
+                f"Output {n}",
+                "".join(
+                    _page(first + page, f"Page {page}", _show(first + page))
+                    for page in range(pages)
+                ),
+            )
+            for n, first in enumerate(range(1, channels * pages, pages), 1)
+        ),
+        [f"Setting {page}" for page in range(pages)] * channels,
+    )
+    compared = 0
+    equal = _Section.__eq__
+
+    def count(self: _Section, other: object) -> bool:
+        nonlocal compared
+        compared += 1
+        return equal(self, other)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(_Section, "__eq__", count)
+        targets, skipped = _find(app, f"{_SYN}_", "P-1_R-1")
+    expected = [f"P-{n}_R-{n}" for n in range(1 + pages, channels * pages, pages)]
+    assert (targets, skipped) == (expected, [])
+    return compared
+
+
+def test_the_work_grows_with_the_channels_and_not_faster(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    few, many = (_pages_compared(channels, monkeypatch) for channels in (6, 24))
+    assert many <= 5 * few
+
+
+def test_each_parameter_is_in_its_own_channel_element() -> None:
+    channels = [
+        _channel(
+            n,
+            f"Output {n}",
+            _page(n, "Setting", _show(n)) + _page(n + 3, "Mode", _show(n + 3)),
+        )
+        for n in (1, 2, 3)
+    ]
+    app = _application(
+        "".join([*channels, _general(_show(7))]),
+        ["Setting"] * 3 + ["Mode"] * 3 + ["General"],
+    )
+    program, tree, pin = app.resolved(pin=True)
+    ui = DynamicUI(program, tree_builder=tree, program_pin=pin)
+    layout = ChannelLayout(program.dynamic, ui.indexer)
+    first_page, second_page = (
+        [layout.channel_of(f"{_SYN}_P-{n}_R-{n}") for n in numbers]
+        for numbers in ((1, 2, 3), (4, 5, 6))
+    )
+    assert first_page == second_page
+    assert None not in first_page and len(set(first_page)) == 3
+    assert layout.channel_of(f"{_SYN}_P-7_R-7") is None
 
 
 def test_a_parameter_of_no_channel_has_no_targets() -> None:

@@ -49,7 +49,8 @@ def tab_items(
 def recent_items(
     where: str, paths: Sequence[str], open_project: Callable[[str], object]
 ) -> list[PaletteItem]:
-    """The projects opened last, found by their whole path; those of the same name show it."""
+    """The projects opened last, found by their whole path; those of the same name show
+    their folder."""
     names = Counter(Path(path).name for path in paths)
     return [
         PaletteItem(
@@ -57,6 +58,7 @@ def recent_items(
             where,
             lambda path=path: open_project(path),
             description=path,
+            is_path=names[Path(path).name] > 1,
         )
         for path in paths
     ]

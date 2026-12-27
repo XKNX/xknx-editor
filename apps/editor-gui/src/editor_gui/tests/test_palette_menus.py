@@ -126,6 +126,7 @@ def test_projects_of_the_same_name_show_where_they_are() -> None:
     paths = ["/a/House.xknx", "/b/House.xknx", "/a/Office.xknx"]
     items = recent_items("File > Open Recent", paths, opened.append)
     assert [item.label for item in items] == [*paths[:2], "Office.xknx"]
+    assert [item.is_path for item in items] == [True, True, False]
     # Found by the folder too.
     assert [item.description for item in items] == paths
     items[1].action()

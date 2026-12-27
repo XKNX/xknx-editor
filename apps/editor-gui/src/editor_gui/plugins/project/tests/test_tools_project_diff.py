@@ -109,6 +109,18 @@ def test_the_outcome_of_a_comparison_is_shown_once_it_ended() -> None:
     assert panel._diff_result is result  # pyright: ignore[reportPrivateUsage]
 
 
+@pytest.mark.parametrize("needs_password", [False, True])
+def test_a_password_is_asked_for_only_when_one_is_needed(needs_password: bool) -> None:
+    job = DiffJob()
+    panel = _job_panel(job)
+    panel._run_diff("old.knxproj", None)  # pyright: ignore[reportPrivateUsage]
+    job.future.set_result(DiffOutcome(None, "told", needs_password=needs_password))
+    panel._poll_diff_job()  # pyright: ignore[reportPrivateUsage]
+    assert panel._diff_error == "told"  # pyright: ignore[reportPrivateUsage]
+    asked = panel._diff_password_path  # pyright: ignore[reportPrivateUsage]
+    assert asked == ("old.knxproj" if needs_password else None)
+
+
 def test_a_comparison_asked_from_elsewhere_shows_the_tab() -> None:
     job = DiffJob()
     panel = _job_panel(job)
