@@ -28,6 +28,7 @@ _UNUSABLE = {
 # How often a file another program has open right now is tried again (Windows), and the pause.
 _ATTEMPTS = 25
 _PAUSE = 0.02
+REPLACEMENT_PREFIX = ".xknxcatalog-replacement-"
 
 
 class CatalogUnusableError(OSError):
@@ -137,10 +138,23 @@ def _free_name(path: Path) -> Path:
         return kept
 
 
-def _move(source: Path, target: Path) -> None:
+def publish(temporary: Path, path: Path) -> None:
+    """Leave a catalog another editor has just created alone. If publishing
+    fails (e.g. no hard links), mend still creates the schema at the real path."""
+    with contextlib.suppress(OSError):
+        if os.name == "nt":
+            _move(temporary, path, replace=False)
+        else:
+            os.link(temporary, path)
+
+
+def _move(source: Path, target: Path, *, replace: bool = True) -> None:
     for attempt in range(_ATTEMPTS):
         try:
-            os.replace(source, target)
+            if replace:
+                os.replace(source, target)
+            else:
+                os.rename(source, target)
             return
         except PermissionError:
             # Windows: another program has the file open right now.

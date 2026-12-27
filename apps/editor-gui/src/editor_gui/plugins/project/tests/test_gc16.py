@@ -6,19 +6,33 @@ first channel and one ECG on the second.
 """
 
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.tests.gc16_support import APP, BLOB, NAME, SECOND
 from editor_gui.plugins.project.tests.gc16_support import gateway as gateway
+from editor_gui.plugins.project.tests.gc16_support import new_gateway as new_gateway
 from xknxeditor.app.plugin_blob_readers.dali_backup import (
     apply_edit,
     gc16,
     parse_device,
 )
-from xknxeditor.dali.model import EcgAssignment
+from xknxeditor.app.programming_dali import (
+    GatewayTables,
+    persist_dali_backup,
+    prepare_dali_replacement,
+)
+from xknxeditor.dali.model import (
+    DaliBusState,
+    EcgAssignment,
+    EcgState,
+    Scene,
+    Template,
+    TemplateCommand,
+)
+from xknxeditor.dali.profiles import profile_for
 from xknxeditor.dali.project_persistence import patch_assignments_in_blob
 
 
@@ -218,3 +232,79 @@ def test_a_run_on_the_bus_is_recorded_even_where_a_parameter_refuses(gateway):
     assert project.device_binary_data(device, NAME) == blob
     assert device.get_param_value(_ref(device, 2, 2, "DCE1-GroupAssign")) == "32"
     assert device.get_param_value(_ref(device, 2, 1, "DCE1-GroupAssign")) == "1"
+
+
+def _plan_mode(project, node, mode: str):
+    """Plan ``mode`` for the first template."""
+    device = project.find_device_by_node_id(node)
+    ref = device.dynamic_ui.find_parameter_ref("name", "1PROP-TEMPLATE_MODE.1")
+    project.edit_params(device, [(ref, mode)])
+    device = project.find_device_by_node_id(node)
+    assert not device.binary_data
+    return device, ref
+
+
+def _templates(*commands: TemplateCommand) -> list[Template]:
+    """As read from the gateway: a template without an action has no mode there."""
+    rows = [Template(index, mode=1) for index in range(16)]
+    rows[0].commands = list(commands)
+    return rows
+
+
+ACTION = TemplateCommand(1, 7, 0, bytes((255, 0, 0, 0)), 0, 127)
+
+
+@pytest.mark.parametrize("commands", [(), (ACTION,)], ids=["no action", "action"])
+@pytest.mark.parametrize(
+    ("planned", "name"), [("0", "Disabled"), ("1", "Enabled"), ("2", "Controlled")]
+)
+def test_the_first_blob_leaves_the_planned_template_modes(
+    new_gateway, planned, name, commands
+):
+    """Setting the mode parameter could hide a group object and remove its links."""
+    project, node = new_gateway
+    device, ref = _plan_mode(project, node, planned)
+    assert persist_dali_backup(
+        project,
+        device,
+        DaliBusState(0),
+        [],
+        [],
+        0,
+        label="Groups",
+        gateway=GatewayTables(
+            [Scene(i, knx_scene=i + 1) for i in range(16)], _templates(*commands)
+        ),
+    )
+    device = project.find_device_by_node_id(node)
+    assert device.get_param_value(ref) == planned
+    row = _row(project, node, NAME, "templates/Tpl[@index='0']")
+    # With an action it is the gateway's mode, else the planned one, as after Recover.
+    assert row.get("mode") == ("Enabled" if commands else name)
+    # The application has no parameter for the other templates.
+    assert (
+        _row(project, node, NAME, "templates/Tpl[@index='1']").get("mode") == "Disabled"
+    )
+
+
+async def test_a_replacement_without_a_blob_saves_what_can_be_programmed(new_gateway):
+    from xknxeditor.dali.configuration import compile_configuration
+
+    project, node = new_gateway
+    device, _ = _plan_mode(project, node, "2")
+    read = _templates()
+    read[1] = Template(1, 1, groups=(1,), ecgs=(3, 4), commands=[ACTION])
+    lamps = [
+        EcgState(3, True, 6, ets_ecg_index=3, group_index=2),
+        EcgState(4, True, 6, ets_ecg_index=4, group_index=16),
+    ]
+    commissioner = SimpleNamespace(
+        connection=SimpleNamespace(profile=profile_for(device.app.id), channel=0),
+        replace_ecg=AsyncMock(return_value=DaliBusState(0, ecgs=lamps)),
+        read_scenes=AsyncMock(return_value=[]),
+        read_templates=AsyncMock(return_value=read),
+    )
+    _, data = await prepare_dali_replacement(device).execute(commissioner)
+    saved = compile_configuration(data).templates
+    assert [template.mode for template in saved[:3]] == [2, 1, 0]
+    assert (saved[1].groups, saved[1].ecgs) == ((1,), (4,))
