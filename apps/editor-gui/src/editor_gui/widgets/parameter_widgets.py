@@ -756,8 +756,8 @@ def _typed_number(widget_id: str, item: int) -> float | None:
         return None
     if typed is None or typed.text == typed.before:
         return None
-    # imgui turns a decimal comma into a point while it is typed.
-    number = parse_float(typed.text)
+    # imgui makes each separator typed the decimal one of the system, a comma or a point.
+    number = parse_float(typed.text.replace(",", "."))
     return float(number) if number is not None else None
 
 
