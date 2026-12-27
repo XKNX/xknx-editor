@@ -46,6 +46,13 @@ generate-catalog = "editor_gui.scripts.generate_catalog:main"
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "pyright"]
 
+[dependency-groups]
+# Packaging the desktop app (tools/build_desktop.sh), in the versions of uv.lock.
+desktop = [
+    "pyinstaller>=6",
+    "typer",  # mcp's command line needs it to be collected
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

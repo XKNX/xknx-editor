@@ -10,6 +10,7 @@ import io
 import json
 import subprocess
 import sys
+import tracemalloc
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -46,6 +47,11 @@ from xknxeditor.app.plugins.monitor.address_filter import (
 )
 from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind
+from xknxeditor.app.tests.doc_links_support import (
+    character_ranges,
+    one_long_character,
+    pdf_with_character_map,
+)
 from xknxeditor.namespaces.intermediate.application_program_static_t_extension import (
     ApplicationProgramStaticExtension,
 )
@@ -1619,6 +1625,70 @@ async def test_docs_fetch_reads_pages_without_dumping(
             await client.call_tool(
                 "catalog_docs_fetch", {"url": "https://knx.org/x.pdf", "page": 9}
             )
+
+
+@pytest.mark.parametrize(
+    "character_map,error",
+    [(character_ranges, "/ToUnicode"), (one_long_character, None)],
+)
+async def test_docs_fetch_reads_a_page_with_a_large_character_map_in_little_memory(
+    tmp_path: Path,
+    monkeypatch: Any,
+    caplog: pytest.LogCaptureFixture,
+    character_map: Callable[[int], bytes],
+    error: str | None,
+) -> None:
+    import editor_mcp.tools.catalog as catalog_tools
+
+    unpacked = 5 * 1024 * 1024
+    pdf = pdf_with_character_map(character_map(unpacked))
+    monkeypatch.setattr(catalog_tools, "_download_doc", lambda url, refresh=False: pdf)
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        tracemalloc.start()
+        try:
+            result = await client.call_tool(
+                "catalog_docs_fetch",
+                {"url": "https://knx.org/x.pdf", "page": 1},
+                raise_on_error=False,
+            )
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+    # The page was read: pypdf refused the map, or read the page without the skipped code.
+    if error:
+        assert result.is_error
+        assert error in str(result.content[0])
+    else:
+        assert not result.is_error
+        assert (result.data["page"], result.data["text"].strip()) == (1, "A")
+    assert peak < 8 * unpacked
+    assert [r for r in caplog.records if r.name.startswith("pypdf")] == []
+
+
+async def test_docs_fetch_reads_a_pdf_up_to_a_limit_of_unpacked_data(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    import editor_mcp.tools.catalog as catalog_tools
+    from xknxeditor.app import doc_links
+
+    monkeypatch.setattr(doc_links, "_MAX_UNPACKED", 100_000)
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        for size, refused in ((50_000, False), (150_000, True)):
+            pdf = pdf_with_character_map(one_long_character(size))
+            monkeypatch.setattr(
+                catalog_tools, "_download_doc", lambda url, refresh=False, pdf=pdf: pdf
+            )
+            for how in ({"page": 1}, {"find": "a"}):
+                result = await client.call_tool(
+                    "catalog_docs_fetch",
+                    {"url": "https://knx.org/x.pdf", **how},
+                    raise_on_error=False,
+                )
+                assert result.is_error is refused, (size, how)
+                if refused:
+                    assert "Limit reached" in str(result.content[0])
 
 
 def test_download_pdf_is_cached(tmp_path: Path, monkeypatch: Any) -> None:

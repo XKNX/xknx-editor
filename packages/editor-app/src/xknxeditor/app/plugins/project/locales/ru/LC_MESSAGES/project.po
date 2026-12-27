@@ -695,8 +695,8 @@ msgstr "Удалить пароль"
 msgid "Project Password"
 msgstr "Пароль проекта"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Проект и его экспорт защищены этим паролем; при открытии или импорте он запрашивается. Смену пароля нельзя отменить."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Проект и его экспорт в .knxproj защищены этим паролем; при открытии или импорте он запрашивается. Смену пароля нельзя отменить."
 
 msgid "Repeat Password"
 msgstr "Повторите пароль"
@@ -704,8 +704,8 @@ msgstr "Повторите пароль"
 msgid "The passwords do not match."
 msgstr "Пароли не совпадают."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Проекту с устройствами KNX Secure нужен пароль: он защищает их ключи в проекте и в его экспорте."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Проекту с устройствами KNX Secure нужен пароль: он защищает их ключи в проекте и в его экспорте в .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "История этого проекта всё ещё содержит ключи устройств KNX Secure. Без пароля их можно было бы прочитать в файле проекта."
@@ -6006,6 +6006,12 @@ msgstr "Импортированные данные продукта не сод
 
 msgid "Could not open the manufacturer help file."
 msgstr "Не удалось открыть файл справки производителя."
+
+msgid "Open Manufacturer Help"
+msgstr "Открыть справку производителя"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Этот файл справки взят из данных продукта проекта или файла продукта и не проверялся. При открытии он может запускать программы. Открывайте его, только если доверяете источнику данных продукта. Вопрос задаётся один раз для каждого файла."
 
 msgid "Blink continuously"
 msgstr "Мигать непрерывно"

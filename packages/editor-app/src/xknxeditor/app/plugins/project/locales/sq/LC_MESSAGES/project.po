@@ -694,8 +694,8 @@ msgstr "Hiq fjalëkalimin"
 msgid "Project Password"
 msgstr "Fjalëkalimi i projektit"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Projekti dhe eksportet e tij mbrohen me këtë fjalëkalim; hapja ose importimi i tyre e kërkon atë. Ndryshimi i fjalëkalimit nuk mund të zhbëhet."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Projekti dhe eksportet e tij .knxproj mbrohen me këtë fjalëkalim; hapja ose importimi i tyre e kërkon atë. Ndryshimi i fjalëkalimit nuk mund të zhbëhet."
 
 msgid "Repeat Password"
 msgstr "Përsërit fjalëkalimin"
@@ -703,8 +703,8 @@ msgstr "Përsërit fjalëkalimin"
 msgid "The passwords do not match."
 msgstr "Fjalëkalimet nuk përputhen."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Një projekt me pajisje KNX Secure ka nevojë për fjalëkalim: ai mbron çelësat e tyre në projekt dhe në eksportet e tij."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Një projekt me pajisje KNX Secure ka nevojë për fjalëkalim: ai mbron çelësat e tyre në projekt dhe në eksportet e tij .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Historiku i këtij projekti përmban ende çelësa të pajisjeve KNX Secure. Pa fjalëkalim, ata do të ishin të lexueshëm në skedarin e projektit."
@@ -5940,6 +5940,12 @@ msgstr "Të dhënat e produktit të importuar nuk përmbajnë skedar ndihme të 
 
 msgid "Could not open the manufacturer help file."
 msgstr "Nuk u hap dot skedari i ndihmës së prodhuesit."
+
+msgid "Open Manufacturer Help"
+msgstr "Hap ndihmën e prodhuesit"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ky skedar ndihme vjen nga të dhënat e produktit të një projekti ose skedari produkti dhe nuk është kontrolluar. Hapja e tij mund të nisë programe. Hapeni vetëm nëse i besoni burimit të të dhënave të produktit. Pyetja shfaqet vetëm një herë për çdo skedar."
 
 msgid "Blink continuously"
 msgstr "Pulso vazhdimisht"

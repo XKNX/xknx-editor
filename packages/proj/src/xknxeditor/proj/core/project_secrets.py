@@ -54,6 +54,9 @@ SECRET_ATTRIBUTES = frozenset(
         "LoadedDeviceAuthenticationCodeHash",
         "DeviceManagementPasswordHash",
         "LoadedDeviceManagementPasswordHash",
+        # Only in project/13, which has the loaded values themselves instead of their hashes.
+        "LoadedDeviceAuthenticationCode",
+        "LoadedDeviceManagementPassword",
         "PasswordHash",
         "Key",
         "Password",
@@ -89,6 +92,10 @@ _ATTRIBUTE = re.compile(rf'(?<=\s)({_NAMES})="([^"]*)"')
 _SECURE_ATTRIBUTE = re.compile(
     rf'(?<=\s)({"|".join(sorted(SECURE_ATTRIBUTES))})="[^"]+"'
 )
+# The secrets an earlier version left in the clear in a project with a password.
+_ADDED_LATER = ("LoadedDeviceAuthenticationCode", "LoadedDeviceManagementPassword")
+# One of them with a value that is not encrypted, in XML or in XML inside JSON.
+_LEFT_IN_THE_CLEAR = re.compile(rf'\b(?:{"|".join(_ADDED_LATER)})=\\?"(?!enc1:|\\?")')
 # A cheap filter for the rows that can hold a secret or a token at all.
 _CANDIDATES = (
     "%Key%",
@@ -102,6 +109,9 @@ _CANDIDATES = (
 
 _KDF = "pbkdf2-sha256"
 _ITERATIONS = 600_000
+# More than any version has used, and still seconds, not minutes, on a slow computer.
+_MAX_ITERATIONS = 10_000_000
+_DAMAGED_SALT = "the project file is damaged: its password data cannot be read"
 _AAD = b"xknx-editor/enc1"
 _CHECK = "xknx-editor project password"
 _ATTRIBUTE_ENTITIES = {'"': "&quot;"}
@@ -128,13 +138,24 @@ class ProjectCipher:
 
     @classmethod
     def derive(cls, password: str, salt: str) -> ProjectCipher:
-        """The cipher for ``password`` under a stored ``salt`` (see :func:`new_salt`)."""
-        kdf, iterations, raw = salt.split(":")
-        if kdf != _KDF:
+        """The cipher for ``password`` under a stored ``salt`` (see :func:`new_salt`). Raises
+        :class:`ValueError` for a salt that is damaged, whatever the password."""
+        try:
+            kdf, _, rest = salt.partition(":")
+        except TypeError as exc:
+            # A binary value in the file, which SQLite hands over as bytes.
+            raise ValueError(_DAMAGED_SALT) from exc
+        if rest and kdf != _KDF:
             raise ValueError(f"unknown key derivation {kdf!r}")
-        key = hashlib.pbkdf2_hmac(
-            "sha256", password.encode("utf-8"), base64.b64decode(raw), int(iterations)
-        )
+        try:
+            iterations_text, raw_text = rest.split(":")
+            iterations = int(iterations_text)
+            raw = base64.b64decode(raw_text)
+        except ValueError as exc:
+            raise ValueError(_DAMAGED_SALT) from exc
+        if not 1 <= iterations <= _MAX_ITERATIONS:
+            raise ValueError(_DAMAGED_SALT)
+        key = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), raw, iterations)
         return cls(key)
 
     def seal(self, text: str) -> str:
@@ -311,6 +332,24 @@ def recrypt(
                 condition = [k == row[i] for i, k in enumerate(keys)]
                 session.execute(table.update().where(*condition).values(**changes))
     session.expire_all()
+
+
+def seal_left_in_the_clear(session: Session, cipher: ProjectCipher) -> bool:
+    """Encrypt what an earlier version left in the clear in a project with a password. Whether
+    there was any (the caller commits then); without, nothing but a search is done."""
+    for column in (
+        Device.extra_subtrees,
+        Installation.unassigned_devices_xml,
+        Event.data,
+    ):
+        text = column.cast(String)
+        rows = session.execute(
+            select(text).where(or_(*(text.contains(f"{n}=") for n in _ADDED_LATER)))
+        ).scalars()
+        if any(_LEFT_IN_THE_CLEAR.search(row) for row in rows):
+            recrypt(session, None, cipher)
+            return True
+    return False
 
 
 def _has_secure(text: str | None) -> bool:
