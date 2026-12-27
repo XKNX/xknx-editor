@@ -7,15 +7,15 @@ from typing import Any
 
 import pytest
 
+from editor_mcp.tests.compare_projects_support import (
+    _Editor,  # pyright: ignore[reportPrivateUsage]
+)
 from editor_mcp.tests.diff_sides_support import (
     CREATED,
     DELETED,
     changed_since_backup,
 )
 from editor_mcp.tests.server_support import _FIXTURE
-from editor_mcp.tests.test_compare_projects import (
-    _Editor,  # pyright: ignore[reportPrivateUsage]
-)
 from xknxeditor.app import settings as app_settings
 from xknxeditor.app.plugins.backups import settings as backup_settings
 
