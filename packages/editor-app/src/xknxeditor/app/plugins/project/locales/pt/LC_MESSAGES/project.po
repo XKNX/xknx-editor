@@ -538,6 +538,9 @@ msgstr "Projeto aberto"
 msgid "Reading the projects…"
 msgstr "A ler os projetos…"
 
+msgid "Reading the project…"
+msgstr "A ler o projeto…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "A comparar dispositivos: {done} de {total}"
 
@@ -2414,15 +2417,6 @@ msgstr "Criar intervalo de grupos {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Renomear intervalo de grupos para {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: sem endereço individual"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: endereço inválido '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: endereço duplicado {address}"
 
 msgid "added"
 msgstr "adicionado"

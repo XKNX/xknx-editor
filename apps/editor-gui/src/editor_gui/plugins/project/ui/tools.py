@@ -10,10 +10,10 @@ Four tabs, each a thin wrapper over existing project services:
   com-object links preserved via the project's change-address command).
 - **Labels**: pick fields and export the devices as CSV, printable Avery label sheets, or a
   full-page legend (HTML). Rendering lives in :mod:`label_render` (pure, unit-tested).
-- **Topology Check**: read-only scan for missing / duplicate / malformed individual addresses.
+- **Topology Check**: what Project Health finds about missing, duplicate and invalid individual
+  addresses, also when these checks are hidden there.
 
-The pure helpers (:func:`shifted_ia`, :func:`shifted_ga`,
-:func:`topology_findings`) hold all the logic and are unit-tested without imgui.
+The pure helpers (:func:`shifted_ia`, :func:`shifted_ga`) are unit-tested without imgui.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.os_open import open_path
+from editor_gui.plugins.health.ui import SEVERITY_KIND, row_keys
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
@@ -36,7 +37,7 @@ from editor_gui.widgets.checkbox import checkbox, checkbox_row_height, radio_but
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
-from editor_gui.widgets.spinner import busy_bar
+from editor_gui.widgets.spinner import busy_bar, loading
 from editor_gui.widgets.tab_request import Tab, TabRequest
 from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tabs import begin_tab_bar
@@ -69,6 +70,7 @@ from xknxeditor.proj.core.whole_file import write_whole_text
 if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
     from xknxeditor.app.device import ComObject, Device, UnloadedDevice
+    from xknxeditor.app.plugins.health.service import Finding
     from xknxeditor.proj.core.service import DeviceInfo
 
 
@@ -247,47 +249,6 @@ def _why_not_replace(target: Device | None, template: Device | None) -> str:
     return ""
 
 
-def topology_findings(
-    devices: list[tuple[int, str, str]],
-) -> list[tuple[int, str, str]]:
-    """Scan ``(node_id, name, individual_address)`` triples for address problems.
-
-    Returns ``(node_id, severity, message)`` where severity is ``"error"`` or ``"warning"``."""
-    findings: list[tuple[int, str, str]] = []
-    seen: dict[str, int] = {}
-    for node_id, name, ia in devices:
-        label = name or f"#{node_id}"
-        if not ia:
-            findings.append(
-                (node_id, "warning", S.TOOLS_TOPOLOGY_NO_ADDRESS.format(device=label))
-            )
-            continue
-        parts = ia.split(".")
-        valid = len(parts) == 3 and all(p.isdigit() for p in parts)
-        if valid:
-            area, line, dev = (int(p) for p in parts)
-            valid = 0 <= area <= 15 and 0 <= line <= 15 and 0 <= dev <= 255
-        if not valid:
-            findings.append(
-                (
-                    node_id,
-                    "error",
-                    S.TOOLS_TOPOLOGY_MALFORMED.format(device=label, address=ia),
-                )
-            )
-            continue
-        if ia in seen:
-            findings.append(
-                (
-                    node_id,
-                    "error",
-                    S.TOOLS_TOPOLOGY_DUPLICATE.format(device=label, address=ia),
-                )
-            )
-        seen[ia] = node_id
-    return findings
-
-
 class ToolsPanel:
     def __init__(
         self,
@@ -323,6 +284,7 @@ class ToolsPanel:
         ),
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
         get_unloaded_devices: Callable[[], Sequence[UnloadedDevice]] = tuple,
+        get_address_findings: Callable[[], list[Finding] | None] = lambda: None,
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
@@ -333,7 +295,8 @@ class ToolsPanel:
         keeping them with ``save_copy_options`` once used. ``get_loaded_key_ids`` gives the
         devices (ids) that hold a KNX Secure key of the project, which Replace Device warns
         of, ``get_unloaded_devices`` those without product data, whose addresses Shift Addresses
-        counts as in use."""
+        counts as in use. ``get_address_findings`` gives what Topology Check shows (see
+        ``HealthService.individual_address_findings``), None while that is not known yet."""
         self._copy_tab = ExtendedCopyTab(
             get_style=get_group_address_style,
             get_segments=get_segment_choices,
@@ -360,6 +323,7 @@ class ToolsPanel:
         self._on_replace_device = on_replace_device
         self._get_loaded_key_ids = get_loaded_key_ids
         self._get_unloaded_devices = get_unloaded_devices
+        self._get_address_findings = get_address_findings
         self._get_space_path = get_space_path
         self._get_device_gas = get_device_gas
         self._get_group_addresses = get_group_addresses
@@ -1302,12 +1266,12 @@ class ToolsPanel:
     # -- Topology Check ----------------------------------------------------
 
     def _render_topology_tab(self) -> None:
-        devices = self._get_devices()
-        findings = topology_findings(
-            [(d.node_id, d.name, d.individual_address) for d in devices]
-        )
+        findings = self._get_address_findings()
         _desc(S.TOOLS_TOPOLOGY_DESC)
         imgui.separator_text(S.TOOLS_TAB_TOPOLOGY)
+        if findings is None:
+            loading("##topology_loading", S.TOOLS_TOPOLOGY_LOADING)
+            return
         if not findings:
             imgui.text_colored(status_color("success"), S.TOOLS_TOPOLOGY_OK)
             return
@@ -1316,13 +1280,14 @@ class ToolsPanel:
         )
         _help_marker(S.TOOLS_TOPOLOGY_NAV)
         if imgui.begin_child("##topo_findings"):
-            for node_id, severity, message in findings:
-                kind = "error" if severity == "error" else "warning"
-                imgui.push_style_color(imgui.Col_.text, status_color(kind))
-                clicked = imgui.selectable(f"{message}##tf{node_id}", False)[0]
+            for key, finding in zip(row_keys(findings), findings, strict=True):
+                imgui.push_style_color(
+                    imgui.Col_.text, status_color(SEVERITY_KIND[finding.severity])
+                )
+                clicked = imgui.selectable(f"{finding.message}###topo{key}", False)[0]
                 imgui.pop_style_color()
-                if clicked:
-                    self._on_navigate(node_id)
+                if clicked and finding.device_node_id is not None:
+                    self._on_navigate(finding.device_node_id)
         imgui.end_child()
 
     # -- shared ------------------------------------------------------------

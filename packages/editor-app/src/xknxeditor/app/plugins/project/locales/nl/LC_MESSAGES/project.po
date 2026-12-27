@@ -31,6 +31,9 @@ msgstr "Geopend project"
 msgid "Reading the projects…"
 msgstr "Projecten worden gelezen…"
 
+msgid "Reading the project…"
+msgstr "Project wordt gelezen…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Apparaten worden vergeleken: {done} van {total}"
 
@@ -2448,15 +2451,6 @@ msgstr "Groepsbereik {name} aanmaken"
 
 msgid "Rename group range to {name}"
 msgstr "Groepsbereik hernoemen naar {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: geen individueel adres"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: ongeldig adres '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: dubbel adres {address}"
 
 msgid "Installation Hints"
 msgstr "Installatietips"

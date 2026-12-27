@@ -536,6 +536,9 @@ msgstr "開いているプロジェクト"
 msgid "Reading the projects…"
 msgstr "プロジェクトを読み込んでいます…"
 
+msgid "Reading the project…"
+msgstr "プロジェクトを読み込んでいます…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "デバイスを比較中: {done} / {total}"
 
@@ -2399,15 +2402,6 @@ msgstr "グループ範囲{name}を作成"
 
 msgid "Rename group range to {name}"
 msgstr "グループ範囲名を{name}に変更"
-
-msgid "{device}: no individual address"
-msgstr "{device}：個別アドレスがありません"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}：不正なアドレス'{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}：重複アドレス{address}"
 
 msgid "added"
 msgstr "追加"

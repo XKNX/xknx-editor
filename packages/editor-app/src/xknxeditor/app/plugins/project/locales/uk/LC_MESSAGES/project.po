@@ -538,6 +538,9 @@ msgstr "Відкритий проєкт"
 msgid "Reading the projects…"
 msgstr "Читання проєктів…"
 
+msgid "Reading the project…"
+msgstr "Читання проєкту…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Порівняння пристроїв: {done} з {total}"
 
@@ -2413,15 +2416,6 @@ msgstr "Створити діапазон груп {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Перейменувати діапазон груп на {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: немає індивідуальної адреси"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: неправильна адреса '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: повторювана адреса {address}"
 
 msgid "added"
 msgstr "додано"

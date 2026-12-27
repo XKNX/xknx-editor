@@ -43,6 +43,9 @@ msgstr "Odprti projekt"
 msgid "Reading the projects…"
 msgstr "Branje projektov…"
 
+msgid "Reading the project…"
+msgstr "Branje projekta…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Primerjava naprav: {done} od {total}"
 
@@ -2458,15 +2461,6 @@ msgstr "Ustvarjanje obsega skupin {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Preimenovanje obsega skupin v {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: ni fizičnega naslova"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: napačno oblikovan naslov »{address}«"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: podvojen naslov {address}"
 
 msgid "Installation Hints"
 msgstr "Navodila za montažo"

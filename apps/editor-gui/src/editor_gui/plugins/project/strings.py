@@ -2213,6 +2213,10 @@ class ProjectStrings:
     def TOOLS_TOPOLOGY_OK(self) -> str:
         return _("No topology issues found.")
 
+    @property
+    def TOOLS_TOPOLOGY_LOADING(self) -> str:
+        return _("Reading the project…")
+
     def TOOLS_TOPOLOGY_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} issue",
@@ -5700,18 +5704,6 @@ class ProjectStrings:
     @property
     def GA_ACKNOWLEDGE(self) -> str:
         return _("Acknowledge Group Address")
-
-    @property
-    def TOOLS_TOPOLOGY_NO_ADDRESS(self) -> str:
-        return _("{device}: no individual address")
-
-    @property
-    def TOOLS_TOPOLOGY_MALFORMED(self) -> str:
-        return _("{device}: malformed address '{address}'")
-
-    @property
-    def TOOLS_TOPOLOGY_DUPLICATE(self) -> str:
-        return _("{device}: duplicate address {address}")
 
     @property
     def SMARTTOUCH_PARAMETERS_HINT(self) -> str:

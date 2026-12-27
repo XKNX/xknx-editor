@@ -43,6 +43,9 @@ msgstr "Otvorený projekt"
 msgid "Reading the projects…"
 msgstr "Načítavajú sa projekty…"
 
+msgid "Reading the project…"
+msgstr "Načítava sa projekt…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Porovnávajú sa zariadenia: {done} z {total}"
 
@@ -2452,15 +2455,6 @@ msgstr "Vytvoriť skupinový rozsah {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Premenovať skupinový rozsah na {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: bez individuálnej adresy"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: chybná adresa '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: duplicitná adresa {address}"
 
 msgid "Installation Hints"
 msgstr "Pokyny na inštaláciu"

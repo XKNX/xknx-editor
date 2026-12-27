@@ -43,6 +43,9 @@ msgstr "Megnyitott projekt"
 msgid "Reading the projects…"
 msgstr "A projektek beolvasása…"
 
+msgid "Reading the project…"
+msgstr "A projekt beolvasása…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Készülékek összehasonlítása: {done}/{total}"
 
@@ -2446,15 +2449,6 @@ msgstr "Csoporttartomány létrehozása: {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Csoporttartomány átnevezése: {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: nincs fizikai cím"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: hibás formátumú cím: „{address}”"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: ismétlődő cím: {address}"
 
 msgid "Installation Hints"
 msgstr "Telepítési tudnivalók"

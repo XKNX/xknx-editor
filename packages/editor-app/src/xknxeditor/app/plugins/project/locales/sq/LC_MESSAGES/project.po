@@ -537,6 +537,9 @@ msgstr "Projekti i hapur"
 msgid "Reading the projects…"
 msgstr "Po lexohen projektet…"
 
+msgid "Reading the project…"
+msgstr "Po lexohet projekti…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Po krahasohen pajisjet: {done} nga {total}"
 
@@ -2407,15 +2410,6 @@ msgstr "Krijo diapazonin e grupeve {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Riemërto diapazonin e grupeve në {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: pa adresë individuale"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: adresë e pavlefshme '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: adresë e dyfishtë {address}"
 
 msgid "added"
 msgstr "shtuar"
