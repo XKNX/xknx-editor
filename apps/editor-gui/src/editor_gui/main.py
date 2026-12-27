@@ -39,23 +39,11 @@ from sqlalchemy.exc import SQLAlchemyError as SQLAlchemyError
 from sqlalchemy.orm import Session as Session
 
 from editor_gui import (
-    __version__ as __version__,
-)
-from editor_gui import (
-    build_info as build_info,
-)
-from editor_gui import (
-    feedback as feedback,
-)
-from editor_gui import (
     file_dialogs as file_dialogs,
 )
 from editor_gui import (
     host,
     mac_open,
-)
-from editor_gui import (
-    self_update as self_update,
 )
 from editor_gui import (
     web as web,
@@ -140,101 +128,14 @@ from editor_gui.app.wiring import (
 )
 from editor_gui.app.wiring import signing_key_store as signing_key_store
 from editor_gui.app.wiring import trace_key_store as trace_key_store
-from editor_gui.cache import (
-    cache_dir as cache_dir,
-)
-from editor_gui.cache import (
-    cache_has_files as cache_has_files,
-)
-from editor_gui.cache import (
-    cache_size as cache_size,
-)
-from editor_gui.cache import (
-    clear_cache as clear_cache,
-)
-from editor_gui.cache import (
-    move_product_cache,
-)
 from editor_gui.certs import ensure_ca_bundle
-from editor_gui.device import device_label as device_label
 from editor_gui.dock_menus import render_section_menus as render_section_menus
 from editor_gui.dock_proportions import SectionProportions as SectionProportions
 from editor_gui.dock_proportions import stored_dock_size
 from editor_gui.draw_guard import protect_drawing as protect_drawing
-from editor_gui.export_snapshot import OtherProjectOpen as OtherProjectOpen
-from editor_gui.export_snapshot import capture_export as capture_export
-from editor_gui.import_note_texts import note_text as note_text
-from editor_gui.import_note_texts import notes_intro as notes_intro
-from editor_gui.import_note_texts import notes_title as notes_title
-from editor_gui.instances import (
-    BROWSER as BROWSER,
-)
-from editor_gui.instances import (
-    DESKTOP as DESKTOP,
-)
-from editor_gui.instances import (
-    Instance as Instance,
-)
-from editor_gui.instances import (
-    Registry as Registry,
-)
-from editor_gui.instances import (
-    allow_foreground as allow_foreground,
-)
-from editor_gui.instances import (
-    others,
-)
-from editor_gui.instances import (
-    request as request,
-)
-from editor_gui.instances import (
-    same_file as same_file,
-)
-from editor_gui.instances import (
-    with_project as with_project,
-)
 from editor_gui.keep_awake import KeepAwake as KeepAwake
-from editor_gui.languages import (
-    LANGUAGES as LANGUAGES,
-)
-from editor_gui.languages import (
-    PRODUCT_LANGUAGES as PRODUCT_LANGUAGES,
-)
-from editor_gui.languages import (
-    chosen_product_language as chosen_product_language,
-)
-from editor_gui.languages import (
-    culture as culture,
-)
-from editor_gui.languages import (
-    default_locale,
-    set_product_language,
-    supported,
-)
-from editor_gui.languages import (
-    plugin_language as plugin_language,
-)
-from editor_gui.languages import (
-    product_language as product_language,
-)
-from editor_gui.languages import (
-    product_text_languages as product_text_languages,
-)
-from editor_gui.local_time import MISSING as MISSING
-from editor_gui.local_time import date_text as date_text
-from editor_gui.local_time import date_time_text as date_time_text
-from editor_gui.local_time import iso_date_text as iso_date_text
-from editor_gui.log_file import log_dir as log_dir
-from editor_gui.master_data import (
-    MasterDataInfo as MasterDataInfo,
-)
-from editor_gui.master_data import (
-    master_xml_bytes as master_xml_bytes,
-)
 from editor_gui.os_open import open_url as open_url
 from editor_gui.plugins.backups import BackupsPlugin as BackupsPlugin
-from editor_gui.plugins.base import Logger as Logger
-from editor_gui.plugins.base import PanelDefinition as PanelDefinition
 from editor_gui.plugins.bus_diagram import BusDiagramPlugin as BusDiagramPlugin
 from editor_gui.plugins.catalog import CatalogPlugin as CatalogPlugin
 from editor_gui.plugins.cockpit.plugin import CockpitPlugin as CockpitPlugin
@@ -252,26 +153,7 @@ from editor_gui.plugins.home_assistant.plugin import (
 from editor_gui.plugins.keyring import KeyringPlugin as KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin as LoggerPlugin
 from editor_gui.plugins.monitor import MonitorPlugin as MonitorPlugin
-from editor_gui.plugins.monitor import persistence as persistence
 from editor_gui.plugins.project import ProjectPlugin as ProjectPlugin
-from editor_gui.plugins.project.knxproj_manufacturer import (
-    catalog_export_sources as catalog_export_sources,
-)
-from editor_gui.plugins.project.knxproj_manufacturer import (
-    collect_manufacturer_bundle as collect_manufacturer_bundle,
-)
-from editor_gui.plugins.project.local_copy import Choice as Choice
-from editor_gui.plugins.project.local_copy import LocalCopyConflict as LocalCopyConflict
-from editor_gui.plugins.project.plugin_export import (
-    binary_data_for_export as binary_data_for_export,
-)
-from editor_gui.plugins.project.program_queue import (
-    operations_pending as operations_pending,
-)
-from editor_gui.plugins.project.schema_products import (
-    devices_of_manufacturers as devices_of_manufacturers,
-)
-from editor_gui.plugins.project.space_text import space_type_name as space_type_name
 from editor_gui.plugins.project.ui.program_queue import (
     operation_status as operation_status,
 )
@@ -279,14 +161,6 @@ from editor_gui.plugins.recover.plugin import RecoverPlugin as RecoverPlugin
 from editor_gui.plugins.signing.plugin import SigningPlugin as SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin as TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog as PortalSaveDialog
-from editor_gui.ports import PortInUseError as PortInUseError
-from editor_gui.runtime import RuntimeHooks as RuntimeHooks
-from editor_gui.runtime import build_runtime as build_runtime
-from editor_gui.settings import config_dir, load_settings, save_settings
-from editor_gui.settings import export_schema as export_schema
-from editor_gui.settings_model import Setting as Setting
-from editor_gui.settings_model import SettingsPage as SettingsPage
-from editor_gui.settings_model import matches as matches
 from editor_gui.settings_window import SettingsWindow as SettingsWindow
 from editor_gui.strings import S as S
 from editor_gui.strings import get_locale as get_locale
@@ -309,18 +183,6 @@ from editor_gui.theme import (
 )
 from editor_gui.theme import (
     theme_menu_groups as theme_menu_groups,
-)
-from editor_gui.update_check import (
-    ReleaseAsset as ReleaseAsset,
-)
-from editor_gui.update_check import (
-    UpdateCheckError as UpdateCheckError,
-)
-from editor_gui.update_check import (
-    UpdateInfo as UpdateInfo,
-)
-from editor_gui.update_check import (
-    fetch_update as fetch_update,
 )
 from editor_gui.web import enable_web_mode, web_options
 from editor_gui.web import wake_frame as wake_frame
@@ -421,6 +283,146 @@ from editor_gui.widgets.tree import collapsing_header as collapsing_header
 from editor_gui.window_title import bring_to_front as bring_to_front
 from editor_gui.window_title import set_window_title as set_window_title
 from editor_gui.window_title import wake as wake
+from xknxeditor.app import (
+    __version__ as __version__,
+)
+from xknxeditor.app import (
+    build_info as build_info,
+)
+from xknxeditor.app import (
+    feedback as feedback,
+)
+from xknxeditor.app import (
+    self_update as self_update,
+)
+from xknxeditor.app.cache import (
+    cache_dir as cache_dir,
+)
+from xknxeditor.app.cache import (
+    cache_has_files as cache_has_files,
+)
+from xknxeditor.app.cache import (
+    cache_size as cache_size,
+)
+from xknxeditor.app.cache import (
+    clear_cache as clear_cache,
+)
+from xknxeditor.app.cache import (
+    move_product_cache,
+)
+from xknxeditor.app.device import device_label as device_label
+from xknxeditor.app.export_snapshot import OtherProjectOpen as OtherProjectOpen
+from xknxeditor.app.export_snapshot import capture_export as capture_export
+from xknxeditor.app.import_note_texts import note_text as note_text
+from xknxeditor.app.import_note_texts import notes_intro as notes_intro
+from xknxeditor.app.import_note_texts import notes_title as notes_title
+from xknxeditor.app.instances import (
+    BROWSER as BROWSER,
+)
+from xknxeditor.app.instances import (
+    DESKTOP as DESKTOP,
+)
+from xknxeditor.app.instances import (
+    Instance as Instance,
+)
+from xknxeditor.app.instances import (
+    Registry as Registry,
+)
+from xknxeditor.app.instances import (
+    allow_foreground as allow_foreground,
+)
+from xknxeditor.app.instances import (
+    others,
+)
+from xknxeditor.app.instances import (
+    request as request,
+)
+from xknxeditor.app.instances import (
+    same_file as same_file,
+)
+from xknxeditor.app.instances import (
+    with_project as with_project,
+)
+from xknxeditor.app.languages import (
+    LANGUAGES as LANGUAGES,
+)
+from xknxeditor.app.languages import (
+    PRODUCT_LANGUAGES as PRODUCT_LANGUAGES,
+)
+from xknxeditor.app.languages import (
+    chosen_product_language as chosen_product_language,
+)
+from xknxeditor.app.languages import (
+    culture as culture,
+)
+from xknxeditor.app.languages import (
+    default_locale,
+    set_product_language,
+    supported,
+)
+from xknxeditor.app.languages import (
+    plugin_language as plugin_language,
+)
+from xknxeditor.app.languages import (
+    product_language as product_language,
+)
+from xknxeditor.app.languages import (
+    product_text_languages as product_text_languages,
+)
+from xknxeditor.app.local_time import MISSING as MISSING
+from xknxeditor.app.local_time import date_text as date_text
+from xknxeditor.app.local_time import date_time_text as date_time_text
+from xknxeditor.app.local_time import iso_date_text as iso_date_text
+from xknxeditor.app.log_file import log_dir as log_dir
+from xknxeditor.app.master_data import (
+    MasterDataInfo as MasterDataInfo,
+)
+from xknxeditor.app.master_data import (
+    master_xml_bytes as master_xml_bytes,
+)
+from xknxeditor.app.plugins.base import Logger as Logger
+from xknxeditor.app.plugins.base import PanelDefinition as PanelDefinition
+from xknxeditor.app.plugins.monitor import persistence as persistence
+from xknxeditor.app.plugins.project.knxproj_manufacturer import (
+    catalog_export_sources as catalog_export_sources,
+)
+from xknxeditor.app.plugins.project.knxproj_manufacturer import (
+    collect_manufacturer_bundle as collect_manufacturer_bundle,
+)
+from xknxeditor.app.plugins.project.local_copy import Choice as Choice
+from xknxeditor.app.plugins.project.local_copy import (
+    LocalCopyConflict as LocalCopyConflict,
+)
+from xknxeditor.app.plugins.project.plugin_export import (
+    binary_data_for_export as binary_data_for_export,
+)
+from xknxeditor.app.plugins.project.program_queue import (
+    operations_pending as operations_pending,
+)
+from xknxeditor.app.plugins.project.schema_products import (
+    devices_of_manufacturers as devices_of_manufacturers,
+)
+from xknxeditor.app.plugins.project.space_text import space_type_name as space_type_name
+from xknxeditor.app.ports import PortInUseError as PortInUseError
+from xknxeditor.app.runtime import RuntimeHooks as RuntimeHooks
+from xknxeditor.app.runtime import build_runtime as build_runtime
+from xknxeditor.app.settings import config_dir, load_settings, save_settings
+from xknxeditor.app.settings import export_schema as export_schema
+from xknxeditor.app.settings_model import Setting as Setting
+from xknxeditor.app.settings_model import SettingsPage as SettingsPage
+from xknxeditor.app.settings_model import matches as matches
+from xknxeditor.app.update_check import (
+    ReleaseAsset as ReleaseAsset,
+)
+from xknxeditor.app.update_check import (
+    UpdateCheckError as UpdateCheckError,
+)
+from xknxeditor.app.update_check import (
+    UpdateInfo as UpdateInfo,
+)
+from xknxeditor.app.update_check import (
+    fetch_update as fetch_update,
+)
 from xknxeditor.catalog import ProductSummary as ProductSummary
 from xknxeditor.prod import MasterData as MasterData
 from xknxeditor.prod.app_id import parse_app_id as parse_app_id

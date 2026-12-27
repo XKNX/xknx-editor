@@ -10,9 +10,9 @@ from typing import Any
 import pytest
 from xknx.telegram import IndividualAddress
 
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.program_queue import (
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.program_queue import (
     DownloadTarget,
     OperationState,
     ProgramQueue,
@@ -747,7 +747,7 @@ def test_force_stop_after_ten_seconds(monkeypatch: pytest.MonkeyPatch) -> None:
     item = _script_item(1)
     assert item.script is not None
     monkeypatch.setattr(
-        "editor_gui.plugins.project.program_queue.time.monotonic", lambda: 25.0
+        "xknxeditor.app.plugins.project.program_queue.time.monotonic", lambda: 25.0
     )
     item.script.cancel_requested_at = 15.01
     assert not item.can_force_stop
@@ -773,7 +773,7 @@ def test_running_offline_script_explains_the_refusal() -> None:
 
 
 def test_operation_updates_cover_edits_progress_and_unsubscribe() -> None:
-    from editor_gui.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.connection.service import ConnectionService
 
     h = _Harness()
     connection = ConnectionService()
@@ -821,7 +821,7 @@ def test_operation_updates_cover_edits_progress_and_unsubscribe() -> None:
 
 
 def test_progress_belongs_to_the_running_item() -> None:
-    from editor_gui.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.connection.service import ConnectionService
 
     connection = ConnectionService()
     assert connection.begin_operation("program", "1.1.1")

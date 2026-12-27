@@ -3,24 +3,24 @@ Their imgui contexts read and write no imgui.ini. No test depends on what an ear
 or drew: CI deals the tests out to several runners, so any test can follow any other. Every menu a test shows is checked: a separator
 never follows another one."""
 
-import os
-import shutil
 from collections.abc import Iterator
-from pathlib import Path
 from typing import Any, cast
 
 import pytest
-import structlog
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui import settings, web
-from editor_gui.log_file import set_session_log
+from editor_gui import web
 from editor_gui.plugins.project.ui import refused_edit
 from editor_gui.widgets import dialog, limited_text, parameter_widgets
-from xknxeditor.catalog import take_damaged
-
-set_session_log(open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115 - kept for the run
+from xknxeditor.app.tests.session import no_exit_failed_before as no_exit_failed_before
+from xknxeditor.app.tests.session import (
+    no_settings_problem_before as no_settings_problem_before,
+)
+from xknxeditor.app.tests.session import (
+    no_tasks_of_other_tests as no_tasks_of_other_tests,
+)
+from xknxeditor.app.tests.session import own_log_output as own_log_output
 
 
 def _last_item() -> tuple[float, float, float, float]:
@@ -49,15 +49,6 @@ def _no_ini_file(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
-def _own_log_output() -> Iterator[None]:
-    """A ``LogService`` sends the log of the whole process to the ``sys.stdout`` it finds. With
-    ``capsys`` that one is closed after the test, and the next test that logs would fail."""
-    config = structlog.get_config()
-    yield
-    structlog.configure(**config)
-
-
-@pytest.fixture(autouse=True)
 def _nothing_drawn_before(monkeypatch: pytest.MonkeyPatch) -> None:
     """What a page drew last, and how high its labels were, moves what is drawn next."""
     monkeypatch.setattr(parameter_widgets, "_drawn_last", [""])
@@ -72,20 +63,6 @@ def _no_field_edited_before(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(limited_text, "_notices", [])
     monkeypatch.setattr(refused_edit, "_told", {})
     monkeypatch.setattr(refused_edit, "_typed_on", (0, 0))
-
-
-@pytest.fixture(autouse=True)
-def _no_settings_problem_before(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A settings file an earlier test damaged would be told in the next one that shows toasts."""
-    monkeypatch.setattr(settings, "_problems", [])
-    monkeypatch.setattr(settings, "_told", set[tuple[str, Path]]())
-    take_damaged()
-
-
-@pytest.fixture(autouse=True)
-def _no_exit_failed_before() -> None:
-    """What failed at the exit of an earlier test would be told at the next start of the app."""
-    shutil.rmtree(settings.settings_file("exit_notes/any").parent, ignore_errors=True)
 
 
 @pytest.fixture(autouse=True)
@@ -127,6 +104,6 @@ def _no_separator_twice_in_menus(monkeypatch: pytest.MonkeyPatch) -> Iterator[No
 def _devices_are_ready_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
     """A panel shows a device in the first frame, however slow the computer is: its parameters
     are loaded in the background, which the window waits for only shortly."""
-    from editor_gui.plugins.project import device_loading
+    from xknxeditor.app.plugins.project import device_loading
 
     monkeypatch.setattr(device_loading, "_FIRST_WAIT", 20.0)

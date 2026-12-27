@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
-from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import current, links
-from editor_gui.plugins.project.tests.test_rcp_create import fresh_project
-from editor_gui.plugins.recover.service import RecoverService
-from packages.vendor.tests.test_rcp_recovery import Memory, sample
+from packages.vendor.tests.rcp_recovery_support import Memory, sample
+from xknxeditor.app.plugin_providers import busch_jaeger_rcp as rcp
+from xknxeditor.app.plugins.project.tests.busch_jaeger_rcp_support import current, links
+from xknxeditor.app.plugins.project.tests.rcp_create_support import fresh_project
+from xknxeditor.app.plugins.recover.service import RecoverService
 from xknxeditor.vendor.rcp.recovery_snapshot import Snapshot
 from xknxeditor.vendor.rcp.tables import Address, Association, Object, format_tables
 
@@ -141,8 +141,8 @@ def test_project_address_edits_preserve_recovered_memory(
 def test_recovery_is_not_exported_as_a_writable_attachment(
     tmp_path, monkeypatch, destination_kind
 ):
-    from editor_gui.plugins.project.messages import S
-    from editor_gui.plugins.project.plugin_export import binary_data_for_export
+    from xknxeditor.app.plugins.project.messages import S
+    from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
     from xknxeditor.proj import export_knxproj
     from xknxeditor.proj.core.project_store_serialize import write_project_store
 

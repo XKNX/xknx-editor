@@ -8,7 +8,14 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 import pytest
-from test_module_decode_rounds import _EXTRA, _FIRST, _FIRST_2, _SECOND, _SWITCH, _XML
+from module_decode_rounds_support import (
+    _EXTRA,
+    _FIRST,
+    _FIRST_2,
+    _SECOND,
+    _SWITCH,
+    _XML,
+)
 
 import xknxeditor.recover.parameters as parameters
 from xknxeditor.prod.application import Application, parse_application_xml

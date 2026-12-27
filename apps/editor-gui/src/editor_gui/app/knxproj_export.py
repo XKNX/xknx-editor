@@ -12,20 +12,10 @@ from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 from sqlalchemy.orm import Session
 
-from editor_gui import file_dialogs, running_tasks, web
+from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
-from editor_gui.export_snapshot import OtherProjectOpen, capture_export
-from editor_gui.file_names import file_name
-from editor_gui.import_note_texts import notes_intro
-from editor_gui.local_time import date_time_text
-from editor_gui.plugins.project.knxproj_manufacturer import (
-    collect_manufacturer_bundle,
-)
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
-from editor_gui.plugins.project.plugin_export import binary_data_for_export
-from editor_gui.plugins.project.schema_products import devices_of_manufacturers
 from editor_gui.portal_save import PortalSaveDialog
-from editor_gui.settings import config_dir, load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
@@ -40,6 +30,17 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.text_util import human_size
+from xknxeditor.app import running_tasks
+from xknxeditor.app.export_snapshot import OtherProjectOpen, capture_export
+from xknxeditor.app.file_names import file_name
+from xknxeditor.app.import_note_texts import notes_intro
+from xknxeditor.app.local_time import date_time_text
+from xknxeditor.app.plugins.project.knxproj_manufacturer import (
+    collect_manufacturer_bundle,
+)
+from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
+from xknxeditor.app.plugins.project.schema_products import devices_of_manufacturers
+from xknxeditor.app.settings import config_dir, load_settings, save_settings
 from xknxeditor.proj import (
     EtsExportError,
     ExportCancelled,

@@ -10,8 +10,8 @@ from typing import Any
 import pytest
 
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.project.service import ProjectService, ProjectTrace
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.plugins.project.service import ProjectService, ProjectTrace
 
 
 @pytest.fixture

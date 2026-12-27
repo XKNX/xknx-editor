@@ -1,0 +1,51 @@
+[project]
+name = "xknx-editor-app"
+dynamic = ["version"]
+license = "GPL-2.0-only"
+requires-python = ">=3.13"
+dependencies = [
+    "hidapi>=0.15.0",
+    "httpx>=0.28.1",
+    "ifaddr>=0.2.0",
+    "platformdirs>=4.14.8",
+    "psutil>=7",
+    "pyobjc-framework-cocoa>=13.1; sys_platform == 'darwin'",
+    "pypdf>=7.4.2",
+    "sqlalchemy>=2.1.9",
+    "starlette>=1.11.2",
+    "structlog>=26.1.0",
+    "xknx>=4.1.1,<5",
+    "xknxeditor-catalog",
+    "xknxeditor-dali",
+    "xknxeditor-datasecure",
+    "xknxeditor-download",
+    "xknxeditor-namespaces",
+    "xknxeditor-prod",
+    "xknxeditor-proj",
+    "xknxeditor-recover",
+    "xknxeditor-vendor",
+    "xknxproject",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/xknxeditor/app/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/xknxeditor"]
+
+[tool.uv.sources]
+xknxeditor-catalog = { workspace = true }
+xknxeditor-dali = { workspace = true }
+xknxeditor-datasecure = { workspace = true }
+xknxeditor-download = { workspace = true }
+xknxeditor-namespaces = { workspace = true }
+xknxeditor-prod = { workspace = true }
+xknxeditor-proj = { workspace = true }
+xknxeditor-recover = { workspace = true }
+xknxeditor-vendor = { workspace = true }
+
+[tool.hatch.build.targets.wheel.hooks.custom]

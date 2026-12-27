@@ -1,0 +1,193 @@
+"""Copy the project for an export at the click, and evaluate the copy on the export's worker."""
+
+from __future__ import annotations
+
+import os
+import sqlite3
+import tempfile
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import TYPE_CHECKING, cast
+
+from xknxeditor.app.messages import S
+from xknxeditor.app.plugins.backups.store import BackupError
+from xknxeditor.proj import ExportCancelled, ExportInputs
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
+    from threading import Event
+
+    from xknxeditor.app.concurrency import MainThreadExecutor
+    from xknxeditor.app.plugins.base import Logger
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.project.project_model import (
+        EvaluatedExport,
+        ProjectModelSnapshot,
+    )
+    from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.proj.core.manufacturer_xml import DeviceProduct
+
+
+DELETED_MEANWHILE = "a product of the project was deleted from the catalog meanwhile"
+
+
+class OtherProjectOpen(Exception):
+    """The project an export was asked for is not open any more."""
+
+
+class CapturedSources:
+    """Where the catalog had the product data of each hardware program when the project was
+    copied, None for a program it does not have. An export asks this in place of the catalog, which
+    also answers None while another task holds the shared lock."""
+
+    def __init__(self, sources: Mapping[str, tuple[str, str] | None]) -> None:
+        self._sources = sources
+        self._files = {s[0] for s in sources.values() if s and os.path.exists(s[0])}
+
+    def get_program_source(self, program_id: str) -> tuple[str, str] | None:
+        """As :meth:`CatalogService.get_program_source`; a program that was not looked up is an
+        error, not one the catalog does not have."""
+        return self._sources[program_id]
+
+    def check(self) -> None:
+        """Raise :class:`ValueError` when a product file is gone that was there when the project
+        was copied: what was read of the files may lack it."""
+        if not all(map(os.path.exists, self._files)):
+            raise ValueError(DELETED_MEANWHILE)
+
+
+@dataclass
+class ExportSnapshot:
+    source: Path
+    program_refs: set[str]
+    products: CapturedSources = field(repr=False)
+    password: str | None = field(repr=False)
+    directory: tempfile.TemporaryDirectory[str] = field(repr=False)
+    model: ProjectModelSnapshot = field(repr=False)
+    project: ProjectService = field(repr=False)
+    session: int
+
+    # The devices the open project could not load either.
+    unloaded: frozenset[int] = frozenset()
+    # The couplers with an outdated filter table, as the open project tells them: the copy is
+    # opened anew.
+    outdated_couplers: frozenset[int] = frozenset()
+    evaluated: EvaluatedExport | None = field(default=None, init=False, repr=False)
+
+    def evaluate(
+        self, cancel: Event, report: Callable[[float | None, str], None]
+    ) -> ExportInputs:
+        """Evaluate the devices of the copy, on the export's worker. Raises
+        :class:`ExportCancelled` once ``cancel`` is set."""
+
+        def progress(done: int, total: int) -> None:
+            if total and not cancel.is_set():
+                text = S.PROGRESS_DEVICES.format(done=done, total=total)
+                report(done / total, text)
+
+        try:
+            evaluated = self.model.evaluate_export(cancel, progress)
+        except Exception as exc:
+            # The build of the copy stops with exceptions of its own.
+            if cancel.is_set():
+                raise ExportCancelled from exc
+            raise
+        if evaluated.unloaded - self.unloaded:
+            # The copy reads the catalog later than the open project did.
+            raise ValueError(DELETED_MEANWHILE)
+        self.evaluated = evaluated
+        return replace(evaluated.inputs, outdated_couplers=self.outdated_couplers)
+
+    @property
+    def catalog(self) -> CatalogService:
+        """What the export reads of the catalog."""
+        return cast("CatalogService", self.products)
+
+    def catalog_sources(
+        self,
+        devices: list[DeviceProduct],
+        missing: list[DeviceProduct] | None,
+        *,
+        log: Logger | None = None,
+        on_collected: Callable[[], None] | None = None,
+    ) -> tuple[Mapping[str, bytes], bytes | None, bool]:
+        """The product data of the catalog for ``export_knxproj``, as the catalog was when the
+        project was copied (see :func:`catalog_export_sources`)."""
+        from xknxeditor.app.plugins.project.knxproj_manufacturer import (
+            catalog_export_sources,
+        )
+
+        found = catalog_export_sources(
+            devices,
+            missing,
+            catalog=self.catalog,
+            log=log,
+            on_collected=on_collected,
+        )
+        self.products.check()
+        return found
+
+    def finish(self, main_thread: MainThreadExecutor) -> None:
+        """Remove the copy at the end of the export. The open project takes over what an
+        evaluation of its own would have left in it, while it is still the one exported."""
+        self.cleanup()
+        if (evaluated := self.evaluated) is None:
+            return
+
+        def take_over(action: Callable[[ProjectService], None]) -> None:
+            def run() -> None:
+                if self.project.download_generation == self.session:
+                    action(self.project)
+
+            main_thread.submit(run)
+
+        take_over(lambda p: p.store_model_export_cache(evaluated.export_cache))
+        # One device a request: a frame does not wait for all of them.
+        for node_id in evaluated.calculated:
+            take_over(lambda p, node_id=node_id: p.calculate_first(node_id))
+
+    def cleanup(self) -> None:
+        self.directory.cleanup()
+
+
+def capture_export(
+    project: ProjectService, catalog: CatalogService, session: int
+) -> ExportSnapshot:
+    """Copy the database, with what evaluating it needs and where ``catalog`` has its product
+    data, under the shared project lock. It is the open project's, whatever is at the place of its
+    file by now. ``session`` is the project session (``ProjectService.download_generation``) the
+    export was asked for in: raises :class:`OtherProjectOpen` when it is over, and
+    :class:`BackupError` when the project cannot be copied."""
+    directory = tempfile.TemporaryDirectory(prefix="xknx_export_")
+    try:
+        with catalog.io_lock:
+            if project.download_generation != session:
+                raise OtherProjectOpen
+            refs = project.program_refs()
+            sources = {ref: catalog.get_program_source(ref) for ref in refs}
+            database = Path(directory.name) / "project.xknx"
+            try:
+                project.copy_to(database)
+            except (OSError, sqlite3.Error) as e:
+                raise BackupError(str(e)) from e
+            model = project.capture_model_snapshot(database)
+            if model is None:
+                raise ValueError("No project open")
+            unloaded = frozenset(d.node_id for d in project.unloaded_devices)
+            outdated_couplers = project.couplers_needing_download()
+            password = project.project_password
+        return ExportSnapshot(
+            database,
+            refs,
+            CapturedSources(sources),
+            password,
+            directory,
+            model,
+            project,
+            session,
+            unloaded,
+            outdated_couplers,
+        )
+    except BaseException:
+        directory.cleanup()
+        raise

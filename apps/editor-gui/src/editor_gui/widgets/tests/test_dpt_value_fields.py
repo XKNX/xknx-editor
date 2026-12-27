@@ -16,19 +16,19 @@ from xknx.dpt.dpt import DPTBase, DPTComplex, DPTNumeric
 from xknx.dpt.dpt_19 import KNXDateTime
 from xknx.dpt.payload import DPTArray, DPTBinary
 
-from editor_gui.dpt_formats import (
+from editor_gui.plugins.project.strings import S as S_PROJECT
+from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.widgets import dpt_value
+from editor_gui.widgets.dpt_value import DptValueInput, GroupValueBus
+from editor_gui.widgets.strings import S
+from xknxeditor.app.dpt_formats import (
     BitFormat,
     CompositeFormat,
     DptFormat,
     EnumFormat,
     FieldFormat,
 )
-from editor_gui.plugins.project.strings import S as S_PROJECT
-from editor_gui.plugins.project.ui.group_value import GroupValueActions
-from editor_gui.regional import RegionalFormat
-from editor_gui.widgets import dpt_value
-from editor_gui.widgets.dpt_value import DptValueInput, GroupValueBus
-from editor_gui.widgets.strings import S
+from xknxeditor.app.regional import RegionalFormat
 
 Payload = DPTBinary | DPTArray
 Formats = dict[str, DptFormat]

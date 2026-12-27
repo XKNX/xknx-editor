@@ -25,10 +25,8 @@ from xknxeditor.download.mask_check import IncompatibleMaskVersion
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod import MasterData
 
-from .test_device_mask import (
-    _writes,  # pyright: ignore[reportPrivateUsage]
-)
-from .test_wire_audit import CaptureDevice, capture_application, capture_master
+from .device_mask_support import _writes
+from .wire_audit_support import CaptureDevice, capture_application, capture_master
 
 dl = importlib.import_module("xknxeditor.download.download")
 

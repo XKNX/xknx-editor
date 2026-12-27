@@ -1,14 +1,14 @@
 """Bus Diagram plugin: a layered Area -> Line -> Device map docked in the main area."""
 
-from editor_gui.plugins.base import PanelDefinition, PluginAPI
-from editor_gui.plugins.bus_diagram.flow import (
+from editor_gui.plugins.bus_diagram.messages import S
+from editor_gui.plugins.bus_diagram.ui import BusDiagramPanel
+from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.bus_diagram.flow import (
     GroupObject,
     Hub,
     device_group_objects,
     project_hubs,
 )
-from editor_gui.plugins.bus_diagram.messages import S
-from editor_gui.plugins.bus_diagram.ui import BusDiagramPanel
 
 
 class BusDiagramPlugin:

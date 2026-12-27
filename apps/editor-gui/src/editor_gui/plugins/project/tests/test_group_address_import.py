@@ -3,17 +3,15 @@ in the file more than once."""
 
 from collections.abc import Iterator
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Any
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogRecord, LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
+from editor_gui.plugins.project.tests.group_address_import_support import _import
 from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogRecord, LogService
+from xknxeditor.app.plugins.project.service import ProjectService
 
 _INVALID = ["32/0/1", "0/0/0"]
 
@@ -44,20 +42,6 @@ def _file(tmp_path: Path, kind: str, addresses: list[str]) -> Path:
             f"{rows}</GroupAddress-Export>"
         )
     return path
-
-
-def _import(project: ProjectService, path: Path) -> str:
-    """The text of the result dialog after ``path`` was chosen."""
-    dialog = SimpleNamespace(ready=lambda: True, result=lambda: [str(path)])
-    panel: Any = SimpleNamespace(
-        _import_dialog=dialog,
-        _on_import=project.import_group_addresses,
-        _import_message="",
-        _open_import_result=False,
-    )
-    GroupAddressesPanel._poll_import(panel)  # pyright: ignore[reportPrivateUsage]
-    assert panel._open_import_result
-    return panel._import_message
 
 
 def _warnings(log: LogService) -> list[LogRecord]:

@@ -11,13 +11,17 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult, PreviewSegment
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import memory_preview as module
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.widgets.strings import S as WIDGETS
+from xknxeditor.app.memory_read import (
+    MemoryReadRequest,
+    MemoryReadResult,
+    PreviewSegment,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 
 _REQUEST = MemoryReadRequest("x", 0x100, 3)
 

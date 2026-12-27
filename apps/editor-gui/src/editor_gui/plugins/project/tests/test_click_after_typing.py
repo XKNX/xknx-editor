@@ -12,10 +12,12 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import device as device_module
-from editor_gui.plugins.project import device_loading
-from editor_gui.plugins.project.service_mixins.security_rules import IpSecureSettings
 from editor_gui.plugins.project.ui import configure
+from xknxeditor.app import device as device_module
+from xknxeditor.app.plugins.project import device_loading
+from xknxeditor.app.plugins.project.service_mixins.security_rules import (
+    IpSecureSettings,
+)
 
 from ._parameter_window import OTHER, application, open_window
 

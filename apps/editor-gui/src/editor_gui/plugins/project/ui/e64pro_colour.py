@@ -9,13 +9,13 @@ from dataclasses import dataclass, replace
 
 from imgui_bundle import imgui
 
-from editor_gui.plugin_blob_readers.dali_backup.e64pro import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.widgets.dpi import px
+from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
     BYTE_COLOUR_MODES,
     VERIFIED_COLOUR_MODES,
 )
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.strings import S
-from editor_gui.widgets.dpi import px
+from xknxeditor.app.plugins.project.messages import S as M
 
 
 @dataclass(frozen=True)

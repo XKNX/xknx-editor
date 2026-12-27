@@ -8,10 +8,10 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import mdt_dca
 from editor_gui.tests.slider_input import taken
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.project.service import ProjectService
 
 Rect = tuple[float, float, float, float]
 

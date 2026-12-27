@@ -9,7 +9,8 @@ import zipfile
 from collections.abc import Sequence
 
 import pytest
-from test_lkext_smartsensor_compiler import (
+from lkext_smartsensor_compiler_rtr_support import claim, compile_parts, timer_module
+from lkext_smartsensor_compiler_support import (
     DEVICE,
     ORACLE,
     PROJECT,
@@ -19,7 +20,6 @@ from test_lkext_smartsensor_compiler import (
     obj,
     rec,
 )
-from test_lkext_smartsensor_compiler_rtr import claim, compile_parts, timer_module
 
 from xknxeditor.vendor.lkext import Record, read_blob
 from xknxeditor.vendor.lkext.smartsensor.compiler import (

@@ -10,11 +10,6 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import BuildingsView, ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import add_dialog, group_addresses, spaces, topology
 from editor_gui.plugins.project.ui.group_addresses import (
@@ -23,6 +18,11 @@ from editor_gui.plugins.project.ui.group_addresses import (
 )
 from editor_gui.plugins.project.ui.spaces import SpacesPanel
 from editor_gui.plugins.project.ui.topology import TopologyPanel
+from xknxeditor.app.device import Device
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import BuildingsView, ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.service import SpaceDeviceInfo
 

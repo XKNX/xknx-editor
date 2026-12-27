@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 
 import pytest
-from test_memory_values_tried_again import _SEGMENTS, _XML, _high, _kind, _low
+from memory_values_tried_again_support import _SEGMENTS, _XML, _high, _kind, _low
 
 import xknxeditor.recover.parameters as parameters
 from xknxeditor.prod.application import Application, parse_application_xml

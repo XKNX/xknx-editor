@@ -4,6 +4,8 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+from editor_mcp.plugin import DISCOVERY_TOKENS
+from editor_mcp.plugin import advertise_url as _mcp_advertise_url
 from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import host, web
@@ -12,9 +14,6 @@ from editor_gui.app.language import (
     product_language_items,
 )
 from editor_gui.app.settings_values import SettingsValuesMixin
-from editor_gui.cache import cache_dir, cache_size
-from editor_gui.languages import LANGUAGES, culture, product_language
-from editor_gui.log_file import log_dir
 from editor_gui.plugins.backups.plugin import SETTINGS_PAGE as BACKUPS_SETTINGS_PAGE
 from editor_gui.plugins.connection.plugin import (
     SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
@@ -24,14 +23,6 @@ from editor_gui.plugins.home_assistant.plugin import (
     SETTINGS_PAGE as HOME_ASSISTANT_SETTINGS_PAGE,
 )
 from editor_gui.plugins.home_assistant.strings import S as _home_assistant_strings
-from editor_gui.plugins.mcp.plugin import DISCOVERY_TOKENS
-from editor_gui.plugins.mcp.plugin import advertise_url as _mcp_advertise_url
-from editor_gui.settings import (
-    config_dir,
-    load_settings,
-    save_settings,
-)
-from editor_gui.settings_model import Setting, SettingsPage
 from editor_gui.strings import S, get_locale
 from editor_gui.theme import (
     FontScaleSlider,
@@ -50,6 +41,15 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import text_with_copy_button
 from editor_gui.widgets.parameter_widgets import set_highlight_changes
+from xknxeditor.app.cache import cache_dir, cache_size
+from xknxeditor.app.languages import LANGUAGES, culture, product_language
+from xknxeditor.app.log_file import log_dir
+from xknxeditor.app.settings import (
+    config_dir,
+    load_settings,
+    save_settings,
+)
+from xknxeditor.app.settings_model import Setting, SettingsPage
 
 __all__ = [
     "BACKUPS_SETTINGS_PAGE",

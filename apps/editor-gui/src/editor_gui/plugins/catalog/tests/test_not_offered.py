@@ -9,20 +9,20 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from editor_mcp.server import build_server
+from editor_mcp.tests.server_support import _build_ctx, _data
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 from imgui_bundle import imgui
 
-from editor_gui.plugins.catalog.online_catalog import (
-    OnlineCatalogHTTPError,
-    parse_catalog_items,
-)
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import panel as panel_module
 from editor_gui.plugins.catalog.ui.panel import CatalogPanel, _online_hint
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
 from editor_gui.strings import S as APP_S
+from xknxeditor.app.plugins.catalog.online_catalog import (
+    OnlineCatalogHTTPError,
+    parse_catalog_items,
+)
 
 _REFUSAL = (
     "https://onlinecatalog.knx.org/Download/DownloadProduct: 400 Bad Request - "

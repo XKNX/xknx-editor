@@ -7,7 +7,7 @@ import struct
 
 import pytest
 
-from packages.vendor.tests.test_ibus_analog import FakeDevice, check_examples
+from packages.vendor.tests.ibus_analog_support import FakeDevice, check_examples
 from xknxeditor.vendor.ibus import ABB, BUSCH_JAEGER, VIMAR
 from xknxeditor.vendor.ibus.aax import AnalogActuator, device, examples
 from xknxeditor.vendor.ibus.analog import DPT9, encode

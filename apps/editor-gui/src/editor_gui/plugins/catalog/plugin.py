@@ -4,24 +4,24 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from editor_gui import file_dialogs
-from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
-from editor_gui.plugins.catalog.export import ExportRefused, export_products
-from editor_gui.plugins.catalog.messages import S
-from editor_gui.plugins.catalog.online_catalog import (
-    OnlineCatalogError,
-)
 from editor_gui.plugins.catalog.ui import CatalogPanel
 from editor_gui.plugins.catalog.ui.alternative import AlternativeCatalogPanel
-from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.service import AddedDevices, DeviceProduct
-from editor_gui.settings_model import Setting
+from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.catalog.export import ExportRefused, export_products
+from xknxeditor.app.plugins.catalog.messages import S
+from xknxeditor.app.plugins.catalog.online_catalog import (
+    OnlineCatalogError,
+)
+from xknxeditor.app.plugins.project.medium_text import medium_error_text
+from xknxeditor.app.plugins.project.service import AddedDevices, DeviceProduct
+from xknxeditor.app.settings_model import Setting
 from xknxeditor.prod.errors import ParseError
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.space_rules import holds_devices
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.catalog.online_catalog import OnlineCatalogItem
+    from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogItem
     from xknxeditor.catalog import ProductSummary
     from xknxeditor.prod import Application
 

@@ -15,11 +15,11 @@ from functools import cache
 
 from imgui_bundle import imgui
 
-from editor_gui.local_time import DATE_TOKEN, format_date, month_abbreviations
-from editor_gui.regional import RegionalFormat, regional_format
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tabs import begin_tab_bar
+from xknxeditor.app.local_time import DATE_TOKEN, format_date, month_abbreviations
+from xknxeditor.app.regional import RegionalFormat, regional_format
 
 # Theme colours (top row of the palette) and the standard colours row.
 _THEME_COLORS = (

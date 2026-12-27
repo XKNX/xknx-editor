@@ -5,10 +5,10 @@ The recover view is a dockable panel that opens next to the Topology view (the
 :meth:`take_focus_request`). It scans an address range, identifies each device against the
 catalog, reads it back, and adds the recovered devices to a project."""
 
-from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
-from editor_gui.plugins.recover.messages import S
-from editor_gui.plugins.recover.service import RecoverService
 from editor_gui.plugins.recover.ui import RecoverPanel
+from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.recover.messages import S
+from xknxeditor.app.plugins.recover.service import RecoverService
 
 
 class RecoverPlugin:

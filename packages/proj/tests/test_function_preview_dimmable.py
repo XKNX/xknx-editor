@@ -9,7 +9,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from test_function_preview import (
+from function_preview_support import (
     BUTTON,
     COMMAND,
     INFO,

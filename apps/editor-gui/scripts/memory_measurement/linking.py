@@ -16,11 +16,12 @@ from memory_measurement.launch import isolate
 def measure_links(root: Path, devices: int, links: int) -> dict[str, int | float]:
     """Run once in a fresh process. Exclude fixture setup from all counters."""
     isolate(root)
-    from editor_gui.device import ComObject
-    from editor_gui.plugins.catalog.tests.test_delete_product import (
+    from editor_gui.plugins.project.tests.bulk_undo_support import _plugin  # pyright: ignore[reportPrivateUsage]
+
+    from xknxeditor.app.device import ComObject
+    from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
         _project_with_device,  # pyright: ignore[reportPrivateUsage]
     )
-    from editor_gui.plugins.project.tests.test_bulk_undo import _plugin  # pyright: ignore[reportPrivateUsage]
 
     catalog, project, product_id = _project_with_device(root)
     try:

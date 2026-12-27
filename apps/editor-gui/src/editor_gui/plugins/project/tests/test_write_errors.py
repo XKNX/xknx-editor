@@ -12,16 +12,16 @@ from pathlib import Path
 import pytest
 from sqlalchemy.exc import DatabaseError
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.service_mixins import project_file
-from editor_gui.plugins.project.tests._damage import damaged_page
-from editor_gui.plugins.project.tests._missing_drive import CODES, drive_gone
-from editor_gui.plugins.project.tests._replaced_file import HOW, take_file
 from editor_gui.plugins.project.tests._tree_user import build_project
 from editor_gui.strings import set_locale
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins import project_file
+from xknxeditor.app.plugins.project.tests._damage import damaged_page
+from xknxeditor.app.plugins.project.tests._missing_drive import CODES, drive_gone
+from xknxeditor.app.plugins.project.tests._replaced_file import HOW, take_file
 from xknxeditor.proj import (
     ProjectStorageError,
     ProjectUnreachableError,
@@ -183,7 +183,7 @@ def test_write_protected_file_is_told_on_opening(
 def test_product_data_that_cannot_be_stored_does_not_keep_the_project_open(
     project: ProjectService, path: Path
 ) -> None:
-    from editor_gui.plugins.project.service import (
+    from xknxeditor.app.plugins.project.service import (
         _ProductJob,  # pyright: ignore[reportPrivateUsage]
     )
 

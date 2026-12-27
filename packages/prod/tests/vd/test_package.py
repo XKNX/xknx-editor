@@ -11,7 +11,7 @@ import xknxeditor.prod.vd as vd
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.prod.openknx import knxprod_from_source
 
-from .test_dump import central_directory_first
+from .dump_support import central_directory_first
 
 
 def _zip(*names: str) -> bytes:

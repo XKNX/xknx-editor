@@ -10,31 +10,6 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui import theme
-from editor_gui.device import Device
-from editor_gui.device_channels import (
-    com_object_channels as com_object_channels,
-)
-from editor_gui.device_channels import (
-    instance_label as _instance_label,
-)
-from editor_gui.device_channels import (
-    repeated_labels as _repeated_labels,
-)
-from editor_gui.float_format import format_float, general_float, parse_float
-from editor_gui.parameter_search import (
-    choice_text,
-    is_changed,
-    same_value,
-    shows_as_text,
-    value_display,
-)
-from editor_gui.regional import regional_format
-from editor_gui.time_format import (
-    format_time,
-    parse_time,
-    time_pattern,
-    unit_ms,
-)
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.backgrounds import (
     box_line,
@@ -72,7 +47,32 @@ from editor_gui.widgets.wrapping import (
     wrap_lines,
     wrapped_text,
 )
-from editor_gui.word_search import (
+from xknxeditor.app.device import Device
+from xknxeditor.app.device_channels import (
+    com_object_channels as com_object_channels,
+)
+from xknxeditor.app.device_channels import (
+    instance_label as _instance_label,
+)
+from xknxeditor.app.device_channels import (
+    repeated_labels as _repeated_labels,
+)
+from xknxeditor.app.float_format import format_float, general_float, parse_float
+from xknxeditor.app.parameter_search import (
+    choice_text,
+    is_changed,
+    same_value,
+    shows_as_text,
+    value_display,
+)
+from xknxeditor.app.regional import regional_format
+from xknxeditor.app.time_format import (
+    format_time,
+    parse_time,
+    time_pattern,
+    unit_ms,
+)
+from xknxeditor.app.word_search import (
     Words,
     has_words,
     missing_words,

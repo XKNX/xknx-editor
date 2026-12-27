@@ -9,11 +9,11 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.regional import RegionalFormat
 from editor_gui.widgets import parameter_widgets, value_pickers
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tests._field_input import Fields, fields
 from editor_gui.widgets.tests._tree_input import RIGHT
+from xknxeditor.app.regional import RegionalFormat
 from xknxeditor.namespaces.intermediate import (
     ParameterTypeTypeColorSpace,
     ParameterTypeTypeDateEncoding,

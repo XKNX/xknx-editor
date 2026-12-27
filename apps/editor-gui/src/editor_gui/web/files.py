@@ -18,7 +18,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from editor_gui.browser_files import FileInUseError as FileInUseError
+from xknxeditor.app.browser_files import FileInUseError as FileInUseError
 
 logger = logging.getLogger(__name__)
 

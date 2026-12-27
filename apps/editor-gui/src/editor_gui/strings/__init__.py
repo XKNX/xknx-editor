@@ -1,12 +1,12 @@
 """Editor window texts in the same gettext domain as the shared messages."""
 
-from editor_gui.i18n import Translator as Translator
-from editor_gui.i18n import create_translator as create_translator
-from editor_gui.i18n import get_locale as get_locale
-from editor_gui.i18n import in_english as in_english
-from editor_gui.i18n import in_locale as in_locale
-from editor_gui.i18n import set_locale as set_locale
-from editor_gui.messages import EditorMessages, _
+from xknxeditor.app.i18n import Translator as Translator
+from xknxeditor.app.i18n import create_translator as create_translator
+from xknxeditor.app.i18n import get_locale as get_locale
+from xknxeditor.app.i18n import in_english as in_english
+from xknxeditor.app.i18n import in_locale as in_locale
+from xknxeditor.app.i18n import set_locale as set_locale
+from xknxeditor.app.messages import EditorMessages, _
 
 
 class BaseStrings(EditorMessages):

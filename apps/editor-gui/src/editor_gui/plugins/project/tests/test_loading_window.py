@@ -12,8 +12,8 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import ComObject, Device
 from editor_gui.plugins.project.ui import configure
+from xknxeditor.app.device import ComObject, Device
 
 from ._parameter_window import (
     MODE,

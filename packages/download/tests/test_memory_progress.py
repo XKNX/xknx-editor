@@ -8,7 +8,7 @@ from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_rel_mem_t import LdCtrlWriteRelMem
 
-from .test_procedure import _application, _device  # pyright: ignore[reportPrivateUsage]
+from .procedure_support import _application, _device  # pyright: ignore[reportPrivateUsage]
 
 _DATA = bytes(range(40))
 

@@ -15,17 +15,17 @@ from imgui_bundle import imgui
 from xknx.io.connection import ConnectionType
 
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection.messages import S as M
-from editor_gui.plugins.connection.service import BusmonitorState, ConnectionState
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.monitor import table as table_module
-from editor_gui.plugins.monitor.formatting import ProjectIndex
-from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.plugins.monitor.strings import S as MONITOR
 from editor_gui.plugins.monitor.ui import MonitorPanel
-from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S as APP
+from xknxeditor.app.plugins.connection.messages import S as M
+from xknxeditor.app.plugins.connection.service import BusmonitorState, ConnectionState
+from xknxeditor.app.plugins.monitor.formatting import ProjectIndex
+from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
+from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.download.scope import DownloadScope
 
 from .downloading_editor import DownloadingEditor, downloading_editor

@@ -11,7 +11,7 @@ from editor_gui.widgets.module_table import (
     _row_matches,
     build_module_tables,
 )
-from editor_gui.word_search import search_words
+from xknxeditor.app.word_search import search_words
 from xknxeditor.namespaces.intermediate import ParameterTypeTypeRestrictionBase
 from xknxeditor.prod.parser_v2.ui import UiParameterBlock, UiTab
 from xknxeditor.prod.parser_v2.ui.parameter import (

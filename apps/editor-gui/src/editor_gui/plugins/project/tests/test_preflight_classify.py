@@ -3,7 +3,7 @@ never scary without context: a byte whose changed bit carries a real configured 
 a genuine change, while a byte only reset to the application default (device holds an older
 value) or a device-managed runtime byte is benign.
 
-The classification is pure (``editor_gui.programming``), shared by the GUI result window and
+The classification is pure (``xknxeditor.app.programming``), shared by the GUI result window and
 the MCP evaluate tool; these tests exercise it directly (no imgui context needed).
 """
 
@@ -22,7 +22,7 @@ from editor_gui.plugins.project.ui.preflight_result import (
     _CAT_RUNTIME,
     PreflightResultWindow,
 )
-from editor_gui.programming import (
+from xknxeditor.app.programming import (
     classify_preflight,
     parameter_driven_bits,
     preflight_segment_counts,
@@ -37,7 +37,7 @@ from xknxeditor.download.preflight import (
 from xknxeditor.namespaces.intermediate.access_t import Access
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
+    from xknxeditor.app.device import Device
 
 
 def _window(runtime: set[int] | None = None, driven: dict[int, int] | None = None):
@@ -393,8 +393,8 @@ def test_a_user_memory_segment_is_labelled_apart_from_standard_memory() -> None:
 
 
 def test_copied_and_exported_texts_name_device_scope_and_bytes() -> None:
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
+    from xknxeditor.app.plugins.project.messages import S as M
 
     w = PreflightResultWindow()
     report = PreflightReport(

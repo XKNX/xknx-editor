@@ -7,17 +7,11 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from editor_mcp import McpServerPlugin
+from editor_mcp.settings import McpSettings
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import (
-    exit_notes,
-    file_dialogs,
-    host,
-    self_update,
-    web,
-)
-from editor_gui import signing_key as signing_key_store
-from editor_gui import trace_key as trace_key_store
+from editor_gui import file_dialogs, host, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.layout import (
     _DOCK_LABELS,  # pyright: ignore[reportPrivateUsage]
@@ -26,21 +20,10 @@ from editor_gui.app.layout import (
 )
 from editor_gui.app.palette_search import PaletteItem, PaletteSearch
 from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
-from editor_gui.cache import repeat_index_dir
 from editor_gui.dock_proportions import SectionProportions
-from editor_gui.exit_notes import ExitNote
-from editor_gui.instances import (
-    Instance,
-    Registry,
-)
 from editor_gui.keep_awake import KeepAwake
 from editor_gui.late_views import LateViews
-from editor_gui.master_data import MasterDataInfo
-from editor_gui.myknx_oauth import (
-    load_cached_credentials as load_myknx_oauth_credentials,
-)
 from editor_gui.plugins.backups import BackupsPlugin
-from editor_gui.plugins.base import Logger, PanelDefinition
 from editor_gui.plugins.bus_diagram import BusDiagramPlugin
 from editor_gui.plugins.catalog import CatalogPlugin
 from editor_gui.plugins.cockpit.plugin import CockpitPlugin
@@ -53,26 +36,16 @@ from editor_gui.plugins.home_assistant.plugin import (
 )
 from editor_gui.plugins.keyring import KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin
-from editor_gui.plugins.mcp import McpServerPlugin
-from editor_gui.plugins.mcp.settings import McpSettings
 from editor_gui.plugins.monitor import MonitorPlugin
 from editor_gui.plugins.project import ProjectPlugin
-from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
-from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.recover.plugin import RecoverPlugin
 from editor_gui.plugins.signing.plugin import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
-from editor_gui.runtime import RuntimeHooks, RuntimeOptions, build_runtime
-from editor_gui.settings import export_schema, load_settings
-from editor_gui.settings_model import SettingsModel, SettingsPage
 from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S
 from editor_gui.theme import (
     ThemeWindow,
-)
-from editor_gui.update_check import (
-    UpdateInfo,
 )
 from editor_gui.web import wake_frame
 from editor_gui.web.wake import TelegramWake
@@ -82,6 +55,28 @@ from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.toasts import Toasts
 from editor_gui.window_title import wake
+from xknxeditor.app import exit_notes, self_update
+from xknxeditor.app import signing_key as signing_key_store
+from xknxeditor.app import trace_key as trace_key_store
+from xknxeditor.app.cache import repeat_index_dir
+from xknxeditor.app.exit_notes import ExitNote
+from xknxeditor.app.instances import (
+    Instance,
+    Registry,
+)
+from xknxeditor.app.master_data import MasterDataInfo
+from xknxeditor.app.myknx_oauth import (
+    load_cached_credentials as load_myknx_oauth_credentials,
+)
+from xknxeditor.app.plugins.base import Logger, PanelDefinition
+from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
+from xknxeditor.app.plugins.project.messages import S as PROJECT_S
+from xknxeditor.app.runtime import RuntimeHooks, RuntimeOptions, build_runtime
+from xknxeditor.app.settings import export_schema, load_settings
+from xknxeditor.app.settings_model import SettingsModel, SettingsPage
+from xknxeditor.app.update_check import (
+    UpdateInfo,
+)
 from xknxeditor.prod import MasterData
 from xknxeditor.prod.gc_pause import keep_long_lived
 from xknxeditor.prod.parse_cache import set_tree_code
@@ -700,7 +695,7 @@ class WiringMixin(Declared):
         # would otherwise stop the user interface for seconds now and then.
         keep_long_lived(True)
         # The parse cache keeps the evaluation trees too, as this code builds them.
-        from editor_gui.device_snapshot import code_fingerprint
+        from xknxeditor.app.device_snapshot import code_fingerprint
 
         set_tree_code(code_fingerprint())
         # The first .knxproj export of a session uses what earlier ones computed.

@@ -17,10 +17,6 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.device import device_label
-from editor_gui.local_time import stamp_text
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
@@ -28,6 +24,10 @@ from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.app.device import device_label
+from xknxeditor.app.local_time import stamp_text
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.vendor.siemens_generic import (
     ComparePage,
     CompareRow,
@@ -40,7 +40,7 @@ from xknxeditor.vendor.siemens_generic import (
 )
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
+    from xknxeditor.app.device import Device
 
 ViewProvider = Callable[..., "GenericView | None"]  # (device, show_unfitted=False)
 CandidateProvider = Callable[["Device"], "list[Device]"]
@@ -243,7 +243,7 @@ class GenericPluginPanel:
             if self._read_error:
                 imgui.text_colored(status_color("error"), self._read_error)
             if item is not None:
-                from editor_gui.plugins.project.operation_text import state_text
+                from xknxeditor.app.plugins.project.operation_text import state_text
 
                 if item.state is OperationState.FINISHED:
                     imgui.text_wrapped(S.MEMORY_COMPARE_LIVE)

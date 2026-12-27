@@ -8,12 +8,12 @@ import pytest
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui.plugins.project.service import CouplerFilterTable, FilterTableEntry
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.filter_table import (
     DIALOG_WIDTH,
     FilterTableDialog,
 )
+from xknxeditor.app.plugins.project.service import CouplerFilterTable, FilterTableEntry
 
 
 @pytest.fixture

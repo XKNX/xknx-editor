@@ -13,10 +13,10 @@ import pytest
 from xknx.dpt import DPTBinary
 from xknx.telegram import apci
 
-from editor_gui import settings as app_settings
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
-from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.connection.write_guard import (
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app.plugins.connection.write_guard import (
     ProtectedRefused,
     parse_protected,
     protected_patterns,
@@ -24,7 +24,7 @@ from editor_gui.plugins.connection.write_guard import (
     set_protected,
 )
 
-from .test_write_guard import _frame, _interface
+from .write_guard_support import _frame, _interface
 
 
 @pytest.fixture(autouse=True)
@@ -79,7 +79,7 @@ def test_the_setting_is_kept_and_mcp_may_only_add(
 def test_the_cemi_handler_refuses_a_telegram_to_them_before_data_secure() -> None:
     from xknx.telegram import GroupAddress, Telegram
 
-    from editor_gui.plugins.connection.write_guard import check_telegram
+    from xknxeditor.app.plugins.connection.write_guard import check_telegram
 
     set_protected(["7/0/"])
     telegram = Telegram(

@@ -2,24 +2,26 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from pathlib import Path
 from typing import Any
 
 import pytest
 
-from editor_gui.device import Device
-from editor_gui.gira_gateway import (
+from editor_gui.plugins.project.tests.gira_gateway_support import APP, ref
+from editor_gui.plugins.project.tests.gira_gateway_support import project as project
+from xknxeditor.app.device import Device
+from xknxeditor.app.gira_gateway import (
     configuration,
     edit_configuration,
     parameter_refs,
     sync_inventory,
     sync_scene,
 )
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.gira_gateway_support import (
+    add_device,
+    r3_application,
+    synthetic_application,
+)
 from xknxeditor.dali.gira_gateway import GiraGatewayBusState
 from xknxeditor.dali.gira_gateway_model import (
     RETAIN_COLOUR,
@@ -27,147 +29,14 @@ from xknxeditor.dali.gira_gateway_model import (
     GiraGatewaySceneValue,
 )
 from xknxeditor.dali.profiles import GIRA_R3, GIRA_TW, GiraGatewayProfile
-from xknxeditor.prod import Application, parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiParameter, UiParameterBlock, UiTab
-
-APP = "M-0008_A-C020-12-1234"
-
-
-def ref(n: int) -> str:
-    return f"{APP}_P-{n}_R-{n}"
-
-
-def synthetic_application(
-    extra: Mapping[int, str] | None = None,
-    *,
-    profile: GiraGatewayProfile = GIRA_TW,
-    objects: bool = False,
-    object_size: str = "1 Byte",
-    conditional_object: bool = False,
-    dummy_page: bool = False,
-) -> Application:
-    manufacturer = f"M-{profile.manufacturer:04X}"
-    app_id = (
-        f"{manufacturer}_A-{profile.application_number:04X}-{profile.version:02X}-1234"
-    )
-
-    def reference(n: int) -> str:
-        return f"{app_id}_P-{n}_R-{n}"
-
-    defaults = {
-        65014: "4",
-        65015: "255",
-        1123: "1",
-        2123: "0",
-        1163: "0",
-        2163: "0",
-        1100: "0",
-        1300: "0",
-        700: "0",
-        735: "0",
-        65046: "0",
-        1301: "0",
-        1302: "0",
-        1303: "5",
-        1313: "256",
-        1314: "3",
-        1315: "135",
-        65221: "1",
-        65212: "1",
-        65301: "0",
-        65024: "0",
-        65026: "0",
-        65047: "0",
-        1602: "0",
-        1609: "0",
-        1642: "0",
-        301033: "0",
-        1610: "173",
-        301001: "2700",
-        741: "1",
-    }
-    defaults.update(GiraGatewayEcg(1).parameters())
-    defaults.update(GiraGatewayEcg(2).parameters())
-    defaults[1101] = "Desk"
-    defaults.update(extra or {})
-    if not profile.tunable_white:
-        defaults = {n: v for n, v in defaults.items() if n < 65100}
-    if profile.classic:
-        defaults = {
-            n: v
-            for n, v in defaults.items()
-            if n < 33000
-            and n not in (1163, 2163, 1597, 2597, 1598, 2598)
-            and not 26700 < n < 28800
-        }
-    if dummy_page:
-        defaults[700] = ""
-    text_ids = {
-        n
-        for n in defaults
-        if 400 < n <= 464
-        or 15700 < n <= 15716
-        or (n > 1000 and n % 1000 in (101, 141, 601))
-    }
-    params, refs = [], []
-    for n, value in defaults.items():
-        kind = "D" if dummy_page and n == 700 else "T" if n in text_ids else "N"
-        hidden = n in (700, 1100, 1300, 735, 65046, 1313, 1314, 1315)
-        memory = (
-            f'<Memory CodeSegment="{app_id}_AS-0000" Offset="{(n - 1313) * 4}" BitOffset="0" />'
-            if n in (1313, 1314, 1315)
-            else ""
-        )
-        params.append(
-            f'<Parameter Id="{app_id}_P-{n}" Name="Field{n}" Text="Field {n}" Value="{value}" ParameterType="{app_id}_PT-{kind}" Access="{"None" if hidden else "ReadWrite"}">{memory}</Parameter>'
-        )
-        refs.append(f'<ParameterRef Id="{reference(n)}" RefId="{app_id}_P-{n}" />')
-    visible = "".join(
-        f'<ParameterRefRef RefId="{reference(n)}" />'
-        for n in defaults
-        if n not in (700, 1100, 1300, 735, 65046)
-    )
-    xml = f'''<KNX xmlns="http://knx.org/xml/project/20"><ManufacturerData><Manufacturer RefId="{manufacturer}"><ApplicationPrograms>
-      <ApplicationProgram Id="{app_id}" ApplicationNumber="{profile.application_number}" ApplicationVersion="{profile.version}" ProgramType="ApplicationProgram" MaskVersion="MV-{profile.mask_version:04X}" Name="Test" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="en-US" DynamicTableManagement="false" Linkable="false" MinEtsVersion="5.0">
-      <Static><Code><AbsoluteSegment Id="{app_id}_AS-0000" Name="Data" Address="0" Size="12" /></Code>
-      <ParameterTypes><ParameterType Id="{app_id}_PT-N" Name="Number"><TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="4294967295" /></ParameterType><ParameterType Id="{app_id}_PT-T" Name="Text"><TypeText SizeInBit="160" /></ParameterType></ParameterTypes>
-      <Parameters>{"".join(params)}</Parameters><ParameterRefs>{"".join(refs)}</ParameterRefs>
-      <Options DownloadInvisibleParameters="Background" /></Static>
-      <Dynamic><ChannelIndependentBlock><ParameterBlock Id="{app_id}_PB-1" ParamRefId="{reference(700)}">{visible}</ParameterBlock></ChannelIndependentBlock></Dynamic>
-      </ApplicationProgram></ApplicationPrograms></Manufacturer></ManufacturerData></KNX>'''
-    if objects:
-        xml = xml.replace(
-            "<Options ",
-            f'''<ComObjectTable><ComObject Id="{app_id}_O-17" Name="Light" Text="Light" FunctionText="Value" Number="17" ObjectSize="{object_size}" CommunicationFlag="Enabled" ReadFlag="Enabled" WriteFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-5-1" /></ComObjectTable><ComObjectRefs><ComObjectRef Id="{app_id}_O-17_R-17" RefId="{app_id}_O-17" /></ComObjectRefs><Options ''',
-        )
-        object_ref = f'<ComObjectRefRef RefId="{app_id}_O-17_R-17" />'
-        if conditional_object:
-            object_ref = f'<choose ParamRefId="{reference(735)}"><when test="0">{object_ref}</when></choose>'
-        xml = xml.replace(
-            "</ChannelIndependentBlock>",
-            object_ref + "</ChannelIndependentBlock>",
-        )
-    if dummy_page:
-        xml = xml.replace(
-            "</ParameterTypes>",
-            f'<ParameterType Id="{app_id}_PT-D" Name="Page"><TypeNone /></ParameterType></ParameterTypes>',
-        )
-    return parse_application_xml(xml.encode(), manufacturer)[0]
-
-
-def add_device(project: ProjectService) -> Device:
-    node_id = project.add_device("P-1", "HP-1", "TW", synthetic_application())
-    assert node_id is not None
-    device = project.find_device_by_node_id(node_id)
-    assert device is not None
-    return device
 
 
 @pytest.mark.parametrize("structured", [False, True])
 def test_link_loss_requires_confirmation_without_partial_edit(
     project: ProjectService, structured: bool
 ) -> None:
-    from editor_gui.native_pages import (
+    from xknxeditor.app.native_pages import (
         NativeConfirmationRequired,
         confirmed_native_changes,
     )
@@ -218,7 +87,7 @@ def test_manufacturer_xml_restores_values_associations_and_undo(
 ) -> None:
     from dataclasses import replace
 
-    from editor_gui.gira_gateway import export_xml, import_xml
+    from xknxeditor.app.gira_gateway import export_xml, import_xml
     from xknxeditor.dali.gira_xml import parse
 
     node_id = project.add_device(
@@ -262,7 +131,7 @@ def test_hager_gateway_is_edited_and_exports_its_own_manufacturer(
 ) -> None:
     from dataclasses import replace
 
-    from editor_gui.gira_gateway import export_xml, import_xml
+    from xknxeditor.app.gira_gateway import export_xml, import_xml
     from xknxeditor.dali.gira_xml import parse, serialize
     from xknxeditor.dali.profiles import gira_gateway_profile
 
@@ -294,7 +163,7 @@ def test_hager_gateway_is_edited_and_exports_its_own_manufacturer(
 def test_xml_format_conflicts_keep_valid_links_and_undo(
     project: ProjectService, conflict_from_link: bool
 ) -> None:
-    from editor_gui.gira_gateway import import_xml
+    from xknxeditor.app.gira_gateway import import_xml
     from xknxeditor.dali.gira_xml import GatewayXml, ObjectAssociation, serialize
 
     node_id = project.add_device(
@@ -354,7 +223,7 @@ def test_xml_format_conflicts_keep_valid_links_and_undo(
 def test_xml_unavailable_object_is_reported_without_discarding_parameters(
     project: ProjectService,
 ) -> None:
-    from editor_gui.gira_gateway import import_xml
+    from xknxeditor.app.gira_gateway import import_xml
     from xknxeditor.dali.gira_xml import GatewayXml, ObjectAssociation, serialize
 
     device = add_device(project)
@@ -384,7 +253,7 @@ def test_xml_unavailable_object_is_reported_without_discarding_parameters(
 def test_xml_import_removes_configuration_and_links_absent_from_file(
     project: ProjectService,
 ) -> None:
-    from editor_gui.gira_gateway import import_xml
+    from xknxeditor.app.gira_gateway import import_xml
     from xknxeditor.dali.gira_xml import GatewayXml, serialize
 
     node_id = project.add_device(
@@ -427,7 +296,7 @@ def test_xml_import_removes_configuration_and_links_absent_from_file(
 def test_report_contains_labels_values_and_escaped_user_text(
     project: ProjectService,
 ) -> None:
-    from editor_gui.gira_gateway import export_report
+    from xknxeditor.app.gira_gateway import export_report
 
     device = add_device(project)
     edit_configuration(
@@ -475,14 +344,6 @@ def test_renumber_is_one_undo_step(project: ProjectService) -> None:
     assert project.undo()
     after = project.find_device_by_node_id(device.node_id)
     assert after is not None and configuration(after) == before
-
-
-@pytest.fixture
-def project(tmp_path: Path) -> ProjectService:
-    service = ProjectService(CatalogService(tmp_path / "catalog.xknxcatalog"))
-    service.set_logger(Logger(LogService(), "project"))
-    service.new(tmp_path / "test.xknx")
-    return service
 
 
 def test_visible_pages_do_not_modify_shared_template() -> None:
@@ -625,7 +486,7 @@ def test_learned_scene_is_one_undo_step_and_rejects_stale_input(
 
 
 def test_resize_multiple_effects_preserves_stop_steps_and_other_effects() -> None:
-    from editor_gui.gira_gateway import _effect_count_edits
+    from xknxeditor.app.gira_gateway import _effect_count_edits
     from xknxeditor.dali.gira_gateway_model import (
         GiraGatewayEffectStep,
         GiraGatewayEffectValue,
@@ -874,7 +735,7 @@ def test_the_delete_key_deletes_in_the_tree_but_not_in_a_text_field(
 
 
 def test_native_page_dispatch_leaves_siblings_disabled() -> None:
-    from editor_gui.native_pages import native_pages
+    from xknxeditor.app.native_pages import native_pages
 
     assert native_pages(APP) is not None
     assert native_pages("M-0008_A-C00D-12-1234") is native_pages(APP)
@@ -930,71 +791,8 @@ def test_scene_readback_shows_colour_only_for_tunable_white(
     assert [text for text in texts if text.startswith("1: 80")] == [expected] * 2
 
 
-def r3_application() -> Application:
-    from xknxeditor.dali.gira_gateway_model import (
-        GiraGatewayEffectStep,
-        GiraGatewayEffectValue,
-        set_effect,
-        set_scene_member,
-    )
-    from xknxeditor.dali.profiles import GIRA_R3
-
-    extra = {
-        65026: "2",
-        65024: "1",
-        65028: "1",
-        65029: "1",
-        65031: "2",
-        65030: "12",
-        65048: "1",
-        1602: "1",
-        3163: "1",
-        3141: "0",
-        3597: "1",
-        3274: "1",
-        775: "4",
-        776: "12",
-        777: "45",
-        2163: "1",
-        65057: "1",
-    }
-    extra.update(
-        GiraGatewayEcg(
-            2, device_type=6, long_address=0x123456, assigned=True
-        ).parameters()
-    )
-    extra.update(
-        GiraGatewayEcg(
-            3, device_type=1, long_address=0x234567, assigned=True
-        ).parameters()
-    )
-    extra.update(
-        set_scene_member(
-            extra,
-            1,
-            34,
-            included=True,
-            brightness=110,
-            save_brightness=True,
-            profile=GIRA_R3,
-        )
-    )
-    extra.update(
-        set_effect(
-            extra,
-            1,
-            [
-                GiraGatewayEffectStep((GiraGatewayEffectValue(1, 81),)),
-                GiraGatewayEffectStep((GiraGatewayEffectValue(34, 45),)),
-            ],
-            profile=GIRA_R3,
-        )
-    )
-    return synthetic_application(extra, objects=True, profile=GIRA_R3)
-
-
 def test_r3_xml_roundtrip_preserves_emergency_scenes_effects_and_links(project) -> None:
-    from editor_gui.gira_gateway import (
+    from xknxeditor.app.gira_gateway import (
         export_report,
         export_xml,
         import_xml,
@@ -1034,9 +832,9 @@ def test_r3_xml_roundtrip_preserves_emergency_scenes_effects_and_links(project) 
 def test_r3_panel_hides_unavailable_controls(project, monkeypatch) -> None:
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui import gira_gateway as ui
+    from xknxeditor.app.plugins.project.messages import S as M
 
     node = project.add_device("P-R3", "HP-R3", "Plus", r3_application())
     device = project.find_device_by_node_id(node)
@@ -1085,12 +883,12 @@ def test_recovered_parameters_are_added_and_undone_through_shared_recovery(
 ) -> None:
     from types import SimpleNamespace
 
-    from editor_gui.plugin_providers.gira_gateway_recovery import decode
-    from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
-    from editor_gui.plugins.recover.tests.test_gira_gateway_recovery import (
+    from editor_gui.plugins.recover.tests.gira_gateway_recovery_support import (
         ref as recovered_ref,
     )
-    from editor_gui.plugins.recover.tests.test_gira_gateway_recovery import sample
+    from editor_gui.plugins.recover.tests.gira_gateway_recovery_support import sample
+    from xknxeditor.app.plugin_providers.gira_gateway_recovery import decode
+    from xknxeditor.app.plugins.recover.service import RecoverEntry, RecoverService
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
     from xknxeditor.recover.parameters import recover_parameters
     from xknxeditor.recover.recover import RecoveredDevice
@@ -1139,7 +937,7 @@ def test_recovered_parameters_are_added_and_undone_through_shared_recovery(
 def test_tree_ecg_clipboard_is_shared_and_paste_is_atomic(
     project: ProjectService,
 ) -> None:
-    from editor_gui.gira_gateway import clipboard, tree_action
+    from xknxeditor.app.gira_gateway import clipboard, tree_action
 
     device = add_device(project)
     edit_configuration(
@@ -1162,7 +960,7 @@ def test_tree_ecg_clipboard_is_shared_and_paste_is_atomic(
 def test_tree_reset_removes_links_and_restores_flags_in_one_step(
     project: ProjectService,
 ) -> None:
-    from editor_gui.gira_gateway import export_xml, tree_action
+    from xknxeditor.app.gira_gateway import export_xml, tree_action
 
     node = project.add_device("P-1", "HP-1", "TW", synthetic_application(objects=True))
     device = project.find_device_by_node_id(node)
@@ -1190,8 +988,8 @@ def test_tree_reset_removes_links_and_restores_flags_in_one_step(
 def test_parameter_limit_change_persists_dependencies_in_one_undo_step(
     project: ProjectService,
 ) -> None:
-    from editor_gui.gira_gateway import save_configuration
-    from editor_gui.native_pages import (
+    from xknxeditor.app.gira_gateway import save_configuration
+    from xknxeditor.app.native_pages import (
         NativeConfirmationRequired,
         confirmed_native_changes,
     )
@@ -1307,7 +1105,7 @@ def test_bulk_clear_names_is_one_undo_step(project: ProjectService) -> None:
 
 
 def test_commissioning_and_view_metadata_keep_download_identity() -> None:
-    from editor_gui.gira_gateway import parameter_values
+    from xknxeditor.app.gira_gateway import parameter_values
 
     app = synthetic_application(
         {721: "42", 722: "513", 723: "2026", 742: "0", 746: "1", 747: "0"}
@@ -1324,7 +1122,7 @@ def test_commissioning_and_view_metadata_keep_download_identity() -> None:
 
 
 def test_xml_roundtrip_with_valueless_page_selector(project: ProjectService) -> None:
-    from editor_gui.gira_gateway import export_xml, import_xml
+    from xknxeditor.app.gira_gateway import export_xml, import_xml
 
     node_id = project.add_device(
         "P-1", "HP-1", "TW", synthetic_application(dummy_page=True)
@@ -1361,7 +1159,7 @@ async def test_bus_action_uses_saved_commissioning_options(
 ) -> None:
     from unittest.mock import AsyncMock
 
-    from editor_gui.gira_gateway import prepare_bus_operation
+    from xknxeditor.app.gira_gateway import prepare_bus_operation
     from xknxeditor.dali.gira_gateway import GiraGateway
 
     device = Device(
@@ -1383,7 +1181,7 @@ async def test_bus_action_uses_saved_commissioning_options(
 def test_cut_defers_change_and_paste_moves_only_selected_membership(
     project: ProjectService,
 ) -> None:
-    from editor_gui.gira_gateway import clipboard, tree_action, tree_actions
+    from xknxeditor.app.gira_gateway import clipboard, tree_action, tree_actions
     from xknxeditor.dali.gira_gateway_model import read_ecgs
 
     device = add_device(project)
@@ -1419,7 +1217,7 @@ def test_cut_defers_change_and_paste_moves_only_selected_membership(
 def test_scene_creation_uses_first_free_knx_number_in_one_undo_step(
     project: ProjectService,
 ) -> None:
-    from editor_gui.gira_gateway import tree_action
+    from xknxeditor.app.gira_gateway import tree_action
 
     node_id = project.add_device(
         "P-1",
@@ -1466,8 +1264,8 @@ def test_saved_commissioning_options_do_not_invalidate_stamp(
 def test_report_includes_empty_effect_steps_and_scene_calls(
     project: ProjectService,
 ) -> None:
-    from editor_gui.gira_gateway import export_report
-    from editor_gui.plugins.project.messages import S as M
+    from xknxeditor.app.gira_gateway import export_report
+    from xknxeditor.app.plugins.project.messages import S as M
     from xknxeditor.dali.gira_gateway_model import (
         GiraGatewayEffectStep,
         GiraGatewayEffectValue,
@@ -1524,7 +1322,7 @@ def test_emergency_flags_are_consistent_on_creation_edits_and_rebuild(project, m
 
 
 def test_unchanged_xml_preserves_full_configuration_and_objects(project):
-    from editor_gui.gira_gateway import export_xml, import_xml
+    from xknxeditor.app.gira_gateway import export_xml, import_xml
     from xknxeditor.dali.gira_gateway_model import (
         PROJECT_METADATA,
         GiraGatewayEffectStep,
@@ -1620,7 +1418,7 @@ def test_unchanged_xml_preserves_full_configuration_and_objects(project):
 
 
 def test_report_uses_display_name_and_combines_emergency_delay(project):
-    from editor_gui.gira_gateway import export_report
+    from xknxeditor.app.gira_gateway import export_report
 
     app = synthetic_application({766: "1", 767: "0"})
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
@@ -1680,7 +1478,7 @@ def test_r3_individual_battery_preserves_external_detection_reset(project, mode)
 def test_a_rejected_input_is_not_applied_with_the_approval_of_another_edit(
     project: ProjectService, level: str, maximum: str
 ) -> None:
-    from editor_gui.native_pages import confirmed_native_changes
+    from xknxeditor.app.native_pages import confirmed_native_changes
 
     node_id = project.add_device(
         "P-1",

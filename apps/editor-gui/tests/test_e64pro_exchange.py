@@ -3,7 +3,8 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import pytest
-from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
+
+from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro as dca
 
 DATA = (
     Path(__file__).parents[3] / "packages/dali/tests/fixtures/ipas_e64pro_backup.dat"
@@ -230,7 +231,7 @@ def test_max_on_value_default_and_bounds_match_original():
 
 
 def test_detail_edits_share_command_defaults_and_validation():
-    from editor_gui.plugin_blob_readers.dali_backup import apply_edit, nested_leaves
+    from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit, nested_leaves
 
     slot = dca.slot_element(dca.document(DATA), "templates", "0")
     number = nested_leaves(slot).index(slot.find("Commands/TplCmd"))

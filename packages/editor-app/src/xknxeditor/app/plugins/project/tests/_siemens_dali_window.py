@@ -1,0 +1,6 @@
+from __future__ import annotations
+
+CLASSIC = "M-0001_A-9837-11-0000"
+CLASSIC_TWIN = "M-0001_A-9834-11-0000"
+LEGACY = "M-0001_A-9A1C-01-33CF"
+MODERN = "M-0001_A-9A1C-30-B1F5"

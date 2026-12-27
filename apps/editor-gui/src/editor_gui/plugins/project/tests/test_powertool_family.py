@@ -2,62 +2,24 @@
 
 import pytest
 
-from editor_gui.plugin_params import collect_from_device, mapping_for_device
-from editor_gui.plugin_providers.powertool import PROVIDER
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
 from packages.vendor.tests.powertool_fixtures import open_archive
+from xknxeditor.app.plugin_params import collect_from_device, mapping_for_device
+from xknxeditor.app.plugin_providers.powertool import PROVIDER
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.powertool_blob_support import host_blob
+from xknxeditor.app.plugins.project.tests.powertool_family_support import (
+    CASES,
+    family_project,
+)
+from xknxeditor.app.plugins.project.tests.powertool_support import (
+    assert_current_blob,
+    current,
+)
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.vendor.powertool import BLOB_NAME
-from xknxeditor.vendor.powertool.family_codec import PROFILES
-
-from .test_powertool import assert_current_blob, current
-from .test_powertool_blob import host_blob
-
-CASES = [
-    ("DI-3", "ObjektRTR"),
-    ("DI-4", "PraesenzStandard"),
-    ("DI-5", "PraesenzKomfort"),
-    ("DI-11", "ObjektRTRunified"),
-    ("DI-12", "SoloRTR3"),
-    ("DI-13", "SoloRTR3oBE"),
-]
-
-
-def family_project(tmp_path, monkeypatch, case, profile, service=None):
-    number, main, pei, _ = PROFILES[profile]
-    with open_archive("host-products.zip") as archive:
-        apps = [
-            parse_application_xml(
-                archive.read(
-                    next(
-                        n
-                        for n in archive.namelist()
-                        if n.startswith(f"M-0007/M-0007_A-{number:04X}-{version:02X}-")
-                    )
-                ),
-                "M-0007",
-            )[0]
-            for version in (main, pei)
-        ]
-    project = service or ProjectService(
-        CatalogService(tmp_path / "catalog.xknxcatalog")
-    )
-    project.set_logger(Logger(LogService(), "project"))
-    project.new(tmp_path / "project.xknx")
-    monkeypatch.setattr(
-        project, "_second_application_source", lambda _: lambda: apps[1]
-    )
-    monkeypatch.setattr(project, "_resolve_app", lambda *args: apps[0])
-    monkeypatch.setattr(project, "_application_source", lambda *args: None)
-    node_id = project.add_device("P-1", "HP-1", profile, apps[0])
-    assert node_id is not None
-    project.persist_device_blob(
-        current(project, node_id), "PT2EtsPlugin", host_blob(case)
-    )
-    return project, node_id
 
 
 @pytest.mark.parametrize(("case", "profile"), CASES)
@@ -118,8 +80,8 @@ def test_saved_family_edit_undo_and_reopen(tmp_path, monkeypatch, case, profile)
 def test_normal_presence_detector_parameters_use_standard_path(
     tmp_path, monkeypatch, number
 ):
-    from editor_gui.device import collect_ui_parameters
-    from editor_gui.plugin_providers import provider_for
+    from xknxeditor.app.device import collect_ui_parameters
+    from xknxeditor.app.plugin_providers import provider_for
     from xknxeditor.download.image import build_image
 
     with open_archive("host-products.zip") as archive:
@@ -155,7 +117,7 @@ def test_normal_presence_detector_parameters_use_standard_path(
 def test_family_noop_and_invalid_configuration_block(
     tmp_path, monkeypatch, case, profile
 ):
-    from editor_gui.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.connection.service import ConnectionService
 
     project, node_id = family_project(tmp_path, monkeypatch, case, profile)
     device = current(project, node_id)
@@ -235,8 +197,8 @@ async def test_family_uses_normal_programming_path(
 ):
     from unittest.mock import AsyncMock
 
-    from editor_gui import programming
-    from editor_gui.device_plugins import download_needs_plugin_confirmation
+    from xknxeditor.app import programming
+    from xknxeditor.app.device_plugins import download_needs_plugin_confirmation
 
     project, node_id = family_project(tmp_path, monkeypatch, case, profile)
     device = current(project, node_id)
@@ -294,7 +256,7 @@ def test_native_address_programming_needs_no_image(
 ):
     from unittest.mock import Mock
 
-    from editor_gui.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.connection.service import ConnectionService
     from xknxeditor.download.scope import DownloadScope
 
     project, node_id = family_project(tmp_path, monkeypatch, "DI-3", "ObjektRTR")

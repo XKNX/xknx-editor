@@ -14,6 +14,8 @@ resolution-markers = [
 
 [manifest]
 members = [
+    "xknx-editor-app",
+    "xknx-editor-mcp",
     "xknxeditor-catalog",
     "xknxeditor-dali",
     "xknxeditor-datasecure",
@@ -2083,6 +2085,104 @@ wheels = [
 ]
 
 [[package]]
+name = "xknx-editor-app"
+source = { editable = "packages/editor-app" }
+dependencies = [
+    { name = "hidapi" },
+    { name = "httpx" },
+    { name = "ifaddr" },
+    { name = "platformdirs" },
+    { name = "psutil" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'" },
+    { name = "pypdf" },
+    { name = "sqlalchemy" },
+    { name = "starlette" },
+    { name = "structlog" },
+    { name = "xknx" },
+    { name = "xknxeditor-catalog" },
+    { name = "xknxeditor-dali" },
+    { name = "xknxeditor-datasecure" },
+    { name = "xknxeditor-download" },
+    { name = "xknxeditor-namespaces" },
+    { name = "xknxeditor-prod" },
+    { name = "xknxeditor-proj" },
+    { name = "xknxeditor-recover" },
+    { name = "xknxeditor-vendor" },
+    { name = "xknxproject" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "hidapi", specifier = ">=0.15.0" },
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "ifaddr", specifier = ">=0.2.0" },
+    { name = "platformdirs", specifier = ">=4.14.8" },
+    { name = "psutil", specifier = ">=7" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'", specifier = ">=13.1" },
+    { name = "pypdf", specifier = ">=7.4.2" },
+    { name = "sqlalchemy", specifier = ">=2.1.9" },
+    { name = "starlette", specifier = ">=1.11.2" },
+    { name = "structlog", specifier = ">=26.1.0" },
+    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknxeditor-catalog", editable = "packages/catalog" },
+    { name = "xknxeditor-dali", editable = "packages/dali" },
+    { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
+    { name = "xknxeditor-download", editable = "packages/download" },
+    { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
+    { name = "xknxeditor-prod", editable = "packages/prod" },
+    { name = "xknxeditor-proj", editable = "packages/proj" },
+    { name = "xknxeditor-recover", editable = "packages/recover" },
+    { name = "xknxeditor-vendor", editable = "packages/vendor" },
+    { name = "xknxproject" },
+]
+
+[[package]]
+name = "xknx-editor-mcp"
+source = { editable = "apps/editor-mcp" }
+dependencies = [
+    { name = "anyio" },
+    { name = "fastmcp" },
+    { name = "httpx" },
+    { name = "mcp" },
+    { name = "pydantic" },
+    { name = "pypdf" },
+    { name = "uvicorn" },
+    { name = "xknx" },
+    { name = "xknx-editor-app" },
+    { name = "xknxeditor-catalog" },
+    { name = "xknxeditor-dali" },
+    { name = "xknxeditor-datasecure" },
+    { name = "xknxeditor-download" },
+    { name = "xknxeditor-namespaces" },
+    { name = "xknxeditor-prod" },
+    { name = "xknxeditor-proj" },
+    { name = "xknxeditor-recover" },
+    { name = "xknxeditor-vendor" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anyio" },
+    { name = "fastmcp", specifier = ">=4.2.6" },
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "mcp" },
+    { name = "pydantic" },
+    { name = "pypdf", specifier = ">=7.4.2" },
+    { name = "uvicorn", specifier = ">=0.54.0" },
+    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx-editor-app", editable = "packages/editor-app" },
+    { name = "xknxeditor-catalog", editable = "packages/catalog" },
+    { name = "xknxeditor-dali", editable = "packages/dali" },
+    { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
+    { name = "xknxeditor-download", editable = "packages/download" },
+    { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
+    { name = "xknxeditor-prod", editable = "packages/prod" },
+    { name = "xknxeditor-proj", editable = "packages/proj" },
+    { name = "xknxeditor-recover", editable = "packages/recover" },
+    { name = "xknxeditor-vendor", editable = "packages/vendor" },
+]
+
+[[package]]
 name = "xknxeditor-catalog"
 version = "0.1.0"
 source = { editable = "packages/catalog" }
@@ -2152,7 +2252,6 @@ source = { editable = "apps/editor-gui" }
 dependencies = [
     { name = "darkdetect" },
     { name = "dbus-fast", marker = "sys_platform == 'linux'" },
-    { name = "fastmcp" },
     { name = "hidapi" },
     { name = "httpx" },
     { name = "ifaddr" },
@@ -2170,6 +2269,8 @@ dependencies = [
     { name = "uvicorn" },
     { name = "websockets" },
     { name = "xknx" },
+    { name = "xknx-editor-app" },
+    { name = "xknx-editor-mcp" },
     { name = "xknxeditor-catalog" },
     { name = "xknxeditor-datasecure" },
     { name = "xknxeditor-download" },
@@ -2191,7 +2292,6 @@ dev = [
 requires-dist = [
     { name = "darkdetect", specifier = ">=0.8.0" },
     { name = "dbus-fast", marker = "sys_platform == 'linux'", specifier = ">=5.2.0" },
-    { name = "fastmcp", specifier = ">=4.2.6" },
     { name = "hidapi", specifier = ">=0.15.0" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "ifaddr", specifier = ">=0.2.0" },
@@ -2212,6 +2312,8 @@ requires-dist = [
     { name = "uvicorn", specifier = ">=0.54.0" },
     { name = "websockets", specifier = ">=17.3" },
     { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx-editor-app", editable = "packages/editor-app" },
+    { name = "xknx-editor-mcp", editable = "apps/editor-mcp" },
     { name = "xknxeditor-catalog", editable = "packages/catalog" },
     { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
     { name = "xknxeditor-download", editable = "packages/download" },
@@ -2228,6 +2330,8 @@ name = "xknxeditor-monorepo"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "xknx-editor-app" },
+    { name = "xknx-editor-mcp" },
     { name = "xknxeditor-catalog" },
     { name = "xknxeditor-dali" },
     { name = "xknxeditor-datasecure" },
@@ -2255,6 +2359,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "xknx-editor-app", editable = "packages/editor-app" },
+    { name = "xknx-editor-mcp", editable = "apps/editor-mcp" },
     { name = "xknxeditor-catalog", editable = "packages/catalog" },
     { name = "xknxeditor-dali", editable = "packages/dali" },
     { name = "xknxeditor-datasecure", editable = "packages/datasecure" },

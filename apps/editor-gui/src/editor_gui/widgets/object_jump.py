@@ -9,8 +9,8 @@ from typing import Protocol
 
 from imgui_bundle import imgui
 
-from editor_gui.device import Device
 from editor_gui.widgets.strings import S
+from xknxeditor.app.device import Device
 
 # How long the row is highlighted, in seconds.
 _HIGHLIGHT_SECONDS = 2.0

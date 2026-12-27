@@ -12,17 +12,17 @@ from typing import Any, cast
 
 import pytest
 
-from editor_gui.plugins.home_assistant.areas import AreaState
-from editor_gui.plugins.home_assistant.imports import HomeAssistantSpace
-from editor_gui.plugins.home_assistant.service import CREATED_BY
 from editor_gui.plugins.home_assistant.strings import S
-from editor_gui.plugins.home_assistant.tests.test_window import (
-    _applied,  # pyright: ignore[reportPrivateUsage]
-    _Env,  # pyright: ignore[reportPrivateUsage]
-    _id,  # pyright: ignore[reportPrivateUsage]
+from editor_gui.plugins.home_assistant.tests.window_support import (
+    _applied,
+    _Env,
+    _id,
     window_env,
 )
 from editor_gui.strings import S as app_strings
+from xknxeditor.app.integrations.home_assistant.areas import AreaState
+from xknxeditor.app.integrations.home_assistant.imports import HomeAssistantSpace
+from xknxeditor.app.integrations.home_assistant.service import CREATED_BY
 from xknxeditor.proj.core.knxproj_export import export_knxproj
 from xknxeditor.proj.core.project_model import function_identifier
 

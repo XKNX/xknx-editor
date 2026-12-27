@@ -13,12 +13,6 @@ from xml.etree import ElementTree as ET
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.concurrency import raise_on_refusal
-from editor_gui.device import Device, device_label
-from editor_gui.plugin_blob_readers.dali_backup import COLOUR_FADE, EDITABLE_ENUMS
-from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro_colour import (
     Colour,
@@ -45,11 +39,17 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import collapsing_header
 from editor_gui.widgets.x_button import x_button
+from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.device import Device, device_label
+from xknxeditor.app.plugin_blob_readers.dali_backup import COLOUR_FADE, EDITABLE_ENUMS
+from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro as dca
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.project.service import ProjectService
     from editor_gui.plugins.project.ui.dali_commissioning import DaliRunner
+    from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.dali import MdtDaliCommissioner
 
 EditHandler = Callable[[Device, bytes, dca.Edit | list[dca.Edit]], object]
@@ -295,7 +295,7 @@ class XmlExchange:
             self.selection = selection
             try:
                 if self.descriptions and data is not None and selection is not None:
-                    from editor_gui.plugin_blob_readers.dali_backup.e64pro_descriptions import (
+                    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro_descriptions import (
                         export_descriptions,
                     )
 
@@ -423,7 +423,7 @@ class Workspace:
         imgui.begin_disabled(self.programming)
         title = f"{S.DALI_CONFIRM_TITLE}###e64_program_{device.node_id}"
         if imgui.button(S.E64_PROGRAM):
-            from editor_gui.programming_dali import prepare_dali_configuration
+            from xknxeditor.app.programming_dali import prepare_dali_configuration
 
             self.program_error = ""
             try:
@@ -453,7 +453,7 @@ class Workspace:
     def _start_program(
         self, device: Device, project: ProjectService, run: DaliRunner
     ) -> None:
-        from editor_gui.programming_dali import (
+        from xknxeditor.app.programming_dali import (
             GuardedDaliOperation,
             complete_dali_configuration,
             prepare_dali_configuration,
@@ -806,7 +806,7 @@ class Workspace:
                                     ]
                                 )
                                 continue
-                            from editor_gui.plugin_blob_readers.dali_backup.e64pro_inputs import (
+                            from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro_inputs import (
                                 compatible,
                                 physical_inputs,
                             )

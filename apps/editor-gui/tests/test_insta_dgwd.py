@@ -6,11 +6,15 @@ from unittest.mock import Mock
 from xml.etree import ElementTree as ET
 
 import pytest
-from editor_gui.device import Device
-from editor_gui.insta_dgwd import export_configuration, import_configuration, revision
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.project.service import ProjectService
 
+from xknxeditor.app.device import Device
+from xknxeditor.app.insta_dgwd import (
+    export_configuration,
+    import_configuration,
+    revision,
+)
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.prod import parse_application_xml
 
 APP = "M-0009_A-E80A-22-7594-O000A"
@@ -212,8 +216,9 @@ def test_exchange_is_reachable_through_the_mapped_plugin_panel(
 ):
     from types import SimpleNamespace
 
-    from editor_gui.plugin_params import collect_from_device, mapping_for_device
     from editor_gui.plugins.project.ui import plugin_params_panel as panel_ui
+
+    from xknxeditor.app.plugin_params import collect_from_device, mapping_for_device
 
     source = (Path(__file__).parent / "fixtures/insta_dgwd_parameters.xml").read_bytes()
     source = source.replace(APP.encode(), app_id.encode()).replace(

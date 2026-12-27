@@ -14,12 +14,12 @@ from itertools import accumulate
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui.local_time import recent_text
-from editor_gui.plugins.project.history import HistoryEntry as HistoryEntry
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.tables import row_selectable
 from editor_gui.widgets.tree import header_arrow, header_title_offset
+from xknxeditor.app.local_time import recent_text
+from xknxeditor.app.plugins.project.history import HistoryEntry as HistoryEntry
 
 # Where the step's text in its context menu wraps, in font heights.
 _MENU_TEXT_EMS = 25

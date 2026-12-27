@@ -24,7 +24,7 @@ from xknxeditor.prod.vd.deflate import deflate
 from xknxeditor.prod.vd.optimized import ex_factory_image, replace_load_controls
 from xknxeditor.prod.vd.signing import sign
 
-from .test_coverage_helpers import (
+from .coverage_helpers import (
     Tables,
     base,
     block,
@@ -37,7 +37,7 @@ from .test_coverage_helpers import (
     run,
     xml,
 )
-from .test_coverage_programs import abb_tables
+from .coverage_programs_support import abb_tables
 
 # a complete master data file (the loader validates it), from a package in the repository
 _FIXTURE = (

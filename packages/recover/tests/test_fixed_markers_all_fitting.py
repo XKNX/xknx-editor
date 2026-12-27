@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from test_fixed_datapoint_types import _COUNT, _application, _device
+from fixed_datapoint_types_support import _COUNT, _application, _device
 
 import xknxeditor.recover.parameters as parameters
 from xknxeditor.prod.application import Application

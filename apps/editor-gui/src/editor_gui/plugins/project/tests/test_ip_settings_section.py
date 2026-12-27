@@ -9,11 +9,11 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import IpSettings
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure
 from editor_gui.plugins.project.ui.refused_edit import refused_since
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import IpSettings
 
 _DEVICE = cast(Any, SimpleNamespace(node_id=3, app=None, name="IP router"))
 

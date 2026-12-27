@@ -1,6 +1,6 @@
 """Monitor window texts in the same gettext domain as the service messages."""
 
-from editor_gui.plugins.monitor.messages import _
+from xknxeditor.app.plugins.monitor.messages import _
 
 
 class MonitorStrings:

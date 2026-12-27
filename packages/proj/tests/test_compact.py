@@ -12,9 +12,7 @@ from typing import Any
 from xml.etree import ElementTree as ET
 
 import pytest
-from sqlalchemy import event
-from sqlalchemy.orm import Session
-from test_product_prune import (  # pyright: ignore[reportPrivateUsage]
+from product_prune_support import (
     A1,
     A2,
     A3,
@@ -35,6 +33,8 @@ from test_product_prune import (  # pyright: ignore[reportPrivateUsage]
     _unzip,
     _zip,
 )
+from sqlalchemy import event
+from sqlalchemy.orm import Session
 
 from xknxeditor.proj import (
     CompactCancelled,

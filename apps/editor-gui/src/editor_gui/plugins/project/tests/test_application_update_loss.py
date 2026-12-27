@@ -10,31 +10,28 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from editor_mcp.context import McpContext
+from editor_mcp.server import build_server
+from editor_mcp.tests.server_support import _build_ctx, _data
 from fastmcp import Client
 from imgui_bundle import imgui
 
-from editor_gui.plugins.mcp.context import McpContext
-from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tests.test_server import (
-    _build_ctx,
-    _build_project_plugin,
-    _data,
-)
-from editor_gui.plugins.project.application_update import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import update_loss
+from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
+from editor_gui.tests.mcp.server_support import _build_project_plugin
+from xknxeditor.app.plugins.project.application_update import (
     ApplicationUpdateLoss,
     LostParameter,
 )
-from editor_gui.plugins.project.service import ProjectService, RemovedLink
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.tests.test_application_update_defaults import (
+from xknxeditor.app.plugins.project.service import ProjectService, RemovedLink
+from xknxeditor.app.plugins.project.tests.application_update_defaults_support import (
     NEW,
     NEW_PROGRAM,
     OLD,
     OLD_PROGRAM,
     target,
 )
-from editor_gui.plugins.project.ui import update_loss
-from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.proj.models import ComObject as ComObjectRow
 from xknxeditor.proj.models import Device as DeviceRow

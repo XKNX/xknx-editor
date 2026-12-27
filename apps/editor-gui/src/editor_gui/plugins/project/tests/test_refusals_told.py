@@ -11,33 +11,33 @@ from unittest.mock import Mock
 
 import pytest
 
-from editor_gui.device import device_label
-from editor_gui.device_plugins import PluginConfirmation
-from editor_gui.identifying import Identifying
-from editor_gui.plugin_blob_readers.siemens_dali import writer
-from editor_gui.plugin_blob_readers.siemens_dali.writer import EditError
-from editor_gui.plugins.base import Logger, PluginAPI
-from editor_gui.plugins.connection.messages import S as CONNECTION
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogRecord, LogService
-from editor_gui.plugins.project import (
+from editor_gui.plugins.project import plugin as plugin_module
+from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.strings import S
+from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app.device import device_label
+from xknxeditor.app.device_plugins import PluginConfirmation
+from xknxeditor.app.identifying import Identifying
+from xknxeditor.app.plugin_blob_readers.siemens_dali import writer
+from xknxeditor.app.plugin_blob_readers.siemens_dali.writer import EditError
+from xknxeditor.app.plugins.base import Logger, PluginAPI
+from xknxeditor.app.plugins.connection.messages import S as CONNECTION
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogRecord, LogService
+from xknxeditor.app.plugins.project import (
     generic_plugin_views,
     param_edits,
     project_file_diff,
 )
-from editor_gui.plugins.project import plugin as plugin_module
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import OperationState
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
-from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import OperationState
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.download.scope import DownloadScope, PartialDownload
 from xknxeditor.proj import ProjectPasswordRequired
 
-from .test_bulk_undo import proj as proj
-from .test_duplicate_group_addresses import _telling
+from .bulk_undo_support import proj as proj
+from .duplicate_group_addresses_support import _telling
 
 # pyright: reportPrivateUsage=false
 
@@ -192,7 +192,7 @@ def test_a_refused_change_of_plugin_settings_is_told(
 def test_a_refused_change_of_a_native_plugin_is_told(
     editor: _Editor, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui import plugin_providers
+    from xknxeditor.app import plugin_providers
 
     monkeypatch.setattr(plugin_providers, "handles_parameter", lambda *_a: True)
     monkeypatch.setattr(
@@ -454,7 +454,7 @@ def test_the_operations_panel_does_not_tell_an_older_reason() -> None:
 def test_a_reason_the_panel_says_in_more_detail_stays(
     reason: PluginConfirmation, text: str
 ) -> None:
-    from editor_gui import device_plugins
+    from xknxeditor.app import device_plugins
 
     service, _connection, told, _log = _queue("1.1.7")
     with pytest.MonkeyPatch.context() as patch:

@@ -8,8 +8,8 @@ import pytest
 
 from editor_gui.plugins.backups import plugin as plugin_mod
 from editor_gui.plugins.backups.plugin import BackupsPlugin, when
-from editor_gui.plugins.backups.store import Backup
 from editor_gui.widgets.tests import screen
+from xknxeditor.app.plugins.backups.store import Backup
 
 
 class Screen(screen.Screen):

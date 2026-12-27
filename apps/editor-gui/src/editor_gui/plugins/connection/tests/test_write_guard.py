@@ -20,42 +20,23 @@ from xknx.cemi.cemi_frame import (
 )
 from xknx.cemi.const import CEMIMessageCode
 from xknx.dpt import DPTBinary
-from xknx.io.knxip_interface import KNXIPInterface
 from xknx.profile.const import ResourceDevicePropertyId, ResourceObjectType
 from xknx.telegram import GroupAddress, IndividualAddress, apci, tpci
 
 from editor_gui import main
-from editor_gui import settings as app_settings
-from editor_gui.plugins.connection.interface import ObservableKNXIPInterface
-from editor_gui.plugins.connection.messages import S
 from editor_gui.plugins.connection.plugin import (
     ConnectionPlugin,
 )
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.connection.tests.editor_session import editor_session
-from editor_gui.plugins.connection.write_guard import BusWritesBlocked, is_bus_write
-
-_DEVICE = IndividualAddress("1.1.5")
-
-
-def _frame(payload: apci.APCI | None, transport: tpci.TPCI | None = None) -> CEMIFrame:
-    destination = (
-        GroupAddress("1/2/3")
-        if isinstance(
-            payload,
-            apci.GroupValueRead | apci.GroupValueWrite | apci.GroupValueResponse,
-        )
-        else _DEVICE
-    )
-    return CEMIFrame(
-        code=CEMIMessageCode.L_DATA_REQ,
-        data=CEMILData(
-            src_addr=IndividualAddress("0.0.0"),
-            dst_addr=destination,
-            tpci=transport or tpci.TDataIndividual(),
-            payload=payload,
-        ),
-    )
+from editor_gui.plugins.connection.tests.write_guard_support import (
+    _DEVICE,
+    _frame,
+    _interface,
+)
+from xknxeditor.app import settings as app_settings
+from xknxeditor.app.plugins.connection.messages import S
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.connection.tests.editor_session import editor_session
+from xknxeditor.app.plugins.connection.write_guard import BusWritesBlocked, is_bus_write
 
 
 @pytest.mark.parametrize(
@@ -115,22 +96,6 @@ def test_local_property_reads_pass_and_writes_do_not() -> None:
     )
     assert not is_bus_write(read)
     assert is_bus_write(write)
-
-
-def _interface(
-    blocked: list[bool], monkeypatch: pytest.MonkeyPatch
-) -> tuple[Any, list[CEMIFrame]]:
-    sent: list[CEMIFrame] = []
-
-    async def _send(_self: Any, cemi: CEMIFrame) -> None:
-        sent.append(cemi)
-
-    monkeypatch.setattr(KNXIPInterface, "send_cemi", _send)
-    interface = cast(Any, object.__new__(ObservableKNXIPInterface))
-    interface._raw_cemi_callback = None
-    interface._sent_cemi_callback = None
-    interface._writes_blocked = lambda: blocked[0]
-    return interface, sent
 
 
 def test_the_interface_refuses_writes_only_while_blocked(
@@ -227,8 +192,8 @@ def _handler(blocked: list[bool]) -> tuple[Any, list[CEMIFrame]]:
     frames as the real one does."""
     from xknx import XKNX
 
-    from editor_gui.cemi_diagnostics import DiagnosticCEMIHandler
-    from editor_gui.plugins.connection.write_guard import check_frame
+    from xknxeditor.app.cemi_diagnostics import DiagnosticCEMIHandler
+    from xknxeditor.app.plugins.connection.write_guard import check_frame
 
     xknx = XKNX()
     handler = DiagnosticCEMIHandler(
@@ -268,7 +233,7 @@ def test_a_secure_read_passes_as_it_is_checked_before_encryption() -> None:
         asyncio.run(handler.send_telegram(write))
     assert len(sent) == 1
     # A frame sent as it is, not through the handler, is still checked at the interface.
-    from editor_gui.plugins.connection.write_guard import check_frame
+    from xknxeditor.app.plugins.connection.write_guard import check_frame
 
     with pytest.raises(BusWritesBlocked):
         check_frame(lambda: True, _frame(apci.GroupValueWrite(DPTBinary(1))))
@@ -289,7 +254,7 @@ def test_without_the_setting_the_handler_sends_writes() -> None:
 def test_the_secure_sync_trigger_counts_as_the_read_it_is() -> None:
     from xknx.telegram import Telegram
 
-    from editor_gui.plugins.connection.write_guard import is_bus_write_telegram
+    from xknxeditor.app.plugins.connection.write_guard import is_bus_write_telegram
     from xknxeditor.download import secure_session
 
     trigger = secure_session._SyncTrigger()  # pyright: ignore[reportPrivateUsage]
@@ -345,7 +310,7 @@ def test_a_dali_scan_is_not_refused() -> None:
 def test_the_group_monitor_refuses_a_write_also_through_home_assistant() -> None:
     from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
-    from editor_gui.plugins.monitor.service import MonitorService
+    from xknxeditor.app.plugins.monitor.service import MonitorService
 
     service, log = _blocked_service()
     monitor = MonitorService(service)
@@ -365,7 +330,7 @@ def test_the_group_monitor_refuses_a_write_also_through_home_assistant() -> None
 def test_mdt_identity_exception_is_scoped_to_exact_read_request():
     from xknx.telegram import Telegram
 
-    from editor_gui.plugins.connection.write_guard import (
+    from xknxeditor.app.plugins.connection.write_guard import (
         check_telegram,
         mdt_firmware_info_read,
     )

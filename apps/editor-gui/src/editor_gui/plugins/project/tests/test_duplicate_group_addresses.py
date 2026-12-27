@@ -9,66 +9,30 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device import ComObject
-from editor_gui.plugins.project.extended_copy import (
+from editor_gui.plugins.project.tests.duplicate_group_addresses_support import (
+    _objects,
+    _telling,
+)
+from xknxeditor.app.plugins.project.extended_copy import (
     AddressOption,
     ExtendedCopyOptions,
     General,
     PageOptions,
     SourceKind,
 )
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.paste import PasteTarget
-from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.duplicate_group_addresses_support import (
+    make_duplicate,
+)
 from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import PasteOptions
 
-from .test_bulk_undo import _plugin
-from .test_bulk_undo import proj as proj
-from .test_extended_copy import _project
-
-
-def make_duplicate(proj: ProjectService, ga_id: int, of: int) -> None:
-    """Give the group address ``ga_id`` the address of ``of``: what an earlier version of the
-    editor, or another program, may have written."""
-    original = proj.get_group_address(of)
-    assert original is not None
-    core: Any = proj._svc  # pyright: ignore[reportPrivateUsage]
-    core.set_fields(
-        proj._pid,  # pyright: ignore[reportPrivateUsage]
-        [["group_address", ga_id, {"address": original.raw}]],
-    )
-    proj._bump()  # pyright: ignore[reportPrivateUsage]
-
-
-def make_group_address(proj: ProjectService, raw: int, name: str) -> int:
-    """A group address with the number ``raw``, also one no group address can have: what an
-    earlier version of the editor, or another program, may have written."""
-    ga_id = proj.create_group_address(None, name)
-    assert ga_id is not None
-    core: Any = proj._svc  # pyright: ignore[reportPrivateUsage]
-    core.set_fields(
-        proj._pid,  # pyright: ignore[reportPrivateUsage]
-        [["group_address", ga_id, {"address": raw}]],
-    )
-    proj._bump()  # pyright: ignore[reportPrivateUsage]
-    return ga_id
-
-
-def _objects(proj: ProjectService) -> list[ComObject]:
-    found = proj.devices[0].get_visible_com_objects()
-    return [co for co in found if co.db_id is not None]
-
-
-def _telling(proj: ProjectService) -> tuple[ProjectPlugin, list[str]]:
-    """The plugin, and what it tells the user."""
-    plugin = _plugin(proj)
-    told: list[str] = []
-    api: Any = plugin._api  # pyright: ignore[reportPrivateUsage]
-    api.tell_refused = told.append
-    return plugin, told
+from .bulk_undo_support import _plugin
+from .bulk_undo_support import proj as proj
+from .extended_copy_support import _project
 
 
 def _state(proj: ProjectService) -> Any:

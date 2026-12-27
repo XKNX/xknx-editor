@@ -4,73 +4,33 @@ gateway, and what the window and the project say afterwards."""
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Iterator
-from dataclasses import replace
+from collections.abc import Callable
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 from xml.etree import ElementTree as ET
 
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
-from xknxeditor.prod import parse_application_xml
-from xknxeditor.prod.application import Application
+from editor_gui.plugins.project.tests.dali_window_support import (
+    _application as _application,
+)
+from editor_gui.plugins.project.tests.dali_window_support import _project as _project
+from editor_gui.plugins.project.tests.dali_window_support import _window as _window
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.tests.dali_window import lamp
+from xknxeditor.app.plugins.project.tests.dali_window_support import (
+    GROUPS,
+    NEW,
+    POST,
+    REPLACE,
+    SCENES,
+)
 
-from .dali_window import APP_ID, DaliWindow, lamp
-from .e64pro_window import imgui_screen
+from .dali_window import DaliWindow
 
-ROOT = next(p for p in Path(__file__).parents if (p / "packages/dali").exists())
 BLOB = "DaliGC16-Backup-Store"
-NEW, POST = M.DALI_NEW_INSTALLATION, M.DALI_POST_INSTALLATION
-GROUPS, SCENES = M.DALI_PROGRAM_GROUPS, M.DALI_PROGRAM_SCENES
-REPLACE = M.E64_BUS_ACTIONS["replace"]
-
-
-@pytest.fixture(name="application", scope="module")
-def _application() -> Application:
-    sample = parse_application_xml(
-        (ROOT / "packages/download/tests/fixtures/powertool/21.xml").read_bytes(),
-        "M-0007",
-    )[0]
-    return Application(replace(sample.program, id=APP_ID), sample.version, "M-0083")
-
-
-@pytest.fixture(name="project")
-def _project(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, application: Application
-) -> Iterator[ProjectService]:
-    """A project with two gateways of two DALI channels each."""
-    project = ProjectService(CatalogService(tmp_path / "catalog.xknxcatalog"))
-    project.set_logger(Logger(LogService(), "project"))
-    project.new(tmp_path / "fixture.xknx")
-    monkeypatch.setattr(project, "_resolve_app", lambda *_: application)
-    monkeypatch.setattr(project, "_application_source", lambda *_: None)
-    monkeypatch.setattr(
-        project, "get_device_info", lambda _: SimpleNamespace(order_number="SCN-DA642")
-    )
-    try:
-        for name in ("First", "Second"):
-            project.add_device("P-1", "HP-1", name, application)
-        yield project
-    finally:
-        project.close()
-
-
-@pytest.fixture(name="window")
-def _window(
-    project: ProjectService, monkeypatch: pytest.MonkeyPatch
-) -> Iterator[DaliWindow]:
-    with imgui_screen():
-        window = DaliWindow(project, monkeypatch)
-        window.settle()
-        yield window
 
 
 def _scan(window: DaliWindow) -> None:

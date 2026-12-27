@@ -15,9 +15,10 @@ from typing import Any
 from unittest.mock import Mock, patch
 
 from editor_gui.plugins.cockpit.service import CockpitService
-from editor_gui.plugins.health.service import HealthService
-from editor_gui.plugins.mcp.tests.test_server import _build_ctx  # pyright: ignore[reportPrivateUsage]
-from editor_gui.plugins.mcp.tools import health
+from editor_mcp.tests.server_support import _build_ctx  # pyright: ignore[reportPrivateUsage]
+from editor_mcp.tools import health
+
+from xknxeditor.app.plugins.health.service import HealthService
 
 
 def measure(root: Path) -> None:
@@ -27,7 +28,7 @@ def measure(root: Path) -> None:
         cleanup.callback(ctx.api.catalog.close_snapshot_catalog)
         cleanup.callback(project.close)
         cleanup.enter_context(
-            patch("editor_gui.settings.config_dir", return_value=root)
+            patch("xknxeditor.app.settings.config_dir", return_value=root)
         )
         project.new(root / "test.xknx")
         source = root / "groups.csv"

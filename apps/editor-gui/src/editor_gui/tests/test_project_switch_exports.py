@@ -17,12 +17,13 @@ import pytest
 from imgui_bundle import hello_imgui, imgui
 from sqlalchemy.orm import Session
 
-from editor_gui import file_dialogs, main, settings
+from editor_gui import file_dialogs, main
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
-from editor_gui.tests.test_project_switch_dialogs import _App, _FileDialog
+from editor_gui.tests.project_switch_dialogs_support import _App, _FileDialog
+from xknxeditor.app import settings
 from xknxeditor.proj.core.knxproj_export import ExportResult
 from xknxeditor.proj.core.project_store import StoreFormat
 from xknxeditor.proj.db import make_engine, url_for

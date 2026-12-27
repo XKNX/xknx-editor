@@ -7,12 +7,12 @@ from collections.abc import Iterator
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.languages import TRANSLATED
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.topology import TopologyPanel
 from editor_gui.strings import S as APP_S
 from editor_gui.strings import set_locale
+from xknxeditor.app.languages import TRANSLATED
 
 
 @pytest.fixture

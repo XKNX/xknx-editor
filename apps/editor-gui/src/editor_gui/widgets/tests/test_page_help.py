@@ -7,9 +7,9 @@ from collections.abc import Iterator
 
 import pytest
 
-from editor_gui.device import Device
 from editor_gui.widgets import parameter_widgets
 from editor_gui.widgets.parameter_widgets import ParameterPage, take_selected_help
+from xknxeditor.app.device import Device
 from xknxeditor.prod.parser_v2.ui import UiParameterBlock
 
 

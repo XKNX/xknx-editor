@@ -1,6 +1,6 @@
 """Project window texts in the same gettext domain as the service messages."""
 
-from editor_gui.plugins.project.messages import _
+from xknxeditor.app.plugins.project.messages import _
 
 
 class ProjectStrings:

@@ -11,17 +11,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from editor_mcp.tests.server_support import _build_ctx
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.mcp.tests.test_server import (
-    _build_ctx,  # pyright: ignore[reportPrivateUsage]
-)
-from editor_gui.plugins.project.device_diff import diff_devices, snapshot_device
-from editor_gui.plugins.project.project_diff import (
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.device_diff import diff_devices, snapshot_device
+from xknxeditor.app.plugins.project.project_diff import (
     HIDDEN_SETTINGS,
     DetailRow,
     DeviceSnap,
@@ -29,10 +27,12 @@ from editor_gui.plugins.project.project_diff import (
     DiffResult,
     diff_projects,
 )
-from editor_gui.plugins.project.project_snapshot import read_project_snapshot
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.service_mixins import device_views
-from editor_gui.plugins.project.tests import test_application_update_loads as products
+from xknxeditor.app.plugins.project.project_snapshot import read_project_snapshot
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins import device_views
+from xknxeditor.app.plugins.project.tests import (
+    application_update_loads_support as products,
+)
 from xknxeditor.prod import application as applications
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.proj import ProjectService as CoreProjectService
@@ -468,8 +468,8 @@ def test_it_can_be_canceled_between_two_devices(
 def test_both_projects_stay_as_they_are_and_are_closed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancel: bool
 ) -> None:
-    from editor_gui.plugins.project.project_diff import DiffJob
-    from editor_gui.plugins.project.project_file_diff import compare_project_file
+    from xknxeditor.app.plugins.project.project_diff import DiffJob
+    from xknxeditor.app.plugins.project.project_file_diff import compare_project_file
 
     monkeypatch.setattr(products, "_application_xml", _application_xml)
     ctx = _build_ctx(tmp_path)

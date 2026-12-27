@@ -5,7 +5,6 @@ from __future__ import annotations
 import io
 import struct
 import zipfile
-import zlib
 
 import pytest
 
@@ -31,6 +30,7 @@ from packages.vendor.tests.rcp_fixtures import (
     serialize,
     system_b_download,
 )
+from packages.vendor.tests.rcp_support import _local_entry, _section
 from xknxeditor.vendor.rcp import (
     PAGES,
     Link,
@@ -217,31 +217,6 @@ def test_sections() -> None:
         sections(b"SYSB" + struct.pack("<I", 0))
     with pytest.raises(RcpError, match="Not a Busch-Jaeger RCP"):
         sections(b"RCPX" + struct.pack("<I", 99))  # longer than the data
-
-
-def _section(archive: bytes) -> bytes:
-    return b"RCPX" + struct.pack("<I", len(archive)) + archive
-
-
-def _local_entry(
-    payload: bytes, method: int = 8, name: bytes = b"rcpblob.tmp"
-) -> bytes:
-    data = zlib.compress(payload)[2:-4] if method == 8 else payload
-    header = struct.pack(
-        "<4sHHHHHIIIHH",
-        b"PK\x03\x04",
-        20,
-        0,
-        method,
-        0,
-        0,
-        zlib.crc32(payload),
-        len(data),
-        len(payload),
-        len(name),
-        0,
-    )
-    return header + name + data
 
 
 def test_archive_without_central_directory() -> None:

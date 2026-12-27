@@ -16,26 +16,27 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import draw_guard, exit_notes, settings, web
-from editor_gui.exit_notes import ExitNote
+from editor_gui import draw_guard, web
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.backups.messages import S as BACKUP_M
 from editor_gui.plugins.backups.plugin import BackupsPlugin
-from editor_gui.plugins.backups.service import BackupJob
-from editor_gui.plugins.backups.settings import BackupSettings
-from editor_gui.plugins.backups.store import KIND_CLOSE, Backup
 from editor_gui.plugins.backups.strings import S as BACKUP_S
-from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as PROJECT_S
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.service_mixins import project_file
 from editor_gui.strings import S
 from editor_gui.tests._touch_app import Phone, Steps, run_app
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets import dialog
+from xknxeditor.app import exit_notes, settings
+from xknxeditor.app.exit_notes import ExitNote
+from xknxeditor.app.plugins.backups.messages import S as BACKUP_M
+from xknxeditor.app.plugins.backups.service import BackupJob
+from xknxeditor.app.plugins.backups.settings import BackupSettings
+from xknxeditor.app.plugins.backups.store import KIND_CLOSE, Backup
+from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as PROJECT_S
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins import project_file
 
 # pyright: reportPrivateUsage=false
 

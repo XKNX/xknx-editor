@@ -47,8 +47,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-from editor_gui.ports import bind_port
 from editor_gui.web.wake import wake_frame as wake_frame
+from xknxeditor.app.ports import bind_port
 
 if TYPE_CHECKING:
     from imgui_bundle import hello_imgui, imgui
@@ -268,11 +268,11 @@ def enable_web_mode(
     global active_hub, page_url
     from imgui_bundle import hello_imgui, imgui
 
-    from editor_gui.settings import config_dir
     from editor_gui.web.frames import Frame, encode_frame
     from editor_gui.web.server import WebHub
     from editor_gui.web.touch import ImGuiTouchUi, TouchGestures, TouchLook
     from editor_gui.widgets import dialog
+    from xknxeditor.app.settings import config_dir
 
     password = options.password()
     if not options.local and password is None and not options.trust_proxy:

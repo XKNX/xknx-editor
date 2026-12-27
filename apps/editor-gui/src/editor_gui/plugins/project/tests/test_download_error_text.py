@@ -18,17 +18,17 @@ from xknx.exceptions import (
 )
 from xknx.telegram import IndividualAddress
 
-from editor_gui.plugins.connection.lost_connection import InterfaceConnectionLost
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.program_queue import (
+from editor_gui.strings import get_locale, set_locale
+from xknxeditor.app.plugins.connection.lost_connection import InterfaceConnectionLost
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import (
     BusAction,
     OperationState,
     ProgramQueue,
     QueueItem,
 )
-from editor_gui.strings import get_locale, set_locale
 from xknxeditor.download import errors as e
 from xknxeditor.download.communication_path import CommunicationPathError
 from xknxeditor.download.data_secure import (

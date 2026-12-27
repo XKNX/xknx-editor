@@ -11,8 +11,6 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import BuildingsView
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import spaces
 from editor_gui.plugins.project.ui.building_search import BuildingSearch
@@ -20,6 +18,8 @@ from editor_gui.plugins.project.ui.spaces import SpacesPanel
 from editor_gui.plugins.project.ui.tree_drag import dragged_ids
 from editor_gui.strings import get_locale, set_locale
 from editor_gui.widgets.tests._tree_input import TreeInput, input_context
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import BuildingsView
 from xknxeditor.proj.core.service import (
     FunctionGroupAddressInfo,
     FunctionInfo,

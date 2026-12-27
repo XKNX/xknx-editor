@@ -12,16 +12,17 @@ from typing import Any
 
 import pytest
 
-from editor_gui import csv_file, file_dialogs, regional
-from editor_gui.csv_file import csv_text, safe_cell
-from editor_gui.plugins.health.service import ExportLabels, Finding, Severity
+from editor_gui import file_dialogs
 from editor_gui.plugins.health.ui import HealthPanel
-from editor_gui.plugins.project.service import CouplerFilterTable, FilterTableEntry
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.filter_table import FilterTableDialog
 from editor_gui.plugins.project.ui.tools import ToolsPanel
 from editor_gui.strings import get_locale, set_locale
 from editor_gui.widgets.dpt_value import dpt_label
+from xknxeditor.app import csv_file, regional
+from xknxeditor.app.csv_file import csv_text, safe_cell
+from xknxeditor.app.plugins.health.service import ExportLabels, Finding, Severity
+from xknxeditor.app.plugins.project.service import CouplerFilterTable, FilterTableEntry
 
 BOM = b"\xef\xbb\xbf"
 

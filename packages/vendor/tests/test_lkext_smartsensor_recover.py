@@ -13,8 +13,8 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from test_lkext_bootloader import FakeEcon1Device, Pauses
-from test_lkext_smartsensor_compiler import DEVICE, ORACLE, PROJECT
+from lkext_bootloader_support import FakeEcon1Device, Pauses
+from lkext_smartsensor_compiler_support import DEVICE, ORACLE, PROJECT
 from xknx.exceptions import ManagementConnectionTimeout
 
 from xknxeditor.vendor.lkext import Record, RecordType, read_blob

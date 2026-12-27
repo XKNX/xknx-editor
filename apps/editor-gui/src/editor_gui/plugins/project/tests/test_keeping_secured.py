@@ -14,29 +14,54 @@ from typing import Any
 
 import pytest
 
-from editor_gui.device_info import serial_to_project
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.object_linking import link_object_pairs
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.paste import PasteTarget
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.secure_commissioning import (
     SecureCommissioningDialog,
+)
+from xknxeditor.app.device_info import serial_to_project
+from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
+    _project_with_device,
+)
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.object_linking import link_object_pairs
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.application_change_tunnels_support import (
+    _PASSWORD,
+    _Interface,
+    interface,
+)
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import (
+    _interface as _tunnel_pair,
+)
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import (
+    _join_group,
+    _secure_pair,
+)
+from xknxeditor.app.plugins.project.tests.keeping_secured_support import (
+    device_without_product_data,
+)
+from xknxeditor.app.plugins.project.tests.security_tables_full_support import (
+    _set_address,
+    _table,
+)
+from xknxeditor.app.plugins.project.tests.sending_address_support import (
+    _addresses,
+    _full_receiver,
+    _output,
+    _TableLimits,
+)
+from xknxeditor.app.plugins.project.tests.tunnel_group_addresses_support import (
+    with_tunnels,
 )
 from xknxeditor.download.errors import SerialNumberTakenOver
 from xknxeditor.proj import ProjectPasswordRequired
 from xknxeditor.proj.core.fdsk import Fdsk
 from xknxeditor.proj.models import Project
 
-from .test_application_change_tunnels import _PASSWORD, _Interface, interface
-from .test_bulk_undo import _interface as _tunnel_pair
-from .test_bulk_undo import _join_group, _plugin, _secure_pair
-from .test_secured_group_moves import _group, _shift
-from .test_security_tables_full import _set_address, _table, _TableLimits
-from .test_sending_address import _addresses, _full_receiver, _output
-from .test_tunnel_group_addresses import with_tunnels
+from .bulk_undo_support import _plugin
+from .secured_group_moves_support import _group, _shift
 
 __all__ = ["interface"]
 
@@ -662,31 +687,6 @@ def test_the_certificate_of_another_device_is_refused(
     assert len(proj.device_certificate_list()) == 1
     assert proj.undo()
     assert proj.cursor == cursor and _serials(proj) == serials
-
-
-def device_without_product_data(proj: ProjectService, serial: bytes) -> int:
-    """A device the project cannot load, with the given serial number."""
-    svc, pid = proj._svc, proj._pid  # pyright: ignore[reportPrivateUsage]
-    assert pid is not None
-    segment = next(
-        segment.id
-        for area in svc.topology(pid, 0).areas
-        for line in area.lines
-        for segment in line.segments
-    )
-    node = svc.add_device(
-        pid,
-        segment,
-        "M-1_H-1_P-1",
-        address=99,
-        name="Old sensor",
-        hardware2program_ref_id="M-1_H-1_HP-1",
-        com_objects=[],
-    )
-    proj._bump()  # pyright: ignore[reportPrivateUsage]
-    proj.set_device_commissioning(node, serial_number=serial_to_project(serial))
-    assert [d.node_id for d in proj.unloaded_devices] == [node]
-    return node
 
 
 def test_the_certificate_of_a_device_without_product_data_is_refused(

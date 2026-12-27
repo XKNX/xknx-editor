@@ -15,7 +15,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_invoke_function_prop_t import (
 from xknxeditor.namespaces.intermediate.ld_ctrl_proc_type_t import LdCtrlProcType
 
 from .conftest import FakeDevice
-from .test_procedure import _application
+from .procedure_support import _application
 
 
 def controls(lines):

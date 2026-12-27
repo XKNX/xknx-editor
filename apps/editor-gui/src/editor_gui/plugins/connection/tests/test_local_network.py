@@ -13,11 +13,11 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection.local_network import local_network_hint
-from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.strings import S
+from xknxeditor.app.plugins.connection.local_network import local_network_hint
+from xknxeditor.app.plugins.connection.messages import S as M
 
-from .test_operation_connection import _plugin
+from .operation_connection_support import _plugin
 
 
 def _system(monkeypatch: pytest.MonkeyPatch, name: str, version: str = "") -> None:

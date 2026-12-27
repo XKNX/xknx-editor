@@ -22,8 +22,6 @@ from typing import TYPE_CHECKING, Any, cast
 from imgui_bundle import imgui
 
 from editor_gui import web
-from editor_gui.local_time import date_time_text
-from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.web.files import Entry, FileInUseError, matches, safe_name
 from editor_gui.widgets.checkbox import checkbox
@@ -47,6 +45,8 @@ from editor_gui.widgets.x_button import (
     small_x_size,
     x_button,
 )
+from xknxeditor.app.local_time import date_time_text
+from xknxeditor.app.settings import load_settings, save_settings
 
 if TYPE_CHECKING:
     from editor_gui.web.server import WebHub

@@ -12,27 +12,27 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests import (
+    tunnel_group_addresses_support as service_tests,
+)
+from editor_gui.plugins.project.tests.tunnel_group_addresses_support import _Site
+from editor_gui.plugins.project.ui import configure, tunnel_group_addresses
+from xknxeditor.app.plugins.base.api import API_VERSION, PluginAPI
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.service import (
     ProjectService,
     SuggestedGroupAddresses,
 )
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.tests import (
-    test_tunnel_group_addresses as service_tests,
-)
-from editor_gui.plugins.project.tests.test_tunnel_group_addresses import (
+from xknxeditor.app.plugins.project.tests.tunnel_group_addresses_support import (
     _FIRST,
     _SECOND,
     _USB,
-    _Site,
 )
-from editor_gui.plugins.project.ui import configure, tunnel_group_addresses
 
 from ._clicks import Clicks
 
@@ -901,7 +901,7 @@ def test_the_app_gives_the_panel_what_it_needs(site: _Site) -> None:
 
 
 def test_the_kinds_of_interfaces() -> None:
-    from editor_gui.plugins.project.service import BusInterfaceInfo
+    from xknxeditor.app.plugins.project.service import BusInterfaceInfo
 
     def label(access: str, index: int = 0, name: str = "") -> str:
         return tunnel_group_addresses.interface_label(

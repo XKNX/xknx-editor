@@ -52,7 +52,7 @@ from .address_bus import (
     Sent,
     jump_to_the_next_timer,
 )
-from .test_wire_audit import capture_application, capture_master
+from .wire_audit_support import capture_application, capture_master
 
 dl = importlib.import_module("xknxeditor.download.download")
 

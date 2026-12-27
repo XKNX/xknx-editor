@@ -6,14 +6,14 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from editor_gui.plugins.catalog.online_catalog import (
+from xknxeditor.app.plugins.catalog.online_catalog import (
     OnlineCatalogItem,
     _item_from_dict,
     _item_to_dict,
     parse_catalog_items,
     with_variants,
 )
-from editor_gui.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.catalog.service import CatalogService
 
 
 def test_variants_of_the_wanted_languages_follow_each_of_them() -> None:
@@ -98,9 +98,9 @@ def test_a_product_listed_while_browsing_is_known_without_the_index() -> None:
 def test_the_index_status_shows_the_local_fetch_date() -> None:
     from datetime import datetime
 
-    from editor_gui.local_time import format_date
     from editor_gui.plugins.catalog.ui.panel import fetched_date
-    from editor_gui.regional import regional_format
+    from xknxeditor.app.local_time import format_date
+    from xknxeditor.app.regional import regional_format
 
     stamp = "2026-10-22T12:00:00+00:00"
     local = datetime.fromisoformat(stamp).astimezone().date().isoformat()
@@ -112,8 +112,8 @@ def test_the_index_status_shows_the_local_fetch_date() -> None:
 def test_a_product_update_shows_in_the_regional_date_format_and_local_time() -> None:
     from datetime import datetime
 
-    from editor_gui.local_time import date_time_text
     from editor_gui.plugins.catalog.ui.panel import updated_time
+    from xknxeditor.app.local_time import date_time_text
 
     stamp = "2026-05-16T09:09:02+00:00"
     local = datetime.fromisoformat(stamp).astimezone()

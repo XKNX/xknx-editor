@@ -19,10 +19,7 @@ from editor_gui import draw_guard, main
 from editor_gui.app import instances
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
-from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.keyring.ui import KeyringPanel
-from editor_gui.plugins.logger.service import LogRecord, LogService
-from editor_gui.plugins.project.button_runner import ButtonRunner
 from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
 from editor_gui.plugins.project.ui.button_progress import render_button_progress
 from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
@@ -36,6 +33,9 @@ from editor_gui.strings import S
 from editor_gui.web.dialogs import DownloadNotice, WebOpenFile
 from editor_gui.web.server import WebHub
 from editor_gui.widgets import dialog
+from xknxeditor.app.plugins.connection.session import ConnectionSession
+from xknxeditor.app.plugins.logger.service import LogRecord, LogService
+from xknxeditor.app.plugins.project.button_runner import ButtonRunner
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 
 # pyright: reportPrivateUsage=false

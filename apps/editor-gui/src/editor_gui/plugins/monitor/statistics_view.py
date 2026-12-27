@@ -7,18 +7,18 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.local_time import date_time_text
-from editor_gui.plugins.monitor.formatting import ProjectIndex
-from editor_gui.plugins.monitor.records import TICKS_PER_SECOND
-from editor_gui.plugins.monitor.service import MonitorKind
-from editor_gui.plugins.monitor.statistics import AddressCount, Statistics, compute
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from xknxeditor.app.local_time import date_time_text
+from xknxeditor.app.plugins.monitor.formatting import ProjectIndex
+from xknxeditor.app.plugins.monitor.records import TICKS_PER_SECOND
+from xknxeditor.app.plugins.monitor.service import MonitorKind
+from xknxeditor.app.plugins.monitor.statistics import AddressCount, Statistics, compute
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.monitor.service import MonitorService
+    from xknxeditor.app.plugins.monitor.service import MonitorService
 
 
 def _span_text(seconds: float) -> str:

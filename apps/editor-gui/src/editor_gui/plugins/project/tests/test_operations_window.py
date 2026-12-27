@@ -11,16 +11,16 @@ import pytest
 from imgui_bundle import imgui
 from xknx.telegram import IndividualAddress
 
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.project.program_queue import (
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui.program_queue import ProgramQueuePanel
+from editor_gui.widgets.tabs import forget_shown_tab_bars
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.project.program_queue import (
     OperationState,
     ProgramQueue,
     QueueItem,
     operation_progress,
 )
-from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.program_queue import ProgramQueuePanel
-from editor_gui.widgets.tabs import forget_shown_tab_bars
 from xknxeditor.download.errors import PartialDownloadError, ProgrammingModeLeftOn
 from xknxeditor.download.scope import DownloadScope
 

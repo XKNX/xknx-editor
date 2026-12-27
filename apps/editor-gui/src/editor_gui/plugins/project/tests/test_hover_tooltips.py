@@ -6,18 +6,18 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.device import Device, UnloadedDevice
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S
-from editor_gui.plugins.project.service import BuildingsView, ProjectService
 from editor_gui.plugins.project.ui import group_addresses, spaces, topology
 from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
 from editor_gui.plugins.project.ui.spaces import SpacesPanel
 from editor_gui.plugins.project.ui.topology import TopologyPanel
 from editor_gui.widgets import description
 from editor_gui.widgets.dpt_value import dpt_label
+from xknxeditor.app.device import Device, UnloadedDevice
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.service import BuildingsView, ProjectService
 from xknxeditor.prod import Application
 from xknxeditor.proj.core.service import (
     GroupAddressInfo,

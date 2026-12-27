@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import pytest
 
-from packages.dali.tests.test_gira_gateway import Programmer
+from packages.dali.tests.gira_gateway_support import Programmer
 from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.gira_gateway import GiraGateway, GiraGatewaySelectionTest
 from xknxeditor.dali.gira_gateway_model import (

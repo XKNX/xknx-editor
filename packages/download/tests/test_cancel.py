@@ -23,7 +23,7 @@ from xknxeditor.download.errors import (
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod import MasterData
 
-from .test_wire_audit import CaptureDevice, capture_application, capture_master
+from .wire_audit_support import CaptureDevice, capture_application, capture_master
 
 
 class _Bus:

@@ -2,17 +2,19 @@
 
 import pytest
 
-from editor_gui.plugin_params import collect_from_device, mapping_for_device
-from editor_gui.plugin_providers.powertool import PROVIDER, configuration
-from packages.vendor.tests.powertool_fixtures import open_archive
+from xknxeditor.app.plugin_params import collect_from_device, mapping_for_device
+from xknxeditor.app.plugin_providers.powertool import PROVIDER, configuration
+from xknxeditor.app.plugins.project.tests.powertool_blob_support import (
+    host_blob,
+    original_blob,
+    stored_linked_project,
+)
+from xknxeditor.app.plugins.project.tests.powertool_support import (
+    assert_current_blob,
+    current,
+    native_project,
+)
 from xknxeditor.vendor.powertool import BLOB_NAME
-
-from .test_powertool import assert_current_blob, current, native_project
-
-
-def original_blob(case="matrix/01-00018-App_DimmenWippeTBA"):
-    with open_archive("original-projects.zip") as archive:
-        return archive.read(case + "/project.blob")
 
 
 def test_stored_configuration_is_selected_without_persistence_then_edited(
@@ -118,8 +120,8 @@ def test_mismatched_or_corrupt_original_cannot_be_converted(tmp_path, monkeypatc
 def test_gui_selects_stored_without_an_import_button_or_mutation(tmp_path, monkeypatch):
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
+    from xknxeditor.app.plugins.project.messages import S as M
 
     project, nid = native_project(tmp_path, monkeypatch)
     project.persist_device_blob(current(project, nid), "PT2EtsPlugin", original_blob())
@@ -154,8 +156,8 @@ async def test_original_blob_never_allows_unknown_device_to_reach_bus(
 ):
     from unittest.mock import AsyncMock
 
-    from editor_gui import programming
-    from editor_gui.plugins.connection.service import ConnectionService
+    from xknxeditor.app import programming
+    from xknxeditor.app.plugins.connection.service import ConnectionService
 
     project, nid = native_project(tmp_path, monkeypatch)
     device = current(project, nid)
@@ -207,13 +209,8 @@ def test_current_stored_format_survives_project_archive_roundtrip(
     project.close()
 
 
-def host_blob(device="DI-12"):
-    with open_archive("host-projects.zip") as archive:
-        return archive.read(device + ".blob")
-
-
 def test_host_rtc_view_groups_settings_and_collapses_internal_values():
-    from editor_gui.plugin_blob_readers.powertool import read_original
+    from xknxeditor.app.plugin_blob_readers.powertool import read_original
 
     sections = read_original(host_blob())
     rtc = next(s for s in sections if s.section == "2: Room Temperature Control")
@@ -296,27 +293,6 @@ def test_saved_read_preserves_links_and_first_edit_reports_detach_atomically(
     project.redo()
     assert not project._svc.com_object_links(pid, co_id)
     project.close()
-
-
-def stored_linked_project(
-    tmp_path, monkeypatch, service=None, case="matrix/01-00001-default"
-):
-    project, nid = native_project(tmp_path, monkeypatch, service)
-    original = original_blob(case)
-    project.persist_device_blob(current(project, nid), "PT2EtsPlugin", original)
-    state = PROVIDER.read(current(project, nid))
-    pid = project._pid
-    project._svc.set_parameters(pid, nid, list(state.parameters.items()))
-    project._svc.sync_device_com_objects(
-        pid, nid, [(o.reference, None) for o in state.objects]
-    )
-    for co in project._svc.devices(pid)[0].com_objects:
-        for index in range(2):
-            ga = project.create_group_address(f"1/{co.id}/{index + 1}", "Stored link")
-            project._svc.link_com_object(pid, co.id, ga)
-    project._refresh_device(nid)
-    project._bump(structural=False)
-    return project, nid, original
 
 
 @pytest.mark.parametrize("action", ["import", "parameter", "function"])
@@ -527,7 +503,7 @@ def test_gui_reports_readable_profile_without_generic_unsupported_banner(
 def test_device_parameters_have_a_distinct_section_identity(monkeypatch):
     from dataclasses import replace
 
-    from editor_gui.plugin_blob_readers import powertool
+    from xknxeditor.app.plugin_blob_readers import powertool
     from xknxeditor.vendor.powertool.project_blob import read_project_blob
 
     data = host_blob()

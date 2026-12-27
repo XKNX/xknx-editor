@@ -18,23 +18,23 @@ import pytest
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui.device import device_label
-from editor_gui.languages import LANGUAGES
-from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import e64pro as ui
 from editor_gui.plugins.project.ui.e64pro_bus import BusView
 from editor_gui.strings import get_locale, set_locale
 from editor_gui.widgets import tables
+from xknxeditor.app.device import device_label
+from xknxeditor.app.languages import LANGUAGES
+from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro as dca
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.program_queue import OperationState, ProgramQueue
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.dali.configuration import compile_configuration
 from xknxeditor.dali.configuration_readback import merge_inputs
 from xknxeditor.dali.inputs import InputDevice, InputInstance

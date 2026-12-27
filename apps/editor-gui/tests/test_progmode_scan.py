@@ -1,8 +1,8 @@
 """Tests for scan_programming_mode_devices: dedup of retransmitted answers and per-device
 error isolation."""
 
-import editor_gui.programming as programming
-from editor_gui.programming import DeviceOverview, scan_programming_mode_devices
+import xknxeditor.app.programming as programming
+from xknxeditor.app.programming import DeviceOverview, scan_programming_mode_devices
 
 
 class _FakeManagement:

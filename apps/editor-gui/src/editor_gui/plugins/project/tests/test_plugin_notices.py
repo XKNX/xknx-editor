@@ -8,11 +8,11 @@ from typing import Any, cast
 
 import pytest
 
-from editor_gui.device_plugins import PluginConfirmation
-from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
+from xknxeditor.app.device_plugins import PluginConfirmation
+from xknxeditor.app.plugins.project.messages import S as M
 
 
 def _notices(
@@ -101,7 +101,7 @@ def test_without_plugins_nothing_is_shown(monkeypatch: pytest.MonkeyPatch) -> No
 def test_a_supporting_provider_replaces_the_plugin_points(
     monkeypatch: pytest.MonkeyPatch, programming_error, expected
 ) -> None:
-    from editor_gui.plugin_providers import PluginCapabilities
+    from xknxeditor.app.plugin_providers import PluginCapabilities
 
     shown = _notices(
         monkeypatch,

@@ -6,52 +6,10 @@ from zipfile import ZipFile
 import pytest
 
 from packages.vendor.tests.rcp_fixtures import local_raw_projects
-from packages.vendor.tests.test_rcp_edit import editing_database
+from packages.vendor.tests.rcp_groups_support import actions, linked_project
 from xknxeditor.vendor.rcp.compile_model import ProjectView
-from xknxeditor.vendor.rcp.defaults import create_project
-from xknxeditor.vendor.rcp.edit import Editor
 from xknxeditor.vendor.rcp.groups import update_groups
 from xknxeditor.vendor.rcp.project import Container, Project, Section
-
-
-def linked_project() -> Project:
-    database = editing_database()
-    project = create_project(database, 7)
-    Editor(project, database).apply(
-        [
-            {
-                "action": "application",
-                "channel": "Device+Channel",
-                "application": "Switch",
-            },
-            {
-                "action": "parameter",
-                "channel": "Device+Channel",
-                "parameter": "Mode",
-                "value": "1",
-            },
-            {
-                "action": "links",
-                "channel": "Device+Channel",
-                "object": "Switch+Output",
-                "links": [
-                    {
-                        "address": 2305,
-                        "name": "Light",
-                        "sending": True,
-                        "external_id": "source-id",
-                    },
-                    {"address": 2305, "name": "Local", "internal": True},
-                ],
-            },
-        ]
-    )
-    return project
-
-
-def actions(project: Project):
-    view = ProjectView(project)
-    return view, view.collection(project.root, "project", "persObject", "actions")
 
 
 def test_rename_and_renumber_keeps_identity_links_and_internal_action():

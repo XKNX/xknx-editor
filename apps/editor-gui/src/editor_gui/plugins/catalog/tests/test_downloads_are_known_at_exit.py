@@ -8,11 +8,11 @@ from typing import Any, cast
 
 import pytest
 
-from editor_gui import running_tasks
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui.alternative import AlternativeCatalogPanel
 from editor_gui.plugins.catalog.ui.panel import CatalogPanel
 from editor_gui.strings import S as APP_S
+from xknxeditor.app import running_tasks
 from xknxeditor.catalog import ProductSummary
 
 # pyright: reportPrivateUsage=false

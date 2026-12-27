@@ -2,13 +2,15 @@
 
 import pytest
 
-from editor_gui import i18n, languages
-from editor_gui.plugin_blob_readers.powertool import read, read_family
-from editor_gui.plugin_providers.powertool import PROVIDER
+from xknxeditor.app import i18n, languages
+from xknxeditor.app.plugin_blob_readers.powertool import read, read_family
+from xknxeditor.app.plugin_providers.powertool import PROVIDER
+from xknxeditor.app.plugins.project.tests.powertool_support import (
+    current,
+    native_project,
+)
 from xknxeditor.vendor.powertool.family import FamilyConfig
 from xknxeditor.vendor.powertool.native import default, dump
-
-from .test_powertool import current, native_project
 
 
 def test_product_language_and_interface_language(monkeypatch):
@@ -51,7 +53,7 @@ def test_family_uses_product_language(monkeypatch):
 def test_text_suggestions_do_not_translate_device_values(monkeypatch, value):
     from dataclasses import replace
 
-    from editor_gui.plugin_blob_readers.powertool import read_original
+    from xknxeditor.app.plugin_blob_readers.powertool import read_original
     from xknxeditor.vendor.powertool.family import FamilyEvaluation
     from xknxeditor.vendor.powertool.project_writer import write_project_blob
 
@@ -95,7 +97,7 @@ def test_language_change_invalidates_plugin_cache_and_localizes_objects(
 
 @pytest.mark.parametrize("language", ["en-US", "de-DE"])
 def test_free_timer_values_and_labels_share_milliseconds(monkeypatch, language):
-    from editor_gui.plugin_blob_readers.powertool import read_original
+    from xknxeditor.app.plugin_blob_readers.powertool import read_original
     from xknxeditor.vendor.powertool.family import FamilyEvaluation
     from xknxeditor.vendor.powertool.model import (
         ChannelConfig,

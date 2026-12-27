@@ -2,12 +2,12 @@
 
 from pathlib import Path
 
-from editor_gui.gira_gateway import discovery_callback, discovery_counts
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests.test_gira_gateway import add_device
+from xknxeditor.app.gira_gateway import discovery_callback, discovery_counts
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.gira_gateway_support import add_device
 
 
 def test_overlapping_searches_keep_progress_per_gateway(tmp_path: Path) -> None:

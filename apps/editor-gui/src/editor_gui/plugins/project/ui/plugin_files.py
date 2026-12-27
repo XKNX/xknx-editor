@@ -11,20 +11,20 @@ from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
 from editor_gui import file_dialogs, os_open
-from editor_gui.plugin_providers import ProjectFileProvider
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import S as AppS
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, right_edge, same_line_if_fits
+from xknxeditor.app.plugin_providers import ProjectFileProvider
 from xknxeditor.proj.core.whole_file import write_whole
 
 from .plugin_changes import LinksQuestion, failure
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
-    from editor_gui.plugin_providers import PluginCapabilities, PluginProvider
-    from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugin_providers import PluginCapabilities, PluginProvider
+    from xknxeditor.app.plugins.project.service import ProjectService
 
 _WORKER = ThreadPoolExecutor(max_workers=1, thread_name_prefix="product-data")
 # The narrowest an explanation may get beside its buttons before it goes below them.
@@ -291,7 +291,7 @@ class PluginFilesPanel:
     ) -> None:
         """Import a project file; one that removes group address links only once the user has
         ``confirmed`` it."""
-        from editor_gui.plugins.project.service import (
+        from xknxeditor.app.plugins.project.service import (
             MissingGroupAddresses,
             RemovesLinks,
         )

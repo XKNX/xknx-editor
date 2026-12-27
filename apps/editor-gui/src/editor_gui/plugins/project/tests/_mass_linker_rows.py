@@ -1,8 +1,8 @@
 """Build a Mass Linker panel that records the pairs submitted by Link All."""
 
-from editor_gui.device import ComObject, ComObjectFlags
-from editor_gui.dpt import dpt_from_token
 from editor_gui.plugins.project.ui import mass_linker
+from xknxeditor.app.device import ComObject, ComObjectFlags
+from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 

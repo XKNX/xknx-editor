@@ -12,31 +12,25 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.languages import LANGUAGES
-from editor_gui.plugins.catalog.messages import S as M
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import panel as panel_module
-from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.service import AddedDevices
 from editor_gui.strings import get_locale, set_locale
+from xknxeditor.app.languages import LANGUAGES
+from xknxeditor.app.plugins.catalog.messages import S as M
+from xknxeditor.app.plugins.catalog.tests._catalog_window import BLACK, OLD, WHITE
+from xknxeditor.app.plugins.project.medium_text import medium_error_text
+from xknxeditor.app.plugins.project.service import AddedDevices
 from xknxeditor.catalog import ProductSummary
 from xknxeditor.prod.errors import ParseError
 from xknxeditor.proj.core.medium import MediumError
 
-from ._catalog_window import BLACK, BLACK_ITEM, OLD, WHITE, WHITE_ROW, CatalogWindow
-from .test_add_to_space import _plugin
-from .test_catalog_window import (
-    ADD,
-    B_ONLINE,
-    LINE,
-    _browse,
-    _line,
-    _place,
-)
-from .test_catalog_window import context as context
-from .test_catalog_window import empty as empty
-from .test_catalog_window import online as online
-from .test_catalog_window import window as window
+from ._catalog_window import BLACK_ITEM, WHITE_ROW, CatalogWindow
+from .add_to_space_support import _plugin
+from .catalog_window_support import ADD, B_ONLINE, LINE, _browse, _line, _place
+from .catalog_window_support import empty as empty
+from .catalog_window_support import online as online
+from .catalog_window_support import window as window
+from .local_rows_support import context as context
 
 # pyright: reportPrivateUsage=false
 

@@ -4,48 +4,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import DeviceProduct, ProjectService
-from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import (
-    application_xml,
+from packages.vendor.tests.rcp_defaults_support import product_database
+from xknxeditor.app.plugin_providers import busch_jaeger_rcp as rcp
+from xknxeditor.app.plugins.project.tests.busch_jaeger_rcp_support import (
     current,
 )
-from packages.vendor.tests.test_rcp_defaults import product_database
-from xknxeditor.prod import parse_application_xml
+from xknxeditor.app.plugins.project.tests.rcp_create_support import fresh_project
 from xknxeditor.vendor.rcp.project import Project
-
-
-def fresh_project(
-    tmp_path,
-    monkeypatch,
-    service=None,
-    order_number="6136/30M-101",
-    program="22",
-    database=None,
-):
-    xml = application_xml().replace(b"6136-22-", f"6136-{program}-".encode())
-    app = parse_application_xml(xml, "M-0007")[0]
-    project = service or ProjectService(
-        CatalogService(tmp_path / "catalog.xknxcatalog")
-    )
-    project.set_logger(Logger(LogService(), "project"))
-    project.new(tmp_path / "new.xknx")
-    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
-    monkeypatch.setattr(project, "_application_source", lambda *args: None)
-    database = database or product_database()
-    cache = SimpleNamespace(
-        status=lambda: (SimpleNamespace(code=7, supported=True),),
-        database=lambda profile: database,
-    )
-    monkeypatch.setattr(rcp.PROVIDER, "_cache", lambda: cache)
-    node_id = project.add_device(
-        "P-1", "HP-1", "Panel", app, product=DeviceProduct(order_number=order_number)
-    )
-    assert node_id is not None
-    return project, node_id
 
 
 def test_setup_without_blob_is_one_undo_step(tmp_path, monkeypatch):
@@ -104,7 +69,7 @@ def test_failed_default_construction_leaves_project_unchanged(tmp_path, monkeypa
 def test_missing_product_data_explains_the_download_and_blocks_compiling(
     tmp_path, monkeypatch
 ):
-    from editor_gui.plugins.project.messages import S as M
+    from xknxeditor.app.plugins.project.messages import S as M
 
     project, node_id = fresh_project(tmp_path, monkeypatch)
     entries: list[SimpleNamespace] = []
@@ -139,9 +104,9 @@ def test_missing_product_data_explains_the_download_and_blocks_compiling(
 def test_download_button_opens_the_product_data_url(tmp_path, monkeypatch):
     from dataclasses import replace
 
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui import plugin_files
+    from xknxeditor.app.plugins.project.messages import S as M
 
     project, node_id = fresh_project(tmp_path, monkeypatch)
     opened: list[str] = []
@@ -171,7 +136,7 @@ def test_download_button_opens_the_product_data_url(tmp_path, monkeypatch):
 def test_compile_export_preserves_project_and_new_product_import_refreshes_status(
     tmp_path, monkeypatch
 ):
-    from packages.vendor.tests.test_rcp_compiler import compiler_database
+    from packages.vendor.tests.rcp_compiler_support import compiler_database
     from xknxeditor.vendor.rcp.image import Image
 
     project, node_id = fresh_project(tmp_path, monkeypatch)
@@ -237,7 +202,7 @@ def test_compile_export_preserves_project_and_new_product_import_refreshes_statu
 def test_first_generation_export_needs_no_system_texts(tmp_path, monkeypatch):
     from dataclasses import replace
 
-    from packages.vendor.tests.test_rcp_compiler import compiler_database
+    from packages.vendor.tests.rcp_compiler_support import compiler_database
     from xknxeditor.vendor.rcp.image import Image
 
     project, node_id = fresh_project(
@@ -373,10 +338,10 @@ def test_panel_rows_offer_the_tool_files_but_no_json_configuration(
 ):
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
     from editor_gui.strings import S as AppS
+    from xknxeditor.app.plugins.project.messages import S as M
     from xknxeditor.vendor.rcp.cache import ProductStatus
 
     project, node_id = fresh_project(tmp_path, monkeypatch)

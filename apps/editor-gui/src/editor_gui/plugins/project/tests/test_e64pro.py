@@ -8,18 +8,18 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import web
-from editor_gui.plugin_blob_readers.dali_backup import e64pro
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import e64pro as e64pro_ui
 from editor_gui.plugins.project.ui.e64pro import Workspace, XmlExchange
 from editor_gui.plugins.project.ui.e64pro_colour import Colour
 from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
 from editor_gui.web.server import WebHub
+from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.prod.application import Application
 from xknxeditor.proj import export_knxproj, import_knxproj
@@ -820,7 +820,7 @@ def test_blob_edits_preserve_attachment_metadata(description_project):
 
 
 def test_bus_scene_persistence_uses_latest_blob_and_is_undoable(description_project):
-    from editor_gui.programming_dali import persist_dali_backup
+    from xknxeditor.app.programming_dali import persist_dali_backup
     from xknxeditor.dali.model import DaliBusState, Scene, SceneValue
 
     project, node, *_ = description_project
@@ -1053,10 +1053,10 @@ def test_mode_import_updates_hidden_internal_parameter(
 @pytest.mark.parametrize("browser", [False, True])
 def test_description_file_dialog_exchange(tmp_path, monkeypatch, format, browser):
     from editor_gui import web
-    from editor_gui.plugin_blob_readers.dali_backup.e64pro_descriptions import (
+    from editor_gui.web.server import WebHub
+    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro_descriptions import (
         export_descriptions,
     )
-    from editor_gui.web.server import WebHub
 
     context = imgui.create_context()
     try:

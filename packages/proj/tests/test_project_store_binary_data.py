@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from test_project_store_serialize import (
+from project_store_serialize_support import (
     GUID,
     INSTALLER_GUID,
     PID,

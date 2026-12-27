@@ -6,9 +6,8 @@ from __future__ import annotations
 
 import functools
 import re
-from collections.abc import Callable, Iterator
-from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack, contextmanager
+from collections.abc import Callable
+from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -17,47 +16,42 @@ from unittest.mock import Mock, patch
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.concurrency import raise_on_refusal
-from editor_gui.device import ComObject
-from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
-from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.messages import S as M
-from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.paste import (
-    GroupAddressCopy,
-    PasteOptions,
-    PasteTarget,
-)
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._mass_linker_frame import (
     frame,
     mass_linker_context,
 )
+from editor_gui.plugins.project.tests.bulk_undo_support import (
+    _hold_io_lock,
+    _loaded_groups,
+    _plugin,
+    _refused_both_ways,
+    _reserve,
+)
+from editor_gui.plugins.project.tests.bulk_undo_support import proj as proj
 from editor_gui.plugins.project.ui import mass_linker
 from editor_gui.plugins.project.ui.mass_linker import _Row  # pyright: ignore[reportPrivateUsage]
+from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.device import ComObject
+from xknxeditor.app.plugins.project.extended_copy import ExtendedCopyOptions, General
+from xknxeditor.app.plugins.project.medium_text import medium_error_text
+from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.operations_service import OperationsService
+from xknxeditor.app.plugins.project.paste import (
+    GroupAddressCopy,
+    PasteOptions,
+    PasteTarget,
+)
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.bulk_undo_support import (
+    _device,
+    _interface,
+    _join_group,
+    _secure_pair,
+)
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.medium import MediumError
-
-
-@pytest.fixture
-def proj(tmp_path: Path) -> Iterator[ProjectService]:
-    _, service, _ = _project_with_device(tmp_path)
-    yield service
-    service.close()
-
-
-def _plugin(proj: ProjectService) -> ProjectPlugin:
-    plugin = ProjectPlugin.__new__(ProjectPlugin)
-    log = SimpleNamespace(info=lambda *_a, **_k: None, warning=lambda *_a, **_k: None)
-    plugin._api = SimpleNamespace(project=proj, log=log, run_short=None)  # type: ignore[attr-defined]  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
-    return plugin
-
-
-def _device(proj: ProjectService) -> Any:
-    return proj.devices[0]
 
 
 def _links_of(proj: ProjectService) -> Callable[[int], list[Any]]:
@@ -250,17 +244,6 @@ def test_created_group_addresses_are_undone_in_one_step(proj: ProjectService) ->
     assert _linked(proj, objects) == 0
 
 
-@contextmanager
-def _hold_io_lock(proj: ProjectService) -> Iterator[None]:
-    # The lock is reentrant, so a background thread must own it.
-    with ThreadPoolExecutor(max_workers=1) as worker:
-        assert worker.submit(proj.io_lock.acquire, timeout=5).result()
-        try:
-            yield
-        finally:
-            worker.submit(proj.io_lock.release).result()
-
-
 @pytest.mark.parametrize("release_before_failure", [False, True])
 def test_atomic_rollback_while_importing(
     proj: ProjectService, release_before_failure: bool
@@ -383,21 +366,6 @@ def test_reserved_peer_on_a_secure_group_address(
         proj.link_com_object_to_ga(second, ga)
     with pytest.raises(ValueError, match="busy"):
         proj.undo()
-
-
-def _join_group(proj: ProjectService, node_id: int, ga_id: int) -> None:
-    device = proj.find_device_by_node_id(node_id)
-    assert device is not None
-    obj = next(c.db_id for c in device.get_visible_com_objects() if c.db_id is not None)
-    assert proj.link_com_object_to_ga(obj, ga_id) is not None
-
-
-def _reserve(proj: ProjectService, node_id: int) -> list[str]:
-    refused: list[str] = []
-    proj.set_programming_guard(
-        lambda node: "busy" if node in (None, node_id) else None, refused.append
-    )
-    return refused
 
 
 @pytest.mark.parametrize("groups", [False, True])
@@ -817,7 +785,7 @@ def test_reserved_device_metadata_is_editable_in_both_directions(
 def test_reserved_device_project_settings(
     proj: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
     from xknxeditor.download.scope import DownloadScope
 
     device = _device(proj)
@@ -846,7 +814,7 @@ def test_reserved_device_project_settings(
 
 
 def test_certificate_guard_follows_serial_and_history(proj: ProjectService) -> None:
-    from editor_gui.device_info import serial_to_project
+    from xknxeditor.app.device_info import serial_to_project
     from xknxeditor.proj.core.fdsk import Fdsk
 
     device = _device(proj)
@@ -923,8 +891,8 @@ def test_deleting_a_secure_sender_checks_reserved_peers(
 def test_certificate_guard_checks_queue_only_serial(
     proj: ProjectService, source: str, secure: bool
 ) -> None:
-    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
-    from editor_gui.plugins.project.tests.test_code_page import add_text_device
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.app.plugins.project.tests.code_page_support import add_text_device
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.proj.core.fdsk import Fdsk
 
@@ -976,7 +944,7 @@ def test_gui_dali_read_fails_when_its_backup_would_change_a_reserved_device(
 ) -> None:
     from concurrent.futures import Future
 
-    from editor_gui.plugins.project.program_queue import (
+    from xknxeditor.app.plugins.project.program_queue import (
         OperationState,
         ProgramQueue,
         QueueItem,
@@ -1067,51 +1035,6 @@ def _object(proj: ProjectService, node_id: int) -> Any:
     device = proj.find_device_by_node_id(node_id)
     assert device is not None
     return next(c for c in device.get_visible_com_objects() if c.db_id is not None)
-
-
-def _loaded_groups(proj: ProjectService, *nodes: int) -> list[bool]:
-    infos = [proj.get_device_info(node) for node in nodes]
-    return [info is not None and info.communication_part_loaded for info in infos]
-
-
-def _secure_pair(proj: ProjectService) -> tuple[int, int]:
-    """Two devices commissioned securely, the second one a copy of the first."""
-    first = _device(proj).node_id
-    second = proj.clone_device(first)[0]
-    proj.set_project_password("test")
-    for node in (first, second):
-        device = proj.find_device_by_node_id(node)
-        assert device is not None
-        proj.set_secure_commissioning(device, True)
-    return first, second
-
-
-def _refused_both_ways(
-    proj: ProjectService, peer: int, step: Callable[[], object]
-) -> None:
-    """``step`` is refused while ``peer`` is programmed, and so are its undo and redo."""
-    before, history = proj.cursor, proj.history()
-    refused = _reserve(proj, peer)
-    step()
-    assert refused == ["busy"]
-    assert (proj.cursor, proj.history()) == (before, history)
-    proj.set_programming_guard(lambda _: None)
-    step()
-    after = proj.cursor
-    assert after != before
-    refused = _reserve(proj, peer)
-    assert not proj.undo()
-    proj.jump_to(before)
-    assert refused == ["busy", "busy"] and proj.cursor == after
-    proj.set_programming_guard(lambda _: None)
-    assert proj.undo()
-    refused = _reserve(proj, peer)
-    assert not proj.redo()
-    assert refused == ["busy"] and proj.cursor == before
-    # Programming that cannot reach the step does not stop it.
-    proj.set_programming_guard(lambda node: "busy" if node is None else None)
-    assert proj.redo()
-    assert proj.undo()
 
 
 def test_a_link_waits_for_a_peer_on_another_group_address(
@@ -1207,7 +1130,7 @@ def test_a_parameter_that_hides_a_linked_object_waits_for_the_peer(
 def test_an_import_the_devices_cannot_take_is_refused(
     proj: ProjectService, tmp_path: Path, on_group: bool
 ) -> None:
-    from editor_gui.plugins.project.messages import S as M
+    from xknxeditor.app.plugins.project.messages import S as M
 
     node = _device(proj).node_id
     ga = proj.create_group_address("0/0/1", "Test")
@@ -1265,7 +1188,7 @@ def test_a_button_script_that_is_refused_ends(
 ) -> None:
     from concurrent.futures import Future
 
-    from editor_gui.plugins.project import button_runner
+    from xknxeditor.app.plugins.project import button_runner
     from xknxeditor.prod.parser_v2.ui import UiButton
 
     first, second = _pair_on_a_group_address(proj)
@@ -1389,7 +1312,7 @@ def test_pasted_group_objects_are_undone_in_one_step(
 ) -> None:
     from dataclasses import replace
 
-    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+    from editor_mcp.tests.server_support import _build_ctx
 
     api = replace(_build_ctx(tmp_path_factory.mktemp("editor")).api, project=proj)
     api.operations = OperationsService(api)
@@ -1476,10 +1399,12 @@ def test_links_are_replaced_all_or_none(proj: ProjectService) -> None:
 
 def test_a_module_object_sends_by_its_own_flags(tmp_path: Path) -> None:
     """Its stored id has the module instance in it, that of the application has not."""
-    from editor_gui.plugins.base import Logger
-    from editor_gui.plugins.catalog.service import CatalogService
-    from editor_gui.plugins.logger.service import LogService
-    from editor_gui.plugins.project.tests import test_module_instance_objects as modules
+    from xknxeditor.app.plugins.base import Logger
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.logger.service import LogService
+    from xknxeditor.app.plugins.project.tests import (
+        module_instance_objects_support as modules,
+    )
     from xknxeditor.prod.application import parse_application_xml
 
     xml = modules._XML.replace(  # pyright: ignore[reportPrivateUsage]
@@ -1510,37 +1435,6 @@ def test_a_module_object_sends_by_its_own_flags(tmp_path: Path) -> None:
     service.close()
 
 
-def _interface(proj: ProjectService) -> tuple[int, int]:
-    """A secure device whose tunnel the shared group address is assigned to, and its peer."""
-    from xknxeditor.proj.models import Device, GroupAddress
-
-    interface, peer = _secure_pair(proj)
-    ga = proj.create_group_address("0/0/1", "Shared")
-    assert ga is not None
-    _join_group(proj, peer, ga)
-    core, pid = proj._svc, proj._pid  # pyright: ignore[reportPrivateUsage]
-    assert pid is not None
-    core.set_additional_address(pid, interface, 1, 100)
-    session = core._state(pid).session  # pyright: ignore[reportPrivateUsage]
-    session.get_one(GroupAddress, ga).source_id = "P-1_GA-1"
-    row = session.get_one(Device, interface)
-    row.extra_subtrees = {
-        **(row.extra_subtrees or {}),
-        "BusInterfaces": '<BusInterfaces><BusInterface RefId="BI-1"><Connectors>'
-        '<Connector GroupAddressRefId="GA-1" /></Connectors></BusInterface>'
-        "</BusInterfaces>",
-    }
-    session.commit()
-    context = session.info["security_context"]
-    context.interface_index = lambda *_: 1
-    context.interface_secure = lambda _device, _ref, stored: stored
-    # The next change of the devices would put another one in its place.
-    core.set_security_context = lambda *_: None
-    for node in (interface, peer):
-        proj.record_download(node, "full")
-    return interface, peer
-
-
 def test_a_tunnelling_address_waits_for_its_receivers(proj: ProjectService) -> None:
     interface, peer = _interface(proj)
     _refused_both_ways(
@@ -1555,7 +1449,9 @@ def test_a_tunnelling_address_waits_for_its_receivers(proj: ProjectService) -> N
 def test_an_assignment_to_a_tunnel_waits_for_the_receivers(
     proj: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from .test_tunnel_group_addresses import with_tunnels
+    from xknxeditor.app.plugins.project.tests.tunnel_group_addresses_support import (
+        with_tunnels,
+    )
 
     with_tunnels(monkeypatch)
     interface, peer = _interface(proj)
@@ -1587,7 +1483,10 @@ def test_secure_tunnelling_waits_for_the_receivers(proj: ProjectService) -> None
 def test_a_plugin_configuration_waits_for_the_peers(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui.plugins.project.tests.test_powertool import current, native_project
+    from xknxeditor.app.plugins.project.tests.powertool_support import (
+        current,
+        native_project,
+    )
 
     proj, node = native_project(tmp_path, monkeypatch)
     app = proj._resolve_app()  # type: ignore[call-arg]

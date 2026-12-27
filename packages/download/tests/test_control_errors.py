@@ -32,7 +32,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_error_cause_t import LdCtrlError
 from xknxeditor.namespaces.intermediate.ld_ctrl_map_error_t import LdCtrlMapError
 
 from .conftest import FakeDevice
-from .test_wire_audit import seeded_application
+from .wire_audit_support import seeded_application
 
 IGNORE = LdCtrlBaseOnError(cause=LdCtrlErrorCause.COMPARE_MISMATCH, ignore=True)
 

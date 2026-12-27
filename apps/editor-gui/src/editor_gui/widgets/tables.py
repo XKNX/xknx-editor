@@ -11,9 +11,9 @@ from __future__ import annotations
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui.settings import load_settings, save_settings
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S
+from xknxeditor.app.settings import load_settings, save_settings
 
 _SETTINGS = "app"
 # Narrower than this at 100 % scaling (a phone), a table is laid out this wide and scrolls

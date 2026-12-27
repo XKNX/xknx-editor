@@ -9,12 +9,6 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.monitor.formatting import (
-    ProjectIndex,
-    dpt_code,
-    dpt_text,
-)
-from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.statistics_view import StatisticsView
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.table import TelegramView
@@ -30,13 +24,19 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import text_clipped_tooltip
-from editor_gui.word_search import has_words, search_text, search_words
+from xknxeditor.app.plugins.monitor.formatting import (
+    ProjectIndex,
+    dpt_code,
+    dpt_text,
+)
+from xknxeditor.app.plugins.monitor.service import MonitorKind
+from xknxeditor.app.word_search import has_words, search_text, search_words
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.monitor.records import MonitorRecord
-    from editor_gui.plugins.monitor.service import MonitorService
-    from editor_gui.plugins.project.service import GroupAddressInfo
+    from xknxeditor.app.plugins.connection.service import ConnectionService
+    from xknxeditor.app.plugins.monitor.records import MonitorRecord
+    from xknxeditor.app.plugins.monitor.service import MonitorService
+    from xknxeditor.app.plugins.project.service import GroupAddressInfo
 
 
 # Room kept for a value field beside its label before both go to the next line, at 100 % scaling.
