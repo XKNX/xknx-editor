@@ -2455,15 +2455,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         any language of the editor: name, address, description and data type.
 
         Returns {added, updated, skipped, invalid, repeated, left_out_columns, unknown_types,
-        swallowed}: ``skipped`` addresses that could not be placed in a group; ``invalid`` the
-        entries left out, as their address is not valid (the name of one without an address);
-        ``repeated`` the addresses that are in the file more than once (later entries overwrite
-        earlier ones);
+        swallowed, groups_described}: ``skipped`` addresses that could not be placed in a group;
+        ``invalid`` the entries left out, as their address is not valid (the name of one without an
+        address); ``repeated`` the addresses that are in the file more than once (later entries
+        overwrite earlier ones);
         ``left_out_columns`` the headings of the columns with content that were not taken over
         ("#5" for the fifth column when it has none); ``unknown_types`` the texts that are no
         data type, so nothing was taken over for them; ``swallowed`` the addresses of the entries
         left out because a quotation mark in the CSV is missing or in the wrong place, which made
-        them part of another cell. Tell the user about each that is not empty. The call fails
+        them part of another cell; ``groups_described`` how many groups (main, middle) that were
+        in the project got another description from the file (an empty one there keeps it). Tell
+        the user about each that is not empty or 0. The call fails
         and changes nothing when the file has other columns (the message names the expected ones)
         or uses another group address style than the project."""
         require_project(ctx)

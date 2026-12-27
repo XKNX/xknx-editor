@@ -3617,6 +3617,10 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count}件を更新しました"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count}件のグループの説明が変更されました。"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count}件のグループ・アドレスをグループに配置できませんでした。"

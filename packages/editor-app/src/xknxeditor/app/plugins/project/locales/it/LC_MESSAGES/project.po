@@ -3738,6 +3738,12 @@ msgstr[0] "{count} aggiornato"
 msgstr[1] "{count} aggiornati"
 msgstr[2] "{count} aggiornati"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} gruppo ha ricevuto un'altra descrizione."
+msgstr[1] "{count} di gruppi hanno ricevuto un'altra descrizione."
+msgstr[2] "{count} gruppi hanno ricevuto un'altra descrizione."
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Impossibile inserire in un gruppo {count} indirizzo di gruppo."

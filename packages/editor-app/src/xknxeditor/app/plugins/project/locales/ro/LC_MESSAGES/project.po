@@ -3764,6 +3764,12 @@ msgstr[0] "{count} actualizată"
 msgstr[1] "{count} actualizate"
 msgstr[2] "{count} actualizate"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} grup a primit altă descriere."
+msgstr[1] "{count} grupuri au primit altă descriere."
+msgstr[2] "{count} de grupuri au primit altă descriere."
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} adresă de grup nu a putut fi plasată într-un grup."

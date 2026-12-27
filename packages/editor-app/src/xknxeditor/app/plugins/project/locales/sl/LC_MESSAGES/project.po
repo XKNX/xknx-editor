@@ -3823,6 +3823,13 @@ msgstr[1] "posodobljena {count}"
 msgstr[2] "posodobljeni {count}"
 msgstr[3] "posodobljenih {count}"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} skupina je dobila drug opis."
+msgstr[1] "{count} skupini sta dobili drug opis."
+msgstr[2] "{count} skupine so dobile drug opis."
+msgstr[3] "{count} skupin je dobilo drug opis."
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} skupinskega naslova ni bilo mogoče uvrstiti v skupino."

@@ -3704,6 +3704,11 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} uppfært"
 msgstr[1] "{count} uppfærð"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} hópur fékk aðra lýsingu."
+msgstr[1] "{count} hópar fengu aðra lýsingu."
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Ekki var hægt að setja {count} hópvistfang í hóp."

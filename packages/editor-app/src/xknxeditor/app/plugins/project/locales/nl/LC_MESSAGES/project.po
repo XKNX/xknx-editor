@@ -3707,6 +3707,11 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} bijgewerkt"
 msgstr[1] "{count} bijgewerkt"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} groep heeft een andere beschrijving gekregen."
+msgstr[1] "{count} groepen hebben een andere beschrijving gekregen."
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} groepsadres kon niet in een groep worden geplaatst."

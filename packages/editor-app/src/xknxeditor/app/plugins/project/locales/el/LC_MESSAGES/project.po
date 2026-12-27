@@ -3678,6 +3678,11 @@ msgid_plural "{count} updated"
 msgstr[0] "ενημερώθηκε {count}"
 msgstr[1] "ενημερώθηκαν {count}"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} ομάδα απέκτησε άλλη περιγραφή."
+msgstr[1] "{count} ομάδες απέκτησαν άλλη περιγραφή."
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} διεύθυνση ομάδας δεν ήταν δυνατό να τοποθετηθεί σε ομάδα."
