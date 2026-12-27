@@ -554,6 +554,9 @@ class GroupLinksMixin(Declared):
                 atomic=True,
                 structural=False,
             ):
+                # One alone was removed above.
+                if self.as_one_event(lambda: self._remove_each_link(link_ids)):
+                    return None
                 refused: list[str] = []
                 for link_id in link_ids:
                     name = self._link_text(link_id)
@@ -570,6 +573,11 @@ class GroupLinksMixin(Declared):
         finally:
             raise_on_refusal.reset(token)
         return None
+
+    def _remove_each_link(self, link_ids: Sequence[int]) -> bool:
+        for link_id in link_ids:
+            self.unlink_com_object_from_ga(link_id)
+        return True
 
     def _link_text(self, link_id: int) -> str:
         """The device and group object of a link, as a message names them."""

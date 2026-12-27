@@ -200,6 +200,7 @@ class Declared:
         _recheck_queue: dict[int, _Recheck]
         _rechecked: list[tuple[_Recheck, Device]]
         _refuse_removed_links: bool
+        _warnings_of_attempt: list[tuple[str, dict[str, Any]]] | None
         _removed_links_seen: list[RemovedLink] | None
         _revision_cache: dict[str, tuple[int, object]]
         _saved_session: int | None
@@ -293,6 +294,8 @@ class Declared:
         def _device_history_name(self, node_id: int) -> str: ...
         @contextlib.contextmanager
         def whole_copy(self, replaced: Device | None = None) -> Generator[None]: ...
+        def _warn_of_edit(self, event: str, **fields: Any) -> None: ...
+        def as_one_event[T](self, edits: Callable[[], T]) -> T | None: ...
         @contextlib.contextmanager
         def one_undo_step(
             self,
