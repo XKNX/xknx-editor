@@ -161,3 +161,40 @@ def test_the_folder_button_opens_the_folder(monkeypatch: pytest.MonkeyPatch) -> 
     assert folder.render is not None
     Screen(monkeypatch, folder.render).click(S.SETTING_OPEN_FOLDER)
     assert opened == [persistence.monitor_dir()] and opened[0].is_dir()
+
+
+# --- the command palette ---
+
+
+def test_recording_is_started_and_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monitor = Editor(monkeypatch, persist=False)
+
+    def offered() -> list[tuple[str, str]]:
+        return [(a.label, a.section) for a in monitor.plugin.menu_actions()]
+
+    service = monitor.plugin.service
+    service.stop(MonitorKind.GROUP)
+    service.stop(MonitorKind.ACTIVITY)
+    assert offered() == [
+        (S.TOOL_START, S.MONITOR_TAB_GROUP),
+        (S.TOOL_START, S.MONITOR_TAB_ACTIVITY),
+    ]
+    monitor.plugin.menu_actions()[0].run()
+    assert service.channels[MonitorKind.GROUP].recording
+    assert not service.channels[MonitorKind.ACTIVITY].recording
+    assert offered()[0] == (S.TOOL_STOP, S.MONITOR_TAB_GROUP)
+    monitor.plugin.menu_actions()[0].run()
+    assert not service.channels[MonitorKind.GROUP].recording
+
+
+def test_a_tab_asked_for_is_shown(monkeypatch: pytest.MonkeyPatch) -> None:
+    monitor = Editor(monkeypatch, persist=False)
+    panel, screen = monitor.plugin.panel, monitor.screen
+    screen.frame()
+    screen.frame()
+    assert not screen.shows(S.STATS_EMPTY)
+    panel.open_tab("statistics")
+    for _ in range(3):
+        screen.frame()
+    assert screen.shows(S.STATS_EMPTY)
+    assert [tab.label for tab in panel.tabs()][-1] == S.MONITOR_TAB_STATISTICS

@@ -15,7 +15,7 @@ class PaletteItem(NamedTuple):
 
     label: str
     where: str
-    action: Callable[[], None]
+    action: Callable[[], object]
     shortcut: str = ""
     # Found as well, but listed after what is found by its label or where it is.
     description: str = ""

@@ -12,6 +12,7 @@ from editor_gui.plugins.keyring.strings import S
 from editor_gui.plugins.keyring.ui import KeyringPanel
 from editor_gui.strings import S as APP_S
 from editor_gui.widgets.dialog import begin_tool_window
+from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
 from xknxeditor.app.plugins.keyring.service import KeyringService
 
@@ -67,24 +68,55 @@ class KeyringPlugin:
 
     def render_menu(self) -> None:
         """The KNX Secure menu's content (the app draws the menu itself, see ``menu_label``)."""
-        if self._panel.has_keyring():
-            if imgui.menu_item(S.MENU_SHOW_WINDOW, "", self._window_open)[0]:
-                self._window_open = not self._window_open
-            if imgui.menu_item(S.KEYRING_EXPORT, "", False)[0]:
-                self._panel.begin_export()  # save dialog + password modal
-            if imgui.menu_item(S.KEYRING_CLOSE, "", False)[0]:
-                self._service.clear()
-                self._window_open = False
-        elif imgui.menu_item(S.KEYRING_IMPORT, "", False)[0]:
-            self._panel.begin_import()  # file dialog; no window
-        # The open project's own key material, for other tools (e.g. secure tunnels).
-        if self._api.project.is_open and self._api.project.project_needs_password():
+        if (
+            self._panel.has_keyring()
+            and imgui.menu_item(S.MENU_SHOW_WINDOW, "", self._window_open)[0]
+        ):
+            self._window_open = not self._window_open
+        render_menu_actions(self._keyring_actions())
+        if self._project_has_keys():
             imgui.separator()
-            if imgui.menu_item(S.KEYRING_EXPORT_PROJECT, "", False)[0]:
-                info = self._api.project.get_project_metadata()
-                self._panel.begin_project_export(
-                    (info.name if info is not None else "") or "project"
-                )
+            render_menu_actions([self._export_project_action()])
+
+    def menu_actions(self) -> list[MenuAction]:
+        """The items of the menu, for the command palette."""
+        actions = self._keyring_actions()
+        if self._panel.has_keyring():
+            actions.insert(0, MenuAction(S.MENU_SHOW_WINDOW, self._show_window))
+        if self._project_has_keys():
+            actions.append(self._export_project_action())
+        return actions
+
+    def _keyring_actions(self) -> list[MenuAction]:
+        if not self._panel.has_keyring():
+            # A file dialog; no window.
+            return [MenuAction(S.KEYRING_IMPORT, self._panel.begin_import)]
+        return [
+            # A save dialog and the password.
+            MenuAction(S.KEYRING_EXPORT, self._panel.begin_export),
+            MenuAction(S.KEYRING_CLOSE, self._close_keyring),
+        ]
+
+    def _show_window(self) -> None:
+        self._window_open = True
+
+    def _close_keyring(self) -> None:
+        self._service.clear()
+        self._window_open = False
+
+    def _project_has_keys(self) -> bool:
+        """Whether the open project has key material of its own, for other tools (e.g. secure
+        tunnels)."""
+        return self._api.project.is_open and self._api.project.project_needs_password()
+
+    def _export_project_action(self) -> MenuAction:
+        def export() -> None:
+            info = self._api.project.get_project_metadata()
+            self._panel.begin_project_export(
+                (info.name if info is not None else "") or "project"
+            )
+
+        return MenuAction(S.KEYRING_EXPORT_PROJECT, export)
 
     def render_window(self) -> None:
         """Import/export prompts (small modals) + the content window; called from the overlay pass."""
