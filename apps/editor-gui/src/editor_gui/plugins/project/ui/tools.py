@@ -18,6 +18,7 @@ The pure helpers (:func:`shifted_ia`, :func:`shifted_ga`) are unit-tested withou
 
 from __future__ import annotations
 
+import weakref
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -382,8 +383,9 @@ class ToolsPanel:
         # Shared device multi-selection (node ids) used by Shift + Labels.
         self._selected_nodes: set[int] = set()
         self._device_filter = ""
-        # Cache of immutable device metadata (product/order/manufacturer) for the list rows.
-        self._info_cache: dict[int, DeviceInfo | None] = {}
+        # Cache of immutable device metadata (product/order/manufacturer) for the list rows, with
+        # the device it is of: a new device can get the node id of one that is gone.
+        self._info_cache: dict[int, tuple[weakref.ref[Device], DeviceInfo | None]] = {}
         # Last result line (shown under the active tab).
         self._status = ""
         # A comparison still running compares the project that was open; it is stopped.
@@ -862,14 +864,16 @@ class ToolsPanel:
     def _selected_devices(self, devices: list[Device]) -> list[Device]:
         return [d for d in devices if d.node_id in self._selected_nodes]
 
-    def _info(self, node_id: int) -> DeviceInfo | None:
-        if node_id not in self._info_cache:
-            self._info_cache[node_id] = self._get_device_info(node_id)
-        return self._info_cache[node_id]
+    def _info(self, device: Device) -> DeviceInfo | None:
+        cached = self._info_cache.get(device.node_id)
+        if cached is None or cached[0]() is not device:
+            cached = weakref.ref(device), self._get_device_info(device.node_id)
+            self._info_cache[device.node_id] = cached
+        return cached[1]
 
-    def _describe(self, node_id: int) -> str:
+    def _describe(self, device: Device) -> str:
         """Short device description for a list row: product, else order number, else manufacturer."""
-        info = self._info(node_id)
+        info = self._info(device)
         if info is None:
             return ""
         return info.product_name or info.order_number or info.manufacturer_name
@@ -879,13 +883,13 @@ class ToolsPanel:
         its name), unless its label already shows it."""
         if device.name:
             return ""
-        desc = self._describe(device.node_id)
+        desc = self._describe(device)
         return "" if desc in device_label(device) else desc
 
     def _matches(self, device: Device, flt: str) -> bool:
         if not flt:
             return True
-        hay = f"{device_label(device)} {self._describe(device.node_id)}"
+        hay = f"{device_label(device)} {self._describe(device)}"
         return flt in hay.lower()
 
     def _filtered(self, devices: list[Device], key: str) -> list[Device]:

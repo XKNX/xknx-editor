@@ -41,6 +41,7 @@ class RuntimeOptions:
     """Launcher settings that affect the editor services."""
 
     home_assistant: bool = False
+    connect_unasked: bool = False
 
 
 @dataclass
@@ -212,7 +213,7 @@ def build_runtime(
     )
     health = HealthService(project)
     use_health_senders(health, monitor, home_assistant)
-    session = ConnectionSession(api, home_assistant=options.home_assistant)
+    session = ConnectionSession(api, connect_unasked=options.connect_unasked)
     session.bind_service()
     runtime = Runtime(
         options=options,

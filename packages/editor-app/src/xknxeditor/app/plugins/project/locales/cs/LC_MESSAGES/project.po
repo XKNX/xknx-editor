@@ -6787,3 +6787,27 @@ msgstr "Není vybrán žádný skupinový objekt pro zastavení."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX pro to v tomto typu funkce nemá žádnou roli: skupinová adresa a propojení se vytvoří, ale do funkce nepatří."
+
+msgid "Wind Alarm"
+msgstr "Větrný alarm"
+
+msgid "Rain Alarm"
+msgstr "Dešťový alarm"
+
+msgid "Room Temperature"
+msgstr "Teplota místnosti"
+
+msgid "Setpoint Temperature"
+msgstr "Žádaná teplota"
+
+msgid "Valve Position"
+msgstr "Poloha ventilu"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Režim HVAC"
+
+msgid "Window Contact"
+msgstr "Okenní kontakt"

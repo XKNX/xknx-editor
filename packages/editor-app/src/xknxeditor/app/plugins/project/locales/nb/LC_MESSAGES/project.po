@@ -6701,3 +6701,27 @@ msgstr "Det er ikke valgt noe gruppeobjekt for stopp."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX har ingen rolle for det i denne typen funksjon: gruppeadressen og koblingene opprettes, men er ikke en del av funksjonen."
+
+msgid "Wind Alarm"
+msgstr "Vindalarm"
+
+msgid "Rain Alarm"
+msgstr "Regnalarm"
+
+msgid "Room Temperature"
+msgstr "Romtemperatur"
+
+msgid "Setpoint Temperature"
+msgstr "Settpunkttemperatur"
+
+msgid "Valve Position"
+msgstr "Ventilposisjon"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Klimamodus"
+
+msgid "Window Contact"
+msgstr "Vinduskontakt"

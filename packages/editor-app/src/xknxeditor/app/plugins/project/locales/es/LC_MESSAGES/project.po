@@ -6792,3 +6792,27 @@ msgstr "No se ha elegido ningún objeto de grupo para la parada."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX no tiene ningún rol para ello en este tipo de función: se crean su dirección de grupo y sus vínculos, pero no forman parte de la función."
+
+msgid "Wind Alarm"
+msgstr "Alarma de viento"
+
+msgid "Rain Alarm"
+msgstr "Alarma de lluvia"
+
+msgid "Room Temperature"
+msgstr "Temperatura ambiente"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura de consigna"
+
+msgid "Valve Position"
+msgstr "Posición de la válvula"
+
+msgid "Valve"
+msgstr "Válvula"
+
+msgid "HVAC Mode"
+msgstr "Modo de climatización"
+
+msgid "Window Contact"
+msgstr "Contacto de ventana"

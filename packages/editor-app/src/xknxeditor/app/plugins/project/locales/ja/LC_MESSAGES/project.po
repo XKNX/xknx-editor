@@ -6611,3 +6611,27 @@ msgstr "停止用のグループ・オブジェクトが選択されていませ
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNXのこの種類の機能には、この用途の役割がありません。グループ・アドレスとリンクは作成されますが、機能には含まれません。"
+
+msgid "Wind Alarm"
+msgstr "風アラーム"
+
+msgid "Rain Alarm"
+msgstr "雨アラーム"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Setpoint Temperature"
+msgstr "設定温度"
+
+msgid "Valve Position"
+msgstr "バルブ位置"
+
+msgid "Valve"
+msgstr "バルブ"
+
+msgid "HVAC Mode"
+msgstr "HVACモード"
+
+msgid "Window Contact"
+msgstr "窓接点"

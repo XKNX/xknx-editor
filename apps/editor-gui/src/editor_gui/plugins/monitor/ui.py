@@ -163,7 +163,7 @@ class MonitorPanel:
         entry = index.group_addresses.get(raw) if raw is not None else None
         invalid = raw is None and bool(self._cmd_address.strip())
         if entry is not None:
-            kind = dpt_text(entry.dpt) or entry.name
+            kind = dpt_text(entry.dpt, index.type_names) or entry.name
             same_line_if_fits(text_width(kind))
             imgui.text_disabled(kind)
             if imgui.is_item_hovered():

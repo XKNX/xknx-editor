@@ -6795,3 +6795,27 @@ msgstr "Non è stato scelto alcun oggetto di comunicazione per lo stop."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX non prevede un ruolo per questo in questo tipo di funzione: l'indirizzo di gruppo e i collegamenti vengono creati, ma non fanno parte della funzione."
+
+msgid "Wind Alarm"
+msgstr "Allarme vento"
+
+msgid "Rain Alarm"
+msgstr "Allarme pioggia"
+
+msgid "Room Temperature"
+msgstr "Temperatura ambiente"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura setpoint"
+
+msgid "Valve Position"
+msgstr "Posizione valvola"
+
+msgid "Valve"
+msgstr "Valvola"
+
+msgid "HVAC Mode"
+msgstr "Modalità climatizzazione"
+
+msgid "Window Contact"
+msgstr "Contatto finestra"
