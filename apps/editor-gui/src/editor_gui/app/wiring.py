@@ -190,6 +190,8 @@ class WiringMixin(Declared):
         self._ga_export_empty_requested = False
         # Clear Cache…: the confirmation, with the size the cache had when it was asked for.
         self._clear_cache_requested = False
+        # The AI app whose setup the settings show ("": the first one).
+        self._ai_app = ""
         self._clear_cache_size = 0
         # Whether the cache holds files, and when that was looked up (at most once a second, for
         # the Clear Cache button, which is off while it is empty).

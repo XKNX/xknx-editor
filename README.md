@@ -289,10 +289,10 @@ review a recovered project before relying on it.
 
 **MCP server (LLM control)** — an embedded [Model Context Protocol](https://modelcontextprotocol.io)
 server lets an LLM drive the editor in the same live session as the GUI (shared project, catalog, and
-connection). Start it from **Tools → MCP Server** (host, port, token and the commands that register
-it in an AI tool are under **Settings → AI/MCP**), or with the editor through `--mcp` (see
-[Started by another program](#started-by-another-program)). For AI models with a small context,
-**Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
+connection). Start it from **Tools → MCP Server**, or with the editor through `--mcp` (see
+[Started by another program](#started-by-another-program)). **Settings → AI/MCP** shows how to add it
+to ChatGPT, Cursor, VS Code, Claude Code and Codex, and example questions to try it out. For AI
+models with a small context, **Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
 inventory of every tool. Clients with `subscriptions/listen` can subscribe to
 `xknx://editor/operations` for queue and progress updates and `xknx://editor/project`
 for edits, undo, redo and project switches. The server can edit the

@@ -232,23 +232,59 @@ msgstr "Цим редактором може керувати ШІ-асисте�
 msgid "MCP Endpoint"
 msgstr "Кінцева точка MCP"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Приклад: зареєструйте сервер MCP у своєму ШІ-інструменті (змініть хост/порт):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Виберіть свій ШІ-застосунок. Поки ви ним користуєтеся, сервер MCP має працювати."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "У застосунку ChatGPT на цьому комп'ютері відкрийте Налаштування > Сервери MCP > Додати сервер. Виберіть Streamable HTTP, введіть назву {name} і наведену нижче адресу, а потім збережіть і перезапустіть застосунок:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Введіть цю команду в терміналі:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Додайте це до файлу {file}, а потім перезапустіть застосунок:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Натисніть кнопку й підтвердьте в застосунку. Якщо не вийде, додайте це до файлу {file}, а потім перезапустіть застосунок:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ позначає вашу папку користувача (у Windows %USERPROFILE%). Якщо файлу немає, створіть його."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Якщо у файлі в розділі «mcpServers» уже є інші сервери, додайте туди лише запис «{name}»."
+
+msgid "Add to {app}"
+msgstr "Додати до {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "Не вдалося відкрити {app}. Чи встановлено цей застосунок?"
+
+msgid "Example Questions"
+msgstr "Приклади запитань"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Щоб спробувати, скопіюйте одне з них у свій ШІ-застосунок."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Дай мені огляд відкритого проєкту. Нічого не змінюй."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Перевір проєкт і поясни простими словами, що в ньому неправильно або не завершено. Нічого не змінюй."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Кнопка в коридорі не вмикає світло. З'ясуй чому, але поки нічого не змінюй."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Які групові адреси не зв'язані з жодним пристроєм?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Порівняй час ходу всіх актуаторів жалюзі й покажи, де він відрізняється."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Сплануй групові адреси для освітлення, жалюзі та опалення в цих кімнатах: ... Покажи мені список, перш ніж щось створювати."
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Використовуйте хост 0.0.0.0, щоб сервер був доступний з інших пристроїв у мережі; 127.0.0.1/localhost дозволяє лише цей комп'ютер."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "Скопійовано"
@@ -1563,9 +1599,6 @@ msgstr "У мережі"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Цим редактором може керувати ШІ-асистент через вбудований сервер MCP: він надає каталог і проєкт як інструменти через Streamable HTTP. Зареєструйте його кінцеву точку у своєму ШІ-інструменті."
-
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Приклад: зареєструйте сервер MCP у своєму ШІ-інструменті:"
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Приклад: зареєструйте сервер MCP у своєму ШІ-інструменті, підставивши свій токен замість HOME_ASSISTANT_TOKEN:"
