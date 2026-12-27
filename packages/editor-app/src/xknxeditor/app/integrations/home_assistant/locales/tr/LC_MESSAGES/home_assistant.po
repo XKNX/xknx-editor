@@ -190,6 +190,12 @@ msgstr "“{name}” olarak mevcut"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "“{name}” ile bağlı: aynısı olup olmadığı belirsiz"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "“{name}” ile bağlı, buradaki adı alır"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Daha önce kat veya alan olarak bağlandı: aynısı olup olmadığı belirsiz"
+
 msgid "Linked"
 msgstr "Bağlı"
 

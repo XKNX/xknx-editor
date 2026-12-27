@@ -190,6 +190,12 @@ msgstr "Ekziston si “{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Lidhur me “{name}”: e paqartë nëse është i njëjti"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Lidhur me “{name}”, që merr emrin e këtushëm"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Lidhur më parë si kat ose zonë: e paqartë nëse është i njëjti"
+
 msgid "Linked"
 msgstr "Lidhur"
 

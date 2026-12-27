@@ -79,7 +79,7 @@ from xknxeditor.app.device_info import (
     serial_from_project,
     serial_text,
 )
-from xknxeditor.app.dpt_formats import cached_master_formats, cached_master_names
+from xknxeditor.app.dpt_formats import cached_master_formats, shown_master_names
 from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
 from xknxeditor.app.plugins.health.service import HealthService
 from xknxeditor.app.plugins.project.bulk_edits import LinkResult, NotLinked
@@ -148,6 +148,7 @@ if TYPE_CHECKING:
     )
     from xknxeditor.app.device import ComObject, Device, UnloadedDevice
     from xknxeditor.app.plugins.project.preflight_names import TestedProject
+    from xknxeditor.app.programming_dali import GatewayTables
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.scope import DownloadScope
@@ -280,6 +281,7 @@ class ProjectPlugin(ParamEdits):
             paste_dialog=self._paste_dialog("topology"),
             is_coupler=api.project.is_coupler,
             get_filter_table=api.project.coupler_filter_table,
+            dpt_names=lambda: shown_master_names(api.connection.master),
             why_no_pasted_links=self._why_no_pasted_links,
             reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
@@ -313,7 +315,7 @@ class ProjectPlugin(ParamEdits):
                 address, GroupValueWrite(payload)
             ),
             formats=lambda: cached_master_formats(api.connection.master),
-            names=lambda: cached_master_names(api.connection.master),
+            names=lambda: shown_master_names(api.connection.master),
         )
         self._object_group_value = GroupValueActions(group_bus, "object_write_value")
         self._overlay_session = SessionWatch(lambda: api.project.download_generation)
@@ -378,7 +380,7 @@ class ProjectPlugin(ParamEdits):
             group_style=lambda: api.project.group_address_style,
             next_free_sub=self._next_free_sub,
             get_ga_range_tree=api.project.get_group_range_tree,
-            dpt_names=lambda: cached_master_names(api.connection.master),
+            dpt_names=lambda: shown_master_names(api.connection.master),
             object_drop=GroupObjectDrop(
                 linked=lambda co_id: [
                     link.group_address_id
@@ -516,7 +518,7 @@ class ProjectPlugin(ParamEdits):
             on_remove_gas=api.project.remove_group_addresses,
             count_links=api.project.group_address_link_count,
             on_set_dpt=api.project.set_group_addresses_dpt,
-            dpt_names=lambda: cached_master_names(api.connection.master),
+            dpt_names=lambda: shown_master_names(api.connection.master),
             link_actions=LinkActions(
                 remove=api.project.remove_links,
                 send=api.project.set_com_object_sending,
@@ -564,7 +566,7 @@ class ProjectPlugin(ParamEdits):
             ),
             get_bus_load=api.project.bus_load_texts,
             get_session=lambda: api.project.download_generation,
-            dpt_names=lambda: cached_master_names(api.connection.master),
+            dpt_names=lambda: shown_master_names(api.connection.master),
         )
         self._space_details = SpaceDetailsPanel(
             on_rename=api.project.rename_space,
@@ -1489,7 +1491,7 @@ class ProjectPlugin(ParamEdits):
         assignments: "list[EcgAssignment]",
         scenes: "list[Scene]",
         channel: int,
-        gateway_scenes: "list[Scene] | None" = None,
+        gateway: "GatewayTables | None" = None,
     ) -> bool:
         """Write a DALI channel's state back into the project blob after a bus commissioning
         run (see :func:`xknxeditor.app.programming_dali.persist_dali_backup`)."""
@@ -1503,7 +1505,7 @@ class ProjectPlugin(ParamEdits):
             scenes,
             channel,
             label=M.DALI_PERSIST_LABEL,
-            gateway_scenes=gateway_scenes,
+            gateway=gateway,
         )
 
     def _render_gira_dali_tab(self, device: "Device") -> None:
@@ -1573,7 +1575,7 @@ class ProjectPlugin(ParamEdits):
     def _render_carel_tab(self, device: "Device") -> None:
         api = self._api
         self._carel_panel.render(
-            device, api.project, cached_master_names(api.connection.master)
+            device, api.project, shown_master_names(api.connection.master)
         )
 
     @functools.cached_property

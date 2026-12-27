@@ -190,6 +190,12 @@ msgstr "Există ca „{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Asociat cu „{name}”: neclar dacă este același"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Asociat cu „{name}”, care primește numele de aici"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Asociat anterior ca etaj sau spațiu: neclar dacă este același"
+
 msgid "Linked"
 msgstr "Asociat"
 
