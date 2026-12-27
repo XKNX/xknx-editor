@@ -5075,8 +5075,8 @@ msgstr "ECG {sa} ({device_type}) yapılandırılan {expected_type} türü ile e�
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Tekil cihaz {device_no}, hat {line} üzerinde yapılandırılmamış."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "ECG {sa} zaten tekil cihaz {device_no} üzerine atanmış."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Tekil cihazın her zaman bir kısa adresi vardır. Değiştirmek için başka bir ECG atayın. Bu ECG başka bir tekil cihazdaysa ikisi kısa adreslerini değiştirir."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "ECG adı {max_bytes} baytlık maksimum uzunluğu aşıyor."

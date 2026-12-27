@@ -5146,8 +5146,8 @@ msgstr "O balastro {sa} ({device_type}) não corresponde ao tipo configurado {ex
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "O dispositivo individual {device_no} não está configurado na linha {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "O balastro {sa} já está atribuído ao dispositivo individual {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Um dispositivo individual tem sempre um endereço curto. Para o alterar, atribua outro balastro. Se outro dispositivo individual tiver esse balastro, os dois trocam os endereços curtos."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "O nome do balastro excede o comprimento máximo de {max_bytes} bytes."

@@ -5148,8 +5148,8 @@ msgstr "L'alimentatore {sa} ({device_type}) non corrisponde al tipo configurato 
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Il dispositivo singolo {device_no} non è configurato sulla linea {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "L'alimentatore {sa} è già assegnato al dispositivo singolo {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Un dispositivo singolo ha sempre un indirizzo breve. Per cambiarlo, assegnare un altro alimentatore. Se appartiene a un altro dispositivo singolo, i due si scambiano gli indirizzi brevi."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Il nome dell'alimentatore supera la lunghezza massima di {max_bytes} byte."

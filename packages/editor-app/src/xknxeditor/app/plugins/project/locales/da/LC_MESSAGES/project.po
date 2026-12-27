@@ -5075,8 +5075,8 @@ msgstr "Forkobling {sa} ({device_type}) svarer ikke til den konfigurerede type {
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Enkeltenhed {device_no} er ikke konfigureret på linje {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Forkobling {sa} er allerede tildelt enkeltenhed {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "En enkeltenhed har altid en kort adresse. Tildel en anden forkobling for at ændre den. Hvis en anden enkeltenhed har den forkobling, bytter de to kort adresse."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Navnet på forkoblingen overstiger den maksimale længde på {max_bytes} bytes."
