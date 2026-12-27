@@ -678,8 +678,8 @@ msgstr "Parolayı Kaldır"
 msgid "Project Password"
 msgstr "Proje Parolası"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Proje ve dışa aktarılan dosyaları bu parolayla korunur; açılırken veya içe aktarılırken parola sorulur. Parola değişikliği geri alınamaz."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Proje ve dışa aktarılan .knxproj dosyaları bu parolayla korunur; açılırken veya içe aktarılırken parola sorulur. Parola değişikliği geri alınamaz."
 
 msgid "Repeat Password"
 msgstr "Parolayı Tekrarla"
@@ -687,8 +687,8 @@ msgstr "Parolayı Tekrarla"
 msgid "The passwords do not match."
 msgstr "Parola uyuşmuyor."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "KNX Secure cihazlar içeren bir proje parola gerektirir: parola, cihazların anahtarlarını projede ve dışa aktarılan dosyalarda korur."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "KNX Secure cihazlar içeren bir proje parola gerektirir: parola, cihazların anahtarlarını projede ve dışa aktarılan .knxproj dosyalarında korur."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Bu projenin tarihçesi hâlâ KNX Secure cihazlarının anahtarlarını içeriyor. Parola olmadan bunlar proje dosyasında okunabilir olurdu."

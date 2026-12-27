@@ -678,8 +678,8 @@ msgstr "Poista salasana"
 msgid "Project Password"
 msgstr "Projektin salasana"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Projekti ja sen viennit suojataan tällä salasanalla; se kysytään niitä avattaessa tai tuotaessa. Salasanan vaihtoa ei voi kumota."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Projekti ja sen .knxproj-viennit suojataan tällä salasanalla; se kysytään niitä avattaessa tai tuotaessa. Salasanan vaihtoa ei voi kumota."
 
 msgid "Repeat Password"
 msgstr "Toista salasana"
@@ -687,8 +687,8 @@ msgstr "Toista salasana"
 msgid "The passwords do not match."
 msgstr "Salasanat eivät täsmää."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Projekti, jossa on KNX Secure -laitteita, tarvitsee salasanan: se suojaa niiden avaimet projektissa ja sen vienneissä."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Projekti, jossa on KNX Secure -laitteita, tarvitsee salasanan: se suojaa niiden avaimet projektissa ja sen .knxproj-vienneissä."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Tämän projektin historia sisältää vielä KNX Secure -laitteiden avaimia. Ilman salasanaa ne olisivat luettavissa projektitiedostossa."

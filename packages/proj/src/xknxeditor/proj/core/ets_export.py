@@ -12,6 +12,7 @@ Windows only: the helper needs the .NET Framework. Off Windows, :func:`ets_local
 
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import logging
 import os
@@ -401,14 +402,15 @@ def _run_helper(
 ) -> EtsSignResult:
     cmd = [str(exe), ets_dir, str(source), str(output)]
     if password:
-        cmd += ["--password", password]
+        # The helper reads it as one line from the standard input.
+        cmd.append("--password-stdin")
     if accept_untested:
         cmd.append("--accept-untested")
     logger.info(
         "ETS export helper started: %s",
         exe.name
         + " <ets-dir> <input> <output>"
-        + (" --password <redacted>" if password else "")
+        + (" --password-stdin" if password else "")
         + (" --accept-untested" if accept_untested else ""),
     )
     started = time.monotonic()
@@ -419,6 +421,7 @@ def _run_helper(
     try:
         proc = subprocess.Popen(
             cmd,
+            stdin=subprocess.PIPE if password else None,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -433,6 +436,10 @@ def _run_helper(
             _scrub_helper_log(str(exc), password),
         )
         raise EtsExportError(str(exc)) from exc
+    if password and proc.stdin is not None:
+        # A helper that has ended already tells why in its output.
+        with contextlib.suppress(OSError), proc.stdin:
+            proc.stdin.write(f"{password}\n")
 
     # Read stdout on a thread so a helper that hangs with its pipe open cannot block us forever:
     # the deadline runs from launch, and on expiry we kill the process and raise.

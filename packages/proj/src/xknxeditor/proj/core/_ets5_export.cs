@@ -170,7 +170,7 @@ namespace Ets5SignExport
       }
       if (shape.IsProtected && string.IsNullOrEmpty(password))
       {
-        Error("the project is password protected; pass --password");
+        Error("the project is password protected; pass --password-stdin");
         return 5;
       }
 
@@ -272,10 +272,10 @@ namespace Ets5SignExport
       for (var i = 0; i < args.Length; i++)
       {
         var arg = args[i];
-        if (arg == "--password")
+        if (arg == "--password-stdin")
         {
-          if (i + 1 >= args.Length) { error = "--password needs a value"; return false; }
-          password = args[++i];
+          password = ReadPassword();
+          if (string.IsNullOrEmpty(password)) { error = "--password-stdin needs a password on the standard input"; return false; }
         }
         else if (arg == "--accept-untested")
         {
@@ -293,13 +293,22 @@ namespace Ets5SignExport
       }
       if (positional.Count != 3)
       {
-        error = "usage: <exe> <ets-dir> <input.knxproj> <output.knxproj> [--password <pw>] [--accept-untested]";
+        error = "usage: <exe> <ets-dir> <input.knxproj> <output.knxproj> [--password-stdin] [--accept-untested]";
         return false;
       }
       etsDir = positional[0];
       input = positional[1];
       output = positional[2];
       return true;
+    }
+
+    // The project password as one line of UTF-8, whatever the console's code page.
+    private static string ReadPassword()
+    {
+      using (var reader = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)))
+      {
+        return reader.ReadLine();
+      }
     }
 
     private static bool VersionAllowed(string executable, bool acceptUntested, out string error)

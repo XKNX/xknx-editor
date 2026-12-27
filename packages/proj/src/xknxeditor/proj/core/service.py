@@ -34,6 +34,7 @@ from xml.etree import ElementTree as ET
 from sqlalchemy import ColumnElement, String, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Connection, Engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import (
     InstrumentedAttribute,
     Session,
@@ -295,6 +296,7 @@ from xknxeditor.proj.core.project_secrets import (
     history_has_secure_data,
     new_salt,
     recrypt,
+    seal_left_in_the_clear,
 )
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import (
@@ -1449,6 +1451,12 @@ class ProjectService:
                 cipher = ProjectCipher.derive(password, project.password_salt)
                 if not cipher.verify(project.password_check or ""):
                     raise InvalidProjectPassword("wrong project password")
+                try:
+                    if seal_left_in_the_clear(session, cipher):
+                        session.commit()
+                except OperationalError:
+                    # A write-protected or locked file: it opens as it is.
+                    session.rollback()
         except Exception:
             session.close()
             engine.dispose()

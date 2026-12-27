@@ -678,8 +678,8 @@ msgstr "Αφαίρεση Κωδικού"
 msgid "Project Password"
 msgstr "Κωδικός Έργου"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Το έργο και οι εξαγωγές του προστατεύονται με αυτόν τον κωδικό· ζητείται κατά το άνοιγμα ή την εισαγωγή τους. Η αλλαγή κωδικού δεν αναιρείται."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Το έργο και οι εξαγωγές του σε .knxproj προστατεύονται με αυτόν τον κωδικό· ζητείται κατά το άνοιγμα ή την εισαγωγή τους. Η αλλαγή κωδικού δεν αναιρείται."
 
 msgid "Repeat Password"
 msgstr "Επανάληψη Κωδικού"
@@ -687,8 +687,8 @@ msgstr "Επανάληψη Κωδικού"
 msgid "The passwords do not match."
 msgstr "Οι κωδικοί δεν ταιριάζουν."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Ένα έργο με συσκευές KNX Secure χρειάζεται κωδικό: προστατεύει τα κλειδιά τους στο έργο και στις εξαγωγές του."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Ένα έργο με συσκευές KNX Secure χρειάζεται κωδικό: προστατεύει τα κλειδιά τους στο έργο και στις εξαγωγές του σε .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Το ιστορικό αυτού του έργου περιέχει ακόμη κλειδιά συσκευών KNX Secure. Χωρίς κωδικό θα ήταν αναγνώσιμα στο αρχείο του έργου."
