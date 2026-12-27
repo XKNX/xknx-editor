@@ -1868,9 +1868,6 @@ msgid "{count} of them new"
 msgid_plural "{count} of them new"
 msgstr[0] "うち{count}個が新規"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "ファイルダイアログを利用できません"
 

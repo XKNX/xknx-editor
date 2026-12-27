@@ -9,7 +9,7 @@ from xknx.exceptions import ManagementConnectionTimeout
 
 from xknxeditor.app import programming_dali
 from xknxeditor.app.plugins.project.messages import S
-from xknxeditor.app.tests.test_side_path_apdu import _patch_session
+from xknxeditor.app.tests.management_session_support import _patch_session
 from xknxeditor.dali import MdtDaliCommissioner
 from xknxeditor.dali.connection import DaliCommissioningError
 

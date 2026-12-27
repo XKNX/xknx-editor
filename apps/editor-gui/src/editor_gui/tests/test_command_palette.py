@@ -16,6 +16,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.app import palette, palette_search
+from editor_gui.app.palette_places import recent_items
 from editor_gui.app.palette_search import PaletteItem, PaletteSearch
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.keyring.strings import S as KEYRING_S
@@ -494,6 +495,65 @@ def test_every_text_stays_in_the_window(
         assert screen.shown()[0] == "Fan"
         assert any("oak" in text for text in screen.shown())
         screen.check_texts_fit(width)
+
+
+@pytest.mark.parametrize("width", [1000, 375])
+@pytest.mark.parametrize("query", ["", "house", "recent", "/a/House.xknx"])
+def test_projects_of_the_same_name_show_their_whole_folder(
+    width: int, query: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ends = [f"{'archive of the year ' * 3}/a/House.xknx", "projects/2026/a/House.xknx"]
+    # They differ in the middle or at the end, and one part is wider than the window.
+    paths = [
+        f"/home/{customer}/{'x' * 120}/{end}"
+        for customer, end in [
+            ("Miller", ends[0]),
+            ("Smith", ends[0]),
+            ("Smith", ends[1]),
+        ]
+    ]
+    paths.append("/a/House.xknx")
+    opened: list[str] = []
+    items = recent_items("File > Open Recent", paths, opened.append)
+    # The whole path typed is the first one, before those that end with it.
+    shown = paths[-1:] + paths[:-1] if query == paths[-1] else paths
+    with input_context():
+        screen = _Screen(
+            _App(SimpleNamespace(is_open=False), items), width, monkeypatch
+        )
+        screen.type(query)
+        screen.check_texts_fit(width)
+        rows = "".join(screen.shown()).split("House.xknx")
+        assert rows == ["", *(str(Path(path).parent) for path in shown)]
+        # One row beside its name, the others below in lines that end with a whole part if possible.
+        tops = [top for *_, top in screen.texts]
+        assert len(set(tops)) == len(tops) - 1
+        assert str(Path("/home/Miller/x")).removesuffix("x") in screen.shown()
+        screen.key(imgui.Key.enter)
+        assert opened == shown[:1]
+
+
+@pytest.mark.parametrize(
+    "folder",
+    [
+        "/",
+        "C:\\Users\\me\\KNX",
+        "\\\\server\\share\\KNX",
+        "名" * 40,
+        "a/" * 60,
+        "x" * 90,
+    ],
+)
+@pytest.mark.parametrize("room", [5, 40, 300])
+def test_the_lines_of_a_folder_are_all_of_it(folder: str, room: float) -> None:
+    with input_context():
+        imgui.new_frame()
+        lines = palette._folder_lines(folder, room)  # pyright: ignore[reportPrivateUsage]
+        assert "".join(lines) == folder
+        assert all(
+            len(line) == 1 or imgui.calc_text_size(line).x <= room for line in lines
+        )
+        imgui.end_frame()
 
 
 def test_rows_with_more_lines_do_not_overlap(monkeypatch: pytest.MonkeyPatch) -> None:
