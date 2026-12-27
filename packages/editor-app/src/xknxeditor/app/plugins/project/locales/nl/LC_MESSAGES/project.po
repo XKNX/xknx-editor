@@ -1017,8 +1017,8 @@ msgstr "Opmerking"
 msgid "Comments are encrypted"
 msgstr "Opmerkingen zijn versleuteld"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Het geopende project vergelijken met een ander projectbestand (.knxproj, .xknx of een back-up): wat er is toegevoegd, verwijderd of gewijzigd in apparaten, groepsadressen, hoofd- en middengroepen, ruimtes, functies, topologie en vakgebieden. Het andere project wordt alleen gelezen; er wordt niets gewijzigd."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Het geopende project vergelijken met een ander projectbestand (.knxproj, .xknx of een back-up): welke apparaten, groepsadressen, hoofd- en middengroepen, ruimtes, functies, delen van de topologie en vakgebieden alleen in een van de twee staan en waarin de overige verschillen. Het andere project wordt alleen gelezen; er wordt niets gewijzigd."
 
 msgid "Copy Log"
 msgstr "Logboek kopiëren"
@@ -1502,11 +1502,16 @@ msgstr "Gebruiker"
 msgid "Validation File"
 msgstr "Validatiebestand"
 
-msgid "added"
-msgstr "toegevoegd"
+msgid "Only in the open project"
+msgstr "Alleen in het geopende project"
 
-msgid "changed"
-msgstr "gewijzigd"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Alleen in {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' in het geopende project, '{other}' in {name}"
 
 msgid "Compared with {name}:"
 msgstr "Vergeleken met {name}:"
@@ -1550,8 +1555,8 @@ msgstr "Object {object} functie-eigenschap {property}"
 msgid "The download calls this function of the device. The test does not call it, as that can change the device."
 msgstr "De download roept deze functie van het apparaat aan. De test roept haar niet aan, omdat dat het apparaat kan wijzigen."
 
-msgid "removed"
-msgstr "verwijderd"
+msgid "Different"
+msgstr "Verschillend"
 
 msgid "Sets default"
 msgstr "Zet standaardwaarde"
@@ -6735,3 +6740,27 @@ msgstr "Er is geen groepsobject voor het stoppen gekozen."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX heeft daar in dit type functie geen rol voor: het groepsadres en de koppelingen worden aangemaakt, maar horen niet bij de functie."
+
+msgid "Wind Alarm"
+msgstr "Windalarm"
+
+msgid "Rain Alarm"
+msgstr "Regenalarm"
+
+msgid "Room Temperature"
+msgstr "Ruimtetemperatuur"
+
+msgid "Setpoint Temperature"
+msgstr "Setpointtemperatuur"
+
+msgid "Valve Position"
+msgstr "Ventielstand"
+
+msgid "Valve"
+msgstr "Ventiel"
+
+msgid "HVAC Mode"
+msgstr "Klimaatmodus"
+
+msgid "Window Contact"
+msgstr "Raamcontact"

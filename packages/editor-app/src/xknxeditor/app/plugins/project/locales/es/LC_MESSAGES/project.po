@@ -334,8 +334,8 @@ msgstr "Comprobación de la Topología"
 msgid "Project Diff"
 msgstr "Comparación de Proyectos"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Compare el proyecto abierto con otro archivo de proyecto (.knxproj, .xknx o una copia de seguridad): qué se añadió, eliminó o modificó en dispositivos, direcciones de grupo, grupos principales e intermedios, habitaciones, funciones, topología y oficios. El otro proyecto es de solo lectura; no se modifica nada."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Compare el proyecto abierto con otro archivo de proyecto (.knxproj, .xknx o una copia de seguridad): qué dispositivos, direcciones de grupo, grupos principales e intermedios, habitaciones, funciones, partes de la topología y oficios están solo en uno de los dos y en qué difieren los demás. El otro proyecto es de solo lectura; no se modifica nada."
 
 msgid "Choose Project to Compare…"
 msgstr "Elegir Proyecto para Comparar…"
@@ -2420,14 +2420,19 @@ msgstr "Crear rango de grupos {name}"
 msgid "Rename group range to {name}"
 msgstr "Renombrar rango de grupos a {name}"
 
-msgid "added"
-msgstr "añadido"
+msgid "Only in the open project"
+msgstr "Solo en el proyecto abierto"
 
-msgid "removed"
-msgstr "eliminado"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Solo en {name}"
 
-msgid "changed"
-msgstr "modificado"
+msgid "Different"
+msgstr "Diferente"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' en el proyecto abierto, '{other}' en {name}"
 
 msgid "Installation Hints"
 msgstr "Consejos de Instalación"
@@ -6793,3 +6798,27 @@ msgstr "No se ha elegido ningún objeto de grupo para la parada."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX no tiene ningún rol para ello en este tipo de función: se crean su dirección de grupo y sus vínculos, pero no forman parte de la función."
+
+msgid "Wind Alarm"
+msgstr "Alarma de viento"
+
+msgid "Rain Alarm"
+msgstr "Alarma de lluvia"
+
+msgid "Room Temperature"
+msgstr "Temperatura ambiente"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura de consigna"
+
+msgid "Valve Position"
+msgstr "Posición de la válvula"
+
+msgid "Valve"
+msgstr "Válvula"
+
+msgid "HVAC Mode"
+msgstr "Modo de climatización"
+
+msgid "Window Contact"
+msgstr "Contacto de ventana"

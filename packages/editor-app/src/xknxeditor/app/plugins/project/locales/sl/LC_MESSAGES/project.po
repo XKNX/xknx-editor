@@ -1366,8 +1366,8 @@ msgstr "Stolpci"
 msgid "Comments are encrypted"
 msgstr "Komentarji so šifrirani"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Primerjajte odprti projekt z drugo projektno datoteko (.knxproj, .xknx ali varnostno kopijo): kaj je bilo dodano, odstranjeno ali spremenjeno v napravah, skupinskih naslovih, glavnih in srednjih skupinah, prostorih, funkcijah, topologiji in strokah. Drugi projekt se samo bere; nič se ne spremeni."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Primerjajte odprti projekt z drugo projektno datoteko (.knxproj, .xknx ali varnostno kopijo): katere naprave, skupinski naslovi, glavne in srednje skupine, prostori, funkcije, deli topologije in stroke so samo v enem od obeh in v čem se ostali razlikujejo. Drugi projekt se samo bere; nič se ne spremeni."
 
 msgid "Custom grid"
 msgstr "Mreža po meri"
@@ -1561,17 +1561,22 @@ msgstr "Ta projekt nima skupinskih naslovov."
 msgid "User"
 msgstr "Uporabnik"
 
-msgid "added"
-msgstr "dodano"
+msgid "Only in the open project"
+msgstr "Samo v odprtem projektu"
 
-msgid "changed"
-msgstr "spremenjeno"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Samo v: {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' v odprtem projektu, '{other}' v: {name}"
 
 msgid "Compared with {name}:"
 msgstr "V primerjavi z {name}:"
 
-msgid "removed"
-msgstr "odstranjeno"
+msgid "Different"
+msgstr "Različno"
 
 msgid "Save…"
 msgstr "Shrani…"
@@ -6902,3 +6907,27 @@ msgstr "Izbran ni noben komunikacijski objekt za ustavitev."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX zanj v tej vrsti funkcije nima vloge: skupinski naslov in povezave se ustvarijo, vendar niso del funkcije."
+
+msgid "Wind Alarm"
+msgstr "Alarm vetra"
+
+msgid "Rain Alarm"
+msgstr "Alarm dežja"
+
+msgid "Room Temperature"
+msgstr "Sobna temperatura"
+
+msgid "Setpoint Temperature"
+msgstr "Želena temperatura"
+
+msgid "Valve Position"
+msgstr "Položaj ventila"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Način HVAC"
+
+msgid "Window Contact"
+msgstr "Okenski kontakt"

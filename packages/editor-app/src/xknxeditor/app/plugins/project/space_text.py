@@ -72,8 +72,9 @@ def function_text(function: FunctionInfo) -> str:
 
 
 def function_link_text(ref: FunctionGroupAddressInfo) -> str:
-    """A group address of a function as the tree lists it: its address, name and role."""
-    role = f"  ({ref.role})" if ref.role else ""
+    """A group address of a function as the tree lists it: its address, name and what it is
+    for."""
+    role = f"  ({S.FUNCTION_ROLE(ref.role)})" if ref.role else ""
     return f"{ref.text}  {ref.name}".strip() + role
 
 

@@ -1358,8 +1358,8 @@ msgstr "Oszlopok"
 msgid "Comments are encrypted"
 msgstr "A megjegyzések titkosítva vannak"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "A megnyitott projekt összehasonlítása egy másik projektfájllal (.knxproj, .xknx vagy biztonsági mentés): mi lett hozzáadva, eltávolítva vagy módosítva a készülékekben, csoportcímekben, fő- és középcsoportokban, helyiségekben, funkciókban, a topológiában és a szakágakban. A másik projekt csak olvasható; semmi sem módosul."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "A megnyitott projekt összehasonlítása egy másik projektfájllal (.knxproj, .xknx vagy biztonsági mentés): mely készülékek, csoportcímek, fő- és középcsoportok, helyiségek, funkciók, topológiarészek és szakágak vannak csak az egyikben, és miben térnek el a többiek. A másik projekt csak olvasható; semmi sem módosul."
 
 msgid "Custom grid"
 msgstr "Egyéni rács"
@@ -1553,17 +1553,22 @@ msgstr "Ebben a projektben nincsenek csoportcímek."
 msgid "User"
 msgstr "Felhasználó"
 
-msgid "added"
-msgstr "hozzáadva"
+msgid "Only in the open project"
+msgstr "Csak a megnyitott projektben"
 
-msgid "changed"
-msgstr "módosítva"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Csak itt: {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' a megnyitott projektben, '{other}' itt: {name}"
 
 msgid "Compared with {name}:"
 msgstr "Összehasonlítva ezzel: {name}"
 
-msgid "removed"
-msgstr "eltávolítva"
+msgid "Different"
+msgstr "Eltérő"
 
 msgid "Save…"
 msgstr "Mentés…"
@@ -6729,3 +6734,27 @@ msgstr "Nincs kiválasztva kommunikációs objektum a leállításhoz."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "A KNX-ben ennek nincs szerepe az ilyen típusú funkcióban: a csoportcíme és az összekapcsolásai létrejönnek, de nem részei a funkciónak."
+
+msgid "Wind Alarm"
+msgstr "Szélriasztás"
+
+msgid "Rain Alarm"
+msgstr "Esőriasztás"
+
+msgid "Room Temperature"
+msgstr "Helyiséghőmérséklet"
+
+msgid "Setpoint Temperature"
+msgstr "Alapjel-hőmérséklet"
+
+msgid "Valve Position"
+msgstr "Szelepállás"
+
+msgid "Valve"
+msgstr "Szelep"
+
+msgid "HVAC Mode"
+msgstr "HVAC-üzemmód"
+
+msgid "Window Contact"
+msgstr "Ablakérintkező"

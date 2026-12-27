@@ -334,8 +334,8 @@ msgstr "Перевірка топології"
 msgid "Project Diff"
 msgstr "Порівняння проєктів"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Порівняти відкритий проєкт з іншим файлом проєкту (.knxproj, .xknx або резервна копія): що було додано, видалено чи змінено в пристроях, групових адресах, головних і середніх групах, приміщеннях, функціях, топології та добірках пристроїв. Інший проєкт лише читається; нічого не змінюється."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Порівняти відкритий проєкт з іншим файлом проєкту (.knxproj, .xknx або резервна копія): які пристрої, групові адреси, головні й середні групи, приміщення, функції, частини топології та добірки пристроїв є лише в одному з них і чим відрізняються решта. Інший проєкт лише читається; нічого не змінюється."
 
 msgid "Choose Project to Compare…"
 msgstr "Вибрати проєкт для порівняння…"
@@ -2420,14 +2420,19 @@ msgstr "Створити діапазон груп {name}"
 msgid "Rename group range to {name}"
 msgstr "Перейменувати діапазон груп на {name}"
 
-msgid "added"
-msgstr "додано"
+msgid "Only in the open project"
+msgstr "Лише у відкритому проєкті"
 
-msgid "removed"
-msgstr "видалено"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Лише в: {name}"
 
-msgid "changed"
-msgstr "змінено"
+msgid "Different"
+msgstr "Відрізняється"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' у відкритому проєкті, '{other}' в: {name}"
 
 msgid "Installation Hints"
 msgstr "Підказки інсталяції"
@@ -6789,3 +6794,27 @@ msgstr "Не вибрано групового об'єкта для зупинк
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "У KNX для нього немає ролі у функції цього типу: групова адреса і зв'язки створюються, але до функції не входять."
+
+msgid "Wind Alarm"
+msgstr "Тривога вітру"
+
+msgid "Rain Alarm"
+msgstr "Тривога дощу"
+
+msgid "Room Temperature"
+msgstr "Температура в приміщенні"
+
+msgid "Setpoint Temperature"
+msgstr "Уставка температури"
+
+msgid "Valve Position"
+msgstr "Положення клапана"
+
+msgid "Valve"
+msgstr "Клапан"
+
+msgid "HVAC Mode"
+msgstr "Режим HVAC"
+
+msgid "Window Contact"
+msgstr "Віконний контакт"
