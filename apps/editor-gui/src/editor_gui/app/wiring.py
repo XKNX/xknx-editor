@@ -518,7 +518,10 @@ class WiringMixin(Declared):
         rt = build_runtime(
             catalog_path,
             hooks,
-            options=RuntimeOptions(home_assistant=options.home_assistant),
+            options=RuntimeOptions(
+                home_assistant=options.home_assistant,
+                connect_unasked=options.home_assistant,
+            ),
         )
         self._catalog_service = rt.api.catalog
         self._project_service = rt.project

@@ -333,8 +333,8 @@ msgstr "Topologisjekk"
 msgid "Project Diff"
 msgstr "Prosjektsammenligning"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Sammenlign det åpne prosjektet med en annen prosjektfil (.knxproj, .xknx eller en sikkerhetskopi): hva som ble lagt til, fjernet eller endret i enheter, gruppeadresser, hoved- og mellomgrupper, rom, funksjoner, topologi og fag. Det andre prosjektet leses bare; ingenting endres."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Sammenlign det åpne prosjektet med en annen prosjektfil (.knxproj, .xknx eller en sikkerhetskopi): hvilke enheter, gruppeadresser, hoved- og mellomgrupper, rom, funksjoner, deler av topologien og fag som bare finnes i det ene av de to, og hva som er forskjellig i de andre. Det andre prosjektet leses bare; ingenting endres."
 
 msgid "Choose Project to Compare…"
 msgstr "Velg prosjekt å sammenligne…"
@@ -2414,14 +2414,19 @@ msgstr "Opprett gruppeområde {name}"
 msgid "Rename group range to {name}"
 msgstr "Gi gruppeområdet nytt navn: {name}"
 
-msgid "added"
-msgstr "lagt til"
+msgid "Only in the open project"
+msgstr "Bare i det åpne prosjektet"
 
-msgid "removed"
-msgstr "fjernet"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Bare i {name}"
 
-msgid "changed"
-msgstr "endret"
+msgid "Different"
+msgstr "Forskjellig"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' i det åpne prosjektet, '{other}' i {name}"
 
 msgid "Installation Hints"
 msgstr "Installasjonstips"
@@ -6696,3 +6701,27 @@ msgstr "Det er ikke valgt noe gruppeobjekt for stopp."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX har ingen rolle for det i denne typen funksjon: gruppeadressen og koblingene opprettes, men er ikke en del av funksjonen."
+
+msgid "Wind Alarm"
+msgstr "Vindalarm"
+
+msgid "Rain Alarm"
+msgstr "Regnalarm"
+
+msgid "Room Temperature"
+msgstr "Romtemperatur"
+
+msgid "Setpoint Temperature"
+msgstr "Settpunkttemperatur"
+
+msgid "Valve Position"
+msgstr "Ventilposisjon"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Klimamodus"
+
+msgid "Window Contact"
+msgstr "Vinduskontakt"

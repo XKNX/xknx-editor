@@ -1357,8 +1357,8 @@ msgstr "Dálkar"
 msgid "Comments are encrypted"
 msgstr "Athugasemdir eru dulritaðar"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Bera opna verkefnið saman við aðra verkefnisskrá (.knxproj, .xknx eða öryggisafrit): hverju var bætt við, það fjarlægt eða því breytt í tækjum, hópvistföngum, aðal- og miðhópum, herbergjum, aðgerðum, grannfræði og iðngreinum. Hitt verkefnið er aðeins lesið; engu er breytt."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Bera opna verkefnið saman við aðra verkefnisskrá (.knxproj, .xknx eða öryggisafrit): hvaða tæki, hópvistföng, aðal- og miðhópar, herbergi, aðgerðir, hlutar grannfræðinnar og iðngreinar eru aðeins í öðru þeirra og hvað er ólíkt í hinum. Hitt verkefnið er aðeins lesið; engu er breytt."
 
 msgid "Custom grid"
 msgstr "Sérsniðið net"
@@ -1552,17 +1552,22 @@ msgstr "Þetta verkefni hefur engin hópvistföng."
 msgid "User"
 msgstr "Notandi"
 
-msgid "added"
-msgstr "bætt við"
+msgid "Only in the open project"
+msgstr "Aðeins í opna verkefninu"
 
-msgid "changed"
-msgstr "breytt"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Aðeins í: {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' í opna verkefninu, '{other}' í: {name}"
 
 msgid "Compared with {name}:"
 msgstr "Borið saman við {name}:"
 
-msgid "removed"
-msgstr "fjarlægt"
+msgid "Different"
+msgstr "Ólíkt"
 
 msgid "Save…"
 msgstr "Vista…"
@@ -6722,3 +6727,27 @@ msgstr "Enginn samskiptahlutur fyrir stöðvun er valinn."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX hefur ekkert hlutverk fyrir þetta í þessari gerð aðgerðar: hópvistfangið og tengingarnar verða til en tilheyra ekki aðgerðinni."
+
+msgid "Wind Alarm"
+msgstr "Vindviðvörun"
+
+msgid "Rain Alarm"
+msgstr "Regnviðvörun"
+
+msgid "Room Temperature"
+msgstr "Herbergishiti"
+
+msgid "Setpoint Temperature"
+msgstr "Stillihitastig"
+
+msgid "Valve Position"
+msgstr "Staða loka"
+
+msgid "Valve"
+msgstr "Loki"
+
+msgid "HVAC Mode"
+msgstr "HVAC-hamur"
+
+msgid "Window Contact"
+msgstr "Gluggasnerta"

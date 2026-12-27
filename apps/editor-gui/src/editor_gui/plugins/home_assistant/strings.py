@@ -307,6 +307,16 @@ class HomeAssistantStrings:
         return _('Linked to "{name}": unclear whether that is the same one')
 
     @property
+    def AREAS_RENAME(self) -> str:
+        return _('Linked to "{name}", which gets the name here')
+
+    @property
+    def AREAS_OTHER_KIND(self) -> str:
+        return _(
+            "Linked as a floor or area before: unclear whether that is the same one"
+        )
+
+    @property
     def AREAS_UNCLEAR_FLOOR(self) -> str:
         return _("Unclear which floor it belongs on")
 

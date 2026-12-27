@@ -166,6 +166,14 @@ class BuildingsMixin(Declared):
         self._bump(structural=False)
         return sid
 
+    def give_missing_puids(self) -> None:
+        """Give every space and function a lasting number that has none yet (see the project
+        package's ``ProjectService.give_missing_puids``); no undo step."""
+        if self._pid is None:
+            return
+        self._svc.give_missing_puids(self._pid)
+        self._bump(structural=False)
+
     def rename_space(self, space_id: int, name: str) -> None:
         if self._pid is None:
             return

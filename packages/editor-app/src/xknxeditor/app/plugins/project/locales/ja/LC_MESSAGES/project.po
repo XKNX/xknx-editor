@@ -332,8 +332,8 @@ msgstr "トポロジー・チェック"
 msgid "Project Diff"
 msgstr "プロジェクト比較"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "開いているプロジェクトを別のプロジェクト・ファイル（.knxproj、.xknx またはバックアップ）と比較し、デバイス、グループ・アドレス、メイン・グループとミドル・グループ、部屋、機能、トポロジー、トレードで追加・削除・変更されたものを表示します。比較先のプロジェクトは読み取り専用で、何も変更されません。"
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "開いているプロジェクトを別のプロジェクト・ファイル（.knxproj、.xknx またはバックアップ）と比較し、一方にしかないデバイス、グループ・アドレス、メイン・グループとミドル・グループ、部屋、機能、トポロジーの要素、トレードと、それ以外の相違点を表示します。比較先のプロジェクトは読み取り専用で、何も変更されません。"
 
 msgid "Choose Project to Compare…"
 msgstr "比較するプロジェクトを選択…"
@@ -2406,14 +2406,19 @@ msgstr "グループ範囲{name}を作成"
 msgid "Rename group range to {name}"
 msgstr "グループ範囲名を{name}に変更"
 
-msgid "added"
-msgstr "追加"
+msgid "Only in the open project"
+msgstr "開いているプロジェクトのみ"
 
-msgid "removed"
-msgstr "削除"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "{name} のみ"
 
-msgid "changed"
-msgstr "変更"
+msgid "Different"
+msgstr "相違あり"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}：開いているプロジェクトでは '{current}'、{name} では '{other}'"
 
 msgid "Installation Hints"
 msgstr "インストール・ヒント"
@@ -6606,3 +6611,27 @@ msgstr "停止用のグループ・オブジェクトが選択されていませ
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNXのこの種類の機能には、この用途の役割がありません。グループ・アドレスとリンクは作成されますが、機能には含まれません。"
+
+msgid "Wind Alarm"
+msgstr "風アラーム"
+
+msgid "Rain Alarm"
+msgstr "雨アラーム"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Setpoint Temperature"
+msgstr "設定温度"
+
+msgid "Valve Position"
+msgstr "バルブ位置"
+
+msgid "Valve"
+msgstr "バルブ"
+
+msgid "HVAC Mode"
+msgstr "HVACモード"
+
+msgid "Window Contact"
+msgstr "窓接点"

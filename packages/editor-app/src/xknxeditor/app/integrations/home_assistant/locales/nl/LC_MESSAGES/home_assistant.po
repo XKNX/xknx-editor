@@ -190,6 +190,12 @@ msgstr "Bestaat als “{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Gekoppeld aan “{name}”: onduidelijk of het dezelfde is"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Gekoppeld aan “{name}”, dat de naam van hier krijgt"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Eerder gekoppeld als verdieping of ruimte: onduidelijk of het dezelfde is"
+
 msgid "Linked"
 msgstr "Gekoppeld"
 

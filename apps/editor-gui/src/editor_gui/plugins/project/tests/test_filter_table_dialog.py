@@ -9,10 +9,12 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import filter_table
 from editor_gui.plugins.project.ui.filter_table import (
     DIALOG_WIDTH,
     FilterTableDialog,
 )
+from xknxeditor.app.dpt_formats import TypeNames
 from xknxeditor.app.plugins.project.service import CouplerFilterTable, FilterTableEntry
 
 
@@ -101,3 +103,21 @@ def test_a_narrow_screen_gets_a_narrower_dialog() -> None:
     imgui.get_io().display_size = imgui.ImVec2(360, 640)
     table = CouplerFilterTable("1.1.0", "Coupler", _entries("Hall.Workshop " * 12))
     assert _dialog_width(table) <= 360
+
+
+@pytest.mark.usefixtures("context")
+def test_the_types_are_translated_in_the_window_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drawn: list[str] = []
+    monkeypatch.setattr(filter_table, "text_clipped_tooltip", drawn.append)
+    names = TypeNames({"DPST-1-1": "switch"}, {"DPST-1-1": "Schalten"})
+    dialog = FilterTableDialog(lambda _n: _table(), lambda: names)
+    dialog.open(1)
+    for _ in range(4):
+        imgui.new_frame()
+        dialog.render()
+        imgui.end_frame()
+    assert "1.001 Schalten" in drawn
+    # The file is the same in every language.
+    assert "1.001 Switch" in filter_table._csv(_table())  # pyright: ignore[reportPrivateUsage]

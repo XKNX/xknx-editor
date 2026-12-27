@@ -3,12 +3,13 @@
 from concurrent.futures import Future
 from dataclasses import fields
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 from editor_gui.main import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app import settings
 from xknxeditor.app.plugins.recover.service import RecoverService
 from xknxeditor.app.runtime import Runtime, RuntimeHooks, RuntimeOptions, build_runtime
 from xknxeditor.prod import MasterData
@@ -116,6 +117,41 @@ def test_closing_the_runtime_stops_filling_the_catalog(app: MagicMock) -> None:
     app.services.api.catalog.stop_filling.assert_called_once_with()
     app.services.monitor_log.close.assert_called_once_with()
     app.services.project.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    "options",
+    [RuntimeOptions(connect_unasked=True), RuntimeOptions(home_assistant=True)],
+)
+def test_startup_connection_is_independent_of_home_assistant(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, options: RuntimeOptions
+) -> None:
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    rt = build_runtime(
+        tmp_path / "c.xknxcatalog",
+        RuntimeHooks(),
+        options=options,
+        master=MasterData(None),
+    )
+    try:
+        session = rt.connection_session
+        session.load_settings()
+        with (
+            patch.object(session, "scan") as scan,
+            patch.object(rt.home_assistant, "poll") as poll,
+        ):
+            session.autostart()
+            rt.tick()
+        if options.connect_unasked:
+            assert not session.startup_question_open
+            scan.assert_called_once_with(auto_connect=True)
+            poll.assert_not_called()
+        else:
+            assert session.startup_question_open
+            scan.assert_not_called()
+            poll.assert_called_once_with()
+    finally:
+        rt.close()
 
 
 @pytest.mark.parametrize("enabled", [False, True])
