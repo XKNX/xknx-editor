@@ -18,6 +18,13 @@ from editor_gui.shortcuts import mac_keys
 from editor_gui.strings import S as AppStrings
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    closed_by_error,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.slider import slider_int
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
@@ -48,6 +55,7 @@ from xknxeditor.app.gira_gateway import (
     tree_candidates,
 )
 from xknxeditor.app.identifying import IdentifyingOperation
+from xknxeditor.app.manufacturer_help import accept, is_accepted
 from xknxeditor.app.native_pages import (
     NativeConfirmationRequired,
     confirmed_native_changes,
@@ -168,6 +176,8 @@ class _State:
     tree_pending: str = ""
     tree_name: str = ""
     completed: tuple[dict[int, str], str, bool] | None = None
+    # The help file the user is asked about before it is opened.
+    help_path: Path | None = None
     # The queue's entry of the last operation, until its outcome was taken over.
     operation: QueueItem | None = None
 
@@ -408,6 +418,7 @@ class GiraGatewayPanel:
             )
         self._take_outcome(device, state)
         self._files(device, state)
+        self._help_prompt(state)
         if state.cached_revision != self.project.revision:
             state.values = configuration(device)
             state.cached_revision = self.project.revision
@@ -741,7 +752,38 @@ class GiraGatewayPanel:
             return
         elif web.active_hub is not None:
             web.active_hub.offer_file(result.path, download=True)
+        elif not is_accepted(result.path):
+            state.help_path = result.path
         elif not open_path(str(result.path)):
+            state.error = S.MANUFACTURER_HELP_OPEN_FAILED
+
+    def _help_prompt(self, state: _State) -> None:
+        """Asks before a help file is opened that the user did not accept yet."""
+        title = f"{S.MANUFACTURER_HELP_OPEN}###gira-gateway-help"
+        if closed_by_error(title):
+            state.help_path = None
+        path = state.help_path
+        if path is not None:
+            imgui.open_popup(title)
+        if begin_dialog(title, width=QUESTION_WIDTH):
+            imgui.text_wrapped(S.MANUFACTURER_HELP_OPEN_CONFIRM)
+            clicked = dialog_buttons(
+                AppStrings.WEB_OPEN, AppStrings.BTN_OPEN_FOLDER, S.BTN_CANCEL
+            )
+            if clicked is not None or path is None:
+                state.help_path = None
+                imgui.close_current_popup()
+            if path is not None and clicked in (0, 1):
+                self._answer_help(state, path, folder=clicked == 1)
+            end_dialog()
+
+    def _answer_help(self, state: _State, path: Path, *, folder: bool) -> None:
+        """Opens the help file the user accepted, or only the folder it is in."""
+        from editor_gui.os_open import open_path
+
+        if not folder:
+            accept(path)
+        if not open_path(str(path.parent if folder else path)):
             state.error = S.MANUFACTURER_HELP_OPEN_FAILED
 
     def _files(self, device: Device, state: _State) -> None:

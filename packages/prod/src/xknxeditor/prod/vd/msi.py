@@ -107,9 +107,10 @@ class _Compound:
         if size < self.cutoff:
             out = bytearray()
             sec = start
-            while (
-                sec not in (_FREE, _END) and sec < len(self.minifat) and len(out) < size
-            ):
+            # a stream has every mini sector at most once: a damaged one may go in circles
+            for _ in range(-(-len(self.ministream) // self.mini)):
+                if sec in (_FREE, _END) or sec >= len(self.minifat) or len(out) >= size:
+                    break
                 out += self.ministream[sec * self.mini : (sec + 1) * self.mini]
                 sec = self.minifat[sec]
             return bytes(out[:size])

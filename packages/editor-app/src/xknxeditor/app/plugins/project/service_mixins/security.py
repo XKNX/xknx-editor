@@ -1566,6 +1566,12 @@ class SecurityMixin(Declared):
         project password they would be in the project file in the clear."""
         return self._pid is not None and self._svc.history_has_secure_data(self._pid)
 
+    @io_guarded(lambda: True)
+    @revision_cached
+    def has_group_keys(self) -> bool:
+        """Whether a group address of the project has a key for KNX Data Secure."""
+        return self._pid is not None and bool(self._svc.group_key_digests(self._pid))
+
     def device_keys(self, device: Device | UnloadedDevice) -> "DeviceKeys | None":
         """The device's KNX Data Secure tool keys from the project, or ``None`` when it has none."""
         if self._pid is None:

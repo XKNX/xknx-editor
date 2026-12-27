@@ -12,9 +12,9 @@ from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.recover import dali
 from xknxeditor.app.plugins.recover.tests.dali_recover_support import (
     _application,
+    _Programmer,
     _recovered,
 )
-from xknxeditor.app.plugins.recover.tests.test_dali_recover import _Programmer
 from xknxeditor.dali.configuration import compile_configuration
 from xknxeditor.dali.profiles import profile_for
 from xknxeditor.dali.properties import PropertyType as P

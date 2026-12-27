@@ -2173,6 +2173,16 @@ class ConnectionSession:
         ):
             return
         key = (str(gateway.individual_address), str(config.individual_address))
+        if (
+            secure.device_authentication_password is None
+            and key not in self._tunnel_users
+        ):
+            self._log.warning(
+                "connected without checking the interface: its authentication code is "
+                "neither in the project nor in the keyring",
+                interface=key[0],
+                shown=LOG_ONLY,
+            )
         self._tunnel_users[key] = secure.user_id
         if first is not None and first.user_id != secure.user_id:
             self._log.info(

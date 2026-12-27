@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.device import Device
+    from xknxeditor.app.programming_dali import GatewayTables
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.dali.siemens import SiemensN141BusState
 
@@ -148,7 +149,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Export complete offline DALI parameters as .dgwd XML with a SHA256 revision.
         Select node_id OR device_address. Returns xml and revision for project_insta_dgwd_import.
         Includes hidden fields, defaults and module instances; no bus access.
-        Supported applications: Gira C030 v21, Hager E80A v22, Steinel C031 v22.
+        Supported applications: Gira C030/C031 v21 and v22, Jung C030/C031 v22, Hager
+        E80A/E809 v22, Steinel C030/C031 v22.
         The exchange does not contain KNX group-address links.
         """
         import hashlib
@@ -600,7 +602,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return result
 
-    @tool("write", open_world=True, queued=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_program_configuration(
         revision: str,
         channel: int = 0,
@@ -725,7 +727,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-    @tool("write", open_world=True, queued=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_workspace(
         revision: str,
         action: str,
@@ -879,11 +881,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int,
         assignments: list[EcgAssignment],
         scenes: list[Scene],
-        gateway_scenes: list[Scene],
+        gateway: GatewayTables,
     ) -> bool:
         """Save the channel's state into the project's backup data, as the tab does after a
-        groups or scenes write; False without a scan to save. ``gateway_scenes``: filled by
-        :func:`_reading_gateway_scenes` when the project has no blob yet."""
+        groups or scenes write; False without a scan to save. ``gateway``: filled by
+        :func:`_reading_gateway_tables` when the project has no blob yet."""
         from xknxeditor.app.programming_dali import persist_dali_backup
 
         scan = _last_scan(device, channel)
@@ -901,22 +903,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 scenes,
                 channel,
                 label=S.DALI_PERSIST_LABEL,
-                gateway_scenes=gateway_scenes or None,
+                gateway=gateway,
             )
 
         return ctx.run_locked(_save)
 
-    def _reading_gateway_scenes(
-        device: Device, channel: int, op: Any, sink: list[Scene]
+    def _reading_gateway_tables(
+        device: Device, channel: int, op: Any, sink: GatewayTables
     ) -> Any:
-        """``op``, followed by a read of the gateway's scenes into ``sink`` when the project has
-        no backup data for the channel yet and a scan to save (as the tab does)."""
-        from xknxeditor.app.programming_dali import reading_gateway_scenes
+        """``op``, followed by a read of the gateway's scenes and time control into ``sink`` when
+        the project has no backup data for the channel yet and a scan to save (as the tab does)."""
+        from xknxeditor.app.programming_dali import reading_gateway_tables
 
         if _last_scan(device, channel) is None:
             return op
         return ctx.run_locked(
-            lambda: reading_gateway_scenes(ctx.api.project, device, channel, op, sink)
+            lambda: reading_gateway_tables(ctx.api.project, device, channel, op, sink)
         )
 
     def _assignments(scan: DaliBusState, groups: dict[int, int]) -> list[Any]:
@@ -1186,7 +1188,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         read the channel. Run it only when the user asked for it. Returns what
         connection_dali_scan returns. When it fails or is canceled midway, the lamps may have
         other addresses: scan the channel again before programming groups. The editor's window
-        asks for a scan as well, and keeps its changes not programmed yet."""
+        asks for a scan as well, and keeps its changes not programmed yet.
+        Before a post installation, all lamps must have power: a lamp without power can lose its
+        assignment, so ask the user to check this first."""
         device = _gateway(node_id, device_address, channel)
         if installation == "new":
 
@@ -1228,8 +1232,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Requested ECGs keep their scanned logical number; all other assignments are read from
         the device immediately before writing. Completed edits are saved in the project's
         backup data (one undo step); when the project has none for the channel yet, the
-        gateway's scenes are read after the write and saved with it. Returns {node_id,
-        channel, programmed, saved}."""
+        gateway's scenes and time control are read after the write and saved with it. When they
+        cannot be read, nothing is saved. Returns {node_id, channel, programmed, saved}."""
+        from xknxeditor.app.programming_dali import GatewayTables
+
         device = _gateway(node_id, device_address, channel)
         scan = _last_scan(device, channel)
         if scan is None:
@@ -1250,13 +1256,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def op(c: Any) -> Any:
             return c.commission(assignments)
 
-        gateway_scenes: list[Scene] = []
+        gateway = GatewayTables()
         _run(
             device,
             _from_scan(
                 device,
                 channel,
-                _reading_gateway_scenes(device, channel, op, gateway_scenes),
+                _reading_gateway_tables(device, channel, op, gateway),
             ),
             channel,
             timeout,
@@ -1265,7 +1271,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         for e in scan.present_ecgs:
             if e.slot in changes:
                 e.group_index = changes[e.slot]
-        saved = _persist(device, channel, assignments, [], gateway_scenes)
+        saved = _persist(device, channel, assignments, [], gateway)
         return {
             "node_id": device.node_id,
             "channel": channel,
@@ -1286,9 +1292,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         keeps its KNX mapping, fade time, other targets and colours.
         New backup data leaves out the scene values of ECGs that are in a group. After a connection_dali_scan of the channel, these edits are saved
         into the device's backup data in the project (one undo step); when the project has
-        none for the channel yet, all scenes are read from the gateway after the write and
-        saved with it. Returns {node_id, channel,
-        programmed, saved}."""
+        none for the channel yet, all scenes and the time control are read from the gateway
+        after the write and saved with it. When they cannot be read, nothing is saved. Returns
+        {node_id, channel, programmed, saved}."""
+        from xknxeditor.app.programming_dali import GatewayTables
         from xknxeditor.dali.model import MAX_GROUP, MAX_SCENES, Scene, SceneValue
 
         device = _gateway(node_id, device_address, channel)
@@ -1326,15 +1333,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def op(c: Any) -> Any:
             return c.write_scenes(planned, levels_only=True)
 
-        gateway_scenes: list[Scene] = []
+        gateway = GatewayTables()
         _run(
             device,
-            _reading_gateway_scenes(device, channel, op, gateway_scenes),
+            _reading_gateway_tables(device, channel, op, gateway),
             channel,
             timeout,
             S.DALI_PROGRAM_SCENES,
         )
-        saved = _persist(device, channel, [], planned, gateway_scenes)
+        saved = _persist(device, channel, [], planned, gateway)
         return {
             "node_id": device.node_id,
             "channel": channel,

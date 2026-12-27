@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from sqlalchemy.exc import OperationalError
 
 from xknxeditor.proj import ProjectService, ProjectWriteError
 from xknxeditor.proj.core.carry_loaded import Carried, LostKey
@@ -773,6 +774,26 @@ def test_keys_another_editor_encrypted_again(site: Site) -> None:
     site.password = _NEW_PASSWORD
     site.restore(backup)
     assert site.held() == (_K1,)
+
+
+def test_the_keys_without_what_was_loaded(site: Site) -> None:
+    """Of a damaged project: a part of it that only tells what was loaded cannot be read."""
+    backup = site.backup()
+    site.load(_K1, _S1)
+    connection = site.session().connection()
+    connection.exec_driver_sql("DROP TABLE IF EXISTS device_loads")
+    connection.exec_driver_sql("CREATE TABLE device_loads (damaged)")
+    connection.exec_driver_sql("INSERT INTO device_loads VALUES (1)")
+    site.session().commit()
+    with pytest.raises(OperationalError):
+        site.svc.carry_loaded_state(site.pid, backup, _PASSWORD)
+    assert site.lost(backup) == []
+    path = Path(shutil.copy(backup, site.folder / "copy.xknx"))
+    carried = site.svc.carry_keys_only(site.pid, path, _PASSWORD)
+    assert carried == Carried({}, frozenset())
+    site.svc.close(site.pid)
+    site.pid = site.svc.open(path, _PASSWORD)
+    assert (site.held(), site.serial()) == ((_K1,), _S1)
 
 
 def test_the_open_project_is_only_read(site: Site) -> None:

@@ -182,19 +182,26 @@ class KeyringService:
         device = next(
             (d for d in decrypted.devices if same(d.individual_address)), None
         )
+        interfaces = [
+            interface
+            for interface in decrypted.interfaces
+            if interface.type is InterfaceType.TUNNELING and same(interface.host)
+        ]
         tunnels = [
             (interface.user_id, interface.individual_address, interface.password)
-            for interface in decrypted.interfaces
-            if interface.type is InterfaceType.TUNNELING
-            and same(interface.host)
-            and interface.user_id is not None
+            for interface in interfaces
+            if interface.user_id is not None
             and interface.individual_address
             and interface.password
         ]
         if device is None and not tunnels:
             return None
+        # A keyring may have the code only with the device's tunnels.
+        authentication = (device.authentication if device else None) or next(
+            (i.authentication for i in interfaces if i.authentication), None
+        )
         return KeyringIpSecrets(
-            device_authentication_code=device.authentication if device else None,
+            device_authentication_code=authentication,
             management_password=device.management_password if device else None,
             tunnels=tunnels,
         )

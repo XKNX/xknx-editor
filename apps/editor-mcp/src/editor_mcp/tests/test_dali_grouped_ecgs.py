@@ -9,8 +9,8 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
+from editor_mcp.tests.dali_commissioning_support import _GROUPS, _Editor
 from editor_mcp.tests.server_support import _data
-from editor_mcp.tests.test_dali_commissioning import _GROUPS, _Editor
 from xknxeditor.app import programming_dali
 from xknxeditor.dali.model import Scene, SceneValue
 

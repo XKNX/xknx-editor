@@ -12,6 +12,7 @@ from __future__ import annotations
 import struct
 import zlib
 from dataclasses import dataclass
+from io import BytesIO
 from typing import TYPE_CHECKING
 
 from imgui_bundle import hello_imgui, imgui
@@ -55,6 +56,26 @@ _GREY_SPREAD = 16
 # Share (percent, by opacity) of the greys that must border the transparent background for them
 # to be inverted: below it, they are fills inside outlines plus a few smoothed edge pixels.
 _BORDER_SHARE = 2
+# The most pixels of an image that is shown (4096 x 4096): each takes four bytes, several times
+# while the image is adapted to the theme.
+_MOST_PIXELS = 1 << 24
+# How much more image data than its pixels need a PNG that is shown may have: some programs
+# write a few bytes too many.
+_SPARE_DATA = 1 << 16
+# The samples of a pixel by the colour type of a PNG: grey, RGB, palette, grey and RGB with alpha.
+_SAMPLES = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
+# First column and row, and the steps to the next ones, of the passes of an interlaced PNG.
+_PASSES = (
+    (0, 0, 8, 8),
+    (4, 0, 8, 8),
+    (0, 4, 4, 8),
+    (2, 0, 4, 4),
+    (0, 2, 2, 4),
+    (1, 0, 2, 2),
+    (0, 1, 1, 2),
+)
+# The formats shown besides PNG.
+_FORMATS = ("BMP", "GIF", "JPEG", "PPM", "PSD", "TGA")
 
 
 def _chunks(data: bytes) -> list[tuple[bytes, bytes]]:
@@ -73,8 +94,82 @@ def _chunk(kind: bytes, payload: bytes) -> bytes:
     return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", crc)
 
 
+def _image_data_size(
+    width: int, height: int, bits_per_pixel: int, interlaced: bool
+) -> int:
+    """How many bytes the unpacked image data of a PNG has: per row of pixels its filter type and
+    the pixels, filled up to a whole byte."""
+    total = 0
+    for left, top, across, down in _PASSES if interlaced else ((0, 0, 1, 1),):
+        columns = max(width - left + across - 1, 0) // across
+        rows = max(height - top + down - 1, 0) // down
+        if columns:
+            total += rows * (1 + (columns * bits_per_pixel + 7) // 8)
+    return total
+
+
+def _unpacks_to_at_most(packed: bytes, limit: int) -> bool:
+    """Whether the zlib stream ``packed`` has at most ``limit`` bytes, unpacked in parts and only
+    up to there. False also for one that cannot be unpacked; its checksum does not matter, nor
+    that it ends too early."""
+    # Without its two bytes of header, which may name a too small window.
+    unpacker = zlib.decompressobj(-zlib.MAX_WBITS)
+    step = 1 << 16
+    total = 0
+    try:
+        for start in range(2, len(packed), step):
+            part = packed[start : start + step]
+            while True:
+                size = len(unpacker.decompress(part, step))
+                total += size
+                if total > limit:
+                    return False
+                part = unpacker.unconsumed_tail
+                if size < step:
+                    break
+            if unpacker.eof:
+                break
+    except zlib.error:
+        return False
+    return True
+
+
+def _png_can_be_shown(data: bytes) -> bool:
+    """:func:`_can_be_shown` for a PNG, which may also not have (much) more image data than its
+    pixels need."""
+    # A PNG begins with its header chunk.
+    if len(data) < 29 or data[12:16] != b"IHDR":
+        return False
+    width, height, depth, colour, interlace = struct.unpack_from(">IIBBxxB", data, 16)
+    samples = _SAMPLES.get(colour)
+    if samples is None or depth > 16 or width * height > _MOST_PIXELS:
+        return False
+    size = _image_data_size(width, height, samples * depth, interlace != 0)
+    packed = b"".join(p for kind, p in _chunks(data) if kind == b"IDAT")
+    return _unpacks_to_at_most(packed, size + _SPARE_DATA)
+
+
+def _can_be_shown(data: bytes) -> bool:
+    """Whether ``data`` begins as an image of a known format with at most ``_MOST_PIXELS``."""
+    if data.startswith(_PNG_SIGNATURE):
+        return _png_can_be_shown(data)
+    try:
+        with Image.open(BytesIO(data), formats=_FORMATS) as image:
+            width, height = image.size
+    except (
+        Image.DecompressionBombError,
+        OSError,
+        ValueError,
+        SyntaxError,
+        struct.error,
+    ):
+        return False
+    return width * height <= _MOST_PIXELS
+
+
 def decode_rgba(data: bytes) -> RgbaPng | None:
-    """``data`` decoded if it is an 8 bit RGBA PNG without interlacing."""
+    """``data`` decoded if it is an 8 bit RGBA PNG without interlacing, of at most
+    ``_MOST_PIXELS``."""
     if not data.startswith(_PNG_SIGNATURE):
         return None
     try:
@@ -85,10 +180,16 @@ def decode_rgba(data: bytes) -> RgbaPng | None:
         )
         if depth != 8 or colour != 6 or interlace != 0 or not width or not height:
             return None
+        if width * height > _MOST_PIXELS:
+            return None
         packed = b"".join(p for kind, p in chunks if kind == b"IDAT")
         # Pillow's decoder overlooks a missing checksum, and reserves the memory for the size in
         # the header before it looks at the data.
-        if len(zlib.decompress(packed)) < height * (1 + width * 4):
+        size = height * (1 + width * 4)
+        unpacker = zlib.decompressobj()
+        # A byte more than the pixels need tells whether there is more, which is ignored.
+        unpacked = len(unpacker.decompress(packed, size + 1))
+        if unpacked < size or (unpacked == size and not unpacker.eof):
             return None
         image = Image.frombytes("RGBA", (width, height), packed, "zip", "RGBA", 0)
     except (StopIteration, struct.error, zlib.error, ValueError):
@@ -184,7 +285,7 @@ def load_icon(key: str, data: bytes | None) -> Icon | None:
     if (key, dark) in _cache:
         return _cache[(key, dark)]
     icon: Icon | None = None
-    if data:
+    if data and _can_be_shown(data):
         png = decode_rgba(data)
         white = white_png(png) if png else None
         shown = white or (readable_png(png, dark) if png else None) or data
@@ -206,7 +307,7 @@ def load_picture(key: str, data: bytes | None) -> Picture | None:
     if (key, dark) in _pictures:
         return _pictures[(key, dark)]
     picture: Picture | None = None
-    if data:
+    if data and _can_be_shown(data):
         png = decode_rgba(data)
         shown = (readable_png(png, dark) if png else None) or data
         texture = _texture(shown, f"picture:{key}:{_variant(dark)}")

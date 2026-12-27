@@ -68,12 +68,13 @@ def test_the_app_id_is_the_one_of_the_installer():
     ],
 )
 def test_the_installer_matches_the_architecture(machine: str, name: str):
-    assets = (
-        ReleaseAsset(
-            "XKNX-Editor-windows-installer-arm64.exe", "https://example.org/a"
-        ),
-        ReleaseAsset("XKNX-Editor-windows-installer-x64.exe", "https://example.org/x"),
-        ReleaseAsset("XKNX-Editor-windows-portable-x64.zip", "https://example.org/z"),
+    assets = tuple(
+        ReleaseAsset(asset, f"https://example.org/{asset}", "00" * 32)
+        for asset in (
+            "XKNX-Editor-windows-installer-arm64.exe",
+            "XKNX-Editor-windows-installer-x64.exe",
+            "XKNX-Editor-windows-portable-x64.zip",
+        )
     )
     picked = self_update.pick_installer(assets, machine)
     assert picked is not None and picked.name == name
@@ -82,6 +83,11 @@ def test_the_installer_matches_the_architecture(machine: str, name: str):
 def test_a_release_without_installer_has_none():
     assets = (ReleaseAsset("XKNX-Editor-windows.zip", "https://example.org/z"),)
     assert self_update.pick_installer(assets, "AMD64") is None
+
+
+@pytest.mark.parametrize("digest", [None, ""])
+def test_an_installer_without_digest_is_not_picked(digest: str | None):
+    assert self_update.pick_installer((_asset(digest),), "AMD64") is None
 
 
 def test_a_source_run_is_not_an_installation():
@@ -122,9 +128,21 @@ def test_a_wrong_digest_leaves_no_file(tmp_path: Path):
     assert not target.exists()
 
 
+@pytest.mark.usefixtures("served")
+@pytest.mark.parametrize("digest", [None, ""])
+def test_nothing_is_downloaded_without_a_digest(tmp_path: Path, digest: str | None):
+    target = tmp_path / "setup.exe"
+    seen: list[int] = []
+    with pytest.raises(ValueError, match="SHA-256"):
+        self_update.download(
+            _asset(digest), target, lambda done, _total: seen.append(done)
+        )
+    assert seen == [] and not target.exists()
+
+
 def test_only_https_is_downloaded(tmp_path: Path):
-    asset = ReleaseAsset("x.exe", "http://example.org/x.exe")
-    with pytest.raises(ValueError):
+    asset = ReleaseAsset("x.exe", "http://example.org/x.exe", "00" * 32)
+    with pytest.raises(ValueError, match="https"):
         self_update.download(asset, tmp_path / "x.exe")
 
 
