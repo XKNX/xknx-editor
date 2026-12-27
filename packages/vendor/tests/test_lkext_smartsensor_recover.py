@@ -6,6 +6,7 @@ code under test. The original project and compiler output are optional local tes
 
 import ast
 import re
+import struct
 import zipfile
 from collections import defaultdict
 from collections.abc import Callable, Iterable
@@ -636,6 +637,23 @@ def test_switch_line_alarm(condition: int, value: int, activation: int) -> None:
     assert message.params[9:12] == (9, 2, 2)
     (line,) = of_type(result, T.LINE)
     assert [obj.params[3] for obj in objects(result, line)] == [0x30, 0x31]
+
+
+@pytest.mark.parametrize(
+    ("factor", "display_format"), [(100 / 255, 1), (360 / 255, 2), (1.0, 0)]
+)
+def test_scaled_value_line_keeps_its_factor(factor: float, display_format: int) -> None:
+    image = Image()
+    # A line showing a 1-byte value (data point type 5) without a bit number.
+    image.put_flash(LEVEL_1_LINES, _line(1, 0b0_01_0_0010, 2))
+    image.put(DESCRIPTORS, bytes((5, 4, 0xFF, 0xFF, 0x30, 0, 0xFF, 0xFF)))
+    image.put_flash(DATA_POINTS + 0x1A + 0xD, struct.pack("<f", factor))
+    result = reconstruct(image.image())
+    (function,) = of_type(result, T.FUNCTION_VALUE)
+    # EIS 6 and how it is shown: 0..100 %, 0..360 degrees or 0..255.
+    assert (function.params[12], function.params[11]) == (3, display_format)
+    (stored,) = struct.unpack("<d", struct.pack("<ii", *function.params[9:11]))
+    assert stored == pytest.approx(factor)
 
 
 def test_menu_item_with_submenu() -> None:

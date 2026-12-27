@@ -325,10 +325,9 @@ class _Line:
                         self.default("Auszuwertendes Bit", "0")
                     rec[0x58] = bit
                     rec[0x7C], more[0x7C], rec[0x80], more[0x80] = self.texts(4)
-            elif gain == _PERCENT:
-                rec[0x48] = 1
-            elif gain == _DEGREES:
-                rec[0x48] = 2
+            elif gain in (_PERCENT, _DEGREES):
+                rec[0x48] = 1 if gain == _PERCENT else 2
+                _double(rec, 0x40, float32(gain))
         rec[0x34] = self.x(4)
         if rec[0x48] == 4:
             return rec.handle
