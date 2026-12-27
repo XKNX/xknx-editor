@@ -509,6 +509,11 @@ class ProjectService(
         self._reserved_certificate = certificate
         self._refused = refused
 
+    @property
+    def catalog(self) -> "CatalogService":
+        """The catalog the project's devices are loaded from."""
+        return self._catalog
+
     def programming_conflict(self, node_id: int | None) -> str | None:
         return self._programming(node_id)
 

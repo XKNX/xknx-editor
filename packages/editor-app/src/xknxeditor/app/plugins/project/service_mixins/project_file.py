@@ -972,6 +972,23 @@ class ProjectFileMixin(Declared):
                 return replace(snapshot, file=file)
         return snapshot.with_own_copy(self.copy_to)
 
+    def capture_edit_preview(
+        self,
+    ) -> "tuple[ProjectModelSnapshot, dict[int | None, str]] | None":
+        """The project to copy and try edits on beside the window, and which devices are being
+        programmed (see ``ProjectModelSnapshot.preview_edits``)."""
+        snapshot = self.capture_model_snapshot()
+        if snapshot is None or self._pid is None:
+            return None
+        busy: dict[int | None, str] = {}
+        if (reason := self.programming_conflict(None)) is not None:
+            busy[None] = reason
+            # The stored devices: building them here could store calculated values.
+            for device in self._svc.devices(self._pid):
+                if (reason := self.programming_conflict(device.id)) is not None:
+                    busy[device.id] = reason
+        return snapshot, busy
+
     def model_export_cache(self) -> ExportCacheRows:
         return (
             self._svc.device_export_input_snapshots(self._pid)

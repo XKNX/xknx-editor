@@ -87,17 +87,23 @@ from xknxeditor.proj.core.puids import (
 )
 from xknxeditor.proj.core.security_steps import leaves_tables
 from xknxeditor.proj.models import (
+    Area,
     ComObject,
     ComObjectLink,
     Device,
     DeviceBinaryData,
     Function,
+    GroupAddress,
+    GroupRange,
     HistoryOrigin,
+    Line,
     ModuleInstance,
     Parameter,
     Project,
     ProjectTimes,
+    Segment,
     Space,
+    Trade,
 )
 from xknxeditor.proj.models import Event as EventModel
 
@@ -167,6 +173,18 @@ _KNOWN_OUTSIDE: dict[type[Space | Function], str] = {
     Space: "space_id",
     Function: "function_id",
 }
+
+
+# What SQLite numbers: the id of a removed one is given again when it was the newest.
+_REUSED: tuple[type[Any], ...] = (
+    Device,
+    GroupAddress,
+    GroupRange,
+    Area,
+    Line,
+    Segment,
+    Trade,
+)
 
 
 def _highest_number(data: Any) -> int:
@@ -406,6 +424,21 @@ class EventStore:
         for row in new:
             self._highest_id += 1
             row.id = self._highest_id
+
+    def keep_ids_unique(self) -> None:
+        """From now on no row of _REUSED gets the id of one that was removed, as SQLite gives it
+        when that was the newest: for a copy that is compared with its earlier state by the ids.
+        The others never do (see :meth:`_number_rows`)."""
+        highest = {model: self._last_id(model) for model in _REUSED}
+
+        def number(session: Session, *_args: object) -> None:
+            for row in list(session.new):
+                model = cast("type[Any]", type(row))
+                if model in highest and cast("int | None", row.id) is None:
+                    highest[model] = max(highest[model], self._last_id(model)) + 1
+                    row.id = highest[model]
+
+        sa_event.listen(self._session, "before_flush", number)
 
     def _number_known_outside(self, session: Session) -> None:
         """The same for new building parts and functions, each counted on its own."""

@@ -7559,6 +7559,11 @@ class ProjectService:
         with self._state(project_id).store.check_steps(refusal):
             yield
 
+    def keep_ids_unique(self, project_id: str) -> None:
+        """From now on nothing new gets an id something had before (see
+        :meth:`.EventStore.keep_ids_unique`)."""
+        self._state(project_id).store.keep_ids_unique()
+
     @contextlib.contextmanager
     def grown_security_tables(self, project_id: str) -> Generator[set[int]]:
         """Collect the devices whose security tables can be larger after the edits made inside

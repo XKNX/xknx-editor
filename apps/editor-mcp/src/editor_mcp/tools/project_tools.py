@@ -20,6 +20,7 @@ from editor_mcp.context import (
     write_file,
 )
 from editor_mcp.loaded_keys import removed_loaded_keys
+from editor_mcp.project_changes import differences
 from editor_mcp.tools.project import (
     Name,
     require_device,
@@ -1218,60 +1219,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if outcome.result is None:
             return {"error": outcome.error, "needs_password": outcome.needs_password}
 
-        def _rows(entry: Any, section: str) -> list[dict[str, str | None]]:
-            return [
-                {
-                    "label": r.label,
-                    "kind": r.kind,
-                    "only_in": r.only_in,
-                    "current": r.current,
-                    "other": r.other,
-                }
-                if r.stored is None
-                else {
-                    "label": r.label,
-                    "kind": r.kind,
-                    "only_in": r.only_in,
-                    "current": r.stored[0],
-                    "other": r.stored[1],
-                    "current_text": r.current,
-                    "other_text": r.other,
-                }
-                for r in entry.rows
-                if r.section == section
-            ]
-
-        def _entries(entries: list[Any]) -> list[dict[str, Any]]:
-            out: list[dict[str, Any]] = []
-            for e in entries:
-                item: dict[str, Any] = {
-                    "key": e.key,
-                    "kind": e.kind,
-                    "only_in": e.only_in,
-                    "detail": e.detail,
-                }
-                if e.type:
-                    item["type"] = e.type
-                if any(r.section == "group_address" for r in e.rows):
-                    item["group_addresses"] = _rows(e, "group_address")
-                elif any(r.section == "device" for r in e.rows):
-                    item["devices"] = _rows(e, "device")
-                elif e.rows:
-                    item["parameters"] = _rows(e, "parameter")
-                    item["group_objects"] = _rows(e, "group_object")
-                out.append(item)
-            return out
-
-        return {
-            "devices": _entries(outcome.result.devices),
-            "group_addresses": _entries(outcome.result.group_addresses),
-            "project": _entries(outcome.result.project),
-            "group_ranges": _entries(outcome.result.group_ranges),
-            "spaces": _entries(outcome.result.spaces),
-            "functions": _entries(outcome.result.functions),
-            "topology": _entries(outcome.result.topology),
-            "trades": _entries(outcome.result.trades),
-        }
+        return differences(outcome.result)
 
     @tool("write", edits_project=True)
     def project_create_group_addresses_for_com_objects(
