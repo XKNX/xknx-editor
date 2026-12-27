@@ -1513,6 +1513,18 @@ class ProjectService:
             target.commit()
         return replace(carried, lost_keys=tuple(lost), protected=protected)
 
+    def carry_keys_only(
+        self, project_id: str, restored: Path, password: str | None = None
+    ) -> Carried:
+        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers alone,
+        for an open project that is damaged: it reads less of it. What was loaded or unloaded since
+        the backup was made is not known in ``restored`` then."""
+        with self._restoring(project_id, restored, password) as (target, current, two):
+            backup, now = Knowledge(target), Knowledge(current, noted=False)
+            lost, protected = carry_keys(target, current, backup, now, *two)
+            target.commit()
+        return Carried({}, frozenset(), tuple(lost), protected)
+
     def keys_lost_by(
         self, project_id: str, restored: Path, password: str | None = None
     ) -> tuple[LostKey, ...]:
@@ -1530,8 +1542,16 @@ class ProjectService:
         ):
             return ()
         with self._restoring(project_id, restored, password) as (target, current, two):
-            backup, now = Knowledge(target), Knowledge(current)
+            backup, now = Knowledge(target), Knowledge(current, noted=False)
             return tuple(carry_keys(target, current, backup, now, *two)[0])
+
+    def devices_intact(self, project_id: str) -> bool:
+        """Whether SQLite finds the table of the devices intact in the open project's file. When it
+        is damaged, a query can return fewer devices without an error."""
+        rows = self.connection(project_id).exec_driver_sql(
+            f"PRAGMA integrity_check({Device.__tablename__})"
+        )
+        return [row[0] for row in rows] == ["ok"]
 
     @contextlib.contextmanager
     def _restoring(

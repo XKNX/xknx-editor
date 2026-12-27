@@ -125,7 +125,9 @@ def _patch_run(
     """Wire a fake install + fake subprocess (which writes the output file like the real helper)."""
     install = EtsInstall(str(tmp_path / "ETS"), version, tested)
     monkeypatch.setattr(ets_export, detect_name, lambda ets_dir=None: install)
-    monkeypatch.setattr(ets_export, build_name, lambda: tmp_path / "helper.exe")
+    monkeypatch.setattr(
+        ets_export, build_name, lambda build_dir: Path(build_dir) / "helper.exe"
+    )
 
     def _popen(cmd: list[str], *a: object, **k: object) -> _FakeProc:
         if write_output:
@@ -208,7 +210,7 @@ def test_sign_preserves_helper_failure(
     )
     sign = ets5_local_sign if ets5 else ets_local_sign
     with pytest.raises(EtsExportError) as exc:
-        sign(source, dest)
+        sign(source, dest, build_dir=tmp_path)
     assert str(exc.value) == message
     assert dest.read_bytes() == b"previous export"
     assert source.read_bytes() == b"zip"
@@ -241,7 +243,7 @@ def test_sign_rejects_success_without_validated_certificate(
     )
     sign = ets5_local_sign if ets5 else ets_local_sign
     with pytest.raises(EtsExportError, match="validated certificate"):
-        sign(source, tmp_path / "out.knxproj")
+        sign(source, tmp_path / "out.knxproj", build_dir=tmp_path)
 
 
 @pytest.mark.parametrize("ets5", [False, True])
@@ -270,7 +272,9 @@ def test_sign_parses_a_successful_run(
     )
     stages: list[str] = []
     sign = ets5_local_sign if ets5 else ets_local_sign
-    result = sign(source, tmp_path / "out.knxproj", progress=stages.append)
+    result = sign(
+        source, tmp_path / "out.knxproj", build_dir=tmp_path, progress=stages.append
+    )
     assert result.license_name == "Jane Doe"
     assert result.license_number == "12345"
     assert result.licensed_devices == 20
@@ -287,7 +291,7 @@ def test_sign_raises_on_error_output(
     source.write_bytes(b"zip")
     _patch_run(monkeypatch, tmp_path, ["ERROR=ETS dropped 2 devices"])
     with pytest.raises(EtsExportError, match="dropped 2 devices"):
-        ets_local_sign(source, tmp_path / "out.knxproj")
+        ets_local_sign(source, tmp_path / "out.knxproj", build_dir=tmp_path)
 
 
 def test_sign_rejects_missing_input(
@@ -295,7 +299,9 @@ def test_sign_rejects_missing_input(
 ) -> None:
     _patch_run(monkeypatch, tmp_path, ["STATUS=ok"])
     with pytest.raises(EtsExportError, match="not found"):
-        ets_local_sign(tmp_path / "missing.knxproj", tmp_path / "out.knxproj")
+        ets_local_sign(
+            tmp_path / "missing.knxproj", tmp_path / "out.knxproj", build_dir=tmp_path
+        )
 
 
 def test_sign_rejects_untested_without_optin(
@@ -305,7 +311,7 @@ def test_sign_rejects_untested_without_optin(
     source.write_bytes(b"zip")
     _patch_run(monkeypatch, tmp_path, ["STATUS=ok"], version="6.3.0", tested=False)
     with pytest.raises(EtsExportError, match="untested"):
-        ets_local_sign(source, tmp_path / "out.knxproj")
+        ets_local_sign(source, tmp_path / "out.knxproj", build_dir=tmp_path)
 
 
 def test_sign_rejects_nonzero_exit_despite_status_ok(
@@ -315,7 +321,7 @@ def test_sign_rejects_nonzero_exit_despite_status_ok(
     source.write_bytes(b"zip")
     _patch_run(monkeypatch, tmp_path, ["STATUS=ok"], returncode=3)
     with pytest.raises(EtsExportError, match="code 3"):
-        ets_local_sign(source, tmp_path / "out.knxproj")
+        ets_local_sign(source, tmp_path / "out.knxproj", build_dir=tmp_path)
 
 
 def test_sign_rejects_success_without_output_file(
@@ -325,7 +331,7 @@ def test_sign_rejects_success_without_output_file(
     source.write_bytes(b"zip")
     _patch_run(monkeypatch, tmp_path, ["STATUS=ok"], write_output=False)
     with pytest.raises(EtsExportError, match="no output file"):
-        ets_local_sign(source, tmp_path / "out.knxproj")
+        ets_local_sign(source, tmp_path / "out.knxproj", build_dir=tmp_path)
 
 
 def test_timeout_reports_uncertain_session_and_preserves_files(
@@ -350,7 +356,7 @@ def test_timeout_reports_uncertain_session_and_preserves_files(
     monkeypatch.setattr(ets_export.subprocess, "Popen", lambda *a, **k: BlockingProc())
     monkeypatch.setattr(ets_export, "_RUN_TIMEOUT", 0.02)
     with pytest.raises(EtsExportError, match="session may not have been saved") as exc:
-        ets_local_sign(source, dest)
+        ets_local_sign(source, dest, build_dir=tmp_path)
     assert stopped.is_set()
     assert "deactivate the active session" in str(exc.value)
     assert dest.read_bytes() == b"previous export"
@@ -379,7 +385,9 @@ def test_run_is_logged_without_the_password(
             "STATUS=ok",
         ],
     )
-    result = ets_local_sign(source, tmp_path / "out.knxproj", password="pw-1234")
+    result = ets_local_sign(
+        source, tmp_path / "out.knxproj", build_dir=tmp_path, password="pw-1234"
+    )
     assert result.notes == ("all good",)
     assert result.license_name == "Jane Doe"
     assert result.license_number == "1234567"
@@ -450,7 +458,7 @@ def test_helper_error_and_timeout_are_logged_as_problems(
     source.write_bytes(b"zip")
     _patch_run(monkeypatch, tmp_path, ["ERROR=ETS dropped 2 devices"], returncode=1)
     with pytest.raises(EtsExportError):
-        ets_local_sign(source, tmp_path / "out.knxproj")
+        ets_local_sign(source, tmp_path / "out.knxproj", build_dir=tmp_path)
     assert (logging.WARNING, "ETS export helper error: ETS dropped 2 devices") in [
         (r.levelno, r.getMessage()) for r in helper_log
     ]
@@ -468,7 +476,7 @@ def test_helper_error_and_timeout_are_logged_as_problems(
     monkeypatch.setattr(ets_export.subprocess, "Popen", lambda *a, **k: SilentProc())
     monkeypatch.setattr(ets_export, "_RUN_TIMEOUT", 0.02)
     with pytest.raises(EtsExportError):
-        ets_local_sign(source, tmp_path / "out.knxproj")
+        ets_local_sign(source, tmp_path / "out.knxproj", build_dir=tmp_path)
     assert any(
         r.levelno == logging.ERROR and "timed out" in r.getMessage() for r in helper_log
     )
@@ -507,7 +515,7 @@ def test_the_password_goes_through_the_standard_input(
 
     monkeypatch.setattr(ets_export.subprocess, "Popen", popen)
     sign = ets5_local_sign if ets5 else ets_local_sign
-    sign(source, tmp_path / "out.knxproj", password=password)
+    sign(source, tmp_path / "out.knxproj", build_dir=tmp_path, password=password)
     (command,) = commands
     if password is None:
         assert len(command) == 4 and inputs == []

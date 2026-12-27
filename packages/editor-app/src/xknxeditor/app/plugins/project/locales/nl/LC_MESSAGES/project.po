@@ -5951,6 +5951,12 @@ msgstr "De geïmporteerde productgegevens bevatten geen helpbestand van de fabri
 msgid "Could not open the manufacturer help file."
 msgstr "Het helpbestand van de fabrikant kon niet worden geopend."
 
+msgid "Open Manufacturer Help"
+msgstr "Help van fabrikant openen"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Dit helpbestand komt uit de productgegevens van een project of productbestand en is niet gecontroleerd. Bij het openen kan het programma's starten. Open het alleen als u de herkomst van de productgegevens vertrouwt. De vraag verschijnt maar één keer per bestand."
+
 msgid "Blink continuously"
 msgstr "Continu knipperen"
 

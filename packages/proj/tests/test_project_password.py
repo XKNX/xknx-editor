@@ -115,6 +115,29 @@ def test_protected_export_round_trip(tmp_path: Path, schema: str) -> None:
     svc.close(pid)
 
 
+def test_a_wrong_password_that_passes_the_check_byte_is_told_as_wrong(
+    tmp_path: Path,
+) -> None:
+    """ETS 5 archives check one byte of the password only: one wrong password in 256 passes and
+    fails later, when the data is unpacked."""
+    out = tmp_path / "out.knxproj"
+    export_knxproj(_project(tmp_path, "geheim"), out, schema="20", password="geheim")
+    with zipfile.ZipFile(out) as archive:
+        inner = archive.read("P-1234.zip")
+
+    def passes(password: str) -> bool:
+        with zipfile.ZipFile(io.BytesIO(inner)) as folder:
+            try:
+                folder.open("project.xml", pwd=password.encode()).close()
+            except RuntimeError:
+                return False
+        return True
+
+    wrong = next(p for p in (f"wrong{i}" for i in range(100_000)) if passes(p))
+    with pytest.raises(InvalidPasswordException):
+        import_knxproj(out, tmp_path / "wrong.xknx", password=wrong)
+
+
 def test_unprotected_export(tmp_path: Path) -> None:
     out = tmp_path / "out.knxproj"
     export_knxproj(_project(tmp_path, None), out)

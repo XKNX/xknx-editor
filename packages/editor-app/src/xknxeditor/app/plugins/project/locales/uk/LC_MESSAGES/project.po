@@ -5986,6 +5986,12 @@ msgstr "Імпортовані дані продукту не містять ф�
 msgid "Could not open the manufacturer help file."
 msgstr "Не вдалося відкрити файл довідки виробника."
 
+msgid "Open Manufacturer Help"
+msgstr "Відкрити довідку виробника"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Цей файл довідки походить із даних продукту проєкту або файлу продукту й не перевірявся. Під час відкриття він може запускати програми. Відкривайте його, лише якщо довіряєте джерелу даних продукту. Запитання з'являється лише один раз для кожного файлу."
+
 msgid "Blink continuously"
 msgstr "Блимати безперервно"
 

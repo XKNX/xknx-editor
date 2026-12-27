@@ -1,4 +1,4 @@
-"""The cache folder: the product data cache moved into it once, its size and clearing it."""
+"""The cache folder: its size and clearing it, and the product data cache kept elsewhere before."""
 
 from __future__ import annotations
 
@@ -26,34 +26,49 @@ def _entries(folder: Path, *names: str) -> None:
         (folder / name).write_bytes(b"x" * 10)
 
 
-def test_product_cache_is_moved_into_the_cache_folder(
+def test_the_old_product_cache_is_deleted_and_not_taken_over(
     tmp_path: Path, cache_root: Path
 ) -> None:
     old = tmp_path / "data" / "ir_cache"
     _entries(old, "a.pkl", "b.pkl")
-    cache.move_product_cache(old)
+    cache.remove_old_product_cache(old)
     assert not old.exists()
-    assert sorted(p.name for p in cache.product_cache_dir().iterdir()) == [
-        "a.pkl",
-        "b.pkl",
-    ]
-    assert cache.product_cache_dir().parent == cache_root
+    assert old.parent.is_dir()
+    assert not cache.product_cache_dir().exists()
 
 
-def test_product_cache_is_merged_into_an_existing_one(
+def test_the_present_product_cache_stays_as_it_is(
     tmp_path: Path, cache_root: Path
 ) -> None:
     old = tmp_path / "data" / "ir_cache"
     _entries(old, "a.pkl", "b.pkl")
     _entries(cache.product_cache_dir(), "b.pkl", "c.pkl")
-    cache.move_product_cache(old)
+    (old / "b.pkl").write_bytes(b"old")
+    cache.remove_old_product_cache(old)
     assert not old.exists()
     names = sorted(p.name for p in cache.product_cache_dir().iterdir())
-    assert names == ["a.pkl", "b.pkl", "c.pkl"]
+    assert names == ["b.pkl", "c.pkl"]
+    assert (cache.product_cache_dir() / "b.pkl").read_bytes() == b"x" * 10
 
 
-def test_nothing_to_move(tmp_path: Path, cache_root: Path) -> None:
-    cache.move_product_cache(tmp_path / "missing")
+def test_an_old_product_cache_that_can_not_be_deleted_is_not_taken_over(
+    tmp_path: Path, cache_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    old = tmp_path / "data" / "ir_cache"
+    _entries(old, "a.pkl")
+
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise PermissionError
+
+    for name in ("unlink", "rmdir", "rename"):
+        monkeypatch.setattr(cache.os, name, refuse)
+    cache.remove_old_product_cache(old)
+    assert (old / "a.pkl").exists()
+    assert not cache.product_cache_dir().exists()
+
+
+def test_no_old_product_cache(tmp_path: Path, cache_root: Path) -> None:
+    cache.remove_old_product_cache(tmp_path / "missing")
     assert not cache.product_cache_dir().exists()
 
 

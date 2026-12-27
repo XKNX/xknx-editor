@@ -5844,6 +5844,12 @@ msgstr "导入的产品数据不包含制造商帮助文件。"
 msgid "Could not open the manufacturer help file."
 msgstr "无法打开制造商帮助文件。"
 
+msgid "Open Manufacturer Help"
+msgstr "打开制造商帮助"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "此帮助文件来自项目或产品文件的产品数据，未经检查。打开它可能会启动程序。仅当您信任产品数据的来源时才打开。每个文件只询问一次。"
+
 msgid "Blink continuously"
 msgstr "持续闪烁"
 

@@ -491,13 +491,18 @@ def expired(
     ]
 
 
-def move_aside(path: Path, now: datetime) -> Path:
-    """Rename the damaged project file ``path`` to a name beside it that says so, and return
-    that name; nothing is deleted."""
-    target = unique(
+def damaged_name(path: Path, now: datetime) -> Path:
+    """A name beside the project file ``path`` that says it is damaged, with no file there yet."""
+    return unique(
         path.with_name(
             f"{path.stem} (damaged {now.astimezone():%Y-%m-%d %H-%M-%S}){path.suffix}"
         )
     )
+
+
+def move_aside(path: Path, now: datetime) -> Path:
+    """Rename the damaged project file ``path`` to a name beside it that says so, and return
+    that name; nothing is deleted."""
+    target = damaged_name(path, now)
     shutil.move(path, target)
     return target

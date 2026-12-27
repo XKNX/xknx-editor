@@ -203,6 +203,8 @@ def extract_files(
     if wanted(name):
         yield name, data
     elif data.startswith(b"PK\x03\x04"):
+        from xknxeditor.prod.vd.archive import read_entry
+
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
                 infos = archive.infolist()
@@ -222,7 +224,7 @@ def extract_files(
                         if info.file_size > MAX_INPUT:
                             raise RcpError("Product archive entry is too large")
                         yield from extract_files(
-                            archive.read(info), info.filename, depth=depth + 1
+                            read_entry(archive, info), info.filename, depth=depth + 1
                         )
         except (
             zipfile.BadZipFile,

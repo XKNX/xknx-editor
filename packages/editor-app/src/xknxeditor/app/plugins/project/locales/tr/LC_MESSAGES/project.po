@@ -5917,6 +5917,12 @@ msgstr "İçe aktarılan ürün verileri üreticinin yardım dosyasını içermi
 msgid "Could not open the manufacturer help file."
 msgstr "Üreticinin yardım dosyası açılamadı."
 
+msgid "Open Manufacturer Help"
+msgstr "Üretici yardımını aç"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Bu yardım dosyası bir projenin veya ürün dosyasının ürün verilerinden gelir ve denetlenmemiştir. Açıldığında program başlatabilir. Yalnızca ürün verilerinin kaynağına güveniyorsanız açın. Bu soru her dosya için yalnızca bir kez sorulur."
+
 msgid "Blink continuously"
 msgstr "Sürekli yanıp sön"
 

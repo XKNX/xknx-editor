@@ -52,6 +52,28 @@ def test_the_keyring_fills_in() -> None:
     assert service.secure_tunnel("1.1.10") == SecureTunnel(4, "1.1.252", "ring", "auth")
 
 
+def test_the_keyring_has_the_authentication_code_the_project_lacks() -> None:
+    service = ConnectionService()
+    code: list[str | None] = [None]
+    service.project_tunnels = lambda host: [
+        replace(tunnel, authentication=code[0]) for tunnel in _TUNNELS
+    ]
+    secrets = KeyringIpSecrets("ring-auth", None, [(4, "1.1.252", "ring")])
+    service.keyring = cast(
+        Any,
+        SimpleNamespace(ip_secrets=lambda host: secrets if host == "1.1.10" else None),
+    )
+    # The passwords stay the project's.
+    assert service.secure_tunnels("1.1.10") == [
+        replace(tunnel, authentication="ring-auth") for tunnel in _TUNNELS
+    ]
+    assert service.secure_tunnels("1.1.11") == [
+        replace(tunnel, authentication=None) for tunnel in _TUNNELS
+    ]
+    code[0] = "auth"
+    assert service.secure_tunnels("1.1.10") == _TUNNELS
+
+
 def test_data_secure_from_the_project() -> None:
     service = ConnectionService()
     asked: list[int | None] = []

@@ -5917,6 +5917,12 @@ msgstr "De importerede produktdata indeholder ingen hjælpefil fra producenten."
 msgid "Could not open the manufacturer help file."
 msgstr "Producentens hjælpefil kunne ikke åbnes."
 
+msgid "Open Manufacturer Help"
+msgstr "Åbn producentens hjælp"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Denne hjælpefil stammer fra produktdataene i et projekt eller en produktfil og er ikke kontrolleret. Når den åbnes, kan den starte programmer. Åbn den kun, hvis du stoler på, hvor produktdataene kommer fra. Du bliver kun spurgt én gang for hver fil."
+
 msgid "Blink continuously"
 msgstr "Blink kontinuerligt"
 

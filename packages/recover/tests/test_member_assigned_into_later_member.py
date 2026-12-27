@@ -115,3 +115,24 @@ def test_a_value_the_shown_member_does_not_have_is_not_taken() -> None:
     recovered = recover_parameters(_application(), {_SEGMENT: b"\x70\x09"})
     assert recovered.values.get(_MODE, "4") != "7"
     assert recovered.values[_COUNT] == "9"
+
+
+@pytest.mark.parametrize("mode", ["5", "7"])
+def test_a_numeric_member_has_a_narrower_range_than_its_copy(mode: str) -> None:
+    xml = _xml("Number").replace(
+        "</ParameterTypes>",
+        f'<ParameterType Id="{_APP}_PT-Number" Name="Mode">'
+        '<TypeNumber SizeInBit="4" Type="unsignedInt" minInclusive="4" maxInclusive="5" />'
+        "</ParameterType></ParameterTypes>",
+    )
+    app = parse_application_xml(xml.encode(), "M-00FA")[0]
+    # The wider product can write a mode the narrower product does not have.
+    segments = _device(_application("K"), mode)
+    recovered = recover_parameters(app, segments)
+    assert recovered.values[_COUNT] == "9"
+    if mode == "5":
+        assert recovered.values[_MODE] == mode
+        assert recovered.complete
+    else:
+        assert recovered.values.get(_MODE) != mode
+        assert not recovered.complete

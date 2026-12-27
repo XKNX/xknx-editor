@@ -5917,6 +5917,12 @@ msgstr "Tuodut tuotetiedot eivät sisällä valmistajan ohjetiedostoa."
 msgid "Could not open the manufacturer help file."
 msgstr "Valmistajan ohjetiedostoa ei voitu avata."
 
+msgid "Open Manufacturer Help"
+msgstr "Avaa valmistajan ohje"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Tämä ohjetiedosto on peräisin projektin tai tuotetiedoston tuotetiedoista, eikä sitä ole tarkistettu. Sen avaaminen voi käynnistää ohjelmia. Avaa se vain, jos luotat tuotetietojen alkuperään. Kysymys esitetään vain kerran tiedostoa kohden."
+
 msgid "Blink continuously"
 msgstr "Vilkuta jatkuvasti"
 

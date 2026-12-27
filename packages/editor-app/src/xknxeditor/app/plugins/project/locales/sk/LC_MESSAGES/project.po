@@ -6012,6 +6012,12 @@ msgstr "Importované údaje produktu neobsahujú súbor pomocníka výrobcu."
 msgid "Could not open the manufacturer help file."
 msgstr "Súbor pomocníka výrobcu sa nepodarilo otvoriť."
 
+msgid "Open Manufacturer Help"
+msgstr "Otvoriť pomocníka výrobcu"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Tento súbor pomocníka pochádza z produktových údajov projektu alebo súboru produktu a nebol skontrolovaný. Jeho otvorenie môže spustiť programy. Otvorte ho iba vtedy, ak dôverujete pôvodu produktových údajov. Otázka sa pri každom súbore zobrazí iba raz."
+
 msgid "Blink continuously"
 msgstr "Blikať nepretržite"
 

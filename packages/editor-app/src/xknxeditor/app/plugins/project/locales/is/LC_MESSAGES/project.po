@@ -5943,6 +5943,12 @@ msgstr "Innflutt vörugögn innihalda enga hjálparskrá frá framleiðanda."
 msgid "Could not open the manufacturer help file."
 msgstr "Ekki tókst að opna hjálparskrá framleiðanda."
 
+msgid "Open Manufacturer Help"
+msgstr "Opna hjálp framleiðanda"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Þessi hjálparskrá kemur úr vörugögnum verkefnis eða vöruskrár og hefur ekki verið yfirfarin. Hún getur ræst forrit þegar hún er opnuð. Opnaðu hana aðeins ef þú treystir uppruna vörugagnanna. Aðeins er spurt einu sinni fyrir hverja skrá."
+
 msgid "Blink continuously"
 msgstr "Blikka stöðugt"
 

@@ -5845,6 +5845,12 @@ msgstr "インポートした製品データにはメーカーのヘルプファ
 msgid "Could not open the manufacturer help file."
 msgstr "メーカーのヘルプファイルを開けませんでした。"
 
+msgid "Open Manufacturer Help"
+msgstr "メーカーのヘルプを開く"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "このヘルプファイルはプロジェクトまたは製品ファイルの製品データに含まれていたもので、確認されていません。開くとプログラムが起動することがあります。製品データの入手元を信頼できる場合にのみ開いてください。確認はファイルごとに一度だけ表示されます。"
+
 msgid "Blink continuously"
 msgstr "連続点滅"
 

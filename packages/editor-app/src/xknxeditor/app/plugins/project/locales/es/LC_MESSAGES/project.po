@@ -5990,6 +5990,12 @@ msgstr "Los datos del producto importado no contienen ningún archivo de ayuda d
 msgid "Could not open the manufacturer help file."
 msgstr "No se pudo abrir el archivo de ayuda del fabricante."
 
+msgid "Open Manufacturer Help"
+msgstr "Abrir la ayuda del fabricante"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Este archivo de ayuda procede de los datos de producto de un proyecto o de un archivo de producto y no se ha comprobado. Al abrirlo puede iniciar programas. Ábralo solo si confía en el origen de los datos de producto. Se pregunta solo una vez por cada archivo."
+
 msgid "Blink continuously"
 msgstr "Parpadear continuamente"
 

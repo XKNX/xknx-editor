@@ -5992,6 +5992,12 @@ msgstr "Les données du produit importé ne contiennent aucun fichier d’aide d
 msgid "Could not open the manufacturer help file."
 msgstr "Impossible d’ouvrir le fichier d’aide du fabricant."
 
+msgid "Open Manufacturer Help"
+msgstr "Ouvrir l'aide du fabricant"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ce fichier d'aide provient des données produit d'un projet ou d'un fichier produit et n'a pas été vérifié. Son ouverture peut lancer des programmes. Ne l'ouvrez que si vous faites confiance à l'origine des données produit. La question n'est posée qu'une fois par fichier."
+
 msgid "Blink continuously"
 msgstr "Clignoter en continu"
 
