@@ -20,6 +20,9 @@ from xknxeditor.app.plugins.monitor.statistics import AddressCount, Statistics, 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.monitor.service import MonitorService
 
+# The least height of a table: its header and two rows.
+_MIN_TABLE_HEIGHT = 72.0
+
 
 def _span_text(seconds: float) -> str:
     """A short h/m/s span like ``1h 05m`` or ``42s``."""
@@ -31,6 +34,15 @@ def _span_text(seconds: float) -> str:
     if minutes:
         return S.STATS_SPAN_MS.format(minutes=minutes, seconds=f"{secs:02d}")
     return S.STATS_SPAN_S.format(seconds=secs)
+
+
+def _table_height() -> float:
+    """The height of each of the two tables: they share what is left of the tab evenly. In a tab
+    too low for that both show a few rows, and the tab scrolls."""
+    spacing = imgui.get_style().item_spacing.y
+    titles = 2 * imgui.get_text_line_height_with_spacing()
+    half = (imgui.get_content_region_avail().y - titles - spacing) / 2
+    return max(half, px(_MIN_TABLE_HEIGHT))
 
 
 class StatisticsView:
@@ -77,12 +89,11 @@ class StatisticsView:
                 S.STATS_SPAN.format(span=_span_text(stats.span_seconds))
             )
         imgui.separator()
-        avail = imgui.get_content_region_avail()
-        height = max(avail.y / 2 - imgui.get_frame_height_with_spacing(), px(120.0))
+        height = _table_height()
         imgui.text(S.STATS_SOURCES)
         self._render_counts("##stats_sources", stats.sources, height)
         imgui.text(S.STATS_DESTINATIONS)
-        self._render_counts("##stats_destinations", stats.destinations, 0.0)
+        self._render_counts("##stats_destinations", stats.destinations, height)
 
     @staticmethod
     def _render_counts(table_id: str, rows: list[AddressCount], height: float) -> None:
@@ -93,8 +104,7 @@ class StatisticsView:
             | imgui.TableFlags_.scroll_y
             | imgui.TableFlags_.reorderable
         )
-        size = imgui.ImVec2(0.0, height) if height > 0 else None
-        if not begin_data_table(table_id, 4, flags, size):
+        if not begin_data_table(table_id, 4, flags, imgui.ImVec2(0.0, height)):
             return
         stretch = imgui.TableColumnFlags_.width_stretch
         imgui.table_setup_column(S.STATS_ADDRESS, stretch, 0.2)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 from imgui_bundle import imgui
@@ -250,3 +251,35 @@ def test_a_long_list_draws_only_the_rows_in_view(tab: Tab) -> None:
         assert [(row[0], row[3]) for row in rows] == [
             (f"{prefix}{n}", str(n)) for n in range(120, 120 - len(rows), -1)
         ]
+
+
+@pytest.mark.parametrize("window", [700, 260, 120])
+def test_both_tables_have_the_same_height(
+    tab: Tab, monkeypatch: pytest.MonkeyPatch, window: int
+) -> None:
+    heights: list[float] = []
+    scrolled: list[float] = []
+    begin, view = statistics_view.begin_data_table, tab.screen.draw
+
+    def begin_noted(*args: Any) -> bool:
+        heights.append(args[3].y)
+        return begin(*args)
+
+    def draw() -> None:
+        view()
+        scrolled.append(imgui.get_scroll_max_y())
+
+    monkeypatch.setattr(statistics_view, "begin_data_table", begin_noted)
+    tab.screen.draw = draw
+    tab.screen.size = (600, window)
+    tab.load(*(_telegram(n, f"1.1.{n}", f"1/2/{n}") for n in range(1, 40)))
+    # The third frame knows the height of the two before.
+    rows = tab.tables()
+    tab.screen.frame()
+    sources, destinations = heights[-2:]
+    assert sources == destinations
+    # A header and at least two rows of each. A pane too low for that scrolls to the second.
+    assert sources > 3 * imgui.get_text_line_height()
+    low = window == 120
+    assert (scrolled[-1] > 0) is low
+    assert min(len(shown) for shown in rows[: 1 if low else 2]) >= 2
