@@ -34,9 +34,8 @@ Besides the services, `PluginAPI` (`plugins/base/api.py`) carries UI callbacks s
 sets `ask_device_certificate`. The operations service sets `queue_program`, `queue_action` and
 `cancel_operation`.
 
-`main.py::KnxGuiApp.__init__` instantiates and wires every plugin directly — there is no dynamic
-plugin loading despite `base/registry.PluginRegistry` (entry-point discovery scaffolding) existing;
-it isn't called anywhere.
+`app/wiring.py::WiringMixin.__init__` instantiates and wires every plugin directly; there is no
+dynamic plugin loading.
 
 ## Plugin Protocol
 

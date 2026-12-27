@@ -8,7 +8,6 @@ dependencies = [
     "xknxeditor-namespaces",
     "xknxeditor-prod",
     "xknxeditor-catalog",
-    "xknxeditor-proj",
     "xknxeditor-download",
     "xknx>=4.1.1,<5",
 ]

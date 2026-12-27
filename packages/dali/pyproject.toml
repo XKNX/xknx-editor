@@ -5,8 +5,9 @@ description = "MDT DALI gateway bus commissioning (GC16/Hawk protocol) over KNX"
 license = "GPL-2.0-only"
 requires-python = ">=3.13"
 dependencies = [
-    "xknxeditor-namespaces",
+    "xknxeditor-prod",
     "xknxeditor-download",
+    "xknx>=4.1.1,<5",
 ]
 
 [build-system]
