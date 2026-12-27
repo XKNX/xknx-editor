@@ -916,7 +916,7 @@ class ToolsPanel:
                 search_text(
                     (
                         device_label(d),
-                        self._describe(d.node_id),
+                        self._describe(d),
                         self._get_space_path(d.node_id),
                     )
                 ),
