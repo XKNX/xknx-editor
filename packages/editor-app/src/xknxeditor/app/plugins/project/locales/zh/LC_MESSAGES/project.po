@@ -332,8 +332,8 @@ msgstr "拓扑检查"
 msgid "Project Diff"
 msgstr "项目比较"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "将打开的项目与另一个项目文件（.knxproj、.xknx 或备份）进行比较：设备、组地址、主组和中间组、房间、功能、拓扑和工程作业中有哪些内容被添加、移除或更改。另一个项目为只读；不会修改任何内容。"
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "将打开的项目与另一个项目文件（.knxproj、.xknx 或备份）进行比较：哪些设备、组地址、主组和中间组、房间、功能、拓扑部分和工程作业仅存在于其中一个项目，以及其余内容有何不同。另一个项目为只读；不会修改任何内容。"
 
 msgid "Choose Project to Compare…"
 msgstr "选择要比较的项目…"
@@ -2405,14 +2405,19 @@ msgstr "创建组范围 {name}"
 msgid "Rename group range to {name}"
 msgstr "将组范围重命名为 {name}"
 
-msgid "added"
-msgstr "已添加"
+msgid "Only in the open project"
+msgstr "仅在打开的项目中"
 
-msgid "removed"
-msgstr "已移除"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "仅在 {name} 中"
 
-msgid "changed"
-msgstr "已更改"
+msgid "Different"
+msgstr "不同"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}：打开的项目中为 '{current}'，{name} 中为 '{other}'"
 
 msgid "Installation Hints"
 msgstr "安装提示"
@@ -6611,3 +6616,27 @@ msgstr "从 {start} 开始没有足够的空间容纳全部。"
 
 msgid "Without a start address, the lowest free one is used."
 msgstr "没有起始地址时，使用最小的空闲地址。"
+
+msgid "Wind Alarm"
+msgstr "风力警报"
+
+msgid "Rain Alarm"
+msgstr "降雨警报"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Setpoint Temperature"
+msgstr "设定温度"
+
+msgid "Valve Position"
+msgstr "阀门位置"
+
+msgid "Valve"
+msgstr "阀门"
+
+msgid "HVAC Mode"
+msgstr "暖通空调模式"
+
+msgid "Window Contact"
+msgstr "窗户触点"

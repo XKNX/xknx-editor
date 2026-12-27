@@ -190,6 +190,12 @@ msgstr "Finns som ”{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Kopplad till ”{name}”: oklart om det är samma"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Kopplad till ”{name}”, som får namnet härifrån"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Tidigare kopplad som våning eller område: oklart om det är samma"
+
 msgid "Linked"
 msgstr "Kopplad"
 

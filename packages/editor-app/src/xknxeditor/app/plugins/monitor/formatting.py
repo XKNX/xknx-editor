@@ -18,7 +18,7 @@ from xknx.dpt.payload import DPTArray, DPTBinary
 from xknxeditor.app import local_time
 from xknxeditor.app.dpt import lookup_or_make_dpt, transcoder_for
 from xknxeditor.app.dpt_formats import BitFormat as BitFormat
-from xknxeditor.app.dpt_formats import CompositeFormat, SubtypeFormat
+from xknxeditor.app.dpt_formats import CompositeFormat, SubtypeFormat, type_name
 from xknxeditor.app.dpt_formats import DptFormat as DptFormat
 from xknxeditor.app.dpt_formats import EnumFormat as EnumFormat
 from xknxeditor.app.dpt_formats import NumberFormat as NumberFormat
@@ -171,6 +171,8 @@ class ProjectIndex:
     ga_style: Any = None
     formats: dict[str, DptFormat] = field(default_factory=dict[str, DptFormat])
     decimal: str = ","
+    # The names of the data point types by token, for those shown in another language.
+    type_names: Mapping[str, str] = field(default_factory=dict[str, str])
 
     def group_address_text(self, raw: int) -> str:
         entry = self.group_addresses.get(raw)
@@ -238,8 +240,10 @@ def build_index(
     ga_style: Any = None,
     formats: dict[str, DptFormat] | None = None,
     decimal: str = ",",
+    type_names: Mapping[str, str] | None = None,
 ) -> ProjectIndex:
-    """Index the project's group addresses and devices with their building part and function."""
+    """Index the project's group addresses and devices with their building part and function.
+    ``type_names`` are those of ``shown_master_names``; without them the types are in English."""
     ga_place: dict[int, tuple[str, str]] = {}
     device_place: dict[int, str] = {}
 
@@ -284,6 +288,7 @@ def build_index(
         ga_style=ga_style,
         formats=formats or {},
         decimal=decimal,
+        type_names=type_names or {},
     )
 
 
@@ -325,17 +330,18 @@ def dpt_code(token: str | None) -> str:
     return f"{main}.xxx" if sub is None else f"{main}.{sub:03d}"
 
 
-def dpt_text(token: str | None) -> str:
-    """Number and name of a DPT, e.g. ``1.001 Switch``."""
+def dpt_text(token: str | None, names: Mapping[str, str] | None = None) -> str:
+    """Number and name of a DPT, e.g. ``1.001 Switch``; in the language of ``names`` where they
+    have a translation."""
     numbers = dpt_numbers(token)
     if numbers is None:
         return ""
     main, sub = numbers
     if sub is None:
         dpt = lookup_or_make_dpt(str(main))
-        return f"{dpt_code(token)} {dpt.name}".strip()
+        return f"{dpt_code(token)} {type_name(dpt, names or {})}".strip()
     dpt = lookup_or_make_dpt(f"{main}.{sub}")
-    return f"{dpt.code} {dpt.name}".strip()
+    return f"{dpt.code} {type_name(dpt, names or {})}".strip()
 
 
 def raw_value_text(payload: Any) -> str:
@@ -890,7 +896,7 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
             cells[idx["destination_description"]] = target.description
     cells[idx["hop_count"]] = str(frame.hop_count)
     if frame.value_payload is not None:
-        cells[idx["dpt"]] = dpt_text(dpt)
+        cells[idx["dpt"]] = dpt_text(dpt, index.type_names)
         cells[idx["raw_value"]] = raw_value_text(frame.value_payload)
     cells[idx["info"]] = info_text(frame, dpt, index)
     if frame.repeated:
@@ -905,6 +911,18 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
     return tuple(cells)
 
 
+def _english_type(
+    record: MonitorRecord, cells: tuple[str, ...], index: ProjectIndex
+) -> str:
+    """The type of a telegram in English when its cell shows it in another language, so that a
+    search finds it by both names."""
+    frame = record.frame
+    if not index.type_names or frame is None or not cells[COLUMN_INDEX["dpt"]]:
+        return ""
+    entry = index.group_addresses.get(frame.destination or 0)
+    return dpt_text(entry.dpt) if entry is not None else ""
+
+
 def record_cells(
     record: MonitorRecord, index: ProjectIndex, key: object
 ) -> tuple[str, ...]:
@@ -914,7 +932,7 @@ def record_cells(
         cells = format_cells(record, index)
         record.cells = cells
         record.cells_key = key
-        record.haystack = search_text(cells)
+        record.haystack = search_text((*cells, _english_type(record, cells, index)))
     return cells
 
 

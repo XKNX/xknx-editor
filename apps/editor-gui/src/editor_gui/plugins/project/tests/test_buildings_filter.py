@@ -121,6 +121,20 @@ def test_the_language_can_change_while_a_text_is_typed(user: TreeUser) -> None:
     assert _rows(user, "Flur") == []
 
 
+def test_the_role_of_a_group_address_shows_in_the_language_of_the_window(
+    user: TreeUser,
+) -> None:
+    function = _space(user, "Kitchen").functions[0]
+    two = user.project.create_group_address("1/1/9", "Nine")
+    assert two is not None
+    user.project.add_function_group_address(function.id, two, "InfoOnOff")
+    assert _rows(user, "nine")[-1] == "1/1/9  Nine  (State)"
+    set_locale("de")
+    for text in ("(Status)", "InfoOnOff"):
+        assert _rows(user, text)[-1] == "1/1/9  Nine  (Status)"
+    assert _rows(user, "(State)") == []
+
+
 def test_a_room_is_found_by_its_number(user: TreeUser) -> None:
     hall = _space(user, "Hall").id
     user.project.set_space_number(hall, "0.17")
@@ -141,9 +155,10 @@ def test_a_function_is_found_and_opened_by_its_group_addresses(
     )
     user.project.add_function_group_address(function, two, "SwitchOnOff")
     parents = ["p", "Ground", "Kitchen", _function(user)]
-    second = "1/1/2  Two  (SwitchOnOff)"
-    # By the address, the name and the role, also as the row shows them together.
-    for text in ("1/1/2", "two", "switchonoff", "1/1/2 Two", "1/1/2  two  (switch"):
+    second = "1/1/2  Two  (Switching)"
+    # By the address, the name and the role, also as the row shows them together. The role as the
+    # project stores it is found as well.
+    for text in ("1/1/2", "two", "switching", "switchonoff", "1/1/2  two  (switch"):
         assert _rows(user, text) == [*parents, second]
     assert _rows(user, "1/1/1") == [*parents, LINK]
     assert _rows(user, "1/1/") == [*parents, LINK, second]

@@ -1315,6 +1315,56 @@ class ProjectMessages:
     def SPACES_FN_TYPE_SOCKET(self) -> str:
         return _("Switchable Socket")
 
+    def FUNCTION_ROLE(self, role: str) -> str:
+        """What a group address is for in a building function (the role the project stores); one
+        the editor does not know as it is. A method, as the Buildings tree asks for it per row."""
+        # Of a light: switching it, dimming it step by step, setting its brightness, and telling
+        # whether it is on and how bright it is. Of a blind: moving it, stopping it (or turning its
+        # slats one step), the position it is to move to, where it is, and what moves it to safety.
+        # Of a heating: the temperature measured and the one wanted, how far the valve is open or
+        # only that it is, comfort or economy, and whether a window is open.
+        match role:
+            case "SwitchOnOff":
+                return _("Switching")
+            case "InfoOnOff":
+                return _("State")
+            case "DimmingControl":
+                return _("Dimming")
+            case "DimmingValue":
+                return _("Brightness")
+            case "InfoDimmingValue":
+                return _("Brightness State")
+            case "MoveUpDown":
+                return _("Up/Down")
+            case "StopStepUpDown":
+                return _("Stop/Step")
+            case "TargetPositionBlindsPercentage":
+                return _("Target Position")
+            case "TargetPositionSlatPercentage":
+                return _("Target Slat Position")
+            case "CurrentAbsolutePositionBlindsPercentage":
+                return _("Current Position")
+            case "CurrentAbsolutePositionSlatPercentage":
+                return _("Current Slat Position")
+            case "WindAlarm":
+                return _("Wind Alarm")
+            case "RainAlarm":
+                return _("Rain Alarm")
+            case "TempRoom":
+                return _("Room Temperature")
+            case "TempRoomSetpoint":
+                return _("Setpoint Temperature")
+            case "ValvePosition":
+                return _("Valve Position")
+            case "ValveSwitch":
+                return _("Valve")
+            case "HVACMode":
+                return _("HVAC Mode")
+            case "WindowStatus":
+                return _("Window Contact")
+            case _:
+                return role
+
     @property
     def CODE_PAGE_SYSTEM(self) -> str:
         return _("System language")

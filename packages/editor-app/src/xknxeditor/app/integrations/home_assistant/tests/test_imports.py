@@ -17,7 +17,9 @@ from xknxeditor.app.plugins.project.service import GroupAddressInfo
 
 
 def _planned(kind: Literal["floor", "area"], name: str) -> PlannedSpace:
-    return PlannedSpace(key=f"g:{name}", space_id=1, kind=kind, name=name, path=name)
+    return PlannedSpace(
+        key=f"g:{name}", old_key="g:1", space_id=1, kind=kind, name=name, path=name
+    )
 
 
 def test_floors_and_areas_the_project_has_no_space_for() -> None:

@@ -1,4 +1,4 @@
-from collections.abc import Callable, Collection, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
@@ -286,6 +286,7 @@ class TopologyPanel:
         on_add_devices: Callable[[int | None], None] | None = None,
         is_coupler: Callable[[int], bool] = lambda _n: False,
         get_filter_table: "Callable[[int], CouplerFilterTable | None] | None" = None,
+        dpt_names: "Callable[[], Mapping[str, str]]" = dict,
         why_no_pasted_links: Callable[[], str] = lambda: "",
         get_session: GetSession = one_session,
         reading: Reading = never_busy,
@@ -320,7 +321,7 @@ class TopologyPanel:
         self._on_add_devices = on_add_devices
         self._is_coupler = is_coupler
         self._filter_table_dialog = (
-            FilterTableDialog(get_filter_table)
+            FilterTableDialog(get_filter_table, dpt_names)
             if get_filter_table is not None
             else None
         )

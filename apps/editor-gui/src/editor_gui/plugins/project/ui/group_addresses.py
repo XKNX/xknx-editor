@@ -79,7 +79,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.dpt_value import GroupValueBus, dpt_label
+from editor_gui.widgets.dpt_value import GroupValueBus, type_label
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
 from editor_gui.widgets.project_session import (
@@ -535,6 +535,7 @@ class GroupAddressesPanel:
         self._popup_range_id: int = 0
         self._open_delete_range = False
         self._on_move_gas = on_move_gas
+        self._dpt_names = dpt_names
         self._delete_question = DeleteQuestion(
             count_links,
             lambda ga_ids: self._report(on_remove_gas(ga_ids)),
@@ -1173,7 +1174,7 @@ class GroupAddressesPanel:
                     )
             if hovered:
                 lines: list[str] = []
-                dpt = dpt_label(ga.datapoint_type)
+                dpt = type_label(ga.datapoint_type, self._dpt_names())
                 if dpt:
                     lines.append(dpt)
                 lines.extend(self._hover_object_lines(ga.id))
