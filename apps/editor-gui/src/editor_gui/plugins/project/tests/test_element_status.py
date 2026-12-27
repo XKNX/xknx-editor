@@ -122,6 +122,13 @@ def test_a_room_gets_its_use(project: ProjectService) -> None:
     assert space is not None and (space.usage, space.usage_text) == ("", "")
 
 
+def test_a_room_use_of_ets_6_4_is_one_of_the_list() -> None:
+    from xknxeditor.app.plugins.project.space_usages import SPACE_USAGES
+    from xknxeditor.proj.space_usage import LOCATION_USAGES
+
+    assert set(LOCATION_USAGES.values()) == set(SPACE_USAGES)
+
+
 def test_every_room_use_has_a_text_in_every_ui_language() -> None:
     from xknxeditor.app.languages import LANGUAGES
     from xknxeditor.app.plugins.project.space_usages import SPACE_USAGES
