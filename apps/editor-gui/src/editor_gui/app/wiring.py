@@ -344,7 +344,6 @@ class WiringMixin(Declared):
         )
         # Shared progress-modal state, driven by both the importer and generic background ops.
         self._progress_running = False
-        self._progress_requested = False
         self._progress_started_at = 0.0
         self._progress_text = ""
         # Optional determinate progress: fraction in [0,1] (None = indeterminate animated bar) and a

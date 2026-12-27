@@ -68,6 +68,8 @@ _button_rows: dict[str, float] = {}
 # title bar has a close button; and those whose close button was clicked, by dialog id.
 _closable: set[str] = set()
 _closed: set[str] = set()
+# The open dialogs that change the project directly and stay open (see begin_dialog), by dialog id.
+_undoable: set[str] = set()
 # A dialog whose content failed in this many frames in a row is closed: its buttons, which it
 # would be closed with, are never reached.
 _FAILING_FRAMES = 3
@@ -222,6 +224,7 @@ def begin_dialog(
     height: float | None = None,
     min_width: float = 0.0,
     flags: int = 0,
+    undoable: bool = False,
 ) -> bool:
     """Begin the modal dialog ``title`` (opened with ``imgui.open_popup(title)``).
 
@@ -234,6 +237,9 @@ def begin_dialog(
     On a screen narrower than ``width`` or ``min_width`` (a phone) the dialog gets the
     width there is, so its wrapped text reflows. It is at least as wide as its row of
     :func:`dialog_buttons` (as measured in the last frame).
+
+    ``undoable``: what is done in the dialog changes the project at once while it stays open, so
+    Undo and Redo work in it. In every other dialog they do nothing (see :func:`front_dialog`).
     """
     if not imgui.is_popup_open(title):
         # Asked for every frame while closed (a tree asks for one per row): nothing to set up.
@@ -267,6 +273,10 @@ def begin_dialog(
         opened = imgui.begin_popup_modal(title, None, flags)[0]
     if opened:
         _closed_by_error.discard(title)
+        if undoable:
+            _undoable.add(_lasting_id(title))
+        else:
+            _undoable.discard(_lasting_id(title))
         _track_placement(title)
         if title in _closable and not flags & imgui.WindowFlags_.no_title_bar:
             _title_close_button(title)
@@ -307,6 +317,7 @@ def _forget(title: str) -> None:
     _button_rows.pop(title, None)
     _closable.discard(title)
     _closed.discard(title)
+    _undoable.discard(_lasting_id(title))
     _covered_frames.pop(title, None)
 
 
@@ -392,6 +403,25 @@ def keep_dialog_open(title: str) -> bool:
         return False
     imgui.open_popup(title)
     return True
+
+
+def _lasting_id(title: str) -> str:
+    """The part of ``title`` that stays when a dialog changes its title while it is open (its
+    window keeps the name it was opened with)."""
+    return title[title.find("###") :] if "###" in title else title
+
+
+def front_dialog() -> str | None:
+    """The title the topmost open dialog was opened with, None without one. An open menu or
+    drop-down list is no dialog: with one open in a dialog, it is that dialog."""
+    top = internal.get_top_most_popup_modal()
+    # The bindings type it as non-optional, but it is None without a modal dialog.
+    return top.name if top is not None else None  # pyright: ignore[reportUnnecessaryComparison]
+
+
+def is_undoable(title: str) -> bool:
+    """Whether the open dialog ``title`` changes the project directly (see :func:`begin_dialog`)."""
+    return _lasting_id(title) in _undoable
 
 
 def close_dialogs_here() -> None:

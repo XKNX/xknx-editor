@@ -262,7 +262,7 @@ class ProjectInfoPanel:
         if self._certificates_open:
             imgui.open_popup(title)
             self._certificates_open = False
-        if not begin_dialog(title, width=520.0):
+        if not begin_dialog(title, width=520.0, undoable=True):
             return
         certificates = self._get_certificates() if self._get_certificates else []
         if not certificates:

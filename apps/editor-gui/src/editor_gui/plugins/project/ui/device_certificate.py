@@ -53,6 +53,8 @@ class DeviceCertificateDialog:
         self._device_label = ""
         self._state: CertificateState | None = None
         self._confirm_remove = False
+        # Removed in the open dialog: only then is there something of its own to undo.
+        self._removed = False
         self._code = ""
         self._error = ""
         self._then: Callable[[], None] | None = None
@@ -76,7 +78,7 @@ class DeviceCertificateDialog:
         certificate in the project (``None`` when no device is chosen)."""
         self._device_label = device_label
         self._state = state
-        self._confirm_remove = False
+        self._confirm_remove = self._removed = False
         self._code = ""
         self._error = ""
         self._then = then
@@ -96,7 +98,7 @@ class DeviceCertificateDialog:
         if self._open_requested:
             self._open_requested = False
             imgui.open_popup(popup)
-        if not begin_dialog(popup, width=520.0):
+        if not begin_dialog(popup, width=520.0, undoable=self._removed):
             return
         imgui.text(self._device_label)
         imgui.spacing()
@@ -179,6 +181,7 @@ class DeviceCertificateDialog:
                 and self._state is not None
             ):
                 self._state = CertificateState(None, self._state.key_in_use)
+                self._removed = True
             self._confirm_remove = False
         elif clicked == 1:
             self._confirm_remove = False
