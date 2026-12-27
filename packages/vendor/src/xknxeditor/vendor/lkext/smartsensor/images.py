@@ -64,6 +64,8 @@ _HEX = frozenset("0123456789ABCDEFabcdef")
 # Trimmed from both ends of a name.
 _BLANK = "".join(map(chr, range(0x21)))
 _ERRORS = "surrogateescape"
+# The formats offered in the file dialog.
+_FORMATS = ("BMP", "PNG", "GIF", "JPEG", "TIFF")
 _UNREADABLE = (OSError, ValueError, EOFError, Image.DecompressionBombError)
 
 NO_PICTURE = Text("[no picture]", "[kein Bild]")
@@ -147,7 +149,8 @@ def picture_name(file_name: str) -> str:
 def add_picture(
     stream: DBStream, name: str, data: bytes, *, confirm: bool = False
 ) -> DBStream:
-    """Adds the picture of an image file (any format Pillow reads) of at most 133 x 48 pixels.
+    """Adds the picture of an image file (BMP, PNG, GIF, JPEG or TIFF) of at most
+    133 x 48 pixels.
     The plug-in tells before it converts a picture that is not black and white; without
     ``confirm`` that notice is raised as ``ConfirmationRequired``."""
     library = pictures(stream)
@@ -235,7 +238,7 @@ def _read(data: bytes) -> tuple[list[list[bool]], bool]:
     """The pixels of an image file placed at the top left (True for on: any colour but white)
     and whether the file is black and white (two colours at most)."""
     try:
-        with Image.open(BytesIO(data)) as image:
+        with Image.open(BytesIO(data), formats=_FORMATS) as image:
             width, height = image.size
             fits = width <= WIDTH and height <= HEIGHT
             rgb = _rgb(image) if fits else b""
