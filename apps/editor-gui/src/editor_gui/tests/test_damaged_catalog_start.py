@@ -147,6 +147,7 @@ def _frame_app(filled: StoreTakenIn | None, filling: bool) -> tuple[Any, list[An
         _log_service=SimpleNamespace(take_new=list),
         _log=SimpleNamespace(warning=lambda *_, **__: None, info=lambda *_, **__: None),
         _toasts=SimpleNamespace(
+            add_records=lambda _records: None,
             add=lambda text, level, _seconds: shown.append((text, level)),
             render=lambda: None,
         ),

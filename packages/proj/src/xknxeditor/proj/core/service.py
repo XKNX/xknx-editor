@@ -1596,6 +1596,17 @@ class ProjectService:
         state = self._state(project_id)
         return _file_id(self._path(state)) == state.file_id
 
+    def highest_removed_address(self, project_id: str) -> int:
+        """The highest id of a group address removed since the project was opened (0: none was):
+        no new one gets it."""
+        return self._state(project_id).store.highest_removed_address
+
+    def keep_removed_addresses(self, project_id: str, highest: int) -> None:
+        """Give no new group address an id up to ``highest`` either: what was copied before the
+        project was opened from its new file still remembers those."""
+        store = self._state(project_id).store
+        store.highest_removed_address = max(store.highest_removed_address, highest)
+
     def list(self) -> list[str]:
         return list(self._projects)
 

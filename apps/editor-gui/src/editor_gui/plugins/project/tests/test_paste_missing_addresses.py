@@ -190,6 +190,21 @@ def test_a_new_address_is_not_linked_in_place_of_a_deleted_one(
     assert "Front door bell" not in editor.told[0]
 
 
+def test_nor_after_save_as(editor: _Editor, paste: Paste, tmp_path: Path) -> None:
+    """Save As continues the session: what was copied can still be pasted."""
+    editor.copy()
+    editor.project.remove_group_address(editor.garage)
+    for name in ("one", "two"):
+        editor.project.save_as(tmp_path / f"{name}.xknx")
+    assert editor.create("6/0/1", "Front door bell") != editor.garage
+    editor.shown = editor.device(1)
+    paste(editor)
+    assert editor.links(1, 0) == [("1/1/1", True)]
+    assert editor.links(1, 1) == []
+    assert len(editor.told) == 1 and "5/0/1 Garage door" in editor.told[0]
+    assert "Front door bell" not in editor.told[0]
+
+
 def test_a_renamed_or_moved_address_is_linked(editor: _Editor, paste: Paste) -> None:
     editor.copy()
     editor.project.rename_group_address(editor.garage, "Gate")

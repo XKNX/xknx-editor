@@ -26,7 +26,6 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.text_util import fit_text
-from editor_gui.widgets.toasts import log_toast
 from editor_gui.window_title import set_window_title
 from xknxeditor.app.local_time import iso_date_text
 from xknxeditor.app.plugins.base import Logger
@@ -557,6 +556,8 @@ class FrameMixin(Declared):
     def _warn_toast(self, text: str) -> None:
         """Show why something was refused or failed, in an orange toast that stays a while (a
         click closes it). Called from panels via PluginAPI."""
+        # After the warnings of the same action: of many toasts, only the newest show.
+        self._toasts.add_records(self._log_service.take_new())
         self._toasts.add(text, "warning", 8.0)
 
     def _render_toasts(self) -> None:
@@ -601,10 +602,7 @@ class FrameMixin(Declared):
             self._toasts.add(text, level, 15.0)
         for text in limited_text.take_notices():
             self._toasts.add(text, "warning", 8.0)
-        for rec in self._log_service.take_new():
-            text = log_toast(rec.level, rec.plugin, rec.event, rec.payload)
-            if text is not None:
-                self._toasts.add(text, rec.level, 6.0)
+        self._toasts.add_records(self._log_service.take_new())
         self._toasts.render()
 
     def protect_drawing(self, runner_params: hello_imgui.RunnerParams) -> None:
