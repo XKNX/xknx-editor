@@ -15,12 +15,12 @@ if TYPE_CHECKING:
     from editor_gui.app.palette_search import PaletteItem, PaletteSearch
     from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
     from editor_gui.dock_proportions import SectionProportions
+    from editor_gui.integration_plugin import IntegrationPlugin
     from editor_gui.keep_awake import KeepAwake
     from editor_gui.late_views import LateViews
     from editor_gui.plugins.backups import BackupsPlugin
     from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
     from editor_gui.plugins.connection.plugin import ConnectionPlugin
-    from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
     from editor_gui.plugins.keyring import KeyringPlugin
     from editor_gui.plugins.logger import LogService
     from editor_gui.plugins.monitor import MonitorPlugin
@@ -131,7 +131,7 @@ class Declared:
         _ga_export_options_session: int
         _gl_logged: bool
         _highlight_changes: bool
-        _home_assistant_plugin: HomeAssistantPlugin
+        _integrations: tuple[IntegrationPlugin, ...]
         _idle_frames: int
         _import_ga_export_save_dialog: file_dialogs.SaveFileDialog | None
         _import_ga_export_source: str | None
@@ -328,9 +328,6 @@ class Declared:
         def _choose_language(self, code: str, *, ask: bool = True) -> None: ...
         def _choose_product_file(self) -> None: ...
         def _clear_import_prompt(self) -> None: ...
-        def _connect_like_home_assistant(
-            self, transport: str, address: str
-        ) -> None: ...
         def _context_help_setting(self) -> tuple[str, bool]: ...
         def _count_idle_frames(self) -> None: ...
         def _do_export_ga_export(self, dest: str, session: int) -> None: ...

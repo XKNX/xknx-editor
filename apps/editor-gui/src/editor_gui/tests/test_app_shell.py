@@ -38,7 +38,7 @@ def app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Any]:
     app._mcp_config = McpSettings()
     app._mcp = Mock(is_running=False)
     app._mcp_error = None
-    app._home_assistant_plugin = Mock(active=False)
+    app._integrations = ()
     for plugin in ("catalog", "monitor", "connection", "backups", "keyring"):
         stub = Mock(menu_label=plugin)
         stub.settings.return_value = []
