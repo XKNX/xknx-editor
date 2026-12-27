@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import locale
 import threading
 from collections import deque
 from collections.abc import Callable, Iterator
@@ -429,6 +430,16 @@ def test_exports_keep_what_they_computed_in_the_cache_folder(
     app.setup()
     app.finish()
     assert stubs["repeat_index_cache"].folder == repeat_index_dir()
+
+
+def test_number_fields_take_the_decimal_separator_of_the_system(
+    app: _App, internet: _Internet, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _stub_setup(monkeypatch)
+    monkeypatch.setattr(locale, "localeconv", lambda: {"decimal_point": ","})
+    app.setup()
+    app.finish()
+    assert imgui.get_platform_io().platform_locale_decimal_point == ord(",")
 
 
 @pytest.mark.parametrize("enabled", [None, True, False])

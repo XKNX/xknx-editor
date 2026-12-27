@@ -197,7 +197,7 @@ msgid "The saved telegrams of the Group Monitor could not be read. Their file wa
 msgstr "Не удалось прочитать сохранённые телеграммы группового мониторинга. Их файл сохранён как {path}."
 
 msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Не отправлено: включено «Блокировать запись на шину» (Настройки > Подключение)"
+msgstr "Не отправлено: включено «Блокировать запись на шину» (Установки > Подключение)"
 
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Загрузка записи заменит телеграммы и остановит запись. Продолжить?"
@@ -405,15 +405,15 @@ msgstr[2] "Загружено {count} записей из {path}"
 
 msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
 msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
-msgstr[0] "Из-за ограничения пропущена {count} более старая запись: чтобы увидеть её, увеличьте ограничение в Настройки > Monitor и загрузите файл снова"
-msgstr[1] "Из-за ограничения пропущено {count} более старые записи: чтобы увидеть их, увеличьте ограничение в Настройки > Monitor и загрузите файл снова"
-msgstr[2] "Из-за ограничения пропущено {count} более старых записей: чтобы увидеть их, увеличьте ограничение в Настройки > Monitor и загрузите файл снова"
+msgstr[0] "Из-за ограничения пропущена {count} более старая запись: чтобы увидеть её, увеличьте ограничение в Установки > Мониторинг и загрузите файл снова"
+msgstr[1] "Из-за ограничения пропущено {count} более старые записи: чтобы увидеть их, увеличьте ограничение в Установки > Мониторинг и загрузите файл снова"
+msgstr[2] "Из-за ограничения пропущено {count} более старых записей: чтобы увидеть их, увеличьте ограничение в Установки > Мониторинг и загрузите файл снова"
 
 msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
 msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
-msgstr[0] "Из-за ограничения отсутствует {count} более старая запись (Настройки > Monitor). Полностью с {time}."
-msgstr[1] "Из-за ограничения отсутствуют {count} более старые записи (Настройки > Monitor). Полностью с {time}."
-msgstr[2] "Из-за ограничения отсутствует {count} более старых записей (Настройки > Monitor). Полностью с {time}."
+msgstr[0] "Из-за ограничения отсутствует {count} более старая запись (Установки > Мониторинг). Полностью с {time}."
+msgstr[1] "Из-за ограничения отсутствуют {count} более старые записи (Установки > Мониторинг). Полностью с {time}."
+msgstr[2] "Из-за ограничения отсутствует {count} более старых записей (Установки > Мониторинг). Полностью с {time}."
 
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
@@ -515,10 +515,10 @@ msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unl
 msgstr "Сколько телеграмм хранит активность шины, прежде чем удалить самые старые. 0 = без ограничений."
 
 msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Не отправлено: среди них есть защищённый групповой адрес (Настройки > Подключение)"
+msgstr "Не отправлено: среди них есть защищённый групповой адрес (Установки > Подключение)"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
-msgstr "Защищённый групповой адрес: на него ничего не отправляется (Настройки > Подключение)"
+msgstr "Защищённый групповой адрес: на него ничего не отправляется (Установки > Подключение)"
 
 msgid "Only Group Address {address}"
 msgstr "Только групповой адрес {address}"

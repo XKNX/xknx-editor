@@ -1965,9 +1965,6 @@ msgid_plural "{count} of them new"
 msgstr[0] "þar af {count} ný"
 msgstr[1] "þar af {count} nýjar"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Skráargluggi er ekki tiltækur"
 

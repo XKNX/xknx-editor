@@ -538,6 +538,9 @@ msgstr "Projet ouvert"
 msgid "Reading the projects…"
 msgstr "Lecture des projets…"
 
+msgid "Reading the project…"
+msgstr "Lecture du projet…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Comparaison des appareils : {done} sur {total}"
 
@@ -2413,15 +2416,6 @@ msgstr "Créer la plage de groupes {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Renommer la plage de groupes en {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device} : pas d'adresse individuelle"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device} : adresse mal formée « {address} »"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device} : adresse {address} en double"
 
 msgid "added"
 msgstr "ajouté"
@@ -5147,8 +5141,8 @@ msgstr "Le ballast {sa} ({device_type}) ne correspond pas au type configuré {ex
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "L'appareil individuel {device_no} n'est pas configuré sur la ligne {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Le ballast {sa} est déjà affecté à l'appareil individuel {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Un appareil individuel a toujours une adresse courte. Pour la modifier, affectez un autre ballast. Si un autre appareil individuel a ce ballast, les deux échangent leurs adresses courtes."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Le nom du ballast dépasse la longueur maximale de {max_bytes} octets."

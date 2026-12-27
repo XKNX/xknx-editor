@@ -597,7 +597,7 @@ class HomeAssistantPlugin:
         end_dialog()
 
     def _render_areas(self) -> None:
-        if not begin_dialog(_areas_title(), width=640.0):
+        if not begin_dialog(_areas_title(), width=640.0, undoable=True):
             return
         service = self._service
         rows = service.area_rows()
@@ -731,7 +731,7 @@ class HomeAssistantPlugin:
         imgui.end_disabled()
 
     def _render_addresses(self) -> None:
-        if not begin_dialog(_addresses_title(), width=720.0):
+        if not begin_dialog(_addresses_title(), width=720.0, undoable=True):
             return
         service = self._service
         addresses = service.addresses_to_add()

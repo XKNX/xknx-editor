@@ -386,6 +386,19 @@
   const stats = { messages: 0, bytes: 0, frames: 0, textures: 0, events: 0 };
   window.xknxWebStats = stats;
 
+  // Tells the server that a frame is taken, over the connection it came from: while too many are on
+  // the way, the server holds the next one back. Also for a frame that failed, or its place would
+  // stay taken. Not in an animation frame, which a tab in the background does not get.
+  async function take(buffer, from) {
+    try {
+      await onMessage(buffer);
+    } finally {
+      if (new Uint8Array(buffer, 0, 1)[0] === KIND_FRAME && from.readyState === WebSocket.OPEN) {
+        from.send('[{"t":"got"}]');
+      }
+    }
+  }
+
   async function onMessage(buffer) {
     const bytes = new Uint8Array(buffer);
     stats.messages += 1;
@@ -415,7 +428,8 @@
   }
 
   function connect() {
-    socket = new WebSocket(socketUrl());
+    const opened = new WebSocket(socketUrl());
+    socket = opened;
     socket.binaryType = "arraybuffer";
     socket.onopen = () => {
       status.textContent = "";
@@ -430,7 +444,7 @@
     socket.onmessage = (event) => {
       heard = Date.now();
       // Messages are decompressed asynchronously; keep them in order.
-      chain = chain.then(() => onMessage(event.data)).catch((e) => console.error(e));
+      chain = chain.then(() => take(event.data, opened)).catch((e) => console.error(e));
     };
     socket.onclose = (event) => disconnected(event.code === 4403);
   }

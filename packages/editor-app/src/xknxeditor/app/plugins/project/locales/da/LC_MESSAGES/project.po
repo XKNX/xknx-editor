@@ -537,6 +537,9 @@ msgstr "Åbent projekt"
 msgid "Reading the projects…"
 msgstr "Læser projekterne…"
 
+msgid "Reading the project…"
+msgstr "Læser projektet…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Sammenligner enheder: {done} af {total}"
 
@@ -2407,15 +2410,6 @@ msgstr "Opret gruppeområde {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Omdøb gruppeområde til {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: ingen individuel adresse"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: ugyldig adresse '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: dobbelt adresse {address}"
 
 msgid "added"
 msgstr "tilføjet"
@@ -5076,8 +5070,8 @@ msgstr "Forkobling {sa} ({device_type}) svarer ikke til den konfigurerede type {
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Enkeltenhed {device_no} er ikke konfigureret på linje {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Forkobling {sa} er allerede tildelt enkeltenhed {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "En enkeltenhed har altid en kort adresse. Tildel en anden forkobling for at ændre den. Hvis en anden enkeltenhed har den forkobling, bytter de to kort adresse."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Navnet på forkoblingen overstiger den maksimale længde på {max_bytes} bytes."

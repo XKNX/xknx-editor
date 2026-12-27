@@ -1918,9 +1918,6 @@ msgstr[0] "dont {count} nouvelle"
 msgstr[1] "dont {count} nouvelles"
 msgstr[2] "dont {count} nouvelles"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Boîte de dialogue de fichiers indisponible"
 

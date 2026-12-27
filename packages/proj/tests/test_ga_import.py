@@ -5,6 +5,7 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+from sqlalchemy import event as sa_event
 
 from xknxeditor.proj import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -15,6 +16,7 @@ from xknxeditor.proj.core.ga_export import (
     write_ga_csv,
     write_ga_export,
 )
+from xknxeditor.proj.models import ComObject, GroupAddress, Segment
 
 _XML = """﻿<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">
@@ -413,10 +415,79 @@ def test_an_address_more_than_once_in_the_file_counts_once(tmp_path: Path) -> No
         "1/0/1": "A2",
         "1/0/2": "B2",
     }
-    svc.undo(pid)
+    for _ in range(2):
+        svc.undo(pid)
+        assert _state(svc, pid) == before
+        svc.redo(pid)
+        assert _state(svc, pid) == after
+
+
+@pytest.mark.parametrize("again", [False, True])
+def test_undoing_an_import_reads_the_addresses_together(
+    tmp_path: Path, again: bool
+) -> None:
+    """Also those that were in the project as the file has them, which stay as they are."""
+
+    def statements(addresses: int) -> int:
+        folder = tmp_path / str(addresses)
+        folder.mkdir()
+        svc, pid = _new(folder)
+        rows = [f"Name {n};0/{n >> 8}/{n & 255}\n" for n in range(1, addresses)]
+        if again:
+            known = _file(folder, "known.csv", "".join(rows))
+            svc.import_group_addresses(pid, 0, read_group_address_file(known))
+        before = _state(svc, pid)
+        rows.append("New;0/7/255\n")
+        source = _file(folder, "in.csv", "".join(rows))
+        svc.import_group_addresses(pid, 0, read_group_address_file(source))
+        after = _state(svc, pid)
+        engine = svc._state(pid).session.get_bind()  # pyright: ignore[reportPrivateUsage]
+        count = 0
+
+        def executed(*_args: object) -> None:
+            nonlocal count
+            count += 1
+
+        sa_event.listen(engine, "after_cursor_execute", executed)
+        svc.undo(pid)
+        sa_event.remove(engine, "after_cursor_execute", executed)
+        assert _state(svc, pid) == before
+        svc.redo(pid)
+        assert _state(svc, pid) == after
+        svc.close(pid)
+        return count
+
+    # Both in the middle groups 0/0, 0/1 and 0/7 below one main group.
+    assert statements(400) <= statements(260) + 2
+
+
+def test_two_imports_of_a_linked_address_are_undone_in_one_trial(
+    tmp_path: Path,
+) -> None:
+    """Nothing is read anew between the steps of a trial."""
+    svc, pid = _new(tmp_path)
+    session = svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    segment = session.query(Segment.id).first()
+    assert segment is not None
+    svc.add_device(pid, segment[0], "P", com_objects=[("O-1_R-1", None)])
+    (com_object,) = session.query(ComObject.id).one()
+    start = svc.cursor(pid)
+    source = tmp_path / "in.csv"
+
+    def import_as(name: str) -> int:
+        source.write_text(f"{name};1/0/1\n", encoding="utf-8")
+        export = read_group_address_file(source)
+        return svc.import_group_addresses(pid, 0, export).ga_ids[0]
+
+    svc.link_com_object(pid, com_object, import_as("First"))
+    import_as("Second")
+    before = _state(svc, pid)
+    held = session.query(GroupAddress).all()
+    with svc.trial(pid):
+        svc.jump_to(pid, start)
+        assert _state(svc, pid)[1] == {}
     assert _state(svc, pid) == before
-    svc.redo(pid)
-    assert _state(svc, pid) == after
+    assert len(held) == 1
 
 
 def test_csv_central_and_unfiltered(tmp_path: Path) -> None:

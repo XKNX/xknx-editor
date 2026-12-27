@@ -157,12 +157,13 @@ def test_a_rejected_pair_gives_its_address_to_the_next(proj: ProjectService) -> 
     """The Mass Linker takes a pair back that cannot be linked, and goes on."""
     first, second = _objects(proj)[:2]
     link = proj.link_com_object_to_ga
-    calls = 0
 
-    def refuse_the_second(*args: Any, **kwargs: Any) -> Any:
-        nonlocal calls
-        calls += 1
-        return None if calls == 2 else link(*args, **kwargs)
+    def refuse_the_second(object_id: int, ga_id: int, *args: Any, **kwargs: Any) -> Any:
+        ga = proj.get_group_address(ga_id)
+        assert ga is not None
+        if (object_id, ga.name) == (second.db_id, "Rejected"):
+            return None
+        return link(object_id, ga_id, *args, **kwargs)
 
     proj.link_com_object_to_ga = refuse_the_second  # type: ignore[method-assign]
     specs = [(first, second, "", name) for name in ("Rejected", "Kept")]

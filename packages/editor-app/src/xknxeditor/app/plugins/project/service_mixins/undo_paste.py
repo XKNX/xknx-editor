@@ -70,9 +70,11 @@ from xknxeditor.app.plugins.project.unlisted_edits import (
     loaded_devices,
     unlisted_edits,
 )
+from xknxeditor.proj import ProjectWriteError
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
 )
+from xknxeditor.proj.core.event_store import NotAsOneEvent
 from xknxeditor.proj.core.medium import (
     MediumError,
 )
@@ -263,6 +265,9 @@ class UndoPasteMixin(Declared):
         try:
             yield
         except Exception as exc:
+            if self._pid == pid and not isinstance(exc, ProjectWriteError):
+                # Inside as_one_event nothing can be undone alone.
+                self._svc.require_own_steps(pid)
             if self._pid == pid and self._svc.cursor(pid) > start:
                 if group:
                     self._svc.group_since(pid, start)
@@ -335,6 +340,42 @@ class UndoPasteMixin(Declared):
                         pid, start, label() if callable(label) else label
                     )
                     self._bump(structural=structural)
+
+    def as_one_event[T](self, edits: Callable[[], T]) -> T | None:
+        """Make ``edits``, which gives something but None, with one change of the project: much
+        faster than one after the other, above all with KNX Secure. None when that cannot be, as
+        when one of them is refused: nothing has changed then, and the caller makes them one after
+        the other, which tells what is refused. ``edits`` itself tells nothing, and raises
+        ``NotAsOneEvent`` instead."""
+        if (
+            self._pid is None
+            or self.programming_conflict(None) is not None
+            # Held all the time: another thread must not store the project in between.
+            or not self._io_lock.acquire(blocking=False)
+        ):
+            return None
+        warnings: list[tuple[str, dict[str, Any]]] = []
+        outer, self._warnings_of_attempt = self._warnings_of_attempt, warnings
+        try:
+            with self._svc.as_one_event(self._pid):
+                made = edits()
+        except (NotAsOneEvent, KeyError, ValueError):
+            return None
+        finally:
+            self._warnings_of_attempt = outer
+            # Also after another error: what was read inside is out of date.
+            self._bump(structural=False)
+            self._io_lock.release()
+        for event, fields in warnings:
+            self._warn_of_edit(event, **fields)
+        return made
+
+    def _warn_of_edit(self, event: str, **fields: Any) -> None:
+        """Log a warning about an edit; one tried in :meth:`as_one_event` only if it is made."""
+        if self._warnings_of_attempt is None:
+            self._log.warning(event, **fields)
+        else:
+            self._warnings_of_attempt.append((event, fields))
 
     def _paster(self, on_lost: OnLost | None = None) -> Paster | None:
         if self._pid is None:

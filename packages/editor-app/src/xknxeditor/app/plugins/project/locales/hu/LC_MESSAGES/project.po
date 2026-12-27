@@ -43,6 +43,9 @@ msgstr "Megnyitott projekt"
 msgid "Reading the projects…"
 msgstr "A projektek beolvasása…"
 
+msgid "Reading the project…"
+msgstr "A projekt beolvasása…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Készülékek összehasonlítása: {done}/{total}"
 
@@ -2446,15 +2449,6 @@ msgstr "Csoporttartomány létrehozása: {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Csoporttartomány átnevezése: {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: nincs fizikai cím"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: hibás formátumú cím: „{address}”"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: ismétlődő cím: {address}"
 
 msgid "Installation Hints"
 msgstr "Telepítési tudnivalók"
@@ -5103,8 +5097,8 @@ msgstr "A(z) {sa} ({device_type}) előtét nem felel meg a beállított {expecte
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "A(z) {device_no} egyedi eszköz nincs konfigurálva a(z) {line}. vonalon."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "A(z) {sa} előtét már hozzá van rendelve a(z) {device_no} egyedi eszközhöz."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Egy egyedi eszköznek mindig van rövid címe. A módosításához rendeljen hozzá másik előtétet. Ha az egy másik egyedi eszközé, a két eszköz rövid címet cserél."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Az előtét neve meghaladja a(z) {max_bytes} bájtos maximális hosszt."

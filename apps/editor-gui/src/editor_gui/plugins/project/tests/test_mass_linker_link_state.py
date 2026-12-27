@@ -19,6 +19,7 @@ def test_bulk_link_reads_each_objects_links_once_and_tracks_successes() -> None:
     project = SimpleNamespace(
         one_undo_step=lambda _label, **_kwargs: nullcontext(),
         noticing_unsecured=nullcontext,
+        as_one_event=lambda _edits: None,  # one after the other
         get_links_for_com_object=read,
         link_com_object_to_ga=link,
     )

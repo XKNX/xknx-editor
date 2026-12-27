@@ -12,6 +12,7 @@ from editor_gui.plugins.project.ui.refused_edit import refused_since
 from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import S
 from editor_gui.theme import theme_menu_groups
+from editor_gui.widgets.dialog import front_dialog, is_undoable
 from editor_gui.widgets.dpi import px
 from xknxeditor.app import feedback
 from xknxeditor.app.cache import cache_dir
@@ -98,8 +99,16 @@ class MenusMixin(Declared):
     def _handle_shortcuts(self) -> None:
         io = imgui.get_io()
         ctrl = io.key_ctrl or io.key_super
-        # Command palette opens even from a focused text field (Ctrl+P is not a printable char).
-        if ctrl and imgui.is_key_pressed(imgui.Key.p):
+        working = self._progress_in_front()
+        dialog = front_dialog()
+        # Command palette opens even from a focused text field (Ctrl+P is not a printable char),
+        # but not over a dialog: it would take its place, and what was entered there with it.
+        if (
+            ctrl
+            and imgui.is_key_pressed(imgui.Key.p)
+            and dialog is None
+            and not working
+        ):
             self._open_palette()
         zoom.handle_shortcuts()
         # Also from a text field, whose text is stored first.
@@ -116,12 +125,19 @@ class MenusMixin(Declared):
             )
         if imgui.get_io().want_text_input:
             return  # don't steal typing in text fields
-        if ctrl and imgui.is_key_pressed(imgui.Key.comma):
-            self._settings_window.open()
+        # A dialog keeps the project behind it as it is, and nothing opens over it. Undo and Redo
+        # go on in a dialog that changes the project directly, and behind the progress window,
+        # where they wait for the task (see _after_tasks).
+        if dialog is not None and not working and not is_undoable(dialog):
+            return
         if ctrl and imgui.is_key_pressed(imgui.Key.z):
             self._redo() if io.key_shift else self._undo()
         elif ctrl and imgui.is_key_pressed(imgui.Key.y):
             self._redo()
+        elif working or dialog is not None:
+            return
+        elif ctrl and imgui.is_key_pressed(imgui.Key.comma):
+            self._settings_window.open()
         elif ctrl and imgui.is_key_pressed(imgui.Key.n):
             self._new_project()
         elif ctrl and imgui.is_key_pressed(imgui.Key.o):

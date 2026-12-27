@@ -17,7 +17,7 @@ import inspect
 import threading
 from collections.abc import Callable, Generator
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal, Protocol, TypeVar, cast
 
@@ -177,6 +177,8 @@ class McpContext:
     tool_discovery: Callable[[], str] = _all_tools
     # The browser starts after the editor has constructed its plugins.
     browser_files: Callable[[], BrowserFiles | None] = lambda: None
+    # Held by the product import that runs (see editor_mcp.product_import).
+    product_import_lock: threading.Lock = field(default_factory=threading.Lock)
 
     @property
     def connection(self) -> ConnectionController:

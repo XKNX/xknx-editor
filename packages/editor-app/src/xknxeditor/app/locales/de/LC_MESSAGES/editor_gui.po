@@ -2047,9 +2047,6 @@ msgid_plural "{count} of them new"
 msgstr[0] "davon {count} neu"
 msgstr[1] "davon {count} neu"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Dateidialog nicht verfügbar"
 

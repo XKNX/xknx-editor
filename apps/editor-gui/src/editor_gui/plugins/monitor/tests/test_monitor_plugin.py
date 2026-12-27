@@ -11,12 +11,16 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.app.palette_places import menu_items, tab_items
+from editor_gui.app.palette_search import PaletteItem, PaletteSearch
+from editor_gui.plugins.monitor import table
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.saved_with_project_support import (
     Editor,
     _telegram,
 )
 from editor_gui.plugins.monitor.tests.screen import Screen
+from editor_gui.strings import set_locale
 from xknxeditor.app import settings
 from xknxeditor.app.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
 from xknxeditor.app.plugins.connection.service import BusmonitorState
@@ -92,6 +96,47 @@ def test_the_names_follow_the_project(monkeypatch: pytest.MonkeyPatch) -> None:
     assert editor.plugin._project_index().devices[0x1101].name == "Dimmer"
     project.is_open = False
     assert editor.plugin._project_index().devices == {}
+
+
+def test_the_filtered_rows_stay_while_the_project_changes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """In the panel, filtered for the name of the sender."""
+    editor = Editor(monkeypatch, persist=False)
+    project = _project(editor)
+    api: Any = editor.plugin._api
+    api.late_view = lambda _name: True
+    # The senders of the telegrams: 1.0.47 and, in every second one, 1.1.1.
+    project.devices = [_device("1.0.47", "Switch"), _device("1.1.1", "Dimmer")]
+    other = bytes.fromhex("2900BCE011011820010081")
+    for ticks in range(1000):
+        record = _telegram(ticks)
+        if ticks % 2:
+            record.raw = other
+        editor.log.append(record)
+    view = editor.plugin._panel._views[MonitorKind.GROUP]
+    view.filter = "switch"
+    editor.screen.frame()
+    while view.filtering:
+        editor.screen.frame()
+    switch = [r for r in editor.log.snapshot() if r.raw != other and r.is_telegram]
+    assert view.view == switch and len(switch) == 500
+    monkeypatch.setattr(table, "_FILTER_BUDGET", -1.0)
+    # A parameter was changed: the names are the same.
+    project.revision += 1
+    editor.screen.frame()
+    assert view.filtering
+    while view.filtering:
+        assert view.view == switch
+        editor.screen.frame()
+    assert view.view == switch
+    project.devices = [_device("1.0.47", "Sensor"), _device("1.1.1", "Switch")]
+    project.revision += 1
+    editor.screen.frame()
+    assert view.filtering and view.view == switch
+    while view.filtering:
+        editor.screen.frame()
+    assert view.view == [r for r in editor.log.snapshot() if r.raw == other]
 
 
 def test_a_source_selects_its_device(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -185,6 +230,40 @@ def test_recording_is_started_and_stopped(monkeypatch: pytest.MonkeyPatch) -> No
     assert offered()[0] == (S.TOOL_STOP, S.MONITOR_TAB_GROUP)
     monitor.plugin.menu_actions()[0].run()
     assert not service.channels[MonitorKind.GROUP].recording
+
+
+@pytest.mark.parametrize("locale", ["en", "de"])
+def test_a_monitor_typed_in_the_palette_keeps_recording(
+    monkeypatch: pytest.MonkeyPatch, locale: str
+) -> None:
+    """Enter runs the first entry: the tab of that name, not the end of its recording."""
+    set_locale(locale)
+    try:
+        monitor = Editor(monkeypatch, persist=False)
+        plugin, service = monitor.plugin, monitor.plugin.service
+        (window,) = plugin.panels
+        shown: list[str] = []
+        entries = [
+            *menu_items("", plugin.menu_actions()),
+            PaletteItem(window.label, "Panels", lambda: shown.append("panel")),
+            *tab_items(window.label, plugin.panel, lambda: shown.append("tab")),
+        ]
+        search = PaletteSearch()
+        for name in (window.label, *(tab.label for tab in plugin.panel.tabs())):
+            for typed in (name, name.lower(), name[:-1]):
+                (first, *_) = search.find(typed, entries, (), 20).rows
+                if typed != name[:-1]:
+                    assert first.label == name
+                first.action()
+        assert set(shown) == {"panel", "tab"}
+        assert service.channels[MonitorKind.GROUP].recording
+        assert service.channels[MonitorKind.ACTIVITY].recording
+        # Still found by the monitor's name.
+        typed = f"{S.TOOL_STOP} {S.MONITOR_TAB_GROUP}"
+        search.find(typed, entries, (), 20).rows[0].action()
+        assert not service.channels[MonitorKind.GROUP].recording
+    finally:
+        set_locale("en")
 
 
 def test_a_tab_asked_for_is_shown(monkeypatch: pytest.MonkeyPatch) -> None:

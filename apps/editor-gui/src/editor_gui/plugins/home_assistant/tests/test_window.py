@@ -23,6 +23,7 @@ from editor_gui.plugins.home_assistant.tests.window_support import (
     window_env,
 )
 from editor_gui.strings import S as app_strings
+from editor_gui.widgets.dialog import front_dialog, is_undoable
 from xknxeditor.app.integrations.home_assistant.messages import S as M
 from xknxeditor.app.integrations.home_assistant.service import (
     LinkState,
@@ -342,6 +343,8 @@ def test_only_the_ticked_spaces_are_taken_over_in_one_undo_step(env: _Env) -> No
     screen.click(S.BTN_ADD_TO_PROJECT)
     assert len(env.spaces()) == len(before) + 3
 
+    # In the open window too.
+    assert is_undoable(front_dialog() or "")
     assert env.project.undo()
     assert env.spaces() == before
 
@@ -428,6 +431,8 @@ def test_only_the_ticked_group_addresses_are_taken_over_in_one_undo_step(
     assert len(env.addresses()) == len(before) + 2
     assert env.sent == []
 
+    # In the open window too.
+    assert is_undoable(front_dialog() or "")
     assert env.project.undo()
     assert env.addresses() == before
 

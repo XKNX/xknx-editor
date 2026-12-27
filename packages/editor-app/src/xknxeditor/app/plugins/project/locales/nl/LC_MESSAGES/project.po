@@ -31,6 +31,9 @@ msgstr "Geopend project"
 msgid "Reading the projects…"
 msgstr "Projecten worden gelezen…"
 
+msgid "Reading the project…"
+msgstr "Project wordt gelezen…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Apparaten worden vergeleken: {done} van {total}"
 
@@ -2448,15 +2451,6 @@ msgstr "Groepsbereik {name} aanmaken"
 
 msgid "Rename group range to {name}"
 msgstr "Groepsbereik hernoemen naar {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: geen individueel adres"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: ongeldig adres '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: dubbel adres {address}"
 
 msgid "Installation Hints"
 msgstr "Installatietips"
@@ -5109,8 +5103,8 @@ msgstr "EVSA {sa} ({device_type}) komt niet overeen met het geconfigureerde type
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Afzonderlijk apparaat {device_no} is niet geconfigureerd op lijn {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "EVSA {sa} is al toegewezen aan afzonderlijk apparaat {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Een afzonderlijk apparaat heeft altijd een kort adres. Wijs een ander EVSA toe om het te wijzigen. Als een ander afzonderlijk apparaat dat EVSA heeft, wisselen de twee hun korte adressen om."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "De EVSA-naam overschrijdt de maximale lengte van {max_bytes} bytes."

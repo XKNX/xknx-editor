@@ -1,6 +1,8 @@
-"""Operations without a panel or a main-thread executor."""
+"""Operations without a panel."""
 
 from concurrent.futures import Future
+from pathlib import Path
+from threading import Lock
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import Mock
@@ -384,3 +386,103 @@ def _close(project: Mock) -> None:
         event, handler = call.args
         if event == "closing":
             handler()
+
+
+def test_cancel_during_reconnect_holds_the_next_operation_until_the_new_connection(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from .identification_stop_support import _Editor
+
+    editor = _Editor(tmp_path, monkeypatch)
+    try:
+        device = editor.new_project()
+        address = device.individual_address
+        editor.bus.silent.add(address)
+
+        async def scan(gateway: Any) -> str:
+            return "scanned"
+
+        first = editor.queue(device, scan)
+        editor.until(lambda: bool(editor.bus.opened))
+        with editor.connection.queue_held():
+            second = editor.operations.enqueue_action(
+                device.node_id, "gira_dali", op=scan, text="Scan", origin=ORIGIN_MCP
+            )
+            assert second is not None
+            editor.operations.cancel(first)
+            editor.finish(first)
+            assert first.state is OperationState.CANCELED
+            assert editor.bus.canceled == [address]
+            assert second.state is OperationState.WAITING
+            assert editor.bus.opened == [address]
+            editor.connection.set_connection(None, None)
+            editor.bus.silent.clear()
+            editor.connect()
+        # A sleeping client gets a wake-up without polling the queue.
+        editor.main.drain()
+        assert second.state is not OperationState.WAITING
+        editor.finish(second)
+        assert second.state is OperationState.FINISHED
+        assert second.result == "scanned"
+        assert editor.bus.opened == [address, address]
+        assert editor.operations.program_queue.history == [second, first]
+    finally:
+        editor.end()
+
+
+@pytest.mark.parametrize("read", [True, False])
+def test_changed_symbols_stop_a_queued_transfer_and_release_the_panel(
+    read: bool,
+) -> None:
+    service, project, connection = _setup()
+    connection.busy_for_queue.return_value = True
+    ended = Mock()
+    project.prepare_mdt_symbol_read.return_value = "original"
+    item = service.enqueue_action(
+        7,
+        "read_mdt_symbols" if read else "mdt_symbols",
+        writes=not read,
+        symbols={19: b"original"},
+        ended=ended,
+    )
+    assert item is not None and item.state is OperationState.WAITING
+    project.prepare_mdt_symbol_read.return_value = "edited"
+    project.mdt_symbol_payload.return_value = {19: b"edited"}
+    connection.busy_for_queue.return_value = False
+    service.tick()
+    assert item.state is OperationState.FAILED
+    assert item.message == "Symbols changed while the operation was queued"
+    connection.read_mdt_symbols.assert_not_called()
+    connection.run_mdt_symbols.assert_not_called()
+    ended.assert_called_once_with()
+    assert not service.program_queue.active
+
+
+@pytest.mark.parametrize("change", ["none", "project", "serial", "timeout"])
+def test_ip_discovery_after_download_updates_only_on_a_matching_answer(
+    change: str,
+) -> None:
+    service, project, connection = _setup()
+    project.io_lock = Lock()
+    project.serial_to_find_ip.return_value = b"123456"
+    download: Future[Any] = Future()
+    discovery: Future[str | None] = Future()
+    connection.program_device.return_value = download
+    connection.find_device_ip.return_value = discovery
+    item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    download.set_result(None)
+    assert item is not None and item.state is OperationState.FINISHED
+    connection.find_device_ip.assert_called_once_with(b"123456")
+    if change == "project":
+        project.download_generation += 1
+    elif change == "serial":
+        project.serial_to_find_ip.return_value = b"654321"
+    if change == "timeout":
+        discovery.set_exception(TimeoutError())
+    else:
+        discovery.set_result("192.0.2.7")
+    if change == "none":
+        project.record_found_ip.assert_called_once_with(7, "192.0.2.7")
+    else:
+        project.record_found_ip.assert_not_called()

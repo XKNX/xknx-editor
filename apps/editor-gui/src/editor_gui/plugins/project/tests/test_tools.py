@@ -8,7 +8,6 @@ from types import SimpleNamespace
 from editor_gui.plugins.project.ui.tools import (
     match_by_number,
     shifted_ga,
-    topology_findings,
 )
 from xknxeditor.app.plugins.project.bulk_edits import shifted_ia
 from xknxeditor.app.plugins.project.extended_copy import ExtendedCopyOptions, General
@@ -45,23 +44,6 @@ def test_shifted_ga():
     # The offset is on the raw value, so it can cross a sub/middle-group boundary.
     assert shifted_ga((1 << 11) | 255, 1, three) == "1/1/0"
     assert shifted_ga(5, 3, GroupAddressStyle.FREE) == "8"
-
-
-def test_topology_findings():
-    found = topology_findings(
-        [
-            (1, "A", "1.1.1"),
-            (2, "B", "1.1.1"),  # duplicate
-            (3, "C", ""),  # missing
-            (4, "D", "1.1"),  # malformed
-            (5, "E", "1.1.2"),  # ok
-        ]
-    )
-    by_node = {n: (sev, msg) for n, sev, msg in found}
-    assert by_node[2][0] == "error" and "duplicate" in by_node[2][1]
-    assert by_node[3][0] == "warning"
-    assert by_node[4][0] == "error"
-    assert 1 not in by_node and 5 not in by_node  # valid + first occurrence: no finding
 
 
 # --- orchestration --------------------------------------------------------

@@ -674,42 +674,42 @@ class CatalogService:
         unreadable: Callable[[str], None] | None = None,
     ) -> list[ProductSummary]:
         """Each product version (product and hardware program) new in the catalog."""
-        before = {_version_key(p) for p in self.get_products()}
-        # A version without a catalog item (a product database converted without catalog
-        # entries) is in no list: the file's own versions are asked too.
-        in_file: set[tuple[str, str]] = set()
-        file_products: list[ProductSummary] = []
+        if require_catalog:
+            # Asked of the file, not of the catalog's list: that is empty while another thread
+            # holds the lock, has what is imported beside this, and lacks a version without a
+            # catalog item (a product database converted without catalog entries).
+            try:
+                known, products = self._service.import_knxprod_contents(
+                    data, cancel=cancel, progress=progress, parsed_share=parsed_share
+                )
+            finally:
+                # Also after an error: it can come when the products are stored already.
+                self._forget_products()
+            return self._new_versions(self._in_language(products), known)
+        known = self.get_products()
         try:
-            if require_catalog:
-                previous_file_products, file_products = (
-                    self._service.import_knxprod_contents(
-                        data,
-                        cancel=cancel,
-                        progress=progress,
-                        parsed_share=parsed_share,
-                    )
-                )
-                in_file = {_version_key(p) for p in previous_file_products}
-            else:
-                self._service.import_knxprod(
-                    data,
-                    require_catalog=False,
-                    cancel=cancel,
-                    progress=progress,
-                    parsed_share=parsed_share,
-                    parsed=parsed,
-                    unreadable=unreadable,
-                )
+            self._service.import_knxprod(
+                data,
+                require_catalog=False,
+                cancel=cancel,
+                progress=progress,
+                parsed_share=parsed_share,
+                parsed=parsed,
+                unreadable=unreadable,
+            )
         finally:
-            # Also after an error: it can come when the products are stored already.
             self._forget_products()
+        return self._new_versions(self.get_products(), known)
+
+    @staticmethod
+    def _new_versions(
+        products: list[ProductSummary], known: list[ProductSummary]
+    ) -> list[ProductSummary]:
+        """``products`` without the versions ``known`` has, each version once."""
+        before = {_version_key(p) for p in known}
         added: dict[tuple[str, str], ProductSummary] = {}
-        for product in self.get_products():
+        for product in products:
             if (key := _version_key(product)) not in before:
-                added.setdefault(key, product)
-        for product in self._in_language(file_products):
-            key = _version_key(product)
-            if key not in in_file and key not in before:
                 added.setdefault(key, product)
         return [added[key] for key in sorted(added)]
 
@@ -790,6 +790,9 @@ class CatalogService:
         language_ids: list[str] | None = None,
         *,
         on_failure: Callable[[str, Exception], None] | None = None,
+        requesting: Callable[
+            [], contextlib.AbstractContextManager[None]
+        ] = contextlib.nullcontext,
     ) -> list[ProductSummary]:
         """Download a ``.knxprod`` for the given catalog items and import it; returns the new
         product versions.
@@ -802,7 +805,8 @@ class CatalogService:
         them on its own. A refused request for several items is therefore repeated per item. An
         item that fails on its own, in the download or in the import, is logged with its id, given
         to ``on_failure`` and skipped, so the others still arrive; the error is raised only when
-        none of the items arrived."""
+        none of the items arrived. Each request to the service is made in a ``requesting``
+        block, so a caller can let go of a lock meanwhile."""
         from xknxeditor.app.plugins.catalog.online_catalog import (
             OnlineCatalogHTTPError,
             with_variants,
@@ -813,12 +817,15 @@ class CatalogService:
                 self.online_languages, self._offered_languages(catalog_item_ids)
             )
         try:
-            data = self._online_client.download_product(catalog_item_ids, language_ids)
+            with requesting():
+                data = self._online_client.download_product(
+                    catalog_item_ids, language_ids
+                )
         except OnlineCatalogHTTPError as exc:
             if exc.http_status != 400 or len(catalog_item_ids) < 2:
                 raise
             return self._download_item_by_item(
-                catalog_item_ids, language_ids, on_failure
+                catalog_item_ids, language_ids, on_failure, requesting
             )
         return self._import_knxprod_bytes(data)
 
@@ -827,6 +834,7 @@ class CatalogService:
         catalog_item_ids: list[str],
         language_ids: list[str],
         on_failure: Callable[[str, Exception], None] | None,
+        requesting: Callable[[], contextlib.AbstractContextManager[None]],
     ) -> list[ProductSummary]:
         """Download and import each item on its own, skipping (and logging) the ones that fail."""
         added: list[ProductSummary] = []
@@ -834,7 +842,8 @@ class CatalogService:
         first_error: Exception | None = None
         for item_id in catalog_item_ids:
             try:
-                data = self._online_client.download_product([item_id], language_ids)
+                with requesting():
+                    data = self._online_client.download_product([item_id], language_ids)
                 added += self._import_knxprod_bytes(data)
             except Exception as exc:  # a broken archive raises errors of many kinds
                 logger.warning(

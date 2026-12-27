@@ -67,6 +67,7 @@ def _app() -> Any:
     return SimpleNamespace(
         _project_service=SimpleNamespace(is_open=False, is_untitled=False),
         _open_palette=lambda: None,
+        _progress_in_front=lambda: False,
     )
 
 

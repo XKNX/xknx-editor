@@ -558,22 +558,23 @@ class SecurityMixin(Declared):
         device sends only once it has an individual address, and its line decides which group
         addresses are secured for it. Without a device commissioned securely nothing is
         counted."""
-        with self._io_lock:
-            if self._pid is None or not self._svc.secure_commissioned_devices(
-                self._pid
-            ):
-                return False
-        return self._tables_full(step)
+        return self._refuse_edit(self._secured_tables_full(step))
 
     def _group_place_full(self, step: Callable[[], object]) -> str | None:
         """Why the security tables of a device have no room for ``step``, which gives group
         addresses another number or group, or None. Only a group that forces its Security makes
         a difference: without one nothing is counted."""
         with self._io_lock:
-            if (
-                self._pid is None
-                or not self._svc.groups_force_security(self._pid)
-                or not self._svc.secure_commissioned_devices(self._pid)
+            if self._pid is None or not self._svc.groups_force_security(self._pid):
+                return None
+        return self._secured_tables_full(step)
+
+    def _secured_tables_full(self, step: Callable[[], object]) -> str | None:
+        """As :meth:`_tables_full_reason`, without trying ``step`` out in a project that has no
+        device commissioned securely."""
+        with self._io_lock:
+            if self._pid is None or not self._svc.secure_commissioned_devices(
+                self._pid
             ):
                 return None
         return self._tables_full_reason(step)

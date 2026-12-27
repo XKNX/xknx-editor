@@ -515,7 +515,7 @@ def test_line_config_validation_sensor_rename_and_single_device_assign() -> None
         (sd.device_no, sd.name, sd.device_type, sd.short_address)
         for sd in cfg.single_devices
     ] == [
-        (1, "Mirror Spot", 6, None),
+        (1, "Mirror Spot", 6, 9),
         (2, "Step Light", 254, 4),
     ]
     assert [(sc.slot, sc.scene_no, sc.name) for sc in cfg.scenes] == [
@@ -562,7 +562,7 @@ def test_line_config_validation_sensor_rename_and_single_device_assign() -> None
         or ""
     )
 
-    sd_tc = GiraConfiguredSingleDevice(1, "Mirror", 6, None, "MD-1_M-4_MI-10_P-13_R-15")
+    sd_tc = GiraConfiguredSingleDevice(1, "Mirror", 6, None, "R_SA_1")
     assert validate_single_device_assignment(ecg_tw, sd_tc) is None
     assert "group" in (validate_single_device_assignment(ecg_led, sd_tc) or "")
     assert "DT8" in (
@@ -594,17 +594,13 @@ def test_line_config_validation_sensor_rename_and_single_device_assign() -> None
         assign_single_device_sa(cast(Any, project_svc), device, 0, 1, 0, label="Assign")
         == 1
     )
-    assert values["MD-1_M-4_MI-10_P-13_R-15"] == "1"
-    with pytest.raises(ValueError, match="already assigned"):
-        assign_single_device_sa(cast(Any, project_svc), device, 0, 1, 4, label="Assign")
-    assert (
+    assert values["R_SA_1"] == "1"
+    with pytest.raises(ValueError, match="always has a short address"):
         assign_single_device_sa(
             cast(Any, project_svc), device, 0, 1, None, label="Unassign"
         )
-        == 1
-    )
-    assert values["MD-1_M-4_MI-10_P-13_R-15"] == "0"
-    assert len(recorded) == 4
+    assert values["R_SA_1"] == "1"
+    assert len(recorded) == 3
 
 
 async def test_gira_dali_panel_auto_blink_channel_tests_and_auto_sync() -> None:
@@ -854,7 +850,8 @@ def test_shared_edit_validation_and_single_device_kurzadresse_sync() -> None:
         "MD-1_P-9_R-11": ("_K_A_Bezeichnung", None, "MD-1"),
         "MD-1_P-277_R-429": ("_K_A_Gruppentyp", "90002", "MD-1"),
         "MD-1_P-274_R-426": ("_K_A_Gerätetyp_mit DT8", None, "MD-1"),
-        "MD-1_P-13_R-15": ("_K_A_Kurzadresse", None, "MD-1"),
+        "R_SA_1": ("_Allg_S1_E1_Kurzadresse", "90101", None),
+        "R_SA_2": ("_Allg_S1_E2_Kurzadresse", "90201", None),
     }
     for ref_id, (name, tag, owner) in extra_params.items():
         idx.parameter_refs[ref_id] = SimpleNamespace(ref_id=f"P_{ref_id}", tag=tag)
@@ -873,10 +870,10 @@ def test_shared_edit_validation_and_single_device_kurzadresse_sync() -> None:
             "MD-1_M-4_MI-2_P-277_R-429": "3",  # RGBW
             "MD-1_M-4_MI-10_P-9_R-11": "Single 1",
             "MD-1_M-4_MI-10_P-274_R-426": "6",  # DT8 Tc
-            "MD-1_M-4_MI-10_P-13_R-15": "1",  # SA 0
+            "R_SA_1": "1",  # SA 0
             "MD-1_M-4_MI-11_P-9_R-11": "Single 2",
             "MD-1_M-4_MI-11_P-274_R-426": "254",
-            "MD-1_M-4_MI-11_P-13_R-15": "2",  # SA 1
+            "R_SA_2": "2",  # SA 1
         }
     )
     device.app = SimpleNamespace(
@@ -908,12 +905,12 @@ def test_shared_edit_validation_and_single_device_kurzadresse_sync() -> None:
         edit_group_members(cast(Any, project_svc), device, 0, 1, (0,), label="Edit")
 
     # Free SA 1 from Single 2, then verify DT8 scope rejection for DT6 LED in TW group
-    values["MD-1_M-4_MI-11_P-13_R-15"] = "0"
+    values["R_SA_2"] = "64"
     with pytest.raises(ValueError, match="TW"):
         edit_ecg_groups(cast(Any, project_svc), device, 0, 1, (1,), label="Edit")
 
     # Group 17 already has 5 members -> adding a 6th is rejected; removing a member succeeds
-    values["MD-1_M-4_MI-10_P-13_R-15"] = "0"
+    values["R_SA_1"] = "63"
     with pytest.raises(ValueError, match="at most 5"):
         edit_group_members(
             cast(Any, project_svc),
@@ -939,20 +936,20 @@ def test_shared_edit_validation_and_single_device_kurzadresse_sync() -> None:
         edit_ecg_groups(cast(Any, project_svc), device, 0, 0, (1,), label="Edit")
     values["R_MODE"] = "3"
 
-    # Move & swap update _K_A_Kurzadresse atomically with IBN + ECG name
-    values["MD-1_M-4_MI-10_P-13_R-15"] = "1"  # Single 1 -> SA 0
-    values["MD-1_M-4_MI-11_P-13_R-15"] = "2"  # Single 2 -> SA 1
+    # Move & swap update the single devices atomically with IBN + ECG name
+    values["R_SA_1"] = "1"  # Single 1 -> SA 0
+    values["R_SA_2"] = "2"  # Single 2 -> SA 1
     recorded.clear()
     move_or_swap_project_ecg(cast(Any, project_svc), device, 0, 0, 5, label="Move")
     assert len(recorded) == 1
-    assert values["MD-1_M-4_MI-10_P-13_R-15"] == "6"  # SA 5 + 1
+    assert values["R_SA_1"] == "6"  # SA 5 + 1
     assert values["R_EVG_5"] == "Mirror"
 
     # Swap SA 5 and SA 1 -> Single 1 becomes SA 1 ("2") and Single 2 becomes SA 5 ("6")
     move_or_swap_project_ecg(cast(Any, project_svc), device, 0, 5, 1, label="Swap")
     assert len(recorded) == 2
-    assert values["MD-1_M-4_MI-10_P-13_R-15"] == "2"
-    assert values["MD-1_M-4_MI-11_P-13_R-15"] == "6"
+    assert values["R_SA_1"] == "2"
+    assert values["R_SA_2"] == "6"
     cfg_after_swap = read_line_config(device, 0)
     assert [
         (sd.device_no, sd.short_address) for sd in cfg_after_swap.single_devices
@@ -961,11 +958,11 @@ def test_shared_edit_validation_and_single_device_kurzadresse_sync() -> None:
         (2, 5),
     ]
 
-    # Removing SA 1 clears Single 1's _K_A_Kurzadresse back to "0" in the same edit_params call
+    # Single 1 keeps its short address, as it always has one
     remove_project_ecg(cast(Any, project_svc), device, 0, 1, label="Remove")
     assert len(recorded) == 3
-    assert values["MD-1_M-4_MI-10_P-13_R-15"] == "0"
-    assert values["MD-1_M-4_MI-11_P-13_R-15"] == "6"
+    assert values["R_SA_1"] == "2"
+    assert values["R_SA_2"] == "6"
 
 
 async def test_merged_ecgs_meta_cache_and_end_frame(
@@ -1100,6 +1097,7 @@ def test_real_project_service_persistence_and_undo(tmp_path: Path) -> None:
         (device,) = proj.devices
 
         # Assign SA 0 to Single Device 1, then move SA 0 -> SA 5 atomically
+        assert assign_single_device_sa(proj, device, 0, 1, 9, label="Assign") == 1
         assert assign_single_device_sa(proj, device, 0, 1, 0, label="Assign") == 1
         cur = proj.find_device_by_node_id(device.node_id)
         assert cur is not None

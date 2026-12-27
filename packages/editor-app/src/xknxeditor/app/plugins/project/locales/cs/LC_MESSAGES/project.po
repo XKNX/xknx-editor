@@ -538,6 +538,9 @@ msgstr "Otevřený projekt"
 msgid "Reading the projects…"
 msgstr "Načítání projektů…"
 
+msgid "Reading the project…"
+msgstr "Načítání projektu…"
+
 msgid "Comparing devices: {done} of {total}"
 msgstr "Porovnávání zařízení: {done} z {total}"
 
@@ -2413,15 +2416,6 @@ msgstr "Vytvořit skupinový rozsah {name}"
 
 msgid "Rename group range to {name}"
 msgstr "Přejmenovat skupinový rozsah na {name}"
-
-msgid "{device}: no individual address"
-msgstr "{device}: bez individuální adresy"
-
-msgid "{device}: malformed address '{address}'"
-msgstr "{device}: chybná adresa '{address}'"
-
-msgid "{device}: duplicate address {address}"
-msgstr "{device}: duplicitní adresa {address}"
 
 msgid "added"
 msgstr "přidáno"
@@ -5141,8 +5135,8 @@ msgstr "Předřadník {sa} ({device_type}) neodpovídá nakonfigurovanému typu 
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Jednotlivé zařízení {device_no} není na lince {line} nakonfigurováno."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Předřadník {sa} je již přiřazen jednotlivému zařízení {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Jednotlivé zařízení má vždy krátkou adresu. Chcete-li ji změnit, přiřaďte jiný předřadník. Pokud jej má jiné jednotlivé zařízení, obě si krátké adresy vymění."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Název předřadníku překračuje maximální délku {max_bytes} bajtů."

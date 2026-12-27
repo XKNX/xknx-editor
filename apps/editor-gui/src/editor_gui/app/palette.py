@@ -1,4 +1,6 @@
+from bisect import bisect_right
 from collections.abc import Callable
+from pathlib import Path
 from typing import NamedTuple
 
 from imgui_bundle import hello_imgui, imgui
@@ -342,9 +344,12 @@ class PaletteMixin(Declared):
             imgui.set_keyboard_focus_here()
             self._palette_focus = False
         # The search field with its clear button, as everywhere; as wide as the list below.
-        self._palette_query = filter_box(
-            "##cmd_query", S.PALETTE_HINT, self._palette_query
-        )
+        query = filter_box("##cmd_query", S.PALETTE_HINT, self._palette_query)
+        # Other rows: Enter runs the best match again, not the row the arrow keys had reached.
+        typed = query != self._palette_query
+        if typed:
+            self._palette_query = query
+            self._palette_index = 0
         found, more = self._palette_search.find(
             self._palette_query,
             self._palette_app(),
@@ -359,7 +364,7 @@ class PaletteMixin(Declared):
             elif imgui.is_key_pressed(imgui.Key.up_arrow):
                 self._palette_index = (self._palette_index - 1) % len(found)
             else:
-                keyed = False
+                keyed = typed
             chosen = -1
             if imgui.is_key_pressed(imgui.Key.enter) or imgui.is_key_pressed(
                 imgui.Key.keypad_enter
@@ -402,7 +407,7 @@ class PaletteMixin(Declared):
         row: "_PaletteRow", index: int, current: bool, keyed: bool
     ) -> bool:
         """One row, whose texts are laid out. Whether it was clicked. ``keyed``: the row moved to
-        with the arrow keys (the ``current`` one) stays in sight."""
+        with the arrow keys or by typing (the ``current`` one) stays in sight."""
         start = imgui.get_cursor_pos()
         # The visible width, without the scrollbar (the row's highlight reaches under it).
         right = start.x + imgui.get_content_region_avail().x
@@ -443,23 +448,29 @@ class _PaletteRow(NamedTuple):
 
 def _lay_out_row(item: PaletteItem, words: Words, width: float) -> _PaletteRow:
     """The row of ``item`` in ``width`` pixels. Where it is is left out when there is no room for
-    it (a phone), or goes below when it tells it apart from others. The description shows when
+    it (a phone), or goes below when it tells it apart from others. Of the path of a file its name
+    shows, with the folder in place of where it is. The description shows when
     ``words`` are found only with it."""
     spacing = imgui.get_style().item_spacing.x
     room = width
     if item.shortcut:
         room -= imgui.calc_text_size(item.shortcut).x + spacing
-    needed = imgui.calc_text_size(item.label).x + spacing
-    where, below = item.where, list[str]()
+    label, where, below = item.label, item.where, list[str]()
+    if item.is_path:
+        file = Path(label)
+        label, where = file.name, str(file.parent)
+    needed = imgui.calc_text_size(label).x + spacing
     if needed + imgui.calc_text_size(where).x > room:
-        if item.show_where:
+        if item.is_path:
+            below += _folder_lines(where, width)
+        elif item.show_where:
             below.append(_fit_path(where, width))
         where = ""
     named = search_text((item.label, item.where))
     if item.description and not has_words(words, named):
         word = next(word for word in words if word not in named)
         below.append(_excerpt(item.description, word, width))
-    return _PaletteRow(fit_text(item.label, room), item.shortcut, where, below)
+    return _PaletteRow(fit_text(label, room), item.shortcut, where, below)
 
 
 def _fit_path(path: str, room: float) -> str:
@@ -470,6 +481,22 @@ def _fit_path(path: str, room: float) -> str:
         del parts[1]
         path = PATH_SEPARATOR.join([parts[0], "…", *parts[1:]])
     return fit_text(path, room)
+
+
+def _folder_lines(folder: str, room: float) -> list[str]:
+    """``folder`` in lines of ``room`` pixels, which end with one of its parts where they can."""
+    lines = list[str]()
+    while folder:
+        lengths = range(1, len(folder) + 1)
+        end = bisect_right(
+            lengths, room, key=lambda n: imgui.calc_text_size(folder[:n]).x
+        )
+        if end < len(folder):
+            after_part = max(folder.rfind("/", 0, end), folder.rfind("\\", 0, end)) + 1
+            end = after_part if after_part > 1 else max(end, 1)
+        lines.append(folder[:end])
+        folder = folder[end:]
+    return lines
 
 
 # Letters shown before the word found, when the start of a description is left out.

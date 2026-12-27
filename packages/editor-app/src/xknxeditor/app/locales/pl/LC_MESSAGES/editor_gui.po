@@ -1918,9 +1918,6 @@ msgstr[0] "w tym {count} nowa"
 msgstr[1] "w tym {count} nowe"
 msgstr[2] "w tym {count} nowych"
 
-msgid "Monitor"
-msgstr "Monitor"
-
 msgid "File Dialog Unavailable"
 msgstr "Okno wyboru pliku jest niedostępne"
 

@@ -37,6 +37,20 @@ async def test_other_devices_have_none(tmp_path: Path) -> None:
         ):
             with pytest.raises(Exception, match="is no IP device"):
                 await client.call_tool(tool, args)
+        for tool, args in (
+            ("project_get_ip_secure", {"node_id": node}),
+            ("project_set_ip_secure", {"node_id": node, "secure_tunnelling": True}),
+        ):
+            with pytest.raises(
+                ToolError, match=f"device {node} is no KNX IP Secure device"
+            ):
+                await client.call_tool(tool, args)
+        with pytest.raises(
+            ToolError, match="give interface_ref_id and interface_password together"
+        ):
+            await client.call_tool(
+                "project_set_ip_secure", {"node_id": node, "interface_ref_id": "BI-1"}
+            )
 
 
 async def test_static_address_and_back(
@@ -273,3 +287,40 @@ async def test_copies_have_a_fixed_address_of_their_own(
             settings = await _data(client, "project_get_ip_settings", node_id=new)
             assert settings["ip_address"] is None
             await _data(client, "project_undo")
+
+
+async def test_ip_secure_credentials_require_explicit_opt_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app.plugins.project.service_mixins.security_rules import (
+        IpSecureInterface,
+        IpSecureSettings,
+    )
+
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node = await _device(client)
+        settings = IpSecureSettings(
+            "auth",
+            "commission",
+            True,
+            [IpSecureInterface("BI-1", "Tunneling", 2, "1.1.50", "tunnel")],
+        )
+        monkeypatch.setattr(project, "ip_secure_settings", lambda device: settings)
+        interface = {
+            "ref_id": "BI-1",
+            "kind": "Tunneling",
+            "user_id": 2,
+            "address": "1.1.50",
+        }
+        public = {"node_id": node, "secure_tunnelling": True, "interfaces": [interface]}
+        tool = "project_get_ip_secure"
+        assert await _data(client, tool, node_id=node) == public
+        assert await _data(client, tool, node_id=node, include_passwords=True) == {
+            **public,
+            "commissioning_password": "commission",
+            "authentication_code": "auth",
+            "interfaces": [{**interface, "password": "tunnel"}],
+        }
+        assert await _data(client, tool, node_id=node) == public

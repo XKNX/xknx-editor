@@ -3,6 +3,7 @@ import functools
 from collections.abc import (
     Callable,
     Generator,
+    Iterable,
 )
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -97,7 +98,7 @@ class GroupAddressesMixin(Declared):
             try:
                 value = parse_ga(address, style)
             except (ValueError, IndexError):
-                self._log.warning("invalid group address", address=address)
+                self._warn_of_edit("invalid group address", address=address)
                 return None
         else:
             value = self._svc.next_free_group_address(self._pid, _INSTALLATION)
@@ -151,17 +152,10 @@ class GroupAddressesMixin(Declared):
 
         if self._pid is None or self._address_blocked(ga_id):
             return False
-        style = GroupAddressStyle(self._svc.project(self._pid).group_address_style)
         try:
-            value = parse_ga(address, style)
-        except (ValueError, IndexError):
-            self._log.warning("invalid group address", address=address)
-            return False
-        # parse_ga composes bits leniently (e.g. "1/8/1" silently becomes "1/0/1", "32/0/1"
-        # overflows). Reject anything that does not round-trip back to the typed string, so a
-        # malformed address is refused rather than quietly stored as a different one.
-        if format_ga(value, style) != address.strip():
-            self._log.warning("malformed group address", address=address)
+            (value,) = self._typed_group_addresses([address])
+        except ValueError as exc:
+            self._log.warning(str(exc), address=address)
             return False
         step = functools.partial(
             self._svc.set_group_address_address,
@@ -184,6 +178,24 @@ class GroupAddressesMixin(Declared):
         except ValueError:
             return False
         return True
+
+    def _typed_group_addresses(self, addresses: Iterable[str]) -> list[int]:
+        """The raw values of addresses as typed; ``ValueError`` when one is not valid."""
+        assert self._pid is not None
+        style = GroupAddressStyle(self._svc.project(self._pid).group_address_style)
+        values: list[int] = []
+        for address in addresses:
+            try:
+                value = parse_ga(address, style)
+            except (ValueError, IndexError):
+                raise ValueError("invalid group address") from None
+            # parse_ga composes bits leniently (e.g. "1/8/1" silently becomes "1/0/1", "32/0/1"
+            # overflows). Reject anything that does not round-trip back to the typed string, so a
+            # malformed address is refused rather than quietly stored as a different one.
+            if format_ga(value, style) != address.strip():
+                raise ValueError("malformed group address")
+            values.append(value)
+        return values
 
     def move_group_address(self, ga_id: int, range_id: int) -> str | None:
         """Put a group address into another group ("Move to"): it keeps its number within the
@@ -524,7 +536,11 @@ class GroupAddressesMixin(Declared):
             label=S.HISTORY_EV_IMPORT_GAS_FROM.format(file=path.name),
             requires_security=self.com_object_requires_security,
         )
-        if reason := self._step_conflict(step) or self._tables_full_reason(step):
+        # New group addresses have no links and the others keep their group: without Security in
+        # the file no security table can grow.
+        if reason := self._step_conflict(step) or (
+            self._secured_tables_full(step) if export.has_security else None
+        ):
             raise ValueError(reason)
         try:
             with self._native_group_edit():
