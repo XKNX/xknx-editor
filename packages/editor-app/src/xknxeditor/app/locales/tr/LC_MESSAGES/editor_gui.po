@@ -2002,3 +2002,51 @@ msgstr "{device} programlama LED'inin söndüğünü onaylamadı. Şimdi çıkar
 
 msgid "Problems at the Last Exit"
 msgstr "Son Çıkıştaki Sorunlar"
+
+msgid "Import Failed"
+msgstr "İçe aktarma başarısız"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "{file} ETS projesi açılamadı."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "{file} ETS projesi içe aktarıldı, ancak bir hata oluştu."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Dosya hasarlı veya eksik, örneğin tamamen indirilmediği için. Dosyayı yeniden edinin veya ETS'den yeniden dışa aktarın."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Bu dosyada ETS projesi yok. ETS'den dışa aktarılmış bir .knxproj dosyası seçin."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Dosya okunamıyor. Hâlâ yerinde olduğunu, sürücüsünün bağlı olduğunu ve açma izniniz olduğunu kontrol edin."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Yeni proje, içe aktarıldığı dosyanın yerini alırdı. Proje için başka bir ad seçin."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Yeni proje {path} olarak kaydedilemiyor. Diskin dolu olmadığını, dosyayı başka bir programın kullanmadığını ve klasöre yazma izniniz olduğunu kontrol edin veya başka bir klasör seçin."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Beklenmeyen bir hata oluştu. Yeniden deneyin. Tekrarlanırsa lütfen \"{menu}\" ile bildirin."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Yeni proje kaydedildi, ancak ardından beklenmeyen bir hata oluştu. Projenin eksiksiz olduğunu kontrol edin."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "{path} proje dosyası önceki hâline döndürülemedi. Orada bulunan içerik {kept} olarak saklandı."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "{path} konumunda tamamlanmamış bir proje dosyası kaldı. Silebilirsiniz."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Daha önce açık olan proje yeniden açılamadı: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Şu anda açık proje: {path}"
+
+msgid "No project is open now."
+msgstr "Şu anda açık proje yok."
+
+msgid "Details: {error}"
+msgstr "Ayrıntılar: {error}"

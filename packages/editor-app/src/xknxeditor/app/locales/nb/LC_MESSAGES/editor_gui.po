@@ -2002,3 +2002,51 @@ msgstr "{device} bekreftet ikke at programmerings-LED-en er av. Hvis du avslutte
 
 msgid "Problems at the Last Exit"
 msgstr "Problemer ved forrige avslutning"
+
+msgid "Import Failed"
+msgstr "Import mislyktes"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "ETS-prosjektet {file} kunne ikke åpnes."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "ETS-prosjektet {file} ble importert, men ikke uten feil."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Filen er skadet eller ufullstendig, for eksempel fordi den ikke ble lastet ned helt. Skaff den på nytt, eller eksporter den fra ETS igjen."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Det er ikke noe ETS-prosjekt i denne filen. Velg en .knxproj-fil som er eksportert fra ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Filen kan ikke leses. Kontroller at den fortsatt finnes, at stasjonen er tilkoblet, og at du har lov til å åpne den."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Det nye prosjektet ville erstatte filen det importeres fra. Velg et annet navn på det."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Det nye prosjektet kan ikke lagres som {path}. Kontroller at disken ikke er full, at ingen andre programmer bruker filen, og at du har lov til å skrive i mappen, eller velg en annen mappe."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Det oppstod en uventet feil. Prøv igjen. Hvis den oppstår på nytt, kan du rapportere den via «{menu}»."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Det nye prosjektet ble lagret, men deretter oppstod det en uventet feil. Kontroller at prosjektet er fullstendig."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Prosjektfilen {path} kunne ikke gjenopprettes slik den var før. Det som var der, er beholdt som {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "En uferdig prosjektfil ligger igjen i {path}. Du kan slette den."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Prosjektet som var åpent før, kunne ikke åpnes igjen: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Åpent prosjekt nå: {path}"
+
+msgid "No project is open now."
+msgstr "Ingen prosjekter er åpne nå."
+
+msgid "Details: {error}"
+msgstr "Detaljer: {error}"

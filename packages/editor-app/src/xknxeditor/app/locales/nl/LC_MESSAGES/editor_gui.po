@@ -2059,3 +2059,51 @@ msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is. Als u nu af
 
 msgid "Problems at the Last Exit"
 msgstr "Problemen bij het laatste afsluiten"
+
+msgid "Import Failed"
+msgstr "Importeren mislukt"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Het ETS-project {file} kon niet worden geopend."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Het ETS-project {file} is geïmporteerd, maar niet zonder fouten."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Het bestand is beschadigd of onvolledig, bijvoorbeeld omdat het niet volledig is gedownload. Haal het opnieuw op of exporteer het opnieuw uit ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Dit bestand bevat geen ETS-project. Kies een .knxproj-bestand dat uit ETS is geëxporteerd."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Het bestand kan niet worden gelezen. Controleer of het er nog is, of het station is verbonden en of u het mag openen."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Het nieuwe project zou het bestand vervangen waaruit het wordt geïmporteerd. Kies er een andere naam voor."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Het nieuwe project kan niet worden opgeslagen als {path}. Controleer of de schijf niet vol is, of geen ander programma het bestand gebruikt en of u in de map mag schrijven, of kies een andere map."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Er is een onverwachte fout opgetreden. Probeer het opnieuw. Meld de fout via \"{menu}\" als die weer optreedt."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Het nieuwe project is opgeslagen, maar daarna is een onverwachte fout opgetreden. Controleer of het project volledig is."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Het projectbestand {path} kon niet worden teruggezet zoals het was. Wat er stond, is bewaard als {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Er is een onvoltooid projectbestand achtergebleven op {path}. U kunt het verwijderen."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Het project dat eerder open was, kon niet opnieuw worden geopend: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Nu geopend project: {path}"
+
+msgid "No project is open now."
+msgstr "Er is nu geen project geopend."
+
+msgid "Details: {error}"
+msgstr "Details: {error}"

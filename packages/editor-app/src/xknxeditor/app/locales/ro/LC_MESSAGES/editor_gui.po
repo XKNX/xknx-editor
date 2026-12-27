@@ -2099,3 +2099,51 @@ msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă 
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme la ultima închidere"
+
+msgid "Import Failed"
+msgstr "Importul a eșuat"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Proiectul ETS {file} nu a putut fi deschis."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Proiectul ETS {file} a fost importat, dar a apărut o eroare."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Fișierul este deteriorat sau incomplet, de exemplu pentru că nu a fost descărcat complet. Obțineți-l din nou sau exportați-l din nou din ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "În acest fișier nu există niciun proiect ETS. Alegeți un fișier .knxproj exportat din ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Fișierul nu poate fi citit. Verificați dacă mai există, dacă unitatea sa este conectată și dacă aveți dreptul să îl deschideți."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Noul proiect ar înlocui fișierul din care este importat. Alegeți alt nume pentru el."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Noul proiect nu poate fi salvat ca {path}. Verificați dacă discul nu este plin, dacă niciun alt program nu folosește fișierul și dacă aveți dreptul să scrieți în dosar sau alegeți alt dosar."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "A apărut o eroare neașteptată. Încercați din nou. Dacă se repetă, raportați-o prin „{menu}”."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Noul proiect a fost salvat, dar apoi a apărut o eroare neașteptată. Verificați dacă proiectul este complet."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Fișierul de proiect {path} nu a putut fi readus la starea anterioară. Ce se afla acolo este păstrat ca {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Un fișier de proiect neterminat a rămas la {path}. Îl puteți șterge."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Proiectul deschis anterior nu a putut fi redeschis: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Proiect deschis acum: {path}"
+
+msgid "No project is open now."
+msgstr "Acum nu este deschis niciun proiect."
+
+msgid "Details: {error}"
+msgstr "Detalii: {error}"

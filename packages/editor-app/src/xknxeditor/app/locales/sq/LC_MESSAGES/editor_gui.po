@@ -2002,3 +2002,51 @@ msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur. Nëse
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme në mbylljen e fundit"
+
+msgid "Import Failed"
+msgstr "Importimi dështoi"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Projekti ETS {file} nuk mund të hapej."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Projekti ETS {file} u importua, por ndodhi një gabim."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Skedari është i dëmtuar ose i paplotë, për shembull sepse nuk u shkarkua plotësisht. Merreni përsëri ose eksportojeni përsëri nga ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Në këtë skedar nuk ka projekt ETS. Zgjidhni një skedar .knxproj të eksportuar nga ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Skedari nuk mund të lexohet. Kontrolloni nëse ekziston ende, nëse njësia e tij është e lidhur dhe nëse keni të drejtë ta hapni."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Projekti i ri do të zëvendësonte skedarin nga i cili importohet. Zgjidhni një emër tjetër për të."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Projekti i ri nuk mund të ruhet si {path}. Kontrolloni që disku të mos jetë plot, që asnjë program tjetër të mos e përdorë skedarin dhe që të keni të drejtë të shkruani në dosje, ose zgjidhni një dosje tjetër."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Ndodhi një gabim i papritur. Provoni përsëri. Nëse ndodh sërish, raportojeni përmes \"{menu}\"."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Projekti i ri u ruajt, por më pas ndodhi një gabim i papritur. Kontrolloni nëse projekti është i plotë."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Skedari i projektit {path} nuk mund të kthehej siç ishte më parë. Ajo që ishte aty ruhet si {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Një skedar projekti i papërfunduar ka mbetur te {path}. Mund ta fshini."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Projekti që ishte i hapur më parë nuk mund të hapej përsëri: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Projekti i hapur tani: {path}"
+
+msgid "No project is open now."
+msgstr "Tani nuk është i hapur asnjë projekt."
+
+msgid "Details: {error}"
+msgstr "Hollësi: {error}"
