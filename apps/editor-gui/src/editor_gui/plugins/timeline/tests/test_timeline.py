@@ -317,6 +317,61 @@ def test_the_list_does_not_jump_where_a_row_is_not_whole_pixels_high(
     assert heights[-1] == at_the_top
 
 
+def _colors_of_rows(
+    monkeypatch: pytest.MonkeyPatch, panel: TimelinePanel
+) -> dict[str, tuple[float, ...] | None]:
+    """One frame, and the color of each text of the list and the legend (None for the normal
+    text color)."""
+    seen: dict[str, list[tuple[float, ...] | None]] = {}
+    real_text, real_colored = imgui.text, imgui.text_colored
+
+    def text(label: str) -> None:
+        seen.setdefault(label, []).append(None)
+        real_text(label)
+
+    def text_colored(color: imgui.ImVec4, label: str) -> None:
+        seen.setdefault(label, []).append((color.x, color.y, color.z))
+        real_colored(color, label)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(timeline_ui.imgui, "text", text)
+        patch.setattr(timeline_ui.imgui, "text_colored", text_colored)
+        _frame(panel)
+    # The list and the legend agree.
+    assert all(len(set(colors)) == 1 for colors in seen.values())
+    return {label: colors[0] for label, colors in seen.items()}
+
+
+@pytest.mark.usefixtures("context")
+def test_ticked_addresses_have_colors_of_their_own_wherever_they_are(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Six per room, the temperature last: these had one color for all rooms.
+    rooms = [6, 12, 18, 24]
+    source = _Source(_info(31), *(_telegram(raw, raw) for raw in rooms))
+    for raw in rooms:
+        source.panel._pinned.add(raw)
+        _frame(source.panel)
+    _frame(source.panel)
+    source.panel._filter = "light"
+    colors = _colors_of_rows(monkeypatch, source.panel)
+    ticked = {raw: colors[f"{GroupAddress(raw)}  Light {raw}"] for raw in rooms}
+    assert None not in ticked.values()
+    assert len(set(ticked.values())) == 4
+    assert colors[f"{GroupAddress(1)}  Light 1"] is None
+
+    # An address added before them, and one unticked, change no other color.
+    source.info = [(500, "New light", "DPST-5-10"), *_info(31)]
+    source.panel._pinned.discard(6)
+    colors = _colors_of_rows(monkeypatch, source.panel)
+    assert colors["New light"] is None
+    for raw in rooms[1:]:
+        assert colors[f"{GroupAddress(raw)}  Light {raw}"] == ticked[raw]
+    # The next one gets the color that is free now.
+    source.panel._pinned.add(500)
+    assert _colors_of_rows(monkeypatch, source.panel)["New light"] == ticked[6]
+
+
 def test_the_group_addresses_are_prepared_once_until_the_project_changes() -> None:
     def address(raw: int, dpt: str | None) -> Any:
         return SimpleNamespace(

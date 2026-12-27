@@ -13,6 +13,7 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.timeline.axis import time_marks
 from editor_gui.plugins.timeline.curves import Chart, Curves
+from editor_gui.plugins.timeline.looks import Look, Looks
 from editor_gui.plugins.timeline.strings import S
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height
 from editor_gui.widgets.combo import begin_combo, end_combo
@@ -22,21 +23,13 @@ from xknxeditor.app.plugins.monitor.records import LogPart, MonitorRecord
 # (raw group-address value, display label, dpt string)
 GaInfo = tuple[int, str, str]
 
-_PALETTE = [
-    imgui.ImVec4(0.36, 0.71, 1.0, 1.0),
-    imgui.ImVec4(0.45, 0.8, 0.5, 1.0),
-    imgui.ImVec4(1.0, 0.75, 0.3, 1.0),
-    imgui.ImVec4(0.9, 0.5, 0.9, 1.0),
-    imgui.ImVec4(0.9, 0.45, 0.45, 1.0),
-    imgui.ImVec4(0.5, 0.85, 0.85, 1.0),
-]
-
-
 # Width of the list of group addresses, and the least the chart beside it gets (at 100 % scaling);
 # narrower, the list is above the chart, taking this share of the height.
 _LIST_WIDTH = 240.0
 _CHART_LEAST = 320.0
 _STACKED_LIST_SHARE = 0.4
+# How long the piece of line before a name is.
+_SAMPLE_WIDTH = 22.0
 
 
 @dataclass(frozen=True)
@@ -44,7 +37,6 @@ class _Addresses:
     """The group addresses to choose from, with what the panel looks up by their raw value."""
 
     info: list[GaInfo]
-    colors: dict[int, imgui.ImVec4]
     labels: dict[int, str]
     dpts: dict[int, str]
 
@@ -52,7 +44,6 @@ class _Addresses:
 def _addresses(info: list[GaInfo]) -> _Addresses:
     return _Addresses(
         info,
-        {raw: _PALETTE[i % len(_PALETTE)] for i, (raw, _l, _d) in enumerate(info)},
         {raw: label for raw, label, _d in info},
         {raw: dpt for raw, _l, dpt in info},
     )
@@ -79,6 +70,7 @@ class TimelinePanel:
         self._addresses = _addresses([])
         self._rows: tuple[list[GaInfo], str, list[GaInfo]] | None = None
         self._curves = Curves(read_log)
+        self._looks = Looks()
 
     def render(self) -> None:
         if not self._is_open():
@@ -117,6 +109,7 @@ class TimelinePanel:
     def _render_pin_list(self) -> None:
         from editor_gui.widgets.filter_box import filter_box
 
+        self._looks.update(self._pinned, self._addresses.labels)
         self._filter = filter_box("##tl_filter", S.TIMELINE_SEARCH, self._filter)
         rows = self._listed(self._filter.lower().strip())
         # Only the list scrolls; the filter stays above it.
@@ -135,7 +128,13 @@ class TimelinePanel:
                         else:
                             self._pinned.discard(raw)
                     imgui.same_line()
-                    imgui.text_colored(self._addresses.colors[raw], label)
+                    look = self._looks.get(raw)
+                    if look is None:
+                        imgui.text(label)
+                    else:
+                        if look.dashes:
+                            _line_sample(look)
+                        imgui.text_colored(look.color, label)
         imgui.end_child()
 
     def _render_chart(self) -> None:
@@ -153,6 +152,7 @@ class TimelinePanel:
         if not self._pinned:
             imgui.text_disabled(S.TIMELINE_NO_PINS)
             return
+        self._looks.update(self._pinned, self._addresses.labels)
         chart = self._chart()
         if not chart.recorded:
             imgui.text_disabled(S.TIMELINE_NO_DATA)
@@ -219,10 +219,22 @@ class TimelinePanel:
                 color,
             )
 
-        colors, labels = self._addresses.colors, self._addresses.labels
-        shown = [raw for raw in chart.pieces if raw in colors]
-        for raw in shown:
-            col = imgui.get_color_u32(colors[raw])
+        labels = self._addresses.labels
+        shown = [
+            (raw, look)
+            for raw in chart.pieces
+            if (look := self._looks.get(raw)) is not None
+        ]
+        scale = px(1.0)
+        for raw, look in shown:
+            col = imgui.get_color_u32(look.color)
+
+            def level_bar(
+                xa: float, xb: float, y: float, look: Look = look, col: int = col
+            ) -> None:
+                for start, end in look.parts(xa, xb, scale):
+                    bar(start, end, y, y, col)
+
             for piece in chart.pieces[raw]:
                 level: float | None = None
                 x = 0.0
@@ -230,12 +242,12 @@ class TimelinePanel:
                     x_step = sx(max(step.time, chart.left))
                     low, high = step.lowest, step.highest
                     if level is not None:
-                        bar(x, x_step, sy(level), sy(level), col)
+                        level_bar(x, x_step, sy(level))
                         low, high = min(low, level), max(high, level)
                     bar(x_step, x_step, sy(low), sy(high), col)
                     x, level = x_step, step.value
                 if level is not None:
-                    bar(x, sx(piece.end), sy(level), sy(level), col)
+                    level_bar(x, sx(piece.end), sy(level))
             # Where the last telegram came in.
             last_time, last_value = chart.pieces[raw][-1].last
             if last_time >= chart.left:
@@ -245,6 +257,24 @@ class TimelinePanel:
         # Reserve the chart area, then a compact legend + min/max readout below it.
         imgui.dummy(imgui.ImVec2(w, pad + h + axis))
         imgui.text_disabled(f"[{chart.lowest:g} .. {chart.highest:g}]")
-        for raw in shown:
-            imgui.same_line()
-            imgui.text_colored(colors[raw], f"  {labels.get(raw, raw)}")
+        for raw, look in shown:
+            imgui.same_line(0.0, px(16.0))
+            _line_sample(look)
+            imgui.text_colored(look.color, labels[raw])
+
+
+def _line_sample(look: Look) -> None:
+    """A short piece of the line, before the name of a group address on the same row."""
+    width, half = px(_SAMPLE_WIDTH), px(0.9)
+    at = imgui.get_cursor_screen_pos()
+    y = at.y + imgui.get_text_line_height() / 2
+    color = imgui.get_color_u32(look.color)
+    dl = imgui.get_window_draw_list()
+    for start, end in look.parts(0.0, width, px(1.0)):
+        dl.add_rect_filled(
+            imgui.ImVec2(at.x + start, y - half),
+            imgui.ImVec2(at.x + end, y + half),
+            color,
+        )
+    imgui.dummy(imgui.ImVec2(width, imgui.get_text_line_height()))
+    imgui.same_line(0.0, px(4.0))
