@@ -95,6 +95,13 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     def GROUP_OBJECTS_PASTE_MERGE_HINT(self) -> str:
         return _("Keep each target's existing links and only add the copied ones.")
 
+    @property
+    def PASTE_PROJECT_IN_USE(self) -> str:
+        return _(
+            "Nothing was pasted, as the project is in use by another task. Try again in a "
+            "moment."
+        )
+
     # What pasting links tells, each followed by a list.
     def PASTE_ADDRESSES_GONE(self, count: int) -> str:
         return _.plural(

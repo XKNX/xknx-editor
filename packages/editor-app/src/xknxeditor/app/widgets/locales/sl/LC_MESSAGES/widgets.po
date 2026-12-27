@@ -309,6 +309,9 @@ msgstr[1] "Besedilo lahko obsega največ {count} bajta."
 msgstr[2] "Besedilo lahko obsega največ {count} bajte."
 msgstr[3] "Besedilo lahko obsega največ {count} bajtov."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Nič ni bilo prilepljeno, ker projekt uporablja drugo opravilo. Poskusite znova čez trenutek."
+
 msgid "{count} copied group address was deleted and is not linked:"
 msgid_plural "{count} copied group addresses were deleted and are not linked:"
 msgstr[0] "{count} kopiran skupinski naslov je bil izbrisan in ni povezan:"

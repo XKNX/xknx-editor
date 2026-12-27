@@ -315,6 +315,9 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Der Text darf höchstens {count} Byte lang sein."
 msgstr[1] "Der Text darf höchstens {count} Byte lang sein."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Es wurde nichts eingefügt, da das Projekt gerade von einer anderen Aufgabe verwendet wird. Bitte gleich erneut versuchen."
+
 msgid "{count} copied group address was deleted and is not linked:"
 msgid_plural "{count} copied group addresses were deleted and are not linked:"
 msgstr[0] "{count} kopierte Gruppenadresse wurde gelöscht und wird nicht verbunden:"

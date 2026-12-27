@@ -307,6 +307,9 @@ msgstr[0] "Textul poate avea cel mult {count} octet."
 msgstr[1] "Textul poate avea cel mult {count} octeți."
 msgstr[2] "Textul poate avea cel mult {count} de octeți."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Nu s-a lipit nimic, deoarece proiectul este folosit de altă operație. Încercați din nou peste câteva momente."
+
 msgid "{count} copied group address was deleted and is not linked:"
 msgid_plural "{count} copied group addresses were deleted and are not linked:"
 msgstr[0] "{count} adresă de grup copiată a fost ștearsă și nu este legată:"

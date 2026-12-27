@@ -1,5 +1,6 @@
+import contextlib
 import functools
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -947,6 +948,20 @@ class ProjectPlugin(ParamEdits):
         clip = self._device_config_clipboard
         if clip is None:
             return
+        with self._pasting() as possible:
+            if possible:
+                self._paste_config_clip(
+                    clip, node_ids, include_params, include_links, include_objects
+                )
+
+    def _paste_config_clip(
+        self,
+        clip: DeviceConfigClipboard,
+        node_ids: list[int],
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool,
+    ) -> None:
         refused: list[str] = []
         lost: list[tuple[str, str]] = []
         removed: list[RemovedLink] = []
@@ -1987,6 +2002,15 @@ class ProjectPlugin(ParamEdits):
             lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
         self._api.tell_refused("\n".join(lines))
 
+    @contextlib.contextmanager
+    def _pasting(self) -> Generator[bool]:
+        """Holds the project for a paste; whether it can be done. While another thread has the
+        project it cannot, which is told."""
+        with self._api.project.reading() as held:
+            if not held:
+                self._api.tell_refused(WIDGET_S.PASTE_PROJECT_IN_USE)
+            yield held
+
     def _paste_whole(self, paste: Callable[[], None]) -> None:
         """Run ``paste``, which pastes copied group objects, as one undo step; none of them when
         the security tables of a device have no room for them, which is told. So are the copied
@@ -1995,13 +2019,16 @@ class ProjectPlugin(ParamEdits):
         missing: list[MissingLinks] = []
         self._pasted_missing = missing
         try:
-            with (
-                project.whole_copy(),
-                project.one_undo_step(
-                    S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
-                ),
-            ):
-                paste()
+            with self._pasting() as possible:
+                if not possible:
+                    return
+                with (
+                    project.whole_copy(),
+                    project.one_undo_step(
+                        S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
+                    ),
+                ):
+                    paste()
         except SecurityTablesFull as exc:
             self._api.tell_refused(str(exc))
         else:
@@ -2020,9 +2047,12 @@ class ProjectPlugin(ParamEdits):
         ``replace``) beside them. ``addresses`` names those deleted since, which are told once
         for a whole paste."""
         missing: list[MissingLinks] = []
-        self._api.project.paste_com_object_links(
-            target_db_id, links, addresses or {}, replace=replace, missing=missing
-        )
+        with self._pasting() as possible:
+            if not possible:
+                return
+            self._api.project.paste_com_object_links(
+                target_db_id, links, addresses or {}, replace=replace, missing=missing
+            )
         if self._pasted_missing is not None:
             self._pasted_missing += missing
         else:

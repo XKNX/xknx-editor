@@ -296,6 +296,9 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Το κείμενο μπορεί να έχει έως {count} byte."
 msgstr[1] "Το κείμενο μπορεί να έχει έως {count} byte."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Δεν επικολλήθηκε τίποτα, επειδή το έργο χρησιμοποιείται από άλλη εργασία. Δοκιμάστε ξανά σε λίγο."
+
 msgid "{count} copied group address was deleted and is not linked:"
 msgid_plural "{count} copied group addresses were deleted and are not linked:"
 msgstr[0] "{count} αντιγραμμένη διεύθυνση ομάδας διαγράφηκε και δεν συνδέεται:"

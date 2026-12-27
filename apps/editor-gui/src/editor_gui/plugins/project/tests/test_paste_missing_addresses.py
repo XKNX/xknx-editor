@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.tests.bulk_undo_support import _hold_io_lock
 from editor_gui.plugins.project.tests.device_config_copy_paste_support import (
     _add,
     _project,
@@ -94,6 +95,8 @@ class _Editor:
     def copy(self) -> None:
         """Copy the first two objects of the first device and its configuration."""
         objects = self.device(0).get_visible_com_objects()
+        # The device shown, which is not read anew for the paste.
+        self.shown = self.device(1)
         self.table._selected = {co.id for co in objects[:2]}
         self.table._copy_checked(objects, self.plugin._links_for_com_object)
         self.plugin._device_config_clipboard = self.project.copy_device_config(
@@ -101,8 +104,7 @@ class _Editor:
         )
 
     def paste_links(self) -> None:
-        device = self.device(1)
-        self.table._paste_to_checked(device, device.get_visible_com_objects())
+        self.table._paste_to_checked(self.shown, self.shown.get_visible_com_objects())
 
     def paste_config(self) -> None:
         self.plugin._paste_config_into([self.nodes[1]], True, True, True)
@@ -257,6 +259,44 @@ def test_a_paste_without_room_tells_only_that(
     monkeypatch.undo()
     editor.paste_links()
     assert len(editor.told) == 2 and "5/0/1 Garage door" in editor.told[1]
+
+
+@pytest.mark.parametrize("deleted", [False, True])
+def test_a_project_in_use_is_told_instead_of_deleted_addresses(
+    editor: _Editor, paste: Paste, deleted: bool
+) -> None:
+    """While another thread has the project, nothing says which addresses are left."""
+    editor.link(1, 0, editor.own, sending=True)
+    editor.copy()
+    if deleted:
+        editor.project.remove_group_address(editor.garage)
+    steps = len(editor.project.history())
+    with _hold_io_lock(editor.project):
+        paste(editor)
+    assert editor.told == [S.PASTE_PROJECT_IN_USE]
+    assert editor.links(1, 0) == [("2/0/1", True)]
+    assert editor.links(1, 1) == []
+    assert len(editor.project.history()) == steps
+    # The clipboard is still there for the next try.
+    paste(editor)
+    assert editor.links(1, 0) == (
+        [("1/1/1", True)] if deleted else [("1/1/1", False), ("5/0/1", True)]
+    )
+    assert len(editor.told) == (2 if deleted else 1)
+
+
+def test_one_object_is_not_linked_while_the_project_is_in_use(editor: _Editor) -> None:
+    target = editor.object(1, 0).db_id
+    assert target is not None
+    links = [(editor.garage, True)]
+    missing: list[MissingLinks] = []
+    with _hold_io_lock(editor.project):
+        editor.plugin._paste_com_object_links(target, links, replace=True)
+        assert not editor.project.paste_com_object_links(
+            target, links, {}, missing=missing
+        )
+    assert editor.told == [S.PASTE_PROJECT_IN_USE]
+    assert not missing and editor.links(1, 0) == []
 
 
 def test_a_long_list_is_cut(editor: _Editor) -> None:

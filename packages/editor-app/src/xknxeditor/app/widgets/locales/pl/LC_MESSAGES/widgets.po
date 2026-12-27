@@ -298,6 +298,9 @@ msgstr[0] "Tekst może mieć maksymalnie {count} bajt."
 msgstr[1] "Tekst może mieć maksymalnie {count} bajty."
 msgstr[2] "Tekst może mieć maksymalnie {count} bajtów."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Nic nie wklejono, ponieważ projekt jest używany przez inne zadanie. Spróbuj ponownie za chwilę."
+
 msgid "{count} copied group address was deleted and is not linked:"
 msgid_plural "{count} copied group addresses were deleted and are not linked:"
 msgstr[0] "{count} skopiowany adres grupowy został usunięty i nie zostanie powiązany:"
