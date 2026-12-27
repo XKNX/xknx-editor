@@ -101,6 +101,7 @@ from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SPACE_TYPES, SpaceRuleError
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.core.whole_file import whole_file
+from xknxeditor.proj.core.xknxproject_formats import INSTALLED_VERSION, adapt
 from xknxeditor.vendor.mdt.display_text import display_text_fits
 
 # A device whose parameters only the manufacturer's plugin dialog sets.
@@ -114,6 +115,10 @@ if TYPE_CHECKING:
 
     from xknxeditor.app.device import ComObject, Device
     from xknxeditor.app.plugins.backups.service import StepRestore
+    from xknxeditor.app.plugins.project.project_model import (
+        BuiltProjectModel,
+        ProjectModelSnapshot,
+    )
     from xknxeditor.app.plugins.project.service import BusInterfaceInfo, ProjectService
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
@@ -6675,3 +6680,64 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return ctx.run_project_edit(_jump)
         except StepsChanged as exc:
             raise ToolError(f"{exc}; see project_history and try again") from exc
+
+
+def register_project_model(mcp: FastMCP, ctx: McpContext) -> None:
+    """Keep the project model after the integration tools in the tool list."""
+    tool = make_tool(mcp, ctx)
+
+    @tool("read")
+    def home_assistant_project_model(section: str | None = None) -> dict[str, Any]:
+        """The open project in xknxproject format. Inside Home Assistant the editor uses the
+        version shown by home_assistant_status (xknxproject_format) if supported. Otherwise
+        it uses its own version. Without ``section``: {info, counts} with the number of
+        entries of each section. With ``section`` (one of communication_objects, devices,
+        topology, locations, trades (not before xknxproject 3.11), group_addresses,
+        group_ranges, functions, info): {section: its content}."""
+        require_project(ctx)
+
+        project = ctx.api.project
+
+        def revision() -> tuple[int, int, tuple[int, str]]:
+            return project.generation, project.revision, project.model_catalog_stamp
+
+        def capture() -> tuple[ProjectModelSnapshot, tuple[int, int, tuple[int, str]]]:
+            snapshot = project.capture_model_snapshot()
+            if snapshot is None:
+                raise ToolError("the project is still loading or has closed")
+            return snapshot, revision()
+
+        def accept(
+            built: BuiltProjectModel, key: tuple[int, int, tuple[int, str]]
+        ) -> tuple[str | None, str] | None:
+            if project.loading or revision() != key:
+                return None
+            project.store_model_export_cache(built.export_cache)
+            # An integration can reconnect with another version during the build.
+            for integration in ctx.integrations:
+                if destination := integration.project_format():
+                    return destination
+            return None, INSTALLED_VERSION
+
+        # An edit during the build makes its result stale: build once more from the project as
+        # it is then, so an ordinary edit does not fail the call.
+        for _attempt in range(2):
+            snapshot, key = ctx.run_locked(capture)
+            built = snapshot.build(threading.Event())
+            destination = ctx.run_locked(lambda: accept(built, key))  # noqa: B023
+            if destination is not None:
+                break
+        else:
+            raise ToolError("the project changed while its data was being built")
+        target, version = destination
+        model = adapt(built.data, target, version) if target is not None else built.data
+        if section is None:
+            return {
+                "info": model["info"],
+                "counts": {
+                    key: len(value) for key, value in model.items() if key != "info"
+                },
+            }
+        if section not in model:
+            raise ToolError(f"unknown section {section!r}; one of {', '.join(model)}")
+        return {section: model[section]}

@@ -26,7 +26,7 @@ Plugins are instantiated and wired directly in `app/wiring.py::WiringMixin.__ini
 
 Plugins that need to interact (e.g. the Monitor listening to the CEMI frames of the KNX connection) only do so through a shared service on `PluginAPI`, never by holding a reference to another plugin instance directly.
 
-For an integration, give the service under `xknxeditor/app/integrations/` and the GUI plugin under `editor_gui/plugins/` the same folder name so `test_translations.py` can match their translations. Add one entry to `INTEGRATIONS` in `editor_gui/app/integrations.py` and one to the tuple of tool modules in `editor_mcp/server.py`.
+For an integration, give the service under `xknxeditor/app/integrations/` and the GUI plugin under `editor_gui/plugins/` the same folder name so `test_translations.py` can match their translations. List its service, window and MCP registration function together in `INTEGRATIONS` in `editor_gui/app/integrations.py`. Import the tools inside that function so they load only when the server starts.
 
 ## Conventions
 
