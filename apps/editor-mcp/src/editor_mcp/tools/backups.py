@@ -94,7 +94,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         {folder ("" = the default folder), effective_folder, default_folder, on_close (a backup
         when a project is closed), interval and interval_minutes (a backup every that many minutes
         while a project is open and changed), expire, expire_days and keep_newest (automatic
-        backups older than expire_days days are deleted, all but the newest keep_newest)}.
+        backups older than expire_days days are deleted, all but the newest keep_newest of each
+        project file, also of one that was renamed, moved or deleted)}.
         Backups made by hand and pinned ones are never deleted automatically."""
         return _settings(service().settings)
 
