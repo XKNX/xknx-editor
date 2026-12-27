@@ -123,7 +123,7 @@ def test_a_room_gets_its_use(project: ProjectService) -> None:
 
 
 def test_a_room_use_of_ets_6_4_is_one_of_the_list() -> None:
-    from editor_gui.plugins.project.space_usages import SPACE_USAGES
+    from xknxeditor.app.plugins.project.space_usages import SPACE_USAGES
     from xknxeditor.proj.space_usage import LOCATION_USAGES
 
     assert set(LOCATION_USAGES.values()) == set(SPACE_USAGES)
