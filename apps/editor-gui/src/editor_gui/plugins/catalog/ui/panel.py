@@ -1436,9 +1436,13 @@ class CatalogPanel:
 
     def _render_online_filters(self) -> None:
         """The market and the product language the products are shown for, with how many of the
-        index's products that leaves; the row wraps on narrow screens."""
+        index's products that leaves; the row wraps on narrow screens. Nothing before the online
+        catalog was fetched: there are no products to choose from."""
         filters = self._online_filters
         if filters is None:
+            return
+        status = self._get_online_index_status
+        if status is not None and not status().products:
             return
         markets = filters.markets()
         if markets:
