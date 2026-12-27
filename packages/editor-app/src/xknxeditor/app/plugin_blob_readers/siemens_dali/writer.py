@@ -13,6 +13,7 @@ from xknxeditor.app.plugin_blob_readers.siemens_dali.reader import (
     parse_ref_id,
 )
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.prod.inflate import inflate
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugin_blob_readers.siemens_dali.schema import (
@@ -476,7 +477,7 @@ def _allocate_in_sibling(
 
 def _decode(blob: bytes) -> tuple[ET.Element, ET.Element]:
     try:
-        xml_text = zlib.decompress(blob, -15).decode("utf-16-le")
+        xml_text = inflate(blob).decode("utf-16-le")
     except (zlib.error, UnicodeDecodeError) as exc:
         raise EditError(f"blob decompress failed: {exc}") from exc
     ET.register_namespace("n141_21_ImExport", _IMEXPORT_NS)

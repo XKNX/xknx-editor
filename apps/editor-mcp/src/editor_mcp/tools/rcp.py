@@ -160,7 +160,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         except (ValueError, OSError) as exc:
             raise ToolError(str(exc)) from exc
 
-    @tool("write")
+    @tool("destructive")
     def project_rcp_compile(
         path: str, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -210,7 +210,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         except (ValueError, OSError) as exc:
             raise ToolError(str(exc)) from exc
 
-    @tool("write")
+    @tool("destructive")
     def project_rcp_export(
         path: str, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:

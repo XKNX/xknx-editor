@@ -241,6 +241,11 @@ def _project_store() -> Callable[[], None]:
     return lambda: KnxGuiApp._render_projectstore_confirm_modal(app)
 
 
+def _project_store_keys() -> Callable[[], None]:
+    app = _app(_projectstore_keys_confirm=(Path("store"), "guid", 1))
+    return lambda: KnxGuiApp._render_projectstore_keys_modal(app)
+
+
 def _disconnect() -> Callable[[], None]:
     plugin = SimpleNamespace(disconnect_asked=True, operation_on_connection="1.1.1")
     return lambda: ConnectionPlugin._render_disconnect_question(
@@ -353,6 +358,7 @@ _ASKED = [
     _signing_warning,
     _sign_export,
     _project_store,
+    _project_store_keys,
     _disconnect,
     _select_connection,
     _startup_question,

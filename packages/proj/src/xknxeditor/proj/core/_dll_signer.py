@@ -23,6 +23,7 @@ from xknxeditor.proj.core.knxproj_signing import (
     folder_map,
     verify_directory_signature,
 )
+from xknxeditor.proj.core.member_names import is_safe_member
 
 # Candidate install directories for the signing assembly, mirroring OpenKNXproducer's gPathETS.
 ETS_ROOTS: tuple[str, ...] = (
@@ -64,7 +65,11 @@ def _load_signer() -> Any | None:
 
 
 def _sign_folder(signer: Any, folder: str, files: Mapping[str, bytes]) -> bytes | None:
-    """Write ``files`` to a scratch folder, run ``SignDirectory``, read the signature back."""
+    """Write ``files`` to a scratch folder, run ``SignDirectory``, read the signature back.
+
+    None for a file that can not be written into the folder under its name."""
+    if not all(is_safe_member(f"{folder}/{rel}") for rel in files):
+        return None
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / folder
         root.mkdir()

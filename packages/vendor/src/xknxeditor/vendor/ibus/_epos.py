@@ -17,6 +17,7 @@ import struct
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from hashlib import sha256
 from pathlib import Path
 from typing import Protocol, cast
 
@@ -55,6 +56,9 @@ _FILES = ".Description.Xml.Files."
 _INSTALLER = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 # The assemblies with descriptions have a few MB; bigger files of an installer are skipped.
 _LARGEST_ASSEMBLY = 64 << 20
+# All description files of an assembly or installer package together, in bytes.
+_MOST_DESCRIPTIONS = 256 << 20
+_TOO_LARGE = "The device descriptions are too large"
 _DEFINITIONS = "DeviceDefinitions."
 _COMMON = ("datapoint_types.xml", "pairings.xml", "parameters.xml")
 _NONE = 0xFFFF
@@ -307,13 +311,31 @@ def set_descriptions(resources: Mapping[str, bytes]) -> tuple[str, ...]:
     return tuple(sorted(found))
 
 
-class _Resource(Protocol):
-    name: object
-    data: object
+class _RowStruct(Protocol):
+    Implementation_CodedIndex: int
+
+
+class _Row(Protocol):
+    Name: object
+    Offset: int
+    struct: _RowStruct
+
+
+class _Table(Protocol):
+    rows: Iterable[_Row]
+
+
+class _Tables(Protocol):
+    ManifestResource: _Table | None
+
+
+class _NetStruct(Protocol):
+    ResourcesRva: int
 
 
 class _Net(Protocol):
-    resources: list[_Resource] | None
+    struct: _NetStruct
+    mdtables: _Tables | None
 
 
 class _Pe(Protocol):
@@ -321,26 +343,53 @@ class _Pe(Protocol):
 
     def parse_data_directories(self) -> None: ...
 
+    def get_data(self, rva: int, length: int) -> bytes: ...
+
     def close(self) -> None: ...
 
 
 def read_resources(data: bytes) -> dict[str, bytes]:
-    """The embedded resources of a .NET assembly, read without loading it."""
+    """The description files among the embedded resources of a .NET assembly, read without
+    loading it. ValueError when they have more than ``_MOST_DESCRIPTIONS`` bytes together."""
     try:
-        pe = cast(_Pe, cast(object, dnfile.dnPE(data=data, fast_load=True)))
+        # Lazily: else the content of every resource is copied here already.
+        pe = cast(
+            _Pe,
+            cast(object, dnfile.dnPE(data=data, fast_load=True, clr_lazy_load=True)),
+        )
     except Exception as exc:
         raise ValueError(f"The file is not an assembly: {exc}") from exc
+
+    def content(rva: int, size: int) -> bytes:
+        try:
+            return bytes(pe.get_data(rva, size))
+        except Exception:  # not in the file
+            return b""
+
+    found: dict[str, bytes] = {}
+    total = 0
     try:
         pe.parse_data_directories()
-        if pe.net is None:
+        net = pe.net
+        if net is None:
             raise ValueError("The file is not a .NET assembly")
-        return {
-            str(resource.name): bytes(resource.data)
-            for resource in pe.net.resources or ()
-            if isinstance(resource.data, bytes | bytearray)
-        }
+        table = net.mdtables.ManifestResource if net.mdtables is not None else None
+        for row in table.rows if table is not None else ():
+            name = str(row.Name)
+            # One with an implementation is in another file.
+            if _FILES not in name or row.struct.Implementation_CodedIndex:
+                continue
+            start = net.struct.ResourcesRva + row.Offset
+            size = int.from_bytes(content(start, 4), "little")
+            total += min(size, len(data))
+            if total > _MOST_DESCRIPTIONS:
+                raise ValueError(_TOO_LARGE)
+            file = content(start + 4, size)
+            if file and len(file) == size:
+                found[name] = file
     finally:
         pe.close()
+    return found
 
 
 def read_descriptions(path: str | os.PathLike[str]) -> dict[str, bytes]:
@@ -351,26 +400,28 @@ def read_descriptions(path: str | os.PathLike[str]) -> dict[str, bytes]:
     from xknxeditor.vendor.rcp.importer import cabinet_files
 
     data = Path(path).read_bytes()
-    if data.startswith(_INSTALLER):
-        marker = _FILES.encode()
-        found = cabinets(data)
-        del data
-        assemblies = [
-            file
-            for cabinet in found
-            for _, file in cabinet_files(
-                cabinet, lambda _, size: size <= _LARGEST_ASSEMBLY
-            )
-            if marker in file
-        ]
-    else:
-        assemblies = [data]
-    return {
-        name: content
-        for assembly in assemblies
-        for name, content in read_resources(assembly).items()
-        if _FILES in name
-    }
+    if not data.startswith(_INSTALLER):
+        return read_resources(data)
+    marker = _FILES.encode()
+    found = cabinets(data)
+    del data
+    descriptions: dict[str, bytes] = {}
+    total = 0
+    read: set[bytes] = set()
+    # One assembly after the other: only their descriptions are kept.
+    for cabinet in found:
+        for _, file in cabinet_files(
+            cabinet, lambda _, size: size <= _LARGEST_ASSEMBLY
+        ):
+            if marker not in file or (digest := sha256(file).digest()) in read:
+                continue
+            read.add(digest)
+            files = read_resources(file)
+            total += sum(map(len, files.values()))
+            if total > _MOST_DESCRIPTIONS:
+                raise ValueError(_TOO_LARGE)
+            descriptions.update(files)
+    return descriptions
 
 
 def load_descriptions(path: str | os.PathLike[str]) -> tuple[str, ...]:

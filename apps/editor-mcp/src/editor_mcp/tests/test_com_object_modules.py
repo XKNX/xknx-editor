@@ -34,7 +34,7 @@ async def test_modules_are_discoverable_and_filter_group_objects(
         none = await _data(
             client, "project_list_com_objects", node_id=node_id, module_ids=[]
         )
-        assert none == {"items": [], "count": 0}
+        assert none == {"items": [], "count": 0, "total": 0}
         all_objects = await _data(client, "project_list_com_objects", node_id=node_id)
         assert all_objects["count"] == 4
         by_address = await _data(
@@ -52,4 +52,4 @@ async def test_modules_are_discoverable_and_filter_group_objects(
         without = await _data(
             client, "project_list_com_objects", node_id=node_id, module_ids=[""]
         )
-        assert without == {"items": [], "count": 0}
+        assert without == {"items": [], "count": 0, "total": 0}

@@ -40,6 +40,7 @@ from xknxeditor.prod.parser_v2.calculation import (
 from xknxeditor.prod.script.errors import ScriptAborted
 from xknxeditor.prod.script.sandbox import AbortToken
 
+from .errors import RecoverError
 from .object_choices import ShownObjects
 
 if TYPE_CHECKING:
@@ -193,6 +194,7 @@ _Score = tuple[int, int, int, int]
 # How far a result is from the device, with the bytes it writes otherwise and the group objects
 # it shows otherwise.
 _Fit = tuple[_Score, set[_Cell], set[int]]
+_Trial = tuple[_ValueMap, _ValueMap, list[str], "DynamicUI", _Fit | None]
 # A state of the correction step: how far it is from the device (the score, the differing bytes,
 # the group objects shown otherwise), the values, those left unknown, the inferred settings and
 # the UI seeded with them.
@@ -806,16 +808,23 @@ def recover_parameters(
     index is one a load control addresses by type only when the indices match.
     ``parameter_decoder`` optionally reconstructs application-specific layouts from the
     same captured data. Unknown values and object contradictions are still classified here.
+
+    Trials that exceed an allocator are skipped. Raises :class:`RecoverError` if the
+    stored or known values leave no layout that can be evaluated. Without the layout,
+    the bytes cannot safely be attributed to module instances.
     """
     if parameter_decoder is not None:
-        result = parameter_decoder(
-            application,
-            parameter_segments,
-            property_values or {},
-            project_code_page,
-            cancel,
-        )
-        seeded = _seeded(application, result.values, project_code_page)
+        try:
+            result = parameter_decoder(
+                application,
+                parameter_segments,
+                property_values or {},
+                project_code_page,
+                cancel,
+            )
+            seeded = _seeded(application, result.values, project_code_page)
+        except AllocatorOverflow as exc:
+            raise RecoverError(f"Cannot determine the device layout: {exc}") from exc
         if seeded is None:
             return replace(result, differing_bytes=max(1, result.differing_bytes))
         linked, sizes = set(linked_objects), object_sizes or {}
@@ -881,20 +890,25 @@ def recover_parameters(
                 trials: list[tuple[RecoveredParameters, Mapping[str, str]]] = []
                 for option in (dict[str, str](), *parameter_candidates):
                     candidate = {**known, **option}
-                    trial = _search(
-                        application,
-                        parameter_segments,
-                        property_values,
-                        project_code_page,
-                        linked_objects,
-                        object_sizes,
-                        RecoveryEffort.FAST,
-                        cancel,
-                        candidate,
-                    )
+                    try:
+                        trial = _search(
+                            application,
+                            parameter_segments,
+                            property_values,
+                            project_code_page,
+                            linked_objects,
+                            object_sizes,
+                            RecoveryEffort.FAST,
+                            cancel,
+                            candidate,
+                        )
+                    except AllocatorOverflow:
+                        continue
                     trials.append((trial, candidate))
                     if trial.complete or (cancel is not None and cancel()):
                         return trial
+                if not trials:
+                    raise RecoverError("No candidate fits the application's allocators")
                 best, start = min(
                     trials,
                     key=lambda item: (
@@ -916,6 +930,8 @@ def recover_parameters(
                 cancel,
                 start,
             )
+        except AllocatorOverflow as exc:
+            raise RecoverError(f"Cannot determine the device layout: {exc}") from exc
         finally:
             _SEARCH.cache = previous
 
@@ -943,7 +959,10 @@ def _completed(
     if not found:
         return decoded, seeded
     values = {**decoded.values, **found}
-    completed = _seeded(application, values, project_code_page)
+    try:
+        completed = _seeded(application, values, project_code_page)
+    except AllocatorOverflow:
+        return decoded, seeded
     if (
         completed is None
         or len(_contradicting_objects(completed, linked, sizes))
@@ -1083,18 +1102,23 @@ def _search_once(
             cancel,
             fixed={},
         )
-    result = _refine_fixed(
-        application,
-        parameter_segments,
-        property_values,
-        project_code_page,
-        linked,
-        sizes,
-        result,
-        fixed,
-        _EFFORT_SCALE[effort],
-        cancel,
-    )
+    try:
+        result = _refine_fixed(
+            application,
+            parameter_segments,
+            property_values,
+            project_code_page,
+            linked,
+            sizes,
+            result,
+            fixed,
+            _EFFORT_SCALE[effort],
+            cancel,
+        )
+    except AllocatorOverflow:
+        # The layout read from the device fits, but restoring the product's fixed
+        # references can require more instances. Its bytes remain unverified.
+        return replace(result, differing_bytes=max(1, result.differing_bytes))
     if fixed and effort is not RecoveryEffort.FAST and not result.complete:
         # The searches before decode the memory into hidden settings the product fixes, so a
         # result can fit only that way; with their fixed values kept, the selector that picks
@@ -1333,7 +1357,7 @@ def _infer_rounds(
             fixed,
             cancel,
         )
-        chosen = (
+        objects = (
             _infer_unstored(
                 application,
                 values,
@@ -1346,18 +1370,23 @@ def _infer_rounds(
                 cancel=cancel,
             )
             if linked and not named
-            else named
-        ) or _infer_from_memory(
-            application,
-            parameter_segments,
-            property_values,
-            project_code_page,
-            values,
-            unknown,
-            linked,
-            sizes,
-            cancel,
-            evaluated,
+            else None
+        )
+        chosen = (
+            named
+            or objects
+            or _infer_from_memory(
+                application,
+                parameter_segments,
+                property_values,
+                project_code_page,
+                values,
+                unknown,
+                linked,
+                sizes,
+                cancel,
+                evaluated,
+            )
         )
         if not chosen:
             break
@@ -1365,39 +1394,8 @@ def _infer_rounds(
         # the fixed values by chance where other settings are stored. The round is kept only
         # when the device fits it no worse.
         guessed = [key for key in further or () if key not in read_before]
-        before = (
-            (
-                values,
-                unknown,
-                dict(inferred),
-                _fit(
-                    application,
-                    values,
-                    project_code_page,
-                    parameter_segments,
-                    linked,
-                    sizes,
-                    property_values,
-                ),
-            )
-            if guessed
-            else None
-        )
-        inferred.update(chosen)
-        # A channel shown now has its own settings in memory, and an inferred setting can
-        # pick another alternative of a union: decode again with them.
-        values, unknown = _decode(
-            application,
-            parameter_segments,
-            property_values,
-            project_code_page,
-            inferred,
-            cancel,
-            fixed={},
-        )
-        if before is not None and further is not None:
-            old_values, old_unknown, old_inferred, fit_before = before
-            fit_after = _fit(
+        fit_before = (
+            _fit(
                 application,
                 values,
                 project_code_page,
@@ -1406,14 +1404,55 @@ def _infer_rounds(
                 sizes,
                 property_values,
             )
+            if guessed
+            else None
+        )
+        # The objects can fit a choice before its newly visible settings have
+        # been read. A byte that is a level in one mode can be an overflowing
+        # repeat count in another. Keep the last layout until the decode succeeds.
+        trial = {**inferred, **chosen}
+        try:
+            trial_values, trial_unknown = _decode(
+                application,
+                parameter_segments,
+                property_values,
+                project_code_page,
+                trial,
+                cancel,
+                fixed={},
+            )
+        except AllocatorOverflow:
+            if further is not None:
+                for key in guessed:
+                    del further[key]
+            if not objects:
+                # The marker and memory passes do not consult dead. Let the
+                # refinement search try alternatives from the last usable layout.
+                break
+            # For several choices, retry without the last addition. The rest
+            # may fit on their own even when the combination overflows.
+            rejected = next(reversed(objects.items()))
+            if rejected in dead:
+                break
+            dead.add(rejected)
+            continue
+        if guessed and further is not None:
+            fit_after = _fit(
+                application,
+                trial_values,
+                project_code_page,
+                parameter_segments,
+                linked,
+                sizes,
+                property_values,
+            )
             if fit_after is None or (fit_before is not None and fit_after > fit_before):
-                values, unknown = old_values, old_unknown
-                inferred.clear()
-                inferred.update(old_inferred)
                 for key in guessed:
                     del further[key]
                 # No further reading for the rest of this inference.
                 _SEARCH.nested = False
+                continue
+        values, unknown, inferred = trial_values, trial_unknown, trial
     return values, unknown, inferred
 
 
@@ -1909,13 +1948,16 @@ def _alike_for_reads(
     computes from a stored setting (on its right side) has the one value it computes."""
     from .recover import seed_dynamic_ui
 
-    trial = seed_dynamic_ui(
-        application,
-        {**values, ref_id: value},
-        project_code_page,
-        evaluated=True,
-        eval_memo=_eval_memo(application),
-    )
+    try:
+        trial = seed_dynamic_ui(
+            application,
+            {**values, ref_id: value},
+            project_code_page,
+            evaluated=True,
+            eval_memo=_eval_memo(application),
+        )
+    except AllocatorOverflow:
+        return False
     if trial is None:
         return False
     local = trial.local_ref_id(ref_id)
@@ -1930,7 +1972,7 @@ def _alike_for_reads(
         return False
     try:
         changes = trial.recalculate([ref_id])
-    except ScriptAborted:
+    except (ScriptAborted, AllocatorOverflow):
         return False
     return not any(
         new is not None
@@ -2232,17 +2274,12 @@ def _refine(
                     # Cancelled during the last inference round: not measured (an encode
                     # of a large application takes seconds).
                     _check(cancel)
+                    seeded = _seeded(application, trial_values, project_code_page)
+                    if seeded is None:
+                        continue
+                    result = misfit(seeded)
                 except _Cancelled:
                     return (current, values, unknown, inferred, ui), True, True
-                except AllocatorOverflow:
-                    # A value that lays out more than the product has room for (more module
-                    # instances than an allocator holds): no configuration of the device.
-                    continue
-                seeded = _seeded(application, trial_values, project_code_page)
-                if seeded is None:
-                    continue
-                try:
-                    result = misfit(seeded)
                 except AllocatorOverflow:
                     continue
                 if result is None:
@@ -2717,15 +2754,27 @@ def _guessed(ui: DynamicUI, values: Mapping[str, str]) -> _ValueMap:
     keeps no copy of (see :func:`_is_unstored`), of union members a later active member
     writes over in part (see :func:`_written_over_in_part`) and the known ones (see
     :func:`recover_parameters`)."""
+    from xknxeditor.prod.parser_v2.activation import shown_parameters
+
     actives = ui.active_parameter_ref_ids()
     known = _known_values()
-    return {
-        key: value
-        for key, value in values.items()
-        if key in known
-        or _is_unstored(ui, key)
-        or _written_over_in_part(ui, key, actives)
-    }
+    # A hidden calculation output follows its input in each trial. Keep it only
+    # when the input is hidden too and the output can retain an earlier value.
+    shown = None
+    guesses: _ValueMap = {}
+    for key, value in values.items():
+        if key not in known:
+            if not _is_unstored(ui, key) and not _written_over_in_part(
+                ui, key, actives
+            ):
+                continue
+            if _computed_hidden(ui, key):
+                if shown is None:
+                    shown = shown_parameters(ui.ui())
+                if not _kept_values_to_try(ui, key, shown):
+                    continue
+        guesses[key] = value
+    return guesses
 
 
 def _decode_trial(
@@ -2734,12 +2783,12 @@ def _decode_trial(
     property_values: Mapping[TypedPropertyKey, bytes] | None,
     project_code_page: str | None,
     chosen: _ValueMap,
-    before: DynamicUI,
+    before: DynamicUI | None,
     linked: set[int],
     sizes: Mapping[int, str],
     cancel: Callable[[], bool] | None,
     fixed: Mapping[str, str],
-) -> tuple[_ValueMap, _ValueMap, list[str], DynamicUI | None, _Fit | None]:
+) -> _Trial | None:
     """A trial of the search: the values decoded with the settings ``chosen`` (the guessed
     ones of the result so far, ``before``, and the value tried), those left unknown, the UI
     seeded with them and how far it is from the device; with the settings chosen. A setting
@@ -2747,23 +2796,26 @@ def _decode_trial(
     is the last one the trial's UI writes is read from the memory instead, when that fits at
     least as well: a switch with a fixed value for some of its values (Busch-Jaeger 6324's
     operating mode of a rocker with "no function" as 0) no longer writes over the setting it
-    hides for another value."""
-    values, unknown = _decode(
-        application,
-        parameter_segments,
-        property_values,
-        project_code_page,
-        chosen,
-        cancel,
-        fixed=fixed,
-    )
-    seeded = _seeded(application, values, project_code_page)
-    fit = (
-        _misfit(seeded, parameter_segments, linked, sizes, property_values)
-        if seeded is not None
-        else None
-    )
-    if seeded is None:
+    hides for another value. With no previous UI, keep all choices. Return None if the
+    trial cannot be laid out, including when several choices together overflow an
+    allocator even though each fits alone."""
+    try:
+        values, unknown = _decode(
+            application,
+            parameter_segments,
+            property_values,
+            project_code_page,
+            chosen,
+            cancel,
+            fixed=fixed,
+        )
+        seeded = _seeded(application, values, project_code_page)
+        if seeded is None:
+            return None
+        fit = _misfit(seeded, parameter_segments, linked, sizes, property_values)
+    except AllocatorOverflow:
+        return None
+    if before is None:
         return chosen, values, unknown, seeded, fit
     indexer = seeded.indexer
     actives = seeded.active_parameter_ref_ids()
@@ -2785,23 +2837,22 @@ def _decode_trial(
     if not freed:
         return chosen, values, unknown, seeded, fit
     read = {key: value for key, value in chosen.items() if key not in freed}
-    read_values, read_unknown = _decode(
+    alternative = _decode_trial(
         application,
         parameter_segments,
         property_values,
         project_code_page,
         read,
+        None,
+        linked,
+        sizes,
         cancel,
-        fixed=fixed,
+        fixed,
     )
-    read_ui = _seeded(application, read_values, project_code_page)
-    read_fit = (
-        _misfit(read_ui, parameter_segments, linked, sizes, property_values)
-        if read_ui is not None
-        else None
-    )
-    if read_fit is not None and (fit is None or read_fit[0] <= fit[0]):
-        return read, read_values, read_unknown, read_ui, read_fit
+    if alternative is not None:
+        read_fit = alternative[-1]
+        if read_fit is not None and (fit is None or read_fit[0] <= fit[0]):
+            return alternative
     return chosen, values, unknown, seeded, fit
 
 
@@ -2901,6 +2952,30 @@ def _refine_pairs(
         )
         return _with_misfit(values, unknown, fit, ui, limited=limited)
 
+    def decode(chosen: _ValueMap, before: DynamicUI | None) -> _Trial | None:
+        assert fixed is not None
+        return _decode_trial(
+            application,
+            parameter_segments,
+            property_values,
+            project_code_page,
+            chosen,
+            before,
+            linked,
+            sizes,
+            cancel,
+            fixed,
+        )
+
+    def accept(trial: _Trial) -> bool:
+        nonlocal current, ui, values, unknown, inferred
+        assert current is not None
+        fit = trial[-1]
+        if fit is None or fit[0] >= current[0]:
+            return False
+        inferred, values, unknown, ui, current = trial
+        return True
+
     def alike(gate: str, value: str) -> bool:
         return _alike_for_reads(application, values, project_code_page, gate, value)
 
@@ -2926,30 +3001,13 @@ def _refine_pairs(
                     limited = True
                     return finish()
                 evaluated += 1
-                chosen, first_values, first_unknown, first, fit = _decode_trial(
-                    application,
-                    parameter_segments,
-                    property_values,
-                    project_code_page,
-                    {**inferred, gate: value},
-                    ui,
-                    linked,
-                    sizes,
-                    cancel,
-                    fixed,
-                )
-                if first is None:
+                trial = decode({**inferred, gate: value}, ui)
+                if trial is None:
                     continue
-                if fit is not None and fit[0] < current[0]:
-                    current, ui, values, unknown, inferred = (
-                        fit,
-                        first,
-                        first_values,
-                        first_unknown,
-                        chosen,
-                    )
+                if accept(trial):
                     improved = True
                     break
+                _, _, _, first, fit = trial
                 if fit is not None and fit[0][:2] == current[0][:2]:
                     if current_bits is None:
                         current_bits = _differing_bits(
@@ -2999,39 +3057,15 @@ def _refine_pairs(
                                 **kept,
                                 child: child_value,
                             }
-                            trial_values, trial_unknown = _decode(
-                                application,
-                                parameter_segments,
-                                property_values,
-                                project_code_page,
-                                chosen,
-                                cancel,
-                                fixed=fixed,
-                            )
-                            seeded = _seeded(
-                                application, trial_values, project_code_page
-                            )
-                            if seeded is None:
+                            trial = decode(chosen, None)
+                            if trial is None:
                                 continue
-                            fit = _misfit(
-                                seeded,
-                                parameter_segments,
-                                linked,
-                                sizes,
-                                property_values,
-                            )
-                            if fit is None:
-                                continue
-                            if fit[0] < current[0]:
-                                current, ui, values, unknown, inferred = (
-                                    fit,
-                                    seeded,
-                                    trial_values,
-                                    trial_unknown,
-                                    chosen,
-                                )
+                            if accept(trial):
                                 improved = True
                                 break
+                            _, _, _, seeded, fit = trial
+                            if fit is None:
+                                continue
                             trial_bits: int | None = None
                             # As many bytes differing and objects contradicting, whatever
                             # it shows that is not linked: two settings behind settings of
@@ -3086,33 +3120,15 @@ def _refine_pairs(
                         return finish()
                     evaluated += 1
                     together: _ValueMap = {**stacked, gate: value}
-                    stack_values, stack_unknown = _decode(
-                        application,
-                        parameter_segments,
-                        property_values,
-                        project_code_page,
-                        together,
-                        cancel,
-                        fixed=fixed,
-                    )
-                    stack_ui = _seeded(application, stack_values, project_code_page)
-                    if stack_ui is None:
+                    trial = decode(together, None)
+                    if trial is None:
                         continue
-                    stack_fit = _misfit(
-                        stack_ui, parameter_segments, linked, sizes, property_values
-                    )
-                    if stack_fit is None:
-                        continue
-                    if stack_fit[0] < current[0]:
-                        current, ui, values, unknown, inferred = (
-                            stack_fit,
-                            stack_ui,
-                            stack_values,
-                            stack_unknown,
-                            together,
-                        )
+                    if accept(trial):
                         improved = True
                         break
+                    _, _, _, stack_ui, stack_fit = trial
+                    if stack_fit is None:
+                        continue
                     if stack_fit[0][:2] == current[0][:2]:
                         bits = _differing_bits(
                             stack_ui, parameter_segments, stack_fit[1]
@@ -3145,25 +3161,12 @@ def _refine_fixed(
     unstored choices seed this pass: immutable markers keep their branch values, and
     their conflicting cells direct local corrections before the result is returned.
     """
-    from .errors import RecoverError
-
     if not fixed:
         return recovered
     ui = _seeded(application, recovered.values, project_code_page)
     if ui is None:
         return recovered
-    # A hidden setting a calculation computes is computed again from each value tried (a
-    # channel's function decides which of its settings show), not kept as the result has it;
-    # unless it keeps the value computed before from settings now hidden, which only the
-    # objects it shows tell (see :func:`_kept_values_to_try`).
-    from xknxeditor.prod.parser_v2.activation import shown_parameters
-
-    shown = shown_parameters(ui.ui())
-    inferred = {
-        key: value
-        for key, value in _guessed(ui, recovered.values).items()
-        if not _computed_hidden(ui, key) or _kept_values_to_try(ui, key, shown)
-    }
+    inferred = _guessed(ui, recovered.values)
     decoded: tuple[_ValueMap, list[str]] | None = None
     if cancel is None or not cancel():
         with contextlib.suppress(_Cancelled):
@@ -3226,7 +3229,7 @@ def _refine_fixed(
         values, those left unknown, the UI seeded with them, how far it is from the device
         and the bits it differs in (when as far as the result)."""
         nonlocal bits
-        chosen, trial_values, trial_unknown, seeded, fit = _decode_trial(
+        decoded_trial = _decode_trial(
             application,
             parameter_segments,
             property_values,
@@ -3238,7 +3241,9 @@ def _refine_fixed(
             cancel,
             fixed,
         )
-        assert seeded is not None
+        if decoded_trial is None:
+            return None
+        chosen, trial_values, trial_unknown, seeded, fit = decoded_trial
         if fit is not None and fit[0] > fit_now[0]:
             settled = settle(chosen, now, seeded, fit)
             if settled is not None:
@@ -3303,21 +3308,21 @@ def _refine_fixed(
                 # With the settings the inference finds behind the value (the channel's
                 # mode shows settings of its own the device keeps no copy of either).
                 trial = behind({**chosen, gate: value}) or {**chosen, gate: value}
-                trial_values, trial_unknown = _decode(
+                decoded_trial = _decode_trial(
                     application,
                     parameter_segments,
                     property_values,
                     project_code_page,
                     trial,
+                    None,
+                    linked,
+                    sizes,
                     cancel,
-                    fixed=fixed,
+                    fixed,
                 )
-                trial_ui = _seeded(application, trial_values, project_code_page)
-                if trial_ui is None:
+                if decoded_trial is None:
                     continue
-                trial_fit = _misfit(
-                    trial_ui, parameter_segments, linked, sizes, property_values
-                )
+                _, trial_values, trial_unknown, trial_ui, trial_fit = decoded_trial
                 if trial_fit is not None and trial_fit[0] < (best or (fit,))[-1][0]:
                     best = (trial, trial_values, trial_unknown, trial_ui, trial_fit)
             if best is None:
@@ -5639,7 +5644,11 @@ def _infer_unstored(
         covered = len(base) + gain
         for _, ref_id, value in best[1:]:
             _check(cancel)
-            count = len(shown({**chosen, ref_id: value})[0])
+            try:
+                count = len(shown({**chosen, ref_id: value})[0])
+            except AllocatorOverflow:
+                # The settings share an allocator. Keep the ones that fit together.
+                continue
             if count > covered:
                 chosen[ref_id] = value
                 covered = count
@@ -6451,24 +6460,24 @@ def _infer_from_fixed(
     )
     if not chosen:
         return {}
-    chosen.update(
-        _infer_from_fixed(
-            application,
-            parameter_segments,
-            property_values,
-            project_code_page,
-            {**values, **chosen},
-            linked,
-            sizes,
-            fixed,
-            cancel,
-            depth=depth + 1,
-        )
-    )
-    # A selector the values taken together hide again (one further out picks another branch)
-    # keeps the value it has: only the settings shown with them are taken.
-    _check(cancel)
     try:
+        chosen.update(
+            _infer_from_fixed(
+                application,
+                parameter_segments,
+                property_values,
+                project_code_page,
+                {**values, **chosen},
+                linked,
+                sizes,
+                fixed,
+                cancel,
+                depth=depth + 1,
+            )
+        )
+        # A selector the values taken together hide again (one further out picks another branch)
+        # keeps the value it has: only the settings shown with them are taken.
+        _check(cancel)
         together = _seeded(application, {**clean, **chosen}, project_code_page)
         assert together is not None
         visible = shown_parameters(together.ui())
