@@ -17,7 +17,7 @@ from lkext_smartsensor_compiler_display_support import (
     rec,
     unit,
 )
-from PIL import Image
+from PIL import EpsImagePlugin, Image
 
 from xknxeditor.vendor.lkext import (
     DBStream,
@@ -185,6 +185,34 @@ def test_a_picture_larger_than_the_display_or_no_image_is_refused(data: bytes) -
         "Das Bild kann nicht geladen werden.\n"
         "Bitte laden sie nur Bilder mit dem Format:48 x 133"
     )
+
+
+@pytest.mark.parametrize("image_format", ["BMP", "PNG", "GIF", "JPEG", "TIFF"])
+def test_the_formats_of_the_file_dialog_are_read(image_format: str) -> None:
+    data = BytesIO()
+    Image.new("RGB", (8, 8), BLACK).save(data, image_format)
+    result = pictures(add_picture(stream(), "Logo", data.getvalue(), confirm=True))
+    assert [picture.name for picture in result] == ["Logo"]
+    assert sum(map(sum, pixels(result[0].bmp))) == 64
+
+
+def test_only_the_formats_of_the_file_dialog_are_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    converted: list[object] = []
+
+    def convert(*args: object, **_: object) -> object:
+        converted.append(args)
+        return Image.new("RGB", (133, 48), WHITE).im
+
+    monkeypatch.setattr(EpsImagePlugin, "Ghostscript", convert)
+    data = (
+        b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 133 48\n%%EndComments\n"
+        b"showpage\n%%EOF\n"
+    )
+    with pytest.raises(ModelError, match="couldn't be loaded"):
+        add_picture(stream(), "Logo", data, confirm=True)
+    assert converted == []
 
 
 def test_pictures_are_saved_in_the_order_of_their_name_bytes() -> None:

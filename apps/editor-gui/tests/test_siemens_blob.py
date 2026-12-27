@@ -10,12 +10,17 @@ contract against real data.
 
 from __future__ import annotations
 
+import zlib
+from functools import partial
 from pathlib import Path
 
-from xknxeditor.app.plugin_blob_readers.siemens_dali import reader, writer
+import pytest
+
+from xknxeditor.app.plugin_blob_readers.siemens_dali import download, reader, writer
 from xknxeditor.app.plugin_blob_readers.siemens_dali.download import (
     compile_configuration,
 )
+from xknxeditor.prod.inflate import inflate
 
 _BLOB = Path(__file__).parent / "fixtures" / "siemens_n141_blob_para.dat"
 
@@ -156,3 +161,17 @@ def test_programming_reuses_validated_blob_and_refreshes_timestamp(monkeypatch):
             }
     finally:
         download._compile_configuration.cache_clear()
+
+
+def test_content_over_the_limit_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    data = _blob()
+    row = next(p for p in _all_rows(reader.read(data)) if p.ref_id and p.value)
+    limit = len(zlib.decompress(data, -15)) - 1
+    for module in (reader, writer, download):
+        monkeypatch.setattr(module, "inflate", partial(inflate, limit=limit))
+    assert reader.read(data) == []
+    with pytest.raises(writer.EditError, match="more than"):
+        writer.apply_edit(data, row.ref_id, row.value)
+    download._compile_configuration.cache_clear()
+    with pytest.raises(ValueError, match="Damaged Siemens DALI configuration"):
+        download._compile_configuration(data, "M-0001_A-9837-10-0000")

@@ -7,6 +7,7 @@ ours). A separate smoke test runs the real ``import_knxproj`` against a local ``
 is available, and is skipped otherwise.
 """
 
+import zipfile
 import zlib
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,8 +26,9 @@ from xknxproject.exceptions import (
 from xknxeditor.proj import ProjectService, import_knxproj
 from xknxeditor.proj.core import knxproj_import
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.product_data import unzip_members
 from xknxeditor.proj.db import make_engine, url_for
-from xknxeditor.proj.models import ComObject, ComObjectLink, GroupRange
+from xknxeditor.proj.models import ComObject, ComObjectLink, GroupRange, Project
 
 
 def _coir(**kw: Any) -> SimpleNamespace:
@@ -411,15 +413,54 @@ def test_device_extra_attributes_captures_unmodelled_only() -> None:
         InvalidProjectArchive("Could not decompress project data."),
     ],
 )
-def test_parse_failure_with_password_is_invalid_password(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raised: Exception
+@pytest.mark.parametrize(
+    ("project", "expected"),
+    [
+        ("P-1234.zip", InvalidPasswordException),
+        ("P-1234/0.xml", UnexpectedFileContent),
+    ],
+    ids=["protected", "unprotected"],
+)
+def test_parse_failure_with_password_is_invalid_password_only_for_a_protected_archive(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    project: str,
+    expected: type[Exception],
+    raised: Exception,
 ) -> None:
     def _boom(*_a: object, **_k: object) -> SimpleNamespace:
         raise raised
 
+    source = tmp_path / "x.knxproj"
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr(project, b"")
     monkeypatch.setattr(knxproj_import, "_parse", _boom)
-    with pytest.raises(InvalidPasswordException):
-        import_knxproj("x.knxproj", tmp_path / "o.xknx", password="whatever")
+    with pytest.raises(expected):
+        import_knxproj(source, tmp_path / "o.xknx", password="whatever")
+
+
+@pytest.mark.parametrize("damage", ["cut off", "empty", "web page"])
+def test_a_damaged_file_is_told_as_damaged_whatever_the_password(
+    tmp_path: Path, damage: str
+) -> None:
+    whole = _REAL.read_bytes()
+    source = tmp_path / "x.knxproj"
+    source.write_bytes(
+        {
+            "cut off": whole[: len(whole) // 2],
+            "empty": b"",
+            "web page": b"<!DOCTYPE html><html><body>Sign in</body></html>",
+        }[damage]
+    )
+    dest = tmp_path / "o.xknx"
+    told: list[str] = []
+    for password in (None, "whatever"):
+        with pytest.raises(UnexpectedFileContent) as caught:
+            import_knxproj(source, dest, password=password)
+        told.append(str(caught.value))
+    assert "may be damaged" in told[0]
+    assert told[0] == told[1]
+    assert not dest.exists()
 
 
 def test_parse_failure_without_password_is_unexpected_content(
@@ -986,3 +1027,48 @@ def test_devices_on_no_line_are_read_with_their_configuration() -> None:
     )
     (device,) = placeholder.lines[0].devices
     assert device.parameter_instance_refs["P-1_R-2"].value == "3"
+
+
+def test_import_leaves_out_files_with_an_invalid_path(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    fixture = (
+        Path(__file__).parent / "fixtures" / "xknx_test_project_no_password.knxproj"
+    )
+    source = tmp_path / "source.knxproj"
+    source.write_bytes(fixture.read_bytes())
+    with zipfile.ZipFile(source, "a") as archive:
+        folder = next(
+            name.split("/")[0]
+            for name in archive.namelist()
+            if name.endswith("/project.xml")
+        )
+        for name in (
+            "M-0002/../../x.txt",
+            "M-0002/C:/x.txt",
+            "M-0002/kept.txt",
+            f"{folder}/UserFiles/D:x.txt",
+            f"{folder}/UserFiles/kept.txt",
+        ):
+            archive.writestr(name, b"x")
+        signatures = {
+            name
+            for name in archive.namelist()
+            if name.startswith("M-") and name.endswith(".signature")
+        }
+    assert signatures
+
+    dest = tmp_path / "p.xknx"
+    import_knxproj(source, dest)
+
+    with Session(make_engine(url_for(dest))) as session:
+        project = session.query(Project).one()
+        product = set(unzip_members(project.imported_product_members))
+        files = set(unzip_members(project.imported_project_files))
+    assert signatures < product
+    assert "M-0002/kept.txt" in product
+    assert "UserFiles/kept.txt" in files
+    assert not [n for n in product | files if ".." in n or ":" in n]
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert any("M-0002/../../x.txt" in text for text in warnings)
+    assert any("UserFiles/D:x.txt" in text for text in warnings)

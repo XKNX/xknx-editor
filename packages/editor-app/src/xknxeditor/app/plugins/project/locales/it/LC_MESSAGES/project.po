@@ -679,8 +679,8 @@ msgstr "Rimuovi password"
 msgid "Project Password"
 msgstr "Password Progetto"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Il progetto e le sue esportazioni sono protetti con questa password, che viene richiesta all'apertura o all'importazione. Una modifica della password non può essere annullata."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Il progetto e le sue esportazioni .knxproj sono protetti con questa password, che viene richiesta all'apertura o all'importazione. Una modifica della password non può essere annullata."
 
 msgid "Repeat Password"
 msgstr "Ripetere la password"
@@ -688,8 +688,8 @@ msgstr "Ripetere la password"
 msgid "The passwords do not match."
 msgstr "Le password non corrispondono."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Un progetto con dispositivi KNX Secure richiede una password: protegge le loro chiavi nel progetto e nelle sue esportazioni."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Un progetto con dispositivi KNX Secure richiede una password: protegge le loro chiavi nel progetto e nelle sue esportazioni .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Lo storico di questo progetto contiene ancora chiavi di dispositivi KNX Secure. Senza password sarebbero leggibili nel file del progetto."
@@ -5995,6 +5995,12 @@ msgstr "I dati del prodotto importato non contengono alcun file della guida del 
 
 msgid "Could not open the manufacturer help file."
 msgstr "Impossibile aprire il file della guida del produttore."
+
+msgid "Open Manufacturer Help"
+msgstr "Apri la guida del produttore"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Questo file della guida proviene dai dati di prodotto di un progetto o di un file prodotto e non è stato verificato. L'apertura può avviare programmi. Aprirlo solo se si considera attendibile l'origine dei dati di prodotto. La domanda viene posta una sola volta per ogni file."
 
 msgid "Blink continuously"
 msgstr "Lampeggio continuo"

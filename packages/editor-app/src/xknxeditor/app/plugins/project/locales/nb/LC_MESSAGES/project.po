@@ -678,8 +678,8 @@ msgstr "Fjern passord"
 msgid "Project Password"
 msgstr "Prosjektpassord"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Prosjektet og eksportene er beskyttet med dette passordet; du blir bedt om det når du åpner eller importerer dem. En passordendring kan ikke angres."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Prosjektet og .knxproj-eksportene er beskyttet med dette passordet; du blir bedt om det når du åpner eller importerer dem. En passordendring kan ikke angres."
 
 msgid "Repeat Password"
 msgstr "Gjenta passord"
@@ -687,8 +687,8 @@ msgstr "Gjenta passord"
 msgid "The passwords do not match."
 msgstr "Passordene er ikke like."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Et prosjekt med KNX Secure-enheter trenger et passord: det beskytter nøklene deres i prosjektet og i eksportene."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Et prosjekt med KNX Secure-enheter trenger et passord: det beskytter nøklene deres i prosjektet og i .knxproj-eksportene."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Historikken til dette prosjektet inneholder fortsatt nøkler til KNX Secure-enheter. Uten passord ville de være lesbare i prosjektfilen."
@@ -5919,6 +5919,12 @@ msgstr "De importerte produktdataene inneholder ingen hjelpefil fra produsenten.
 
 msgid "Could not open the manufacturer help file."
 msgstr "Kunne ikke åpne produsentens hjelpefil."
+
+msgid "Open Manufacturer Help"
+msgstr "Åpne produsentens hjelp"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Denne hjelpefilen kommer fra produktdataene i et prosjekt eller en produktfil og er ikke kontrollert. Når den åpnes, kan den starte programmer. Åpne den bare hvis du stoler på hvor produktdataene kommer fra. Du blir bare spurt én gang for hver fil."
 
 msgid "Blink continuously"
 msgstr "Blink kontinuerlig"
