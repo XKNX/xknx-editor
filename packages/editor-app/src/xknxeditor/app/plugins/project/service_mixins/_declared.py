@@ -39,6 +39,7 @@ if TYPE_CHECKING:
         ApplicationsAhead,
     )
     from xknxeditor.app.plugins.project.device_loading import DeviceLoader
+    from xknxeditor.app.plugins.project.history import HistoryEntry
     from xknxeditor.app.plugins.project.local_copy import (
         WriteBack,
     )
@@ -203,6 +204,7 @@ class Declared:
         _warnings_of_attempt: list[tuple[str, dict[str, Any]]] | None
         _removed_links_seen: list[RemovedLink] | None
         _revision_cache: dict[str, tuple[int, object]]
+        _labelled_history: tuple[object, list[HistoryEntry]] | None
         _saved_session: int | None
         _secured_before_step: set[int] | None
         _security_products: tuple[int, int] | None

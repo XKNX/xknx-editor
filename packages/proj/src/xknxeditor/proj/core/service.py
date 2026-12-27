@@ -7629,8 +7629,12 @@ class ProjectService:
     def jump_to(self, project_id: str, event_id: int) -> None:
         self._state(project_id).store.jump_to(event_id)
 
-    def history(self, project_id: str) -> list[HistoryEntry]:
-        return self._state(project_id).store.history()
+    def history_base(self, project_id: str) -> object:
+        """See :meth:`EventStore.history_base`."""
+        return self._state(project_id).store.history_base()
+
+    def history(self, project_id: str, *, after: int = 0) -> list[HistoryEntry]:
+        return self._state(project_id).store.history(after=after)
 
     # --- maintenance --------------------------------------------------------
 
