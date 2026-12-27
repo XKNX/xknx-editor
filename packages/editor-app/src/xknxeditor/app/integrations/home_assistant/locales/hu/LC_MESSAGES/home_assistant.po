@@ -190,6 +190,12 @@ msgstr "Létezik ezen a néven: „{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Összekapcsolva ezzel: „{name}”, de nem egyértelmű, hogy ugyanaz-e"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Összekapcsolva ezzel: „{name}”, amely az itteni nevet kapja"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Korábban emeletként vagy területként összekapcsolva: nem egyértelmű, hogy ugyanaz-e"
+
 msgid "Linked"
 msgstr "Összekapcsolva"
 
