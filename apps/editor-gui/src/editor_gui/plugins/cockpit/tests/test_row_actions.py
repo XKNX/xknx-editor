@@ -168,6 +168,8 @@ def test_a_click_after_filtering_and_sorting_opens_the_device_shown(
         ("actuator", [1, 2, 3, 4, 5]),
         ("not loaded", [1, 3, 4, 5]),
         (" bath ", [4, 5]),
+        ("wardrobe", [2]),
+        ("ATTIC behind", [2]),
         ("nothing", []),
     ],
 )
@@ -175,7 +177,9 @@ def test_a_click_after_filtering_and_sorting_opens_the_device_shown(
 def test_the_filter_finds_what_the_row_shows(
     text: str, found: list[int], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    screen = _Screen(_site(), monkeypatch)
+    rows = _site()
+    rows[1].description = "Behind the wardrobe"
+    screen = _Screen(rows, monkeypatch)
     screen.panel._filter = text  # pyright: ignore[reportPrivateUsage]
     screen.frame()
     assert screen.shown == found

@@ -92,7 +92,14 @@ class CockpitPanel:
             return False
         if not words:
             return True
-        texts = r.name, r.address_text, r.product_name, r.order_number, r.commissioning
+        texts = (
+            r.name,
+            r.description,
+            r.address_text,
+            r.product_name,
+            r.order_number,
+            r.commissioning,
+        )
         return has_words(words, search_text(texts))
 
     def _render_table(self, words: Words) -> None:
