@@ -402,3 +402,140 @@ def test_identifying_by_itself_stops_while_the_number_is_out_of_range(
         assert sent() == _telegrams(_identify(kind, False), 6)
         window.frame()
         assert not window.pending
+
+
+class Typing:
+    """Lamp or sensor 5 is identified by itself, and another number is typed over it, one key after
+    the other. Each operation ends before the next key, so that every number that counts on the
+    way would be sent."""
+
+    def __init__(self, window: MouseWindow, option: str, field: str, kind: str) -> None:
+        self.window = window
+        self.field = field
+        self.kind = kind
+        self.sent: list[tuple[int, bytes]] = []
+        window.type(field, "5", enter=True)
+        # "auto_blink" or "auto_identify_sensor": the checkbox
+        setattr(window.window.panel._state(window.window.device), option, True)
+        self.frames(3)
+        assert self.taken() == self.telegrams(True, 5)
+
+    def frames(self, count: int) -> None:
+        for _ in range(count):
+            self.window.frames()
+            if self.window.window.pending:
+                gateway = self.window.window.gateway
+                gateway.sent.clear()
+                asyncio.run(self.window.window.execute(writes=True))
+                self.sent += gateway.sent
+
+    def taken(self) -> list[tuple[int, bytes]]:
+        """What was sent since the last time."""
+        sent, self.sent = self.sent, []
+        return sent
+
+    def telegrams(self, start: bool, number: int) -> list[tuple[int, bytes]]:
+        return _telegrams(_identify(self.kind, start), number)
+
+    def over(self, text: str) -> None:
+        self.window.click(self.field)
+        io = imgui.get_io()
+        io.add_key_event(imgui.Key.mod_ctrl, True)
+        self.window.key(imgui.Key.a)
+        io.add_key_event(imgui.Key.mod_ctrl, False)
+        for digit in text:
+            io.add_input_characters_utf8(digit)
+            self.frames(10)
+
+    def key(self, key: imgui.Key) -> None:
+        self.window.key(key)
+        self.frames(3)
+
+
+@pytest.fixture(params=["blink", "identify"])
+def typing(request: pytest.FixtureRequest, mouse: Callable[..., MouseWindow]) -> Typing:
+    return Typing(
+        mouse("ecg"),
+        *{
+            "blink": ("auto_blink", _ADDRESS, "ecg"),
+            "identify": ("auto_identify_sensor", _SENSOR, "sensor"),
+        }[request.param],
+    )
+
+
+def test_the_first_digit_of_a_number_is_not_identified_by_itself(
+    typing: Typing,
+) -> None:
+    typing.over("12")
+    assert not typing.taken()
+    typing.key(imgui.Key.enter)
+    assert typing.taken() == typing.telegrams(False, 5) + typing.telegrams(True, 12)
+
+
+def test_typing_a_number_out_of_range_only_stops_what_is_identified(
+    typing: Typing,
+) -> None:
+    typing.over("64")
+    assert typing.taken() == typing.telegrams(False, 5)
+    typing.key(imgui.Key.enter)
+    assert not typing.taken()
+
+
+def test_a_number_taken_back_with_escape_is_not_identified(typing: Typing) -> None:
+    typing.over("12")
+    typing.key(imgui.Key.escape)
+    assert not typing.taken()
+
+
+def test_a_number_typed_into_an_emptied_field_is_not_identified_in_part(
+    typing: Typing,
+) -> None:
+    typing.over("")
+    typing.window.key(imgui.Key.delete)
+    typing.frames(5)
+    assert typing.taken() == typing.telegrams(False, 5)
+    typing.over("12")
+    assert not typing.taken()
+    typing.key(imgui.Key.enter)
+    assert typing.taken() == typing.telegrams(True, 12)
+
+
+def test_plus_held_down_is_not_followed_number_by_number(typing: Typing) -> None:
+    window = typing.window
+    left, top, right, bottom = window.rects[typing.field + "+"]
+    io = imgui.get_io()
+    io.add_mouse_pos_event((left + right) / 2, (top + bottom) / 2)
+    typing.frames(2)
+    io.add_mouse_button_event(0, True)
+    typing.frames(60)
+    assert not typing.taken()
+    io.add_mouse_button_event(0, False)
+    typing.frames(3)
+    panel, device = window.window.panel, window.window.device
+    state = panel._state(device)
+    number = state.selected_sa if typing.kind == "ecg" else state.selected_sensor_sa
+    assert number is not None and number > 5
+    assert typing.taken() == typing.telegrams(False, 5) + typing.telegrams(True, number)
+
+
+def test_a_typed_address_is_identified_when_another_tab_is_opened(
+    mouse: Callable[..., MouseWindow],
+) -> None:
+    typing = Typing(mouse("ecg"), "auto_blink", _ADDRESS, "ecg")
+    typing.over("12")
+    typing.window.tab = "groups"
+    typing.frames(4)
+    assert typing.taken() == typing.telegrams(False, 5) + typing.telegrams(True, 12)
+
+
+def test_why_the_project_buttons_are_disabled_shows_in_every_tab(
+    mouse: Callable[..., MouseWindow],
+) -> None:
+    window = mouse("ecg", 0)
+    reason = f"{M.E64_SHORT_ADDRESS}: Enter a value from 0 to 63."
+    assert reason not in window.texts
+    window.type(_ADDRESS, "64", enter=True)
+    window.tab = "groups"
+    window.frames(4)
+    assert _ADDRESS not in window.rects
+    assert reason in window.texts

@@ -160,3 +160,43 @@ def test_what_was_refused_is_taken_once_the_range_has_it(lamp: Lamp) -> None:
     lamp.maximum = 128
     lamp.fields.frames(2)
     assert lamp.value == 99 and not lamp.refused
+
+
+def test_the_range_is_readable_in_a_table_cell(
+    fields: Fields, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The window goes on beside the cell, but the text ends with it."""
+    wrapped = imgui.text_wrapped
+    drawn: list[tuple[float, float, float]] = []
+    cells: list[tuple[float, float]] = []
+
+    def text(shown: str) -> None:
+        wrapped(shown)
+        low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+        drawn.append((low.x, high.x, high.y - low.y))
+
+    monkeypatch.setattr(imgui, "text_wrapped", text)
+    texts = {"cell": "65"}
+
+    def draw() -> None:
+        drawn.clear()
+        cells.clear()
+        assert imgui.begin_table("rows", 4, imgui.TableFlags_.borders)
+        imgui.table_next_row()
+        imgui.table_next_column()
+        left = imgui.get_cursor_screen_pos().x
+        cells.append((left, left + imgui.get_content_region_avail().x))
+        imgui.set_next_item_width(-1)
+        assert number_field("##cell", None, 1, 64, texts, "cell") is None
+        for _ in range(3):
+            imgui.table_next_column()
+            imgui.text("beside")
+        imgui.end_table()
+
+    fields.draw = draw
+    fields.frames(3)
+    ((left, right, height),) = drawn
+    ((cell_left, cell_right),) = cells
+    assert cell_left <= left and right <= cell_right + 1
+    # A few words in a line, not a letter.
+    assert height <= 4 * imgui.get_text_line_height_with_spacing()

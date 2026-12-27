@@ -343,13 +343,13 @@ class Window(Editor):
         for key in (imgui.Key.a, imgui.Key.mod_ctrl):
             io.add_key_event(key, False)
         self.frame()
-        self._press(imgui.Key.delete)
+        self.press(imgui.Key.delete)
         if text:
             io.add_input_characters_utf8(text)
             self.frame()
-        self._press(imgui.Key.enter)
+        self.press(imgui.Key.enter)
 
-    def _press(self, key: imgui.Key) -> None:
+    def press(self, key: imgui.Key) -> None:
         for down in (True, False):
             imgui.get_io().add_key_event(key, down)
             self.frame()

@@ -143,6 +143,18 @@ def test_a_slave_address_out_of_range_is_not_changed_to_another(window, typed):
     assert window.contents().general.slave_address == 247
 
 
+def test_a_refused_slave_address_moves_nothing_below_it(window):
+    below = f"##{gateway.MAX_COILS}"
+    window.type(gateway.SLAVE_ADDRESS, "300")
+    place = window.rects[below]
+    for down in (True, False):
+        imgui.get_io().add_key_event(imgui.Key.enter, down)
+        for _ in range(3):
+            window.frames()
+            assert window.rects[below] == place
+    assert SLAVE_RANGE in window.texts
+
+
 def test_a_refused_slave_address_goes_when_it_is_changed_elsewhere(window):
     window.enter(gateway.SLAVE_ADDRESS, "300")
     window.proj.carel_set_general(window.node_id, gateway.SLAVE_ADDRESS, 9)

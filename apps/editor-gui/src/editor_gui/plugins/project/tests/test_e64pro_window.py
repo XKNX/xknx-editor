@@ -1439,12 +1439,13 @@ def test_a_number_out_of_range_starts_no_operation(
     window: E64Window, section: str, field: str, last: int, typed: str, enter: bool
 ) -> None:
     view = _service(window, section)
+    view.motion_section = "calibration"
     actions = {
-        "scenes": ("read", "write", "test"),
+        "scenes": ("test",),
         "effects": ("start", "stop"),
         "inputs": ("identify", "stop_identify"),
-        "ecgs": ("function", "duration", "battery"),
-        "mds": ("read_names",),
+        "ecgs": ("function", "duration", "battery", "replace", "restore"),
+        "mds": ("read_calibration", "set_calibration", "save_calibration"),
     }[section]
     named = f"Enter a value from 1 to {last}."
     (window.enter if enter else window.type)(
@@ -1452,11 +1453,32 @@ def test_a_number_out_of_range_starts_no_operation(
     )
     for action in actions:
         window.click(M.E64_BUS_ACTIONS[action])
-        assert not window.queued and not view.error
+        assert not window.queued and not view.error and not view.confirmation
         assert named in window.settle()
     window.enter(field, str(last))
     assert named not in window.settle()
     assert view.index == last - 1
+
+
+@pytest.mark.parametrize(
+    ("section", "field", "actions"),
+    [
+        ("scenes", S.E64_TARGET + "##number", ("read", "write")),
+        ("inputs", S.E64_DEVICE, ("read", "discover")),
+        ("ecgs", S.E64_DEVICE, ("read_names", "write_names", "inhibit")),
+        ("mds", S.E64_TARGET + "##number", ("read_names", "write_names")),
+    ],
+)
+def test_what_reaches_all_of_a_kind_does_not_need_the_number(
+    window: E64Window, section: str, field: str, actions: tuple[str, ...]
+) -> None:
+    view = _service(window, section)
+    window.enter(field, "")
+    for action in actions:
+        window.click(M.E64_BUS_ACTIONS[action])
+        assert len(window.queued) == 1, (action, view.error)
+        window.end(OperationState.FINISHED)
+    assert view.index is None
 
 
 @pytest.mark.parametrize("number", [1, 7, 64])
@@ -1553,6 +1575,46 @@ def test_no_other_memory_is_read_or_written(
         window.click(M.E64_BUS_ACTIONS[action])
         assert not window.queued and not view.error
     assert named in window.settle()
+
+
+@pytest.mark.parametrize("typed", ["256", "-1", "", "4294967301"])
+@pytest.mark.parametrize("enter", [True, False])
+def test_no_other_value_is_written_into_the_memory(
+    window: E64Window, typed: str, enter: bool
+) -> None:
+    view = _service(window, "mds")
+    view.motion_section = "memory"
+    window.settle()
+    (window.enter if enter else window.type)(S.E64_VALUE, typed)
+    window.click(M.E64_BUS_ACTIONS["write_memory"])
+    assert not window.queued and not view.error
+    assert "Enter a value from 0 to 255." in window.settle()
+    # Reading does not need it.
+    window.click(M.E64_BUS_ACTIONS["read_memory"])
+    assert len(window.queued) == 1
+    window.end(OperationState.FINISHED)
+    window.enter(S.E64_VALUE, "255")
+    window.click(M.E64_BUS_ACTIONS["write_memory"])
+    commissioner = SimpleNamespace(maintenance=AsyncMock(return_value={}))
+    window.execute(commissioner)
+    assert commissioner.maintenance.await_args.args[:5] == (
+        *("write_memory", 0, 255, 0),
+        2,
+    )
+
+
+@pytest.mark.parametrize("typed", ["9", "101", "", "4294967306"])
+def test_no_other_level_is_calibrated(window: E64Window, typed: str) -> None:
+    view = _service(window, "mds")
+    view.motion_section = "calibration"
+    window.settle()
+    window.type(M.E64_BRIGHTNESS, typed)
+    for action in ("set_calibration", "save_calibration"):
+        window.click(M.E64_BUS_ACTIONS[action])
+        assert not window.queued and not view.error
+    assert "Enter a value from 10 to 100." in window.settle()
+    window.enter(M.E64_BRIGHTNESS, "100")
+    assert view.value == 100
 
 
 # --- the buttons of a row ----------------------------------------------------------------------

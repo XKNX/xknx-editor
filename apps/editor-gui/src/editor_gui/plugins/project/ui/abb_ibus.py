@@ -638,6 +638,13 @@ class AbbIbusPanel:
     def _refresh(
         self, device: Device, state: _State, busy: bool, connected: bool
     ) -> None:
+        # A refresh locks the fields, so what is typed then would be lost: 1 instead of 12.
+        if ("item", state.page) in state.typed_numbers or (
+            state.typed_numbers and imgui.is_any_item_active()
+        ):
+            with self._lock:
+                state.finished = self._clock()
+            return
         if (
             state.auto_refresh
             and state.page

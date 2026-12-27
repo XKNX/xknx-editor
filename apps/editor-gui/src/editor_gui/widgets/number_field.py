@@ -39,9 +39,11 @@ def range_text(minimum: int, maximum: int) -> str:
 
 
 def show_range(minimum: int, maximum: int) -> None:
-    """Name the range beside the field drawn last, or below it where that is too narrow."""
+    """Name the range beside the field drawn last, or below it where the window or the table
+    cell is too narrow."""
     text = range_text(minimum, maximum)
-    same_line_if_fits(text_width(text))
+    right = imgui.get_cursor_screen_pos().x + imgui.get_content_region_avail().x
+    same_line_if_fits(text_width(text), right=right)
     imgui.push_style_color(imgui.Col_.text, theme.status_color("error"))
     imgui.text_wrapped(text)
     imgui.pop_style_color()
@@ -71,6 +73,13 @@ def _stepped(text: str, minimum: int, maximum: int) -> int | None:
     imgui.pop_item_flag()
     imgui.pop_style_var()
     return chosen
+
+
+def number_in_progress() -> bool:
+    """Whether the number the :func:`number_field` just drawn returned may still change, as the
+    field is typed into or its plus or minus is held: 1 on the way to 12. What starts by itself
+    waits until then. Not to be asked after a number that was refused."""
+    return imgui.is_item_active()
 
 
 def number_field[K](

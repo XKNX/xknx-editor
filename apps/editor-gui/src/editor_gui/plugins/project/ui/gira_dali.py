@@ -22,7 +22,11 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
-from editor_gui.widgets.number_field import number_field
+from editor_gui.widgets.number_field import (
+    number_field,
+    number_in_progress,
+    range_text,
+)
 from editor_gui.widgets.tables import (
     begin_data_table,
     data_table_headers,
@@ -199,8 +203,11 @@ class _DeviceUi:
     synced_sensor_name: str = ""
     synced_sensor_sa: tuple[int, int | None] | None = None
     auto_blink: bool = False
+    # Whether the number is being typed, so that nothing starts by itself for a part of it.
+    typing_sa: bool = False
     blinking_sa: tuple[int, int] | None = None
     auto_identify_sensor: bool = False
+    typing_sensor_sa: bool = False
     identifying_sensor_sa: tuple[int, int] | None = None
     compat_mode: bool = False
     adapt_brightness: bool = True
@@ -786,6 +793,7 @@ class GiraDaliPanel:
             enabled = state.auto_blink
             current = state.blinking_sa
             selected = state.selected_sa
+            typing = state.typing_sa
             # Something may have been started since the frame began.
             busy = busy or bool(state.busy)
         if not can_bus:
@@ -795,6 +803,8 @@ class GiraDaliPanel:
                 state.auto_blink = False
             return
         if busy:
+            return
+        if enabled and typing:
             return
         desired = (line, selected) if enabled and selected is not None else None
         if current == desired:
@@ -822,6 +832,7 @@ class GiraDaliPanel:
             enabled = state.auto_identify_sensor
             current = state.identifying_sensor_sa
             selected = state.selected_sensor_sa
+            typing = state.typing_sensor_sa
             busy = busy or bool(state.busy)
         if not can_bus:
             # Not started again by itself once there is a connection.
@@ -830,6 +841,8 @@ class GiraDaliPanel:
                 state.auto_identify_sensor = False
             return
         if busy:
+            return
+        if enabled and typing:
             return
         desired = (line, selected) if enabled and selected is not None else None
         if current == desired:
@@ -2087,6 +2100,9 @@ class GiraDaliPanel:
         colours: dict[tuple[int, int], GiraEvgColour],
         channel_states: dict[tuple[int, GiraChannelType, int], GiraChannelState],
     ) -> None:
+        with self._lock:
+            # Until the field is drawn, which another tab does not.
+            state.typing_sa = False
         imgui.separator_text(S.E64_TEST)
         imgui.begin_disabled(busy or not can_bus)
         try:
@@ -2182,8 +2198,10 @@ class GiraDaliPanel:
             state.typed_numbers,
             "short_address",
         )
-        if new_sa != chosen_sa:
-            with self._lock:
+        typing = new_sa is not None and number_in_progress()
+        with self._lock:
+            state.typing_sa = typing
+            if new_sa != chosen_sa:
                 state.selected_sa = new_sa
         sa_val = _NO_NUMBER if new_sa is None else new_sa
         imgui.begin_disabled(new_sa is None)
@@ -2842,6 +2860,13 @@ class GiraDaliPanel:
             if imgui.button(f"{S.E64_REMOVE}##remove_ecg") and project_line is not None:
                 self._remove_project_ecg(device, project_line, sa_val)
             imgui.end_disabled()
+            if chosen_sa is None:
+                # The field may be in a tab that is not shown.
+                reason = f"{M.E64_SHORT_ADDRESS}: {range_text(0, 63)}"
+                same_line_if_fits(text_width(reason))
+                imgui.push_style_color(imgui.Col_.text, status_color("error"))
+                imgui.text_wrapped(reason)
+                imgui.pop_style_color()
         finally:
             imgui.end_disabled()
 
@@ -2917,6 +2942,8 @@ class GiraDaliPanel:
         busy: bool,
         can_bus: bool,
     ) -> str:
+        with self._lock:
+            state.typing_sensor_sa = False
         if not collapsing_header(f"{S.GIRA_DALI_CONTROL_DEVICES} ({len(sensors)})"):
             return ""
         imgui.push_id("sensors")
@@ -2967,8 +2994,10 @@ class GiraDaliPanel:
                     state.typed_numbers,
                     "sensor",
                 )
-                if new_sensor != chosen_sensor:
-                    with self._lock:
+                typing = new_sensor is not None and number_in_progress()
+                with self._lock:
+                    state.typing_sensor_sa = typing
+                    if new_sensor != chosen_sensor:
                         state.selected_sensor_sa = new_sensor
                         state.sensor_name_input = _name_of(sensor_names, new_sensor)
                         state.synced_sensor_name = state.sensor_name_input

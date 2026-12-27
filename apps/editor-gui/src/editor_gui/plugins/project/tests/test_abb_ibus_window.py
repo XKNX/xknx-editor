@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from imgui_bundle import imgui
 
 from editor_gui.plugins.project.tests._abb_ibus_window import Window, window
 from editor_gui.plugins.project.tests.abb_ibus_support import APP
@@ -18,7 +19,17 @@ from xknxeditor.app.plugins.project.abb_ibus.strings import S
 from xknxeditor.app.plugins.project.messages import S as PROJECT
 from xknxeditor.app.plugins.project.program_queue import OperationState
 from xknxeditor.vendor.ibus import device_for, light, ngfc, sahs
-from xknxeditor.vendor.ibus.model import Device, IbusError, PageState, Row
+from xknxeditor.vendor.ibus.model import (
+    Action,
+    Device,
+    Field,
+    IbusError,
+    Page,
+    PageState,
+    Param,
+    Row,
+    Values,
+)
 
 
 @pytest.fixture
@@ -582,6 +593,74 @@ def test_a_refresh_repeats_the_page_until_it_is_switched_off(
     shown.frame(3)
     shown.finish()
     assert len(shown.sessions) == sessions
+
+
+# A page for the ECG with the number entered, as "ECG Detail" of the ABB DALI gateways.
+_ECG = Page(
+    "ecg",
+    "ECG Detail",
+    (Values("item", "Item", (Field("value", "Value"),)),),
+    (Action("on", "Switch On", changes=False),),
+    item=Param("ecg", "ECG", maximum=63),
+)
+
+
+@pytest.mark.parametrize("before", ["", "64"])
+def test_a_refresh_does_not_cut_off_a_number_being_typed(
+    shown: Window, monkeypatch: pytest.MonkeyPatch, before: str
+) -> None:
+    now = [100.0]
+    monkeypatch.setattr(shown.panel, "_clock", lambda: now[0])
+    monkeypatch.setattr(shown.device, "pages", lambda: (_ECG,))
+    shown.frame(2)
+    shown.click(S.AUTO_REFRESH)
+    shown.finish()
+    assert len(shown.sessions) == 1
+    # What is there is no number in the range for longer than a refresh takes to be due.
+    shown.type(before, "##ecg", "ecg", "item")
+    now[0] += 6
+    shown.frame(3)
+    shown.click("##ecg", "ecg", "item")
+    for _ in before:
+        shown.press(imgui.Key.backspace)
+    for digit in "12":
+        imgui.get_io().add_input_characters_utf8(digit)
+        for _ in range(3):
+            now[0] += 0.1
+            shown.frame()
+            shown.finish()
+    now[0] += 6
+    shown.frame(3)
+    shown.finish()
+    assert len(shown.sessions) == 1
+    shown.press(imgui.Key.enter)
+    shown.click("Switch On")
+    shown.finish()
+    assert shown.device.ran == [("ecg", "on", 0, {}, None, {}, 12)]
+    now[0] += 6
+    shown.frame()
+    shown.finish()
+    asked = [r for r in shown.device.requests if r.startswith("read ecg")]
+    assert asked == ["read ecg 0 0", "read ecg 0 12"]
+
+
+def test_a_refresh_does_not_cut_off_the_input_of_an_action(
+    shown: Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = [100.0]
+    monkeypatch.setattr(shown.panel, "_clock", lambda: now[0])
+    shown.click(S.AUTO_REFRESH)
+    shown.finish()
+    shown.click("##times", "blink", "times")
+    now[0] += 6
+    shown.frame(3)
+    shown.finish()
+    assert len(shown.sessions) == 1
+    shown.press(imgui.Key.enter)
+    now[0] += 6
+    shown.frame()
+    shown.finish()
+    assert len(shown.sessions) == 2
 
 
 async def test_an_addressing_that_fails_forgets_what_the_rows_were() -> None:

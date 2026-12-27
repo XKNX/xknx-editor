@@ -28,7 +28,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_select import dpt_combo
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
 from editor_gui.widgets.number_field import (
     number_in_range,
     range_text,
@@ -353,10 +353,23 @@ class CarelPanel:
         shown = (
             str(value) if state.refused_address is None else state.refused_address[0]
         )
+        beside = state.refused_address is not None
+        if beside:
+            # Room for the range in the same line: a line more would move what is below, just
+            # when it is clicked.
+            width = (
+                imgui.get_content_region_avail().x
+                - imgui.get_style().item_spacing.x
+                - text_width(range_text(low, high))
+                - 1.0
+            )
+            if width >= imgui.get_font_size() * 3:
+                imgui.set_next_item_width(width)
         self._text_field(state, key, shown, typed)
         if state.refused_address is not None:
             refused(range_text(low, high))
-            show_range(low, high)
+            if beside:
+                show_range(low, high)
 
     # -- general settings ----------------------------------------------------------------
 

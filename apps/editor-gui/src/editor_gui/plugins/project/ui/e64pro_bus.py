@@ -27,6 +27,19 @@ from xknxeditor.app.programming_dali import (
     finish_workspace_operation,
     prepare_workspace_operation,
 )
+from xknxeditor.dali.service_operations import CALIBRATION_LEVELS
+
+# These reach the whole gateway or all of one kind, whatever number is entered. Replace and
+# Restore do too, but wait for a valid one, as they change the most.
+_WITHOUT_INDEX = (
+    "read",
+    "write",
+    "discover",
+    "read_names",
+    "write_names",
+    "read_motion",
+    "inhibit",
+)
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.dali_commissioning import DaliRunner
@@ -55,7 +68,7 @@ class BusView:
     index: int | None = 0
     row: int | None = 0
     test_group: int | None = None
-    value: int = 10
+    value: int | None = 10
     secondary: int | None = 0
     bank: int | None = 2
     typed_numbers: dict[str, str] = field(default_factory=dict[str, str])
@@ -76,7 +89,11 @@ class BusView:
 
     def _refused(self, action: str) -> bool:
         """Whether a number ``action`` uses is not valid."""
-        numbers = [self.index]
+        numbers: list[int | None] = []
+        if action not in _WITHOUT_INDEX:
+            numbers.append(self.index)
+        if action in ("set_calibration", "save_calibration", "write_memory"):
+            numbers.append(self.value)
         if action == "test" and self.section == "templates":
             numbers.append(self.row)
         if action in ("save_calibration", "read_memory", "write_memory"):
@@ -98,7 +115,7 @@ class BusView:
                 # Only what the action does not use can be None here.
                 self.index or 0,
                 self.row or 0,
-                self.value,
+                self.value or 0,
                 self.secondary or 0,
                 2 if self.bank is None else self.bank,
                 self.lock,
@@ -215,13 +232,14 @@ class BusView:
                 },
             )
             if self.motion_section in ("calibration", "memory"):
-                _, self.value = imgui.input_int(
-                    M.E64_BRIGHTNESS
-                    if self.motion_section == "calibration"
-                    else S.E64_VALUE,
-                    self.value,
-                )
                 calibration = self.motion_section == "calibration"
+                self.value = self._number(
+                    M.E64_BRIGHTNESS if calibration else S.E64_VALUE,
+                    "value",
+                    self.value,
+                    CALIBRATION_LEVELS[0] if calibration else 0,
+                    CALIBRATION_LEVELS[-1] if calibration else 255,
+                )
                 self.secondary = self._number(
                     S.E64_LUX if calibration else S.E64_ADDRESS,
                     "secondary",
