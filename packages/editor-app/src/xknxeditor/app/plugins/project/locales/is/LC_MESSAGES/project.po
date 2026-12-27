@@ -5096,8 +5096,8 @@ msgstr "Straumfesta {sa} ({device_type}) passar ekki við stillta tegund {expect
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Stakt tæki {device_no} er ekki stillt á línu {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Straumfesta {sa} er þegar úthlutað á stakt tæki {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Stakt tæki hefur alltaf stutt vistfang. Úthlutaðu annarri straumfestu til að breyta því. Ef annað stakt tæki hefur hana skiptast tækin tvö á stuttum vistföngum."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Heiti straumfestu fer yfir hámarkslengd ({max_bytes} bæti)."

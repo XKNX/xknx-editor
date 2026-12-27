@@ -224,8 +224,11 @@ async def test_dali_workspace_mcp_uses_revision_and_shared_operations(
         assert len(calls) == 3
 
 
+@pytest.mark.parametrize(
+    "app_id", ["M-00EF_A-DA11-22-A545", "M-0083_A-0153-21-8829-O00EF"]
+)
 async def test_e64pro_mcp_round_trip(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app_id: str
 ) -> None:
     root = Path(__file__).parents[5]
     sample = parse_application_xml(
@@ -233,7 +236,7 @@ async def test_e64pro_mcp_round_trip(
         "M-0007",
     )[0]
     app = Application(
-        replace(sample.program, id="M-00EF_A-DA11-22-A545"), sample.version, "M-00EF"
+        replace(sample.program, id=app_id), sample.version, app_id.split("_")[0]
     )
     data = (root / "packages/dali/tests/fixtures/ipas_e64pro_backup.dat").read_bytes()
     ctx = _build_ctx(tmp_path)
@@ -743,5 +746,50 @@ async def test_e64pro_mcp_round_trip(
                 )
             assert project.cursor == before
             assert await _data(client, "project_e64pro_read", node_id=node_id) == full
+    finally:
+        project.close()
+
+
+async def test_version_1_of_the_mdt_pro64_gets_no_e64pro_configuration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Its layout is unknown, so nothing is imported for it or sent to it.
+    root = Path(__file__).parents[5]
+    sample = parse_application_xml(
+        (root / "packages/download/tests/fixtures/powertool/21.xml").read_bytes(),
+        "M-0007",
+    )[0]
+    app = Application(
+        replace(sample.program, id="M-0083_A-0153-10-297A-O00EF"),
+        sample.version,
+        "M-0083",
+    )
+    data = (root / "packages/dali/tests/fixtures/ipas_e64pro_backup.dat").read_bytes()
+    xml = e64pro.export_configuration(data).decode("utf-8")
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    monkeypatch.setattr(ctx.api.connection, "_xknx", object())
+    try:
+        node_id = project.add_device("P-1", "HP-1", "Pro64", app)
+        assert node_id is not None
+        before = project.cursor
+        async with Client(build_server(ctx)) as client:
+            with pytest.raises(Exception, match="unavailable"):
+                await _data(client, "project_e64pro_import", node_id=node_id, xml=xml)
+            for tool, options in (
+                ("connection_dali_scan", {}),
+                ("connection_dali_identify", {"action": "on"}),
+                ("connection_dali_installation", {"installation": "new"}),
+                ("connection_dali_installation", {"installation": "post"}),
+                ("connection_dali_replace", {"revision": ""}),
+            ):
+                with pytest.raises(Exception, match="not a DALI gateway"):
+                    await _data(client, tool, node_id=node_id, **options)
+        assert project.cursor == before
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None and not device.binary_data
     finally:
         project.close()

@@ -54,6 +54,7 @@ from editor_gui.widgets.parameter_widgets import set_highlight_changes
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.toasts import Toasts
+from editor_gui.widgets.typed_numbers import use_system_decimal_separator
 from editor_gui.window_title import wake
 from xknxeditor.app import exit_notes, self_update
 from xknxeditor.app import signing_key as signing_key_store
@@ -690,6 +691,7 @@ class WiringMixin(Declared):
             io = imgui.get_io()
             io.config_error_recovery_enable_debug_log = False
             io.config_error_recovery_enable_tooltip = False
+        use_system_decimal_separator()
         self._apply_memory_use()
         # Programs and devices are left out of the garbage collections (see gc_pause), which
         # would otherwise stop the user interface for seconds now and then.

@@ -4902,8 +4902,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``channels`` (the ref_ids of the other channels that took the value), ``skipped_channels``
         (the names of the channels that keep their value because they do not have this parameter
         now, with their current function) and, when some refused it, ``rejected_channels``
-        ({ref_id, channel, error}); its other fields describe the edit of the parameter
-        itself."""
+        ({ref_id, channel, error}). ``lost_links`` lists the links dropped in all these
+        channels; the other fields describe the edit of the parameter itself."""
 
         def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
@@ -4937,6 +4937,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result = edit.result
             result["channels"] = edit.applied
             result["skipped_channels"] = edit.skipped
+            if edit.lost_links:
+                result["lost_links"] = [
+                    *result.get("lost_links", []),
+                    *edit.lost_links,
+                ]
             if edit.rejected:
                 result["rejected_channels"] = [
                     {"ref_id": ref_id, "channel": channel, "error": error}
