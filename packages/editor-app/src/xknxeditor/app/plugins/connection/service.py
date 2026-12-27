@@ -3432,6 +3432,7 @@ class ConnectionService(ConnectionStateMonitor):
                 device.individual_address,
                 security,
                 self.identifying.tracked(op, Gateway.of("gira_dali", device)),
+                app_id=device.app.id if device.app is not None else None,
                 interface_max_apdu_length=self.interface_max_apdu_length,
             )
         )

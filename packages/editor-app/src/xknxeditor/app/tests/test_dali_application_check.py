@@ -149,3 +149,87 @@ async def test_the_other_gateways_work_as_before(
     assert [(index, prop) for index, prop, _ in gateway.written] == [
         (object_index, 218)
     ]
+
+
+_GIRA = "M-0008_A-C030-22-8D1A-O000A"
+
+
+@pytest.fixture
+def run_gira(monkeypatch: pytest.MonkeyPatch) -> Any:
+    async def run(app_id: str | None, application: str, *, lost: bool = False) -> Any:
+        gateway = _Gateway(bytes.fromhex(application))
+        gateway.lost = lost
+        run.gateway = gateway  # type: ignore[attr-defined]
+        _patch_session(monkeypatch, programming_dali, 254)
+        made = programming_dali.DeviceProgrammer
+
+        def programmer(*args: Any, **kwargs: Any) -> Any:
+            value: Any = made(*args, **kwargs)
+            value.locate_object = gateway.locate_object
+            value.read_property = gateway.read_property
+            value.write_property = gateway.write_property
+            return value
+
+        monkeypatch.setattr(programming_dali, "DeviceProgrammer", programmer)
+
+        async def reset(programmer: Any) -> None:
+            await programmer.write_property(11, 209, bytes(4))
+
+        await programming_dali.run_gira_dali_operation(
+            object(),  # type: ignore[arg-type]
+            "1.1.5",
+            None,
+            reset,
+            app_id=app_id,
+        )
+        return gateway
+
+    return run
+
+
+async def test_a_gira_gateway_with_the_projected_application_is_written(
+    run_gira: Any,
+) -> None:
+    gateway = await run_gira(_GIRA, "0008C03022")
+    assert gateway.identified and len(gateway.written) == 1
+
+
+@pytest.mark.parametrize(
+    "application",
+    [
+        "0008C03021",  # another version, without the tables of the sensors
+        "0008C03122",  # the gateway with one line
+        "006CC03040",  # the same number of Eelectron, a gateway of another kind
+        "",  # nothing loaded
+    ],
+)
+async def test_another_application_in_a_gira_gateway_is_refused(
+    run_gira: Any, application: str
+) -> None:
+    with pytest.raises(DaliCommissioningError) as refused:
+        await run_gira(_GIRA, application)
+    assert str(refused.value) == S.OTHER_APPLICATION_LOADED
+    assert not run_gira.gateway.written
+
+
+async def test_a_connection_lost_during_the_check_of_a_gira_gateway_is_told(
+    run_gira: Any,
+) -> None:
+    with pytest.raises(ManagementConnectionTimeout):
+        await run_gira(_GIRA, "0008C03022", lost=True)
+    assert not run_gira.gateway.written
+
+
+@pytest.mark.parametrize(
+    "app_id",
+    [
+        "M-0008_A-C020-12-ACB7-O000A",  # checks its application itself
+        "M-0002_A-A0AA-14-2BB7",  # a device of the ABB i-bus Tool
+        None,
+    ],
+)
+async def test_the_other_devices_of_this_connection_are_not_asked(
+    run_gira: Any, app_id: str | None
+) -> None:
+    gateway = await run_gira(app_id, "")
+    assert not gateway.identified and len(gateway.written) == 1
