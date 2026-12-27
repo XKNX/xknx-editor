@@ -159,6 +159,7 @@ def fixture(profile_index=0, channel=0, saved=True):
         node_id=1,
         individual_address="1.1.1",
         app=SimpleNamespace(id=profile.app_id_prefixes[0] + "21-1234"),
+        dynamic_ui=None,
         binary_data=[
             SimpleNamespace(
                 name=backup_blob_name(profile.backup_blob_base, channel), data=data

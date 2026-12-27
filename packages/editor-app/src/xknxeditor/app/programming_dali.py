@@ -13,11 +13,12 @@ import contextlib
 import re
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Literal
 from xml.etree import ElementTree as ET
 
 from xknx import XKNX
+from xknx.exceptions import ManagementConnectionError
 from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.canceled_operation import CanceledWithHint, gira_lock_hint
@@ -222,6 +223,19 @@ class GatewayTables:
     templates: list[Template] | None = None
 
 
+def _with_planned_modes(
+    device: Device, channel: int, templates: list[Template]
+) -> list[Template]:
+    """``templates`` as read from the gateway, which keeps a mode only with the actions: those
+    without any get the mode of their parameter, as after Recover, or are switched off."""
+    from xknxeditor.app.plugin_blob_readers.dali_backup.gc16 import planned_modes
+
+    modes = planned_modes(device, channel)
+    return [
+        t if t.commands else replace(t, mode=modes.get(t.index, 0)) for t in templates
+    ]
+
+
 def persist_dali_backup(
     project: ProjectService,
     device: Device,
@@ -259,9 +273,12 @@ def persist_dali_backup(
     name = backup_blob_name(profile.backup_blob_base, channel)
     existing = project.device_binary_data(device, name)
     if profile.gc16:
-        gateway = gateway or GatewayTables()
-        if existing is None and (gateway.scenes is None or gateway.templates is None):
-            return False
+        scenes_read = templates_read = None
+        if existing is None:
+            if gateway is None or gateway.scenes is None or gateway.templates is None:
+                return False
+            scenes_read = gateway.scenes
+            templates_read = _with_planned_modes(device, channel, gateway.templates)
         metadata = project.get_project_metadata()
         blob = merge_commissioning_blob(
             existing=existing,
@@ -271,8 +288,8 @@ def persist_dali_backup(
             individual_address=device.individual_address,
             project_name=metadata.name if metadata is not None else "",
             dca_version=profile.blob_version,
-            gateway_scenes=gateway.scenes,
-            gateway_templates=gateway.templates,
+            gateway_scenes=scenes_read,
+            gateway_templates=templates_read,
             scene_levels=scenes,
         )
     elif existing is not None:
@@ -357,6 +374,7 @@ def reading_gateway_tables[T](
     read leave ``sink`` empty, as ``op`` has changed the gateway by then."""
     from xknxeditor.dali.connection import DaliCommissioningError
     from xknxeditor.dali.profiles import backup_blob_name
+    from xknxeditor.download.errors import DownloadError
 
     profile = profile_for(device.app.id if device.app is not None else None)
     if profile is None or not profile.gc16:
@@ -367,7 +385,9 @@ def reading_gateway_tables[T](
 
     async def run(commissioner: MdtDaliCommissioner) -> T:
         result = await op(commissioner)
-        with contextlib.suppress(DaliCommissioningError):
+        with contextlib.suppress(
+            DaliCommissioningError, DownloadError, ManagementConnectionError
+        ):
             scenes = await commissioner.read_scenes()
             sink.templates = await commissioner.read_templates()
             sink.scenes = scenes
@@ -519,7 +539,10 @@ def prepare_dali_replacement(
     from xknxeditor.app.plugins.project.messages import S
     from xknxeditor.dali.backup_store import backup_store_element
     from xknxeditor.dali.profiles import backup_blob_name
-    from xknxeditor.dali.project_persistence import build_backup_store
+    from xknxeditor.dali.project_persistence import (
+        build_backup_store,
+        drop_grouped_members,
+    )
     from xknxeditor.dali.properties import PropertyType
 
     profile = profile_for(device.app.id if device.app else None)
@@ -557,16 +580,19 @@ def prepare_dali_replacement(
             raise ValueError(S.E64_CONFIGURATION_CHANGED)
         scan = await commissioner.replace_ecg()
         scenes = await commissioner.read_scenes() if expected is None else []
-        templates = await commissioner.read_templates() if expected is None else []
-        fresh = backup_store_element(
-            build_backup_store(
-                state=scan,
-                scenes=scenes,
-                templates=templates,
-                individual_address=device.individual_address,
-                dca_version=profile.blob_version,
-            )
+        templates: list[Template] = []
+        if expected is None:
+            read = await commissioner.read_templates()
+            templates = _with_planned_modes(device, channel, read)
+        store = build_backup_store(
+            state=scan,
+            scenes=scenes,
+            templates=templates,
+            individual_address=device.individual_address,
+            dca_version=profile.blob_version,
         )
+        drop_grouped_members(store)
+        fresh = backup_store_element(store)
         physical = fresh.find("devecgs")
         assert physical is not None
         if not profile.gc16:

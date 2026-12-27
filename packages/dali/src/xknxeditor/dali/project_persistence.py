@@ -10,6 +10,7 @@ the GUI-facing surface small and stable.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from dataclasses import replace
 from typing import Protocol
 from xml.etree import ElementTree as ET
 
@@ -103,7 +104,12 @@ def build_backup_store(
 
     _seed_slots_from_scan(store, state, only_missing=False)
 
-    by_scene = {s.index: s for s in scenes or () if 0 <= s.index < len(store.scenes)}
+    # Without a scene map in the gateway, a scene is read with number 0: it keeps the default.
+    by_scene = {
+        s.index: s if s.knx_mapping_available else replace(s, knx_scene=s.index + 1)
+        for s in scenes or ()
+        if 0 <= s.index < len(store.scenes)
+    }
     for i, sc_row in enumerate(store.scenes):
         src = by_scene.get(i)
         if src is None:
@@ -122,9 +128,8 @@ def build_backup_store(
         src = by_tpl.get(i)
         if src is None:
             continue
-        if src.commands:  # the gateway keeps the mode and options with the commands
-            tpl_row.mode = next(k for k, v in MODES.items() if v == src.mode)
-            tpl_row.is_overwritable = src.overwritable
+        tpl_row.mode = next(k for k, v in MODES.items() if v == src.mode)
+        tpl_row.is_overwritable = src.overwritable
         tpl_row.members = [
             BackupTplMember(itemtype="Dali.DcaApp.Group", itemindex=g)
             for g in src.groups
@@ -164,6 +169,18 @@ def _cmd_from_live(cmd: TemplateCommand) -> BackupTplCommand:
         time=saved["time"],
         weekdays=saved["weekdays"],
     )
+
+
+def drop_grouped_members(store: BackupStore) -> None:
+    """Leave out the ECGs of a group as members of their own in the templates: the gateway may
+    still hold them, but they must not be programmed (see :func:`.configuration.templates_from_xml`)."""
+    grouped = {e.index for e in store.ecgs if e.groupindex & 0x3F < MAX_GROUP}
+    for row in store.templates:
+        row.members = [
+            m
+            for m in row.members
+            if not (m.itemtype.endswith(".ECG") and m.itemindex in grouped)
+        ]
 
 
 def patch_assignments_in_blob(
@@ -318,6 +335,8 @@ def merge_commissioning_blob(
         store.project = project_name
 
     _apply_group_assignments(store, assignments)
+    if existing is None:
+        drop_grouped_members(store)
     _apply_scene_edits(store, scenes)
     if not scene_levels:
         return dump_backup_store(store)
@@ -465,6 +484,7 @@ __all__ = [
     "backup_store_name",
     "build_backup_store",
     "build_backup_store_xml",
+    "drop_grouped_members",
     "dump_backup_store",
     "load_backup_store",
     "merge_commissioning_blob",

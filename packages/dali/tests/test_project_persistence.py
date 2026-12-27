@@ -484,7 +484,6 @@ def test_the_gateway_templates_of_a_new_blob_are_programmed_as_they_were_read(
     from xknxeditor.dali.project_persistence import merge_commissioning_blob
     from xknxeditor.dali.verification import verify_templates
 
-    # A slot without commands is read as switched on, as the gateway keeps no mode for it.
     read = [Template(index, mode=1) for index in range(16)]
     read[3] = Template(
         3,
@@ -505,7 +504,6 @@ def test_the_gateway_templates_of_a_new_blob_are_programmed_as_they_were_read(
     saved = compile_configuration(blob).templates
     verify_templates(read, saved)
     assert saved[3] == read[3]
-    assert _parse(blob).find("templates/Tpl[@index='4']").get("mode") == "Disabled"
 
 
 def test_a_colour_fade_time_a_backup_cannot_hold_is_refused() -> None:
@@ -518,3 +516,41 @@ def test_a_colour_fade_time_a_backup_cannot_hold_is_refused() -> None:
             templates=[Template(0, commands=[action])],
             individual_address="1.1.5",
         )
+
+
+def test_an_ecg_that_gets_a_group_is_no_member_of_a_template_in_a_new_blob() -> None:
+    """The gateway keeps its member bit, but an ECG of a group must not be programmed as one."""
+    from xknxeditor.dali.configuration import compile_configuration
+    from xknxeditor.dali.model import EcgAssignment
+    from xknxeditor.dali.project_persistence import merge_commissioning_blob
+
+    # On the scan ECG 3 is single and ECG 4 is in group 2; the operation swaps this.
+    state = _empty_state()
+    state.ecgs = [
+        EcgState(3, True, 6, ets_ecg_index=3, group_index=16),
+        EcgState(4, True, 6, ets_ecg_index=4, group_index=2),
+    ]
+    action = TemplateCommand(1, 7, 0, bytes((255, 0, 0, 0)), 0, 127)
+    blob = merge_commissioning_blob(
+        existing=None,
+        state=state,
+        assignments=[EcgAssignment(3, 3, 5), EcgAssignment(4, 4, 16)],
+        scenes=[],
+        individual_address="1.1.5",
+        gateway_templates=[Template(0, 1, groups=(1,), ecgs=(3, 4), commands=[action])],
+    )
+    template = compile_configuration(blob).templates[0]
+    assert (template.groups, template.ecgs) == ((1,), (4,))
+    assert template.commands == [action]
+
+
+def test_a_gateway_without_a_scene_map_keeps_the_default_scene_numbers() -> None:
+    """Number 0, as such scenes are read, would take every scene from its KNX scene."""
+    from xknxeditor.dali.configuration import compile_configuration
+
+    read = [Scene(index, knx_mapping_available=False) for index in range(16)]
+    blob = build_backup_store_xml(
+        state=_empty_state(), scenes=read, individual_address="1.1.5"
+    )
+    scenes = compile_configuration(blob).scenes
+    assert [scene.knx_scene for scene in scenes] == list(range(1, 17))

@@ -42,6 +42,7 @@ class _Editor:
             individual_address="1.1.20",
             app=SimpleNamespace(id="M-0083_A-0155-11-FA68"),
             binary_data=[],
+            dynamic_ui=None,
         )
         monkeypatch.setattr(self.service, "_xknx", object())
         monkeypatch.setattr(

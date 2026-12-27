@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from xknx.exceptions import ManagementConnectionTimeout
 
 from editor_gui.plugins.project.ui.dali_commissioning import (
     DaliCommissioningPanel,
@@ -38,6 +39,7 @@ from xknxeditor.dali.model import (
     TemplateCommand,
 )
 from xknxeditor.dali.verification import verify_templates
+from xknxeditor.download.errors import UnexpectedAnswer
 
 
 def test_gating_matches_only_dali_dca_apps() -> None:
@@ -566,6 +568,7 @@ def _gateway(app_id: str) -> Any:
         individual_address="1.1.5",
         name="Gateway",
         app=SimpleNamespace(id=app_id),
+        dynamic_ui=None,
     )
 
 
@@ -701,14 +704,23 @@ def test_no_blob_is_made_without_the_gateway_tables(
 
 
 @pytest.mark.parametrize("unreadable", ["read_scenes", "read_templates"])
+@pytest.mark.parametrize(
+    "error",
+    [
+        DaliCommissioningError("inconsistent template metadata received"),
+        ManagementConnectionTimeout("no answer"),
+        UnexpectedAnswer("2 of 3 elements"),
+    ],
+    ids=lambda error: type(error).__name__,
+)
 def test_the_tab_saves_nothing_when_a_table_of_the_gateway_cannot_be_read(
-    unreadable: str,
+    unreadable: str, error: Exception
 ) -> None:
     from editor_gui.plugins.project.strings import S
     from xknxeditor.app.programming_dali import persist_dali_backup
 
     async def fail() -> Any:
-        raise DaliCommissioningError("inconsistent template metadata received")
+        raise error
 
     written: list[Any] = []
     commissioner = SimpleNamespace(
