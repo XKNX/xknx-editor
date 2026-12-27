@@ -118,7 +118,8 @@ _UPDATE = re.compile(
     r'\s*UPDATE\s+"?(\w+)"?\s+SET\s+(.*?)(?:\s+WHERE\s.*)?', re.IGNORECASE | re.DOTALL
 )
 _WRITTEN = re.compile(
-    r'\s*(?:INSERT\s+INTO|DELETE\s+FROM|UPDATE)\s+"?(\w+)"?', re.IGNORECASE
+    r'\s*(?:INSERT\s+INTO|DELETE\s+FROM|UPDATE)\s+(?!OR\b)"?(\w+)"?(?=\s|\(|$)',
+    re.IGNORECASE,
 )
 # The write or removal of one group address, whose id is the last parameter.
 _ONE_ADDRESS = re.compile(
@@ -182,6 +183,7 @@ class AddressWrites:
     def __init__(self, engine: Engine) -> None:
         self.count = 0
         self.objects = 0
+        self.links = 0
         self.changed: set[int] | None = None
         event.listen(engine, "before_cursor_execute", self._execute)
         event.listen(engine, "rollback", self._rollback)
@@ -196,8 +198,14 @@ class AddressWrites:
         _context: Any,
         executemany: bool,
     ) -> None:
+        if _READ.match(statement):
+            return
+        # device_links joins only these two tables. Changes to group addresses
+        # themselves (including renames) leave the ids in the links alone.
+        written = _WRITTEN.match(statement)
+        if written is None or written[1].lower() in {"com_objects", "com_object_links"}:
+            self.links += 1
         if not changes_addresses(statement):
-            written = _WRITTEN.match(statement)
             if written is not None and written[1] == "com_objects":
                 self.objects += 1
             return
@@ -211,4 +219,5 @@ class AddressWrites:
 
     def _rollback(self, *_args: Any) -> None:
         self.count += 1
+        self.links += 1
         self.changed = None

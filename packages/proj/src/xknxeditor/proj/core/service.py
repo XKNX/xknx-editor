@@ -8163,6 +8163,10 @@ class ProjectService:
         counts for them as well."""
         return self._state(project_id).address_writes.count
 
+    def device_link_writes(self, project_id: str) -> int:
+        """Writes of the open project that can change the rows returned by device_links."""
+        return self._state(project_id).address_writes.links
+
     def data_secure_writes(self, project_id: str) -> int:
         """A count that rises with every write that can change what a connection to the bus has
         to know of KNX Data Secure (:meth:`connection_group_security` and

@@ -197,8 +197,12 @@ def test_nothing_is_worked_out_without_a_change(
     built.clear()
     user.frames(5)
     assert (read, built) == ([], [])
-    # Once after a change, however many group addresses there are.
+    # Once after a change, however many group addresses there are. The links only if they changed.
     user.project._bump(structural=False)
+    user.frames(5)
+    assert sorted(read) == ["all_bus_interface_group_addresses", "space_tree"]
+    read.clear()
+    _link(user, "Four", 1)
     user.frames(5)
     assert sorted(read) == [
         "all_bus_interface_group_addresses",
