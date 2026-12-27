@@ -63,9 +63,18 @@ class _NestedRow(Protocol):
     EnclosingClass: _Index
 
 
+class _TableNumber(Protocol):
+    number: int
+
+
+class _ConstructorIndex(Protocol):
+    row_index: int
+    table: _TableNumber
+
+
 class _AttributeRow(Protocol):
     Parent: _Index
-    Type: _Index
+    Type: _ConstructorIndex
     Value: _Blob
 
 
@@ -382,14 +391,10 @@ class Assembly:
             for row in _rows(tables, 12):
                 attribute = cast(_AttributeRow, row)
                 owner = self.names.get(id(attribute.Parent.row))
-                if owner is None:
+                if owner is None or owner not in self.types:
                     continue
-                member_row = cast(_MemberRow, attribute.Type.row)
-                constructor = Member(
-                    self.names[id(member_row.Class.row)],
-                    str(member_row.Name),
-                    self.signature(member_row.Signature.value),
-                )
+                kind = attribute.Type
+                constructor = self.member((kind.table.number << 24) | kind.row_index)
                 self.attributes.append(
                     Attribute(owner, constructor, attribute.Value.value)
                 )
