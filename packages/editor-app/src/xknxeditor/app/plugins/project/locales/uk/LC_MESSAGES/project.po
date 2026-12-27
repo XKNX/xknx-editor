@@ -2091,6 +2091,9 @@ msgstr "Нова інсталяція повторно сканує шину DAL
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Доінсталяція шукає на шині нові ЕПРА та оновлює їхню адресацію.\nЦе змінює пристрій. Продовжити?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Спочатку переконайтеся, що на всі світильники подано живлення: світильник без живлення може втратити своє призначення."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Записати призначення груп на шину DALI. Це застосовує групи до\nшлюзу та його ЕПРА. Продовжити?"
 

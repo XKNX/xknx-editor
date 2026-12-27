@@ -2086,6 +2086,9 @@ msgstr "Yeni tesisat DALI bus'ını yeniden tarar ve HER balastın kısa\nadresi
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Sonradan tesisat, bus'ta yeni balastları arar ve adreslemelerini günceller.\nBu işlem cihazı değiştirir. Devam edilsin mi?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Önce tüm lambaların elektriği olduğundan emin olun: elektriği olmayan bir lamba atamasını kaybedebilir."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Grup atamasını DALI bus'ına yaz. Bu işlem grupları ağ geçidine\nve balastlarına uygular. Devam edilsin mi?"
 

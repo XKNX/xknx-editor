@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from editor_mcp.tests.test_compare_projects import (
+from editor_mcp.tests.compare_projects_support import (
     _Editor,  # pyright: ignore[reportPrivateUsage]
     _structured,  # pyright: ignore[reportPrivateUsage]
 )

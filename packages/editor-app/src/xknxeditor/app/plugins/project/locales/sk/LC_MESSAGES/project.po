@@ -2033,6 +2033,9 @@ msgstr "Nová inštalácia znova prehľadá zbernicu DALI a ZNOVA PRIDELÍ krát
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Doinštalovanie prehľadá zbernicu, či neobsahuje nové predradníky, a aktualizuje ich adresovanie.\nTým sa zariadenie zmení. Pokračovať?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Najprv sa uistite, že sú všetky svietidlá pod napätím: svietidlo bez napájania môže stratiť svoje priradenie."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Zapísať priradenie skupín na zbernicu DALI. Tým sa skupiny prenesú do\nbrány a jej predradníkov. Pokračovať?"
 

@@ -150,6 +150,7 @@ if TYPE_CHECKING:
     )
     from xknxeditor.app.device import ComObject, Device, UnloadedDevice
     from xknxeditor.app.plugins.project.preflight_names import TestedProject
+    from xknxeditor.app.programming_dali import GatewayTables
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.scope import DownloadScope
@@ -1505,7 +1506,7 @@ class ProjectPlugin(ParamEdits):
         assignments: "list[EcgAssignment]",
         scenes: "list[Scene]",
         channel: int,
-        gateway_scenes: "list[Scene] | None" = None,
+        gateway: "GatewayTables | None" = None,
     ) -> bool:
         """Write a DALI channel's state back into the project blob after a bus commissioning
         run (see :func:`xknxeditor.app.programming_dali.persist_dali_backup`)."""
@@ -1519,7 +1520,7 @@ class ProjectPlugin(ParamEdits):
             scenes,
             channel,
             label=M.DALI_PERSIST_LABEL,
-            gateway_scenes=gateway_scenes,
+            gateway=gateway,
         )
 
     def _render_gira_dali_tab(self, device: "Device") -> None:

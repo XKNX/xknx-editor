@@ -12,6 +12,7 @@ from xknxeditor.app.programming_dali import (
     prepare_dali_replacement,
     prepare_workspace_operation,
 )
+from xknxeditor.dali.configuration import compile_configuration
 from xknxeditor.dali.model import (
     DaliBusState,
     EcgState,
@@ -158,6 +159,7 @@ def fixture(profile_index=0, channel=0, saved=True):
         node_id=1,
         individual_address="1.1.1",
         app=SimpleNamespace(id=profile.app_id_prefixes[0] + "21-1234"),
+        dynamic_ui=None,
         binary_data=[
             SimpleNamespace(
                 name=backup_blob_name(profile.backup_blob_base, channel), data=data
@@ -217,7 +219,11 @@ async def test_replacement_refreshes_physical_inventory_and_preserves_settings(
         commissioner.read_scenes.assert_awaited_once_with()
         commissioner.read_templates.assert_awaited_once_with()
         assert root.find("scenes/Scene/SceneItem").get("value") == "100"
-        assert root.find("templates/Tpl/Commands/TplCmd").get("time") == "07:00"
+        # The time control can be programmed from the new backup as it was read.
+        saved_template = compile_configuration(data).templates[0]
+        (read_template,) = commissioner.read_templates.return_value
+        assert saved_template.groups == read_template.groups
+        assert saved_template.commands == read_template.commands
     if profile_index:
         assert physical.get("gtin") == "1234567890123"
     else:

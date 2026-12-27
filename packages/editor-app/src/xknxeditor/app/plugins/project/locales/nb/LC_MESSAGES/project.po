@@ -2086,6 +2086,9 @@ msgstr "Ny installasjon skanner DALI-bussen på nytt og TILDELER kortadressen\nt
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Etterinstallasjon søker på bussen etter nye forkoblinger og oppdaterer adresseringen deres.\nDette endrer enheten. Fortsette?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Kontroller først at alle lamper har strøm: En lampe uten strøm kan miste tilordningen sin."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Skriv gruppetilordningen til DALI-bussen. Dette overfører gruppene til\ngatewayen og forkoblingene. Fortsette?"
 
