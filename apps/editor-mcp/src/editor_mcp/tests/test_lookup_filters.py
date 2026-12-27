@@ -116,7 +116,7 @@ async def test_group_objects_by_link_and_text(tmp_path: Path) -> None:
         nothing = await _data(
             client, "project_list_com_objects", node_id=node_id, search="no such text"
         )
-        assert nothing == {"items": [], "count": 0}
+        assert nothing == {"items": [], "count": 0, "total": 0}
 
         compact = (
             await _data(

@@ -18,7 +18,7 @@ from collections.abc import (
 from concurrent.futures import Future
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 
@@ -2000,19 +2000,19 @@ class ConnectionService(ConnectionStateMonitor):
 
     def secure_tunnels(self, gateway_address: str) -> list[SecureTunnel]:
         """All KNX IP Secure tunnels of the interface at ``gateway_address``: from the project,
-        else from the loaded keyring."""
+        else from the loaded keyring, which also has the authentication code when the project does
+        not."""
         tunnels = (
             self.project_tunnels(gateway_address)
             if self.project_tunnels is not None
             else []
         )
-        if not tunnels and self.keyring is not None:
+        if self.keyring is not None and all(t.authentication is None for t in tunnels):
             secrets = self.keyring.ip_secrets(gateway_address)
             if secrets is not None:
-                tunnels = [
-                    SecureTunnel(
-                        user_id, address, password, secrets.device_authentication_code
-                    )
+                code = secrets.device_authentication_code
+                tunnels = [replace(t, authentication=code) for t in tunnels] or [
+                    SecureTunnel(user_id, address, password, code)
                     for user_id, address, password in secrets.tunnels
                 ]
         return list(tunnels)

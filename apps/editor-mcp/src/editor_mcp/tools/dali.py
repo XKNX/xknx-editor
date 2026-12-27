@@ -601,7 +601,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return result
 
-    @tool("write", open_world=True, queued=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_program_configuration(
         revision: str,
         channel: int = 0,
@@ -726,7 +726,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-    @tool("write", open_world=True, queued=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_workspace(
         revision: str,
         action: str,

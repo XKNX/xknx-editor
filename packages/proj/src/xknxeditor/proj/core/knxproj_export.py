@@ -105,6 +105,7 @@ from xknxeditor.proj.core.manufacturer_xml import (
     merge_members,
     missing_product_devices,
 )
+from xknxeditor.proj.core.member_names import safe_members
 from xknxeditor.proj.core.packed_members import (
     PackedMember,
     PackedMembers,
@@ -2114,9 +2115,10 @@ class _Writer:
             **addin_files,
         }
         # The source's other project folder files (user files, data of device configuration apps).
+        project_files = _unzip_members(project.imported_project_files)
         kept_files = {
-            rel: data
-            for rel, data in _unzip_members(project.imported_project_files).items()
+            rel: project_files[rel]
+            for rel in safe_members(project_files, "the project folder")
             if rel not in folder_files
         }
         folder_files.update(kept_files)
@@ -2188,7 +2190,7 @@ class _Writer:
             members[".validation"] = validation_record(certificate, folder_signature)
         for rel, data in {**self._binary_files, **addin_files, **kept_files}.items():
             members[f"{pid}/{rel}"] = data
-        for path in extra_files or ():
+        for path in safe_members(extra_files or (), "the product data"):
             if path not in own_paths:
                 members.put(path, held(extra_files or {}, path))
 
