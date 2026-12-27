@@ -24,7 +24,7 @@ import shutil
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from uuid import uuid4
 
 from sqlalchemy.orm import object_session
@@ -50,6 +50,7 @@ from xknxeditor.proj.core.knxproj_export import (
     relidref,
     tree_covers,
 )
+from xknxeditor.proj.core.member_names import is_safe_member, safe_members
 from xknxeditor.proj.core.product_data import unzip_members as unzip_members
 from xknxeditor.proj.core.project_store import (
     StoreFormat,
@@ -84,12 +85,6 @@ _DEFAULT_MEDIUM_TYPE = "MT-0"
 #: data, bus access, trades ("Gewerke"), history entries, IP-secure data, split (``S``), todo items
 #: and user files. Written as empty (hash sidecar only), matching a genuine ETS 5 ProjectStore.
 _ETS5_LEGACY_STREAMS = ("AI", "BA", "D", "HE", "IPSD", "S", "T", "UF")
-
-
-def _is_safe_member(member: str) -> bool:
-    """Whether a product-member path stays inside the store folder (no traversal / absolute path)."""
-    pure = PurePosixPath(member)
-    return not pure.is_absolute() and ".." not in pure.parts
 
 
 @dataclass
@@ -766,7 +761,7 @@ def build_store_streams(
             entry.tag = "AInDat"
         streams["AI"] = _serialize(metadata, builder.cleaned_texts)
     for path, data in unzip_members(project.imported_project_files).items():
-        if path.startswith("AddinData/") and _is_safe_member(path):
+        if path.startswith("AddinData/") and is_safe_member(path):
             addin_files.setdefault(path, data)
     return StoreStreams(
         pid=resolved_pid,
@@ -864,14 +859,13 @@ def write_project_store(
 
     manufacturer_folders: set[str] = set()
     # One after the other: together they can be hundreds of MB.
-    for member, data in (product_members or {}).items():
-        if not _is_safe_member(member):
-            continue  # drop traversal/absolute members from an untrusted archive
+    product_members = product_members or {}
+    for member in safe_members(product_members, "the product data"):
         target = staging / member
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        top = PurePosixPath(member).parts[0]
-        if top.startswith("M-") and "/" in member:
+        target.write_bytes(product_members[member])
+        top, slash, _ = member.partition("/")
+        if top.startswith("M-") and slash:
             manufacturer_folders.add(top)
     for folder in manufacturer_folders:
         write_store_descriptor(staging / folder, folder, installer_guid)

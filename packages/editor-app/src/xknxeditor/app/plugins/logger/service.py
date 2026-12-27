@@ -17,7 +17,7 @@ import structlog
 
 from xknxeditor.app.cemi_diagnostics import cemi_error_details
 from xknxeditor.app.local_time import time_text
-from xknxeditor.app.log_file import PlainTextFile, session_log
+from xknxeditor.app.log_file import PlainTextFile, keep_more, session_log
 from xknxeditor.download.log_text import without_keys
 
 _MAX_RECORDS = 10_000
@@ -66,6 +66,10 @@ _BRIDGED_LOGGERS: tuple[tuple[str, int], ...] = (
     ("xknxeditor.app.concurrency", logging.ERROR),
     ("xknxeditor.app.plugins.project.operations_service", logging.ERROR),
 )
+# A warning xknx gives for many frames (e.g. each one it cannot read) is logged this often within
+# so many seconds; the further ones are counted.
+_SAME_WARNINGS = 10
+_REPEAT_SECONDS = 60.0
 # Every frame sent to and received from the KNX interface, raw (``--log-frames``).
 _FRAME_LOGGER = "xknx.raw_socket"
 
@@ -180,8 +184,20 @@ def log_text(records: Iterable[LogRecord]) -> str:
     return _NOT_SHOWN.sub("", "\n".join(record.as_text() for record in records))
 
 
+@dataclass
+class _Repeats:
+    """How often a warning came since it came first (``time.monotonic``)."""
+
+    since: float
+    count: int = 0
+
+
 class LogService:
     def __init__(self) -> None:
+        # The warnings of xknx within the last _REPEAT_SECONDS, by logger and message without its
+        # values. They come from any thread.
+        self._repeats: dict[tuple[str, str], _Repeats] = {}
+        self._repeats_lock = threading.Lock()
         self._records: deque[LogRecord] = deque(maxlen=_MAX_RECORDS)
         # Monotonic version bumped on every append/clear. get_records() hands out a fresh list each
         # call, so its id/length are not a safe change signal (a bounded deque keeps a constant length
@@ -235,7 +251,7 @@ class LogService:
         return event_dict
 
     def _log_stream(self) -> Any:
-        """A console-and-file stream for structlog's PrintLogger: the console as is, the session log
+        """A console-and-file stream for structlog's WriteLogger: the console as is, the session log
         file without colour codes. The frozen app's console is that file already."""
         log_file = session_log()
         stream = sys.stdout if sys.stdout is not None else sys.stderr
@@ -261,7 +277,8 @@ class LogService:
             ],
             wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
             context_class=dict,
-            logger_factory=structlog.PrintLoggerFactory(file=self._stream),
+            # A line and its end in one write: the full log file leaves both out.
+            logger_factory=structlog.WriteLoggerFactory(file=self._stream),
             cache_logger_on_first_use=False,
         )
 
@@ -285,6 +302,7 @@ class LogService:
     def log_frames(self) -> None:
         """Log every frame sent to and received from the KNX interface too, raw, as it is
         exchanged (for error reports: it can be a lot)."""
+        keep_more()
         self._bridge_logger(logging.getLogger(_FRAME_LOGGER), logging.DEBUG)
 
     def _bridge_logger(self, logger: logging.Logger, level: int) -> None:
@@ -298,8 +316,49 @@ class LogService:
                 return
         logger.addHandler(_StdlibBridgeHandler(self, level))
 
+    def _count_repeats(self, record: logging.LogRecord) -> int:
+        """How often the warning ``record`` came within ``_REPEAT_SECONDS``, itself included."""
+        with self._repeats_lock:
+            seen = self._repeats.setdefault(
+                (record.name, str(record.msg)), _Repeats(time.monotonic())
+            )
+            seen.count += 1
+            return seen.count
+
+    def _tell_repeats(self, *, now_all: bool = False) -> None:
+        """Log how many warnings were only counted, once their time is over (or ``now_all``)."""
+        if not self._repeats:
+            return
+        now = time.monotonic()
+        with self._repeats_lock:
+            over = {
+                key: seen
+                for key, seen in self._repeats.items()
+                if now_all or now - seen.since >= _REPEAT_SECONDS
+            }
+            for key in over:
+                del self._repeats[key]
+        for (_name, message), seen in over.items():
+            if seen.count > _SAME_WARNINGS:
+                self.warning(
+                    "the same warning came more often",
+                    "xknx",
+                    warning=message,
+                    not_logged=seen.count - _SAME_WARNINGS,
+                )
+
     def ingest_stdlib(self, record: logging.LogRecord) -> None:
-        """Convert a stdlib ``LogRecord`` into our ``LogRecord`` and store it."""
+        """Convert a stdlib ``LogRecord`` into our ``LogRecord`` and store it; of the same warning
+        of xknx only the first ones within a time."""
+        from_xknx = record.name == "xknx" or record.name.startswith("xknx.")
+        self._tell_repeats()
+        repeats = (
+            self._count_repeats(record)
+            if from_xknx and record.levelno == logging.WARNING
+            else 0
+        )
+        if repeats > _SAME_WARNINGS:
+            return
         parts = record.name.split(".")
         # "xknxeditor.download.procedure" -> "download"; anything else keeps its own short name.
         plugin = parts[1] if len(parts) > 1 and parts[0] == "xknxeditor" else parts[0]
@@ -310,10 +369,10 @@ class LogService:
             for k, v in record.__dict__.items()
             if k not in _STDLIB_RECORD_ATTRS
         }
-        if record.levelno >= logging.WARNING and (
-            record.name == "xknx" or record.name.startswith("xknx.")
-        ):
+        if record.levelno >= logging.WARNING and from_xknx:
             payload = cemi_error_details() | payload
+        if repeats == _SAME_WARNINGS:
+            payload["repeats"] = "further ones are counted for a minute"
         level = record.levelname.lower()
         event = record.getMessage()
         trace = ""
@@ -364,6 +423,7 @@ class LogService:
     def take_new(self) -> list[LogRecord]:
         """The records stored since the last call (those still kept), oldest first. Their times
         do not tell: two can have the same one, and the computer's clock can be set back."""
+        self._tell_repeats()
         with self._lock:
             new = list(self._records)[-self._new :] if self._new else []
             self._new = 0
@@ -377,6 +437,8 @@ class LogService:
         return self._version
 
     def clear(self) -> None:
+        # The cleared log shows a warning that comes again; the file keeps the count.
+        self._tell_repeats(now_all=True)
         with self._lock:
             self._records.clear()
             self._new = 0

@@ -31,6 +31,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.text_util import human_size
 from xknxeditor.app import running_tasks
+from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.export_snapshot import OtherProjectOpen, capture_export
 from xknxeditor.app.file_names import file_name
 from xknxeditor.app.import_note_texts import notes_intro
@@ -467,6 +468,19 @@ class KnxprojExportMixin(Declared):
     def _prepare_projectstore_export(
         self, store: Path, installer_guid: str, session: int
     ) -> None:
+        """Export now, or ask first when the project password protects group keys: the export has
+        them in the clear."""
+        if (
+            self._project_service.project_password is not None
+            and self._project_service.has_group_keys()
+        ):
+            self._projectstore_keys_confirm = (store, installer_guid, session)
+        else:
+            self._choose_projectstore_folder(store, installer_guid, session)
+
+    def _choose_projectstore_folder(
+        self, store: Path, installer_guid: str, session: int
+    ) -> None:
         """Export now, or ask the user when a folder for this project id already exists."""
         pid = self._project_service.pid
         if pid is not None and store_pid_exists(store, pid):
@@ -835,6 +849,35 @@ class KnxprojExportMixin(Declared):
             imgui.close_current_popup()
         end_dialog()
 
+    def _render_projectstore_keys_modal(self) -> None:
+        """Ask whether to export although the folder has the group keys in the clear."""
+        if closed_by_error(S.PROJECTSTORE_KEYS_TITLE):
+            self._projectstore_keys_confirm = None
+        pending = self._projectstore_keys_confirm
+        if (
+            pending is not None
+            and self._project_service.download_generation != pending[2]
+        ):
+            # Another project is open than the one to export.
+            self._refuse_export(str(pending[0]))
+            self._projectstore_keys_confirm = pending = None
+        if pending is not None and not keep_dialog_open(S.PROJECTSTORE_KEYS_TITLE):
+            return
+        if not begin_dialog(S.PROJECTSTORE_KEYS_TITLE, width=QUESTION_WIDTH):
+            return
+        if pending is None:
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        imgui.text_wrapped(S.PROJECTSTORE_KEYS_PROMPT)
+        clicked = dialog_buttons(S.SIGNING_WARNING_EXPORT_ANYWAY, S.BTN_CANCEL)
+        if clicked is not None:
+            self._projectstore_keys_confirm = None
+            imgui.close_current_popup()
+            if clicked == 0:
+                self._choose_projectstore_folder(*pending)
+        end_dialog()
+
     def _render_projectstore_confirm_modal(self) -> None:
         """Ask whether to overwrite an existing store folder or add a separate, renamed copy."""
         if closed_by_error(S.MYKNX_DONGLE_EXISTS_TITLE):
@@ -970,6 +1013,7 @@ class KnxprojExportMixin(Declared):
                 sign = sign_local(
                     staged,
                     dest,
+                    build_dir=helper_build_dir(),
                     password=prepared.password or None,
                     accept_untested=accept_untested,
                     progress=stage,

@@ -113,7 +113,7 @@ def test_the_assembly_among_the_files_chosen() -> None:
 
 
 def test_a_missing_log4net_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
-    def extract(path: str) -> tuple[bytes, bytes, str]:
+    def extract(path: str, *, build_dir: Path) -> tuple[bytes, bytes, str]:
         raise KeyExtractionError(
             "extractor failed: System.IO.FileNotFoundException: Could not load file or "
             "assembly 'log4net, Version=3.0.3.0'"
@@ -321,7 +321,7 @@ def extraction(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     ``saved`` the keys stored, ``asked`` the assemblies read."""
     state = SimpleNamespace(answer=None, saved=[], asked=[], chosen=["/x/common.dll"])
 
-    def extract(path: str) -> tuple[bytes, bytes, str]:
+    def extract(path: str, *, build_dir: Path) -> tuple[bytes, bytes, str]:
         state.asked.append(path)
         if isinstance(state.answer, Exception):
             raise state.answer

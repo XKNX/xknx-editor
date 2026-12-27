@@ -17,6 +17,7 @@ from xknxeditor.app.plugins.project.program_queue import ProgramQueue
 from xknxeditor.dali.gira_model import PID_COMMISSIONING
 
 UNLOCK = bytes([6, 0, 0, 0])
+APPLICATION = bytes.fromhex("0008C03022")  # what the gateway runs
 RELEASE_ERROR = "The release was not answered"
 FIRST_ERROR = "The command was not answered"
 
@@ -32,6 +33,7 @@ class LockProgrammer:
         self.gateway = gateway
         self.command = command
         self.releases = releases
+        self.application = APPLICATION
         # A command that hangs has reached the gateway.
         self.reached = threading.Event()
 
@@ -41,8 +43,16 @@ class LockProgrammer:
     def property_chunk_size(self, element_size: int) -> int:
         return self.gateway.property_chunk_size(element_size)
 
-    async def read_property(self, *args: Any, **kwargs: Any) -> bytes:
-        return await self.gateway.read_property(*args, **kwargs)
+    async def locate_object(self, object_type: int) -> int:
+        assert object_type == 3  # the application program
+        return 4
+
+    async def read_property(
+        self, object_index: int, property_id: int, **kwargs: Any
+    ) -> bytes:
+        if (object_index, property_id) == (4, 13):
+            return self.application
+        return await self.gateway.read_property(object_index, property_id, **kwargs)
 
     async def write_property(
         self, object_index: int, property_id: int, data: bytes, **kwargs: Any

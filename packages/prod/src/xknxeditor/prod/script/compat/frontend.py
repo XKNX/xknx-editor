@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 import threading
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cache
 from importlib import resources
@@ -31,6 +33,8 @@ _COMPILE_CODES = {
     "Invalid character": 1014,
     "Unterminated string constant": 1015,
     "Unterminated comment": 1016,
+    "Expected '@end'": 1029,
+    "Unmatched '@elif'; no '@if' defined": 1106,
 }
 
 
@@ -117,6 +121,8 @@ _NAN = float("nan")
 class _CcState:
     def __init__(self) -> None:
         self.on = False
+        self.active = True
+        self.stack: list[tuple[bool, bool]] = []
         self.vars: dict[str, float | bool] = dict(_CC_VARS)
 
 
@@ -126,51 +132,111 @@ def preprocess_cc(source: str) -> str:
         return source
     state = _CcState()
     out: list[str] = []
+    start = 0
+    for i, end in _cc_tokens(source):
+        if not source.startswith(("/*@", "//@"), i):
+            continue
+        if not state.on and not source.startswith("@cc_on", i + 2):
+            continue
+        if source[i + 1] == "*":
+            inner = source[i + 3 : end - 2].removesuffix("@")
+        else:
+            inner = source[i + 3 : end]
+        out.append(_cc_text(source[start:i], state.active))
+        out.append(_cc_code(_cc_directive(inner), state, line=source[i + 1] == "/"))
+        start = end
+    if state.stack:
+        raise _compile_error("Expected '@end'", source, len(source))
+    out.append(source[start:])
+    return "".join(out)
+
+
+def _cc_text(text: str, active: bool) -> str:
+    return text if active else re.sub(r"[^\r\n\u2028\u2029]", "", text)
+
+
+_BEFORE_EXPRESSION = {
+    "case",
+    "delete",
+    "in",
+    "instanceof",
+    "new",
+    "return",
+    "throw",
+    "typeof",
+    "void",
+}
+
+
+def _cc_tokens(source: str) -> Iterator[tuple[int, int]]:
+    """Locate comments and @words outside strings and regular expressions."""
     i = 0
-    n = len(source)
-    last_sig = ""
-    while i < n:
+    last: str = "statement"
+    # A control header opens a statement, a call or grouping ends an expression.
+    control_parens: list[bool] = []
+    object_braces: list[bool] = []
+    while i < len(source):
         c = source[i]
         if c in "\"'":
-            j = _skip_string(source, i)
-            out.append(source[i:j])
-            last_sig = "a"
-            i = j
-            continue
-        if source.startswith("/*", i):
-            end = source.find("*/", i + 2)
-            end = n if end < 0 else end + 2
-            body = source[i + 2 : end - 2] if end <= n else source[i + 2 :]
-            if body.startswith("@") and (state.on or body.startswith("@cc_on")):
-                inner = body[1:]
-                if inner.endswith("@"):
-                    inner = inner[:-1]
-                out.append(_cc_code(_cc_directive(inner), state))
-            else:
-                out.append(source[i:end])
-            i = end
-            continue
-        if source.startswith("//", i):
+            i = _skip_string(source, i)
+            last = "value"
+        elif source.startswith("/*", i):
+            close = source.find("*/", i + 2)
+            if close < 0:
+                return
+            yield i, close + 2
+            i = close + 2
+        elif source.startswith("//", i):
             m = re.compile(r"[\n\r\u2028\u2029]").search(source, i)
-            end = n if m is None else m.start()
-            body = source[i + 2 : end]
-            if body.startswith("@") and (state.on or body.startswith("@cc_on")):
-                out.append(_cc_code(_cc_directive(body[1:]), state))
-            else:
-                out.append(source[i:end])
+            end = len(source) if m is None else m.start()
+            yield i, end
             i = end
-            continue
-        if c == "/" and _regex_allowed(last_sig):
-            j = _skip_regex(source, i)
-            out.append(source[i:j])
-            last_sig = "a"
-            i = j
-            continue
-        if not c.isspace():
-            last_sig = c
-        out.append(c)
-        i += 1
-    return "".join(out)
+        elif c == "/" and last in ("statement", "expression"):
+            i = _skip_regex(source, i)
+            last = "value"
+        elif c == "@" and (m := re.compile(r"@\w+").match(source, i)):
+            yield i, m.end()
+            i = m.end()
+            if m[0] in ("@if", "@elif"):
+                last = "control"
+            elif m[0] in ("@cc_on", "@else", "@end"):
+                last = "statement"
+            else:
+                last = "value"
+        elif m := re.compile(r"[\w$]+").match(source, i):
+            word = m[0] if last != "." else ""
+            if word in ("if", "while", "for", "with"):
+                last = "control"
+            elif word in ("else", "do"):
+                last = "statement"
+            elif word in _BEFORE_EXPRESSION:
+                last = "expression"
+            else:
+                last = "value"
+            i = m.end()
+        elif source.startswith(("++", "--"), i):
+            last = "value"
+            i += 2
+        else:
+            if c == "(":
+                control_parens.append(last == "control")
+                last = "expression"
+            elif c == ")":
+                last = (
+                    "statement" if control_parens and control_parens.pop() else "value"
+                )
+            elif c == "{":
+                object_braces.append(last == "expression")
+                last = "statement"
+            elif c == "}":
+                last = "value" if object_braces and object_braces.pop() else "statement"
+            elif c == ";":
+                last = "statement"
+            elif c in ",=:[!&|?+-*/%<>~^":
+                last = "expression"
+            elif not c.isspace():
+                last = c
+            i += 1
 
 
 def _cc_directive(content: str) -> str:
@@ -194,10 +260,6 @@ def _skip_string(s: str, i: int) -> int:
     return j
 
 
-def _regex_allowed(last: str) -> bool:
-    return last == "" or last in "(,=:[!&|?{};+-*%<>~^"
-
-
 def _skip_regex(s: str, i: int) -> int:
     j = i + 1
     in_class = False
@@ -206,20 +268,23 @@ def _skip_regex(s: str, i: int) -> int:
         if c == "\\":
             j += 2
             continue
-        if c in "\n\r":
-            return j
+        if c in "\n\r\u2028\u2029":
+            break
         if in_class:
             if c == "]":
                 in_class = False
         elif c == "[":
             in_class = True
         elif c == "/":
+            if s.startswith(("/*@", "//@"), j):
+                break
             j += 1
             while j < len(s) and (s[j].isalnum() or s[j] == "_"):
                 j += 1
             return j
         j += 1
-    return j
+    # An ambiguous division must not hide a later conditional directive.
+    return i + 1
 
 
 _CC_TOKEN = re.compile(
@@ -228,51 +293,59 @@ _CC_TOKEN = re.compile(
 )
 
 
-def _cc_code(text: str, state: _CcState) -> str:
+def _cc_code(text: str, state: _CcState, *, line: bool = False) -> str:
     """Expand one conditional compilation block into plain code."""
     state.on = True
     out: list[str] = []
-    stack: list[tuple[bool, bool]] = []
-    active = True
+    stack = state.stack
     pos = 0
-    while pos < len(text):
-        m = re.compile(r"@(cc_on|if|elif|else|end|set)\b").search(text, pos)
-        if m is None:
-            if active:
-                out.append(_cc_vars(text[pos:], state))
-            break
-        if active:
-            out.append(_cc_vars(text[pos : m.start()], state))
-        word = m.group(1)
-        pos = m.end()
+    for start, end in _cc_tokens(text):
+        if start < pos:
+            continue
+        if not line and text.startswith("//@", start):
+            out.append(_cc_text(text[pos:start], state.active))
+            out.append(_cc_code(_cc_directive(text[start + 3 : end]), state, line=True))
+            pos = end
+            continue
+        if text[start] != "@":
+            continue
+        out.append(_cc_text(text[pos:start], state.active))
+        word = text[start + 1 : end]
+        pos = end
         if word == "cc_on":
             continue
         if word in ("if", "elif"):
             cond, pos = _cc_paren(text, pos, state)
             if word == "if":
-                stack.append((active, False))
-                taken = active and _truthy(cond)
-                stack[-1] = (active, taken)
-                active = taken
+                taken = state.active and _truthy(cond)
+                stack.append((state.active, taken))
+                state.active = taken
             else:
+                if not stack:
+                    raise _compile_error(
+                        "Unmatched '@elif'; no '@if' defined", text, start
+                    )
                 outer, taken = stack[-1]
                 now = outer and not taken and _truthy(cond)
                 stack[-1] = (outer, taken or now)
-                active = now
+                state.active = now
         elif word == "else":
             outer, taken = stack[-1] if stack else (True, False)
-            active = outer and not taken
+            state.active = outer and not taken
             if stack:
                 stack[-1] = (outer, True)
         elif word == "end":
-            active = stack.pop()[0] if stack else True
-        else:
+            state.active = stack.pop()[0] if stack else True
+        elif word == "set":
             sm = re.compile(r"\s*@(\w+)\s*=").match(text, pos)
             if sm is None:
                 continue
             value, pos = _cc_expr(text, sm.end(), state)
-            if active:
+            if state.active:
                 state.vars[sm.group(1)] = value
+        elif state.active:
+            out.append(_cc_value(state.vars.get(word, _NAN)))
+    out.append(_cc_text(text[pos:], state.active))
     return "".join(out)
 
 
@@ -286,12 +359,6 @@ def _cc_value(v: float | bool) -> str:
     if v != v:
         return "NaN"
     return str(int(v)) if float(v).is_integer() else repr(v)
-
-
-def _cc_vars(text: str, state: _CcState) -> str:
-    return re.sub(
-        r"@(\w+)", lambda m: _cc_value(state.vars.get(m.group(1), _NAN)), text
-    )
 
 
 def _cc_paren(text: str, pos: int, state: _CcState) -> tuple[float | bool, int]:
@@ -351,6 +418,8 @@ class _CcParser:
         self.i += 1
         if tok == "!":
             return not _truthy(self._unary())
+        if tok == "~":
+            return float(~_cc_int32(self._unary()))
         if tok == "-":
             return -self._num(self._unary())
         if tok == "+":
@@ -378,6 +447,13 @@ class _CcParser:
             right = self._binary(prec + 1)
             left = _cc_apply(op, left, right)
         return left
+
+
+def _cc_int32(value: float | bool) -> int:
+    if not math.isfinite(value):
+        return 0
+    unsigned = int(value) & 0xFFFFFFFF
+    return unsigned if unsigned < 0x80000000 else unsigned - 0x100000000
 
 
 def _cc_apply(op: str, a: float | bool, b: float | bool) -> float | bool:
@@ -408,7 +484,7 @@ def _cc_apply(op: str, a: float | bool, b: float | bool) -> float | bool:
         return x / y
     if op == "%":
         return x % y
-    ix, iy = int(x), int(y)
+    ix, iy = _cc_int32(x), _cc_int32(y)
     if op == "&":
         return float(ix & iy)
     if op == "|":

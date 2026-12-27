@@ -68,6 +68,46 @@ def test_the_file_gets_no_colour_codes() -> None:
     assert sink.getvalue() == "14:56:26 [debug    ] started\n"
 
 
+def _line(level: str, text: str) -> str:
+    return f"\x1b[2m14:56:26\x1b[0m [\x1b[32m{level:<9}\x1b[0m] {text}\n"
+
+
+def test_a_log_of_the_largest_size_takes_only_errors(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(log_file, "_max_size", 1000)
+    log = session_log()
+    file, other = PlainTextFile(log), PlainTextFile(log)
+    for _ in range(100):
+        file.write(_line("warning", "again"))
+        other.write(_line("info", "again"))
+    (path,) = folder.glob("xknx-editor_*.log")
+    size = path.stat().st_size
+    assert size < 1200
+    file.write(_line("debug", "again"))
+    assert path.stat().st_size == size
+    file.write(_line("error", "failed"))
+    file.write("Traceback (most recent call last):\n")
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert sum("largest size" in line for line in lines) == 1
+    assert lines[-2:] == [
+        "14:56:26 [error    ] failed",
+        "Traceback (most recent call last):",
+    ]
+
+
+def test_the_log_is_larger_with_every_frame(
+    folder: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(log_file, "_max_size", 10)
+    log = session_log()
+    log_file.keep_more()
+    for _ in range(3):
+        PlainTextFile(log).write(_line("debug", "frame"))
+    (path,) = folder.glob("xknx-editor_*.log")
+    assert path.read_text(encoding="utf-8").count("frame") == 3
+
+
 def test_a_logged_stream_writes_to_both_and_stays_the_stream() -> None:
     class Terminal(io.StringIO):
         encoding = "cp1252"
