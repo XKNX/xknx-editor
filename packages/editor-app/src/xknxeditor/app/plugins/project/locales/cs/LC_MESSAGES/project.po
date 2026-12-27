@@ -334,8 +334,8 @@ msgstr "Ověření topologie"
 msgid "Project Diff"
 msgstr "Porovnání projektů"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Porovnat otevřený projekt s jiným souborem projektu (.knxproj, .xknx nebo záloha): co bylo přidáno, odstraněno nebo změněno v zařízeních, skupinových adresách, hlavních a středních skupinách, místnostech, funkcích, topologii a činnostech. Druhý projekt se jen čte; nic se nemění."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Porovnat otevřený projekt s jiným souborem projektu (.knxproj, .xknx nebo záloha): která zařízení, skupinové adresy, hlavní a střední skupiny, místnosti, funkce, části topologie a činnosti jsou jen v jednom z nich a v čem se ostatní liší. Druhý projekt se jen čte; nic se nemění."
 
 msgid "Choose Project to Compare…"
 msgstr "Vybrat projekt k porovnání…"
@@ -2417,14 +2417,19 @@ msgstr "Vytvořit skupinový rozsah {name}"
 msgid "Rename group range to {name}"
 msgstr "Přejmenovat skupinový rozsah na {name}"
 
-msgid "added"
-msgstr "přidáno"
+msgid "Only in the open project"
+msgstr "Jen v otevřeném projektu"
 
-msgid "removed"
-msgstr "odebráno"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Jen v: {name}"
 
-msgid "changed"
-msgstr "změněno"
+msgid "Different"
+msgstr "Rozdílné"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' v otevřeném projektu, '{other}' v: {name}"
 
 msgid "Installation Hints"
 msgstr "Rady pro instalaci"

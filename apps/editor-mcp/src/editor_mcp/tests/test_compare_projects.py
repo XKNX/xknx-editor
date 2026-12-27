@@ -348,7 +348,12 @@ async def test_a_differing_key_is_reported_but_never_shown(
             if name == "b":
                 result = await editor.compare(files[0], password)
     assert result["group_addresses"] == [
-        {"key": "1/1/1", "kind": "changed", "detail": "security key differs"}
+        {
+            "key": "1/1/1",
+            "kind": "changed",
+            "only_in": None,
+            "detail": "security key differs",
+        }
     ]
     captured = capfd.readouterr()
     shown = json.dumps(result) + captured.out + captured.err
