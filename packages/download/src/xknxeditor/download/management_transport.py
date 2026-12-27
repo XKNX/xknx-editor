@@ -53,6 +53,9 @@ _FAILED_AT: dict[tuple[XKNX, int], float] = {}
 # the xknx: a connection opened for one operation is closed after it, the next one gets another.
 _RESTARTED_AT: dict[int, float] = {}
 _PENDING_SEQUENCE: dict[int, int] = {}
+# Where a newer xknx (XKNX/xknx#2026) notes the sequence number whose T_ACK it waits for: it
+# ignores every other one. xknx up to 4.2.0 has no such field.
+_AWAITED_SEQUENCE = "_sequence_awaiting_ack"
 # Connections closed here after a failed exchange (T_Disconnect sent), by id until they are
 # closed (P2PConnection has slots without weak references): closing them again ends them quietly.
 # xknx's disconnect() raises for a closed connection, which suits a peer that disconnected, but
@@ -146,6 +149,13 @@ def _acknowledged(waiter: asyncio.Future[TAck | TNak] | None) -> bool:
     )
 
 
+def _await_ack(connection: P2PConnection, sequence: int) -> None:
+    """Let xknx take the T_ACK of ``sequence`` (see ``_AWAITED_SEQUENCE``). It takes one: a frame
+    sent again after its T_ACK needs this again."""
+    if hasattr(connection, _AWAITED_SEQUENCE):
+        setattr(connection, _AWAITED_SEQUENCE, sequence)
+
+
 def _numbered(connection: P2PConnection, payload: APCI, sequence: int) -> Telegram:
     return Telegram(
         destination_address=connection.address,
@@ -203,6 +213,7 @@ async def _restart_taken(
     try:
         while waits and connected() and not check.answer.done():
             ack = connection._ack_waiter = loop.create_future()  # pyright: ignore[reportPrivateUsage]
+            _await_ack(connection, sequence)
             try:
                 await connection.xknx.cemi_handler.send_telegram(question)
             except (ConfirmationError, CommunicationError) as exc:
@@ -349,6 +360,7 @@ class _TransportP2PConnection(P2PConnection):
             )
         sequence = next(self.sequence_number)
         _PENDING_SEQUENCE[id(self)] = sequence
+        _await_ack(self, sequence)
         telegram = _numbered(self, payload, sequence)
         # Whether the interface confirmed a transmission: the device may have got the frame.
         sent = False

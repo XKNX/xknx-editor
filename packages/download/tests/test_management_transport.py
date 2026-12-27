@@ -32,6 +32,8 @@ from xknxeditor.download.errors import (
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.session import XknxBusConnection, XknxConnectionManager
 
+from .awaited_ack import take_only_awaited_acks
+
 _ADDRESS = IndividualAddress("1.3.39")
 _WRITE = apci.MemoryWrite(address=0x54, data=bytes(13))
 
@@ -127,6 +129,19 @@ async def test_one_missing_or_negative_ack_repeats_the_same_frame(
     data = [t for t in peer.sent if isinstance(t.tpci, tpci.TDataConnected)]
     assert data[0] is data[1]
     assert not any(isinstance(t.tpci, tpci.TDisconnect) for t in peer.sent)
+    await connection.disconnect()
+
+
+async def test_an_xknx_that_takes_only_the_awaited_ack_gets_its_number(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    take_only_awaited_acks(monkeypatch)
+    peer = _Peer()
+    connection = await peer.connect()
+    peer.on_data = peer.ack
+    await connection.send_data(_WRITE)
+    await connection.send_data(_WRITE)
+    assert peer.sequences == [0, 1]
     await connection.disconnect()
 
 
