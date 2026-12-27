@@ -199,7 +199,7 @@ written. **Programming Mode** lights the programming LED of the selected device,
 **DALI** — for DALI gateways (MDT, Eelectron, and the shared MDT/Theben/IPAS platform), read and edit the
 gateway's DALI configuration — control gear, groups, scenes, time control and effects — in a table
 view, and, over the bus, scan, address and commission the connected control gear from a **DALI
-(Bus)** tab, including automatic ECG replacement with updated project inventory. **Read Time Control** reads the gateway's templates and compares them with the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 can only be read so far. IPAS e64 Pro and Theben P64 V2 also support offline input assignments, bulk
+(Bus)** tab, including automatic ECG replacement with updated project inventory. **Read Time Control** reads the gateway's templates and compares them with the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 is supported with application version 4.0 (of the writing, only the time control was tried on a real device). Other versions can only be read. IPAS e64 Pro, Theben P64 V2 and the MDT DALI Control Pro64 (SCN-DA641P.04S, application version 2.1, not yet tested on a real device) also support offline input assignments, bulk
 descriptions, individual scene/effect/template XML exchange and read-only diagnostic reports.
 Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status and brightness tests. Versions 02/03/30 also support color-temperature and RGBW tests.
 Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning.
@@ -337,17 +337,23 @@ proxy that signs users in itself; for HTTPS pass a certificate or terminate TLS 
 XKNX_WEB_PASSWORD='choose a password' ./XKNX-Editor-x86_64.AppImage --web=0.0.0.0:8080
 ```
 
+With `--web-trust-proxy`, also name the proxy with `--web-proxy-ip`, or anyone who reaches the port
+directly gets in without signing in.
+
 | Option | Meaning |
 |---|---|
 | `--web[=[host:]port]` | Serve the browser UI (default `127.0.0.1:8080`; a port given must be free) |
 | `--web-password-file=FILE` | Sign-in password from the first line of `FILE` (or `XKNX_WEB_PASSWORD`) |
 | `--web-trust-proxy` | A proxy in front signs users in; no password |
-| `--web-proxy-ip=IP[,IP...]` | Answer only connections from these addresses (the proxy in front) |
+| `--web-proxy-ip=IP[,IP...]` | Answer only connections from these addresses (the proxy in front). With a password, the proxy has to set or extend `X-Forwarded-For` itself, so that ten wrong passwords lock out one browser and not everyone behind the proxy (a hundred within 5 minutes do) |
 | `--web-files=DIR` | Folder for uploaded, saved and exported files (default: `files` in the app's data folder) |
 | `--web-idle=MINUTES` | Control passes to another browser after this much inactivity (default 10) |
 | `--web-cert=FILE`, `--web-key=FILE` | Serve HTTPS with this certificate and key |
 | `--web-no-browser` | Do not open the browser at start (an autostart, a service) |
 | `--web-no-tray` | No tray icon |
+
+Whoever may use the browser UI has the rights of the user the editor runs as, also for files outside
+the `--web-files` folder.
 
 `--help` lists all options.
 

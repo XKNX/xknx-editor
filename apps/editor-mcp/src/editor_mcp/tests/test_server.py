@@ -47,7 +47,7 @@ from xknxeditor.app.plugins.monitor.address_filter import (
 )
 from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind
-from xknxeditor.app.tests.test_doc_links import (
+from xknxeditor.app.tests.doc_links_support import (
     character_ranges,
     one_long_character,
     pdf_with_character_map,

@@ -13,7 +13,7 @@ from typing import ClassVar
 
 import pytest
 
-from packages.vendor.tests.rcp_importer_support import cabinet_of
+from packages.vendor.tests.rcp_importer_support import cabinet_of, understated
 from xknxeditor.vendor.rcp import RcpError
 from xknxeditor.vendor.rcp.cache import ProductCache
 from xknxeditor.vendor.rcp.importer import (
@@ -239,19 +239,8 @@ def test_cache_accepts_a_database_an_earlier_version_refused(
         store.database(profile_for_code(15))
 
 
-def _understated(name: str, content: bytes, size: int) -> bytes:
-    """A ZIP with the entry ``name``, listed with ``size``."""
-    archive = io.BytesIO()
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as target:
-        target.writestr(name, content)
-    data = bytearray(archive.getvalue())
-    struct.pack_into("<I", data, 22, size)
-    struct.pack_into("<I", data, data.index(b"PK\x01\x02") + 24, size)
-    return bytes(data)
-
-
 def test_no_more_of_an_entry_is_unpacked_than_the_size_it_gives() -> None:
-    data = _understated(NAME, bytes(50_000_000), 100)
+    data = understated(NAME, bytes(50_000_000), 100)
     tracemalloc.start()
     try:
         with contextlib.suppress(RcpError):

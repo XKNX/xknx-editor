@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from packages.vendor.tests.rcp_fixtures import panel_root, serialize, system_b_download
-from packages.vendor.tests.test_rcp_importer import _understated
+from packages.vendor.tests.rcp_importer_support import understated
 from xknxeditor.vendor.powertool.nrbf import Limits, read_document, write_document
 from xknxeditor.vendor.rcp.blob import RcpError
 from xknxeditor.vendor.rcp.project import (
@@ -124,7 +124,7 @@ def test_duplicate_zip_project_is_refused() -> None:
 
 
 def test_no_more_of_an_entry_is_unpacked_than_the_size_it_gives() -> None:
-    data = _understated("rcpblob.tmp", bytes(50_000_000), 100)
+    data = understated("rcpblob.tmp", bytes(50_000_000), 100)
     container = Container((Section(b"RCPX", data),)).write()
     tracemalloc.start()
     try:

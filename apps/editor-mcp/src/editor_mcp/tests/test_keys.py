@@ -12,6 +12,7 @@ from fastmcp import Client
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
 from editor_mcp.tools import keys
+from xknxeditor.app import cache
 from xknxeditor.proj import KeyExtractionError
 
 
@@ -39,11 +40,19 @@ def stored(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         keys.myknx_oauth, "load_cached_credentials", lambda: store.get("myknx")
     )
     monkeypatch.setattr(keys, "extraction_backend", lambda: "dotnet")
-    monkeypatch.setattr(keys, "extract_converter_key", lambda path: (11, 22, 65537))
-    monkeypatch.setattr(keys, "extract_trace_key", lambda path: (b"k", b"iv", "m"))
-    monkeypatch.setattr(
-        keys, "extract_oauth_credentials", lambda path: ("id", "secret")
-    )
+    monkeypatch.setattr(cache, "cache_dir", lambda: Path("/cache"))
+    for name, key in (
+        ("extract_converter_key", (11, 22, 65537)),
+        ("extract_trace_key", (b"k", b"iv", "m")),
+        ("extract_oauth_credentials", ("id", "secret")),
+    ):
+
+        def extract(path: str, *, build_dir: Path, key: Any = key) -> Any:
+            # The user's own cache folder.
+            assert build_dir == Path("/cache/helpers")
+            return key
+
+        monkeypatch.setattr(keys, name, extract)
     return store
 
 
@@ -84,12 +93,12 @@ async def test_keys_are_extracted_stored_and_never_returned(
 async def test_extraction_errors(
     tmp_path: Path, stored: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def no_log4net(path: str) -> tuple[bytes, bytes, str]:
+    def no_log4net(path: str, *, build_dir: Path) -> tuple[bytes, bytes, str]:
         raise KeyExtractionError(
             "Could not load file or assembly 'log4net, Version=3.0.3.0'"
         )
 
-    def no_runtime(path: str) -> tuple[int, int, int]:
+    def no_runtime(path: str, *, build_dir: Path) -> tuple[int, int, int]:
         raise KeyExtractionError("no .NET runtime available to read the assembly")
 
     monkeypatch.setattr(keys, "extract_trace_key", no_log4net)

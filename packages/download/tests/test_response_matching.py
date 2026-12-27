@@ -152,6 +152,7 @@ async def test_a_response_while_no_request_waits_is_dropped(
     assert not connection._response_waiter.done()  # pyright: ignore[reportPrivateUsage]
     assert id(connection) not in response_matching._QUEUED  # pyright: ignore[reportPrivateUsage]
     # acknowledged all the same, the sequence goes on
+    await asyncio.sleep(0)
     assert device.send.call_args.args[0].tpci == tpci.TAck(0)
     device.replies = [_PROPERTY_ANSWER]
     telegram = await connection.request(_PROPERTY_WRITE)

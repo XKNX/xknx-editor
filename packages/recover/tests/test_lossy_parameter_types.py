@@ -1,7 +1,4 @@
-"""An HSV colour setting: the device holds the hue, saturation and value octets the colour
-converts to. Several colours convert to the same octets, so the recovery gives back one of
-them, which writes the device's octets again: the result fits the device.
-"""
+"""HSV colours can reproduce the stored octets. A date missing its year cannot be recovered."""
 
 from __future__ import annotations
 
@@ -12,14 +9,14 @@ from xknxeditor.recover.parameters import recover_parameters
 from xknxeditor.recover.recover import seed_dynamic_ui
 
 _APP = "M-00FA_A-0007-01-0000"
-_COLOUR = f"{_APP}_P-1_R-1"
+_REF = f"{_APP}_P-1_R-1"
 _XML = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
   <ManufacturerData>
     <Manufacturer RefId="M-00FA">
       <ApplicationPrograms>
         <ApplicationProgram Id="{_APP}" ApplicationNumber="7" ApplicationVersion="1"
-            ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="HSV colour"
+            ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Schedule"
             LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="en-US"
             DynamicTableManagement="false" Linkable="false" MinEtsVersion="5.0">
           <Static>
@@ -27,23 +24,23 @@ _XML = f"""<?xml version="1.0" encoding="utf-8"?>
               <AbsoluteSegment Id="{_APP}_AS-0000" Address="0" Size="4"><Data>AAAAAA==</Data></AbsoluteSegment>
             </Code>
             <ParameterTypes>
-              <ParameterType Id="{_APP}_PT-C" Name="Colour">
+              <ParameterType Id="{_APP}_PT-C" Name="Setting">
                 <TypeColor Space="HSV" />
               </ParameterType>
             </ParameterTypes>
             <Parameters>
-              <Parameter Id="{_APP}_P-1" Name="Colour" ParameterType="{_APP}_PT-C" Text="Scene colour" Value="#000000">
+              <Parameter Id="{_APP}_P-1" Name="Setting" ParameterType="{_APP}_PT-C" Text="Setting" Value="#000000">
                 <Memory CodeSegment="{_APP}_AS-0000" Offset="0" BitOffset="0" />
               </Parameter>
             </Parameters>
             <ParameterRefs>
-              <ParameterRef Id="{_COLOUR}" RefId="{_APP}_P-1" />
+              <ParameterRef Id="{_REF}" RefId="{_APP}_P-1" />
             </ParameterRefs>
           </Static>
           <Dynamic>
             <ChannelIndependentBlock>
               <ParameterBlock Id="{_APP}_PB-1" Text="General">
-                <ParameterRefRef RefId="{_COLOUR}" />
+                <ParameterRefRef RefId="{_REF}" />
               </ParameterBlock>
             </ChannelIndependentBlock>
           </Dynamic>
@@ -60,8 +57,8 @@ def application() -> Application:
     return parse_application_xml(_XML.encode(), "M-00FA")[0]
 
 
-def _device(application: Application, colour: str) -> dict[str, bytes]:
-    ui = seed_dynamic_ui(application, {_COLOUR: colour})
+def _device(application: Application, value: str) -> dict[str, bytes]:
+    ui = seed_dynamic_ui(application, {_REF: value})
     assert ui is not None
     return {key: bytes(data) for key, data in ui.encode_to_memory().items()}
 
@@ -74,4 +71,19 @@ def test_the_colour_read_writes_the_octets_of_the_device(
     recovered = recover_parameters(application, device)
     assert recovered.complete
     assert recovered.unknown == []
-    assert _device(application, recovered.values[_COLOUR]) == device
+    assert _device(application, recovered.values[_REF]) == device
+
+
+def test_a_date_without_a_year_stays_unrecoverable_when_the_image_differs() -> None:
+    xml = _XML.replace(
+        '<TypeColor Space="HSV" />',
+        '<TypeDate Encoding="DPT 11" DisplayTheYear="false" />',
+    ).replace("#000000", "2024-01-01")
+    app = parse_application_xml(xml.encode(), "M-00FA")[0]
+    segments = _device(app, "2024-02-29")
+    assert segments == _device(app, "2020-02-29")
+    recovered = recover_parameters(app, segments)
+    assert _REF not in recovered.values
+    assert recovered.unrecoverable == [f"{_APP}_P-1"]
+    assert recovered.not_found == []
+    assert not recovered.complete
