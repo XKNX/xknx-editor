@@ -1358,8 +1358,8 @@ msgstr "Oszlopok"
 msgid "Comments are encrypted"
 msgstr "A megjegyzések titkosítva vannak"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "A megnyitott projekt összehasonlítása egy másik projektfájllal (.knxproj, .xknx vagy biztonsági mentés): mi lett hozzáadva, eltávolítva vagy módosítva a készülékekben, csoportcímekben, fő- és középcsoportokban, helyiségekben, funkciókban, a topológiában és a szakágakban. A másik projekt csak olvasható; semmi sem módosul."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "A megnyitott projekt összehasonlítása egy másik projektfájllal (.knxproj, .xknx vagy biztonsági mentés): mely készülékek, csoportcímek, fő- és középcsoportok, helyiségek, funkciók, topológiarészek és szakágak vannak csak az egyikben, és miben térnek el a többiek. A másik projekt csak olvasható; semmi sem módosul."
 
 msgid "Custom grid"
 msgstr "Egyéni rács"
@@ -1553,17 +1553,22 @@ msgstr "Ebben a projektben nincsenek csoportcímek."
 msgid "User"
 msgstr "Felhasználó"
 
-msgid "added"
-msgstr "hozzáadva"
+msgid "Only in the open project"
+msgstr "Csak a megnyitott projektben"
 
-msgid "changed"
-msgstr "módosítva"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Csak itt: {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' a megnyitott projektben, '{other}' itt: {name}"
 
 msgid "Compared with {name}:"
 msgstr "Összehasonlítva ezzel: {name}"
 
-msgid "removed"
-msgstr "eltávolítva"
+msgid "Different"
+msgstr "Eltérő"
 
 msgid "Save…"
 msgstr "Mentés…"
@@ -1607,8 +1612,8 @@ msgstr "Jelszó eltávolítása"
 msgid "Project Password"
 msgstr "Projektjelszó"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "A projektet és az exportjait ez a jelszó védi; megnyitásukkor vagy importálásukkor a program bekéri. A jelszómódosítás nem vonható vissza."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "A projektet és a .knxproj exportjait ez a jelszó védi; megnyitásukkor vagy importálásukkor a program bekéri. A jelszómódosítás nem vonható vissza."
 
 msgid "Repeat Password"
 msgstr "Jelszó megismétlése"
@@ -1616,8 +1621,8 @@ msgstr "Jelszó megismétlése"
 msgid "The passwords do not match."
 msgstr "A jelszavak nem egyeznek."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "A KNX Secure készülékeket tartalmazó projektnek jelszó kell: ez védi a készülékek kulcsait a projektben és az exportokban."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "A KNX Secure készülékeket tartalmazó projektnek jelszó kell: ez védi a készülékek kulcsait a projektben és a .knxproj exportokban."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "A projekt előzményei még tartalmazzák KNX Secure készülékek kulcsait. Jelszó nélkül ezek olvashatók lennének a projektfájlban."
@@ -2006,6 +2011,9 @@ msgstr "Az új telepítés újra átvizsgálja a DALI-buszt, és MINDEN előtét
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Az utólagos telepítés új előtéteket keres a buszon, és frissíti a címzésüket.\nEz módosítja a készüléket. Folytatja?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Először győződjön meg arról, hogy minden lámpa kap áramot: az áram nélküli lámpa elveszítheti a hozzárendelését."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "A csoport-hozzárendelés írása a DALI-buszra. Ez alkalmazza a csoportokat az\nátjáróra és az előtéteire. Folytatja?"
@@ -5945,6 +5953,12 @@ msgstr "Az importált termékadatok nem tartalmaznak gyártói súgófájlt."
 msgid "Could not open the manufacturer help file."
 msgstr "Nem sikerült megnyitni a gyártói súgófájlt."
 
+msgid "Open Manufacturer Help"
+msgstr "Gyártói súgó megnyitása"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ez a súgófájl egy projekt vagy termékfájl termékadataiból származik, és nincs ellenőrizve. A megnyitása programokat indíthat el. Csak akkor nyissa meg, ha megbízik a termékadatok forrásában. A kérdés fájlonként csak egyszer jelenik meg."
+
 msgid "Blink continuously"
 msgstr "Folyamatos villogás"
 
@@ -6715,3 +6729,27 @@ msgstr "Nincs kiválasztva kommunikációs objektum a leállításhoz."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "A KNX-ben ennek nincs szerepe az ilyen típusú funkcióban: a csoportcíme és az összekapcsolásai létrejönnek, de nem részei a funkciónak."
+
+msgid "Wind Alarm"
+msgstr "Szélriasztás"
+
+msgid "Rain Alarm"
+msgstr "Esőriasztás"
+
+msgid "Room Temperature"
+msgstr "Helyiséghőmérséklet"
+
+msgid "Setpoint Temperature"
+msgstr "Alapjel-hőmérséklet"
+
+msgid "Valve Position"
+msgstr "Szelepállás"
+
+msgid "Valve"
+msgstr "Szelep"
+
+msgid "HVAC Mode"
+msgstr "HVAC-üzemmód"
+
+msgid "Window Contact"
+msgstr "Ablakérintkező"

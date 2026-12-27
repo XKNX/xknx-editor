@@ -333,8 +333,8 @@ msgstr "Topoloji Kontrolü"
 msgid "Project Diff"
 msgstr "Proje Karşılaştırma"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Açık projeyi başka bir proje dosyasıyla (.knxproj, .xknx veya bir yedek) karşılaştırın: cihazlarda, grup adreslerinde, ana ve orta gruplarda, odalarda, fonksiyonlarda, topolojide ve iş kollarında ne eklendi, kaldırıldı veya değiştirildi. Diğer proje yalnızca okunur; hiçbir şey değiştirilmez."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Açık projeyi başka bir proje dosyasıyla (.knxproj, .xknx veya bir yedek) karşılaştırın: hangi cihazlar, grup adresleri, ana ve orta gruplar, odalar, fonksiyonlar, topoloji bölümleri ve iş kolları ikisinden yalnızca birinde var ve diğerlerinde ne farklı. Diğer proje yalnızca okunur; hiçbir şey değiştirilmez."
 
 msgid "Choose Project to Compare…"
 msgstr "Karşılaştırılacak Projeyi Seç…"
@@ -678,8 +678,8 @@ msgstr "Parolayı Kaldır"
 msgid "Project Password"
 msgstr "Proje Parolası"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Proje ve dışa aktarılan dosyaları bu parolayla korunur; açılırken veya içe aktarılırken parola sorulur. Parola değişikliği geri alınamaz."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Proje ve dışa aktarılan .knxproj dosyaları bu parolayla korunur; açılırken veya içe aktarılırken parola sorulur. Parola değişikliği geri alınamaz."
 
 msgid "Repeat Password"
 msgstr "Parolayı Tekrarla"
@@ -687,8 +687,8 @@ msgstr "Parolayı Tekrarla"
 msgid "The passwords do not match."
 msgstr "Parola uyuşmuyor."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "KNX Secure cihazlar içeren bir proje parola gerektirir: parola, cihazların anahtarlarını projede ve dışa aktarılan dosyalarda korur."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "KNX Secure cihazlar içeren bir proje parola gerektirir: parola, cihazların anahtarlarını projede ve dışa aktarılan .knxproj dosyalarında korur."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Bu projenin tarihçesi hâlâ KNX Secure cihazlarının anahtarlarını içeriyor. Parola olmadan bunlar proje dosyasında okunabilir olurdu."
@@ -2070,6 +2070,9 @@ msgstr "Yeni tesisat DALI bus'ını yeniden tarar ve HER balastın kısa\nadresi
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Sonradan tesisat, bus'ta yeni balastları arar ve adreslemelerini günceller.\nBu işlem cihazı değiştirir. Devam edilsin mi?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Önce tüm lambaların elektriği olduğundan emin olun: elektriği olmayan bir lamba atamasını kaybedebilir."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Grup atamasını DALI bus'ına yaz. Bu işlem grupları ağ geçidine\nve balastlarına uygular. Devam edilsin mi?"
 
@@ -2411,14 +2414,19 @@ msgstr "Grup aralığı oluştur: {name}"
 msgid "Rename group range to {name}"
 msgstr "Grup aralığını yeniden adlandır: {name}"
 
-msgid "added"
-msgstr "eklendi"
+msgid "Only in the open project"
+msgstr "Yalnızca açık projede"
 
-msgid "removed"
-msgstr "kaldırıldı"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Yalnızca şurada: {name}"
 
-msgid "changed"
-msgstr "değiştirildi"
+msgid "Different"
+msgstr "Farklı"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: açık projede '{current}', şurada '{other}': {name}"
 
 msgid "Installation Hints"
 msgstr "Kurulum İpuçları"
@@ -5917,6 +5925,12 @@ msgstr "İçe aktarılan ürün verileri üreticinin yardım dosyasını içermi
 msgid "Could not open the manufacturer help file."
 msgstr "Üreticinin yardım dosyası açılamadı."
 
+msgid "Open Manufacturer Help"
+msgstr "Üretici yardımını aç"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Bu yardım dosyası bir projenin veya ürün dosyasının ürün verilerinden gelir ve denetlenmemiştir. Açıldığında program başlatabilir. Yalnızca ürün verilerinin kaynağına güveniyorsanız açın. Bu soru her dosya için yalnızca bir kez sorulur."
+
 msgid "Blink continuously"
 msgstr "Sürekli yanıp sön"
 
@@ -6687,3 +6701,27 @@ msgstr "Durdurma için grup nesnesi seçilmedi."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX bu fonksiyon tipinde bunun için bir rol öngörmüyor: grup adresi ve bağlantıları oluşturulur ancak fonksiyonun parçası olmaz."
+
+msgid "Wind Alarm"
+msgstr "Rüzgar alarmı"
+
+msgid "Rain Alarm"
+msgstr "Yağmur alarmı"
+
+msgid "Room Temperature"
+msgstr "Oda sıcaklığı"
+
+msgid "Setpoint Temperature"
+msgstr "Ayar sıcaklığı"
+
+msgid "Valve Position"
+msgstr "Vana konumu"
+
+msgid "Valve"
+msgstr "Vana"
+
+msgid "HVAC Mode"
+msgstr "HVAC modu"
+
+msgid "Window Contact"
+msgstr "Pencere kontağı"

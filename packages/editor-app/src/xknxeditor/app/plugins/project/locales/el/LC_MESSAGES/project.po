@@ -333,8 +333,8 @@ msgstr "Έλεγχος Τοπολογίας"
 msgid "Project Diff"
 msgstr "Σύγκριση Έργων"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Σύγκριση του ανοιχτού έργου με άλλο αρχείο έργου (.knxproj, .xknx ή αντίγραφο ασφαλείας): τι προστέθηκε, αφαιρέθηκε ή άλλαξε στις συσκευές, τις διευθύνσεις ομάδων, τις κύριες και μεσαίες ομάδες, τα δωμάτια, τις λειτουργίες, την τοπολογία και τις ειδικότητες. Το άλλο έργο είναι μόνο για ανάγνωση· δεν τροποποιείται τίποτα."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Σύγκριση του ανοιχτού έργου με άλλο αρχείο έργου (.knxproj, .xknx ή αντίγραφο ασφαλείας): ποιες συσκευές, διευθύνσεις ομάδων, κύριες και μεσαίες ομάδες, δωμάτια, λειτουργίες, τμήματα της τοπολογίας και ειδικότητες υπάρχουν μόνο στο ένα από τα δύο και σε τι διαφέρουν τα υπόλοιπα. Το άλλο έργο είναι μόνο για ανάγνωση· δεν τροποποιείται τίποτα."
 
 msgid "Choose Project to Compare…"
 msgstr "Επιλογή Έργου για Σύγκριση…"
@@ -678,8 +678,8 @@ msgstr "Αφαίρεση Κωδικού"
 msgid "Project Password"
 msgstr "Κωδικός Έργου"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Το έργο και οι εξαγωγές του προστατεύονται με αυτόν τον κωδικό· ζητείται κατά το άνοιγμα ή την εισαγωγή τους. Η αλλαγή κωδικού δεν αναιρείται."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Το έργο και οι εξαγωγές του σε .knxproj προστατεύονται με αυτόν τον κωδικό· ζητείται κατά το άνοιγμα ή την εισαγωγή τους. Η αλλαγή κωδικού δεν αναιρείται."
 
 msgid "Repeat Password"
 msgstr "Επανάληψη Κωδικού"
@@ -687,8 +687,8 @@ msgstr "Επανάληψη Κωδικού"
 msgid "The passwords do not match."
 msgstr "Οι κωδικοί δεν ταιριάζουν."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Ένα έργο με συσκευές KNX Secure χρειάζεται κωδικό: προστατεύει τα κλειδιά τους στο έργο και στις εξαγωγές του."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Ένα έργο με συσκευές KNX Secure χρειάζεται κωδικό: προστατεύει τα κλειδιά τους στο έργο και στις εξαγωγές του σε .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Το ιστορικό αυτού του έργου περιέχει ακόμη κλειδιά συσκευών KNX Secure. Χωρίς κωδικό θα ήταν αναγνώσιμα στο αρχείο του έργου."
@@ -2070,6 +2070,9 @@ msgstr "Η νέα εγκατάσταση σαρώνει ξανά το bus DALI �
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Η μεταγενέστερη εγκατάσταση αναζητά στο bus νέους στραγγαλιστές και ενημερώνει τη διευθυνσιοδότησή τους.\nΑυτό αλλάζει τη συσκευή. Συνέχεια;"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Βεβαιωθείτε πρώτα ότι όλα τα φωτιστικά έχουν ρεύμα: ένα φωτιστικό χωρίς ρεύμα μπορεί να χάσει την αντιστοίχισή του."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Εγγραφή της αντιστοίχισης ομάδων στο bus DALI. Αυτό εφαρμόζει τις ομάδες στο\ngateway και στους στραγγαλιστές του. Συνέχεια;"
 
@@ -2411,14 +2414,19 @@ msgstr "Δημιουργία εύρους ομάδων {name}"
 msgid "Rename group range to {name}"
 msgstr "Μετονομασία εύρους ομάδων σε {name}"
 
-msgid "added"
-msgstr "προστέθηκε"
+msgid "Only in the open project"
+msgstr "Μόνο στο ανοιχτό έργο"
 
-msgid "removed"
-msgstr "αφαιρέθηκε"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Μόνο σε: {name}"
 
-msgid "changed"
-msgstr "άλλαξε"
+msgid "Different"
+msgstr "Διαφορετικό"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' στο ανοιχτό έργο, '{other}' σε: {name}"
 
 msgid "Installation Hints"
 msgstr "Συμβουλές Εγκατάστασης"
@@ -5920,6 +5928,12 @@ msgstr "Τα εισαγόμενα δεδομένα προϊόντος δεν π�
 msgid "Could not open the manufacturer help file."
 msgstr "Δεν ήταν δυνατό το άνοιγμα του αρχείου βοήθειας του κατασκευαστή."
 
+msgid "Open Manufacturer Help"
+msgstr "Άνοιγμα βοήθειας κατασκευαστή"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Αυτό το αρχείο βοήθειας προέρχεται από τα δεδομένα προϊόντος ενός έργου ή αρχείου προϊόντος και δεν έχει ελεγχθεί. Το άνοιγμά του μπορεί να εκκινήσει προγράμματα. Ανοίξτε το μόνο αν εμπιστεύεστε την προέλευση των δεδομένων προϊόντος. Η ερώτηση εμφανίζεται μόνο μία φορά για κάθε αρχείο."
+
 msgid "Blink continuously"
 msgstr "Συνεχές αναβόσβημα"
 
@@ -6690,3 +6704,27 @@ msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινω
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "Το KNX δεν έχει ρόλο για αυτό σε αυτόν τον τύπο λειτουργίας: η διεύθυνση ομάδας και οι συνδέσεις δημιουργούνται, αλλά δεν ανήκουν στη λειτουργία."
+
+msgid "Wind Alarm"
+msgstr "Συναγερμός ανέμου"
+
+msgid "Rain Alarm"
+msgstr "Συναγερμός βροχής"
+
+msgid "Room Temperature"
+msgstr "Θερμοκρασία χώρου"
+
+msgid "Setpoint Temperature"
+msgstr "Επιθυμητή θερμοκρασία"
+
+msgid "Valve Position"
+msgstr "Θέση βαλβίδας"
+
+msgid "Valve"
+msgstr "Βαλβίδα"
+
+msgid "HVAC Mode"
+msgstr "Λειτουργία HVAC"
+
+msgid "Window Contact"
+msgstr "Επαφή παραθύρου"

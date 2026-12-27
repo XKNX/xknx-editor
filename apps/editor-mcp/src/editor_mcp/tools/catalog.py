@@ -11,12 +11,12 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import io
 import json
 import re
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
+from time import monotonic
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote_plus, urlparse
 
@@ -30,6 +30,7 @@ from xknxeditor.app.doc_links import (
 )
 from xknxeditor.app.doc_links import MANUFACTURER_DOMAINS as _MANUFACTURER_DOMAINS
 from xknxeditor.app.doc_links import domain_for as _domain_for
+from xknxeditor.app.doc_links import open_pdf
 from xknxeditor.app.doc_links import resolve_manual_url as _resolve_manual_url
 from xknxeditor.app.plugins.catalog.search_words import (
     having_words,
@@ -538,8 +539,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         max_chars caps returned page/document text. find is a case-insensitive substring search;
         try German/English terms when needed. Use find when a PDF has no outline. Returns the source
         url for verification; this does not change the project."""
-        from pypdf import PdfReader
-
         # max_chars slices the returned text; a negative value would return almost the whole
         # document (Python's text[:negative]). Clamp to a positive value with a hard ceiling.
         max_chars = max(1, min(max_chars, 200_000))
@@ -548,30 +547,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if not data[:5].startswith(b"%PDF"):
             return _read_text_doc(url, data, find, max_chars)
 
-        reader = PdfReader(io.BytesIO(data))
-        total = len(reader.pages)
-        result: dict[str, Any] = {"url": url, "total_pages": total}
-        if page is not None:
-            if not 1 <= page <= total:
-                raise ToolError(f"page {page} out of range (1..{total})")
-            text = reader.pages[page - 1].extract_text() or ""
+        with open_pdf(data) as reader:
+            total = len(reader.pages)
+            result: dict[str, Any] = {"url": url, "total_pages": total}
+            if page is not None:
+                if not 1 <= page <= total:
+                    raise ToolError(f"page {page} out of range (1..{total})")
+                text = reader.pages[page - 1].extract_text() or ""
+                return result | {
+                    "page": page,
+                    "text": text[:max_chars],
+                    "truncated": len(text) > max_chars,
+                }
+            if find:
+                needle = find.lower()
+                pages = [
+                    i + 1
+                    for i, pg in enumerate(reader.pages)
+                    if needle in (pg.extract_text() or "").lower()
+                ]
+                return result | {"find": find, "pages": pages}
             return result | {
-                "page": page,
-                "text": text[:max_chars],
-                "truncated": len(text) > max_chars,
+                "outline": _pdf_outline(reader),
+                "hint": "Pick a page from the outline and call again with page=N, or find='term' to locate a keyword.",
             }
-        if find:
-            needle = find.lower()
-            pages = [
-                i + 1
-                for i, pg in enumerate(reader.pages)
-                if needle in (pg.extract_text() or "").lower()
-            ]
-            return result | {"find": find, "pages": pages}
-        return result | {
-            "outline": _pdf_outline(reader),
-            "hint": "Pick a page from the outline and call again with page=N, or find='term' to locate a keyword.",
-        }
 
     @tool("read")
     def catalog_docs_cached() -> dict[str, Any]:
@@ -829,6 +828,50 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             {"id": m.id, "name": m.name} for m in catalog.refresh_online_manufacturers()
         ]
         return {"items": items, "count": len(items)}
+
+    def online_index_status() -> dict[str, Any]:
+        status = catalog.online_index_status()
+        running = catalog.online_index_progress()
+        return {
+            "manufacturers": status.manufacturers,
+            "products": status.products,
+            "fetched_at": status.fetched_at,
+            "remaining": status.remaining,
+            "fetching": None
+            if running is None
+            else {"done": running[0], "total": running[1]},
+        }
+
+    @tool("read")
+    def catalog_online_index_status() -> dict[str, Any]:
+        """Tell how old and how complete the editor's product index of the online catalog is,
+        which the search in the Online tab uses. Never uses the network. Returns {manufacturers,
+        products, fetched_at, remaining, fetching}: fetched_at is when its oldest part was
+        fetched (ISO 8601, UTC; null when unknown or never fetched), remaining how many
+        manufacturers catalog_refresh_online_index goes on with after an unfinished fetch (0 when
+        it was finished), fetching is {done, total} in manufacturers while a fetch runs, started
+        here or in the window (0 of 0 while it starts), else null."""
+        return online_index_status()
+
+    @tool("write", open_world=True)
+    def catalog_refresh_online_index(max_seconds: float = 50.0) -> dict[str, Any]:
+        """Fetch the online catalog's manufacturer list and product index, as "Fetch Online
+        Catalog" does. A finished index is fetched anew for all manufacturers (about 62 MB, half a
+        minute on a fast connection); an unfinished one goes on with the remaining manufacturers.
+        Stops after about max_seconds and keeps what was fetched: call again while finished is
+        false. While another fetch runs, waits for that one. Returns the values of
+        catalog_online_index_status plus {finished, failed}: failed counts the manufacturers that
+        could not be fetched, whose old products are kept. This does not change the project."""
+        if not max_seconds > 0:
+            raise ToolError("max_seconds must be more than 0")
+        end = monotonic() + max_seconds
+        catalog.refresh_online_manufacturers()
+        failed = catalog.build_online_index(
+            should_cancel=lambda: monotonic() >= end
+        ).failed
+        result = online_index_status()
+        finished = not result["remaining"] and result["fetching"] is None
+        return {**result, "finished": finished, "failed": failed}
 
     @tool("read", open_world=True)
     def catalog_online_items(manufacturer_id: int) -> dict[str, Any]:

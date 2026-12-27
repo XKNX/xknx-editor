@@ -328,7 +328,7 @@ def start_desktop(
     patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
     patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     patch_app_global(monkeypatch, "save_settings", lambda *_: None)
-    for name in ("set_locale", "set_product_language", "move_product_cache"):
+    for name in ("set_locale", "set_product_language", "remove_old_product_cache"):
         patch_app_global(monkeypatch, name, lambda _value: None)
     monkeypatch.setattr(main, "_detect_locale", lambda: "en")
     monkeypatch.setattr(main, "install_bidi", lambda: None)

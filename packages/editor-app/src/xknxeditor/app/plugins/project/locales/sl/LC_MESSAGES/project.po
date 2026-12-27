@@ -1366,8 +1366,8 @@ msgstr "Stolpci"
 msgid "Comments are encrypted"
 msgstr "Komentarji so šifrirani"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Primerjajte odprti projekt z drugo projektno datoteko (.knxproj, .xknx ali varnostno kopijo): kaj je bilo dodano, odstranjeno ali spremenjeno v napravah, skupinskih naslovih, glavnih in srednjih skupinah, prostorih, funkcijah, topologiji in strokah. Drugi projekt se samo bere; nič se ne spremeni."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Primerjajte odprti projekt z drugo projektno datoteko (.knxproj, .xknx ali varnostno kopijo): katere naprave, skupinski naslovi, glavne in srednje skupine, prostori, funkcije, deli topologije in stroke so samo v enem od obeh in v čem se ostali razlikujejo. Drugi projekt se samo bere; nič se ne spremeni."
 
 msgid "Custom grid"
 msgstr "Mreža po meri"
@@ -1561,17 +1561,22 @@ msgstr "Ta projekt nima skupinskih naslovov."
 msgid "User"
 msgstr "Uporabnik"
 
-msgid "added"
-msgstr "dodano"
+msgid "Only in the open project"
+msgstr "Samo v odprtem projektu"
 
-msgid "changed"
-msgstr "spremenjeno"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Samo v: {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' v odprtem projektu, '{other}' v: {name}"
 
 msgid "Compared with {name}:"
 msgstr "V primerjavi z {name}:"
 
-msgid "removed"
-msgstr "odstranjeno"
+msgid "Different"
+msgstr "Različno"
 
 msgid "Save…"
 msgstr "Shrani…"
@@ -1615,8 +1620,8 @@ msgstr "Odstrani geslo"
 msgid "Project Password"
 msgstr "Geslo projekta"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Projekt in njegovi izvozi so zaščiteni s tem geslom; pri odpiranju ali uvozu se zahteva. Spremembe gesla ni mogoče razveljaviti."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Projekt in njegovi izvozi .knxproj so zaščiteni s tem geslom; pri odpiranju ali uvozu se zahteva. Spremembe gesla ni mogoče razveljaviti."
 
 msgid "Repeat Password"
 msgstr "Ponovite geslo"
@@ -1624,8 +1629,8 @@ msgstr "Ponovite geslo"
 msgid "The passwords do not match."
 msgstr "Gesli se ne ujemata."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Projekt z napravami KNX Secure potrebuje geslo: ščiti njihove ključe v projektu in v njegovih izvozih."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Projekt z napravami KNX Secure potrebuje geslo: ščiti njihove ključe v projektu in v njegovih izvozih .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Zgodovina tega projekta še vedno vsebuje ključe naprav KNX Secure. Brez gesla bi bili berljivi v projektni datoteki."
@@ -2016,6 +2021,9 @@ msgstr "Nova namestitev znova preišče vodilo DALI in ZNOVA DODELI kratki\nnasl
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Naknadna namestitev na vodilu poišče nove predstikalne naprave in posodobi njihovo naslavljanje.\nTo spremeni napravo. Želite nadaljevati?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Najprej se prepričajte, da imajo vse svetilke napajanje: svetilka brez napajanja lahko izgubi svojo dodelitev."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Zapišite dodelitev skupin na vodilo DALI. S tem se skupine prenesejo v\nprehod in njegove predstikalne naprave. Želite nadaljevati?"
@@ -6080,6 +6088,12 @@ msgstr "Uvoženi podatki izdelka ne vsebujejo datoteke s pomočjo proizvajalca."
 msgid "Could not open the manufacturer help file."
 msgstr "Datoteke s pomočjo proizvajalca ni bilo mogoče odpreti."
 
+msgid "Open Manufacturer Help"
+msgstr "Odpri pomoč proizvajalca"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ta datoteka s pomočjo izvira iz podatkov o izdelku v projektu ali datoteki izdelka in ni bila preverjena. Ob odprtju lahko zažene programe. Odprite jo le, če zaupate izvoru podatkov o izdelku. Vprašanje se za vsako datoteko prikaže le enkrat."
+
 msgid "Blink continuously"
 msgstr "Neprekinjeno utripanje"
 
@@ -6886,3 +6900,27 @@ msgstr "Izbran ni noben komunikacijski objekt za ustavitev."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX zanj v tej vrsti funkcije nima vloge: skupinski naslov in povezave se ustvarijo, vendar niso del funkcije."
+
+msgid "Wind Alarm"
+msgstr "Alarm vetra"
+
+msgid "Rain Alarm"
+msgstr "Alarm dežja"
+
+msgid "Room Temperature"
+msgstr "Sobna temperatura"
+
+msgid "Setpoint Temperature"
+msgstr "Želena temperatura"
+
+msgid "Valve Position"
+msgstr "Položaj ventila"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Način HVAC"
+
+msgid "Window Contact"
+msgstr "Okenski kontakt"

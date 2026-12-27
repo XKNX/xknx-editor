@@ -5,9 +5,9 @@ from xknxeditor.app.plugins.connection.session import ConnectionSession
 
 
 def editor_session(
-    api: PluginAPI, *, home_assistant: bool = False
+    api: PluginAPI, *, connect_unasked: bool = False
 ) -> ConnectionSession:
-    session = ConnectionSession(api, home_assistant=home_assistant)
+    session = ConnectionSession(api, connect_unasked=connect_unasked)
     session.bind_service()
     session.load_settings()
     return session

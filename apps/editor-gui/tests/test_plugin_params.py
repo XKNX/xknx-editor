@@ -108,7 +108,7 @@ def test_another_mappings_directory_is_listed_anew(
 
 def test_mapping_for_resolves_oem_sibling() -> None:
     _load_mapping.cache_clear()
-    # The Insta platform mapping covers the Gira, Hager, STEINEL and Insta chassis under one JSON.
+    # The Insta platform mapping covers the Gira, Jung, Hager, STEINEL and Insta chassis under one JSON.
     m_gira = mapping_for("M-0008_A-C030-21-AA50-O000A")
     m_hager = mapping_for("M-0009_A-E80A-22-7594-O000A")
     assert m_gira is not None and m_hager is not None

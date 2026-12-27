@@ -209,6 +209,8 @@ class WiringMixin(Declared):
         # Set when a P-XXXX folder already exists in the store: (store_root, installer_guid, project
         # session) held until the user picks overwrite vs. new copy in the confirmation modal.
         self._projectstore_confirm: tuple[Path, str, int] | None = None
+        # The same, held until the user agrees to an export with the group keys in the clear.
+        self._projectstore_keys_confirm: tuple[Path, str, int] | None = None
         self._last_export_path: str | None = None
         self._file_dialogs_available: bool | None = None
         self._file_dialog_missing: list[str] = []
@@ -516,7 +518,10 @@ class WiringMixin(Declared):
         rt = build_runtime(
             catalog_path,
             hooks,
-            options=RuntimeOptions(home_assistant=options.home_assistant),
+            options=RuntimeOptions(
+                home_assistant=options.home_assistant,
+                connect_unasked=options.home_assistant,
+            ),
         )
         self._catalog_service = rt.api.catalog
         self._project_service = rt.project
