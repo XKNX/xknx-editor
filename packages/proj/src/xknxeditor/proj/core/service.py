@@ -1536,6 +1536,14 @@ class ProjectService:
             backup, now = Knowledge(target), Knowledge(current, noted=False)
             return tuple(carry_keys(target, current, backup, now, *two)[0])
 
+    def devices_intact(self, project_id: str) -> bool:
+        """Whether SQLite finds the table of the devices intact in the open project's file. When it
+        is damaged, a query can return fewer devices without an error."""
+        rows = self.connection(project_id).exec_driver_sql(
+            f"PRAGMA integrity_check({Device.__tablename__})"
+        )
+        return [row[0] for row in rows] == ["ok"]
+
     @contextlib.contextmanager
     def _restoring(
         self, project_id: str, restored: Path, password: str | None

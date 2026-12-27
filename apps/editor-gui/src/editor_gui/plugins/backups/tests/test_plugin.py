@@ -43,8 +43,12 @@ from xknxeditor.app.plugins.backups.store import (
     project_folder,
     write_backup,
 )
-from xknxeditor.app.plugins.backups.tests.damage import damage
-from xknxeditor.app.plugins.backups.tests.secure_device import PASSWORD, give_key
+from xknxeditor.app.plugins.backups.tests.damage import damage, halve_page
+from xknxeditor.app.plugins.backups.tests.secure_device import (
+    PASSWORD,
+    add_device,
+    give_key,
+)
 from xknxeditor.app.plugins.base import API_VERSION, Logger, PluginAPI
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.connection.service import ConnectionService
@@ -940,6 +944,27 @@ def test_the_keys_in_the_damaged_project_cannot_be_read(
     screen.click(S.BTN_RESTORE_OK)
     assert S.KEYS_UNREADABLE in screen.texts
     screen.click(S.BTN_RESTORE_ANYWAY)
+    assert env.project.unloaded_devices == []
+    assert env.warnings == []
+
+
+def test_the_keys_in_the_damaged_project_can_be_read_in_part(
+    env: Env, screen: Screen
+) -> None:
+    backup = env.backup()
+    give_key(env.project, env.path, "First")
+    add_device(env.project, env.path, *(f"Plain {i}" for i in range(60)))
+    give_key(env.project, env.path, "Last")
+    screen.choose(backup)
+    halve_page(env.path, "devices", "First")
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    assert S.KEYS_UNREADABLE in screen.texts
+    assert S.KEYS_MISSING_TEXT in screen.texts
+    assert any(text.endswith(" Last") for text in screen.texts)
+    # One yes is enough.
+    screen.click(S.BTN_RESTORE_ANYWAY)
+    assert S.BTN_RESTORE_ANYWAY not in screen.rects
     assert env.project.unloaded_devices == []
     assert env.warnings == []
 

@@ -298,8 +298,8 @@ msgstr "Restaurer quand même"
 msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
 msgstr "Le fichier de projet ouvert {name} est endommagé ; le projet tel qu'il est maintenant ne peut donc pas être d'abord enregistré comme sauvegarde. La sauvegarde du {created} est intacte.\n\nLa restaurer quand même ? Le fichier endommagé est conservé sous un autre nom."
 
-msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
-msgstr "Les clés KNX Secure du fichier endommagé sont illisibles. Des clés plus récentes que celles de la sauvegarde ne se trouvent peut-être que dans ce fichier, et un participant ne peut pas être programmé sans sa clé."
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Les clés KNX Secure du fichier endommagé ne sont pas entièrement lisibles. Des clés plus récentes que celles de la sauvegarde ne se trouvent peut-être que dans ce fichier, et un participant ne peut pas être programmé sans sa clé."
 
 msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
 msgstr "Sans sa clé, un participant n'est réutilisable qu'après une réinitialisation manuelle. Après la restauration, seul le fichier endommagé contient ces clés."

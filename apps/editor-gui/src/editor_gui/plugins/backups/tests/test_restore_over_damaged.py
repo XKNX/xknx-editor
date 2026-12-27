@@ -21,10 +21,15 @@ from xknxeditor.app.plugins.backups.store import (
     BackupError,
     check_project_file,
 )
-from xknxeditor.app.plugins.backups.tests.damage import damage
+from xknxeditor.app.plugins.backups.tests.damage import (
+    damage,
+    empty_table,
+    halve_page,
+)
 from xknxeditor.app.plugins.backups.tests.secure_device import (
     PASSWORD,
     _add,
+    add_device,
     give_key,
     held,
 )
@@ -290,6 +295,75 @@ def test_the_keys_cannot_be_read(env: Env) -> None:
     assert held(env.project) == [before]
     told = [r.event for r in env.log.get_records() if r.level == "warning"]
     assert "the keys could not be read from the damaged project" in told
+
+
+def _many_devices(env: Env) -> Backup:
+    """Devices on several pages: "First" has another key than in the backup returned, which does not
+    have "Middle" and "Last" at all."""
+    give_key(env.project, env.path, "First")
+    backup = _wait(env.backups.create())
+    add_device(env.project, env.path, *(f"Plain {i}" for i in range(34)))
+    give_key(env.project, env.path, "Middle")
+    add_device(env.project, env.path, *(f"Plain {i}" for i in range(34, 60)))
+    give_key(env.project, env.path, "Last")
+    return backup
+
+
+def test_devices_missing_without_an_error(env: Env) -> None:
+    """A page of the devices that was written only in part: SQLite returns fewer of them."""
+    backup = _many_devices(env)
+    key = give_key(env.project, env.path, "First")
+    env.later(minutes=5)
+    damaged = halve_page(env.path, "devices", "Middle")
+    question = _question(env, backup)
+    assert question.keys_lost is None
+    assert [d.name for d in question.keys_known_lost] == ["Last"]
+    # The devices that could be read are not all.
+    with pytest.raises(ProjectDamaged):
+        env.backups.restore_over_damaged(backup, without_keys=question.keys_known_lost)
+    assert _files(env.path.parent) == {env.path.name: damaged}
+
+    done = env.backups.restore_over_damaged(backup, without_keys=question.keys_lost)
+    assert done.kept.read_bytes() == damaged
+    assert [d.name for d in env.project.unloaded_devices] == ["First"]
+    assert held(env.project, "First")[0] == key
+
+
+def test_a_changed_key_missing_without_an_error(env: Env) -> None:
+    """The backup has the device, but only its key from before."""
+    backup = _many_devices(env)
+    give_key(env.project, env.path, "First")
+    env.later(minutes=5)
+    halve_page(env.path, "devices", "First")
+    question = _question(env, backup)
+    assert question.keys_lost is None
+    assert [d.name for d in question.keys_known_lost] == ["Middle", "Last"]
+
+
+def test_no_device_left_without_an_error(env: Env) -> None:
+    before = give_key(env.project, env.path)
+    backup = _wait(env.backups.create())
+    give_key(env.project, env.path)
+    give_key(env.project, env.path, "New")
+    env.later(minutes=5)
+    damaged = empty_table(env.path, "devices")
+    question = _question(env, backup)
+    assert (question.keys_lost, question.keys_known_lost) == (None, [])
+    done = env.backups.restore_over_damaged(backup, without_keys=None)
+    assert done.kept.read_bytes() == damaged
+    assert held(env.project) == [before]
+
+
+@pytest.mark.parametrize("table", [_TABLE, "group_addresses"])
+def test_another_damaged_table_leaves_the_exact_devices(env: Env, table: str) -> None:
+    backup = _many_devices(env)
+    env.later(minutes=5)
+    damage(env.path, table)
+    question = _question(env, backup)
+    assert question.keys_lost is not None
+    assert [d.name for d in question.keys_lost] == ["Middle", "Last"]
+    env.backups.restore_over_damaged(backup, without_keys=question.keys_lost)
+    assert [d.name for d in env.project.unloaded_devices] == ["First"]
 
 
 def test_keys_not_read_for_another_reason_are_no_question(

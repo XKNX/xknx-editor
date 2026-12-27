@@ -297,8 +297,8 @@ msgstr "Trotzdem wiederherstellen"
 msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
 msgstr "Die geöffnete Projektdatei {name} ist beschädigt. Deshalb lässt sich das Projekt, wie es jetzt ist, vorher nicht als Sicherung speichern. Die Sicherung vom {created} ist intakt.\n\nTrotzdem wiederherstellen? Die beschädigte Datei wird unter einem anderen Namen aufbewahrt."
 
-msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
-msgstr "Die KNX-Secure-Schlüssel in der beschädigten Datei sind nicht lesbar. Neuere Schlüssel als die in der Sicherung stehen möglicherweise nur in dieser Datei, und ohne seinen Schlüssel lässt sich ein Gerät nicht programmieren."
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Die KNX-Secure-Schlüssel in der beschädigten Datei sind nicht vollständig lesbar. Neuere Schlüssel als die in der Sicherung stehen möglicherweise nur in dieser Datei, und ohne seinen Schlüssel lässt sich ein Gerät nicht programmieren."
 
 msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
 msgstr "Ohne seinen Schlüssel lässt sich ein Gerät erst nach einem Zurücksetzen von Hand wieder verwenden. Nach dem Wiederherstellen stehen diese Schlüssel nur noch in der beschädigten Datei."

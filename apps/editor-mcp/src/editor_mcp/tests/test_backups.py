@@ -24,8 +24,13 @@ from xknxeditor.app import exit_notes
 from xknxeditor.app import settings as app_settings
 from xknxeditor.app.plugins.backups import settings as backup_settings
 from xknxeditor.app.plugins.backups.store import read_backup, write_backup
-from xknxeditor.app.plugins.backups.tests.damage import damage
-from xknxeditor.app.plugins.backups.tests.secure_device import PASSWORD, give_key, held
+from xknxeditor.app.plugins.backups.tests.damage import damage, halve_page
+from xknxeditor.app.plugins.backups.tests.secure_device import (
+    PASSWORD,
+    add_device,
+    give_key,
+    held,
+)
 from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
     _lose_product,
     _two_lines,
@@ -164,6 +169,31 @@ async def test_restore_over_a_damaged_project_with_keys(
             over_damaged=True,
             without_keys=True,
         )
+        assert project.unloaded_devices == []
+
+
+async def test_restore_over_a_damaged_project_with_a_part_of_the_keys(
+    tmp_path: Path,
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    project, path = ctx.api.project, tmp_path / "home.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(path))
+        made = await _data(client, "backup_create")
+        give_key(project, path, "First")
+        add_device(project, path, *(f"Plain {i}" for i in range(60)))
+        give_key(project, path, "Last")
+        halve_page(path, "devices", "First")
+
+        arguments = {"path": made["path"], "over_damaged": True}
+        with pytest.raises(Exception, match="cannot be read completely") as error:
+            await client.call_tool("backup_restore", arguments)
+        assert "pass without_keys=true, only" in str(error.value)
+        assert "Last (node_id" in str(error.value)
+        assert "First" not in str(error.value)
+
+        await _data(client, "backup_restore", **arguments, without_keys=True)
         assert project.unloaded_devices == []
 
 

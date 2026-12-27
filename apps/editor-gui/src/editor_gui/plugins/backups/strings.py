@@ -234,8 +234,9 @@ class BackupStrings:
     @property
     def KEYS_UNREADABLE(self) -> str:
         return _(
-            "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the "
-            "backup may be only in that file, and a device cannot be programmed without its key."
+            "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than "
+            "those in the backup may be only in that file, and a device cannot be programmed "
+            "without its key."
         )
 
     @property

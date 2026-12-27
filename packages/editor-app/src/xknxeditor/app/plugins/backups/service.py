@@ -91,14 +91,18 @@ class RestoredOverDamaged:
 class ProjectDamaged(Exception):
     """The file ``path`` of the open project is damaged, so its state cannot be saved as a backup
     before another one is restored; nothing was changed. ``keys_lost``: the devices whose KNX Secure
-    keys only that file would have then, None when the keys in it cannot be read."""
+    keys only that file would have then, None when the keys in it cannot be read completely.
+    ``keys_known_lost``: those of these devices that could be read, also then."""
 
-    def __init__(self, path: Path, keys_lost: list[DeviceWithKey] | None) -> None:
+    def __init__(
+        self, path: Path, keys_lost: list[DeviceWithKey], complete: bool = True
+    ) -> None:
         super().__init__(
             f"the open project file {path} is damaged, so its state before cannot be saved"
         )
         self.path = path
-        self.keys_lost = keys_lost
+        self.keys_known_lost = keys_lost
+        self.keys_lost = keys_lost if complete else None
 
 
 class BackupJob:
@@ -688,8 +692,8 @@ class BackupService:
         path = self._project.path
         assert path is not None
         with self._telling_failures(backup):
-            lost = self._project.readable_keys_lost_by(restored, password)
-        return ProjectDamaged(path, lost)
+            lost, complete = self._project.readable_keys_lost_by(restored, password)
+        return ProjectDamaged(path, lost, complete)
 
     def restore_over_damaged(
         self,

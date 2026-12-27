@@ -296,8 +296,8 @@ msgstr "それでも復元"
 msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
 msgstr "開いているプロジェクトファイル {name} は破損しているため、現在の状態のプロジェクトを先にバックアップとして保存できません。{created} のバックアップは正常です。\n\nそれでも復元しますか？破損したファイルは別の名前で保存されます。"
 
-msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
-msgstr "破損したファイル内の KNX Secure キーを読み取れません。バックアップより新しいキーがそのファイルにしかない可能性があり、キーがないとデバイスにダウンロードできません。"
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "破損したファイル内の KNX Secure キーを完全には読み取れません。バックアップより新しいキーがそのファイルにしかない可能性があり、キーがないとデバイスにダウンロードできません。"
 
 msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
 msgstr "キーがないと、デバイスは手動でリセットするまで再び使用できません。復元後、これらのキーは破損したファイルにしか残りません。"

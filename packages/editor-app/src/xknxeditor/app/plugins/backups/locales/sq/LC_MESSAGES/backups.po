@@ -297,8 +297,8 @@ msgstr "Rikthe gjithsesi"
 msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
 msgstr "Skedari i hapur i projektit {name} është i dëmtuar, prandaj projekti ashtu siç është tani nuk mund të ruhet më parë si kopje rezervë. Kopja rezervë e {created} është e padëmtuar.\n\nTë rikthehet gjithsesi? Skedari i dëmtuar ruhet me një emër tjetër."
 
-msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
-msgstr "Çelësat KNX Secure në skedarin e dëmtuar nuk mund të lexohen. Çelësa më të rinj se ata në kopjen rezervë mund të jenë vetëm në atë skedar, dhe një pajisje nuk mund të programohet pa çelësin e saj."
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Çelësat KNX Secure në skedarin e dëmtuar nuk mund të lexohen plotësisht. Çelësa më të rinj se ata në kopjen rezervë mund të jenë vetëm në atë skedar, dhe një pajisje nuk mund të programohet pa çelësin e saj."
 
 msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
 msgstr "Pa çelësin e saj, një pajisje mund të përdoret sërish vetëm pas një rivendosjeje me dorë. Pas rikthimit, këta çelësa i ka vetëm skedari i dëmtuar."

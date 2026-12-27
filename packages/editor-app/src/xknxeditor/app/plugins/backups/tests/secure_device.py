@@ -12,13 +12,15 @@ from xknxeditor.proj import ProjectService as CoreProjectService
 PASSWORD = "secret"
 
 
-def add_device(project: ProjectService, path: Path, name: str = "Sensor") -> None:
-    """Add a device to the open project that was never downloaded."""
+def add_device(project: ProjectService, path: Path, *names: str) -> None:
+    """Add devices to the open project that were never downloaded, one named "Sensor" without
+    ``names``."""
     password = project.project_password
     project.close()
     core = CoreProjectService()
     pid = core.open(path, password)
-    _add(core, pid, name)
+    for name in names or ("Sensor",):
+        _add(core, pid, name)
     core.close(pid)
     project.open(path, password)
 

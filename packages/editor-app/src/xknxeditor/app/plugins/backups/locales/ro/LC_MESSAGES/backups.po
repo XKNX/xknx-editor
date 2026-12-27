@@ -298,8 +298,8 @@ msgstr "Restaurare oricum"
 msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
 msgstr "Fișierul de proiect deschis {name} este deteriorat, așa că starea actuală a proiectului nu poate fi salvată mai întâi ca o copie de rezervă. Copia de rezervă din {created} este intactă.\n\nO restaurați oricum? Fișierul deteriorat se păstrează sub alt nume."
 
-msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
-msgstr "Cheile KNX Secure din fișierul deteriorat nu pot fi citite. Chei mai noi decât cele din copia de rezervă se pot afla numai în acel fișier, iar un dispozitiv nu poate fi programat fără cheia lui."
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Cheile KNX Secure din fișierul deteriorat nu pot fi citite complet. Chei mai noi decât cele din copia de rezervă se pot afla numai în acel fișier, iar un dispozitiv nu poate fi programat fără cheia lui."
 
 msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
 msgstr "Fără cheia lui, un dispozitiv poate fi folosit din nou numai după o resetare manuală. După restaurare, numai fișierul deteriorat mai conține aceste chei."

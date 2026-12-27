@@ -297,8 +297,8 @@ msgstr "Endurheimta samt"
 msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
 msgstr "Opna verkefnisskráin {name} er skemmd og því er ekki hægt að vista verkefnið eins og það er núna sem öryggisafrit fyrst. Öryggisafritið frá {created} er heilt.\n\nEndurheimta það samt? Skemmda skráin er geymd undir öðru nafni."
 
-msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
-msgstr "Ekki er hægt að lesa KNX Secure-lyklana í skemmdu skránni. Nýrri lyklar en þeir sem eru í öryggisafritinu eru hugsanlega aðeins í þeirri skrá og ekki er hægt að forrita tæki án lykilsins."
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Ekki er hægt að lesa alla KNX Secure-lyklana í skemmdu skránni. Nýrri lyklar en þeir sem eru í öryggisafritinu eru hugsanlega aðeins í þeirri skrá og ekki er hægt að forrita tæki án lykilsins."
 
 msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
 msgstr "Án lykilsins er aðeins hægt að nota tæki aftur eftir handvirka endurstillingu. Eftir endurheimtina eru þessir lyklar aðeins í skemmdu skránni."

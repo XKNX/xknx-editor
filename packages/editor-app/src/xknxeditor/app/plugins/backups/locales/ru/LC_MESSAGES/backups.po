@@ -298,8 +298,8 @@ msgstr "Всё равно восстановить"
 msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
 msgstr "Открытый файл проекта {name} повреждён, поэтому текущее состояние проекта нельзя сначала сохранить как резервную копию. Резервная копия от {created} цела.\n\nВсё равно восстановить её? Повреждённый файл сохраняется под другим именем."
 
-msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
-msgstr "Ключи KNX Secure в повреждённом файле прочитать нельзя. Более новые ключи, чем в резервной копии, могут быть только в этом файле, а без своего ключа устройство нельзя запрограммировать."
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Ключи KNX Secure в повреждённом файле нельзя прочитать полностью. Более новые ключи, чем в резервной копии, могут быть только в этом файле, а без своего ключа устройство нельзя запрограммировать."
 
 msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
 msgstr "Без своего ключа устройство можно снова использовать только после сброса вручную. После восстановления эти ключи останутся только в повреждённом файле."

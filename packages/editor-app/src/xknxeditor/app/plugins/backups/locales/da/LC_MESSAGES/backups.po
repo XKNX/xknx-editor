@@ -297,8 +297,8 @@ msgstr "Gendan alligevel"
 msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
 msgstr "Den åbne projektfil {name} er beskadiget, så projektet, som det er nu, kan ikke først gemmes som en sikkerhedskopi. Sikkerhedskopien fra {created} er intakt.\n\nGendan den alligevel? Den beskadigede fil gemmes under et andet navn."
 
-msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
-msgstr "KNX Secure-nøglerne i den beskadigede fil kan ikke læses. Nyere nøgler end dem i sikkerhedskopien findes måske kun i den fil, og en enhed kan ikke programmeres uden sin nøgle."
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "KNX Secure-nøglerne i den beskadigede fil kan ikke læses fuldstændigt. Nyere nøgler end dem i sikkerhedskopien findes måske kun i den fil, og en enhed kan ikke programmeres uden sin nøgle."
 
 msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
 msgstr "Uden sin nøgle kan en enhed først bruges igen efter en manuel nulstilling. Efter gendannelsen er disse nøgler kun i den beskadigede fil."

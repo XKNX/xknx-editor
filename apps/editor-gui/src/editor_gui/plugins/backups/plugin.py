@@ -900,8 +900,9 @@ class BackupsPlugin:
             imgui.spacing()
             if question.keys_lost is None:
                 imgui.text_wrapped(S.KEYS_UNREADABLE)
-            elif question.keys_lost:
-                self._render_key_devices(question.keys_lost)
+                imgui.spacing()
+            if question.keys_known_lost:
+                self._render_key_devices(question.keys_known_lost)
                 imgui.text_wrapped(S.KEYS_ONLY_IN_DAMAGED)
         clicked = dialog_buttons(S.BTN_RESTORE_ANYWAY, S.BTN_CANCEL)
         if clicked is not None:

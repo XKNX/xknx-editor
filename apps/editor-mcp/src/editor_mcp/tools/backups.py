@@ -216,7 +216,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``damaged_file_kept`` (else null), and no backup is made of it. What cannot be read from it
         is lost to the restored project, so ``devices_to_download`` may lack devices then
         (``devices_to_download_complete`` false); tell the user. When the backup lacks KNX Secure
-        keys, or the keys in the damaged file cannot be read, the error says so, and
+        keys, or the keys in the damaged file cannot be read completely, the error says so, and
         ``without_keys=true`` is needed too: only the damaged file has them afterwards."""
         from xknxeditor.app.plugins.backups.service import ProjectDamaged
         from xknxeditor.app.plugins.project.service_mixins.project_file import KeysLost
@@ -239,13 +239,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 text = f"{question}. The backup is intact, and nothing was changed."
                 if lost is None:
                     text += (
-                        " The KNX Secure keys in the damaged file cannot be read: newer keys than "
-                        "those in the backup may be only in that file, and a device cannot be "
-                        "programmed without its key."
+                        " The KNX Secure keys in the damaged file cannot be read completely: newer "
+                        "keys than those in the backup may be only in that file, and a device "
+                        "cannot be programmed without its key."
                     )
-                elif lost:
+                if known := question.keys_known_lost:
                     text += (
-                        f" The backup does not have the KNX Secure keys of: {names(lost)}. Only the "
+                        f" The backup does not have the KNX Secure keys of: {names(known)}. Only the "
                         "damaged file has them after the restore, and a device cannot be programmed "
                         "without its key until it is reset by hand."
                     )

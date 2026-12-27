@@ -297,8 +297,8 @@ msgstr "Επαναφορά παρ' όλα αυτά"
 msgid "The open project file {name} is damaged, so the project as it is now cannot be saved as a backup first. The backup of {created} is intact.\n\nRestore it anyway? The damaged file is kept under another name."
 msgstr "Το ανοιχτό αρχείο έργου {name} είναι κατεστραμμένο, επομένως το έργο όπως είναι τώρα δεν μπορεί πρώτα να αποθηκευτεί ως αντίγραφο ασφαλείας. Το αντίγραφο ασφαλείας της {created} είναι ακέραιο.\n\nΕπαναφορά παρ' όλα αυτά; Το κατεστραμμένο αρχείο διατηρείται με άλλο όνομα."
 
-msgid "The KNX Secure keys in the damaged file cannot be read. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
-msgstr "Τα κλειδιά KNX Secure στο κατεστραμμένο αρχείο δεν μπορούν να διαβαστούν. Νεότερα κλειδιά από αυτά του αντιγράφου ασφαλείας μπορεί να υπάρχουν μόνο σε εκείνο το αρχείο, και μια συσκευή δεν μπορεί να προγραμματιστεί χωρίς το κλειδί της."
+msgid "The KNX Secure keys in the damaged file cannot be read completely. Newer keys than those in the backup may be only in that file, and a device cannot be programmed without its key."
+msgstr "Τα κλειδιά KNX Secure στο κατεστραμμένο αρχείο δεν μπορούν να διαβαστούν πλήρως. Νεότερα κλειδιά από αυτά του αντιγράφου ασφαλείας μπορεί να υπάρχουν μόνο σε εκείνο το αρχείο, και μια συσκευή δεν μπορεί να προγραμματιστεί χωρίς το κλειδί της."
 
 msgid "Without its key, a device can only be used again after a reset by hand. After the restore, only the damaged file has these keys."
 msgstr "Χωρίς το κλειδί της, μια συσκευή μπορεί να χρησιμοποιηθεί ξανά μόνο μετά από χειροκίνητη επαναφορά. Μετά την επαναφορά του αντιγράφου, μόνο το κατεστραμμένο αρχείο έχει αυτά τα κλειδιά."

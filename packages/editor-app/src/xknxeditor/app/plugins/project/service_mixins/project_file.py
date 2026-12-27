@@ -1304,15 +1304,20 @@ class ProjectFileMixin(Declared):
 
     def readable_keys_lost_by(
         self, source: Path, password: str | None
-    ) -> list[DeviceWithKey] | None:
-        """:meth:`keys_lost_by` of an open project that is damaged: None when its keys cannot be
-        read for that."""
+    ) -> tuple[list[DeviceWithKey], bool]:
+        """:meth:`keys_lost_by` of an open project that is damaged, as far as its keys can be read,
+        and whether all of them can."""
+        if self._pid is None:
+            return [], True
+        lost: list[DeviceWithKey] = []
         try:
-            return self.keys_lost_by(source, password)
+            lost = self.keys_lost_by(source, password)
+            with self._io_lock:
+                return lost, self._svc.devices_intact(self._pid)
         except Exception as e:
             if not _from_damage(e):
                 raise
-            return None
+            return lost, False
 
     def _with_keys(self, lost: Collection[LostKey]) -> list[DeviceWithKey]:
         if not lost:
@@ -1356,7 +1361,8 @@ class ProjectFileMixin(Declared):
         """:meth:`replace_with` for an open project whose file is damaged (see
         :meth:`file_damaged`). That file is kept under another name, for a project on a network
         drive its local copy; it is back in its place when ``source`` cannot be put there or opened.
-        ``without_keys`` None: also when the keys the devices hold cannot be read.
+        ``without_keys`` None: without any key that ``source`` lacks, also when the keys the devices
+        hold cannot be read, or not all of them.
 
         Returns the devices that need a download as far as the damaged file tells, and where that is
         kept."""
@@ -1453,11 +1459,12 @@ class ProjectFileMixin(Declared):
                     if damaged
                     else self._svc.carry_loaded_state(pid, source, password)
                 )
-                lost.extend(
-                    key
-                    for key in carried[0].lost_keys
-                    if (key.device_id, _serial(key)) not in confirmed
-                )
+                if without_keys is not None:
+                    lost.extend(
+                        key
+                        for key in carried[0].lost_keys
+                        if (key.device_id, _serial(key)) not in confirmed
+                    )
                 if lost:
                     raise KeysLost([])
             except Exception as e:
