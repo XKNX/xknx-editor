@@ -1,22 +1,22 @@
-"""The tools of ``details``, ``structure`` and ``home_assistant``: each does what its description
+"""The tools of ``details`` and ``structure``: each does what its description
 says in one undo step, or refuses and changes nothing."""
 
 from __future__ import annotations
 
-import threading
-from collections.abc import AsyncIterator, Callable, Iterator
-from contextlib import asynccontextmanager, contextmanager
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import pytest
-from fastmcp import Client, FastMCP
+from fastmcp import Client
 
 from editor_mcp.context import RegisterTools
 from editor_mcp.server import build_server
-from editor_mcp.tests.server_support import _FIXTURE, _all_tools_ctx, _build_ctx, _data
-from editor_mcp.tools import details, home_assistant, structure
+from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
+from editor_mcp.tests.tool_checks import check_busy_project, registered_tools
+from editor_mcp.tools import details, structure
 from editor_mcp.tools.project import register_project_model
 from xknxeditor.app.plugins.project.service import ProjectService
 
@@ -340,7 +340,7 @@ async def test_each_edit_is_one_undo_step_and_returns_the_fields_described(
         edits = {
             t.name
             for module in (details, structure)
-            for t in await _tools(module.register, tmp_path / module.__name__)
+            for t in await registered_tools(module.register, tmp_path / module.__name__)
             if not t.annotations.read_only_hint
         }
         # It needs a Powerline device: test_powertool_generic.py.
@@ -779,69 +779,19 @@ async def test_group_ranges_of_the_free_style(tmp_path: Path) -> None:
 # --- every tool -------------------------------------------------------------------------------
 
 
-async def _tools(register: RegisterTools, path: Path) -> list[Any]:
-    path.mkdir(parents=True, exist_ok=True)
-    mcp: FastMCP[Any] = FastMCP("tools")
-    register(mcp, _build_ctx(path))
-    async with Client(mcp) as client:
-        return await client.list_tools()
-
-
-def _arguments(schema: dict[str, Any]) -> dict[str, Any]:
-    """Arguments of the right types for what a tool requires."""
-    values = {"integer": 1, "string": "1", "boolean": True, "array": []}
-    properties = schema.get("properties", {})
-    return {
-        name: properties[name]["enum"][0]
-        if "enum" in properties[name]
-        else values[properties[name]["type"]]
-        for name in schema.get("required", ())
-    }
-
-
-# The time server and the telegrams are Home Assistant's own, whatever project is open.
-_WITHOUT_PROJECT = {
-    "home_assistant_status",
-    "home_assistant_load_telegrams",
-    "home_assistant_time_server",
-    "home_assistant_set_time_server",
-}
-
-
-@contextmanager
-def _busy(lock: Any) -> Iterator[None]:
-    """Another thread holds the lock of the project, as an import does."""
-    held, release = threading.Event(), threading.Event()
-
-    def hold() -> None:
-        with lock:
-            held.set()
-            release.wait(30)
-
-    thread = threading.Thread(target=hold)
-    thread.start()
-    held.wait(30)
-    try:
-        yield
-    finally:
-        release.set()
-        thread.join()
-
-
 @pytest.mark.parametrize(
     "register",
     [
         details.register,
         structure.register,
-        home_assistant.register,
         register_project_model,
     ],
-    ids=["details", "structure", "home_assistant", "project_model"],
+    ids=["details", "structure", "project_model"],
 )
 async def test_every_tool_without_a_project_and_with_a_busy_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, register: RegisterTools
 ) -> None:
-    ctx = _all_tools_ctx(tmp_path)
+    ctx = _build_ctx(tmp_path)
     arguments: dict[str, Callable[[], dict[str, Any]]] = {
         "project_set_comment": lambda: {"kind": "project", "text": "x"},
         "project_set_com_object_properties": lambda: {
@@ -857,25 +807,7 @@ async def test_every_tool_without_a_project_and_with_a_busy_one(
             "suggestions": [{"suggestion_id": "1:x"}]
         },
     }
-    async with Client(build_server(ctx)) as client:
-        tools = await _tools(register, tmp_path / "tools")
-        assert tools
-        calls = {
-            t.name: arguments.get(t.name, lambda t=t: _arguments(t.input_schema))()
-            for t in tools
-        }
-        for name, args in calls.items():
-            if name not in _WITHOUT_PROJECT:
-                with pytest.raises(Exception, match="no project is open"):
-                    await client.call_tool(name, args)
-        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
-        before = ctx.api.project.history()
-        with _busy(ctx.api.catalog.io_lock):
-            for name, args in calls.items():
-                with pytest.raises(Exception, match="project busy"):
-                    await client.call_tool(name, args)
-        assert ctx.api.project.history() == before
-    ctx.api.project.close()
+    await check_busy_project(ctx, tmp_path, register, arguments)
 
 
 @_needs_fixture
@@ -937,7 +869,7 @@ async def test_reading_changes_nothing(tmp_path: Path) -> None:
         assert await house.state() == before
         assert {tool for tool, _args, _fields in reads} | {"coupler_filter_table"} == {
             t.name
-            for t in await _tools(details.register, tmp_path / "tools")
+            for t in await registered_tools(details.register, tmp_path / "tools")
             if t.annotations.read_only_hint
         }
 
