@@ -540,6 +540,27 @@ def test_the_arrow_keys_keep_their_row_in_sight(
         assert chosen == [20]
 
 
+def test_typing_on_marks_the_first_row_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    chosen: list[int] = []
+    items = [
+        PaletteItem(f"Fan {n}", "", lambda n=n: chosen.append(n)) for n in range(50)
+    ]
+    with input_context():
+        screen = _Screen(_App(SimpleNamespace(is_open=False), items), 1000, monkeypatch)
+        screen.type("fan")
+        for _ in range(40):
+            screen.key(imgui.Key.down_arrow)
+        assert screen.window.scroll.y > 0
+        # Still more rows than fit, and the first one is in sight again.
+        screen.type(" ")
+        assert screen.window.scroll.y == 0
+        for _ in range(2):
+            screen.key(imgui.Key.down_arrow)
+        screen.key(imgui.Key.backspace)
+        screen.key(imgui.Key.enter)
+        assert chosen == [0]
+
+
 def test_one_more_match_is_said_in_the_singular(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
