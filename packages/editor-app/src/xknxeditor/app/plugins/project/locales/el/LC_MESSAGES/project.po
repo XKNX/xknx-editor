@@ -333,8 +333,8 @@ msgstr "Έλεγχος Τοπολογίας"
 msgid "Project Diff"
 msgstr "Σύγκριση Έργων"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Σύγκριση του ανοιχτού έργου με άλλο αρχείο έργου (.knxproj, .xknx ή αντίγραφο ασφαλείας): τι προστέθηκε, αφαιρέθηκε ή άλλαξε στις συσκευές, τις διευθύνσεις ομάδων, τις κύριες και μεσαίες ομάδες, τα δωμάτια, τις λειτουργίες, την τοπολογία και τις ειδικότητες. Το άλλο έργο είναι μόνο για ανάγνωση· δεν τροποποιείται τίποτα."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Σύγκριση του ανοιχτού έργου με άλλο αρχείο έργου (.knxproj, .xknx ή αντίγραφο ασφαλείας): ποιες συσκευές, διευθύνσεις ομάδων, κύριες και μεσαίες ομάδες, δωμάτια, λειτουργίες, τμήματα της τοπολογίας και ειδικότητες υπάρχουν μόνο στο ένα από τα δύο και σε τι διαφέρουν τα υπόλοιπα. Το άλλο έργο είναι μόνο για ανάγνωση· δεν τροποποιείται τίποτα."
 
 msgid "Choose Project to Compare…"
 msgstr "Επιλογή Έργου για Σύγκριση…"
@@ -2414,14 +2414,19 @@ msgstr "Δημιουργία εύρους ομάδων {name}"
 msgid "Rename group range to {name}"
 msgstr "Μετονομασία εύρους ομάδων σε {name}"
 
-msgid "added"
-msgstr "προστέθηκε"
+msgid "Only in the open project"
+msgstr "Μόνο στο ανοιχτό έργο"
 
-msgid "removed"
-msgstr "αφαιρέθηκε"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Μόνο σε: {name}"
 
-msgid "changed"
-msgstr "άλλαξε"
+msgid "Different"
+msgstr "Διαφορετικό"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' στο ανοιχτό έργο, '{other}' σε: {name}"
 
 msgid "Installation Hints"
 msgstr "Συμβουλές Εγκατάστασης"

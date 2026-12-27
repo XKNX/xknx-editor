@@ -333,8 +333,8 @@ msgstr "Kontrolli i topologjisë"
 msgid "Project Diff"
 msgstr "Krahasimi i projekteve"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Krahasoni projektin e hapur me një skedar tjetër projekti (.knxproj, .xknx ose një kopje rezervë): çfarë u shtua, u hoq ose u ndryshua te pajisjet, adresat e grupeve, grupet kryesore dhe të mesme, dhomat, funksionet, topologjia dhe sektorët. Projekti tjetër vetëm lexohet; asgjë nuk ndryshohet."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Krahasoni projektin e hapur me një skedar tjetër projekti (.knxproj, .xknx ose një kopje rezervë): cilat pajisje, adresa grupesh, grupe kryesore dhe të mesme, dhoma, funksione, pjesë të topologjisë dhe sektorë janë vetëm në njërin prej të dyve dhe në çfarë ndryshojnë të tjerët. Projekti tjetër vetëm lexohet; asgjë nuk ndryshohet."
 
 msgid "Choose Project to Compare…"
 msgstr "Zgjidh projektin për krahasim…"
@@ -2414,14 +2414,19 @@ msgstr "Krijo diapazonin e grupeve {name}"
 msgid "Rename group range to {name}"
 msgstr "Riemërto diapazonin e grupeve në {name}"
 
-msgid "added"
-msgstr "shtuar"
+msgid "Only in the open project"
+msgstr "Vetëm në projektin e hapur"
 
-msgid "removed"
-msgstr "hequr"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Vetëm në {name}"
 
-msgid "changed"
-msgstr "ndryshuar"
+msgid "Different"
+msgstr "Ndryshe"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' në projektin e hapur, '{other}' në {name}"
 
 msgid "Installation Hints"
 msgstr "Udhëzime instalimi"

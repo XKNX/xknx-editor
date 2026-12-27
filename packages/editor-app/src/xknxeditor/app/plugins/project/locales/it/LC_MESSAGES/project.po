@@ -334,8 +334,8 @@ msgstr "Verifica Topologica"
 msgid "Project Diff"
 msgstr "Confronto progetti"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Confronta il progetto aperto con un altro file di progetto (.knxproj, .xknx o un backup): che cosa è stato aggiunto, rimosso o modificato in dispositivi, indirizzi di gruppo, gruppi principali e intermedi, stanze, funzioni, topologia e settori. L'altro progetto viene solo letto; nulla viene modificato."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Confronta il progetto aperto con un altro file di progetto (.knxproj, .xknx o un backup): quali dispositivi, indirizzi di gruppo, gruppi principali e intermedi, stanze, funzioni, parti della topologia e settori sono solo in uno dei due e in che cosa differiscono gli altri. L'altro progetto viene solo letto; nulla viene modificato."
 
 msgid "Choose Project to Compare…"
 msgstr "Scegli progetto da confrontare…"
@@ -2421,14 +2421,19 @@ msgstr "Crea intervallo di gruppi {name}"
 msgid "Rename group range to {name}"
 msgstr "Rinomina intervallo di gruppi in {name}"
 
-msgid "added"
-msgstr "aggiunto"
+msgid "Only in the open project"
+msgstr "Solo nel progetto aperto"
 
-msgid "removed"
-msgstr "rimosso"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Solo in {name}"
 
-msgid "changed"
-msgstr "modificato"
+msgid "Different"
+msgstr "Diverso"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' nel progetto aperto, '{other}' in {name}"
 
 msgid "Installation Hints"
 msgstr "Info installazione"

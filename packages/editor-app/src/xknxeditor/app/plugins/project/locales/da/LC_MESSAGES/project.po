@@ -333,8 +333,8 @@ msgstr "Topologikontrol"
 msgid "Project Diff"
 msgstr "Projektsammenligning"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Sammenlign det åbne projekt med en anden projektfil (.knxproj, .xknx eller en sikkerhedskopi): hvad der blev tilføjet, fjernet eller ændret i enheder, gruppeadresser, hoved- og mellemgrupper, rum, funktioner, topologi og trades. Det andet projekt læses kun; intet ændres."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Sammenlign det åbne projekt med en anden projektfil (.knxproj, .xknx eller en sikkerhedskopi): hvilke enheder, gruppeadresser, hoved- og mellemgrupper, rum, funktioner, dele af topologien og trades der kun findes i det ene af de to, og hvad der er forskelligt i de øvrige. Det andet projekt læses kun; intet ændres."
 
 msgid "Choose Project to Compare…"
 msgstr "Vælg projekt til sammenligning…"
@@ -2414,14 +2414,19 @@ msgstr "Opret gruppeområde {name}"
 msgid "Rename group range to {name}"
 msgstr "Omdøb gruppeområde til {name}"
 
-msgid "added"
-msgstr "tilføjet"
+msgid "Only in the open project"
+msgstr "Kun i det åbne projekt"
 
-msgid "removed"
-msgstr "fjernet"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Kun i {name}"
 
-msgid "changed"
-msgstr "ændret"
+msgid "Different"
+msgstr "Forskellig"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' i det åbne projekt, '{other}' i {name}"
 
 msgid "Installation Hints"
 msgstr "Tip til installationen"

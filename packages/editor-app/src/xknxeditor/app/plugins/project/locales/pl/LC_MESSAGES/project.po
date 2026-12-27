@@ -334,8 +334,8 @@ msgstr "Sprawdzenie topologii"
 msgid "Project Diff"
 msgstr "Porównanie projektów"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Porównanie otwartego projektu z innym plikiem projektu (.knxproj, .xknx lub kopią zapasową): co dodano, usunięto lub zmieniono w urządzeniach, adresach grupowych, grupach głównych i pośrednich, pomieszczeniach, funkcjach, topologii i branżach. Drugi projekt jest tylko do odczytu; nic nie jest modyfikowane."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Porównanie otwartego projektu z innym plikiem projektu (.knxproj, .xknx lub kopią zapasową): które urządzenia, adresy grupowe, grupy główne i pośrednie, pomieszczenia, funkcje, części topologii i branże są tylko w jednym z nich i czym różnią się pozostałe. Drugi projekt jest tylko do odczytu; nic nie jest modyfikowane."
 
 msgid "Choose Project to Compare…"
 msgstr "Wybierz projekt do porównania…"
@@ -2420,14 +2420,19 @@ msgstr "Utwórz zakres grup {name}"
 msgid "Rename group range to {name}"
 msgstr "Zmień nazwę zakresu grup na {name}"
 
-msgid "added"
-msgstr "dodane"
+msgid "Only in the open project"
+msgstr "Tylko w otwartym projekcie"
 
-msgid "removed"
-msgstr "usunięte"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Tylko w: {name}"
 
-msgid "changed"
-msgstr "zmienione"
+msgid "Different"
+msgstr "Różne"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' w otwartym projekcie, '{other}' w: {name}"
 
 msgid "Installation Hints"
 msgstr "Wskazówki instalacyjne"

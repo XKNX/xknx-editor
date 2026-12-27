@@ -333,8 +333,8 @@ msgstr "Topologian Tarkastus"
 msgid "Project Diff"
 msgstr "Projektien vertailu"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Vertaa avointa projektia toiseen projektitiedostoon (.knxproj, .xknx tai varmuuskopio): mitä on lisätty, poistettu tai muutettu laitteissa, ryhmäosoitteissa, pää- ja keskiryhmissä, huoneissa, toiminnoissa, topologiassa ja vaihdoissa. Toista projektia vain luetaan; mitään ei muuteta."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Vertaa avointa projektia toiseen projektitiedostoon (.knxproj, .xknx tai varmuuskopio): mitkä laitteet, ryhmäosoitteet, pää- ja keskiryhmät, huoneet, toiminnot, topologian osat ja vaihdot ovat vain toisessa niistä ja miten muut eroavat. Toista projektia vain luetaan; mitään ei muuteta."
 
 msgid "Choose Project to Compare…"
 msgstr "Valitse verrattava projekti…"
@@ -2414,14 +2414,19 @@ msgstr "Luo ryhmäalue {name}"
 msgid "Rename group range to {name}"
 msgstr "Nimeä ryhmäalue uudelleen: {name}"
 
-msgid "added"
-msgstr "lisätty"
+msgid "Only in the open project"
+msgstr "Vain avoimessa projektissa"
 
-msgid "removed"
-msgstr "poistettu"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Vain kohteessa {name}"
 
-msgid "changed"
-msgstr "muutettu"
+msgid "Different"
+msgstr "Erilainen"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' avoimessa projektissa, '{other}' kohteessa {name}"
 
 msgid "Installation Hints"
 msgstr "Asennusvihjeitä"
