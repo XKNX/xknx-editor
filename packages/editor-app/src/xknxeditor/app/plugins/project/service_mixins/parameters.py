@@ -505,13 +505,16 @@ class ParametersMixin(Declared):
         # A group object that goes takes its links with it, also from the tables of others.
         if target is not None and (reason := self._step_conflict(step)):
             raise ValueError(reason)
+        removed: list[RemovedLink] = []
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
-            if self._refuse_removed_links and device.last_lost_links:
-                raise RemovesLinks(self._links_as_shown(device))
+            # Named while they are there.
+            removed = self._links_as_shown(device)
+            if self._refuse_removed_links and removed:
+                raise RemovesLinks(removed)
         with self.noticing_outgrown():
             step()
-        self._report_removed_links(device)
+        self._report_removed_links(device, removed)
         self._forget_replaced_inputs(device, changes)
         # Rebuild the device so that subsequent reads of ``parameter_instance_refs`` and
         # ``module_instances`` reflect the just-committed state. Without this, panels that
@@ -537,12 +540,12 @@ class ParametersMixin(Declared):
             if co.id not in removed_ids or co.db_id is None:
                 continue
             for a in self.get_links_for_com_object(co.db_id):
-                g = self.get_group_address(a.group_address_id)
+                group = self.linked_group_address(co.db_id, a.group_address_id)
                 lost.append(
                     {
                         "com_object_ref_id": co.id,
                         "group_address_id": a.group_address_id,
-                        "address": g.address if g else None,
+                        "address": group[0] if group else None,
                     }
                 )
         return lost
@@ -570,24 +573,25 @@ class ParametersMixin(Declared):
             self._refuse_removed_links = outer
 
     def _links_as_shown(self, device: Device) -> list[RemovedLink]:
-        """The device's ``last_lost_links`` as the user reads them."""
+        """The device's ``last_lost_links``, which are still there, as the user reads them."""
         objects = {co.id: co for co in device.com_objects}
         links: list[RemovedLink] = []
         for link in device.last_lost_links:
-            group = self.get_group_address(link["group_address_id"])
+            co = objects[link["com_object_ref_id"]]
+            assert co.db_id is not None
+            group = self.linked_group_address(co.db_id, link["group_address_id"])
             links.append(
                 RemovedLink(
-                    object_history_target(device, objects[link["com_object_ref_id"]]),
-                    f"{group.address} {group.name}".strip() if group else "?",
+                    object_history_target(device, co),
+                    " ".join(group).strip() if group else "?",
                 )
             )
         return links
 
-    def _report_removed_links(self, device: Device) -> None:
+    def _report_removed_links(self, device: Device, removed: list[RemovedLink]) -> None:
         """Log the links the change just stored removed, and add them to those collected."""
-        if not device.last_lost_links:
+        if not removed:
             return
-        removed = self._links_as_shown(device)
         self._log.info(
             "parameter change removed links",
             device=device.node_id,

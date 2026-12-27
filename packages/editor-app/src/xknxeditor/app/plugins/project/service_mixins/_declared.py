@@ -546,6 +546,11 @@ class Declared:
         @io_guarded(lambda: None)
         @revision_cached_by_args
         def get_group_address(self, ga_id: int) -> GroupAddressInfo | None: ...
+        @io_guarded(lambda: None)
+        @revision_cached_by_args
+        def linked_group_address(
+            self, com_object_db_id: int, ga_id: int
+        ) -> tuple[str, str] | None: ...
         def move_group_addresses(
             self, ga_ids: Sequence[int], range_id: int
         ) -> str | None: ...
