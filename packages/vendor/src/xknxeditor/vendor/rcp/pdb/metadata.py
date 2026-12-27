@@ -107,7 +107,8 @@ class _Tables(Protocol):
 
 
 class _Heap(Protocol):
-    def get(self, index: int) -> object: ...
+    def sizeof(self) -> int: ...
+    def get_data_at_offset(self, offset: int, size: int) -> bytes: ...
 
 
 class _Net(Protocol):
@@ -302,7 +303,10 @@ class Assembly:
             if pe.net is None or pe.net.mdtables is None:
                 raise PdbError("Missing CLI metadata")
             tables = pe.net.mdtables.tables
-            self._user_strings = pe.net.user_strings
+            heap = pe.net.user_strings
+            self._user_strings = (
+                heap.get_data_at_offset(0, heap.sizeof()) if heap else None
+            )
             self._type_specs = [
                 cast(_MemberRow, row).Signature.value for row in _rows(tables, 27)
             ]
@@ -495,10 +499,13 @@ class Assembly:
             raise PdbError(f"Invalid string token 0x{token:08x}")
         if token in self._strings:
             return self._strings[token]
-        value = self._user_strings.get(token & 0xFFFFFF)
-        if value is None:
-            raise PdbError(f"Unresolved string token 0x{token:08x}")
-        result = str(value)
+        reader = Reader(self._user_strings, token & 0xFFFFFF)
+        # UTF-16 and a final flag byte; the empty first entry has none.
+        data = reader.take(compressed_uint(reader))
+        try:
+            result = data[: len(data) & ~1].decode("utf-16-le")
+        except UnicodeError as exc:
+            raise PdbError(f"Invalid string of token 0x{token:08x}") from exc
         self._string_characters += len(result)
         if len(result) > 1 << 20 or self._string_characters > 16 << 20:
             raise PdbError("User string size limit exceeded")
