@@ -45,6 +45,19 @@ _SETTERS = {
     "Channel": {"AppType"},
     "Timer": {"Factor", "Range"},
 }
+# Bits an integer element occupies on the evaluation stack; a new array holds zeros.
+_ELEMENT_BITS = {
+    "System.Boolean": 32,
+    "System.Char": 32,
+    "System.SByte": 32,
+    "System.Byte": 32,
+    "System.Int16": 32,
+    "System.UInt16": 32,
+    "System.Int32": 32,
+    "System.UInt32": 32,
+    "System.Int64": 64,
+    "System.UInt64": 64,
+}
 _COMPILER_CALLS = {
     "GetTotalParameterSize",
     "CreateStdParameters",
@@ -624,7 +637,12 @@ class Interpreter:
             if self._allocated_cells > 65536:
                 raise PdbError("Total array allocation limit exceeded")
             name = self.metadata.type_name(_integer(operand))
-            stack.append(_Object(name + "[]", items=[None] * count))
+            empty: _Value = None
+            if name in _ELEMENT_BITS:
+                empty = _Int(0, _ELEMENT_BITS[name])
+            elif name in ("System.Single", "System.Double"):
+                empty = 0.0
+            stack.append(_Object(name + "[]", items=[empty] * count))
         elif op.startswith("stelem"):
             value, index, array = state.pop(), _integer(state.pop()), state.pop()
             if not isinstance(array, _Object) or not 0 <= index < len(array.items):

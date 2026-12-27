@@ -491,3 +491,15 @@ def test_unbox_keeps_the_type_and_value_symbolic() -> None:
     result = machine.interpret(_info(result="object"), code)
     assert result.understood
     assert result.cases[0].value == Expression("unbox.any", ("System.Byte", 42))
+
+
+def test_array_elements_equal_to_zero_need_no_store() -> None:
+    metadata = Metadata()
+    # new byte[] { 0, 7 }: compilers leave out the store of the 0
+    code = b"\x18\x8d" + struct.pack("<I", 1) + b"\x25\x17\x1d\x9c\x2a"
+    result = Interpreter(metadata).interpret(_info(), code)
+    assert result.understood
+    assert result.cases[0].value == (0, 7)
+    # new string[] { null, null }
+    code = b"\x18\x8d" + struct.pack("<I", 2) + b"\x2a"
+    assert Interpreter(metadata).interpret(_info(), code).cases[0].value == (None, None)
