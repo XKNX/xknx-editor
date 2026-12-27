@@ -258,7 +258,7 @@ def test_scene_fade_name_and_item_targets() -> None:
     assert items[1].attrib["itemtype"] == "Dali.DcaApp.ECG"
     assert items[1].attrib["itemindex"] == "0"
     assert items[2].attrib["color"] == "17;34;51;68"
-    assert items[2].attrib["color-type"] == "2"
+    assert items[2].attrib["color-type"] == "8"  # the type is not known: RGBW
 
 
 def test_templates_always_16_slots_even_when_empty() -> None:

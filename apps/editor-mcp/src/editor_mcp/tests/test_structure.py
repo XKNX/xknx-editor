@@ -468,6 +468,7 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
         name="Gateway",
         individual_address="1.1.20",
         app=SimpleNamespace(id="M-0064_A-7313-11-A4B6-O00EF"),
+        dynamic_ui=None,
         binary_data=[],
     )
     monkeypatch.setattr(service, "_xknx", object())

@@ -560,6 +560,7 @@ def _gateway(app_id: str) -> Any:
         individual_address="1.1.5",
         name="Gateway",
         app=SimpleNamespace(id=app_id),
+        dynamic_ui=None,
     )
 
 

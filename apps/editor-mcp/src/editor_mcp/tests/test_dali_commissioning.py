@@ -36,6 +36,7 @@ class _Editor:
             name="Gateway",
             individual_address="1.1.20",
             app=SimpleNamespace(id="M-0083_A-0155-11-FA68"),
+            dynamic_ui=None,
             binary_data=[],
         )
         monkeypatch.setattr(self.service, "_xknx", object())
