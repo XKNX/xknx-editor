@@ -818,15 +818,35 @@ def recover_parameters(
         seeded = _seeded(application, result.values, project_code_page)
         if seeded is None:
             return replace(result, differing_bytes=max(1, result.differing_bytes))
+        linked, sizes = set(linked_objects), object_sizes or {}
+        if result.unknown and _contradicting_objects(seeded, linked, sizes):
+            # The decoder only tells what is stored: a switch without a copy on the device
+            # is the one that shows the linked objects.
+            searched = recover_parameters(
+                application,
+                parameter_segments,
+                property_values,
+                project_code_page,
+                linked_objects=linked,
+                object_sizes=sizes,
+                effort=RecoveryEffort.FAST,
+                cancel=cancel,
+                master=master,
+                factory_image=factory_image,
+                editable_parameter_refs=editable_parameter_refs,
+                known_values=result.values,
+                object_indices=object_indices,
+            )
+            result, seeded = _completed(
+                application, result, seeded, searched, linked, sizes, project_code_page
+            )
         lossy = set(_lossy(seeded, result.unknown))
         lossy.update(
             p for p in result.unknown if _keeps_no_copy(seeded.indexer.parameters[p])
         )
         return replace(
             result,
-            differing_objects=len(
-                _contradicting_objects(seeded, set(linked_objects), object_sizes or {})
-            ),
+            differing_objects=len(_contradicting_objects(seeded, linked, sizes)),
             lossy=[p for p in result.unknown if p in lossy],
         )
     if cancel is not None:
@@ -898,6 +918,42 @@ def recover_parameters(
             )
         finally:
             _SEARCH.cache = previous
+
+
+def _completed(
+    application: Application,
+    decoded: RecoveredParameters,
+    seeded: DynamicUI,
+    searched: RecoveredParameters,
+    linked: set[int],
+    sizes: Mapping[int, str],
+    project_code_page: str | None,
+) -> tuple[RecoveredParameters, DynamicUI]:
+    """``decoded`` (and its UI ``seeded``) with the settings it leaves unknown as ``searched``
+    has them, where that shows more of the linked objects and writes the same memory; else as
+    they are."""
+    refs, unknown = seeded.indexer.parameter_refs, set(decoded.unknown)
+    found = {
+        ref_id: value
+        for ref_id, value in searched.values.items()
+        if ref_id in refs
+        and refs[ref_id].ref_id in unknown
+        and seeded.get_value(ref_id) != value
+    }
+    if not found:
+        return decoded, seeded
+    values = {**decoded.values, **found}
+    completed = _seeded(application, values, project_code_page)
+    if (
+        completed is None
+        or len(_contradicting_objects(completed, linked, sizes))
+        >= len(_contradicting_objects(seeded, linked, sizes))
+        or completed.encode_to_memory() != seeded.encode_to_memory()
+    ):
+        return decoded, seeded
+    known = {refs[ref_id].ref_id for ref_id in found}
+    left = [p for p in decoded.unknown if p not in known]
+    return replace(decoded, values=values, unknown=left), completed
 
 
 def _search(
