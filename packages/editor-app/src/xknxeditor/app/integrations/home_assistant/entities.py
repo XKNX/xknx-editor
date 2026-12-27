@@ -22,7 +22,6 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
-from xknxeditor.app.integrations.home_assistant.areas import space_key
 from xknxeditor.proj.core.function_roles import function_roles
 from xknxeditor.proj.core.service import (
     FunctionGroupAddressInfo,
@@ -131,9 +130,9 @@ class EntityCandidate:
     knx: dict[str, Any]
     # The group addresses it uses, as printed.
     group_addresses: tuple[str, ...]
-    # Where the function is in the buildings, and the key of its space (for the area).
+    # Where the function is in the buildings, and its space (for the area).
     path: str
-    space_key: str
+    space_id: int
     # The group address it is known by (raw; see main_address): an entity using it exists already.
     main_raw: int | None = None
     # The ids of the group addresses it uses (their devices are the ones to download).
@@ -198,7 +197,7 @@ def _candidate(
         knx=knx,
         group_addresses=tuple(used),
         path=f"{path} / {function.name}",
-        space_key=space_key(project_guid, space.id),
+        space_id=space.id,
         main_raw=by_role[kind.required[0]][1],
         group_address_ids=tuple(used.values()),
     )
@@ -385,7 +384,7 @@ def _suggested(
         knx=cast("dict[str, Any]", knx),
         group_addresses=used,
         path=f"{path} / {function.name}",
-        space_key=space_key(project_guid, space.id),
+        space_id=space.id,
         main_raw=main[0] if main is not None else None,
         group_address_ids=tuple(k[1] for k in known if k is not None),
         source=SOURCE_HOME_ASSISTANT,

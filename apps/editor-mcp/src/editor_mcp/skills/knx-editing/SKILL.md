@@ -118,8 +118,9 @@ instructions.
    monitor_read_value(address="1/1/31")
    ```
 
-   `monitor_send_write` sends a value. A type of several fields (a time, a colour, …) takes an
-   object, in the form `monitor_read_value` and `monitor_latest` return as `fields`:
+   `monitor_send_write` sends exactly the value given, or refuses it with the reason; its answer
+   names the value sent. A type of several fields (a time, a colour, …) takes an object, in the
+   form `monitor_read_value` and `monitor_latest` return as `fields`:
 
    ```
    monitor_send_write(address="1/1/35", value={"red": 255, "green": 0, "blue": 0})

@@ -1450,8 +1450,8 @@ msgstr "Spalten"
 msgid "Comments are encrypted"
 msgstr "Kommentare sind verschlüsselt"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Das geöffnete Projekt mit einer anderen Projektdatei (.knxproj, .xknx oder einer Sicherung) vergleichen: was bei Geräten, Gruppenadressen, Haupt- und Mittelgruppen, Räumen, Funktionen, Topologie und Gewerken hinzugefügt, entfernt oder geändert wurde. Das andere Projekt wird nur gelesen; es wird nichts verändert."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Das geöffnete Projekt mit einer anderen Projektdatei (.knxproj, .xknx oder einer Sicherung) vergleichen: welche Geräte, Gruppenadressen, Haupt- und Mittelgruppen, Räume, Funktionen, Teile der Topologie und Gewerke es nur in einem der beiden gibt und worin sich die übrigen unterscheiden. Das andere Projekt wird nur gelesen; es wird nichts verändert."
 
 msgid "Custom grid"
 msgstr "Eigenes Raster"
@@ -1645,17 +1645,22 @@ msgstr "Dieses Projekt hat keine Gruppenadressen."
 msgid "User"
 msgstr "Benutzer"
 
-msgid "added"
-msgstr "hinzugefügt"
+msgid "Only in the open project"
+msgstr "Nur im geöffneten Projekt"
 
-msgid "changed"
-msgstr "geändert"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Nur in {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' im geöffneten Projekt, '{other}' in {name}"
 
 msgid "Compared with {name}:"
 msgstr "Verglichen mit {name}:"
 
-msgid "removed"
-msgstr "entfernt"
+msgid "Different"
+msgstr "Unterschiedlich"
 
 msgid "Save…"
 msgstr "Speichern…"
@@ -2103,6 +2108,9 @@ msgstr "Die Neuinstallation scannt den DALI-Bus erneut und vergibt die Kurzadres
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Die Nachinstallation sucht auf dem Bus nach neuen Vorschaltgeräten und passt die\nAdressierung an. Das ändert das Gerät. Fortfahren?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Vorher sicherstellen, dass alle Leuchten Strom haben: Eine Leuchte ohne Strom kann ihre Zuordnung verlieren."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Die Gruppenzuordnung auf den DALI-Bus schreiben. Das überträgt die Gruppen auf\ndas Gateway und seine Vorschaltgeräte. Fortfahren?"
@@ -6824,3 +6832,27 @@ msgstr "Kein Kommunikationsobjekt für den Stopp gewählt."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX hat dafür in dieser Art von Funktion keine Rolle: Gruppenadresse und Verknüpfungen werden angelegt, gehören aber nicht zur Funktion."
+
+msgid "Wind Alarm"
+msgstr "Windalarm"
+
+msgid "Rain Alarm"
+msgstr "Regenalarm"
+
+msgid "Room Temperature"
+msgstr "Raumtemperatur"
+
+msgid "Setpoint Temperature"
+msgstr "Solltemperatur"
+
+msgid "Valve Position"
+msgstr "Ventilstellung"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Betriebsart"
+
+msgid "Window Contact"
+msgstr "Fensterkontakt"

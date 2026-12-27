@@ -110,7 +110,7 @@ def test_each_type_and_its_configuration() -> None:
     }
     assert ceiling.group_addresses == ("1/1/1", "1/1/2")
     assert ceiling.key == function_key("g", 10)
-    assert ceiling.space_key == "g:7"
+    assert ceiling.space_id == 7
     assert ceiling.path == "House / Kitchen / Ceiling"
     assert ceiling.main_raw == 0x0901
     assert socket.knx == {"ga_switch": {"write": "1/1/1", "state": None, "passive": []}}
