@@ -13,6 +13,7 @@ from imgui_bundle import imgui
 from editor_gui.main import KnxGuiApp
 from editor_gui.strings import S
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
+from xknxeditor.proj.core.control_characters import CleanedText
 from xknxeditor.proj.core.knxproj_export import ExportResult
 
 
@@ -136,3 +137,35 @@ def test_removing_devices_after_the_export_tells_of_their_keys(
         _frame(app)
     hint = PROJECT_S.DELETE_LOADED_KEYS(1).format(count=1)
     assert (hint in texts) is (7 in loaded)
+
+
+@pytest.mark.usefixtures("context")
+def test_the_summary_names_texts_with_control_characters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    texts: list[str] = []
+    bullets: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lambda text: texts.append(text))
+    monkeypatch.setattr(imgui, "bullet_text", lambda text: bullets.append(text))
+    app = _app()
+    _frame(app)
+    assert S.EXPORT_CLEANED_TEXTS not in texts
+    app._export_summary = ExportResult(
+        schema="23",
+        cleaned_texts=[
+            CleanedText("GroupAddress", "Name", "Licht Küche"),
+            CleanedText("DeviceInstance", "Comment", "two\nlines"),
+        ],
+    )
+    for _ in range(4):
+        texts.clear()
+        bullets.clear()
+        _frame(app)
+    assert S.EXPORT_CLEANED_TEXTS in texts
+    assert bullets == ["Licht Küche", "two lines"]
+
+    # Drawn in every frame: a very long list is cut, the log has it all.
+    app._export_summary.cleaned_texts *= 200
+    bullets.clear()
+    _frame(app)
+    assert (len(bullets), bullets[-1]) == (201, "…")

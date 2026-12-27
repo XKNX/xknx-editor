@@ -84,10 +84,19 @@ from uuid import uuid4
 from sqlalchemy.orm import Session, load_only, object_session, selectinload
 
 from xknxeditor.namespaces import current_element_names
+from xknxeditor.namespaces.xml_text import clean_xml_text
 from xknxeditor.proj.core import import_notes
 from xknxeditor.proj.core._dll_signer import sign_member_map
 from xknxeditor.proj.core.acknowledgements import exported_acknowledgements
 from xknxeditor.proj.core.compact import device_products, used_product_ids
+from xknxeditor.proj.core.control_characters import (
+    CleanedText,
+    UnwritableText,
+    check_secrets,
+    log_cleaned,
+    unwritable_values,
+    xml_bytes,
+)
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.function_roles import function_roles
 from xknxeditor.proj.core.ga_security import exports_key, secured_group_addresses
@@ -246,7 +255,8 @@ class ExportResult:
     the KNX master-data version written. ``area_count``/``line_count`` describe the topology,
     ``com_object_link_count`` the group-object links written, ``floor_count``/``room_count`` the
     location spaces below buildings, and ``function_count`` the building functions.
-    ``product_prune`` reports the product data left out by ``remove_unused_products``. ``long_texts``
+    ``product_prune`` reports the product data left out by ``remove_unused_products``. ``cleaned_texts`` are the texts
+    written without the characters XML cannot hold (see :mod:`control_characters`). ``long_texts``
     are the names longer than the project schema allows; they are written as they are.
     """
 
@@ -277,6 +287,7 @@ class ExportResult:
     function_count: int = 0
     product_prune: ProductPruneReport | None = None
     long_texts: list[LongText] = field(default_factory=list[LongText])
+    cleaned_texts: list[CleanedText] = field(default_factory=list[CleanedText])
 
     def __str__(
         self,
@@ -1134,7 +1145,7 @@ def export_knxproj(
             too_long = long_texts(session, project, segments=schema in _SEGMENT_SCHEMAS)
             created_by, tool_version = _SCHEMA_TOOLS[schema]
             placeholder_key = signing_key_is_placeholder()
-            audit, missing_refs, signed, certificate = _Writer(
+            writer = _Writer(
                 ns,
                 created_by,
                 tool_version,
@@ -1142,18 +1153,22 @@ def export_knxproj(
                 group_object_trees=group_object_trees,
                 outdated_couplers=outdated_couplers,
                 binary_data_transform=binary_data_transform,
-            ).write_archive(
-                Path(dest),
-                project,
-                installation,
-                effective_extra,
-                master_xml,
-                master_version,
-                certificate_signer,
-                cipher=cipher,
-                password=password if cipher is not None else None,
-                check_cancelled=check_cancelled,
             )
+            try:
+                audit, missing_refs, signed, certificate = writer.write_archive(
+                    Path(dest),
+                    project,
+                    installation,
+                    effective_extra,
+                    master_xml,
+                    master_version,
+                    certificate_signer,
+                    cipher=cipher,
+                    password=password if cipher is not None else None,
+                    check_cancelled=check_cancelled,
+                )
+            except UnwritableText as exc:
+                raise UnwritableText(unwritable_values(session)) from exc
     finally:
         engine.dispose()
         if snapshot is not None:
@@ -1180,6 +1195,7 @@ def export_knxproj(
             "the import (the device's product data is missing from the catalog bundle)",
             ref,
         )
+    log_cleaned(writer.cleaned_texts)
     if too_long:
         # Nobody's text is cut without asking: they are written as they are and named here.
         texts = [str(text) for text in too_long]
@@ -1247,6 +1263,7 @@ def export_knxproj(
         function_count=function_count,
         product_prune=prune_report,
         long_texts=too_long,
+        cleaned_texts=writer.cleaned_texts,
     )
 
 
@@ -1903,6 +1920,8 @@ class _Writer:
         self._binary_data_transform = binary_data_transform
         self._created_by = created_by
         self._tool_version = tool_version
+        # The texts written without characters XML cannot hold.
+        self.cleaned_texts: list[CleanedText] = []
         # Ids and Puids of the written elements, set per archive in write_archive.
         self._ids = _ExportIds()
         # Imported ids -> this export's ids, for references inside verbatim stored subtrees.
@@ -1980,7 +1999,7 @@ class _Writer:
         return (
             b"\xef\xbb\xbf"
             + b'<?xml version="1.0" encoding="utf-8"?>\n'
-            + ET.tostring(root, encoding="unicode").encode("utf-8")
+            + xml_bytes(root, self.cleaned_texts)
         )
 
     def write_archive(
@@ -2104,6 +2123,7 @@ class _Writer:
             # in the clear inside its (password-protected) project folder.
             project_xml = cipher.reveal(project_xml)
             zero = cipher.reveal(zero)
+            check_secrets(project_xml, zero)
         # Per-device BinaryData payloads (populated while building 0.xml) are files under the project
         # folder; ETS signs the folder recursively, so include them in the signed set (and the
         # certificate then binds to a signature that covers them).
@@ -2177,7 +2197,7 @@ class _Writer:
             members[f"{pid}.signature"] = folder_signature
         # A top-level {pid}.info sits alongside the signature; strict imports look for it.
         members[f"{pid}.info"] = _project_info(
-            project_guid, project.name, bool(password)
+            project_guid, clean_xml_text(project.name), bool(password)
         )
         if certificate and folder_signature is not None:
             members[f"{pid}.certificate"] = certificate

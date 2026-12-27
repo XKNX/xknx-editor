@@ -454,6 +454,12 @@ msgstr "Získávání certifikátu z MyKNX…"
 msgid "Cancelling…"
 msgstr "Rušení…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Tyto texty obsahují neviditelné řídicí znaky, které soubor nemůže obsahovat. V souboru byly vynechány nebo nahrazeny mezerou:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Tyto hodnoty parametrů obsahují neviditelné řídicí znaky, které soubor nemůže obsahovat. Zadejte hodnoty znovu a poté export zopakujte:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Export zrušen, nebyl zapsán žádný soubor"
 

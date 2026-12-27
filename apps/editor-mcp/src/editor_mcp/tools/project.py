@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 import threading
-from collections.abc import Callable, Collection, Generator, Mapping
+from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -81,6 +81,7 @@ from xknxeditor.app.word_search import (
     missing_words,
     search_words,
 )
+from xknxeditor.proj.core.control_characters import CleanedText
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.medium import (
@@ -2410,16 +2411,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Polish, Greek or Cyrillic) become question marks. XML keeps every character.
         Returns {status, dest, count}, count being the group addresses written. Only when a CSV
         lost characters also lossy_group_addresses and lossy_groups (how many group addresses,
-        and main and middle groups, are affected) and a ``warning``."""
+        and main and middle groups, are affected) and a ``warning``. Only when texts were written
+        to an XML without the control characters in them also cleaned_texts, as in
+        project_export_knxproj."""
         require_project(ctx)
         target = with_ending(dest, f".{file_format}")
+        cleaned: list[CleanedText] = []
 
         def _export() -> GaCsvExport:
             if not project.group_addresses:
                 raise ToolError("the project has no group addresses to export")
             with writing(target):
                 if file_format == "xml":
-                    return GaCsvExport(project.export_ga_export(target))
+                    return GaCsvExport(project.export_ga_export(target, cleaned))
                 return project.export_ga_csv(
                     target,
                     layout=csv_layout,
@@ -2440,6 +2444,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "characters the CSV file (Windows-1252) cannot hold became question marks; "
                 "export with file_format xml to keep them"
             )
+        if cleaned:
+            out["cleaned_texts"] = cleaned_data(cleaned)
         return out
 
     @tool("write", edits_project=True)
@@ -2508,6 +2514,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     exporting = threading.Lock()
 
+    def cleaned_data(cleaned: Sequence[CleanedText]) -> list[dict[str, str]]:
+        return [
+            {"element": t.element, "attribute": t.attribute, "text": t.text}
+            for t in cleaned
+        ]
+
     @contextmanager
     def _exported_copy() -> Generator[ExportSnapshot]:
         """The open project as it is now, for an export on this thread: only copying it holds the
@@ -2563,7 +2575,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``long_names`` (only when not empty) lists {kind, element_id, name, length, limit} of the
         names (also numbers, roles and texts) longer than a KNX project allows, e.g. kind "device
         name" (element_id is null for the project's own); they are exported unchanged, and ETS may
-        not accept them. Shorten them."""
+        not accept them. Shorten them.
+        ``cleaned_texts`` (only when not empty) lists {element, attribute, text} of the names and
+        descriptions written without the invisible control characters in them, which the file
+        cannot hold (e.g. element "GroupAddress", attribute "Name"; text as written). The project
+        still has them: enter these texts again to remove them there. Tell the user. A parameter
+        value with such a character is never changed: the export then fails, writes nothing and
+        names the devices and values to enter again."""
         require_project(ctx)
         warnings: list[str] = []
         missing_refs: list[str] = []
@@ -2571,6 +2589,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         incompatible_devices: list[dict[str, Any]] = []
         import_notes: list[dict[str, Any]] = []
         long_names: list[dict[str, Any]] = []
+        cleaned_texts: list[dict[str, str]] = []
         dest = str(with_ending(dest, ".knxproj"))
 
         from xknxeditor.proj import export_knxproj
@@ -2608,6 +2627,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 }
                 for text in result.long_texts
             )
+            cleaned_texts.extend(cleaned_data(result.cleaned_texts))
             if long_names:
                 warnings.append("the long_names are longer than a KNX project allows")
             if result.unverifiable_folders:
@@ -2653,6 +2673,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             out["import_notes"] = import_notes
         if long_names:
             out["long_names"] = long_names
+        if cleaned_texts:
+            out["cleaned_texts"] = cleaned_texts
         if warnings:
             out["warning"] = "ETS may reject the import — " + "; ".join(warnings)
         return out
@@ -2678,7 +2700,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
         known-good one. The project goes in the format of the ``export_format`` setting, or as
         project/20 for version 5. Returns {status, dest, certificate, validation, license,
-        devices}."""
+        devices} and, only when not empty, cleaned_texts as in project_export_knxproj."""
         require_project(ctx)
         import shutil
         import tempfile
@@ -2707,6 +2729,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         staged = work / Path(dest).name
 
         unsigned_files: list[str] = []
+        cleaned_texts: list[dict[str, str]] = []
 
         try:
             with running_tasks.running(
@@ -2736,6 +2759,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         + ". Add these products to the catalog and export again."
                     )
                 unsigned_files.extend(staged_export.unverifiable_files)
+                cleaned_texts.extend(cleaned_data(staged_export.cleaned_texts))
                 sign = sign_local(
                     staged,
                     dest,
@@ -2763,6 +2787,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
         if sign.notes:
             result["notes"] = list(sign.notes)
+        if cleaned_texts:
+            result["cleaned_texts"] = cleaned_texts
         if not (sign.certificate_written and sign.validation_ok):
             result["warning"] = "no validated licence certificate was written"
         return result

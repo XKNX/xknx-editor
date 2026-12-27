@@ -53,6 +53,7 @@ from xknxeditor.proj import (
     signing_key_is_placeholder,
 )
 from xknxeditor.proj.core import project_store
+from xknxeditor.proj.core.control_characters import CleanedText, UnwritableText
 from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.product_data import stored_members
 from xknxeditor.proj.core.project_secrets import ProjectCipher
@@ -79,6 +80,28 @@ def _bullet_list(list_id: str, labels: Sequence[str]) -> None:
             imgui.bullet_text(label)
     imgui.end_child()
     imgui.pop_style_color()
+
+
+# How many of the texts with control characters a message names, and the window after an export
+# (the log has them all).
+_TEXTS_NAMED = 5
+_TEXTS_LISTED = 200
+
+
+def cleaned_notice(cleaned: Sequence[CleanedText]) -> str:
+    """What an export changed in the texts of the project, for a message without a list."""
+    texts = [f'"{text}"' for text in cleaned[:_TEXTS_NAMED]]
+    if len(cleaned) > _TEXTS_NAMED:
+        texts.append("…")
+    return f"{S.EXPORT_CLEANED_TEXTS} {', '.join(texts)}"
+
+
+def _failure_reason(error: Exception) -> str:
+    if isinstance(error, UnwritableText) and error.values:
+        values = "\n".join(str(value) for value in error.values[:_TEXTS_NAMED])
+        more = "\n…" if len(error.values) > _TEXTS_NAMED else ""
+        return f"{S.EXPORT_FAILED_CONTROL_CHARACTERS}\n\n{values}{more}"
+    return str(error) or type(error).__name__
 
 
 class KnxprojExportMixin(Declared):
@@ -146,7 +169,7 @@ class KnxprojExportMixin(Declared):
             return
         except Exception as e:
             self._log.error("export preparation failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
+            self._show_export_failure(dest, _failure_reason(e))
             return
         remove_unused = self._export_remove_unused
         schema = self._export_schema
@@ -337,7 +360,7 @@ class KnxprojExportMixin(Declared):
                     error=f"{type(e).__name__}: {e}",
                     shown="dialog",
                 )
-                self._show_export_failure(dest, str(e) or type(e).__name__)
+                self._show_export_failure(dest, _failure_reason(e))
 
         try:
             self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name))
@@ -351,7 +374,7 @@ class KnxprojExportMixin(Declared):
             self._progress_running = False
             prepared.cleanup()
             self._log.error("export start failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
+            self._show_export_failure(dest, _failure_reason(e))
 
     def _show_export_failure(
         self,
@@ -586,13 +609,20 @@ class KnxprojExportMixin(Declared):
                     pid=built.pid,
                 )
                 file_dialogs.saved(store)
+                if built.cleaned_texts:
+                    self._warn_toast(cleaned_notice(built.cleaned_texts))
             except ExportCancelled:
                 self._log.info("export cancelled", path=str(store))
                 self._flash_toast(S.EXPORT_CANCELLED)
             except Exception as e:
+                known = isinstance(e, UnwritableText)
                 self._log.error(
-                    "ProjectStore export failed", error=f"{type(e).__name__}: {e}"
+                    "ProjectStore export failed",
+                    error=f"{type(e).__name__}: {e}",
+                    shown=known,
                 )
+                if known:
+                    self._warn_toast(_failure_reason(e))
             finally:
                 if window:
                     self._progress_running = False
@@ -682,6 +712,13 @@ class KnxprojExportMixin(Declared):
             imgui.text_wrapped(text)
             imgui.pop_style_color()
             _bullet_list("##export_unsigned_files", summary.unverifiable_files)
+        if summary.cleaned_texts:
+            imgui.spacing()
+            imgui.text_wrapped(S.EXPORT_CLEANED_TEXTS)
+            names = [str(text) for text in summary.cleaned_texts[:_TEXTS_LISTED]]
+            if len(summary.cleaned_texts) > _TEXTS_LISTED:
+                names.append("…")
+            _bullet_list("##export_cleaned_texts", names)
         incompatible = bool(summary.schema_incompatible_products)
         # Only offered while the exported project is open.
         removable = incompatible and (
@@ -858,7 +895,7 @@ class KnxprojExportMixin(Declared):
             return
         except Exception as e:
             self._log.error("export preparation failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
+            self._show_export_failure(dest, _failure_reason(e))
             return
         remove_unused = self._export_remove_unused
         # ETS 5 reads only project/20; stage at 20 for it regardless of the chosen export format.
@@ -948,9 +985,10 @@ class KnxprojExportMixin(Declared):
                     devices=sign.licensed_devices,
                     notes="; ".join(sign.notes),
                 )
-                self._show_ets_result(
-                    S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)
-                )
+                message = S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)
+                if result.cleaned_texts:
+                    message += f"\n\n{cleaned_notice(result.cleaned_texts)}"
+                self._show_ets_result(message)
             except ExportCancelled:
                 self._log.info("export cancelled", path=dest)
                 self._flash_toast(S.EXPORT_CANCELLED)
@@ -976,7 +1014,7 @@ class KnxprojExportMixin(Declared):
                     error=f"{type(e).__name__}: {e}",
                     shown="dialog",
                 )
-                self._show_export_failure(dest, str(e) or type(e).__name__)
+                self._show_export_failure(dest, _failure_reason(e))
             finally:
                 if work is not None:
                     shutil.rmtree(work, ignore_errors=True)
@@ -993,4 +1031,4 @@ class KnxprojExportMixin(Declared):
             self._progress_running = False
             prepared.cleanup()
             self._log.error("export start failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
+            self._show_export_failure(dest, _failure_reason(e))

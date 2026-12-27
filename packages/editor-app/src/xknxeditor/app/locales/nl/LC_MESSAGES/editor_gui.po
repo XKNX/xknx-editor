@@ -1161,6 +1161,12 @@ msgstr "Certificaat wordt van MyKNX opgehaald…"
 msgid "Cancelling…"
 msgstr "Bezig met annuleren…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Deze teksten bevatten onzichtbare besturingstekens, die het bestand niet kan bevatten. Ze zijn in het bestand weggelaten of door een spatie vervangen:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Deze parameterwaarden bevatten onzichtbare besturingstekens, die het bestand niet kan bevatten. Voer de waarden opnieuw in en herhaal daarna de export:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Exporteren geannuleerd, er is geen bestand geschreven"
 

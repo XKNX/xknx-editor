@@ -891,6 +891,22 @@ class MenuStrings:
         return _("Cancelling…")
 
     @property
+    def EXPORT_CLEANED_TEXTS(self) -> str:
+        # A list of the texts follows.
+        return _(
+            "These texts contain invisible control characters, which the file cannot hold. They "
+            "were left out of the file or became a space:"
+        )
+
+    @property
+    def EXPORT_FAILED_CONTROL_CHARACTERS(self) -> str:
+        # A list of devices and values follows.
+        return _(
+            "These parameter values contain invisible control characters, which the file cannot "
+            "hold. Enter the values again, then repeat the export:"
+        )
+
+    @property
     def EXPORT_CANCELLED(self) -> str:
         return _("Export cancelled, no file was written")
 

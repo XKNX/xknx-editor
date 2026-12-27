@@ -74,6 +74,7 @@ from xknxeditor.proj.core.project_secrets import check_project_password
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
+    from xknxeditor.proj.core.control_characters import CleanedText
 
 __all__ = [
     "_UNTITLED_NAME",
@@ -1238,16 +1239,19 @@ class ProjectFileMixin(Declared):
                 shown=True,
             )
 
-    def export_ga_export(self, dest: Path) -> int:
+    def export_ga_export(
+        self, dest: Path, cleaned: "list[CleanedText] | None" = None
+    ) -> int:
         """Write the open project's group-address tree to ``dest`` as a ga-export .xml.
 
         Reads the open project, whatever is at the place of its file by now. Returns the number of
-        addresses written."""
+        addresses written; the texts written without control characters are added to
+        ``cleaned``."""
         dest = with_ending(dest, ".xml")
         if self._pid is None:
             raise RuntimeError("no project open")
         with self._io_lock:
-            count = _write_ga_export(self._svc.connection(self._pid), dest)
+            count = _write_ga_export(self._svc.connection(self._pid), dest, cleaned)
         self._log.info("ga export written", path=str(dest), addresses=count)
         return count
 
