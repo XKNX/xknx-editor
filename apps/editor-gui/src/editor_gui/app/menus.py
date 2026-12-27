@@ -100,9 +100,15 @@ class MenusMixin(Declared):
         io = imgui.get_io()
         ctrl = io.key_ctrl or io.key_super
         working = self._progress_in_front()
+        dialog = front_dialog()
         # Command palette opens even from a focused text field (Ctrl+P is not a printable char),
-        # but not over the progress window: it would take its place, and Cancel with it.
-        if ctrl and imgui.is_key_pressed(imgui.Key.p) and not working:
+        # but not over a dialog: it would take its place, and what was entered there with it.
+        if (
+            ctrl
+            and imgui.is_key_pressed(imgui.Key.p)
+            and dialog is None
+            and not working
+        ):
             self._open_palette()
         zoom.handle_shortcuts()
         # Also from a text field, whose text is stored first.
@@ -122,7 +128,6 @@ class MenusMixin(Declared):
         # A dialog keeps the project behind it as it is, and nothing opens over it. Undo and Redo
         # go on in a dialog that changes the project directly, and behind the progress window,
         # where they wait for the task (see _after_tasks).
-        dialog = front_dialog()
         if dialog is not None and not working and not is_undoable(dialog):
             return
         if ctrl and imgui.is_key_pressed(imgui.Key.z):

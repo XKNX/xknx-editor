@@ -374,13 +374,57 @@ def test_undo_behind_the_progress_window_runs_after_the_task(
     assert app.open_project == "A"
 
 
-def test_the_palette_takes_the_place_of_another_dialog(app: _App) -> None:
-    """As before: it closes the dialog, and changes nothing."""
-    _open_paste_special(app)
-    before = app._project_service.revision
+def test_the_palette_does_not_open_over_a_dialog(app: _App) -> None:
+    title = _open_paste_special(app)
     app.key(_CTRL, imgui.Key.p)
-    (name,) = app.open_windows
-    assert "cmd_palette" in name or name.startswith("##Popup")
+    assert app.open_windows == [title]
+    # Nor later, once the dialog is closed.
     app.key(imgui.Key.escape)
     assert app.open_windows == []
-    assert app._project_service.revision == before
+
+
+def test_the_palette_does_not_take_what_was_typed_in_a_dialog(app: _App) -> None:
+    app.key(_CTRL, imgui.Key.n)
+    app.frames()
+    before = app.open_windows
+    assert len(before) == 1 and imgui.get_io().want_text_input
+    imgui.get_io().add_input_characters_utf8("House")
+    app.frames()
+    app.key(_CTRL, imgui.Key.p)
+    assert app.open_windows == before
+    assert app._new_project_name == "House"
+
+
+def test_the_palette_does_not_open_over_a_dialog_with_undo(app: _App) -> None:
+    _open_certificates(app)
+    before = app.open_windows
+    app.key(_CTRL, imgui.Key.p)
+    assert app.open_windows == before
+
+
+def test_the_palette_opens_from_a_text_field_outside_a_dialog(app: _App) -> None:
+    def panel() -> None:
+        if imgui.is_window_appearing():
+            imgui.set_keyboard_focus_here()
+        imgui.input_text("##name", "Lamp")
+
+    app.panel = panel
+    app.frames()
+    assert imgui.get_io().want_text_input
+    app.key(_CTRL, imgui.Key.p)
+    assert len(app.open_windows) == 1
+
+
+def test_the_palette_opens_with_an_open_menu(app: _App) -> None:
+    def panel() -> None:
+        if imgui.begin_popup("menu"):
+            imgui.text("Entry")
+            imgui.end_popup()
+
+    app.frames(1)
+    app.panel = lambda: (imgui.open_popup("menu"), setattr(app, "panel", panel))
+    app.frames()
+    menu = app.open_windows
+    assert len(menu) == 1
+    app.key(_CTRL, imgui.Key.p)
+    assert len(app.open_windows) == 1 and app.open_windows != menu
