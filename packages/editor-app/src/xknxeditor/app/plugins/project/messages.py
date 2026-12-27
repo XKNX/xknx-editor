@@ -3057,6 +3057,10 @@ class ProjectMessages:
 
     # {name} etc. are the headings of the columns.
     @property
+    def PLUGIN_PRODUCT_IMPORTING(self) -> str:
+        return _("Importing product data…")
+
+    @property
     def GA_IMPORT_NO_ADDRESSES(self) -> str:
         return _(
             "No group addresses were found in it. When its first line has the headings "

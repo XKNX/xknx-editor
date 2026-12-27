@@ -6045,10 +6045,6 @@ class ProjectStrings:
         return _("Download Product Data")
 
     @property
-    def PLUGIN_PRODUCT_IMPORTING(self) -> str:
-        return _("Importing product data…")
-
-    @property
     def PLUGIN_PRODUCT_IMPORTING_PROGRESS(self) -> str:
         return _("Importing product data… {done}/{total}")
 

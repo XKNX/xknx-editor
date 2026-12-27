@@ -2,9 +2,9 @@
 # pyright: reportUnusedFunction=false
 """Catalog tools: local product browsing/import and the KNX online catalog.
 
-Local reads/imports touch the catalog SQLAlchemy session and run via ``ctx.run_on_ui``. The online
-(HTTP) fetches that do not touch the DB run on the MCP request thread so a slow network call does not
-freeze the UI frame.
+Local reads touch the catalog SQLAlchemy session and run via ``ctx.run_on_ui``. The online (HTTP)
+fetches and the imports (see :mod:`editor_mcp.product_import`) run on the MCP request thread, so a slow
+network call or a large product does not freeze the UI frame.
 """
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ import hashlib
 import io
 import json
 import re
-from collections.abc import Callable
 from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote_plus, urlparse
@@ -23,6 +23,7 @@ from urllib.parse import quote_plus, urlparse
 from fastmcp.exceptions import ToolError
 
 from editor_mcp.context import McpContext, make_tool
+from editor_mcp.product_import import import_products, others_may_import
 from xknxeditor.app.cache import docs_cache_dir
 from xknxeditor.app.doc_links import (
     MANUFACTURER_DOC_DOMAINS as _MANUFACTURER_DOC_DOMAINS,
@@ -319,17 +320,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
     catalog = ctx.api.catalog
 
-    def imported(load: Callable[[], list[ProductSummary]]) -> list[ProductSummary]:
-        """Run a catalog import on the UI thread, then let the open project's devices resolve
-        through the new products (as an import in the GUI does)."""
-
-        def run() -> list[ProductSummary]:
-            added = load()
-            ctx.api.project.refresh_catalog_resolution()
-            return added
-
-        return ctx.run_locked(run, timeout=_SLOW)
-
     @tool("read")
     def catalog_list_products(
         name_contains: str | None = None, manufacturer_contains: str | None = None
@@ -614,10 +604,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         name, order_number, manufacturer_name, hardware2program_ref_id}, whose
         hardware2program_ref_id is null when the product was not imported because of it. Catalog
         imports are outside project_undo history and do not program devices."""
-        # Converted here, not on the UI thread the import runs on.
         parts: list[LeftOut] = []
         data = catalog.knxprod_bytes(Path(path).read_bytes(), left_out=parts.append)
-        added = imported(lambda: catalog.import_knxprod_data(data))
+        added = import_products(ctx, lambda: catalog.import_knxprod_data(data))
         return with_left_out(added_products(added), parts)
 
     @tool("write")
@@ -648,10 +637,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         safe = re.sub(r"[^A-Za-z0-9._-]", "_", filename.rsplit("/", 1)[-1]) or "upload"
         if not safe.lower().endswith(".knxprod") and not is_vd_file(safe):
             safe += ".knxprod"
-        # Converted here, not on the UI thread the import runs on.
         parts: list[LeftOut] = []
         data = catalog.knxprod_bytes(raw, left_out=parts.append)
-        added = imported(lambda: catalog.import_knxprod_data(data))
+        added = import_products(ctx, lambda: catalog.import_knxprod_data(data))
         return with_left_out(
             {**added_products(added), "filename": safe, "size_bytes": len(raw)}, parts
         )
@@ -907,10 +895,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             failed.append({"catalog_item_id": item_id, "error": reason(exc)})
 
         try:
-            added = imported(
+            added = import_products(
+                ctx,
                 lambda: catalog.download_online_products(
-                    catalog_item_ids, language_ids or None, on_failure=on_failure
-                )
+                    catalog_item_ids,
+                    language_ids or None,
+                    on_failure=on_failure,
+                    requesting=partial(others_may_import, ctx),
+                ),
             )
         except Exception as exc:
             # Not when the call timed out or failed after some of the products arrived.
