@@ -12,8 +12,11 @@ from imgui_bundle.imgui import internal
 from xknx.dpt import DPTArray, DPTBinary
 from xknx.telegram import GroupAddress, IndividualAddress
 
-from editor_gui.plugins.monitor.tests.telegram_table_support import CTRL, SHIFT
-from editor_gui.plugins.monitor.tests.test_address_filters import Filtered
+from editor_gui.plugins.monitor.tests.telegram_table_support import (
+    CTRL,
+    SHIFT,
+    Filtered,
+)
 from editor_gui.plugins.monitor.ui import MonitorPanel
 from xknxeditor.app.plugins.monitor.formatting import (
     DeviceEntry,
