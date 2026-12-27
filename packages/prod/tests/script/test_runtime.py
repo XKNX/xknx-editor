@@ -288,3 +288,41 @@ def test_conditional_compilation_across_comments(condition: str, expected: str) 
         """,
     )
     assert ctx.invoke("f", []).value == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (float("nan"), "NaN"),
+        (float("inf"), "Infinity"),
+        (-float("inf"), "-Infinity"),
+        (-0.0, "0"),
+    ],
+)
+def test_number_special_values(value: float, expected: str) -> None:
+    # ECMA-262 (3rd ed.) §§9.8.1, 15.7.4.2 and 15.7.4.5, with MS-ES3 §2.1.92
+    # generalizing decimal conversion to other radices for JScript.
+    assert numfmt.to_string(value) == expected
+    assert numfmt.to_radix(value, 16) == expected
+    assert numfmt.to_fixed(value, 2) == ("0.00" if value == 0 else expected)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(9.5e21, "9.5e+21"), (3.22e22, "3.22e+22"), (1e23, "1e+23")],
+)
+def test_shortest_decimal_at_large_powers_of_ten(value: float, expected: str) -> None:
+    # ECMA-262 section 9.8.1 requires the fewest digits that round back to the number.
+    assert numfmt.to_string(value) == expected
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        2.0**-1042,
+        2.0**57 + 17 * 32,
+        1e23 + 2.0**24,
+    ],
+)
+def test_decimal_round_trip_at_binary_boundaries(value: float) -> None:
+    assert float(numfmt.to_string(value)) == value

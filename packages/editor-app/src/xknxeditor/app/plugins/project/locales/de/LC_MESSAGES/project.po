@@ -2104,6 +2104,9 @@ msgstr "Die Neuinstallation scannt den DALI-Bus erneut und vergibt die Kurzadres
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Die Nachinstallation sucht auf dem Bus nach neuen Vorschaltgeräten und passt die\nAdressierung an. Das ändert das Gerät. Fortfahren?"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Vorher sicherstellen, dass alle Leuchten Strom haben: Eine Leuchte ohne Strom kann ihre Zuordnung verlieren."
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Die Gruppenzuordnung auf den DALI-Bus schreiben. Das überträgt die Gruppen auf\ndas Gateway und seine Vorschaltgeräte. Fortfahren?"
 

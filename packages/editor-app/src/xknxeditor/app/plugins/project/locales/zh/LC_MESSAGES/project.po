@@ -2062,6 +2062,9 @@ msgstr "新建安装将重新扫描 DALI 总线，并重新分配每个镇流器
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "后续安装将扫描总线上的新镇流器并更新其寻址。\n这会更改设备。是否继续？"
 
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "请先确保所有灯具均已通电：未通电的灯具可能会丢失其分配。"
+
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "将群组分配写入 DALI 总线。这会将群组应用到\n网关及其镇流器。是否继续？"
 

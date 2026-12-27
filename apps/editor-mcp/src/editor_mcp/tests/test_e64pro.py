@@ -37,6 +37,7 @@ async def test_replacement_mcp_requires_revision_and_saves_readback(
         node_id=7,
         individual_address="1.1.20",
         app=SimpleNamespace(id=profile.app_id_prefixes[0] + "21-1234"),
+        dynamic_ui=None,
         binary_data=[]
         if mdt
         else [SimpleNamespace(name="Dalie64-Backup-Store", data=data)],
