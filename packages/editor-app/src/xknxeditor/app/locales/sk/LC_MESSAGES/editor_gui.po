@@ -160,9 +160,6 @@ msgstr "Posledné projekty"
 msgid "Export .knxproj…"
 msgstr "Exportovať .knxproj…"
 
-msgid "Sign Export"
-msgstr "Podpísať export"
-
 msgid "You can sign the .knxproj with your license so it can be opened in ETS. Log in to sign it, or save the .knxproj without a license."
 msgstr "Súbor .knxproj môžete podpísať svojou licenciou, aby sa dal otvoriť v ETS. Na podpísanie sa prihláste alebo uložte .knxproj bez licencie."
 
@@ -183,12 +180,6 @@ msgstr "V tomto účte sa nenašli žiadne licencie"
 
 msgid "Login failed: {error}"
 msgstr "Prihlásenie zlyhalo: {error}"
-
-msgid "Sign & Export"
-msgstr "Podpísať a exportovať"
-
-msgid "Export Without Certificate"
-msgstr "Exportovať bez certifikátu"
 
 msgid "Export ETS Project"
 msgstr "Exportovať projekt ETS"
@@ -307,9 +298,6 @@ msgstr "Licencovať pomocou hardvérového kľúča…"
 msgid "If you have a licensed ETS (dongle or local license), you can license this project in your own ETS instead of signing it online. Export it here without a certificate, then bring it into ETS.\n\nStep 1 - Export: choose 'Export without certificate' below and save the .knxproj.\n\nStep 2 - Import into ETS (try this first):\nETS 5: on the dashboard, click 'Project import', pick the .knxproj and open it.\nETS 6: on the dashboard, click 'Import Project' under the 'Overview' tab (also on the 'Local Projects' list or the taskbar context menu).\n\nA licensed ETS may refuse the import: the file carries only the normal folder signature, not the online project certificate a licensed ETS writes on export. If the import is rejected, use Step 3.\n\nStep 3 - Copy into the ProjectStore (fallback that always works):\n1. A .knxproj is a ZIP; unzip it to get the project folder named P-XXXX.\n2. Copy that P-XXXX folder into your ETS ProjectStore:\n   ETS 5: C:\\ProgramData\\KNX\\ETS5\\ProjectStore\n   ETS 6: C:\\ProgramData\\KNX\\ETS6\\ProjectStore\n   (ProgramData is hidden - enable 'Hidden items' in Explorer.)\n3. ETS 6 only: inside the copied folder create an empty file named P-XXXX_M-dummy (no file extension) so ETS 6 lists the project.\n4. Start ETS with the dongle plugged in; the project appears in the local project list and your license applies.\n\nTip: to confirm a folder's project name, open the 'P' (P.xml) file inside P-XXXX in a text editor - the name is near the top.\n\nNote: license device limits still apply to what you can commission - ETS Demo up to 5 devices, Lite up to 20, Professional unlimited."
 msgstr "Ak máte licencované ETS (hardvérový kľúč alebo lokálna licencia), môžete tento projekt licencovať vo vlastnom ETS namiesto online podpisu. Exportujte ho tu bez certifikátu a potom ho prenesiete do ETS.\n\nKrok 1 – Export: nižšie zvoľte „Exportovať bez certifikátu“ a uložte .knxproj.\n\nKrok 2 – Import do ETS (skúste najprv toto):\nETS 5: na nástenke kliknite na 'Project import', vyberte .knxproj a otvorte ho.\nETS 6: na nástenke kliknite na 'Import Project' na karte 'Overview' (je aj v zozname 'Local Projects' alebo v kontextovej ponuke na paneli úloh).\n\nLicencované ETS môže import odmietnuť: súbor nesie len bežný podpis priečinka, nie online certifikát projektu, ktorý licencované ETS zapisuje pri exporte. Ak sa import odmietne, použite krok 3.\n\nKrok 3 – Kopírovanie do ProjectStore (náhradné riešenie, ktoré funguje vždy):\n1. Súbor .knxproj je ZIP; rozbaľte ho a získate priečinok projektu s názvom P-XXXX.\n2. Skopírujte tento priečinok P-XXXX do svojho ProjectStore ETS:\n   ETS 5: C:\\ProgramData\\KNX\\ETS5\\ProjectStore\n   ETS 6: C:\\ProgramData\\KNX\\ETS6\\ProjectStore\n   (ProgramData je skrytý – v Prieskumníkovi zapnite „Skryté položky“.)\n3. Len ETS 6: v skopírovanom priečinku vytvorte prázdny súbor s názvom P-XXXX_M-dummy (bez prípony), aby ETS 6 projekt zobrazilo v zozname.\n4. Spustite ETS s pripojeným hardvérovým kľúčom; projekt sa zobrazí v zozname lokálnych projektov a platí vaša licencia.\n\nTip: názov projektu v priečinku overíte tak, že súbor 'P' (P.xml) v P-XXXX otvoríte v textovom editore – názov je blízko začiatku.\n\nPoznámka: limity zariadení licencie stále platia pre to, čo môžete uviesť do prevádzky – ETS Demo do 5 zariadení, Lite do 20, Professional bez obmedzenia."
 
-msgid "Format Version"
-msgstr "Verzia formátu"
-
 msgid "ETS 6 (schema 20)"
 msgstr "ETS 6 (schéma 20)"
 
@@ -319,8 +307,8 @@ msgstr "ETS 5 (schéma 14)"
 msgid "MCP Server"
 msgstr "Server MCP"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store below:\n   1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n   2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n   3. Restart ETS 6 - the project appears in the project overview.\n   4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed: go Back and choose 'Export without Certificate' (with ETS 5 as the file type) to save a .knxproj, then import that file into ETS 5. It opens unsigned and is re-licensed when you save it there.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Projekt znova licencujte cez vlastné licencované ETS, ktoré kópiu znova podpíše licenciou z vášho hardvérového kľúča:\n\nETS 6 – použite lokálne úložisko projektov nižšie:\n   1. Kliknite na „Exportovať do ProjectStore“. Priečinok projektu 'P-XXXX' sa zapíše priamo do úložiska projektov ETS 6. Ak ETS na tomto počítači nie je nainštalované, budete vyzvaní na výber priečinka úložiska (alebo ľubovoľného priečinka, ktorý potom skopírujete ručne).\n   2. Export potrebuje váš súbor 'installer.guid' z C:\\ProgramData\\KNX\\ETS6\\Installer. Ak sa nenájde automaticky, budete vyzvaní na jeho výber.\n   3. Reštartujte ETS 6 – projekt sa zobrazí v prehľade projektov.\n   4. Vytvorte tam jeho kópiu (Copy v prehľade). Kópia sa znova podpíše vašou licenciou – otvorte ju a potom ju bežne používajte alebo exportujte.\n\nETS 5 – úložisko projektov nie je potrebné: prejdite Späť a zvoľte „Exportovať bez certifikátu“ (s ETS 5 ako typom súboru), uložte .knxproj a potom tento súbor importujte do ETS 5. Otvorí sa nepodpísaný a znova sa licencuje, keď ho tam uložíte.\n\nPlatí pritom limit zariadení na projekt vašej licencie."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Projekt znova licencujte cez vlastné licencované ETS, ktoré kópiu znova podpíše licenciou z vášho hardvérového kľúča:\n\nETS 6 – použite lokálne úložisko projektov nižšie:\n   1. Kliknite na „Exportovať do ProjectStore“. Priečinok projektu 'P-XXXX' sa zapíše priamo do úložiska projektov ETS 6. Ak ETS na tomto počítači nie je nainštalované, budete vyzvaní na výber priečinka úložiska (alebo ľubovoľného priečinka, ktorý potom skopírujete ručne).\n   2. Export potrebuje váš súbor 'installer.guid' z C:\\ProgramData\\KNX\\ETS6\\Installer. Ak sa nenájde automaticky, budete vyzvaní na jeho výber.\n   3. Reštartujte ETS 6 – projekt sa zobrazí v prehľade projektov.\n   4. Vytvorte tam jeho kópiu (Copy v prehľade). Kópia sa znova podpíše vašou licenciou – otvorte ju a potom ju bežne používajte alebo exportujte.\n\nPlatí pritom limit zariadení na projekt vašej licencie."
 
 msgid "Select the ETS installer.guid file"
 msgstr "Vyberte súbor ETS installer.guid"
@@ -570,9 +558,6 @@ msgstr "Podpisový kľúč…"
 
 msgid "Signing Key"
 msgstr "Podpisový kľúč"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Podpis priečinkov používa zástupný kľúč. Zadajte platný podpis v „Podpisový kľúč…“ alebo použite cestu „Licencovať pomocou hardvérového kľúča“."
 
 msgid "View"
 msgstr "Zobraziť"
@@ -1282,13 +1267,10 @@ msgstr "Zadajte heslo na prístup k editoru."
 msgid "Wrong password."
 msgstr "Nesprávne heslo."
 
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6: vyžaduje licencovaný .knxproj cez prihlásenie MyKNX alebo hardvérový kľúč.\nETS 5: stačí použiť „Exportovať bez certifikátu“."
-
-msgid "Sign with MyKNX Login"
+msgid "Sign with MyKNX login"
 msgstr "Podpísať prihlásením MyKNX"
 
-msgid "License with a Dongle"
+msgid "License with a dongle"
 msgstr "Licencovať pomocou hardvérového kľúča"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
@@ -1300,14 +1282,11 @@ msgstr "Prihlásiť sa"
 msgid "(only in the export, the project stays unchanged)"
 msgstr "(len v exporte, projekt zostane bez zmeny)"
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "Na export bez neho zvoľte v okne „Podpísať export“ možnosť „Exportovať bez certifikátu“ alebo kartu „Licencovať pomocou hardvérového kľúča“."
-
 msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
 msgstr "Projekt znova licencujte cez vlastné licencované ETS, ktoré kópiu znova podpíše licenciou z vášho hardvérového kľúča:\n\nETS 6 – použite lokálny ProjectStore:\n1. Kliknite na „Exportovať do ProjectStore“. Priečinok projektu „P-XXXX“ sa zapíše priamo do vášho ProjectStore ETS 6. Ak ETS na tomto počítači nie je nainštalované, budete vyzvaní na výber priečinka úložiska (alebo ľubovoľného priečinka, ktorý potom skopírujete ručne).\n2. Export potrebuje váš súbor „installer.guid“ z C:\\ProgramData\\KNX\\ETS6\\Installer. Ak sa nenájde automaticky, budete vyzvaní na jeho výber.\n3. Reštartujte ETS 6 – projekt sa zobrazí v prehľade projektov.\n4. Vytvorte tam jeho kópiu (Copy v prehľade). Kópia sa znova podpíše vašou licenciou – otvorte ju a potom ju bežne používajte alebo exportujte.\n\nETS 5 – ProjectStore nie je potrebný:\nZvoľte „Exportovať bez certifikátu“ (s verziou ETS 5) a aktívny podpisový kľúč, uložte .knxproj a potom tento súbor importujte do ETS 5.\n\nPlatí pritom limit zariadení na projekt vašej licencie."
 
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "Potrebné len pre účty s dvojfaktorovým overovaním. Prihlásenie 2FA sa automaticky otvorí v prehliadači, keď sa bežné prihlásenie odmietne. Zadajte ID/tajný kľúč klienta OAuth alebo ich extrahujte z nainštalovaného ETS: vyberte „Knx.Ets.MyKnx.dll“ z priečinka programu ETS (napr. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAk máte nainštalované akékoľvek licencované ETS, môžete online podpisovanie úplne vynechať a namiesto toho použiť lokálny ProjectStore – pozri kartu „Licencovať pomocou hardvérového kľúča“."
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "Potrebné len pre účty s dvojfaktorovým overovaním. Prihlásenie 2FA sa automaticky otvorí v prehliadači, keď sa bežné prihlásenie odmietne. Zadajte ID/tajný kľúč klienta OAuth alebo ich extrahujte z nainštalovaného ETS: vyberte „Knx.Ets.MyKnx.dll“ z priečinka programu ETS (napr. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAk máte nainštalované akékoľvek licencované ETS, môžete online podpisovanie úplne vynechať a namiesto toho použiť lokálny ProjectStore – pozri „Licencovať pomocou hardvérového kľúča“."
 
 msgid "Checking for updates…"
 msgstr "Vyhľadávajú sa aktualizácie…"
@@ -1660,11 +1639,8 @@ msgstr "Navrhnúť funkciu"
 msgid "Show All Issues"
 msgstr "Zobraziť všetky hlásenia"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "Licencovať cez nainštalovaný ETS"
-
-msgid "Export Through ETS"
-msgstr "Exportovať cez ETS"
 
 msgid "Found ETS {version}."
 msgstr "Nájdený ETS {version}."
@@ -1675,8 +1651,8 @@ msgstr "(neznáma verzia)"
 msgid "No installed ETS was found."
 msgstr "Nenašiel sa žiadny nainštalovaný ETS."
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "Export cez ETS funguje s licencovaným hardvérovým kľúčom alebo cloudovou licenciou MyKNX (ETS 6.4). Nechajte ETS zatvorený až do dokončenia exportu. Pre cloudovú licenciu sa najprv raz prihláste do MyKNX v ETS. ETS 5 vyžaduje fyzický hardvérový kľúč."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "Export cez ETS funguje s licencovaným hardvérovým kľúčom alebo cloudovou licenciou MyKNX (ETS 6.4). Nechajte ETS zatvorený až do dokončenia exportu. Pre cloudovú licenciu sa najprv raz prihláste do MyKNX v ETS."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Napriek tomu použiť túto neotestovanú verziu ETS"
@@ -1690,26 +1666,11 @@ msgstr "Nenašiel sa žiadny nainštalovaný ETS alebo toto nie je Windows."
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Funguje len na Windows s nainštalovaným ETS; tento systém nie je Windows."
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "Na obvyklých miestach sa nenašiel žiadny nainštalovaný ETS."
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "ETS sa našiel, ale na spustenie exportu je potrebný .NET SDK (alebo predpripravený pomocník)."
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "Sú nainštalované dve verzie ETS — vyberte, ktorá podpíše export:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "Export cez ETS 5 je pomalý: približne 3 minúty pre 80 zariadení a 800 skupinových adries, pri väčších projektoch dlhšie. Rýchlejší spôsob je karta \"{tab}\"."
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "Pre \"{action}\" nie je potrebný podpisový kľúč; podpisuje iba \"{skip}\"."
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "Export cez ETS 5 je pomalý: približne 3 minúty pre 80 zariadení a 800 skupinových adries, pri väčších projektoch dlhšie."
 
 msgid "Product Database Password"
 msgstr "Heslo databázy produktov"
@@ -1843,9 +1804,6 @@ msgstr "Podpisový kľúč .knxproj"
 msgid ".knxproj Signing Key…"
 msgstr "Podpisový kľúč .knxproj…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Podpis priečinkov používa zástupný kľúč. Zadajte platný podpis v „Podpisový kľúč .knxproj…“ alebo použite cestu „Licencovať pomocou hardvérového kľúča“."
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
@@ -1854,9 +1812,6 @@ msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
 msgstr "Formát exportu"
-
-msgid "Export Method"
-msgstr "Spôsob exportu"
 
 msgid "Automatic"
 msgstr "Automaticky"
@@ -2099,3 +2054,108 @@ msgstr "{device} nepotvrdilo, že je jeho programovacia LED vypnutá. Ak teraz p
 
 msgid "Problems at the Last Exit"
 msgstr "Problémy pri poslednom ukončení"
+
+msgid "{ets} can open the file."
+msgstr "{ets} môže súbor otvoriť."
+
+msgid "{ets} will reject the file."
+msgstr "{ets} súbor odmietne."
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "Nie je známe, či {ets} môže súbor otvoriť."
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "Tento súbor nie je určený pre ETS: ETS ho môže odmietnuť."
+
+msgid "No signing key is set."
+msgstr "Nie je nastavený žiadny podpisový kľúč."
+
+msgid "It lacks product data the project refers to."
+msgstr "Chýbajú v ňom produktové dáta, na ktoré projekt odkazuje."
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "Produktové dáta niektorých zariadení existujú len pre novší ETS."
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "Podpis môže byť neplatný, pretože niektoré názvy súborov obsahujú špeciálne znaky."
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "Niektoré názvy sú dlhšie, než projekt KNX dovoľuje."
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "ETS 6 vyžaduje certifikát a editor nevie, či to platí aj pre malé projekty."
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "Editor nevie, či ETS 5 bez hardvérového kľúča otvorí projekty ľubovoľnej veľkosti."
+
+msgid "Export Project"
+msgstr "Exportovať projekt"
+
+msgid "What is the file for?"
+msgstr "Na čo je súbor určený?"
+
+msgid "For the editor, or to pass it on"
+msgstr "Pre editor alebo na odovzdanie"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "ETS 6 otvorí projekt s certifikátom pre vašu licenciu. Zvoľte, ako ho získať:"
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "ETS 5 otvorí projekt, len ak je podpísaný kľúčom z vášho vlastného ETS."
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "Nie je potrebné prihlásenie ani kľúč. Editor môže súbor otvoriť."
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "Súbor zapíše ETS 6 na tomto počítači. Potrebuje Windows a vašu licenciu, ale žiadny podpisový kľúč."
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "Súbor zapíše ETS 5 na tomto počítači. Potrebuje Windows a hardvérový kľúč, ale žiadny podpisový kľúč. Nechajte ETS zatvorený, kým sa export neskončí."
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "Editor vloží projekt do úložiska projektov ETS 6 a vy ho tam skopírujete. Je potrebný hardvérový kľúč, ale žiadny podpisový kľúč."
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "Certifikát vydá MyKNX online. Je potrebná cloudová licencia a podpisový kľúč."
+
+msgid "Without a certificate"
+msgstr "Bez certifikátu"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "Editor súbor len podpíše. Je potrebný podpisový kľúč."
+
+msgid "Sign with the signing key"
+msgstr "Podpísať podpisovým kľúčom"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "Editor súbor podpíše. Je potrebný len podpisový kľúč."
+
+msgid "Other Ways"
+msgstr "Ďalšie spôsoby"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "Tu sa berie do úvahy len podpis a certifikát. Či vyhovujú produktové dáta a názvy, je známe až po exporte."
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "Podpisovým kľúčom ETS kontroluje súbory projektov. Editor ho môže načítať z vašej vlastnej inštalácie ETS."
+
+msgid "Set Signing Key…"
+msgstr "Nastaviť podpisový kľúč…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "V prehliadači to nefunguje, pretože editor nemá prístup k ETS na vašom počítači."
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "Projekt je v úložisku projektov. Reštartujte ETS 6 a vytvorte tam kópiu projektu."
+
+msgid "{ets} was not found on this computer."
+msgstr "{ets} sa na tomto počítači nenašiel."
+
+msgid "Export Method for ETS 6"
+msgstr "Spôsob exportu pre ETS 6"
+
+msgid "Export Method for ETS 5"
+msgstr "Spôsob exportu pre ETS 5"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "Spôsoby exportu bez certifikátu nájdete v okne „Exportovať projekt“."

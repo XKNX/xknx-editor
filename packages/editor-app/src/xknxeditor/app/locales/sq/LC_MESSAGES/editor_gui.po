@@ -468,25 +468,16 @@ msgstr "Projekti nuk u eksportua dot në {name}."
 msgid "MyKNX did not issue the certificate for the project:"
 msgstr "MyKNX nuk e lëshoi certifikatën për projektin:"
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "Për të eksportuar pa të, zgjidhni 'Eksporto pa certifikatë' ose skedën 'Licenco me dongle' në dritaren Nënshkruaj eksportin."
-
 msgid "{name} cannot be imported."
 msgstr "{name} nuk mund të importohet."
 
 msgid "The file was written, but it refers to product data that is not in the catalog: {references}. Add these products to the catalog and export again."
 msgstr "Skedari u shkrua, por ai i referohet të dhënave të produkteve që nuk janë në katalog: {references}. Shtojini këto produkte në katalog dhe eksportoni përsëri."
 
-msgid "Sign Export"
-msgstr "Nënshkruaj eksportin"
-
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6: kërkon një .knxproj të licencuar përmes hyrjes në MyKNX ose një dongle-i.\nETS 5: thjesht përdorni 'Eksporto pa certifikatë'."
-
-msgid "Sign with MyKNX Login"
+msgid "Sign with MyKNX login"
 msgstr "Nënshkruaj me hyrje në MyKNX"
 
-msgid "License with a Dongle"
+msgid "License with a dongle"
 msgstr "Licenco me dongle"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
@@ -516,8 +507,8 @@ msgstr "Nis hyrjen me 2FA"
 msgid "MyKNX OAuth Credentials (2FA)"
 msgstr "Kredencialet OAuth të MyKNX (2FA)"
 
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "Nevojitet vetëm për llogari me vërtetim me dy faktorë. Hyrja me 2FA hapet automatikisht në shfletues kur një hyrje normale refuzohet. Vendosni ID-në/sekretin e klientit OAuth, ose nxirrini nga ETS-i juaj i instaluar: zgjidhni 'Knx.Ets.MyKnx.dll' nga dosja e programit ETS (p.sh. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nSi alternativë, nëse keni të instaluar ndonjë ETS të licencuar, anashkaloni krejt nënshkrimin online dhe përdorni në vend të tij project store-in lokal - shihni skedën 'Licenco me dongle'."
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "Nevojitet vetëm për llogari me vërtetim me dy faktorë. Hyrja me 2FA hapet automatikisht në shfletues kur një hyrje normale refuzohet. Vendosni ID-në/sekretin e klientit OAuth, ose nxirrini nga ETS-i juaj i instaluar: zgjidhni 'Knx.Ets.MyKnx.dll' nga dosja e programit ETS (p.sh. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nSi alternativë, nëse keni të instaluar ndonjë ETS të licencuar, anashkaloni krejt nënshkrimin online dhe përdorni në vend të tij project store-in lokal - shihni 'Licenco me dongle'."
 
 msgid "Client ID"
 msgstr "ID e klientit"
@@ -558,9 +549,6 @@ msgstr "Asnjë nga këto licenca nuk mund të nënshkruajë online. Vetëm licen
 msgid "Login failed: {error}"
 msgstr "Hyrja dështoi: {error}"
 
-msgid "Format Version"
-msgstr "Versioni i formatit"
-
 msgid "ETS 6 (schema 23)"
 msgstr "ETS 6 (skema 23)"
 
@@ -572,9 +560,6 @@ msgstr "Çelësi i nënshkrimit…"
 
 msgid "Signing Key"
 msgstr "Çelësi i nënshkrimit"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Nënshkrimi i dosjes përdor një çelës vendmbajtës. Vendosni një nënshkrim të vlefshëm te 'Çelësi i nënshkrimit…' ose përdorni rrugën 'Licenco me dongle'."
 
 msgid "Export to ProjectStore"
 msgstr "Eksporto në ProjectStore"
@@ -603,14 +588,8 @@ msgstr "Shto kopje"
 msgid "XKNX Export"
 msgstr "Eksport XKNX"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Rilicenconi projektin përmes ETS-it tuaj të licencuar, i cili e rinënshkruan kopjen me licencën tuaj në dongle:\n\nETS 6 - përdorni project store-in lokal:\n1. Klikoni 'Eksporto në ProjectStore'. Kjo e shkruan dosjen 'P-XXXX' të projektit drejtpërdrejt në project store-in tuaj të ETS 6. Nëse ETS nuk është i instaluar në këtë kompjuter, do t'ju kërkohet dosja e store-it (ose çdo dosje që më pas e kopjoni me dorë).\n2. Eksporti kërkon skedarin tuaj 'installer.guid' nga C:\\ProgramData\\KNX\\ETS6\\Installer. Nëse nuk gjendet automatikisht, do t'ju kërkohet ta zgjidhni.\n3. Rinisni ETS 6 - projekti shfaqet në pasqyrën e projekteve.\n4. Bëni aty një kopje të tij (Copy në pasqyrë). Kopja rinënshkruhet me licencën tuaj - hapeni, pastaj përdoreni ose eksportojeni normalisht.\n\nETS 5 - nuk nevojitet project store:\nZgjidhni 'Eksporto pa certifikatë' (me ETS 5 si version) dhe një çelës nënshkrimi aktiv për të ruajtur një .knxproj, pastaj importojeni atë skedar në ETS 5.\n\nKjo kufizohet nga numri maksimal i pajisjeve për projekt i licencës suaj."
-
-msgid "Sign & Export"
-msgstr "Nënshkruaj & eksporto"
-
-msgid "Export Without Certificate"
-msgstr "Eksporto pa certifikatë"
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Rilicenconi projektin përmes ETS-it tuaj të licencuar, i cili e rinënshkruan kopjen me licencën tuaj në dongle:\n\nETS 6 - përdorni project store-in lokal:\n1. Klikoni 'Eksporto në ProjectStore'. Kjo e shkruan dosjen 'P-XXXX' të projektit drejtpërdrejt në project store-in tuaj të ETS 6. Nëse ETS nuk është i instaluar në këtë kompjuter, do t'ju kërkohet dosja e store-it (ose çdo dosje që më pas e kopjoni me dorë).\n2. Eksporti kërkon skedarin tuaj 'installer.guid' nga C:\\ProgramData\\KNX\\ETS6\\Installer. Nëse nuk gjendet automatikisht, do t'ju kërkohet ta zgjidhni.\n3. Rinisni ETS 6 - projekti shfaqet në pasqyrën e projekteve.\n4. Bëni aty një kopje të tij (Copy në pasqyrë). Kopja rinënshkruhet me licencën tuaj - hapeni, pastaj përdoreni ose eksportojeni normalisht.\n\nKjo kufizohet nga numri maksimal i pajisjeve për projekt i licencës suaj."
 
 msgid "Export ETS Project"
 msgstr "Eksporto projektin ETS"
@@ -697,7 +676,7 @@ msgid "Tasks are still running. If you exit now, they are canceled, or finished 
 msgstr "Ka ende detyra në ekzekutim. Nëse dilni tani, ato anulohen ose, nëse nuk mund të anulohen, përfundohen më parë:"
 
 msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
-msgstr "Redaktori mbyllet sapo këto detyra të kenë përfunduar. Një detyrë që nuk përfundon ndërpritet pas pak."
+msgstr "Redaktuesi mbyllet sapo këto detyra të kenë përfunduar. Një detyrë që nuk përfundon ndërpritet pas pak."
 
 msgid "Exit Anyway"
 msgstr "Dil gjithsesi"
@@ -1584,11 +1563,8 @@ msgstr "Sugjero një veçori"
 msgid "Show All Issues"
 msgstr "Shfaq të gjitha raportimet"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "Licenco përmes ETS-së të instaluar"
-
-msgid "Export Through ETS"
-msgstr "Eksporto përmes ETS-së"
 
 msgid "Found ETS {version}."
 msgstr "U gjet ETS {version}."
@@ -1599,8 +1575,8 @@ msgstr "(version i panjohur)"
 msgid "No installed ETS was found."
 msgstr "Nuk u gjet asnjë ETS i instaluar."
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "Eksportimi përmes ETS funksionon me një dongle të licencuar ose një licencë MyKNX në re (ETS 6.4). Mbajeni ETS të mbyllur derisa të përfundojë eksportimi. Për një licencë në re, fillimisht hyni një herë në MyKNX brenda ETS. ETS 5 kërkon një dongle fizik."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "Eksportimi përmes ETS funksionon me një dongle të licencuar ose një licencë MyKNX në re (ETS 6.4). Mbajeni ETS të mbyllur derisa të përfundojë eksportimi. Për një licencë në re, fillimisht hyni një herë në MyKNX brenda ETS."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Përdor gjithsesi këtë version të patestuar të ETS"
@@ -1614,26 +1590,11 @@ msgstr "Nuk u gjet asnjë ETS e instaluar, ose ky sistem nuk është Windows."
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Funksionon vetëm në Windows me një ETS të instaluar; ky sistem nuk është Windows."
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "Nuk u gjet asnjë ETS e instaluar në vendndodhjet e zakonshme."
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "ETS u gjet, por për të ekzekutuar eksportin nevojitet .NET SDK (ose një ndihmës i parandërtuar)."
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "Janë instaluar dy versione të ETS-së — zgjidhni cilin të përdorni për nënshkrimin e eksportit:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "Eksportimi përmes ETS 5 është i ngadaltë: rreth 3 minuta për 80 pajisje dhe 800 adresa grupi, dhe më gjatë për projekte më të mëdha. Skeda \"{tab}\" është mënyra më e shpejtë."
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "Nuk nevojitet çelës nënshkrimi për \"{action}\"; ai nënshkruan vetëm \"{skip}\"."
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "Eksportimi përmes ETS 5 është i ngadaltë: rreth 3 minuta për 80 pajisje dhe 800 adresa grupi, dhe më gjatë për projekte më të mëdha."
 
 msgid "Product Database Password"
 msgstr "Fjalëkalimi i bazës së të dhënave të produkteve"
@@ -1669,7 +1630,7 @@ msgid "The settings file {file} cannot be read. Its settings are back to the def
 msgstr "Skedari i cilësimeve {file} nuk mund të lexohet. Cilësimet e tij janë kthyer në vlerat e parazgjedhura."
 
 msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
-msgstr "Cilësimet nuk mund të ruhen në {folder}. Ndryshimet humbasin kur mbyllet redaktori."
+msgstr "Cilësimet nuk mund të ruhen në {folder}. Ndryshimet humbasin kur mbyllet redaktuesi."
 
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Cilësimet që mbrojnë bus-in nuk mund të lexohen, prandaj «Blloko shkrimet në bus» është aktiv. Kontrollojeni atë dhe «Adresa grupi të mbrojtura» te Cilësimet > Lidhja."
@@ -1694,13 +1655,13 @@ msgstr[0] "{count} skedar i ruajtur produktesh nuk mund të merrej në katalogun
 msgstr[1] "{count} skedarë të ruajtur produktesh nuk mund të merreshin në katalogun e ri të produkteve. Ata u ruajtën."
 
 msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
-msgstr "Katalogu i produkteve {file} nuk mund të hapet ({error}) dhe mbetet siç është. Deri në mbylljen e redaktorit përdoret një katalog bosh; produktet e importuara në të humbasin atëherë."
+msgstr "Katalogu i produkteve {file} nuk mund të hapet ({error}) dhe mbetet siç është. Deri në mbylljen e redaktuesit përdoret një katalog bosh; produktet e importuara në të humbasin atëherë."
 
 msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
 msgstr "Katalogu i produkteve nuk mund të përdoret tani ({error}). Ndoshta e ka kyçur një program tjetër, ose qasja në të është refuzuar."
 
 msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
-msgstr "Skedari i regjistrit nuk mund të shkruhet në {folder} ({error}). Redaktori punon pa të."
+msgstr "Skedari i regjistrit nuk mund të shkruhet në {folder} ({error}). Redaktuesi punon pa të."
 
 msgid "General"
 msgstr "Të përgjithshme"
@@ -1764,9 +1725,6 @@ msgstr "Çelësi i nënshkrimit për .knxproj"
 msgid ".knxproj Signing Key…"
 msgstr "Çelësi i nënshkrimit për .knxproj…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Nënshkrimi i dosjes përdor një çelës vendmbajtës. Vendosni një çelës nënshkrimi të vlefshëm te 'Çelësi i nënshkrimit për .knxproj…' ose përdorni mënyrën 'Licenco me dongle'."
-
 msgid "Maximum Telegrams"
 msgstr "Numri maksimal i telegrameve"
 
@@ -1775,9 +1733,6 @@ msgstr "Sa telegrame ruan Monitori i grupeve përpara se të heqë telegramet m�
 
 msgid "Export Format"
 msgstr "Formati i eksportit"
-
-msgid "Export Method"
-msgstr "Mënyra e eksportit"
 
 msgid "Automatic"
 msgstr "Automatike"
@@ -2002,3 +1957,108 @@ msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur. Nëse
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme në mbylljen e fundit"
+
+msgid "{ets} can open the file."
+msgstr "{ets} mund ta hapë skedarin."
+
+msgid "{ets} will reject the file."
+msgstr "{ets} do ta refuzojë skedarin."
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "Nuk dihet nëse {ets} mund ta hapë skedarin."
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "Ky skedar nuk është bërë për ETS: ETS mund ta refuzojë."
+
+msgid "No signing key is set."
+msgstr "Nuk është caktuar asnjë çelës nënshkrimi."
+
+msgid "It lacks product data the project refers to."
+msgstr "I mungojnë të dhëna produkti të cilave u referohet projekti."
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "Të dhënat e produktit të disa pajisjeve ekzistojnë vetëm për një ETS më të re."
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "Nënshkrimi mund të jetë i pavlefshëm, pasi disa emra skedarësh përmbajnë karaktere të veçanta."
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "Disa emra janë më të gjatë se sa lejon një projekt KNX."
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "ETS 6 kërkon një certifikatë, dhe redaktuesi nuk e di nëse kjo vlen edhe për projekte të vogla."
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "Redaktuesi nuk e di nëse ETS 5 hap projekte të çdo madhësie pa dongle."
+
+msgid "Export Project"
+msgstr "Eksporto projektin"
+
+msgid "What is the file for?"
+msgstr "Për çfarë është skedari?"
+
+msgid "For the editor, or to pass it on"
+msgstr "Për redaktuesin ose për t'ua dhënë të tjerëve"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "ETS 6 hap një projekt me një certifikatë për licencën tuaj. Zgjidhni si ta merrni:"
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "ETS 5 hap një projekt vetëm nëse është nënshkruar me çelësin nga ETS-ja juaj."
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "Nuk nevojitet as hyrje, as çelës. Redaktuesi mund ta hapë skedarin."
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "ETS 6 në këtë kompjuter e shkruan skedarin. Nevojiten Windows dhe licenca juaj, por jo çelës nënshkrimi."
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "ETS 5 në këtë kompjuter e shkruan skedarin. Nevojiten Windows dhe një dongle, por jo çelës nënshkrimi. Mbajeni ETS të mbyllur derisa të përfundojë eksportimi."
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "Redaktuesi e vendos projektin në project store-in e ETS 6, dhe ju e kopjoni atje. Nevojitet një dongle, por jo çelës nënshkrimi."
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "MyKNX e lëshon certifikatën online. Nevojiten një licencë në re dhe çelësi i nënshkrimit."
+
+msgid "Without a certificate"
+msgstr "Pa certifikatë"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "Redaktuesi vetëm e nënshkruan skedarin. Nevojitet çelësi i nënshkrimit."
+
+msgid "Sign with the signing key"
+msgstr "Nënshkruaj me çelësin e nënshkrimit"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "Redaktuesi e nënshkruan skedarin. Nevojitet vetëm çelësi i nënshkrimit."
+
+msgid "Other Ways"
+msgstr "Mënyra të tjera"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "Këtu merren parasysh vetëm nënshkrimi dhe certifikata. Nëse të dhënat e produktit dhe emrat përshtaten, dihet pas eksportimit."
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "Me çelësin e nënshkrimit ETS kontrollon skedarët e projekteve. Redaktuesi mund ta lexojë nga instalimi juaj i ETS."
+
+msgid "Set Signing Key…"
+msgstr "Cakto çelësin e nënshkrimit…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "Kjo nuk funksionon në shfletues, pasi redaktuesi nuk mund të arrijë ETS-në në kompjuterin tuaj."
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "Projekti është në project store. Rinisni ETS 6 dhe bëni atje një kopje të projektit."
+
+msgid "{ets} was not found on this computer."
+msgstr "{ets} nuk u gjet në këtë kompjuter."
+
+msgid "Export Method for ETS 6"
+msgstr "Mënyra e eksportimit për ETS 6"
+
+msgid "Export Method for ETS 5"
+msgstr "Mënyra e eksportimit për ETS 5"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "Mënyrat për të eksportuar pa certifikatë janë në dritaren 'Eksporto projektin'."

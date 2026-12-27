@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
+from editor_gui.app.export_ways import outcome_color, stored_way
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.strings import S
 from editor_gui.theme import status_color
@@ -30,6 +31,12 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.text_util import human_size
 from xknxeditor.app import running_tasks
+from xknxeditor.app.export_outcome import (
+    ExportTarget,
+    export_target,
+    result_outcome,
+    through_ets,
+)
 from xknxeditor.app.export_snapshot import OtherProjectOpen, capture_export
 from xknxeditor.app.file_names import file_name
 from xknxeditor.app.import_note_texts import notes_intro
@@ -160,7 +167,13 @@ class KnxprojExportMixin(Declared):
             return
         # Warn once per session before signing with a placeholder key: the folder signature would
         # be invalid and ETS rejects the import. Defer this export until the warning is confirmed.
-        if signing_key_is_placeholder() and not self._signing_warning_acknowledged:
+        # A file that is not for ETS needs no key.
+        target = export_target(self._export_schema, self._export_for_editor)
+        if (
+            target is not ExportTarget.EDITOR
+            and signing_key_is_placeholder()
+            and not self._signing_warning_acknowledged
+        ):
             self._signing_warning_pending = (dest, session, signer, leave_out)
             return
         try:
@@ -253,6 +266,7 @@ class KnxprojExportMixin(Declared):
                 self._export_summary_left_out = left_out
                 self._export_summary_leave_out = [*leave_out, *incompatible]
                 self._export_summary_session = session
+                self._export_summary_target = target
                 # Report the schema actually written (it follows the device product data, so it may
                 # differ from the selection -- e.g. project/20 when the catalog is schema-20-era).
                 labels = {
@@ -406,19 +420,31 @@ class KnxprojExportMixin(Declared):
 
     def _set_export_schema(self, code: str) -> None:
         """Set and persist the .knxproj export schema (ETS version format), so it sticks."""
-        self._export_schema = code
+        self._set_export_target(export_target(code, False))
+
+    def _set_export_target(self, target: ExportTarget) -> None:
+        """Set and persist what an export is for. A file for the editor has the ETS 6 format."""
+        self._export_schema = "20" if target is ExportTarget.ETS5 else "23"
+        self._export_for_editor = target is ExportTarget.EDITOR
         data = load_settings("app")
-        data["export_schema"] = code
+        data["export_schema"] = self._export_schema
+        data["export_for_editor"] = self._export_for_editor
         save_settings("app", data)
 
-    def _set_export_method(self, method: str) -> None:
-        """Set and persist the preferred export way (sign-dialog tab); empty = by availability."""
-        method = method if method in ("ets", "myknx", "dongle") else ""
-        if method == self._export_method:
+    def _set_export_method(
+        self, method: str, target: ExportTarget = ExportTarget.ETS6
+    ) -> None:
+        """Set and persist the preferred way to export for ``target``; empty = by availability."""
+        method = stored_way(method, target)
+        ets5 = target is ExportTarget.ETS5
+        if method == (self._export_method_ets5 if ets5 else self._export_method):
             return
-        self._export_method = method
+        if ets5:
+            self._export_method_ets5 = method
+        else:
+            self._export_method = method
         data = load_settings("app")
-        data["export_method"] = method
+        data["export_method_ets5" if ets5 else "export_method"] = method
         save_settings("app", data)
 
     def _ets_projectstore_dir(self, store_format: project_store.StoreFormat) -> Path:
@@ -616,6 +642,10 @@ class KnxprojExportMixin(Declared):
                     pid=built.pid,
                 )
                 file_dialogs.saved(store)
+                if store_format is project_store.StoreFormat.ETS6:
+                    self._show_ets_result(
+                        f"{through_ets(ExportTarget.ETS6).text}\n\n{S.MYKNX_DONGLE_DONE}"
+                    )
                 if built.cleaned_texts:
                     self._warn_toast(cleaned_notice(built.cleaned_texts))
             except ExportCancelled:
@@ -651,8 +681,8 @@ class KnxprojExportMixin(Declared):
             self._log.error("ProjectStore export start failed", error=str(e))
 
     def _render_export_summary_modal(self) -> None:
-        """A success window shown after a completed .knxproj export, listing the archive's details:
-        file size, device/building/group-address counts, bundled manufacturer folders, and whether
+        """A window shown after a completed .knxproj export: first whether ETS will open the file, in
+        the words of the window before the export, then the archive's details: file size, device/building/group-address counts, bundled manufacturer folders, and whether
         it carries a folder signature and a MyKnx certificate."""
         if self._export_summary_requested:
             imgui.open_popup(S.EXPORT_SUMMARY_TITLE)
@@ -663,6 +693,11 @@ class KnxprojExportMixin(Declared):
         if summary is None:
             end_dialog()
             return
+        outcome = result_outcome(self._export_summary_target, summary)
+        imgui.push_style_color(imgui.Col_.text, outcome_color(outcome))
+        imgui.text_wrapped(outcome.text)
+        imgui.pop_style_color()
+        imgui.spacing()
         imgui.text_wrapped(
             S.EXPORT_SUMMARY_INTRO.format(name=Path(self._export_summary_path).name)
         )
@@ -702,7 +737,7 @@ class KnxprojExportMixin(Declared):
                 imgui.table_next_column()
                 imgui.text(value)
             imgui.end_table()
-        if summary.placeholder_key:
+        if summary.placeholder_key and outcome.target is not ExportTarget.EDITOR:
             imgui.spacing()
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
             imgui.text_wrapped(
@@ -898,6 +933,7 @@ class KnxprojExportMixin(Declared):
         remove_unused = self._export_remove_unused
         # ETS 5 reads only project/20; stage at 20 for it regardless of the chosen export format.
         schema = "20" if self._ets_is5 else self._export_schema
+        target = ExportTarget.ETS5 if self._ets_is5 else ExportTarget.ETS6
         # Pick the matching helper for the detected version (captured on the UI thread).
         sign_local = ets5_local_sign if self._ets_is5 else ets_local_sign
         cancel_requested = threading.Event()
@@ -983,7 +1019,10 @@ class KnxprojExportMixin(Declared):
                     devices=sign.licensed_devices,
                     notes="; ".join(sign.notes),
                 )
-                message = S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)
+                message = (
+                    f"{through_ets(target).text}\n\n"
+                    f"{S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)}"
+                )
                 if result.cleaned_texts:
                     message += f"\n\n{cleaned_notice(result.cleaned_texts)}"
                 self._show_ets_result(message)

@@ -468,26 +468,17 @@ msgstr "Δεν ήταν δυνατή η εξαγωγή του έργου στο 
 msgid "MyKNX did not issue the certificate for the project:"
 msgstr "Το MyKNX δεν εξέδωσε το πιστοποιητικό για το έργο:"
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "Για εξαγωγή χωρίς αυτό, επιλέξτε «Εξαγωγή Χωρίς Πιστοποιητικό» ή την καρτέλα «Άδεια με Dongle» στο παράθυρο «Υπογραφή Εξαγωγής»."
-
 msgid "{name} cannot be imported."
 msgstr "Δεν είναι δυνατή η εισαγωγή του {name}."
 
 msgid "The file was written, but it refers to product data that is not in the catalog: {references}. Add these products to the catalog and export again."
 msgstr "Το αρχείο γράφτηκε, αλλά αναφέρεται σε δεδομένα προϊόντων που δεν υπάρχουν στον κατάλογο: {references}. Προσθέστε αυτά τα προϊόντα στον κατάλογο και κάντε ξανά εξαγωγή."
 
-msgid "Sign Export"
-msgstr "Υπογραφή Εξαγωγής"
+msgid "Sign with MyKNX login"
+msgstr "Υπογραφή με σύνδεση MyKNX"
 
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6: απαιτεί αδειοδοτημένο .knxproj μέσω σύνδεσης MyKNX ή dongle.\nETS 5: απλώς χρησιμοποιήστε την «Εξαγωγή Χωρίς Πιστοποιητικό»."
-
-msgid "Sign with MyKNX Login"
-msgstr "Υπογραφή με Σύνδεση MyKNX"
-
-msgid "License with a Dongle"
-msgstr "Άδεια με Dongle"
+msgid "License with a dongle"
+msgstr "Άδεια με dongle"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
 msgstr "Το ETS δεν πρέπει να εκτελείται σε κανέναν υπολογιστή με αυτόν τον λογαριασμό MyKNX όσο συνδέεστε και κάνετε εξαγωγή εδώ."
@@ -516,8 +507,8 @@ msgstr "Έναρξη Σύνδεσης 2FA"
 msgid "MyKNX OAuth Credentials (2FA)"
 msgstr "Διαπιστευτήρια OAuth MyKNX (2FA)"
 
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "Απαιτούνται μόνο για λογαριασμούς με έλεγχο ταυτότητας δύο παραγόντων. Η σύνδεση 2FA ανοίγει αυτόματα στο πρόγραμμα περιήγησης όταν απορρίπτεται μια κανονική σύνδεση. Εισαγάγετε το OAuth client id/secret ή εξαγάγετέ τα από το εγκατεστημένο ETS σας: επιλέξτε το 'Knx.Ets.MyKnx.dll' από τον φάκελο προγράμματος του ETS (π.χ. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nΕναλλακτικά, αν έχετε εγκατεστημένο οποιοδήποτε αδειοδοτημένο ETS, παραλείψτε εντελώς την online υπογραφή και χρησιμοποιήστε αντί αυτού το τοπικό project store - δείτε την καρτέλα «Άδεια με Dongle»."
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "Απαιτούνται μόνο για λογαριασμούς με έλεγχο ταυτότητας δύο παραγόντων. Η σύνδεση 2FA ανοίγει αυτόματα στο πρόγραμμα περιήγησης όταν απορρίπτεται μια κανονική σύνδεση. Εισαγάγετε το OAuth client id/secret ή εξαγάγετέ τα από το εγκατεστημένο ETS σας: επιλέξτε το 'Knx.Ets.MyKnx.dll' από τον φάκελο προγράμματος του ETS (π.χ. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nΕναλλακτικά, αν έχετε εγκατεστημένο οποιοδήποτε αδειοδοτημένο ETS, παραλείψτε εντελώς την online υπογραφή και χρησιμοποιήστε αντί αυτού το τοπικό project store - δείτε «Άδεια με dongle»."
 
 msgid "Client ID"
 msgstr "Client ID"
@@ -553,13 +544,10 @@ msgid "expired"
 msgstr "έληξε"
 
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
-msgstr "Καμία από αυτές τις άδειες δεν μπορεί να υπογράψει online. Μόνο άδειες ETS6 (ή εφαρμογής ETS με δυνατότητα cloud) παράγουν πιστοποιητικό· οι άδειες ETS5/παλαιότερες όχι. Χρησιμοποιήστε αντί αυτού την «Άδεια με Dongle»."
+msgstr "Καμία από αυτές τις άδειες δεν μπορεί να υπογράψει online. Μόνο άδειες ETS6 (ή εφαρμογής ETS με δυνατότητα cloud) παράγουν πιστοποιητικό· οι άδειες ETS5/παλαιότερες όχι. Χρησιμοποιήστε αντί αυτού την «Άδεια με dongle»."
 
 msgid "Login failed: {error}"
 msgstr "Η σύνδεση απέτυχε: {error}"
-
-msgid "Format Version"
-msgstr "Έκδοση Μορφής"
 
 msgid "ETS 6 (schema 23)"
 msgstr "ETS 6 (σχήμα 23)"
@@ -572,9 +560,6 @@ msgstr "Κλειδί Υπογραφής…"
 
 msgid "Signing Key"
 msgstr "Κλειδί Υπογραφής"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Η υπογραφή φακέλου χρησιμοποιεί κλειδί κράτησης θέσης. Εισαγάγετε έγκυρη υπογραφή στο «Κλειδί Υπογραφής…» ή χρησιμοποιήστε τον τρόπο «Άδεια με Dongle»."
 
 msgid "Export to ProjectStore"
 msgstr "Εξαγωγή σε ProjectStore"
@@ -603,14 +588,8 @@ msgstr "Προσθήκη Αντιγράφου"
 msgid "XKNX Export"
 msgstr "Εξαγωγή XKNX"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Αδειοδοτήστε ξανά το έργο μέσω του δικού σας αδειοδοτημένου ETS, το οποίο υπογράφει εκ νέου το αντίγραφο με την άδεια dongle σας:\n\nETS 6 - χρησιμοποιήστε το τοπικό project store:\n1. Κάντε κλικ στο «Εξαγωγή σε ProjectStore». Γράφει τον φάκελο 'P-XXXX' του έργου απευθείας στο project store του ETS 6. Αν το ETS δεν είναι εγκατεστημένο σε αυτόν τον υπολογιστή, θα σας ζητηθεί ο φάκελος του store (ή οποιοσδήποτε φάκελος, τον οποίο στη συνέχεια αντιγράφετε χειροκίνητα).\n2. Η εξαγωγή χρειάζεται το 'installer.guid' σας από το C:\\ProgramData\\KNX\\ETS6\\Installer. Αν δεν μπορεί να βρεθεί αυτόματα, θα σας ζητηθεί να το επιλέξετε.\n3. Επανεκκινήστε το ETS 6 - το έργο εμφανίζεται στην επισκόπηση έργων.\n4. Δημιουργήστε εκεί ένα αντίγραφό του (Αντιγραφή στην επισκόπηση). Το αντίγραφο υπογράφεται εκ νέου με την άδειά σας - ανοίξτε το και, στη συνέχεια, χρησιμοποιήστε το ή εξαγάγετέ το κανονικά.\n\nETS 5 - δεν απαιτείται project store:\nΕπιλέξτε «Εξαγωγή Χωρίς Πιστοποιητικό» (με ETS 5 ως έκδοση) και ενεργό κλειδί υπογραφής για να αποθηκεύσετε ένα .knxproj και, στη συνέχεια, εισαγάγετε αυτό το αρχείο στο ETS 5.\n\nΑυτό περιορίζεται από το όριο συσκευών ανά έργο της άδειάς σας."
-
-msgid "Sign & Export"
-msgstr "Υπογραφή & Εξαγωγή"
-
-msgid "Export Without Certificate"
-msgstr "Εξαγωγή Χωρίς Πιστοποιητικό"
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Αδειοδοτήστε ξανά το έργο μέσω του δικού σας αδειοδοτημένου ETS, το οποίο υπογράφει εκ νέου το αντίγραφο με την άδεια dongle σας:\n\nETS 6 - χρησιμοποιήστε το τοπικό project store:\n1. Κάντε κλικ στο «Εξαγωγή σε ProjectStore». Γράφει τον φάκελο 'P-XXXX' του έργου απευθείας στο project store του ETS 6. Αν το ETS δεν είναι εγκατεστημένο σε αυτόν τον υπολογιστή, θα σας ζητηθεί ο φάκελος του store (ή οποιοσδήποτε φάκελος, τον οποίο στη συνέχεια αντιγράφετε χειροκίνητα).\n2. Η εξαγωγή χρειάζεται το 'installer.guid' σας από το C:\\ProgramData\\KNX\\ETS6\\Installer. Αν δεν μπορεί να βρεθεί αυτόματα, θα σας ζητηθεί να το επιλέξετε.\n3. Επανεκκινήστε το ETS 6 - το έργο εμφανίζεται στην επισκόπηση έργων.\n4. Δημιουργήστε εκεί ένα αντίγραφό του (Αντιγραφή στην επισκόπηση). Το αντίγραφο υπογράφεται εκ νέου με την άδειά σας - ανοίξτε το και, στη συνέχεια, χρησιμοποιήστε το ή εξαγάγετέ το κανονικά.\n\nΑυτό περιορίζεται από το όριο συσκευών ανά έργο της άδειάς σας."
 
 msgid "Export ETS Project"
 msgstr "Εξαγωγή Έργου ETS"
@@ -1584,11 +1563,8 @@ msgstr "Πρόταση λειτουργίας"
 msgid "Show All Issues"
 msgstr "Εμφάνιση όλων των αναφορών"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "Αδειοδότηση μέσω της εγκατεστημένης ETS"
-
-msgid "Export Through ETS"
-msgstr "Εξαγωγή μέσω ETS"
 
 msgid "Found ETS {version}."
 msgstr "Βρέθηκε ETS {version}."
@@ -1599,8 +1575,8 @@ msgstr "(άγνωστη έκδοση)"
 msgid "No installed ETS was found."
 msgstr "Δεν βρέθηκε εγκατεστημένη ETS."
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "Η εξαγωγή μέσω ETS λειτουργεί με αδειοδοτημένο dongle ή άδεια MyKNX στο cloud (ETS 6.4). Κρατήστε το ETS κλειστό μέχρι να ολοκληρωθεί η εξαγωγή. Για άδεια στο cloud, συνδεθείτε πρώτα μία φορά στο MyKNX μέσα από το ETS. Το ETS 5 απαιτεί φυσικό dongle."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "Η εξαγωγή μέσω ETS λειτουργεί με αδειοδοτημένο dongle ή άδεια MyKNX στο cloud (ETS 6.4). Κρατήστε το ETS κλειστό μέχρι να ολοκληρωθεί η εξαγωγή. Για άδεια στο cloud, συνδεθείτε πρώτα μία φορά στο MyKNX μέσα από το ETS."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Χρήση αυτής της μη δοκιμασμένης έκδοσης ETS ούτως ή άλλως"
@@ -1614,26 +1590,11 @@ msgstr "Δεν βρέθηκε εγκατεστημένη ETS ή αυτό δεν 
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Λειτουργεί μόνο σε Windows με εγκατεστημένο ETS· αυτό το σύστημα δεν είναι Windows."
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "Δεν βρέθηκε εγκατεστημένο ETS στις συνηθισμένες τοποθεσίες."
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "Βρέθηκε ETS, αλλά για την εκτέλεση της εξαγωγής απαιτείται το .NET SDK (ή ένας προμεταγλωττισμένος βοηθός)."
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "Είναι εγκατεστημένες δύο εκδόσεις ETS — επίλεξε ποια υπογράφει την εξαγωγή:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "Η εξαγωγή μέσω ETS 5 είναι αργή: περίπου 3 λεπτά για 80 συσκευές και 800 διευθύνσεις ομάδας, και περισσότερο για μεγαλύτερα έργα. Η καρτέλα \"{tab}\" είναι ο γρηγορότερος τρόπος."
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "Δεν απαιτείται κλειδί υπογραφής για \"{action}\"· υπογράφει μόνο \"{skip}\"."
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "Η εξαγωγή μέσω ETS 5 είναι αργή: περίπου 3 λεπτά για 80 συσκευές και 800 διευθύνσεις ομάδας, και περισσότερο για μεγαλύτερα έργα."
 
 msgid "Product Database Password"
 msgstr "Κωδικός βάσης δεδομένων προϊόντων"
@@ -1764,9 +1725,6 @@ msgstr "Κλειδί Υπογραφής .knxproj"
 msgid ".knxproj Signing Key…"
 msgstr "Κλειδί Υπογραφής .knxproj…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Η υπογραφή φακέλου χρησιμοποιεί κλειδί κράτησης θέσης. Εισαγάγετε έγκυρη υπογραφή στο «Κλειδί Υπογραφής .knxproj…» ή χρησιμοποιήστε τον τρόπο «Άδεια με Dongle»."
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
@@ -1775,9 +1733,6 @@ msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
 msgstr "Μορφή Εξαγωγής"
-
-msgid "Export Method"
-msgstr "Τρόπος Εξαγωγής"
 
 msgid "Automatic"
 msgstr "Αυτόματα"
@@ -2002,3 +1957,108 @@ msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED
 
 msgid "Problems at the Last Exit"
 msgstr "Προβλήματα κατά τον Τελευταίο Τερματισμό"
+
+msgid "{ets} can open the file."
+msgstr "Το {ets} μπορεί να ανοίξει το αρχείο."
+
+msgid "{ets} will reject the file."
+msgstr "Το {ets} θα απορρίψει το αρχείο."
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "Δεν είναι γνωστό αν το {ets} μπορεί να ανοίξει το αρχείο."
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "Αυτό το αρχείο δεν προορίζεται για το ETS: το ETS μπορεί να το απορρίψει."
+
+msgid "No signing key is set."
+msgstr "Δεν έχει οριστεί κλειδί υπογραφής."
+
+msgid "It lacks product data the project refers to."
+msgstr "Λείπουν δεδομένα προϊόντων στα οποία αναφέρεται το έργο."
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "Τα δεδομένα προϊόντων ορισμένων συσκευών υπάρχουν μόνο για νεότερο ETS."
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "Η υπογραφή μπορεί να μην είναι έγκυρη, επειδή ορισμένα ονόματα αρχείων περιέχουν ειδικούς χαρακτήρες."
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "Ορισμένα ονόματα είναι μεγαλύτερα από όσο επιτρέπει ένα έργο KNX."
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "Το ETS 6 ζητά πιστοποιητικό και ο επεξεργαστής δεν γνωρίζει αν αυτό ισχύει και για μικρά έργα."
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "Ο επεξεργαστής δεν γνωρίζει αν το ETS 5 ανοίγει έργα οποιουδήποτε μεγέθους χωρίς dongle."
+
+msgid "Export Project"
+msgstr "Εξαγωγή Έργου"
+
+msgid "What is the file for?"
+msgstr "Για ποιον σκοπό είναι το αρχείο;"
+
+msgid "For the editor, or to pass it on"
+msgstr "Για τον επεξεργαστή ή για να δοθεί σε άλλους"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "Το ETS 6 ανοίγει ένα έργο με πιστοποιητικό για την άδειά σας. Επιλέξτε πώς θα το αποκτήσετε:"
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "Το ETS 5 ανοίγει ένα έργο μόνο αν είναι υπογεγραμμένο με το κλειδί από το δικό σας ETS."
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "Δεν χρειάζεται σύνδεση ούτε κλειδί. Ο επεξεργαστής μπορεί να ανοίξει το αρχείο."
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "Το ETS 6 σε αυτόν τον υπολογιστή γράφει το αρχείο. Χρειάζονται Windows και η άδειά σας, αλλά όχι κλειδί υπογραφής."
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "Το ETS 5 σε αυτόν τον υπολογιστή γράφει το αρχείο. Χρειάζονται Windows και dongle, αλλά όχι κλειδί υπογραφής. Κρατήστε το ETS κλειστό μέχρι να ολοκληρωθεί η εξαγωγή."
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "Ο επεξεργαστής τοποθετεί το έργο στο project store του ETS 6 και εσείς το αντιγράφετε εκεί. Χρειάζεται dongle, αλλά όχι κλειδί υπογραφής."
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "Το MyKNX εκδίδει το πιστοποιητικό online. Χρειάζονται άδεια cloud και το κλειδί υπογραφής."
+
+msgid "Without a certificate"
+msgstr "Χωρίς πιστοποιητικό"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "Ο επεξεργαστής μόνο υπογράφει το αρχείο. Χρειάζεται το κλειδί υπογραφής."
+
+msgid "Sign with the signing key"
+msgstr "Υπογραφή με το κλειδί υπογραφής"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "Ο επεξεργαστής υπογράφει το αρχείο. Χρειάζεται μόνο το κλειδί υπογραφής."
+
+msgid "Other Ways"
+msgstr "Άλλοι Τρόποι"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "Εδώ λαμβάνονται υπόψη μόνο η υπογραφή και το πιστοποιητικό. Αν ταιριάζουν τα δεδομένα προϊόντων και τα ονόματα, είναι γνωστό μετά την εξαγωγή."
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "Με το κλειδί υπογραφής το ETS ελέγχει τα αρχεία έργων. Ο επεξεργαστής μπορεί να το διαβάσει από τη δική σας εγκατάσταση ETS."
+
+msgid "Set Signing Key…"
+msgstr "Ορισμός Κλειδιού Υπογραφής…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "Αυτό δεν λειτουργεί στο πρόγραμμα περιήγησης, επειδή ο επεξεργαστής δεν έχει πρόσβαση στο ETS του υπολογιστή σας."
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "Το έργο βρίσκεται στο project store. Επανεκκινήστε το ETS 6 και δημιουργήστε εκεί ένα αντίγραφο του έργου."
+
+msgid "{ets} was not found on this computer."
+msgstr "Το {ets} δεν βρέθηκε σε αυτόν τον υπολογιστή."
+
+msgid "Export Method for ETS 6"
+msgstr "Τρόπος Εξαγωγής για το ETS 6"
+
+msgid "Export Method for ETS 5"
+msgstr "Τρόπος Εξαγωγής για το ETS 5"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "Οι τρόποι εξαγωγής χωρίς πιστοποιητικό βρίσκονται στο παράθυρο «Εξαγωγή Έργου»."

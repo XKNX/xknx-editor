@@ -160,9 +160,6 @@ msgstr "Proiecte recente"
 msgid "Export .knxproj…"
 msgstr "Export .knxproj…"
 
-msgid "Sign Export"
-msgstr "Semnare export"
-
 msgid "You can sign the .knxproj with your license so it can be opened in ETS. Log in to sign it, or save the .knxproj without a license."
 msgstr "Puteți semna fișierul .knxproj cu licența dumneavoastră, astfel încât să poată fi deschis în ETS. Autentificați-vă pentru a-l semna sau salvați fișierul .knxproj fără licență."
 
@@ -183,12 +180,6 @@ msgstr "Nu s-au găsit licențe în acest cont"
 
 msgid "Login failed: {error}"
 msgstr "Autentificarea a eșuat: {error}"
-
-msgid "Sign & Export"
-msgstr "Semnare și export"
-
-msgid "Export Without Certificate"
-msgstr "Export fără certificat"
 
 msgid "Export ETS Project"
 msgstr "Export proiect ETS"
@@ -307,9 +298,6 @@ msgstr "Licențiere cu dongle…"
 msgid "If you have a licensed ETS (dongle or local license), you can license this project in your own ETS instead of signing it online. Export it here without a certificate, then bring it into ETS.\n\nStep 1 - Export: choose 'Export without certificate' below and save the .knxproj.\n\nStep 2 - Import into ETS (try this first):\nETS 5: on the dashboard, click 'Project import', pick the .knxproj and open it.\nETS 6: on the dashboard, click 'Import Project' under the 'Overview' tab (also on the 'Local Projects' list or the taskbar context menu).\n\nA licensed ETS may refuse the import: the file carries only the normal folder signature, not the online project certificate a licensed ETS writes on export. If the import is rejected, use Step 3.\n\nStep 3 - Copy into the ProjectStore (fallback that always works):\n1. A .knxproj is a ZIP; unzip it to get the project folder named P-XXXX.\n2. Copy that P-XXXX folder into your ETS ProjectStore:\n   ETS 5: C:\\ProgramData\\KNX\\ETS5\\ProjectStore\n   ETS 6: C:\\ProgramData\\KNX\\ETS6\\ProjectStore\n   (ProgramData is hidden - enable 'Hidden items' in Explorer.)\n3. ETS 6 only: inside the copied folder create an empty file named P-XXXX_M-dummy (no file extension) so ETS 6 lists the project.\n4. Start ETS with the dongle plugged in; the project appears in the local project list and your license applies.\n\nTip: to confirm a folder's project name, open the 'P' (P.xml) file inside P-XXXX in a text editor - the name is near the top.\n\nNote: license device limits still apply to what you can commission - ETS Demo up to 5 devices, Lite up to 20, Professional unlimited."
 msgstr "Dacă aveți un ETS licențiat (dongle sau licență locală), puteți licenția acest proiect în propriul ETS în loc să-l semnați online. Exportați-l aici fără certificat, apoi aduceți-l în ETS.\n\nPasul 1 - Export: alegeți mai jos 'Export fără certificat' și salvați fișierul .knxproj.\n\nPasul 2 - Import în ETS (încercați mai întâi aceasta):\nETS 5: în dashboard, faceți clic pe 'Project import', alegeți fișierul .knxproj și deschideți-l.\nETS 6: în dashboard, faceți clic pe 'Import Project' în fila 'Overview' (și în lista 'Local Projects' sau în meniul contextual din bara de activități).\n\nUn ETS licențiat poate refuza importul: fișierul are doar semnătura obișnuită a folderului, nu certificatul online de proiect pe care îl scrie un ETS licențiat la export. Dacă importul este refuzat, folosiți Pasul 3.\n\nPasul 3 - Copiere în ProjectStore (soluție de rezervă care funcționează întotdeauna):\n1. Un fișier .knxproj este un ZIP; dezarhivați-l pentru a obține folderul proiectului numit P-XXXX.\n2. Copiați acest folder P-XXXX în ProjectStore-ul ETS:\n   ETS 5: C:\\ProgramData\\KNX\\ETS5\\ProjectStore\n   ETS 6: C:\\ProgramData\\KNX\\ETS6\\ProjectStore\n   (ProgramData este ascuns - activați 'Elemente ascunse' în Explorer.)\n3. Numai ETS 6: în folderul copiat creați un fișier gol numit P-XXXX_M-dummy (fără extensie), pentru ca ETS 6 să listeze proiectul.\n4. Porniți ETS cu dongle-ul conectat; proiectul apare în lista de proiecte locale și se aplică licența dumneavoastră.\n\nSfat: pentru a verifica numele proiectului dintr-un folder, deschideți fișierul 'P' (P.xml) din P-XXXX într-un editor de text - numele este aproape de început.\n\nNotă: limitele de dispozitive ale licenței se aplică în continuare la punerea în funcțiune - ETS Demo până la 5 dispozitive, Lite până la 20, Professional nelimitat."
 
-msgid "Format Version"
-msgstr "Versiune format"
-
 msgid "ETS 6 (schema 20)"
 msgstr "ETS 6 (schema 20)"
 
@@ -319,8 +307,8 @@ msgstr "ETS 5 (schema 14)"
 msgid "MCP Server"
 msgstr "Server MCP"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store below:\n   1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n   2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n   3. Restart ETS 6 - the project appears in the project overview.\n   4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed: go Back and choose 'Export without Certificate' (with ETS 5 as the file type) to save a .knxproj, then import that file into ETS 5. It opens unsigned and is re-licensed when you save it there.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Relicențiați proiectul prin propriul ETS licențiat, care resemnează copia cu licența dongle-ului dumneavoastră:\n\nETS 6 - folosiți ProjectStore-ul local de mai jos:\n   1. Faceți clic pe 'Export în ProjectStore'. Folderul 'P-XXXX' al proiectului este scris direct în ProjectStore-ul ETS 6. Dacă ETS nu este instalat pe acest computer, vi se cere folderul store-ului (sau orice folder din care îl copiați apoi manual).\n   2. Exportul are nevoie de fișierul 'installer.guid' din C:\\ProgramData\\KNX\\ETS6\\Installer. Dacă nu poate fi găsit automat, vi se cere să-l selectați.\n   3. Reporniți ETS 6 - proiectul apare în prezentarea generală a proiectelor.\n   4. Faceți acolo o copie a lui (Copy în prezentarea generală). Copia este resemnată cu licența dumneavoastră - deschideți-o, apoi folosiți-o sau exportați-o normal.\n\nETS 5 - nu este nevoie de ProjectStore: mergeți Înapoi și alegeți 'Export fără certificat' (cu ETS 5 ca tip de fișier) pentru a salva un fișier .knxproj, apoi importați acest fișier în ETS 5. Se deschide nesemnat și este relicențiat când îl salvați acolo.\n\nAcest lucru este limitat de numărul maxim de dispozitive per proiect al licenței dumneavoastră."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Relicențiați proiectul prin propriul ETS licențiat, care resemnează copia cu licența dongle-ului dumneavoastră:\n\nETS 6 - folosiți ProjectStore-ul local de mai jos:\n   1. Faceți clic pe 'Export în ProjectStore'. Folderul 'P-XXXX' al proiectului este scris direct în ProjectStore-ul ETS 6. Dacă ETS nu este instalat pe acest computer, vi se cere folderul store-ului (sau orice folder din care îl copiați apoi manual).\n   2. Exportul are nevoie de fișierul 'installer.guid' din C:\\ProgramData\\KNX\\ETS6\\Installer. Dacă nu poate fi găsit automat, vi se cere să-l selectați.\n   3. Reporniți ETS 6 - proiectul apare în prezentarea generală a proiectelor.\n   4. Faceți acolo o copie a lui (Copy în prezentarea generală). Copia este resemnată cu licența dumneavoastră - deschideți-o, apoi folosiți-o sau exportați-o normal.\n\nAcest lucru este limitat de numărul maxim de dispozitive per proiect al licenței dumneavoastră."
 
 msgid "Select the ETS installer.guid file"
 msgstr "Selectați fișierul ETS installer.guid"
@@ -570,9 +558,6 @@ msgstr "Cheie de semnare…"
 
 msgid "Signing Key"
 msgstr "Cheie de semnare"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Semnătura folderului folosește o cheie substituent. Introduceți o semnătură validă la 'Cheie de semnare…' sau folosiți varianta 'Licențiere cu dongle'."
 
 msgid "View"
 msgstr "Vizualizare"
@@ -1282,13 +1267,10 @@ msgstr "Introduceți parola pentru acces la editor."
 msgid "Wrong password."
 msgstr "Parolă greșită."
 
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6: necesită un fișier .knxproj licențiat prin autentificare MyKNX sau cu dongle.\nETS 5: folosiți simplu 'Export fără certificat'."
-
-msgid "Sign with MyKNX Login"
+msgid "Sign with MyKNX login"
 msgstr "Semnare cu autentificare MyKNX"
 
-msgid "License with a Dongle"
+msgid "License with a dongle"
 msgstr "Licențiere cu dongle"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
@@ -1300,14 +1282,11 @@ msgstr "Autentificare"
 msgid "(only in the export, the project stays unchanged)"
 msgstr "(doar în export, proiectul rămâne neschimbat)"
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "Pentru a exporta fără certificat, alegeți în fereastra „Semnare export” opțiunea „Export fără certificat” sau fila „Licențiere cu dongle”."
-
 msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
 msgstr "Relicențiați proiectul prin propriul ETS licențiat, care resemnează copia cu licența dongle-ului dumneavoastră:\n\nETS 6 - folosiți ProjectStore-ul local:\n1. Faceți clic pe 'Export în ProjectStore'. Folderul 'P-XXXX' al proiectului este scris direct în ProjectStore-ul ETS 6. Dacă ETS nu este instalat pe acest computer, vi se cere folderul store-ului (sau orice folder din care îl copiați apoi manual).\n2. Exportul are nevoie de fișierul 'installer.guid' din C:\\ProgramData\\KNX\\ETS6\\Installer. Dacă nu poate fi găsit automat, vi se cere să-l selectați.\n3. Reporniți ETS 6 - proiectul apare în prezentarea generală a proiectelor.\n4. Faceți acolo o copie a lui (Copy în prezentarea generală). Copia este resemnată cu licența dumneavoastră - deschideți-o, apoi folosiți-o sau exportați-o normal.\n\nETS 5 - nu este nevoie de ProjectStore:\nAlegeți 'Export fără certificat' (cu ETS 5 ca versiune) și o cheie de semnare activă pentru a salva un fișier .knxproj, apoi importați acest fișier în ETS 5.\n\nAcest lucru este limitat de numărul maxim de dispozitive per proiect al licenței dumneavoastră."
 
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "Necesar doar pentru conturile cu autentificare cu doi factori. Autentificarea 2FA se deschide automat în browser când o autentificare normală este respinsă. Introduceți ID-ul/secretul clientului OAuth sau extrageți-le din ETS-ul instalat: alegeți 'Knx.Ets.MyKnx.dll' din folderul de program ETS (de ex. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternativ, dacă aveți instalat orice ETS licențiat, renunțați complet la semnarea online și folosiți în schimb ProjectStore-ul local - vedeți fila 'Licențiere cu dongle'."
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "Necesar doar pentru conturile cu autentificare cu doi factori. Autentificarea 2FA se deschide automat în browser când o autentificare normală este respinsă. Introduceți ID-ul/secretul clientului OAuth sau extrageți-le din ETS-ul instalat: alegeți 'Knx.Ets.MyKnx.dll' din folderul de program ETS (de ex. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternativ, dacă aveți instalat orice ETS licențiat, renunțați complet la semnarea online și folosiți în schimb ProjectStore-ul local - vedeți 'Licențiere cu dongle'."
 
 msgid "Checking for updates…"
 msgstr "Se caută actualizări…"
@@ -1660,11 +1639,8 @@ msgstr "Sugerează o funcție"
 msgid "Show All Issues"
 msgstr "Afișează toate tichetele"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "Licențiere prin ETS instalat"
-
-msgid "Export Through ETS"
-msgstr "Exportă prin ETS"
 
 msgid "Found ETS {version}."
 msgstr "ETS {version} găsit."
@@ -1675,8 +1651,8 @@ msgstr "(versiune necunoscută)"
 msgid "No installed ETS was found."
 msgstr "Nu a fost găsit niciun ETS instalat."
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "Exportul prin ETS funcționează cu o cheie hardware cu licență sau cu o licență MyKNX în cloud (ETS 6.4). Mențineți ETS închis până la finalizarea exportului. Pentru o licență în cloud, conectați-vă mai întâi o dată la MyKNX în ETS. ETS 5 necesită o cheie hardware fizică."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "Exportul prin ETS funcționează cu o cheie hardware cu licență sau cu o licență MyKNX în cloud (ETS 6.4). Mențineți ETS închis până la finalizarea exportului. Pentru o licență în cloud, conectați-vă mai întâi o dată la MyKNX în ETS."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Folosește oricum această versiune ETS netestată"
@@ -1690,26 +1666,11 @@ msgstr "Nu a fost găsit niciun ETS instalat sau acesta nu este Windows."
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Funcționează doar pe Windows cu un ETS instalat; acest sistem nu este Windows."
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "Nu a fost găsit niciun ETS instalat în locațiile obișnuite."
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "ETS a fost găsit, dar pentru a rula exportul este necesar .NET SDK (sau un ajutor precompilat)."
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "Sunt instalate două versiuni ETS — alege care semnează exportul:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "Exportul prin ETS 5 este lent: aproximativ 3 minute pentru 80 de dispozitive și 800 de adrese de grup, și mai mult pentru proiecte mai mari. Fila \"{tab}\" este calea mai rapidă."
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "Nu este necesară o cheie de semnare pentru \"{action}\"; aceasta semnează doar \"{skip}\"."
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "Exportul prin ETS 5 este lent: aproximativ 3 minute pentru 80 de dispozitive și 800 de adrese de grup, și mai mult pentru proiecte mai mari."
 
 msgid "Product Database Password"
 msgstr "Parola bazei de date de produse"
@@ -1843,9 +1804,6 @@ msgstr "Cheie de semnare .knxproj"
 msgid ".knxproj Signing Key…"
 msgstr "Cheie de semnare .knxproj…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Semnătura folderului folosește o cheie substituent. Introduceți o semnătură validă la 'Cheie de semnare .knxproj…' sau folosiți metoda 'Licențiere cu dongle'."
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
@@ -1854,9 +1812,6 @@ msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
 msgstr "Format de export"
-
-msgid "Export Method"
-msgstr "Metodă de export"
 
 msgid "Automatic"
 msgstr "Automat"
@@ -2099,3 +2054,108 @@ msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă 
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme la ultima închidere"
+
+msgid "{ets} can open the file."
+msgstr "{ets} poate deschide fișierul."
+
+msgid "{ets} will reject the file."
+msgstr "{ets} va respinge fișierul."
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "Nu se știe dacă {ets} poate deschide fișierul."
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "Acest fișier nu este făcut pentru ETS: ETS îl poate respinge."
+
+msgid "No signing key is set."
+msgstr "Nu este setată nicio cheie de semnare."
+
+msgid "It lacks product data the project refers to."
+msgstr "Îi lipsesc date de produs la care se referă proiectul."
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "Datele de produs ale unor dispozitive există doar pentru un ETS mai nou."
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "Semnătura poate fi nevalidă, deoarece unele nume de fișiere conțin caractere speciale."
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "Unele nume sunt mai lungi decât permite un proiect KNX."
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "ETS 6 cere un certificat, iar editorul nu știe dacă acest lucru este valabil și pentru proiectele mici."
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "Editorul nu știe dacă ETS 5 deschide proiecte de orice dimensiune fără dongle."
+
+msgid "Export Project"
+msgstr "Export proiect"
+
+msgid "What is the file for?"
+msgstr "La ce folosește fișierul?"
+
+msgid "For the editor, or to pass it on"
+msgstr "Pentru editor sau pentru a fi dat mai departe"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "ETS 6 deschide un proiect cu un certificat pentru licența dvs. Alegeți cum îl obțineți:"
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "ETS 5 deschide un proiect doar dacă este semnat cu cheia din propriul dvs. ETS."
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "Nu este nevoie de autentificare sau de cheie. Editorul poate deschide fișierul."
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "ETS 6 de pe acest computer scrie fișierul. Sunt necesare Windows și licența dvs., dar nicio cheie de semnare."
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "ETS 5 de pe acest computer scrie fișierul. Sunt necesare Windows și un dongle, dar nicio cheie de semnare. Țineți ETS închis până la încheierea exportului."
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "Editorul pune proiectul în ProjectStore-ul ETS 6, iar dvs. îl copiați acolo. Este necesar un dongle, dar nicio cheie de semnare."
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "MyKNX emite certificatul online. Sunt necesare o licență în cloud și cheia de semnare."
+
+msgid "Without a certificate"
+msgstr "Fără certificat"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "Editorul doar semnează fișierul. Este necesară cheia de semnare."
+
+msgid "Sign with the signing key"
+msgstr "Semnare cu cheia de semnare"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "Editorul semnează fișierul. Este necesară doar cheia de semnare."
+
+msgid "Other Ways"
+msgstr "Alte metode"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "Aici contează doar semnătura și certificatul. Dacă datele de produs și numele se potrivesc se știe abia după export."
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "Cu cheia de semnare, ETS verifică fișierele de proiect. Editorul o poate citi din propria dvs. instalare ETS."
+
+msgid "Set Signing Key…"
+msgstr "Setare cheie de semnare…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "Acest lucru nu funcționează în browser, deoarece editorul nu poate accesa ETS-ul de pe computerul dvs."
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "Proiectul este în ProjectStore. Reporniți ETS 6 și faceți acolo o copie a proiectului."
+
+msgid "{ets} was not found on this computer."
+msgstr "{ets} nu a fost găsit pe acest computer."
+
+msgid "Export Method for ETS 6"
+msgstr "Metodă de export pentru ETS 6"
+
+msgid "Export Method for ETS 5"
+msgstr "Metodă de export pentru ETS 5"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "Metodele de export fără certificat se găsesc în fereastra 'Export proiect'."

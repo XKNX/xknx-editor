@@ -24,12 +24,17 @@ from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.project_switch_dialogs_support import _App, _FileDialog
 from xknxeditor.app import settings
+from xknxeditor.proj import EtsDetection, EtsInstall
 from xknxeditor.proj.core.knxproj_export import ExportResult
 from xknxeditor.proj.core.project_store import StoreFormat
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import Project
 
 # pyright: reportPrivateUsage=false
+
+
+_INSTALL = EtsInstall("ETS", version="6.4.0", tested=True)
+_ETS_FOUND = EtsDetection(True, _INSTALL, _INSTALL, True, True, ())
 
 
 class _ExportApp(_App):
@@ -44,8 +49,8 @@ class _ExportApp(_App):
         self._ga_export_options_requested = False
         self._ga_export_empty_requested = False
         self._export_schema = "23"
-        self._export_method = "myknx"
-        self._export_preselect = False
+        self._export_for_editor = False
+        self._export_method = self._export_method_ets5 = "none"
         self._export_pending = None
         self._myknx_prompt_requested = False
         self._myknx_login_thread = None
@@ -55,11 +60,9 @@ class _ExportApp(_App):
         self._myknx_2fa_prompt = self._myknx_open_oauth_config = False
         self._render_signing_key_modal = MagicMock()
         self._render_myknx_oauth_modal = MagicMock()
-        self._render_ets_local_tab = MagicMock()
         self._dongle_steps_wrapped = (("", 0.0), "")
         self._probe_ets = MagicMock()
-        self._ets_install = None
-        self._ets_backend_ok = True
+        self._ets_detection = None
         self._ets_is5 = False
         self._ets_accept_untested = False
         self._signing_warning_acknowledged = False
@@ -244,7 +247,7 @@ def test_a_project_opened_during_the_file_dialog_is_not_exported(
     # Neither asked to replace the file nor how to sign.
     assert not _popup_open()
     assert app.told == _refused(target)
-    assert not app.press(S.MYKNX_SIGN_SKIP)
+    assert not app.press(S.BTN_EXPORT)
     assert app.exported == []
 
 
@@ -256,7 +259,7 @@ def test_a_project_opened_while_replacing_the_file_is_asked_is_not_exported(
     app.switch()
     assert app.press(S.BTN_OVERWRITE)
     assert not _popup_open()
-    assert not app.press(S.MYKNX_SIGN_SKIP)
+    assert not app.press(S.BTN_EXPORT)
     assert target.read_bytes() == b"kept"
     assert app.told == _refused(target)
 
@@ -274,39 +277,34 @@ def test_the_sign_dialog_closes_with_its_project(
     app.frames(1)
     assert not _popup_open()
     assert app.told == _refused(target)
-    app.press(S.MYKNX_SIGN_SKIP)
+    app.press(S.BTN_EXPORT)
     assert app.exported == []
 
 
-@pytest.mark.parametrize(
-    ("method", "button"), [("myknx", "MYKNX_SIGN_SKIP"), ("ets", "MYKNX_ETS_CONFIRM")]
-)
+@pytest.mark.parametrize("method", ["none", "ets"])
 def test_a_project_opened_right_after_the_click_is_not_exported(
-    app: _ExportApp, dialog: _FileDialog, target: Path, method: str, button: str
+    app: _ExportApp, dialog: _FileDialog, target: Path, method: str
 ) -> None:
     app._export_method = method
-    app._ets_install = MagicMock() if method == "ets" else None
+    app._ets_detection = _ETS_FOUND
     _choose(app, dialog, target)
     app.switch_on_click = True
-    assert app.press(getattr(S, button))
+    assert app.press(S.BTN_EXPORT)
     assert app.exported == []
     assert not target.exists()
     assert app.told == _refused(target)
 
 
-@pytest.mark.parametrize(
-    ("method", "button"), [("myknx", "MYKNX_SIGN_SKIP"), ("ets", "MYKNX_ETS_CONFIRM")]
-)
+@pytest.mark.parametrize("method", ["none", "ets"])
 def test_the_export_goes_on_after_save_as(
     app: _ExportApp,
     dialog: _FileDialog,
     target: Path,
     tmp_path: Path,
     method: str,
-    button: str,
 ) -> None:
     app._export_method = method
-    app._ets_install = MagicMock() if method == "ets" else None
+    app._ets_detection = _ETS_FOUND
     app._export_knxproj()
     app.frames()
     app._project_service.save_as(tmp_path / "copy.xknx")
@@ -314,7 +312,7 @@ def test_the_export_goes_on_after_save_as(
     app.frames()
     app._project_service.save_as(tmp_path / "copy 2.xknx")
     app.frames()
-    assert app.press(getattr(S, button))
+    assert app.press(S.BTN_EXPORT)
     assert app.exported == ["A"]
     assert target.exists()
 
@@ -328,7 +326,7 @@ def _warned(
     """The warning about the signing key is open."""
     patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: True)
     _choose(app, dialog, target)
-    assert app.press(S.MYKNX_SIGN_SKIP)
+    assert app.press(S.BTN_EXPORT)
     app.frames()
     assert _popup_open()
 
@@ -457,7 +455,7 @@ def test_the_dialog_after_a_portal_error_belongs_to_the_same_project(
         app.switch()
     dialog.answer = str(target)
     app.frames()
-    assert app.press(S.MYKNX_SIGN_SKIP) is not switch
+    assert app.press(S.BTN_EXPORT) is not switch
     assert app.exported == ([] if switch else ["A"])
     assert (_refused(target)[0] in app.told) is switch
 
@@ -497,7 +495,7 @@ def test_a_file_chosen_in_the_portal_is_exported_only_from_its_project(
     portal.answer = str(target)
     app.frames()
     # The portal has asked already whether to replace the file.
-    assert app.press(S.MYKNX_SIGN_SKIP) is not switch
+    assert app.press(S.BTN_EXPORT) is not switch
     assert app.exported == ([] if switch else ["A"])
     assert (target.read_bytes() == b"kept") is switch
     assert (_refused(target)[0] in app.told) is switch
@@ -524,7 +522,7 @@ def incompatible(app: _ExportApp, monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _exported(app: _ExportApp, dialog: _FileDialog, target: Path) -> None:
     _choose(app, dialog, target)
-    assert app.press(S.MYKNX_SIGN_SKIP)
+    assert app.press(S.BTN_EXPORT)
     assert app.exported == ["A"]
 
 
@@ -833,7 +831,7 @@ def test_refusing_the_export_of_one_project_does_not_refuse_that_of_the_next(
     assert app.told == _refused(target)
     dialogs[-1].answer = str(tmp_path / "b.knxproj")
     app.frames()
-    assert app.press(S.MYKNX_SIGN_SKIP)
+    assert app.press(S.BTN_EXPORT)
     assert app.exported == ["B"]
     assert target.read_bytes() == b"kept"
     assert app.told == _refused(target)
@@ -847,7 +845,7 @@ def test_the_sign_dialog_keeps_its_project_when_the_next_export_is_chosen(
     app.frames()
     app.switch()
     app._export_knxproj()
-    app.press(S.MYKNX_SIGN_SKIP)
+    app.press(S.BTN_EXPORT)
     assert app.exported == []
     assert app.told == _refused(target)
 
@@ -876,7 +874,7 @@ def test_the_sign_dialog_opens_again_after_another_dialog(
     _choose(app, dialog, target)
     app.replace_popup()
     app.frames()
-    assert app.press(S.MYKNX_SIGN_SKIP)
+    assert app.press(S.BTN_EXPORT)
     assert app.exported == ["A"]
     # Nothing is left that a later project would be told about.
     app.switch()
@@ -929,11 +927,11 @@ def test_the_question_whether_to_replace_a_file_opens_again_after_another_dialog
     # The next export is asked about too.
     _choose(app, dialog, target)
     if not switch:
-        assert app.press(S.MYKNX_SIGN_SKIP)
+        assert app.press(S.BTN_EXPORT)
         assert app.exported == ["A"]
         return
     assert app.press(S.BTN_OVERWRITE)
-    assert app.press(S.MYKNX_SIGN_SKIP)
+    assert app.press(S.BTN_EXPORT)
     assert app.exported == ["B"]
 
 
@@ -945,7 +943,7 @@ def test_an_export_waiting_for_the_lock_does_not_write_the_project_opened_meanwh
 ) -> None:
     _choose(app, dialog, target)
     app.switch_while_waiting = True
-    assert app.press(S.MYKNX_SIGN_SKIP)
+    assert app.press(S.BTN_EXPORT)
     assert app.exported == []
     assert app.told == _refused(target)
 
