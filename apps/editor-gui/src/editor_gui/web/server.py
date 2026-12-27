@@ -1018,7 +1018,7 @@ class WebHub:
         certfile: str | None = None,
         keyfile: str | None = None,
     ) -> threading.Thread:
-        """Serve on the bound socket ``sock`` (HTTPS with a certificate) from a daemon thread."""
+        """Serve on the listening socket ``sock`` (HTTPS with a certificate) from a daemon thread."""
         config = uvicorn.Config(
             self.app(),
             log_level="warning",
@@ -1032,18 +1032,16 @@ class WebHub:
             ssl_keyfile=keyfile,
         )
         server = uvicorn.Server(config)
-        ready = threading.Event()
+        self._loop = loop = asyncio.new_event_loop()
 
         def run() -> None:
-            loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
-            self._loop = loop
-            ready.set()
-            loop.run_until_complete(server.serve(sockets=[sock]))
+            # Closed also when the start fails: a browser would wait for an answer otherwise.
+            with sock:
+                loop.run_until_complete(server.serve(sockets=[sock]))
 
         thread = threading.Thread(target=run, name="web-ui", daemon=True)
         thread.start()
-        ready.wait()
         return thread
 
 

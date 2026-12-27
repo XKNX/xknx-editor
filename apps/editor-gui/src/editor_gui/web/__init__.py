@@ -191,7 +191,7 @@ def web_options(argv: list[str]) -> WebOptions | None:
 
 
 def server_socket(options: WebOptions) -> socket.socket | None:
-    """The bound socket the server listens on: the port given, or without one the default port
+    """The listening socket of the server: the port given, or without one the default port
     and when that is in use the next free one (then one the system picks). None when the port
     given is in use."""
     if options.port_given:
