@@ -1,5 +1,6 @@
 import atexit
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 
 from imgui_bundle import imgui
@@ -12,20 +13,71 @@ from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
     focus_when_appearing,
+    keep_dialog_open,
 )
+from editor_gui.widgets.fonts import heading
 from xknxeditor.app import running_tasks
+from xknxeditor.app.error_text import error_text
+from xknxeditor.app.file_names import with_ending
 from xknxeditor.app.import_note_texts import note_text, notes_intro, notes_title
+from xknxeditor.app.plugins.project.import_failure import (
+    ImportProblem,
+    ImportReport,
+    problem_of,
+)
 from xknxeditor.app.runtime.projects import ProjectFiles
 from xknxeditor.prod.errors import ImportCancelled
-from xknxeditor.proj import ProjectPasswordRequired, ProjectStorageError
+from xknxeditor.proj import ProjectPasswordRequired
+
+
+@dataclass
+class ImportFailure:
+    """An import of a .knxproj that failed, for the window that tells it."""
+
+    file: str
+    # The project file it was to become.
+    dest: Path
+    problem: ImportProblem
+    # Technical details.
+    error: str
+    report: ImportReport
+
+    def texts(self) -> list[str]:
+        """What went wrong, what to do about it, and which files are not as they were."""
+        advice = {
+            ImportProblem.DAMAGED: S.IMPORT_FAILED_DAMAGED,
+            ImportProblem.NO_PROJECT: S.IMPORT_FAILED_NO_PROJECT,
+            ImportProblem.UNREADABLE: S.IMPORT_FAILED_UNREADABLE,
+            ImportProblem.REPLACES_SOURCE: S.IMPORT_FAILED_REPLACES_SOURCE,
+            ImportProblem.NOT_SAVED: S.IMPORT_FAILED_NOT_SAVED.format(path=self.dest),
+            ImportProblem.UNEXPECTED: S.IMPORT_FAILED_UNEXPECTED.format(
+                menu=f"{S.MENU_HELP} > {S.MENU_REPORT_BUG}"
+            ),
+            ImportProblem.AFTERWARDS: S.IMPORT_FAILED_AFTERWARDS,
+        }
+        texts = [advice[self.problem]]
+        texts += [
+            S.IMPORT_FAILED_KEPT.format(path=self.dest, kept=kept)
+            for kept in self.report.kept
+        ]
+        if self.report.unfinished is not None:
+            texts.append(S.IMPORT_FAILED_UNFINISHED.format(path=self.report.unfinished))
+        if self.report.not_reopened is not None:
+            texts.append(
+                S.IMPORT_FAILED_NOT_REOPENED.format(path=self.report.not_reopened)
+            )
+        return texts
 
 
 class ProjectImportMixin(Declared):
     # Cancels the import that runs.
     _import_cancel: threading.Event | None = None
+    # Set by the import that failed, until the window about it is closed.
+    _import_failure: ImportFailure | None = None
 
     def _do_import_knxproj(self, source: str, dest: str) -> None:
         self._log.info("knxproj import requested", source=source, dest=dest)
@@ -140,14 +192,12 @@ class ProjectImportMixin(Declared):
     ) -> bool:
         """Attempt the import. Returns ``True`` if a password is required (or wrong) and the caller
         should prompt; ``False`` on success, cancel (``cancel`` set before the new project was
-        installed) or any other failure (which is logged)."""
-        from xknxproject.exceptions import (
-            InvalidPasswordException,
-            XknxProjectException,
-        )
+        installed) or any other failure (which is logged, and told in a window)."""
+        from xknxproject.exceptions import InvalidPasswordException
 
         self._project_service.build_progress = device_progress(self)
         self._import_notes = []
+        report = ImportReport()
         try:
             service = self._project_service
             with self._showing_product_import(cancel):
@@ -160,6 +210,7 @@ class ProjectImportMixin(Declared):
                     project_password=project_password,
                     cancel=cancel,
                     committing=self._cancel_no_longer_possible,
+                    report=report,
                 )
             if service.mirroring_active:
                 self._mirror_notice = str(service.mirror_home)
@@ -171,21 +222,69 @@ class ProjectImportMixin(Declared):
             return True
         except ProjectPasswordRequired:
             self._import_needs_project_password = True
-        except ProjectStorageError as e:
-            # A location that can't host the SQLite project (network share, read-only). The toast
-            # system surfaces this error record; keep the text short and actionable.
-            self._log.error("Cannot save the project here", source=source, error=str(e))
-        except XknxProjectException as e:
-            self._log.error("knxproj import failed", source=source, error=str(e))
         except Exception as e:
             # Runs on a worker thread: never let an unexpected error kill the thread silently, or
-            # the UI would wait on a spinner that never clears. Log and report as a plain failure.
+            # the UI would wait on a spinner that never clears.
+            problem = problem_of(e, report)
             self._log.error(
-                "knxproj import error", source=source, error=f"{type(e).__name__}: {e}"
+                "knxproj import failed",
+                source=source,
+                dest=dest,
+                problem=problem.name,
+                error=error_text(e),
+                shown=True,
+            )
+            self._import_failure = ImportFailure(
+                Path(source).name,
+                with_ending(dest, ".xknx"),
+                problem,
+                error_text(e),
+                report,
             )
         finally:
             self._project_service.build_progress = None
         return False
+
+    def _render_import_failure_modal(self) -> None:
+        """The Import Failed window: which file, why and what to do, and which project is open."""
+        if closed_by_error(S.IMPORT_FAILED_TITLE):
+            self._import_failure = None
+        failure = self._import_failure
+        if failure is None or self._import_thread is not None:
+            return
+        if not keep_dialog_open(S.IMPORT_FAILED_TITLE):
+            return
+        if not begin_dialog(S.IMPORT_FAILED_TITLE, width=560.0):
+            return
+        with heading():
+            imgui.text_wrapped(
+                (
+                    S.IMPORT_FAILED_IMPORTED
+                    if failure.report.installed
+                    else S.IMPORT_FAILED
+                ).format(file=failure.file)
+            )
+        for text in failure.texts():
+            imgui.spacing()
+            imgui.text_wrapped(text)
+        imgui.spacing()
+        # As it is now: another program can switch the project over MCP while this is open.
+        path = self._project_service.path
+        imgui.text_wrapped(
+            S.IMPORT_FAILED_NONE_OPEN
+            if path is None
+            else S.IMPORT_FAILED_OPEN_NOW.format(path=path)
+        )
+        imgui.spacing()
+        imgui.push_style_color(
+            imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
+        )
+        imgui.text_wrapped(S.IMPORT_FAILED_DETAILS.format(error=failure.error))
+        imgui.pop_style_color()
+        if dialog_buttons(S.IMPORT_NOTES_CLOSE) == 0:
+            self._import_failure = None
+            imgui.close_current_popup()
+        end_dialog()
 
     def _render_import_password_modal(self) -> None:
         if self._password_prompt_requested:

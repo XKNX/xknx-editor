@@ -190,6 +190,12 @@ msgstr "Існує як «{name}»"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Пов'язано з «{name}»: неясно, чи це те саме"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Пов'язано з «{name}», отримає тутешню назву"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Раніше пов'язано як поверх або приміщення: неясно, чи це те саме"
+
 msgid "Linked"
 msgstr "Пов'язано"
 
@@ -387,3 +393,66 @@ msgstr "Після повторного читання проєкту тут м�
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} досі використовує групову адресу: {functions}"
+
+msgid "Switching"
+msgstr "Перемикання"
+
+msgid "Brightness"
+msgstr "Яскравість"
+
+msgid "Brightness State"
+msgstr "Стан яскравості"
+
+msgid "Up/Down"
+msgstr "Вгору/вниз"
+
+msgid "Stop/Step"
+msgstr "Стоп/крок"
+
+msgid "Current Position"
+msgstr "Поточне положення"
+
+msgid "Current Slat Position"
+msgstr "Поточне положення ламелей"
+
+msgid "Reason"
+msgstr "Причина"
+
+msgid "Not used"
+msgstr "Не використовується"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Температура приміщення"
+
+msgid "Target Temperature"
+msgstr "Задана температура"
+
+msgid "Valve Position"
+msgstr "Положення клапана"
+
+msgid "Valve Open/Closed"
+msgstr "Клапан відкрито/закрито"
+
+msgid "Operating Mode"
+msgstr "Режим роботи"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (неясно)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Неясно, для чого використовуються її групові адреси"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Якщо неясно, для чого використовуються групові адреси, показане призначення є лише припущенням, і сутність не позначено. Якщо воно хибне, Home Assistant пише на неправильну групову адресу. Позначайте, лише якщо показане призначення правильне."
+
+msgid "Functions Without an Entity"
+msgstr "Функції без сутності"
+
+msgid "There is no entity for this type of function"
+msgstr "Для цього типу функції немає сутності"
+
+msgid "No group address for: {uses}"
+msgstr "Немає групової адреси для: {uses}"

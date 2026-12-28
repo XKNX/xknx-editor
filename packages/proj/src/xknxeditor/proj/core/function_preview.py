@@ -19,7 +19,7 @@ Not checked: KNX Secure, and whether a device is being programmed.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
@@ -1338,3 +1338,48 @@ def preview_function(
         tuple(links),
         tuple(found.points),
     )
+
+
+# The previewed type whose group objects are those of a function type.
+_LIKE = {
+    **{function_type: function_type for function_type in PREVIEWED_TYPES},
+    "FT-2": FT_DIM,
+    "FT-3": FT_BLIND,
+}
+# The function types whose group objects can tell the roles (see told_roles).
+TOLD_TYPES = tuple(_LIKE)
+
+
+def told_roles(
+    function_type: str,
+    group_addresses: Collection[int],
+    objects: Mapping[int, LinkedObject],
+    sizes: Mapping[int, str],
+) -> dict[int, frozenset[str]]:
+    """The roles that the group objects linked with ``group_addresses`` (those of a function) give
+    each of them. ``objects`` (with their ``sizes``) are all of the linked devices.
+
+    An object that sends tells it of the address it sends on only. What shows a state is not
+    asked: it often listens to the command."""
+    like = _LIKE.get(function_type)
+    if like is None:
+        return {}
+    objects = {
+        number: _typed(like, obj, sizes.get(number, ""))
+        for number, obj in objects.items()
+    }
+    chosen = [
+        number
+        for number, obj in objects.items()
+        if any(ga in group_addresses for ga, _dpt, _sends in obj.links)
+    ]
+    told: dict[int, set[str]] = {}
+    for number in chosen:
+        obj = objects[number]
+        role, _why, _reason = _role(like, number, objects, chosen, sizes)
+        if role is None or (role in _STATES and not obj.sends):
+            continue
+        for ga, _dpt, _sends in obj.links:
+            if ga in group_addresses and (not obj.sends or ga == obj.sending_address):
+                told.setdefault(ga, set()).add(role)
+    return {ga: frozenset(roles) for ga, roles in told.items()}

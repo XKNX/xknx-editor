@@ -232,23 +232,59 @@ msgstr "此编辑器可通过内置 MCP 服务器由 AI 助手（Claude、Codex�
 msgid "MCP Endpoint"
 msgstr "MCP 端点"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "示例：在您的 AI 工具中注册 MCP 服务器（请调整主机/端口）："
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "请选择您的 AI 应用。使用期间，MCP 服务器必须保持运行。"
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "在此计算机上的 ChatGPT 应用中，打开 设置 > MCP 服务器 > 添加服务器。选择 Streamable HTTP，输入 {name} 作为名称，并输入以下地址，然后保存并重新启动该应用："
+
+msgid "Enter this command in a terminal:"
+msgstr "请在终端中输入以下命令："
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "请将以下内容添加到文件 {file}，然后重新启动该应用："
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "请点击按钮并在应用中确认。如果不起作用，请将以下内容添加到文件 {file}，然后重新启动该应用："
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ 是您的用户文件夹（在 Windows 上为 %USERPROFILE%）。如果该文件不存在，请创建。"
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "如果文件的“mcpServers”下已有其他服务器，请只在其中添加“{name}”这一项。"
+
+msgid "Add to {app}"
+msgstr "添加到 {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "无法打开 {app}。是否已安装？"
+
+msgid "Example Questions"
+msgstr "示例问题"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "想试一试，可将其中一个问题复制到您的 AI 应用中。"
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "请概述一下当前打开的项目。不要做任何更改。"
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "请检查项目，并用简单易懂的话说明哪些地方有错误或尚未完成。不要做任何更改。"
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "走廊的按钮无法开关灯。请找出原因，但先不要做任何更改。"
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "哪些组地址没有链接到任何设备？"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "请比较所有百叶窗执行器的运行时间，并告诉我哪些不一致。"
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "请为以下房间规划灯光、百叶窗和供暖的组地址：... 在创建任何内容之前，请先把列表给我看。"
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "使用主机 0.0.0.0 可使网络中的其他设备访问服务器；127.0.0.1/localhost 仅允许本机访问。"
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "已复制"
@@ -446,6 +482,12 @@ msgstr "正在从 MyKNX 获取证书…"
 msgid "Cancelling…"
 msgstr "正在取消…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "以下文本包含文件无法保存的不可见控制字符。它们在文件中已被删除或替换为空格："
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "以下参数值包含文件无法保存的不可见控制字符。请重新输入这些值，然后再次导出："
+
 msgid "Export cancelled, no file was written"
 msgstr "导出已取消，未写入任何文件"
 
@@ -614,29 +656,29 @@ msgstr "导出 ETS 项目"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "加载 KNX 产品（.knxprod/.vd1-.vd5）…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "从 URL 或文件夹加载 OpenKNX…"
+msgid "Load Products from URL or Folder…"
+msgstr "从 URL 或文件夹加载产品…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "从 URL 或文件加载 OpenKNX…"
+msgid "Load Products from URL or Files…"
+msgstr "从 URL 或文件加载产品…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "从 URL 或文件夹加载 OpenKNX"
+msgid "Load Products from URL or Folder"
+msgstr "从 URL 或文件夹加载产品"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "从 URL 或文件加载 OpenKNX"
+msgid "Load Products from URL or Files"
+msgstr "从 URL 或文件加载产品"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "粘贴 OpenKNX GitHub 发布 URL（发布页面即可，会自动找到 .zip 资源）。也可使用 .knxprod 或 KNX 产品 XML 的直接链接。\n\n示例：\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "或选择包含产品文件（.knxprod、.vd1-.vd5、OpenKNX 发布 .zip 或 KNX 产品 XML）的本地文件夹，以全部导入。"
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "或选择包含产品文件（.knxprod、.vd1-.vd5、包含此类文件的 .zip、OpenKNX 发布 .zip 或 KNX 产品 XML）的本地文件夹，以全部导入。"
 
 msgid "Choose Folder…"
 msgstr "选择文件夹…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "或从此计算机上传产品文件（.knxprod、.vd1-.vd5、OpenKNX 发布 .zip 或 KNX 产品 XML），以全部导入。"
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "或从此计算机上传产品文件（.knxprod、.vd1-.vd5、包含此类文件的 .zip、OpenKNX 发布 .zip 或 KNX 产品 XML），以全部导入。"
 
 msgid "Choose Files…"
 msgstr "选择文件…"
@@ -908,8 +950,8 @@ msgstr "恢复"
 msgid "Open KNX Product Archive"
 msgstr "打开 KNX 产品归档"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX 产品（*.knxprod、*.vd1-*.vd5）"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX 产品（*.knxprod、*.vd1-*.vd5、*.zip）"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETS 项目（*.knxproj）"
@@ -1575,9 +1617,6 @@ msgstr "在网络上"
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "此编辑器可通过内置 MCP 服务器由 AI 助手控制：它通过 Streamable HTTP 将产品目录和项目作为工具提供。请在您的 AI 工具中注册其端点。"
 
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "示例：在您的 AI 工具中注册 MCP 服务器："
-
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "示例：在您的 AI 工具中注册 MCP 服务器，并用您的令牌替换 HOME_ASSISTANT_TOKEN："
 
@@ -1853,13 +1892,13 @@ msgid "{count} line had the same address in different installations. One of each
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."
 msgstr[0] "有 {count} 条支线在不同安装中具有相同地址。合并时每组仅保留一条。"
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "移除设备并重新导出"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "导出时不包含这些设备"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "已移除 {count} 个不兼容的设备；正在重新导出"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "所选的 ETS 版本无法读取以下设备的产品数据，因此文件中不包含它们。项目中仍保留这些设备："
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "此导出的签名可能无效，因此 ETS 可能会拒绝导入：以下文件名包含排序顺序未知的特殊字符（例如西里尔字母或日文）。请在原始项目中重命名这些文件，然后重新导入该项目。"
@@ -1870,9 +1909,9 @@ msgstr "未请求证书，因为没有正确的签名，证书也不会有效。
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "此文件无法导入所选的 ETS 版本：这些厂家的产品数据仅适用于较新的 ETS（例如 ETS 5 导出中的 ETS 6 产品），因此 ETS 会拒绝整个项目。"
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "请移除受影响的设备，或为较新的 ETS 导出。"
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "请为较新的 ETS 导出，或在文件中省略受影响的设备。项目中会保留它们。"
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -1996,3 +2035,69 @@ msgstr "{device} 未确认其编程 LED 已熄灭。如果现在退出，它可�
 
 msgid "Problems at the Last Exit"
 msgstr "上次退出时的问题"
+
+msgid "Import Failed"
+msgstr "导入失败"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "无法打开 ETS 项目 {file}。"
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "ETS 项目 {file} 已导入，但出现了错误。"
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "文件已损坏或不完整，例如没有下载完整。请重新获取该文件，或从 ETS 重新导出。"
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "此文件中没有 ETS 项目。请选择从 ETS 导出的 .knxproj 文件。"
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "无法读取该文件。请检查文件是否仍然存在、其驱动器是否已连接，以及您是否有权打开它。"
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "新项目会替换用于导入的源文件。请为它选择其他名称。"
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "无法将新项目保存为 {path}。请检查磁盘是否已满、是否有其他程序正在使用该文件，以及您是否有权写入该文件夹，或选择其他文件夹。"
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "发生意外错误。请重试。如果再次发生，请通过“{menu}”报告。"
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "新项目已保存，但随后发生意外错误。请检查项目是否完整。"
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "无法将项目文件 {path} 恢复到之前的状态。原有内容保留在 {kept}。"
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "{path} 处留有一个未完成的项目文件。您可以将其删除。"
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "无法重新打开之前打开的项目：{path}"
+
+msgid "The project open now: {path}"
+msgstr "当前打开的项目：{path}"
+
+msgid "No project is open now."
+msgstr "当前没有打开的项目。"
+
+msgid "Details: {error}"
+msgstr "详细信息：{error}"
+
+msgid "No products found in it"
+msgstr "其中未找到产品"
+
+msgid "No password was entered"
+msgstr "未输入密码"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "这是 ETS 项目，不是产品文件。请在“文件”菜单中打开（如果在 ZIP 中，请先解压）。"
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "不读取 ZIP 中的 ZIP。请先解压外层 ZIP。"
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "文件太大，无法在此解压。请先解压 ZIP。"
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP 受密码保护。请先解压。"

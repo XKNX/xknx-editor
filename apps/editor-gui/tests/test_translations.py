@@ -101,13 +101,6 @@ _NAMES = {
     "KNX Master v{version} ({date})",
     # Modbus calls them so.
     *("Discrete input", "Holding register", "Input register"),
-    # Commands to copy into a terminal.
-    "claude mcp add --transport http xknx-editor {url}",
-    "claude mcp add --transport http xknx-editor {url} "
-    '--header "Authorization: Bearer {token}"',
-    "codex mcp add xknx-editor --url {url}",
-    "export XKNX_MCP_TOKEN='{token}'\n"
-    "codex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN",
 }
 
 

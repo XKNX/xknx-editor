@@ -18,6 +18,7 @@ from xknxeditor.app.plugins.project.tests._light import make_blind, make_dimming
 from xknxeditor.app.plugins.project.tests.device_config_copy_paste_support import (
     _com_object,
 )
+from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 
 from ._light import DIMMING, STATE, SWITCHING, VALUE_STATE, make_actuator
 from ._tree_user import KEY, TreeUser, build_project, tree_user
@@ -165,8 +166,8 @@ def test_a_light_of_an_actuator_and_a_push_button(user: _User) -> None:
     user.choose(state)
     assert user.buttons == [True, True]
     assert [user.combos["##light_role"], user.combos["##light_role+"]] == [
-        S.LIGHT_FROM_OBJECTS_ROLES[SWITCHING],
-        S.LIGHT_FROM_OBJECTS_ROLES[STATE],
+        M.FUNCTION_ROLE(SWITCHING),
+        M.FUNCTION_ROLE(STATE),
     ]
     assert S.LIGHT_FROM_OBJECTS_REASONS["actuator_command"] in user.lines
 
@@ -574,13 +575,13 @@ def test_a_dimmable_light(user: _User) -> None:
     assert "##light_state_name" not in user.drawn
     for number in (switching, steps, output, dims):
         user.choose(number)
-    roles = S.LIGHT_FROM_OBJECTS_ROLES
+    role = M.FUNCTION_ROLE
     # The push button can be read, but what dims is no state.
     assert [user.combos["##light_role" + "+" * i] for i in range(4)] == [
-        roles[SWITCHING],
-        roles[DIMMING],
-        roles[SWITCHING],
-        roles[DIMMING],
+        role(SWITCHING),
+        role(DIMMING),
+        role(SWITCHING),
+        role(DIMMING),
     ]
     user.choose(shown)
     assert user.buttons[0] is False
@@ -589,7 +590,7 @@ def test_a_dimmable_light(user: _User) -> None:
     user.press("##light_role++++")
     # Only what a percentage can be for.
     drawn = {label.partition("##light_role")[2] for label in user.drawn}
-    offered = drawn & roles.keys()
+    offered = drawn & {role for role, _dpt in FUNCTION_POINTS["FT-6"]}
     assert offered == {"DimmingValue", VALUE_STATE}
     user.press(f"##light_role{VALUE_STATE}")
     user.type("##light_name", "Spots")
@@ -666,8 +667,8 @@ def test_what_is_missing_names_what_it_is_for(user: _User) -> None:
     (switching, steps, _shown), _button = _start_dimmable(user)
     user.choose(switching)
     user.choose(steps)
-    roles = S.LIGHT_FROM_OBJECTS_ROLES
-    text = f"{S.LIGHT_FROM_OBJECTS_POINTS['no_state']} ({roles[STATE]}, {roles[VALUE_STATE]})"
+    role = M.FUNCTION_ROLE
+    text = f"{S.LIGHT_FROM_OBJECTS_POINTS['no_state']} ({role(STATE)}, {role(VALUE_STATE)})"
     assert text in user.texts
 
 
@@ -691,7 +692,7 @@ def test_the_uses_are_not_cut_off(user: _User, width: int) -> None:
     user.pick("##light_role", f"##light_role{VALUE_STATE}")
     imgui.get_io().display_size = imgui.ImVec2(width, 1100)
     user.frames(5)
-    text = S.LIGHT_FROM_OBJECTS_ROLES[VALUE_STATE]
+    text = M.FUNCTION_ROLE(VALUE_STATE)
     low, high = user.drawn["##light_role"]
     room = high.x - low.x - (high.y - low.y) - 2 * imgui.get_style().frame_padding.x
     assert room >= imgui.calc_text_size(text).x - 1
@@ -759,8 +760,8 @@ def test_a_blind(user: _User) -> None:
     assert user.buttons[0] is False
     target = "TargetPositionBlindsPercentage"
     user.pick("##light_role++++", f"##light_role{target}")
-    roles, points = S.LIGHT_FROM_OBJECTS_ROLES, S.LIGHT_FROM_OBJECTS_POINTS_OF_MANY
-    assert f"{points['not_in_function']} ({roles[target]})" in user.texts
+    role, points = M.FUNCTION_ROLE, S.LIGHT_FROM_OBJECTS_POINTS_OF_MANY
+    assert f"{points['not_in_function']} ({role(target)})" in user.texts
     # Its address is named and placed as the others, that for up/down has the blind's name.
     assert f"##light_group{target}" in user.combos
     assert "##light_groupMoveUpDown" not in user.combos

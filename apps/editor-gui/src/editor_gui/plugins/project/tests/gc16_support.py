@@ -1,3 +1,5 @@
+from contextlib import contextmanager
+
 import pytest
 
 from xknxeditor.app.plugins.base import Logger
@@ -80,18 +82,33 @@ def _blob() -> bytes:
 BLOB = _blob()
 
 
-@pytest.fixture
-def gateway(tmp_path, monkeypatch):
-    app = parse_application_xml(XML.encode(), "M-006C")[0]
+@contextmanager
+def _gateway(tmp_path, monkeypatch, *names: str, app_id: str = APP):
+    manufacturer = app_id.split("_", 1)[0]
+    xml = XML.replace(APP, app_id).replace('RefId="M-006C"', f'RefId="{manufacturer}"')
+    app = parse_application_xml(xml.encode(), manufacturer)[0]
     project = ProjectService(CatalogService(tmp_path / "catalog.xknxcatalog"))
     project.set_logger(Logger(LogService(), "project"))
     project.new(tmp_path / "fixture.xknx")
     monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
     monkeypatch.setattr(project, "_application_source", lambda *args: None)
     node = project.add_device("P-1", "HP-1", "Gateway", app)
-    for name in (NAME, SECOND):
+    for name in names:
         project.persist_device_blob(project.find_device_by_node_id(node), name, BLOB)
     try:
         yield project, node
     finally:
         project.close()
+
+
+@pytest.fixture
+def gateway(tmp_path, monkeypatch):
+    with _gateway(tmp_path, monkeypatch, NAME, SECOND) as project_and_node:
+        yield project_and_node
+
+
+@pytest.fixture
+def new_gateway(tmp_path, monkeypatch):
+    """The gateway without saved DALI data."""
+    with _gateway(tmp_path, monkeypatch) as project_and_node:
+        yield project_and_node

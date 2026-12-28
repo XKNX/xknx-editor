@@ -190,6 +190,12 @@ msgstr "Există ca „{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Asociat cu „{name}”: neclar dacă este același"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Asociat cu „{name}”, care primește numele de aici"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Asociat anterior ca etaj sau spațiu: neclar dacă este același"
+
 msgid "Linked"
 msgstr "Asociat"
 
@@ -387,3 +393,66 @@ msgstr "După ce un proiect a fost citit din nou, aici pot apărea și entităț
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} folosește încă adresa de grup a: {functions}"
+
+msgid "Switching"
+msgstr "Comutare"
+
+msgid "Brightness"
+msgstr "Luminozitate"
+
+msgid "Brightness State"
+msgstr "Stare luminozitate"
+
+msgid "Up/Down"
+msgstr "Sus/jos"
+
+msgid "Stop/Step"
+msgstr "Oprire/pas"
+
+msgid "Current Position"
+msgstr "Poziție curentă"
+
+msgid "Current Slat Position"
+msgstr "Poziție curentă lamele"
+
+msgid "Reason"
+msgstr "Motiv"
+
+msgid "Not used"
+msgstr "Neutilizat"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Temperatură ambientală"
+
+msgid "Target Temperature"
+msgstr "Temperatură dorită"
+
+msgid "Valve Position"
+msgstr "Poziția ventilului"
+
+msgid "Valve Open/Closed"
+msgstr "Ventil deschis/închis"
+
+msgid "Operating Mode"
+msgstr "Mod de funcționare"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (neclar)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Neclar la ce sunt folosite adresele sale de grup"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Unde este neclar la ce sunt folosite adresele de grup, utilizarea afișată este o presupunere, iar entitatea nu este bifată. Dacă este greșită, Home Assistant scrie la adresa de grup greșită. Bifați-o numai dacă utilizarea afișată este corectă."
+
+msgid "Functions Without an Entity"
+msgstr "Funcții fără entitate"
+
+msgid "There is no entity for this type of function"
+msgstr "Nu există o entitate pentru acest tip de funcție"
+
+msgid "No group address for: {uses}"
+msgstr "Nicio adresă de grup pentru: {uses}"

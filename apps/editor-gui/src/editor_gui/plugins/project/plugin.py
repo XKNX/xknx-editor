@@ -55,6 +55,7 @@ from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
 from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
+from editor_gui.strings import get_locale
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
 from editor_gui.widgets.group_objects_widgets import CheckedEdits
@@ -79,7 +80,7 @@ from xknxeditor.app.device_info import (
     serial_from_project,
     serial_text,
 )
-from xknxeditor.app.dpt_formats import cached_master_formats, cached_master_names
+from xknxeditor.app.dpt_formats import cached_master_formats, shown_master_names
 from xknxeditor.app.plugins.base import Logger, PanelDefinition, PluginAPI
 from xknxeditor.app.plugins.health.service import HealthService
 from xknxeditor.app.plugins.project.bulk_edits import LinkResult, NotLinked
@@ -122,6 +123,7 @@ from xknxeditor.app.plugins.project.service_mixins.carry_over import shortfall_t
 from xknxeditor.app.plugins.project.service_mixins.group_links import ObjectsChanged
 from xknxeditor.app.plugins.project.service_mixins.plugin_copy import not_copied_text
 from xknxeditor.app.plugins.project.service_mixins.topology import SegmentGone
+from xknxeditor.app.plugins.project.space_text import space_type_name
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
@@ -148,6 +150,7 @@ if TYPE_CHECKING:
     )
     from xknxeditor.app.device import ComObject, Device, UnloadedDevice
     from xknxeditor.app.plugins.project.preflight_names import TestedProject
+    from xknxeditor.app.programming_dali import GatewayTables
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.scope import DownloadScope
@@ -280,6 +283,7 @@ class ProjectPlugin(ParamEdits):
             paste_dialog=self._paste_dialog("topology"),
             is_coupler=api.project.is_coupler,
             get_filter_table=api.project.coupler_filter_table,
+            dpt_names=lambda: shown_master_names(api.connection.master),
             why_no_pasted_links=self._why_no_pasted_links,
             reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
@@ -313,7 +317,7 @@ class ProjectPlugin(ParamEdits):
                 address, GroupValueWrite(payload)
             ),
             formats=lambda: cached_master_formats(api.connection.master),
-            names=lambda: cached_master_names(api.connection.master),
+            names=lambda: shown_master_names(api.connection.master),
         )
         self._object_group_value = GroupValueActions(group_bus, "object_write_value")
         self._overlay_session = SessionWatch(lambda: api.project.download_generation)
@@ -378,7 +382,7 @@ class ProjectPlugin(ParamEdits):
             group_style=lambda: api.project.group_address_style,
             next_free_sub=self._next_free_sub,
             get_ga_range_tree=api.project.get_group_range_tree,
-            dpt_names=lambda: cached_master_names(api.connection.master),
+            dpt_names=lambda: shown_master_names(api.connection.master),
             object_drop=GroupObjectDrop(
                 linked=lambda co_id: [
                     link.group_address_id
@@ -398,6 +402,7 @@ class ProjectPlugin(ParamEdits):
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
             ),
             plugin_capabilities=api.project.plugin_capabilities,
+            get_manufacturer_tool=api.project.manufacturer_tool,
             on_navigate_ga=self._navigate_to_group_address,
             on_paste_links=self._paste_com_object_links,
             paste_whole=self._paste_whole,
@@ -516,7 +521,7 @@ class ProjectPlugin(ParamEdits):
             on_remove_gas=api.project.remove_group_addresses,
             count_links=api.project.group_address_link_count,
             on_set_dpt=api.project.set_group_addresses_dpt,
-            dpt_names=lambda: cached_master_names(api.connection.master),
+            dpt_names=lambda: shown_master_names(api.connection.master),
             link_actions=LinkActions(
                 remove=api.project.remove_links,
                 send=api.project.set_com_object_sending,
@@ -525,6 +530,7 @@ class ProjectPlugin(ParamEdits):
             ),
             get_without_link=api.project.group_addresses_without_link,
             get_uses=api.project.group_address_uses,
+            integration_label=api.project.integration_label,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
@@ -564,7 +570,9 @@ class ProjectPlugin(ParamEdits):
             ),
             get_bus_load=api.project.bus_load_texts,
             get_session=lambda: api.project.download_generation,
-            dpt_names=lambda: cached_master_names(api.connection.master),
+            get_functions=api.project.functions_of_group_address,
+            on_show_function=self._show_function,
+            dpt_names=lambda: shown_master_names(api.connection.master),
         )
         self._space_details = SpaceDetailsPanel(
             on_rename=api.project.rename_space,
@@ -676,7 +684,7 @@ class ProjectPlugin(ParamEdits):
             get_devices=lambda: api.project.devices,
             get_range_tree=api.project.get_group_range_tree,
             is_open=lambda: api.project.is_open,
-            on_link_ga_co=self._ml_link_ga_co,
+            on_link_ga_co=self.mass_link_group_addresses,
             on_link_co_co=self.mass_link_objects,
             get_selected_node_id=self._selected_node_id,
             group_style=lambda: api.project.group_address_style,
@@ -685,6 +693,8 @@ class ProjectPlugin(ParamEdits):
             is_loading=lambda: api.project.loading,
         )
 
+        # The space tree and the language the places of the devices were worked out for, and these.
+        self._places: tuple[object, str, dict[int, str]] | None = None
         findings = health if health is not None else HealthService(api.project)
         self._tools_panel = ToolsPanel(
             get_devices=lambda: api.project.devices,
@@ -694,7 +704,8 @@ class ProjectPlugin(ParamEdits):
             on_shift_addresses=self.tools_shift_addresses,
             on_navigate=api.open_device,
             on_replace_device=self.tools_replace_device,
-            get_space_path=self._device_space_path,
+            get_space_path=lambda node_id: self._device_places().get(node_id, ""),
+            get_project_name=self._project_name,
             get_device_gas=self._device_gas,
             get_group_addresses=lambda: api.project.group_addresses,
             get_group_address_style=lambda: api.project.group_address_style,
@@ -1095,6 +1106,11 @@ class ProjectPlugin(ParamEdits):
     def _set_selected_device(self, device: "Device") -> None:
         self._api.project.selected_device = device
 
+    def _show_function(self, function_id: int) -> None:
+        """Show and select a building function in the Buildings view."""
+        self._api.project.request_building_element("function", function_id)
+        self._api.project.focus_buildings()
+
     def _select_space(self, space_id: int) -> None:
         self._api.project.selected_space_id = space_id
 
@@ -1139,20 +1155,31 @@ class ProjectPlugin(ParamEdits):
 
         return walk(self._api.project.get_space_tree()) or ""
 
-    def _device_space_path(self, node_id: int) -> str:
-        """Full 'Building / Floor / Room' path of the space containing ``node_id``, or "" if none."""
+    def _project_name(self) -> str:
+        info = self._api.project.get_project_metadata()
+        return info.name if info is not None else ""
 
-        def walk(spaces: list[Any], trail: list[str]) -> str | None:
+    def _device_places(self) -> dict[int, str]:
+        """The full 'Building / Floor / Room' path of the space each device is in, by its node
+        id; an unnamed space shows its type, as in the Buildings tree. Worked out once for each
+        state of the tree, as the filter of the Labels tab asks for every device."""
+        tree = self._api.project.get_space_tree()
+        language = get_locale()
+        kept = self._places
+        if kept is not None and kept[0] is tree and kept[1] == language:
+            return kept[2]
+        places: dict[int, str] = {}
+
+        def walk(spaces: list[Any], trail: list[str]) -> None:
             for space in spaces:
-                here = [*trail, space.name]
-                if any(d.id == node_id for d in space.devices):
-                    return " / ".join(here)
-                hit = walk(space.children, here)
-                if hit:
-                    return hit
-            return None
+                here = [*trail, space.name or space_type_name(space.space_type)]
+                for device in space.devices:
+                    places.setdefault(device.id, " / ".join(here))
+                walk(space.children, here)
 
-        return walk(self._api.project.get_space_tree(), []) or ""
+        walk(tree, [])
+        self._places = (tree, language, places)
+        return places
 
     def _device_gas(self, device: "Device") -> list[str]:
         """Every group address a device links, as 'address name' strings (deduplicated, in order)."""
@@ -1489,7 +1516,7 @@ class ProjectPlugin(ParamEdits):
         assignments: "list[EcgAssignment]",
         scenes: "list[Scene]",
         channel: int,
-        gateway_scenes: "list[Scene] | None" = None,
+        gateway: "GatewayTables | None" = None,
     ) -> bool:
         """Write a DALI channel's state back into the project blob after a bus commissioning
         run (see :func:`xknxeditor.app.programming_dali.persist_dali_backup`)."""
@@ -1503,7 +1530,7 @@ class ProjectPlugin(ParamEdits):
             scenes,
             channel,
             label=M.DALI_PERSIST_LABEL,
-            gateway_scenes=gateway_scenes,
+            gateway=gateway,
         )
 
     def _render_gira_dali_tab(self, device: "Device") -> None:
@@ -1573,7 +1600,7 @@ class ProjectPlugin(ParamEdits):
     def _render_carel_tab(self, device: "Device") -> None:
         api = self._api
         self._carel_panel.render(
-            device, api.project, cached_master_names(api.connection.master)
+            device, api.project, shown_master_names(api.connection.master)
         )
 
     @functools.cached_property
@@ -1961,7 +1988,9 @@ class ProjectPlugin(ParamEdits):
                 return
             pairs += [(co, ga_id) for ga_id in new]
         refused: list[tuple[int, str]] = []
-        link = self._ml_link_ga_co if len(ga_ids) == 1 else self._link_addresses
+        link = (
+            self.mass_link_group_addresses if len(ga_ids) == 1 else self._link_addresses
+        )
         # A device being programmed refuses a link with an exception, so that its reason is
         # told with the others.
         token = raise_on_refusal.set(True)

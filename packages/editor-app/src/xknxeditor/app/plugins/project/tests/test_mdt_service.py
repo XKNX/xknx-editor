@@ -1,5 +1,7 @@
 """MDT project operations without a local ETS project or a bus connection."""
 
+from typing import Any
+
 import pytest
 
 from packages.vendor.tests.mdt_firmware_support import metadata_archive
@@ -177,3 +179,130 @@ def test_loading_defaults_switches_the_active_library(project: ProjectService) -
     assert project.mdt_symbol_payload(node, include_defaults=True)[2] == encode_symbol(
         bytes(4096)
     )
+
+
+def _gts_status_device(
+    project: ProjectService,
+    app_id: str = "M-0083_A-018C-30-9DCB",
+    *,
+    device_choice: str = "2",
+    orientation: str = "0",
+    standby: str = "1",
+    night: str = "1",
+) -> int:
+    from xknxeditor.vendor.mdt.layout import status_map
+
+    page_fields = {}
+    for (param, ref), (field, _, _ori) in parameter_map().items():
+        suffix = f"P-{param}_R-{max(1, ref)}"
+        page_fields[suffix] = "Home" if field == "PageName" else "0"
+    top_params = {
+        "P-646_R-1": device_choice,
+        "P-28_R-128": orientation,
+        "P-569_R-352": standby,
+        "P-336_R-353": night,
+        "P-570_R-408": "0",
+        **{f"P-{param}_R-{ref}": "0" for param, ref in status_map()},
+    }
+    return add_device(
+        project,
+        app_id,
+        {1: {"P-7_R-1": "Status 1"}, 2: {"P-1_R-1": "Light"}, 3: page_fields},
+        top_params=top_params,
+    )
+
+
+def test_glass_touch_smart_4_inch_layout_and_recovery_refs(
+    project: ProjectService,
+) -> None:
+    from xknxeditor.app.plugins.recover.mdt import (
+        editable_parameter_refs,
+        parameter_candidates,
+    )
+
+    node = _gts_status_device(project, "M-0083_A-018C-30-9DCB", device_choice="2")
+    view = project.mdt_layout(node)
+    assert view["width"] == 720
+    assert view["height"] == 720
+    assert [p["number"] for p in view["pages"]] == [-1, 0, 1]
+    assert view["status_functions"] == [{"number": 1, "name": "Status 1"}]
+
+    # Fits inside 4" display (720x720).
+    project.set_mdt_layout(
+        node, 1, "Room", "V", [{"x": 19, "y": 19, "kind": 2, "function": 1}]
+    )
+    assert len(project.mdt_layout(node)["pages"][2]["tiles"]) == 1
+
+    # Outside 4" height (720) is rejected cleanly without touching project state.
+    before = project.mdt_layout(node)
+    cursor = project.cursor
+    with pytest.raises(ValueError, match="outside the display"):
+        project.set_mdt_layout(
+            node, 1, "Room", "V", [{"x": 19, "y": 500, "kind": 2, "function": 1}]
+        )
+    assert project.cursor == cursor and project.mdt_layout(node) == before
+
+    # Recovery helpers recognize 018C-30 as a layout device.
+    device = project.find_device_by_node_id(node)
+    assert device is not None and device.app is not None
+    assert len(editable_parameter_refs(device.app)) > 200
+    assert len(parameter_candidates(device.app)) == 3
+
+
+def test_status_page_wrong_orientation_is_refused_and_broken_page_can_be_cleared(
+    project: ProjectService,
+) -> None:
+    # 6" vertical device: Tile(10, 1200, 5) fits H but not V.
+    node = _gts_status_device(
+        project, "M-0083_A-018C-23-81D7", device_choice="0", orientation="0", night="1"
+    )
+    before = project.mdt_layout(node)
+    cursor = project.cursor
+    with pytest.raises(ValueError, match="orientation must match"):
+        project.set_mdt_layout(
+            node, 0, "", "H", [{"x": 10, "y": 1200, "kind": 5, "function": 1}]
+        )
+    assert project.cursor == cursor
+    assert project.mdt_layout(node) == before
+
+    # Even if a status page becomes out-of-bounds after switching orientation in Parameters,
+    # mdt_layout() stays readable and set_mdt_layout() can clear or repair it.
+    project.set_mdt_layout(
+        node, 0, "", "V", [{"x": 19, "y": 1200, "kind": 6, "function": 1}]
+    )
+    device = project.find_device_by_node_id(node)
+    assert device is not None and device.dynamic_ui is not None
+    ori_ref = next(
+        r for r in device.dynamic_ui.parameter_ref_ids() if r.endswith("_P-28_R-128")
+    )
+    project.edit_params(device, [(ori_ref, "1")])
+    flipped = project.mdt_layout(node)
+    assert flipped["orientation"] == "H"
+    assert len(flipped["pages"][1]["tiles"]) == 1
+    project.set_mdt_layout(node, 0, "", "H", [])
+    assert project.mdt_layout(node)["orientation"] == "H"
+    assert project.mdt_layout(node)["pages"][1]["tiles"] == ()
+
+
+def test_set_mdt_layout_rejects_malformed_inputs(project: ProjectService) -> None:
+    node = _gts_status_device(project, "M-0083_A-018C-30-9DCB", device_choice="2")
+    project.set_mdt_layout(
+        node, 1, "Living", "V", [{"x": 19, "y": 19, "kind": 2, "function": 1}]
+    )
+    before = project.mdt_layout(node)
+    cursor = project.cursor
+    bad_calls: list[tuple[Any, Any, Any, Any]] = [
+        (False, "Living", "V", []),
+        (1, None, "V", []),
+        (1, 123, "V", []),
+        (1, "Living", "V", {}),
+        (1, "Living", "V", ""),
+        (1, "Living", "V", ["not-a-tile"]),
+        (1, "Living", "V", [{"x": 19, "y": 19}]),
+        (1, "Living", "V", [{"x": True, "y": 19, "kind": 2}]),
+    ]
+    for page_number, name, orientation, tiles in bad_calls:
+        with pytest.raises(ValueError):
+            project.set_mdt_layout(node, page_number, name, orientation, tiles)
+        assert project.cursor == cursor
+        assert project.mdt_layout(node) == before

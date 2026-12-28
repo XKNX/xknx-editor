@@ -933,6 +933,27 @@ def test_a_folder_that_cannot_be_read_is_not_called_empty(
     assert S.WEB_FOLDER_UNREADABLE in texts and S.WEB_NO_FILES not in texts
 
 
+def test_a_folder_gone_ends_the_question_about_a_file_in_it(page: _Page) -> None:
+    page.write("a.txt")
+    house = page.root / "House"
+    house.mkdir()
+    (house / "a.txt").write_text("in the house", encoding="utf-8")
+    dialog = page.show(WebOpenFile(page.hub, "Open"))
+    page.click("House/##House")
+    page.click("##delete_a.txt")
+    assert S.WEB_DELETE in page.rects
+    (house / "a.txt").unlink()
+    house.rmdir()
+    page.frames(200)
+    assert dialog.folder == page.root
+    assert S.WEB_DELETE not in page.rects
+    assert page.contents() == {"a.txt": "a.txt"}
+    # The next question works as before.
+    page.click("##delete_a.txt")
+    page.click(S.WEB_DELETE)
+    assert page.contents() == {}
+
+
 def test_a_folder_deleted_meanwhile_leads_to_the_one_above(page: _Page) -> None:
     house = _house(page)
     dialog = page.show(WebOpenFile(page.hub, "Open"))

@@ -13,25 +13,33 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from xknx.exceptions import ManagementConnectionTimeout
 
 from editor_gui.plugins.project.ui.dali_commissioning import (
     DaliCommissioningPanel,
-    _assignments_from,
     _scenes_from,
 )
+from xknxeditor.app.dali_assignment import LampEdits
 from xknxeditor.app.dali_lamps import LampNumbers
 from xknxeditor.app.programming_dali import (
+    GatewayTables,
     dali_channel_count,
     dali_object_index_base,
     is_dali_dca_app,
 )
+from xknxeditor.dali.configuration import compile_configuration
+from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.model import (
     DaliBusState,
     EcgAssignment,
     EcgState,
     Scene,
     SceneValue,
+    Template,
+    TemplateCommand,
 )
+from xknxeditor.dali.verification import verify_templates
+from xknxeditor.download.errors import UnexpectedAnswer
 
 
 def test_gating_matches_only_dali_dca_apps() -> None:
@@ -41,6 +49,13 @@ def test_gating_matches_only_dali_dca_apps() -> None:
     # The layout of its version 1 is unknown.
     assert not is_dali_dca_app("M-0083_A-0153-10-297A-O00EF")
     assert is_dali_dca_app("M-0048_A-DA11-21-9400-O00EF")  # Theben P64
+    assert is_dali_dca_app("M-0048_A-DA22-21-9D41-O00EF")  # Theben S64 V2
+    assert is_dali_dca_app("M-0048_A-DA23-21-174E-O00EF")  # Theben S128 V2
+    assert not is_dali_dca_app("M-0048_A-DA20-10-C573-O00EF")  # Theben S64 v1
+    assert not is_dali_dca_app("M-0048_A-DA21-10-AEB3-O00EF")  # Theben S128 v1
+    assert is_dali_dca_app("M-0064_A-7312-40-C823-O00EF")  # Schneider MTN6725-0003 v4.0
+    assert is_dali_dca_app("M-0064_A-7312-11-E511-O00EF")  # Schneider MTN6725-0003 v1.1
+    assert not is_dali_dca_app("M-0064_A-7308-10-08B9-O00EF")  # Schneider 7308 v1.0
     assert not is_dali_dca_app("M-0083_A-9999-40")  # other MDT app
     assert not is_dali_dca_app("M-0001_A-0154")  # other manufacturer
     assert not is_dali_dca_app(None)
@@ -48,7 +63,10 @@ def test_gating_matches_only_dali_dca_apps() -> None:
 
 def test_object_index_base_is_vendor_specific() -> None:
     assert dali_object_index_base("M-0083_A-0154-40-0F69-O00EF") == 6  # MDT
-    assert dali_object_index_base("M-0048_A-DA11-21-9400-O00EF") == 7  # Theben
+    assert dali_object_index_base("M-0048_A-DA11-21-9400-O00EF") == 7  # Theben P64
+    assert dali_object_index_base("M-0048_A-DA22-21-9D41-O00EF") == 6  # Theben S64 V2
+    assert dali_object_index_base("M-0048_A-DA23-21-174E-O00EF") == 6  # Theben S128 V2
+    assert dali_object_index_base("M-0064_A-7312-40-C823-O00EF") == 6  # Schneider 1-ch
     assert dali_object_index_base("M-0083_A-0153-21-8829-O00EF") == 7  # MDT Pro64
     assert dali_object_index_base("M-0001_A-0154") == 6  # unknown -> default
 
@@ -59,7 +77,12 @@ def test_channel_count_from_order_number() -> None:
     assert dali_channel_count("SCN-DA642.04") == 2  # 2x64 gateway
     assert dali_channel_count("scn-da642") == 2  # case-insensitive
     assert dali_channel_count("IC02D01DAL") == 2  # Eelectron 2-channel gateway
+    assert dali_channel_count("MTN6725-0003") == 1  # Schneider 1-channel gateway
     assert dali_channel_count("MTN6725-0004") == 2  # Schneider 2-channel gateway
+    assert dali_channel_count("4940301") == 1  # Theben S64
+    assert dali_channel_count("4940302") == 2  # Theben S128
+    assert dali_channel_count("", app_id="M-0048_A-DA23-21-174E-O00EF") == 2
+    assert dali_channel_count("", app_id="M-0048_A-DA22-21-9D41-O00EF") == 1
     assert dali_channel_count("Something Else") == 1  # unknown -> single channel
     assert dali_channel_count("") == 1
     assert dali_channel_count(None) == 1
@@ -187,13 +210,13 @@ def test_persistence_uses_only_completed_operation_snapshot(operation):
     state.scan = DaliBusState(
         channel=0, ecgs=[EcgState(slot=0, present=True, group_index=1, ets_ecg_index=0)]
     )
-    state.group_edits = {0: 5}
+    state.edits.groups = {0: 5}
     state.scene_edits = {2: {5: 128}}
     if operation == "groups":
         panel._start_program_groups(device, key)
     else:
         panel._start_program_scenes(device, key)
-    state.group_edits[0] = 9
+    state.edits.groups[0] = 9
     state.scene_edits[2][5] = 200
 
     async def write_scenes(scenes, *, levels_only):
@@ -205,9 +228,9 @@ def test_persistence_uses_only_completed_operation_snapshot(operation):
     asyncio.run(queued[0][1](commissioner))
     panel._persist_backup(device, 0, state)
     assert len(saved) == 1
-    _, scan, assignments, scenes, channel, gateway_scenes = saved[0]
+    _, scan, assignments, scenes, channel, gateway = saved[0]
     assert channel == 0
-    assert gateway_scenes is None  # no project to look for a blob in: nothing read
+    assert gateway == GatewayTables()  # no project to look for a blob in: nothing read
     if operation == "groups":
         assert [(a.slot, a.group_index) for a in assignments] == [(0, 5)]
         assert scan.ecgs[0].group_index == 5
@@ -215,7 +238,7 @@ def test_persistence_uses_only_completed_operation_snapshot(operation):
     else:
         assert assignments == []
         assert scenes[0].values[0].level == 128
-    assert state.group_edits == {0: 9}
+    assert state.edits.groups == {0: 9}
     assert state.scene_edits == {2: {5: 200}}
     assert not state.persist_pending
 
@@ -229,7 +252,7 @@ def test_failed_write_does_not_persist():
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(channel=0, ecgs=[EcgState(slot=0, present=True)])
-    state.group_edits[0] = 5
+    state.edits.groups[0] = 5
     panel._start_program_groups(device, key)
     assert not state.persist_pending
     assert "write failed" in state.error
@@ -266,7 +289,7 @@ def test_completed_write_saves_without_rendering_tab(switch_project):
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(0, ecgs=[EcgState(0, present=True)])
-    state.group_edits[0] = 5
+    state.edits.groups[0] = 5
     panel._start_program_groups(device, key)
     if switch_project:
         generation[0] += 1
@@ -304,7 +327,7 @@ def test_queued_completion_persists_on_ui_thread():
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(0, ecgs=[EcgState(0, present=True)])
-    state.group_edits[0] = 5
+    state.edits.groups[0] = 5
     panel._start_program_groups(device, key)
 
     def finish():
@@ -332,11 +355,12 @@ def test_assignments_from_applies_group_edits() -> None:
             EcgState(slot=7, present=False, group_index=255, ets_ecg_index=255),
         ],
     )
-    assignments = _assignments_from(bus, {0: 7})  # move slot 0 to group 7
+    edits = LampEdits(groups={0: 7})  # move slot 0 to group 7
+    assignments = edits.assignments(bus)
     assert assignments == [
         EcgAssignment(slot=0, ets_index=0, group_index=7),  # edited
     ]
-    assert _assignments_from(bus, {}) == []
+    assert LampEdits().assignments(bus) == []
 
 
 def test_scenes_from_builds_sorted_values_and_skips_empty() -> None:
@@ -357,11 +381,11 @@ def test_new_scan_clears_stale_group_edits() -> None:
     bus = DaliBusState(channel=0, ecgs=[EcgState(slot=0, present=True, group_index=5)])
     commissioner = SimpleNamespace(scan=lambda: _coro(bus))
     panel = DaliCommissioningPanel(_runner(commissioner))
-    panel._state((1, ""), 0).group_edits[0] = 9  # stale edit from a prior scan
+    panel._state((1, ""), 0).edits.groups[0] = 9  # stale edit from a prior scan
 
     panel._start(_device(), "scan", "Scan Bus", lambda c: c.scan(), store_scan=True)
 
-    assert panel._state((1, ""), 0).group_edits == {}  # dropped on fresh bus state
+    assert panel._state((1, ""), 0).edits.groups == {}  # dropped on fresh bus state
 
 
 def test_only_a_scan_is_marked_as_writing_nothing() -> None:
@@ -560,6 +584,7 @@ def _gateway(app_id: str) -> Any:
         individual_address="1.1.5",
         name="Gateway",
         app=SimpleNamespace(id=app_id),
+        dynamic_ui=None,
     )
 
 
@@ -587,14 +612,14 @@ def _read_scene() -> Scene:
     [
         (_MDT, None, True),
         (_EELECTRON, None, True),
-        (_EELECTRON, b"existing", False),  # the blob's scenes are kept: nothing to read
+        (_EELECTRON, b"existing", False),  # the blob's tables are kept: nothing to read
         (_THEBEN, None, False),  # no gc16 blob to make
     ],
 )
-def test_the_gateway_scenes_are_read_after_a_write_without_a_blob(
+def test_the_gateway_tables_are_read_after_a_write_without_a_blob(
     app_id: str, blob: bytes | None, reads: bool
 ) -> None:
-    from xknxeditor.app.programming_dali import reading_gateway_scenes
+    from xknxeditor.app.programming_dali import reading_gateway_tables
 
     device = _gateway(app_id)
     calls: list[str] = []
@@ -604,16 +629,26 @@ def test_the_gateway_scenes_are_read_after_a_write_without_a_blob(
         return "written"
 
     async def read_scenes() -> list[Scene]:
-        calls.append("read")
+        calls.append("scenes")
         return [_read_scene()]
 
-    sink: list[Scene] = []
-    run = reading_gateway_scenes(_blob_project(device, blob, []), device, 0, op, sink)
-    result = asyncio.run(run(SimpleNamespace(read_scenes=read_scenes)))
+    async def read_templates() -> list[Template]:
+        calls.append("templates")
+        return _gateway_templates()
+
+    sink = GatewayTables()
+    run = reading_gateway_tables(_blob_project(device, blob, []), device, 0, op, sink)
+    result = asyncio.run(
+        run(SimpleNamespace(read_scenes=read_scenes, read_templates=read_templates))
+    )
 
     assert result == "written"
-    assert calls == (["write", "read"] if reads else ["write"])
-    assert sink == ([_read_scene()] if reads else [])
+    assert calls == (["write", "scenes", "templates"] if reads else ["write"])
+    assert sink == (
+        GatewayTables([_read_scene()], _gateway_templates())
+        if reads
+        else GatewayTables()
+    )
 
 
 @pytest.mark.parametrize(
@@ -624,7 +659,7 @@ def test_the_gateway_scenes_are_read_after_a_write_without_a_blob(
         ("M-0064_A-7313-40-94C6-O00EF", "4.0.1.0"),
     ],
 )
-def test_a_new_blob_has_the_gateway_scenes_and_the_vendor_version(
+def test_a_new_blob_has_the_gateway_tables_and_the_vendor_version(
     app_id: str, version: str
 ) -> None:
     from xml.etree import ElementTree as ET
@@ -645,7 +680,7 @@ def test_a_new_blob_has_the_gateway_scenes_and_the_vendor_version(
         [written],
         0,
         label="Scenes",
-        gateway_scenes=[_read_scene()],
+        gateway=GatewayTables([_read_scene()], _gateway_templates()),
     )
     root = ET.fromstring(saved[0].decode("utf-16-le"))
     assert root.get("version") == version
@@ -655,9 +690,95 @@ def test_a_new_blob_has_the_gateway_scenes_and_the_vendor_version(
     item = root.find("scenes/Scene[@index='5']/SceneItem")
     assert item is not None
     assert item.get("value") == "50"
+    # Programming this blob later writes the time control the gateway has.
+    verify_templates(_gateway_templates(), compile_configuration(saved[0]).templates)
 
 
-def test_the_tab_saves_the_gateway_scenes_of_a_new_blob() -> None:
+@pytest.mark.parametrize(
+    "gateway",
+    [None, GatewayTables(), GatewayTables(scenes=[]), GatewayTables(templates=[])],
+)
+def test_no_blob_is_made_without_the_gateway_tables(
+    gateway: GatewayTables | None,
+) -> None:
+    """Programming it later would clear the time control or the scenes of the gateway."""
+    from xknxeditor.app.programming_dali import persist_dali_backup
+
+    device = _gateway(_MDT)
+    saved: list[bytes] = []
+    assert not persist_dali_backup(
+        _blob_project(device, None, saved),
+        device,
+        DaliBusState(channel=0),
+        [],
+        [_read_scene()],
+        0,
+        label="Scenes",
+        gateway=gateway,
+    )
+    assert not saved
+
+
+@pytest.mark.parametrize("unreadable", ["read_scenes", "read_templates"])
+@pytest.mark.parametrize(
+    "error",
+    [
+        DaliCommissioningError("inconsistent template metadata received"),
+        ManagementConnectionTimeout("no answer"),
+        UnexpectedAnswer("2 of 3 elements"),
+    ],
+    ids=lambda error: type(error).__name__,
+)
+def test_the_tab_saves_nothing_when_a_table_of_the_gateway_cannot_be_read(
+    unreadable: str, error: Exception
+) -> None:
+    from editor_gui.plugins.project.strings import S
+    from xknxeditor.app.programming_dali import persist_dali_backup
+
+    async def fail() -> Any:
+        raise error
+
+    written: list[Any] = []
+    commissioner = SimpleNamespace(
+        commission=lambda assignments: _coro(written.append(assignments)),
+        read_scenes=lambda: _coro([_read_scene()]),
+        read_templates=lambda: _coro(_gateway_templates()),
+    )
+    setattr(commissioner, unreadable, fail)
+    queued: list[Any] = []
+    saved: list[bytes] = []
+    device = _gateway(_MDT)
+    project = _blob_project(device, None, saved)
+    panel = DaliCommissioningPanel(
+        lambda *args: queued.append(args),
+        lambda device, scan, assignments, scenes, channel, gateway: persist_dali_backup(
+            project,
+            device,
+            scan,
+            assignments,
+            scenes,
+            channel,
+            label="Groups",
+            gateway=gateway,
+        ),
+        _project=project,
+    )
+    key = panel._key(device)
+    state = panel._state(key, 0)
+    state.scan = DaliBusState(channel=0, ecgs=[EcgState(0, True, group_index=4)])
+    state.edits.groups = {0: 5}
+    panel._start_program_groups(device, key)
+    asyncio.run(queued[0][1](commissioner))
+    panel._persist_backup(device, 0, state)
+
+    # The gateway has the new groups, and the tab tells that the project does not.
+    assert len(written) == 1
+    assert not state.edits.groups
+    assert not saved
+    assert state.error == S.DALI_PROJECT_NOT_UPDATED
+
+
+def test_the_tab_saves_the_gateway_tables_of_a_new_blob() -> None:
     queued = []
     saved = []
 
@@ -683,11 +804,15 @@ def test_the_tab_saves_the_gateway_scenes_of_a_new_blob() -> None:
     async def read_scenes():
         return [_read_scene()]
 
-    commissioner = SimpleNamespace(write_scenes=write_scenes, read_scenes=read_scenes)
+    commissioner = SimpleNamespace(
+        write_scenes=write_scenes,
+        read_scenes=read_scenes,
+        read_templates=lambda: _coro(_gateway_templates()),
+    )
     asyncio.run(queued[0][1](commissioner))
     panel._persist_backup(device, 0, state)
 
-    assert saved[0][5] == [_read_scene()]
+    assert saved[0][5] == GatewayTables([_read_scene()], _gateway_templates())
 
 
 @pytest.mark.parametrize(
@@ -695,6 +820,10 @@ def test_the_tab_saves_the_gateway_scenes_of_a_new_blob() -> None:
     [
         ("M-0064_A-7313-11-A4B6-O00EF", True),
         ("M-0064_A-7313-40-94C6-O00EF", False),
+        ("M-0064_A-7312-40-C823-O00EF", True),
+        ("M-0064_A-7312-11-E511-O00EF", True),
+        ("M-0048_A-DA22-21-9D41-O00EF", True),
+        ("M-0048_A-DA23-21-174E-O00EF", True),
         ("M-0083_A-0153-21-8829-O00EF", False),
         ("M-0083_A-0154-40-0F69-O00EF", False),
     ],
@@ -709,6 +838,7 @@ def test_a_read_only_gateway_offers_only_reading(monkeypatch, app_id, read_only)
     panel = DaliCommissioningPanel(lambda *_: None, lambda *_: True)
     device = _device()
     device.app = SimpleNamespace(id=app_id)
+    device.dynamic_ui, device.binary_data = None, []
     panel._state(panel._key(device), 0).scan = DaliBusState(
         channel=0, ecgs=[EcgState(slot=0, present=True, group_index=5)]
     )
@@ -780,9 +910,7 @@ def _bad_colour_blob() -> bytes:
     )
 
 
-def _gateway_templates() -> list[Any]:
-    from xknxeditor.dali.model import Template, TemplateCommand
-
+def _gateway_templates() -> list[Template]:
     templates = [Template(index, mode=1) for index in range(16)]
     templates[0].groups = (2,)
     templates[0].commands = [TemplateCommand(16, 6, 0, bytes((76, 0, 0, 0)), 200, 127)]

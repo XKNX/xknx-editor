@@ -473,6 +473,8 @@ class WebDialog(_Item):
         came_from = self.folder
         self.folder = folder
         self._selected = set()
+        # A question about a file of the folder left ends: the name can be another file here.
+        self._deleting = None
         self._read_at = 0.0
         # With the keyboard, on the folder it came from, or the first entry.
         if imgui.get_io().nav_visible:

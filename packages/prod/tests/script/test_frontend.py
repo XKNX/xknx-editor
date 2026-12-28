@@ -133,6 +133,9 @@ def test_conditional_compilation() -> None:
         ("0x80000000 | 1", "-2147483647"),
         ("0xffffffff ^ 1", "-2"),
         ("@undefined_flag & 1", "0"),
+        ("-3.75 & 0xff", "253"),
+        ("~2.9", "-3"),
+        ("-4294967297 | 0", "-1"),
     ],
 )
 def test_conditional_bitwise_operators_use_signed_int32(
@@ -140,3 +143,72 @@ def test_conditional_bitwise_operators_use_signed_int32(
 ) -> None:
     src = f"/*@cc_on @set @mask = ({expr}) var mask = @mask; @*/"
     assert preprocess_cc(src).strip() == f"var mask = {expected};"
+
+
+def test_conditional_comments_inside_literals_are_inert() -> None:
+    source = r"""
+    /*@cc_on @*/
+    // ordinary comment
+    /* ordinary comment */
+    var text = "quoted \" /*@ @set @flag = 1 @*/";
+    var pattern = /[/*]@flag\//gi;
+    var ratio = 6 / 2;
+    /*@ var flag = @flag; @*/
+    """
+    result = preprocess_cc(source)
+    assert r'"quoted \" /*@ @set @flag = 1 @*/"' in result
+    assert r"/[/*]@flag\//gi" in result
+    assert "6 / 2" in result
+    assert "var flag = NaN;" in result
+
+
+@pytest.mark.parametrize(
+    ("expr", "expected"),
+    [
+        ("!false && (2 + 3 * 4 == 14)", "first"),
+        ("+4 / 2 - 3 <= -1", "first"),
+        ("7 % 4 > 3 || 2 < 2", "second"),
+        ("@missing != @missing", "first"),
+        ("false", "second"),
+    ],
+)
+def test_conditional_branches_select_first_match(expr: str, expected: str) -> None:
+    source = f"""/*@cc_on
+        @if ({expr}) choose("first");
+        @elif (@_win32) choose("second");
+        @else choose("fallback");
+        @end @*/"""
+    assert preprocess_cc(source).strip() == f'choose("{expected}");'
+
+
+@pytest.mark.parametrize(
+    ("outer", "inner", "expected"),
+    [
+        ("true", "true", "both(); outer();"),
+        ("true", "false", "only(); outer();"),
+        ("false", "true", "fallback();"),
+    ],
+)
+def test_nested_line_directives_restore_outer_branch(
+    outer: str, inner: str, expected: str
+) -> None:
+    source = f"""
+    //@cc_on
+    //@if ({outer})
+        //@if ({inner})
+        both();
+        //@else
+        only();
+        //@end
+        outer();
+    //@else
+        fallback();
+    //@end
+    finish();
+    """
+    assert " ".join(preprocess_cc(source).split()) == f"{expected} finish();"
+
+
+def test_inactive_text_keeps_line_breaks() -> None:
+    source = "/*@cc_on @if (false) @*/a();\r\nb();\nc();\rd();\u2028e();\u2029/*@end@*/run();"
+    assert preprocess_cc(source).strip(" ") == "\r\n\n\r\u2028\u2029run();"

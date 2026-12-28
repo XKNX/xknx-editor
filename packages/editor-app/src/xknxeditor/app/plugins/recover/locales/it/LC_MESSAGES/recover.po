@@ -127,8 +127,8 @@ msgstr "Massimo"
 msgid "Search Again"
 msgstr "Cerca di Nuovo"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Cerca di nuovo le impostazioni dei dispositivi incompleti selezionati in ciò che è stato letto da essi, con l'impegno di ricerca scelto. Non serve il bus. Un dispositivo già aggiunto al progetto viene sostituito (un passo di annullamento)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Cerca di nuovo le impostazioni dei dispositivi incompleti selezionati in ciò che è stato letto da essi, con l'impegno di ricerca scelto. Non serve il bus. Un dispositivo già aggiunto al progetto riceve i nuovi parametri, flag e collegamenti (un passo di annullamento)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Nuova ricerca per %(address)s  (%(done)d/%(total)d)…"
@@ -297,6 +297,9 @@ msgstr "Non sostituito nel progetto: il dispositivo aggiunto in precedenza è st
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Non sostituito nel progetto: il dispositivo è stato scaricato in modo sicuro e la sua chiave KNX Secure verrebbe eliminata con esso. Il nuovo risultato viene conservato qui."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Non sostituito nel progetto: alcune impostazioni del dispositivo (ad es. parametri, flag o collegamenti) sono state modificate dopo l'aggiunta e queste modifiche andrebbero perse. Il nuovo risultato viene conservato qui. Per usarlo, eliminare il dispositivo e scegliere \"Aggiungi al progetto aperto\"."
 
 msgid "Adding the devices to the project…"
 msgstr "Aggiunta dei dispositivi al progetto…"
