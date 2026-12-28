@@ -213,3 +213,20 @@ def test_offline_session_keeps_changes_in_memory(
     session.controller.configure("192.0.2.2", "", routing=False)
     assert session.target_ip == "192.0.2.2"
     assert settings_store.load() == saved
+
+
+def test_configured_connections_survive_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    api = MagicMock()
+    api.connection = ConnectionService()
+    session = ConnectionSession(api, persist_settings=True)
+    connections = [
+        ConfiguredConnection("Office", "192.0.2.10", 3700, "Udp", True),
+        ConfiguredConnection("Home", "gateway", protocol="Tcp"),
+    ]
+    session.controller.set_configured_connections(connections)
+
+    restarted = ConnectionSession(api, persist_settings=True)
+    assert restarted.controller.configured_connections == connections

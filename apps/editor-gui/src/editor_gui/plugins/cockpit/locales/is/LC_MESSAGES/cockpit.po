@@ -74,3 +74,15 @@ msgid "{count} device without product data"
 msgid_plural "{count} devices without product data"
 msgstr[0] "{count} tæki án vörugagna"
 msgstr[1] "{count} tæki án vörugagna"
+
+msgid "Last Download"
+msgstr "Síðasta niðurhleðsla"
+
+msgid "Room"
+msgstr "Herbergi"
+
+msgid "Serial Number"
+msgstr "Raðnúmer"
+
+msgid "Show Room in Buildings"
+msgstr "Sýna herbergi í Byggingum"

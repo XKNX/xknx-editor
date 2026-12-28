@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from packages.proj.tests.test_segments import _local, _zero
+from packages.proj.tests.exported_xml_support import local_name, zero_xml
 from xknxeditor.proj import ProjectService, export_knxproj
 from xknxeditor.proj.core.coupler_rules import CouplerDevice
 from xknxeditor.proj.core.medium import (
@@ -171,18 +171,22 @@ def _exported_line(root: ET.Element, name: str) -> ET.Element:
     return next(
         element
         for element in root.iter()
-        if _local(element) == "Line" and element.get("Name") == name
+        if local_name(element) == "Line" and element.get("Name") == name
     )
 
 
 def _device_addresses(parent: ET.Element) -> list[str | None]:
     return [
-        child.get("Address") for child in parent if _local(child) == "DeviceInstance"
+        child.get("Address")
+        for child in parent
+        if local_name(child) == "DeviceInstance"
     ]
 
 
 def _device_ids(parent: ET.Element) -> list[str | None]:
-    return [child.get("Id") for child in parent if _local(child) == "DeviceInstance"]
+    return [
+        child.get("Id") for child in parent if local_name(child) == "DeviceInstance"
+    ]
 
 
 def test_a_line_moves_into_another_area(tmp_path: Path) -> None:
@@ -396,7 +400,7 @@ def test_a_moved_rf_sub_segment_keeps_its_line_tp_in_plain_schemas(
     for schema in ("14", "20"):
         out = tmp_path / f"out-{schema}.knxproj"
         export_knxproj(tmp_path / "p.xknx", out, schema=schema)
-        line = _exported_line(_zero(out), "Target")
+        line = _exported_line(zero_xml(out), "Target")
         assert line.get("MediumTypeRefId") == MEDIUM_TP
         assert line.get("DomainAddress") is None
         assert _device_addresses(line) == ["1", "2"]
@@ -405,8 +409,8 @@ def test_a_moved_rf_sub_segment_keeps_its_line_tp_in_plain_schemas(
 
     out = tmp_path / "out-23.knxproj"
     export_knxproj(tmp_path / "p.xknx", out, schema="23")
-    line = _exported_line(_zero(out), "Target")
-    segments = [child for child in line if _local(child) == "Segment"]
+    line = _exported_line(zero_xml(out), "Target")
+    segments = [child for child in line if local_name(child) == "Segment"]
     assert [(s.get("Number"), s.get("MediumTypeRefId")) for s in segments] == [
         ("0", MEDIUM_TP),
         ("1", MEDIUM_RF),
@@ -428,14 +432,14 @@ def test_a_tp_line_with_an_rf_sub_segment_has_no_line_domain_in_plain_schemas(
     for schema in ("14", "20"):
         out = tmp_path / f"out-{schema}.knxproj"
         export_knxproj(tmp_path / "p.xknx", out, schema=schema)
-        line = _exported_line(_zero(out), "L2")
+        line = _exported_line(zero_xml(out), "L2")
         assert line.get("MediumTypeRefId") == MEDIUM_TP
         assert line.get("DomainAddress") is None
 
     out = tmp_path / "out-23.knxproj"
     export_knxproj(tmp_path / "p.xknx", out, schema="23")
-    line = _exported_line(_zero(out), "L2")
-    segments = [child for child in line if _local(child) == "Segment"]
+    line = _exported_line(zero_xml(out), "L2")
+    segments = [child for child in line if local_name(child) == "Segment"]
     assert [(s.get("Number"), s.get("MediumTypeRefId")) for s in segments] == [
         ("0", MEDIUM_TP),
         ("1", MEDIUM_RF),
@@ -454,6 +458,6 @@ def test_an_rf_line_keeps_its_domain_address_in_schema_20(tmp_path: Path) -> Non
 
     out = tmp_path / "out-20.knxproj"
     export_knxproj(tmp_path / "p.xknx", out, schema="20")
-    line = _exported_line(_zero(out), "L2")
+    line = _exported_line(zero_xml(out), "L2")
     assert line.get("MediumTypeRefId") == MEDIUM_RF
     assert line.get("DomainAddress") == str(rf_domain)

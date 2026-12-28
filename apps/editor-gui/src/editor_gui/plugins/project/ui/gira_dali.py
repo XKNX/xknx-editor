@@ -22,6 +22,11 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
+from editor_gui.widgets.number_field import (
+    number_field,
+    number_in_progress,
+    range_text,
+)
 from editor_gui.widgets.tables import (
     begin_data_table,
     data_table_headers,
@@ -176,27 +181,33 @@ class _DeviceUi:
     error: str = ""
     # The line whose last search ended without the gateway telling how much it found.
     uncounted_search: int | None = None
-    selected_sa: int = 0
-    target_sa: int = 0
+    # The numbers that choose what an action reaches are None while what is typed is no number in
+    # the range, which ``typed_numbers`` keeps then; no action starts.
+    selected_sa: int | None = 0
+    target_sa: int | None = 0
     name_input: str = ""
     groups_input: str = ""
     synced_groups: tuple[int, ...] = ()
     synced_name: str = ""
-    synced_sa: tuple[int, int] | None = None
+    synced_sa: tuple[int, int | None] | None = None
     brightness: int = 254
     kelvin: int = 3000
     rgbw: tuple[int, int, int, int] = (255, 255, 255, 0)
     colour_is_rgbw: bool = True
-    scene: int = 1
-    selected_group: int = 1
-    selected_single: int = 1
-    selected_sensor_sa: int = 0
+    scene: int | None = 1
+    selected_group: int | None = 1
+    selected_single: int | None = 1
+    selected_sensor_sa: int | None = 0
+    typed_numbers: dict[str, str] = field(default_factory=dict[str, str])
     sensor_name_input: str = ""
     synced_sensor_name: str = ""
-    synced_sensor_sa: tuple[int, int] | None = None
+    synced_sensor_sa: tuple[int, int | None] | None = None
     auto_blink: bool = False
+    # Whether the number is being typed, so that nothing starts by itself for a part of it.
+    typing_sa: bool = False
     blinking_sa: tuple[int, int] | None = None
     auto_identify_sensor: bool = False
+    typing_sensor_sa: bool = False
     identifying_sensor_sa: tuple[int, int] | None = None
     compat_mode: bool = False
     adapt_brightness: bool = True
@@ -290,6 +301,14 @@ def _identifying(
         lambda programmer: set_identifying(programmer, what, start),
         gira_identifies(start=(what,)) if start else gira_identifies(stop=(what,)),
     )
+
+
+# Stands for a number that is not valid: no gateway has it, and what would use it is disabled.
+_NO_NUMBER = -1
+
+
+def _name_of(names: dict[int, str], number: int | None) -> str:
+    return "" if number is None else names.get(number, "")
 
 
 def _clamp(value: int, low: int, high: int) -> int:
@@ -774,6 +793,7 @@ class GiraDaliPanel:
             enabled = state.auto_blink
             current = state.blinking_sa
             selected = state.selected_sa
+            typing = state.typing_sa
             # Something may have been started since the frame began.
             busy = busy or bool(state.busy)
         if not can_bus:
@@ -784,7 +804,9 @@ class GiraDaliPanel:
             return
         if busy:
             return
-        desired: tuple[int, int] | None = (line, selected) if enabled else None
+        if enabled and typing:
+            return
+        desired = (line, selected) if enabled and selected is not None else None
         if current == desired:
             return
         with self._lock:
@@ -810,6 +832,7 @@ class GiraDaliPanel:
             enabled = state.auto_identify_sensor
             current = state.identifying_sensor_sa
             selected = state.selected_sensor_sa
+            typing = state.typing_sensor_sa
             busy = busy or bool(state.busy)
         if not can_bus:
             # Not started again by itself once there is a connection.
@@ -819,7 +842,9 @@ class GiraDaliPanel:
             return
         if busy:
             return
-        desired: tuple[int, int] | None = (line, selected) if enabled else None
+        if enabled and typing:
+            return
+        desired = (line, selected) if enabled and selected is not None else None
         if current == desired:
             return
         with self._lock:
@@ -1463,7 +1488,7 @@ class GiraDaliPanel:
                     (),
                 )
                 selection_changed = state.synced_sa != (line, state.selected_sa)
-                name = ecg_names.get(state.selected_sa, "")
+                name = _name_of(ecg_names, state.selected_sa)
                 if selection_changed or state.synced_name != name:
                     state.name_input = name
                     state.synced_name = name
@@ -1621,7 +1646,7 @@ class GiraDaliPanel:
                     )
                 )
                 with self._lock:
-                    sensor_name = sensor_names.get(state.selected_sensor_sa, "")
+                    sensor_name = _name_of(sensor_names, state.selected_sensor_sa)
                     if (
                         state.synced_sensor_sa != (line, state.selected_sensor_sa)
                         or state.synced_sensor_name != sensor_name
@@ -1826,7 +1851,7 @@ class GiraDaliPanel:
             allow_multi = state.allow_multi_groups
         selected_ecg = (
             project_line.ecg_by_short_address(selected_sa)
-            if project_line is not None
+            if project_line is not None and selected_sa is not None
             else None
         )
         row_h = imgui.get_text_line_height_with_spacing()
@@ -2075,6 +2100,9 @@ class GiraDaliPanel:
         colours: dict[tuple[int, int], GiraEvgColour],
         channel_states: dict[tuple[int, GiraChannelType, int], GiraChannelState],
     ) -> None:
+        with self._lock:
+            # Until the field is drawn, which another tab does not.
+            state.typing_sa = False
         imgui.separator_text(S.E64_TEST)
         imgui.begin_disabled(busy or not can_bus)
         try:
@@ -2156,17 +2184,27 @@ class GiraDaliPanel:
         colours: dict[tuple[int, int], GiraEvgColour],
     ) -> None:
         with self._lock:
-            sa_val = state.selected_sa
+            chosen_sa = state.selected_sa
             brightness_val = state.brightness
             kelvin_val = state.kelvin
             rgbw_val = state.rgbw
             is_rgbw = state.colour_is_rgbw
 
-        changed_sa, new_sa = imgui.input_int(f"{M.E64_SHORT_ADDRESS} (0..63)", sa_val)
-        if changed_sa:
-            sa_val = _clamp(new_sa, 0, 63)
-            with self._lock:
-                state.selected_sa = sa_val
+        new_sa = number_field(
+            f"{M.E64_SHORT_ADDRESS} (0..63)",
+            chosen_sa,
+            0,
+            63,
+            state.typed_numbers,
+            "short_address",
+        )
+        typing = new_sa is not None and number_in_progress()
+        with self._lock:
+            state.typing_sa = typing
+            if new_sa != chosen_sa:
+                state.selected_sa = new_sa
+        sa_val = _NO_NUMBER if new_sa is None else new_sa
+        imgui.begin_disabled(new_sa is None)
 
         selected_ecg = next(
             (e for e in display_ecgs if e.short_address == sa_val), None
@@ -2345,6 +2383,7 @@ class GiraDaliPanel:
                     imgui.text_unformatted(f"{M.E64_STATUS}: {col_text}")
             finally:
                 imgui.pop_id()
+        imgui.end_disabled()
 
     def _render_group_test_tab(
         self,
@@ -2380,11 +2419,11 @@ class GiraDaliPanel:
             with self._lock:
                 state.selected_group = grp_no
         else:
-            changed_g, new_g = imgui.input_int(f"{S.E64_GROUP} (1..32)", grp_no)
-            if changed_g:
-                grp_no = _clamp(new_g, 1, 32)
-                with self._lock:
-                    state.selected_group = grp_no
+            grp_no = number_field(
+                f"{S.E64_GROUP} (1..32)", grp_no, 1, 32, state.typed_numbers, "group"
+            )
+            with self._lock:
+                state.selected_group = grp_no
 
         self._render_channel_test_controls(
             device,
@@ -2434,11 +2473,16 @@ class GiraDaliPanel:
             with self._lock:
                 state.selected_single = dev_no
         else:
-            changed_d, new_d = imgui.input_int(f"{S.E64_SINGLE_ECG} (1..64)", dev_no)
-            if changed_d:
-                dev_no = _clamp(new_d, 1, 64)
-                with self._lock:
-                    state.selected_single = dev_no
+            dev_no = number_field(
+                f"{S.E64_SINGLE_ECG} (1..64)",
+                dev_no,
+                1,
+                64,
+                state.typed_numbers,
+                "single",
+            )
+            with self._lock:
+                state.selected_single = dev_no
 
         self._render_channel_test_controls(
             device,
@@ -2456,7 +2500,7 @@ class GiraDaliPanel:
         state: _DeviceUi,
         line: int,
         channel_type: GiraChannelType,
-        channel_no: int,
+        chosen_no: int | None,
         *,
         scope: GiraGroupScope | None,
         channel_states: dict[tuple[int, GiraChannelType, int], GiraChannelState],
@@ -2472,8 +2516,10 @@ class GiraDaliPanel:
         elif scope == GiraGroupScope.RGBW:
             is_rgbw = True
 
+        channel_no = _NO_NUMBER if chosen_no is None else chosen_no
         ch_tag = "grp" if channel_type == GiraChannelType.GROUP else "sd"
         imgui.push_id(f"ch_{ch_tag}")
+        imgui.begin_disabled(chosen_no is None)
         try:
             action_buttons: tuple[
                 tuple[str, Callable[[DeviceProgrammer], Awaitable[object]]], ...
@@ -2670,6 +2716,7 @@ class GiraDaliPanel:
                 finally:
                     imgui.pop_id()
         finally:
+            imgui.end_disabled()
             imgui.pop_id()
 
     def _render_scenes_test_tab(
@@ -2710,18 +2757,21 @@ class GiraDaliPanel:
                 with self._lock:
                     state.scene = scene_val
 
-        changed_s, new_s = imgui.input_int(f"{S.DALI_SCENE} (1..64)", scene_val)
-        if changed_s:
-            scene_val = _clamp(new_s, 1, 64)
+        new_scene = number_field(
+            f"{S.DALI_SCENE} (1..64)", scene_val, 1, 64, state.typed_numbers, "scene"
+        )
+        if new_scene != scene_val:
             with self._lock:
-                state.scene = scene_val
+                state.scene = new_scene
+        scene_no = _NO_NUMBER if new_scene is None else new_scene
         same_line_if_fits(button_width(M.E64_CALL_SCENE))
+        imgui.begin_disabled(new_scene is None)
         if imgui.button(M.E64_CALL_SCENE):
             self._start(
                 device,
                 M.E64_CALL_SCENE,
                 M.E64_CALL_SCENE,
-                lambda prog: activate_scene(prog, scene_val, line=line),
+                lambda prog: activate_scene(prog, scene_no, line=line),
                 writes=True,
             )
         same_line_if_fits(button_width(M.GIRA_DALI_LEARN_SCENE))
@@ -2730,9 +2780,10 @@ class GiraDaliPanel:
                 device,
                 M.GIRA_DALI_LEARN_SCENE,
                 M.GIRA_DALI_LEARN_SCENE,
-                lambda prog: learn_scene(prog, scene_val, line=line),
+                lambda prog: learn_scene(prog, scene_no, line=line),
                 writes=True,
             )
+        imgui.end_disabled()
 
     def _render_project_edit_section(
         self,
@@ -2749,10 +2800,11 @@ class GiraDaliPanel:
         imgui.begin_disabled(busy or project_line is None)
         try:
             with self._lock:
-                sa_val = state.selected_sa
+                chosen_sa = state.selected_sa
                 name_val = state.name_input
                 groups_val = state.groups_input
-                target_val = state.target_sa
+                chosen_target = state.target_sa
+            sa_val = _NO_NUMBER if chosen_sa is None else chosen_sa
 
             if has_ecg_name_params:
                 changed_name, new_name = imgui.input_text(
@@ -2763,8 +2815,10 @@ class GiraDaliPanel:
                     with self._lock:
                         state.name_input = new_name
                 same_line_if_fits(button_width(S.E64_APPLY))
+                imgui.begin_disabled(chosen_sa is None)
                 if imgui.button(f"{S.E64_APPLY}##edit_name"):
                     self._apply_ecg_name(device, line, sa_val, name_val)
+                imgui.end_disabled()
 
             imgui.begin_disabled(central_mode)
             changed_grp, new_grp = imgui.input_text(
@@ -2775,23 +2829,44 @@ class GiraDaliPanel:
                 with self._lock:
                     state.groups_input = new_grp
             same_line_if_fits(button_width(S.E64_APPLY))
+            imgui.begin_disabled(chosen_sa is None)
             if imgui.button(f"{S.E64_APPLY}##edit_groups") and project_line is not None:
                 self._apply_ecg_groups(device, project_line, sa_val, groups_val)
             imgui.end_disabled()
+            imgui.end_disabled()
 
-            changed_t, new_t = imgui.input_int(
-                f"{S.GIRA_DALI_TARGET_SA} (0..63)", target_val
+            new_target = number_field(
+                f"{S.GIRA_DALI_TARGET_SA} (0..63)",
+                chosen_target,
+                0,
+                63,
+                state.typed_numbers,
+                "target",
             )
-            if changed_t:
-                target_val = _clamp(new_t, 0, 63)
+            if new_target != chosen_target:
                 with self._lock:
-                    state.target_sa = target_val
+                    state.target_sa = new_target
             same_line_if_fits(button_width(S.GIRA_DALI_MOVE_OR_SWAP))
-            if imgui.button(S.GIRA_DALI_MOVE_OR_SWAP) and project_line is not None:
-                self._move_or_swap_project_ecg(device, project_line, sa_val, target_val)
+            imgui.begin_disabled(chosen_sa is None or new_target is None)
+            if (
+                imgui.button(S.GIRA_DALI_MOVE_OR_SWAP)
+                and project_line is not None
+                and new_target is not None
+            ):
+                self._move_or_swap_project_ecg(device, project_line, sa_val, new_target)
+            imgui.end_disabled()
             same_line_if_fits(button_width(S.E64_REMOVE))
+            imgui.begin_disabled(chosen_sa is None)
             if imgui.button(f"{S.E64_REMOVE}##remove_ecg") and project_line is not None:
                 self._remove_project_ecg(device, project_line, sa_val)
+            imgui.end_disabled()
+            if chosen_sa is None:
+                # The field may be in a tab that is not shown.
+                reason = f"{M.E64_SHORT_ADDRESS}: {range_text(0, 63)}"
+                same_line_if_fits(text_width(reason))
+                imgui.push_style_color(imgui.Col_.text, status_color("error"))
+                imgui.text_wrapped(reason)
+                imgui.pop_style_color()
         finally:
             imgui.end_disabled()
 
@@ -2867,6 +2942,8 @@ class GiraDaliPanel:
         busy: bool,
         can_bus: bool,
     ) -> str:
+        with self._lock:
+            state.typing_sensor_sa = False
         if not collapsing_header(f"{S.GIRA_DALI_CONTROL_DEVICES} ({len(sensors)})"):
             return ""
         imgui.push_id("sensors")
@@ -2877,7 +2954,7 @@ class GiraDaliPanel:
                     state, line, sensors, sensor_names=sensor_names
                 )
             with self._lock:
-                sensor_sa = state.selected_sensor_sa
+                chosen_sensor = state.selected_sensor_sa
                 sensor_name_val = state.sensor_name_input
                 auto_ident = state.auto_identify_sensor
 
@@ -2891,8 +2968,15 @@ class GiraDaliPanel:
                     with self._lock:
                         state.sensor_name_input = new_sn
                 same_line_if_fits(button_width(S.E64_APPLY))
-                if imgui.button(f"{S.E64_APPLY}##edit_sensor_name"):
-                    self._apply_sensor_name(device, line, sensor_sa, sensor_name_val)
+                imgui.begin_disabled(chosen_sensor is None)
+                if (
+                    imgui.button(f"{S.E64_APPLY}##edit_sensor_name")
+                    and chosen_sensor is not None
+                ):
+                    self._apply_sensor_name(
+                        device, line, chosen_sensor, sensor_name_val
+                    )
+                imgui.end_disabled()
                 imgui.end_disabled()
 
             imgui.begin_disabled(busy or not can_bus)
@@ -2902,17 +2986,25 @@ class GiraDaliPanel:
                     with self._lock:
                         state.auto_identify_sensor = new_ai
 
-                changed_sa, new_sa = imgui.input_int(
-                    f"{S.GIRA_DALI_CONTROL_DEVICES} (0..63)##sensor_sa", sensor_sa
+                new_sensor = number_field(
+                    f"{S.GIRA_DALI_CONTROL_DEVICES} (0..63)##sensor_sa",
+                    chosen_sensor,
+                    0,
+                    63,
+                    state.typed_numbers,
+                    "sensor",
                 )
-                if changed_sa:
-                    sensor_sa = _clamp(new_sa, 0, 63)
-                    with self._lock:
-                        state.selected_sensor_sa = sensor_sa
-                        state.sensor_name_input = sensor_names.get(sensor_sa, "")
+                typing = new_sensor is not None and number_in_progress()
+                with self._lock:
+                    state.typing_sensor_sa = typing
+                    if new_sensor != chosen_sensor:
+                        state.selected_sensor_sa = new_sensor
+                        state.sensor_name_input = _name_of(sensor_names, new_sensor)
                         state.synced_sensor_name = state.sensor_name_input
-                        state.synced_sensor_sa = (line, sensor_sa)
+                        state.synced_sensor_sa = (line, new_sensor)
+                sensor_sa = _NO_NUMBER if new_sensor is None else new_sensor
 
+                imgui.begin_disabled(new_sensor is None)
                 if imgui.button(f"{M.GIRA_DALI_IDENTIFY}##sensor_ident"):
                     self._start(
                         device,
@@ -2930,6 +3022,7 @@ class GiraDaliPanel:
                         _identifying("sensor", line, sensor_sa, False),
                         writes=True,
                     )
+                imgui.end_disabled()
                 same_line_if_fits(button_width(M.GIRA_DALI_SEARCH_SENSORS_NEW))
                 if imgui.button(M.GIRA_DALI_SEARCH_SENSORS_NEW):
                     self._run_commissioning_action(

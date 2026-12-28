@@ -56,6 +56,8 @@ class Catalog:
     def __init__(self, *items: tuple[ProductSummary, ProductFacts]) -> None:
         self.items = list(items)
         self.io_lock = threading.RLock()
+        # Counts the changes, as the catalog service does.
+        self.generation = 0
         # The names in the product language, by the product's own name.
         self.translations: dict[str, str] = {}
 
@@ -73,6 +75,10 @@ class Catalog:
     def product_name(self, product: ProductSummary) -> str:
         name = product.name or ""
         return self.translations.get(name, name)
+
+    def add(self, *items: tuple[ProductSummary, ProductFacts]) -> None:
+        self.items.extend(items)
+        self.generation += 1
 
     def get_application(self, app_id: str) -> Any:
         return SimpleNamespace(id=app_id)

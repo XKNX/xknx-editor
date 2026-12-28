@@ -875,7 +875,7 @@ async def test_reading_changes_nothing(tmp_path: Path) -> None:
                     ),
                     ("segment", element | {"status", "medium", "device_count"}),
                     ("group_range", secured),
-                    ("group_address", secured | {"central"}),
+                    ("group_address", secured | {"central", "functions"}),
                     ("function", element | {"status"}),
                     ("trade", element | {"status"}),
                 )

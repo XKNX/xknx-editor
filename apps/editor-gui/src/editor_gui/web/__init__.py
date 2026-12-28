@@ -10,7 +10,8 @@ Options:
 
 - ``--web[=[host:]port]``: serve the browser UI (default ``127.0.0.1:8080``, this computer only).
   Without a port, a free one is taken when 8080 is in use (8081, 8082, ...); a port given that is
-  in use is reported and the app does not start.
+  in use is reported and the app does not start, nor does it with a port that is none (0 takes any
+  free one).
 - ``--web-cert=FILE``, ``--web-key=FILE``: HTTPS.
 - ``--web-files=DIR``: the folder the browser's files go to (default: ``files`` in the app's data
   folder).
@@ -26,7 +27,7 @@ Options:
   itself, not just pass on the browser's. Without this option the header is not used, and all
   browsers behind a proxy count as one.
 - ``--web-idle=MINUTES``: after that long without input from the controlling browser, a browser
-  that connects gets control (default 10).
+  that connects gets control (default 10). Anything but a number ends the start.
 - ``--web-no-browser``: served on this computer only, the default browser opens the page once the
   server listens; this option keeps it closed (an autostart, a service).
 - ``--web-no-tray``: on a desktop, a tray icon shows that the editor runs (with Open in Browser and
@@ -39,6 +40,7 @@ from __future__ import annotations
 
 import atexit
 import logging
+import math
 import os
 import signal
 import socket
@@ -67,6 +69,7 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8080
 # Ports tried after the default one when it is in use, before one the system picks.
 _MORE_PORTS = 19
+_HIGHEST_PORT = 65535
 # Seconds after the last browser input during which the app renders at full rate.
 _ACTIVE_SECONDS = 1.5
 # The full rate: the Null backend has no frame cap of its own (no vsync), so the web mode paces it.
@@ -156,11 +159,38 @@ class WebOptions:
         return os.environ.get("XKNX_WEB_PASSWORD") or None
 
 
+def _port(text: str) -> int:
+    """The port in ``text``. Raises ``ValueError`` when it is none."""
+    if not (text.isascii() and text.isdigit()) or int(text) > _HIGHEST_PORT:
+        raise ValueError(
+            f"--web needs a port from 1 to {_HIGHEST_PORT} (or 0 for any free one), write "
+            "--web[=[host:]port]"
+        )
+    return int(text)
+
+
+def _idle_minutes(text: str) -> float:
+    """The minutes in ``text``. Raises ``ValueError`` when it is no number."""
+    try:
+        minutes = float(text)
+    except ValueError:
+        minutes = math.nan
+    if math.isnan(minutes):
+        raise ValueError(
+            "--web-idle needs a number of minutes, write --web-idle=MINUTES"
+        )
+    return minutes
+
+
 def web_options(argv: list[str]) -> WebOptions | None:
-    """The web mode's options from the command line, None without ``--web``."""
+    """The web mode's options from the command line, None without ``--web``. A port or an idle time
+    that cannot be read ends the start: with the default instead, the editor would be reachable
+    somewhere else than told."""
     enabled = False
     host, port = DEFAULT_HOST, DEFAULT_PORT
     port_given = False
+    idle_minutes = 10.0
+    wrong = ""
     values: dict[str, str] = {}
     for arg in argv[1:]:
         if arg == "--web":
@@ -169,7 +199,10 @@ def web_options(argv: list[str]) -> WebOptions | None:
             enabled = True
             given_host, _, given_port = arg.split("=", 1)[1].rpartition(":")
             host = given_host or DEFAULT_HOST
-            port = int(given_port) if given_port else DEFAULT_PORT
+            try:
+                port = _port(given_port) if given_port else DEFAULT_PORT
+            except ValueError as exc:
+                wrong = wrong or str(exc)
             port_given = bool(given_port)
         elif arg in ("--web-trust-proxy", "--web-no-browser", "--web-no-tray"):
             values[arg] = "1"
@@ -190,8 +223,13 @@ def web_options(argv: list[str]) -> WebOptions | None:
             values[name] = value
     if not enabled:
         return None
+    if idle := values.get("--web-idle"):
+        try:
+            idle_minutes = _idle_minutes(idle)
+        except ValueError as exc:
+            wrong = wrong or str(exc)
     proxy = values.get("--web-proxy-ip") or ""
-    return WebOptions(
+    options = WebOptions(
         host,
         port,
         values.get("--web-cert") or None,
@@ -199,12 +237,15 @@ def web_options(argv: list[str]) -> WebOptions | None:
         values.get("--web-files") or None,
         values.get("--web-password-file"),
         "--web-trust-proxy" in values,
-        float(values.get("--web-idle") or 10.0),
+        idle_minutes,
         "--web-no-browser" not in values,
         tuple(ip.strip() for ip in proxy.split(",") if ip.strip()),
         port_given,
         "--web-no-tray" not in values,
     )
+    if wrong:
+        _refuse_start(options, wrong)
+    return options
 
 
 def _tell(level: int, text: str) -> None:

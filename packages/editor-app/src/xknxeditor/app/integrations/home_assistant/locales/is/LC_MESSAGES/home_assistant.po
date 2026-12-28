@@ -391,3 +391,66 @@ msgstr "Eftir að verkefni var lesið inn aftur geta einingar sem enn er þörf 
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} notar enn hópvistfang: {functions}"
+
+msgid "Switching"
+msgstr "Rofun"
+
+msgid "Brightness"
+msgstr "Birtustig"
+
+msgid "Brightness State"
+msgstr "Staða birtustigs"
+
+msgid "Up/Down"
+msgstr "Upp/niður"
+
+msgid "Stop/Step"
+msgstr "Stöðvun/skref"
+
+msgid "Current Position"
+msgstr "Núverandi staða"
+
+msgid "Current Slat Position"
+msgstr "Núverandi staða rimla"
+
+msgid "Reason"
+msgstr "Ástæða"
+
+msgid "Not used"
+msgstr "Ekki notað"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Herbergishiti"
+
+msgid "Target Temperature"
+msgstr "Markhiti"
+
+msgid "Valve Position"
+msgstr "Staða loka"
+
+msgid "Valve Open/Closed"
+msgstr "Loki opinn/lokaður"
+
+msgid "Operating Mode"
+msgstr "Rekstrarhamur"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (óljóst)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Óljóst til hvers hópvistföng hennar eru notuð"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Þar sem óljóst er til hvers hópvistföngin eru notuð er notkunin sem sýnd er ágiskun og ekki er hakað við eininguna. Ef hún er röng skrifar Home Assistant á rangt hópvistfang. Hakaðu aðeins við ef notkunin sem sýnd er er rétt."
+
+msgid "Functions Without an Entity"
+msgstr "Aðgerðir án einingar"
+
+msgid "There is no entity for this type of function"
+msgstr "Engin eining er til fyrir þessa gerð aðgerðar"
+
+msgid "No group address for: {uses}"
+msgstr "Ekkert hópvistfang fyrir: {uses}"

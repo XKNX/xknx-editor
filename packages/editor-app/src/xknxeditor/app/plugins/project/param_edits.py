@@ -295,12 +295,15 @@ class ParamEdits(BulkEdits):
         (``dali_backup:<name>:<container>:<index>:<attr>``) so a two-channel gateway routes to
         the right blob."""
         from xknxeditor.app.plugin_blob_readers.dali_backup import apply_edit
+        from xknxeditor.app.plugin_params import is_blob_read_only
 
         parts = ref_id.split(":")
         # Top-level refs have 5 parts, nested-leaf refs (scene item / effect step / template
         # command) have 7; both carry the blob name in parts[1]. apply_edit validates the rest.
         if len(parts) not in (5, 7):
             return
+        if is_blob_read_only(device):
+            raise ValueError("saved DALI configuration is read-only for this gateway")
         blob_name = parts[1]
         entry = next(
             (

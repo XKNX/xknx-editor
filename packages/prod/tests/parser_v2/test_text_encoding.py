@@ -83,6 +83,13 @@ def test_without_an_application_encoding_the_system_code_page() -> None:
     assert _encoded("", "€", "iso-8859-5") == b"\x80\x00\x00\x00"
 
 
+def test_the_windows_system_code_page_encodes_text(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(locale, "getlocale", lambda *_: ("Russian_Russia", "1251"))
+    assert _encoded("", "Жук") == "Жук".encode("cp1251") + b"\x00"
+
+
 def test_the_project_code_page_when_the_application_asks_for_it() -> None:
     options = '<Options TextParameterEncodingSelector="UseProjectCodePage" />'
     assert (
@@ -136,10 +143,54 @@ def test_the_system_code_page_by_language(tag: str, code_page: str) -> None:
     assert ansi_code_page(tag) == code_page
 
 
+@pytest.mark.parametrize(
+    ("locale_result", "code_page"),
+    [
+        (("Russian_Russia", "1251"), "cp1251"),
+        (("Polish_Poland", "1250"), "cp1250"),
+        (("Greek_Greece", "1253"), "cp1253"),
+        (("Japanese_Japan", "932"), "cp932"),
+        (("Chinese (Traditional)_Taiwan", "950"), "cp950"),
+        (("de_DE", "cp1252"), "cp1252"),
+        (("ru_RU", "CP1251"), "cp1251"),
+        (("pl_PL", "UTF-8"), "cp1250"),
+        (("pl_PL", "ISO8859-2"), "cp1250"),
+        (("de_DE", "850"), "cp1252"),
+    ],
+)
+def test_the_system_code_page_from_the_locale(
+    monkeypatch: pytest.MonkeyPatch,
+    locale_result: tuple[str, str],
+    code_page: str,
+) -> None:
+    monkeypatch.setattr(locale, "getlocale", lambda *_: locale_result)
+    assert system_code_page() == code_page
+
+
+def test_the_name_and_code_page_come_from_the_same_locale(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def getlocale(category: int | None = None) -> tuple[str | None, str | None]:
+        return (None, "1251") if category == locale.LC_CTYPE else ("de_DE", "cp1252")
+
+    monkeypatch.setattr(locale, "getlocale", getlocale)
+    assert system_code_page() == "cp1252"
+
+
 def test_without_a_locale_the_western_code_page(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(locale, "getlocale", lambda *_: (None, None))
+    assert system_code_page() == "cp1252"
+
+
+def test_a_locale_error_gives_the_western_code_page(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def getlocale(*_args: object) -> tuple[str | None, str | None]:
+        raise ValueError
+
+    monkeypatch.setattr(locale, "getlocale", getlocale)
     assert system_code_page() == "cp1252"
 
 

@@ -769,6 +769,13 @@ class MdtDcaPanel:
             imgui.pop_id()
         if state.error:
             imgui.text_wrapped(state.error)
+        else:
+            for stored_tile in cast(list[dict[str, int]], stored["tiles"]):
+                try:
+                    Tile(**stored_tile).validate(stored["orientation"], view["height"])
+                except ValueError as exc:
+                    imgui.text_wrapped(str(exc))
+                    break
 
     @staticmethod
     def _save_layout(
@@ -829,17 +836,26 @@ class MdtDcaPanel:
             _, selected = slider_int(labels["tile"], state.tile + 1, 1, len(tiles))
             state.tile = selected - 1
             tile = tiles[state.tile]
-            _, tile["kind"] = combo(
+            size_index = tile["kind"] if 0 <= tile["kind"] < len(TILE_SIZES) else -1
+            changed, size_index = combo(
                 S.PREFLIGHT_COL_SIZE,
-                tile["kind"],
+                size_index,
                 [f"{w} x {h}" for w, h in TILE_SIZES],
             )
-            _, opacity_index = combo(
+            if changed:
+                tile["kind"] = size_index
+            opacity_index = (
+                TRANSPARENCY.index(tile["transparency"])
+                if tile["transparency"] in TRANSPARENCY
+                else -1
+            )
+            changed, opacity_index = combo(
                 labels["transparency"],
-                TRANSPARENCY.index(tile["transparency"]),
+                opacity_index,
                 [S.MDT_DEFAULT_VALUE, *(f"{n}%" for n in range(0, 101, 10))],
             )
-            tile["transparency"] = TRANSPARENCY[opacity_index]
+            if changed:
+                tile["transparency"] = TRANSPARENCY[opacity_index]
             for key in ("x", "y") if page["status"] else ("x", "y", "color"):
                 _, tile[key] = imgui.input_int(labels.get(key, key.upper()), tile[key])
             key = "status_functions" if page["status"] else "functions"
@@ -864,29 +880,32 @@ class MdtDcaPanel:
         origin = imgui.get_cursor_screen_pos()
         imgui.invisible_button("##layout", imgui.ImVec2(width * scale, height * scale))
         draw = imgui.get_window_draw_list()
-        draw.add_rect_filled(
-            origin,
-            imgui.ImVec2(origin.x + width * scale, origin.y + height * scale),
-            0xFF202020,
-        )
+        canvas_end = imgui.ImVec2(origin.x + width * scale, origin.y + height * scale)
+        draw.add_rect_filled(origin, canvas_end, 0xFF202020)
         mouse = imgui.get_mouse_pos()
-        for i, tile in enumerate(cast(list[dict[str, int]], page["tiles"])):
-            if not 0 <= tile["kind"] < len(TILE_SIZES):
-                continue
-            w, h = TILE_SIZES[tile["kind"]]
-            x, y = Tile(**tile).position(
-                page["orientation"], height if page["orientation"] == "V" else width
-            )
-            a = imgui.ImVec2(origin.x + x * scale, origin.y + y * scale)
-            b = imgui.ImVec2(a.x + w * scale, a.y + h * scale)
-            draw.add_rect_filled(a, b, 0xFF908050 if i == state.tile else 0xFF605040)
-            draw.add_text(a, 0xFFFFFFFF, visual_order(str(tile["function"])))
-            if (
-                imgui.is_item_clicked()
-                and a.x <= mouse.x <= b.x
-                and a.y <= mouse.y <= b.y
-            ):
-                state.tile = i
+        draw.push_clip_rect(origin, canvas_end, True)
+        try:
+            for i, tile in enumerate(cast(list[dict[str, int]], page["tiles"])):
+                if not 0 <= tile["kind"] < len(TILE_SIZES):
+                    continue
+                w, h = TILE_SIZES[tile["kind"]]
+                x, y = Tile(**tile).position(
+                    page["orientation"], height if page["orientation"] == "V" else width
+                )
+                a = imgui.ImVec2(origin.x + x * scale, origin.y + y * scale)
+                b = imgui.ImVec2(a.x + w * scale, a.y + h * scale)
+                draw.add_rect_filled(
+                    a, b, 0xFF908050 if i == state.tile else 0xFF605040
+                )
+                draw.add_text(a, 0xFFFFFFFF, visual_order(str(tile["function"])))
+                if (
+                    imgui.is_item_clicked()
+                    and a.x <= mouse.x <= b.x
+                    and a.y <= mouse.y <= b.y
+                ):
+                    state.tile = i
+        finally:
+            draw.pop_clip_rect()
 
     @staticmethod
     def _canvas(state: _SymbolState, *, editable: bool) -> None:

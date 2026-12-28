@@ -424,5 +424,34 @@ class CatalogStrings:
     def ONLINE_FILTERED_COUNT(self) -> str:
         return _("{shown} of {total} shown")
 
+    def ONLINE_HIDDEN_BY_MARKET(self, count: int) -> str:
+        return _.plural(
+            "{count} product hidden by the market filter",
+            "{count} products hidden by the market filter",
+            count,
+        )
+
+    def ONLINE_HIDDEN_BY_LANGUAGE(self, count: int) -> str:
+        return _.plural(
+            "{count} product hidden by the language filter",
+            "{count} products hidden by the language filter",
+            count,
+        )
+
+    def ONLINE_HIDDEN_BY_BOTH(self, count: int) -> str:
+        return _.plural(
+            "{count} product hidden by the market and language filters",
+            "{count} products hidden by the market and language filters",
+            count,
+        )
+
+    @property
+    def ONLINE_SHOW_HIDDEN(self) -> str:
+        return _("Show Hidden Products")
+
+    @property
+    def ONLINE_NOTHING_FOUND(self) -> str:
+        return _("Nothing found for this search")
+
 
 S = CatalogStrings()

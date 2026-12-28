@@ -75,11 +75,12 @@ def shifted_ia(ia: str, offset: int) -> str | None:
     return f"{area}.{line}.{new_device}"
 
 
-def address_used_twice[T](addresses: Iterable[T]) -> T | None:
-    """An address that would be used more than once after a shift; None when there is none."""
+def address_used_twice[T](addresses: Iterable[T], among: set[T]) -> T | None:
+    """The first address in ``addresses`` that occurs more than once and is in ``among``.
+    None when there is none."""
     seen: set[T] = set()
     for address in addresses:
-        if address in seen:
+        if address in seen and address in among:
             return address
         seen.add(address)
     return None
@@ -241,7 +242,8 @@ class BulkEdits:
         ``{n:02}`` zero-pads); ``start_address`` (optional) seeds sequential addressing, else each
         gets the next free address. An object that cannot be linked gets no group address and takes
         no number; the result names it with the reason. One undo step, none when all are refused;
-        an address in use raises ``GroupAddressInUseError`` and none is created."""
+        an address in use raises ``GroupAddressInUseError``, a start address that is no group address
+        ``ValueError``, and none is created."""
         result = CreatedGroupAddresses()
 
         def label() -> str:
@@ -266,16 +268,7 @@ class BulkEdits:
         from xknxeditor.proj.core.addressing import parse_ga
 
         style = self._api.project.group_address_style
-        base: int | None = None
-        if start_address:
-            try:
-                base = parse_ga(start_address, style)
-            except (ValueError, IndexError):
-                self._tell(
-                    "invalid start address; using auto",
-                    S.GA_START_ADDRESS_INVALID.format(address=start_address),
-                    address=start_address,
-                )
+        base = parse_ga(start_address, style) if start_address else None
         # Once for all objects: a new group address changes nothing in them.
         of_device = self._ga_device_values(device)
 
@@ -382,7 +375,7 @@ class BulkEdits:
     @_one_undo_step(
         lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n), structural=False, atomic=True
     )
-    def _ml_link_ga_co(
+    def mass_link_group_addresses(
         self,
         pairs: list[tuple[Any, int]],
         on_refused: Callable[[int, str], None] | None = None,
@@ -784,8 +777,9 @@ class BulkEdits:
         for unloaded in self._api.project.unloaded_devices:
             if unloaded.individual_address in wanted:
                 final[unloaded.individual_address].append(unloaded)
+        # Only an address a mover gets counts: an existing duplicate elsewhere stays as it is.
         for ia, group in final.items():
-            if len(group) > 1:
+            if ia in wanted and len(group) > 1:
                 who = ", ".join(device_label(d) for d in group)
                 errors.append(f"{who}: {S.TOPOLOGY_ADDRESS_IN_USE.format(address=ia)}")
 
@@ -856,8 +850,10 @@ class BulkEdits:
         for g in gas:
             raw = targets.get(g.id, g.raw)
             final.setdefault(raw, []).append(g.name or g.address)
+        wanted = set(targets.values())
+        # Only an address a mover gets counts: an existing duplicate elsewhere stays as it is.
         for raw, who in final.items():
-            if len(who) > 1:
+            if raw in wanted and len(who) > 1:
                 taken = S.TOPOLOGY_ADDRESS_IN_USE.format(address=format_ga(raw, style))
                 errors.append(f"{', '.join(who)}: {taken}")
 

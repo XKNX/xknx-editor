@@ -17,13 +17,28 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.number_field import number_field
 from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import QueueItem
 from xknxeditor.app.programming_dali import (
     GuardedDaliOperation,
     finish_workspace_operation,
     prepare_workspace_operation,
+)
+from xknxeditor.dali.service_operations import CALIBRATION_LEVELS
+
+# These reach the whole gateway or all of one kind, whatever number is entered. Replace and
+# Restore do too, but wait for a valid one, as they change the most.
+_WITHOUT_INDEX = (
+    "read",
+    "write",
+    "discover",
+    "read_names",
+    "write_names",
+    "read_motion",
+    "inhibit",
 )
 
 if TYPE_CHECKING:
@@ -33,37 +48,76 @@ if TYPE_CHECKING:
     from xknxeditor.dali import MdtDaliCommissioner
 
 
+def _template_actions(device: Device, index: int | None) -> int:
+    """How many actions the saved time control ``index`` has."""
+    saved = e64pro.backup(device)
+    if saved is None or index is None:
+        return 0
+    path = f"templates/Tpl[@index='{index}']/Commands/TplCmd"
+    return len(e64pro.document(saved[1]).findall(path))
+
+
 @dataclass
 class BusView:
     busy: bool = False
     error: str = ""
     section: str = "scenes"
     motion_section: str = "names"
-    index: int = 0
-    row: int = 0
+    # The numbers that choose what an action reaches are None while what is typed is no number in
+    # the range, which ``typed_numbers`` keeps then; no action that uses them starts.
+    index: int | None = 0
+    row: int | None = 0
     test_group: int | None = None
-    value: int = 10
-    secondary: int = 0
-    bank: int = 2
+    value: int | None = 10
+    secondary: int | None = 0
+    bank: int | None = 2
+    typed_numbers: dict[str, str] = field(default_factory=dict[str, str])
     lock: bool = False
     confirmation: str = ""
     result: dict[str, Any] = field(default_factory=dict[str, Any])
     # The queue's entry of the last operation, until its outcome was shown.
     operation: QueueItem | None = None
 
+    def _number(
+        self, label: str, key: str, value: int | None, minimum: int, maximum: int
+    ) -> int | None:
+        if value is not None and not minimum <= value <= maximum:
+            # Chosen for another section or template, which has more of them.
+            self.typed_numbers[key] = str(value)
+            value = None
+        return number_field(label, value, minimum, maximum, self.typed_numbers, key)
+
+    def _refused(self, action: str) -> bool:
+        """Whether a number ``action`` uses is not valid."""
+        numbers: list[int | None] = []
+        if action not in _WITHOUT_INDEX:
+            numbers.append(self.index)
+        if action in ("set_calibration", "save_calibration", "write_memory"):
+            numbers.append(self.value)
+        if action == "test" and self.section == "templates":
+            numbers.append(self.row)
+        if action in ("save_calibration", "read_memory", "write_memory"):
+            numbers.append(self.secondary)
+        if action in ("read_memory", "write_memory"):
+            numbers.append(self.bank)
+        return None in numbers
+
     def start(
         self, device: Device, project: ProjectService, run: DaliRunner, action: str
     ) -> None:
+        if self._refused(action):
+            return
         try:
             plan = prepare_workspace_operation(
                 device,
                 action,
                 self.section,
-                self.index,
-                self.row,
-                self.value,
-                self.secondary,
-                self.bank,
+                # Only what the action does not use can be None here.
+                self.index or 0,
+                self.row or 0,
+                self.value or 0,
+                self.secondary or 0,
+                2 if self.bank is None else self.bank,
                 self.lock,
                 test_group=self.test_group
                 if action == "test" and self.section == "templates"
@@ -142,14 +196,23 @@ class BusView:
             if self.section == "mds"
             else 16
         )
-        self.index = min(self.index, maximum - 1)
-        _, number = imgui.input_int(
-            S.E64_DEVICE if maximum == 64 else S.E64_TARGET + "##number", self.index + 1
+        number = self._number(
+            S.E64_DEVICE if maximum == 64 else S.E64_TARGET + "##number",
+            "index",
+            None if self.index is None else self.index + 1,
+            1,
+            maximum,
         )
-        self.index = min(max(number - 1, 0), maximum - 1)
+        self.index = None if number is None else number - 1
         if self.section == "templates":
-            _, number = imgui.input_int(S.E64_ACTIONS, self.row + 1)
-            self.row = max(0, number - 1)
+            number = self._number(
+                S.E64_ACTIONS,
+                "row",
+                None if self.row is None else self.row + 1,
+                1,
+                max(1, _template_actions(device, self.index)),
+            )
+            self.row = None if number is None else number - 1
             selected = pick(
                 S.E64_TEST + "##target",
                 "members" if self.test_group is None else str(self.test_group),
@@ -169,20 +232,23 @@ class BusView:
                 },
             )
             if self.motion_section in ("calibration", "memory"):
-                _, self.value = imgui.input_int(
-                    M.E64_BRIGHTNESS
-                    if self.motion_section == "calibration"
-                    else S.E64_VALUE,
+                calibration = self.motion_section == "calibration"
+                self.value = self._number(
+                    M.E64_BRIGHTNESS if calibration else S.E64_VALUE,
+                    "value",
                     self.value,
+                    CALIBRATION_LEVELS[0] if calibration else 0,
+                    CALIBRATION_LEVELS[-1] if calibration else 255,
                 )
-                _, self.secondary = imgui.input_int(
-                    S.E64_LUX
-                    if self.motion_section == "calibration"
-                    else S.E64_ADDRESS,
+                self.secondary = self._number(
+                    S.E64_LUX if calibration else S.E64_ADDRESS,
+                    "secondary",
                     self.secondary,
+                    0,
+                    65535 if calibration else 255,
                 )
             if self.motion_section == "memory":
-                _, self.bank = imgui.input_int(S.E64_MEMORY_BANK, self.bank)
+                self.bank = self._number(S.E64_MEMORY_BANK, "bank", self.bank, 2, 199)
                 _, self.lock = checkbox(S.E64_MEMORY_LOCK, self.lock)
         actions = {
             "scenes": ("read", "write", "test"),
@@ -226,12 +292,14 @@ class BusView:
             label = M.E64_BUS_ACTIONS[action]
             if i:
                 same_line_if_fits(button_width(label))
+            imgui.begin_disabled(self._refused(action))
             if imgui.button(label):
                 if action in ("replace", "restore"):
                     self.confirmation = action
                     imgui.open_popup(M.E64_BUS_ACTIONS[action])
                 else:
                     self.start(device, project, run, action)
+            imgui.end_disabled()
         imgui.end_disabled()
         if self.confirmation and begin_dialog(
             M.E64_BUS_ACTIONS[self.confirmation], width=QUESTION_WIDTH

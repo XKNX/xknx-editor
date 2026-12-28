@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 from fastmcp.exceptions import ToolError
 
 from editor_mcp.context import (
+    HostPath,
     McpContext,
     make_tool,
     require_project,
@@ -52,7 +53,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"products": PROVIDER.product_data_status()}
 
     @tool("destructive")
-    def gira_smartsensor_charset_import(paths: list[str]) -> dict[str, Any]:
+    def gira_smartsensor_charset_import(paths: list[HostPath]) -> dict[str, Any]:
         """Import the SmartSensor character set from paths on the editor's computer: the
         plug-in's CharsetSmartSensor.ezs, a configuration export (.rbg) or a project (.knxproj)
         with a configured SmartSensor, or a folder holding the .ezs. Replaces the character set
@@ -113,7 +114,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("destructive")
     def project_gira_smartsensor_picture_export(
         name: str,
-        path: str,
+        path: HostPath,
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
@@ -147,7 +148,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_gira_smartsensor_compile(
-        path: str, node_id: int | None = None, device_address: str | None = None
+        path: HostPath, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Compile a SmartSensor's configuration with the project's group links and its
         individual address to the plug-in's compiler output (.x19) at path on the editor's
@@ -170,7 +171,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", edits_project=True)
     def project_gira_smartsensor_import(
-        path: str,
+        path: HostPath,
         node_id: int | None = None,
         device_address: str | None = None,
         group_addresses: str = "link",
@@ -200,7 +201,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_gira_smartsensor_export(
-        path: str, node_id: int | None = None, device_address: str | None = None
+        path: HostPath, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Write a SmartSensor's configuration as the plug-in's configuration export (.rbg) to
         path on the editor's computer; address the device by node_id OR device_address. Its

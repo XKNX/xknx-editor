@@ -375,3 +375,27 @@ msgstr "Linia nie ma już wolnego adresu indywidualnego."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Program prosi o certyfikat każdego urządzenia przy jego programowaniu."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} produkt ukryty przez filtr rynku"
+msgstr[1] "{count} produkty ukryte przez filtr rynku"
+msgstr[2] "{count} produktów ukrytych przez filtr rynku"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} produkt ukryty przez filtr języka"
+msgstr[1] "{count} produkty ukryte przez filtr języka"
+msgstr[2] "{count} produktów ukrytych przez filtr języka"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} produkt ukryty przez filtry rynku i języka"
+msgstr[1] "{count} produkty ukryte przez filtry rynku i języka"
+msgstr[2] "{count} produktów ukrytych przez filtry rynku i języka"
+
+msgid "Show Hidden Products"
+msgstr "Pokaż ukryte produkty"
+
+msgid "Nothing found for this search"
+msgstr "Nic nie znaleziono dla tego wyszukiwania"
