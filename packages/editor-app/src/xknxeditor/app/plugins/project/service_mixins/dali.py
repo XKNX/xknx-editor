@@ -109,19 +109,47 @@ class DaliMixin(Declared):
             self._refresh_device(current.node_id)
             raise
 
+    def dali_color_types(self, device: Device, channel: int = 0) -> dict[int, int]:
+        """The colour type the parameters give each group and ECG of a DALI channel (from 0), see
+        :func:`xknxeditor.app.plugins.recover.dali.color_types`. Kept until the project changes."""
+        from xknxeditor.app.plugins.recover.dali import color_types
+
+        return self._plugin_read(
+            f"dali_color_types:{channel}", device, lambda: color_types(device, channel)
+        )
+
     def edit_e64pro(
-        self, device: Device, expected: bytes, edit: "E64Edit | list[E64Edit]"
+        self,
+        device: Device,
+        expected: bytes,
+        edit: "E64Edit | list[E64Edit]",
+        channel: int = 0,
     ) -> bytes:
-        """Store offline DCA edits as one undo step against the expected revision."""
-        from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+        """Store offline DCA edits of a DALI channel (from 0) as one undo step against the
+        expected revision."""
+        from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro, gc16
+        from xknxeditor.dali.profiles import is_read_only
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id)
-            entry = e64pro.backup(current) if current is not None else None
+            entry = (
+                e64pro.channel_backup(current, channel) if current is not None else None
+            )
             if current is None or entry is None or entry[1] != expected:
                 raise ValueError(S.E64_CONFIGURATION_CHANGED)
-            data = expected
+            name, data, fmt = entry
             operations = edit if isinstance(edit, list) else (edit,)
+            if fmt is not e64pro.E64PRO:
+                if is_read_only(current.app.id if current.app is not None else None):
+                    raise ValueError(S.E64_UNSUPPORTED_OPERATION)
+                types = self.dali_color_types(current, channel)
+                for operation in operations:
+                    data = e64pro.apply(data, operation, fmt, types)
+                edits = gc16.parameter_edits(current, name, expected, data)
+                self._persist_dali_backup(
+                    current, name, data, edits, S.E64_HISTORY_EDIT, strict=True
+                )
+                return data
             for operation in operations:
                 data = e64pro.apply(data, operation)
             self._persist_e64pro(

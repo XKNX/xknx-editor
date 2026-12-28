@@ -331,6 +331,9 @@ class Declared:
         def carel_object_roles(
             self, device: Device
         ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]: ...
+        def _plugin_read[T](
+            self, name: str, device: Device, read: Callable[[], T]
+        ) -> T: ...
         def persist_device_blob(
             self, device: Device, name: str, data: bytes, *, label: str | None = None
         ) -> None: ...

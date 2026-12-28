@@ -683,7 +683,10 @@ def _operations(
         from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
 
         device = _device(p)
-        entry = e64pro.backup(device)
+        channel = p.get("channel", 0)
+        if type(channel) is not int:
+            raise ValueError("channel must be a number")
+        entry = e64pro.channel_backup(device, channel)
         if entry is None or e64pro.revision(entry[1]) != p["revision"]:
             raise ValueError("DALI revision changed")
         edits: list[e64pro.Edit] = []
@@ -702,7 +705,7 @@ def _operations(
                 edits.append(e64pro.Edit(**edit))
             except TypeError as exc:
                 raise ValueError("Invalid DCA edit fields") from exc
-        data = project.edit_e64pro(device, entry[1], edits)
+        data = project.edit_e64pro(device, entry[1], edits, channel)
         return {"node_id": device.node_id, "revision": e64pro.revision(data)}
 
     def _op_import_insta_dgwd(p: dict[str, Any]) -> dict[str, Any]:
@@ -998,8 +1001,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - import_plugin_config: device, config_json. Atomic mapped-provider configuration import.
         - set_plugin_parameter: device, ref_id, value. Native field edit in the displayed unit/format
           (or a choice's value), not raw_value; returns lost_links.
-        - edit_e64pro: device, revision, edits -> {node_id, revision}. Pass the revision from
-          project_e64pro_read. Each edit takes the section, slot, action and optional row, field,
+        - edit_e64pro: device, revision, edits [channel=0] -> {node_id, revision}. Pass the
+          revision from project_e64pro_read, for the same channel. Each edit takes the section, slot, action and optional row, field,
           value, target and index from project_e64pro_edit. All edits for the device form one
           undo step. Later edits use the row positions after earlier ones.
         - import_mdt_visucontrol: device, path (local .etsvcp). Returns lost_links.
