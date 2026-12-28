@@ -207,6 +207,15 @@ class TextSelection:
                 return (number, n)
         return (number, len(line.text))
 
+    def _character_at(self, number: int, x: float) -> int:
+        """The index of the character under ``x`` in line ``number``."""
+        line = self._lines[number]
+        offset = x - line.x
+        return next(
+            (n for n in range(len(line.text)) if offset < line.edges[n + 1]),
+            len(line.text) - 1,
+        )
+
     def _over_text(self, x: float, y: float) -> bool:
         return any(
             line.y <= y < line.y + line.height and line.x <= x <= line.x + line.width
@@ -224,7 +233,8 @@ class TextSelection:
             if hit is None:
                 self.clear()
             elif imgui.is_mouse_double_clicked(imgui.MouseButton_.left):
-                start, end = _word_bounds(self._lines[hit[0]].text, hit[1])
+                index = self._character_at(hit[0], mouse.x)
+                start, end = _word_bounds(self._lines[hit[0]].text, index)
                 self._anchor, self._focus = (hit[0], start), (hit[0], end)
             else:
                 if not (io.key_shift and self._anchor is not None):

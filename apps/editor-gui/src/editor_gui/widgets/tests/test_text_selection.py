@@ -106,6 +106,81 @@ def test_a_double_click_selects_a_word() -> None:
     assert selection.selected_text() == "Title"
 
 
+def _measured_line(selection: TextSelection, text: str) -> text_selection._Line:  # pyright: ignore[reportPrivateUsage]
+    _frame(selection, text=text)
+    line = _lines(selection)[0]
+    _frame(
+        selection,
+        text=text,
+        before=_mouse(line.x + 1, line.y + line.height / 2),
+    )
+    return _lines(selection)[0]
+
+
+def _half_point(
+    line: text_selection._Line,  # pyright: ignore[reportPrivateUsage]
+    index: int,
+    fraction: float,
+) -> tuple[float, float]:
+    left, right = line.edges[index], line.edges[index + 1]
+    return line.x + left + (right - left) * fraction, line.y + line.height / 2
+
+
+def _double_click_at(
+    selection: TextSelection, text: str, point: tuple[float, float]
+) -> None:
+    _frame(selection, text=text, before=_mouse(*point))
+    for down in (True, False, True, False):
+        _frame(selection, text=text, before=_mouse(*point, down=down))
+
+
+@pytest.mark.parametrize(
+    ("text", "index", "fraction", "expected"),
+    [
+        ("One two. Three", 2, 0.25, "One"),
+        ("One two. Three", 2, 0.75, "One"),
+        ("One two. Three", 3, 0.25, " "),
+        ("One two. Three", 3, 0.75, " "),
+        ("One two.", 6, 0.75, "two"),
+        ("One two.", 7, 0.75, "."),
+    ],
+)
+@pytest.mark.usefixtures("context")
+def test_a_double_click_selects_the_character_under_the_mouse(
+    text: str, index: int, fraction: float, expected: str
+) -> None:
+    selection = TextSelection("help")
+    line = _measured_line(selection, text)
+    _double_click_at(selection, text, _half_point(line, index, fraction))
+    assert selection.selected_text() == expected
+
+
+@pytest.mark.parametrize(("side", "expected"), [("left", "One"), ("right", "two")])
+@pytest.mark.usefixtures("context")
+def test_a_double_click_beside_the_line_selects_its_end_word(
+    side: str, expected: str
+) -> None:
+    selection = TextSelection("help")
+    text = "One two"
+    line = _measured_line(selection, text)
+    x = line.x + (-3.0 if side == "left" else line.width + 30.0)
+    _double_click_at(selection, text, (x, line.y + line.height / 2))
+    assert selection.selected_text() == expected
+
+
+@pytest.mark.usefixtures("context")
+def test_a_single_click_keeps_the_gap_after_a_character() -> None:
+    selection = TextSelection("help")
+    text = "One two"
+    line = _measured_line(selection, text)
+    x, y = _half_point(line, 1, 0.75)
+    _frame(selection, text=text, before=_mouse(x, y))
+    _frame(selection, text=text, before=_mouse(x, y, down=True))
+    _frame(selection, text=text, before=_mouse(x, y, down=False))
+    assert selection._focus == (0, 2)  # pyright: ignore[reportPrivateUsage]
+    assert selection.selected_text() == ""
+
+
 @pytest.mark.usefixtures("context")
 def test_a_copy_of_everything_keeps_the_blocks_and_the_list_markers(
     clipboard: list[str],
