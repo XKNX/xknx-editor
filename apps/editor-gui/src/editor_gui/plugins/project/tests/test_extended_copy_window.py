@@ -90,6 +90,7 @@ class _Window:
                 "input_int",
                 "input_text",
                 "input_text_with_hint",
+                "input_text_multiline",
                 "text_colored",
             ),
         )
@@ -647,3 +648,90 @@ def test_another_project_gets_neither_the_copy_nor_its_result(
     worker.finish()
     assert window.status == "Created 1 copy"
     assert len(proj.devices) == copies + 1
+
+
+def _rooms(window: _Window) -> tuple[int, int]:
+    """A floor with "Room 01" and "Pantry" in it, the room chosen to be copied there."""
+    proj = window.proj
+    house = proj.create_space(None, "Building", "House")
+    floor = proj.create_space(house, "Floor", "Ground Floor")
+    room = proj.create_space(floor, "Room", "Room 01")
+    pantry = proj.create_space(floor, "Room", "Pantry")
+    assert floor is not None and room is not None and pantry is not None
+    window.tab.set_kind(SourceKind.BUILDING_PARTS)
+    window.click(f"    Room 01##cp{room}")
+    return floor, pantry
+
+
+def _room_names(proj: ProjectService) -> list[str]:
+    return [
+        text.strip()
+        for _ident, text in proj.extended_copy_sources(SourceKind.BUILDING_PARTS)
+        if text.startswith("    ")
+    ]
+
+
+def test_each_copy_gets_the_name_typed_for_it(window: _Window) -> None:
+    floor, _pantry = _rooms(window)
+    # A room cannot be at the top: the message says where it can be.
+    window.click(S.COPY_PREVIEW)
+    window.frames(3)
+    (refused,) = window.texts
+    assert refused.startswith("“Room 01”") and M.SPACES_TYPE_FLOOR in refused
+    window.choose("##copy_target", 3)  # top, building of the project, House, its floor
+    assert window.tab.options.target_id == floor
+    window.type("##copy_count", "2")
+
+    window.type("##copy_names", "Kitchen\n  Bath \n\nHall")
+    assert window.tab.options.copy_names == ("Kitchen", "Bath", "Hall")
+    # As many copies as names, whatever was chosen before.
+    assert window.tab.options.count == 3
+    assert window.texts == [M.COPY_NAMES_FIND_MISSING]
+    window.type("##copy_count", "7")
+    assert window.tab.options.count == 3
+    window.type("##copy_names_find", "Room 01")
+    assert window.texts == []
+
+    window.click(S.COPY_PREVIEW)
+    preview = window.tab.preview
+    assert preview is not None
+    assert [r["name"] for r in preview["building_parts"]] == ["Kitchen", "Bath", "Hall"]
+    steps = len(window.proj.history())
+    window.click(S.TOOLS_COPY_RUN)
+    assert window.status == "Created 3 copies"
+    assert _room_names(window.proj) == ["Room 01", "Pantry", "Kitchen", "Bath", "Hall"]
+    assert len(window.proj.history()) == steps + 1
+
+    # The names are for this copy only: the fields are empty, the number chosen is back.
+    window.frames(2)
+    options = window.tab.options
+    assert (options.copy_names, options.copy_names_find) == ((), "")
+    assert options.count == 2
+    assert window.plugin.extended_copy_options(SourceKind.BUILDING_PARTS) == (
+        ExtendedCopyOptions(source=SourceKind.BUILDING_PARTS)
+    )
+
+
+def test_a_chosen_room_without_the_text_is_named_in_the_preview(
+    window: _Window,
+) -> None:
+    _floor, pantry = _rooms(window)
+    window.click(f"    Pantry##cp{pantry}")
+    window.choose("##copy_target", 3)
+    window.type("##copy_names_find", "Room 01")
+    assert window.texts == [M.COPY_NAMES_MISSING]
+    window.type("##copy_names", "Kitchen")
+    window.click(S.COPY_PREVIEW)
+    window.frames(2)
+    assert window.texts == [S.COPY_WITHOUT_TEXT.format(names="Pantry")]
+
+
+def test_the_names_go_with_the_project(window: _Window) -> None:
+    window.type("##copy_names", "Kitchen\nBath")
+    # They stay when something else is copied, but not in another project.
+    window.tab.set_kind(SourceKind.TRADES)
+    window.frames(2)
+    assert window.tab.options.copy_names == ("Kitchen", "Bath")
+    window.tab.reset()
+    window.frames(2)
+    assert (window.tab.options.copy_names, window.tab.options.count) == ((), 1)

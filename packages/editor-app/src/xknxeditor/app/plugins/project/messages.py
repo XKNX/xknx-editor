@@ -1107,6 +1107,32 @@ class ProjectMessages:
         return _("The copies cannot go to the chosen target.")
 
     @property
+    def COPY_BAD_TARGET_TYPE(self) -> str:
+        return _("“{name}” cannot be at the chosen place. Choose as target: {places}")
+
+    @property
+    def COPY_NAMES_FIND_MISSING(self) -> str:
+        return _("Enter the text that the names of the copies replace.")
+
+    @property
+    def COPY_NAMES_MISSING(self) -> str:
+        return _("Enter a name for each copy.")
+
+    @property
+    def COPY_NAMES_COUNT(self) -> str:
+        return _("Each copy needs one name. Given: {names}, {copies}")
+
+    def COPY_NAMES_GIVEN(self, count: int) -> str:
+        return _.plural("{count} name", "{count} names", count)
+
+    def COPY_COPIES_GIVEN(self, count: int) -> str:
+        return _.plural("{count} copy", "{count} copies", count)
+
+    @property
+    def COPY_NAME_TOO_LONG(self) -> str:
+        return _("This name would be too long: {name}")
+
+    @property
     def COPY_BAD_REGEX(self) -> str:
         return _("Invalid regular expression: {error}")
 

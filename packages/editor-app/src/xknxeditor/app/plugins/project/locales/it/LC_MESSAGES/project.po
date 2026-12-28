@@ -6883,3 +6883,39 @@ msgstr "Modalità climatizzazione"
 
 msgid "Window Contact"
 msgstr "Contatto finestra"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "«{name}» non può stare nella posizione scelta. Scegliere come destinazione: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Inserire il testo che i nomi delle copie sostituiscono."
+
+msgid "Enter a name for each copy."
+msgstr "Inserire un nome per ogni copia."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Ogni copia ha bisogno di un nome. Indicati: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Questo nome sarebbe troppo lungo: {name}"
+
+msgid "Names of the Copies"
+msgstr "Nomi delle Copie"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Un nome per riga per ogni copia, ad esempio Cucina, Bagno e Corridoio. Sostituisce il testo da cercare in tutti i nomi della sua copia. La ridenominazione delle pagine seguenti avviene dopo."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Qui manca il testo da cercare, quindi ogni copia mantiene il nome: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} nome"
+msgstr[1] "{count} di nomi"
+msgstr[2] "{count} nomi"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} copia"
+msgstr[1] "{count} di copie"
+msgstr[2] "{count} copie"

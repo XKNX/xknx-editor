@@ -6989,3 +6989,41 @@ msgstr "Način HVAC"
 
 msgid "Window Contact"
 msgstr "Okenski kontakt"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "»{name}« ne more biti na izbranem mestu. Kot cilj izberite: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Vnesite besedilo, ki ga nadomestijo imena kopij."
+
+msgid "Enter a name for each copy."
+msgstr "Vnesite ime za vsako kopijo."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Vsaka kopija potrebuje eno ime. Navedeno: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "To ime bi bilo predolgo: {name}"
+
+msgid "Names of the Copies"
+msgstr "Imena kopij"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Eno ime v vrstici za vsako kopijo, na primer Kuhinja, Kopalnica in Hodnik. V vseh imenih svoje kopije nadomesti iskano besedilo. Preimenovanje na spodnjih straneh sledi zatem."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Iskanega besedila tukaj ni, zato vsaka kopija ohrani ime: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} ime"
+msgstr[1] "{count} imeni"
+msgstr[2] "{count} imena"
+msgstr[3] "{count} imen"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopija"
+msgstr[1] "{count} kopiji"
+msgstr[2] "{count} kopije"
+msgstr[3] "{count} kopij"

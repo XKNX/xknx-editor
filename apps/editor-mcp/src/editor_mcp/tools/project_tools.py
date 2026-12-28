@@ -783,7 +783,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_range_ids: list[int] | None = None,
         source_group_address_ids: list[int] | None = None,
         source_group_addresses: list[str] | None = None,
-        count: int = 1,
+        count: int | None = None,
+        copy_names: list[str] | None = None,
+        copy_names_find: str = "",
         target_segment_id: int | None = None,
         target_space_id: int | None = None,
         target_trade_id: int | None = None,
@@ -809,7 +811,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         preview: bool = False,
         accept_losses: bool = False,
     ) -> dict[str, Any]:
-        """The Tools window's Extended Copy: ``count`` copies (1-999) of the sources with what
+        """The Tools window's Extended Copy: ``count`` copies (1-999, default 1) of the sources with what
         is in them, as one undo step (project_undo takes back all). Pass sources of ONE kind:
         - devices: ``node_ids`` and/or ``device_addresses`` ("1.0.30"); to the segment
           ``target_segment_id`` (a line's main segment or a sub-segment, from
@@ -832,6 +834,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - group addresses: ``source_group_address_ids`` and/or ``source_group_addresses``
           (printed); into the group ``target_group_range_id`` (a middle group in three-level,
           a main group in two-level style, any range in free style; None: each one's own).
+
+        ``copy_names`` gives each copy a name of its own (["Kitchen", "Bath", "Hall"]): in all
+        names of its copy it takes the place of the text ``copy_names_find`` ("Room 01"; plain
+        text, case-sensitive, required with names): building parts, trades, functions and the
+        names of their group addresses, devices with their descriptions, new areas, lines,
+        segments, groups and group addresses, also those the pages do not rename. A group that
+        several copies share and existing elements keep their name. Without ``count`` there are
+        as many copies as names; a ``count`` other than the number of names is refused, as is an
+        empty name. The "rename" of the pages comes after it. The preview then has
+        "building_parts_without_text" when the name of some chosen building part does not contain
+        the text (each copy keeps that name).
 
         ``associations`` says what the copied devices' group objects link: "keep" the same group
         addresses as the source (default), "lose" nothing, "create" new group addresses per copy
@@ -929,7 +942,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         try:
             options = ExtendedCopyOptions.from_dict(
                 {
-                    "count": count,
+                    "count": len(copy_names or ()) or 1 if count is None else count,
+                    "copy_names": copy_names or [],
+                    "copy_names_find": copy_names_find,
                     "target_id": targets[0] if targets else None,
                     "associations": associations,
                     "keep_central": keep_central,

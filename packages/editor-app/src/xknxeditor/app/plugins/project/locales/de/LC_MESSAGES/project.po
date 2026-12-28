@@ -6919,3 +6919,37 @@ msgstr "Betriebsart"
 
 msgid "Window Contact"
 msgstr "Fensterkontakt"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}“ kann nicht am gewählten Ort sein. Als Ziel wählen: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Geben Sie den Text ein, den die Namen der Kopien ersetzen."
+
+msgid "Enter a name for each copy."
+msgstr "Geben Sie für jede Kopie einen Namen ein."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Jede Kopie braucht einen Namen. Angegeben: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Dieser Name würde zu lang: {name}"
+
+msgid "Names of the Copies"
+msgstr "Namen der Kopien"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Ein Name pro Zeile für jede Kopie, zum Beispiel Küche, Bad und Flur. Er ersetzt den zu suchenden Text in allen Namen seiner Kopie. Die Umbenennung auf den Seiten darunter folgt danach."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Der zu suchende Text fehlt hier, deshalb behält jede Kopie den Namen: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} Name"
+msgstr[1] "{count} Namen"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} Kopie"
+msgstr[1] "{count} Kopien"

@@ -6816,3 +6816,37 @@ msgstr "HVAC-üzemmód"
 
 msgid "Window Contact"
 msgstr "Ablakérintkező"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}” nem lehet a kiválasztott helyen. Válassza célként: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Adja meg a szöveget, amelyet a másolatok nevei lecserélnek."
+
+msgid "Enter a name for each copy."
+msgstr "Adjon meg egy nevet minden másolathoz."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Minden másolathoz egy név kell. Megadva: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Ez a név túl hosszú lenne: {name}"
+
+msgid "Names of the Copies"
+msgstr "A másolatok nevei"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Soronként egy név minden másolathoz, például Konyha, Fürdő és Folyosó. A másolat minden nevében a keresett szöveg helyére kerül. Az alábbi oldalak átnevezése ezután következik."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "A keresett szöveg itt hiányzik, ezért minden másolat megtartja a nevet: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} név"
+msgstr[1] "{count} név"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} másolat"
+msgstr[1] "{count} másolat"

@@ -6875,3 +6875,39 @@ msgstr "Tryb HVAC"
 
 msgid "Window Contact"
 msgstr "Styk okienny"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}” nie może być w wybranym miejscu. Wybierz jako cel: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Wpisz tekst, który zastąpią nazwy kopii."
+
+msgid "Enter a name for each copy."
+msgstr "Wpisz nazwę dla każdej kopii."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Każda kopia wymaga jednej nazwy. Podano: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Ta nazwa byłaby zbyt długa: {name}"
+
+msgid "Names of the Copies"
+msgstr "Nazwy kopii"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Jedna nazwa w wierszu dla każdej kopii, na przykład Kuchnia, Łazienka i Korytarz. Zastępuje szukany tekst we wszystkich nazwach swojej kopii. Zmiana nazw na stronach poniżej następuje potem."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Brakuje tu szukanego tekstu, więc każda kopia zachowuje nazwę: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} nazwa"
+msgstr[1] "{count} nazwy"
+msgstr[2] "{count} nazw"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopia"
+msgstr[1] "{count} kopie"
+msgstr[2] "{count} kopii"

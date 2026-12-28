@@ -6814,3 +6814,37 @@ msgstr "HVAC-hamur"
 
 msgid "Window Contact"
 msgstr "Gluggasnerta"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}“ getur ekki verið á völdum stað. Veldu sem mark: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Sláðu inn textann sem nöfn afritanna koma í staðinn fyrir."
+
+msgid "Enter a name for each copy."
+msgstr "Sláðu inn nafn fyrir hvert afrit."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Hvert afrit þarf eitt nafn. Gefið: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Þetta nafn yrði of langt: {name}"
+
+msgid "Names of the Copies"
+msgstr "Nöfn afritanna"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Eitt nafn í línu fyrir hvert afrit, til dæmis Eldhús, Bað og Gangur. Það kemur í stað textans sem leitað er að í öllum nöfnum afritsins. Endurnefningin á síðunum hér að neðan kemur á eftir."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Textann sem leitað er að vantar hér, svo hvert afrit heldur nafninu: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} nafn"
+msgstr[1] "{count} nöfn"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} afrit"
+msgstr[1] "{count} afrit"
