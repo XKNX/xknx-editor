@@ -96,6 +96,39 @@ class WidgetStrings(BaseStrings, WidgetMessages):
         return _("Keep each target's existing links and only add the copied ones.")
 
     @property
+    def PASTE_PROJECT_IN_USE(self) -> str:
+        return _(
+            "Nothing was pasted, as the project is in use by another task. Try again in a "
+            "moment."
+        )
+
+    # What pasting links tells, each followed by a list.
+    def PASTE_ADDRESSES_GONE(self, count: int) -> str:
+        return _.plural(
+            "{count} copied group address was deleted and is not linked:",
+            "{count} copied group addresses were deleted and are not linked:",
+            count,
+        )
+
+    def PASTE_SENDS_ELSEWHERE(self, count: int) -> str:
+        return _.plural(
+            "{count} group object was to send on a deleted group address and sends on another "
+            "one now:",
+            "{count} group objects were to send on a deleted group address and send on another "
+            "one now:",
+            count,
+        )
+
+    def PASTE_LINKS_KEPT(self, count: int) -> str:
+        return _.plural(
+            "None of the copied group addresses is left for {count} group object, which keeps "
+            "its links:",
+            "None of the copied group addresses is left for {count} group objects, which keep "
+            "their links:",
+            count,
+        )
+
+    @property
     def GROUP_OBJECTS_CHECK_SEVERAL(self) -> str:
         return _(
             "Check several group objects to change their flags or priority together."

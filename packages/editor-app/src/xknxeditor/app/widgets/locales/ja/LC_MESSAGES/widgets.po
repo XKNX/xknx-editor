@@ -303,6 +303,21 @@ msgid "The text may take at most {count} byte."
 msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "テキストは最大{count}バイトまでです。"
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "別の処理がプロジェクトを使用しているため、何も貼り付けられませんでした。しばらくしてからもう一度お試しください。"
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "コピーしたグループアドレス{count}件は削除されているため、リンクされません："
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count}件のグループオブジェクトは、送信先のグループアドレスが削除されているため、現在は別のアドレスに送信します："
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "{count}件のグループオブジェクトには、コピーしたグループアドレスが1つも残っていないため、現在のリンクを保持します："
+
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} 件の差異"

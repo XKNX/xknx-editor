@@ -307,6 +307,27 @@ msgstr[0] "Текст може займати не більше ніж {count} �
 msgstr[1] "Текст може займати не більше ніж {count} байти."
 msgstr[2] "Текст може займати не більше ніж {count} байтів."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Нічого не вставлено, оскільки проєкт використовує інше завдання. Спробуйте ще раз за мить."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} скопійовану групову адресу видалено, її не пов'язано:"
+msgstr[1] "{count} скопійовані групові адреси видалено, їх не пов'язано:"
+msgstr[2] "{count} скопійованих групових адрес видалено, їх не пов'язано:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} груповий об'єкт мав надсилати на видалену групову адресу й тепер надсилає на іншу:"
+msgstr[1] "{count} групові об'єкти мали надсилати на видалену групову адресу й тепер надсилають на іншу:"
+msgstr[2] "{count} групових об'єктів мали надсилати на видалену групову адресу й тепер надсилають на іншу:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Для {count} групового об'єкта не залишилося жодної зі скопійованих групових адрес, він зберігає свої зв'язки:"
+msgstr[1] "Для {count} групових об'єктів не залишилося жодної зі скопійованих групових адрес, вони зберігають свої зв'язки:"
+msgstr[2] "Для {count} групових об'єктів не залишилося жодної зі скопійованих групових адрес, вони зберігають свої зв'язки:"
+
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} відмінність"

@@ -307,6 +307,27 @@ msgstr[0] "O texto pode ter no máximo {count} byte."
 msgstr[1] "O texto pode ter no máximo {count} de bytes."
 msgstr[2] "O texto pode ter no máximo {count} bytes."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Nada foi colado, porque o projeto está a ser utilizado por outra tarefa. Tente novamente dentro de momentos."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} endereço de grupo copiado foi eliminado e não é vinculado:"
+msgstr[1] "{count} de endereços de grupo copiados foram eliminados e não são vinculados:"
+msgstr[2] "{count} endereços de grupo copiados foram eliminados e não são vinculados:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} objeto de grupo devia enviar num endereço de grupo eliminado e envia agora noutro:"
+msgstr[1] "{count} de objetos de grupo deviam enviar num endereço de grupo eliminado e enviam agora noutro:"
+msgstr[2] "{count} objetos de grupo deviam enviar num endereço de grupo eliminado e enviam agora noutro:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Não resta nenhum dos endereços de grupo copiados para {count} objeto de grupo, que mantém as suas vinculações:"
+msgstr[1] "Não resta nenhum dos endereços de grupo copiados para {count} de objetos de grupo, que mantêm as suas vinculações:"
+msgstr[2] "Não resta nenhum dos endereços de grupo copiados para {count} objetos de grupo, que mantêm as suas vinculações:"
+
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} diferença"

@@ -579,6 +579,10 @@ class Declared:
         @io_guarded(list)
         @revision_cached
         def device_links(self) -> list["DeviceLinkInfo"]: ...
+        @contextlib.contextmanager
+        def reading(self) -> Generator[bool]: ...
+        @io_guarded(lambda: False)
+        def has_group_address(self, ga_id: int) -> bool: ...
         @io_guarded(list)
         @revision_cached_by_args
         def get_links_for_com_object(

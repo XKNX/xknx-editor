@@ -305,6 +305,24 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Metin en fazla {count} bayt olabilir."
 msgstr[1] "Metin en fazla {count} bayt olabilir."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Proje başka bir görev tarafından kullanıldığı için hiçbir şey yapıştırılmadı. Biraz sonra yeniden deneyin."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "Kopyalanan {count} grup adresi silinmiş ve bağlanmıyor:"
+msgstr[1] "Kopyalanan {count} grup adresi silinmiş ve bağlanmıyor:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} grup nesnesi silinmiş bir grup adresine gönderecekti ve şimdi başka birine gönderiyor:"
+msgstr[1] "{count} grup nesnesi silinmiş bir grup adresine gönderecekti ve şimdi başka birine gönderiyor:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "{count} grup nesnesi için kopyalanan grup adreslerinden hiçbiri kalmadı, nesne bağlantılarını koruyor:"
+msgstr[1] "{count} grup nesnesi için kopyalanan grup adreslerinden hiçbiri kalmadı, nesneler bağlantılarını koruyor:"
+
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} fark"

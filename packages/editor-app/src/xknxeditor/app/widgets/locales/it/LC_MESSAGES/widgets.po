@@ -307,6 +307,27 @@ msgstr[0] "Il testo può occupare al massimo {count} byte."
 msgstr[1] "Il testo può occupare al massimo {count} di byte."
 msgstr[2] "Il testo può occupare al massimo {count} byte."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Non è stato incollato nulla perché il progetto è in uso da un'altra attività. Riprovare tra un momento."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} indirizzo di gruppo copiato è stato eliminato e non viene collegato:"
+msgstr[1] "{count} di indirizzi di gruppo copiati sono stati eliminati e non vengono collegati:"
+msgstr[2] "{count} indirizzi di gruppo copiati sono stati eliminati e non vengono collegati:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} oggetto di gruppo doveva inviare su un indirizzo di gruppo eliminato e ora invia su un altro:"
+msgstr[1] "{count} di oggetti di gruppo dovevano inviare su un indirizzo di gruppo eliminato e ora inviano su un altro:"
+msgstr[2] "{count} oggetti di gruppo dovevano inviare su un indirizzo di gruppo eliminato e ora inviano su un altro:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Non resta nessuno degli indirizzi di gruppo copiati per {count} oggetto di gruppo, che mantiene i suoi collegamenti:"
+msgstr[1] "Non resta nessuno degli indirizzi di gruppo copiati per {count} di oggetti di gruppo, che mantengono i loro collegamenti:"
+msgstr[2] "Non resta nessuno degli indirizzi di gruppo copiati per {count} oggetti di gruppo, che mantengono i loro collegamenti:"
+
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} differenza"

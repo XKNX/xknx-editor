@@ -303,6 +303,21 @@ msgid "The text may take at most {count} byte."
 msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "文本最多可占 {count} 个字节。"
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "未粘贴任何内容，因为项目正被另一个任务使用。请稍后重试。"
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} 个已复制的组地址已被删除，未链接："
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} 个组对象原本要在已删除的组地址上发送，现在改为在另一个组地址上发送："
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "{count} 个组对象没有剩余的已复制组地址，保留其现有链接："
+
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} 处差异"

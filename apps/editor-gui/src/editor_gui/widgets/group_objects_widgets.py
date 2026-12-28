@@ -80,8 +80,9 @@ GroupLink = tuple[int, int, str, bool]
 GroupLinkResolver = Callable[[int], list[GroupLink]]
 # All assignable group addresses: (group_address_id, text).
 GroupAddressCatalog = Callable[[], list[tuple[int, str]]]
-# Paste a com-object's copied links onto a target: (target_db_id, [(ga_id, is_sending)], replace).
-PasteLinks = Callable[[int, list[tuple[int, bool]], bool], None]
+# Paste a com-object's copied links onto a target: (target_db_id, [(ga_id, is_sending)], replace,
+# the texts of the group addresses by their ids when they were copied).
+PasteLinks = Callable[[int, list[tuple[int, bool]], bool, dict[int, str]], None]
 # Run a paste made of many edits as one: all of them or none.
 PasteWhole = Callable[[Callable[[], None]], None]
 # The size of a main datapoint type, spelled as a group object's size; None when unknown.
@@ -119,6 +120,8 @@ class _CopiedObject:
     links: list[tuple[int, bool]]  # (ga_id, is_sending), in the source's display order
     # attr -> value (C/R/W/T/U)
     flags: dict[str, bool] = field(default_factory=dict[str, bool])
+    # ga_id -> its address and name, to name one that is deleted before pasting
+    addresses: dict[int, str] = field(default_factory=dict[int, str])
 
 
 class _PickerAddress(NamedTuple):
@@ -1111,6 +1114,10 @@ class GroupObjectsTable:
                 attr: bool(getattr(com_object.flags, attr))
                 for attr, _letter, _name in FLAG_LABELS
             },
+            # The table shows two spaces before the name.
+            addresses={
+                ga_id: text.replace("  ", " ", 1) for _aid, ga_id, text, _s in links
+            },
         )
 
     def _copy_checked(
@@ -1133,7 +1140,9 @@ class GroupObjectsTable:
         db_id = target.db_id
         if db_id is None or self._on_paste_links is None:
             return
-        self._on_paste_links(db_id, copied.links, not self._paste_merge)
+        self._on_paste_links(
+            db_id, copied.links, not self._paste_merge, copied.addresses
+        )
         for attr, _letter, _name in FLAG_LABELS:
             if attr not in copied.flags:
                 continue

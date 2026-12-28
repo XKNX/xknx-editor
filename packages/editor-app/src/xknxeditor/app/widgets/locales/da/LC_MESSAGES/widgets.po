@@ -305,6 +305,24 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Teksten må højst fylde {count} byte."
 msgstr[1] "Teksten må højst fylde {count} byte."
 
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Der blev ikke indsat noget, da projektet bruges af en anden opgave. Prøv igen om et øjeblik."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} kopieret gruppeadresse er slettet og forbindes ikke:"
+msgstr[1] "{count} kopierede gruppeadresser er slettet og forbindes ikke:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} gruppeobjekt skulle sende på en slettet gruppeadresse og sender nu på en anden:"
+msgstr[1] "{count} gruppeobjekter skulle sende på en slettet gruppeadresse og sender nu på en anden:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Ingen af de kopierede gruppeadresser er tilbage for {count} gruppeobjekt, som beholder sine sammenkædninger:"
+msgstr[1] "Ingen af de kopierede gruppeadresser er tilbage for {count} gruppeobjekter, som beholder deres sammenkædninger:"
+
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} forskel"

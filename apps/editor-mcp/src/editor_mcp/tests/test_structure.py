@@ -1374,6 +1374,53 @@ async def test_copies_tell_which_plug_in_data_they_do_not_have(tmp_path: Path) -
 
 
 @_needs_fixture
+async def test_a_pasted_configuration_names_deleted_group_addresses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    mcp, project = build_server(ctx), ctx.api.project
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        source_id = await _device(client)
+        target_id = (await _data(client, "project_copy_device", node_id=source_id))[
+            "node_ids"
+        ][0]
+        source = project.find_device_by_node_id(source_id)
+        assert source is not None
+        co = source.get_visible_com_objects()[0]
+        assert co.db_id is not None
+        light = project.create_group_address("1/1/1", "Light")
+        garage = project.create_group_address("5/0/1", "Garage door")
+        assert light is not None and garage is not None
+        project.link_com_object_to_ga(co.db_id, garage, is_sending=True)
+        project.link_com_object_to_ga(co.db_id, light)
+        arguments = {"source_node_id": source_id, "target_node_ids": [target_id]}
+        name = "project_copy_device_configuration"
+        result = await _data(client, name, **arguments)
+        assert result["items"][0]["missing_links"] == []
+
+        copy = project.copy_device_config
+
+        def copy_then_delete(node_id: int) -> Any:
+            clip = copy(node_id)
+            project.remove_group_address(garage)
+            return clip
+
+        monkeypatch.setattr(project, "copy_device_config", copy_then_delete)
+        result = await _data(client, name, **arguments)
+        target = project.find_device_by_node_id(target_id)
+        assert target is not None
+        assert result["items"][0]["missing_links"] == [
+            {
+                "group_object": f"{target.individual_address} #{co.number} {co.name}",
+                "group_addresses": ["5/0/1 Garage door"],
+                "kept": False,
+                "sends_on": "1/1/1 Light",
+            }
+        ]
+
+
+@_needs_fixture
 async def test_a_pasted_line_keeps_its_medium_and_tells_devices_on_no_line(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

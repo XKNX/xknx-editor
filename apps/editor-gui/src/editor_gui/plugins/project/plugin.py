@@ -1,5 +1,6 @@
+import contextlib
 import functools
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -94,7 +95,6 @@ from xknxeditor.app.plugins.project.ga_name_template import (
 )
 from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.messages import S as M
-from xknxeditor.app.plugins.project.object_linking import sending_first
 from xknxeditor.app.plugins.project.operation_text import scope_label
 from xknxeditor.app.plugins.project.param_edits import ParamEdits
 from xknxeditor.app.plugins.project.paste import (
@@ -114,6 +114,7 @@ from xknxeditor.app.plugins.project.project_file_diff import start_project_diff
 from xknxeditor.app.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
+    MissingLinks,
     RemovedLink,
     SecurityTablesFull,
     additional_address_error_text,
@@ -166,6 +167,8 @@ _TRITON_LCD_BLOB = "TritonLcd-Config"
 # How many refused group objects (or links) the notice of Create Group Addresses, or of group
 # addresses dropped on group objects, lists.
 _REFUSED_OBJECTS_SHOWN = 5
+# How many entries each list of a message about pasted links names.
+_MISSING_LINKS_SHOWN = 10
 
 # App settings of KNX Secure (whether adding a secure device asks for its certificate).
 _SECURITY_SETTINGS = "security"
@@ -175,6 +178,8 @@ class ProjectPlugin(ParamEdits):
     name = "project"
     # How many new IP addresses a message names.
     _MAX_NEW_IPS = 10
+    # While copied group objects are pasted: what was not linked (see _paste_whole).
+    _pasted_missing: list[MissingLinks] | None = None
 
     def __init__(
         self,
@@ -963,9 +968,24 @@ class ProjectPlugin(ParamEdits):
         clip = self._device_config_clipboard
         if clip is None:
             return
+        with self._pasting() as possible:
+            if possible:
+                self._paste_config_clip(
+                    clip, node_ids, include_params, include_links, include_objects
+                )
+
+    def _paste_config_clip(
+        self,
+        clip: DeviceConfigClipboard,
+        node_ids: list[int],
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool,
+    ) -> None:
         refused: list[str] = []
         lost: list[tuple[str, str]] = []
         removed: list[RemovedLink] = []
+        gone: list[MissingLinks] = []
         with self._api.project.one_undo_step(M.HISTORY_EV_PASTED_CONFIG):
             for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
@@ -981,6 +1001,7 @@ class ProjectPlugin(ParamEdits):
                         refused=refused,
                         on_lost=lambda _source, what, told=missing: told.append(what),
                         removed=removed,
+                        missing=gone,
                     )
                     if ok:
                         # Of several targets each gets something else.
@@ -997,6 +1018,7 @@ class ProjectPlugin(ParamEdits):
             self._api.tell_refused("\n".join([S.TOOLS_REPLACE_LOST, *names]))
         if lost:
             self._report(not_copied_text(lost))
+        self._tell_missing_links(gone)
         self._tell_removed_links(removed)
 
     def _on_duplicate_config(
@@ -2018,42 +2040,89 @@ class ProjectPlugin(ParamEdits):
             lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
         self._api.tell_refused("\n".join(lines))
 
+    @contextlib.contextmanager
+    def _pasting(self) -> Generator[bool]:
+        """Holds the project for a paste; whether it can be done. While another thread has the
+        project it cannot, which is told."""
+        with self._api.project.reading() as held:
+            if not held:
+                self._api.tell_refused(WIDGET_S.PASTE_PROJECT_IN_USE)
+            yield held
+
     def _paste_whole(self, paste: Callable[[], None]) -> None:
         """Run ``paste``, which pastes copied group objects, as one undo step; none of them when
-        the security tables of a device have no room for them, which is told."""
+        the security tables of a device have no room for them, which is told. So are the copied
+        links left out as their group addresses are deleted."""
         project = self._api.project
+        missing: list[MissingLinks] = []
+        self._pasted_missing = missing
         try:
-            with (
-                project.whole_copy(),
-                project.one_undo_step(
-                    S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
-                ),
-            ):
-                paste()
+            with self._pasting() as possible:
+                if not possible:
+                    return
+                with (
+                    project.whole_copy(),
+                    project.one_undo_step(
+                        S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
+                    ),
+                ):
+                    paste()
         except SecurityTablesFull as exc:
             self._api.tell_refused(str(exc))
+        else:
+            self._tell_missing_links(missing)
+        finally:
+            self._pasted_missing = None
 
     def _paste_com_object_links(
-        self, target_db_id: int, links: list[tuple[int, bool]], replace: bool
+        self,
+        target_db_id: int,
+        links: list[tuple[int, bool]],
+        replace: bool,
+        addresses: dict[int, str] | None = None,
     ) -> None:
-        # Assign the copied links to the target, preserving sending/receiving. Replace clears the
-        # target's current links first; merge keeps them and only adds GAs not already linked (and
-        # only sets a sending link if the target has none yet).
-        existing = self._api.project.get_links_for_com_object(target_db_id)
-        if replace:
-            self._api.project.replace_com_object_links(target_db_id, links)
-            return
-        linked_gas = {a.group_address_id for a in existing}
-        has_sender = any(a.is_sending for a in existing)
-        for ga_id, is_sending in sending_first(links):
-            if ga_id in linked_gas:
-                continue
-            sending = is_sending and not has_sender
-            self._api.project.link_com_object_to_ga(
-                target_db_id, ga_id, is_sending=sending
+        """Link the group object to the copied ``links``, in place of its own or (without
+        ``replace``) beside them. ``addresses`` names those deleted since, which are told once
+        for a whole paste."""
+        missing: list[MissingLinks] = []
+        with self._pasting() as possible:
+            if not possible:
+                return
+            self._api.project.paste_com_object_links(
+                target_db_id, links, addresses or {}, replace=replace, missing=missing
             )
-            linked_gas.add(ga_id)
-            has_sender = has_sender or sending
+        if self._pasted_missing is not None:
+            self._pasted_missing += missing
+        else:
+            self._tell_missing_links(missing)
+
+    def _tell_missing_links(self, missing: Sequence[MissingLinks]) -> None:
+        """Tell in one message which copied links were not pasted, as their group addresses were
+        deleted, and what that means for the group objects (none: no message)."""
+        if not missing:
+            return
+        parts = [
+            (
+                WIDGET_S.PASTE_ADDRESSES_GONE,
+                [text for entry in missing for text in entry.group_addresses],
+            ),
+            (
+                WIDGET_S.PASTE_SENDS_ELSEWHERE,
+                [f"{e.group_object}: {e.sends_on}" for e in missing if e.sends_on],
+            ),
+            (WIDGET_S.PASTE_LINKS_KEPT, [e.group_object for e in missing if e.kept]),
+        ]
+        lines: list[str] = []
+        for headline, items in parts:
+            # The same group address missing at several objects once.
+            items = list(dict.fromkeys(items))
+            if not items:
+                continue
+            lines.append(headline(len(items)).format(count=len(items)))
+            lines += items[:_MISSING_LINKS_SHOWN]
+            if (more := len(items) - _MISSING_LINKS_SHOWN) > 0:
+                lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        self._api.tell_refused("\n".join(lines))
 
     def _create_gas_or_tell(
         self,
