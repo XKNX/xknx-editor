@@ -15,6 +15,12 @@ from editor_mcp.tests.server_support import _FIXTURE, _data
 from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.app.plugins.project.generic_plugin_views import GenericPluginViews
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.tests.object_meaning_support import (
+    SENDS_F,
+    SWITCH,
+    add_in_mode,
+    link,
+)
 from xknxeditor.proj.models import Device as DeviceRow
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
@@ -63,6 +69,7 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
             "replaced": True,
             "mapped": 0,
             "errors": [],
+            "differing_links": [],
             "devices_with_loaded_key": [],
         }
         assert project.find_device_by_node_id(node_id) is None
@@ -132,6 +139,7 @@ async def test_the_newest_device_can_be_replaced(tmp_path: Path) -> None:
             "replaced": True,
             "mapped": 0,
             "errors": [],
+            "differing_links": [],
             "devices_with_loaded_key": [],
         }
         assert project.find_device_by_node_id(newest) is None
@@ -1740,6 +1748,7 @@ async def test_a_replacement_and_copies_keep_the_object_settings(
             "replaced": True,
             "mapped": 1,
             "errors": [S.TOOLS_REPLACE_CHANNEL_NAMES],
+            "differing_links": [],
             "devices_with_loaded_key": [],
         }
         (new,) = (d.node_id for d in project.devices if d.node_id != template)
@@ -1748,6 +1757,28 @@ async def test_a_replacement_and_copies_keep_the_object_settings(
         await _data(client, "project_undo")
         assert priority(node_id) == "High"
         assert {d.node_id for d in project.devices} == {node_id, template}
+
+
+async def test_replace_device_lists_links_to_an_object_that_differs(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        old, template = add_in_mode(project, SWITCH), add_in_mode(project, SENDS_F)
+        link(project, old, "1/1/1")
+        result = await _data(
+            client, "project_replace_device", node_id=old, template_node_id=template
+        )
+        assert (result["replaced"], result["mapped"], result["errors"]) == (True, 1, [])
+        assert result["differing_links"] == [
+            {
+                "old_object": "#1 Channel A  ·  Switch",
+                "new_object": "#1 Channel F  ·  Status",
+                "group_addresses": ["1/1/1"],
+                "differences": ["datapoint_type", "direction", "channel"],
+            }
+        ]
 
 
 async def test_mass_link_reports_hidden_and_mismatched_pairs(tmp_path: Path) -> None:

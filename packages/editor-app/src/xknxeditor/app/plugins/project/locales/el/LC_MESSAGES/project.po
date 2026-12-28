@@ -262,6 +262,23 @@ msgstr "Αντικατάσταση μιας συσκευής με αντίγρα
 msgid "Not taken over:"
 msgstr "Δεν μεταφέρθηκαν:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Συνδέθηκαν με αντικείμενο επικοινωνίας που μπορεί να σημαίνει κάτι άλλο:"
+
+msgid "Different data type"
+msgstr "Διαφορετικός τύπος δεδομένων"
+
+msgid "Different direction"
+msgstr "Διαφορετική κατεύθυνση"
+
+msgid "Different channel"
+msgstr "Διαφορετικό κανάλι"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} αντικείμενο μπορεί να σημαίνει κάτι άλλο. Ελέγξτε και τις υπόλοιπες γραμμές, καθώς δεν εντοπίζονται όλες οι διαφορές."
+msgstr[1] "{count} αντικείμενα μπορεί να σημαίνουν κάτι άλλο. Ελέγξτε και τις υπόλοιπες γραμμές, καθώς δεν εντοπίζονται όλες οι διαφορές."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: κανένα αντίστοιχο αντικείμενο επικοινωνίας"
 

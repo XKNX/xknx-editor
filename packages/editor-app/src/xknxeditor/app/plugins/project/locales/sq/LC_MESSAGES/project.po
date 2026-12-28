@@ -262,6 +262,23 @@ msgstr "Zëvendëson një pajisje me kopjen e një tjetre në projekt (shablloni
 msgid "Not taken over:"
 msgstr "Nuk u morën:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Lidhur me një objekt grupi që mund të ketë kuptim tjetër:"
+
+msgid "Different data type"
+msgstr "Lloj tjetër i të dhënave"
+
+msgid "Different direction"
+msgstr "Drejtim tjetër"
+
+msgid "Different channel"
+msgstr "Kanal tjetër"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt mund të ketë kuptim tjetër. Kontrolloni edhe rreshtat e tjerë, sepse nuk gjendet çdo ndryshim."
+msgstr[1] "{count} objekte mund të kenë kuptim tjetër. Kontrolloni edhe rreshtat e tjerë, sepse nuk gjendet çdo ndryshim."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: asnjë objekt grupi përkatës"
 

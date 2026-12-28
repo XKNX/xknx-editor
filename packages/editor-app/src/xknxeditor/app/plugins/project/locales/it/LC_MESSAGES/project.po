@@ -262,6 +262,24 @@ msgstr "Sostituisce un dispositivo con una copia di un altro del progetto (il mo
 msgid "Not taken over:"
 msgstr "Non mantenuto:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Collegato a un oggetto di comunicazione che può avere un altro significato:"
+
+msgid "Different data type"
+msgstr "Tipo di dato diverso"
+
+msgid "Different direction"
+msgstr "Direzione diversa"
+
+msgid "Different channel"
+msgstr "Canale diverso"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} oggetto può avere un altro significato. Controlla anche le altre righe, perché non tutte le differenze vengono rilevate."
+msgstr[1] "{count} di oggetti possono avere un altro significato. Controlla anche le altre righe, perché non tutte le differenze vengono rilevate."
+msgstr[2] "{count} oggetti possono avere un altro significato. Controlla anche le altre righe, perché non tutte le differenze vengono rilevate."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: nessun oggetto di comunicazione corrispondente"
 

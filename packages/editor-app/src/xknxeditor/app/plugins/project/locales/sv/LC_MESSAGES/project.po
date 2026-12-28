@@ -262,6 +262,23 @@ msgstr "Byt ut en enhet mot en kopia av en annan i projektet (mallen). Den tar �
 msgid "Not taken over:"
 msgstr "Inte övertaget:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Kopplat till ett gruppobjekt som kan betyda något annat:"
+
+msgid "Different data type"
+msgstr "Annan datatyp"
+
+msgid "Different direction"
+msgstr "Annan riktning"
+
+msgid "Different channel"
+msgstr "Annan kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt kan betyda något annat. Kontrollera även de andra raderna, eftersom inte alla skillnader hittas."
+msgstr[1] "{count} objekt kan betyda något annat. Kontrollera även de andra raderna, eftersom inte alla skillnader hittas."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: inget motsvarande gruppobjekt"
 

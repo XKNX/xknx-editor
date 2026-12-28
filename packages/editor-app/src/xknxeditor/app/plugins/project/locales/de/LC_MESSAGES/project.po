@@ -706,6 +706,23 @@ msgstr "Ein Gerät durch die Kopie eines anderen Geräts im Projekt (der Vorlage
 msgid "Not taken over:"
 msgstr "Nicht übernommen:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Mit einem Kommunikationsobjekt verbunden, das etwas anderes bedeuten kann:"
+
+msgid "Different data type"
+msgstr "Anderer Datentyp"
+
+msgid "Different direction"
+msgstr "Andere Richtung"
+
+msgid "Different channel"
+msgstr "Anderer Kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} Objekt kann etwas anderes bedeuten. Bitte prüfen Sie auch die anderen Zeilen, denn nicht jeder Unterschied wird erkannt."
+msgstr[1] "{count} Objekte können etwas anderes bedeuten. Bitte prüfen Sie auch die anderen Zeilen, denn nicht jeder Unterschied wird erkannt."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: kein passendes Kommunikationsobjekt"
 

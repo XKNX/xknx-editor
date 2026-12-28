@@ -627,6 +627,25 @@ msgstr "Zamenja napravo s kopijo druge naprave v projektu (predloge). Prevzame p
 msgid "Not taken over:"
 msgstr "Ni prevzeto:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Povezano s komunikacijskim objektom, ki lahko pomeni nekaj drugega:"
+
+msgid "Different data type"
+msgstr "Drug podatkovni tip"
+
+msgid "Different direction"
+msgstr "Druga smer"
+
+msgid "Different channel"
+msgstr "Drug kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt lahko pomeni nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+msgstr[1] "{count} objekta lahko pomenita nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+msgstr[2] "{count} objekti lahko pomenijo nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+msgstr[3] "{count} objektov lahko pomeni nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: ni ustreznega komunikacijskega objekta"
 
