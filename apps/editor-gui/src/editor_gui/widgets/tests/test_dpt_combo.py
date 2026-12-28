@@ -119,11 +119,15 @@ def test_a_found_type_is_chosen_and_the_filter_is_empty_again(combo: Combo) -> N
     assert len(combo.listed) == 1 + len(_NAMES)
 
 
-def test_no_type_can_be_chosen(combo: Combo) -> None:
+@pytest.mark.parametrize("token", ["DPST-1-1", ""])
+def test_no_type_can_be_chosen(combo: Combo, token: str) -> None:
+    combo.token = token
+    combo.fields.frames(2)
     combo.open()
     combo.fields.click("-")
     assert combo.chosen == [""]
     assert combo.shown == "-"
+    assert combo.listed == []  # closed
 
 
 def test_escape_changes_nothing(combo: Combo) -> None:
