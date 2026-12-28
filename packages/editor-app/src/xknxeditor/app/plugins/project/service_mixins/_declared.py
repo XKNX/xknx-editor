@@ -307,6 +307,13 @@ class Declared:
             atomic: bool = False,
             structural: bool = True,
         ) -> Generator[None]: ...
+        @contextlib.contextmanager
+        def grouped_steps(
+            self,
+            label: str | Callable[[], str] | None = None,
+            *,
+            structural: bool = True,
+        ) -> Generator[None]: ...
         def _read_history(self) -> _History: ...
         @staticmethod
         def is_carel(device: Device | None) -> bool: ...
