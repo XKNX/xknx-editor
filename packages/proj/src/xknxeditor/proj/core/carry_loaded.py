@@ -19,6 +19,9 @@ that was open before knows. :func:`carry_loaded` tells the restored project, by 
    coupler needs a download when the restored project has another table. A digest that is not known
    counts as outdated.
 
+The open project can be another one than that of the backup, when it was imported over it. Both count
+their devices from 1, so an id alone tells nothing: see ``Load.origin``.
+
 What is unclear counts as not loaded, which only takes another download. Three things are not seen,
 all about another device at the address: a load before its line or area was given another number or
 removed, a load whose adding was undone and dropped by another edit, and a new address it was given
@@ -122,15 +125,17 @@ class Load:
         self.revision: int = values.get("loaded_revision") or 0
         # Noted for a device the restored project had too (see :class:`DeviceLoad`).
         self.shared = bool(values.get("shared"))
-        # The step that added the device, None for an imported one. The id alone does not tell the
-        # device: SQLite gives that of a removed one to the next.
-        self.added = added
         self.time: str | None = values.get("last_download")
         self.key = self.device_id, self.revision, self.time
         # The individual address it was loaded with, empty when that is not known.
         self.address = address
         self.serial_number: str = values.get("serial_number") or ""
         self.source_id: str = values.get("source_id") or ""
+        # Tells the device together with its id: the time of the step that added it, for an imported
+        # one its id in the file it came from. The id alone is not enough: SQLite gives that of a
+        # removed device to the next, and the devices of every project count from 1.
+        self.added = added
+        self.origin: datetime.datetime | str = added or self.source_id
         self.program: str | None = values.get("application_program_ref_id")
         self.digest: str | None = values.get("filter_table_digest")
         self.parts = {part for part in LOADED_FIELDS if values.get(part)}
@@ -193,6 +198,12 @@ def _unloaded(
         and (row["id"], row.get("loaded_revision")) not in raised
         and (row["id"], step, row.get("loaded_revision")) not in waiting
     ]
+
+
+def _other_import(load: Load, other: Load) -> bool:
+    """Whether two loads are of different imported devices, although their ids are the same."""
+    imported = not (load.noted or other.noted or load.added or other.added)
+    return imported and load.origin != other.origin
 
 
 def _undone_moves(moves: _Added, devices: _Added) -> _Added:
@@ -297,9 +308,17 @@ class Knowledge:
         known = [*present, *devices]
         past += _unloaded(known, past, self.raised)
         past += _undone_moves(undone, [*present, *past])
+        # A step that moved an imported device does not tell its id in the file.
+        sources = {row["id"]: row.get("source_id") for row, by in known if by is None}
+        past = [
+            (row if by else {**row, "source_id": sources.get(row["id"])}, by)
+            for row, by in past
+        ]
         self.past = [self.load(row, step, past=True) for row, step in past]
-        # The devices the project has, had or gets by a redo, by id and the step that added them.
-        self.present = {(load.device_id, load.added) for load in self.loads + self.past}
+        # The devices the project has, had or gets by a redo: their origins by id.
+        self.present: dict[int, set[datetime.datetime | str]] = defaultdict(set)
+        for load in (*self.loads, *self.past):
+            self.present[load.device_id].add(load.origin)
         self.loads += [
             Load(row, row["address"], noted=True) for row in table if not row["raised"]
         ]
@@ -327,9 +346,13 @@ class Knowledge:
     def has(self, load: Load) -> bool:
         """Whether the project has the device of a load, had it or gets it by a redo. Of a noted
         load only the id is known."""
-        if load.noted:
-            return any(device_id == load.device_id for device_id, _ in self.present)
-        return (load.device_id, load.added) in self.present
+        origins = self.present.get(load.device_id, ())
+        return bool(origins) if load.noted else load.origin in origins
+
+    def other(self, before: Knowledge, device_id: int) -> bool:
+        """Whether the two projects mean different devices by an id, as far as they tell."""
+        mine, theirs = self.present.get(device_id), before.present.get(device_id)
+        return bool(mine and theirs and mine.isdisjoint(theirs))
 
     def place(self, device: Mapping[str, Any]) -> str:
         """The individual address of a device, with its installation: each has its own bus. Empty
@@ -349,11 +372,16 @@ class Knowledge:
         if load.past and load.noted:
             return any(own.key == load.key for own in known)
         if load.past:
-            rows = (own for own in known if not own.noted and own.added == load.added)
+            rows = (own for own in known if not own.noted and own.origin == load.origin)
             return any(load.revision <= own.revision for own in rows)
         # A restore counts one up without a load, so only two more tell of an unload since.
         return any(
-            own.time == load.time and load.revision <= own.revision + 1 for own in known
+            own.time == load.time and load.revision <= own.revision + 1
+            for own in known
+            # Without a time only the same device has the same load.
+            if own.noted
+            or own.origin == load.origin
+            or (load.time and not _other_import(own, load))
         )
 
     def same(self, was: Load) -> Load | None:
@@ -365,6 +393,7 @@ class Knowledge:
             for load in known
             if load.key == was.key
             and not load.past
+            and not _other_import(was, load)
             and (was.time or (was.source_id and load.source_id == was.source_id))
         ]
         own = next((load for load in same if not load.noted), None)
@@ -382,7 +411,7 @@ class Knowledge:
         """The last load of a device the project removed."""
         loads = self.kept.values()
         mine = (
-            x for x in loads if (x.device_id, x.added) == (was.device_id, was.added)
+            x for x in loads if (x.device_id, x.origin) == (was.device_id, was.origin)
         )
         return next(mine, None)
 
@@ -611,8 +640,9 @@ class _Carry:
         if load.device_id != was.device_id:
             return False
         if load.noted:
-            return load.shared or load.key == was.key
-        return load.added == was.added
+            shared = load.shared and not self.now.other(self.backup, load.device_id)
+            return shared or load.key == was.key
+        return load.origin == was.origin
 
     def device(self, device: Device) -> tuple[str, ...]:
         """Carry over one device of the restored project. Returns the parts that are not loaded
@@ -620,7 +650,7 @@ class _Carry:
         was = self.backup.rows[device.id]
         same = self.now.same(was)
         now = self.now.rows.get(device.id)
-        if now and now.added != was.added:
+        if now and now.origin != was.origin:
             now = None
         held = same or now
         # Of a device removed since, only the time is taken over.
@@ -718,7 +748,9 @@ class _Carry:
                     or load.key in (there if unloaded else with_application)
                 )
             if not known:
-                noted[self._entry(load, load.shared or self.backup.has(load))] = None
+                other = self.now.other(self.backup, load.device_id)
+                shared = load.shared or self.backup.has(load)
+                noted[self._entry(load, shared and not other)] = None
         before = [
             self._entry(load, load.shared) for load in self.backup.loads if load.noted
         ]

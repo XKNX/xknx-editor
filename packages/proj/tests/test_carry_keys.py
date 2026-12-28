@@ -19,7 +19,7 @@ from xknxeditor.proj.core.carry_loaded import Carried, LostKey
 from xknxeditor.proj.core.events import LOADED_FIELDS
 from xknxeditor.proj.core.fdsk import Fdsk
 from xknxeditor.proj.core.loaded_keys import LOADED_KEYS
-from xknxeditor.proj.models import Device
+from xknxeditor.proj.models import Device, Event
 
 _PASSWORD = "Projekt-Passwort-9"
 _NEW_PASSWORD = "Anderes-Passwort-7"
@@ -825,3 +825,93 @@ def test_a_later_restore_sees_no_difference_in_the_keys(site: Site) -> None:
     site.load(at=_LATER)
     site.restore(backup)
     assert site.carried.parts == {}
+
+
+# --- another project, imported over the one of the backup --------------------
+
+
+@pytest.fixture
+def imported(tmp_path: Path) -> Iterator[Site]:
+    """The project that was imported over the one of the backup. Its device has the same id."""
+    folder = tmp_path / "imported"
+    folder.mkdir()
+    site = Site(folder, _NEW_PASSWORD)
+    yield site
+    for pid in site.svc.list():
+        site.svc.close(pid)
+
+
+def _as_imported(site: Site, source_id: str) -> None:
+    """No step added the device, as after the import of a .knxproj."""
+    site.row().source_id = source_id
+    site.session().query(Event).delete()
+    site.session().commit()
+    path = site.backup()
+    site.svc.close(site.pid)
+    site.pid = site.svc.open(path, site.password)
+
+
+# Another project, and another export of the same one, where the id has gone to another device.
+@pytest.mark.parametrize("source_id", ["P-0C09-0_DI-1", "P-0C02-0_DI-2"])
+@pytest.mark.parametrize("password", [_PASSWORD, None], ids=["password", "no password"])
+@pytest.mark.parametrize("removed", [False, True])
+def test_a_device_of_another_import_gives_nothing(
+    tmp_path: Path, imported: Site, source_id: str, password: str | None, removed: bool
+) -> None:
+    site = Site(tmp_path, password)
+    if password:
+        site.load(_K1, _S1, at=_EARLY)
+    else:
+        site.load(serial=_S1, at=_EARLY)
+    _as_imported(site, "P-0C02-0_DI-1")
+    backup = site.backup()
+    held = site.held()
+    site.svc.close(site.pid)
+
+    imported.load(_K2, _S2, mac_address="00:00:00:00:00:02")
+    imported.svc.set_device_sequence_number(imported.pid, imported.dev, 200)
+    imported.svc.add_device_certificate(imported.pid, _certificate(_S2, _K3))
+    _as_imported(imported, source_id)
+    assert imported.dev == site.dev
+    if removed:
+        imported.svc.remove_device(imported.pid, imported.dev)
+    imported.restore(backup, password)
+
+    assert (imported.held(), imported.serial()) == (held, _S1)
+    assert imported.svc.device_sequence_number(imported.pid, imported.dev) is None
+    assert "MACAddress" not in (imported.row().ip_config or {})
+    # The restored project keeps its own password, or none, and the other key is told as lost.
+    assert not imported.carried.protected
+    assert imported.svc.is_password_protected(imported.pid) is bool(password)
+    lost = imported.carried.lost_keys
+    assert [key.device_id for key in lost] == ([] if removed else [site.dev])
+
+
+def test_the_same_device_of_another_import(tmp_path: Path, imported: Site) -> None:
+    """It has another id in the other project, but the same serial number."""
+    site = Site(tmp_path)
+    other = site.add(6)
+    site.load(_K1, _S1, at=_EARLY)
+    site.load(_K3, _S3, at=_EARLY, device=other)
+    _as_imported(site, "P-0C02-0_DI-1")
+    backup = site.backup()
+    site.svc.close(site.pid)
+    imported.load(_K2, _S3)
+    _as_imported(imported, "P-0C09-0_DI-1")
+    imported.restore(backup)
+    assert (imported.held(), imported.serial()) == ((_K1,), _S1)
+    assert (imported.held(other), imported.serial(other)) == ((_K2, _K3), _S3)
+    assert imported.carried.lost_keys == ()
+
+
+def test_a_newer_export_of_the_same_project(tmp_path: Path, imported: Site) -> None:
+    """The id in the file tells that it is the same device, also without a serial number."""
+    site = Site(tmp_path)
+    site.load(at=_EARLY)
+    _as_imported(site, "P-0C02-0_DI-1")
+    backup = site.backup()
+    site.svc.close(site.pid)
+    imported.load(_K2, _S2)
+    _as_imported(imported, "P-0C02-0_DI-1")
+    imported.restore(backup)
+    assert (imported.held(), imported.serial()) == ((_K2,), _S2)

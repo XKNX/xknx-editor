@@ -6,6 +6,7 @@ import os
 import shutil
 import sqlite3
 import threading
+import zipfile
 from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
@@ -28,6 +29,7 @@ from xknxeditor.app.plugins.backups.store import (
 )
 from xknxeditor.app.plugins.backups.tests.damage import damage
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins.project_file import KeysLost
 from xknxeditor.prod.errors import ImportCancelled
 from xknxeditor.proj import ProjectPasswordRequired, ProjectStorageError
 
@@ -183,6 +185,66 @@ def test_a_project_with_a_password_is_kept(env: Env, do_import: Import) -> None:
         env.backups.restore(backup)
     env.backups.restore(backup, "secret")
     assert _mine(env.project) == 2
+
+
+def _other_knxproj(path: Path, old: str, new: str) -> Path:
+    """The project of the fixture with another name for something in it."""
+    with zipfile.ZipFile(_KNXPROJ) as source, zipfile.ZipFile(path, "w") as target:
+        for name in source.namelist():
+            data = source.read(name)
+            if name.startswith("P-"):
+                data = data.replace(old.encode(), new.encode())
+            target.writestr(name.replace(old, new), data)
+    return path
+
+
+def _load(project: ProjectService, serial: str, key: bytes | None) -> int:
+    [device] = project.devices
+    project.set_device_commissioning(
+        device.node_id,
+        serial_number=serial,
+        download=True,
+        application_program_loaded=True,
+        parameters_loaded=True,
+    )
+    if key:
+        project.set_tool_key_loaded(device, key)
+    return device.node_id
+
+
+# Another project, and a newer export of the same one, whose only device is another one.
+@pytest.mark.parametrize("change", [("P-01D2", "P-01D3"), ("_DI-1", "_DI-2")])
+@pytest.mark.parametrize("password", ["secret", None], ids=["password", "none"])
+def test_a_restored_project_gets_nothing_of_the_devices_of_the_imported_one(
+    env: Env, change: tuple[str, str], password: str | None
+) -> None:
+    """The devices of both have the same number in the project file."""
+    env.project.close()
+    env.path.unlink()
+    _knxproj(env, env.path)
+    if password:
+        env.project.set_project_password(password)
+    key = b"\x11" * 16 if password else None
+    mine = _load(env.project, "APoSNFZ4", key)
+
+    other = _other_knxproj(env.path.with_name("other.knxproj"), *change)
+    env.project.import_knxproj(other, env.path)
+    env.project.set_project_password("other")
+    assert _load(env.project, "APqHZUMh", b"\x22" * 16) == mine
+
+    [backup] = _replaced(env)
+    env.later(minutes=1)
+    # The key of the other device cannot be kept, so the user is asked first.
+    with pytest.raises(KeysLost) as asked:
+        env.backups.restore(backup, password)
+    assert [device.node_id for device in asked.value.devices] == [mine]
+    env.backups.restore(backup, password, without_keys=asked.value.devices)
+    [device] = env.project.devices
+    info = env.project.get_device_info(mine)
+    assert info is not None and info.serial_number == "APoSNFZ4"
+    keys = env.project.device_keys(device)
+    assert (keys.held if keys else ()) == ((key,) if key else ())
+    assert bool(env.project.project_password) is bool(password)
 
 
 @pytest.mark.parametrize("older", [False, True], ids=["no number", "older version"])
