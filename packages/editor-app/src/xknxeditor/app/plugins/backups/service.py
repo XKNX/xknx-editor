@@ -689,7 +689,7 @@ class BackupService:
             meta.guid,
             meta.steps,
         )
-        return backup if same and backup.path.exists() else None
+        return backup if same and backup.path.is_file() else None
 
     def finish_step(self, step: StepRestore, *, without_backup: bool = False) -> bool:
         """Go to the step of ``step``. Raises why its backup could not be made, with the project as
@@ -707,9 +707,11 @@ class BackupService:
             ):
                 raise StepsChanged
             if step.kept is not None:
-                if step.kept.path.exists():
+                if step.kept.path.is_file():
                     self._steps_kept = (self.root, step.kept)
-                elif not without_backup:
+                elif without_backup:
+                    step.kept = None
+                else:
                     raise BackupError(
                         "the backup that holds the later steps no longer exists"
                     )
