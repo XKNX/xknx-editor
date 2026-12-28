@@ -15,6 +15,10 @@ from xknxeditor.dali.connection import DaliCommissioningError
 
 _PRO64 = "M-0083_A-0153-21-8829-O00EF"
 _SCHNEIDER = "M-0064_A-7313-40-94C6-O00EF"
+_SCHNEIDER_1CH = "M-0064_A-7312-40-C823-O00EF"
+_SCHNEIDER_1CH_11 = "M-0064_A-7312-11-E511-O00EF"
+_THEBEN_S64 = "M-0048_A-DA22-21-9D41-O00EF"
+_THEBEN_S128 = "M-0048_A-DA23-21-174E-O00EF"
 
 
 class _Gateway:
@@ -110,6 +114,18 @@ async def test_a_checked_gateway_is_written_on_its_own_object(
         (_SCHNEIDER, "0064731311"),  # an older version, for an older firmware
         (_SCHNEIDER, "0083015440"),  # its MDT sibling
         (_SCHNEIDER, ""),
+        (_THEBEN_S64, "0048DA2010"),  # version 1 hardware
+        (_THEBEN_S64, "0048DA2321"),  # the two-channel sibling
+        (_THEBEN_S64, ""),
+        (_THEBEN_S128, "0048DA2110"),  # version 1 hardware
+        (_THEBEN_S128, "0048DA2310"),  # replaced version 1.0
+        (_THEBEN_S128, ""),
+        (_SCHNEIDER_1CH, "0064731211"),  # older firmware version
+        (_SCHNEIDER_1CH, "0064730810"),  # older non-modular generation
+        (_SCHNEIDER_1CH, ""),
+        (_SCHNEIDER_1CH_11, "0064731240"),
+        (_SCHNEIDER_1CH_11, "0064731210"),
+        (_SCHNEIDER_1CH_11, ""),
     ],
 )
 async def test_another_application_in_a_checked_gateway_is_refused(
@@ -124,6 +140,31 @@ async def test_another_application_in_a_checked_gateway_is_refused(
         await run(app_id, application, op)
     assert str(refused.value) == S.OTHER_APPLICATION_LOADED
     assert not started and not run.gateway.written
+
+
+@pytest.mark.parametrize(
+    ("app_id", "application"),
+    [
+        (_THEBEN_S64, "0048DA2221"),
+        (_THEBEN_S128, "0048DA2321"),
+        (_SCHNEIDER_1CH, "0064731240"),
+        (_SCHNEIDER_1CH_11, "0064731211"),
+    ],
+)
+async def test_read_only_checked_gateways_read_on_object_6_and_refuse_writes(
+    run: Any, app_id: str, application: str
+) -> None:
+    seen: list[int] = []
+
+    async def read_op(commissioner: MdtDaliCommissioner) -> None:
+        seen.append(commissioner.connection.object_index)
+        await commissioner.connection.read_firmware()
+
+    gateway = await run(app_id, application, read_op)
+    assert gateway.identified and seen == [6] and not gateway.written
+    with pytest.raises(DaliCommissioningError, match="only read"):
+        await run(app_id, application, _all_on)
+    assert not run.gateway.written
 
 
 async def test_a_lost_connection_is_not_told_as_another_application(run: Any) -> None:
@@ -194,6 +235,10 @@ def run_gira(monkeypatch: pytest.MonkeyPatch) -> Any:
         ("M-0004_A-C030-22-EE1A-O000A", "0004C03022"),  # Jung
         ("M-0009_A-E80A-22-7594-O000A", "0009E80A22"),  # Hager
         ("M-008E_A-C030-22-0932-O000A", "008EC03022"),  # Steinel
+        ("M-001E_A-C030-22-BDB1-O000A", "001EC03022"),  # Feller v2.2
+        ("M-001E_A-C031-21-7C13-O000A", "001EC03121"),  # Feller v2.1
+        ("M-00C9_A-10CB-11-3754-O000A", "00C910CB11"),  # Elsner L2 v1.1
+        ("M-00C9_A-10CA-10-E73A-O000A", "00C910CA10"),  # Elsner L1 v1.0
     ],
 )
 async def test_a_gira_gateway_with_the_projected_application_is_written(

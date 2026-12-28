@@ -123,6 +123,13 @@ def test_the_status_is_optional() -> None:
     assert preview.can_apply
 
 
+def test_a_meter_on_the_channel_of_the_relay_does_not_hide_the_roles() -> None:
+    """The meter sends start/stop when a limit is reached."""
+    objects = {**_light(), 3: _object("DPST-1-10", BUTTON, order=2)}
+    preview = _preview(objects, chosen={1: None, 2: None})
+    assert _roles(preview) == {1: ON_OFF, 2: INFO}
+
+
 def test_the_type_of_a_state_is_enough() -> None:
     objects = {
         1: _object(STATE, TELLS, channel=None),

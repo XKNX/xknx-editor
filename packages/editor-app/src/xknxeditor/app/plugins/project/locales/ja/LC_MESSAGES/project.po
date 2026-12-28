@@ -515,6 +515,22 @@ msgstr "間隔 X/Y (mm)"
 msgid "Export HTML…"
 msgstr "HTML をエクスポート…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "デバイスをフィルター（名前、アドレス、場所）…"
+
+msgid "Heading"
+msgstr "見出し"
+
+msgid "KNX Legend"
+msgstr "KNX 凡例"
+
+msgid "KNX Labels"
+msgstr "KNX ラベル"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "テキストを短縮したラベル: {count}"
+
 msgid "Select at least one field."
 msgstr "少なくとも 1 つのフィールドを選択してください。"
 
@@ -1688,8 +1704,17 @@ msgstr "このデバイスは、メーカーの別のソフトウェアでも設
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "このデバイスには、XKNX Editorでは実行できないメーカー設定アプリ（“{name}”）が含まれています。デバイスの標準パラメータは引き続きプログラムできますが、このアプリが提供する追加機能はプログラムできません。"
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "このデバイスには、XKNX Editorで直接実行できないメーカー設定アプリ（“{name}”）が含まれています。ただし移植済みのため、主要な機能はここで使用できます（DALIタブを参照）。"
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editorではメーカーのプラグインを実行できませんが、その機能の一部はここの{tab}タブで使用できます。"
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editorではメーカーのプラグインを実行できません。データはここの{tab}タブで表示されるだけです。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "このデバイスには、XKNX Editorで直接実行できないメーカー設定アプリ（“{name}”）が含まれていますが、その機能の一部はここの{tab}タブで使用できます。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "このデバイスには、XKNX Editorでは実行できないメーカー設定アプリ（“{name}”）が含まれています。データはここの{tab}タブで表示されるだけです。デバイスの標準パラメータは引き続きプログラムできます。"
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "メーカーはこのデバイスのプログラムを自社のプラグインでのみ許可していますが、そのプラグインはここでは利用できません。プラグインなしでプログラムすると、デバイスが誤って設定されたり、エラー状態になったりする可能性があります。"
@@ -3666,6 +3691,10 @@ msgstr[0] "{count}件のグループ・アドレスを追加"
 msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count}件を更新しました"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count}件のグループの説明が変更されました。"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6254,9 +6283,6 @@ msgstr "この DALI ラインのデバイスには 190 mA を超える電流が�
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "この DALI ラインのセンサーには 64 個を超えるアドレスが必要になります。先に 1 台取り外してください。"
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} は有効なグループアドレスではありません。代わりに次の空きアドレスが使用されました。"
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "{device} のヘルプと画像を製品ファイルから読み取れません。製品をもう一度インポートしてください。"
 
@@ -6290,8 +6316,8 @@ msgstr "シリアル番号 {serial} のデバイスがアドレス {address} を
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "デバイスのシリアル番号は {found} ですが、プロジェクトには {stored} が登録されています。正しいデバイスであることを確認するか、プロジェクトのシリアル番号を修正してください。"
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "プログラミングモードのデバイスがシリアル番号を通知しなかったため、シリアル番号 {stored} のデバイスではない可能性があります。正しいデバイスであることを確認してから、操作をもう一度開始してください。"
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "プログラミングモードのデバイスがシリアル番号を通知しなかったため、シリアル番号 {stored} のデバイスではない可能性があります。正しいデバイスであることを確認してから、操作をもう一度開始してください。プロジェクトのデバイスと交換したものである場合は、先にそのデバイス証明書をプロジェクトに追加してください。"
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "アドレス {address} は既に別のデバイスが使用しています。どちらかに別のアドレスを割り当ててから、操作をもう一度開始してください。"
@@ -6654,6 +6680,15 @@ msgstr "停止用のグループ・オブジェクトが選択されていませ
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNXのこの種類の機能には、この用途の役割がありません。グループ・アドレスとリンクは作成されますが、機能には含まれません。"
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "「{field}」に使用できる範囲: {low}～{high}"
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "{start} 以降にはすべてを追加できる空きがありません。"
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "開始アドレスがない場合は、最小の空きアドレスが使用されます。"
+
 msgid "Wind Alarm"
 msgstr "風アラーム"
 
@@ -6677,3 +6712,35 @@ msgstr "HVACモード"
 
 msgid "Window Contact"
 msgstr "窓接点"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "「{name}」は選択した場所に置けません。コピー先として選択してください: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "コピーの名前で置き換えるテキストを入力してください。"
+
+msgid "Enter a name for each copy."
+msgstr "コピーごとに名前を入力してください。"
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "コピーごとに名前が 1 つ必要です。入力: {names}、{copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "この名前は長すぎます: {name}"
+
+msgid "Names of the Copies"
+msgstr "コピーの名前"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "コピーごとに 1 行に 1 つの名前を入力します (例: キッチン、浴室、廊下)。そのコピーのすべての名前で、検索するテキストがこの名前に置き換わります。下のページの名前の変更はその後に行われます。"
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "検索するテキストがここにないため、どのコピーも名前はそのままです: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} 個の名前"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} 個のコピー"

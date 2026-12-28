@@ -11,12 +11,18 @@ from fastmcp import Client
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
+from xknxeditor.app import settings as app_settings
 from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     MonitorRecord,
     RecordKind,
 )
 from xknxeditor.app.plugins.monitor.service import MonitorKind
+
+
+@pytest.fixture(autouse=True)
+def _own_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
 
 
 async def test_the_caps_are_read_and_set(tmp_path: Path) -> None:
@@ -26,8 +32,28 @@ async def test_the_caps_are_read_and_set(tmp_path: Path) -> None:
         assert caps == {"group": 10_000, "bus": 10_000, "activity": 10_000}
         changed = await _data(client, "monitor_set_max_records", name="bus", value=3)
         assert changed == {"group": 10_000, "bus": 10, "activity": 10_000}
+        changed = await _data(client, "monitor_set_max_records", name="bus", value=-1)
+        assert changed == {"group": 10_000, "bus": 10, "activity": 10_000}
         with pytest.raises(Exception, match="unknown monitor"):
             await client.call_tool("monitor_set_max_records", {"name": "x", "value": 5})
+
+
+async def test_zero_is_unlimited_and_keeps_all_telegrams(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    ctx.monitor.set_max_records(MonitorKind.GROUP, 0)
+    log = ctx.monitor.channel(MonitorKind.GROUP).log
+    for second in range(12):
+        log.append(
+            MonitorRecord(RecordKind.TELEGRAM, second * TICKS_PER_SECOND, b"\x29")
+        )
+    async with Client(build_server(ctx)) as client:
+        caps = await _data(client, "monitor_max_records")
+        assert caps["group"] == 0
+        changed = await _data(
+            client, "monitor_set_max_records", name="group", value=caps["group"]
+        )
+        assert changed == {"group": 0, "bus": 10_000, "activity": 10_000}
+        assert len(log) == 12
 
 
 async def test_the_missing_entries_are_read(tmp_path: Path) -> None:

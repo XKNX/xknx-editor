@@ -1,4 +1,4 @@
-"""Resolving a GitHub release *page* URL to its downloadable asset for "Load OpenKNX from URL"."""
+"""Resolving a GitHub release *page* URL to its downloadable asset for "Load Products from URL"."""
 
 from __future__ import annotations
 

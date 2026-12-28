@@ -28,6 +28,7 @@ from xknxeditor.app.plugins.backups.messages import S
 from xknxeditor.app.plugins.backups.settings import BackupSettings
 from xknxeditor.app.plugins.backups.store import (
     KIND_CLOSE,
+    KIND_HISTORY,
     KIND_INTERVAL,
     KIND_MANUAL,
     KIND_RESTORE,
@@ -68,7 +69,8 @@ _INTERVAL_CHECK = 60.0
 class ProjectMeta:
     """What a backup of the open project records, read while it is open. ``file`` is the file at
     ``working`` then, to notice another one put in its place, and ``generation`` tells the
-    project from one opened later. ``undone`` is the key of its undone steps."""
+    project from one opened later. ``undone`` is the key of its undone steps, ``steps`` that of
+    all its steps."""
 
     guid: str
     name: str
@@ -76,6 +78,7 @@ class ProjectMeta:
     working: Path
     state: str
     undone: str
+    steps: str
     file: os.stat_result | None
     generation: int
 
@@ -106,6 +109,17 @@ class ProjectDamaged(Exception):
         self.keys_lost = keys_lost if complete else None
 
 
+class StepsChanged(Exception):
+    """The project changed while its steps were saved as a backup, so it did not go to another
+    step: that one may be gone."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "the project changed while its later steps were saved as a backup, so it was not "
+            "brought to that step"
+        )
+
+
 class BackupJob:
     """A backup task on the backup thread: ``step`` says what it does now and ``done`` of
     ``total`` how far it is; ``future`` ends with the backup made (None when none was due) or
@@ -128,6 +142,24 @@ class BackupJob:
             self.step, self.done, self.total = step, done, total
 
         return report
+
+
+@dataclass
+class StepRestore:
+    """The open project ``generation`` on its way to the step ``event_id`` of its history (see
+    :meth:`BackupService.begin_step`). ``job`` saves its ``steps`` first, None when that is not
+    needed; ``kept`` is the backup that has them, None when none are left behind."""
+
+    event_id: int
+    generation: int
+    steps: str
+    job: BackupJob | None = None
+    kept: Backup | None = None
+
+    @property
+    def ready(self) -> bool:
+        """Whether :meth:`BackupService.finish_step` need not wait."""
+        return self.job is None or self.job.future.done()
 
 
 def _reason(error: Exception) -> str:
@@ -175,6 +207,9 @@ class BackupService:
         # Set while a restore replaces the project: its closing needs no backup.
         self._restoring = False
         self._last_interval_check: float | None = None
+        # The backup that has the steps of the open project, and in which backup folder it is, once
+        # they were saved or found there.
+        self._steps_kept: tuple[Path, Backup] | None = None
         # The generation of a project whose interval backup is due and whose file is not in its
         # place any more: the next tick makes the backup, as the backup thread cannot copy that
         # project.
@@ -229,6 +264,7 @@ class BackupService:
                 working,
                 state,
                 undone,
+                project.steps_key(),
                 file,
                 project.generation,
             )
@@ -423,6 +459,7 @@ class BackupService:
             state=meta.state,
             app_version=__version__,
             undone=meta.undone,
+            steps=meta.steps,
         )
 
     def _make_live(
@@ -603,6 +640,77 @@ class BackupService:
         if self._opened[0] != generation:
             self._opened = (generation, self._now())
         return self._opened[1]
+
+    # --- going back in the history --------------------------------------------------
+
+    def begin_step(self, event_id: int) -> StepRestore:
+        """Bring the open project to the step ``event_id`` of its history (0: before the first), as
+        the user chose there. The next change deletes the steps left undone after it, so the project
+        is saved as a backup first, with all its steps, unless a backup has them already: also when
+        automatic backups are off. Nothing has to be stopped later then, neither an edit nor the
+        record of a download.
+
+        Saves in the background: call :meth:`finish_step` once it is ``ready``. Called where the
+        project may be read (raises :class:`BackupError` when it cannot be)."""
+        with self._io_lock:
+            project = self._project
+            if not project.is_open or project.loading:
+                raise BackupError("no project is open")
+            # A project whose file is gone or was replaced cannot be changed: going there says so.
+            if not project.file_in_place or not project.leaves_later_steps(event_id):
+                return StepRestore(event_id, project.generation, project.steps_key())
+            meta = self.meta()
+            if meta is None:
+                raise BackupError("no project is open")
+            root = self.root
+            step = StepRestore(event_id, meta.generation, meta.steps)
+            step.kept = self._known_with_steps(root, meta)
+            if step.kept is not None:
+                return step
+
+        def work(job: BackupJob) -> Backup | None:
+            found = list_backups(root, meta.guid)
+            step.kept = next((b for b in found if b.info.steps == meta.steps), None)
+            if step.kept is not None:
+                return None
+            step.kept = self._make_live(meta, root, KIND_HISTORY, "", job, None)
+            return step.kept
+
+        step.job = self._submit(BackupJob(KIND_HISTORY, meta.source, root), work)
+        return step
+
+    def _known_with_steps(self, root: Path, meta: ProjectMeta) -> Backup | None:
+        """The backup last found to have all steps of the project, if it is still there."""
+        if self._steps_kept is None:
+            return None
+        folder, backup = self._steps_kept
+        same = (folder, backup.info.project_guid, backup.info.steps) == (
+            root,
+            meta.guid,
+            meta.steps,
+        )
+        return backup if same and backup.path.exists() else None
+
+    def finish_step(self, step: StepRestore, *, without_backup: bool = False) -> bool:
+        """Go to the step of ``step``. Raises why its backup could not be made, with the project as
+        it was, unless ``without_backup`` (after the user confirmed it), and
+        :class:`StepsChanged` when the project changed since :meth:`begin_step`. Called where the
+        project may be changed. Returns whether the project went there (an edit can be refused while
+        a device is programmed)."""
+        if step.job is not None and not without_backup:
+            step.job.future.result()
+        with self._io_lock:
+            project = self._project
+            if (project.generation, project.steps_key()) != (
+                step.generation,
+                step.steps,
+            ):
+                raise StepsChanged
+            if step.kept is not None:
+                self._steps_kept = (self.root, step.kept)
+            before = project.cursor
+            project.jump_to(step.event_id)
+            return project.cursor != before
 
     # --- using backups ----------------------------------------------------------
 

@@ -43,6 +43,7 @@ from xknxeditor.proj.models import (
     ComObject,
     Device,
     Function,
+    FunctionGroupAddress,
     GroupAddress,
     GroupRange,
     Installation,
@@ -832,14 +833,7 @@ class Paster:
                 ga_id = ref[1] if ref[0] == "existing" else ga_ids.get(ref[1])
                 if ga_id is None:
                     continue
-                link_id = self._core.add_function_group_address(
-                    self._pid, new_id, ga_id, reference.role
-                )
-                self._set(
-                    "function_group_address",
-                    link_id,
-                    {"name": name, "context": reference.context},
-                )
+                self._add_function_link(new_id, ga_id, reference, name)
 
     def _kept_number(self, source: Device, segment_id: int) -> int | None:
         """The source's device number in the segment's line when it is free there, else the
@@ -1050,10 +1044,26 @@ class Paster:
         for reference in source.group_addresses:
             ga_id = links.target(reference.group_address_id)
             if ga_id is not None:
-                self._core.add_function_group_address(
-                    self._pid, new_id, ga_id, reference.role
-                )
+                self._add_function_link(new_id, ga_id, reference, reference.name)
         return new_id
+
+    def _add_function_link(
+        self,
+        function_id: int,
+        group_address_id: int,
+        reference: FunctionGroupAddress,
+        name: str,
+    ) -> None:
+        """Link the group address to the function as ``reference`` does, named ``name``
+        and with the reference's context."""
+        link_id = self._core.add_function_group_address(
+            self._pid, function_id, group_address_id, reference.role
+        )
+        self._set(
+            "function_group_address",
+            link_id,
+            {"name": name, "context": reference.context},
+        )
 
     # -- trades ---------------------------------------------------------------------------------
 
@@ -1312,6 +1322,12 @@ class Paster:
                 except MediumError as exc:
                     raise PasteError("medium", exc) from exc
                 self._set("line", line_id, _values(source, _LINE_FIELDS))
+                main = segments[0]
+                self._set(
+                    "segment",
+                    copies[0],
+                    {"name": main.name, **_values(main, _SEGMENT_FIELDS)},
+                )
                 created.append(line_id)
                 for segment, segment_id in zip(segments, copies, strict=True):
                     self._copy_segment_devices(segment, segment_id, links)

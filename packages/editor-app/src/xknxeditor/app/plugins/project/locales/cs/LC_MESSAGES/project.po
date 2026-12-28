@@ -517,6 +517,22 @@ msgstr "Mezera X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Exportovat HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrovat zařízení (název, adresa, místo)…"
+
+msgid "Heading"
+msgstr "Nadpis"
+
+msgid "KNX Legend"
+msgstr "Legenda KNX"
+
+msgid "KNX Labels"
+msgstr "Štítky KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Štítky se zkráceným textem: {count}"
+
 msgid "Select at least one field."
 msgstr "Vyberte alespoň jedno pole."
 
@@ -1698,8 +1714,17 @@ msgstr "Toto zařízení se navíc konfiguruje samostatným softwarem výrobce."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou XKNX Editor nemůže spustit. Standardní parametry zařízení lze nadále programovat, ale ne doplňkové funkce, které tato aplikace poskytuje."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou nelze v XKNX Editor spustit přímo — byla však portována, takže její nejdůležitější funkce jsou zde použitelné (viz karta DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nemůže spustit plugin výrobce, část jeho funkcí je však k dispozici zde na kartě {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nemůže spustit plugin výrobce. Data jsou zde pouze zobrazena, na kartě {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou nelze v XKNX Editor spustit přímo, část jejích funkcí je však k dispozici zde na kartě {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou XKNX Editor nemůže spustit. Data jsou zde pouze zobrazena, na kartě {tab}. Standardní parametry zařízení lze nadále programovat."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Výrobce povoluje programovat toto zařízení jen jeho pluginem, který zde není k dispozici. Programování bez pluginu může zařízení nechat chybně nakonfigurované nebo v chybovém stavu."
@@ -3786,6 +3811,12 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} aktualizována"
 msgstr[1] "{count} aktualizovány"
 msgstr[2] "{count} aktualizováno"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} skupina dostala jiný popis."
+msgstr[1] "{count} skupiny dostaly jiný popis."
+msgstr[2] "{count} skupin dostalo jiný popis."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6410,9 +6441,6 @@ msgstr "Zařízení na této lince DALI by potřebovala více než 190 mA. Nejpr
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Senzory na této lince DALI by potřebovaly více než 64 adres. Nejprve některý odeberte."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} není platná skupinová adresa. Místo ní byly použity další volné adresy."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Nápovědu a obrázky pro {device} nelze načíst ze souboru produktu. Importujte produkt znovu."
 
@@ -6446,8 +6474,8 @@ msgstr "Zařízení se sériovým číslem {serial} nepotvrdilo adresu {address}
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Zařízení má sériové číslo {found}, projekt pro něj má {stored}. Zkontrolujte, zda jde o správné zařízení, nebo opravte sériové číslo v projektu."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Zařízení v programovacím režimu nesdělilo své sériové číslo, takže to nemusí být zařízení se sériovým číslem {stored}. Zkontrolujte, zda jde o správné zařízení, a spusťte operaci znovu."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Zařízení v programovacím režimu nesdělilo své sériové číslo, takže to nemusí být zařízení se sériovým číslem {stored}. Zkontrolujte, zda jde o správné zařízení, a spusťte operaci znovu. Pokud nahrazuje zařízení z projektu, nejprve přidejte jeho certifikát zařízení do projektu."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Adresu {address} už používá jiné zařízení. Dejte jednomu z nich jinou adresu a spusťte operaci znovu."
@@ -6830,6 +6858,15 @@ msgstr "Není vybrán žádný skupinový objekt pro zastavení."
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX pro to v tomto typu funkce nemá žádnou roli: skupinová adresa a propojení se vytvoří, ale do funkce nepatří."
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Povoleno pro „{field}“: {low} až {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Od {start} není dost místa pro všechny."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Bez počáteční adresy se použije nejnižší volná."
+
 msgid "Wind Alarm"
 msgstr "Větrný alarm"
 
@@ -6853,3 +6890,39 @@ msgstr "Režim HVAC"
 
 msgid "Window Contact"
 msgstr "Okenní kontakt"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}“ nemůže být na zvoleném místě. Zvolte jako cíl: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Zadejte text, který názvy kopií nahradí."
+
+msgid "Enter a name for each copy."
+msgstr "Zadejte název pro každou kopii."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Každá kopie potřebuje jeden název. Zadáno: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Tento název by byl příliš dlouhý: {name}"
+
+msgid "Names of the Copies"
+msgstr "Názvy kopií"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Jeden název na řádek pro každou kopii, například Kuchyň, Koupelna a Chodba. Ve všech názvech své kopie nahradí hledaný text. Přejmenování na stránkách níže následuje až poté."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Hledaný text zde chybí, proto si každá kopie ponechá název: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} název"
+msgstr[1] "{count} názvy"
+msgstr[2] "{count} názvů"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopie"
+msgstr[1] "{count} kopie"
+msgstr[2] "{count} kopií"

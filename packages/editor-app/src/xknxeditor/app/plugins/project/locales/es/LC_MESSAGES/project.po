@@ -517,6 +517,22 @@ msgstr "Separación X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Exportar HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrar dispositivos (nombre, dirección, ubicación)…"
+
+msgid "Heading"
+msgstr "Encabezado"
+
+msgid "KNX Legend"
+msgstr "Leyenda KNX"
+
+msgid "KNX Labels"
+msgstr "Etiquetas KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etiquetas con texto abreviado: {count}"
+
 msgid "Select at least one field."
 msgstr "Seleccione al menos un campo."
 
@@ -1698,8 +1714,17 @@ msgstr "Este dispositivo también se configura con un software independiente del
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Este dispositivo incluye una aplicación de configuración del fabricante (“{name}”) que XKNX Editor no puede ejecutar. Los parámetros estándar del dispositivo se pueden programar igualmente, pero no la funcionalidad adicional que aporta esa aplicación."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Este dispositivo incluye una aplicación de configuración del fabricante (“{name}”) que no se puede ejecutar directamente en XKNX Editor — pero se ha portado, de modo que sus funciones más importantes se pueden usar aquí (véase la pestaña DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor no puede ejecutar el plugin del fabricante, pero una parte de sus funciones está disponible aquí en la pestaña {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor no puede ejecutar el plugin del fabricante. Aquí los datos solo se muestran, en la pestaña {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Este dispositivo incluye una aplicación de configuración del fabricante (“{name}”) que no se puede ejecutar directamente en XKNX Editor, pero una parte de sus funciones está disponible aquí en la pestaña {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Este dispositivo incluye una aplicación de configuración del fabricante (“{name}”) que XKNX Editor no puede ejecutar. Aquí los datos solo se muestran, en la pestaña {tab}. Los parámetros estándar del dispositivo se pueden programar igualmente."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "El fabricante solo permite programar este dispositivo con su plugin, que no está disponible aquí. Programarlo sin el plugin puede dejar el dispositivo mal configurado o en estado de error."
@@ -3786,6 +3811,12 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} actualizada"
 msgstr[1] "{count} actualizadas"
 msgstr[2] "{count} actualizadas"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} grupo recibió otra descripción."
+msgstr[1] "{count} de grupos recibieron otra descripción."
+msgstr[2] "{count} grupos recibieron otra descripción."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6415,9 +6446,6 @@ msgstr "Los dispositivos de esta línea DALI necesitarían más de 190 mA. Elimi
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Los sensores de esta línea DALI necesitarían más de 64 direcciones. Elimine uno primero."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} no es una dirección de grupo válida. En su lugar se han usado las siguientes direcciones libres."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "La ayuda y las imágenes de {device} no se pueden leer del archivo de producto. Importe el producto de nuevo."
 
@@ -6451,8 +6479,8 @@ msgstr "El dispositivo con el número de serie {serial} no confirmó la direcci�
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "El dispositivo tiene el número de serie {found}, el proyecto tiene {stored} para él. Compruebe que es el dispositivo correcto o corrija el número de serie en el proyecto."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "El dispositivo en modo de programación no comunicó su número de serie, así que quizá no sea el dispositivo con el número de serie {stored}. Compruebe que es el dispositivo correcto y vuelva a iniciar la operación."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "El dispositivo en modo de programación no comunicó su número de serie, así que quizá no sea el dispositivo con el número de serie {stored}. Compruebe que es el dispositivo correcto y vuelva a iniciar la operación. Si sustituye al dispositivo del proyecto, añada primero su certificado de dispositivo al proyecto."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Otro dispositivo ya usa la dirección {address}. Asigne otra dirección a uno de los dos y vuelva a iniciar la operación."
@@ -6835,6 +6863,15 @@ msgstr "No se ha elegido ningún objeto de grupo para la parada."
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX no tiene ningún rol para ello en este tipo de función: se crean su dirección de grupo y sus vínculos, pero no forman parte de la función."
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Permitido para «{field}»: de {low} a {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "No hay espacio suficiente para todos a partir de {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Sin dirección de inicio se usa la más baja libre."
+
 msgid "Wind Alarm"
 msgstr "Alarma de viento"
 
@@ -6858,3 +6895,39 @@ msgstr "Modo de climatización"
 
 msgid "Window Contact"
 msgstr "Contacto de ventana"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "«{name}» no puede estar en el lugar elegido. Elija como destino: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Introduzca el texto que reemplazan los nombres de las copias."
+
+msgid "Enter a name for each copy."
+msgstr "Introduzca un nombre para cada copia."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Cada copia necesita un nombre. Indicado: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Este nombre sería demasiado largo: {name}"
+
+msgid "Names of the Copies"
+msgstr "Nombres de las Copias"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Un nombre por línea para cada copia, por ejemplo Cocina, Baño y Pasillo. Reemplaza el texto a buscar en todos los nombres de su copia. El cambio de nombre de las páginas siguientes se aplica después."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Aquí falta el texto a buscar, por lo que cada copia conserva el nombre: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} nombre"
+msgstr[1] "{count} de nombres"
+msgstr[2] "{count} nombres"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} copia"
+msgstr[1] "{count} de copias"
+msgstr[2] "{count} copias"

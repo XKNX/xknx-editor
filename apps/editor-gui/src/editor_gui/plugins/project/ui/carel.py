@@ -28,7 +28,13 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_select import dpt_combo
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.finished_edit import finished_edit
+from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
+from editor_gui.widgets.number_field import (
+    number_in_range,
+    range_text,
+    show_range,
+)
 from editor_gui.widgets.tables import (
     begin_data_table,
     data_table_headers,
@@ -99,6 +105,8 @@ class _State:
     open_add: bool = False
     # The variable chosen in the Add dialog, with its index in the imported file.
     add_choice: tuple[int, Variable] | None = None
+    # The Modbus slave address as typed, while it is refused, and the one stored meanwhile.
+    refused_address: tuple[str, int] | None = None
 
 
 def clamped(text: str, low: int, high: int) -> int | None:
@@ -301,10 +309,10 @@ class CarelPanel:
         self, state: _State, key: str, value: str, commit: Callable[[str], None]
     ) -> None:
         """A field that changes ``value`` when it is left (or on Enter) after an edit."""
-        text = state.buffers.get(key, value)
-        _, text = imgui.input_text(f"##{key}", text)
+        before = state.buffers.get(key, value)
+        _, text = imgui.input_text(f"##{key}", before)
         state.buffers[key] = text
-        if imgui.is_item_deactivated_after_edit() and text != value:
+        if finished_edit(before, text) and text != value:
             commit(text)
         if not imgui.is_item_active():
             state.buffers.pop(key, None)
@@ -326,6 +334,44 @@ class CarelPanel:
 
         self._text_field(state, key, str(value), typed)
 
+    def _slave_address(
+        self, state: _State, value: int, commit: Callable[[int], None]
+    ) -> None:
+        """The address that chooses the controller: one out of range is not changed to another
+        one, but stays as typed with the range beside it."""
+        key = gateway.SLAVE_ADDRESS
+        low, high = gateway.GENERAL_LIMITS[key]
+
+        def typed(text: str) -> None:
+            number = number_in_range(text, low, high)
+            state.refused_address = (text, value) if number is None else None
+            if number is not None and number != value:
+                commit(number)
+
+        if state.refused_address is not None and state.refused_address[1] != value:
+            # Changed elsewhere since, e.g. by an undo.
+            state.refused_address = None
+        shown = (
+            str(value) if state.refused_address is None else state.refused_address[0]
+        )
+        beside = state.refused_address is not None
+        if beside:
+            # Room for the range in the same line: a line more would move what is below, just
+            # when it is clicked.
+            width = (
+                imgui.get_content_region_avail().x
+                - imgui.get_style().item_spacing.x
+                - text_width(range_text(low, high))
+                - 1.0
+            )
+            if width >= imgui.get_font_size() * 3:
+                imgui.set_next_item_width(width)
+        self._text_field(state, key, shown, typed)
+        if state.refused_address is not None:
+            refused(range_text(low, high))
+            if beside:
+                show_range(low, high)
+
     # -- general settings ----------------------------------------------------------------
 
     def _general(
@@ -346,7 +392,12 @@ class CarelPanel:
         imgui.separator_text(S.MODBUS_SETTINGS)
         with _form("modbus") as shown:
             if shown:
-                int_row(S.SLAVE_ADDRESS, gateway.SLAVE_ADDRESS, general.slave_address)
+                _label(S.SLAVE_ADDRESS)
+                self._slave_address(
+                    state,
+                    general.slave_address,
+                    partial(set_general, gateway.SLAVE_ADDRESS),
+                )
                 _label(S.BAUD)
                 _choice(
                     "baud",

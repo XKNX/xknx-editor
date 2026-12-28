@@ -366,3 +366,24 @@ msgstr "Línan hefur ekkert laust einstaklingsvistfang lengur."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Beðið er um vottorð hvers tækis þegar því er hlaðið niður."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} vara falin af markaðssíunni"
+msgstr[1] "{count} vörur faldar af markaðssíunni"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} vara falin af tungumálasíunni"
+msgstr[1] "{count} vörur faldar af tungumálasíunni"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} vara falin af markaðs- og tungumálasíunum"
+msgstr[1] "{count} vörur faldar af markaðs- og tungumálasíunum"
+
+msgid "Show Hidden Products"
+msgstr "Sýna faldar vörur"
+
+msgid "Nothing found for this search"
+msgstr "Ekkert fannst fyrir þessa leit"

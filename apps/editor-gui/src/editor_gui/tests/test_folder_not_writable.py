@@ -86,7 +86,7 @@ class _App:
         self.ran.append("work")
         work()
 
-    def _save_file(self, _title: str, name: str, *_: Any) -> None:
+    def _save_file(self, _title: str, name: str, *_: Any, **__: Any) -> None:
         self.asked.append(name)
 
     def _dialog_buttons(self, *labels: str) -> int | None:
