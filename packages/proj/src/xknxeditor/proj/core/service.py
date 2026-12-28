@@ -31,7 +31,7 @@ from typing import Any, NamedTuple, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import ColumnElement, String, func, inspect, or_, select, text
+from sqlalchemy import ColumnElement, String, delete, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import OperationalError
@@ -335,6 +335,7 @@ from xknxeditor.proj.models import (
     Parameter,
     Project,
     ProjectTrace,
+    RunningDownload,
     Segment,
     Space,
     Trade,
@@ -342,6 +343,7 @@ from xknxeditor.proj.models import (
 )
 from xknxeditor.proj.models import Event as EventModel
 
+_RUNNING_DOWNLOADS = Base.metadata.tables[RunningDownload.__tablename__]
 # The key of free access (no access protection).
 _FREE_ACCESS_KEY = 0xFFFFFFFF
 # The network latency tolerance (ms) of an installation without one of its own.
@@ -1196,6 +1198,15 @@ def _individual_address(device: Device) -> int | None:
     return (line.area.address << 12) | (line.address << 8) | device.address
 
 
+def _carry_last_puid(target: Session, current: Session) -> None:
+    """Take every ``Puid`` given in the project ``current`` as given in ``target`` too: what got one
+    since the backup keeps it for itself. The project's own number covers each one given here; the
+    rows with a ``Puid`` are not read, as a damaged table would fail this."""
+    given = current.scalar(select(Project.last_used_puid))
+    if given:
+        raise_last_used(target.connection(), given)
+
+
 def _cipher_of(
     session: Session, password: str | None, other: _Open
 ) -> ProjectCipher | None:
@@ -1513,23 +1524,23 @@ class ProjectService:
             backup, now = Knowledge(target), Knowledge(current)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
-            # What was given a Puid since the backup keeps it for itself. The project covers each
-            # one given here; its rows are not read, as a damaged table would fail this.
-            given = current.scalar(select(Project.last_used_puid))
-            if given:
-                raise_last_used(target.connection(), given)
+            _carry_last_puid(target, current)
+            # A download that ran when the backup was made: the open project knows how it ended.
+            if inspect(target.connection()).has_table(_RUNNING_DOWNLOADS.name):
+                target.execute(delete(RunningDownload))
             target.commit()
         return replace(carried, lost_keys=tuple(lost), protected=protected)
 
     def carry_keys_only(
         self, project_id: str, restored: Path, password: str | None = None
     ) -> Carried:
-        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers alone,
-        for an open project that is damaged: it reads less of it. What was loaded or unloaded since
-        the backup was made is not known in ``restored`` then."""
+        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers and for
+        the last ``Puid`` given, for an open project that is damaged: it reads less of it. What was
+        loaded or unloaded since the backup was made is not known in ``restored`` then."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
             lost, protected = carry_keys(target, current, backup, now, *two)
+            _carry_last_puid(target, current)
             target.commit()
         return Carried({}, frozenset(), tuple(lost), protected)
 
@@ -4325,6 +4336,20 @@ class ProjectService:
             except InvalidFdskError:
                 continue
         return result
+
+    def device_serials(
+        self, project_id: str, serials: Iterable[bytes]
+    ) -> dict[int, bytes]:
+        """The devices with one of the given serial numbers, by device id."""
+        encoded = {base64.b64encode(sn).decode("ascii"): sn for sn in serials}
+        session = self._state(project_id).session
+        return {
+            node_id: encoded[serial]
+            for batch in itertools.batched(encoded, 10_000, strict=False)
+            for node_id, serial in session.query(
+                Device.id, Device.serial_number
+            ).filter(Device.serial_number.in_(batch))
+        }
 
     def remove_device_certificate(self, project_id: str, serial_number: bytes) -> None:
         """Remove the device certificate of ``serial_number`` (one undo step)."""
@@ -7629,8 +7654,12 @@ class ProjectService:
     def jump_to(self, project_id: str, event_id: int) -> None:
         self._state(project_id).store.jump_to(event_id)
 
-    def history(self, project_id: str) -> list[HistoryEntry]:
-        return self._state(project_id).store.history()
+    def history_base(self, project_id: str) -> object:
+        """See :meth:`EventStore.history_base`."""
+        return self._state(project_id).store.history_base()
+
+    def history(self, project_id: str, *, after: int = 0) -> list[HistoryEntry]:
+        return self._state(project_id).store.history(after=after)
 
     # --- maintenance --------------------------------------------------------
 
@@ -7900,6 +7929,49 @@ class ProjectService:
             session.rollback()
             raise
 
+    def note_running_download(
+        self, project_id: str, device_id: int, scope: str, *, medium_config: bool
+    ) -> None:
+        """Note that a download of ``scope`` (a DownloadScope value) writes the device from now
+        on, until :meth:`drop_running_download`. Not an undoable step."""
+        session = self._state(project_id).session
+        try:
+            _RUNNING_DOWNLOADS.create(session.connection(), checkfirst=True)
+            session.merge(
+                RunningDownload(
+                    device_id=device_id, scope=scope, medium_config=medium_config
+                )
+            )
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+
+    def drop_running_download(self, project_id: str, device_id: int) -> None:
+        """The download of the device has ended, and the project knows how."""
+        session = self._state(project_id).session
+        if not inspect(session.connection()).has_table(_RUNNING_DOWNLOADS.name):
+            return
+        try:
+            session.execute(
+                delete(RunningDownload).where(RunningDownload.device_id == device_id)
+            )
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+
+    def running_downloads(self, project_id: str) -> dict[int, tuple[str, bool]]:
+        """By device id, the scope of each noted download and whether it loads the medium
+        configuration too (see :meth:`note_running_download`)."""
+        session = self._state(project_id).session
+        if not inspect(session.connection()).has_table(_RUNNING_DOWNLOADS.name):
+            return {}
+        return {
+            row.device_id: (row.scope, row.medium_config)
+            for row in session.query(RunningDownload)
+        }
+
     def device_export_input_snapshots(
         self, project_id: str
     ) -> dict[int, tuple[str, str]]:
@@ -8162,6 +8234,10 @@ class ProjectService:
         as far as the project data goes. The security context (:meth:`set_security_context`)
         counts for them as well."""
         return self._state(project_id).address_writes.count
+
+    def device_link_writes(self, project_id: str) -> int:
+        """Writes of the open project that can change the rows returned by device_links."""
+        return self._state(project_id).address_writes.links
 
     def data_secure_writes(self, project_id: str) -> int:
         """A count that rises with every write that can change what a connection to the bus has

@@ -124,6 +124,9 @@ def test_a_supporting_provider_replaces_the_plugin_points(
         ("M-0008_A-C030-22-8D1A-O000A", "DALI Gateway Colour DCA", True),
         ("M-0008_A-C031-21-1234", "DALI Gateway Colour DCA", True),
         ("M-0004_A-C030-22-EE1A-O000A", "JUNG KNX DALI-2 Gateway App", True),
+        ("M-001E_A-C030-22-BDB1-O000A", "Feller DALI Gateway DCA", True),
+        ("M-00C9_A-10CB-11-3754-O000A", "Elsner DALI DCA", True),
+        ("M-00C9_A-10CA-10-E73A-O000A", "Elsner DALI DCA", True),
         ("M-0083_A-0154-40-0F69-O00EF", "MDT DALI DCA", True),
         ("M-0083_A-0153-21-8829-O00EF", "MDT DALI DCA", True),
         # The layout of its version 1 is unknown.

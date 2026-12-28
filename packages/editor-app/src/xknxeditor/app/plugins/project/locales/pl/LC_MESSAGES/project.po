@@ -2048,8 +2048,38 @@ msgstr "nowa instalacja"
 msgid "post installation"
 msgstr "doinstalowanie"
 
-msgid "programming the groups"
-msgstr "programowanie grup"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Zapisać numery stateczników i grupy na magistrali DALI? Zmieni to bramkę i jej stateczniki."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Zastąpić całe sterowanie czasowe tego kanału DALI w bramce sterowaniem zapisanym w projekcie? Nie można tego cofnąć w projekcie."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Sterowanie czasowe zapisane w projekcie jest puste. Usunąć całe sterowanie czasowe tego kanału DALI w bramce? Nie można tego cofnąć w projekcie."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programowanie numerów stateczników i grup"
+
+msgid "programming the time control"
+msgstr "programowanie sterowania czasowego"
+
+msgid "ECG Number"
+msgstr "Numer statecznika"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Dla każdej znalezionej lampy wybierz statecznik z projektu. Jeśli inna lampa ma ten numer, obie zamienią się miejscami."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Te zmiany nie pasują już do znalezionych lamp i zostały odrzucone: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programuj przypisanie…"
+
+msgid "Program Time Control…"
+msgstr "Programuj sterowanie czasowe…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projekt nie zawiera zapisanego sterowania czasowego dla tego kanału DALI."
 
 msgid "programming the scenes"
 msgstr "programowanie scen"
@@ -2110,9 +2140,6 @@ msgstr "Programowane są tylko zaznaczone wartości. Wszystkie pozostałe pozost
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Wartości grup bez lampy nie są programowane: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Skanowanie znalazło pod tymi numerami inną lampę lub żadnej. Ich zmiany grup odrzucono: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Lampy mogą mieć teraz nowe adresy. Przed programowaniem grup przeskanuj magistralę."
@@ -6404,8 +6431,8 @@ msgstr "Urządzenie o numerze seryjnym {serial} nie potwierdziło adresu {addres
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Urządzenie ma numer seryjny {found}, a projekt ma dla niego {stored}. Sprawdź, czy to właściwe urządzenie, lub popraw numer seryjny w projekcie."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Urządzenie w trybie programowania nie podało numeru seryjnego, więc może nie być urządzeniem o numerze seryjnym {stored}. Sprawdź, czy to właściwe urządzenie, a następnie uruchom operację ponownie."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Urządzenie w trybie programowania nie podało numeru seryjnego, więc może nie być urządzeniem o numerze seryjnym {stored}. Sprawdź, czy to właściwe urządzenie, a następnie uruchom operację ponownie. Jeśli zastępuje urządzenie z projektu, najpierw dodaj jego certyfikat urządzenia do projektu."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Adresu {address} używa już inne urządzenie. Nadaj jednemu z nich inny adres, a następnie uruchom operację ponownie."

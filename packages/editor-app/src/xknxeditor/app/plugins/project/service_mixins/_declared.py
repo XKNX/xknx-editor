@@ -39,6 +39,7 @@ if TYPE_CHECKING:
         ApplicationsAhead,
     )
     from xknxeditor.app.plugins.project.device_loading import DeviceLoader
+    from xknxeditor.app.plugins.project.history import HistoryEntry
     from xknxeditor.app.plugins.project.local_copy import (
         WriteBack,
     )
@@ -203,6 +204,7 @@ class Declared:
         _warnings_of_attempt: list[tuple[str, dict[str, Any]]] | None
         _removed_links_seen: list[RemovedLink] | None
         _revision_cache: dict[str, tuple[int, object]]
+        _labelled_history: tuple[object, list[HistoryEntry]] | None
         _saved_session: int | None
         _secured_before_step: set[int] | None
         _security_products: tuple[int, int] | None
@@ -236,6 +238,7 @@ class Declared:
         product_import_share: Callable[[float], None] | None
         ui_busy: Callable[[], bool]
 
+        def download_tool_key(self, device: Device) -> bytes | None: ...
         def programming_conflict(self, node_id: int | None) -> str | None: ...
         def _edit_blocked(self, node_id: int) -> bool: ...
         def _step_conflict(self, step: Callable[[], object]) -> str | None: ...
@@ -437,6 +440,7 @@ class Declared:
         @revision_cached
         def couplers_needing_download(self) -> frozenset[int]: ...
         def _note_loaded_filter_tables(self, *, imported: bool = False) -> None: ...
+        def _record_downloads_cut_off(self) -> None: ...
         def _is_ip_device_on_line(self, row: "DeviceRow") -> bool: ...
         def set_device_commissioning(
             self,

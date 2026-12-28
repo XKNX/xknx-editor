@@ -212,7 +212,7 @@ def build_runtime(
         api, hooks.host_link, monitor, enabled=options.home_assistant
     )
     health = HealthService(project)
-    use_health_senders(health, monitor, home_assistant)
+    use_health_senders(health, monitor, project.integrations)
     session = ConnectionSession(api, connect_unasked=options.connect_unasked)
     session.bind_service()
     runtime = Runtime(

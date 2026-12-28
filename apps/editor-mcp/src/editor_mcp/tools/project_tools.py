@@ -22,6 +22,8 @@ from editor_mcp.context import (
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.tools.project import (
     Name,
+    _link_annotations,  # pyright: ignore[reportPrivateUsage]
+    com_object_hidden,
     require_device,
     require_group_address_id,
     unsecured_ids,
@@ -1353,6 +1355,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         already_linked: its index in ``pairs`` and the group_address_ids both were linked to,
         whichever of them sends. To leave such pairs out, check project_list_links first. The
         call is one undo step for project_undo.
+        Optional warnings give the zero-based pair index, hidden: true with hidden_sides
+        (source and/or target) for objects hidden by parameters, and/or dpt_mismatch
+        {com_object, group_address} when the target differs from the source's DPT on
+        the new address. These warnings do not prevent linking.
         Returns {linked, errors, already_linked: [{index, group_address_ids}]}, and
         unsecured_group_address_ids when links put group addresses in the clear that were
         secured automatically."""
@@ -1361,7 +1367,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _link() -> dict[str, Any]:
             specs: list[tuple[Any, Any, str, str]] = []
-            for pair in pairs:
+            warnings: list[dict[str, Any]] = []
+            for index, pair in enumerate(pairs):
+                hidden: list[str] = []
                 objects: list[Any] = []
                 for side in ("source", "target"):
                     node = pair.get(f"{side}_node_id")
@@ -1384,20 +1392,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             f"no group object {ref!r} on device {device.node_id}"
                         )
                     objects.append(co)
+                    if com_object_hidden(device, ref):
+                        hidden.append(side)
+                source, target = objects
+                annotations = _link_annotations(
+                    target.dpt.token, target.dpt.code, source.dpt.token
+                )
+                if hidden:
+                    annotations.update(hidden=True, hidden_sides=hidden)
+                if annotations:
+                    warnings.append({"index": index, **annotations})
                 address = str(pair.get("address") or "").strip()
                 if address:
                     _group_address_value(address)
                 name = str(pair.get("name") or "")
                 if len(name) > MAX_NAME:
                     raise ToolError(f"a name has at most {MAX_NAME} characters")
-                specs.append(
-                    (
-                        objects[0],
-                        objects[1],
-                        address,
-                        name,
-                    )
-                )
+                specs.append((source, target, address, name))
             already_linked = [
                 {"index": index, "group_address_ids": shared}
                 for index, (source, target, _address, _name) in enumerate(specs)
@@ -1412,6 +1423,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return {
                 **result,
                 "already_linked": already_linked,
+                **({"warnings": warnings} if warnings else {}),
                 **unsecured_ids(unsecured),
             }
 

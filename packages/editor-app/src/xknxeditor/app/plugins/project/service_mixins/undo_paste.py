@@ -15,6 +15,7 @@ from xknxeditor.app.concurrency import (
 from xknxeditor.app.device import (
     Device,
 )
+from xknxeditor.app.i18n import get_locale
 from xknxeditor.app.plugins.project.extended_copy import (
     ExtendedCopyOptions,
     SourceKind,
@@ -796,7 +797,11 @@ class UndoPasteMixin(Declared):
         if self._pid is None:
             return []
         style = self.group_address_style
-        return [
+        key = self._svc.history_base(self._pid), style, get_locale()
+        cached = self._labelled_history
+        previous = cached[1] if cached is not None and cached[0] == key else []
+        after = previous[0].id if previous else 0
+        steps = [
             HistoryEntry(
                 id=entry.id,
                 display_text=_history_label(entry.event_type, entry.data, style),
@@ -804,8 +809,11 @@ class UndoPasteMixin(Declared):
                 timestamp=entry.timestamp,
                 origin=entry.origin,
             )
-            for entry in self._svc.history(self._pid)
+            for entry in self._svc.history(self._pid, after=after)
         ]
+        steps.extend(previous)
+        self._labelled_history = key, steps
+        return steps
 
     def _read_history(self) -> _History:
         """The currently-effective (non-reverted) steps.

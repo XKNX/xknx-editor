@@ -233,12 +233,31 @@ async def test_invalid_commands_never_reach_gateway(tmp_path: Path) -> None:
         device.app.id = "M-0008_A-C031-21-8D1A"
         await refused("search", "does not support DALI-2", sensors=True)
         await refused("scan", "line must be", line=1)
+        device.app.id = "M-00C9_A-10CA-10-E73A-O000A"
+        await refused("search", "does not support DALI-2", sensors=True)
+        await refused("scan", "line must be", line=1)
         device.app = None
         await refused("scan", "not a supported Gira")
         device.individual_address = ""
         await refused("scan", "no individual address")
     assert started == []
     assert edits == []
+
+
+async def test_elsner_v11_allows_dali2_sensor_search(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    device, _, _ = _attach_fake_gira_device(ctx)
+    device.app.id = "M-00C9_A-10CB-11-3754-O000A"
+    async with Client(build_server(ctx)) as client:
+        # Passes line=1 and DALI-2 sensor checks and proceeds to the connection check.
+        with pytest.raises(ToolError, match="No KNX connection"):
+            await _data(
+                client,
+                "connection_gira_dali_search",
+                node_id=30,
+                line=1,
+                sensors=True,
+            )
 
 
 async def test_invalid_edits_leave_project_untouched(tmp_path: Path) -> None:

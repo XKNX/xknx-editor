@@ -30,6 +30,7 @@ from editor_gui.plugins.project.ui.tunnel_group_addresses import (
 from editor_gui.widgets.combo import end_combo
 from editor_gui.widgets.dpi import label_column_width, px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.fonts import heading, italic
 from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_width
@@ -520,9 +521,10 @@ class ConfigurePanel:
         self._diff_refs: frozenset[str] = frozenset()
         self._diff_devices: list[Device] = []
         self._multi_targets: list[int] = []
-        # The device shown last, and whether it is still shown although another one is
-        # selected (see _current_device).
+        # The device shown last with the selection it was shown for, and whether it is still shown
+        # for that one although the selection has changed (see _current_device).
         self._shown_device: Device | None = None
+        self._shown_selection: set[int] = set()
         self._holding = False
         # The imgui windows the panel's sections were drawn in last, by section.
         self._window_ids: dict[str, int] = {}
@@ -716,6 +718,7 @@ class ConfigurePanel:
         self._ui_derived = None
         self._help = None
         self._shown_device = None
+        self._shown_selection = set()
         self._buffer_device_id = None
         self._ip_secure_device = None
         self._additional_device = None
@@ -727,9 +730,10 @@ class ConfigurePanel:
         """The selected device, defaulting to the first one.
 
         A field stores its edit when it loses the focus, which is reported to the field a frame
-        later. When that happens by selecting another device, the device shown so far stays
-        shown until then, so the edit is stored for it and not dropped or given to the other.
-        A field that kept the focus (an MCP client selects another device) loses it here."""
+        later. When that happens by changing the selection, the device shown so far stays shown
+        until then, with those edited together with it (see _joint_devices), so the edit is
+        stored for them and not dropped or given to others. A field that kept the focus (an MCP
+        client changes the selection) loses it here."""
         devices = self._get_devices()
         if not devices:
             return None
@@ -738,8 +742,15 @@ class ConfigurePanel:
             device = devices[0]
             self._set_selected_device(device)
         shown = self._shown_device
+        selection = (
+            self._get_selected_node_ids()
+            if self._get_selected_node_ids is not None
+            else set[int]()
+        )
         self._holding = False
-        if shown is not None and shown.node_id != device.node_id:
+        if shown is not None and (
+            shown.node_id != device.node_id or self._selected_others(devices, selection)
+        ):
             # The current object of that device: storing the edit may have rebuilt it.
             current = next((d for d in devices if d.node_id == shown.node_id), None)
             if self._field_in_use():
@@ -752,7 +763,14 @@ class ConfigurePanel:
                 self._shown_device = current
                 return current
         self._shown_device = device
+        self._shown_selection = selection
         return device
+
+    def _selected_others(self, devices: list[Device], selection: set[int]) -> bool:
+        """Whether other devices are selected than when the panel was drawn last. Those deleted
+        since do not count."""
+        changed = selection ^ self._shown_selection
+        return bool(changed) and any(d.node_id in changed for d in devices)
 
     def _field_in_use(self) -> bool:
         """Whether a field of the panel's windows has the focus. The same field of another device
@@ -1224,13 +1242,14 @@ class ConfigurePanel:
     def _address_input(self, device: Device) -> None:
         imgui.set_next_item_width(-1)
         # A device on a line without a device number shows its line ("1.5.-").
+        before = self._address_buffer
         _, self._address_buffer = imgui.input_text_with_hint(
             "##individual_address",
             self._get_parked_address(device.node_id),
             self._address_buffer,
         )
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, self._address_buffer)
             and self._address_buffer != device.individual_address
         ):
             self._on_individual_address_change(device, self._address_buffer)
@@ -1247,10 +1266,11 @@ class ConfigurePanel:
     def _serial_input(self, device: Device) -> None:
         stored = serial_text(self._project_serial(device)) or ""
         imgui.set_next_item_width(-1)
+        before = self._serial_buffer
         _, self._serial_buffer = imgui.input_text_with_hint(
             "##serial_number", "0000:00000000", self._serial_buffer
         )
-        if imgui.is_item_deactivated_after_edit() and self._serial_buffer != stored:
+        if finished_edit(before, self._serial_buffer) and self._serial_buffer != stored:
             text = self._serial_buffer.strip()
             serial = parse_serial_text(text) if text else None
             if text and serial is None:
@@ -1940,15 +1960,20 @@ class ConfigurePanel:
         """Selected devices (incl. the primary) that share the primary's application. The primary is
         first, because the history names a joint edit after the first device it changes. The others
         keep the order of ``get_devices``. Only these can be jointly edited (ref_ids are app-scoped).
-        Returns just ``[primary]`` when multi-select is not wired or the selection is a single row,
-        and while the device shown before the selection changed stays shown."""
+        Returns just ``[primary]`` when multi-select is not wired or the selection is a single row.
+        While the device shown before the selection changed stays shown, these are the devices that
+        were edited together with it, not those selected now."""
         if (
-            self._holding
-            or self._get_selected_node_ids is None
+            self._get_selected_node_ids is None
             or self._on_param_change_selected is None
         ):
             return [primary]
-        ids = self._get_selected_node_ids()
+        if self._holding:
+            ids = set(self._multi_targets)
+            if primary.node_id not in ids:
+                return [primary]
+        else:
+            ids = self._get_selected_node_ids()
         if len(ids) <= 1:
             return [primary]
         app_id = getattr(primary.app, "id", None)
@@ -1966,7 +1991,10 @@ class ConfigurePanel:
         """Cached set of ref_ids whose value diverges across ``joint``. Recomputed only when the
         selection changes (computing it builds every device's DynamicUI, far too costly per frame),
         when a device was built again (undo/redo, import, any _bump that recreates Device objects)
-        and after an edit of them (see _apply_param)."""
+        and after an edit of them (see _apply_param). Not for the moment they stay shown after
+        the selection changed."""
+        if self._holding:
+            return self._diff_refs
         kept = self._diff_devices
         if len(kept) != len(joint) or any(
             a is not b for a, b in zip(kept, joint, strict=True)
@@ -2265,15 +2293,15 @@ class ConfigurePanel:
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(label)
         imgui.same_line(self._label_w)
-        buffer = self._ip_buffers.get(field, value)
+        before = self._ip_buffers.get(field, value)
         imgui.set_next_item_width(min(px(220), imgui.get_content_region_avail().x))
         _, buffer = imgui.input_text_with_hint(
             f"##ip_{field}",
             S.CONFIGURE_IP_UNKNOWN if field == "assigned" else "",
-            buffer,
+            before,
         )
         self._ip_buffers[field] = buffer
-        left = imgui.is_item_deactivated_after_edit()
+        left = finished_edit(before, buffer)
         if left and self._ip_error is not None and self._ip_error[0] == field:
             self._ip_error = None
         if left and buffer != value:
@@ -2398,15 +2426,15 @@ class ConfigurePanel:
     ) -> None:
         """One field of an additional address; an edit is stored when the field is left."""
         key = f"{field}:{index}"
-        buffer = self._additional_buffers.get(key, value)
+        before = self._additional_buffers.get(key, value)
         imgui.set_next_item_width(-1)
         if field == "name":
-            _, buffer = limited_input(f"##additional_{key}", buffer, MAX_NAME)
+            _, buffer = limited_input(f"##additional_{key}", before, MAX_NAME)
         else:
-            _, buffer = imgui.input_text(f"##additional_{key}", buffer)
+            _, buffer = imgui.input_text(f"##additional_{key}", before)
         self._additional_buffers[key] = buffer
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, buffer)
             and buffer != value
             and self._on_additional_address_change is not None
         ):
@@ -2503,7 +2531,7 @@ class ConfigurePanel:
         """A KNX IP Secure password field (hidden unless shown) with a copy button; an edit is
         stored when the field is left."""
         button_w = icon_button_width(ICON_COPY) + imgui.get_style().item_spacing.x
-        buffer = self._ip_secure_buffers.get(key, value)
+        before = self._ip_secure_buffers.get(key, value)
         imgui.set_next_item_width(
             max(px(80), imgui.get_content_region_avail().x - button_w)
         )
@@ -2512,9 +2540,9 @@ class ConfigurePanel:
             if self._ip_secure_show
             else imgui.InputTextFlags_.password
         )
-        _, buffer = imgui.input_text(f"##ip_secure_{key}", buffer, flags)
+        _, buffer = imgui.input_text(f"##ip_secure_{key}", before, flags)
         self._ip_secure_buffers[key] = buffer
-        if imgui.is_item_deactivated_after_edit() and buffer != value:
+        if finished_edit(before, buffer) and buffer != value:
             self._ip_secure_edit(device, field, (ref, buffer) if ref else buffer)
         if not imgui.is_item_active() and buffer != value:
             self._ip_secure_buffers[key] = value

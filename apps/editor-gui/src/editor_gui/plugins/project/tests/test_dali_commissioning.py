@@ -17,9 +17,9 @@ from xknx.exceptions import ManagementConnectionTimeout
 
 from editor_gui.plugins.project.ui.dali_commissioning import (
     DaliCommissioningPanel,
-    _assignments_from,
     _scenes_from,
 )
+from xknxeditor.app.dali_assignment import LampEdits
 from xknxeditor.app.dali_lamps import LampNumbers
 from xknxeditor.app.programming_dali import (
     GatewayTables,
@@ -210,13 +210,13 @@ def test_persistence_uses_only_completed_operation_snapshot(operation):
     state.scan = DaliBusState(
         channel=0, ecgs=[EcgState(slot=0, present=True, group_index=1, ets_ecg_index=0)]
     )
-    state.group_edits = {0: 5}
+    state.edits.groups = {0: 5}
     state.scene_edits = {2: {5: 128}}
     if operation == "groups":
         panel._start_program_groups(device, key)
     else:
         panel._start_program_scenes(device, key)
-    state.group_edits[0] = 9
+    state.edits.groups[0] = 9
     state.scene_edits[2][5] = 200
 
     async def write_scenes(scenes, *, levels_only):
@@ -238,7 +238,7 @@ def test_persistence_uses_only_completed_operation_snapshot(operation):
     else:
         assert assignments == []
         assert scenes[0].values[0].level == 128
-    assert state.group_edits == {0: 9}
+    assert state.edits.groups == {0: 9}
     assert state.scene_edits == {2: {5: 200}}
     assert not state.persist_pending
 
@@ -252,7 +252,7 @@ def test_failed_write_does_not_persist():
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(channel=0, ecgs=[EcgState(slot=0, present=True)])
-    state.group_edits[0] = 5
+    state.edits.groups[0] = 5
     panel._start_program_groups(device, key)
     assert not state.persist_pending
     assert "write failed" in state.error
@@ -289,7 +289,7 @@ def test_completed_write_saves_without_rendering_tab(switch_project):
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(0, ecgs=[EcgState(0, present=True)])
-    state.group_edits[0] = 5
+    state.edits.groups[0] = 5
     panel._start_program_groups(device, key)
     if switch_project:
         generation[0] += 1
@@ -327,7 +327,7 @@ def test_queued_completion_persists_on_ui_thread():
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(0, ecgs=[EcgState(0, present=True)])
-    state.group_edits[0] = 5
+    state.edits.groups[0] = 5
     panel._start_program_groups(device, key)
 
     def finish():
@@ -355,11 +355,12 @@ def test_assignments_from_applies_group_edits() -> None:
             EcgState(slot=7, present=False, group_index=255, ets_ecg_index=255),
         ],
     )
-    assignments = _assignments_from(bus, {0: 7})  # move slot 0 to group 7
+    edits = LampEdits(groups={0: 7})  # move slot 0 to group 7
+    assignments = edits.assignments(bus)
     assert assignments == [
         EcgAssignment(slot=0, ets_index=0, group_index=7),  # edited
     ]
-    assert _assignments_from(bus, {}) == []
+    assert LampEdits().assignments(bus) == []
 
 
 def test_scenes_from_builds_sorted_values_and_skips_empty() -> None:
@@ -380,11 +381,11 @@ def test_new_scan_clears_stale_group_edits() -> None:
     bus = DaliBusState(channel=0, ecgs=[EcgState(slot=0, present=True, group_index=5)])
     commissioner = SimpleNamespace(scan=lambda: _coro(bus))
     panel = DaliCommissioningPanel(_runner(commissioner))
-    panel._state((1, ""), 0).group_edits[0] = 9  # stale edit from a prior scan
+    panel._state((1, ""), 0).edits.groups[0] = 9  # stale edit from a prior scan
 
     panel._start(_device(), "scan", "Scan Bus", lambda c: c.scan(), store_scan=True)
 
-    assert panel._state((1, ""), 0).group_edits == {}  # dropped on fresh bus state
+    assert panel._state((1, ""), 0).edits.groups == {}  # dropped on fresh bus state
 
 
 def test_only_a_scan_is_marked_as_writing_nothing() -> None:
@@ -765,14 +766,14 @@ def test_the_tab_saves_nothing_when_a_table_of_the_gateway_cannot_be_read(
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(channel=0, ecgs=[EcgState(0, True, group_index=4)])
-    state.group_edits = {0: 5}
+    state.edits.groups = {0: 5}
     panel._start_program_groups(device, key)
     asyncio.run(queued[0][1](commissioner))
     panel._persist_backup(device, 0, state)
 
     # The gateway has the new groups, and the tab tells that the project does not.
     assert len(written) == 1
-    assert not state.group_edits
+    assert not state.edits.groups
     assert not saved
     assert state.error == S.DALI_PROJECT_NOT_UPDATED
 
@@ -837,6 +838,7 @@ def test_a_read_only_gateway_offers_only_reading(monkeypatch, app_id, read_only)
     panel = DaliCommissioningPanel(lambda *_: None, lambda *_: True)
     device = _device()
     device.app = SimpleNamespace(id=app_id)
+    device.dynamic_ui, device.binary_data = None, []
     panel._state(panel._key(device), 0).scan = DaliBusState(
         channel=0, ecgs=[EcgState(slot=0, present=True, group_index=5)]
     )

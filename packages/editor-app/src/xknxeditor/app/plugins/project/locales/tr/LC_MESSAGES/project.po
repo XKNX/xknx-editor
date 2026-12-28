@@ -2043,8 +2043,38 @@ msgstr "yeni tesisat"
 msgid "post installation"
 msgstr "sonradan tesisat"
 
-msgid "programming the groups"
-msgstr "gruplar programlanıyor"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Balast numaraları ve gruplar DALI bus'ına yazılsın mı? Bu işlem ağ geçidini ve balastlarını değiştirir."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Ağ geçidindeki bu DALI kanalının tüm zaman kontrolü, projede kayıtlı olanla değiştirilsin mi? Bu işlem projede geri alınamaz."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Projede kayıtlı zaman kontrolü boş. Ağ geçidindeki bu DALI kanalının tüm zaman kontrolü silinsin mi? Bu işlem projede geri alınamaz."
+
+msgid "programming the ECG numbers and groups"
+msgstr "balast numaraları ve gruplar programlanıyor"
+
+msgid "programming the time control"
+msgstr "zaman kontrolü programlanıyor"
+
+msgid "ECG Number"
+msgstr "Balast Numarası"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Bulunan her lamba için projedeki balastı seçin. Bu numara başka bir lambadaysa ikisi yer değiştirir."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Bu değişiklikler artık bulunan lambalara uymuyor ve atıldı: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Atamayı Programla…"
+
+msgid "Program Time Control…"
+msgstr "Zaman Kontrolünü Programla…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projede bu DALI kanalı için kayıtlı bir zaman kontrolü yok."
 
 msgid "programming the scenes"
 msgstr "sahneler programlanıyor"
@@ -2105,9 +2135,6 @@ msgstr "Yalnızca işaretli değerler programlanır. Ağ geçidi diğerlerinin t
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Lambası olmayan grupların değerleri programlanmaz: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Tarama bu numaralarda başka bir lamba buldu veya hiç bulamadı. Grup değişiklikleri atıldı: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Lambaların artık yeni adresleri olabilir. Grupları programlamadan önce bus'ı tarayın."
@@ -6328,8 +6355,8 @@ msgstr "{serial} seri numaralı cihaz {address} adresini onaylamadı. Enerjili v
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Cihazın seri numarası {found}, projede onun için {stored} var. Doğru cihaz olduğunu kontrol edin veya projedeki seri numarasını düzeltin."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Programlama modundaki cihaz seri numarasını bildirmedi, bu yüzden {stored} seri numaralı cihaz olmayabilir. Doğru cihaz olduğunu kontrol edin, ardından işlemi yeniden başlatın."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Programlama modundaki cihaz seri numarasını bildirmedi, bu yüzden {stored} seri numaralı cihaz olmayabilir. Doğru cihaz olduğunu kontrol edin, ardından işlemi yeniden başlatın. Projedeki cihazın yerine geçiyorsa önce cihaz sertifikasını projeye ekleyin."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "{address} adresini zaten başka bir cihaz kullanıyor. İkisinden birine başka bir adres verin, ardından işlemi yeniden başlatın."

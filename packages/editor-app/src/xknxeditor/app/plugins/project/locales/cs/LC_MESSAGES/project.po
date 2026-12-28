@@ -2048,8 +2048,38 @@ msgstr "nová instalace"
 msgid "post installation"
 msgstr "doinstalace"
 
-msgid "programming the groups"
-msgstr "programování skupin"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Zapsat čísla předřadníků a skupiny na sběrnici DALI? Změní se tím brána a její předřadníky."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Nahradit celé časové řízení tohoto kanálu DALI v bráně tím, které je uloženo v projektu? V projektu to nelze vrátit zpět."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Časové řízení uložené v projektu je prázdné. Smazat celé časové řízení tohoto kanálu DALI v bráně? V projektu to nelze vrátit zpět."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programování čísel předřadníků a skupin"
+
+msgid "programming the time control"
+msgstr "programování časového řízení"
+
+msgid "ECG Number"
+msgstr "Číslo předřadníku"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Pro každé nalezené svítidlo vyberte předřadník z projektu. Pokud toto číslo má jiné svítidlo, obě si vymění místa."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Tyto změny už neodpovídají nalezeným svítidlům a byly zahozeny: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programovat přiřazení…"
+
+msgid "Program Time Control…"
+msgstr "Programovat časové řízení…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "V projektu není pro tento kanál DALI uloženo žádné časové řízení."
 
 msgid "programming the scenes"
 msgstr "programování scén"
@@ -2110,9 +2140,6 @@ msgstr "Programují se jen zaškrtnuté hodnoty. Všechny ostatní zůstanou v b
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Hodnoty skupin bez svítidla se neprogramují: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Prohledání našlo u těchto čísel jiné svítidlo nebo žádné. Jejich změny skupin byly zahozeny: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Svítidla teď mohou mít nové adresy. Před programováním skupin prohledejte sběrnici."
@@ -6404,8 +6431,8 @@ msgstr "Zařízení se sériovým číslem {serial} nepotvrdilo adresu {address}
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Zařízení má sériové číslo {found}, projekt pro něj má {stored}. Zkontrolujte, zda jde o správné zařízení, nebo opravte sériové číslo v projektu."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Zařízení v programovacím režimu nesdělilo své sériové číslo, takže to nemusí být zařízení se sériovým číslem {stored}. Zkontrolujte, zda jde o správné zařízení, a spusťte operaci znovu."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Zařízení v programovacím režimu nesdělilo své sériové číslo, takže to nemusí být zařízení se sériovým číslem {stored}. Zkontrolujte, zda jde o správné zařízení, a spusťte operaci znovu. Pokud nahrazuje zařízení z projektu, nejprve přidejte jeho certifikát zařízení do projektu."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Adresu {address} už používá jiné zařízení. Dejte jednomu z nich jinou adresu a spusťte operaci znovu."

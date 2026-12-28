@@ -226,7 +226,7 @@ def _paste_configuration(
 
 def _mass_link(proj: ProjectService, plain: int, _secure: int, ga: int) -> None:
     plugin: Any = _plugin(proj)
-    plugin._ml_link_ga_co([(_output(proj, plain), ga)])
+    plugin.mass_link_group_addresses([(_output(proj, plain), ga)])
 
 
 def _paste_links(replace: bool) -> Callable[[ProjectService, int, int, int], None]:

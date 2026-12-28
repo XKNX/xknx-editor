@@ -10,8 +10,11 @@ import pytest
 from editor_gui.main import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app import settings
+from xknxeditor.app.integrations import Integration
+from xknxeditor.app.integrations.home_assistant.service import GroupAddressUsage
 from xknxeditor.app.plugins.recover.service import RecoverService
 from xknxeditor.app.runtime import Runtime, RuntimeHooks, RuntimeOptions, build_runtime
+from xknxeditor.app.runtime.wiring import use_health_senders
 from xknxeditor.prod import MasterData
 
 
@@ -186,7 +189,8 @@ def test_home_assistant_without_panels(tmp_path: Path, enabled: bool) -> None:
         assert not rt.monitor.can_send()
         return
     link.receive.assert_called_once_with(1)
-    assert rt.project.home_assistant_uses() == rt.health.external_senders() == {2563}
+    assert rt.project.integrations == (rt.home_assistant,)
+    assert rt.project.integrations[0].uses() == rt.health.external_senders() == {2563}
     assert rt.monitor.latest("1/2/3") is not None
     assert rt.monitor.can_send()
     rt.monitor.send_read("1/2/3")
@@ -205,3 +209,20 @@ def test_home_assistant_without_panels(tmp_path: Path, enabled: bool) -> None:
     ]
     rt.tick()
     assert rt.health.bus_writers()[1] == {2563: {0x1102}}
+
+
+def test_health_joins_integration_senders(tmp_path: Path) -> None:
+    class Timer(Integration):
+        name = "timer"
+        label = "Timer"
+
+        def senders(self) -> frozenset[int]:
+            return frozenset({1, 2})
+
+    rt = build_runtime(
+        tmp_path / "c.xknxcatalog", RuntimeHooks(), master=MasterData(None)
+    )
+    use_health_senders(rt.health, rt.monitor, (Timer(), rt.home_assistant))
+    assert rt.health.external_senders() == {1, 2}
+    rt.home_assistant.usage = {raw: GroupAddressUsage(sends=True) for raw in (2, 3)}
+    assert rt.health.external_senders() == {1, 2, 3}

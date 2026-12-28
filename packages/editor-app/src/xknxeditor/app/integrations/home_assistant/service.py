@@ -33,6 +33,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
+from xknxeditor.app.integrations import Integration
 from xknxeditor.app.integrations.home_assistant.areas import (
     AreaRow,
     by_id,
@@ -254,8 +255,11 @@ def _start_worker(run: Callable[[], None]) -> None:
     threading.Thread(target=run, name="home-assistant-model", daemon=True).start()
 
 
-class HomeAssistantService:
+class HomeAssistantService(Integration):
     """Keeps the KNX integration's project in step with the open, linked project (GUI thread)."""
+
+    name = "home_assistant"
+    label = "Home Assistant"
 
     def __init__(
         self,

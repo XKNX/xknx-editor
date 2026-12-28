@@ -2043,8 +2043,38 @@ msgstr "νέα εγκατάσταση"
 msgid "post installation"
 msgstr "μεταγενέστερη εγκατάσταση"
 
-msgid "programming the groups"
-msgstr "προγραμματισμός των ομάδων"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Εγγραφή των αριθμών στραγγαλιστικών και των ομάδων στο bus DALI; Αυτό αλλάζει την πύλη και τα στραγγαλιστικά της."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Αντικατάσταση ολόκληρου του χρονικού ελέγχου αυτού του καναλιού DALI στην πύλη με αυτόν που είναι αποθηκευμένος στο έργο; Αυτό δεν μπορεί να αναιρεθεί στο έργο."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Ο χρονικός έλεγχος που είναι αποθηκευμένος στο έργο είναι κενός. Διαγραφή ολόκληρου του χρονικού ελέγχου αυτού του καναλιού DALI στην πύλη; Αυτό δεν μπορεί να αναιρεθεί στο έργο."
+
+msgid "programming the ECG numbers and groups"
+msgstr "προγραμματισμός των αριθμών στραγγαλιστικών και των ομάδων"
+
+msgid "programming the time control"
+msgstr "προγραμματισμός του χρονικού ελέγχου"
+
+msgid "ECG Number"
+msgstr "Αριθμός στραγγαλιστικού"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Επιλέξτε για κάθε φωτιστικό που βρέθηκε το στραγγαλιστικό του έργου. Αν άλλο φωτιστικό έχει αυτόν τον αριθμό, τα δύο αλλάζουν θέση."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Αυτές οι αλλαγές δεν ταιριάζουν πλέον στα φωτιστικά που βρέθηκαν και απορρίφθηκαν: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Προγραμματισμός αντιστοίχισης…"
+
+msgid "Program Time Control…"
+msgstr "Προγραμματισμός χρονικού ελέγχου…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Το έργο δεν έχει αποθηκευμένο χρονικό έλεγχο για αυτό το κανάλι DALI."
 
 msgid "programming the scenes"
 msgstr "προγραμματισμός των σκηνών"
@@ -2105,9 +2135,6 @@ msgstr "Προγραμματίζονται μόνο οι επιλεγμένες 
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Οι τιμές ομάδων χωρίς φωτιστικό δεν προγραμματίζονται: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Η σάρωση βρήκε άλλο φωτιστικό ή κανένα σε αυτούς τους αριθμούς. Οι αλλαγές ομάδας τους απορρίφθηκαν: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Τα φωτιστικά μπορεί να έχουν τώρα νέες διευθύνσεις. Σαρώστε το bus πριν προγραμματίσετε τις ομάδες."
@@ -6331,8 +6358,8 @@ msgstr "Η συσκευή με τον σειριακό αριθμό {serial} δ�
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Η συσκευή έχει τον σειριακό αριθμό {found}, το έργο έχει τον {stored} για αυτήν. Ελέγξτε ότι είναι η σωστή συσκευή ή διορθώστε τον σειριακό αριθμό στο έργο."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Η συσκευή σε κατάσταση προγραμματισμού δεν ανέφερε τον σειριακό της αριθμό, οπότε ίσως δεν είναι η συσκευή με τον σειριακό αριθμό {stored}. Ελέγξτε ότι είναι η σωστή συσκευή και ξεκινήστε ξανά τη λειτουργία."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Η συσκευή σε κατάσταση προγραμματισμού δεν ανέφερε τον σειριακό της αριθμό, οπότε ίσως δεν είναι η συσκευή με τον σειριακό αριθμό {stored}. Ελέγξτε ότι είναι η σωστή συσκευή και ξεκινήστε ξανά τη λειτουργία. Αν αντικαθιστά τη συσκευή του έργου, προσθέστε πρώτα το πιστοποιητικό συσκευής της στο έργο."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Μια άλλη συσκευή χρησιμοποιεί ήδη τη διεύθυνση {address}. Δώστε σε μία από τις δύο άλλη διεύθυνση και ξεκινήστε ξανά τη λειτουργία."
