@@ -3510,6 +3510,11 @@ class ProjectStrings:
         )
 
     @property
+    def GA_FUNCTIONS(self) -> str:
+        # In the details of a group address: the building functions it is in.
+        return _("Functions")
+
+    @property
     def GA_USED_ELSEWHERE(self) -> str:
         # A mark: no group object uses the group address, but something else does.
         return _("Used elsewhere")
