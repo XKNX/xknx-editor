@@ -12,11 +12,11 @@ from tempfile import TemporaryDirectory, mkdtemp
 from typing import TYPE_CHECKING, Any
 
 from xknxeditor.app.languages import product_text_languages
-from xknxeditor.prod.errors import check_cancelled
+from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.prod.gc_pause import short_lived
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from threading import Event
 
     from xknxproject.models.knxproject import KNXProject
@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.backups.store import BackupError
     from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.project.project_diff import DiffResult
     from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.proj.core.application_digest import ApplicationDigest
     from xknxeditor.proj.core.export_inputs import ExportCacheRows, ExportInputs
@@ -73,12 +74,37 @@ class ProjectModelSnapshot:
 
         try:
             folder = Path(mkdtemp(prefix="xknx_model_"))
-            own = replace(self, path=folder / "project.xknx")
+            own = replace(self, path=folder / "project.xknx", file=None)
             weakref.finalize(own, shutil.rmtree, folder, ignore_errors=True)
             copy_to(own.path)
         except (OSError, sqlite3.Error) as e:
             return replace(self, error=BackupError(str(e)))
         return own
+
+    def settled(self, cancel: Event) -> ProjectModelSnapshot:
+        """This snapshot with a copy of its own, made here from the project's file, on any
+        thread. The project may have changed since the snapshot was taken."""
+        if self.error is not None:
+            raise self.error
+        if self.file is None:
+            return self
+        own = self.with_own_copy(lambda path: self._copy_file(path, cancel))
+        if own.error is not None:
+            raise own.error
+        return own
+
+    def _copy_file(self, path: Path, cancel: Event) -> None:
+        """Copy the project to ``path``."""
+        from xknxeditor.app.plugins.backups.messages import S as BACKUP_S
+        from xknxeditor.app.plugins.backups.store import BackupError, snapshot, still_at
+
+        check_cancelled(cancel)
+        snapshot(
+            self.path, path, progress=lambda _done, _total: check_cancelled(cancel)
+        )
+        if self.file is not None and not still_at(self.path, self.file):
+            raise BackupError(BACKUP_S.FILE_REPLACED.format(name=self.path))
+        check_cancelled(cancel)
 
     def build(self, cancel: Event) -> BuiltProjectModel:
         """The project model."""
@@ -128,6 +154,41 @@ class ProjectModelSnapshot:
         """The building functions to suggest (see ``ProjectService.function_candidates``)."""
         return self._evaluate(cancel, lambda project: project.function_candidates())[0]
 
+    def preview_edits[T](
+        self,
+        cancel: Event,
+        edit: Callable[[ProjectService], T],
+        busy: Mapping[int | None, str],
+    ) -> tuple[T, DiffResult]:
+        """Make edits on a private copy: what ``edit`` gives, and how they change the project
+        (``current`` is before them, ``other`` after). ``busy`` tells which devices are being
+        programmed, and why an edit of theirs is refused (None: that any is). The snapshot must
+        have a copy of its own (:meth:`settled`), which the edits are compared with."""
+        from xknxeditor.app.concurrency import raise_on_refusal
+        from xknxeditor.app.plugins.project.project_diff import DiffCanceled
+        from xknxeditor.proj import ProjectService as CoreProjectService
+
+        def run(project: ProjectService) -> tuple[T, DiffResult]:
+            assert self.file is None
+            project.set_programming_guard(busy.get)
+            project.keep_ids_unique()
+            token = raise_on_refusal.set(True)
+            try:
+                made = edit(project)
+            finally:
+                raise_on_refusal.reset(token)
+            check_cancelled(cancel)
+            before = CoreProjectService()
+            before_id = before.open(self.path, self.password)
+            try:
+                return made, project.changes_since(before, before_id, cancel.is_set)
+            except DiffCanceled as exc:
+                raise ImportCancelled from exc
+            finally:
+                before.close(before_id)
+
+        return self._evaluate(cancel, run)[0]
+
     def _evaluate[T](
         self, cancel: Event, evaluate: Callable[[ProjectService], T]
     ) -> tuple[T, ExportCacheRows]:
@@ -145,8 +206,6 @@ class ProjectModelSnapshot:
     def _evaluate_copy[T](
         self, cancel: Event, evaluate: Callable[[ProjectService], T]
     ) -> tuple[T, ExportCacheRows]:
-        from xknxeditor.app.plugins.backups.messages import S as BACKUP_S
-        from xknxeditor.app.plugins.backups.store import BackupError, snapshot, still_at
         from xknxeditor.app.plugins.base import Logger
         from xknxeditor.app.plugins.logger.service import SilentLog
         from xknxeditor.app.plugins.project.service import ProjectService
@@ -155,13 +214,7 @@ class ProjectModelSnapshot:
             raise self.error
         with TemporaryDirectory(prefix="xknx_model_") as folder:
             path = Path(folder) / "project.xknx"
-            check_cancelled(cancel)
-            snapshot(
-                self.path, path, progress=lambda _done, _total: check_cancelled(cancel)
-            )
-            if self.file is not None and not still_at(self.path, self.file):
-                raise BackupError(BACKUP_S.FILE_REPLACED.format(name=self.path))
-            check_cancelled(cancel)
+            self._copy_file(path, cancel)
             catalog = self.catalog()
             project = ProjectService(catalog)
             project.set_logger(Logger(SilentLog(), "project_model"))
