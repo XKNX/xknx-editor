@@ -531,12 +531,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Search the parameters of the selected devices whose result does not fit what was read
         off them (an entry's recovered.complete is false) again, in what was read, with the
         search effort set (Search Again); needs no bus. A device this recovery already added to
-        the open project is replaced by the new result, one undoable step; not when the project
-        was closed or opened again since, or another one opened, nor when the device was removed
-        or its address or product was changed (the entry's error says so and applied is false;
-        recover_add_to_project adds the result as a new device), nor when it was downloaded
-        securely and holds a KNX Secure key, which would be deleted with it (error and applied
-        likewise; the new result stays in the entry). Waits up to ``timeout`` s;
+        the open project gets the parameters, flags and links of the new result, one undoable
+        step (it has another node_id then); its name, description, comment, installation hints,
+        status, room, trades, serial number, additional addresses and IP settings stay. The
+        device is left as it is, with the reason in the entry's error, applied false and the new
+        result kept in the entry, when
+        - it was removed or its address or product was changed: recover_add_to_project adds the
+          result as a new device,
+        - its parameters, flags, links or other settings were changed since it was added: to use
+          the result all the same, remove the device and call recover_add_to_project,
+        - it was downloaded securely and holds a KNX Secure key, which would be deleted with it.
+        Nothing is replaced either when the project was closed or opened again since, or another
+        one opened. Waits up to ``timeout`` s;
         returns the state as recover_status does."""
         recover = service()
 
@@ -570,7 +576,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Open Project), trying again the ones an earlier add could not add; each device is one
         undoable step, on the line of its address (a line or segment it needs is created). A
         result recover_search_again did not use because the device in the project holds a KNX
-        Secure key is refused as long as that device is there. A
+        Secure key or was changed is refused as long as that is so and the device is there. A
         device whose add fails changes nothing; its entry's error says why. One read only in
         part (status partly_read) is added without the rest: apply_warning and
         added_partly_read say so. Returns {added,
