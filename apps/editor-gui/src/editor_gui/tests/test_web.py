@@ -512,7 +512,9 @@ def _framed_page(
             'width:100%;height:100%;border:0"></iframe>',
         ),
     )
-    page.goto(f"{url}/panel")
+    # Wait for Playwright to emit the initial socket before callers attach page.on("websocket").
+    with page.expect_websocket():
+        page.goto(f"{url}/panel")
     _wait_until(lambda: hub.size is not None)
     return page, page.frame(name="editor")
 
