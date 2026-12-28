@@ -48,9 +48,11 @@ class _Run:
 
 
 class Step(NamedTuple):
-    """The values received within one pixel from ``time`` on, and the last of them."""
+    """The values received within one pixel from ``time`` on, and the last of them, which came
+    in at ``last``."""
 
     time: float
+    last: float
     lowest: float
     highest: float
     value: float
@@ -83,7 +85,7 @@ class Piece:
         while at < self.stop:
             after = bisect_left(times, times[at] + pixel, at + 1, self.stop)
             part = values[at:after]
-            yield Step(times[at], min(part), max(part), part[-1])
+            yield Step(times[at], times[after - 1], min(part), max(part), part[-1])
             at = after
 
 
@@ -94,9 +96,9 @@ class Chart:
 
     left: float
     right: float
-    lowest: float
-    highest: float
     pieces: dict[int, list[Piece]]
+    # The lowest and the highest value drawn of each of them.
+    ranges: dict[int, tuple[float, float]]
     # Whether there are values at all, also outside this time.
     recorded: bool
 
@@ -188,7 +190,7 @@ class Curves:
             left = min(run.times[0] for runs in self._runs.values() for run in runs)
             right = max(ends.values())
         pieces: dict[int, list[Piece]] = {}
-        lowest, highest = math.inf, -math.inf
+        ranges: dict[int, tuple[float, float]] = {}
         for raw, runs in self._runs.items():
             for run in runs:
                 stop = bisect_right(run.times, right)
@@ -200,9 +202,9 @@ class Curves:
                     first -= 1  # the value that holds when the chart begins
                 pieces.setdefault(raw, []).append(Piece(run, first, stop, end))
                 values = run.values[first:stop]
-                lowest = min(lowest, min(values))
-                highest = max(highest, max(values))
-        return Chart(left, right, lowest, highest, pieces, bool(ends))
+                lowest, highest = ranges.get(raw, (math.inf, -math.inf))
+                ranges[raw] = min(lowest, min(values)), max(highest, max(values))
+        return Chart(left, right, pieces, ranges, bool(ends))
 
 
 def decode_numeric(payload: Any, dpt: str | None) -> float | None:

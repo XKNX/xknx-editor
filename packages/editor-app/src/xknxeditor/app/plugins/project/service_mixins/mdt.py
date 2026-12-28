@@ -3,7 +3,7 @@ import functools
 from collections.abc import (
     Mapping,
 )
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from xknxeditor.app.concurrency import (
     revision_cached,
@@ -640,19 +640,15 @@ class MdtMixin(Declared):
             }
         )
 
-    @revision_cached_by_args
-    def mdt_layout(self, node_id: int) -> dict[str, Any]:
-        """Read page layouts and function choices from the current parameter state."""
+    @staticmethod
+    def _mdt_layout_functions(
+        layout: "Layout",
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         import re
-        from dataclasses import asdict
 
-        _device, layout = self._mdt_layout(node_id)
-        orientation = "V"
         functions: dict[int, str] = {}
         status_functions: dict[int, str] = {}
         for ref, value in layout.values.items():
-            if ref.endswith("_P-28_R-128"):
-                orientation = "H" if value == "1" else "V"
             match = re.search(r"MD-2_M-(\d+)_MI-(\d+)_P-1_R-\d+$", ref)
             if match:
                 module, instance = map(int, match.groups())
@@ -661,19 +657,32 @@ class MdtMixin(Declared):
             status_match = re.search(r"MD-1_M-\d+_MI-(\d+)_P-7_R-\d+$", ref)
             if status_match:
                 status_functions[int(status_match[1])] = str(value or "")
+        return (
+            [
+                {"number": key, "name": value}
+                for key, value in sorted(functions.items())
+            ],
+            [
+                {"number": n, "name": name}
+                for n, name in sorted(status_functions.items())
+            ],
+        )
+
+    @revision_cached_by_args
+    def mdt_layout(self, node_id: int) -> dict[str, Any]:
+        """Read page layouts and function choices from the current parameter state."""
+        from dataclasses import asdict
+
+        _device, layout = self._mdt_layout(node_id)
+        orientation = layout.orientation
+        functions, status_functions = self._mdt_layout_functions(layout)
         return {
             "orientation": orientation,
             "width": 720,
             "height": layout.height,
-            "status_functions": [
-                {"number": n, "name": name}
-                for n, name in sorted(status_functions.items())
-            ],
+            "status_functions": status_functions,
             "pages": [asdict(page) for page in layout.pages(orientation)],
-            "functions": [
-                {"number": key, "name": value}
-                for key, value in sorted(functions.items())
-            ],
+            "functions": functions,
         }
 
     def set_mdt_layout(
@@ -688,15 +697,30 @@ class MdtMixin(Declared):
             return
         from xknxeditor.vendor.mdt.layout import Page, Tile
 
+        if type(page_number) is not int:
+            raise ValueError("Page number must be an integer")
+        if type(name) is not str:
+            raise ValueError("Page name must be a string")
         if orientation not in ("V", "H"):
             raise ValueError("Orientation must be V or H")
+        raw_tiles = cast(object, tiles)
+        if not isinstance(raw_tiles, (list, tuple)):
+            raise ValueError("Tiles must be a list of tile objects")
+        parsed_tiles: list[Tile] = []
+        for raw_tile in cast(list[object] | tuple[object, ...], raw_tiles):
+            if not isinstance(raw_tile, dict):
+                raise ValueError("Each tile must be an object")
+            tile = cast(dict[str, Any], raw_tile)
+            try:
+                parsed_tiles.append(Tile(**tile))
+            except TypeError as exc:
+                raise ValueError(f"Invalid tile fields: {exc}") from exc
         device, layout = self._mdt_layout(node_id)
-        page = Page(
-            page_number, name, orientation, tuple(Tile(**tile) for tile in tiles)
-        )
+        page = Page(page_number, name, orientation, tuple(parsed_tiles))
         changes = layout.changes(page)
-        function_key = "status_functions" if page_number <= 0 else "functions"
-        available = {0, *(f["number"] for f in self.mdt_layout(node_id)[function_key])}
+        functions, status_functions = self._mdt_layout_functions(layout)
+        choices = status_functions if page_number <= 0 else functions
+        available = {0, *(f["number"] for f in choices)}
         if any(tile.function not in available for tile in page.tiles):
             raise ValueError(
                 "Tile function is not available in this device configuration"

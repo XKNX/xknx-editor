@@ -1134,8 +1134,17 @@ msgstr "Toto zariadenie sa navyše konfiguruje samostatným softvérom výrobcu.
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú XKNX Editor nemôže spustiť. Štandardné parametre zariadenia sa dajú naďalej programovať, ale nie doplnkové funkcie, ktoré táto aplikácia poskytuje."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú nemožno v XKNX Editor spustiť priamo – bola však portovaná, takže jej najdôležitejšie funkcie sú tu použiteľné (pozri kartu DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nemôže spustiť plugin výrobcu, časť jeho funkcií je však k dispozícii tu na karte {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nemôže spustiť plugin výrobcu. Údaje sú tu iba zobrazené, na karte {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú nemožno v XKNX Editor spustiť priamo, časť jej funkcií je však k dispozícii tu na karte {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú XKNX Editor nemôže spustiť. Údaje sú tu iba zobrazené, na karte {tab}. Štandardné parametre zariadenia sa dajú naďalej programovať."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Výrobca povoľuje programovať toto zariadenie len jeho pluginom, ktorý tu nie je k dispozícii. Programovanie bez pluginu môže zariadenie nechať chybne nakonfigurované alebo v chybovom stave."
@@ -1394,6 +1403,22 @@ msgstr "ETS šifruje komentáre v denníku. Na ich čítanie extrahujte dešifro
 
 msgid "Export HTML…"
 msgstr "Exportovať HTML…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrovať zariadenia (názov, adresa, umiestnenie)…"
+
+msgid "Heading"
+msgstr "Nadpis"
+
+msgid "KNX Legend"
+msgstr "Legenda KNX"
+
+msgid "KNX Labels"
+msgstr "Štítky KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Štítky so skráteným textom: {count}"
 
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Extrahovať z Knx.Ets.Common.dll…"
@@ -1987,8 +2012,38 @@ msgstr "nová inštalácia"
 msgid "post installation"
 msgstr "doinštalovanie"
 
-msgid "programming the groups"
-msgstr "programovanie skupín"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Zapísať čísla predradníkov a skupiny na zbernicu DALI? Zmení sa tým brána a jej predradníky."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Nahradiť celé časové riadenie tohto kanála DALI v bráne tým, ktoré je uložené v projekte? V projekte to nemožno vrátiť späť."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Časové riadenie uložené v projekte je prázdne. Vymazať celé časové riadenie tohto kanála DALI v bráne? V projekte to nemožno vrátiť späť."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programovanie čísel predradníkov a skupín"
+
+msgid "programming the time control"
+msgstr "programovanie časového riadenia"
+
+msgid "ECG Number"
+msgstr "Číslo predradníka"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Pre každé nájdené svietidlo vyberte predradník z projektu. Ak má toto číslo iné svietidlo, obe si vymenia miesta."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Tieto zmeny už nezodpovedajú nájdeným svietidlám a boli zahodené: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programovať priradenie…"
+
+msgid "Program Time Control…"
+msgstr "Programovať časové riadenie…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "V projekte nie je pre tento kanál DALI uložené žiadne časové riadenie."
 
 msgid "programming the scenes"
 msgstr "programovanie scén"
@@ -2049,9 +2104,6 @@ msgstr "Programujú sa len zaškrtnuté hodnoty. Všetky ostatné zostanú v br�
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Hodnoty skupín bez svietidla sa neprogramujú: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Prehľadanie našlo pri týchto číslach iné svietidlo alebo žiadne. Ich zmeny skupín boli zahodené: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Svietidlá teraz môžu mať nové adresy. Pred programovaním skupín prehľadajte zbernicu."
@@ -3768,6 +3820,12 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} aktualizovaná"
 msgstr[1] "{count} aktualizované"
 msgstr[2] "{count} aktualizovaných"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} skupina dostala iný popis."
+msgstr[1] "{count} skupiny dostali iný popis."
+msgstr[2] "{count} skupín dostalo iný popis."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6392,9 +6450,6 @@ msgstr "Zariadenia na tejto linke DALI by potrebovali viac ako 190 mA. Najprv ni
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Senzory na tejto linke DALI by potrebovali viac ako 64 adries. Najprv niektorý odstráňte."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} nie je platná skupinová adresa. Namiesto nej sa použili ďalšie voľné adresy."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Pomocníka a obrázky pre {device} nemožno načítať zo súboru produktu. Importujte produkt znova."
 
@@ -6428,8 +6483,8 @@ msgstr "Zariadenie so sériovým číslom {serial} nepotvrdilo adresu {address}.
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Zariadenie má sériové číslo {found}, projekt preň má {stored}. Skontrolujte, či ide o správne zariadenie, alebo opravte sériové číslo v projekte."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Zariadenie v programovacom režime neoznámilo svoje sériové číslo, takže to nemusí byť zariadenie so sériovým číslom {stored}. Skontrolujte, či ide o správne zariadenie, a spustite operáciu znova."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Zariadenie v programovacom režime neoznámilo svoje sériové číslo, takže to nemusí byť zariadenie so sériovým číslom {stored}. Skontrolujte, či ide o správne zariadenie, a spustite operáciu znova. Ak nahrádza zariadenie z projektu, najprv pridajte jeho certifikát zariadenia do projektu."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Adresu {address} už používa iné zariadenie. Dajte jednému z nich inú adresu a spustite operáciu znova."
@@ -6812,6 +6867,15 @@ msgstr "Nie je vybraný žiadny skupinový objekt pre zastavenie."
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX preň v tomto type funkcie nemá žiadnu rolu: skupinová adresa a prepojenia sa vytvoria, ale nepatria do funkcie."
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Povolené pre „{field}“: {low} až {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Od {start} nie je dosť miesta pre všetky."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Bez počiatočnej adresy sa použije najnižšia voľná."
+
 msgid "Wind Alarm"
 msgstr "Veterný alarm"
 
@@ -6889,3 +6953,39 @@ msgstr "Novšiu verziu nemožno načítať z katalógu"
 
 msgid "The update failed: {error}"
 msgstr "Aktualizácia zlyhala: {error}"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}“ nemôže byť na zvolenom mieste. Zvoľte ako cieľ: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Zadajte text, ktorý názvy kópií nahradia."
+
+msgid "Enter a name for each copy."
+msgstr "Zadajte názov pre každú kópiu."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Každá kópia potrebuje jeden názov. Zadané: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Tento názov by bol príliš dlhý: {name}"
+
+msgid "Names of the Copies"
+msgstr "Názvy kópií"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Jeden názov na riadok pre každú kópiu, napríklad Kuchyňa, Kúpeľňa a Chodba. Vo všetkých názvoch svojej kópie nahradí hľadaný text. Premenovanie na stránkach nižšie nasleduje až potom."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Hľadaný text tu chýba, preto si každá kópia ponechá názov: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} názov"
+msgstr[1] "{count} názvy"
+msgstr[2] "{count} názvov"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kópia"
+msgstr[1] "{count} kópie"
+msgstr[2] "{count} kópií"

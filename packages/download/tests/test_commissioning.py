@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 from collections.abc import AsyncIterator, Awaitable, Callable
+from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -15,13 +16,16 @@ from xknx.telegram.tpci import TDataBroadcast
 
 import xknxeditor.download.commissioning as commissioning
 from xknxeditor.download.errors import (
+    AddressTaken,
     NoDeviceToAddress,
     SerialNumberDeclined,
     SerialNumberDiffers,
     SerialNumberMismatchError,
+    SerialNumberNotCompared,
     SerialNumberTakenOver,
     SeveralDevicesInProgrammingMode,
 )
+from xknxeditor.download.mask_check import IncompatibleMaskVersion
 
 
 async def test_program_via_programming_mode(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -226,6 +230,10 @@ def _looked_for(
     return in_programming_mode
 
 
+async def _not_there(_serial_number: bytes) -> IndividualAddress | None:
+    return None
+
+
 async def _no_serial_number(address: IndividualAddress) -> bytes | None:
     raise AssertionError("not read for a device in the clear")
 
@@ -242,25 +250,38 @@ async def test_the_serial_number_only_without_a_device_in_programming_mode() -> 
             _STORED,
             None,
             in_programming_mode=_looked_for([]),
+            find=_not_there,
             read_serial_number=_no_serial_number,
         )
         == _STORED
     )
     assert (
         await _unless(
-            _STORED, None, in_programming_mode=one, read_serial_number=_no_serial_number
+            _STORED,
+            None,
+            in_programming_mode=one,
+            find=_not_there,
+            read_serial_number=_no_serial_number,
         )
         is None
     )
     two = _looked_for([IndividualAddress("15.15.255"), IndividualAddress("1.1.9")])
     with pytest.raises(SeveralDevicesInProgrammingMode, match="More than one"):
         await _unless(
-            _STORED, None, in_programming_mode=two, read_serial_number=_no_serial_number
+            _STORED,
+            None,
+            in_programming_mode=two,
+            find=_not_there,
+            read_serial_number=_no_serial_number,
         )
     # nothing to look for without a serial number
     assert (
         await _unless(
-            None, None, in_programming_mode=one, read_serial_number=_no_serial_number
+            None,
+            None,
+            in_programming_mode=one,
+            find=_not_there,
+            read_serial_number=_no_serial_number,
         )
         is None
     )
@@ -280,6 +301,7 @@ async def test_a_replacement_is_asked_about_without_a_serial_number_to_go_by(
             None,
             cast("Any", object()),
             in_programming_mode=_looked_for([IndividualAddress("15.15.255")]),
+            find=_not_there,
             read_serial_number=read,
             known=known,
             project_serial_number=_STORED,
@@ -295,6 +317,7 @@ async def test_a_known_serial_number_is_used_without_looking() -> None:
             _STORED,
             cast("Any", object()),
             in_programming_mode=look,
+            find=_not_there,
             read_serial_number=_no_serial_number,
             known=True,
         )
@@ -333,7 +356,7 @@ async def test_a_replaced_ip_secure_device_is_asked_about(
     asked: bool,
     answer: bool | None,
 ) -> None:
-    async def read(*_: Any) -> bytes | None:
+    async def read(*_: Any, **__: Any) -> bytes | None:
         return found
 
     async def tell(_xknx: Any, by_system_broadcast: bool) -> set[bytes]:
@@ -464,6 +487,7 @@ async def test_the_serial_numbers_told_in_programming_mode(
     assert read.to_knx()[-5:] == bytes.fromhex("0000 00B0 01")
 
 
+@pytest.mark.parametrize("address", ["15.15.255", "15.15.0", "1.1.9"])
 @pytest.mark.parametrize(
     ("found", "answer", "raised"),
     [
@@ -475,12 +499,12 @@ async def test_the_serial_numbers_told_in_programming_mode(
     ],
 )
 async def test_a_secured_device_in_programming_mode_has_to_be_the_certificates(
-    found: bytes | None, answer: bool | None, raised: str | None
+    address: str, found: bytes | None, answer: bool | None, raised: str | None
 ) -> None:
     asked: list[tuple[bytes, bytes]] = []
 
-    async def read_serial_number(address: IndividualAddress) -> bytes | None:
-        assert address == IndividualAddress("15.15.255")
+    async def read_serial_number(at: IndividualAddress) -> bytes | None:
+        assert at == IndividualAddress(address)
         return found
 
     async def confirm(found_serial: bytes, stored: bytes) -> bool:
@@ -491,12 +515,14 @@ async def test_a_secured_device_in_programming_mode_has_to_be_the_certificates(
     call = _unless(
         _STORED,
         cast("Any", object()),
-        in_programming_mode=_looked_for([IndividualAddress("15.15.255")]),
+        in_programming_mode=_looked_for([IndividualAddress(address)]),
+        find=_not_there,
         read_serial_number=read_serial_number,
         confirm=confirm if answer is not None else None,
     )
     if raised is None:
-        assert await call is None
+        # Among new devices by its number: another one could be in programming mode by then.
+        assert await call == (None if address == "1.1.9" else _STORED)
         assert asked == []
         return
     errors = {
@@ -513,6 +539,280 @@ async def test_a_secured_device_in_programming_mode_has_to_be_the_certificates(
         assert asked == []
     elif answer is not None:
         assert asked == [(_FOUND, _STORED)]
+
+
+@dataclass
+class _Device:
+    """A device on the bus below. ``tells``: it tells its serial number in programming mode."""
+
+    serial: bytes
+    pressed: bool = False
+    tells: bool = False
+    address: IndividualAddress = field(
+        default_factory=lambda: IndividualAddress("15.15.255")
+    )
+
+
+class _NewDevices:
+    """A line with devices that take addresses by the broadcasts."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, *devices: _Device) -> None:
+        self.devices = devices
+        self.secured = cast("Any", object())
+        self.asked: list[bytes] = []
+        self.xknx = cast(
+            "XKNX",
+            SimpleNamespace(
+                current_address=IndividualAddress("1.1.250"),
+                management=SimpleNamespace(broadcast=self),
+            ),
+        )
+        for name, replacement in {
+            "nm_individual_address_read": self._pressed,
+            "serial_numbers_in_programming_mode": self._told,
+            "nm_individual_address_serial_number_read": self._find,
+            "nm_individual_address_serial_number_write": self._write,
+            "address_in_use": self._occupied,
+            "_verify_and_restart": self._restart,
+            "_ADDRESS_ADOPTION_DELAY_S": 0.0,
+        }.items():
+            monkeypatch.setattr(commissioning, name, replacement)
+
+    async def _pressed(self, *_: Any, **__: Any) -> list[IndividualAddress]:
+        return [d.address for d in self.devices if d.pressed]
+
+    async def _told(self, *_: Any, **__: Any) -> set[bytes]:
+        return {d.serial for d in self.devices if d.pressed and d.tells}
+
+    async def _find(self, _xknx: Any, serial: bytes) -> IndividualAddress | None:
+        return next((d.address for d in self.devices if d.serial == serial), None)
+
+    async def _write(self, _xknx: Any, serial: bytes, address: Any) -> None:
+        for device in self.devices:
+            if device.serial == serial:
+                device.address = address
+
+    async def _occupied(
+        self, _xknx: Any, address: IndividualAddress
+    ) -> AddressTaken | None:
+        taken = any(d.address == address for d in self.devices)
+        return AddressTaken(address) if taken else None
+
+    async def _restart(
+        self, _xknx: Any, address: Any, _security: Any
+    ) -> tuple[bytes, None]:
+        (device,) = [d for d in self.devices if d.address == address]
+        device.pressed = False
+        return device.serial, None
+
+    async def send(self, payload: apci.IndividualAddressWrite) -> None:
+        for device in self.devices:
+            if device.pressed:
+                device.address = payload.address
+
+    async def confirm(self, found: bytes, _stored: bytes) -> bool:
+        self.asked.append(found)
+        return False
+
+    @property
+    def addresses(self) -> list[str]:
+        return [str(d.address) for d in self.devices]
+
+
+_NEW = "15.15.255"
+
+
+async def test_a_pressed_device_addressed_by_its_number_does_not_take_the_next_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    secured, plain = _Device(_STORED, pressed=True), _Device(_FOUND)
+    bus = _NewDevices(monkeypatch, secured, plain)
+    await commissioning.download_individual_address(
+        bus.xknx, "1.1.5", security=bus.secured, serial_number=_STORED
+    )
+    assert bus.addresses == ["1.1.5", _NEW]
+    assert not secured.pressed
+
+    def press() -> None:
+        plain.pressed = True
+
+    found = await commissioning.download_individual_address(
+        bus.xknx, "1.1.6", waiting=press
+    )
+    assert found == _FOUND
+    assert bus.addresses == ["1.1.5", "1.1.6"]
+
+
+@pytest.mark.parametrize("by_serial_number", [True, False])
+@pytest.mark.parametrize("full", [True, False])
+@pytest.mark.parametrize("tells", [True, False])
+async def test_the_address_goes_to_the_projects_device_whichever_was_pressed(
+    monkeypatch: pytest.MonkeyPatch, by_serial_number: bool, full: bool, tells: bool
+) -> None:
+    """Both are new and answer at the same address."""
+    pressed, meant = _Device(_FOUND, pressed=True, tells=tells), _Device(_STORED)
+    bus = _NewDevices(monkeypatch, pressed, meant)
+    options: dict[str, Any] = {
+        "security": bus.secured,
+        "serial_number": _STORED if by_serial_number else None,
+        "confirm_serial_number": bus.confirm,
+    }
+    if full:
+        call = commissioning.program_individual_address(
+            bus.xknx,
+            "1.1.5",
+            project_serial_number=_STORED,
+            restart=True,
+            **options,
+        )
+    elif by_serial_number:
+        call = commissioning.download_individual_address(bus.xknx, "1.1.5", **options)
+    else:
+        pytest.skip("the address download does not know the project's device then")
+    if tells:
+        with pytest.raises(SerialNumberDeclined):
+            await call
+        assert bus.asked == [_FOUND]
+        assert bus.addresses == [_NEW, _NEW]
+        return
+    await call
+    assert bus.asked == []
+    assert bus.addresses == [_NEW, "1.1.5"]
+    # Nobody ends the programming mode of a device that was not addressed.
+    assert pressed.pressed
+
+
+async def test_a_replacement_that_does_not_tell_its_number_needs_its_certificate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Not that of a new device next to it, which answers at the same address."""
+    bus = _NewDevices(monkeypatch, _Device(_FOUND, pressed=True), _Device(b"other!"))
+    for serial in (_STORED, None):
+        with pytest.raises(SerialNumberNotCompared, match="add the device certificate"):
+            await commissioning.program_individual_address(
+                bus.xknx,
+                "1.1.5",
+                security=bus.secured,
+                serial_number=serial,
+                project_serial_number=_STORED,
+                confirm_serial_number=bus.confirm,
+            )
+    assert bus.asked == []
+    assert bus.addresses == [_NEW, _NEW]
+    await commissioning.program_individual_address(
+        bus.xknx, "1.1.5", security=bus.secured, serial_number=_FOUND
+    )
+    assert bus.addresses == ["1.1.5", _NEW]
+
+
+async def test_the_projects_device_that_has_an_address_is_not_the_pressed_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The old device is still connected while its replacement is pressed."""
+    replaced = _Device(_STORED, address=IndividualAddress("1.1.5"))
+    bus = _NewDevices(monkeypatch, _Device(_FOUND, pressed=True), replaced)
+    with pytest.raises(SerialNumberNotCompared, match="not among the new ones"):
+        await commissioning.download_individual_address(
+            bus.xknx, "1.1.5", security=bus.secured, serial_number=_STORED
+        )
+    assert bus.addresses == [_NEW, "1.1.5"]
+
+
+@pytest.mark.parametrize("serial", [_STORED, None])
+async def test_a_pressed_ip_device_gets_its_address_through_programming_mode(
+    monkeypatch: pytest.MonkeyPatch, serial: bytes | None
+) -> None:
+    """Its domain address goes by serial number, which a router on the way may not pass."""
+    device = _Device(_STORED, pressed=True)
+    bus = _NewDevices(monkeypatch, device)
+
+    async def read(*_: Any, **__: Any) -> bytes:
+        return _STORED
+
+    @contextlib.asynccontextmanager
+    async def path(*_: Any, **options: Any) -> AsyncIterator[object]:
+        assert options["medium"] is commissioning.KnxMedium.TP
+        yield SimpleNamespace(system_broadcast=False)
+
+    @contextlib.asynccontextmanager
+    async def connection(**_: Any) -> AsyncIterator[None]:
+        yield
+
+    async def answers(_connection: object) -> bool:
+        return True
+
+    monkeypatch.setattr(bus.xknx.management, "connection", connection, raising=False)
+    monkeypatch.setattr(commissioning, "nm_individual_address_check_conn", answers)
+    monkeypatch.setattr(commissioning, "_plain_serial_number", read)
+    monkeypatch.setattr(commissioning, "broadcast_path", path)
+    found = await commissioning.program_individual_address(
+        bus.xknx,
+        "1.0.5",
+        security=bus.secured,
+        serial_number=serial,
+        project_serial_number=_STORED,
+        domain_address=bytes(21),
+    )
+    assert found == _STORED
+    assert bus.addresses == ["1.0.5"]
+
+
+@pytest.mark.parametrize(
+    ("masks", "asked"), [([0x0705], False), ([0x0705, 0x07B0], True)]
+)
+async def test_a_new_device_of_another_type_is_not_offered_as_the_replacement(
+    monkeypatch: pytest.MonkeyPatch, masks: list[int], asked: bool
+) -> None:
+    """Unless one of the new devices is of the right type: it may be the one."""
+    bus = _NewDevices(monkeypatch, _Device(_FOUND, pressed=True, tells=True))
+    check = cast(
+        "Any",
+        SimpleNamespace(
+            any_device=False,
+            expected="MV-07B0",
+            refuses=lambda descriptor: descriptor != 0x07B0,
+            error=lambda descriptor: IncompatibleMaskVersion(f"{descriptor:04X}", "B"),
+        ),
+    )
+
+    class Devices:
+        async def send(self, _payload: object) -> None:
+            pass
+
+        async def receive(self, *_: Any, **__: Any) -> AsyncIterator[object]:
+            for mask in masks:
+                yield SimpleNamespace(payload=SimpleNamespace(value=mask))
+
+    @contextlib.asynccontextmanager
+    async def connectionless(*_: Any, **__: Any) -> AsyncIterator[Devices]:
+        yield Devices()
+
+    monkeypatch.setattr(
+        bus.xknx.management, "connectionless", connectionless, raising=False
+    )
+    with pytest.raises(SerialNumberDeclined if asked else IncompatibleMaskVersion):
+        await commissioning.program_individual_address(
+            bus.xknx,
+            "1.1.5",
+            security=bus.secured,
+            project_serial_number=_STORED,
+            confirm_serial_number=bus.confirm,
+            mask_check=check,
+        )
+    assert bus.asked == ([_FOUND] if asked else [])
+    assert bus.addresses == [_NEW]
+
+
+async def test_two_new_devices_in_programming_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The second one answers too late to be seen before: it tells its number, at least."""
+    devices = [_Device(n, pressed=True, tells=True) for n in (_FOUND, _STORED)]
+    _NewDevices(monkeypatch, *devices)
+    with pytest.raises(SeveralDevicesInProgrammingMode, match="More than one"):
+        await commissioning._serial_number_in_programming_mode(  # pyright: ignore[reportPrivateUsage]
+            cast("XKNX", object()), IndividualAddress(_NEW)
+        )
 
 
 @pytest.mark.parametrize("multi_coupler", [False, True])

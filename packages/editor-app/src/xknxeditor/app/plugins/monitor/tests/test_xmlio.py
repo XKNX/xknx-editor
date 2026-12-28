@@ -117,3 +117,15 @@ def test_import_rejects_other_documents() -> None:
         import_xml(b"<Other />")
     with pytest.raises(ValueError):
         import_xml(b"not xml")
+
+
+def test_a_control_character_in_a_text_leaves_the_file_readable() -> None:
+    records = [
+        MonitorRecord(kind=RecordKind.COMMENT, ticks=1, text="light\x0bon"),
+        MonitorRecord(
+            kind=RecordKind.CONNECTION_LOST, ticks=2, connection_name="Router\x00"
+        ),
+    ]
+    comment, lost = import_xml(export_xml(records)).records
+    assert comment.text == "light on"
+    assert lost.connection_name == "Router"

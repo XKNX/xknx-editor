@@ -30,6 +30,7 @@ from editor_gui.plugins.project.ui.tunnel_group_addresses import (
 from editor_gui.widgets.combo import end_combo
 from editor_gui.widgets.dpi import label_column_width, px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.fonts import heading, italic
 from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_width
@@ -61,6 +62,12 @@ from xknxeditor.app.plugins.health.service import datapoint_type_size
 from xknxeditor.app.plugins.project.abb_ibus.strings import S as IBUS
 from xknxeditor.app.plugins.project.carel.strings import S as CAREL
 from xknxeditor.app.plugins.project.griesser.strings import S as GRIESSER
+from xknxeditor.app.plugins.project.manufacturer_tool import (
+    Coverage,
+    ManufacturerTool,
+    ToolTab,
+    manufacturer_tool,
+)
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.operation_text import reset_presets
 from xknxeditor.app.plugins.project.service_mixins.carel import is_carel
@@ -70,7 +77,6 @@ from xknxeditor.app.programming_abb_ibus import ibus_device
 from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
 from xknxeditor.dali.profiles import (
     is_dali_dca_app,
-    is_read_only,
     siemens_dali2_line_count,
 )
 from xknxeditor.download.scope import DownloadScope
@@ -122,6 +128,7 @@ from editor_gui.widgets.group_objects_widgets import (
     CheckedEdits,
     GroupAddressCatalog,
     GroupLinkResolver,
+    PasteLinks,
     RowDrop,
 )
 from editor_gui.widgets.icons import Icon, Picture
@@ -148,6 +155,22 @@ from xknxeditor.app.plugin_providers import PluginCapabilities, provider_for
 from xknxeditor.app.settings import load_settings, number, save_settings
 
 _log = structlog.get_logger("configure")
+
+
+def _tool_tab_label(tab: ToolTab) -> str:
+    match tab:
+        case ToolTab.PLUGIN_CONFIG:
+            return S.EDITOR_TAB_PLUGIN_PARAMS
+        case ToolTab.DALI:
+            return M.EDITOR_TAB_DALI
+        case ToolTab.GIRA_DALI:
+            return M.EDITOR_TAB_GIRA_DALI
+        case ToolTab.SIEMENS_DALI:
+            return M.EDITOR_TAB_SIEMENS_DALI
+        case ToolTab.CAREL:
+            return CAREL.TAB
+        case ToolTab.GRIESSER:
+            return GRIESSER.TAB
 
 
 def _move_cursor_up(distance: float) -> None:
@@ -430,9 +453,9 @@ class ConfigurePanel:
         has_plugin_params: Callable[[Device], bool] | None = None,
         plugin_capabilities: Callable[[Device], PluginCapabilities | None]
         | None = None,
+        get_manufacturer_tool: Callable[[Device], ManufacturerTool] | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
-        on_paste_links: Callable[[int, list[tuple[int, bool]], bool], None]
-        | None = None,
+        on_paste_links: PasteLinks | None = None,
         paste_whole: Callable[[Callable[[], None]], None] = lambda paste: paste(),
         ga_menu: Callable[[int, ComObject], None] | None = None,
         buttons: ButtonActions | None = None,
@@ -694,6 +717,7 @@ class ConfigurePanel:
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
         self._plugin_capabilities = plugin_capabilities
+        self._get_manufacturer_tool = get_manufacturer_tool
         # The tab open in the editor ("" for another than these two), and the device that is
         # loading with the time it began.
         self._tab = _PARAMETERS_TAB
@@ -991,7 +1015,8 @@ class ConfigurePanel:
             self._render_program_confirm(device)
 
     def _render_plugin_notices(self, device: Device) -> None:
-        """Notes on the manufacturer plugins the product data asks for, which are not available."""
+        """Notes on the manufacturer's plugins the product data asks for and its configuration app in
+        the project, which cannot be run: what of them the editor covers, and in which tab."""
         plugins = device_plugins(device)
         overwrites = plugin_confirmation(device) is PluginConfirmation.CONFIGURATION
         # A provider that supports the device shows the plugin's configuration and keeps its
@@ -1002,6 +1027,12 @@ class ConfigurePanel:
             capabilities = None
         native = capabilities is not None and capabilities.supported
         programs = capabilities is not None and capabilities.programming_error is None
+        tool = (
+            self._get_manufacturer_tool(device)
+            if self._get_manufacturer_tool is not None
+            else manufacturer_tool(device, capabilities)
+        )
+        covered = tool.coverage is not Coverage.NONE
         # What the one unavailable plugin does: one sentence for a single point, else one note
         # listing them all.
         plugin_points = [
@@ -1013,7 +1044,7 @@ class ConfigurePanel:
                     S.PLUGIN_ITEM_DOWNLOAD_REQUIRED,
                 ),
                 (
-                    plugins.user_interface and not native,
+                    plugins.user_interface and not covered,
                     S.PLUGIN_USER_INTERFACE,
                     S.PLUGIN_ITEM_USER_INTERFACE,
                 ),
@@ -1023,7 +1054,9 @@ class ConfigurePanel:
                     S.PLUGIN_ITEM_DOWNLOAD,
                 ),
                 (
-                    plugins.data_handler and not native,
+                    plugins.data_handler
+                    and not native
+                    and tool.coverage is not Coverage.FULL,
                     S.PLUGIN_DATA_HANDLER,
                     S.PLUGIN_ITEM_DATA_HANDLER,
                 ),
@@ -1033,8 +1066,9 @@ class ConfigurePanel:
         notices: list[str] = []
         if len(plugin_points) == 1:
             notices.append(plugin_points[0][0])
+        tab = _tool_tab_label(tool.tab) if tool.tab is not None else ""
         if (
-            native
+            covered
             and plugins.configuration_app is None
             and (
                 plugins.download_required
@@ -1043,38 +1077,22 @@ class ConfigurePanel:
                 or plugins.data_handler
             )
         ):
-            notices.append(
-                S.PLUGIN_NATIVE_PLUGIN_CONFIG.format(tab=S.EDITOR_TAB_PLUGIN_PARAMS)
-            )
+            template = {
+                Coverage.FULL: S.PLUGIN_NATIVE_FULL,
+                Coverage.PARTIAL: S.PLUGIN_NATIVE_PARTIAL,
+                Coverage.READ_ONLY: S.PLUGIN_NATIVE_READ_ONLY,
+            }[tool.coverage]
+            notices.append(template.format(tab=tab))
         if plugins.external_software:
             notices.append(S.PLUGIN_EXTERNAL_SOFTWARE)
         if plugins.configuration_app is not None:
-            # When the app's functionality is ported (supported DALI gateway) say so;
-            # otherwise state that only the standard parameters are programmable.
-            app_id = device.app.id if device.app is not None else None
-            ported = bool(
-                app_id
-                and (
-                    (is_dali_dca_app(app_id) and not is_read_only(app_id))
-                    or gira_dali_line_count(app_id)
-                    or native_pages(app_id) is not None
-                    or siemens_classic_line_count(app_id)
-                    or siemens_dali2_line_count(app_id)
-                )
-            )
-            if native or is_smarttouch(device):
-                notices.append(
-                    S.PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG.format(
-                        name=plugins.configuration_app, tab=S.EDITOR_TAB_PLUGIN_PARAMS
-                    )
-                )
-            else:
-                template = (
-                    S.PLUGIN_CONFIGURATION_APP_PORTED
-                    if ported
-                    else S.PLUGIN_CONFIGURATION_APP
-                )
-                notices.append(template.format(name=plugins.configuration_app))
+            template = {
+                Coverage.FULL: S.PLUGIN_CONFIGURATION_APP_FULL,
+                Coverage.PARTIAL: S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+                Coverage.READ_ONLY: S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+                Coverage.NONE: S.PLUGIN_CONFIGURATION_APP,
+            }[tool.coverage]
+            notices.append(template.format(name=plugins.configuration_app, tab=tab))
         if not notices and len(plugin_points) < 2:
             return
         imgui.push_style_color(imgui.Col_.text, status_color("warning"))
@@ -1218,6 +1236,7 @@ class ConfigurePanel:
             if name != self._original_name and self._name_buffer != self._original_name:
                 self._on_name_change(device, self._original_name, name)
             self._name_prefilled = False
+        name_focus.give_keyboard_back()
         if not imgui.is_item_active() and self._name_buffer != device.name:
             self._name_buffer = device.name
 
@@ -1247,13 +1266,14 @@ class ConfigurePanel:
     def _address_input(self, device: Device) -> None:
         imgui.set_next_item_width(-1)
         # A device on a line without a device number shows its line ("1.5.-").
+        before = self._address_buffer
         _, self._address_buffer = imgui.input_text_with_hint(
             "##individual_address",
             self._get_parked_address(device.node_id),
             self._address_buffer,
         )
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, self._address_buffer)
             and self._address_buffer != device.individual_address
         ):
             self._on_individual_address_change(device, self._address_buffer)
@@ -1270,10 +1290,11 @@ class ConfigurePanel:
     def _serial_input(self, device: Device) -> None:
         stored = serial_text(self._project_serial(device)) or ""
         imgui.set_next_item_width(-1)
+        before = self._serial_buffer
         _, self._serial_buffer = imgui.input_text_with_hint(
             "##serial_number", "0000:00000000", self._serial_buffer
         )
-        if imgui.is_item_deactivated_after_edit() and self._serial_buffer != stored:
+        if finished_edit(before, self._serial_buffer) and self._serial_buffer != stored:
             text = self._serial_buffer.strip()
             serial = parse_serial_text(text) if text else None
             if text and serial is None:
@@ -2338,15 +2359,15 @@ class ConfigurePanel:
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(label)
         imgui.same_line(self._label_w)
-        buffer = self._ip_buffers.get(field, value)
+        before = self._ip_buffers.get(field, value)
         imgui.set_next_item_width(min(px(220), imgui.get_content_region_avail().x))
         _, buffer = imgui.input_text_with_hint(
             f"##ip_{field}",
             S.CONFIGURE_IP_UNKNOWN if field == "assigned" else "",
-            buffer,
+            before,
         )
         self._ip_buffers[field] = buffer
-        left = imgui.is_item_deactivated_after_edit()
+        left = finished_edit(before, buffer)
         if left and self._ip_error is not None and self._ip_error[0] == field:
             self._ip_error = None
         if left and buffer != value:
@@ -2471,15 +2492,15 @@ class ConfigurePanel:
     ) -> None:
         """One field of an additional address; an edit is stored when the field is left."""
         key = f"{field}:{index}"
-        buffer = self._additional_buffers.get(key, value)
+        before = self._additional_buffers.get(key, value)
         imgui.set_next_item_width(-1)
         if field == "name":
-            _, buffer = limited_input(f"##additional_{key}", buffer, MAX_NAME)
+            _, buffer = limited_input(f"##additional_{key}", before, MAX_NAME)
         else:
-            _, buffer = imgui.input_text(f"##additional_{key}", buffer)
+            _, buffer = imgui.input_text(f"##additional_{key}", before)
         self._additional_buffers[key] = buffer
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, buffer)
             and buffer != value
             and self._on_additional_address_change is not None
         ):
@@ -2576,7 +2597,7 @@ class ConfigurePanel:
         """A KNX IP Secure password field (hidden unless shown) with a copy button; an edit is
         stored when the field is left."""
         button_w = icon_button_width(ICON_COPY) + imgui.get_style().item_spacing.x
-        buffer = self._ip_secure_buffers.get(key, value)
+        before = self._ip_secure_buffers.get(key, value)
         imgui.set_next_item_width(
             max(px(80), imgui.get_content_region_avail().x - button_w)
         )
@@ -2585,9 +2606,9 @@ class ConfigurePanel:
             if self._ip_secure_show
             else imgui.InputTextFlags_.password
         )
-        _, buffer = imgui.input_text(f"##ip_secure_{key}", buffer, flags)
+        _, buffer = imgui.input_text(f"##ip_secure_{key}", before, flags)
         self._ip_secure_buffers[key] = buffer
-        if imgui.is_item_deactivated_after_edit() and buffer != value:
+        if finished_edit(before, buffer) and buffer != value:
             self._ip_secure_edit(device, field, (ref, buffer) if ref else buffer)
         if not imgui.is_item_active() and buffer != value:
             self._ip_secure_buffers[key] = value

@@ -4,7 +4,8 @@ They are polled like ``portable_file_dialogs`` (``ready()``, then ``result()``).
 files from the user's computer into the file folder (the browser's own file picker, or files dropped
 on the page) or picks one already there; *Save* and *Select folder* name a file or folder in the
 file folder and, when the user wants, download it once the app has saved it
-(:func:`editor_gui.file_dialogs.saved`).
+(:func:`editor_gui.file_dialogs.saved`). All three go into the subfolders of the file folder, never
+above it, and read and write in the folder they show.
 
 :class:`DialogHost` shows them one at a time: nested in the topmost open dialog (from
 ``end_dialog``), so a dialog that asked for a file stays open below, or on their own when no dialog
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import itertools
 import threading
+import time
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -23,7 +25,14 @@ from imgui_bundle import imgui
 
 from editor_gui import web
 from editor_gui.strings import S
-from editor_gui.web.files import Entry, FileInUseError, matches, safe_name
+from editor_gui.web.files import (
+    DATABASE_SIDE_FILES,
+    Entry,
+    FileFolder,
+    FileInUseError,
+    matches,
+    safe_name,
+)
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
@@ -54,8 +63,13 @@ if TYPE_CHECKING:
 _ids = itertools.count(1)
 _WIDTH = 620.0
 _LIST_HEIGHT = 220.0
+# Where there is less room, the list scrolls sideways.
+_NARROW_LIST = 560.0
+_NARROW_FOLDER_LIST = 300.0
 # How often an open dialog reads the file folder again (seconds).
 _REFRESH_SECONDS = 2.0
+# The entry of a list that leads to the folder above.
+_UP = Entry("..", 0, 0.0, folder=True)
 
 
 def filter_pairs(filters: list[str] | None) -> list[tuple[str, list[str]]]:
@@ -114,6 +128,20 @@ def _remember_download(title: str, value: bool, default: bool) -> None:
         save_settings("web", {**settings, "download_choices": choices})
 
 
+def _last_folder(files: FileFolder) -> Path:
+    """The folder a file was last opened from or saved in, the file folder itself when it is gone."""
+    last = load_settings("web").get("last_folder")
+    folder = files.folder(last) if isinstance(last, str) else None
+    return files.root if folder is None else folder
+
+
+def _remember_folder(files: FileFolder, folder: Path) -> None:
+    settings = load_settings("web")
+    last = files.relative(folder)
+    if settings.get("last_folder", "") != last:
+        save_settings("web", {**settings, "last_folder": last})
+
+
 class _Item:
     """Something :class:`DialogHost` shows: a file dialog or a notice."""
 
@@ -131,11 +159,57 @@ class _Item:
 
 
 def _item_rect() -> tuple[float, float, float, float] | None:
-    """The last item's screen rectangle, None when it is scrolled out of view."""
+    """The part of the last item's screen rectangle that shows, None when it is scrolled out of
+    view."""
     if not imgui.is_item_visible():
         return None
     low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
-    return (low.x, low.y, high.x - low.x, high.y - low.y)
+    drawn = imgui.get_window_draw_list()
+    clip_low, clip_high = drawn.get_clip_rect_min(), drawn.get_clip_rect_max()
+    x, y = max(low.x, clip_low.x), max(low.y, clip_low.y)
+    width, height = min(high.x, clip_high.x) - x, min(high.y, clip_high.y) - y
+    return (x, y, width, height) if width > 0 and height > 0 else None
+
+
+class _Downloads:
+    """The Download buttons in the rows of a list. The page starts the download itself, in the
+    click's own handler: Safari allows it only there."""
+
+    def __init__(self, hub: WebHub, prefix: str) -> None:
+        self._hub = hub
+        self._prefix = prefix
+        self._urls: dict[Path, str] = {}
+        # The buttons the page knows, and those drawn in this frame.
+        self._known: set[str] = set()
+        self._drawn: set[str] = set()
+
+    def _url(self, path: Path) -> str:
+        if path not in self._urls:
+            self._urls[path] = self._hub.file_url(path)
+        return self._urls[path]
+
+    def button_drawn(self, path: Path) -> None:
+        """The last item is the button of the file ``path``."""
+        # What is open above the list (a question, a drop-down) takes the clicks.
+        if imgui.is_popup_open("", imgui.PopupFlags_.any_popup_id):
+            return
+        rect = _item_rect()
+        if rect is None:
+            return
+        key = f"{self._prefix}{path.name}"
+        self._drawn.add(key)
+        action = {"kind": "download", "url": self._url(path), "name": path.name}
+        self._hub.page_action(key, rect, action)
+
+    def list_drawn(self) -> None:
+        """The whole list is drawn: the page forgets the buttons that no longer show."""
+        for key in self._known - self._drawn:
+            self._hub.page_action(key, None, {})
+        self._known, self._drawn = self._drawn, set()
+
+    def start(self, path: Path) -> None:
+        """The button of ``path`` was pressed, maybe with the keyboard."""
+        self._hub.download(self._url(path), path.name)
 
 
 def _enter_key() -> bool:
@@ -155,16 +229,14 @@ def _entries_table(
     download: bool = False,
     on_download: Callable[[Entry], None] | None = None,
     on_delete: Callable[[Entry], None] | None = None,
+    focus: str = "",
 ) -> tuple[Entry | None, bool, Entry | None]:
     """The files (or folders) of the file folder as a table: the clicked entry, whether it was a
     double click (or Enter), and the entry whose Download button was clicked. With ``on_delete``,
-    each file has a button that asks to delete it."""
+    each file has a button that asks to delete it. ``focus``: the entry that gets the keyboard."""
     clicked: Entry | None = None
     double = False
     fetch: Entry | None = None
-    if not entries:
-        imgui.text_unformatted(S.WEB_NO_FILES)
-        return None, False, None
     delete = on_delete is not None
     columns = 2 + int(sizes) + int(download) + int(delete)
     # Fixed columns as wide as their widest content (always computed, never a width saved from an
@@ -178,7 +250,12 @@ def _entries_table(
         | imgui.TableFlags_.no_saved_settings
     )
     if not begin_data_table(
-        table_id, columns, flags, imgui.ImVec2(0, px(_LIST_HEIGHT))
+        table_id,
+        columns,
+        flags,
+        imgui.ImVec2(0, px(_LIST_HEIGHT)),
+        # A list of folders alone has room on a phone.
+        min_width=_NARROW_LIST if columns > 2 else _NARROW_FOLDER_LIST,
     ):
         return None, False, None
     imgui.table_setup_scroll_freeze(0, 1)
@@ -206,50 +283,69 @@ def _entries_table(
             "", imgui.TableColumnFlags_.width_fixed, small_x_size().x
         )
     data_table_headers()
-    for entry in entries:
-        imgui.table_next_row()
-        imgui.table_set_column_index(0)
-        chosen = selected is not None and entry.name in selected
-        row_flags = imgui.SelectableFlags_.allow_double_click
-        if not download and not delete:
-            row_flags |= imgui.SelectableFlags_.span_all_columns
-        full = f"{entry.name}/" if entry.folder and entry.name != ".." else entry.name
-        shown = fit_text(full, imgui.get_content_region_avail().x)
-        if imgui.selectable(f"{shown}##{entry.name}", chosen, row_flags)[0]:
-            clicked = entry
-            double = imgui.is_mouse_double_clicked(imgui.MouseButton_.left) or (
-                _enter_key()
+    # Every row as high as one with buttons: only the rows in view are drawn, wherever the list is
+    # scrolled to.
+    row_height = (
+        max(imgui.get_text_line_height(), small_glyph_size(ICON_DOWNLOAD).y)
+        + 2 * imgui.get_style().cell_padding.y
+    )
+    focused = next(
+        (i for i, e in enumerate(entries) if focus and e.name == focus), None
+    )
+    clipper = imgui.ListClipper()
+    clipper.begin(len(entries), row_height)
+    if focused is not None:
+        clipper.include_item_by_index(focused)
+    while clipper.step():
+        for index in range(clipper.display_start, clipper.display_end):
+            entry = entries[index]
+            imgui.table_next_row(0, row_height)
+            imgui.table_set_column_index(0)
+            chosen = selected is not None and entry.name in selected
+            row_flags = imgui.SelectableFlags_.allow_double_click
+            if not download and not delete:
+                row_flags |= imgui.SelectableFlags_.span_all_columns
+            full = (
+                f"{entry.name}/" if entry.folder and entry.name != ".." else entry.name
             )
-        if shown != full and imgui.is_item_hovered():
-            imgui.set_tooltip(full)
-        if sizes:
+            shown = fit_text(full, imgui.get_content_region_avail().x)
+            if imgui.selectable(f"{shown}##{entry.name}", chosen, row_flags)[0]:
+                clicked = entry
+                double = imgui.is_mouse_double_clicked(imgui.MouseButton_.left) or (
+                    _enter_key()
+                )
+            if index == focused:
+                imgui.set_keyboard_focus_here(-1)
+            if shown != full and imgui.is_item_hovered():
+                imgui.set_tooltip(full)
+            if sizes:
+                imgui.table_next_column()
+                if not entry.folder:
+                    imgui.text_disabled(human_size(entry.size))
             imgui.table_next_column()
-            if not entry.folder:
-                imgui.text_disabled(human_size(entry.size))
-        imgui.table_next_column()
-        if entry.name != "..":
-            imgui.text_disabled(_modified(entry.modified))
-        if download:
-            imgui.table_next_column()
-            if not entry.folder:
-                # An icon as the row's "x" to delete it, of the same size.
-                if glyph_button(
-                    f"download_{entry.name}",
-                    ICON_DOWNLOAD,
-                    small_glyph_size(ICON_DOWNLOAD),
-                ):
-                    fetch = entry
-                if imgui.is_item_hovered():
-                    imgui.set_tooltip(S.WEB_DOWNLOAD)
-                if on_download is not None:
-                    on_download(entry)
-        if on_delete is not None:
-            imgui.table_next_column()
-            if not entry.folder:
-                if x_button(f"delete_{entry.name}", small_x_size()):
-                    on_delete(entry)
-                if imgui.is_item_hovered():
-                    imgui.set_tooltip(S.WEB_DELETE_HINT)
+            if entry.name != "..":
+                imgui.text_disabled(_modified(entry.modified))
+            if download:
+                imgui.table_next_column()
+                if not entry.folder:
+                    # An icon as the row's "x" to delete it, of the same size.
+                    if glyph_button(
+                        f"download_{entry.name}",
+                        ICON_DOWNLOAD,
+                        small_glyph_size(ICON_DOWNLOAD),
+                    ):
+                        fetch = entry
+                    if imgui.is_item_hovered():
+                        imgui.set_tooltip(S.WEB_DOWNLOAD)
+                    if on_download is not None:
+                        on_download(entry)
+            if on_delete is not None:
+                imgui.table_next_column()
+                if not entry.folder:
+                    if x_button(f"delete_{entry.name}", small_x_size()):
+                        on_delete(entry)
+                    if imgui.is_item_hovered():
+                        imgui.set_tooltip(S.WEB_DELETE_HINT)
     imgui.end_table()
     return clicked, double, fetch
 
@@ -277,10 +373,24 @@ class WebDialog(_Item):
         self.multiselect = multiselect
         self._filter = 0
         self._name = self.default_name
+        # The files chosen in the folder shown.
         self._selected: set[str] = set()
         self._status = ""
-        self._entries: list[Entry] = []
+        # The folder shown: the file folder, or one below it.
+        self.folder = self._start_folder(default_path)
+        self._folders: list[Entry] = []
+        self._files: list[Entry] = []
+        self._unreadable = False
         self._read_at = 0.0
+        self._read_again = _REFRESH_SECONDS
+        # The files of a file type (its index), looked up again after each reading.
+        self._matching: tuple[int, list[Entry]] | None = None
+        # The row that gets the keyboard next, and whether the list shows a folder just entered.
+        self._focus = ""
+        self._entered = False
+        # The folder whose list was drawn last.
+        self._list_shown: Path | None = None
+        self._downloads = _Downloads(hub, f"{self.area_prefix}file:")
         self._download_default = _download_default(self.filters)
         self._download = _download_wanted(title, self._download_default)
         # The file whose deletion the user is asked to confirm.
@@ -288,6 +398,9 @@ class WebDialog(_Item):
         # Whether its question dialog is still to be opened.
         self._ask = False
         hub.open_dialog(self)
+
+    def _start_folder(self, default_path: str) -> Path:
+        return _last_folder(self._hub.files)
 
     def ready(self, timeout: int = 20) -> bool:
         return self._done.is_set()
@@ -335,6 +448,11 @@ class WebDialog(_Item):
         """Tell that ``name`` cannot be used, in the dialog."""
         self._status = S.WEB_NAME_REFUSED.format(name=name)
 
+    def _refuse_folder(self, name: str) -> None:
+        """Tell that the folder in the typed ``name`` is not there, in the dialog."""
+        folder = name.replace("\\", "/").rpartition("/")[0]
+        self._status = S.WEB_NO_SUCH_FOLDER.format(name=folder or "/")
+
     def upload_event(self, event: dict[str, Any]) -> None:
         """Progress of an upload into this dialog, reported by the page (only *Open* takes
         uploads)."""
@@ -350,16 +468,128 @@ class WebDialog(_Item):
             if isinstance(names, list) and names:
                 self.answer({"ok": True, "names": cast("list[object]", names)})
 
-    def _listed(self, folders: bool = False) -> list[Entry]:
+    def _go_to(self, folder: Path) -> None:
+        """Show ``folder``."""
+        came_from = self.folder
+        self.folder = folder
+        self._selected = set()
+        # A question about a file of the folder left ends: the name can be another file here.
+        self._deleting = None
+        self._read_at = 0.0
+        # With the keyboard, on the folder it came from, or the first entry.
+        if imgui.get_io().nav_visible:
+            self._focus = came_from.name if came_from.parent == folder else ".."
+        self._entered = True
+
+    def _open_folder(self, entry: Entry) -> None:
+        """Go into the folder of a row, or up for ".."."""
+        self._status = ""
+        up = entry.name == ".."
+        self._go_to(self.folder.parent if up else self.folder / entry.name)
+
+    def _read_folder(self) -> None:
+        """Read the folder shown again now and then."""
         now = imgui.get_time()
-        if not self._read_at or now - self._read_at > _REFRESH_SECONDS:
-            folder = self._hub.files
-            self._entries = folder.folders() if folders else folder.files()
-            self._read_at = now or 1e-9
-        if folders:
-            return self._entries
-        patterns = self.filters[self._filter][1]
-        return [e for e in self._entries if matches(e.name, patterns)]
+        if self._read_at and now - self._read_at <= self._read_again:
+            return
+        files = self._hub.files
+        there = files.existing(self.folder)
+        if there != self.folder:  # deleted meanwhile
+            self._go_to(there)
+        started = time.perf_counter()
+        try:
+            self._folders, found = files.read(self.folder)
+            self._unreadable = False
+        except OSError:
+            self._folders, found, self._unreadable = [], [], True
+        self._files = [entry for entry in found if not self._beside_project(entry)]
+        # A folder that takes long to read (a slow network drive) is read less often.
+        took = time.perf_counter() - started
+        self._read_again = max(_REFRESH_SECONDS, 20 * took)
+        self._read_at = now or 1e-9
+        self._matching = None
+
+    def _beside_project(self, entry: Entry) -> bool:
+        """Whether SQLite keeps the file beside the open project: nothing to open or download."""
+        in_use = self._hub.file_in_use
+        return (
+            in_use is not None
+            and entry.name.endswith(DATABASE_SIDE_FILES)
+            and in_use(self.folder / entry.name)
+        )
+
+    def _listed(self) -> list[Entry]:
+        """The files of the folder shown that the file type takes."""
+        if self._matching is None or self._matching[0] != self._filter:
+            patterns = self.filters[self._filter][1]
+            found = [e for e in self._files if matches(e.name, patterns)]
+            self._matching = (self._filter, found)
+        return self._matching[1]
+
+    def _list(self, *, files: bool = True) -> tuple[Entry | None, bool]:
+        """The folder shown and what is in it: the folders, and the files with their buttons. A
+        click on a folder goes into it. Returns the clicked file and whether it was a double
+        click."""
+        self._read_folder()
+        root = self._hub.files.root
+        imgui.text_disabled(S.WEB_SERVER_FILES)
+        imgui.text_wrapped(f"{root.name}/{self._hub.files.relative(self.folder)}")
+        entries = [_UP] if self.folder != root else []
+        entries += self._folders
+        if files:
+            entries += self._listed()
+        clicked: Entry | None = None
+        double = False
+        if entries:
+            # A list drawn for the first time gives the keyboard to its headers by itself: the
+            # row gets it in the frame after that.
+            focus = self._focus if self._list_shown == self.folder else ""
+            if focus:
+                self._focus = ""
+            self._list_shown = self.folder
+            # A table for each folder: every one keeps where it was scrolled to.
+            imgui.push_id(str(self.folder))
+            clicked, double, fetch = _entries_table(
+                "##web_files",
+                entries,
+                selected=self._selected,
+                sizes=files,
+                download=files,
+                on_download=self._download_button,
+                on_delete=self._ask_delete if files else None,
+                focus=focus,
+            )
+            imgui.pop_id()
+            if fetch is not None:
+                self._downloads.start(self.folder / fetch.name)
+        self._downloads.list_drawn()
+        if note := self._list_note(files):
+            imgui.text_wrapped(note)
+        if clicked is None:
+            return None, False
+        # The second half of the double click that opened this folder means nothing in it.
+        entered, self._entered = self._entered, False
+        if entered and imgui.is_mouse_double_clicked(imgui.MouseButton_.left):
+            return None, False
+        if clicked.folder:
+            self._open_folder(clicked)
+            return None, False
+        return clicked, double
+
+    def _list_note(self, files: bool) -> str:
+        """Why the list is empty, "" when it is not."""
+        if self._unreadable:
+            return S.WEB_FOLDER_UNREADABLE
+        if not files:
+            return "" if self._folders else S.WEB_NO_FOLDERS
+        if self._listed():
+            return ""
+        if hidden := len(self._files):
+            return S.WEB_FILES_HIDDEN(hidden).format(count=hidden)
+        return "" if self._folders else S.WEB_NO_FILES
+
+    def _download_button(self, entry: Entry) -> None:
+        self._downloads.button_drawn(self.folder / entry.name)
 
     def _file_type(self) -> None:
         if len(self.filters) < 2:
@@ -393,9 +623,9 @@ class WebDialog(_Item):
         self._status = ""
 
     def delete(self, name: str) -> None:
-        """Delete a file of the file folder; a file the app holds open stays, with a note."""
+        """Delete a file of the folder shown; a file the app holds open stays, with a note."""
         try:
-            self._hub.delete_file(name)
+            self._hub.delete_file(self._hub.files.relative(self.folder / name))
         except FileInUseError:
             self._status = S.WEB_FILE_IN_USE.format(name=name)
             return
@@ -453,13 +683,17 @@ class WebOpenFile(WebDialog):
         names = event.get("names")
         if not isinstance(names, list):
             return False
-        for name in cast("list[object]", names):
-            path = self._hub.files.file(str(name))
-            if path is not None:
-                self._paths.append(str(path))
+        files = self._hub.files
+        # Named from the file folder on: an upload may end when another folder is shown.
+        given = [files.file(str(name)) for name in cast("list[object]", names)]
+        found = [path for path in given if path is not None]
         if not self.multiselect:
-            self._paths = self._paths[:1]
-        return bool(self._paths)
+            found = found[:1]
+        if not found:
+            return False
+        self._paths = [str(path) for path in found]
+        _remember_folder(files, found[0].parent)
+        return True
 
     def result(self) -> list[str]:
         return list(self._paths)
@@ -479,16 +713,10 @@ class WebOpenFile(WebDialog):
             imgui.text_wrapped(self._status)
         imgui.spacing()
         self._file_type()
-        imgui.text_disabled(S.WEB_SERVER_FILES)
-        entries = self._listed()
+        clicked, double = self._list()
         # Not a file the list no longer shows (another file type, deleted meanwhile).
-        self._selected &= {entry.name for entry in entries}
-        clicked, double, _ = _entries_table(
-            "##web_open",
-            entries,
-            selected=self._selected,
-            on_delete=self._ask_delete,
-        )
+        if self._selected:
+            self._selected &= {entry.name for entry in self._listed()}
         self._delete_confirmation()
         if clicked is not None:
             before = set(self._selected)
@@ -505,40 +733,63 @@ class WebOpenFile(WebDialog):
             S.WEB_OPEN, S.BTN_CANCEL, enabled=[bool(self._selected), True]
         )
         if chosen == 0 or (double and self._selected):
-            self.answer({"ok": True, "names": sorted(self._selected)})
+            relative = self._hub.files.relative
+            names = [relative(self.folder / name) for name in sorted(self._selected)]
+            self.answer({"ok": True, "names": names})
         elif chosen == 1:
             self.answer({"ok": False})
 
 
 class WebSaveFile(WebDialog):
     """Name a file in the file folder; ``result()`` is its server path ("" when cancelled).
-    ``ask_replace``: ask before an existing file is picked."""
+    ``ask_replace``: ask before an existing file is picked. ``beside_project``: start in the
+    folder of the open project."""
 
     kind = "save"
 
-    def __init__(self, *args: Any, ask_replace: bool = True, **kwargs: Any) -> None:
+    def __init__(
+        self,
+        *args: Any,
+        ask_replace: bool = True,
+        beside_project: bool = True,
+        **kwargs: Any,
+    ) -> None:
         self._path = ""
         self._ask_replace = ask_replace
-        # The answer held back until the user confirms that its file is replaced.
-        self._replacing: dict[str, Any] | None = None
+        self._start_beside_project = beside_project
+        # The answer held back until the user confirms that its file is replaced, and that file.
+        self._replacing: tuple[dict[str, Any], Path] | None = None
         super().__init__(*args, **kwargs)
 
-    def _target(self, event: dict[str, Any]) -> Path:
-        """The file an answer names, with the extension of its file type."""
-        name = safe_name(str(event.get("name", "")))
+    def _start_folder(self, default_path: str) -> Path:
+        project = self._hub.project_file() if self._start_beside_project else None
+        folder = self._hub.files.listed_folder(project.parent) if project else None
+        return folder or super()._start_folder(default_path)
+
+    def _target(self, event: dict[str, Any]) -> Path | None:
+        """The file an answer names, with the extension of its file type; None when it names a
+        folder that is not there."""
+        typed = self._hub.files.typed(self.folder, str(event.get("name", "")))
+        if typed is None:
+            return None
+        folder, name = typed[0], safe_name(typed[1])
         chosen = int(event.get("filter", 0) or 0)
         patterns = self.filters[chosen][1] if 0 <= chosen < len(self.filters) else []
         suffix = _suffix(patterns)
         if suffix and not name.lower().endswith(suffix.lower()):
             name += suffix
-        return self._hub.files.path(name)
+        return folder / safe_name(name)  # not too long with the extension either
 
     def _accept(self, event: dict[str, Any]) -> bool:
         path = self._target(event)
+        if path is None:
+            self._refuse_folder(str(event.get("name", "")))
+            return False
         if not self._hub.files.usable(path):
             self._refuse(path.name)
             return False
         self._path = str(path)
+        _remember_folder(self._hub.files, path.parent)
         self._hub.chosen(path, download=bool(event.get("download")))
         return True
 
@@ -548,10 +799,7 @@ class WebSaveFile(WebDialog):
     def _draw_content(self) -> None:
         entered = self._name_field(S.WEB_FILE_NAME)
         self._file_type()
-        imgui.text_disabled(S.WEB_SERVER_FILES)
-        clicked, double, _ = _entries_table(
-            "##web_save", self._listed(), on_delete=self._ask_delete
-        )
+        clicked, double = self._list()
         self._delete_confirmation()
         self._replace_confirmation()
         if self._status:
@@ -569,8 +817,13 @@ class WebSaveFile(WebDialog):
                 "download": self._download,
             }
             target = self._target(event)
-            if self._ask_replace and self._hub.files.usable(target) and target.exists():
-                self._replacing = event
+            if (
+                self._ask_replace
+                and target is not None
+                and self._hub.files.usable(target)
+                and target.exists()
+            ):
+                self._replacing = (event, target)
                 imgui.open_popup(self._replace_title())
             else:
                 self._save(event)
@@ -587,14 +840,14 @@ class WebSaveFile(WebDialog):
 
     def _replace_confirmation(self) -> None:
         """While an existing file is picked: a dialog over this one asks whether to replace it."""
-        event = self._replacing
-        if event is None:
+        if self._replacing is None:
             return
+        event, target = self._replacing
         # Ended with end_popup, as in _delete_confirmation.
         if not begin_dialog(self._replace_title(), width=QUESTION_WIDTH):
             self._replacing = None
             return
-        replace = replace_file_question(self._target(event))
+        replace = replace_file_question(target)
         if replace is not None:
             self._replacing = None
             imgui.close_current_popup()
@@ -604,7 +857,8 @@ class WebSaveFile(WebDialog):
 
 
 class WebSelectFolder(WebDialog):
-    """Name a folder in the file folder; ``result()`` is its server path ("" when cancelled).
+    """Choose the folder shown, or name one in it; ``result()`` is its server path ("" when
+    cancelled). It starts in the folder of its default path when that is in the file folder.
     ``offer_download``: the app writes the folder, which can be downloaded then."""
 
     kind = "folder"
@@ -615,16 +869,49 @@ class WebSelectFolder(WebDialog):
         super().__init__(*args, **kwargs)
         self._download = self._download and offer_download
 
+    def _start_folder(self, default_path: str) -> Path:
+        path = Path(default_path)
+        if path.is_absolute():
+            files = self._hub.files
+            if folder := files.listed_folder(path):
+                self._name = self.default_name = ""
+                return folder
+            if folder := files.listed_folder(path.parent):
+                return folder
+        return super()._start_folder(default_path)
+
+    def _go_to(self, folder: Path) -> None:
+        if self._name == self.default_name:
+            # Offered for the folder shown first: the one entered is not to get a folder of it.
+            self._name = ""
+        super()._go_to(folder)
+
+    def _named(self, name: str) -> Path | None:
+        """The folder an answer names (without a name the one shown), None when it names a folder
+        above it that is not there."""
+        if not name.strip():
+            return self.folder
+        files = self._hub.files
+        typed = files.typed(self.folder, name)
+        if typed is None:
+            return None
+        folder, last = typed
+        return files.subfolder(folder, last) or folder / safe_name(last)
+
     def _accept(self, event: dict[str, Any]) -> bool:
-        path = self._hub.files.path(str(event.get("name", "")))
+        path = self._named(str(event.get("name", "")))
+        if path is None:
+            self._refuse_folder(str(event.get("name", "")))
+            return False
         try:
             if not self._hub.files.usable(path, folder=True):
                 raise FileExistsError(path)
-            path.mkdir(parents=True, exist_ok=True)
+            path.mkdir(exist_ok=True)
         except OSError:
             self._refuse(path.name)
             return False
         self._path = str(path)
+        _remember_folder(self._hub.files, self.folder)
         self._hub.chosen(
             path, download=self._offer_download and bool(event.get("download"))
         )
@@ -635,19 +922,17 @@ class WebSelectFolder(WebDialog):
 
     def _draw_content(self) -> None:
         entered = self._name_field(S.WEB_FOLDER_NAME)
-        imgui.text_disabled(S.WEB_SERVER_FILES)
-        clicked, double, _ = _entries_table(
-            "##web_folder", self._listed(folders=True), sizes=False
-        )
+        imgui.text_wrapped(S.WEB_FOLDER_HINT)
+        self._list(files=False)
         if self._status:
             imgui.text_wrapped(self._status)
-        if clicked is not None:
-            self._name = clicked.name
         if self._offer_download:
             self._download_box()
-        named = bool(self._name.strip())
-        chosen = dialog_buttons(S.WEB_SELECT, S.BTN_CANCEL, enabled=[named, True])
-        if named and (chosen == 0 or entered or double):
+        # Not the whole file folder where the folder is written and downloaded.
+        whole = self._offer_download and self.folder == self._hub.files.root
+        usable = bool(self._name.strip()) or not whole
+        chosen = dialog_buttons(S.WEB_SELECT, S.BTN_CANCEL, enabled=[usable, True])
+        if usable and (chosen == 0 or entered):
             self.answer(
                 {"ok": True, "name": self._name.strip(), "download": self._download}
             )
@@ -668,7 +953,7 @@ class FolderNotice(_Item):
         number = next(_ids)
         self.popup_id = f"{S.WEB_FOLDER_TITLE}###web-folder-{number}"
         self.area_prefix = f"folder-{number}:"
-        self._urls: dict[Path, str] = {}
+        self._downloads = _Downloads(hub, self.area_prefix)
         self.entries = self._list()
 
     def _list(self) -> list[Entry]:
@@ -691,32 +976,19 @@ class FolderNotice(_Item):
                 files.append(Entry(child.name, stat.st_size, stat.st_mtime))
         folders.sort(key=lambda e: e.name.lower())
         files.sort(key=lambda e: e.modified, reverse=True)
-        up = [Entry("..", 0, 0.0, folder=True)] if self.folder != self.root else []
+        up = [_UP] if self.folder != self.root else []
         return up + folders + files[:200]
 
     def open(self, entry: Entry) -> None:
         """Go into the folder ``entry``, or up for ".."."""
-        # The page's download areas of the files shown so far go with them.
-        self._hub.clear_actions(self.area_prefix)
         if entry.name == "..":
             self.folder = self.folder.parent
         else:
             self.folder = self.folder / entry.name
         self.entries = self._list()
 
-    def _url(self, name: str) -> str:
-        path = self.folder / name
-        if path not in self._urls:
-            self._urls[path] = self._hub.file_url(path)
-        return self._urls[path]
-
-    def _download_area(self, entry: Entry) -> None:
-        url = self._url(entry.name)
-        self._hub.page_action(
-            f"{self.area_prefix}{entry.name}",
-            _item_rect(),
-            {"kind": "download", "url": url, "name": entry.name},
-        )
+    def _download_button(self, entry: Entry) -> None:
+        self._downloads.button_drawn(self.folder / entry.name)
 
     def draw(self) -> None:
         if not begin_dialog(self.popup_id, width=_WIDTH):
@@ -727,12 +999,13 @@ class FolderNotice(_Item):
                 "##web_folder_files",
                 self.entries,
                 download=True,
-                on_download=self._download_area,
+                on_download=self._download_button,
             )
+            self._downloads.list_drawn()
             if clicked is not None and clicked.folder:
                 self.open(clicked)
             elif fetch is not None:
-                self._hub.download(self._url(fetch.name), fetch.name)
+                self._downloads.start(self.folder / fetch.name)
             if dialog_buttons(S.BTN_CLOSE) == 0:
                 self.closing = True
         if self.closing:

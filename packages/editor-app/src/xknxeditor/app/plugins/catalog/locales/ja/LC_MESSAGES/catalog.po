@@ -351,3 +351,21 @@ msgstr "このラインには空いている個別アドレスがもうありま
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "各デバイスの証明書は、そのデバイスのダウンロード時に入力を求められます。"
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "マーケットのフィルターで非表示の製品 {count} 件"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "言語のフィルターで非表示の製品 {count} 件"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "マーケットと言語のフィルターで非表示の製品 {count} 件"
+
+msgid "Show Hidden Products"
+msgstr "非表示の製品を表示"
+
+msgid "Nothing found for this search"
+msgstr "この検索では何も見つかりませんでした"

@@ -1,5 +1,6 @@
+import contextlib
 import functools
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -39,6 +40,7 @@ from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPane
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
+from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
@@ -55,6 +57,7 @@ from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
 from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog, update_summary
+from editor_gui.strings import get_locale
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
 from editor_gui.widgets.group_objects_widgets import CheckedEdits
@@ -92,7 +95,6 @@ from xknxeditor.app.plugins.project.ga_name_template import (
 )
 from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.messages import S as M
-from xknxeditor.app.plugins.project.object_linking import sending_first
 from xknxeditor.app.plugins.project.operation_text import scope_label
 from xknxeditor.app.plugins.project.param_edits import ParamEdits
 from xknxeditor.app.plugins.project.paste import (
@@ -112,6 +114,7 @@ from xknxeditor.app.plugins.project.project_file_diff import start_project_diff
 from xknxeditor.app.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
+    MissingLinks,
     RemovedLink,
     SecurityTablesFull,
     additional_address_error_text,
@@ -122,11 +125,13 @@ from xknxeditor.app.plugins.project.service_mixins.carry_over import shortfall_t
 from xknxeditor.app.plugins.project.service_mixins.group_links import ObjectsChanged
 from xknxeditor.app.plugins.project.service_mixins.plugin_copy import not_copied_text
 from xknxeditor.app.plugins.project.service_mixins.topology import SegmentGone
+from xknxeditor.app.plugins.project.space_text import space_type_name
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
     ProjectWriteError,
 )
+from xknxeditor.proj.core.addressing import parse_ga
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.proj.core.text_limits import MAX_NAME
@@ -166,6 +171,8 @@ _TRITON_LCD_BLOB = "TritonLcd-Config"
 # How many refused group objects (or links) the notice of Create Group Addresses, or of group
 # addresses dropped on group objects, lists.
 _REFUSED_OBJECTS_SHOWN = 5
+# How many entries each list of a message about pasted links names.
+_MISSING_LINKS_SHOWN = 10
 
 # App settings of KNX Secure (whether adding a secure device asks for its certificate).
 _SECURITY_SETTINGS = "security"
@@ -175,6 +182,8 @@ class ProjectPlugin(ParamEdits):
     name = "project"
     # How many new IP addresses a message names.
     _MAX_NEW_IPS = 10
+    # While copied group objects are pasted: what was not linked (see _paste_whole).
+    _pasted_missing: list[MissingLinks] | None = None
 
     def __init__(
         self,
@@ -406,6 +415,7 @@ class ProjectPlugin(ParamEdits):
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
             ),
             plugin_capabilities=api.project.plugin_capabilities,
+            get_manufacturer_tool=api.project.manufacturer_tool,
             on_navigate_ga=self._navigate_to_group_address,
             on_paste_links=self._paste_com_object_links,
             paste_whole=self._paste_whole,
@@ -533,11 +543,15 @@ class ProjectPlugin(ParamEdits):
             ),
             get_without_link=api.project.group_addresses_without_link,
             get_uses=api.project.group_address_uses,
+            integration_label=api.project.integration_label,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
         # Assistant); set by the app.
         self.group_address_extras: Callable[[int], None] | None = None
+        # Goes to a step of the history once the later steps are saved as a backup (set by the
+        # app, see ``BackupsPlugin.restore_step``).
+        self.restore_step: Callable[[int], None] | None = None
         # The group addresses the program behind a tunnel uses that are not assigned to it (Home
         # Assistant); set by the app.
         self.suggest_tunnel_group_addresses: SuggestGroupAddresses | None = None
@@ -572,6 +586,8 @@ class ProjectPlugin(ParamEdits):
             ),
             get_bus_load=api.project.bus_load_texts,
             get_session=lambda: api.project.download_generation,
+            get_functions=api.project.functions_of_group_address,
+            on_show_function=self._show_function,
             dpt_names=lambda: shown_master_names(api.connection.master),
         )
         self._space_details = SpaceDetailsPanel(
@@ -684,7 +700,7 @@ class ProjectPlugin(ParamEdits):
             get_devices=lambda: api.project.devices,
             get_range_tree=api.project.get_group_range_tree,
             is_open=lambda: api.project.is_open,
-            on_link_ga_co=self._ml_link_ga_co,
+            on_link_ga_co=self.mass_link_group_addresses,
             on_link_co_co=self.mass_link_objects,
             get_selected_node_id=self._selected_node_id,
             group_style=lambda: api.project.group_address_style,
@@ -693,6 +709,8 @@ class ProjectPlugin(ParamEdits):
             is_loading=lambda: api.project.loading,
         )
 
+        # The space tree and the language the places of the devices were worked out for, and these.
+        self._places: tuple[object, str, dict[int, str]] | None = None
         findings = health if health is not None else HealthService(api.project)
         self._tools_panel = ToolsPanel(
             get_devices=lambda: api.project.devices,
@@ -702,7 +720,8 @@ class ProjectPlugin(ParamEdits):
             on_shift_addresses=self.tools_shift_addresses,
             on_navigate=api.open_device,
             on_replace_device=self.tools_replace_device,
-            get_space_path=self._device_space_path,
+            get_space_path=lambda node_id: self._device_places().get(node_id, ""),
+            get_project_name=self._project_name,
             get_device_gas=self._device_gas,
             get_group_addresses=lambda: api.project.group_addresses,
             get_group_address_style=lambda: api.project.group_address_style,
@@ -958,9 +977,24 @@ class ProjectPlugin(ParamEdits):
         clip = self._device_config_clipboard
         if clip is None:
             return
+        with self._pasting() as possible:
+            if possible:
+                self._paste_config_clip(
+                    clip, node_ids, include_params, include_links, include_objects
+                )
+
+    def _paste_config_clip(
+        self,
+        clip: DeviceConfigClipboard,
+        node_ids: list[int],
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool,
+    ) -> None:
         refused: list[str] = []
         lost: list[tuple[str, str]] = []
         removed: list[RemovedLink] = []
+        gone: list[MissingLinks] = []
         with self._api.project.one_undo_step(M.HISTORY_EV_PASTED_CONFIG):
             for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
@@ -976,6 +1010,7 @@ class ProjectPlugin(ParamEdits):
                         refused=refused,
                         on_lost=lambda _source, what, told=missing: told.append(what),
                         removed=removed,
+                        missing=gone,
                     )
                     if ok:
                         # Of several targets each gets something else.
@@ -992,6 +1027,7 @@ class ProjectPlugin(ParamEdits):
             self._api.tell_refused("\n".join([S.TOOLS_REPLACE_LOST, *names]))
         if lost:
             self._report(not_copied_text(lost))
+        self._tell_missing_links(gone)
         self._tell_removed_links(removed)
 
     def _on_duplicate_config(
@@ -1103,6 +1139,11 @@ class ProjectPlugin(ParamEdits):
     def _set_selected_device(self, device: "Device") -> None:
         self._api.project.selected_device = device
 
+    def _show_function(self, function_id: int) -> None:
+        """Show and select a building function in the Buildings view."""
+        self._api.project.request_building_element("function", function_id)
+        self._api.project.focus_buildings()
+
     def _select_space(self, space_id: int) -> None:
         self._api.project.selected_space_id = space_id
 
@@ -1147,20 +1188,31 @@ class ProjectPlugin(ParamEdits):
 
         return walk(self._api.project.get_space_tree()) or ""
 
-    def _device_space_path(self, node_id: int) -> str:
-        """Full 'Building / Floor / Room' path of the space containing ``node_id``, or "" if none."""
+    def _project_name(self) -> str:
+        info = self._api.project.get_project_metadata()
+        return info.name if info is not None else ""
 
-        def walk(spaces: list[Any], trail: list[str]) -> str | None:
+    def _device_places(self) -> dict[int, str]:
+        """The full 'Building / Floor / Room' path of the space each device is in, by its node
+        id; an unnamed space shows its type, as in the Buildings tree. Worked out once for each
+        state of the tree, as the filter of the Labels tab asks for every device."""
+        tree = self._api.project.get_space_tree()
+        language = get_locale()
+        kept = self._places
+        if kept is not None and kept[0] is tree and kept[1] == language:
+            return kept[2]
+        places: dict[int, str] = {}
+
+        def walk(spaces: list[Any], trail: list[str]) -> None:
             for space in spaces:
-                here = [*trail, space.name]
-                if any(d.id == node_id for d in space.devices):
-                    return " / ".join(here)
-                hit = walk(space.children, here)
-                if hit:
-                    return hit
-            return None
+                here = [*trail, space.name or space_type_name(space.space_type)]
+                for device in space.devices:
+                    places.setdefault(device.id, " / ".join(here))
+                walk(space.children, here)
 
-        return walk(self._api.project.get_space_tree(), []) or ""
+        walk(tree, [])
+        self._places = (tree, language, places)
+        return places
 
     def _device_gas(self, device: "Device") -> list[str]:
         """Every group address a device links, as 'address name' strings (deduplicated, in order)."""
@@ -1901,6 +1953,13 @@ class ProjectPlugin(ParamEdits):
         tree: its name there takes the keyboard; the app brings the tab to the front)."""
         return name_focus.take_tab_request()
 
+    @staticmethod
+    def take_focus_tree() -> str:
+        """The label of the panel whose tree takes the keyboard back since the last call (a name
+        was edited with F2; the app brings the panel to the front when it is hidden); "" for
+        none."""
+        return name_focus.take_panel_request()
+
     def take_focus_catalog(self) -> bool:
         """Whether the catalog was asked for since the last call ("Add → Devices…" in the
         Topology tree; the app brings it to the front)."""
@@ -1996,7 +2055,9 @@ class ProjectPlugin(ParamEdits):
                 return
             pairs += [(co, ga_id) for ga_id in new]
         refused: list[tuple[int, str]] = []
-        link = self._ml_link_ga_co if len(ga_ids) == 1 else self._link_addresses
+        link = (
+            self.mass_link_group_addresses if len(ga_ids) == 1 else self._link_addresses
+        )
         # A device being programmed refuses a link with an exception, so that its reason is
         # told with the others.
         token = raise_on_refusal.set(True)
@@ -2022,42 +2083,89 @@ class ProjectPlugin(ParamEdits):
             lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
         self._api.tell_refused("\n".join(lines))
 
+    @contextlib.contextmanager
+    def _pasting(self) -> Generator[bool]:
+        """Holds the project for a paste; whether it can be done. While another thread has the
+        project it cannot, which is told."""
+        with self._api.project.reading() as held:
+            if not held:
+                self._api.tell_refused(WIDGET_S.PASTE_PROJECT_IN_USE)
+            yield held
+
     def _paste_whole(self, paste: Callable[[], None]) -> None:
         """Run ``paste``, which pastes copied group objects, as one undo step; none of them when
-        the security tables of a device have no room for them, which is told."""
+        the security tables of a device have no room for them, which is told. So are the copied
+        links left out as their group addresses are deleted."""
         project = self._api.project
+        missing: list[MissingLinks] = []
+        self._pasted_missing = missing
         try:
-            with (
-                project.whole_copy(),
-                project.one_undo_step(
-                    S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
-                ),
-            ):
-                paste()
+            with self._pasting() as possible:
+                if not possible:
+                    return
+                with (
+                    project.whole_copy(),
+                    project.one_undo_step(
+                        S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
+                    ),
+                ):
+                    paste()
         except SecurityTablesFull as exc:
             self._api.tell_refused(str(exc))
+        else:
+            self._tell_missing_links(missing)
+        finally:
+            self._pasted_missing = None
 
     def _paste_com_object_links(
-        self, target_db_id: int, links: list[tuple[int, bool]], replace: bool
+        self,
+        target_db_id: int,
+        links: list[tuple[int, bool]],
+        replace: bool,
+        addresses: dict[int, str] | None = None,
     ) -> None:
-        # Assign the copied links to the target, preserving sending/receiving. Replace clears the
-        # target's current links first; merge keeps them and only adds GAs not already linked (and
-        # only sets a sending link if the target has none yet).
-        existing = self._api.project.get_links_for_com_object(target_db_id)
-        if replace:
-            self._api.project.replace_com_object_links(target_db_id, links)
-            return
-        linked_gas = {a.group_address_id for a in existing}
-        has_sender = any(a.is_sending for a in existing)
-        for ga_id, is_sending in sending_first(links):
-            if ga_id in linked_gas:
-                continue
-            sending = is_sending and not has_sender
-            self._api.project.link_com_object_to_ga(
-                target_db_id, ga_id, is_sending=sending
+        """Link the group object to the copied ``links``, in place of its own or (without
+        ``replace``) beside them. ``addresses`` names those deleted since, which are told once
+        for a whole paste."""
+        missing: list[MissingLinks] = []
+        with self._pasting() as possible:
+            if not possible:
+                return
+            self._api.project.paste_com_object_links(
+                target_db_id, links, addresses or {}, replace=replace, missing=missing
             )
-            linked_gas.add(ga_id)
-            has_sender = has_sender or sending
+        if self._pasted_missing is not None:
+            self._pasted_missing += missing
+        else:
+            self._tell_missing_links(missing)
+
+    def _tell_missing_links(self, missing: Sequence[MissingLinks]) -> None:
+        """Tell in one message which copied links were not pasted, as their group addresses were
+        deleted, and what that means for the group objects (none: no message)."""
+        if not missing:
+            return
+        parts = [
+            (
+                WIDGET_S.PASTE_ADDRESSES_GONE,
+                [text for entry in missing for text in entry.group_addresses],
+            ),
+            (
+                WIDGET_S.PASTE_SENDS_ELSEWHERE,
+                [f"{e.group_object}: {e.sends_on}" for e in missing if e.sends_on],
+            ),
+            (WIDGET_S.PASTE_LINKS_KEPT, [e.group_object for e in missing if e.kept]),
+        ]
+        lines: list[str] = []
+        for headline, items in parts:
+            # The same group address missing at several objects once.
+            items = list(dict.fromkeys(items))
+            if not items:
+                continue
+            lines.append(headline(len(items)).format(count=len(items)))
+            lines += items[:_MISSING_LINKS_SHOWN]
+            if (more := len(items) - _MISSING_LINKS_SHOWN) > 0:
+                lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        self._api.tell_refused("\n".join(lines))
 
     def _create_gas_or_tell(
         self,
@@ -2068,6 +2176,14 @@ class ProjectPlugin(ParamEdits):
     ) -> str | None:
         """:meth:`auto_create_gas` for the Group Objects tab, telling the user which objects were
         not linked and why. The text when nothing was created, else None."""
+        style = self._api.project.group_address_style
+        try:
+            if start_address:
+                parse_ga(start_address, style)
+        except ValueError:
+            text = start_address_allowed(WIDGET_S.GROUP_OBJECTS_BATCH_START, style)
+            self._api.tell_refused(text)
+            return text
         try:
             result = self.auto_create_gas(
                 device, com_objects, start_address, name_template
@@ -2255,6 +2371,7 @@ class ProjectPlugin(ParamEdits):
         try:
             self._api.project.set_device_name(device.node_id, old_name, new_name)
         except ValueError as exc:
+            name_focus.name_refused()
             self._api.tell_refused(str(exc))
 
     def _handle_description_change(
@@ -2784,7 +2901,10 @@ class ProjectPlugin(ParamEdits):
         return self._api.project.history()
 
     def _handle_jump_to(self, event_id: int) -> None:
-        self._api.project.jump_to(event_id)
+        if self.restore_step is not None:
+            self.restore_step(event_id)
+        else:
+            self._api.project.jump_to(event_id)
 
     def _render_configure(self) -> None:
         # Focusing this tab when another view selected a device is handled centrally in

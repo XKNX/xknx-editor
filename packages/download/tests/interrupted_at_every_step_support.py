@@ -9,11 +9,12 @@ from typing import Any
 import pytest
 from xknx.exceptions import ManagementConnectionError, ManagementConnectionTimeout
 from xknx.telegram import Telegram
-from xknx.telegram.apci import APCI, PropertyExtValueWriteCon
+from xknx.telegram.apci import APCI, PropertyExtValueWriteCon, PropertyValueWrite
 
 from xknxeditor.download.crc import segment_crc
 from xknxeditor.download.data_secure import DeviceSecurity, SecureProgrammingError
 from xknxeditor.download.errors import ManagementAckTimeout
+from xknxeditor.download.secure_config import SECURITY_OBJECT
 
 from .conftest import FakeDevice
 from .extended_properties_support import ExtendedDevice
@@ -141,8 +142,15 @@ class _SecureDevice(_Device):
         super().__init__(step, disturbance)
         self.key = _FDSK
         self.object_types = {0: 0, **self.object_types}
-        self.object_types[max(self.object_types) + 1] = 17
+        self.object_types[max(self.object_types) + 1] = SECURITY_OBJECT
         self._extended = ExtendedDevice()
+
+    def _handle_property_write(self, payload: PropertyValueWrite) -> None:
+        if self.object_types.get(payload.object_index) == SECURITY_OBJECT:
+            # Its tables are properties: it has no memory with a checksum to tell.
+            FakeDevice._handle_property_write(self, payload)
+            return
+        super()._handle_property_write(payload)
 
     async def take(self, payload: APCI, wait_for_ack: bool) -> None:
         # Without the length limit of the recorded download: a key does not fit in it.

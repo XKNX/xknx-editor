@@ -70,3 +70,15 @@ msgstr "上次下载：{when}"
 msgid "{count} device without product data"
 msgid_plural "{count} devices without product data"
 msgstr[0] "{count} 个设备没有产品数据"
+
+msgid "Last Download"
+msgstr "上次下载"
+
+msgid "Room"
+msgstr "房间"
+
+msgid "Serial Number"
+msgstr "序列号"
+
+msgid "Show Room in Buildings"
+msgstr "在建筑中显示房间"

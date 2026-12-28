@@ -165,3 +165,16 @@ class DaliWindow(E64Window):
 
     def level_field(self, group: int) -> str:
         return f"{S.DALI_GROUP_NUMBER.format(number=group)}##scn{group}"
+
+    def number(self, slot: int, item: str) -> None:
+        """Choose the ECG of the project for a lamp."""
+        assert self.choose(f"##ecg{slot}", item)
+
+    def numbers(self) -> dict[int, str]:
+        """The table of the lamps: the ECG number shown per slot."""
+        self.settle()
+        return {
+            int(label.removeprefix("##ecg")): shown[0]
+            for label, shown in self.values.items()
+            if label.startswith("##ecg")
+        }
