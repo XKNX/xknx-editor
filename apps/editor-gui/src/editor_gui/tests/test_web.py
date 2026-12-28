@@ -707,6 +707,11 @@ def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> No
     chosen.write_bytes(b"project")
     with _chromium() as browser:
         page, frame = _framed_page(hub, browser)
+        # Playwright runs its scripts as a user action, and shortly after one the page opens the
+        # picker itself, without its own button.
+        frame.evaluate(
+            "Object.defineProperty(navigator, 'userActivation', {value: {isActive: false}})"
+        )
         dialog = WebOpenFile(hub, "Open", "", ["All", "*"])
         hub.open_dialog(dialog)
         hub.request_pick(dialog)
