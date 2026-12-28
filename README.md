@@ -223,7 +223,7 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Siemens plug-ins** are supported in **Plugin Config**; **Recover from the bus** reads a Generic Plug-in configuration back from the device.
 
-**MDT DCAs**: edit GTS layouts and Smart device symbols, or import/export VisuControl Plus configurations, through **Plugin Config** and MCP; recover stored DCA data from devices that allow it to be read. Read installed MDT firmware versions and compare compatible releases from the firmware catalog.
+**MDT DCAs**: edit Glass Touch Smart layouts (6" and 4"; 4" not yet tested on a real device) and Smart device symbols, or import/export VisuControl Plus configurations, through **Plugin Config** and MCP; recover stored DCA data from devices that allow it to be read. Read installed MDT firmware versions and compare compatible releases from the firmware catalog.
 
 **Busch-Jaeger and ABB touch panels** (SmartTouch 7 and 10, IP-Touch 7 and 10, RoomTouch, FTS-Display): configure their pages, rooms, floors, controls, fault and alarm messages, logic functions, scene actuators, time programs, room temperature controllers and the RoomTouch's mounting position in **Plugin Config** and MCP, with copy and paste, favourite controls, the floors and rooms of the project's buildings, import and export of the tool's project files (`.stpl`) and the PID file for the panel's SD card; the navigation data of the Busch-Jaeger configuration tool is kept in step, so the tool shows the same structure. **Recover from the bus** reads a panel back from the device.
 
