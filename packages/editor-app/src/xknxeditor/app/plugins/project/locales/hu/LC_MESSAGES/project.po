@@ -1130,8 +1130,17 @@ msgstr "Ez a készülék a gyártó külön szoftverével is konfigurálandó."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amelyet az XKNX Editor nem tud futtatni. A készülék szabványos paraméterei továbbra is programozhatók, de az alkalmazás által nyújtott további funkciók nem."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amely közvetlenül nem futtatható az XKNX Editorban – de át lett ültetve, így a legfontosabb funkciói itt is használhatók (lásd a DALI lapot)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult, de a funkcióinak egy része itt, a(z) {tab} lapon elérhető."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult. Az adatok itt, a(z) {tab} lapon csak megtekinthetők."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amely közvetlenül nem futtatható az XKNX Editorban, de a funkcióinak egy része itt, a(z) {tab} lapon elérhető."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amelyet az XKNX Editor nem tud futtatni. Az adatok itt, a(z) {tab} lapon csak megtekinthetők. A készülék szabványos paraméterei továbbra is programozhatók."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "A gyártó ezt a készüléket csak a beépülő moduljával engedi programozni, amely itt nem érhető el. A beépülő modul nélküli programozás után a készülék hibásan konfigurált vagy hibaállapotban maradhat."

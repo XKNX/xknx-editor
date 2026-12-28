@@ -1698,8 +1698,17 @@ msgstr "Toto zařízení se navíc konfiguruje samostatným softwarem výrobce."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou XKNX Editor nemůže spustit. Standardní parametry zařízení lze nadále programovat, ale ne doplňkové funkce, které tato aplikace poskytuje."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou nelze v XKNX Editor spustit přímo — byla však portována, takže její nejdůležitější funkce jsou zde použitelné (viz karta DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nemůže spustit plugin výrobce, část jeho funkcí je však k dispozici zde na kartě {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nemůže spustit plugin výrobce. Data jsou zde pouze zobrazena, na kartě {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou nelze v XKNX Editor spustit přímo, část jejích funkcí je však k dispozici zde na kartě {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou XKNX Editor nemůže spustit. Data jsou zde pouze zobrazena, na kartě {tab}. Standardní parametry zařízení lze nadále programovat."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Výrobce povoluje programovat toto zařízení jen jeho pluginem, který zde není k dispozici. Programování bez pluginu může zařízení nechat chybně nakonfigurované nebo v chybovém stavu."

@@ -1698,8 +1698,17 @@ msgstr "To urządzenie jest dodatkowo konfigurowane osobnym oprogramowaniem prod
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "To urządzenie zawiera aplikację konfiguracyjną producenta („{name}”), której XKNX Editor nie może uruchomić. Standardowe parametry urządzenia można nadal programować, ale nie dodatkowe funkcje zapewniane przez tę aplikację."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "To urządzenie zawiera aplikację konfiguracyjną producenta („{name}”), której nie można uruchomić bezpośrednio w XKNX Editor — została jednak przeniesiona, więc jej najważniejsze funkcje są tu dostępne (patrz karta DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nie może uruchomić wtyczki producenta, ale część jej funkcji jest dostępna tutaj na karcie {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nie może uruchomić wtyczki producenta. Dane są tutaj tylko wyświetlane, na karcie {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "To urządzenie zawiera aplikację konfiguracyjną producenta („{name}”), której nie można uruchomić bezpośrednio w XKNX Editor, ale część jej funkcji jest dostępna tutaj na karcie {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "To urządzenie zawiera aplikację konfiguracyjną producenta („{name}”), której XKNX Editor nie może uruchomić. Dane są tutaj tylko wyświetlane, na karcie {tab}. Standardowe parametry urządzenia można nadal programować."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Producent pozwala programować to urządzenie tylko za pomocą swojej wtyczki, która nie jest tu dostępna. Programowanie bez wtyczki może spowodować błędną konfigurację urządzenia lub pozostawić je w stanie błędu."

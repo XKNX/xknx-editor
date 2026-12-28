@@ -1688,8 +1688,17 @@ msgstr "このデバイスは、メーカーの別のソフトウェアでも設
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "このデバイスには、XKNX Editorでは実行できないメーカー設定アプリ（“{name}”）が含まれています。デバイスの標準パラメータは引き続きプログラムできますが、このアプリが提供する追加機能はプログラムできません。"
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "このデバイスには、XKNX Editorで直接実行できないメーカー設定アプリ（“{name}”）が含まれています。ただし移植済みのため、主要な機能はここで使用できます（DALIタブを参照）。"
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editorではメーカーのプラグインを実行できませんが、その機能の一部はここの{tab}タブで使用できます。"
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editorではメーカーのプラグインを実行できません。データはここの{tab}タブで表示されるだけです。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "このデバイスには、XKNX Editorで直接実行できないメーカー設定アプリ（“{name}”）が含まれていますが、その機能の一部はここの{tab}タブで使用できます。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "このデバイスには、XKNX Editorでは実行できないメーカー設定アプリ（“{name}”）が含まれています。データはここの{tab}タブで表示されるだけです。デバイスの標準パラメータは引き続きプログラムできます。"
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "メーカーはこのデバイスのプログラムを自社のプラグインでのみ許可していますが、そのプラグインはここでは利用できません。プラグインなしでプログラムすると、デバイスが誤って設定されたり、エラー状態になったりする可能性があります。"

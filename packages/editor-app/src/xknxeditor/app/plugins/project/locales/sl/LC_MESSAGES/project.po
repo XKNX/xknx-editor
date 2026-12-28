@@ -1138,8 +1138,17 @@ msgstr "Ta naprava se konfigurira tudi z ločeno programsko opremo proizvajalca.
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je XKNX Editor ne more zagnati. Standardne parametre naprave je še vedno mogoče programirati, dodatnih funkcij te aplikacije pa ne."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je ni mogoče zagnati neposredno v XKNX Editor – vendar je bila prenesena, zato so njene najpomembnejše funkcije uporabne tukaj (glejte zavihek DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor ne more zagnati vtičnika proizvajalca, vendar je del njegovih funkcij na voljo tukaj na zavihku {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor ne more zagnati vtičnika proizvajalca. Podatki so tukaj samo prikazani, na zavihku {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je ni mogoče zagnati neposredno v XKNX Editor, vendar je del njenih funkcij na voljo tukaj na zavihku {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je XKNX Editor ne more zagnati. Podatki so tukaj samo prikazani, na zavihku {tab}. Standardne parametre naprave je še vedno mogoče programirati."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Proizvajalec dovoljuje programiranje te naprave samo z njegovim vtičnikom, ki tukaj ni na voljo. Programiranje brez vtičnika lahko pusti napravo napačno konfigurirano ali v stanju napake."

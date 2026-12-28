@@ -1694,8 +1694,17 @@ msgstr "Bu cihaz ayrıca üreticinin ayrı bir yazılımıyla yapılandırılır
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Bu cihaz, XKNX Editor'ün çalıştıramadığı bir üretici yapılandırma uygulaması (“{name}”) içeriyor. Cihazın standart parametreleri yine programlanabilir, ancak bu uygulamanın sağladığı ek işlevler programlanamaz."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Bu cihaz, doğrudan XKNX Editor'de çalıştırılamayan bir üretici yapılandırma uygulaması (“{name}”) içeriyor — ancak uygulama uyarlandığı için en önemli işlevleri burada kullanılabilir (DALI sekmesine bakın)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor üretici eklentisini çalıştıramaz, ancak işlevlerinin bir bölümü burada {tab} sekmesinde kullanılabilir."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor üretici eklentisini çalıştıramaz. Veriler burada, {tab} sekmesinde yalnızca gösterilir."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Bu cihaz, doğrudan XKNX Editor'de çalıştırılamayan bir üretici yapılandırma uygulaması (“{name}”) içeriyor, ancak işlevlerinin bir bölümü burada {tab} sekmesinde kullanılabilir."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Bu cihaz, XKNX Editor'ün çalıştıramadığı bir üretici yapılandırma uygulaması (“{name}”) içeriyor. Veriler burada, {tab} sekmesinde yalnızca gösterilir. Cihazın standart parametreleri yine programlanabilir."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Üretici bu cihazın yalnızca kendi eklentisiyle programlanmasına izin veriyor; bu eklenti burada mevcut değil. Eklenti olmadan programlamak cihazı hatalı yapılandırılmış veya hata durumunda bırakabilir."

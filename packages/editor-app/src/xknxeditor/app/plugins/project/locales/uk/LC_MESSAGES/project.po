@@ -1698,8 +1698,17 @@ msgstr "Цей пристрій також налаштовується окре
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Цей пристрій містить застосунок налаштування від виробника («{name}»), який XKNX Editor не може запустити. Стандартні параметри пристрою можна програмувати й надалі, але не додаткові функції цього застосунку."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Цей пристрій містить застосунок налаштування від виробника («{name}»), який неможливо запустити безпосередньо в XKNX Editor — але його портовано, тому його найважливіші функції доступні тут (див. вкладку DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor не може запустити плагін виробника, але частина його функцій доступна тут на вкладці {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor не може запустити плагін виробника. Дані тут лише показано, на вкладці {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Цей пристрій містить застосунок налаштування від виробника («{name}»), який неможливо запустити безпосередньо в XKNX Editor, але частина його функцій доступна тут на вкладці {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Цей пристрій містить застосунок налаштування від виробника («{name}»), який XKNX Editor не може запустити. Дані тут лише показано, на вкладці {tab}. Стандартні параметри пристрою можна програмувати й надалі."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Виробник дозволяє програмувати цей пристрій лише своїм плагіном, який тут недоступний. Програмування без плагіна може залишити пристрій неправильно налаштованим або в стані помилки."

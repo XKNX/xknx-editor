@@ -1694,8 +1694,17 @@ msgstr "Denne enheten konfigureres i tillegg med egen programvare fra produsente
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Denne enheten inneholder en konfigurasjonsapp fra produsenten («{name}») som XKNX Editor ikke kan kjøre. Enhetens standardparametre kan fortsatt programmeres, men ikke tilleggsfunksjonene som appen gir."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Denne enheten inneholder en konfigurasjonsapp fra produsenten («{name}») som ikke kan kjøres direkte i XKNX Editor — men den er portert, så de viktigste funksjonene kan brukes her (se fanen DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor kan ikke kjøre produsentens plugin, men en del av funksjonene er tilgjengelige her i fanen {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor kan ikke kjøre produsentens plugin. Dataene vises bare her, i fanen {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Denne enheten inneholder en konfigurasjonsapp fra produsenten («{name}») som ikke kan kjøres direkte i XKNX Editor, men en del av funksjonene er tilgjengelige her i fanen {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Denne enheten inneholder en konfigurasjonsapp fra produsenten («{name}») som XKNX Editor ikke kan kjøre. Dataene vises bare her, i fanen {tab}. Enhetens standardparametre kan fortsatt programmeres."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Produsenten tillater bare programmering av denne enheten med sin plugin, som ikke er tilgjengelig her. Programmering uten plugin kan føre til at enheten blir feilkonfigurert eller havner i en feiltilstand."

@@ -1694,8 +1694,17 @@ msgstr "Αυτή η συσκευή διαμορφώνεται επιπλέον �
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) την οποία το XKNX Editor δεν μπορεί να εκτελέσει. Οι τυπικές παράμετροι της συσκευής μπορούν ακόμη να προγραμματιστούν, όχι όμως οι πρόσθετες λειτουργίες που παρέχει αυτή η εφαρμογή."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) που δεν μπορεί να εκτελεστεί απευθείας στο XKNX Editor — έχει όμως μεταφερθεί, ώστε οι σημαντικότερες λειτουργίες της να είναι διαθέσιμες εδώ (δείτε την καρτέλα DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "Το XKNX Editor δεν μπορεί να εκτελέσει το plugin του κατασκευαστή, αλλά ένα μέρος των λειτουργιών του είναι διαθέσιμο εδώ στην καρτέλα {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "Το XKNX Editor δεν μπορεί να εκτελέσει το plugin του κατασκευαστή. Τα δεδομένα εδώ μόνο εμφανίζονται, στην καρτέλα {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) που δεν μπορεί να εκτελεστεί απευθείας στο XKNX Editor, αλλά ένα μέρος των λειτουργιών της είναι διαθέσιμο εδώ στην καρτέλα {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) την οποία το XKNX Editor δεν μπορεί να εκτελέσει. Τα δεδομένα εδώ μόνο εμφανίζονται, στην καρτέλα {tab}. Οι τυπικές παράμετροι της συσκευής μπορούν ακόμη να προγραμματιστούν."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Ο κατασκευαστής επιτρέπει τον προγραμματισμό αυτής της συσκευής μόνο με το δικό του plugin, το οποίο δεν είναι διαθέσιμο εδώ. Ο προγραμματισμός χωρίς το plugin μπορεί να αφήσει τη συσκευή με λανθασμένη διαμόρφωση ή σε κατάσταση σφάλματος."

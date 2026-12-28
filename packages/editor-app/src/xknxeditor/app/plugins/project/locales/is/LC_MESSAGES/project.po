@@ -1129,8 +1129,17 @@ msgstr "Þetta tæki er einnig stillt með sérstökum hugbúnaði frá framlei�
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem XKNX Editor getur ekki keyrt. Samt er hægt að forrita hefðbundnar færibreytur tækisins, en ekki þá viðbótarvirkni sem forritið veitir."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem ekki er hægt að keyra beint í XKNX Editor — en það hefur verið flutt yfir, svo mikilvægustu aðgerðir þess eru nothæfar hér (sjá DALI-flipann)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans, en hluti aðgerða hennar er tiltækur hér á flipanum {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans. Gögnin eru aðeins sýnd hér, á flipanum {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem ekki er hægt að keyra beint í XKNX Editor, en hluti aðgerða þess er tiltækur hér á flipanum {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem XKNX Editor getur ekki keyrt. Gögnin eru aðeins sýnd hér, á flipanum {tab}. Samt er hægt að forrita hefðbundnar færibreytur tækisins."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Framleiðandinn leyfir aðeins forritun þessa tækis með viðbót sinni, sem er ekki tiltæk hér. Forritun án viðbótarinnar getur skilið tækið eftir rangt stillt eða í villuástandi."

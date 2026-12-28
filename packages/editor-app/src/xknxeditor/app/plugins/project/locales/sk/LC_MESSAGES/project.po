@@ -1134,8 +1134,17 @@ msgstr "Toto zariadenie sa navyše konfiguruje samostatným softvérom výrobcu.
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú XKNX Editor nemôže spustiť. Štandardné parametre zariadenia sa dajú naďalej programovať, ale nie doplnkové funkcie, ktoré táto aplikácia poskytuje."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú nemožno v XKNX Editor spustiť priamo – bola však portovaná, takže jej najdôležitejšie funkcie sú tu použiteľné (pozri kartu DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nemôže spustiť plugin výrobcu, časť jeho funkcií je však k dispozícii tu na karte {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nemôže spustiť plugin výrobcu. Údaje sú tu iba zobrazené, na karte {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú nemožno v XKNX Editor spustiť priamo, časť jej funkcií je však k dispozícii tu na karte {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Toto zariadenie obsahuje konfiguračnú aplikáciu výrobcu („{name}“), ktorú XKNX Editor nemôže spustiť. Údaje sú tu iba zobrazené, na karte {tab}. Štandardné parametre zariadenia sa dajú naďalej programovať."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Výrobca povoľuje programovať toto zariadenie len jeho pluginom, ktorý tu nie je k dispozícii. Programovanie bez pluginu môže zariadenie nechať chybne nakonfigurované alebo v chybovom stave."

@@ -51,7 +51,7 @@ from xknxeditor.app.device import (
     collect_ui_parameters as _collect_ui_parameters,
 )
 from xknxeditor.app.device_info import device_app_version
-from xknxeditor.app.device_plugins import parameters_in_plugin
+from xknxeditor.app.device_plugins import device_plugins, parameters_in_plugin
 from xknxeditor.app.dpt_formats import cached_master_names
 from xknxeditor.app.export_snapshot import (
     ExportSnapshot,
@@ -1547,6 +1547,18 @@ def param_change_result(
     return result
 
 
+def _manufacturer_tool(
+    project: ProjectService, device: Device
+) -> dict[str, str | None] | None:
+    tool = project.manufacturer_tool(device)
+    if tool.tab is None and not device_plugins(device).any:
+        return None
+    return {
+        "coverage": tool.coverage.value,
+        "tab": tool.tab.value if tool.tab is not None else None,
+    }
+
+
 @overload
 def require_device(
     project: ProjectService,
@@ -2925,7 +2937,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Read a project device. Identify it by ``node_id`` OR ``device_address`` (an individual
         address like "1.0.30"); pass exactly one. Returns {node_id, name, individual_address,
-        description, product_data_missing, pending_download_parts}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
+        description, product_data_missing, pending_download_parts, manufacturer_tool}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
         product_name, manufacturer_name, additional_addresses, last_modified, last_downloaded} when
         catalog metadata is available. individual_address is null when unset. last_modified (its
         configuration last changed) and last_downloaded are UTC times as the project stores them
@@ -2940,7 +2952,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (project_park_device). space is the room (or other space) it is placed in, {space_id,
         name, path} with path its spaces from the building down ("House > Ground Floor >
         Kitchen"), null when it is in no space; pass space_id to project_set_device_space.
-        pending_download_parts lists the unloaded parts as in project_list_devices."""
+        pending_download_parts lists the unloaded parts as in project_list_devices.
+        manufacturer_tool tells what the editor covers of the manufacturer's plug-in or
+        configuration app, like the notes above the device's parameters: {coverage, tab}, with
+        coverage "full", "partial", "read_only" (its data is shown, not changed or programmed) or
+        "none" and tab the device tab with the functions by its English name ("Plugin Config",
+        "DALI (Bus)", null with "none"). It is null when neither the product data nor the project
+        names a plug-in or app and the editor has no such functions for the device, and while the
+        product data is missing. How a download treats the plug-in is told by the download."""
 
         def _read() -> dict[str, Any]:
             device = require_device(
@@ -2951,6 +2970,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             data["product_data_missing"] = isinstance(device, UnloadedDevice)
             data["pending_download_parts"] = list(
                 project.pending_downloads().get(device.node_id, ())
+            )
+            data["manufacturer_tool"] = (
+                None
+                if isinstance(device, UnloadedDevice)
+                else _manufacturer_tool(project, device)
             )
             data["segment_id"] = project.device_segments().get(device.node_id)
             data["line"] = project.device_lines().get(device.node_id)

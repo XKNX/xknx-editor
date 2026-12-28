@@ -62,6 +62,12 @@ from xknxeditor.app.plugins.health.service import datapoint_type_size
 from xknxeditor.app.plugins.project.abb_ibus.strings import S as IBUS
 from xknxeditor.app.plugins.project.carel.strings import S as CAREL
 from xknxeditor.app.plugins.project.griesser.strings import S as GRIESSER
+from xknxeditor.app.plugins.project.manufacturer_tool import (
+    Coverage,
+    ManufacturerTool,
+    ToolTab,
+    manufacturer_tool,
+)
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.operation_text import reset_presets
 from xknxeditor.app.plugins.project.service_mixins.carel import is_carel
@@ -71,7 +77,6 @@ from xknxeditor.app.programming_abb_ibus import ibus_device
 from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
 from xknxeditor.dali.profiles import (
     is_dali_dca_app,
-    is_read_only,
     siemens_dali2_line_count,
 )
 from xknxeditor.download.scope import DownloadScope
@@ -149,6 +154,22 @@ from xknxeditor.app.plugin_providers import PluginCapabilities, provider_for
 from xknxeditor.app.settings import load_settings, number, save_settings
 
 _log = structlog.get_logger("configure")
+
+
+def _tool_tab_label(tab: ToolTab) -> str:
+    match tab:
+        case ToolTab.PLUGIN_CONFIG:
+            return S.EDITOR_TAB_PLUGIN_PARAMS
+        case ToolTab.DALI:
+            return M.EDITOR_TAB_DALI
+        case ToolTab.GIRA_DALI:
+            return M.EDITOR_TAB_GIRA_DALI
+        case ToolTab.SIEMENS_DALI:
+            return M.EDITOR_TAB_SIEMENS_DALI
+        case ToolTab.CAREL:
+            return CAREL.TAB
+        case ToolTab.GRIESSER:
+            return GRIESSER.TAB
 
 
 def _move_cursor_up(distance: float) -> None:
@@ -429,6 +450,7 @@ class ConfigurePanel:
         has_plugin_params: Callable[[Device], bool] | None = None,
         plugin_capabilities: Callable[[Device], PluginCapabilities | None]
         | None = None,
+        get_manufacturer_tool: Callable[[Device], ManufacturerTool] | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
         on_paste_links: Callable[[int, list[tuple[int, bool]], bool], None]
         | None = None,
@@ -689,6 +711,7 @@ class ConfigurePanel:
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
         self._plugin_capabilities = plugin_capabilities
+        self._get_manufacturer_tool = get_manufacturer_tool
         # The tab open in the editor ("" for another than these two), and the device that is
         # loading with the time it began.
         self._tab = _PARAMETERS_TAB
@@ -986,7 +1009,8 @@ class ConfigurePanel:
             self._render_program_confirm(device)
 
     def _render_plugin_notices(self, device: Device) -> None:
-        """Notes on the manufacturer plugins the product data asks for, which are not available."""
+        """Notes on the manufacturer's plugins the product data asks for and its configuration app in
+        the project, which cannot be run: what of them the editor covers, and in which tab."""
         plugins = device_plugins(device)
         overwrites = plugin_confirmation(device) is PluginConfirmation.CONFIGURATION
         # A provider that supports the device shows the plugin's configuration and keeps its
@@ -997,6 +1021,12 @@ class ConfigurePanel:
             capabilities = None
         native = capabilities is not None and capabilities.supported
         programs = capabilities is not None and capabilities.programming_error is None
+        tool = (
+            self._get_manufacturer_tool(device)
+            if self._get_manufacturer_tool is not None
+            else manufacturer_tool(device, capabilities)
+        )
+        covered = tool.coverage is not Coverage.NONE
         # What the one unavailable plugin does: one sentence for a single point, else one note
         # listing them all.
         plugin_points = [
@@ -1008,7 +1038,7 @@ class ConfigurePanel:
                     S.PLUGIN_ITEM_DOWNLOAD_REQUIRED,
                 ),
                 (
-                    plugins.user_interface and not native,
+                    plugins.user_interface and not covered,
                     S.PLUGIN_USER_INTERFACE,
                     S.PLUGIN_ITEM_USER_INTERFACE,
                 ),
@@ -1018,7 +1048,9 @@ class ConfigurePanel:
                     S.PLUGIN_ITEM_DOWNLOAD,
                 ),
                 (
-                    plugins.data_handler and not native,
+                    plugins.data_handler
+                    and not native
+                    and tool.coverage is not Coverage.FULL,
                     S.PLUGIN_DATA_HANDLER,
                     S.PLUGIN_ITEM_DATA_HANDLER,
                 ),
@@ -1028,8 +1060,9 @@ class ConfigurePanel:
         notices: list[str] = []
         if len(plugin_points) == 1:
             notices.append(plugin_points[0][0])
+        tab = _tool_tab_label(tool.tab) if tool.tab is not None else ""
         if (
-            native
+            covered
             and plugins.configuration_app is None
             and (
                 plugins.download_required
@@ -1038,38 +1071,22 @@ class ConfigurePanel:
                 or plugins.data_handler
             )
         ):
-            notices.append(
-                S.PLUGIN_NATIVE_PLUGIN_CONFIG.format(tab=S.EDITOR_TAB_PLUGIN_PARAMS)
-            )
+            template = {
+                Coverage.FULL: S.PLUGIN_NATIVE_FULL,
+                Coverage.PARTIAL: S.PLUGIN_NATIVE_PARTIAL,
+                Coverage.READ_ONLY: S.PLUGIN_NATIVE_READ_ONLY,
+            }[tool.coverage]
+            notices.append(template.format(tab=tab))
         if plugins.external_software:
             notices.append(S.PLUGIN_EXTERNAL_SOFTWARE)
         if plugins.configuration_app is not None:
-            # When the app's functionality is ported (supported DALI gateway) say so;
-            # otherwise state that only the standard parameters are programmable.
-            app_id = device.app.id if device.app is not None else None
-            ported = bool(
-                app_id
-                and (
-                    (is_dali_dca_app(app_id) and not is_read_only(app_id))
-                    or gira_dali_line_count(app_id)
-                    or native_pages(app_id) is not None
-                    or siemens_classic_line_count(app_id)
-                    or siemens_dali2_line_count(app_id)
-                )
-            )
-            if native or is_smarttouch(device):
-                notices.append(
-                    S.PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG.format(
-                        name=plugins.configuration_app, tab=S.EDITOR_TAB_PLUGIN_PARAMS
-                    )
-                )
-            else:
-                template = (
-                    S.PLUGIN_CONFIGURATION_APP_PORTED
-                    if ported
-                    else S.PLUGIN_CONFIGURATION_APP
-                )
-                notices.append(template.format(name=plugins.configuration_app))
+            template = {
+                Coverage.FULL: S.PLUGIN_CONFIGURATION_APP_FULL,
+                Coverage.PARTIAL: S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+                Coverage.READ_ONLY: S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+                Coverage.NONE: S.PLUGIN_CONFIGURATION_APP,
+            }[tool.coverage]
+            notices.append(template.format(name=plugins.configuration_app, tab=tab))
         if not notices and len(plugin_points) < 2:
             return
         imgui.push_style_color(imgui.Col_.text, status_color("warning"))

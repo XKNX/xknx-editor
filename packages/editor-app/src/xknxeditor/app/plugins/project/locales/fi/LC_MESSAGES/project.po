@@ -1694,8 +1694,17 @@ msgstr "Tämä laite konfiguroidaan lisäksi valmistajan erillisellä ohjelmisto
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota XKNX Editor ei voi suorittaa. Laitteen vakioparametrit voi silti ohjelmoida, mutta ei sovelluksen tarjoamia lisätoimintoja."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota ei voi suorittaa suoraan XKNX Editorissa — se on kuitenkin siirretty, joten sen tärkeimmät toiminnot ovat käytettävissä täällä (katso DALI-välilehti)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor ei voi suorittaa valmistajan laajennusta, mutta osa sen toiminnoista on käytettävissä täällä välilehdellä {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor ei voi suorittaa valmistajan laajennusta. Tiedot vain näytetään täällä, välilehdellä {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota ei voi suorittaa suoraan XKNX Editorissa, mutta osa sen toiminnoista on käytettävissä täällä välilehdellä {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota XKNX Editor ei voi suorittaa. Tiedot vain näytetään täällä, välilehdellä {tab}. Laitteen vakioparametrit voi silti ohjelmoida."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Valmistaja sallii tämän laitteen ohjelmoinnin vain laajennuksellaan, joka ei ole käytettävissä täällä. Ohjelmointi ilman laajennusta voi jättää laitteen väärin konfiguroiduksi tai virhetilaan."

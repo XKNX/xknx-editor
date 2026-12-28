@@ -4834,10 +4834,24 @@ class ProjectStrings:
         return _("The manufacturer plugin is not available here:")
 
     @property
-    def PLUGIN_NATIVE_PLUGIN_CONFIG(self) -> str:
+    def PLUGIN_NATIVE_FULL(self) -> str:
         return _(
             "XKNX Editor can't run the manufacturer plugin, but its functions are available "
             "here in the {tab} tab."
+        )
+
+    @property
+    def PLUGIN_NATIVE_PARTIAL(self) -> str:
+        return _(
+            "XKNX Editor can't run the manufacturer plugin, but part of its functions is "
+            "available here in the {tab} tab."
+        )
+
+    @property
+    def PLUGIN_NATIVE_READ_ONLY(self) -> str:
+        return _(
+            "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in "
+            "the {tab} tab."
         )
 
     @property
@@ -4871,15 +4885,23 @@ class ProjectStrings:
         )
 
     @property
-    def PLUGIN_CONFIGURATION_APP_PORTED(self) -> str:
+    def PLUGIN_CONFIGURATION_APP_PARTIAL(self) -> str:
         return _(
-            "This device includes a manufacturer configuration app (“{name}”) that can't "
-            "be run directly in XKNX Editor — but it has been ported, so its most important "
-            "functions are usable here (see the DALI tab)."
+            "This device includes a manufacturer configuration app (“{name}”) that can't be "
+            "run directly in XKNX Editor, but part of its functions is available here in the "
+            "{tab} tab."
         )
 
     @property
-    def PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG(self) -> str:
+    def PLUGIN_CONFIGURATION_APP_READ_ONLY(self) -> str:
+        return _(
+            "This device includes a manufacturer configuration app (“{name}”) that XKNX "
+            "Editor can't run. Its data is only shown here, in the {tab} tab. The device's "
+            "standard parameters can still be programmed."
+        )
+
+    @property
+    def PLUGIN_CONFIGURATION_APP_FULL(self) -> str:
         return _(
             "This device includes a manufacturer configuration app (“{name}”) that can't be "
             "run directly in XKNX Editor, but its functions are available here in the {tab} "
