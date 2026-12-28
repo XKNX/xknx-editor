@@ -6275,8 +6275,8 @@ msgstr "シリアル番号 {serial} のデバイスがアドレス {address} を
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "デバイスのシリアル番号は {found} ですが、プロジェクトには {stored} が登録されています。正しいデバイスであることを確認するか、プロジェクトのシリアル番号を修正してください。"
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "プログラミングモードのデバイスがシリアル番号を通知しなかったため、シリアル番号 {stored} のデバイスではない可能性があります。正しいデバイスであることを確認してから、操作をもう一度開始してください。"
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "プログラミングモードのデバイスがシリアル番号を通知しなかったため、シリアル番号 {stored} のデバイスではない可能性があります。正しいデバイスであることを確認してから、操作をもう一度開始してください。プロジェクトのデバイスと交換したものである場合は、先にそのデバイス証明書をプロジェクトに追加してください。"
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "アドレス {address} は既に別のデバイスが使用しています。どちらかに別のアドレスを割り当ててから、操作をもう一度開始してください。"

@@ -6432,8 +6432,8 @@ msgstr "Устройство с серийным номером {serial} не п
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "У устройства серийный номер {found}, в проекте для него указан {stored}. Проверьте, то ли это устройство, или исправьте серийный номер в проекте."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Устройство в режиме программирования не сообщило свой серийный номер, поэтому это, возможно, не устройство с серийным номером {stored}. Проверьте, то ли это устройство, и запустите операцию снова."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Устройство в режиме программирования не сообщило свой серийный номер, поэтому это, возможно, не устройство с серийным номером {stored}. Проверьте, то ли это устройство, и запустите операцию снова. Если оно заменяет устройство проекта, сначала добавьте его сертификат устройства в проект."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Адрес {address} уже использует другое устройство. Назначьте одному из них другой адрес и запустите операцию снова."

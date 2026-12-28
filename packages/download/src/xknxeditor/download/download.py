@@ -1055,11 +1055,12 @@ async def download(
     with ``security`` when it is addressed by serial number; a KNX IP device its routing
     multicast address (also with the backbone key) by serial number, by system broadcast with
     ``commission_ip_system_broadcast``. A device in programming mode gets the address before
-    the one with the serial number, unless ``commission_serial_number_known``;
+    the one with the serial number, unless ``commission_serial_number_known`` or, with
+    ``security``, when it is a new one that is not the project's;
     ``confirm_serial_number`` is asked when the secured device in programming mode has another
     serial number (see :func:`.commissioning.program_individual_address`).
-    A device that got the address through programming mode, or has it already and is in that
-    mode, is restarted and waited for before its application is loaded, as ETS does; not a
+    A device that got the address through programming mode, or is in that mode when it has the
+    address already or gets it by serial number, is restarted and waited for before its application is loaded, as ETS does; not a
     KNX RF device.
     When a device answers at the address with another serial number than
     ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is

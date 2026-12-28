@@ -6438,8 +6438,8 @@ msgstr "L'appareil avec le numéro de série {serial} n'a pas confirmé l'adress
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "L'appareil a le numéro de série {found}, le projet a {stored} pour lui. Vérifiez qu'il s'agit du bon appareil, ou corrigez le numéro de série dans le projet."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "L'appareil en mode programmation n'a pas communiqué son numéro de série ; ce n'est donc peut-être pas l'appareil avec le numéro de série {stored}. Vérifiez qu'il s'agit du bon appareil, puis relancez l'opération."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "L'appareil en mode programmation n'a pas communiqué son numéro de série ; ce n'est donc peut-être pas l'appareil avec le numéro de série {stored}. Vérifiez qu'il s'agit du bon appareil, puis relancez l'opération. S'il remplace l'appareil du projet, ajoutez d'abord son certificat d'appareil au projet."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Un autre appareil utilise déjà l'adresse {address}. Donnez une autre adresse à l'un des deux, puis relancez l'opération."

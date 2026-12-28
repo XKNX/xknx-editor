@@ -6383,8 +6383,8 @@ msgstr "A(z) {serial} sorozatszámú eszköz nem erősítette meg a(z) {address}
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Az eszköz sorozatszáma {found}, a projektben {stored} szerepel hozzá. Ellenőrizze, hogy ez a megfelelő eszköz-e, vagy javítsa ki a sorozatszámot a projektben."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "A programozási módban lévő eszköz nem közölte a sorozatszámát, ezért lehet, hogy nem a(z) {stored} sorozatszámú eszköz. Ellenőrizze, hogy ez a megfelelő eszköz-e, majd indítsa újra a műveletet."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "A programozási módban lévő eszköz nem közölte a sorozatszámát, ezért lehet, hogy nem a(z) {stored} sorozatszámú eszköz. Ellenőrizze, hogy ez a megfelelő eszköz-e, majd indítsa újra a műveletet. Ha a projektben lévő eszközt váltja fel, először adja hozzá az eszköztanúsítványát a projekthez."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Egy másik eszköz már használja a(z) {address} címet. Adjon a kettő közül az egyiknek másik címet, majd indítsa újra a műveletet."
