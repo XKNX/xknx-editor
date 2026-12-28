@@ -73,6 +73,7 @@ from .tables import (
     Association,
     ComObjectDescriptor,
     GroupTableContents,
+    GroupTableLimits,
     GroupTableMemory,
     association_slots,
     build_association_list,
@@ -2511,6 +2512,103 @@ def _validate_table_capacity(
             raise TooManyEntries(
                 f"{name} table has {count} entries; MaxEntries={table.max_entries}"
             )
+
+
+def group_table_limits(application: Application) -> GroupTableLimits:
+    """How many group addresses and links :func:`build_image` accepts for a device of
+    ``application``, told without building the image. It mirrors the checks of the table
+    builders, and tells nothing where they depend on more than the two numbers: the reserved
+    slots of a BCU1 or BCU2 association list can take up places of their own."""
+    static = application.program.static
+    address_table, association_table = static.address_table, static.association_table
+    addresses = None if address_table is None else address_table.max_entries
+    links = None if association_table is None else association_table.max_entries
+    mask_version = device_mask_version(application)
+    if property_group_tables(mask_version):
+        return GroupTableLimits(addresses, links)
+    if mask_number(mask_version) == _SYSTEM_300:
+        return GroupTableLimits(_at_most(addresses, _OCTET_ADDRESSES), links)
+    code = static.code
+    segments = {s.id: s for s in code.absolute_segment} if code is not None else {}
+    relative = {s.id for s in code.relative_segment} if code is not None else set[str]()
+    if (
+        address_table is None
+        or address_table.code_segment is None
+        or address_table.code_segment in relative
+    ):
+        # System B: the counts have two octets.
+        return GroupTableLimits(_at_most(addresses, 0xFFFF), _at_most(links, 0xFFFF))
+    system1 = bcu1_association_table(mask_version)
+    if system1 or bcu2_association_table(mask_version):
+        return _bcu_table_limits(application, segments, system1=system1)
+    if address_table.code_segment in segments:
+        addresses = _at_most(addresses, _OCTET_ADDRESSES)
+    if (
+        association_table is None
+        or association_table.code_segment is None
+        or association_table.code_segment not in segments
+    ):
+        # No association table is written, and nothing is packed.
+        return GroupTableLimits(
+            _OCTET_ADDRESSES if _packs_group_tables(application) else addresses
+        )
+    try:
+        # Where the tables are without a group address.
+        packed = packed_group_tables(application, _ADDRESS_TABLE_HEAD)
+    except TooManyEntries:
+        return GroupTableLimits()
+    if packed is None:
+        return GroupTableLimits(addresses, _at_most(links, 0xFF))
+    # The address table is packed while it fits into its declared segment, else MaxEntries
+    # counts.
+    packed_to = (packed.declared_address_size - _ADDRESS_TABLE_HEAD) // 2
+    return GroupTableLimits(
+        addresses=min(_OCTET_ADDRESSES, max(packed_to, address_table.max_entries)),
+        links=0xFF,
+        # Without the count octet of the association table.
+        shared=packed.association_length - 1,
+        links_known_to=packed_to,
+    )
+
+
+# The count and the device address before the group addresses of an address table, and how many
+# of them its count octet, which includes the device address, allows.
+_ADDRESS_TABLE_HEAD = 3
+_OCTET_ADDRESSES = 0xFE
+
+
+def _at_most(entries: int | None, most: int) -> int | None:
+    return None if entries is None else min(entries, most)
+
+
+def _bcu_table_limits(
+    application: Application,
+    segments: Mapping[str, ApplicationProgramStaticCodeAbsoluteSegment],
+    *,
+    system1: bool,
+) -> GroupTableLimits:
+    """The limits of :func:`_bcu_group_tables`. An association list has at least one entry for
+    each link, so more links than places are refused whatever its reserved slots are."""
+    static = application.program.static
+    addresses, associations = static.address_table, static.association_table
+    if addresses is None or associations is None:
+        return GroupTableLimits()
+    if not dynamic_tables(application):
+        return GroupTableLimits(
+            _at_most(addresses.max_entries, _OCTET_ADDRESSES),
+            _at_most(associations.max_entries, 0xFF),
+        )
+    if system1:
+        shared = 2 * (addresses.max_entries + associations.max_entries)
+        return GroupTableLimits(_OCTET_ADDRESSES, 0xFF, shared)
+    segment = segments.get(associations.code_segment or "")
+    if segment is None:
+        return GroupTableLimits(_OCTET_ADDRESSES, 0xFF)
+    end = (
+        segment.address + (associations.offset or 0) + 1 + 2 * associations.max_entries
+    )
+    start = _GROUP_ADDRESSES + _address_checksum(application) + 1
+    return GroupTableLimits(_OCTET_ADDRESSES, 0xFF, max(0, end - start))
 
 
 def _communication_by_link(

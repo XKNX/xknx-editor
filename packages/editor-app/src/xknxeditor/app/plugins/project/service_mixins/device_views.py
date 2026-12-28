@@ -9,6 +9,7 @@ from collections.abc import (
     Mapping,
 )
 from dataclasses import replace
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from xknxeditor.app.concurrency import (
@@ -478,6 +479,7 @@ class DeviceViewsMixin(Declared):
                         device.com_objects,
                         device.get_visible_com_objects(),
                         native=device.native_objects is not None,
+                        table_limits=device.table_limits,
                     ),
                 )
         if device is not None:
@@ -593,6 +595,7 @@ class DeviceViewsMixin(Declared):
         except (IndexError, ValueError) as e:
             self._log.debug("device snapshot unusable", device_id=row.id, error=str(e))
             return None
+        device.table_limits = snapshot.table_limits
         device.download_plugin_required = self._requires_download_plugin(program_ref)
         device.factory_image = self._factory_image_source(program_ref)
         device.project_code_page = self.project_code_page
@@ -707,7 +710,8 @@ class DeviceViewsMixin(Declared):
             return
         with self._recheck_lock:
             results, self._rechecked = self._rechecked, []
-        replaced = False
+        changed = False
+        learned: list[Device] = []
         for job, device in results:
             node_id = job.inputs.node_id
             cache = self._devices_cache
@@ -723,14 +727,25 @@ class DeviceViewsMixin(Declared):
             if index is None:
                 continue
             assert device.app is not None
-            data = encode_snapshot(
+            encode = partial(
+                encode_snapshot,
                 device.app,
                 device.com_objects,
                 device.get_visible_com_objects(),
                 native=device.native_objects is not None,
             )
-            self._new_snapshots[node_id] = (snapshot_key(job.content, job.source), data)
-            if data != job.data:
+            self._new_snapshots[node_id] = (
+                snapshot_key(job.content, job.source),
+                encode(table_limits=device.table_limits),
+            )
+            if encode(table_limits=job.device.table_limits) == job.data:
+                # Mostly only the limits are new, which an older editor did not store.
+                if job.device.table_limits is None:
+                    learned.append(job.device)
+                elif job.device.table_limits != device.table_limits:
+                    changed = True
+                job.device.table_limits = device.table_limits
+            else:
                 # Evaluated from what was read at open: these may have been edited since, which
                 # needs no new evaluation (see _reuse_device).
                 device.name = job.device.name
@@ -748,9 +763,10 @@ class DeviceViewsMixin(Declared):
                 cache[index] = device
                 self._object_index = None
                 self._note_senders(job.device, device)
-                replaced = True
+                changed = True
         self._store_snapshots()
-        if replaced:
+        # Nothing shown changes for the devices that have room.
+        if changed or (learned and self._outgrown_group_tables(learned)):
             self._bump(structural=False)
 
     def _evaluate_device(self, row: Any) -> Device | None:

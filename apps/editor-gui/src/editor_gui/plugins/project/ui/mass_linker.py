@@ -910,7 +910,7 @@ class MassLinkerPanel:
         self,
     ) -> list[tuple[_Row, tuple[ComObject, ComObject, str, str]]]:
         """Each row to link that shows source, target, group address and name, with these. A row
-        has no address when none is free from the start address on."""
+        has no address when none is free from the start address on, or that is none."""
         # The table and footer can change rows or inputs after the frame's hints were built.
         suggestions = self._co_suggestions()
         pairs: list[tuple[_Row, tuple[ComObject, ComObject, str, str]]] = []
@@ -927,8 +927,8 @@ class MassLinkerPanel:
     def _co_suggestions(self) -> dict[int, tuple[str, str]]:
         """Per-row suggested (group-address, name) for paired object<->object rows, keyed by row
         index, without the pairs that are linked already. Address = first free value from the
-        (optional) start; name = the template. These are shown as editable defaults; a non-empty
-        per-row override wins over the suggestion."""
+        (optional) start, none while that is no group address; name = the template. These are
+        shown as editable defaults; a non-empty per-row override wins over the suggestion."""
         import contextlib
 
         from xknxeditor.proj.core.addressing import format_ga, parse_ga
@@ -973,19 +973,22 @@ class MassLinkerPanel:
             if typed:
                 with contextlib.suppress(ValueError, IndexError):
                     used.add(parse_ga(typed, style))
-        try:
-            start = (
-                parse_ga(self._co_start.strip(), style) if self._co_start.strip() else 1
-            )
-        except (ValueError, IndexError):
-            start = 1
+        start: int | None = 1
+        if self._co_start.strip():
+            try:
+                start = parse_ga(self._co_start.strip(), style)
+            except ValueError:
+                # Not from the first address because of a typing error.
+                start = None
         paired = [i for i, r in enumerate(self._rows2) if r.target_co is not None]
         # Only rows without a typed address need a suggested one; skipping the others means a
         # typed override never "wastes" a free value and leaves a gap for the remaining rows.
         need_addr = [
             i for i in paired if not done[i] and not self._rows2[i].ga_addr.strip()
         ]
-        values = first_free_values(used, start, len(need_addr))
+        values = (
+            first_free_values(used, start, len(need_addr)) if start is not None else []
+        )
         addr_by_row = {
             i: format_ga(values[k], style)
             for k, i in enumerate(need_addr)

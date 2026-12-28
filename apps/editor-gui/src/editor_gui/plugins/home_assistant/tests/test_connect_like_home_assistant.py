@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock
 import pytest
 from xknx.io.connection import ConnectionType
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.plugins.home_assistant.plugin import connect_like
 from xknxeditor.app import settings as app_settings
 from xknxeditor.app.plugins.base import API_VERSION, PluginAPI
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -62,10 +62,7 @@ def test_the_editor_connects_like_home_assistant(
 ) -> None:
     # Routing needs no gateway address.
     connection._controller_ip = ""
-    app = cast(Any, KnxGuiApp.__new__(KnxGuiApp))
-    app._connection_session = connection
-
-    app._connect_like_home_assistant(transport, address)
+    connect_like(connection, transport, address)
 
     assert connection.state is ConnectionState.CONNECTED
     config = connection._config

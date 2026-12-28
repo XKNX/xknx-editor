@@ -454,6 +454,12 @@ msgstr "Získávání certifikátu z MyKNX…"
 msgid "Cancelling…"
 msgstr "Rušení…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Tyto texty obsahují neviditelné řídicí znaky, které soubor nemůže obsahovat. V souboru byly vynechány nebo nahrazeny mezerou:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Tyto hodnoty parametrů obsahují neviditelné řídicí znaky, které soubor nemůže obsahovat. Zadejte hodnoty znovu a poté export zopakujte:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Export zrušen, nebyl zapsán žádný soubor"
 
@@ -1870,17 +1876,17 @@ msgstr[0] "{count} linie měla v různých instalacích stejnou adresu. Při slu
 msgstr[1] "{count} linie měly v různých instalacích stejnou adresu. Při slučování byla od každé zachována jedna."
 msgstr[2] "{count} linií mělo v různých instalacích stejnou adresu. Při slučování byla od každé zachována jedna."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Odebrat zařízení a znovu exportovat"
-msgstr[1] "Odebrat zařízení a znovu exportovat"
-msgstr[2] "Odebrat zařízení a znovu exportovat"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Exportovat bez tohoto zařízení"
+msgstr[1] "Exportovat bez těchto zařízení"
+msgstr[2] "Exportovat bez těchto zařízení"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "Odebráno {count} nekompatibilní zařízení; nový export"
-msgstr[1] "Odebrána {count} nekompatibilní zařízení; nový export"
-msgstr[2] "Odebráno {count} nekompatibilních zařízení; nový export"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Toto zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jeho produktová data. V projektu zůstává:"
+msgstr[1] "Tato zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jejich produktová data. V projektu zůstávají:"
+msgstr[2] "Tato zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jejich produktová data. V projektu zůstávají:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Podpis tohoto exportu může být neplatný, takže ETS může import odmítnout: níže uvedené názvy souborů obsahují zvláštní znaky, jejichž pořadí řazení není známo (např. cyrilici nebo japonštinu). Přejmenujte tyto soubory v původním projektu a znovu jej importujte."
@@ -1891,11 +1897,11 @@ msgstr "Certifikát nebyl vyžádán, protože bez správného podpisu by nebyl 
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Tento soubor NEPŮJDE importovat do zvolené verze ETS: produktová data těchto výrobců existují jen pro novější ETS (např. produkt ETS 6 v exportu pro ETS 5), proto ETS odmítne celý projekt."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Odeberte dotčené zařízení nebo exportujte pro novější ETS."
-msgstr[1] "Odeberte dotčená zařízení nebo exportujte pro novější ETS."
-msgstr[2] "Odeberte dotčená zařízení nebo exportujte pro novější ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exportujte pro novější ETS, nebo dotčené zařízení v souboru vynechte. V projektu zůstane."
+msgstr[1] "Exportujte pro novější ETS, nebo dotčená zařízení v souboru vynechte. V projektu zůstanou."
+msgstr[2] "Exportujte pro novější ETS, nebo dotčená zařízení v souboru vynechte. V projektu zůstanou."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -2027,3 +2033,51 @@ msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá. Pokud nyn�
 
 msgid "Problems at the Last Exit"
 msgstr "Problémy při posledním ukončení"
+
+msgid "Import Failed"
+msgstr "Import se nezdařil"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Projekt ETS {file} se nepodařilo otevřít."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Projekt ETS {file} byl importován, ale došlo k chybě."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Soubor je poškozený nebo neúplný, například proto, že se nestáhl celý. Opatřete si jej znovu nebo jej znovu exportujte z ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "V tomto souboru není žádný projekt ETS. Vyberte soubor .knxproj exportovaný z ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Soubor nelze přečíst. Zkontrolujte, zda stále existuje, zda je jeho jednotka připojená a zda jej smíte otevřít."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Nový projekt by nahradil soubor, ze kterého se importuje. Zvolte pro něj jiný název."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Nový projekt nelze uložit jako {path}. Zkontrolujte, zda není disk plný, zda soubor nepoužívá jiný program a zda smíte do složky zapisovat, nebo zvolte jinou složku."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Došlo k neočekávané chybě. Zkuste to znovu. Pokud se bude opakovat, nahlaste ji prosím přes „{menu}“."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Nový projekt byl uložen, ale poté došlo k neočekávané chybě. Zkontrolujte, zda je projekt úplný."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Soubor projektu {path} se nepodařilo vrátit do původního stavu. Co v něm bylo, je uchováno jako {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "V umístění {path} zůstal nedokončený soubor projektu. Můžete jej smazat."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Dříve otevřený projekt se nepodařilo znovu otevřít: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Nyní otevřený projekt: {path}"
+
+msgid "No project is open now."
+msgstr "Nyní není otevřen žádný projekt."
+
+msgid "Details: {error}"
+msgstr "Podrobnosti: {error}"

@@ -2791,7 +2791,8 @@ class ProjectMessages:
         return _(
             "The device in programming mode did not tell its serial number, so it may not "
             "be the device with the serial number {stored}. Check that it is the right "
-            "device, then start the operation again."
+            "device, then start the operation again. If it replaces the project's device, "
+            "add its device certificate to the project first."
         )
 
     @property

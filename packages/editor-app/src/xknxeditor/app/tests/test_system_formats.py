@@ -305,6 +305,45 @@ def test_the_settings_of_another_system_are_not_asked_for(
     assert regional._posix_format() is None
 
 
+@pytest.mark.parametrize(
+    ("number", "code"),
+    [
+        (0x0415, "pl_PL"),
+        (0x0414, "nb_NO"),
+        (0x0804, "zh_CN"),
+        # ctypes reads 32 bits; the language number is 16 bits.
+        (0x7FFF0415, "pl_PL"),
+        (0x9999, ""),
+    ],
+)
+def test_the_display_language_of_windows(
+    monkeypatch: pytest.MonkeyPatch, number: int, code: str
+) -> None:
+    def language() -> int:
+        return number
+
+    monkeypatch.setattr(sys, "platform", "win32")
+    kernel32 = SimpleNamespace(GetUserDefaultUILanguage=language)
+    monkeypatch.setattr(
+        ctypes, "windll", SimpleNamespace(kernel32=kernel32), raising=False
+    )
+    assert regional.os_language() == code
+
+
+def test_another_system_has_no_display_language(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def asked() -> int:
+        raise AssertionError("Windows was asked")
+
+    kernel32 = SimpleNamespace(GetUserDefaultUILanguage=asked)
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(
+        ctypes, "windll", SimpleNamespace(kernel32=kernel32), raising=False
+    )
+    assert regional.os_language() == ""
+
+
 # --- macOS -----------------------------------------------------------------
 
 

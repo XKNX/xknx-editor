@@ -2229,6 +2229,27 @@ class ProjectStrings:
         return _("Export HTML…")
 
     @property
+    def TOOLS_LABELS_FILTER_HINT(self) -> str:
+        return _("Filter devices (name, address, place)…")
+
+    @property
+    def TOOLS_LABELS_HEADING(self) -> str:
+        return _("Heading")
+
+    @property
+    def TOOLS_LABELS_LEGEND_TITLE(self) -> str:
+        return _("KNX Legend")
+
+    @property
+    def TOOLS_LABELS_SHEET_TITLE(self) -> str:
+        return _("KNX Labels")
+
+    @property
+    def TOOLS_LABELS_SHORTENED(self) -> str:
+        """Shown by the exported page itself, which counts the labels: no plural form."""
+        return _("Labels with shortened text: {count}")
+
+    @property
     def TOOLS_LABELS_NO_FIELDS(self) -> str:
         return _("Select at least one field.")
 
@@ -3508,6 +3529,11 @@ class ProjectStrings:
             "The editor only knows what is in the project. Another program, for example a "
             "visualization, may still use one of these addresses."
         )
+
+    @property
+    def GA_FUNCTIONS(self) -> str:
+        # In the details of a group address: the building functions it is in.
+        return _("Functions")
 
     @property
     def GA_USED_ELSEWHERE(self) -> str:
@@ -4829,10 +4855,24 @@ class ProjectStrings:
         return _("The manufacturer plugin is not available here:")
 
     @property
-    def PLUGIN_NATIVE_PLUGIN_CONFIG(self) -> str:
+    def PLUGIN_NATIVE_FULL(self) -> str:
         return _(
             "XKNX Editor can't run the manufacturer plugin, but its functions are available "
             "here in the {tab} tab."
+        )
+
+    @property
+    def PLUGIN_NATIVE_PARTIAL(self) -> str:
+        return _(
+            "XKNX Editor can't run the manufacturer plugin, but part of its functions is "
+            "available here in the {tab} tab."
+        )
+
+    @property
+    def PLUGIN_NATIVE_READ_ONLY(self) -> str:
+        return _(
+            "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in "
+            "the {tab} tab."
         )
 
     @property
@@ -4866,15 +4906,23 @@ class ProjectStrings:
         )
 
     @property
-    def PLUGIN_CONFIGURATION_APP_PORTED(self) -> str:
+    def PLUGIN_CONFIGURATION_APP_PARTIAL(self) -> str:
         return _(
-            "This device includes a manufacturer configuration app (“{name}”) that can't "
-            "be run directly in XKNX Editor — but it has been ported, so its most important "
-            "functions are usable here (see the DALI tab)."
+            "This device includes a manufacturer configuration app (“{name}”) that can't be "
+            "run directly in XKNX Editor, but part of its functions is available here in the "
+            "{tab} tab."
         )
 
     @property
-    def PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG(self) -> str:
+    def PLUGIN_CONFIGURATION_APP_READ_ONLY(self) -> str:
+        return _(
+            "This device includes a manufacturer configuration app (“{name}”) that XKNX "
+            "Editor can't run. Its data is only shown here, in the {tab} tab. The device's "
+            "standard parameters can still be programmed."
+        )
+
+    @property
+    def PLUGIN_CONFIGURATION_APP_FULL(self) -> str:
         return _(
             "This device includes a manufacturer configuration app (“{name}”) that can't be "
             "run directly in XKNX Editor, but its functions are available here in the {tab} "
@@ -5074,6 +5122,13 @@ class ProjectStrings:
 
     def GA_IMPORT_UPDATED(self, count: int) -> str:
         return _.plural("{count} updated", "{count} updated", count)
+
+    def GA_IMPORT_GROUPS_DESCRIBED(self, count: int) -> str:
+        return _.plural(
+            "{count} group got another description.",
+            "{count} groups got another description.",
+            count,
+        )
 
     def GA_IMPORT_SKIPPED(self, count: int) -> str:
         return _.plural(

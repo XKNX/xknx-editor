@@ -9,6 +9,7 @@ import shutil
 import sqlite3
 import threading
 import zipfile
+import zlib
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -19,11 +20,12 @@ from imgui_bundle import imgui
 from editor_gui import main
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.project.ui.project_info import ProjectInfoPanel
-from editor_gui.strings import S
+from editor_gui.strings import S, in_locale
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.project_switch_dialogs_support import _App, _FileDialog
 from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
 from xknxeditor.app.import_note_texts import note_text, notes_title
+from xknxeditor.app.plugins.project.import_failure import ImportProblem
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.prod import parse_cache
 from xknxeditor.proj.core import knxproj_import
@@ -60,6 +62,8 @@ class _ImportApp(_App):
         self._network_consent_requested = False
         self._knxprod_result = None
         self._mirror_notice = None
+        # The texts in the windows of the last frames.
+        self.texts: list[str] = []
         self.untouched = self.state()
 
     # The progress window needs the settings of a running app.
@@ -85,6 +89,7 @@ class _ImportApp(_App):
             self._render_import_password_modal()
             self._render_new_password_modal()
             self._render_overwrite_modal()
+            self._render_import_failure_modal()
             self._render_import_notes_modal()
             imgui.end()
             imgui.end_frame()
@@ -130,6 +135,42 @@ class _ImportApp(_App):
     def asks(self) -> bool:
         return bool(imgui.get_current_context().open_popup_stack)
 
+    def assert_failure_told(
+        self, problem: ImportProblem, advice: str, file: str = "source.knxproj"
+    ) -> None:
+        """The window about the failure says all of it, stays, and nothing else tells it."""
+        assert self.told == []
+        assert self._knxprod_result is None
+        failure = self._import_failure
+        assert failure is not None
+        assert failure.problem is problem
+        self.texts.clear()
+        self.frames(1)
+        path = self._project_service.path
+        shown = [
+            S.IMPORT_FAILED.format(file=file),
+            advice,
+            S.IMPORT_FAILED_NONE_OPEN
+            if path is None
+            else S.IMPORT_FAILED_OPEN_NOW.format(path=path),
+            S.IMPORT_FAILED_DETAILS.format(error=failure.error),
+        ]
+        assert self.texts == shown
+        # The details are in the log as well.
+        (logged,) = [
+            r for r in self.log.get_records() if r.event == "knxproj import failed"
+        ]
+        assert logged.payload["error"] == failure.error
+        self.close_failure()
+
+    def close_failure(self) -> None:
+        self.frames(200)
+        assert self.asks
+        assert self.press(S.IMPORT_NOTES_CLOSE)
+        self.frames()
+        assert not self.asks
+        assert self._import_failure is None
+
     def leftovers(self) -> list[str]:
         return [p.name for p in self.folder.iterdir() if ".import-" in p.name]
 
@@ -148,6 +189,13 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_ImportApp]
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     made = _ImportApp(tmp_path, Clicks(monkeypatch, main))
     patch_app_global(monkeypatch, "dialog_buttons", main.dialog_buttons)
+    wrapped = imgui.text_wrapped
+
+    def text_wrapped(text: str) -> None:
+        made.texts.append(text)
+        wrapped(text)
+
+    monkeypatch.setattr(imgui, "text_wrapped", text_wrapped)
     yield made
     made.wait()
     made._project_service.close()
@@ -306,24 +354,38 @@ def _half(part: str) -> Callable[[Path], Path]:
     )
 
 
-@pytest.mark.parametrize(
-    ("make", "reason"),
+def _gone(folder: Path) -> Path:
+    return folder / "source.knxproj"
+
+
+def _forbidden(folder: Path) -> Path:
+    # A folder of that name: the system refuses to open it on every platform.
+    path = folder / "source.knxproj"
+    path.mkdir()
+    return path
+
+
+_DAMAGED = (ImportProblem.DAMAGED, S.IMPORT_FAILED_DAMAGED)
+
+_every_file = pytest.mark.parametrize(
+    ("make", "problem", "advice"),
     [
-        (_bytes(b""), "Not a readable .knxproj archive"),
-        (_bytes(b"This is a letter. " * 50), "Not a readable .knxproj archive"),
-        (_cut, "Not a readable .knxproj archive"),
-        (_foreign_zip, "The file contains no ETS project."),
-        (_without("knx_master.xml"), "damaged or incomplete"),
-        (_without("/0.xml"), "damaged or incomplete"),
-        (_without("/project.xml"), "damaged or incomplete"),
-        (_half("/0.xml"), "damaged or incomplete"),
-        (_half("Hardware.xml"), "damaged or incomplete"),
-        (_half("_A-"), "damaged or incomplete"),
-        (lambda folder: folder / "gone.knxproj", "gone.knxproj is missing"),
+        (_bytes(b""), *_DAMAGED),
+        (_bytes(b"<html>Please sign in.</html>" * 50), *_DAMAGED),
+        (_cut, *_DAMAGED),
+        (_foreign_zip, ImportProblem.NO_PROJECT, S.IMPORT_FAILED_NO_PROJECT),
+        (_without("knx_master.xml"), *_DAMAGED),
+        (_without("/0.xml"), *_DAMAGED),
+        (_without("/project.xml"), *_DAMAGED),
+        (_half("/0.xml"), *_DAMAGED),
+        (_half("Hardware.xml"), *_DAMAGED),
+        (_half("_A-"), *_DAMAGED),
+        (_gone, ImportProblem.UNREADABLE, S.IMPORT_FAILED_UNREADABLE),
+        (_forbidden, ImportProblem.UNREADABLE, S.IMPORT_FAILED_UNREADABLE),
     ],
     ids=[
         "empty",
-        "text",
+        "web page",
         "cut off",
         "foreign zip",
         "no master data",
@@ -333,14 +395,19 @@ def _half(part: str) -> Callable[[Path], Path]:
         "half hardware",
         "half program",
         "disappeared",
+        "not allowed to read",
     ],
 )
+
+
+@_every_file
 @pytest.mark.parametrize("over", ["new", "other", "open"])
 def test_a_file_that_cannot_be_imported_changes_nothing(
     app: _ImportApp,
     tmp_path: Path,
     make: Callable[[Path], Path],
-    reason: str,
+    problem: ImportProblem,
+    advice: str,
     over: str,
 ) -> None:
     dest = {
@@ -353,11 +420,108 @@ def test_a_file_that_cannot_be_imported_changes_nothing(
     if over != "new":
         assert app.press(S.BTN_OVERWRITE)
     app.wait()
-    (told,) = app.told
-    assert reason in told
-    assert not app.asks
+    app.assert_failure_told(problem, advice)
     assert (dest.read_bytes() if dest.exists() else None) == before
     app.assert_nothing_changed()
+
+
+@_every_file
+def test_a_file_that_cannot_be_imported_is_told_with_no_project_open(
+    app: _ImportApp,
+    tmp_path: Path,
+    make: Callable[[Path], Path],
+    problem: ImportProblem,
+    advice: str,
+) -> None:
+    app._project_service.close()
+    app.import_file(make(tmp_path), tmp_path / "new.xknx")
+    assert app._project_service.path is None
+    app.assert_failure_told(problem, advice)
+    assert not (tmp_path / "new.xknx").exists()
+    assert app.leftovers() == []
+
+
+def test_a_protected_file_that_is_cut_off_is_told_as_damaged(
+    app: _ImportApp, tmp_path: Path
+) -> None:
+    source = knxproj_variant(tmp_path / "source.knxproj", password=_PASSWORD)
+    source.write_bytes(source.read_bytes()[:20_000])
+    app.import_file(source, tmp_path / "new.xknx")
+    app.assert_failure_told(*_DAMAGED)
+    app.assert_nothing_changed()
+
+
+def test_damage_in_a_protected_file_is_told_as_a_wrong_password(
+    app: _ImportApp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def damaged(*_args: Any, **_kwargs: Any) -> Any:
+        raise zlib.error("invalid stored block lengths")
+
+    source = knxproj_variant(tmp_path / "source.knxproj", password=_PASSWORD)
+    app.import_file(source, tmp_path / "new.xknx")
+    with monkeypatch.context() as patch:
+        patch.setattr(knxproj_import, "_parse", damaged)
+        app.enter(_PASSWORD)
+    assert app._import_password_error == S.IMPORT_PASSWORD_WRONG
+    assert app._import_failure is None
+    assert app.told == []
+    assert app.press(S.BTN_CANCEL)
+    app.assert_nothing_changed()
+
+
+def test_an_unexpected_error_is_told_with_where_to_report_it(
+    app: _ImportApp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(*_args: Any, **_kwargs: Any) -> None:
+        raise RuntimeError("a mistake in the editor")
+
+    monkeypatch.setattr(knxproj_import, "_build", fail)
+    app.import_file(_archive(tmp_path), tmp_path / "new.xknx")
+    assert app._import_failure is not None
+    assert app._import_failure.error == "RuntimeError: a mistake in the editor"
+    app.assert_failure_told(
+        ImportProblem.UNEXPECTED,
+        S.IMPORT_FAILED_UNEXPECTED.format(menu=f"{S.MENU_HELP} > {S.MENU_REPORT_BUG}"),
+    )
+    app.assert_nothing_changed()
+
+
+def test_the_window_about_a_failure_waits_for_another_one(
+    app: _ImportApp, tmp_path: Path
+) -> None:
+    app.start(_cut(tmp_path), tmp_path / "new.xknx")
+    app._overwrite_queue.append((str(app.file("B")), lambda: None))
+    app.wait()
+    app.frames(20)
+    assert imgui.is_popup_open("", imgui.PopupFlags_.any_popup)
+    assert S.IMPORT_FAILED_DAMAGED not in app.texts
+    assert app.press(S.BTN_CANCEL)
+    app.frames()
+    app.assert_failure_told(*_DAMAGED)
+
+
+def test_the_project_named_as_open_is_the_one_open_now(
+    app: _ImportApp, tmp_path: Path
+) -> None:
+    app.import_file(_cut(tmp_path), tmp_path / "new.xknx")
+    # As another program can do over MCP while the window is open.
+    app.switch("B")
+    app.assert_failure_told(*_DAMAGED)
+    assert S.IMPORT_FAILED_OPEN_NOW.format(path=app.file("B")) in app.texts
+
+
+def test_a_failure_is_told_in_the_language_of_the_editor(
+    app: _ImportApp, tmp_path: Path
+) -> None:
+    app.import_file(_cut(tmp_path), tmp_path / "new.xknx")
+    english = S.IMPORT_FAILED_DAMAGED
+    with in_locale("de"):
+        app.texts.clear()
+        app.frames(3)
+        assert english != S.IMPORT_FAILED_DAMAGED
+        assert S.IMPORT_FAILED_DAMAGED in app.texts
+        assert english not in app.texts
+        app.close_failure()
 
 
 @pytest.mark.parametrize("part", ["Hardware.xml", "_A-"], ids=["hardware", "program"])
@@ -377,8 +541,7 @@ def test_damage_found_ahead_is_told_once(
 
     monkeypatch.setattr(knxproj_import, "_parse_checked", read_later)
     app.import_file(_half(part)(tmp_path), tmp_path / "new.xknx")
-    (told,) = app.told
-    assert "damaged or incomplete" in told
+    app.assert_failure_told(*_DAMAGED)
     app.assert_nothing_changed()
 
 
@@ -400,7 +563,10 @@ def test_a_newer_version_is_imported_and_said_to_be_incomplete(
 
 
 def _full(*_args: Any, **_kwargs: Any) -> Any:
-    raise sqlite3.OperationalError(_FULL)
+    error = sqlite3.OperationalError(_FULL)
+    # As SQLite raises it.
+    error.sqlite_errorcode = sqlite3.SQLITE_FULL
+    raise error
 
 
 def _full_while_building(app: _ImportApp, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -495,8 +661,11 @@ def test_a_failure_while_writing_changes_nothing(
         if over != "new":
             assert app.press(S.BTN_OVERWRITE)
         app.wait()
-    (told,) = app.told
-    assert _FULL in told
+    assert app._import_failure is not None
+    assert _FULL in app._import_failure.error
+    app.assert_failure_told(
+        ImportProblem.NOT_SAVED, S.IMPORT_FAILED_NOT_SAVED.format(path=dest)
+    )
     assert (dest.read_bytes() if dest.exists() else None) == before
     app._add_recent.assert_not_called()
     app.assert_nothing_changed()
@@ -511,6 +680,7 @@ def test_the_protected_project_open_before_is_opened_again(
     with monkeypatch.context() as patch:
         _full_while_opening(app, patch)
         app.import_file(source, tmp_path / "new.xknx")
+    app.close_failure()
     assert app._project_service.project_password == _PASSWORD
     app.assert_nothing_changed()
 
@@ -538,6 +708,87 @@ def test_a_file_that_cannot_be_put_back_is_kept_and_named(
     # The log shows the payload as a dict, which doubles the backslashes of a Windows path.
     assert str(kept) in _logged(app).replace("\\\\", "\\")
     assert app.state() == app.untouched
+    assert app.told == []
+    app.frames(1)
+    told = S.IMPORT_FAILED_KEPT.format(path=app.file("B"), kept=kept)
+    assert told in app.texts
+    app.close_failure()
+
+    # The next import to the same place leaves it alone, whether it works or not.
+    with monkeypatch.context() as patch:
+        _full_while_opening(app, patch)
+        app.start(source, app.file("B"))
+        assert app.press(S.BTN_OVERWRITE)
+        app.wait()
+    app.close_failure()
+    app.start(source, app.file("B"))
+    assert app.press(S.BTN_OVERWRITE)
+    app.wait()
+    assert app._project_service.path == app.file("B")
+    assert kept.read_bytes() == before
+    assert app.leftovers() == [kept.name]
+
+
+def test_a_failure_that_loses_the_open_project_says_so(
+    app: _ImportApp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _archive(tmp_path)
+    with monkeypatch.context() as patch:
+        patch.setattr(app._project_service._svc, "open", _full)
+        app.start(source, app.file("A"))
+        assert app.press(S.BTN_OVERWRITE)
+        app.wait()
+    assert app._project_service.path is None
+    assert app.told == []
+    app.texts.clear()
+    app.frames(1)
+    assert S.IMPORT_FAILED_NOT_REOPENED.format(path=app.file("A")) in app.texts
+    assert S.IMPORT_FAILED_NONE_OPEN in app.texts
+    app.close_failure()
+    app.switch("A")
+    app.assert_nothing_changed()
+
+
+def test_an_unfinished_file_that_cannot_be_deleted_is_named(
+    app: _ImportApp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source, dest = _archive(tmp_path), tmp_path / "new.xknx"
+    unlink = Path.unlink
+
+    def fail(path: Path, *args: Any, **kwargs: Any) -> None:
+        if path == dest:
+            raise PermissionError(errno.EACCES, "in use")
+        unlink(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "unlink", fail)
+        _full_while_opening(app, patch)
+        app.import_file(source, dest)
+    assert dest.exists()
+    assert app.told == []
+    assert S.IMPORT_FAILED_UNFINISHED.format(path=dest) in app.texts
+    app.close_failure()
+    assert app.state() == app.untouched
+
+
+@pytest.mark.parametrize("step", ["prepare_views", "get_import_notes"])
+def test_an_error_after_the_import_does_not_say_the_project_was_not_opened(
+    app: _ImportApp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    dest = tmp_path / "new.xknx"
+    with monkeypatch.context() as patch:
+        patch.setattr(ProjectService, step, _full)
+        app.import_file(_archive(tmp_path), dest)
+    assert app._project_service.path == dest
+    assert app.told == []
+    app.texts.clear()
+    app.frames(1)
+    file = "source.knxproj"
+    assert S.IMPORT_FAILED_IMPORTED.format(file=file) in app.texts
+    assert S.IMPORT_FAILED.format(file=file) not in app.texts
+    assert S.IMPORT_FAILED_AFTERWARDS in app.texts
+    assert S.IMPORT_FAILED_OPEN_NOW.format(path=dest) in app.texts
+    app.close_failure()
 
 
 def test_the_journal_of_a_crash_comes_back_with_its_project(
@@ -551,6 +802,7 @@ def test_the_journal_of_a_crash_comes_back_with_its_project(
         app.start(source, app.file("B"))
         assert app.press(S.BTN_OVERWRITE)
         app.wait()
+    app.close_failure()
     assert journal.read_bytes() == b"what a crash left"
     app.assert_nothing_changed()
 
@@ -587,8 +839,11 @@ def test_the_original_file_is_not_replaced(app: _ImportApp, tmp_path: Path) -> N
     app.start(source, source)
     assert app.press(S.BTN_OVERWRITE)
     app.wait()
-    (told,) = app.told
-    assert "Choose another name." in told
+    app.assert_failure_told(
+        ImportProblem.REPLACES_SOURCE,
+        S.IMPORT_FAILED_REPLACES_SOURCE,
+        file="archive.xknx",
+    )
     assert source.read_bytes() == before
     app.assert_nothing_changed()
 
@@ -611,7 +866,9 @@ def test_a_folder_in_the_place_of_the_target(app: _ImportApp, tmp_path: Path) ->
     app.start(_archive(tmp_path), dest)
     assert app.press(S.BTN_OVERWRITE)
     app.wait()
-    assert len(app.told) == 1
+    app.assert_failure_told(
+        ImportProblem.NOT_SAVED, S.IMPORT_FAILED_NOT_SAVED.format(path=dest)
+    )
     assert (dest / "inside.txt").read_text() == "stays"
     app.assert_nothing_changed()
 

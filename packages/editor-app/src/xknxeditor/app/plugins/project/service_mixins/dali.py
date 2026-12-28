@@ -33,9 +33,14 @@ class DaliMixin(Declared):
         run on the bus has already done to the gateway.
         """
         from xknxeditor.app.plugin_blob_readers.dali_backup import gc16
+        from xknxeditor.app.plugin_params import is_blob_read_only
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id) or device
+            if strict and is_blob_read_only(current):
+                raise ValueError(
+                    "saved DALI configuration is read-only for this gateway"
+                )
             edits = gc16.parameter_edits(
                 current, name, self.device_binary_data(current, name), data
             )
@@ -52,11 +57,16 @@ class DaliMixin(Declared):
             gc16,
             parse_device,
         )
+        from xknxeditor.app.plugin_params import is_blob_read_only
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id)
             if current is None or self.device_binary_data(current, name) != expected:
                 raise ValueError(S.E64_CONFIGURATION_CHANGED)
+            if is_blob_read_only(current):
+                raise ValueError(
+                    "saved DALI configuration is read-only for this gateway"
+                )
             before = parse_device(expected)
             if before is None:
                 raise ValueError("payload is not a DALI backup blob")

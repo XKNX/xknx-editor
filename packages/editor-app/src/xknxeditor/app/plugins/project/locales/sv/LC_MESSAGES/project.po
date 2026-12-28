@@ -516,6 +516,22 @@ msgstr "Avstånd X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Exportera HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrera apparater (namn, adress, plats)…"
+
+msgid "Heading"
+msgstr "Rubrik"
+
+msgid "KNX Legend"
+msgstr "KNX-förteckning"
+
+msgid "KNX Labels"
+msgstr "KNX-etiketter"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etiketter med förkortad text: {count}"
+
 msgid "Select at least one field."
 msgstr "Välj minst ett fält."
 
@@ -1694,8 +1710,17 @@ msgstr "Den här apparaten konfigureras också med separat programvara från til
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Den här apparaten innehåller en konfigurationsapp från tillverkaren (”{name}”) som XKNX Editor inte kan köra. Apparatens standardparametrar kan fortfarande programmeras, men inte de extra funktioner som appen tillhandahåller."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Den här apparaten innehåller en konfigurationsapp från tillverkaren (”{name}”) som inte kan köras direkt i XKNX Editor — men den har porterats, så dess viktigaste funktioner kan användas här (se fliken DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor kan inte köra tillverkarens plugin, men en del av dess funktioner finns här på fliken {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor kan inte köra tillverkarens plugin. Data visas endast här, på fliken {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Den här apparaten innehåller en konfigurationsapp från tillverkaren (”{name}”) som inte kan köras direkt i XKNX Editor, men en del av dess funktioner finns här på fliken {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Den här apparaten innehåller en konfigurationsapp från tillverkaren (”{name}”) som XKNX Editor inte kan köra. Data visas endast här, på fliken {tab}. Apparatens standardparametrar kan fortfarande programmeras."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Tillverkaren tillåter att den här apparaten bara programmeras med sitt plugin, som inte är tillgängligt här. Om den programmeras utan pluginet kan apparaten bli felkonfigurerad eller hamna i ett feltillstånd."
@@ -3712,6 +3737,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} uppdaterad"
 msgstr[1] "{count} uppdaterade"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} grupp fick en annan beskrivning."
+msgstr[1] "{count} grupper fick en annan beskrivning."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6355,8 +6385,8 @@ msgstr "Enheten med serienumret {serial} bekräftade inte adressen {address}. Ko
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Enheten har serienumret {found}, projektet har {stored} för den. Kontrollera att det är rätt enhet eller rätta serienumret i projektet."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Enheten i programmeringsläge uppgav inte sitt serienummer, så det är kanske inte enheten med serienumret {stored}. Kontrollera att det är rätt enhet och starta åtgärden igen."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Enheten i programmeringsläge uppgav inte sitt serienummer, så det är kanske inte enheten med serienumret {stored}. Kontrollera att det är rätt enhet och starta åtgärden igen. Om den ersätter projektets enhet lägger du först till dess enhetscertifikat i projektet."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "En annan enhet använder redan adressen {address}. Ge en av de två en annan adress och starta åtgärden igen."

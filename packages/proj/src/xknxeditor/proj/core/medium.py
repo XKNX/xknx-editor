@@ -606,7 +606,10 @@ def parse_domain_address(medium: str, text: str) -> int:
             high, separator, low = text.partition(":")
             if not separator or not high or not low:
                 raise ValueError(text)
-            return (int(high, 16) << 32) | int(low, 16)
+            low_value = int(low, 16)
+            if not 0 <= low_value <= 0xFFFFFFFF:
+                raise ValueError(text)
+            return (int(high, 16) << 32) | low_value
         return int(text, 10)
     except ValueError as exc:
         raise MediumError("domain_invalid") from exc

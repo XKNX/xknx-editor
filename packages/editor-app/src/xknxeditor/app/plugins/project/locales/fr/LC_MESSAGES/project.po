@@ -517,6 +517,22 @@ msgstr "Espacement X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Exporter en HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrer les participants (nom, adresse, emplacement)…"
+
+msgid "Heading"
+msgstr "Titre"
+
+msgid "KNX Legend"
+msgstr "Légende KNX"
+
+msgid "KNX Labels"
+msgstr "Étiquettes KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Étiquettes au texte abrégé : {count}"
+
 msgid "Select at least one field."
 msgstr "Sélectionnez au moins un champ."
 
@@ -1698,8 +1714,17 @@ msgstr "Ce participant est également configuré avec un logiciel distinct du fa
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ce participant comprend une application de configuration du fabricant (« {name} ») que XKNX Editor ne peut pas exécuter. Les paramètres standard du participant peuvent toujours être programmés, mais pas les fonctions supplémentaires fournies par cette application."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Ce participant comprend une application de configuration du fabricant (« {name} ») qui ne peut pas être exécutée directement dans XKNX Editor — mais elle a été portée, de sorte que ses fonctions principales sont utilisables ici (voir l'onglet DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor ne peut pas exécuter le plugin du fabricant, mais une partie de ses fonctions est disponible ici dans l'onglet {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor ne peut pas exécuter le plugin du fabricant. Les données sont seulement affichées ici, dans l'onglet {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Ce participant comprend une application de configuration du fabricant (« {name} ») qui ne peut pas être exécutée directement dans XKNX Editor, mais une partie de ses fonctions est disponible ici dans l'onglet {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Ce participant comprend une application de configuration du fabricant (« {name} ») que XKNX Editor ne peut pas exécuter. Les données sont seulement affichées ici, dans l'onglet {tab}. Les paramètres standard du participant peuvent toujours être programmés."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Le fabricant n'autorise la programmation de ce participant qu'avec son plugin, qui n'est pas disponible ici. Le programmer sans le plugin peut laisser le participant mal configuré ou en état d'erreur."
@@ -3771,6 +3796,12 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} mise à jour"
 msgstr[1] "{count} mises à jour"
 msgstr[2] "{count} mises à jour"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} groupe a reçu une autre description."
+msgstr[1] "{count} de groupes ont reçu une autre description."
+msgstr[2] "{count} groupes ont reçu une autre description."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6438,8 +6469,8 @@ msgstr "L'appareil avec le numéro de série {serial} n'a pas confirmé l'adress
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "L'appareil a le numéro de série {found}, le projet a {stored} pour lui. Vérifiez qu'il s'agit du bon appareil, ou corrigez le numéro de série dans le projet."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "L'appareil en mode programmation n'a pas communiqué son numéro de série ; ce n'est donc peut-être pas l'appareil avec le numéro de série {stored}. Vérifiez qu'il s'agit du bon appareil, puis relancez l'opération."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "L'appareil en mode programmation n'a pas communiqué son numéro de série ; ce n'est donc peut-être pas l'appareil avec le numéro de série {stored}. Vérifiez qu'il s'agit du bon appareil, puis relancez l'opération. S'il remplace l'appareil du projet, ajoutez d'abord son certificat d'appareil au projet."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Un autre appareil utilise déjà l'adresse {address}. Donnez une autre adresse à l'un des deux, puis relancez l'opération."

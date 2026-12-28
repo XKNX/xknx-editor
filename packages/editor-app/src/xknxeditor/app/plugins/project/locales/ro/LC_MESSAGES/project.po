@@ -1134,8 +1134,17 @@ msgstr "Acest dispozitiv se configurează și cu un software separat al producă
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) pe care XKNX Editor nu o poate rula. Parametrii standard ai dispozitivului pot fi totuși programați, dar nu și funcțiile suplimentare oferite de acea aplicație."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) care nu poate rula direct în XKNX Editor — dar a fost portată, așa că funcțiile ei cele mai importante pot fi folosite aici (vedeți fila DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nu poate rula plugin-ul producătorului, dar o parte din funcțiile lui este disponibilă aici în fila {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nu poate rula plugin-ul producătorului. Datele sunt doar afișate aici, în fila {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) care nu poate rula direct în XKNX Editor, dar o parte din funcțiile ei este disponibilă aici în fila {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) pe care XKNX Editor nu o poate rula. Datele sunt doar afișate aici, în fila {tab}. Parametrii standard ai dispozitivului pot fi totuși programați."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Producătorul permite programarea acestui dispozitiv numai cu plugin-ul lui, care nu este disponibil aici. Programarea fără plugin poate lăsa dispozitivul configurat greșit sau într-o stare de eroare."
@@ -1397,6 +1406,22 @@ msgstr "ETS criptează comentariile din jurnal. Extrageți cheia de decriptare d
 
 msgid "Export HTML…"
 msgstr "Export HTML…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrare dispozitive (nume, adresă, locație)…"
+
+msgid "Heading"
+msgstr "Titlu"
+
+msgid "KNX Legend"
+msgstr "Legendă KNX"
+
+msgid "KNX Labels"
+msgstr "Etichete KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etichete cu text scurtat: {count}"
 
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Extragere din Knx.Ets.Common.dll…"
@@ -3798,6 +3823,12 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} actualizată"
 msgstr[1] "{count} actualizate"
 msgstr[2] "{count} actualizate"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} grup a primit altă descriere."
+msgstr[1] "{count} grupuri au primit altă descriere."
+msgstr[2] "{count} de grupuri au primit altă descriere."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6458,8 +6489,8 @@ msgstr "Dispozitivul cu numărul de serie {serial} nu a confirmat adresa {addres
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Dispozitivul are numărul de serie {found}, proiectul are {stored} pentru el. Verificați dacă este dispozitivul corect sau corectați numărul de serie din proiect."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Dispozitivul în modul de programare nu și-a comunicat numărul de serie, deci poate nu este dispozitivul cu numărul de serie {stored}. Verificați dacă este dispozitivul corect, apoi porniți din nou operația."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Dispozitivul în modul de programare nu și-a comunicat numărul de serie, deci poate nu este dispozitivul cu numărul de serie {stored}. Verificați dacă este dispozitivul corect, apoi porniți din nou operația. Dacă înlocuiește dispozitivul din proiect, adăugați mai întâi certificatul dispozitivului în proiect."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Un alt dispozitiv folosește deja adresa {address}. Dați unuia dintre cele două altă adresă, apoi porniți din nou operația."

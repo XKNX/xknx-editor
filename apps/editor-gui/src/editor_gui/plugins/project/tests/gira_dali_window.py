@@ -57,6 +57,7 @@ class GiraWindow:
         monkeypatch.setattr(imgui, "end_tab_bar", lambda: None)
         monkeypatch.setattr(imgui, "button", self.button)
         monkeypatch.setattr(imgui, "input_int", self.input)
+        monkeypatch.setattr(ui, "number_field", self.number)
         monkeypatch.setattr(imgui, "input_int3", self.input)
         monkeypatch.setattr(imgui, "input_int4", self.input)
         monkeypatch.setattr(imgui, "input_text", self.input)
@@ -78,6 +79,12 @@ class GiraWindow:
             return False, current
         new = self.inputs.pop(label, current)
         return new != current, new
+
+    def number(
+        self, label: str, value: int | None, low: int, high: int, *_: Any
+    ) -> int | None:
+        _, new = self.input(label, value)
+        return new if new is not None and low <= new <= high else None
 
     def checkbox(self, label: str, value: bool) -> tuple[bool, bool]:
         clicked = self.button(label)

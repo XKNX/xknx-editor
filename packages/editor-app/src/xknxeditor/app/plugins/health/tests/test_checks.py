@@ -21,6 +21,7 @@ from xknxeditor.app.plugins.health.service import (
     CHECK_DUPLICATE_GROUP_ADDRESS,
     CHECK_DUPLICATE_IP_ADDRESS,
     CHECK_GATEWAY_OUTSIDE,
+    CHECK_GROUP_TABLES_TOO_SMALL,
     CHECK_INCOMPLETE_IP_SETTINGS,
     CHECK_INVALID_ADDRESS,
     CHECK_INVALID_GROUP_ADDRESS,
@@ -54,6 +55,7 @@ from xknxeditor.app.plugins.project.service_mixins.downloads import (
 )
 from xknxeditor.app.plugins.project.service_mixins.group_links import (
     CouplerWithoutFilterTable,
+    OutgrownGroupTables,
 )
 from xknxeditor.app.plugins.project.service_mixins.security import OutgrownTables
 
@@ -105,6 +107,9 @@ def _every_kind() -> _Project:
         outgrown=[
             OutgrownTables(cast(Any, _Device(4, "Far", [], "1.1.300")), 1, 0, 2, 1)
         ],
+        outgrown_groups=[
+            OutgrownGroupTables(cast(Any, _Device(3, "Full", [], "1.1.3")), 5, 4, 9, 9)
+        ],
     )
 
 
@@ -125,6 +130,11 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     assert by_check[CHECK_GATEWAY_OUTSIDE].device_node_id == 1
     assert by_check[CHECK_ROUTER_WITHOUT_SECURED_ROUTING].device_node_id == 2
     assert by_check[CHECK_SECURE_TABLES_TOO_SMALL].device_node_id == 4
+    # Only the table that is too small.
+    full = [f for f in findings if f.check == CHECK_GROUP_TABLES_TOO_SMALL]
+    assert [(f.device_node_id, f.message) for f in full] == [
+        (3, "1.1.3  Full: places for group addresses: 4, needed: 5")
+    ]
     assert by_check[CHECK_SIZE_MISMATCH].device_node_id == 1
     assert by_check[CHECK_DOWNLOAD_PENDING].category == "download-pending"
     # Each device, also several of one product, and one whose product data is damaged.
@@ -310,7 +320,11 @@ def test_only_a_check_whose_name_does_not_tell_it_all_has_a_tooltip() -> None:
     )
 
     described = [c for c in CHECKS if check_description(c)]
-    assert described == [CHECK_SECURE_TABLES_TOO_SMALL, CHECK_NO_VALUE_SOURCE]
+    assert described == [
+        CHECK_SECURE_TABLES_TOO_SMALL,
+        CHECK_GROUP_TABLES_TOO_SMALL,
+        CHECK_NO_VALUE_SOURCE,
+    ]
     # Short lines: the tooltip wraps, and the text breaks where its thought does.
     for text in map(check_description, described):
         assert chr(10) in text and all(len(line) <= 120 for line in text.splitlines())

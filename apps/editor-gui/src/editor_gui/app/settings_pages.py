@@ -18,11 +18,6 @@ from editor_gui.plugins.backups.plugin import SETTINGS_PAGE as BACKUPS_SETTINGS_
 from editor_gui.plugins.connection.plugin import (
     SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
 )
-from editor_gui.plugins.connection.plugin import parse_connection_type
-from editor_gui.plugins.home_assistant.plugin import (
-    SETTINGS_PAGE as HOME_ASSISTANT_SETTINGS_PAGE,
-)
-from editor_gui.plugins.home_assistant.strings import S as _home_assistant_strings
 from editor_gui.plugins.monitor.strings import S as _monitor_strings
 from editor_gui.strings import S, get_locale
 from editor_gui.theme import (
@@ -55,7 +50,6 @@ from xknxeditor.app.settings_model import Setting, SettingsPage
 __all__ = [
     "BACKUPS_SETTINGS_PAGE",
     "CONNECTION_SETTINGS_PAGE",
-    "HOME_ASSISTANT_SETTINGS_PAGE",
     "SettingsPagesMixin",
 ]
 
@@ -194,18 +188,6 @@ class SettingsPagesMixin(SettingsValuesMixin):
 
     # --- the Settings window ---------------------------------------------------------------
 
-    def _connect_like_home_assistant(self, transport: str, address: str) -> None:
-        """Connect the editor over the interface or router Home Assistant's KNX integration
-        uses (``address``: the gateway, or the multicast group for routing)."""
-        routing = transport == "routing"
-        self._connection_session.configure(
-            "" if routing else address,
-            address if routing else "",
-            routing,
-            connection_type=parse_connection_type(transport),
-        )
-        self._connection_session.connect()
-
     def _settings_pages(self) -> list[SettingsPage]:
         """The pages of the Settings window (built once; their settings read the live state)."""
         if self._settings_page_list is None:
@@ -245,14 +227,10 @@ class SettingsPagesMixin(SettingsValuesMixin):
                     self._monitor_plugin.settings(self._open_folder),
                 ),
             ]
-            if host.home_assistant():
-                self._settings_page_list.append(
-                    SettingsPage(
-                        HOME_ASSISTANT_SETTINGS_PAGE,
-                        lambda: _home_assistant_strings.MENU,
-                        self._home_assistant_plugin.settings(),
-                    )
-                )
+            for integration in self._integrations:
+                page = integration.settings_page()
+                if page is not None:
+                    self._settings_page_list.append(page)
         return self._settings_page_list
 
     def _general_settings(self) -> list[Setting]:

@@ -516,6 +516,22 @@ msgstr "Διάκενο X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Εξαγωγή HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Φιλτράρισμα συσκευών (όνομα, διεύθυνση, θέση)…"
+
+msgid "Heading"
+msgstr "Επικεφαλίδα"
+
+msgid "KNX Legend"
+msgstr "Υπόμνημα KNX"
+
+msgid "KNX Labels"
+msgstr "Ετικέτες KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Ετικέτες με συντομευμένο κείμενο: {count}"
+
 msgid "Select at least one field."
 msgstr "Επιλέξτε τουλάχιστον ένα πεδίο."
 
@@ -1694,8 +1710,17 @@ msgstr "Αυτή η συσκευή διαμορφώνεται επιπλέον �
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) την οποία το XKNX Editor δεν μπορεί να εκτελέσει. Οι τυπικές παράμετροι της συσκευής μπορούν ακόμη να προγραμματιστούν, όχι όμως οι πρόσθετες λειτουργίες που παρέχει αυτή η εφαρμογή."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) που δεν μπορεί να εκτελεστεί απευθείας στο XKNX Editor — έχει όμως μεταφερθεί, ώστε οι σημαντικότερες λειτουργίες της να είναι διαθέσιμες εδώ (δείτε την καρτέλα DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "Το XKNX Editor δεν μπορεί να εκτελέσει το plugin του κατασκευαστή, αλλά ένα μέρος των λειτουργιών του είναι διαθέσιμο εδώ στην καρτέλα {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "Το XKNX Editor δεν μπορεί να εκτελέσει το plugin του κατασκευαστή. Τα δεδομένα εδώ μόνο εμφανίζονται, στην καρτέλα {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) που δεν μπορεί να εκτελεστεί απευθείας στο XKNX Editor, αλλά ένα μέρος των λειτουργιών της είναι διαθέσιμο εδώ στην καρτέλα {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) την οποία το XKNX Editor δεν μπορεί να εκτελέσει. Τα δεδομένα εδώ μόνο εμφανίζονται, στην καρτέλα {tab}. Οι τυπικές παράμετροι της συσκευής μπορούν ακόμη να προγραμματιστούν."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Ο κατασκευαστής επιτρέπει τον προγραμματισμό αυτής της συσκευής μόνο με το δικό του plugin, το οποίο δεν είναι διαθέσιμο εδώ. Ο προγραμματισμός χωρίς το plugin μπορεί να αφήσει τη συσκευή με λανθασμένη διαμόρφωση ή σε κατάσταση σφάλματος."
@@ -3712,6 +3737,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "ενημερώθηκε {count}"
 msgstr[1] "ενημερώθηκαν {count}"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} ομάδα απέκτησε άλλη περιγραφή."
+msgstr[1] "{count} ομάδες απέκτησαν άλλη περιγραφή."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6358,8 +6388,8 @@ msgstr "Η συσκευή με τον σειριακό αριθμό {serial} δ�
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Η συσκευή έχει τον σειριακό αριθμό {found}, το έργο έχει τον {stored} για αυτήν. Ελέγξτε ότι είναι η σωστή συσκευή ή διορθώστε τον σειριακό αριθμό στο έργο."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Η συσκευή σε κατάσταση προγραμματισμού δεν ανέφερε τον σειριακό της αριθμό, οπότε ίσως δεν είναι η συσκευή με τον σειριακό αριθμό {stored}. Ελέγξτε ότι είναι η σωστή συσκευή και ξεκινήστε ξανά τη λειτουργία."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Η συσκευή σε κατάσταση προγραμματισμού δεν ανέφερε τον σειριακό της αριθμό, οπότε ίσως δεν είναι η συσκευή με τον σειριακό αριθμό {stored}. Ελέγξτε ότι είναι η σωστή συσκευή και ξεκινήστε ξανά τη λειτουργία. Αν αντικαθιστά τη συσκευή του έργου, προσθέστε πρώτα το πιστοποιητικό συσκευής της στο έργο."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Μια άλλη συσκευή χρησιμοποιεί ήδη τη διεύθυνση {address}. Δώστε σε μία από τις δύο άλλη διεύθυνση και ξεκινήστε ξανά τη λειτουργία."

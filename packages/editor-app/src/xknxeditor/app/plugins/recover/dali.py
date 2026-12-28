@@ -76,9 +76,9 @@ def addin_reader(application: Application) -> AddinReader | None:
     from xknxeditor.app.plugins.recover import siemens, siemens_dali2
 
     profile = profile_for(application.id)
-    # A gateway only read so far: its layout is not verified, so neither reading it may fail the
+    # A gateway whose layout is not verified for recovery: neither reading it may fail the
     # recovery nor may the project get a backup its app might not open.
-    if profile is None or profile.read_only:
+    if profile is None or not profile.supports_recovery:
         return siemens.addin_reader(application) or siemens_dali2.addin_reader(
             application
         )
@@ -441,7 +441,12 @@ def apply_recovered(
     """Store validated channel backups inside the caller's device undo step."""
     app = device.app
     profile = profile_for(app.id if app is not None else None)
-    if profile is None or app is None or not recovered.addin_data:
+    if (
+        profile is None
+        or not profile.supports_recovery
+        or app is None
+        or not recovered.addin_data
+    ):
         return
     if set(recovered.addin_data) != {app.id} or set(recovered.addin_data[app.id]) != {
         _CAPTURE

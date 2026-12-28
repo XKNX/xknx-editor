@@ -1130,8 +1130,17 @@ msgstr "Ez a készülék a gyártó külön szoftverével is konfigurálandó."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amelyet az XKNX Editor nem tud futtatni. A készülék szabványos paraméterei továbbra is programozhatók, de az alkalmazás által nyújtott további funkciók nem."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amely közvetlenül nem futtatható az XKNX Editorban – de át lett ültetve, így a legfontosabb funkciói itt is használhatók (lásd a DALI lapot)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult, de a funkcióinak egy része itt, a(z) {tab} lapon elérhető."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult. Az adatok itt, a(z) {tab} lapon csak megtekinthetők."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amely közvetlenül nem futtatható az XKNX Editorban, de a funkcióinak egy része itt, a(z) {tab} lapon elérhető."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amelyet az XKNX Editor nem tud futtatni. Az adatok itt, a(z) {tab} lapon csak megtekinthetők. A készülék szabványos paraméterei továbbra is programozhatók."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "A gyártó ezt a készüléket csak a beépülő moduljával engedi programozni, amely itt nem érhető el. A beépülő modul nélküli programozás után a készülék hibásan konfigurált vagy hibaállapotban maradhat."
@@ -1393,6 +1402,22 @@ msgstr "Az ETS titkosítja a napló megjegyzéseit. Az olvasásukhoz nyerje ki a
 
 msgid "Export HTML…"
 msgstr "HTML exportálása…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Készülékek szűrése (név, cím, hely)…"
+
+msgid "Heading"
+msgstr "Címsor"
+
+msgid "KNX Legend"
+msgstr "KNX jelmagyarázat"
+
+msgid "KNX Labels"
+msgstr "KNX címkék"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Rövidített szövegű címkék: {count}"
 
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Kinyerés a Knx.Ets.Common.dll fájlból…"
@@ -3739,6 +3764,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} frissítve"
 msgstr[1] "{count} frissítve"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} csoport új leírást kapott."
+msgstr[1] "{count} csoport új leírást kapott."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6383,8 +6413,8 @@ msgstr "A(z) {serial} sorozatszámú eszköz nem erősítette meg a(z) {address}
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Az eszköz sorozatszáma {found}, a projektben {stored} szerepel hozzá. Ellenőrizze, hogy ez a megfelelő eszköz-e, vagy javítsa ki a sorozatszámot a projektben."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "A programozási módban lévő eszköz nem közölte a sorozatszámát, ezért lehet, hogy nem a(z) {stored} sorozatszámú eszköz. Ellenőrizze, hogy ez a megfelelő eszköz-e, majd indítsa újra a műveletet."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "A programozási módban lévő eszköz nem közölte a sorozatszámát, ezért lehet, hogy nem a(z) {stored} sorozatszámú eszköz. Ellenőrizze, hogy ez a megfelelő eszköz-e, majd indítsa újra a műveletet. Ha a projektben lévő eszközt váltja fel, először adja hozzá az eszköztanúsítványát a projekthez."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Egy másik eszköz már használja a(z) {address} címet. Adjon a kettő közül az egyiknek másik címet, majd indítsa újra a műveletet."
