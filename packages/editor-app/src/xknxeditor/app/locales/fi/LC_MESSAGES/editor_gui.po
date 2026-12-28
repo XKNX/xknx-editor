@@ -2127,3 +2127,12 @@ msgstr "Liian suuri purettavaksi tässä. Pura ZIP-tiedosto ensin."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP-tiedosto on suojattu salasanalla. Pura se ensin."
+
+msgid "User Interface"
+msgstr "Käyttöliittymä"
+
+msgid "Classic"
+msgstr "Perinteinen"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Käyttöliittymä vaihtuu, kun käynnistät editorin seuraavan kerran."

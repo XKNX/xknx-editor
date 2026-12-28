@@ -2153,3 +2153,12 @@ msgstr "Zbyt duże, aby rozpakować tutaj. Najpierw rozpakuj archiwum ZIP."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "Archiwum ZIP jest chronione hasłem. Najpierw je rozpakuj."
+
+msgid "User Interface"
+msgstr "Interfejs użytkownika"
+
+msgid "Classic"
+msgstr "Klasyczny"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Interfejs użytkownika zmieni się przy następnym uruchomieniu edytora."

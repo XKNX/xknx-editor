@@ -2184,3 +2184,12 @@ msgstr "Te groot om hier uit te pakken. Pak de ZIP eerst uit."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "De ZIP is met een wachtwoord beveiligd. Pak hem eerst uit."
+
+msgid "User Interface"
+msgstr "Gebruikersinterface"
+
+msgid "Classic"
+msgstr "Klassiek"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "De gebruikersinterface verandert de volgende keer dat u de editor start."

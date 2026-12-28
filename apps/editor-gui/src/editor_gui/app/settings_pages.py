@@ -40,6 +40,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import text_with_copy_button
 from editor_gui.widgets.parameter_widgets import set_highlight_changes
+from xknxeditor.app import interfaces
 from xknxeditor.app.cache import cache_dir, cache_size
 from xknxeditor.app.feedback import (
     _in_container,  # pyright: ignore[reportPrivateUsage]
@@ -258,6 +259,11 @@ class SettingsPagesMixin(SettingsValuesMixin):
             hello_imgui.get_runner_params().fps_idling.enable_idling = bool(enabled)
 
         return [
+            *(
+                [interfaces.setting(self._flash_toast)]
+                if interfaces.installed()
+                else []
+            ),
             Setting(
                 "language",
                 lambda: S.SETTING_LANGUAGE,

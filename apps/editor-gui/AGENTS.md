@@ -14,6 +14,12 @@ Before making changes, read these docs:
 - Generate catalog from knxprod: `uv run generate-catalog [files...]`
 - Use `uv run` for all Python commands (not manual venv activation)
 
+## Adding a user interface
+
+Register `NAME = "package.module:INTERFACE"` under `[project.entry-points."xknx_editor.interfaces"]` in the package's `pyproject.toml`. Export an `xknxeditor.app.interfaces.Interface` with that stable name, a label translated when called, and `start(start: Start)`. Import the UI toolkit and services inside `start`, which runs until the interface closes.
+
+The launcher sets up the host and languages. Each interface must show `Start.messages` to the user, honour `--no-connect` and `--no-bus-writes` in the checked `Start.argv`, and skip `Start.left_out` when opening projects. Settings > General selects the next interface. If it fails to start, `--interface=classic` opens the built-in interface for one start.
+
 ## Plugin architecture
 
 Features live under `src/editor_gui/plugins/<name>/`, one directory per plugin. Current plugins: `catalog`, `project`, `connection`, `monitor`, `keyring`, `signing`, `backups`, `recover`, `cockpit`, `health`, `bus_diagram`, `timeline`, `logger`, `home_assistant` (plus `base`, and the MCP server in `apps/editor-mcp`). (The old `proxy`, `virtual`, `cat` and `network` plugins were removed; the network capture is now the Monitor's Group Monitor + Bus Activity.) A plugin typically has:

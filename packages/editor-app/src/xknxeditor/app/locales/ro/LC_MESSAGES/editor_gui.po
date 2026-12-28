@@ -2225,3 +2225,12 @@ msgstr "Prea mare pentru a fi dezarhivat aici. Dezarhivați mai întâi fișieru
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "Fișierul ZIP este protejat cu o parolă. Dezarhivați-l mai întâi."
+
+msgid "User Interface"
+msgstr "Interfață utilizator"
+
+msgid "Classic"
+msgstr "Clasică"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Interfața se va schimba la următoarea pornire a editorului."

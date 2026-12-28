@@ -2153,3 +2153,12 @@ msgstr "Завеликий для розпакування тут. Спочат�
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP захищено паролем. Спочатку розпакуйте його."
+
+msgid "User Interface"
+msgstr "Інтерфейс користувача"
+
+msgid "Classic"
+msgstr "Класичний"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Інтерфейс зміниться під час наступного запуску редактора."

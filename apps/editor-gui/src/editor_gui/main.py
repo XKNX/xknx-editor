@@ -5,8 +5,10 @@ import sys
 
 from editor_gui import cli, host, start_options
 from editor_gui.certs import ensure_ca_bundle
+from xknxeditor.app import interfaces
 from xknxeditor.app.i18n import set_locale
 from xknxeditor.app.languages import default_locale, set_product_language, supported
+from xknxeditor.app.messages import S
 from xknxeditor.app.regional import os_language
 from xknxeditor.app.settings import load_settings
 
@@ -91,6 +93,16 @@ def _main() -> None:
     product = settings.get("product_language")
     set_product_language(product if isinstance(product, str) else None)
 
+    classic = interfaces.Interface(
+        interfaces.CLASSIC, lambda: S.INTERFACE_CLASSIC, _start_classic
+    )
+    selected = start_options.interface(
+        arguments, settings.get("interface", classic.name), classic
+    )
+    selected.run(arguments)
+
+
+def _start_classic(arguments: interfaces.Start) -> None:
     from editor_gui.classic import start
 
     start(arguments)

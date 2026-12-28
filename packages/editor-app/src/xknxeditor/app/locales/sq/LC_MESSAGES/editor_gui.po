@@ -2127,3 +2127,12 @@ msgstr "Tepër i madh për t'u shpaketuar këtu. Shpaketoni më parë ZIP-in."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP-i është i mbrojtur me fjalëkalim. Shpaketojeni më parë."
+
+msgid "User Interface"
+msgstr "Ndërfaqja e përdoruesit"
+
+msgid "Classic"
+msgstr "Klasike"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Ndërfaqja e përdoruesit do të ndryshojë herën tjetër që të nisni redaktuesin."

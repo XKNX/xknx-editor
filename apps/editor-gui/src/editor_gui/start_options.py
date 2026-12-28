@@ -14,6 +14,7 @@ import sys
 from collections.abc import Callable
 
 from editor_gui import cli
+from xknxeditor.app import interfaces
 from xknxeditor.app.interfaces import Start
 
 # The options that keep the editor from doing something. When in doubt they are on, so whatever
@@ -37,6 +38,27 @@ _ADDRESS = re.compile(r"(?:[\w.\-\[\]:]*:)?\d+")
 # can hold spaces.
 _SEVERAL = re.compile(r"[^=\s]+\s+-")
 _AND_NEXT = " (what follows it is ignored too)"
+
+
+def interface(
+    start: Start, saved: object, classic: interfaces.Interface
+) -> interfaces.Interface:
+    """The command line wins for this start. Never log the option's value."""
+    name = next(
+        (
+            arg.partition("=")[2]
+            for arg in start.argv[1:]
+            if arg.startswith("--interface=")
+        ),
+        saved,
+    )
+    choices = {classic.name: classic, **interfaces.installed()}
+    if not isinstance(name, str) or name not in choices:
+        start.messages.append(
+            "Requested user interface is unavailable. Starting classic."
+        )
+        name = classic.name
+    return choices[name]
 
 
 def _letters(name: str) -> str:

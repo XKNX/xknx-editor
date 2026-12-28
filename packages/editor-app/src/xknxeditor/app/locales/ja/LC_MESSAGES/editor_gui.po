@@ -2101,3 +2101,12 @@ msgstr "大きすぎるため、ここでは展開できません。先にZIPを
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIPはパスワードで保護されています。先に展開してください。"
+
+msgid "User Interface"
+msgstr "ユーザーインターフェース"
+
+msgid "Classic"
+msgstr "クラシック"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "次回エディターを起動すると、ユーザーインターフェースが切り替わります。"

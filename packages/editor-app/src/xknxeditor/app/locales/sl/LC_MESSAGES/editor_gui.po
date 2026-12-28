@@ -2251,3 +2251,12 @@ msgstr "Preveliko za razširitev tukaj. Najprej razširite datoteko ZIP."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "Datoteka ZIP je zaščitena z geslom. Najprej jo razširite."
+
+msgid "User Interface"
+msgstr "Uporabniški vmesnik"
+
+msgid "Classic"
+msgstr "Klasični"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Uporabniški vmesnik se bo spremenil ob naslednjem zagonu urejevalnika."

@@ -2127,3 +2127,12 @@ msgstr "För stor för att packas upp här. Packa upp ZIP-filen först."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP-filen är skyddad med ett lösenord. Packa upp den först."
+
+msgid "User Interface"
+msgstr "Användargränssnitt"
+
+msgid "Classic"
+msgstr "Klassiskt"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Användargränssnittet ändras nästa gång du startar redigeraren."

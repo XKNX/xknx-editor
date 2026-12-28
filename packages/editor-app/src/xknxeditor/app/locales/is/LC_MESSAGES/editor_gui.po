@@ -2199,3 +2199,12 @@ msgstr "Of stórt til að afþjappa hér. Afþjappaðu ZIP-skrána fyrst."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP-skráin er varin með lykilorði. Afþjappaðu hana fyrst."
+
+msgid "User Interface"
+msgstr "Notandaviðmót"
+
+msgid "Classic"
+msgstr "Hefðbundið"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Notandaviðmótið breytist næst þegar þú ræsir ritilinn."

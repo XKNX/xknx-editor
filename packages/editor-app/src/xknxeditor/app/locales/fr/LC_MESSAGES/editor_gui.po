@@ -2153,3 +2153,12 @@ msgstr "Trop volumineux pour être décompressé ici. Décompressez d'abord le Z
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "Le ZIP est protégé par un mot de passe. Décompressez-le d'abord."
+
+msgid "User Interface"
+msgstr "Interface utilisateur"
+
+msgid "Classic"
+msgstr "Classique"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "L’interface utilisateur changera au prochain démarrage de l’éditeur."

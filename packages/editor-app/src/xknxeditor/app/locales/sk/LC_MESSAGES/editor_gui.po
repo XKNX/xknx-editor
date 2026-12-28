@@ -2225,3 +2225,12 @@ msgstr "Príliš veľké na rozbalenie tu. Najprv rozbaľte ZIP."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP je chránený heslom. Najprv ho rozbaľte."
+
+msgid "User Interface"
+msgstr "Používateľské rozhranie"
+
+msgid "Classic"
+msgstr "Klasické"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Používateľské rozhranie sa zmení pri ďalšom spustení editora."

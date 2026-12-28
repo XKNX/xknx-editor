@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
@@ -17,6 +18,7 @@ from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 from editor_gui.widgets.tab_request import Tab, TabRequest
+from xknxeditor.app import interfaces, settings
 
 # The palette has these in other words: it is the palette itself, and every theme is a setting.
 _NOT_LISTED = {S.MENU_COMMAND_PALETTE, S.MENU_MORE_THEMES}
@@ -203,3 +205,28 @@ def test_a_tab_is_brought_to_the_front_once() -> None:
     assert shown == [True]
     assert panel.draw() == ["diff"]
     assert panel.draw() == []
+
+
+@pytest.mark.parametrize("extra", [False, True])
+def test_interface_choice(
+    app: Any, extra: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    example = interfaces.Interface("example", lambda: "Example", lambda start: None)
+    monkeypatch.setattr(
+        interfaces, "installed", lambda: {"example": example} if extra else {}
+    )
+    general = {item.key: item for item in KnxGuiApp._general_settings(app)}
+    labels = _menu_labels(monkeypatch, app)
+    assert ("interface" in general) == extra
+    assert (S.INTERFACE_CLASSIC in labels) == extra
+    assert ("Example" in labels) == extra
+    if extra:
+        _run(app, "Example")
+        app._flash_toast.assert_called_once_with(S.INTERFACE_NEXT_START)
+        setting = general["interface"]
+        assert setting.get and setting.get() == "example"
+        assert setting.set
+        setting.set("classic")
+        app._flash_toast.assert_called_once_with(S.INTERFACE_NEXT_START)
+        assert settings.load_settings("app")["interface"] == "classic"

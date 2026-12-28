@@ -2127,3 +2127,12 @@ msgstr "Burada çıkarılamayacak kadar büyük. Önce ZIP'i çıkarın."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP parola korumalı. Önce çıkarın."
+
+msgid "User Interface"
+msgstr "Kullanıcı arayüzü"
+
+msgid "Classic"
+msgstr "Klasik"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Düzenleyiciyi bir sonraki başlatışınızda kullanıcı arayüzü değişecek."

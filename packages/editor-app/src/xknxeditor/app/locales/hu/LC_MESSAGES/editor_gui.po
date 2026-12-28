@@ -2199,3 +2199,12 @@ msgstr "Túl nagy ahhoz, hogy itt ki lehessen csomagolni. Előbb csomagolja ki a
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "A ZIP jelszóval védett. Előbb csomagolja ki."
+
+msgid "User Interface"
+msgstr "Felhasználói felület"
+
+msgid "Classic"
+msgstr "Klasszikus"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "A felhasználói felület a szerkesztő következő indításakor változik meg."

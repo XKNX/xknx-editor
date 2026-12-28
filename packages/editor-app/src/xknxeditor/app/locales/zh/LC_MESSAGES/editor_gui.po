@@ -2101,3 +2101,12 @@ msgstr "文件太大，无法在此解压。请先解压 ZIP。"
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP 受密码保护。请先解压。"
+
+msgid "User Interface"
+msgstr "用户界面"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "下次启动编辑器时，用户界面将会更改。"

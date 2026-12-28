@@ -2127,3 +2127,12 @@ msgstr "Πολύ μεγάλο για να αποσυμπιεστεί εδώ. Α�
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "Το ZIP προστατεύεται με κωδικό πρόσβασης. Αποσυμπιέστε το πρώτα."
+
+msgid "User Interface"
+msgstr "Περιβάλλον χρήστη"
+
+msgid "Classic"
+msgstr "Κλασικό"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Το περιβάλλον χρήστη θα αλλάξει την επόμενη φορά που θα ξεκινήσετε το πρόγραμμα επεξεργασίας."
