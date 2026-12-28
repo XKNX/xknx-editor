@@ -113,6 +113,7 @@ def test_store_export_uses_snapshot_during_live_edit(
         _myknx_thread=None,
         _ui_executor=MainThreadExecutor(),
         _log=Mock(),
+        _show_export_failure=Mock(),
     )
     patch_app_global(
         monkeypatch,
@@ -330,6 +331,9 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
         def write_store(*args, **kwargs):
             session = Session.object_session(args[1])
             check_row(session.query(Device).one(), kwargs["group_object_trees"])
+            # The synthetic PowerTool stub uses "HP-1" with no bundled product files, matching the
+            # mocked missing_references=[] in the archive/local branches below.
+            kwargs["require_references"] = False
             output.append(write(*args, **kwargs))
             if fail:
                 raise ValueError("Export failed")
@@ -515,6 +519,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
         _myknx_thread=None,
         _ui_executor=MainThreadExecutor(),
         _log=Mock(),
+        _show_export_failure=Mock(),
     )
     capture = main.capture_export
     snapshots = []

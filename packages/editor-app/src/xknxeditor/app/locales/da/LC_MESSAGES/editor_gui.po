@@ -2002,3 +2002,8 @@ msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket. Hvis d
 
 msgid "Problems at the Last Exit"
 msgstr "Problemer ved sidste afslutning"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} enhed er ikke på nogen linje og mangler i det eksporterede ETS-projekt. Placer den på en linje først, og eksporter igen."
+msgstr[1] "{count} enheder er ikke på nogen linje og mangler i det eksporterede ETS-projekt. Placer dem på en linje først, og eksporter igen."

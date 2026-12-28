@@ -2027,3 +2027,9 @@ msgstr "{device} не підтвердив, що його світлодіод �
 
 msgid "Problems at the Last Exit"
 msgstr "Проблеми під час останнього виходу"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} пристрій не розміщено на жодній лінії, тому його немає в експортованому проєкті ETS. Спочатку розмістіть його на лінії та експортуйте ще раз."
+msgstr[1] "{count} пристрої не розміщено на жодній лінії, тому їх немає в експортованому проєкті ETS. Спочатку розмістіть їх на лінії та експортуйте ще раз."
+msgstr[2] "{count} пристроїв не розміщено на жодній лінії, тому їх немає в експортованому проєкті ETS. Спочатку розмістіть їх на лінії та експортуйте ще раз."

@@ -2099,3 +2099,9 @@ msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă 
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme la ultima închidere"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} dispozitiv nu este pe nicio linie și lipsește din proiectul ETS exportat. Plasați-l mai întâi pe o linie și exportați din nou."
+msgstr[1] "{count} dispozitive nu sunt pe nicio linie și lipsesc din proiectul ETS exportat. Plasați-le mai întâi pe o linie și exportați din nou."
+msgstr[2] "{count} de dispozitive nu sunt pe nicio linie și lipsesc din proiectul ETS exportat. Plasați-le mai întâi pe o linie și exportați din nou."

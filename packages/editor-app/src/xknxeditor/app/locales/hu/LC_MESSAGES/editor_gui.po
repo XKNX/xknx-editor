@@ -2074,3 +2074,8 @@ msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt: {
 
 msgid "Problems at the Last Exit"
 msgstr "Problémák a legutóbbi kilépéskor"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} eszköz nincs vonalhoz rendelve, ezért hiányzik az exportált ETS-projektből. Először helyezze egy vonalra, majd exportálja újra."
+msgstr[1] "{count} eszköz nincs vonalhoz rendelve, ezért hiányoznak az exportált ETS-projektből. Először helyezze őket egy vonalra, majd exportálja újra."

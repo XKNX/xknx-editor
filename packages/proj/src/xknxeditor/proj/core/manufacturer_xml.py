@@ -212,10 +212,10 @@ def manufacturer_id(ref: str) -> str:
     return ref.split("_", 1)[0]
 
 
-def missing_product_devices(
-    devices: Iterable[DeviceProduct], *sources: Mapping[str, bytes]
-) -> list[DeviceProduct]:
-    """Devices whose product, hardware program or application data the sources lack."""
+def _hardware_index(
+    *sources: Mapping[str, bytes],
+) -> tuple[set[str], dict[str, set[str]], set[str]]:
+    """``(products, hardware2program -> app refs, member names)`` declared in ``sources``."""
     products: set[str] = set()
     programs: dict[str, set[str]] = {}
     names = {name for source in sources for name in source}
@@ -241,6 +241,14 @@ def missing_product_devices(
                         if _localname(child.tag) == "ApplicationProgramRef"
                         and (app_ref := child.get("RefId"))
                     )
+    return products, programs, names
+
+
+def missing_product_devices(
+    devices: Iterable[DeviceProduct], *sources: Mapping[str, bytes]
+) -> list[DeviceProduct]:
+    """Devices whose product, hardware program or application data the sources lack."""
+    products, programs, names = _hardware_index(*sources)
     return [
         device
         for device in devices
@@ -253,6 +261,23 @@ def missing_product_devices(
             if app
         )
     ]
+
+
+def missing_product_refs(
+    devices: Iterable[DeviceProduct], *sources: Mapping[str, bytes]
+) -> list[str]:
+    """Sorted descriptions of product, hardware program and application refs ``sources`` lack."""
+    products, programs, names = _hardware_index(*sources)
+    missing: set[str] = set()
+    for device in devices:
+        if device.product and device.product not in products:
+            missing.add(f"product {device.product}")
+        if device.hardware2program and device.hardware2program not in programs:
+            missing.add(f"hardware2program {device.hardware2program}")
+        for app in programs.get(device.hardware2program, set()) | {device.application}:
+            if app and f"{manufacturer_id(app)}/{app}.xml" not in names:
+                missing.add(f"application program {app}")
+    return sorted(missing)
 
 
 def _subset(

@@ -340,8 +340,8 @@ def test_a_failing_evaluation_is_reported(
 
     assert len(app.errors()) == 1
     assert "no tree" in app.errors()[0].kwargs["error"]
-    if mode != "store":
-        app._show_export_failure.assert_called_once_with(str(written), "no tree")
+    expected = str(written.parent if mode == "store" else written)
+    app._show_export_failure.assert_called_once_with(expected, "no tree")
     assert not written.exists()
     assert not app._progress_running
     assert not any(folder.exists() for folder in folders)

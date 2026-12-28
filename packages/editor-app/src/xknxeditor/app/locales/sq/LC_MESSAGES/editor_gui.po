@@ -2002,3 +2002,8 @@ msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur. Nëse
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme në mbylljen e fundit"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} pajisje nuk është në asnjë linjë dhe mungon në projektin e eksportuar ETS. Vendoseni fillimisht në një linjë dhe eksportojeni përsëri."
+msgstr[1] "{count} pajisje nuk janë në asnjë linjë dhe mungojnë në projektin e eksportuar ETS. Vendosini fillimisht në një linjë dhe eksportojeni përsëri."

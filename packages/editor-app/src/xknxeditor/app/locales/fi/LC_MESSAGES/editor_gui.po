@@ -2002,3 +2002,8 @@ msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos lope
 
 msgid "Problems at the Last Exit"
 msgstr "Ongelmia edellisessä lopetuksessa"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} laite ei ole millään linjalla ja puuttuu viedystä ETS-projektista. Sijoita se ensin linjalle ja vie uudelleen."
+msgstr[1] "{count} laitetta ei ole millään linjalla ja ne puuttuvat viedystä ETS-projektista. Sijoita ne ensin linjalle ja vie uudelleen."

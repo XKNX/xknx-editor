@@ -1977,3 +1977,7 @@ msgstr "{device} 未确认其编程 LED 已熄灭。如果现在退出，它可�
 
 msgid "Problems at the Last Exit"
 msgstr "上次退出时的问题"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} 台设备未分配到任何线路，因此在导出的 ETS 项目中缺失。请先将其分配到线路后再重新导出。"

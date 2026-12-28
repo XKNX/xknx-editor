@@ -1977,3 +1977,7 @@ msgstr "{device} はプログラミング LED の消灯を確認しませんで�
 
 msgid "Problems at the Last Exit"
 msgstr "前回の終了時の問題"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count}台のデバイスがラインに配置されていないため、エクスポートされたETSプロジェクトに含まれていません。先にラインへ配置してから再度エクスポートしてください。"

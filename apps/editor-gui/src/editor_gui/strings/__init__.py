@@ -1264,6 +1264,15 @@ class MenuStrings:
             "of the folder you no longer need."
         )
 
+    def PROJECTSTORE_UNASSIGNED_OMITTED(self, count: int) -> str:
+        return _.plural(
+            "{count} device is not on a line and is missing in the exported ETS project. "
+            "Put it on a line first and export again.",
+            "{count} devices are not on a line and are missing in the exported ETS project. "
+            "Put them on a line first and export again.",
+            count,
+        )
+
     @property
     def MYKNX_DONGLE_EXISTS_TITLE(self) -> str:
         return _("Project Already in the Store")

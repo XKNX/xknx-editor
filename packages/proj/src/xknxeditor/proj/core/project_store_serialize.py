@@ -22,7 +22,7 @@ import datetime
 import re
 import shutil
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import uuid4
@@ -34,14 +34,20 @@ from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.ga_security import secured_group_addresses
 from xknxeditor.proj.core.knxproj_export import (
     assign_ids,
+    audit_xml_refs,
+    device_module_instances,
+    device_repeat_index,
     enable,
     encode_binary_name,
     group_object_tree_instances,
     has_override,
     localname,
+    loose_devices,
+    module_instance_of,
     relidref,
     tree_covers,
 )
+from xknxeditor.proj.core.manufacturer_xml import DeviceProduct, missing_product_refs
 from xknxeditor.proj.core.member_names import is_safe_member, safe_members
 from xknxeditor.proj.core.product_data import unzip_members as unzip_members
 from xknxeditor.proj.core.project_store import (
@@ -57,6 +63,7 @@ from xknxeditor.proj.models import (
     Device,
     GroupRange,
     Installation,
+    ModuleInstance,
     Project,
     Space,
 )
@@ -79,6 +86,14 @@ _DEFAULT_MEDIUM_TYPE = "MT-0"
 _ETS5_LEGACY_STREAMS = ("AI", "BA", "D", "HE", "IPSD", "S", "T", "UF")
 
 
+class MissingStoreReferences(ValueError):
+    """The project store would reference manufacturer product data that is absent."""
+
+    def __init__(self, references: Sequence[str]) -> None:
+        self.references = list(references)
+        super().__init__("missing manufacturer data for: " + ", ".join(self.references))
+
+
 @dataclass
 class StoreStreams:
     """The serialized store streams plus the identifiers the integrity sidecars key off."""
@@ -89,6 +104,10 @@ class StoreStreams:
     streams: dict[str, bytes]
     binary_data: dict[str, bytes] = field(default_factory=lambda: {})
     addin_data: dict[str, bytes] = field(default_factory=lambda: {})
+    missing_references: list[str] = field(default_factory=list[str])
+    #: Devices on no line (``segment_id is None`` and imported ``unassigned_devices_xml``) omitted
+    #: because this writer does not emit a non-empty ``U`` stream yet.
+    omitted_unassigned_devices: int = 0
 
 
 def _attr(parent: ET.Element, tag: str, **attrs: object) -> ET.Element:
@@ -122,7 +141,10 @@ class _StoreBuilder:
         *,
         name: str | None = None,
         store_format: StoreFormat = StoreFormat.ETS6,
+        module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
+        | None = None,
         group_object_trees: Mapping[int, str] | None = None,
+        product_members: Mapping[str, bytes] | None = None,
         binary_data_transform: Callable[
             [Device, Mapping[int, str]], Mapping[str, bytes]
         ]
@@ -132,7 +154,10 @@ class _StoreBuilder:
         self._installation = installation
         self._pid = pid
         self._format = store_format
+        self._module_arguments = module_arguments or {}
         self._group_object_trees = group_object_trees or {}
+        self._product_members = product_members or {}
+        self._repeat_indexes: dict[str, dict[str, str]] = {}
         self._binary_data_transform = binary_data_transform
         self.binary_data: dict[str, bytes] = {}
         self._name = name if name is not None else project.name
@@ -314,11 +339,12 @@ class _StoreBuilder:
         return _serialize(root)
 
     def _build_unassigned(self) -> bytes:
-        # xknxeditor's model has no concept of a device outside the Area/Line/Segment topology (an
-        # imported device with no line home is dropped at import, see the module docstring), so this
-        # section is always empty. A genuine ProjectStore represents an unused ``U`` section as no
-        # base file at all (see write_store_stream), not a serialized empty ``<UDI/>`` element -- so
-        # this returns the same "empty" ``b""`` rather than serializing a root element nothing reads.
+        # The editor's model allows devices on no line (``Device.segment_id is None`` and imported
+        # ``Installation.unassigned_devices_xml``), but this writer does not serialize a non-empty
+        # ``U`` stream yet: those devices are omitted and counted in
+        # :attr:`StoreStreams.omitted_unassigned_devices` so callers can tell the user. A genuine
+        # ProjectStore represents an unused ``U`` section as no base file at all (see
+        # :func:`write_store_stream`), only a ``.ets5hash`` of zero bytes.
         return b""
 
     def _build_buildings(self) -> bytes:
@@ -354,7 +380,7 @@ class _StoreBuilder:
         for child in sorted(space.children, key=lambda s: (s.order, s.id)):
             self._build_space(sp, child)
         for device in space.devices:
-            if device.id in self._di_id:
+            if ("DI", device.id) in self._puid:
                 _attr(sp, "DIR", RefId=self._di_id[device.id])
 
     def _build_group_addresses(self) -> bytes:
@@ -516,9 +542,19 @@ class _StoreBuilder:
             LastModified=device.last_modified or None,
             Puid=self._p("DI", device.id),
         )
-        if device.parameters:
+        instances = device_module_instances(device, self._module_arguments)
+        written_instances = {instance_id for instance_id, _, _ in instances}
+        evaluated = device.id in self._module_arguments
+        params_written = [
+            param
+            for param in device.parameters
+            if not evaluated
+            or (instance := module_instance_of(param.ref_id)) is None
+            or instance in written_instances
+        ]
+        if params_written:
             pis = _attr(di, "PIs")
-            for param in device.parameters:
+            for param in params_written:
                 _attr(
                     pis,
                     "PI",
@@ -527,8 +563,8 @@ class _StoreBuilder:
                     CustomizedText=param.customized_text or None,
                     GrantUseByCustomer=param.grant_use_by_customer or None,
                 )
-        self._build_com_objects(di, device)
-        self._build_module_instances(di, device)
+        self._build_com_objects(di, device, written_instances)
+        self._build_module_instances(di, device, instances)
         self._build_group_object_tree(di, device)
         self._build_additional_addresses(di, device)
         self._build_ip_config(di, device)
@@ -583,7 +619,9 @@ class _StoreBuilder:
         if device.ip_config:
             _attr(di, "IP", **device.ip_config)
 
-    def _build_com_objects(self, di: ET.Element, device: Device) -> None:
+    def _build_com_objects(
+        self, di: ET.Element, device: Device, written_instances: set[str]
+    ) -> None:
         # Same write gate as the .knxproj export: emit an instance only for a linked or overridden
         # object; an active-but-unlinked object is carried by the group-object tree instead.
         tree_instances = group_object_tree_instances(self._device_tree(device))
@@ -598,6 +636,9 @@ class _StoreBuilder:
             secure = any(link.group_address_id in self._secured for link in co.links)
             ref = relidref(co.instance_ref_id or co.ref_id)
             if not (co.links or has_override(co) or ref not in tree_instances):
+                continue
+            instance = module_instance_of(ref)
+            if instance is not None and instance not in written_instances:
                 continue
             pending.append((co, ref, links, secure))
         if not pending:
@@ -632,26 +673,46 @@ class _StoreBuilder:
                 ),
             )
 
-    def _build_module_instances(self, di: ET.Element, device: Device) -> None:
-        if not device.module_instances:
+    def _build_module_instances(
+        self,
+        di: ET.Element,
+        device: Device,
+        instances: Sequence[tuple[str, str, ModuleInstance | None]],
+    ) -> None:
+        if not instances:
             return
         container = _attr(di, "ModInsts")
-        for mi in device.module_instances:
+        computed = {
+            relidref(instance_id): arguments
+            for instance_id, arguments in self._module_arguments.get(
+                device.id, {}
+            ).items()
+        }
+        for relative, instance_id, mi in instances:
+            arguments = (mi.arguments if mi is not None else None) or [
+                {"ref_id": ref_id, "value": value}
+                for ref_id, value in computed.get(relative, ())
+            ]
             module = _attr(
                 container,
                 "ModInst",
-                Id=relidref(mi.instance_id),
-                RefId=relidref(mi.ref_id),
-                RepeatIndex=mi.repeat_index or None,
+                Id=relative,
+                # The Module id (``MD-1_M-100``), not the ModuleDef id stored in ``mi.ref_id``.
+                RefId=relidref(re.sub(r"_MI-.*$", "", instance_id)),
+                RepeatIndex=(mi.repeat_index if mi is not None else "")
+                or device_repeat_index(
+                    device, instance_id, self._product_members, self._repeat_indexes
+                )
+                or None,
             )
-            if mi.arguments:
+            if arguments:
                 args = _attr(module, "Arguments")
-                for arg in mi.arguments:
+                for arg in arguments:
                     _attr(
                         args,
                         "Argument",
                         RefId=arg.get("ref_id"),
-                        Value=arg.get("value"),
+                        Value=arg.get("value", ""),
                     )
 
     def _device_tree(self, device: Device) -> str:
@@ -713,6 +774,87 @@ def next_free_pid(store_root: Path) -> str:
         n += 1
 
 
+def _unassigned_device_count(installation: Installation | None) -> int:
+    """Devices on no line in ``installation``: loose editor rows plus imported unassigned XML."""
+    if installation is None:
+        return 0
+    return len(loose_devices(installation)) + len(
+        installation.unassigned_devices_xml or ()
+    )
+
+
+def audit_store_refs(
+    streams: Mapping[str, bytes], product_members: Mapping[str, bytes]
+) -> list[str]:
+    """Return manufacturer references in ``streams`` that ``product_members`` lacks.
+
+    Reuses :func:`~xknxeditor.proj.core.knxproj_export.audit_xml_refs` (for parameter/instance
+    application refs and ``Hardware2ProgramRefId``) and
+    :func:`~xknxeditor.proj.core.manufacturer_xml.missing_product_refs` (for ``ProductRefId`` and
+    each ``Hardware2Program``'s ``ApplicationProgramRef``).
+    """
+    area_streams = [data for name, data in streams.items() if data and "_A-" in name]
+    if not area_streams:
+        return []
+    devices: list[DeviceProduct] = []
+    for data in area_streams:
+        try:
+            root = ET.fromstring(data.decode("utf-8-sig"))
+        except ET.ParseError:
+            continue
+        for di in root.findall(".//DI"):
+            hp = di.get("Hardware2ProgramRefId") or ""
+            if not hp:
+                continue
+            prod = di.get("ProductRefId") or ""
+            devices.append(
+                DeviceProduct(
+                    product=prod if prod.startswith("M-") and "_" in prod else "",
+                    hardware2program=hp,
+                    application="",
+                    imported=False,
+                )
+            )
+    missing = set(audit_xml_refs(area_streams, product_members))
+    missing.update(missing_product_refs(devices, product_members))
+    return sorted(missing)
+
+
+def _effective_product_members(
+    dest_dir: Path,
+    product_members: Mapping[str, bytes],
+    manufacturer_folders: set[str],
+    *,
+    overwrite: bool,
+) -> Mapping[str, bytes]:
+    """Product files that will exist in ``dest_dir`` after writing: ``product_members`` plus any
+    existing ``M-*`` folder in ``dest_dir`` that :func:`_install_into_existing` preserves untouched.
+
+    Folders in ``manufacturer_folders`` are replaced wholesale (including their ``Hardware.xml``),
+    so their old files in ``dest_dir`` are not counted.
+    """
+    if not (overwrite and dest_dir.is_dir()):
+        return product_members
+    preserved: dict[str, bytes] = {}
+    root = dest_dir.resolve()
+    for folder in dest_dir.iterdir():
+        if (
+            not folder.name.startswith("M-")
+            or folder.name in manufacturer_folders
+            or not folder.is_dir()
+        ):
+            continue
+        for child in folder.rglob("*"):
+            if child.is_file() and child.resolve().is_relative_to(root):
+                rel = child.relative_to(dest_dir).as_posix()
+                preserved[rel] = (
+                    child.read_bytes() if child.name == "Hardware.xml" else b""
+                )
+    if not preserved:
+        return product_members
+    return {**preserved, **product_members}
+
+
 def build_store_streams(
     project: Project,
     installation: Installation | None,
@@ -720,7 +862,10 @@ def build_store_streams(
     pid: str | None = None,
     name: str | None = None,
     store_format: StoreFormat = StoreFormat.ETS6,
+    module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
+    | None = None,
     group_object_trees: Mapping[int, str] | None = None,
+    product_members: Mapping[str, bytes] | None = None,
     binary_data_transform: Callable[[Device, Mapping[int, str]], Mapping[str, bytes]]
     | None = None,
 ) -> StoreStreams:
@@ -729,8 +874,9 @@ def build_store_streams(
     ``name`` overrides the stored project name (e.g. to tag a new copy); ``None`` keeps it.
     ``store_format`` selects the target ETS generation's stream shapes -- the two are not
     interchangeable, see :class:`xknxeditor.proj.core.project_store.StoreFormat`.
-    ``group_object_trees`` are trees of devices whose stored one is out of date, as for the
-    ``.knxproj`` export (:func:`xknxeditor.proj.core.knxproj_export.export_knxproj`).
+    ``module_arguments`` and ``group_object_trees`` match
+    :func:`xknxeditor.proj.core.knxproj_export.export_knxproj`; ``product_members`` is read only to
+    compute missing ``RepeatIndex`` values for module instances.
     ``binary_data_transform`` adds or replaces named attachment payloads in the returned
     ``binary_data`` mapping; it does not change the source objects.
     """
@@ -741,7 +887,9 @@ def build_store_streams(
         resolved_pid,
         name=name,
         store_format=store_format,
+        module_arguments=module_arguments,
         group_object_trees=group_object_trees,
+        product_members=product_members,
         binary_data_transform=binary_data_transform,
     )
     streams = builder.build()
@@ -762,6 +910,7 @@ def build_store_streams(
         streams=streams,
         binary_data=builder.binary_data,
         addin_data=addin_files,
+        omitted_unassigned_devices=_unassigned_device_count(installation),
     )
 
 
@@ -777,9 +926,12 @@ def write_project_store(
     overwrite: bool = True,
     reveal: Callable[[bytes], bytes] | None = None,
     store_format: StoreFormat = StoreFormat.ETS6,
+    module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
+    | None = None,
     group_object_trees: Mapping[int, str] | None = None,
     binary_data_transform: Callable[[Device, Mapping[int, str]], Mapping[str, bytes]]
     | None = None,
+    require_references: bool = False,
 ) -> StoreStreams:
     """Write a complete ``P-XXXX`` store directory the target ETS can open.
 
@@ -813,15 +965,31 @@ def write_project_store(
     ``binary_data_transform`` updates or adds named binary attachments from each device.
     Its exceptions abort serialization before any destination files are written.
     """
+    product_members = product_members or {}
+    member_names = list(safe_members(product_members, "the product data"))
+    manufacturer_folders = {
+        top
+        for member in member_names
+        for top, slash, _ in (member.partition("/"),)
+        if top.startswith("M-") and slash
+    }
     built = build_store_streams(
         project,
         installation,
         pid=pid,
         name=project_name,
         store_format=store_format,
+        module_arguments=module_arguments,
         group_object_trees=group_object_trees,
+        product_members=product_members,
         binary_data_transform=binary_data_transform,
     )
+    effective_members = _effective_product_members(
+        dest_dir, product_members, manufacturer_folders, overwrite=overwrite
+    )
+    built.missing_references = audit_store_refs(built.streams, effective_members)
+    if require_references and built.missing_references:
+        raise MissingStoreReferences(built.missing_references)
     if reveal is not None:
         built.streams.update(
             {name: reveal(data) for name, data in built.streams.items()}
@@ -841,16 +1009,11 @@ def write_project_store(
     write_store_version(staging, store_format)
     write_store_descriptor(staging, built.pid, installer_guid)
 
-    manufacturer_folders: set[str] = set()
     # One after the other: together they can be hundreds of MB.
-    product_members = product_members or {}
-    for member in safe_members(product_members, "the product data"):
+    for member in member_names:
         target = staging / member
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(product_members[member])
-        top, slash, _ = member.partition("/")
-        if top.startswith("M-") and slash:
-            manufacturer_folders.add(top)
     for folder in manufacturer_folders:
         write_store_descriptor(staging / folder, folder, installer_guid)
 

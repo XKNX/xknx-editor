@@ -2027,3 +2027,9 @@ msgstr "{device} non ha confermato che il suo LED di programmazione è spento. U
 
 msgid "Problems at the Last Exit"
 msgstr "Problemi all'ultima chiusura"
+
+msgid "{count} device is not on a line and is missing in the exported ETS project. Put it on a line first and export again."
+msgid_plural "{count} devices are not on a line and are missing in the exported ETS project. Put them on a line first and export again."
+msgstr[0] "{count} dispositivo non è su alcuna linea e manca nel progetto ETS esportato. Posizionalo prima su una linea ed esporta di nuovo."
+msgstr[1] "{count} dispositivi non sono su alcuna linea e mancano nel progetto ETS esportato. Posizionali prima su una linea ed esporta di nuovo."
+msgstr[2] "{count} dispositivi non sono su alcuna linea e mancano nel progetto ETS esportato. Posizionali prima su una linea ed esporta di nuovo."

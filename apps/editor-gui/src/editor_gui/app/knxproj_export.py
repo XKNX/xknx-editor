@@ -54,10 +54,17 @@ from xknxeditor.proj import (
     signing_key_is_placeholder,
 )
 from xknxeditor.proj.core import project_store
+from xknxeditor.proj.core.compact import device_products
+from xknxeditor.proj.core.knxproj_export import heal_extra_files
+from xknxeditor.proj.core.manufacturer_xml import (
+    combine_product_members,
+    merge_members,
+)
 from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.product_data import stored_members
 from xknxeditor.proj.core.project_secrets import ProjectCipher
 from xknxeditor.proj.core.project_store_serialize import (
+    MissingStoreReferences,
     next_free_pid,
     store_pid_exists,
     unzip_members,
@@ -494,7 +501,10 @@ class KnxprojExportMixin(Declared):
             self._refuse_export(str(store))
             return
         except Exception as e:
-            self._log.error("ProjectStore export preparation failed", error=str(e))
+            self._log.error(
+                "ProjectStore export preparation failed", error=str(e), shown="dialog"
+            )
+            self._show_export_failure(str(store), str(e) or type(e).__name__)
             return
         store_format = self._projectstore_format
         cancel_requested = threading.Event()
@@ -558,12 +568,32 @@ class KnxprojExportMixin(Declared):
                             .order_by(Installation.index)
                             .first()
                         )
-                        # Imported manufacturer data (ETS-reissued ids) wins; catalog members fill gaps
-                        # for devices added from the catalog rather than imported.
-                        members = unzip_members(project.imported_product_members)
-                        # The product data the project stores for added devices before the catalog's.
-                        members.add_missing(stored_members(session))
-                        members.add_missing(catalog_members)
+                        # Imported manufacturer data wins; stored rows and catalog sources are
+                        # merged in (combining Hardware.xml/Catalog.xml/Baggages.xml across sources
+                        # rather than dropping same-manufacturer additions) and healed to the store
+                        # schema, matching export_knxproj.
+                        own = unzip_members(project.imported_product_members)
+                        sources = stored_members(session)
+                        if catalog_members:
+                            sources = merge_members(sources, catalog_members)
+                        combined = (
+                            combine_product_members(
+                                own, sources, device_products(session)
+                            )
+                            if (sources or catalog_members)
+                            else own
+                        )
+                        members = combined.select(
+                            name
+                            for name in combined
+                            if "/" in name and name.split("/", 1)[0].startswith("M-")
+                        )
+                        store_schema = (
+                            "20"
+                            if store_format is project_store.StoreFormat.ETS5
+                            else "23"
+                        )
+                        heal_extra_files(members, store_schema, lambda: None)
                         if create_copy:
                             # A separate copy: free id, name tagged so it is distinguishable in ETS.
                             pid = next_free_pid(store)
@@ -583,8 +613,10 @@ class KnxprojExportMixin(Declared):
                             overwrite=not create_copy,
                             reveal=reveal,
                             store_format=store_format,
+                            module_arguments=inputs.module_arguments,
                             group_object_trees=inputs.group_object_trees,
                             binary_data_transform=binary_data_for_export,
+                            require_references=True,
                         )
                 finally:
                     engine.dispose()
@@ -600,13 +632,40 @@ class KnxprojExportMixin(Declared):
                     pid=built.pid,
                 )
                 file_dialogs.saved(store)
+                if built.omitted_unassigned_devices:
+                    count = built.omitted_unassigned_devices
+                    self._log.warning(
+                        "ProjectStore export omitted devices on no line",
+                        count=count,
+                        path=str(store / built.pid),
+                        shown="dialog",
+                    )
+                    self._show_ets_result(
+                        S.PROJECTSTORE_UNASSIGNED_OMITTED(count).format(count=count)
+                    )
             except ExportCancelled:
                 self._log.info("export cancelled", path=str(store))
                 self._flash_toast(S.EXPORT_CANCELLED)
+            except MissingStoreReferences as e:
+                self._log.error(
+                    "export: references missing from the manufacturer bundle; ETS will reject "
+                    "the import (add the missing product to the catalog)",
+                    references=", ".join(e.references),
+                    path=str(store),
+                    shown="dialog",
+                )
+                self._show_export_failure(
+                    str(store),
+                    S.EXPORT_FAILED_MISSING.format(references=", ".join(e.references)),
+                    heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
+                )
             except Exception as e:
                 self._log.error(
-                    "ProjectStore export failed", error=f"{type(e).__name__}: {e}"
+                    "ProjectStore export failed",
+                    error=f"{type(e).__name__}: {e}",
+                    shown="dialog",
                 )
+                self._show_export_failure(str(store), str(e) or type(e).__name__)
             finally:
                 if window:
                     self._progress_running = False
@@ -625,7 +684,10 @@ class KnxprojExportMixin(Declared):
             if window:
                 self._progress_running = False
             prepared.cleanup()
-            self._log.error("ProjectStore export start failed", error=str(e))
+            self._log.error(
+                "ProjectStore export start failed", error=str(e), shown="dialog"
+            )
+            self._show_export_failure(str(store), str(e) or type(e).__name__)
 
     def _render_export_summary_modal(self) -> None:
         """A success window shown after a completed .knxproj export, listing the archive's details:
