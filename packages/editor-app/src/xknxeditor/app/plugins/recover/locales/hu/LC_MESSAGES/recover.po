@@ -133,8 +133,8 @@ msgstr "Maximális"
 msgid "Search Again"
 msgstr "Keresés Újra"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "A kiválasztott hiányos eszközök beállításait újra megkeresi a belőlük beolvasott adatokban, a választott keresési ráfordítással. Nem kell hozzá busz. A projekthez már hozzáadott eszköz lecserélődik (egy visszavonási lépés)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "A kiválasztott hiányos eszközök beállításait újra megkeresi a belőlük beolvasott adatokban, a választott keresési ráfordítással. Nem kell hozzá busz. A projekthez már hozzáadott eszköz megkapja az új paramétereket, jelzőket és kapcsolatokat (egy visszavonási lépés)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "%(address)s újbóli keresése  (%(done)d/%(total)d)…"
@@ -289,6 +289,9 @@ msgstr "Nincs lecserélve a projektben: a korábban hozzáadott eszközt eltávo
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Nincs lecserélve a projektben: az eszközt biztonságosan töltötték le, és a KNX Secure kulcsa is törlődne vele együtt. Az új eredmény itt megmarad."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Nincs lecserélve a projektben: az eszköz beállításai (pl. paraméterek, jelzők vagy kapcsolatok) a hozzáadása óta megváltoztak, és ezek a módosítások elvesznének. Az új eredmény itt megmarad. A használatához törölje az eszközt, és válassza ezt: „Hozzáadás a megnyitott projekthez”."
 
 msgid "Adding the devices to the project…"
 msgstr "Az eszközök hozzáadása a projekthez…"

@@ -7,6 +7,8 @@ from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 from typing import Any
 
+from xknxeditor.app.file_names import in_home
+from xknxeditor.app.plugins.backups.messages import S
 from xknxeditor.app.settings import config_dir, load_settings, save_changed_settings
 
 _NAME = "backups"
@@ -42,7 +44,39 @@ class BackupSettings:
 
     @property
     def root(self) -> Path:
-        return Path(self.folder) if self.folder else default_folder()
+        """The full path of the backup folder, also for one an earlier version stored without it
+        (see ``folder_notice``)."""
+        if not self.folder:
+            return default_folder()
+        try:
+            return in_home(self.folder).absolute()
+        except ValueError:
+            return Path(self.folder).absolute()
+
+    def with_folder(self, text: str) -> BackupSettings:
+        """The settings with the folder a user or an MCP client gave: its full path is kept.
+        Raises :class:`ValueError` with the reason for a path that is not full."""
+        text = text.strip()
+        if not text:
+            return replace(self, folder="")
+        try:
+            path = in_home(text)
+        except ValueError:
+            path = Path(text)
+        if not path.is_absolute():
+            raise ValueError(S.FOLDER_NOT_FULL.format(folder=text, current=self.root))
+        return replace(self, folder=str(path))
+
+    @property
+    def folder_notice(self) -> str:
+        """Where the backups are when an earlier version stored the folder without its full path,
+        which it took from where the editor was started; else empty."""
+        stored = Path(self.folder)
+        if not self.folder or stored.is_absolute():
+            return ""
+        return S.FOLDER_STORED_SHORT.format(
+            folder=self.folder, path=self.root, earlier=stored.absolute()
+        )
 
     def clamped(self) -> BackupSettings:
         """The settings with their numbers within bounds and the folder without surrounding

@@ -159,7 +159,7 @@ def test_dpt_token():
 def test_link_ga_co_pairs_and_first_is_sending():
     proj = FakeProject()
     plugin = _plugin(proj)
-    count, errors = plugin._ml_link_ga_co([(_co(1), 10), (_co(2), 11)])
+    count, errors = plugin.mass_link_group_addresses([(_co(1), 10), (_co(2), 11)])
     assert count == 2
     assert errors == []
     # Each com-object's first link is its sending address.
@@ -168,7 +168,9 @@ def test_link_ga_co_pairs_and_first_is_sending():
 
 def test_link_ga_co_skips_objects_without_db_id():
     proj = FakeProject()
-    count, errors = _plugin(proj)._ml_link_ga_co([(_co(None), 10), (_co(3), 11)])
+    count, errors = _plugin(proj).mass_link_group_addresses(
+        [(_co(None), 10), (_co(3), 11)]
+    )
     assert count == 1
     assert len(errors) == 1
     assert proj.link_tuples == [(3, 11, True)]
@@ -195,7 +197,7 @@ def test_link_co_co_creates_ga_sets_dpt_links_both():
 def test_link_ga_co_skips_already_linked():
     proj = FakeProject()
     proj.link_com_object_to_ga(1, 10, is_sending=True)  # pre-existing link
-    count, errors = _plugin(proj)._ml_link_ga_co([(_co(1), 10)])
+    count, errors = _plugin(proj).mass_link_group_addresses([(_co(1), 10)])
     assert count == 0
     assert any("already linked" in e for e in errors)
 

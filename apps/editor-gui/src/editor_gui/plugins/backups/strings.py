@@ -145,6 +145,7 @@ class BackupStrings:
             "close": _("On close"),
             "interval": _("Interval"),
             "restore": _("Before restore"),
+            "history": _("Before going back in the history"),
         }
 
     @property
@@ -210,6 +211,32 @@ class BackupStrings:
     @property
     def BTN_RESTORE_OK(self) -> str:
         return _("Restore")
+
+    @property
+    def STEP_TITLE(self) -> str:
+        return _("Restore Step")
+
+    @property
+    def STEPS_KEPT(self) -> str:
+        """After going to an older step of the history."""
+        return _(
+            "The next change deletes the later steps from the history. They are kept in the backup "
+            "of {created} (File > Backups)."
+        )
+
+    @property
+    def STEPS_NOT_KEPT(self) -> str:
+        return _(
+            "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step "
+            "anyway? The next change then deletes the later steps for good."
+        )
+
+    @property
+    def STEPS_CHANGED(self) -> str:
+        return _(
+            "The project changed while the backup was made, so the step was not restored. Try "
+            "again."
+        )
 
     @property
     def KEYS_MISSING_TEXT(self) -> str:

@@ -45,7 +45,15 @@ def test_texts() -> None:
     assert rf_domain_address_text(None) == ""
     assert parse_rf_domain_address(" 00fa:12345678 ") == DOMAIN_ADDRESS
     # the void domain address too
-    for text in ("", "00FA12345678", "x:y", "10000:00000000", "-1:0", "0000:00000000"):
+    for text in (
+        "",
+        "00FA12345678",
+        "x:y",
+        "10000:00000000",
+        "-1:0",
+        "0000:00000000",
+        "0001:234567890",
+    ):
         with pytest.raises(ValueError, match=f"^{re.escape(text)}$"):
             parse_rf_domain_address(text)
 

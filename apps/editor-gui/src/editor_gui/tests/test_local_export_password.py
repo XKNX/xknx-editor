@@ -49,7 +49,9 @@ def test_local_export_forwards_password(
         _show_export_failure=Mock(),
     )
     stage = Mock(
-        return_value=SimpleNamespace(missing_references=[], unverifiable_files=[])
+        return_value=SimpleNamespace(
+            missing_references=[], unverifiable_files=[], cleaned_texts=[]
+        )
     )
     signer = Mock(
         return_value=SimpleNamespace(

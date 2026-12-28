@@ -132,14 +132,20 @@ def test_the_fallback_fonts_are_not_read_into_memory(
     """They have 26 MB, of which a project shows a few characters at most."""
     monkeypatch.setattr(fonts, "get_locale", lambda: "en")
     fonts._fallback_font_data.cache_clear()  # pyright: ignore[reportPrivateUsage]
-    tracemalloc.start()
+    # Enough frames to find fonts.py below the library functions it calls.
+    tracemalloc.start(25)
     try:
         fonts.load_fonts()
         _assert_cjk_glyphs(atlas, 14.0, 1.0)
-        _needed, peak = tracemalloc.get_traced_memory()
+        snapshot = tracemalloc.take_snapshot()
     finally:
         tracemalloc.stop()
-    assert peak < 1_000_000
+    # tracemalloc sees every thread, also one an earlier test left running: count only what
+    # fonts.py allocated. The font data stays in its cache, so the snapshot has all of it.
+    own = snapshot.filter_traces(
+        [tracemalloc.Filter(True, fonts.__file__, all_frames=True)]
+    )
+    assert sum(trace.size for trace in own.traces) < 1_000_000
 
 
 def test_cjk_falls_back_to_hello_imgui_when_the_capsule_is_refused(

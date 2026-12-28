@@ -71,3 +71,15 @@ msgid "{count} device without product data"
 msgid_plural "{count} devices without product data"
 msgstr[0] "{count} pajisje pa të dhëna produkti"
 msgstr[1] "{count} pajisje pa të dhëna produkti"
+
+msgid "Last Download"
+msgstr "Programuar së fundi"
+
+msgid "Room"
+msgstr "Dhoma"
+
+msgid "Serial Number"
+msgstr "Numri serial"
+
+msgid "Show Room in Buildings"
+msgstr "Shfaq dhomën te Ndërtesat"

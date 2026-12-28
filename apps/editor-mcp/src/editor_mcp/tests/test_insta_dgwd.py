@@ -22,8 +22,9 @@ def setup(tmp_path, monkeypatch):
     )
     app = parse_application_xml(source.read_bytes(), "M-0009")[0]
     project.new(tmp_path / "project.xknx")
-    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
-    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    # For the copy of a dry run too.
+    monkeypatch.setattr(type(project), "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(type(project), "_application_source", lambda *args: None)
     node = project.add_device("P-1", "HP-1", "DALI", app)
     yield ctx, node
     project.close()

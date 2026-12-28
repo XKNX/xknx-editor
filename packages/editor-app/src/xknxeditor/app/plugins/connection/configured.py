@@ -19,6 +19,7 @@ from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from xknxeditor.app.plugins.connection.messages import S
+from xknxeditor.namespaces.xml_text import clean_xml_text
 
 DEFAULT_PORT = 3671
 Protocol = Literal["Auto", "Udp", "Tcp"]
@@ -231,7 +232,7 @@ def export_xml(connections: Sequence[ConfiguredConnection]) -> bytes:
         ET.SubElement(
             root,
             f"{{{_NAMESPACE}}}BusConnection",
-            {"ConnectionString": connection.to_parameter()},
+            {"ConnectionString": clean_xml_text(connection.to_parameter())},
         )
     ET.indent(root)
     return ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"

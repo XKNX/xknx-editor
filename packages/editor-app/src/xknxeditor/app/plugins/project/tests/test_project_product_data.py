@@ -247,7 +247,11 @@ def test_the_catalog_gets_the_same_as_from_product_data_packed_again(
                 "SELECT data FROM product_data ORDER BY hardware2program_ref_id"
             )
         ]
-    assert path.stat().st_size <= size
+        (page,) = db.execute("PRAGMA page_size").fetchone()
+        (snapshots,) = db.execute("SELECT count(*) FROM device_snapshots").fetchone()
+    # New are only the snapshots of the devices (about 2 KB each), not product data (over 1 MB).
+    assert snapshots == 2
+    assert path.stat().st_size <= size + snapshots * page
 
 
 def _move(tmp_path: Path, *, with_files: bool) -> Path:

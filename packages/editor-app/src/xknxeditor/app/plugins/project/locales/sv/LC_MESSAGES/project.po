@@ -516,6 +516,22 @@ msgstr "Avstånd X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Exportera HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrera apparater (namn, adress, plats)…"
+
+msgid "Heading"
+msgstr "Rubrik"
+
+msgid "KNX Legend"
+msgstr "KNX-förteckning"
+
+msgid "KNX Labels"
+msgstr "KNX-etiketter"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etiketter med förkortad text: {count}"
+
 msgid "Select at least one field."
 msgstr "Välj minst ett fält."
 
@@ -1694,8 +1710,17 @@ msgstr "Den här apparaten konfigureras också med separat programvara från til
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Den här apparaten innehåller en konfigurationsapp från tillverkaren (”{name}”) som XKNX Editor inte kan köra. Apparatens standardparametrar kan fortfarande programmeras, men inte de extra funktioner som appen tillhandahåller."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Den här apparaten innehåller en konfigurationsapp från tillverkaren (”{name}”) som inte kan köras direkt i XKNX Editor — men den har porterats, så dess viktigaste funktioner kan användas här (se fliken DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor kan inte köra tillverkarens plugin, men en del av dess funktioner finns här på fliken {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor kan inte köra tillverkarens plugin. Data visas endast här, på fliken {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Den här apparaten innehåller en konfigurationsapp från tillverkaren (”{name}”) som inte kan köras direkt i XKNX Editor, men en del av dess funktioner finns här på fliken {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Den här apparaten innehåller en konfigurationsapp från tillverkaren (”{name}”) som XKNX Editor inte kan köra. Data visas endast här, på fliken {tab}. Apparatens standardparametrar kan fortfarande programmeras."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Tillverkaren tillåter att den här apparaten bara programmeras med sitt plugin, som inte är tillgängligt här. Om den programmeras utan pluginet kan apparaten bli felkonfigurerad eller hamna i ett feltillstånd."
@@ -3712,6 +3737,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} uppdaterad"
 msgstr[1] "{count} uppdaterade"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} grupp fick en annan beskrivning."
+msgstr[1] "{count} grupper fick en annan beskrivning."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6319,9 +6349,6 @@ msgstr "Enheterna på denna DALI-linje skulle behöva mer än 190 mA. Ta först 
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Sensorerna på denna DALI-linje skulle behöva mer än 64 adresser. Ta först bort en."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} är ingen giltig gruppadress. De närmast lediga adresserna användes i stället."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Hjälpen och bilderna för {device} kan inte läsas från produktfilen. Importera produkten igen."
 
@@ -6355,8 +6382,8 @@ msgstr "Enheten med serienumret {serial} bekräftade inte adressen {address}. Ko
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Enheten har serienumret {found}, projektet har {stored} för den. Kontrollera att det är rätt enhet eller rätta serienumret i projektet."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Enheten i programmeringsläge uppgav inte sitt serienummer, så det är kanske inte enheten med serienumret {stored}. Kontrollera att det är rätt enhet och starta åtgärden igen."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Enheten i programmeringsläge uppgav inte sitt serienummer, så det är kanske inte enheten med serienumret {stored}. Kontrollera att det är rätt enhet och starta åtgärden igen. Om den ersätter projektets enhet lägger du först till dess enhetscertifikat i projektet."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "En annan enhet använder redan adressen {address}. Ge en av de två en annan adress och starta åtgärden igen."
@@ -6729,6 +6756,15 @@ msgstr "Inget gruppobjekt för stopp är valt."
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX har ingen roll för det i den här typen av funktion: gruppadressen och kopplingarna skapas, men ingår inte i funktionen."
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Tillåtet för ”{field}”: {low} till {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Det finns inte plats för alla från {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Utan startadress används den lägsta lediga."
+
 msgid "Wind Alarm"
 msgstr "Vindlarm"
 
@@ -6752,3 +6788,37 @@ msgstr "Klimatläge"
 
 msgid "Window Contact"
 msgstr "Fönsterkontakt"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "”{name}” kan inte finnas på den valda platsen. Välj som mål: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Ange texten som kopiornas namn ersätter."
+
+msgid "Enter a name for each copy."
+msgstr "Ange ett namn för varje kopia."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Varje kopia behöver ett namn. Angivet: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Det här namnet skulle bli för långt: {name}"
+
+msgid "Names of the Copies"
+msgstr "Kopiornas namn"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Ett namn per rad för varje kopia, till exempel Kök, Bad och Hall. Det ersätter texten att söka efter i alla namn i sin kopia. Namnbytet på sidorna nedan kommer efteråt."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Texten att söka efter saknas här, så varje kopia behåller namnet: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} namn"
+msgstr[1] "{count} namn"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopia"
+msgstr[1] "{count} kopior"

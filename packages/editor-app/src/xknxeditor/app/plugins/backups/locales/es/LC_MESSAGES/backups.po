@@ -306,3 +306,24 @@ msgstr "Sin su clave, un dispositivo solo puede volver a usarse tras un restable
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "El archivo dañado no indica de forma fiable qué se ha cargado en los dispositivos desde que se creó esta copia de seguridad. Puede que deban programarse más dispositivos de los que muestra el proyecto."
+
+msgid "Before going back in the history"
+msgstr "Antes de retroceder en el historial"
+
+msgid "Restore Step"
+msgstr "Restaurar paso"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "El próximo cambio elimina del historial los pasos posteriores. Se conservan en la copia de seguridad del {created} (Archivo > Copias de seguridad)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Los pasos posteriores no se pueden guardar como copia de seguridad: {error}\n\n¿Restaurar de todos modos el paso elegido? El próximo cambio eliminará entonces los pasos posteriores definitivamente."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "El proyecto cambió mientras se creaba la copia de seguridad, por lo que no se restauró el paso. Inténtelo de nuevo."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} no es una ruta completa. La carpeta de copias de seguridad sigue siendo {current}.\nIntroduzca la ruta completa de la carpeta. ~ representa su carpeta personal."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "La carpeta de copias de seguridad se guardó sin su ruta completa: {folder}\nLas copias de seguridad se guardan ahora en {path}. Las anteriores pueden estar en {earlier} o en una carpeta {folder} en el lugar desde el que se inició entonces el editor. Elija de nuevo la carpeta de copias de seguridad con su ruta completa."
