@@ -98,6 +98,13 @@ async def test_device_tools_take_the_individual_address(tmp_path: Path) -> None:
             serial_number="0083:7AA2039C",
         )
         assert serial["node_id"] == node_id
+        device = await _data(client, "project_get_device", device_address="1.1.11")
+        assert device["serial_number"] == "0083:7AA2039C"
+        await _data(
+            client, "project_set_serial_number", node_id=node_id, serial_number=""
+        )
+        device = await _data(client, "project_get_device", node_id=node_id)
+        assert device["serial_number"] is None
 
         ref = await _linkable(client, "1.1.11")
         flagged = await _data(
