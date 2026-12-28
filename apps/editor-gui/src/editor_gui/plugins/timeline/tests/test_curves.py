@@ -117,7 +117,7 @@ def test_a_time_window_begins_with_the_value_from_before(bus: _Bus) -> None:
     assert bus.shown(_LIGHT, 300, at=2000) == [([(450, 0.0)], 2000)]
     chart = bus.chart(300)
     assert (chart.left, chart.right) == (_START + 1700, _START + 2000)
-    assert (chart.lowest, chart.highest) == (0.0, 0.0)
+    assert chart.ranges == {_LIGHT: (0.0, 0.0)}
 
 
 def _stop(bus: _Bus) -> None:
@@ -259,6 +259,17 @@ def test_values_trimmed_all_at_once_are_gone(bus: _Bus) -> None:
     assert [value for _t, value in bus.shown(_LEVEL)[0][0]] == [*range(10, 20)]
 
 
+def test_each_address_has_a_range_of_its_own_over_all_its_pieces(bus: _Bus) -> None:
+    bus.receive(_LIGHT, 1, 10)
+    bus.receive(_LEVEL, 200, 20)
+    _disconnect(bus)
+    bus.receive(_LEVEL, 90, 300)
+    bus.receive(_LEVEL, 150, 310)
+    chart = bus.chart()
+    assert len(chart.pieces[_LEVEL]) == 2
+    assert chart.ranges == {_LIGHT: (1.0, 1.0), _LEVEL: (90.0, 200.0)}
+
+
 def test_ticking_another_address_reads_its_earlier_values(bus: _Bus) -> None:
     bus.dpts = {_LIGHT: "DPST-1-1"}
     bus.receive(_LIGHT, 1, 10)
@@ -278,7 +289,10 @@ def test_values_within_one_pixel_are_one_step() -> None:
     ):
         run.add(time, value, number)
     piece = Piece(run, 0, 5, 6.0)
-    assert [*piece.steps(1.0)] == [(0.0, 1.0, 9.0, 4.0), (5.0, 2.0, 2.0, 2.0)]
+    assert [*piece.steps(1.0)] == [
+        (0.0, 0.9, 1.0, 9.0, 4.0),
+        (5.0, 5.0, 2.0, 2.0, 2.0),
+    ]
     assert [step.value for step in piece.steps(0.0)] == [3.0, 9.0, 1.0, 4.0, 2.0]
 
 
