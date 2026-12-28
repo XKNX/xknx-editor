@@ -6752,3 +6752,30 @@ msgstr "HVAC modu"
 
 msgid "Window Contact"
 msgstr "Pencere kontağı"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2 kanal atamasını düzenle"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "2. hattaki kanal atamaları, bir Siemens N 141/32 projesi 2. hattaki kanalların nasıl numaralandırıldığını doğrulayana kadar salt okunurdur."
+
+msgid "Channel Assignments"
+msgstr "Kanal Atamaları"
+
+msgid "No channel assignments saved on this line."
+msgstr "Bu hatta kayıtlı kanal ataması yok."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Cihaz parametrelerinde bu türde etkin kanal yok."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Kanal atamak için cihaz parametrelerinde bu DALI hattını normal veri yolu çalışmasına ayarlayın."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Yeni bulunan cihazları atamak için DALI hattını okuyun veya tarayın."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Buton atamaları bu uygulama sürümü tarafından desteklenmiyor."
+
+msgid "Resolution"
+msgstr "Çözünürlük"

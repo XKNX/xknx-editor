@@ -6951,3 +6951,30 @@ msgstr "Način HVAC"
 
 msgid "Window Contact"
 msgstr "Okenski kontakt"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Uredi dodelitev kanala Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Dodelitve kanalov na liniji 2 so samo za branje, dokler projekt Siemens N 141/32 ne potrdi oštevilčenja kanalov na liniji 2."
+
+msgid "Channel Assignments"
+msgstr "Dodelitve kanalov"
+
+msgid "No channel assignments saved on this line."
+msgstr "Na tej liniji ni shranjenih dodelitev kanalov."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "V parametrih naprave ni omogočen noben kanal te vrste."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Za dodelitev kanalov nastavite to linijo DALI v parametrih naprave na normalno delovanje vodila."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Preberite ali skenirajte linijo DALI za dodelitev na novo najdenih naprav."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Ta različica aplikacije ne podpira dodelitev tipk."
+
+msgid "Resolution"
+msgstr "Ločljivost"

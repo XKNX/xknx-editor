@@ -6838,3 +6838,30 @@ msgstr "Režim HVAC"
 
 msgid "Window Contact"
 msgstr "Okenní kontakt"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Upravit přiřazení kanálu Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Přiřazení kanálů na lince 2 jsou jen pro čtení, dokud projekt Siemens N 141/32 nepotvrdí číslování kanálů na lince 2."
+
+msgid "Channel Assignments"
+msgstr "Přiřazení kanálů"
+
+msgid "No channel assignments saved on this line."
+msgstr "Na této lince nejsou uložena žádná přiřazení kanálů."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "V parametrech zařízení nejsou povoleny žádné kanály tohoto typu."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Pro přiřazení kanálů nastavte tuto linku DALI v parametrech zařízení na normální sběrnicový provoz."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Pro přiřazení nově nalezených zařízení načtěte nebo prohledejte linku DALI."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Přiřazení tlačítek není v této verzi aplikace podporováno."
+
+msgid "Resolution"
+msgstr "Rozlišení"

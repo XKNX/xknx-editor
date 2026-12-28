@@ -6839,3 +6839,30 @@ msgstr "Режим HVAC"
 
 msgid "Window Contact"
 msgstr "Віконний контакт"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Редагувати призначення каналу Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Призначення каналів на лінії 2 доступні лише для читання, доки проєкт Siemens N 141/32 не підтвердить нумерацію каналів на лінії 2."
+
+msgid "Channel Assignments"
+msgstr "Призначення каналів"
+
+msgid "No channel assignments saved on this line."
+msgstr "На цій лінії немає збережених призначень каналів."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "У параметрах пристрою не ввімкнено жодного каналу цього типу."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Встановіть цю лінію DALI у звичайний режим шини в параметрах пристрою, щоб призначати канали."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Зчитайте або проскануйте лінію DALI, щоб призначити новознайдені пристрої."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Призначення кнопок не підтримуються цією версією програми."
+
+msgid "Resolution"
+msgstr "Роздільна здатність"

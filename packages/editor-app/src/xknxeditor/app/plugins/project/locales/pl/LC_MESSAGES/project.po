@@ -6838,3 +6838,30 @@ msgstr "Tryb HVAC"
 
 msgid "Window Contact"
 msgstr "Styk okienny"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Edytuj przypisanie kanału Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Przypisania kanałów na linii 2 są tylko do odczytu, dopóki projekt Siemens N 141/32 nie potwierdzi numeracji kanałów na linii 2."
+
+msgid "Channel Assignments"
+msgstr "Przypisania kanałów"
+
+msgid "No channel assignments saved on this line."
+msgstr "Na tej linii nie zapisano żadnych przypisań kanałów."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "W parametrach urządzenia nie włączono żadnych kanałów tego typu."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Ustaw tę linię DALI na normalną pracę magistrali w parametrach urządzenia, aby przypisać kanały."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Odczytaj lub przeskanuj linię DALI, aby przypisać nowo wykryte urządzenia."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Przypisania przycisków nie są obsługiwane przez tę wersję aplikacji."
+
+msgid "Resolution"
+msgstr "Rozdzielczość"

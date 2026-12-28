@@ -6786,3 +6786,30 @@ msgstr "Klimaatmodus"
 
 msgid "Window Contact"
 msgstr "Raamcontact"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2-kanaaltoewijzing bewerken"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Kanaaltoewijzingen op lijn 2 zijn alleen-lezen totdat een Siemens N 141/32-project bevestigt hoe kanalen op lijn 2 worden genummerd."
+
+msgid "Channel Assignments"
+msgstr "Kanaaltoewijzingen"
+
+msgid "No channel assignments saved on this line."
+msgstr "Geen kanaaltoewijzingen opgeslagen op deze lijn."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Er zijn geen kanalen van dit type ingeschakeld in de apparaatparameters."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Stel deze DALI-lijn in op normaal busbedrijf in de apparaatparameters om kanalen toe te wijzen."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lees of scan de DALI-lijn om nieuw gevonden apparaten toe te wijzen."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Drukknoptoewijzingen worden niet ondersteund door deze applicatieversie."
+
+msgid "Resolution"
+msgstr "Resolutie"

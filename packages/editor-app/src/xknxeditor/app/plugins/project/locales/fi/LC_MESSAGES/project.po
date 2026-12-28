@@ -6752,3 +6752,30 @@ msgstr "LVI-tila"
 
 msgid "Window Contact"
 msgstr "Ikkunakosketin"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Muokkaa Siemens DALI-2 -kanavamääritystä"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Linjan 2 kanavamääritykset ovat vain luku -tilassa, kunnes Siemens N 141/32 -projekti vahvistaa linjan 2 kanavien numeroinnin."
+
+msgid "Channel Assignments"
+msgstr "Kanavamääritykset"
+
+msgid "No channel assignments saved on this line."
+msgstr "Tälle linjalle ei ole tallennettu kanavamäärityksiä."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Tämän tyypin kanavia ei ole otettu käyttöön laitteen parametreissa."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Aseta tämä DALI-linja normaaliin väyläkäyttöön laitteen parametreissa kanavien määrittämiseksi."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lue tai skannaa DALI-linja uusien laitteiden määrittämiseksi."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Tämä sovellusversio ei tue painikemäärityksiä."
+
+msgid "Resolution"
+msgstr "Resoluutio"

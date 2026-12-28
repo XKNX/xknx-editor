@@ -6778,3 +6778,30 @@ msgstr "HVAC-hamur"
 
 msgid "Window Contact"
 msgstr "Gluggasnerta"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Breyta Siemens DALI-2 rásarúthlutun"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Rásarúthlutanir á línu 2 eru skrifvarðar þar til Siemens N 141/32 verkefni staðfestir hvernig rásir á línu 2 eru númeraðar."
+
+msgid "Channel Assignments"
+msgstr "Rásarúthlutanir"
+
+msgid "No channel assignments saved on this line."
+msgstr "Engar rásarúthlutanir vistaðar á þessari línu."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Engar rásir af þessari gerð eru virkar í færibreytum tækisins."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Stilltu þessa DALI-línu á venjulegan strætisrekstur í færibreytum tækisins til að úthluta rásum."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lestu eða skannaðu DALI-línuna til að úthluta nýfundnum tækjum."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Þessi útgáfa forritsins styður ekki úthlutun þrýstihnappa."
+
+msgid "Resolution"
+msgstr "Upplausn"

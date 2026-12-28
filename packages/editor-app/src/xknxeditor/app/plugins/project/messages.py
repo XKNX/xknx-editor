@@ -1454,6 +1454,16 @@ class ProjectMessages:
         return _("The DALI devices may have other addresses now. Read them again.")
 
     @property
+    def SIEMENS_DALI2_EDIT_LABEL(self) -> str:
+        return _("Edit Siemens DALI-2 channel assignment")
+
+    @property
+    def SIEMENS_DALI2_LINE2_READ_ONLY(self) -> str:
+        return _(
+            "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+        )
+
+    @property
     def GIRA_DALI_SYNC_LABEL(self) -> str:
         return _("Sync Gira DALI configuration to project")
 

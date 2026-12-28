@@ -6755,3 +6755,30 @@ msgstr "Modaliteti HVAC"
 
 msgid "Window Contact"
 msgstr "Kontakti i dritares"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Ndrysho caktimin e kanalit Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Caktimet e kanaleve në linjën 2 janë vetëm për lexim derisa një projekt Siemens N 141/32 të konfirmojë numërimin e kanaleve në linjën 2."
+
+msgid "Channel Assignments"
+msgstr "Caktimet e kanaleve"
+
+msgid "No channel assignments saved on this line."
+msgstr "Asnjë caktim kanali i ruajtur në këtë linjë."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Asnjë kanal i këtij lloji nuk është aktivizuar në parametrat e pajisjes."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Vendoseni këtë linjë DALI në funksionim normal bus në parametrat e pajisjes për të caktuar kanale."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lexoni ose skanoni linjën DALI për të caktuar pajisjet e zbuluara rishtazi."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Caktimet e butonave nuk mbështeten nga ky version i aplikacionit."
+
+msgid "Resolution"
+msgstr "Rezolucioni"

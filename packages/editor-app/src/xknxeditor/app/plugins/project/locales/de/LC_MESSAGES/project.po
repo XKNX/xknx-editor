@@ -6883,3 +6883,30 @@ msgstr "Betriebsart"
 
 msgid "Window Contact"
 msgstr "Fensterkontakt"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2 Kanalzuordnung bearbeiten"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Kanalzuordnungen auf Linie 2 sind schreibgeschützt, bis ein Siemens N 141/32 Projekt die Kanalnummerierung auf Linie 2 bestätigt."
+
+msgid "Channel Assignments"
+msgstr "Kanalzuordnungen"
+
+msgid "No channel assignments saved on this line."
+msgstr "Auf dieser Linie sind keine Kanalzuordnungen gespeichert."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "In den Geräteparametern sind keine Kanäle dieses Typs aktiviert."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Stellen Sie diese DALI-Linie in den Geräteparametern auf normalen Busbetrieb ein, um Kanäle zuzuordnen."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lesen oder scannen Sie die DALI-Linie, um neu gefundene Geräte zuzuordnen."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Tasterzuordnungen werden von dieser Applikationsversion nicht unterstützt."
+
+msgid "Resolution"
+msgstr "Auflösung"

@@ -575,10 +575,20 @@ class DevicesMixin(Declared):
             self._log.warning("cannot clone: application not resolved", device=node_id)
             self._refuse_edit(S.DEVICE_PRODUCT_DATA_MISSING)
             return []
-        params = (
-            [(p.ref_id, p.value) for p in row.parameters] if include_params else None
-        )
         source = self.find_device_by_node_id(node_id)
+        if include_params:
+            from xknxeditor.app.siemens_dali2_assignments import (
+                mapping_parameter_ref_ids,
+            )
+
+            excluded: set[str] = (
+                mapping_parameter_ref_ids(source) if source is not None else set()
+            )
+            params: list[tuple[str, str]] | None = [
+                (p.ref_id, p.value) for p in row.parameters if p.ref_id not in excluded
+            ]
+        else:
+            params = None
         source_links = (
             self._capture_links(source) if include_links and source is not None else []
         )
@@ -735,8 +745,15 @@ class DevicesMixin(Declared):
         app_id = getattr(device.app, "id", None)
         if not app_id:
             return None
+        from xknxeditor.app.siemens_dali2_assignments import mapping_parameter_ref_ids
+
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
-        params = {p.ref_id: p.value for p in row.parameters} if row else {}
+        excluded = mapping_parameter_ref_ids(device)
+        params = (
+            {p.ref_id: p.value for p in row.parameters if p.ref_id not in excluded}
+            if row
+            else {}
+        )
         if self.is_carel(device):
             params |= self.carel_values(device)
         return DeviceConfigClipboard(
@@ -1009,13 +1026,16 @@ class DevicesMixin(Declared):
         not, and values the device rejects are skipped. A Carel gateway, which shows the
         parameters of at most one datapoint, gets them as they are. Returns the number of values
         changed."""
+        from xknxeditor.app.siemens_dali2_assignments import mapping_parameter_ref_ids
+
         device = self.find_device_by_node_id(node_id)
         if device is None:
             return 0
+        excluded = mapping_parameter_ref_ids(device)
         edits = [
             (ref, value)
             for ref, value in params
-            if device.get_param_value(ref) != value
+            if ref not in excluded and device.get_param_value(ref) != value
         ]
         changes = self.edit_params(
             device,

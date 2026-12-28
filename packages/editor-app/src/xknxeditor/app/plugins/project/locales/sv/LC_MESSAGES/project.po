@@ -6752,3 +6752,30 @@ msgstr "Klimatläge"
 
 msgid "Window Contact"
 msgstr "Fönsterkontakt"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Redigera kanaltilldelning för Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Kanaltilldelningar på linje 2 är skrivskyddade tills ett Siemens N 141/32-projekt bekräftar hur kanaler på linje 2 numreras."
+
+msgid "Channel Assignments"
+msgstr "Kanaltilldelningar"
+
+msgid "No channel assignments saved on this line."
+msgstr "Inga kanaltilldelningar sparade på denna linje."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Inga kanaler av denna typ är aktiverade i enhetsparametrarna."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Ställ in denna DALI-linje på normal bussdrift i enhetsparametrarna för att tilldela kanaler."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Läs eller skanna DALI-linjen för att tilldela nyupptäckta enheter."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Tryckknappstilldelningar stöds inte av denna applikationsversion."
+
+msgid "Resolution"
+msgstr "Upplösning"

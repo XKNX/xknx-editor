@@ -6865,3 +6865,30 @@ msgstr "Mod HVAC"
 
 msgid "Window Contact"
 msgstr "Contact de fereastră"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Editează atribuirea de canal Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Atribuirile de canale pe linia 2 sunt doar citire până când un proiect Siemens N 141/32 confirmă numerotarea canalelor pe linia 2."
+
+msgid "Channel Assignments"
+msgstr "Atribuiri de canale"
+
+msgid "No channel assignments saved on this line."
+msgstr "Nu există atribuiri de canale salvate pe această linie."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Nu există canale de acest tip activate în parametrii dispozitivului."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Setați această linie DALI pe funcționare normală pe bus în parametrii dispozitivului pentru a atribui canale."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Citiți sau scanați linia DALI pentru a atribui dispozitivele nou descoperite."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Atribuirile de butoane nu sunt acceptate de această versiune a aplicației."
+
+msgid "Resolution"
+msgstr "Rezoluție"

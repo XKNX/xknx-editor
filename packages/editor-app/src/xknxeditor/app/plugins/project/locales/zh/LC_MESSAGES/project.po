@@ -6661,3 +6661,30 @@ msgstr "暖通空调模式"
 
 msgid "Window Contact"
 msgstr "窗户触点"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "编辑 Siemens DALI-2 通道分配"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "在 Siemens N 141/32 项目确认第 2 条线路的通道编号方式之前，第 2 条线路的通道分配为只读。"
+
+msgid "Channel Assignments"
+msgstr "通道分配"
+
+msgid "No channel assignments saved on this line."
+msgstr "此线路上未保存任何通道分配。"
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "设备参数中未启用此类型的通道。"
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "请在设备参数中将此 DALI 线路设为正常总线运行模式以分配通道。"
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "请读取或扫描 DALI 线路以分配新发现的设备。"
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "此应用程序版本不支持按钮分配。"
+
+msgid "Resolution"
+msgstr "分辨率"

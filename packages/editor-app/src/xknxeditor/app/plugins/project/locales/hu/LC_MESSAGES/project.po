@@ -6780,3 +6780,30 @@ msgstr "HVAC-üzemmód"
 
 msgid "Window Contact"
 msgstr "Ablakérintkező"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2 csatorna-hozzárendelés szerkesztése"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "A 2. vonal csatorna-hozzárendelései írásvédettek, amíg egy Siemens N 141/32 projekt meg nem erősíti a 2. vonal csatornáinak számozását."
+
+msgid "Channel Assignments"
+msgstr "Csatorna-hozzárendelések"
+
+msgid "No channel assignments saved on this line."
+msgstr "Ezen a vonalon nincs mentett csatorna-hozzárendelés."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Az eszköz paramétereiben nincs engedélyezve ilyen típusú csatorna."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "A csatornák hozzárendeléséhez állítsa ezt a DALI-vonalat normál buszüzemmódra az eszköz paramétereiben."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Olvassa ki vagy keresse meg a DALI-vonalat az újonnan talált eszközök hozzárendeléséhez."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Ez az alkalmazásverzió nem támogatja a nyomógomb-hozzárendeléseket."
+
+msgid "Resolution"
+msgstr "Felbontás"

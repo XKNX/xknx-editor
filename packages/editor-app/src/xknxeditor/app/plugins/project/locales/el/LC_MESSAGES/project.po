@@ -6755,3 +6755,30 @@ msgstr "Λειτουργία HVAC"
 
 msgid "Window Contact"
 msgstr "Επαφή παραθύρου"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Επεξεργασία αντιστοίχισης καναλιού Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Οι αντιστοιχίσεις καναλιών στη γραμμή 2 είναι μόνο για ανάγνωση μέχρι ένα έργο Siemens N 141/32 να επιβεβαιώσει την αρίθμηση καναλιών στη γραμμή 2."
+
+msgid "Channel Assignments"
+msgstr "Αντιστοιχίσεις καναλιών"
+
+msgid "No channel assignments saved on this line."
+msgstr "Δεν υπάρχουν αποθηκευμένες αντιστοιχίσεις καναλιών σε αυτή τη γραμμή."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Δεν υπάρχουν ενεργοποιημένα κανάλια αυτού του τύπου στις παραμέτρους συσκευής."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Ορίστε αυτή τη γραμμή DALI σε κανονική λειτουργία διαύλου στις παραμέτρους συσκευής για να αντιστοιχίσετε κανάλια."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Διαβάστε ή σαρώστε τη γραμμή DALI για να αντιστοιχίσετε νέες συσκευές."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Οι αντιστοιχίσεις μπουτόν δεν υποστηρίζονται από αυτή την έκδοση εφαρμογής."
+
+msgid "Resolution"
+msgstr "Ανάλυση"

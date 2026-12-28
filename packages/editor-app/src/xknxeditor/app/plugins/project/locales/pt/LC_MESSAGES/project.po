@@ -6844,3 +6844,30 @@ msgstr "Modo de climatização"
 
 msgid "Window Contact"
 msgstr "Contacto de janela"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Editar atribuição de canal Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "As atribuições de canais na linha 2 são somente leitura até que um projeto Siemens N 141/32 confirme como os canais na linha 2 são numerados."
+
+msgid "Channel Assignments"
+msgstr "Atribuições de Canais"
+
+msgid "No channel assignments saved on this line."
+msgstr "Nenhuma atribuição de canal salva nesta linha."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Nenhum canal deste tipo está ativado nos parâmetros do dispositivo."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Defina esta linha DALI para operação normal de barramento nos parâmetros do dispositivo para atribuir canais."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Leia ou escaneie a linha DALI para atribuir dispositivos recém-descobertos."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Atribuições de botões não são suportadas por esta versão do aplicativo."
+
+msgid "Resolution"
+msgstr "Resolução"

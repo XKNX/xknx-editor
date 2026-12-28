@@ -6662,3 +6662,30 @@ msgstr "HVACモード"
 
 msgid "Window Contact"
 msgstr "窓接点"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2 チャンネル割り当てを編集"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "ライン2のチャンネル番号付けが Siemens N 141/32 プロジェクトで確認されるまで、ライン2のチャンネル割り当ては読み取り専用です。"
+
+msgid "Channel Assignments"
+msgstr "チャンネル割り当て"
+
+msgid "No channel assignments saved on this line."
+msgstr "このラインに保存されたチャンネル割り当てはありません。"
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "この種類のチャンネルはデバイスパラメータで有効になっていません。"
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "チャンネルを割り当てるには、デバイスパラメータでこの DALI ラインを通常バス動作に設定してください。"
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "新しく検出されたデバイスを割り当てるには、DALI ラインを読み取るかスキャンしてください。"
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "プッシュボタンの割り当てはこのアプリケーションバージョンではサポートされていません。"
+
+msgid "Resolution"
+msgstr "分解能"
