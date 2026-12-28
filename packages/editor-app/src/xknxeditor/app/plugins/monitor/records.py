@@ -7,6 +7,7 @@ import time
 from collections.abc import Iterable
 from copy import copy
 from dataclasses import dataclass, field
+from dataclasses import replace as dataclass_replace
 from datetime import UTC, datetime, timedelta
 from enum import Enum
 from functools import cached_property
@@ -297,18 +298,35 @@ class TelegramLog:
             self._dropped = self._dropped_new = 0
             self._complete = 1
 
+    def _running_start(self, kept: list[MonitorRecord]) -> MonitorRecord | None:
+        """Copy the start entry if the kept records begin mid-recording."""
+        markers = (RecordKind.START, RecordKind.STOP)
+        first = next((r.kind for r in kept if r.kind in markers), None)
+        if first is RecordKind.START:
+            return None
+        for record in reversed(self._records):
+            if record.number >= self._first_new:
+                continue
+            if record.kind is RecordKind.STOP:
+                return None
+            if record.kind is RecordKind.START:
+                return dataclass_replace(record, ticks=kept[0].ticks, cells_key=None)
+        return None
+
     def replace(
         self,
         records: Iterable[MonitorRecord],
-        keep: Literal["nothing", "unsaved", "all"] = "nothing",
+        keep: Literal["nothing", "unsaved", "new", "all"] = "nothing",
         going_on: Iterable[MonitorRecord] = (),
     ) -> Replaced:
-        """Replace the content (e.g. with a loaded recording), numbering it from 1. Returns what
-        it held until then. ``keep`` lets that stay after ``records``: "all" of it, or, when it
-        has telegrams that are in no file yet ("unsaved"), what was recorded since the log was
-        last loaded or written to a project's file. What it has in common with ``records`` is
-        there once. ``going_on`` follows ``records`` when nothing stays: what stays has its own
-        start entry."""
+        """Replace the log, renumber it from 1 and return its previous contents.
+
+        "all" keeps the whole log after ``records``. "new" keeps the entries since
+        the last load or project save if they include telegrams. "unsaved" does
+        the same only while ``has_unsaved`` is true. Both include the start entry
+        if the entries begin mid-recording. Shared records appear only once.
+        If nothing stays, ``going_on`` follows ``records``.
+        """
         with self._lock:
             previous, unsaved = self._records, self._unsaved
             new = [r for r in previous if r.number >= self._first_new]
@@ -317,10 +335,18 @@ class TelegramLog:
             dropped = 0
             if keep == "all":
                 kept, dropped = previous, self._dropped
-            elif keep == "unsaved" and unsaved:
+            elif (keep == "new" and any(r.is_telegram for r in new)) or (
+                keep == "unsaved" and unsaved
+            ):
                 kept, dropped = new, self._dropped_new
-            # How many of those that stay come before the one from which on none is missing.
+            # Count the kept entries before the last gap.
             before = max(self._complete - kept[0].number, 0) if kept else 0
+            if kept and keep in ("new", "unsaved"):
+                start = self._running_start(kept)
+                if start is not None:
+                    kept = [start, *kept]
+                    if dropped:
+                        before += 1
             if kept:
                 held = {(r.kind, r.ticks, r.raw) for r in kept}
                 records = [r for r in records if (r.kind, r.ticks, r.raw) not in held]
@@ -337,7 +363,8 @@ class TelegramLog:
                 self._records.append(record)
             self._generation += 1
             self._unsaved = bool(kept) and unsaved
-            self._first_new = self._next_number - (len(new) if kept else 0)
+            new_count = len(new) if keep == "all" else len(kept)
+            self._first_new = self._next_number - new_count
             self._dropped = dropped
             self._dropped_new = self._dropped_new if kept else 0
             self._complete = self._next_number - len(kept) + before if dropped else 1

@@ -164,7 +164,7 @@ class LogSaver:
         path: Path,
         max_file_mb: int,
         previous: Path | None = None,
-        keep: Literal["nothing", "unsaved", "all"] = "nothing",
+        keep: Literal["nothing", "unsaved", "new", "all"] = "nothing",
         going_on: Callable[[], list[MonitorRecord]] = list,
     ) -> None:
         """Replace the log with the records in ``path``. Telegrams recorded since the last write
@@ -321,9 +321,15 @@ class ProjectLog:
         if current is None:
             self._owner_guid = ""
             return
-        self._owner_guid, self._owner_name = current
+        guid, name = current
+        # Another project's saved telegrams stay in its own file; only what was recorded since
+        # moves into this one.
+        keep: Literal["new", "all"] = (
+            "new" if self._owner_guid and self._owner_guid != guid else "all"
+        )
+        self._owner_guid, self._owner_name = guid, name
         self._saver.restore(
-            group_file(*current), self._max_file_mb, None, "all", self._going_on
+            group_file(guid, name), self._max_file_mb, None, keep, self._going_on
         )
         self.flush_current()
         self._last_autosave = time.monotonic()
