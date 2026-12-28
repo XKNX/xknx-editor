@@ -399,6 +399,7 @@ from xknxeditor.app.plugins.project.schema_products import (
 )
 from xknxeditor.app.plugins.project.space_text import space_type_name as space_type_name
 from xknxeditor.app.ports import PortInUseError as PortInUseError
+from xknxeditor.app.regional import os_language as os_language
 from xknxeditor.app.runtime import RuntimeHooks as RuntimeHooks
 from xknxeditor.app.runtime import build_runtime as build_runtime
 from xknxeditor.app.settings import config_dir, load_settings, save_settings
@@ -719,15 +720,13 @@ def set_anti_aliasing(options: hello_imgui.OpenGlOptions) -> None:
 def _detect_locale() -> str:
     import locale
 
+    language = os_language()
     try:
         locale.setlocale(locale.LC_ALL, "")
         lang, _ = locale.getlocale()
-        if lang:
-            return supported(lang)
     except (ValueError, locale.Error):
-        pass
-
-    return "en"
+        lang = None
+    return supported(language or lang or "")
 
 
 # Read at the import: started with ``-m``, the module has no __file__ later (see the end).
