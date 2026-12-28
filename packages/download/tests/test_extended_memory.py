@@ -239,3 +239,18 @@ def test_a_fallback_cap_stays_within_short_memory_services() -> None:
     short = MemoryServices(max_count=12)
     assert [short.cap(given) for given in (None, 15, 8)] == [12, 12, 8]
     assert [MemoryServices().cap(given) for given in (None, 15)] == [None, 15]
+
+
+@pytest.mark.parametrize("memory", [False, True])
+async def test_secure_0012_extended_properties_do_not_imply_extended_memory(
+    memory: bool,
+) -> None:
+    app = _application(
+        "M-0002_A-1234-10-0000", mask="MV-0012", secure=True, memory=memory
+    )
+    app.program.static.options.supports_extended_property_services = True
+    device = FakeDevice()
+    programmer = DeviceProgrammer(device, max_apdu_length=55)
+    memory_services(app).apply(programmer)
+    await programmer.read_memory(0x100, 1)
+    assert isinstance(device.sent[0], MemoryExtendedRead if memory else MemoryRead)
