@@ -11,6 +11,7 @@ import pytest
 
 from editor_gui.plugins.bus_diagram import plugin as plugin_module
 from editor_gui.plugins.bus_diagram.plugin import BusDiagramPlugin
+from editor_gui.widgets.project_session import never_busy
 from xknxeditor.app.plugins.bus_diagram.flow import GroupObject
 
 
@@ -27,6 +28,7 @@ def test_group_objects_get_their_channels_once_the_application_is_loaded(
         ready=False,
         application_ready=lambda _d: project.ready,
         get_space_tree=list,
+        reading=never_busy,
         is_open=True,
         take_bus_diagram_request=lambda: None,
     )
