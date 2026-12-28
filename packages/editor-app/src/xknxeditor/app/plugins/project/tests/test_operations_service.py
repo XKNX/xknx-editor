@@ -283,6 +283,48 @@ def test_a_download_that_wrote_nothing_is_not_recorded_as_interrupted(
     project.record_interrupted_download.assert_not_called()
 
 
+@pytest.mark.parametrize("ending", ["done", "failed", "interrupted", "canceled"])
+def test_the_project_knows_of_a_download_while_it_runs(ending: str) -> None:
+    """So it is not taken for complete when the editor does not get to record its end."""
+    service, project, connection = _setup()
+    project.serial_to_find_ip.return_value = None
+    project.download_parts.return_value = PartialDownload(
+        DownloadScope.PARAMETERS, medium_config=True
+    )
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    service.enqueue_program(7, DownloadScope.PARTIAL, origin=ORIGIN_MCP)
+    project.note_running_download.assert_called_once_with(7, "par", medium_config=True)
+    project.drop_running_download.assert_not_called()
+    if ending == "done":
+        future.set_result(DownloadResult())
+    elif ending == "canceled":
+        future.cancel()
+    else:
+        error = PartialDownloadError if ending == "interrupted" else DownloadError
+        future.set_exception(error("no answer"))
+    service.tick()
+    project.drop_running_download.assert_called_once_with(7)
+
+
+def test_a_download_that_could_not_be_recorded_stays_known() -> None:
+    service, project, connection = _setup()
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    project.record_interrupted_download.side_effect = OSError("disk full")
+    future.set_exception(PartialDownloadError("failed after ..."))
+    service.tick()
+    project.drop_running_download.assert_not_called()
+
+
+def test_a_download_that_does_not_start_is_not_noted() -> None:
+    service, project, connection = _setup()
+    connection.program_device.return_value = None
+    service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    project.note_running_download.assert_not_called()
+
+
 def test_an_interruption_is_not_recorded_for_another_project() -> None:
     service, project, connection = _setup()
     future: Future[Any] = Future()
@@ -292,6 +334,7 @@ def test_an_interruption_is_not_recorded_for_another_project() -> None:
     future.set_exception(PartialDownloadError("failed after ..."))
     service.tick()
     project.record_interrupted_download.assert_not_called()
+    project.drop_running_download.assert_not_called()
 
 
 def test_closing_the_project_during_a_download_records_the_interruption() -> None:

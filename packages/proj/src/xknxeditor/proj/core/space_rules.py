@@ -66,6 +66,16 @@ def child_types(parent_type: str | None) -> tuple[str, ...]:
     return _CHILDREN.get(parent_type, ())
 
 
+def parent_types(space_type: str) -> tuple[str, ...]:
+    """The types of the building parts that hold one of ``space_type``; none for a building,
+    which only the Buildings view holds, and for a type this editor does not know."""
+    return tuple(
+        parent
+        for parent, held in _CHILDREN.items()
+        if parent is not None and space_type in held
+    )
+
+
 def holds_devices(space_type: str) -> bool:
     """Whether a building part of ``space_type`` holds devices."""
     return space_type in DEVICE_TYPES

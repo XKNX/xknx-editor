@@ -320,6 +320,19 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     def GA_CREATE_ADDR_HINT(self) -> str:
         return _("Address")
 
+    # Shown when the address typed for a new group address (main/middle/sub) is refused.
+    @property
+    def GA_CREATE_MAIN_INVALID(self) -> str:
+        return _("The main group is a number from 0 to 31.")
+
+    @property
+    def GA_CREATE_MIDDLE_INVALID(self) -> str:
+        return _("The middle group is a number from 0 to 7.")
+
+    @property
+    def GA_CREATE_SUB_INVALID(self) -> str:
+        return _("The subgroup is a number from 0 to 255.")
+
     @property
     def GA_CREATE_NAME_HINT(self) -> str:
         return _("Name")

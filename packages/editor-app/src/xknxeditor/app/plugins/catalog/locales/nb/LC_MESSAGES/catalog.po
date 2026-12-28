@@ -363,3 +363,24 @@ msgstr "Linjen har ingen flere ledige individuelle adresser."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Sertifikatet til hver enhet etterspørres når den lastes ned."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} produkt skjult av markedsfilteret"
+msgstr[1] "{count} produkter skjult av markedsfilteret"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} produkt skjult av språkfilteret"
+msgstr[1] "{count} produkter skjult av språkfilteret"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} produkt skjult av markeds- og språkfiltrene"
+msgstr[1] "{count} produkter skjult av markeds- og språkfiltrene"
+
+msgid "Show Hidden Products"
+msgstr "Vis skjulte produkter"
+
+msgid "Nothing found for this search"
+msgstr "Ingenting funnet for dette søket"

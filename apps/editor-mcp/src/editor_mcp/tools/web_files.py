@@ -29,14 +29,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
 
     @tool("read")
-    def web_files_list() -> dict[str, Any]:
+    def web_files_list(folder: str | None = None) -> dict[str, Any]:
         """The files of the browser UI's file folder on the server, newest first, as its file
         dialogs list them: uploads, saved projects and exports.
 
+        ``folder``: list a folder inside it instead, written with "/" from the file folder on
+        ("Customers/House"); "" is the file folder itself, with the names of its folders.
+
         Returns ``{"folder": path, "files": [{name, size, modified, in_use}]}``: ``size`` in
         bytes, ``modified`` as ISO 8601 (UTC), ``in_use`` true for a file of the open project
-        (it cannot be deleted). Only in the browser UI (``--web``)."""
-        folder, entries = _browser_files(ctx).list_files()
+        (it cannot be deleted). With ``folder`` also ``"folders"``: the names of the folders in
+        it. Hidden files and links that lead outside are left out. Only in the browser UI
+        (``--web``)."""
+        browser_files = _browser_files(ctx)
+        try:
+            path, entries = browser_files.list_files(folder or "")
+            folders = None if folder is None else browser_files.list_folders(folder)
+        except FileNotFoundError:
+            raise ToolError(
+                f"no folder {folder!r} in the file folder; see web_files_list"
+            ) from None
         files = [
             {
                 "name": entry.name,
@@ -46,14 +58,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
             for entry in entries
         ]
-        return {"folder": str(folder), "files": files}
+        result: dict[str, Any] = {"folder": str(path), "files": files}
+        if folders is not None:
+            result["folders"] = folders
+        return result
 
     @tool("destructive")
     def web_file_delete(name: str) -> dict[str, Any]:
         """Delete a file of the browser UI's file folder, as the delete button of a file dialog
         does; it cannot be undone.
 
-        ``name`` is the file's name as ``web_files_list`` gives it (a plain name, no folder).
+        ``name`` is the file's name as ``web_files_list`` gives it; for a file in a folder of the
+        file folder with that in front ("Customers/House/House.xknx").
         Refused for a file not in the folder and for a file of the open project. Returns
         ``{"deleted": name}``. Only in the browser UI (``--web``)."""
         files = _browser_files(ctx)

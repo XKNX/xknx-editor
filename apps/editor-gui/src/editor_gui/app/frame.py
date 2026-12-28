@@ -246,7 +246,8 @@ class FrameMixin(Declared):
 
         if self._mcp.is_running:
             self._status_part(S.STATUS_MCP_RUNNING, status_color("success"))
-        self._home_assistant_plugin.render_status(self._status_part)
+        for integration in self._integrations:
+            integration.render_status(self._status_part)
 
         # KNX master data (mask-version procedures) version and date.
         if self._master_info is not None:
@@ -449,6 +450,11 @@ class FrameMixin(Declared):
                 if asked.get(_dock_window_name(window)):
                     window.is_visible = True
                     window.focus_window_at_next_frame = True
+        # The tree F2 was pressed in, once the name is edited: behind the Device tab when both are
+        # in the same place.
+        tree = self._project_plugin.take_focus_tree()
+        if tree and not _window_shown(tree):
+            hello_imgui.get_runner_params().docking_params.focus_dockable_window(tree)
         if self._recover_plugin.take_focus_request():
             # Shown again when it was closed, and in front of the other tabs of its dock.
             for (
@@ -485,6 +491,7 @@ class FrameMixin(Declared):
         self._render_about_modal()
         self._render_update_check_modal()
         self._render_update_modal()
+        self._render_import_failure_modal()
         self._render_import_notes_modal()
         self._render_export_summary_modal()
         self._render_export_failure_modal()
@@ -496,7 +503,8 @@ class FrameMixin(Declared):
         self._keyring_plugin.render_window()
         self._frame_work.backups()
         self._backups_plugin.render_window()
-        self._home_assistant_plugin.render_window()
+        for integration in self._integrations:
+            integration.render_window()
         # The Signing Key dialog asked for from Settings or the command palette.
         if self._signing_plugin.take_open_request():
             imgui.open_popup(S.SIGNING_KEY_TITLE)

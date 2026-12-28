@@ -147,6 +147,15 @@ msgstr "Adresse"
 msgid "Name"
 msgstr "Navn"
 
+msgid "The main group is a number from 0 to 31."
+msgstr "Hovedgruppen er et tal fra 0 til 31."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "Mellemgruppen er et tal fra 0 til 7."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "Undergruppen er et tal fra 0 til 255."
+
 msgid "Create & Link"
 msgstr "Opret & sammenkæd"
 

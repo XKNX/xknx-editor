@@ -14,7 +14,9 @@ from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
+from unittest.mock import patch
 
 import pytest
 from imgui_bundle import imgui
@@ -27,6 +29,7 @@ from editor_gui.plugins.backups.plugin import BackupsPlugin, when
 from editor_gui.plugins.backups.strings import S
 from editor_gui.plugins.backups.tests.screen import Screen
 from editor_gui.plugins.logger import LogService
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.strings import S as app_strings
 from editor_gui.widgets import dialog
 from xknxeditor.app import running_tasks
@@ -1460,6 +1463,117 @@ def test_a_typed_backup_folder_is_kept_once_the_field_is_left(
     assert backup_settings.load().folder == str(tmp_path / "typed")
 
 
+@pytest.fixture
+def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A home folder of the test's own; the editor was started from ``tmp_path``."""
+    folder = tmp_path / "user"
+    folder.mkdir()
+    monkeypatch.setenv("HOME", str(folder))
+    monkeypatch.setenv("USERPROFILE", str(folder))
+    monkeypatch.chdir(tmp_path)
+    return folder
+
+
+def test_a_backup_folder_typed_in_the_home_folder(
+    env: Env, folder_page: Screen, home: Path, tmp_path: Path
+) -> None:
+    folder_page.click("##backup_folder")
+    folder_page.type("~/Backups", replace=True)
+    folder_page.leave_field()
+    assert backup_settings.load().folder == str(home / "Backups")
+    assert env.backup().path.is_relative_to(home / "Backups")
+    assert not (tmp_path / "~").exists()
+
+
+def test_a_typed_backup_folder_without_its_full_path_is_refused(
+    env: Env, folder_page: Screen, home: Path
+) -> None:
+    folder_page.click("##backup_folder")
+    folder_page.type("Backups", replace=True)
+    folder_page.leave_field()
+    folder_page.frames(2)
+    reason = M.FOLDER_NOT_FULL.format(folder="Backups", current=env.root)
+    assert reason in folder_page.texts
+    assert backup_settings.load().folder == str(env.root)
+    assert env.plugin.service.root == env.root
+
+    # What was typed stays: typing goes on in it, where the click was.
+    folder_page.click("##backup_folder")
+    folder_page.type("2")
+    folder_page.leave_field()
+    folder_page.frames(2)
+    more = M.FOLDER_NOT_FULL.format(folder="B2ackups", current=env.root)
+    assert more in folder_page.texts
+
+    folder_page.click("##backup_folder")
+    folder_page.type("~/Backups", replace=True)
+    folder_page.leave_field()
+    folder_page.frames(2)
+    assert backup_settings.load().folder == str(home / "Backups")
+    assert more not in folder_page.texts
+
+
+def test_the_backup_folder_as_settings_set_changes_it(env: Env, home: Path) -> None:
+    (setting,) = [s for s in env.plugin.settings() if s.key == "backup_folder"]
+    assert setting.set is not None and setting.get is not None
+    with pytest.raises(ValueError, match="Backups is not a full path"):
+        setting.set("Backups")
+    assert setting.get() == str(env.root)
+    setting.set("~/Backups")
+    assert setting.get() == str(home / "Backups")
+
+
+def test_the_default_folder_after_a_refused_one(
+    env: Env, folder_page: Screen, home: Path
+) -> None:
+    env.plugin.service.set_settings(BackupSettings())
+    folder_page.click("##backup_folder")
+    folder_page.type("Backups", replace=True)
+    folder_page.leave_field()
+    folder_page.click(S.BTN_DEFAULT_FOLDER)
+    folder_page.frames(2)
+    assert backup_settings.load().folder == ""
+    assert not [t for t in folder_page.texts if t.startswith("Backups ")]
+
+
+def test_retyping_the_folder_in_use_keeps_it(env: Env, folder_page: Screen) -> None:
+    folder_page.click("##backup_folder")
+    folder_page.type("x", replace=True)
+    folder_page.type(str(env.root), replace=True)
+    folder_page.leave_field()
+    assert backup_settings.load().folder == str(env.root)
+
+
+def test_a_folder_stored_without_its_full_path_is_told(
+    env: Env, folder_page: Screen, home: Path, tmp_path: Path
+) -> None:
+    """An earlier version kept "~/Backups" as it was typed and wrote into a folder "~"."""
+    before = tmp_path / "~" / "Backups"
+    env.plugin.service.set_settings(BackupSettings(folder=str(before)))
+    earlier = env.backup()
+    env.plugin.service.set_settings(BackupSettings(folder="~/Backups"))
+    env.warnings.clear()
+
+    plugin = BackupsPlugin(env.plugin._api)
+    for _ in range(3):
+        imgui.new_frame()
+        plugin.render_window()
+        imgui.end_frame()
+        imgui.render()
+    plugin.shutdown(30)
+    notice = env.plugin.service.settings.folder_notice
+    assert str(before) in notice
+    assert env.warnings == [notice]
+    # Also in the list and beside the setting.
+    folder_page.frames(2)
+    assert notice in folder_page.texts
+    env.plugin.show_window()
+    folder_page.frames(4)
+    assert folder_page.texts.count(notice) == 2
+    # Nothing was moved.
+    assert earlier.path.exists()
+
+
 def test_a_backup_folder_that_cannot_be_used(
     env: Env, folder_page: Screen, choose_folder: _FileDialog, tmp_path: Path
 ) -> None:
@@ -1517,3 +1631,126 @@ def test_the_list_closes_when_the_project_file_cannot_be_read(env: Env) -> None:
     # The file is there again: so is the list.
     env.plugin.show_window()
     assert all(shown() for _ in range(6))
+
+
+# --- Restore in the History: the dialogs around the backup of the later steps ---
+
+_STEP_POPUP = "###backup_step"
+
+
+def _named_steps(env: Env) -> list[int]:
+    steps = [env.project.cursor]
+    for name in ("One", "Two", "Three"):
+        env.project.set_project_name(name)
+        steps.append(env.project.cursor)
+    return steps
+
+
+def _steps_saved(env: Env) -> None:
+    assert env.plugin.service.wait_idle(30)
+    env.frames(3)
+
+
+def test_the_user_is_told_once_where_the_later_steps_are(env: Env) -> None:
+    steps = _named_steps(env)
+    env.plugin.restore_step(steps[2])
+    _steps_saved(env)
+    assert env.name() == "Two"
+    assert not env.shown(_STEP_POPUP)
+    (backup,) = env.plugin.service.list_now()
+    told = S.STEPS_KEPT.format(created=when(backup.info.created))
+    assert env.notes == [told]
+    # The same later steps: at once, and nothing more to tell.
+    env.plugin.restore_step(steps[1])
+    assert env.name() == "One"
+    assert env.notes == [told]
+    # Nothing is left behind.
+    env.plugin.restore_step(steps[3])
+    assert env.name() == "Three"
+    assert env.notes == [told]
+    assert S.KIND[backup.info.kind] == "Before going back in the history"
+
+
+def test_the_window_shows_the_backup_being_made(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    steps = _named_steps(env)
+    go_on = threading.Event()
+    copy = service_mod.snapshot
+
+    def slow(*args: Any) -> None:
+        assert go_on.wait(30)
+        copy(*args)
+
+    monkeypatch.setattr(service_mod, "snapshot", slow)
+    env.plugin.restore_step(steps[1])
+    screen.frames(4)
+    assert env.shown(_STEP_POPUP)
+    assert env.name() == "Three"
+    # A second one does not start meanwhile.
+    env.plugin.restore_step(steps[0])
+    go_on.set()
+    _steps_saved(env)
+    assert env.name() == "One"
+    assert not env.shown(_STEP_POPUP)
+
+    # Canceled, the project stays as it is.
+    env.project.set_project_name("Other")
+    at = env.project.cursor
+    go_on.clear()
+    env.plugin.restore_step(steps[0])
+    screen.click(S.BTN_CANCEL)
+    go_on.set()
+    _steps_saved(env)
+    assert env.project.cursor == at
+    assert not env.shown(_STEP_POPUP)
+
+
+@pytest.mark.parametrize("anyway", [False, True])
+def test_a_failed_backup_asks_before_anything_is_lost(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch, anyway: bool
+) -> None:
+    steps = _named_steps(env)
+    monkeypatch.setattr(service_mod, "check_project_file", lambda _path: "damaged")
+    env.plugin.restore_step(steps[1])
+    assert env.plugin.service.wait_idle(30)
+    screen.frames(4)
+    assert S.STEPS_NOT_KEPT.format(error="damaged") in screen.texts
+    assert env.name() == "Three"
+    screen.click(S.BTN_RESTORE_ANYWAY if anyway else S.BTN_CANCEL)
+    assert env.name() == ("One" if anyway else "Three")
+    assert not env.shown(_STEP_POPUP)
+    # The dialog told it, and no backup has the steps.
+    assert env.warnings == []
+    assert env.notes == []
+
+
+def test_a_change_meanwhile_is_told(env: Env) -> None:
+    steps = _named_steps(env)
+    env.plugin.restore_step(steps[1])
+    assert env.plugin.service.wait_idle(30)
+    env.project.set_project_name("Other")
+    env.frames(3)
+    assert env.name() == "Other"
+    assert env.warnings == [S.STEPS_CHANGED]
+
+
+def test_without_a_project_it_is_told(env: Env) -> None:
+    env.project.close()
+    env.plugin.restore_step(0)
+    assert env.warnings == [S.FAILED.format(error="no project is open")]
+
+
+def test_the_history_panel_goes_through_the_backups() -> None:
+    went: list[int] = []
+    plugin = cast(ProjectPlugin, SimpleNamespace(restore_step=went.append))
+    ProjectPlugin._handle_jump_to(plugin, 7)  # pyright: ignore[reportPrivateUsage]
+    assert went == [7]
+
+
+def test_the_app_connects_the_history_with_the_backups(tmp_path: Path) -> None:
+    from editor_gui.main import KnxGuiApp
+
+    with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
+        app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")
+    assert app._project_plugin.restore_step == app._backups_plugin.restore_step

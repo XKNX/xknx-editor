@@ -147,6 +147,15 @@ msgstr "Adress"
 msgid "Name"
 msgstr "Namn"
 
+msgid "The main group is a number from 0 to 31."
+msgstr "Huvudgruppen är ett tal från 0 till 31."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "Mellangruppen är ett tal från 0 till 7."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "Undergruppen är ett tal från 0 till 255."
+
 msgid "Create & Link"
 msgstr "Skapa och förbind"
 

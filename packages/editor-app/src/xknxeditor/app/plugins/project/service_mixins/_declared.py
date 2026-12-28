@@ -39,6 +39,7 @@ if TYPE_CHECKING:
         ApplicationsAhead,
     )
     from xknxeditor.app.plugins.project.device_loading import DeviceLoader
+    from xknxeditor.app.plugins.project.history import HistoryEntry
     from xknxeditor.app.plugins.project.local_copy import (
         WriteBack,
     )
@@ -58,6 +59,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         Assignment,
         GroupAddressInfo,
+        OutgrownGroupTables,
         PassThrough,
     )
     from xknxeditor.app.plugins.project.service_mixins.history_labels import (
@@ -203,6 +205,7 @@ class Declared:
         _warnings_of_attempt: list[tuple[str, dict[str, Any]]] | None
         _removed_links_seen: list[RemovedLink] | None
         _revision_cache: dict[str, tuple[int, object]]
+        _labelled_history: tuple[object, list[HistoryEntry]] | None
         _saved_session: int | None
         _secured_before_step: set[int] | None
         _security_products: tuple[int, int] | None
@@ -236,6 +239,7 @@ class Declared:
         product_import_share: Callable[[float], None] | None
         ui_busy: Callable[[], bool]
 
+        def download_tool_key(self, device: Device) -> bytes | None: ...
         def programming_conflict(self, node_id: int | None) -> str | None: ...
         def _edit_blocked(self, node_id: int) -> bool: ...
         def _step_conflict(self, step: Callable[[], object]) -> str | None: ...
@@ -304,6 +308,13 @@ class Declared:
             atomic: bool = False,
             structural: bool = True,
         ) -> Generator[None]: ...
+        @contextlib.contextmanager
+        def grouped_steps(
+            self,
+            label: str | Callable[[], str] | None = None,
+            *,
+            structural: bool = True,
+        ) -> Generator[None]: ...
         def _read_history(self) -> _History: ...
         @staticmethod
         def is_carel(device: Device | None) -> bool: ...
@@ -323,6 +334,9 @@ class Declared:
         def carel_object_roles(
             self, device: Device
         ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]: ...
+        def _plugin_read[T](
+            self, name: str, device: Device, read: Callable[[], T]
+        ) -> T: ...
         def persist_device_blob(
             self, device: Device, name: str, data: bytes, *, label: str | None = None
         ) -> None: ...
@@ -440,6 +454,7 @@ class Declared:
         @revision_cached
         def couplers_needing_download(self) -> frozenset[int]: ...
         def _note_loaded_filter_tables(self, *, imported: bool = False) -> None: ...
+        def _record_downloads_cut_off(self) -> None: ...
         def _is_ip_device_on_line(self, row: "DeviceRow") -> bool: ...
         def set_device_commissioning(
             self,
@@ -576,6 +591,9 @@ class Declared:
         def get_links_for_com_object(
             self, com_object_db_id: int
         ) -> list[Assignment]: ...
+        def _outgrown_group_tables(
+            self, devices: Iterable[Device]
+        ) -> list[OutgrownGroupTables]: ...
         def group_communication_for(
             self, device: Device
         ) -> "GroupCommunication | None": ...

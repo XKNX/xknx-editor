@@ -246,11 +246,6 @@ def test_a_line_without_room_for_the_additional_addresses_is_told(
     assert editor.take()[0] == [M.ADDITIONAL_ADDRESSES_NOT_ENOUGH]
 
 
-def test_an_invalid_start_address_is_told(editor: _Editor) -> None:
-    editor.plugin.auto_create_gas(editor.device, [], "no address")
-    assert editor.take()[0] == [M.GA_START_ADDRESS_INVALID.format(address="no address")]
-
-
 def test_a_triton_file_that_fails_is_told_once(editor: _Editor, tmp_path: Any) -> None:
     editor.plugin._import_triton_prj(editor.device, str(tmp_path / "missing.prj"))
     shown, record = editor.take()

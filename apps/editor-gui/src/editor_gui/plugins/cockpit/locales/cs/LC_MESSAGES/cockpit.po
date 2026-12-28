@@ -72,3 +72,15 @@ msgid_plural "{count} devices without product data"
 msgstr[0] "{count} zařízení bez produktových dat"
 msgstr[1] "{count} zařízení bez produktových dat"
 msgstr[2] "{count} zařízení bez produktových dat"
+
+msgid "Last Download"
+msgstr "Poslední nahrání"
+
+msgid "Room"
+msgstr "Místnost"
+
+msgid "Serial Number"
+msgstr "Sériové číslo"
+
+msgid "Show Room in Buildings"
+msgstr "Zobrazit místnost v Budovách"

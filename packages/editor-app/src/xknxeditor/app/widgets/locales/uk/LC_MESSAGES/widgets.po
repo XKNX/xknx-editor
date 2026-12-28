@@ -148,6 +148,15 @@ msgstr "Адреса"
 msgid "Name"
 msgstr "Ім'я"
 
+msgid "The main group is a number from 0 to 31."
+msgstr "Головна група — це число від 0 до 31."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "Середня група — це число від 0 до 7."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "Підгрупа — це число від 0 до 255."
+
 msgid "Create & Link"
 msgstr "Створити та зв'язати"
 

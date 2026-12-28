@@ -25,6 +25,7 @@ from editor_mcp.tools.project import (
     com_object_hidden,
     require_device,
     require_group_address_id,
+    require_space,
     unsecured_ids,
 )
 from xknxeditor.app.device import com_object_display_name
@@ -72,7 +73,11 @@ if TYPE_CHECKING:
         RemovedLink,
     )
     from xknxeditor.proj.core.function_preview import FunctionPreview
-    from xknxeditor.proj.core.service import FunctionCandidate, GroupRangeInfo
+    from xknxeditor.proj.core.service import (
+        FunctionCandidate,
+        FunctionInfo,
+        GroupRangeInfo,
+    )
 
 # The function types the Buildings view offers (KNX FunctionType codes): custom, switchable light,
 # dimmable light, sun protection, heating (switching), heating (continuous), socket.
@@ -202,6 +207,82 @@ def _functions(project: ProjectService) -> dict[int, Any]:
 
     walk(project.get_space_tree())
     return found
+
+
+def require_function(project: ProjectService, function_id: int) -> FunctionInfo:
+    function = project.find_function(function_id)
+    if function is None:
+        raise ToolError(
+            f"no function with id {function_id}; project_spaces lists the functions"
+        )
+    return function
+
+
+def check_new_functions(count: int) -> None:
+    """Raise a ToolError for a number of new functions one call does not add."""
+    if not 1 <= count <= _MAX_COPIES:
+        raise ToolError(f"count must be 1 to {_MAX_COPIES}")
+
+
+def create_function(
+    project: ProjectService, space_id: int, name: str, function_type: str, count: int
+) -> dict[str, Any]:
+    """project_create_function, also as an operation of project_batch."""
+    check_new_functions(count)
+    title = name.strip() or default_function_name(function_type)
+    require_space(project, space_id)
+    label = (
+        PROJECT_S.HISTORY_EV_ADDED_FUNCTIONS(count).format(
+            count=count,
+            target=project.paste_target_name(PasteTarget("space", space_id)),
+        )
+        if count > 1
+        else None
+    )
+    ids: list[int] = []
+    with project.one_undo_step(label, atomic=True):
+        for _ in range(count):
+            function_id = project.create_function(space_id, function_type, title)
+            if function_id is None:
+                raise ToolError("the function could not be created")
+            ids.append(function_id)
+    return {
+        "function_id": ids[0],
+        "function_ids": ids,
+        "space_id": space_id,
+        "name": title,
+        "function_type": function_type,
+    }
+
+
+def set_function_type(
+    project: ProjectService, function_id: int, function_type: str
+) -> dict[str, Any]:
+    """project_set_function_type, also as an operation of project_batch."""
+    if require_function(project, function_id).function_type != function_type:
+        project.set_function_type(function_id, function_type)
+    return {"function_id": function_id, "function_type": function_type}
+
+
+def add_function_group_address(
+    project: ProjectService,
+    function_id: int,
+    group_address_id: int | None,
+    group_address: str | None,
+    role: str,
+) -> dict[str, Any]:
+    """project_add_function_group_address, also as an operation of project_batch."""
+    _role_type(require_function(project, function_id).function_type, role)
+    ga_id = require_group_address_id(project, group_address_id, group_address)
+    link_id = project.add_function_group_address(function_id, ga_id, role)
+    if link_id is None:
+        raise ToolError("the group address could not be added")
+    return {
+        "link_id": link_id,
+        "function_id": function_id,
+        "group_address_id": ga_id,
+        "role": role,
+    }
 
 
 def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, Any]:
@@ -700,48 +781,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Undoable with project_undo. Returns {function_id, function_ids, space_id, name,
         function_type}: function_id is the first one; the functions show in project_spaces."""
         require_project(ctx)
-        if not 1 <= count <= _MAX_COPIES:
-            raise ToolError(f"count must be 1 to {_MAX_COPIES}")
-        title = name.strip() or default_function_name(function_type)
-
-        def _create() -> dict[str, Any]:
-            space = project.find_space(space_id)
-            if space is None:
-                raise ToolError(f"no space with id {space_id}")
-            label = (
-                PROJECT_S.HISTORY_EV_ADDED_FUNCTIONS(count).format(
-                    count=count,
-                    target=project.paste_target_name(PasteTarget("space", space_id)),
-                )
-                if count > 1
-                else None
-            )
-            ids: list[int] = []
-            with project.one_undo_step(label, atomic=True):
-                for _ in range(count):
-                    function_id = project.create_function(
-                        space_id, function_type, title
-                    )
-                    if function_id is None:
-                        raise ToolError("the function could not be created")
-                    ids.append(function_id)
-            return {
-                "function_id": ids[0],
-                "function_ids": ids,
-                "space_id": space_id,
-                "name": title,
-                "function_type": function_type,
-            }
-
-        return ctx.run_locked(_create)
-
-    def _require_function(function_id: int) -> Any:
-        function = _functions(project).get(function_id)
-        if function is None:
-            raise ToolError(
-                f"no function with id {function_id}; project_spaces lists the functions"
-            )
-        return function
+        return ctx.run_locked(
+            lambda: create_function(project, space_id, name, function_type, count)
+        )
 
     @tool("destructive", edits_project=True)
     def project_remove_function(function_id: int) -> dict[str, Any]:
@@ -750,7 +792,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
-            _require_function(function_id)
+            require_function(project, function_id)
             project.remove_function(function_id)
             return {"status": "removed", "function_id": function_id}
 
@@ -764,7 +806,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _move() -> dict[str, Any]:
-            _require_function(function_id)
+            require_function(project, function_id)
             if project.find_space(space_id) is None:
                 raise ToolError(f"no space with id {space_id}")
             project.move_function(function_id, space_id)
@@ -781,12 +823,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         function_type}."""
         require_project(ctx)
 
-        def _set() -> dict[str, Any]:
-            if _require_function(function_id).function_type != function_type:
-                project.set_function_type(function_id, function_type)
-            return {"function_id": function_id, "function_type": function_type}
-
-        return ctx.run_locked(_set)
+        return ctx.run_locked(
+            lambda: set_function_type(project, function_id, function_type)
+        )
 
     @tool("write", edits_project=True)
     def project_add_function_group_address(
@@ -810,22 +849,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_remove_function_group_address."""
         require_project(ctx)
 
-        def _add() -> dict[str, Any]:
-            _role_type(_require_function(function_id).function_type, role)
-            ga_id = require_group_address_id(project, group_address_id, group_address)
-            if project.get_group_address(ga_id) is None:
-                raise ToolError(f"no group address with id {ga_id}")
-            link_id = project.add_function_group_address(function_id, ga_id, role)
-            if link_id is None:
-                raise ToolError("the group address could not be added")
-            return {
-                "link_id": link_id,
-                "function_id": function_id,
-                "group_address_id": ga_id,
-                "role": role,
-            }
-
-        return ctx.run_locked(_add)
+        return ctx.run_locked(
+            lambda: add_function_group_address(
+                project, function_id, group_address_id, group_address, role
+            )
+        )
 
     @tool("destructive", edits_project=True)
     def project_remove_function_group_address(link_id: int) -> dict[str, Any]:

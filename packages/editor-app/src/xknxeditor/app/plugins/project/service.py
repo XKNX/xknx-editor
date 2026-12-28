@@ -183,6 +183,9 @@ from xknxeditor.app.plugins.project.service_mixins.views import (
     FilterTableEntry as FilterTableEntry,
 )
 from xknxeditor.app.plugins.project.service_mixins.views import (
+    FunctionOfGroupAddress as FunctionOfGroupAddress,
+)
+from xknxeditor.app.plugins.project.service_mixins.views import (
     GroupAddressInfo as GroupAddressInfo,
 )
 from xknxeditor.app.plugins.project.service_mixins.views import (
@@ -352,7 +355,12 @@ class ProjectService(
         self._opened_history = _History({}, {})
         # The last state key and key of the undone steps (see state_key and undone_key), and the
         # (generation, revision) they were taken at.
-        self._history_keys: tuple[tuple[int, int], str, str] = ((-1, -1), "", "")
+        self._history_keys: tuple[tuple[int, int], str, str, str] = (
+            (-1, -1),
+            "",
+            "",
+            "",
+        )
         # Optional (i_done, total) callback invoked while (re)building the device views — lets the
         # GUI show a determinate "opening project" progress bar sized to the project's device count.
         self.build_progress: Callable[[int, int, str], None] | None = None
@@ -440,6 +448,7 @@ class ProjectService(
         # idling and churned the GC). Cleared on _reset so one project's cache is never reused for the
         # next. Adding a new per-frame read is now just the decorator, no bespoke cache fields.
         self._revision_cache: dict[str, tuple[int, object]] = {}
+        self._labelled_history = None
         # Reads per device that depend on the catalog too (see _device_read).
         self._device_reads: dict[tuple[str, int], tuple[tuple[int, int], object]] = {}
         self._plugin_reads: dict[tuple[str, int], tuple[Device, object]] = {}
@@ -508,6 +517,11 @@ class ProjectService(
         self._programming = programming
         self._reserved_certificate = certificate
         self._refused = refused
+
+    @property
+    def catalog(self) -> "CatalogService":
+        """The catalog the project's devices are loaded from."""
+        return self._catalog
 
     def programming_conflict(self, node_id: int | None) -> str | None:
         return self._programming(node_id)
@@ -979,16 +993,34 @@ class ProjectService(
         open, or while a background open or import holds the project."""
         return "" if self._pid is None else self._read_history_keys(self._pid)[1]
 
-    def _read_history_keys(self, pid: str) -> tuple[str, str]:
-        """The keys of the steps made and of those undone, read again when the project changed."""
+    @io_guarded(lambda: "")
+    def steps_key(self) -> str:
+        """A key of all steps of the history, those made and those undone: it stays the same while
+        the project goes back and forth between them, and changes with every edit. Empty with no
+        project open, or while a background open or import holds the project."""
+        return "" if self._pid is None else self._read_history_keys(self._pid)[2]
+
+    def leaves_later_steps(self, event_id: int) -> bool:
+        """Whether :meth:`jump_to` ``event_id`` changes the project and leaves undone steps, which
+        the next change deletes."""
+        if self._pid is None or event_id == self._svc.cursor(self._pid):
+            return False
+        return any(entry.id > event_id for entry in self._svc.history(self._pid))
+
+    def _read_history_keys(self, pid: str) -> tuple[str, str, str]:
+        """The keys of the steps made, of those undone and of all, read again when the project
+        changed."""
         at = (self._generation, self._version)
         if self._history_keys[0] != at:
             # The history only tells what changed since the project was made or imported.
             digest = hashlib.sha256(self._svc.origin(pid).encode())
             undone = hashlib.sha256()
+            steps = digest.copy()
             any_undone = False
             for entry in self._svc.history(pid):
                 step = repr((entry.id, entry.event_type, entry.data)).encode()
+                # Undoing a step can change its data; an id is given again, but not at that time.
+                steps.update(repr((entry.id, entry.timestamp)).encode())
                 if entry.reverted:
                     undone.update(step)
                     any_undone = True
@@ -1002,6 +1034,7 @@ class ProjectService(
                 at,
                 digest.hexdigest(),
                 undone.hexdigest() if any_undone else "",
+                steps.hexdigest(),
             )
         return self._history_keys[1:]
 
@@ -1014,6 +1047,7 @@ class ProjectService(
             return self._svc.ensure_guid(self._pid)
 
     def _reset(self) -> None:
+        self._labelled_history = None
         if self._pid is not None:
             self._svc.set_history_listener(self._pid, self._history_changed)
         self._navigation = _NavigationState()

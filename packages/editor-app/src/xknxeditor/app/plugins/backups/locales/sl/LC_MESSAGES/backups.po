@@ -307,3 +307,24 @@ msgstr "Brez svojega ključa je napravo mogoče znova uporabiti šele po ročni 
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Poškodovana datoteka ne pove zanesljivo, kaj je bilo naloženo v naprave po nastanku te varnostne kopije. Morda je treba programirati več naprav, kot jih kaže projekt."
+
+msgid "Before going back in the history"
+msgstr "Pred vrnitvijo v zgodovini"
+
+msgid "Restore Step"
+msgstr "Obnovi korak"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Naslednja sprememba izbriše poznejše korake iz zgodovine. Ohranjeni so v varnostni kopiji z dne {created} (Datoteka > Varnostne kopije)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Poznejših korakov ni mogoče shraniti kot varnostno kopijo: {error}\n\nVseeno obnoviti izbrani korak? Naslednja sprememba nato dokončno izbriše poznejše korake."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Projekt se je med izdelavo varnostne kopije spremenil, zato korak ni bil obnovljen. Poskusite znova."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} ni polna pot. Mapa varnostnih kopij je še vedno {current}.\nVnesite polno pot mape. ~ pomeni vašo domačo mapo."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Mapa varnostnih kopij je bila shranjena brez polne poti: {folder}\nVarnostne kopije so zdaj v {path}. Prejšnje so morda v {earlier} ali v mapi {folder} na mestu, s katerega je bil urejevalnik takrat zagnan. Znova izberite mapo varnostnih kopij s polno potjo."

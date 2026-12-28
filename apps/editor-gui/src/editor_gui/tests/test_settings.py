@@ -500,6 +500,7 @@ def test_texts_name_a_page_of_the_settings_as_it_is_shown() -> None:
 
     app: Any = settings_pages.SettingsPagesMixin()
     app._settings_page_list = None
+    app._integrations = ()
     for name in ("connection", "backups", "catalog", "monitor"):
         setattr(app, f"_{name}_plugin", MagicMock())
     for name in ("general", "mcp", "folder"):

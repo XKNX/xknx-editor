@@ -57,6 +57,9 @@ class _Project:
     def get_device_infos(self) -> dict[int, Any]:
         return {}
 
+    def get_space_tree(self) -> list[Any]:
+        return []
+
     def pending_downloads(self) -> dict[int, tuple[str, ...]]:
         return {}
 

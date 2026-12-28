@@ -34,6 +34,7 @@ __all__ = [
     "DeviceProduct",
     "ElementDetails",
     "FilterTableEntry",
+    "FunctionOfGroupAddress",
     "GroupAddressInfo",
     "MissingLinks",
     "ProjectInfo",
@@ -171,6 +172,19 @@ class AddedDevices:
     line_full: bool = False
     # Why the next device was refused, as the user is told; "" when none was.
     refused: str = ""
+
+
+@dataclass(frozen=True)
+class FunctionOfGroupAddress:
+    """A building function a group address is in: what it is for there (``role``, "" for none)
+    and the building parts the function is in, from the top."""
+
+    function_id: int
+    name: str
+    function_type: str
+    role: str
+    space_id: int
+    places: tuple[str, ...]
 
 
 @dataclass(frozen=True)

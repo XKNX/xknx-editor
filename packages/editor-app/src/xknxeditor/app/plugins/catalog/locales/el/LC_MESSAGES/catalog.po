@@ -363,3 +363,24 @@ msgstr "Η γραμμή δεν έχει άλλη ελεύθερη ατομική
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Το πιστοποιητικό κάθε συσκευής ζητείται κατά τη φόρτισή της."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} προϊόν κρυμμένο από το φίλτρο αγοράς"
+msgstr[1] "{count} προϊόντα κρυμμένα από το φίλτρο αγοράς"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} προϊόν κρυμμένο από το φίλτρο γλώσσας"
+msgstr[1] "{count} προϊόντα κρυμμένα από το φίλτρο γλώσσας"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} προϊόν κρυμμένο από τα φίλτρα αγοράς και γλώσσας"
+msgstr[1] "{count} προϊόντα κρυμμένα από τα φίλτρα αγοράς και γλώσσας"
+
+msgid "Show Hidden Products"
+msgstr "Εμφάνιση κρυμμένων προϊόντων"
+
+msgid "Nothing found for this search"
+msgstr "Δεν βρέθηκε τίποτα για αυτήν την αναζήτηση"

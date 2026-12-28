@@ -783,7 +783,10 @@ class OperationsService:
 
         info = self._api.project.get_device_info(device.node_id)
         order = getattr(info, "order_number", "") if info is not None else ""
-        return dali_channel_count(order if isinstance(order, str) else "")
+        return dali_channel_count(
+            order if isinstance(order, str) else "",
+            app_id=device.app.id if device.app is not None else None,
+        )
 
     def _generic_memory_request(self, device: "Device") -> MemoryReadRequest:
         from xknxeditor.app.plugin_providers.siemens_generic import blob, sources
@@ -1578,6 +1581,7 @@ class OperationsService:
                     tool_key_sent=error.tool_key_sent,
                 )
             if f.cancelled() or error is not None:
+                self._drop_running_download(item)
                 self._api.log.debug(
                     "program: finished without commissioning record",
                     plugin="project",
@@ -1607,8 +1611,14 @@ class OperationsService:
                 # The one written: links may have changed during the download.
                 filter_table=communication.filter_table if communication else None,
             )
+            # Last: when the end could not be recorded, the project learns on its next opening
+            # that what the device holds is not known.
+            self._drop_running_download(item)
 
         item.finish_download = _on_done
+        self._api.project.note_running_download(
+            node_id, scope_value, medium_config=parts.medium_config
+        )
         return future
 
     def _resume_queue(self) -> None:
@@ -1697,6 +1707,15 @@ class OperationsService:
             tool_key_loaded=tool_key_loaded,
             tool_key_sent=tool_key_sent,
         )
+
+    def _drop_running_download(self, item: QueueItem) -> None:
+        """The project no longer has to know that the download ``item`` runs; not when another
+        project is open by now."""
+        target = item.download_target
+        if target is not None and target.generation == (
+            self._api.project.download_generation
+        ):
+            self._api.project.drop_running_download(item.node_id)
 
     def _on_project_closing(self) -> None:
         """The project closes while a download to one of its devices runs (the editor ends, or
