@@ -333,3 +333,9 @@ msgstr "In {name} non c'era alcun progetto integro, quindi non ne è stato creat
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "{name} non è stato sostituito, perché non è stato possibile crearne un backup nella cartella dei backup {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} non è un percorso completo. La cartella dei backup è ancora {current}.\nInserire il percorso completo della cartella. ~ indica la propria cartella home."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "La cartella dei backup è stata salvata senza il percorso completo: {folder}\nOra i backup si trovano in {path}. Quelli precedenti possono trovarsi in {earlier} o in una cartella {folder} nella posizione da cui era stato avviato l'editor. Scegliere di nuovo la cartella dei backup con il percorso completo."

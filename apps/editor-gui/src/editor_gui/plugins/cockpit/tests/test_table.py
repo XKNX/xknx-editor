@@ -30,7 +30,7 @@ def test_resizing_name_moves_the_columns_to_its_right(
         CockpitRow(i, f"1.1.{i}", f"Device {i}", "Switch actuator", "")
         for i in range(1, 201)
     ]
-    panel = CockpitPanel(service, lambda _node: None, lambda: True)
+    panel = CockpitPanel(service, lambda _node: None, lambda: True, lambda _space: None)
     end_table = imgui.end_table
     cells: list[internal.ImRect] = []
     header_y = 0.0

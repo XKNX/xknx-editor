@@ -334,3 +334,9 @@ msgstr "V {name} ni bilo nepoškodovanega projekta, zato njegova varnostna kopij
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "Datoteka {name} ni bila zamenjana, ker njene varnostne kopije ni bilo mogoče ustvariti v mapi varnostnih kopij {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} ni polna pot. Mapa varnostnih kopij je še vedno {current}.\nVnesite polno pot mape. ~ pomeni vašo domačo mapo."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Mapa varnostnih kopij je bila shranjena brez polne poti: {folder}\nVarnostne kopije so zdaj v {path}. Prejšnje so morda v {earlier} ali v mapi {folder} na mestu, s katerega je bil urejevalnik takrat zagnan. Znova izberite mapo varnostnih kopij s polno potjo."

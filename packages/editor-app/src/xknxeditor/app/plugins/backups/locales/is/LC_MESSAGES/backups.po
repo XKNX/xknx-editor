@@ -332,3 +332,9 @@ msgstr "Ekkert heilt verkefni var í {name}, svo ekkert öryggisafrit var gert a
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "{name} var ekki skipt út, þar sem ekki tókst að gera öryggisafrit af henni í öryggisafritamöppunni {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} er ekki full slóð. Mappa öryggisafrita er áfram {current}.\nSláðu inn fulla slóð möppunnar. ~ stendur fyrir heimamöppuna þína."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Mappa öryggisafrita var vistuð án fullrar slóðar: {folder}\nÖryggisafrit eru nú í {path}. Eldri afrit geta verið í {earlier} eða í möppu {folder} á þeim stað sem ritillinn var þá ræstur frá. Veldu möppu öryggisafrita aftur með fullri slóð."

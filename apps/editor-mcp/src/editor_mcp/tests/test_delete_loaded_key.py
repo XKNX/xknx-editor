@@ -130,3 +130,19 @@ async def test_the_description_tells_of_the_keys(tmp_path: Path, tool: str) -> N
     async with Client(build_server(_build_ctx(tmp_path))) as client:
         (described,) = [t for t in await client.list_tools() if t.name == tool]
         assert "devices_with_loaded_key" in (described.description or "")
+
+
+async def test_a_preview_names_them_too(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    async with Client(build_server(ctx)) as client:
+        named, _nodes, key = await _secured(client, ctx.api.project, tmp_path)
+        params = {"node_id": named["node_id"]}
+        operations = [{"op": "remove_device", "params": params}]
+        previewed, applied = [
+            await _data(client, "project_batch", operations=operations, dry_run=dry_run)
+            for dry_run in (True, False)
+        ]
+        told = previewed["results"][0]["devices_with_loaded_key"]
+        assert told == applied["results"][0]["result"]["devices_with_loaded_key"]
+        assert told == [named]
+        assert str(key) not in json.dumps(previewed)

@@ -333,3 +333,9 @@ msgstr "V {name} nebol neporušený projekt, preto nebola vytvorená jeho záloh
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "{name} nebol nahradený, pretože jeho zálohu nebolo možné vytvoriť v priečinku záloh {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} nie je úplná cesta. Priečinok záloh je naďalej {current}.\nZadajte úplnú cestu k priečinku. ~ znamená váš domovský priečinok."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Priečinok záloh bol uložený bez úplnej cesty: {folder}\nZálohy sa teraz ukladajú do {path}. Staršie môžu byť v {earlier} alebo v priečinku {folder} na mieste, odkiaľ bol editor vtedy spustený. Vyberte priečinok záloh znova s úplnou cestou."

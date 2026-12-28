@@ -331,3 +331,9 @@ msgstr "{name} 中没有完好的项目，因此未创建其备份。该文件�
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "未替换 {name}，因为无法在备份文件夹 {folder} 中创建其备份：{error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} 不是完整路径。备份文件夹仍为 {current}。\n请输入文件夹的完整路径。~ 表示您的主文件夹。"
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "备份文件夹保存时没有完整路径：{folder}\n备份现在保存在 {path} 中。之前的备份可能位于 {earlier}，或位于当时启动编辑器的位置下的文件夹 {folder} 中。请使用完整路径重新选择备份文件夹。"

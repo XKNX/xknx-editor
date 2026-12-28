@@ -506,6 +506,7 @@ class RecoverPanel:
                 "recovered.xknx",
                 [AppS.FILE_DIALOG_PROJECT_FILTER, "*.xknx"],
                 pfd.opt.force_overwrite,
+                beside_project=False,
             )
         elif label == S.BTN_ADD_MERGE:
             service.start_add_to_open_project()

@@ -332,3 +332,9 @@ msgstr "{name} içinde sağlam bir proje yoktu, bu yüzden yedeği oluşturulmad
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "{name} değiştirilmedi, çünkü {folder} yedek klasöründe yedeği oluşturulamadı: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} tam bir yol değil. Yedek klasörü hâlâ {current}.\nKlasörün tam yolunu girin. ~ ana klasörünüzü gösterir."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Yedek klasörü tam yolu olmadan kaydedilmiş: {folder}\nYedekler artık {path} konumunda. Öncekiler {earlier} konumunda veya düzenleyicinin o zaman başlatıldığı yerdeki bir {folder} klasöründe olabilir. Yedek klasörünü tam yoluyla yeniden seçin."

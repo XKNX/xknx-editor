@@ -333,3 +333,9 @@ msgstr "În {name} nu era niciun proiect intact, așa că nu s-a creat o copie d
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "{name} nu a fost înlocuit, deoarece nu s-a putut crea o copie de rezervă a acestuia în dosarul copiilor de rezervă {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} nu este o cale completă. Folderul copiilor de rezervă este în continuare {current}.\nIntroduceți calea completă a folderului. ~ reprezintă folderul dvs. personal."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Folderul copiilor de rezervă a fost salvat fără calea completă: {folder}\nCopiile de rezervă se află acum în {path}. Cele anterioare se pot afla în {earlier} sau într-un folder {folder} în locul din care a fost pornit atunci editorul. Alegeți din nou folderul copiilor de rezervă cu calea completă."

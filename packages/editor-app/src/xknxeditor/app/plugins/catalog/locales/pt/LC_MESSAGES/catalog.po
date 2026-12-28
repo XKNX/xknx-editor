@@ -375,3 +375,27 @@ msgstr "A linha já não tem nenhum endereço individual livre."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "O certificado de cada dispositivo é pedido no respetivo download."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} produto ocultado pelo filtro de mercado"
+msgstr[1] "{count} de produtos ocultados pelo filtro de mercado"
+msgstr[2] "{count} produtos ocultados pelo filtro de mercado"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} produto ocultado pelo filtro de idioma"
+msgstr[1] "{count} de produtos ocultados pelo filtro de idioma"
+msgstr[2] "{count} produtos ocultados pelo filtro de idioma"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} produto ocultado pelos filtros de mercado e idioma"
+msgstr[1] "{count} de produtos ocultados pelos filtros de mercado e idioma"
+msgstr[2] "{count} produtos ocultados pelos filtros de mercado e idioma"
+
+msgid "Show Hidden Products"
+msgstr "Mostrar produtos ocultos"
+
+msgid "Nothing found for this search"
+msgstr "Nada encontrado para esta pesquisa"

@@ -119,6 +119,15 @@ msgstr "Adres"
 msgid "Name"
 msgstr "Naam"
 
+msgid "The main group is a number from 0 to 31."
+msgstr "De hoofdgroep is een getal van 0 tot 31."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "De middengroep is een getal van 0 tot 7."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "De subgroep is een getal van 0 tot 255."
+
 msgid "Create & Link"
 msgstr "Aanmaken & koppelen"
 
@@ -317,6 +326,24 @@ msgid "The text may take at most {count} byte."
 msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "De tekst mag maximaal {count} byte beslaan."
 msgstr[1] "De tekst mag maximaal {count} bytes beslaan."
+
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "Er is niets geplakt, omdat het project door een andere taak wordt gebruikt. Probeer het zo meteen opnieuw."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} gekopieerd groepsadres is verwijderd en wordt niet gekoppeld:"
+msgstr[1] "{count} gekopieerde groepsadressen zijn verwijderd en worden niet gekoppeld:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} groepsobject zou op een verwijderd groepsadres zenden en zendt nu op een ander:"
+msgstr[1] "{count} groepsobjecten zouden op een verwijderd groepsadres zenden en zenden nu op een ander:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "Voor {count} groepsobject is geen van de gekopieerde groepsadressen over, het behoudt zijn koppelingen:"
+msgstr[1] "Voor {count} groepsobjecten is geen van de gekopieerde groepsadressen over, ze behouden hun koppelingen:"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"

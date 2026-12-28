@@ -232,23 +232,59 @@ msgstr "Tym edytorem może sterować asystent AI (Claude, Codex, …) przez wbud
 msgid "MCP Endpoint"
 msgstr "Punkt końcowy MCP"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Przykład: rejestracja serwera MCP w narzędziu AI (dostosować host/port):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Wybierz swoją aplikację AI. Podczas korzystania z niej serwer MCP musi działać."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "W aplikacji ChatGPT na tym komputerze otwórz Ustawienia > Serwery MCP > Dodaj serwer. Wybierz Streamable HTTP, wpisz nazwę {name} i poniższy adres, a następnie zapisz i uruchom ponownie aplikację:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Wpisz to polecenie w terminalu:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Dodaj to do pliku {file}, a następnie uruchom ponownie aplikację:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Kliknij przycisk i potwierdź w aplikacji. Jeśli to nie zadziała, dodaj to do pliku {file}, a następnie uruchom ponownie aplikację:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ to Twój folder użytkownika (w systemie Windows %USERPROFILE%). Jeśli plik nie istnieje, utwórz go."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Jeśli w pliku w sekcji „mcpServers” są już inne serwery, dodaj tam tylko wpis „{name}”."
+
+msgid "Add to {app}"
+msgstr "Dodaj do aplikacji {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "Nie udało się otworzyć aplikacji {app}. Czy jest zainstalowana?"
+
+msgid "Example Questions"
+msgstr "Przykładowe pytania"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Na próbę: skopiuj jedno z nich do swojej aplikacji AI."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Przedstaw mi przegląd otwartego projektu. Niczego nie zmieniaj."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Sprawdź projekt i wyjaśnij prostymi słowami, co jest nieprawidłowe lub niedokończone. Niczego nie zmieniaj."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Przycisk w korytarzu nie włącza światła. Ustal dlaczego, ale na razie niczego nie zmieniaj."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Które adresy grupowe nie są połączone z żadnym urządzeniem?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Porównaj czasy jazdy wszystkich aktorów żaluzjowych i pokaż mi, które się różnią."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Zaplanuj adresy grupowe dla świateł, żaluzji i ogrzewania w tych pomieszczeniach: ... Zanim cokolwiek utworzysz, pokaż mi listę."
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Host 0.0.0.0 udostępnia serwer innym urządzeniom w sieci; 127.0.0.1/localhost ogranicza dostęp do tego komputera."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "Skopiowano"
@@ -454,6 +490,12 @@ msgstr "Pobieranie certyfikatu z MyKNX…"
 msgid "Cancelling…"
 msgstr "Anulowanie…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Te teksty zawierają niewidoczne znaki sterujące, których plik nie może zawierać. W pliku zostały pominięte lub zastąpione spacją:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Te wartości parametrów zawierają niewidoczne znaki sterujące, których plik nie może zawierać. Wprowadź wartości ponownie, a następnie powtórz eksport:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Eksport anulowany, nie zapisano żadnego pliku"
 
@@ -622,29 +664,29 @@ msgstr "Eksportuj projekt ETS"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Załaduj produkt KNX (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Załaduj OpenKNX z adresu URL lub folderu…"
+msgid "Load Products from URL or Folder…"
+msgstr "Załaduj produkty z adresu URL lub folderu…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Załaduj OpenKNX z adresu URL lub plików…"
+msgid "Load Products from URL or Files…"
+msgstr "Załaduj produkty z adresu URL lub plików…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Załaduj OpenKNX z adresu URL lub folderu"
+msgid "Load Products from URL or Folder"
+msgstr "Załaduj produkty z adresu URL lub folderu"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Załaduj OpenKNX z adresu URL lub plików"
+msgid "Load Products from URL or Files"
+msgstr "Załaduj produkty z adresu URL lub plików"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Należy wkleić adres URL wydania OpenKNX z GitHub (strona wydania działa — plik .zip zostanie znaleziony automatycznie). Działa również bezpośredni link do pliku .knxprod lub XML produktu KNX.\n\nPrzykłady:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Lub wybrać lokalny folder z plikami produktów (.knxprod, .vd1-.vd5, plik .zip wydania OpenKNX lub XML produktu KNX), aby zaimportować je wszystkie."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Lub wybrać lokalny folder z plikami produktów (.knxprod, .vd1-.vd5, plik .zip z takimi plikami, plik .zip wydania OpenKNX lub XML produktu KNX), aby zaimportować je wszystkie."
 
 msgid "Choose Folder…"
 msgstr "Wybierz folder…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Lub przesłać pliki produktów (.knxprod, .vd1-.vd5, plik .zip wydania OpenKNX lub XML produktu KNX) z tego komputera, aby zaimportować je wszystkie."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Lub przesłać pliki produktów (.knxprod, .vd1-.vd5, plik .zip z takimi plikami, plik .zip wydania OpenKNX lub XML produktu KNX) z tego komputera, aby zaimportować je wszystkie."
 
 msgid "Choose Files…"
 msgstr "Wybierz pliki…"
@@ -916,8 +958,8 @@ msgstr "Wykonaj ponownie"
 msgid "Open KNX Product Archive"
 msgstr "Otwórz archiwum produktów KNX"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Produkt KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Produkty KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "Projekt ETS (*.knxproj)"
@@ -1267,6 +1309,27 @@ msgstr "Pliki na serwerze"
 msgid "No files yet."
 msgstr "Brak plików."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} plik innego typu nie jest pokazany."
+msgstr[1] "{count} pliki innych typów nie są pokazane."
+msgstr[2] "{count} plików innych typów nie jest pokazanych."
+
+msgid "No folders here."
+msgstr "Nie ma tu folderów."
+
+msgid "This folder cannot be read."
+msgstr "Nie można odczytać tego folderu."
+
+msgid "There is no folder {name} here."
+msgstr "Nie ma tu folderu {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Bez nazwy zostanie wybrany pokazany folder."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Nie można pobrać {name}: {error}"
+
 msgid "Open"
 msgstr "Otwórz"
 
@@ -1563,9 +1626,6 @@ msgstr "W sieci"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Tym edytorem może sterować asystent AI przez wbudowany serwer MCP: udostępnia on katalog i projekt jako narzędzia przez Streamable HTTP. Należy zarejestrować jego punkt końcowy w narzędziu AI."
-
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Przykład: rejestracja serwera MCP w narzędziu AI:"
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Przykład: rejestracja serwera MCP w narzędziu AI, z własnym tokenem zamiast HOME_ASSISTANT_TOKEN:"
@@ -1870,17 +1930,17 @@ msgstr[0] "{count} linia miała ten sam adres w różnych instalacjach. Przy ł�
 msgstr[1] "{count} linie miały ten sam adres w różnych instalacjach. Przy łączeniu zachowano po jednej z każdej."
 msgstr[2] "{count} linii miało ten sam adres w różnych instalacjach. Przy łączeniu zachowano po jednej z każdej."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Usuń urządzenie i eksportuj ponownie"
-msgstr[1] "Usuń urządzenia i eksportuj ponownie"
-msgstr[2] "Usuń urządzenia i eksportuj ponownie"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Eksportuj bez tego urządzenia"
+msgstr[1] "Eksportuj bez tych urządzeń"
+msgstr[2] "Eksportuj bez tych urządzeń"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "Usunięto {count} niezgodne urządzenie; ponowny eksport"
-msgstr[1] "Usunięto {count} niezgodne urządzenia; ponowny eksport"
-msgstr[2] "Usunięto {count} niezgodnych urządzeń; ponowny eksport"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Tego urządzenia brakuje w pliku, ponieważ wybrana wersja ETS nie może odczytać jego danych produktu. Projekt nadal je zawiera:"
+msgstr[1] "Tych urządzeń brakuje w pliku, ponieważ wybrana wersja ETS nie może odczytać ich danych produktów. Projekt nadal je zawiera:"
+msgstr[2] "Tych urządzeń brakuje w pliku, ponieważ wybrana wersja ETS nie może odczytać ich danych produktów. Projekt nadal je zawiera:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Podpis tego eksportu może być nieprawidłowy, więc ETS może odrzucić import: poniższe nazwy plików zawierają znaki specjalne o nieznanej kolejności sortowania (np. cyrylicę lub znaki japońskie). Zmień nazwy tych plików w oryginalnym projekcie i zaimportuj go ponownie."
@@ -1891,11 +1951,11 @@ msgstr "Nie zażądano certyfikatu, ponieważ bez prawidłowego podpisu nie był
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Tego pliku NIE da się zaimportować do wybranej wersji ETS: dane produktów tych producentów istnieją tylko dla nowszej wersji ETS (np. produkt ETS 6 w eksporcie ETS 5), dlatego ETS odrzuca cały projekt."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Należy usunąć odpowiednie urządzenie lub wyeksportować dla nowszej wersji ETS."
-msgstr[1] "Należy usunąć odpowiednie urządzenia lub wyeksportować dla nowszej wersji ETS."
-msgstr[2] "Należy usunąć odpowiednie urządzenia lub wyeksportować dla nowszej wersji ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Należy wyeksportować dla nowszej wersji ETS lub pominąć odpowiednie urządzenie w pliku. Pozostanie ono w projekcie."
+msgstr[1] "Należy wyeksportować dla nowszej wersji ETS lub pominąć odpowiednie urządzenia w pliku. Pozostaną one w projekcie."
+msgstr[2] "Należy wyeksportować dla nowszej wersji ETS lub pominąć odpowiednie urządzenia w pliku. Pozostaną one w projekcie."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -2017,8 +2077,6 @@ msgstr "Nie można utworzyć projektu jako {path}: {error}"
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nie zapisano jako {path}: projekt został w międzyczasie zamknięty lub otwarto inny."
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nie wyeksportowano do {path}: projekt został w międzyczasie zamknięty lub otwarto inny."
 
@@ -2030,3 +2088,69 @@ msgstr "Problemy podczas ostatniego zamykania"
 
 msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
 msgstr "Znajduje się w {dir}. Zawarty w nim projekt zostanie przed zastąpieniem zachowany jako kopia zapasowa. Potem można go przywrócić tutaj: {menu}"
+
+msgid "Import Failed"
+msgstr "Import nie powiódł się"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Nie udało się otworzyć projektu ETS {file}."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Projekt ETS {file} został zaimportowany, ale wystąpił błąd."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Plik jest uszkodzony lub niekompletny, na przykład dlatego, że nie został pobrany w całości. Pobierz go ponownie lub ponownie wyeksportuj z ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Ten plik nie zawiera projektu ETS. Wybierz plik .knxproj wyeksportowany z ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Nie można odczytać pliku. Sprawdź, czy nadal istnieje, czy jego dysk jest podłączony i czy masz prawo go otworzyć."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Nowy projekt zastąpiłby plik, z którego jest importowany. Wybierz dla niego inną nazwę."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Nie można zapisać nowego projektu jako {path}. Sprawdź, czy dysk nie jest pełny, czy inny program nie używa pliku i czy masz prawo zapisu w folderze, albo wybierz inny folder."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Wystąpił nieoczekiwany błąd. Spróbuj ponownie. Jeśli się powtórzy, zgłoś go przez „{menu}”."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Nowy projekt został zapisany, ale potem wystąpił nieoczekiwany błąd. Sprawdź, czy projekt jest kompletny."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Nie udało się przywrócić pliku projektu {path} do poprzedniego stanu. Jego poprzednia zawartość jest zachowana jako {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "W {path} pozostał niedokończony plik projektu. Możesz go usunąć."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Nie udało się ponownie otworzyć wcześniej otwartego projektu: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Projekt otwarty teraz: {path}"
+
+msgid "No project is open now."
+msgstr "Żaden projekt nie jest teraz otwarty."
+
+msgid "Details: {error}"
+msgstr "Szczegóły: {error}"
+
+msgid "No products found in it"
+msgstr "Nie znaleziono w nim produktów"
+
+msgid "No password was entered"
+msgstr "Nie podano hasła"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "To jest projekt ETS, a nie plik produktu. Otwórz go w menu Plik (jeśli jest w archiwum ZIP, najpierw je rozpakuj)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "Archiwum ZIP wewnątrz archiwum ZIP nie jest odczytywane. Najpierw rozpakuj zewnętrzne."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Zbyt duże, aby rozpakować tutaj. Najpierw rozpakuj archiwum ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "Archiwum ZIP jest chronione hasłem. Najpierw je rozpakuj."

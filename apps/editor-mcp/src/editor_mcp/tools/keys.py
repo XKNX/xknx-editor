@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_mcp.context import McpContext, make_tool
+from editor_mcp.context import HostPath, McpContext, make_tool
 from xknxeditor.app import myknx_oauth, signing_key, trace_key
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.proj import (
@@ -58,7 +58,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
 
     @tool("write")
-    def signing_key_extract(path: str) -> dict[str, bool]:
+    def signing_key_extract(path: HostPath) -> dict[str, bool]:
         """Read the signing key from Knx.Ets.XmlSigning.dll at path on the editor host (from an
         installation of the KNX authoring tool the user owns) and store it, like Signing >
         Extract: exported projects are signed with it from now on. Takes a few seconds and needs
@@ -82,7 +82,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"stored": False}
 
     @tool("write")
-    def trace_key_extract(path: str) -> dict[str, bool]:
+    def trace_key_extract(path: HostPath) -> dict[str, bool]:
         """Read the key of the Project Log's comments from Knx.Ets.Common.dll at path on the
         editor host and store it, like the Project Log's Extract: the comments are shown
         decrypted from now on (project_log). log4net.dll from the same installation must be in the
@@ -96,7 +96,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"stored": True}
 
     @tool("write")
-    def myknx_client_extract(path: str) -> dict[str, bool]:
+    def myknx_client_extract(path: HostPath) -> dict[str, bool]:
         """Read the MyKNX sign-in's client credentials from Knx.Ets.MyKnx.dll at path on the
         editor host and store them: the sign-in for accounts with two-factor authentication
         needs them. Takes a few seconds and needs a .NET runtime (see keys_status). Returns

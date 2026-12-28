@@ -332,3 +332,9 @@ msgstr "In {name} war kein unbeschädigtes Projekt, daher wurde keine Sicherung 
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "{name} wurde nicht ersetzt, da im Sicherungsordner {folder} keine Sicherung davon erstellt werden konnte: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} ist kein vollständiger Pfad. Der Sicherungsordner ist weiterhin {current}.\nGeben Sie den vollständigen Pfad des Ordners ein. ~ steht für Ihren Benutzerordner."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Der Sicherungsordner wurde ohne seinen vollständigen Pfad gespeichert: {folder}\nSicherungen liegen jetzt in {path}. Frühere liegen möglicherweise in {earlier} oder in einem Ordner {folder} an dem Ort, von dem aus der Editor damals gestartet wurde. Wählen Sie den Sicherungsordner noch einmal mit seinem vollständigen Pfad."

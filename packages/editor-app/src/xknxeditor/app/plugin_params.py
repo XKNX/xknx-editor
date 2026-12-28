@@ -243,6 +243,16 @@ def mapping_for_device(device: Device) -> PluginMapping | None:
     return None
 
 
+def is_blob_read_only(device: Device) -> bool:
+    """Whether the saved plug-in blob of ``device`` is only shown, not edited."""
+    app = getattr(device, "app", None)
+    app_id = app.id if app is not None else None
+    if is_read_only(app_id):
+        return True
+    mapping = mapping_for_device(device)
+    return mapping is not None and mapping.blob_read_only(app_id)
+
+
 _FALLBACK_SECTION = "Other"
 # Placeholder labels vendors use when the real parameter name is left to the plug-in UI; when a
 # parameter's text attribute equals one of these (or starts with the "dummy-" prefix some vendors

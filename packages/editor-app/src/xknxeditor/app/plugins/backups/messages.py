@@ -57,5 +57,21 @@ class BackupMessages:
             "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
         )
 
+    @property
+    def FOLDER_NOT_FULL(self) -> str:
+        return _(
+            "{folder} is not a full path. The backup folder is still {current}.\n"
+            "Enter the full path of the folder. ~ stands for your home folder."
+        )
+
+    @property
+    def FOLDER_STORED_SHORT(self) -> str:
+        return _(
+            "The backup folder was stored without its full path: {folder}\n"
+            "Backups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder "
+            "{folder} in the place the editor was started from then. Choose the backup folder "
+            "again with its full path."
+        )
+
 
 S = BackupMessages()

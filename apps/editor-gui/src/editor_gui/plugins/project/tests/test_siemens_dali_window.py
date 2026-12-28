@@ -322,6 +322,9 @@ def test_another_device_at_the_old_address_is_not_moved(opened: Open) -> None:
     [
         (S.E64_ADDRESS, "64", "blink", "between 0 and 63"),
         (S.E64_ADDRESS, "-1", "status", "between 0 and 63"),
+        (S.E64_ADDRESS, "", "blink", "between 0 and 63"),
+        (S.E64_ADDRESS, "4294967301", "blink", "between 0 and 63"),
+        (M.E64_SHORT_ADDRESS, "4294967301", "address", "Invalid DALI-2 target"),
         (M.E64_SHORT_ADDRESS, "64", "address", "Invalid DALI-2 target"),
         (M.E64_SHORT_ADDRESS, "9", "address", "Invalid DALI-2 target"),
         # Not in the inventory, so its identity is unknown.

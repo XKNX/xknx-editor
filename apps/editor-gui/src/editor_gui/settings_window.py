@@ -19,6 +19,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.text_util import control_hint
 from xknxeditor.app.settings_model import Setting, SettingsModel, SettingsPage
 
@@ -194,10 +195,11 @@ _drafts: dict[str, str] = {}
 def _render_text_applied_when_done(setting: Setting, value: str, flags: int) -> None:
     """The field of a text ``applied_when_done``: what is typed stays in it, and the setting is
     set once the field is done (Enter, or leaving it)."""
-    changed, text = imgui.input_text("##value", _drafts.get(setting.key, value), flags)
+    before = _drafts.get(setting.key, value)
+    changed, text = imgui.input_text("##value", before, flags)
     if changed:
         _drafts[setting.key] = text
-    if imgui.is_item_deactivated_after_edit():
+    if finished_edit(before, text):
         done = _drafts.pop(setting.key, text)
         if setting.set is not None and done != value:
             setting.set(done)

@@ -25,6 +25,7 @@ if TYPE_CHECKING:
         PluginCapabilities,
         PluginProvider,
     )
+    from xknxeditor.app.plugins.project.manufacturer_tool import ManufacturerTool
     from xknxeditor.download.prepared import PreparedDownload
     from xknxeditor.prod import MasterData
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
@@ -130,6 +131,20 @@ class PluginConfigMixin(Declared):
             return provider.capabilities(device) if provider is not None else None
 
         return self._plugin_read("capabilities", device, read)
+
+    def manufacturer_tool(self, device: Device) -> "ManufacturerTool":
+        """What the editor covers of the manufacturer's tool for the device, cached until the
+        project or product data changes."""
+        from xknxeditor.app.plugins.project.manufacturer_tool import manufacturer_tool
+
+        def read() -> "ManufacturerTool":
+            try:
+                capabilities = self.plugin_capabilities(device)
+            except ValueError:
+                capabilities = None
+            return manufacturer_tool(device, capabilities)
+
+        return self._plugin_read("manufacturer_tool", device, read)
 
     def setup_plugin(self, device: Device) -> list[dict[str, Any]]:
         """Explicitly initialize the mapped native provider in one undo step."""

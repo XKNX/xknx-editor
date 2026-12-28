@@ -25,6 +25,7 @@ from editor_gui.plugins.project.tests.filter_table_unloaded_devices_support impo
     reopen,
 )
 from xknxeditor.app.export_snapshot import capture_export
+from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.health.service import HealthService
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.project_model import build_project_model
@@ -284,6 +285,36 @@ def _loaded_flags(archive: Path) -> dict[str, str | None]:
         for element in root.iter()
         if element.tag.endswith("}DeviceInstance")
     }
+
+
+def test_a_coupler_exported_without_a_device_holds_a_table_that_changed(
+    lines: _TwoLines, project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The coupler was loaded with the address of a device the file does not have."""
+    # The catalog of the copy takes the fixture's button as a coupler too.
+    monkeypatch.setattr(
+        CatalogService,
+        "program_roles",
+        lambda _self, ids: dict.fromkeys(ids, (True, "MV-091A")),
+    )
+    assert project.couplers_needing_download() == frozenset()
+    with sqlite3.connect(lines.path) as db:
+        db.execute(
+            "UPDATE devices SET product_ref_id = 'M-00F1_H-1_P-1' WHERE id = ?",
+            (lines.outside,),
+        )
+    catalog: Any = SimpleNamespace(
+        io_lock=project.io_lock, get_program_source=lambda _: None
+    )
+    snapshot = capture_export(project, catalog, project.download_generation)
+    try:
+        ((left_out, _label),) = snapshot.leave_out(["M-00F1"])
+        inputs = snapshot.evaluate(Event(), lambda _fraction, _text: None)
+    finally:
+        snapshot.cleanup()
+    assert left_out == lines.outside
+    assert inputs.outdated_couplers == {lines.coupler}
+    assert project.couplers_needing_download() == frozenset()
 
 
 @pytest.mark.parametrize("outdated", [True, False])

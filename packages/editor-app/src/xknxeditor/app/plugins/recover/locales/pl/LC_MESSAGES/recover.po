@@ -127,8 +127,8 @@ msgstr "Maksymalny"
 msgid "Search Again"
 msgstr "Szukaj Ponownie"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Ponownie wyszukuje ustawienia wybranych niekompletnych urządzeń w danych z nich odczytanych, z wybranym nakładem wyszukiwania. Nie wymaga magistrali. Urządzenie już dodane do projektu zostaje zastąpione (jeden krok cofania)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Ponownie wyszukuje ustawienia wybranych niekompletnych urządzeń w danych z nich odczytanych, z wybranym nakładem wyszukiwania. Nie wymaga magistrali. Urządzenie już dodane do projektu otrzymuje nowe parametry, flagi i powiązania (jeden krok cofania)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Ponowne wyszukiwanie dla %(address)s  (%(done)d/%(total)d)…"
@@ -297,6 +297,9 @@ msgstr "Nie zastąpiono w projekcie: dodane wcześniej urządzenie zostało usun
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Nie zastąpiono w projekcie: urządzenie zaprogramowano w sposób zabezpieczony, a wraz z nim zostałby usunięty jego klucz KNX Secure. Nowy wynik pozostaje tutaj."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Nie zastąpiono w projekcie: ustawienia urządzenia (np. parametry, flagi lub powiązania) zmieniono od czasu jego dodania i te zmiany zostałyby utracone. Nowy wynik pozostaje tutaj. Aby go użyć, usuń urządzenie i wybierz „Dodaj do otwartego projektu”."
 
 msgid "Adding the devices to the project…"
 msgstr "Dodawanie urządzeń do projektu…"

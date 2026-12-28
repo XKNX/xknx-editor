@@ -332,3 +332,9 @@ msgstr "Nuk kishte projekt të padëmtuar në {name}, prandaj nuk u krijua kopje
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "{name} nuk u zëvendësua, sepse nuk mund të krijohej një kopje rezervë e tij në dosjen e kopjeve rezervë {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} nuk është shteg i plotë. Dosja e kopjeve rezervë është ende {current}.\nShkruani shtegun e plotë të dosjes. ~ tregon dosjen tuaj personale."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Dosja e kopjeve rezervë u ruajt pa shtegun e plotë: {folder}\nKopjet rezervë tani janë në {path}. Të mëparshmet mund të jenë në {earlier} ose në një dosje {folder} në vendin nga u nis atëherë redaktuesi. Zgjidhni përsëri dosjen e kopjeve rezervë me shtegun e plotë."

@@ -1463,6 +1463,117 @@ def test_a_typed_backup_folder_is_kept_once_the_field_is_left(
     assert backup_settings.load().folder == str(tmp_path / "typed")
 
 
+@pytest.fixture
+def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A home folder of the test's own; the editor was started from ``tmp_path``."""
+    folder = tmp_path / "user"
+    folder.mkdir()
+    monkeypatch.setenv("HOME", str(folder))
+    monkeypatch.setenv("USERPROFILE", str(folder))
+    monkeypatch.chdir(tmp_path)
+    return folder
+
+
+def test_a_backup_folder_typed_in_the_home_folder(
+    env: Env, folder_page: Screen, home: Path, tmp_path: Path
+) -> None:
+    folder_page.click("##backup_folder")
+    folder_page.type("~/Backups", replace=True)
+    folder_page.leave_field()
+    assert backup_settings.load().folder == str(home / "Backups")
+    assert env.backup().path.is_relative_to(home / "Backups")
+    assert not (tmp_path / "~").exists()
+
+
+def test_a_typed_backup_folder_without_its_full_path_is_refused(
+    env: Env, folder_page: Screen, home: Path
+) -> None:
+    folder_page.click("##backup_folder")
+    folder_page.type("Backups", replace=True)
+    folder_page.leave_field()
+    folder_page.frames(2)
+    reason = M.FOLDER_NOT_FULL.format(folder="Backups", current=env.root)
+    assert reason in folder_page.texts
+    assert backup_settings.load().folder == str(env.root)
+    assert env.plugin.service.root == env.root
+
+    # What was typed stays: typing goes on in it, where the click was.
+    folder_page.click("##backup_folder")
+    folder_page.type("2")
+    folder_page.leave_field()
+    folder_page.frames(2)
+    more = M.FOLDER_NOT_FULL.format(folder="B2ackups", current=env.root)
+    assert more in folder_page.texts
+
+    folder_page.click("##backup_folder")
+    folder_page.type("~/Backups", replace=True)
+    folder_page.leave_field()
+    folder_page.frames(2)
+    assert backup_settings.load().folder == str(home / "Backups")
+    assert more not in folder_page.texts
+
+
+def test_the_backup_folder_as_settings_set_changes_it(env: Env, home: Path) -> None:
+    (setting,) = [s for s in env.plugin.settings() if s.key == "backup_folder"]
+    assert setting.set is not None and setting.get is not None
+    with pytest.raises(ValueError, match="Backups is not a full path"):
+        setting.set("Backups")
+    assert setting.get() == str(env.root)
+    setting.set("~/Backups")
+    assert setting.get() == str(home / "Backups")
+
+
+def test_the_default_folder_after_a_refused_one(
+    env: Env, folder_page: Screen, home: Path
+) -> None:
+    env.plugin.service.set_settings(BackupSettings())
+    folder_page.click("##backup_folder")
+    folder_page.type("Backups", replace=True)
+    folder_page.leave_field()
+    folder_page.click(S.BTN_DEFAULT_FOLDER)
+    folder_page.frames(2)
+    assert backup_settings.load().folder == ""
+    assert not [t for t in folder_page.texts if t.startswith("Backups ")]
+
+
+def test_retyping_the_folder_in_use_keeps_it(env: Env, folder_page: Screen) -> None:
+    folder_page.click("##backup_folder")
+    folder_page.type("x", replace=True)
+    folder_page.type(str(env.root), replace=True)
+    folder_page.leave_field()
+    assert backup_settings.load().folder == str(env.root)
+
+
+def test_a_folder_stored_without_its_full_path_is_told(
+    env: Env, folder_page: Screen, home: Path, tmp_path: Path
+) -> None:
+    """An earlier version kept "~/Backups" as it was typed and wrote into a folder "~"."""
+    before = tmp_path / "~" / "Backups"
+    env.plugin.service.set_settings(BackupSettings(folder=str(before)))
+    earlier = env.backup()
+    env.plugin.service.set_settings(BackupSettings(folder="~/Backups"))
+    env.warnings.clear()
+
+    plugin = BackupsPlugin(env.plugin._api)
+    for _ in range(3):
+        imgui.new_frame()
+        plugin.render_window()
+        imgui.end_frame()
+        imgui.render()
+    plugin.shutdown(30)
+    notice = env.plugin.service.settings.folder_notice
+    assert str(before) in notice
+    assert env.warnings == [notice]
+    # Also in the list and beside the setting.
+    folder_page.frames(2)
+    assert notice in folder_page.texts
+    env.plugin.show_window()
+    folder_page.frames(4)
+    assert folder_page.texts.count(notice) == 2
+    # Nothing was moved.
+    assert earlier.path.exists()
+
+
 def test_a_backup_folder_that_cannot_be_used(
     env: Env, folder_page: Screen, choose_folder: _FileDialog, tmp_path: Path
 ) -> None:

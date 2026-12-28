@@ -779,6 +779,39 @@ async def test_the_button_was_pressed_and_the_restart_is_not_known() -> None:
 
 
 @pytest.mark.parametrize("connection_lost", [False, True])
+async def test_a_new_secured_device_addressed_by_its_number_does_not_restart(
+    connection_lost: bool,
+) -> None:
+    """Its button was pressed as well, so it would take the next address too."""
+    key = bytes(range(16))
+    device = Device(FACTORY, _SERIAL, programming_mode=True, lost_restarts=100, key=key)
+    bus = AddressBus(device)
+    if connection_lost:
+        _lose_the_connection_at_the_restart(bus, 100)
+    doubts: list[RestartDoubt] = []
+    call = download_individual_address(
+        bus.xknx,
+        _ADDRESS,
+        serial_number=_SERIAL,
+        security=DeviceSecurity(_ADDRESS, key),
+        restart_doubt=doubts.append,
+    )
+    if connection_lost:
+        await call
+    else:
+        with pytest.raises(ProgrammingModeLeftOn) as raised:
+            await call
+        assert raised.value.addresses == (_ADDRESS,)
+    assert [type(doubt) for doubt in doubts] == (
+        [RestartUnconfirmed] if connection_lost else []
+    )
+    assert [type(what) for _to, what in bus.writes()] == [
+        apci.IndividualAddressSerialWrite
+    ]
+    assert device.state == ("1.1.5", True)
+
+
+@pytest.mark.parametrize("connection_lost", [False, True])
 async def test_an_overwritten_device_is_switched_off_without_its_restart(
     connection_lost: bool,
 ) -> None:

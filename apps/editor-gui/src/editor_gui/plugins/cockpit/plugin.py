@@ -17,6 +17,7 @@ class CockpitPlugin:
             service=self._service,
             on_select=self._select,
             is_open=lambda: api.project.is_open,
+            on_show_space=self._show_space,
         )
         self._panels = [
             PanelDefinition(
@@ -29,6 +30,13 @@ class CockpitPlugin:
 
     def _select(self, node_id: int) -> None:
         self._api.open_device(node_id)
+
+    def _show_space(self, space_id: int) -> None:
+        project = self._api.project
+        # It may be gone since the rows were made.
+        if project.find_space(space_id) is not None:
+            project.request_building_element("space", space_id)
+            project.focus_buildings()
 
     @property
     def panels(self) -> list[PanelDefinition]:

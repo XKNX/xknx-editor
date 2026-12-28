@@ -232,23 +232,59 @@ msgstr "Tätä editoria voi ohjata tekoälyavustaja (Claude, Codex, …) sisää
 msgid "MCP Endpoint"
 msgstr "MCP-päätepiste"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Esimerkki: rekisteröi MCP-palvelin tekoälytyökaluusi (säädä isäntä/portti):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Valitse tekoälysovelluksesi. MCP-palvelimen on oltava käynnissä, kun käytät sitä."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "Avaa tämän tietokoneen ChatGPT-sovelluksessa Asetukset > MCP-palvelimet > Lisää palvelin. Valitse Streamable HTTP, anna nimeksi {name} ja osoitteeksi alla oleva osoite. Tallenna sitten ja käynnistä sovellus uudelleen:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Anna tämä komento päätteessä:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Lisää tämä tiedostoon {file} ja käynnistä sitten sovellus uudelleen:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Napsauta painiketta ja vahvista sovelluksessa. Jos se ei toimi, lisää tämä tiedostoon {file} ja käynnistä sitten sovellus uudelleen:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ on käyttäjäkansiosi (Windowsissa %USERPROFILE%). Luo tiedosto, jos sitä ei ole."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Jos tiedostossa on jo muita palvelimia kohdassa ”mcpServers”, lisää sinne vain merkintä ”{name}”."
+
+msgid "Add to {app}"
+msgstr "Lisää sovellukseen {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "Sovellusta {app} ei voitu avata. Onko se asennettu?"
+
+msgid "Example Questions"
+msgstr "Esimerkkikysymyksiä"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Kokeile kopioimalla jokin näistä tekoälysovellukseesi."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Anna yleiskuva avoinna olevasta projektista. Älä muuta mitään."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Tarkista projekti ja selitä yksinkertaisesti, mikä on väärin tai kesken. Älä muuta mitään."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Eteisen painike ei kytke valoa. Selvitä syy, mutta älä muuta vielä mitään."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Mitä ryhmäosoitteita ei ole linkitetty mihinkään laitteeseen?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Vertaa kaikkien kaihdintoimilaitteiden ajoaikoja ja näytä, mitkä niistä poikkeavat."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Suunnittele valojen, sälekaihtimien ja lämmityksen ryhmäosoitteet näihin huoneisiin: ... Näytä luettelo minulle ennen kuin luot mitään."
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Käytä isäntää 0.0.0.0, jotta palvelin on tavoitettavissa verkon muista laitteista; 127.0.0.1/localhost sallii vain tämän koneen."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "Kopioitu"
@@ -450,6 +486,12 @@ msgstr "Haetaan sertifikaattia MyKNX:stä…"
 msgid "Cancelling…"
 msgstr "Peruutetaan…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Nämä tekstit sisältävät näkymättömiä ohjausmerkkejä, joita tiedostossa ei voi olla. Ne jätettiin pois tiedostosta tai korvattiin välilyönnillä:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Nämä parametriarvot sisältävät näkymättömiä ohjausmerkkejä, joita tiedostossa ei voi olla. Syötä arvot uudelleen ja toista sitten vienti:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Vienti peruutettu, tiedostoa ei kirjoitettu"
 
@@ -618,29 +660,29 @@ msgstr "Vie ETS-projekti"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Lataa KNX-tuote (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Lataa OpenKNX URL-osoitteesta tai kansiosta…"
+msgid "Load Products from URL or Folder…"
+msgstr "Lataa tuotteita URL-osoitteesta tai kansiosta…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Lataa OpenKNX URL-osoitteesta tai tiedostoista…"
+msgid "Load Products from URL or Files…"
+msgstr "Lataa tuotteita URL-osoitteesta tai tiedostoista…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Lataa OpenKNX URL-osoitteesta tai kansiosta"
+msgid "Load Products from URL or Folder"
+msgstr "Lataa tuotteita URL-osoitteesta tai kansiosta"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Lataa OpenKNX URL-osoitteesta tai tiedostoista"
+msgid "Load Products from URL or Files"
+msgstr "Lataa tuotteita URL-osoitteesta tai tiedostoista"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Liitä OpenKNX:n GitHub-julkaisun URL-osoite (julkaisusivu käy — .zip-tiedosto löydetään automaattisesti). Myös suora .knxprod- tai KNX-tuote-XML-linkki käy.\n\nEsimerkkejä:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Tai valitse paikallinen kansio, jossa on tuotetiedostoja (.knxprod, .vd1-.vd5, OpenKNX-julkaisun .zip tai KNX-tuote-XML), tuodaksesi ne kaikki."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Tai valitse paikallinen kansio, jossa on tuotetiedostoja (.knxprod, .vd1-.vd5, .zip, jossa on tällaisia tiedostoja, OpenKNX-julkaisun .zip tai KNX-tuote-XML), tuodaksesi ne kaikki."
 
 msgid "Choose Folder…"
 msgstr "Valitse kansio…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Tai lähetä tuotetiedostoja (.knxprod, .vd1-.vd5, OpenKNX-julkaisun .zip tai KNX-tuote-XML) tältä tietokoneelta tuodaksesi ne kaikki."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Tai lähetä tuotetiedostoja (.knxprod, .vd1-.vd5, .zip, jossa on tällaisia tiedostoja, OpenKNX-julkaisun .zip tai KNX-tuote-XML) tältä tietokoneelta tuodaksesi ne kaikki."
 
 msgid "Choose Files…"
 msgstr "Valitse tiedostot…"
@@ -912,8 +954,8 @@ msgstr "Tee uudelleen"
 msgid "Open KNX Product Archive"
 msgstr "Avaa KNX-tuotearkisto"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-tuote (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-tuotteet (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETS-projekti (*.knxproj)"
@@ -1263,6 +1305,26 @@ msgstr "Palvelimen tiedostot"
 msgid "No files yet."
 msgstr "Ei vielä tiedostoja."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} toisen tyyppinen tiedosto ei näy."
+msgstr[1] "{count} muun tyyppistä tiedostoa ei näy."
+
+msgid "No folders here."
+msgstr "Täällä ei ole kansioita."
+
+msgid "This folder cannot be read."
+msgstr "Tätä kansiota ei voi lukea."
+
+msgid "There is no folder {name} here."
+msgstr "Täällä ei ole kansiota {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Ilman nimeä valitaan näkyvä kansio."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Tiedostoa {name} ei voi ladata: {error}"
+
 msgid "Open"
 msgstr "Avaa"
 
@@ -1560,9 +1622,6 @@ msgstr "Verkossa"
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Tätä editoria voi ohjata tekoälyavustaja sisäänrakennetun MCP-palvelimen kautta: se tarjoaa luettelon ja projektin työkaluina Streamable HTTP:n kautta. Rekisteröi sen päätepiste tekoälytyökaluusi."
 
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Esimerkki: rekisteröi MCP-palvelin tekoälytyökaluusi:"
-
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Esimerkki: rekisteröi MCP-palvelin tekoälytyökaluusi ja korvaa HOME_ASSISTANT_TOKEN omalla tunnuksellasi:"
 
@@ -1852,15 +1911,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} linjalla oli sama osoite eri asennuksissa. Yhdistettäessä kustakin säilytettiin yksi."
 msgstr[1] "{count} linjalla oli sama osoite eri asennuksissa. Yhdistettäessä kustakin säilytettiin yksi."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Poista laite ja vie uudelleen"
-msgstr[1] "Poista laitteet ja vie uudelleen"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Vie ilman tätä laitetta"
+msgstr[1] "Vie ilman näitä laitteita"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "Poistettiin {count} yhteensopimaton laite; viedään uudelleen"
-msgstr[1] "Poistettiin {count} yhteensopimatonta laitetta; viedään uudelleen"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Tämä laite puuttuu tiedostosta, koska valittu ETS-versio ei pysty lukemaan sen tuotetietoja. Projektissa se on edelleen:"
+msgstr[1] "Nämä laitteet puuttuvat tiedostosta, koska valittu ETS-versio ei pysty lukemaan niiden tuotetietoja. Projektissa ne ovat edelleen:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Tämän viennin allekirjoitus voi olla virheellinen, joten ETS saattaa hylätä tuonnin: alla olevissa tiedostonimissä on erikoismerkkejä, joiden lajittelujärjestystä ei tunneta (esim. kyrillisiä tai japanilaisia). Nimeä nämä tiedostot uudelleen alkuperäisessä projektissa ja tuo se uudelleen."
@@ -1871,10 +1930,10 @@ msgstr "Varmennetta ei pyydetty, koska se ei olisi kelvollinen ilman oikeaa alle
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Tätä tiedostoa EI voi tuoda valittuun ETS-versioon: näiden valmistajien tuotetiedot ovat olemassa vain uudemmalle ETS:lle (esim. ETS 6 -tuote ETS 5 -viennissä), joten ETS hylkää koko projektin."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Poista kyseinen laite tai vie uudemmalle ETS:lle."
-msgstr[1] "Poista kyseiset laitteet tai vie uudemmalle ETS:lle."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Vie uudemmalle ETS:lle tai jätä kyseinen laite pois tiedostosta. Projektissa se säilyy."
+msgstr[1] "Vie uudemmalle ETS:lle tai jätä kyseiset laitteet pois tiedostosta. Projektissa ne säilyvät."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -1992,8 +2051,6 @@ msgstr "Projektia ei voitu luoda nimellä {path}: {error}"
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ei tallennettu nimellä {path}: projekti suljettiin tai toinen avattiin sillä välin."
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ei viety kohteeseen {path}: projekti suljettiin tai toinen avattiin sillä välin."
 
@@ -2005,3 +2062,69 @@ msgstr "Ongelmia edellisessä lopetuksessa"
 
 msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
 msgstr "Se on kansiossa {dir}. Siinä oleva projekti säilytetään varmuuskopiona ennen korvaamista. Sen jälkeen voit palauttaa sen täältä: {menu}"
+
+msgid "Import Failed"
+msgstr "Tuonti epäonnistui"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "ETS-projektia {file} ei voitu avata."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "ETS-projekti {file} tuotiin, mutta tapahtui virhe."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Tiedosto on vioittunut tai vajaa, esimerkiksi siksi, että sitä ei ladattu kokonaan. Hanki se uudelleen tai vie se ETS:stä uudelleen."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Tässä tiedostossa ei ole ETS-projektia. Valitse ETS:stä viety .knxproj-tiedosto."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Tiedostoa ei voi lukea. Tarkista, että se on yhä olemassa, että sen asema on yhdistetty ja että sinulla on oikeus avata se."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Uusi projekti korvaisi tiedoston, josta se tuodaan. Valitse sille toinen nimi."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Uutta projektia ei voi tallentaa nimellä {path}. Tarkista, että levy ei ole täynnä, että mikään muu ohjelma ei käytä tiedostoa ja että sinulla on oikeus kirjoittaa kansioon, tai valitse toinen kansio."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Tapahtui odottamaton virhe. Yritä uudelleen. Jos se toistuu, ilmoita siitä kohdassa ”{menu}”."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Uusi projekti tallennettiin, mutta sen jälkeen tapahtui odottamaton virhe. Tarkista, että projekti on täydellinen."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Projektitiedostoa {path} ei voitu palauttaa ennalleen. Sen aiempi sisältö on tallessa tiedostossa {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Keskeneräinen projektitiedosto jäi sijaintiin {path}. Voit poistaa sen."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Aiemmin avoinna ollutta projektia ei voitu avata uudelleen: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Nyt avoinna oleva projekti: {path}"
+
+msgid "No project is open now."
+msgstr "Mikään projekti ei ole nyt avoinna."
+
+msgid "Details: {error}"
+msgstr "Tiedot: {error}"
+
+msgid "No products found in it"
+msgstr "Siitä ei löytynyt tuotteita"
+
+msgid "No password was entered"
+msgstr "Salasanaa ei annettu"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Tämä on ETS-projekti, ei tuotetiedosto. Avaa se Tiedosto-valikosta (jos se on ZIP-tiedostossa, pura se ensin)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP-tiedoston sisällä olevaa ZIP-tiedostoa ei lueta. Pura ensin ulompi."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Liian suuri purettavaksi tässä. Pura ZIP-tiedosto ensin."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP-tiedosto on suojattu salasanalla. Pura se ensin."

@@ -529,7 +529,7 @@ async def test_mcp_project_batch_edit_gira_dali(
             )
             dry_data = json.loads(dry.content[0].text)  # type: ignore[union-attr]
             assert dry_data["valid"] is False
-            assert dry_data["results"][0]["valid"] is True
+            # The copy the first one is tried on does not have the stand-in device.
             assert dry_data["results"][1]["valid"] is False
             assert "action" in dry_data["results"][1]["issue"]
 

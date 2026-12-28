@@ -812,7 +812,8 @@ async def download_device(
     new KNX IP device addressed by serial number gets ``ip_domain_address`` (its routing
     multicast address, also with the backbone key), by system broadcast with
     ``ip_system_broadcast``. A device in programming mode gets the address before the one with
-    ``serial_number``, unless ``serial_number_known``; ``confirm_serial_number`` is asked when the
+    ``serial_number``, unless ``serial_number_known`` or it is a new one that is not the
+    project's secured device; ``confirm_serial_number`` is asked when the
     secured device in programming mode has another serial number, ``confirm_other_device`` when
     the device that answers at the address has another one than ``project_serial_number``.
     """

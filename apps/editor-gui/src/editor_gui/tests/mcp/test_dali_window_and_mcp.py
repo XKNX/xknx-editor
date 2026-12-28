@@ -140,7 +140,7 @@ def test_after_an_installation_over_mcp_the_window_waits_for_a_scan(
     assert M.DALI_SCAN_OUTDATED in window.settle()
     assert window.groups()[0] == "7"  # the change is still there
     for button, question in (
-        (GROUPS, S.DALI_CONFIRM_GROUPS),
+        (GROUPS, S.DALI_CONFIRM_ASSIGNMENT),
         (SCENES, S.DALI_CONFIRM_SCENES),
     ):
         window.click(button)
@@ -157,7 +157,7 @@ def test_the_next_scan_keeps_the_changes_of_the_same_lamps_and_names_the_others(
     _BY_MCP["new"](mcp)
     _scan(window)
     assert M.DALI_SCAN_OUTDATED not in window.texts
-    assert S.DALI_GROUP_EDITS_LOST.format(changes="#0 (7)") in window.texts
+    assert S.DALI_LAMP_EDITS_LOST.format(changes="#0 (7)") in window.texts
     assert window.groups() == {0: "2", 1: "1", 2: "9"}
     window.confirm(GROUPS)
     window.confirm(SCENES)
@@ -303,3 +303,53 @@ def test_an_installation_of_the_project_before_changes_nothing_in_the_next(
     assert M.DALI_SCAN_OUTDATED not in window.texts
     window.confirm(GROUPS)
     assert window.gateway.sent[1:] == [("groups", 0, {0: (0, 7)})]
+
+
+def test_after_numbers_changed_over_mcp_the_window_waits_for_a_scan(
+    window: DaliWindow, mcp: _Mcp
+) -> None:
+    """The window would give the lamps their old numbers back with the next group."""
+    _edit(window)
+    mcp.call(_SCAN)
+    done = mcp.call(_PROGRAM, groups=[{"slot": 0, "ecg_number": 1}])
+    assert [(a["slot"], a["ecg_number"], a["group"]) for a in done["assignments"]] == [
+        (0, 1, 2),
+        (1, 0, 1),
+    ]
+    assert M.DALI_SCAN_OUTDATED in window.settle()
+    window.click(GROUPS)
+    assert S.DALI_CONFIRM_ASSIGNMENT not in window.settle()
+    # The client that did it goes on with its own scan.
+    mcp.call(_PROGRAM, **_change(1, 9))
+    assert window.gateway.sent[1:] == [("groups", 0, {1: (0, 9)})]
+
+
+@pytest.mark.parametrize("change", ["group", "number"])
+def test_after_the_window_programmed_an_assignment_the_client_needs_a_scan(
+    window: DaliWindow, mcp: _Mcp, change: str
+) -> None:
+    """The client would write the group back that the lamp had in its scan."""
+    mcp.call(_SCAN)
+    _scan(window)
+    if change == "group":
+        window.group(0, "7")
+    else:
+        window.number(0, "9")
+    window.confirm(GROUPS)
+    number = {"groups": [{"slot": 0, "ecg_number": 9}]}
+    mcp.fails(_SCAN_FIRST, _PROGRAM, **number)
+    mcp.call(_SCAN)
+    done = mcp.call(_PROGRAM, **number)
+    group = 7 if change == "group" else 1
+    assert done["assignments"] == [{"slot": 0, "ecg_number": 9, "group": group}]
+
+
+def test_after_a_group_programmed_over_mcp_the_window_waits_for_a_scan(
+    window: DaliWindow, mcp: _Mcp
+) -> None:
+    _edit(window)
+    mcp.call(_SCAN)
+    mcp.call(_PROGRAM, **_change(1, 9))
+    assert M.DALI_SCAN_OUTDATED in window.settle()
+    _scan(window)
+    assert window.groups()[1] == "9" and window.groups()[0] == "7"

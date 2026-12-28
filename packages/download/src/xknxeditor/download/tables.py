@@ -69,6 +69,46 @@ class GroupTableContents:
     memory: GroupTableMemory | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class GroupTableLimits:
+    """How many group addresses and links a device's tables hold, as far as a download is
+    certain to refuse more (see :func:`xknxeditor.download.image.group_table_limits`)."""
+
+    # ``None``: no limit is known.
+    addresses: int | None = None
+    links: int | None = None
+    # The octets both tables share, two for each group address and link: fewer group
+    # addresses leave room for more links.
+    shared: int | None = None
+    # With more group addresses than this, nothing is known of the links.
+    links_known_to: int | None = None
+
+    def link_places(self, addresses: int) -> int | None:
+        """How many links fit beside ``addresses`` group addresses; ``None``: not known."""
+        if self.links_known_to is not None and addresses > self.links_known_to:
+            return None
+        if self.shared is None:
+            return self.links
+        room = max(0, self.shared // 2 - addresses)
+        return room if self.links is None else min(room, self.links)
+
+    def hold_any(self, links: int) -> bool:
+        """Whether nothing is known to refuse up to ``links`` links, whatever number of group
+        addresses they are on."""
+        return (
+            (self.addresses is None or links <= self.addresses)
+            and (self.links is None or links <= self.links)
+            and (self.shared is None or 2 * links <= self.shared // 2)
+        )
+
+    def hold(self, addresses: int, links: int) -> bool:
+        """Whether nothing is known to refuse ``addresses`` group addresses and ``links``."""
+        places = self.link_places(addresses)
+        return (self.addresses is None or addresses <= self.addresses) and (
+            places is None or links <= places
+        )
+
+
 def table_links(
     associations: Sequence[Association],
     group_addresses: Sequence[int],

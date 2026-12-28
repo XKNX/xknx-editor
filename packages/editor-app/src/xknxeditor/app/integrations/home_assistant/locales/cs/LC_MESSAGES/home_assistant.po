@@ -393,3 +393,66 @@ msgstr "Po novém načtení projektu zde mohou být uvedeny i entity, které jso
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} stále používá skupinovou adresu: {functions}"
+
+msgid "Switching"
+msgstr "Spínání"
+
+msgid "Brightness"
+msgstr "Jas"
+
+msgid "Brightness State"
+msgstr "Stav jasu"
+
+msgid "Up/Down"
+msgstr "Nahoru/dolů"
+
+msgid "Stop/Step"
+msgstr "Zastavení/krok"
+
+msgid "Current Position"
+msgstr "Aktuální poloha"
+
+msgid "Current Slat Position"
+msgstr "Aktuální poloha lamel"
+
+msgid "Reason"
+msgstr "Důvod"
+
+msgid "Not used"
+msgstr "Nepoužito"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Teplota místnosti"
+
+msgid "Target Temperature"
+msgstr "Cílová teplota"
+
+msgid "Valve Position"
+msgstr "Poloha ventilu"
+
+msgid "Valve Open/Closed"
+msgstr "Ventil otevřen/zavřen"
+
+msgid "Operating Mode"
+msgstr "Provozní režim"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (nejasné)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Není jasné, k čemu se používají její skupinové adresy"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Kde není jasné, k čemu se skupinové adresy používají, je uvedené použití jen odhad a entita není zaškrtnuta. Pokud je chybný, Home Assistant zapisuje na nesprávnou skupinovou adresu. Zaškrtněte ji, jen pokud je uvedené použití správné."
+
+msgid "Functions Without an Entity"
+msgstr "Funkce bez entity"
+
+msgid "There is no entity for this type of function"
+msgstr "Pro tento typ funkce neexistuje entita"
+
+msgid "No group address for: {uses}"
+msgstr "Chybí skupinová adresa pro: {uses}"

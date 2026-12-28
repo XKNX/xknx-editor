@@ -55,6 +55,11 @@ Names (:class:`Renamer`): text replaced (plainly or by a regular expression), th
 suffix (a text, or a counter that advances once per renamed element in address order and starts
 over in every group), cut to 255 characters.
 
+Names of the copies (``copy_names``, one per copy): before all that, each takes the place of the
+text ``copy_names_find`` in every name its copy gets, also in the device descriptions and in the
+names the pages leave as they are. A main or middle group that several copies share keeps its
+name. A name that gets too long refuses the copy.
+
 Each copy gets its own new group addresses whenever new ones are made, also when its groups are
 kept, when central ones are kept and when they are made for the copied functions alone: no new
 group address is shared by several copies.
@@ -63,12 +68,13 @@ group address is shared by several copies.
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, fields, replace
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 from xknxeditor.app.plugins.project.messages import S
+from xknxeditor.app.plugins.project.space_text import space_type_name
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.coupler_rules import CouplerDevice, check_coupler
 from xknxeditor.proj.core.medium import (
@@ -83,7 +89,11 @@ from xknxeditor.proj.core.medium import (
 )
 from xknxeditor.proj.core.paste import Allocation, place_range
 from xknxeditor.proj.core.service import line_views
-from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child
+from xknxeditor.proj.core.space_rules import (
+    SpaceRuleError,
+    check_child,
+    parent_types,
+)
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.models import (
     Area,
@@ -302,12 +312,16 @@ class Numbering(StrEnum):
 
 
 class CopyOptionsError(ValueError):
-    """Options that cannot be used; the message says why (``regex``: the pattern)."""
+    """Options that cannot be used; the message says why (``regex``: the pattern), ``values``
+    what its translated text names."""
 
-    def __init__(self, reason: str, detail: str = "") -> None:
+    def __init__(
+        self, reason: str, detail: str = "", values: Mapping[str, Any] | None = None
+    ) -> None:
         super().__init__(detail or reason)
         self.reason = reason
         self.detail = detail
+        self.values = values or {}
 
 
 def copy_options_error_text(error: Exception) -> str:
@@ -317,9 +331,29 @@ def copy_options_error_text(error: Exception) -> str:
         return S.COPY_BAD_REGEX.format(error=error.detail)
     if isinstance(error, CopyOptionsError) and error.reason == "target":
         return S.COPY_BAD_TARGET
+    if isinstance(error, CopyOptionsError) and error.values:
+        return _values_text(error.reason, error.values)
+    if isinstance(error, CopyOptionsError) and error.reason == "names_find":
+        return S.COPY_NAMES_FIND_MISSING
+    if isinstance(error, CopyOptionsError) and error.reason == "names_missing":
+        return S.COPY_NAMES_MISSING
     if isinstance(error, KeyError) and error.args:
         return str(error.args[0])
     return str(error)
+
+
+def _values_text(reason: str, values: Mapping[str, Any]) -> str:
+    """The text of a ``CopyOptionsError`` with ``values``."""
+    if reason == "names_count":
+        names, copies = values["names"], values["copies"]
+        return S.COPY_NAMES_COUNT.format(
+            names=S.COPY_NAMES_GIVEN(names).format(count=names),
+            copies=S.COPY_COPIES_GIVEN(copies).format(count=copies),
+        )
+    if reason == "name_too_long":
+        return S.COPY_NAME_TOO_LONG.format(name=values["name"])
+    places = ", ".join(space_type_name(place) for place in values["places"])
+    return S.COPY_BAD_TARGET_TYPE.format(name=values["name"], places=places)
 
 
 @dataclass(frozen=True)
@@ -359,6 +393,10 @@ class ExtendedCopyOptions:
     # ranges a range, group addresses a group; None: each source's own (the top for building
     # parts, trades and free-style ranges).
     target_id: int | None = None
+    # A name for each copy, in every name in place of the text to find (see the module);
+    # empty: the pages alone rename.
+    copy_names_find: str = ""
+    copy_names: tuple[str, ...] = ()
     areas: PageOptions = PageOptions()
     lines: PageOptions = PageOptions()
     segments: PageOptions = PageOptions()
@@ -390,19 +428,27 @@ class ExtendedCopyOptions:
         return options
 
     def remembered(self) -> dict[str, Any]:
-        """What is remembered for the next run: the pages, not the count, the kind or the
-        target."""
+        """What is remembered for the next run: the pages, not the count, the kind, the
+        target or the names of the copies."""
         data = self.to_dict()
-        for name in ("count", "source", "target_id"):
+        for name in (
+            "count",
+            "source",
+            "target_id",
+            "copy_names_find",
+            "copy_names",
+        ):
             data.pop(name, None)
         return data
 
     def validated(self) -> ExtendedCopyOptions:
-        """These options checked: raises ``CopyOptionsError`` for a count out of range, Fixed
-        on a page that has no Fixed, a page option no page of that name offers or a broken
-        regular expression."""
+        """These options checked: raises ``CopyOptionsError`` for a count out of range, names
+        of the copies that are not one for each copy or lack the text they replace, Fixed on a
+        page that has no Fixed, a page option no page of that name offers or a broken regular
+        expression."""
         if not 1 <= self.count <= MAX_COPIES:
             raise CopyOptionsError("count", f"count must be 1 to {MAX_COPIES}")
+        self._check_copy_names()
         for name in _PAGE_NAMES:
             page: PageOptions = getattr(self, name)
             if page.address is AddressOption.FIXED and name not in _FIXED_PAGES:
@@ -416,6 +462,23 @@ class ExtendedCopyOptions:
         if self.trades is General.CREATE:
             raise CopyOptionsError("general", "trades are kept or lost")
         return self
+
+    def _check_copy_names(self) -> None:
+        names = self.copy_names
+        if not names and not self.copy_names_find:
+            return
+        if not names or not all(name.strip() for name in names):
+            raise CopyOptionsError("names_missing", "each copy needs a name")
+        if not self.copy_names_find:
+            raise CopyOptionsError(
+                "names_find", "the text the names of the copies replace is missing"
+            )
+        if len(names) != self.count:
+            raise CopyOptionsError(
+                "names_count",
+                f"{len(names)} name(s) for {self.count} copies",
+                {"names": len(names), "copies": self.count},
+            )
 
     def effective(self) -> ExtendedCopyOptions:
         """These options as a copy of their kind uses them: a page set to what it does not
@@ -468,6 +531,8 @@ def _to_dict(value: Any) -> Any:
         return value.value
     if hasattr(value, "__dataclass_fields__"):
         return {f.name: _to_dict(getattr(value, f.name)) for f in fields(value)}
+    if isinstance(value, tuple):
+        return list(value)  # pyright: ignore[reportUnknownArgumentType, reportUnknownVariableType]
     return value
 
 
@@ -487,6 +552,8 @@ def _from_dict(data: Any, default: Any) -> Any:
             values[name] = type(current)(raw)
         elif hasattr(current, "__dataclass_fields__"):
             values[name] = _from_dict(raw, current)
+        elif isinstance(current, tuple):
+            values[name] = _texts(name, raw)
         elif isinstance(current, bool):
             if not isinstance(raw, bool):
                 raise TypeError(f"{name} must be true or false")
@@ -502,6 +569,16 @@ def _from_dict(data: Any, default: Any) -> Any:
         else:
             values[name] = str(raw)
     return replace(default, **values)
+
+
+def _texts(name: str, raw: Any) -> tuple[str, ...]:
+    """``raw``, the value of the option ``name``, as a list of texts."""
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f"{name} must be a list of texts")
+    texts = cast(Sequence[Any], raw)
+    if not all(isinstance(text, str) for text in texts):
+        raise TypeError(f"{name} must be a list of texts")
+    return tuple(texts)
 
 
 # -- names ------------------------------------------------------------------------------------
@@ -895,15 +972,16 @@ class PlannedRange:
     target: GroupRef | None = None
     lost: bool = False
     end: int = 0
-    # A range inside a copied free-style range (keeps its name and place in it).
+    # A range inside a copied free-style range (keeps its place in it, the page does not
+    # rename it).
     inner: bool = False
 
 
 @dataclass
 class PlannedGroupAddress:
     """A new group address of copy ``copy`` in ``group`` at ``address``; ``lost`` (no
-    address) when its group has none left or its group was lost. ``own_name``: named as its
-    source (made for the copied functions alone, or inside a copied free-style range)."""
+    address) when its group has none left or its group was lost. ``own_name``: not renamed by
+    the page (made for the copied functions alone, or inside a copied free-style range)."""
 
     copy: int
     source_id: int
@@ -948,6 +1026,8 @@ class ExtendedCopyPlan:
     kept: list[int] = field(default_factory=list[int])
     # The elements copied (not those inside them), by id.
     source_ids: set[int] = field(default_factory=set[int])
+    # The building parts copied whose name lacks the text the names of the copies replace.
+    without_text: list[int] = field(default_factory=list[int])
 
     @property
     def lost_group_addresses(self) -> int:
@@ -1250,6 +1330,16 @@ class _Planner:
             _check_new_lines(self._paster, self._plan)
         return self._plan
 
+    def _named(self, copy: int, name: str) -> str:
+        """``name`` with the name of copy ``copy`` in place of the text to find."""
+        options = self._options
+        if not options.copy_names:
+            return name
+        new = name.replace(options.copy_names_find, options.copy_names[copy - 1])
+        if len(new) > max(MAX_NAME, len(name)):
+            raise CopyOptionsError("name_too_long", new, {"name": new})
+        return new
+
     # -- what is copied --------------------------------------------------------------------
 
     def _plan_containers(self) -> None:
@@ -1266,6 +1356,12 @@ class _Planner:
         elif self._kind is SourceKind.BUILDING_PARTS:
             spaces = _outermost([paster.row(Space, ident) for ident in self._ids])
             parent = self._container_target(Space, spaces)
+            if options.copy_names:
+                self._plan.without_text = [
+                    ident
+                    for ident in self._ids
+                    if options.copy_names_find not in paster.row(Space, ident).name
+                ]
             for copy in copies:
                 for space in spaces:
                     self._space_tree(copy, space, parent)
@@ -1334,26 +1430,38 @@ class _Planner:
         or below them."""
         target_id = self._options.target_id
         target = None if target_id is None else self._paster.row(model, target_id)
-        for source in sources:
-            if isinstance(source, Space):
-                parent_type = target.space_type if isinstance(target, Space) else None
-                try:
-                    check_child(parent_type, source.space_type)
-                except SpaceRuleError as exc:
-                    raise CopyOptionsError("target", str(exc)) from exc
-        if target is None:
-            return None
         node: Space | Trade | None = target
         ids = {source.id for source in sources}
         while node is not None:
             if node.id in ids:
                 raise CopyOptionsError("target", "the target is copied itself")
             node = node.parent
+        for source in sources:
+            if isinstance(source, Space):
+                parent_type = target.space_type if isinstance(target, Space) else None
+                try:
+                    check_child(parent_type, source.space_type)
+                except SpaceRuleError as exc:
+                    if not parent_types(source.space_type):
+                        # A building: no building part holds it.
+                        raise CopyOptionsError("target", str(exc)) from exc
+                    raise CopyOptionsError(
+                        "target_type",
+                        str(exc),
+                        {
+                            "name": source.name or space_type_name(source.space_type),
+                            "places": parent_types(source.space_type),
+                        },
+                    ) from exc
+        if target is None:
+            return None
         return ("existing", target.id)
 
     def _space_tree(self, copy: int, space: Space, parent: Ref | None) -> None:
         """A copy of ``space`` with the building parts below it and their functions."""
-        self._plan.spaces.append(PlannedSpace(copy, space.id, parent, space.name))
+        self._plan.spaces.append(
+            PlannedSpace(copy, space.id, parent, self._named(copy, space.name))
+        )
         ref: Ref = ("planned", len(self._plan.spaces) - 1)
         self._spaces[(copy, space.id)] = ref
         if self._options.functions.general is General.CREATE:
@@ -1362,12 +1470,21 @@ class _Planner:
             )
             for function in sorted(space.functions, key=lambda f: (f.order, f.id)):
                 links = (
-                    [(r.id, r.name) for r in function.group_addresses]
+                    [
+                        (r.id, self._named(copy, r.name))
+                        for r in function.group_addresses
+                    ]
                     if with_links
                     else []
                 )
                 self._plan.functions.append(
-                    PlannedFunction(copy, function.id, ref, function.name, links)
+                    PlannedFunction(
+                        copy,
+                        function.id,
+                        ref,
+                        self._named(copy, function.name),
+                        links,
+                    )
                 )
         for child in sorted(space.children, key=lambda s: (s.order, s.id)):
             self._space_tree(copy, child, ref)
@@ -1379,14 +1496,18 @@ class _Planner:
             parent = (
                 None if space.parent is None else self._space_chain(copy, space.parent)
             )
-            self._plan.spaces.append(PlannedSpace(copy, space.id, parent, space.name))
+            self._plan.spaces.append(
+                PlannedSpace(copy, space.id, parent, self._named(copy, space.name))
+            )
             ref = ("planned", len(self._plan.spaces) - 1)
             self._spaces[(copy, space.id)] = ref
         return ref
 
     def _trade_tree(self, copy: int, trade: Trade, parent: Ref | None) -> None:
         """A copy of ``trade`` with the trades below it."""
-        self._plan.trades.append(PlannedTrade(copy, trade.id, parent, trade.name))
+        self._plan.trades.append(
+            PlannedTrade(copy, trade.id, parent, self._named(copy, trade.name))
+        )
         ref: Ref = ("planned", len(self._plan.trades) - 1)
         self._trades[(copy, trade.id)] = ref
         for child in sorted(trade.children, key=lambda t: (t.order, t.id)):
@@ -1409,7 +1530,9 @@ class _Planner:
                 _TOPOLOGY_NUMBERS,
                 (a.address for a in self._paster.installation().areas),
             )
-        planned = PlannedArea(copy, area.id, None, area.name, lost=True)
+        planned = PlannedArea(
+            copy, area.id, None, self._named(copy, area.name), lost=True
+        )
         self._plan.areas.append(planned)
         taken = self._area_strategy.take(area.id, area.address)
         ref: Ref | None = None
@@ -1431,7 +1554,9 @@ class _Planner:
         key = (copy, line.id)
         if key in self._lines:
             return self._lines[key]
-        planned = PlannedLine(copy, line.id, area, None, "", line.name, lost=True)
+        planned = PlannedLine(
+            copy, line.id, area, None, "", self._named(copy, line.name), lost=True
+        )
         self._plan.lines.append(planned)
         ref: Ref | None = None
         if area is not None:
@@ -1473,7 +1598,9 @@ class _Planner:
         if new_line and not main:
             # A new line has a main segment, also when nothing copied is on it.
             self._segment_copy(copy, first, line, True)
-        planned = PlannedSegment(copy, segment.id, line, main, segment.name, lost=True)
+        planned = PlannedSegment(
+            copy, segment.id, line, main, self._named(copy, segment.name), lost=True
+        )
         ref: Ref | None = None
         if line is not None and (
             main or self._takes_segment(line, segment.medium_type)
@@ -1581,8 +1708,8 @@ class _Planner:
                             None,
                             None,
                             "",
-                            source.name,
-                            source.description,
+                            self._named(copy, source.name),
+                            self._named(copy, source.description),
                             lost="product_data",
                         )
                     )
@@ -1594,8 +1721,8 @@ class _Planner:
                     segment,
                     None,
                     "",
-                    source.name,
-                    source.description,
+                    self._named(copy, source.name),
+                    self._named(copy, source.description),
                     space=self._device_space(copy, source),
                     trade=self._device_trade(copy, source),
                 )
@@ -2066,7 +2193,7 @@ class _Planner:
                     parent,
                     None,
                     start or 0,
-                    source.name,
+                    self._named(copy, source.name),
                     fallback=fallback,
                     lost=start is None,
                 )
@@ -2087,8 +2214,8 @@ class _Planner:
         self, copy: int, source: GroupRange, ref: GroupRef | None, shift: int
     ) -> None:
         """The ranges and group addresses of the free-style range ``source`` in its copy
-        ``ref`` (None: not created, nor are they), each at its place moved by ``shift``, named
-        as in the source."""
+        ``ref`` (None: not created, nor are they), each at its place moved by ``shift``, not
+        renamed by the page."""
         for child in sorted(source.children, key=lambda r: r.range_start):
             planned = PlannedRange(
                 copy,
@@ -2097,7 +2224,7 @@ class _Planner:
                 ref,
                 None,
                 child.range_start + shift,
-                child.name,
+                self._named(copy, child.name),
                 end=child.range_end + shift,
                 lost=ref is None,
                 inner=True,
@@ -2300,7 +2427,12 @@ class _Planner:
         own_name: bool = False,
     ) -> None:
         planned = PlannedGroupAddress(
-            copy, source.id, group, None, source.name, own_name=own_name
+            copy,
+            source.id,
+            group,
+            None,
+            self._named(copy, source.name),
+            own_name=own_name,
         )
         index = len(self._plan.group_addresses)
         self._plan.group_addresses.append(planned)
@@ -2334,9 +2466,31 @@ class _Planner:
         planned.fallback = taken.fallback
         links[(copy, source.id)] = ("planned", index)
 
+    def _name_group_levels(self) -> None:
+        """Give the new main and middle groups the name of their copy, but not those that
+        another copy takes over: they belong to no copy alone."""
+        ranges = self._plan.ranges
+        shared = {
+            r.target[1]
+            for r in ranges
+            if r.reused
+            and r.target is not None
+            and r.target[0] == "planned"
+            and ranges[r.target[1]].copy != r.copy
+        }
+        for index, planned in enumerate(ranges):
+            if (
+                planned.level != "free"
+                and not planned.reused
+                and not planned.lost
+                and index not in shared
+            ):
+                planned.name = self._named(planned.copy, planned.name)
+
     def _name_groups(self) -> None:
         """Rename the new groups and group addresses, each page with its own options."""
         plan = self._plan
+        self._name_group_levels()
         for level, page in (
             ("main", self._options.main_groups),
             ("middle", self._options.middle_groups),
@@ -2370,6 +2524,11 @@ class _Planner:
             renamer=renamer,
             apply=_rename_group_address(renamer),
         )
+        if self._options.copy_names:
+            # A new group taken over shows the name it gets.
+            for planned in plan.ranges:
+                if planned.reused and planned.target is not None:
+                    planned.name = self._group_name(planned.target)
 
 
 def _rename_range(renamer: Renamer) -> Callable[[PlannedRange, int], None]:
@@ -2422,7 +2581,9 @@ def plan_summary(plan: ExtendedCopyPlan, paster: Paster) -> dict[str, Any]:
     ``building_parts``, ``trades``, ``functions``, ``devices``, ``group_ranges`` and
     ``group_addresses`` to be created, each with its copy number, source, new address and
     name, ``fallback`` (the address asked for was not free) and ``created`` (False: dropped,
-    no address left); ``kept_group_addresses`` the copies link as they are."""
+    no address left); ``kept_group_addresses`` the copies link as they are. Only when there are
+    any: ``building_parts_without_text``, the names of the building parts chosen that lack the
+    text the names of the copies replace."""
     style = plan.style
 
     def ga_text(address: int) -> str:
@@ -2445,7 +2606,7 @@ def plan_summary(plan: ExtendedCopyPlan, paster: Paster) -> dict[str, Any]:
     def plain(copy: int, model: type[Base], ident: int, name: str) -> dict[str, Any]:
         return {"copy": copy, "source": name_of(model, ident), "name": name}
 
-    return {
+    summary: dict[str, Any] = {
         "areas": [
             {
                 **plain(a.copy, Area, a.source_id, a.name),
@@ -2528,6 +2689,11 @@ def plan_summary(plan: ExtendedCopyPlan, paster: Paster) -> dict[str, Any]:
             ga_text(paster.row(GroupAddress, ident).address) for ident in plan.kept
         ],
     }
+    if plan.without_text:
+        summary["building_parts_without_text"] = [
+            name_of(Space, ident) for ident in plan.without_text
+        ]
+    return summary
 
 
 # -- what can be copied, and where --------------------------------------------------------------

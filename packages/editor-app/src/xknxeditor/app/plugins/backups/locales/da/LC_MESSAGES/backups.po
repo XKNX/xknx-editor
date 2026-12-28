@@ -332,3 +332,9 @@ msgstr "Der var intet intakt projekt i {name}, så der blev ikke lavet en sikker
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "{name} blev ikke erstattet, da der ikke kunne laves en sikkerhedskopi af den i mappen til sikkerhedskopier {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} er ikke en fuld sti. Mappen til sikkerhedskopier er stadig {current}.\nAngiv mappens fulde sti. ~ står for din hjemmemappe."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Mappen til sikkerhedskopier blev gemt uden sin fulde sti: {folder}\nSikkerhedskopier ligger nu i {path}. Tidligere kan ligge i {earlier} eller i en mappe {folder} på det sted, editoren dengang blev startet fra. Vælg mappen til sikkerhedskopier igen med dens fulde sti."

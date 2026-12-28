@@ -332,3 +332,9 @@ msgstr "Er stond geen onbeschadigd project in {name}, dus er is geen back-up van
 
 msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
 msgstr "{name} is niet vervangen, omdat er geen back-up van kon worden gemaakt in de back-upmap {folder}: {error}"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} is geen volledig pad. De back-upmap is nog steeds {current}.\nVoer het volledige pad van de map in. ~ staat voor uw persoonlijke map."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "De back-upmap is zonder het volledige pad opgeslagen: {folder}\nBack-ups staan nu in {path}. Eerdere kunnen in {earlier} staan, of in een map {folder} op de plaats van waaruit de editor toen is gestart. Kies de back-upmap opnieuw met het volledige pad."
