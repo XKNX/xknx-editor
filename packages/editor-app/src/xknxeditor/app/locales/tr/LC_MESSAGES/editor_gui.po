@@ -1305,6 +1305,26 @@ msgstr "Sunucudaki Dosyalar"
 msgid "No files yet."
 msgstr "Henüz dosya yok."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "Başka tipte {count} dosya gösterilmiyor."
+msgstr[1] "Başka tiplerde {count} dosya gösterilmiyor."
+
+msgid "No folders here."
+msgstr "Burada klasör yok."
+
+msgid "This folder cannot be read."
+msgstr "Bu klasör okunamıyor."
+
+msgid "There is no folder {name} here."
+msgstr "Burada {name} klasörü yok."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Ad girilmezse gösterilen klasör seçilir."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} indirilemiyor: {error}"
+
 msgid "Open"
 msgstr "Aç"
 

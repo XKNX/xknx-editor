@@ -1309,6 +1309,27 @@ msgstr "Soubory na serveru"
 msgid "No files yet."
 msgstr "Zatím žádné soubory."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} soubor jiného typu není zobrazen."
+msgstr[1] "{count} soubory jiných typů nejsou zobrazeny."
+msgstr[2] "{count} souborů jiných typů není zobrazeno."
+
+msgid "No folders here."
+msgstr "Nejsou zde žádné složky."
+
+msgid "This folder cannot be read."
+msgstr "Tuto složku nelze přečíst."
+
+msgid "There is no folder {name} here."
+msgstr "Složka {name} zde není."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Bez názvu se vybere zobrazená složka."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} nelze stáhnout: {error}"
+
 msgid "Open"
 msgstr "Otevřít"
 

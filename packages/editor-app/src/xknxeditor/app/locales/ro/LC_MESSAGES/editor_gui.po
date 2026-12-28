@@ -1255,6 +1255,27 @@ msgstr "Fișiere pe server"
 msgid "No files yet."
 msgstr "Încă nu există fișiere."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} fișier de alt tip nu este afișat."
+msgstr[1] "{count} fișiere de alte tipuri nu sunt afișate."
+msgstr[2] "{count} de fișiere de alte tipuri nu sunt afișate."
+
+msgid "No folders here."
+msgstr "Nu există foldere aici."
+
+msgid "This folder cannot be read."
+msgstr "Acest folder nu poate fi citit."
+
+msgid "There is no folder {name} here."
+msgstr "Nu există niciun folder {name} aici."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Fără nume se selectează folderul afișat."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} nu poate fi descărcat: {error}"
+
 msgid "Open"
 msgstr "Deschidere"
 

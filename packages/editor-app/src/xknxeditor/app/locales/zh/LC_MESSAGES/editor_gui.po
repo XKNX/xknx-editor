@@ -1301,6 +1301,25 @@ msgstr "服务器上的文件"
 msgid "No files yet."
 msgstr "尚无文件。"
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} 个其他类型的文件未显示。"
+
+msgid "No folders here."
+msgstr "此处没有文件夹。"
+
+msgid "This folder cannot be read."
+msgstr "无法读取此文件夹。"
+
+msgid "There is no folder {name} here."
+msgstr "此处没有文件夹 {name}。"
+
+msgid "Without a name, the folder shown is selected."
+msgstr "不输入名称时将选择当前显示的文件夹。"
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "无法下载 {name}：{error}"
+
 msgid "Open"
 msgstr "打开"
 

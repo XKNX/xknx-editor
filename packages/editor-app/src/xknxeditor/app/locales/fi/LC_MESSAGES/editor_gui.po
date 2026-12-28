@@ -1305,6 +1305,26 @@ msgstr "Palvelimen tiedostot"
 msgid "No files yet."
 msgstr "Ei vielä tiedostoja."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} toisen tyyppinen tiedosto ei näy."
+msgstr[1] "{count} muun tyyppistä tiedostoa ei näy."
+
+msgid "No folders here."
+msgstr "Täällä ei ole kansioita."
+
+msgid "This folder cannot be read."
+msgstr "Tätä kansiota ei voi lukea."
+
+msgid "There is no folder {name} here."
+msgstr "Täällä ei ole kansiota {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Ilman nimeä valitaan näkyvä kansio."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Tiedostoa {name} ei voi ladata: {error}"
+
 msgid "Open"
 msgstr "Avaa"
 

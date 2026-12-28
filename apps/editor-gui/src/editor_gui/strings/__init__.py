@@ -2562,6 +2562,33 @@ class MenuStrings:
     def WEB_NO_FILES(self) -> str:
         return _("No files yet.")
 
+    def WEB_FILES_HIDDEN(self, count: int) -> str:
+        return _.plural(
+            "{count} file of another file type is not shown.",
+            "{count} files of other file types are not shown.",
+            count,
+        )
+
+    @property
+    def WEB_NO_FOLDERS(self) -> str:
+        return _("No folders here.")
+
+    @property
+    def WEB_FOLDER_UNREADABLE(self) -> str:
+        return _("This folder cannot be read.")
+
+    @property
+    def WEB_NO_SUCH_FOLDER(self) -> str:
+        return _("There is no folder {name} here.")
+
+    @property
+    def WEB_FOLDER_HINT(self) -> str:
+        return _("Without a name, the folder shown is selected.")
+
+    @property
+    def WEB_NOT_DOWNLOADED(self) -> str:
+        return _("{name} cannot be downloaded: {error}")
+
     @property
     def WEB_OPEN(self) -> str:
         return _("Open")

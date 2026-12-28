@@ -1301,6 +1301,25 @@ msgstr "サーバー上のファイル"
 msgid "No files yet."
 msgstr "ファイルはまだありません。"
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "種類の異なる{count}個のファイルは表示されていません。"
+
+msgid "No folders here."
+msgstr "ここにフォルダーはありません。"
+
+msgid "This folder cannot be read."
+msgstr "このフォルダーを読み取れません。"
+
+msgid "There is no folder {name} here."
+msgstr "ここにフォルダー {name} はありません。"
+
+msgid "Without a name, the folder shown is selected."
+msgstr "名前を入力しない場合は、表示中のフォルダーが選択されます。"
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} をダウンロードできません: {error}"
+
 msgid "Open"
 msgstr "開く"
 

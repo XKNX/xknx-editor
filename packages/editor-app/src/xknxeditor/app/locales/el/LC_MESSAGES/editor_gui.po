@@ -1305,6 +1305,26 @@ msgstr "Αρχεία στον Διακομιστή"
 msgid "No files yet."
 msgstr "Δεν υπάρχουν ακόμη αρχεία."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} αρχείο άλλου τύπου δεν εμφανίζεται."
+msgstr[1] "{count} αρχεία άλλων τύπων δεν εμφανίζονται."
+
+msgid "No folders here."
+msgstr "Δεν υπάρχουν φάκελοι εδώ."
+
+msgid "This folder cannot be read."
+msgstr "Δεν είναι δυνατή η ανάγνωση αυτού του φακέλου."
+
+msgid "There is no folder {name} here."
+msgstr "Δεν υπάρχει φάκελος {name} εδώ."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Χωρίς όνομα επιλέγεται ο φάκελος που εμφανίζεται."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Δεν είναι δυνατή η λήψη του {name}: {error}"
+
 msgid "Open"
 msgstr "Άνοιγμα"
 
