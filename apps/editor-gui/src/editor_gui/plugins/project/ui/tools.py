@@ -690,7 +690,7 @@ class ToolsPanel:
             len(selected),
             len(valid),
             len(valid.keys() - {d.node_id for d in shown}),
-            address_used_twice(address for address in after if address),
+            address_used_twice((address for address in after if address), wanted),
         )
         imgui.begin_disabled(not valid or self._shift_offset == 0)
         if imgui.button(S.TOOLS_SHIFT_RUN, imgui.ImVec2(-1, 0)):
@@ -814,7 +814,8 @@ class ToolsPanel:
             valid = [g for g in selected if shifted_ga(g.raw, offset, style)]
             moved = {g.id for g in valid}
             twice = address_used_twice(
-                g.raw + offset if g.id in moved else g.raw for g in shown.source
+                (g.raw + offset if g.id in moved else g.raw for g in shown.source),
+                {g.raw + offset for g in valid},
             )
             counts = _ShiftCounts(
                 shown,
