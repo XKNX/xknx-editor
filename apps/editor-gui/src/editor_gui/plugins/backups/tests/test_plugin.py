@@ -1660,8 +1660,9 @@ def test_the_user_is_told_once_where_the_later_steps_are(env: Env) -> None:
     (backup,) = env.plugin.service.list_now()
     told = S.STEPS_KEPT.format(created=when(backup.info.created))
     assert env.notes == [told]
-    # The same later steps: at once, and nothing more to tell.
+    # The same later steps: reused once checked in the background, and nothing more to tell.
     env.plugin.restore_step(steps[1])
+    _steps_saved(env)
     assert env.name() == "One"
     assert env.notes == [told]
     # Nothing is left behind.
