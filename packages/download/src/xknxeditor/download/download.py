@@ -84,6 +84,7 @@ from .programmer import (
 from .resources import property_group_tables
 from .scope import DownloadScope, mask_configuration, mask_object_types
 from .secure_config import (
+    SecurityTables,
     commissioning_controls,
     plain_controls,
     routing_control_controls,
@@ -233,7 +234,8 @@ def _resolve_controls(
 
     A secured download of a device with secured group addresses writes its security tables
     before the final restart; with ``tool_key`` it starts with the Security Mode and the Tool
-    Key, with ``disable_security`` it ends with emptied tables and the Security Mode off (see
+    Key, and empties the tables of a device without secured group addresses; with
+    ``disable_security`` it ends with emptied tables and the Security Mode off (see
     :mod:`.secure_config`). ``application2`` is the product's second application program.
     ``ip_config`` is written by a full or application download and by a partial one it is
     passed to (the medium configuration changed since the device was loaded)."""
@@ -278,6 +280,22 @@ def _resolve_controls(
             and application.program.max_security_proxy_group_key_table_entries
         ):
             controls = with_security_proxy(controls, proxy)
+    elif (
+        tool_key is not None
+        and scope not in _UNLOAD_SCOPES
+        and application.program.max_security_group_key_table_entries
+    ):
+        # None of its group addresses is secured (any more): without this the device would keep
+        # the keys of a former one, and secure the group objects that used it.
+        position = insert_position(application, controls)
+        controls = [
+            *controls[:position],
+            *table_controls(
+                SecurityTables((), (), b""),
+                clear_p2p=bool(application.program.max_security_p2_pkey_table_entries),
+            ),
+            *controls[position:],
+        ]
     if ip_secure is not None:
         extra = ip_secure_controls(ip_secure)
         if extra:
@@ -1037,11 +1055,12 @@ async def download(
     with ``security`` when it is addressed by serial number; a KNX IP device its routing
     multicast address (also with the backbone key) by serial number, by system broadcast with
     ``commission_ip_system_broadcast``. A device in programming mode gets the address before
-    the one with the serial number, unless ``commission_serial_number_known``;
+    the one with the serial number, unless ``commission_serial_number_known`` or, with
+    ``security``, when it is a new one that is not the project's;
     ``confirm_serial_number`` is asked when the secured device in programming mode has another
     serial number (see :func:`.commissioning.program_individual_address`).
-    A device that got the address through programming mode, or has it already and is in that
-    mode, is restarted and waited for before its application is loaded, as ETS does; not a
+    A device that got the address through programming mode, or is in that mode when it has the
+    address already or gets it by serial number, is restarted and waited for before its application is loaded, as ETS does; not a
     KNX RF device.
     When a device answers at the address with another serial number than
     ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is

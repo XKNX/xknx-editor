@@ -15,6 +15,10 @@ from xknxeditor.dali.connection import DaliCommissioningError
 
 _PRO64 = "M-0083_A-0153-21-8829-O00EF"
 _SCHNEIDER = "M-0064_A-7313-40-94C6-O00EF"
+_SCHNEIDER_1CH = "M-0064_A-7312-40-C823-O00EF"
+_SCHNEIDER_1CH_11 = "M-0064_A-7312-11-E511-O00EF"
+_THEBEN_S64 = "M-0048_A-DA22-21-9D41-O00EF"
+_THEBEN_S128 = "M-0048_A-DA23-21-174E-O00EF"
 
 
 class _Gateway:
@@ -110,6 +114,18 @@ async def test_a_checked_gateway_is_written_on_its_own_object(
         (_SCHNEIDER, "0064731311"),  # an older version, for an older firmware
         (_SCHNEIDER, "0083015440"),  # its MDT sibling
         (_SCHNEIDER, ""),
+        (_THEBEN_S64, "0048DA2010"),  # version 1 hardware
+        (_THEBEN_S64, "0048DA2321"),  # the two-channel sibling
+        (_THEBEN_S64, ""),
+        (_THEBEN_S128, "0048DA2110"),  # version 1 hardware
+        (_THEBEN_S128, "0048DA2310"),  # replaced version 1.0
+        (_THEBEN_S128, ""),
+        (_SCHNEIDER_1CH, "0064731211"),  # older firmware version
+        (_SCHNEIDER_1CH, "0064730810"),  # older non-modular generation
+        (_SCHNEIDER_1CH, ""),
+        (_SCHNEIDER_1CH_11, "0064731240"),
+        (_SCHNEIDER_1CH_11, "0064731210"),
+        (_SCHNEIDER_1CH_11, ""),
     ],
 )
 async def test_another_application_in_a_checked_gateway_is_refused(
@@ -124,6 +140,31 @@ async def test_another_application_in_a_checked_gateway_is_refused(
         await run(app_id, application, op)
     assert str(refused.value) == S.OTHER_APPLICATION_LOADED
     assert not started and not run.gateway.written
+
+
+@pytest.mark.parametrize(
+    ("app_id", "application"),
+    [
+        (_THEBEN_S64, "0048DA2221"),
+        (_THEBEN_S128, "0048DA2321"),
+        (_SCHNEIDER_1CH, "0064731240"),
+        (_SCHNEIDER_1CH_11, "0064731211"),
+    ],
+)
+async def test_read_only_checked_gateways_read_on_object_6_and_refuse_writes(
+    run: Any, app_id: str, application: str
+) -> None:
+    seen: list[int] = []
+
+    async def read_op(commissioner: MdtDaliCommissioner) -> None:
+        seen.append(commissioner.connection.object_index)
+        await commissioner.connection.read_firmware()
+
+    gateway = await run(app_id, application, read_op)
+    assert gateway.identified and seen == [6] and not gateway.written
+    with pytest.raises(DaliCommissioningError, match="only read"):
+        await run(app_id, application, _all_on)
+    assert not run.gateway.written
 
 
 async def test_a_lost_connection_is_not_told_as_another_application(run: Any) -> None:
@@ -149,3 +190,108 @@ async def test_the_other_gateways_work_as_before(
     assert [(index, prop) for index, prop, _ in gateway.written] == [
         (object_index, 218)
     ]
+
+
+_GIRA = "M-0008_A-C030-22-8D1A-O000A"
+
+
+@pytest.fixture
+def run_gira(monkeypatch: pytest.MonkeyPatch) -> Any:
+    async def run(app_id: str | None, application: str, *, lost: bool = False) -> Any:
+        gateway = _Gateway(bytes.fromhex(application))
+        gateway.lost = lost
+        run.gateway = gateway  # type: ignore[attr-defined]
+        _patch_session(monkeypatch, programming_dali, 254)
+        made = programming_dali.DeviceProgrammer
+
+        def programmer(*args: Any, **kwargs: Any) -> Any:
+            value: Any = made(*args, **kwargs)
+            value.locate_object = gateway.locate_object
+            value.read_property = gateway.read_property
+            value.write_property = gateway.write_property
+            return value
+
+        monkeypatch.setattr(programming_dali, "DeviceProgrammer", programmer)
+
+        async def reset(programmer: Any) -> None:
+            await programmer.write_property(11, 209, bytes(4))
+
+        await programming_dali.run_gira_dali_operation(
+            object(),  # type: ignore[arg-type]
+            "1.1.5",
+            None,
+            reset,
+            app_id=app_id,
+        )
+        return gateway
+
+    return run
+
+
+@pytest.mark.parametrize(
+    ("app_id", "application"),
+    [
+        (_GIRA, "0008C03022"),
+        ("M-0004_A-C030-22-EE1A-O000A", "0004C03022"),  # Jung
+        ("M-0009_A-E80A-22-7594-O000A", "0009E80A22"),  # Hager
+        ("M-008E_A-C030-22-0932-O000A", "008EC03022"),  # Steinel
+        ("M-001E_A-C030-22-BDB1-O000A", "001EC03022"),  # Feller v2.2
+        ("M-001E_A-C031-21-7C13-O000A", "001EC03121"),  # Feller v2.1
+        ("M-00C9_A-10CB-11-3754-O000A", "00C910CB11"),  # Elsner L2 v1.1
+        ("M-00C9_A-10CA-10-E73A-O000A", "00C910CA10"),  # Elsner L1 v1.0
+    ],
+)
+async def test_a_gira_gateway_with_the_projected_application_is_written(
+    run_gira: Any, app_id: str, application: str
+) -> None:
+    gateway = await run_gira(app_id, application)
+    assert gateway.identified and len(gateway.written) == 1
+
+
+@pytest.mark.parametrize(
+    "application",
+    [
+        "0008C03021",  # another version, without the tables of the sensors
+        "0008C03122",  # the gateway with one line
+        "006CC03040",  # the same number of Eelectron, a gateway of another kind
+        "",  # nothing loaded
+    ],
+)
+async def test_another_application_in_a_gira_gateway_is_refused(
+    run_gira: Any, application: str
+) -> None:
+    with pytest.raises(DaliCommissioningError) as refused:
+        await run_gira(_GIRA, application)
+    assert str(refused.value) == S.OTHER_APPLICATION_LOADED
+    assert not run_gira.gateway.written
+
+
+async def test_a_sibling_in_place_of_the_projected_gateway_is_refused(
+    run_gira: Any,
+) -> None:
+    with pytest.raises(DaliCommissioningError):
+        await run_gira("M-0009_A-E80A-22-7594-O000A", "0008C03022")
+    assert not run_gira.gateway.written
+
+
+async def test_a_connection_lost_during_the_check_of_a_gira_gateway_is_told(
+    run_gira: Any,
+) -> None:
+    with pytest.raises(ManagementConnectionTimeout):
+        await run_gira(_GIRA, "0008C03022", lost=True)
+    assert not run_gira.gateway.written
+
+
+@pytest.mark.parametrize(
+    "app_id",
+    [
+        "M-0008_A-C020-12-ACB7-O000A",  # checks its application itself
+        "M-0002_A-A0AA-14-2BB7",  # a device of the ABB i-bus Tool
+        None,
+    ],
+)
+async def test_the_other_devices_of_this_connection_are_not_asked(
+    run_gira: Any, app_id: str | None
+) -> None:
+    gateway = await run_gira(app_id, "")
+    assert not gateway.identified and len(gateway.written) == 1

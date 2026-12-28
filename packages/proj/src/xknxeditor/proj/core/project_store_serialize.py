@@ -24,12 +24,20 @@ import shutil
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from uuid import uuid4
 
 from sqlalchemy.orm import object_session
 
 from xknxeditor.proj.core.acknowledgements import exported_acknowledgements
+from xknxeditor.proj.core.control_characters import (
+    CleanedText,
+    UnwritableText,
+    check_secrets,
+    log_cleaned,
+    unwritable_values,
+    xml_bytes,
+)
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.ga_security import secured_group_addresses
 from xknxeditor.proj.core.knxproj_export import (
@@ -42,6 +50,7 @@ from xknxeditor.proj.core.knxproj_export import (
     relidref,
     tree_covers,
 )
+from xknxeditor.proj.core.member_names import is_safe_member, safe_members
 from xknxeditor.proj.core.product_data import unzip_members as unzip_members
 from xknxeditor.proj.core.project_store import (
     StoreFormat,
@@ -78,12 +87,6 @@ _DEFAULT_MEDIUM_TYPE = "MT-0"
 _ETS5_LEGACY_STREAMS = ("AI", "BA", "D", "HE", "IPSD", "S", "T", "UF")
 
 
-def _is_safe_member(member: str) -> bool:
-    """Whether a product-member path stays inside the store folder (no traversal / absolute path)."""
-    pure = PurePosixPath(member)
-    return not pure.is_absolute() and ".." not in pure.parts
-
-
 @dataclass
 class StoreStreams:
     """The serialized store streams plus the identifiers the integrity sidecars key off."""
@@ -94,6 +97,8 @@ class StoreStreams:
     streams: dict[str, bytes]
     binary_data: dict[str, bytes] = field(default_factory=lambda: {})
     addin_data: dict[str, bytes] = field(default_factory=lambda: {})
+    #: The texts written without the characters XML cannot hold.
+    cleaned_texts: list[CleanedText] = field(default_factory=list[CleanedText])
 
 
 def _attr(parent: ET.Element, tag: str, **attrs: object) -> ET.Element:
@@ -105,15 +110,11 @@ def _attr(parent: ET.Element, tag: str, **attrs: object) -> ET.Element:
     return el
 
 
-def _serialize(root: ET.Element) -> bytes:
+def _serialize(root: ET.Element, cleaned: list[CleanedText]) -> bytes:
     """Render ``root`` the way a genuine store writes a stream: UTF-8 with BOM, 2-space indent."""
     ET.indent(root, space="  ")
-    body = ET.tostring(root, encoding="unicode")
-    return (
-        b"\xef\xbb\xbf"
-        + b'<?xml version="1.0" encoding="utf-8"?>\n'
-        + body.encode("utf-8")
-    )
+    body = xml_bytes(root, cleaned)
+    return b"\xef\xbb\xbf" + b'<?xml version="1.0" encoding="utf-8"?>\n' + body
 
 
 class _StoreBuilder:
@@ -140,6 +141,7 @@ class _StoreBuilder:
         self._group_object_trees = group_object_trees or {}
         self._binary_data_transform = binary_data_transform
         self.binary_data: dict[str, bytes] = {}
+        self.cleaned_texts: list[CleanedText] = []
         self._name = name if name is not None else project.name
         # Persistent-unique-id per object, assigned in the order a genuine store does: the whole
         # topology skeleton, then spaces, then devices, then the group-address tree. Keyed by
@@ -287,7 +289,7 @@ class _StoreBuilder:
             Guid=self.guid,
             **counts,
         )
-        return _serialize(root)
+        return _serialize(root, self.cleaned_texts)
 
     @property
     def guid(self) -> str:
@@ -307,7 +309,7 @@ class _StoreBuilder:
                 DefaultLine="",
                 IPRoutingLatencyTolerance=_IP_ROUTING_LATENCY_TOLERANCE,
             )
-            return _serialize(root)
+            return _serialize(root, self.cleaned_texts)
         root = ET.Element("Is")
         _attr(
             root,
@@ -316,7 +318,7 @@ class _StoreBuilder:
             BCUKey=_BCU_KEY,
             IPRoutingLatencyTolerance=_IP_ROUTING_LATENCY_TOLERANCE,
         )
-        return _serialize(root)
+        return _serialize(root, self.cleaned_texts)
 
     def _build_unassigned(self) -> bytes:
         # xknxeditor's model has no concept of a device outside the Area/Line/Segment topology (an
@@ -335,7 +337,7 @@ class _StoreBuilder:
                 key=lambda s: (s.order, s.id),
             ):
                 self._build_space(root, space)
-        return _serialize(root)
+        return _serialize(root, self.cleaned_texts)
 
     def _build_space(self, parent: ET.Element, space: Space) -> None:
         sp = _attr(
@@ -366,14 +368,14 @@ class _StoreBuilder:
         root = ET.Element("GAs")
         inst = self._installation
         if inst is None:
-            return _serialize(root)
+            return _serialize(root, self.cleaned_texts)
         ranges = _attr(root, "GRs")
         for group_range in sorted(
             (gr for gr in inst.group_ranges if gr.parent_id is None),
             key=lambda gr: gr.range_start,
         ):
             self._build_range(ranges, group_range)
-        return _serialize(root)
+        return _serialize(root, self.cleaned_texts)
 
     def _build_range(self, parent: ET.Element, group_range: GroupRange) -> None:
         gr_el = _attr(
@@ -430,7 +432,7 @@ class _StoreBuilder:
                 UserName=trace.user_name or None,
                 Comment=trace.comment or "",
             )
-        return _serialize(root)
+        return _serialize(root, self.cleaned_texts)
 
     def _build_areas(self) -> dict[str, bytes]:
         inst = self._installation
@@ -499,7 +501,7 @@ class _StoreBuilder:
                     )
                     for device in segment.devices:
                         self._build_device(seg_el, device)
-            out[f"{self._pid}-0_A-{a_seq}"] = _serialize(area_el)
+            out[f"{self._pid}-0_A-{a_seq}"] = _serialize(area_el, self.cleaned_texts)
         return out
 
     def _build_device(self, parent: ET.Element, device: Device) -> None:
@@ -757,9 +759,9 @@ def build_store_streams(
         metadata.tag = "AddinDataElements"
         for entry in metadata:
             entry.tag = "AInDat"
-        streams["AI"] = _serialize(metadata)
+        streams["AI"] = _serialize(metadata, builder.cleaned_texts)
     for path, data in unzip_members(project.imported_project_files).items():
-        if path.startswith("AddinData/") and _is_safe_member(path):
+        if path.startswith("AddinData/") and is_safe_member(path):
             addin_files.setdefault(path, data)
     return StoreStreams(
         pid=resolved_pid,
@@ -767,6 +769,7 @@ def build_store_streams(
         streams=streams,
         binary_data=builder.binary_data,
         addin_data=addin_files,
+        cleaned_texts=builder.cleaned_texts,
     )
 
 
@@ -818,19 +821,27 @@ def write_project_store(
     ``binary_data_transform`` updates or adds named binary attachments from each device.
     Its exceptions abort serialization before any destination files are written.
     """
-    built = build_store_streams(
-        project,
-        installation,
-        pid=pid,
-        name=project_name,
-        store_format=store_format,
-        group_object_trees=group_object_trees,
-        binary_data_transform=binary_data_transform,
-    )
+    try:
+        built = build_store_streams(
+            project,
+            installation,
+            pid=pid,
+            name=project_name,
+            store_format=store_format,
+            group_object_trees=group_object_trees,
+            binary_data_transform=binary_data_transform,
+        )
+    except UnwritableText as exc:
+        session = object_session(project)
+        raise UnwritableText(
+            unwritable_values(session) if session is not None else None
+        ) from exc
     if reveal is not None:
         built.streams.update(
             {name: reveal(data) for name, data in built.streams.items()}
         )
+        check_secrets(*built.streams.values())
+    log_cleaned(built.cleaned_texts)
     # Guard every path derived from the id: a project id from an imported archive is untrusted and
     # a traversal value (e.g. "../victim") would otherwise escape the store and misdirect rmtree.
     if not _PID_RE.fullmatch(built.pid):
@@ -848,14 +859,13 @@ def write_project_store(
 
     manufacturer_folders: set[str] = set()
     # One after the other: together they can be hundreds of MB.
-    for member, data in (product_members or {}).items():
-        if not _is_safe_member(member):
-            continue  # drop traversal/absolute members from an untrusted archive
+    product_members = product_members or {}
+    for member in safe_members(product_members, "the product data"):
         target = staging / member
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        top = PurePosixPath(member).parts[0]
-        if top.startswith("M-") and "/" in member:
+        target.write_bytes(product_members[member])
+        top, slash, _ = member.partition("/")
+        if top.startswith("M-") and slash:
             manufacturer_folders.add(top)
     for folder in manufacturer_folders:
         write_store_descriptor(staging / folder, folder, installer_guid)

@@ -2,11 +2,19 @@
   "app_id_prefixes": [
     "M-0008_A-C030",
     "M-0008_A-C031",
+    "M-0004_A-C030",
+    "M-0004_A-C031",
+    "M-0009_A-E809",
     "M-0009_A-E80A",
+    "M-008E_A-C030",
     "M-008E_A-C031",
+    "M-001E_A-C030",
+    "M-001E_A-C031",
+    "M-00C9_A-10CA",
+    "M-00C9_A-10CB",
     "M-000A_A-C02F"
   ],
-  "title": "Insta DALI plug-in platform (Gira, Hager, STEINEL, Insta)",
+  "title": "Insta DALI plug-in platform (Gira, Jung, Hager, STEINEL, Feller, Elsner, Insta)",
   "note": "Shared OEM namespace: _Allg_* general per line, _CTM_S<N>_<idx>_* colour-temperature machine, _HCL_S<N>_<idx>_* human-centric lighting, _IBN_* commissioning. S<N> = DALI line; the group index comes next.",
   "sections": [
     {

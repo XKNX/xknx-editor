@@ -636,9 +636,8 @@ class LightFromObjects:
         look the same."""
         if not _has_many_roles(function_type):
             return 0.0
-        names = S.LIGHT_FROM_OBJECTS_ROLES
         widest = max(
-            imgui.calc_text_size(names[role]).x
+            imgui.calc_text_size(M.FUNCTION_ROLE(role)).x
             for role, _dpt in preview_points(function_type)
         )
         # The arrow of the drop-down is as wide as it is high.
@@ -707,17 +706,16 @@ class LightFromObjects:
 
     def _render_planned(self, number: int, planned: PlannedObject | None) -> None:
         """What the object is used for, which can be chosen, why, and its links."""
-        names = S.LIGHT_FROM_OBJECTS_ROLES
         found = self._objects.get(number)
         roles = {
-            role: names[role]
+            role: M.FUNCTION_ROLE(role)
             for role in self._roles
             if found is not None and role in found.roles
         }
         role = planned.role if planned is not None else None
         imgui.table_next_column()
         imgui.set_next_item_width(-1.0)
-        preview = names[role] if role else S.LIGHT_FROM_OBJECTS_CHOOSE
+        preview = M.FUNCTION_ROLE(role) if role else S.LIGHT_FROM_OBJECTS_CHOOSE
         if begin_combo("##light_role", preview):
             for value, text in ((None, S.GA_SECURITY_AUTO), *roles.items()):
                 wanted = self._chosen[number]
@@ -790,7 +788,7 @@ class LightFromObjects:
             imgui.table_next_row()
             imgui.table_next_column()
             imgui.align_text_to_frame_padding()
-            imgui.text(S.LIGHT_FROM_OBJECTS_ROLES[address.role])
+            imgui.text(M.FUNCTION_ROLE(address.role))
             imgui.table_next_column()
             named_here = (
                 editable
@@ -876,7 +874,7 @@ class LightFromObjects:
     def _point_text(self, point: PreviewPoint) -> str:
         """The point with what it is about."""
         about = [
-            *(S.LIGHT_FROM_OBJECTS_ROLES[role] for role in point.roles),
+            *(M.FUNCTION_ROLE(role) for role in point.roles),
             *(
                 self._objects[i].short_label
                 for i in point.com_object_ids

@@ -70,6 +70,7 @@ def _start() -> Any:
     ):
         for name in names:
             getattr(plugin, f"take_focus_{name}").return_value = False
+    app._project_plugin.take_focus_tree.return_value = ""
     app._project_plugin.take_operations_focus.return_value = False
     app._recover_plugin.take_focus_request.return_value = False
     app._signing_plugin.take_open_request.return_value = False
@@ -415,7 +416,6 @@ def test_restart_after_phone_session_uses_only_current_layout(
     for name in (
         "set_locale",
         "set_product_language",
-        "move_product_cache",
         "install_bidi",
         "configure_app_window",
         "remove_leftovers",

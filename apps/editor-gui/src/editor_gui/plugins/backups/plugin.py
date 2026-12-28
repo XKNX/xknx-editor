@@ -26,6 +26,7 @@ from editor_gui.widgets.dialog import (
     focus_when_appearing,
 )
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tables import (
@@ -38,7 +39,11 @@ from xknxeditor.app import exit_notes, running_tasks
 from xknxeditor.app.file_names import with_ending
 from xknxeditor.app.local_time import date_time_text
 from xknxeditor.app.plugins.backups.messages import S as M
-from xknxeditor.app.plugins.backups.service import BackupJob, BackupService
+from xknxeditor.app.plugins.backups.service import (
+    BackupJob,
+    BackupService,
+    ProjectDamaged,
+)
 from xknxeditor.app.plugins.backups.settings import (
     EXPIRE_DAYS,
     INTERVAL_MINUTES,
@@ -146,6 +151,8 @@ class BackupsPlugin:
         # The devices whose keys the backup to restore lacks, and its password when asked for.
         self._keys_lost: list[DeviceWithKey] = []
         self._restore_password: str | None = None
+        # The open project is damaged: what is asked before a backup is restored over it.
+        self._project_damaged: ProjectDamaged | None = None
         # Opens the Settings window on a page (set by the app).
         self.open_settings: Callable[[str], None] | None = None
         # The backup folder being typed on the settings page, kept once it is left.
@@ -572,6 +579,10 @@ class BackupsPlugin:
                 lost = e.devices
                 self._on_ui(lambda: self._ask_without_keys(backup, password, lost))
                 return
+            except ProjectDamaged as e:
+                question = e
+                self._on_ui(lambda: self._ask_over_damaged(backup, password, question))
+                return
             except (ProjectPasswordRequired, InvalidProjectPassword):
                 self._on_ui(lambda: self._ask_password(backup, password is not None))
                 return
@@ -579,12 +590,52 @@ class BackupsPlugin:
                 text = S.RESTORE_FAILED.format(error=e)
                 self._on_ui(lambda: self._warn(text))
                 return
-            text = S.RESTORED.format(created=when(backup.info.created))
-            if count := len(devices):
-                text += f"\n{S.RESTORED_DEVICES(count).format(count=count)}"
+            text = self._restored_text(backup, len(devices))
             self._on_ui(lambda: self._notify(text))
 
         self._in_list(S.PROGRESS_RESTORE, work)
+
+    @staticmethod
+    def _restored_text(backup: Backup, devices: int) -> str:
+        text = S.RESTORED.format(created=when(backup.info.created))
+        if devices:
+            text += f"\n{S.RESTORED_DEVICES(devices).format(count=devices)}"
+        return text
+
+    def _restore_over_damaged(
+        self, backup: Backup, password: str | None, answered: ProjectDamaged
+    ) -> None:
+        """Restore ``backup`` after the user said yes to the question ``answered``. What became of
+        the damaged file stays on the screen until it is confirmed."""
+
+        def work() -> None:
+            try:
+                done = self._service.restore_over_damaged(
+                    backup, password, without_keys=answered.keys_lost
+                )
+            except ProjectDamaged as e:
+                question = e
+                self._on_ui(lambda: self._ask_over_damaged(backup, password, question))
+                return
+            except (BackupError, OSError, ValueError) as e:
+                text = S.RESTORE_FAILED.format(error=e)
+                self._on_ui(lambda: self._warn(text))
+                return
+            beside = done.kept.parent == answered.path.parent
+            kept = done.kept.name if beside else str(done.kept)
+            texts = (
+                self._restored_text(backup, len(done.devices)),
+                S.DAMAGED_KEPT.format(name=kept),
+                S.DOWNLOADS_NOT_KNOWN,
+            )
+            self._on_ui(lambda: self._tell("\n\n".join(texts)))
+
+        self._in_list(S.PROGRESS_RESTORE, work)
+
+    def _tell(self, text: str) -> None:
+        """Show ``text`` in a dialog."""
+        self._message = text
+        self._request = "message"
 
     def _ask_password(self, backup: Backup, wrong: bool) -> None:
         self._target = backup
@@ -598,6 +649,13 @@ class BackupsPlugin:
         self._target, self._restore_password = backup, password
         self._keys_lost = devices
         self._request = "keys"
+
+    def _ask_over_damaged(
+        self, backup: Backup, password: str | None, question: ProjectDamaged
+    ) -> None:
+        self._target, self._restore_password = backup, password
+        self._project_damaged = question
+        self._request = "over_damaged"
 
     def _ask_export(self, backup: Backup) -> None:
         self._exporting = backup
@@ -633,11 +691,7 @@ class BackupsPlugin:
                 S.CHECK_OK if problem is None else S.CHECK_FAILED.format(error=problem)
             )
 
-            def show() -> None:
-                self._message = text
-                self._request = "message"
-
-            self._on_ui(show)
+            self._on_ui(lambda: self._tell(text))
 
         self._in_list(S.PROGRESS_CHECK, work, ask_on_exit=False)
 
@@ -690,6 +744,7 @@ class BackupsPlugin:
             "restore": f"{S.RESTORE_TITLE}###backup_restore",
             "password": f"{S.RESTORE_TITLE}###backup_password",
             "keys": f"{S.RESTORE_TITLE}###backup_keys",
+            "over_damaged": f"{S.RESTORE_TITLE}###backup_over_damaged",
             "delete": f"{S.DELETE_TITLE}###backup_delete",
             "damaged": f"{S.DAMAGED_TITLE}###backup_damaged",
             "message": f"{S.WINDOW_TITLE}###backup_message",
@@ -707,6 +762,7 @@ class BackupsPlugin:
         self._render_restore(titles["restore"])
         self._render_password(titles["password"])
         self._render_keys_lost(titles["keys"])
+        self._render_over_damaged(titles["over_damaged"])
         self._render_delete(titles["delete"])
         self._render_damaged(titles["damaged"])
         self._render_message(titles["message"])
@@ -803,6 +859,19 @@ class BackupsPlugin:
         stays."""
         if not begin_dialog(title, width=QUESTION_WIDTH):
             return
+        self._render_key_devices(self._keys_lost)
+        imgui.text_wrapped(S.KEYS_MISSING_HINT)
+        clicked = dialog_buttons(S.BTN_RESTORE_ANYWAY, S.BTN_CANCEL)
+        backup = self._target
+        if clicked is not None:
+            imgui.close_current_popup()
+            password, self._restore_password = self._restore_password, None
+            if clicked == 0 and backup is not None:
+                self._restore(backup, password, without_keys=self._keys_lost)
+        end_dialog()
+
+    @staticmethod
+    def _render_key_devices(devices: list[DeviceWithKey]) -> None:
         imgui.text_wrapped(S.KEYS_MISSING_TEXT)
         # As high as the names need, up to eight lines.
         height = 8 * imgui.get_text_line_height_with_spacing()
@@ -812,19 +881,37 @@ class BackupsPlugin:
         if imgui.begin_child(
             "##backup_keys_devices", child_flags=imgui.ChildFlags_.auto_resize_y
         ):
-            for device in self._keys_lost:
+            for device in devices:
                 imgui.bullet()
                 imgui.text_wrapped(device.label)
         imgui.end_child()
         imgui.spacing()
-        imgui.text_wrapped(S.KEYS_MISSING_HINT)
+
+    def _render_over_damaged(self, title: str) -> None:
+        """The open project is damaged, not the backup: whether to restore it all the same, and
+        which KNX Secure keys the project would not have then."""
+        if not begin_dialog(title, width=QUESTION_WIDTH):
+            return
+        backup, question = self._target, self._project_damaged
+        if backup is not None and question is not None:
+            created = when(backup.info.created)
+            imgui.text_wrapped(
+                S.OPEN_DAMAGED_TEXT.format(name=question.path.name, created=created)
+            )
+            imgui.spacing()
+            if question.keys_lost is None:
+                imgui.text_wrapped(S.KEYS_UNREADABLE)
+                imgui.spacing()
+            if question.keys_known_lost:
+                self._render_key_devices(question.keys_known_lost)
+                imgui.text_wrapped(S.KEYS_ONLY_IN_DAMAGED)
         clicked = dialog_buttons(S.BTN_RESTORE_ANYWAY, S.BTN_CANCEL)
-        backup = self._target
         if clicked is not None:
             imgui.close_current_popup()
             password, self._restore_password = self._restore_password, None
-            if clicked == 0 and backup is not None:
-                self._restore(backup, password, without_keys=self._keys_lost)
+            self._project_damaged = None
+            if clicked == 0 and backup is not None and question is not None:
+                self._restore_over_damaged(backup, password, question)
         end_dialog()
 
     def _render_delete(self, title: str) -> None:
@@ -972,11 +1059,12 @@ class BackupsPlugin:
             shown = settings.folder or str(settings.root)
         imgui.set_next_item_width(-1)
         changed, text = imgui.input_text("##backup_folder", shown)
+        finished = finished_edit(shown, text)
         if changed:
             self._folder_text = text
         if imgui.is_item_deactivated():
-            if self._folder_text is not None:
-                typed = self._folder_text.strip()
+            if finished:
+                typed = text.strip()
                 self._change(folder="" if typed == str(settings.root) else typed)
             self._folder_text = None
         if imgui.button(S.BTN_CHOOSE_FOLDER) and self._folder_dialog is None:

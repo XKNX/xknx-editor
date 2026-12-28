@@ -13,7 +13,6 @@ from editor_gui.plugins.project.ui.add_dialog import (
     AddChoice,
     AddDialog,
     AddRequest,
-    AddRow,
     UndoStep,
     add_menu_item,
     no_undo_step,
@@ -26,6 +25,9 @@ from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestio
 from editor_gui.plugins.project.ui.group_addresses import (
     add_group_addresses,
     address_groups,
+    chosen_start_range,
+    fit_from_start,
+    group_choice,
     group_text,
 )
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
@@ -48,6 +50,7 @@ from editor_gui.plugins.project.ui.tree_drag import (
     dragged_ids,
     drop_target,
 )
+from editor_gui.plugins.project.ui.tree_rows import TreeRows
 from editor_gui.widgets.description import (
     render_description,
     render_device_marks,
@@ -97,7 +100,6 @@ from xknxeditor.app.plugins.project.space_text import (
     trade_label,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
-from xknxeditor.proj.core.paste import group_base
 from xknxeditor.proj.core.space_rules import ROOM, child_types, holds_devices
 
 if TYPE_CHECKING:
@@ -291,6 +293,7 @@ class SpacesPanel:
         self._adder = AddDialog("buildings")
         # The selected row as Ctrl+C/X/V take it, found each frame.
         self._shortcut_row: ShortcutRow | None = None
+        self._rows = TreeRows()
         self._trade_device_filter = ""
         # Selecting a function (its comment shows in the Comment tab).
         self._on_select_element = on_select_element
@@ -362,6 +365,7 @@ class SpacesPanel:
         self._delete_device = None
         self._open_delete_device = False
         self._shortcut_row = None
+        self._rows = TreeRows()
         self._device_place = None
         self._reveal = None
         self._clear_selection()
@@ -431,12 +435,14 @@ class SpacesPanel:
         found = self._search.find(self._view, self._filter_text)
         drawn = begin_tree_area("##spaces_tree", real=self._frame_is_real)
         self._shortcut_row = None
+        self._rows.begin()
         self._forget_deleted()
         self._render_tree(self._view.spaces, found)
+        self._rows.end(real=self._frame_is_real)
         if self._paste_dialog is not None:
-            self._paste_dialog.handle_shortcuts(self._shortcut_row)
+            self._paste_dialog.handle_shortcuts(self._shortcut_row, self._rows)
         else:
-            handle_row_keys(self._shortcut_row)
+            handle_row_keys(self._shortcut_row, self._rows)
         if drawn:
             self._reveal = None
         imgui.end_child()
@@ -498,9 +504,11 @@ class SpacesPanel:
         flags = imgui.TreeNodeFlags_.default_open
         if self._reveal is not None:
             imgui.set_next_item_open(True, imgui.Cond_.always)
+        self._rows.row(("buildings",))
         buildings_open = tree_node(
             node_label(M.SPACES_ROOT_BUILDINGS, "spaces_root"), flags
         )
+        keyboard_moved_here()
         if self._on_create_space is not None and context_menu("##spaces_root_ctx"):
             if imgui.menu_item(M.SPACES_ADD_BUILDINGS, "", False)[0]:
                 self._start_add(child_types(None)[0], None, M.SPACES_ROOT_BUILDINGS)
@@ -735,6 +743,7 @@ class SpacesPanel:
             and self._selected_link is None
         ):
             flags |= imgui.TreeNodeFlags_.selected
+            self._rows.selected(("space", space.id))
             self._shortcut_row = ShortcutRow(
                 Dragged("space", (space.id,)),
                 lambda c: self._space_copy_target(space, c),
@@ -744,6 +753,7 @@ class SpacesPanel:
                     else None
                 ),
             )
+        self._rows.row(("space", space.id))
         open_node = tree_node(node_label(space_label(space), f"sp{space.id}"), flags)
         if self._reveal == ("space", space.id):
             imgui.set_scroll_here_y()
@@ -1104,7 +1114,10 @@ class SpacesPanel:
             ident = "found##unassigned"
             imgui.set_next_item_open(True, imgui.Cond_.always)
         title = f"{S.SPACES_UNASSIGNED_TITLE} ({len(devices)})"
-        if not tree_node(node_label(title, ident)):
+        self._rows.row(("unassigned",))
+        opened = tree_node(node_label(title, ident))
+        keyboard_moved_here()
+        if not opened:
             return
         # A device goes into a building part by its "Move to", by drag and drop, or by the
         # building part's "Add → Devices…".
@@ -1137,12 +1150,19 @@ class SpacesPanel:
             and self._get_selected_node_id() == device.id
             and not self._other_selected()
         )
-        if row_out_of_view(keep=selected or device.id in dragged_ids("device")):
-            return
         # The same device can be in a space and in trades: the ids stay apart per place.
         where = f"t{trade_id}" if trade_id is not None else ""
         place = (device.id, space_id, trade_id)
-        if selected and (self._shortcut_row is None or self._device_place == place):
+        named = selected and (self._shortcut_row is None or self._device_place == place)
+        row = ("device", *place)
+        if named:
+            self._rows.selected(row)
+        takes_keyboard = self._rows.row(row)
+        if row_out_of_view(
+            keep=takes_keyboard or selected or device.id in dragged_ids("device")
+        ):
+            return
+        if named:
             self._shortcut_row = ShortcutRow(
                 Dragged("device", (device.id,)),
                 lambda c: self._beside_device_target(space_id, trade_id, c),
@@ -1271,10 +1291,12 @@ class SpacesPanel:
     def _render_trades(self, found: Found | None) -> None:
         """The "Trades" root: the trades, each with its sub-trades and devices."""
         trades = self._view.trades
+        self._rows.row(("trades",))
         open_root = tree_node(
             node_label(M.SPACES_ROOT_TRADES, "trades_root"),
             imgui.TreeNodeFlags_.default_open,
         )
+        keyboard_moved_here()
         if self._on_create_trade is not None and context_menu("##trades_root_ctx"):
             if imgui.menu_item(S.TRADES_ADD, "", False)[0]:
                 self._start_add(_TRADE, None, M.SPACES_ROOT_TRADES)
@@ -1303,6 +1325,7 @@ class SpacesPanel:
         if self._selected_trade == trade.id:
             flags |= imgui.TreeNodeFlags_.selected
             remove = self._on_remove_trade
+            self._rows.selected(("trade", trade.id))
             self._shortcut_row = ShortcutRow(
                 Dragged("trade", (trade.id,)),
                 lambda c: self._trade_copy_target(trade, c),
@@ -1310,6 +1333,7 @@ class SpacesPanel:
                 on_rename=lambda: self._on_select_element("trade", trade.id),
             )
         label = trade_label(trade)
+        self._rows.row(("trade", trade.id))
         open_node = tree_node(node_label(label, f"trade{trade.id}"), flags)
         if row_chosen():
             self._clear_selection()
@@ -1500,6 +1524,7 @@ class SpacesPanel:
         if self._selected_function == function.id:
             flags |= imgui.TreeNodeFlags_.selected
             remove = self._on_remove_function
+            self._rows.selected(("function", function.id))
             self._shortcut_row = ShortcutRow(
                 Dragged("function", (function.id,)),
                 lambda c: self._beside_device_target(space_id, None, c),
@@ -1513,18 +1538,25 @@ class SpacesPanel:
         if by_link:
             # A filter can open thousands of functions: those out of view only take their room.
             # The dialog of one stays open though, which belongs to its open node.
+            keys = [
+                ("function", function.id),
+                *(("function link", ref.id) for ref in refs),
+            ]
             if row_out_of_view(
-                keep=self._selected_function == function.id
+                keep=any(self._rows.wants(key) for key in keys)
+                or self._selected_function == function.id
                 or any(ref.id == self._selected_link for ref in refs)
                 or function.id in dragged_ids("function"),
                 rows=1 + len(refs),
             ):
+                self._rows.rows(keys[0], keys[-1])
                 imgui.push_id(row)
                 self._open_if_pending(_link_function_dialog(function.id))
                 self._render_link_dialog(function.id)
                 imgui.pop_id()
                 return
             imgui.set_next_item_open(True, imgui.Cond_.always)
+        self._rows.row(("function", function.id))
         open_node = tree_node(row, flags)
         if self._reveal == ("function", function.id):
             imgui.set_scroll_here_y()
@@ -1554,6 +1586,7 @@ class SpacesPanel:
             ("group_address", ref.group_address_id),
         )
         remove = self._on_remove_function_ga
+        self._rows.row(("function link", ref.id))
         if selected:
             self._shortcut_row = ShortcutRow(
                 None,
@@ -1653,12 +1686,14 @@ class SpacesPanel:
         free = style is GroupAddressStyle.FREE
         target = function_label(function)
 
+        def has_room(request: AddRequest) -> bool:
+            now = self._get_ga_range_tree() if self._get_ga_range_tree else []
+            return fit_from_start(
+                request, group_choice(address_groups(now, style)), now, style
+            )
+
         def add(request: AddRequest) -> None:
             now = self._get_ga_range_tree() if self._get_ga_range_tree else []
-            by_id = {g.id: g for g in address_groups(now, style)}
-
-            def group_of(row: AddRow) -> Any:
-                return by_id.get(int(row.choice)) if row.choice.isdigit() else None
 
             def create_linked(group_id: int, address: int, name: str) -> None:
                 ga_id = create(group_id, address, name)
@@ -1667,7 +1702,7 @@ class SpacesPanel:
 
             add_group_addresses(
                 request,
-                group_of,
+                group_choice(address_groups(now, style)),
                 now,
                 style,
                 create_linked,
@@ -1684,11 +1719,8 @@ class SpacesPanel:
                 default_name=M.GA_DEFAULT_GROUP_ADDRESS,
                 choice=choice,
                 numbered=True,
-                # "Start with" counts within the group, in the Free style it is the address.
-                start_minimum=1 if free else 0,
-                start_maximum=0xFFFF
-                if free
-                else first.range_end - group_base(first.range_start, style),
+                start_range=lambda rows: chosen_start_range(groups, rows, style),
+                has_room=has_room,
             ),
             add,
             self._notify,

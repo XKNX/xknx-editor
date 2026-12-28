@@ -415,3 +415,49 @@ def test_a_new_room_or_function_gets_no_id_of_a_removed_one(
     rooms = svc._state(pid).session.scalars(text("SELECT id FROM spaces"))
     assert new in set(rooms)
     svc.close(pid)
+
+
+def _remove_one(svc: ProjectService, pid: str, address: int) -> None:
+    svc.remove_group_address(pid, address)
+
+
+def _remove_main_group(svc: ProjectService, pid: str, address: int) -> None:
+    ranges = svc._state(pid).session.scalars(
+        text("SELECT id FROM group_ranges WHERE parent_id IS NULL ORDER BY range_start")
+    )
+    svc.remove_group_range(pid, list(ranges)[-1])
+
+
+@pytest.mark.parametrize("remove", [_remove_one, _remove_main_group])
+def test_a_new_group_address_gets_no_id_of_a_removed_one(
+    tmp_path: Path, remove: Callable[[ProjectService, str, int], None]
+) -> None:
+    """The clipboards of the editor remember group addresses by their ids."""
+    project = _Project(tmp_path / "groups.xknx")
+    svc, pid = project.svc, project.pid
+
+    def names() -> dict[int, str]:
+        return {ga.id: ga.name for ga in svc.group_addresses(pid)}
+
+    svc.create_group_address(pid, 0, 0x0801, "Light")
+    svc.create_group_address(pid, 0, 0x2801, "Garage door")
+    before = names()
+    garage = next(i for i, name in before.items() if name == "Garage door")
+    remove(svc, pid, garage)
+    assert garage not in names()
+    svc.create_group_address(pid, 0, 0x3001, "Front door bell")
+    svc.create_group_address(pid, 0, 0x3002, "Back door bell")
+    after = names()
+    assert garage not in after and len(after) == 3
+    for _ in range(3):
+        project.undo()
+    assert names() == before
+    for _ in range(3):
+        project.redo()
+    assert names() == after
+    # Undoing the creation of one removes it too.
+    project.undo()
+    svc.create_group_address(pid, 0, 0x3003, "Side door bell")
+    assert not {i for i in names() if i not in before} & (after.keys() - names().keys())
+    assert names().keys() - after.keys()
+    svc.close(pid)

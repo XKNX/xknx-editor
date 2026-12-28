@@ -12,6 +12,7 @@ from imgui_bundle import imgui
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
+from xknxeditor.app.dpt_formats import english_name, translated_name
 
 _SUBTYPE = re.compile(r"^DPST-(\d+)-(\d+)$")
 _MAIN = re.compile(r"^DPT-(\d+)$")
@@ -22,10 +23,17 @@ class DptChoice:
     token: str  # DPT-1 / DPST-1-1
     label: str  # 1.* 1-bit / 1.001 switch
     subtype: bool
+    english: str = ""  # the English name where the label has a translated one
 
 
 def dpt_choices(names: Mapping[str, str]) -> list[DptChoice]:
     """Every main type followed by its subtypes, sorted by number."""
+
+    def choice(token: str, label: str, *, subtype: bool) -> DptChoice:
+        translated = translated_name(token, names) is not None
+        english = english_name(token, names) if translated else ""
+        return DptChoice(token, label, subtype, english)
+
     mains: dict[int, str] = {}
     subs: dict[int, list[tuple[int, str]]] = {}
     for token, name in names.items():
@@ -36,11 +44,15 @@ def dpt_choices(names: Mapping[str, str]) -> list[DptChoice]:
     choices: list[DptChoice] = []
     for main in sorted(mains.keys() | subs.keys()):
         choices.append(
-            DptChoice(f"DPT-{main}", f"{main}.* {mains.get(main, '')}".strip(), False)
+            choice(
+                f"DPT-{main}", f"{main}.* {mains.get(main, '')}".strip(), subtype=False
+            )
         )
         for minor, name in sorted(subs.get(main, [])):
             choices.append(
-                DptChoice(f"DPST-{main}-{minor}", f"{main}.{minor:03d} {name}", True)
+                choice(
+                    f"DPST-{main}-{minor}", f"{main}.{minor:03d} {name}", subtype=True
+                )
             )
     return choices
 
@@ -141,7 +153,9 @@ def dpt_combo(
             if mains is None and not needle and imgui.selectable("-", not current)[0]:
                 current, changed = "", True
             for choice in choices:
-                if needle and needle not in choice.label.lower():
+                if needle not in choice.label.lower() and (
+                    needle not in choice.english.lower()
+                ):
                     continue
                 selected = choice.token == current
                 if choice.subtype:

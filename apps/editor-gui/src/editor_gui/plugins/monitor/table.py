@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import atexit
 import os
+import shutil
 import tempfile
 import threading
 import time
@@ -1280,7 +1282,11 @@ class TelegramView:
                     title=title,
                 )
                 stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-                path = Path(tempfile.gettempdir()) / (
+                # A folder only the user can read (mode 0700). It stays until the editor ends, as
+                # the program or the browser showing the file may read it again.
+                folder = tempfile.mkdtemp(prefix="xknx-print-")
+                atexit.register(shutil.rmtree, folder, ignore_errors=True)
+                path = Path(folder) / (
                     f"xknx-editor-{_FILE_NAMES[self.kind]}-{stamp}-{os.getpid()}.pdf"
                 )
                 path.write_bytes(data)

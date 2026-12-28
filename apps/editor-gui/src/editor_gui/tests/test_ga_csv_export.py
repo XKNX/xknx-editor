@@ -18,6 +18,7 @@ from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.proj.core.ga_export import read_ga_export
 
 
 @pytest.fixture
@@ -131,3 +132,18 @@ def test_every_csv_format_fits_in_the_dialog() -> None:
         ]
         assert dialog.size.x == 520
         assert dialog.content_size.x + 2 * dialog.window_padding.x <= dialog.size.x
+
+
+def test_the_xml_export_names_the_texts_with_control_characters(
+    project: ProjectService, tmp_path: Path
+) -> None:
+    project.create_group_address("1/0/1", "Licht\x0bKüche")
+    for number in range(2, 8):
+        project.create_group_address(f"1/0/{number}", f"\x0b{number}")
+    app = _export(project, tmp_path / "ga.xml", "xml")
+    assert app.done == [S.GA_EXPORT_OK(7).format(count=7)]
+    assert app.warned == [
+        f'{S.EXPORT_CLEANED_TEXTS} "Licht Küche", "2", "3", "4", "5", …'
+    ]
+    names = [a.name for a in read_ga_export(tmp_path / "ga.xml").addresses]
+    assert names == ["Licht Küche", *"234567"]

@@ -440,7 +440,7 @@ def exported(app: _App, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list
 
 
 @pytest.mark.parametrize("shown", [True, False], ids=["open", "about to open"])
-def test_no_devices_of_the_project_opened_meanwhile_are_removed(
+def test_no_devices_of_the_project_opened_meanwhile_are_left_out(
     app: _App, exported: list[str], monkeypatch: pytest.MonkeyPatch, shown: bool
 ) -> None:
     if shown:
@@ -449,7 +449,7 @@ def test_no_devices_of_the_project_opened_meanwhile_are_removed(
     app.switch()
     bullets: list[str] = []
     monkeypatch.setattr(imgui, "bullet_text", bullets.append)
-    pressed = app.press(S.EXPORT_INCOMPAT_REMOVE(1))
+    pressed = app.press(S.EXPORT_INCOMPAT_LEAVE_OUT(1))
     app.wait_for_export()
     assert app.devices() == ["B device"]
     assert exported == ["A"]
@@ -459,12 +459,14 @@ def test_no_devices_of_the_project_opened_meanwhile_are_removed(
     assert set(bullets) == {"A device"}
 
 
-def test_the_devices_are_removed_and_the_project_exported_again_after_save_as(
+def test_the_project_is_exported_again_without_the_devices_after_save_as(
     app: _App, exported: list[str], tmp_path: Path
 ) -> None:
     app.frames()
     app._project_service.save_as(tmp_path / "copy.xknx")
-    assert app.press(S.EXPORT_INCOMPAT_REMOVE(1))
+    assert app.press(S.EXPORT_INCOMPAT_LEAVE_OUT(1))
     app.wait_for_export()
-    assert app.devices() == []
+    # The project keeps its device.
+    assert app.devices() == ["A device"]
     assert exported == ["A", "A"]
+    assert [label for _nid, label in app._export_summary_left_out] == ["A device"]

@@ -77,6 +77,7 @@ from xknxeditor.proj.core.import_notes import (
     dumps,
 )
 from xknxeditor.proj.core.knxproj_protect import is_password_protected
+from xknxeditor.proj.core.member_names import safe_members
 from xknxeditor.proj.core.origin import store_origin
 from xknxeditor.proj.core.project_secrets import (
     ProjectCipher,
@@ -146,6 +147,18 @@ _DEVICE_MANAGED_ATTRS = frozenset(
 _INSTALLATION_INDEX = 0
 
 
+class NoProjectInFile(UnexpectedFileContent):
+    """The file is an archive, but not one of an ETS project."""
+
+
+class SourceUnreadable(OSError):
+    """The system does not let the file be read that is imported."""
+
+
+class SourceMissing(SourceUnreadable, FileNotFoundError):
+    """The file that is imported is gone."""
+
+
 def _best_effort[T](label: str, fn: Callable[[], T], default: T) -> T:
     """Run an optional raw-XML reader, degrading to ``default`` (with a visible warning) on any
     failure instead of aborting the whole import.
@@ -187,9 +200,10 @@ def import_knxproj(
 
     Raises :class:`~xknxproject.exceptions.InvalidPasswordException` when the archive is protected
     and no/a wrong password was given (standard-zip encryption reports a wrong password only as a
-    decompression error, so any parse failure with a password set is treated as a wrong password),
-    and :class:`~xknxproject.exceptions.UnexpectedFileContent` when the file is not a readable
-    ``.knxproj`` archive. An existing ``dest`` is overwritten (an import is a fresh project).
+    decompression error, so any failure to read a protected archive with a password is treated as a
+    wrong password), and :class:`~xknxproject.exceptions.UnexpectedFileContent` when the file is not
+    a readable ``.knxproj`` archive, whether or not a password was given.
+    An existing ``dest`` is overwritten (an import is a fresh project).
     """
     logger.debug(
         "knxproj import entry",
@@ -290,20 +304,24 @@ def _parse_checked(
     except (BadZipFile, zlib.error, RuntimeError, InvalidProjectArchive) as e:
         # Standard-zip encryption has only a one-byte password check: a wrong password may
         # fail the header check (RuntimeError) or slip through and fail decompression later
-        # (zlib.error, which xknxproject reports as InvalidProjectArchive). With a password
-        # set, treat any such failure as a wrong password.
-        if password is not None:
+        # (zlib.error, which xknxproject reports as InvalidProjectArchive). So treat any such
+        # failure of a protected archive as a wrong password. In an unprotected one, or a file
+        # that is no whole archive, the password plays no part: the file is damaged.
+        if password is not None and is_password_protected(source):
             raise InvalidPasswordException("Invalid password.") from e
         raise UnexpectedFileContent(f"Not a readable .knxproj archive: {e}") from e
     except ProjectNotFoundException as e:
-        raise UnexpectedFileContent("The file contains no ETS project.") from e
+        raise NoProjectInFile("The file contains no ETS project.") from e
     except (KeyError, FileNotFoundError, ET.ParseError) as e:
         if not Path(source).is_file():
-            raise FileNotFoundError(f"{source} is missing") from e
+            raise SourceMissing(f"{source} is missing") from e
         # A file is missing in the archive, or one ends too early.
         raise UnexpectedFileContent(
             f"The project file is damaged or incomplete ({type(e).__name__}: {e})."
         ) from e
+    except OSError as e:
+        # Told apart from an error of the drive the new project is written to.
+        raise SourceUnreadable(str(e)) from e
 
 
 def _capture_product_provenance(
@@ -323,11 +341,14 @@ def _capture_product_provenance(
         with zipfile.ZipFile(source) as zf:
             names = zf.namelist()
             master = zf.read("knx_master.xml") if "knx_master.xml" in names else None
-            member_names = [
-                name
-                for name in names
-                if not name.endswith("/") and name.split("/", 1)[0].startswith("M-")
-            ]
+            member_names = safe_members(
+                (
+                    name
+                    for name in names
+                    if not name.endswith("/") and name.split("/", 1)[0].startswith("M-")
+                ),
+                source,
+            )
             if not member_names:
                 return master, None
             # As they are stored: unpacking and packing them again takes long and holds all of
@@ -1711,7 +1732,7 @@ def _capture_project_files(contents: _ProjectContents) -> bytes | None:
     folder = contents.project_path
     files = [
         (rel, (folder / rel).read_bytes())
-        for rel in _project_folder_files(folder)
+        for rel in safe_members(_project_folder_files(folder), "the project folder")
         if not _GENERATED_PROJECT_FILE.fullmatch(rel)
     ]
     if not files:

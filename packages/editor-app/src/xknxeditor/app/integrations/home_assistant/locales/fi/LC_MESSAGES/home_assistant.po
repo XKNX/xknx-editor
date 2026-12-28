@@ -190,6 +190,12 @@ msgstr "On olemassa nimellä ”{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Linkitetty kohteeseen ”{name}”: epäselvää, onko se sama"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Linkitetty kohteeseen ”{name}”, joka saa täällä olevan nimen"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Linkitetty aiemmin kerrokseksi tai huoneeksi: epäselvää, onko se sama"
+
 msgid "Linked"
 msgstr "Linkitetty"
 
@@ -385,3 +391,66 @@ msgstr "Kun projekti on luettu uudelleen, tässä voi näkyä myös entiteettej�
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} käyttää yhä ryhmäosoitetta, joka kuuluu: {functions}"
+
+msgid "Switching"
+msgstr "Kytkentä"
+
+msgid "Brightness"
+msgstr "Kirkkaus"
+
+msgid "Brightness State"
+msgstr "Kirkkauden tila"
+
+msgid "Up/Down"
+msgstr "Ylös/alas"
+
+msgid "Stop/Step"
+msgstr "Pysäytys/askel"
+
+msgid "Current Position"
+msgstr "Nykyinen asento"
+
+msgid "Current Slat Position"
+msgstr "Säleiden nykyinen asento"
+
+msgid "Reason"
+msgstr "Peruste"
+
+msgid "Not used"
+msgstr "Ei käytössä"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Huonelämpötila"
+
+msgid "Target Temperature"
+msgstr "Tavoitelämpötila"
+
+msgid "Valve Position"
+msgstr "Venttiilin asento"
+
+msgid "Valve Open/Closed"
+msgstr "Venttiili auki/kiinni"
+
+msgid "Operating Mode"
+msgstr "Toimintatila"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (epäselvä)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Epäselvää, mihin sen ryhmäosoitteita käytetään"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Kun on epäselvää, mihin ryhmäosoitteita käytetään, näytetty käyttö on arvaus eikä entiteettiä ole valittu. Jos se on väärä, Home Assistant kirjoittaa väärään ryhmäosoitteeseen. Valitse vain, jos näytetty käyttö on oikea."
+
+msgid "Functions Without an Entity"
+msgstr "Toiminnot ilman entiteettiä"
+
+msgid "There is no entity for this type of function"
+msgstr "Tälle toimintotyypille ei ole entiteettiä"
+
+msgid "No group address for: {uses}"
+msgstr "Ei ryhmäosoitetta käyttöön: {uses}"

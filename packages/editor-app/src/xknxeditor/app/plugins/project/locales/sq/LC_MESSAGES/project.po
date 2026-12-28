@@ -333,8 +333,8 @@ msgstr "Kontrolli i topologjisë"
 msgid "Project Diff"
 msgstr "Krahasimi i projekteve"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Krahasoni projektin e hapur me një skedar tjetër projekti (.knxproj, .xknx ose një kopje rezervë): çfarë u shtua, u hoq ose u ndryshua te pajisjet, adresat e grupeve, grupet kryesore dhe të mesme, dhomat, funksionet, topologjia dhe sektorët. Projekti tjetër vetëm lexohet; asgjë nuk ndryshohet."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Krahasoni projektin e hapur me një skedar tjetër projekti (.knxproj, .xknx ose një kopje rezervë): cilat pajisje, adresa grupesh, grupe kryesore dhe të mesme, dhoma, funksione, pjesë të topologjisë dhe sektorë janë vetëm në njërin prej të dyve dhe në çfarë ndryshojnë të tjerët. Projekti tjetër vetëm lexohet; asgjë nuk ndryshohet."
 
 msgid "Choose Project to Compare…"
 msgstr "Zgjidh projektin për krahasim…"
@@ -516,6 +516,22 @@ msgstr "Hapësira X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Eksporto HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtro pajisjet (emri, adresa, vendndodhja)…"
+
+msgid "Heading"
+msgstr "Titulli"
+
+msgid "KNX Legend"
+msgstr "Legjenda KNX"
+
+msgid "KNX Labels"
+msgstr "Etiketat KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etiketa me tekst të shkurtuar: {count}"
+
 msgid "Select at least one field."
 msgstr "Zgjidhni të paktën një fushë."
 
@@ -678,8 +694,8 @@ msgstr "Hiq fjalëkalimin"
 msgid "Project Password"
 msgstr "Fjalëkalimi i projektit"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Projekti dhe eksportet e tij mbrohen me këtë fjalëkalim; hapja ose importimi i tyre e kërkon atë. Ndryshimi i fjalëkalimit nuk mund të zhbëhet."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Projekti dhe eksportet e tij .knxproj mbrohen me këtë fjalëkalim; hapja ose importimi i tyre e kërkon atë. Ndryshimi i fjalëkalimit nuk mund të zhbëhet."
 
 msgid "Repeat Password"
 msgstr "Përsërit fjalëkalimin"
@@ -687,8 +703,8 @@ msgstr "Përsërit fjalëkalimin"
 msgid "The passwords do not match."
 msgstr "Fjalëkalimet nuk përputhen."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Një projekt me pajisje KNX Secure ka nevojë për fjalëkalim: ai mbron çelësat e tyre në projekt dhe në eksportet e tij."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Një projekt me pajisje KNX Secure ka nevojë për fjalëkalim: ai mbron çelësat e tyre në projekt dhe në eksportet e tij .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Historiku i këtij projekti përmban ende çelësa të pajisjeve KNX Secure. Pa fjalëkalim, ata do të ishin të lexueshëm në skedarin e projektit."
@@ -1694,8 +1710,17 @@ msgstr "Kjo pajisje konfigurohet edhe me softuer të veçantë nga prodhuesi."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Kjo pajisje përfshin një aplikacion konfigurimi të prodhuesit (“{name}”) që XKNX Editor nuk mund ta ekzekutojë. Parametrat standardë të pajisjes mund të programohen ende, por jo funksionet shtesë që ofron ai aplikacion."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Kjo pajisje përfshin një aplikacion konfigurimi të prodhuesit (“{name}”) që nuk mund të ekzekutohet drejtpërdrejt në XKNX Editor — por është portuar, kështu që funksionet e tij më të rëndësishme mund të përdoren këtu (shihni skedën DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nuk mund ta ekzekutojë plugin-in e prodhuesit, por një pjesë e funksioneve të tij është e disponueshme këtu në skedën {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nuk mund ta ekzekutojë plugin-in e prodhuesit. Të dhënat vetëm shfaqen këtu, në skedën {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Kjo pajisje përfshin një aplikacion konfigurimi të prodhuesit (“{name}”) që nuk mund të ekzekutohet drejtpërdrejt në XKNX Editor, por një pjesë e funksioneve të tij është e disponueshme këtu në skedën {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Kjo pajisje përfshin një aplikacion konfigurimi të prodhuesit (“{name}”) që XKNX Editor nuk mund ta ekzekutojë. Të dhënat vetëm shfaqen këtu, në skedën {tab}. Parametrat standardë të pajisjes mund të programohen ende."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Prodhuesi lejon programimin e kësaj pajisjeje vetëm me plugin-in e vet, i cili nuk është i disponueshëm këtu. Programimi pa plugin mund ta lërë pajisjen të konfiguruar gabim ose në gjendje gabimi."
@@ -2043,8 +2068,38 @@ msgstr "instalimi i ri"
 msgid "post installation"
 msgstr "instalimi shtesë"
 
-msgid "programming the groups"
-msgstr "programimi i grupeve"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Të shkruhen numrat e ECG-ve dhe grupet në busin DALI? Kjo ndryshon portën dhe ECG-të e saj."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Të zëvendësohet i gjithë kontrolli kohor i këtij kanali DALI në portë me atë të ruajtur në projekt? Kjo nuk mund të zhbëhet në projekt."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Kontrolli kohor i ruajtur në projekt është bosh. Të fshihet i gjithë kontrolli kohor i këtij kanali DALI në portë? Kjo nuk mund të zhbëhet në projekt."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programimi i numrave të ECG-ve dhe i grupeve"
+
+msgid "programming the time control"
+msgstr "programimi i kontrollit kohor"
+
+msgid "ECG Number"
+msgstr "Numri i ECG-së"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Zgjidhni ECG-në e projektit për çdo llambë të gjetur. Nëse një llambë tjetër e ka këtë numër, të dyja ndërrojnë vendet."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Këto ndryshime nuk u përshtaten më llambave të gjetura dhe u hodhën poshtë: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programo caktimin…"
+
+msgid "Program Time Control…"
+msgstr "Programo kontrollin kohor…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projekti nuk ka kontroll kohor të ruajtur për këtë kanal DALI."
 
 msgid "programming the scenes"
 msgstr "programimi i skenave"
@@ -2069,6 +2124,9 @@ msgstr "Instalimi i ri e skanon sërish busin DALI dhe RICAKTON adresën e shkur
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Instalimi shtesë kërkon në bus ballaste të reja dhe përditëson adresimin e tyre.\nKjo e ndryshon pajisjen. Të vazhdohet?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Sigurohuni së pari që të gjitha llambat të kenë energji: një llambë pa energji mund ta humbasë caktimin e saj."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Shkruaj caktimin e grupeve në busin DALI. Kjo i zbaton grupet në\ngateway dhe në ballastet e tij. Të vazhdohet?"
@@ -2102,9 +2160,6 @@ msgstr "Programohen vetëm vlerat e shënuara. Porta i ruan të gjitha të tjera
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Vlerat e grupeve pa llambë nuk programohen: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Skanimi gjeti një llambë tjetër ose asnjë te këta numra. Ndryshimet e grupeve të tyre u hodhën poshtë: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Llambat mund të kenë tani adresa të reja. Skanoni busin para se të programoni grupet."
@@ -2411,14 +2466,19 @@ msgstr "Krijo diapazonin e grupeve {name}"
 msgid "Rename group range to {name}"
 msgstr "Riemërto diapazonin e grupeve në {name}"
 
-msgid "added"
-msgstr "shtuar"
+msgid "Only in the open project"
+msgstr "Vetëm në projektin e hapur"
 
-msgid "removed"
-msgstr "hequr"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Vetëm në {name}"
 
-msgid "changed"
-msgstr "ndryshuar"
+msgid "Different"
+msgstr "Ndryshe"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' në projektin e hapur, '{other}' në {name}"
 
 msgid "Installation Hints"
 msgstr "Udhëzime instalimi"
@@ -3677,6 +3737,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "u përditësua {count}"
 msgstr[1] "u përditësuan {count}"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} grup mori një përshkrim tjetër."
+msgstr[1] "{count} grupe morën një përshkrim tjetër."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -5920,6 +5985,12 @@ msgstr "Të dhënat e produktit të importuar nuk përmbajnë skedar ndihme të 
 msgid "Could not open the manufacturer help file."
 msgstr "Nuk u hap dot skedari i ndihmës së prodhuesit."
 
+msgid "Open Manufacturer Help"
+msgstr "Hap ndihmën e prodhuesit"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ky skedar ndihme vjen nga të dhënat e produktit të një projekti ose skedari produkti dhe nuk është kontrolluar. Hapja e tij mund të nisë programe. Hapeni vetëm nëse i besoni burimit të të dhënave të produktit. Pyetja shfaqet vetëm një herë për çdo skedar."
+
 msgid "Blink continuously"
 msgstr "Pulso vazhdimisht"
 
@@ -6281,9 +6352,6 @@ msgstr "Pajisjeve në këtë linjë DALI do t'u duheshin më shumë se 190 mA. H
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Sensorëve në këtë linjë DALI do t'u duheshin më shumë se 64 adresa. Hiqni së pari një."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} nuk është adresë e vlefshme grupi. Në vend të saj u përdorën adresat e lira pasuese."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Ndihma dhe figurat e {device} nuk mund të lexohen nga skedari i produktit. Importojeni përsëri produktin."
 
@@ -6317,8 +6385,8 @@ msgstr "Pajisja me numrin serial {serial} nuk e konfirmoi adresën {address}. Ko
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Pajisja ka numrin serial {found}, projekti ka {stored} për të. Kontrolloni që të jetë pajisja e duhur ose korrigjoni numrin serial në projekt."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Pajisja në modalitetin e programimit nuk e tregoi numrin e saj serial, prandaj mund të mos jetë pajisja me numrin serial {stored}. Kontrolloni që të jetë pajisja e duhur dhe nisni përsëri veprimin."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Pajisja në modalitetin e programimit nuk e tregoi numrin e saj serial, prandaj mund të mos jetë pajisja me numrin serial {stored}. Kontrolloni që të jetë pajisja e duhur dhe nisni përsëri veprimin. Nëse zëvendëson pajisjen e projektit, shtoni më parë certifikatën e pajisjes në projekt."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Një pajisje tjetër e përdor tashmë adresën {address}. Jepini njërës prej tyre një adresë tjetër dhe nisni përsëri veprimin."
@@ -6690,3 +6758,70 @@ msgstr "Nuk është zgjedhur asnjë objekt grupi për ndalimin."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX nuk ka rol për të në këtë lloj funksioni: adresa e grupit dhe lidhjet krijohen, por nuk bëjnë pjesë në funksion."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Lejohet për \"{field}\": {low} deri në {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Nuk ka vend të mjaftueshëm për të gjitha duke filluar nga {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Pa adresë fillestare përdoret më e ulëta e lirë."
+
+msgid "Wind Alarm"
+msgstr "Alarmi i erës"
+
+msgid "Rain Alarm"
+msgstr "Alarmi i shiut"
+
+msgid "Room Temperature"
+msgstr "Temperatura e dhomës"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura e dëshiruar"
+
+msgid "Valve Position"
+msgstr "Pozicioni i valvulës"
+
+msgid "Valve"
+msgstr "Valvula"
+
+msgid "HVAC Mode"
+msgstr "Modaliteti HVAC"
+
+msgid "Window Contact"
+msgstr "Kontakti i dritares"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "“{name}” nuk mund të jetë në vendin e zgjedhur. Zgjidhni si destinacion: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Shkruani tekstin që zëvendësojnë emrat e kopjeve."
+
+msgid "Enter a name for each copy."
+msgstr "Shkruani një emër për çdo kopje."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Çdo kopje ka nevojë për një emër. Dhënë: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Ky emër do të ishte shumë i gjatë: {name}"
+
+msgid "Names of the Copies"
+msgstr "Emrat e kopjeve"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Një emër për rresht për çdo kopje, për shembull Kuzhina, Banjo dhe Korridori. Ai zëvendëson tekstin për t'u kërkuar në të gjithë emrat e kopjes së vet. Riemërtimi në faqet më poshtë vjen pas kësaj."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Teksti për t'u kërkuar mungon këtu, prandaj çdo kopje e ruan emrin: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} emër"
+msgstr[1] "{count} emra"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopje"
+msgstr[1] "{count} kopje"

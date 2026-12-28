@@ -12,6 +12,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from xknxproject.exceptions import UnexpectedFileContent
 
 from xknxeditor.app.plugins.project.project_diff import (
     DiffJob,
@@ -24,7 +25,7 @@ from xknxeditor.app.plugins.project.project_file_diff import (
     resolve_on_ui,
 )
 from xknxeditor.app.plugins.project.project_snapshot import read_project_snapshot
-from xknxeditor.proj import ProjectService, export_knxproj
+from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
 
 
 def _project(path: Path, password: str | None, *, secure: bool = False) -> Path:
@@ -87,9 +88,10 @@ def _diff(
     return compare_project_file(api, str(path), password, job)
 
 
-def _protected_archive(tmp_path: Path) -> Path:
+def _protected_archive(tmp_path: Path, schema: str) -> Path:
     out = tmp_path / "other.knxproj"
-    export_knxproj(_project(tmp_path / "p.xknx", "geheim"), out, password="geheim")
+    project = _project(tmp_path / "p.xknx", "geheim")
+    export_knxproj(project, out, schema=schema, password="geheim")
     return out
 
 
@@ -251,12 +253,40 @@ def test_a_file_that_is_no_project_is_reported(
     assert (path.read_bytes() if path.exists() else None) == content
 
 
-@pytest.mark.parametrize("kind", ["xknx", "knxproj"])
+@pytest.mark.parametrize("damage", ["cut off", "empty", "web page"])
+@pytest.mark.parametrize("password", [None, "geheim"])
+@pytest.mark.parametrize("protected", [False, True])
+def test_a_damaged_archive_is_told_like_by_the_import(
+    tmp_path: Path, protected: bool, password: str | None, damage: str
+) -> None:
+    """Its password is not asked for: none would open it."""
+    if protected:
+        path = _protected_archive(tmp_path, "23")
+    else:
+        path = tmp_path / "other.knxproj"
+        export_knxproj(_project(tmp_path / "p.xknx", None), path)
+    whole = path.read_bytes()
+    path.write_bytes(
+        {
+            "cut off": whole[: len(whole) // 2],
+            "empty": b"",
+            "web page": b"<!DOCTYPE html><html><body>Sign in</body></html>",
+        }[damage]
+    )
+    with pytest.raises(UnexpectedFileContent) as told:
+        import_knxproj(path, tmp_path / "imported.xknx")
+    outcome = _diff(path, password)
+    assert outcome == DiffOutcome(None, str(told.value))
+    assert "may be damaged" in outcome.error
+
+
+# ETS 5 (schema 20) and ETS 6 (schema 23) encrypt a protected project differently.
+@pytest.mark.parametrize("kind", ["xknx", "20", "23"])
 def test_a_protected_project_needs_its_password(tmp_path: Path, kind: str) -> None:
     path = (
         _project(tmp_path / "other.xknx", "geheim")
         if kind == "xknx"
-        else _protected_archive(tmp_path)
+        else _protected_archive(tmp_path, kind)
     )
     first = _diff(path, None)
     assert (first.result, first.error, first.needs_password) == (None, "", True)
@@ -267,12 +297,13 @@ def test_a_protected_project_needs_its_password(tmp_path: Path, kind: str) -> No
     assert [e.key for e in right.result.group_addresses] == ["1/0/1"]
 
 
+@pytest.mark.parametrize("password", [None, "geheim"])
 def test_an_unprotected_archive_with_secure_data_needs_no_password(
-    tmp_path: Path,
+    tmp_path: Path, password: str | None
 ) -> None:
     out = tmp_path / "other.knxproj"
     export_knxproj(_project(tmp_path / "p.xknx", None, secure=True), out)
-    outcome = _diff(out, None)
+    outcome = _diff(out, password)
     assert outcome.result is not None and not outcome.needs_password
 
 

@@ -25,6 +25,9 @@ msgstr "Apparaten filteren…"
 msgid "Individual Address"
 msgstr "Individueel adres"
 
+msgid "Last Download"
+msgstr "Laatste download"
+
 msgid "Last Download: {when}"
 msgstr "Laatste download: {when}"
 
@@ -52,8 +55,17 @@ msgstr "Parameters"
 msgid "Product"
 msgstr "Product"
 
+msgid "Room"
+msgstr "Ruimte"
+
+msgid "Serial Number"
+msgstr "Serienummer"
+
 msgid "Serial: {serial}"
 msgstr "Serienummer: {serial}"
+
+msgid "Show Room in Buildings"
+msgstr "Ruimte tonen in Gebouwen"
 
 msgid "Status"
 msgstr "Status"

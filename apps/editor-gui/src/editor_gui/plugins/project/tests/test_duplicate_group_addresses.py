@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from editor_gui.plugins.project.strings import S as GUI_S
 from editor_gui.plugins.project.tests.duplicate_group_addresses_support import (
     _objects,
     _telling,
@@ -242,3 +243,27 @@ def test_extended_copy_into_groups_that_overlap(
     copies = _planned_and_copied(proj, options, [proj.devices[0].node_id], made=2)
     addresses = [address for address, _name in copies]
     assert len(addresses) == len(set(addresses)) == 4
+
+
+@pytest.mark.parametrize("start", ["1/1/300", "-5", "0/0/0", "no address"])
+def test_create_group_addresses_refuses_an_invalid_start_address(
+    proj: ProjectService, start: str
+) -> None:
+    _with_undone_step(proj)
+    before = _state(proj)
+    plugin, told = _telling(proj)
+    device, objects = proj.devices[0], _objects(proj)[:3]
+    create = plugin._create_gas_or_tell  # pyright: ignore[reportPrivateUsage]
+    allowed = GUI_S.RANGE_ALLOWED.format(
+        field=GUI_S.ML_START_ADDRESS, low="0/0/1", high="31/7/255"
+    )
+    # With a text the dialog stays open, with what was typed.
+    assert create(device, objects, start, "{object}") == allowed
+    assert told == [allowed]
+    with pytest.raises(ValueError):
+        plugin.auto_create_gas(device, objects, start)
+    assert _state(proj) == before
+    assert _redoable(proj)
+    # Without one, the next free addresses.
+    assert create(device, objects, "", "{object}") is None
+    assert told == [allowed]

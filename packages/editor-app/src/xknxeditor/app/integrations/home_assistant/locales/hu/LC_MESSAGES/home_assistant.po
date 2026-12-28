@@ -190,6 +190,12 @@ msgstr "Létezik ezen a néven: „{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Összekapcsolva ezzel: „{name}”, de nem egyértelmű, hogy ugyanaz-e"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Összekapcsolva ezzel: „{name}”, amely az itteni nevet kapja"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Korábban emeletként vagy területként összekapcsolva: nem egyértelmű, hogy ugyanaz-e"
+
 msgid "Linked"
 msgstr "Összekapcsolva"
 
@@ -385,3 +391,66 @@ msgstr "Egy projekt újbóli beolvasása után itt olyan entitások is szerepelh
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} még használja ennek a csoportcímét: {functions}"
+
+msgid "Switching"
+msgstr "Kapcsolás"
+
+msgid "Brightness"
+msgstr "Fényerő"
+
+msgid "Brightness State"
+msgstr "Fényerő állapota"
+
+msgid "Up/Down"
+msgstr "Fel/le"
+
+msgid "Stop/Step"
+msgstr "Leállítás/léptetés"
+
+msgid "Current Position"
+msgstr "Aktuális pozíció"
+
+msgid "Current Slat Position"
+msgstr "Lamella aktuális pozíciója"
+
+msgid "Reason"
+msgstr "Indok"
+
+msgid "Not used"
+msgstr "Nincs használatban"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Helyiséghőmérséklet"
+
+msgid "Target Temperature"
+msgstr "Célhőmérséklet"
+
+msgid "Valve Position"
+msgstr "Szelepállás"
+
+msgid "Valve Open/Closed"
+msgstr "Szelep nyitva/zárva"
+
+msgid "Operating Mode"
+msgstr "Üzemmód"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (nem egyértelmű)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Nem egyértelmű, mire használatosak a csoportcímei"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Ahol nem egyértelmű, mire használatosak a csoportcímek, ott a megjelenített használat csak feltételezés, és az entitás nincs bejelölve. Ha téves, a Home Assistant rossz csoportcímre ír. Csak akkor jelölje be, ha a megjelenített használat helyes."
+
+msgid "Functions Without an Entity"
+msgstr "Entitás nélküli funkciók"
+
+msgid "There is no entity for this type of function"
+msgstr "Ehhez a funkciótípushoz nincs entitás"
+
+msgid "No group address for: {uses}"
+msgstr "Nincs csoportcím ehhez: {uses}"

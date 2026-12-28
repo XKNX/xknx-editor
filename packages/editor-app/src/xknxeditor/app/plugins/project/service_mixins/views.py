@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from xknxeditor.app.plugins.project.service_mixins.carry_over import (
     ObjectSettings,
@@ -34,7 +34,9 @@ __all__ = [
     "DeviceProduct",
     "ElementDetails",
     "FilterTableEntry",
+    "FunctionOfGroupAddress",
     "GroupAddressInfo",
+    "MissingLinks",
     "ProjectInfo",
     "ProjectTrace",
     "RemovedLink",
@@ -50,6 +52,20 @@ class RemovedLink:
 
     group_object: str  # as the history names it, e.g. "1.1.5 #1 Step"
     group_address: str  # e.g. "0/0/1 Light"
+
+
+@dataclass(frozen=True)
+class MissingLinks:
+    """What a group object did not get of the links pasted onto it, as their group addresses were
+    deleted after copying."""
+
+    group_object: str  # as the history names it, e.g. "1.1.5 #1 Step"
+    # As they were when copied, e.g. "5/0/1 Garage door".
+    group_addresses: tuple[str, ...]
+    # None of the copied ones is left: the object keeps the links it has.
+    kept: bool = False
+    # The group address it sends on now, when the one it was to send on is missing.
+    sends_on: str = ""
 
 
 class RemovesLinks(ValueError):
@@ -71,6 +87,8 @@ class ChannelEdit[PrimaryResult]:
     applied: list[str]  # the same parameter in the other channels that took the value
     skipped: list[str]  # names of the channels that have no such parameter to edit now
     rejected: list[tuple[str, str, str]]  # (parameter, name of its channel, message)
+    # The links the edits of the other channels removed, as in ``Device.last_lost_links``.
+    lost_links: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
 
     @property
     def left_out(self) -> list[str]:
@@ -106,7 +124,8 @@ class DeviceConfigClipboard:
     ids of the project copied from: they are only linked in its ``session``
     (:attr:`ProjectService.download_generation`). ``objects`` are the flags of the group
     objects, matched like the links: their texts, priority and datapoint type are the target's
-    own. Of a Carel gateway ``params`` are all of the configuration, and ``carel_types`` the
+    own. ``addresses`` are the texts of the group addresses of ``links`` by their ids, to name
+    those that are deleted before pasting. Of a Carel gateway ``params`` are all of the configuration, and ``carel_types`` the
     datapoint types of its objects, which belong to its datapoints."""
 
     app_id: str
@@ -118,6 +137,7 @@ class DeviceConfigClipboard:
     objects: tuple[ObjectSettings, ...] = ()
     plugin_data: PluginData = field(default_factory=PluginData)
     carel_types: tuple[ObjectSettings, ...] = ()
+    addresses: dict[int, str] = field(default_factory=dict[int, str])
 
 
 @dataclass(frozen=True)
@@ -152,6 +172,19 @@ class AddedDevices:
     line_full: bool = False
     # Why the next device was refused, as the user is told; "" when none was.
     refused: str = ""
+
+
+@dataclass(frozen=True)
+class FunctionOfGroupAddress:
+    """A building function a group address is in: what it is for there (``role``, "" for none)
+    and the building parts the function is in, from the top."""
+
+    function_id: int
+    name: str
+    function_type: str
+    role: str
+    space_id: int
+    places: tuple[str, ...]
 
 
 @dataclass(frozen=True)

@@ -232,23 +232,59 @@ msgstr "このエディターは、内蔵のMCPサーバーを通じてAIアシ�
 msgid "MCP Endpoint"
 msgstr "MCPエンドポイント"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "例：AIツールにMCPサーバーを登録します（ホスト／ポートを調整してください）："
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "お使いのAIアプリを選択してください。使用中はMCPサーバーを実行しておく必要があります。"
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "このコンピューターのChatGPTアプリで、設定 > MCPサーバー > サーバーを追加 を開きます。Streamable HTTPを選択し、名前に {name}、アドレスに次のアドレスを入力して保存し、アプリを再起動してください："
+
+msgid "Enter this command in a terminal:"
+msgstr "ターミナルで次のコマンドを入力してください："
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "ファイル {file} に次の内容を追加し、アプリを再起動してください："
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "ボタンをクリックし、アプリで確認してください。うまくいかない場合は、ファイル {file} に次の内容を追加し、アプリを再起動してください："
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ はユーザーフォルダーです（Windowsでは %USERPROFILE%）。ファイルがない場合は作成してください。"
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "ファイルの「mcpServers」にすでに他のサーバーがある場合は、そこに「{name}」の項目だけを追加してください。"
+
+msgid "Add to {app}"
+msgstr "{app}に追加"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "{app}を開けませんでした。インストールされていますか？"
+
+msgid "Example Questions"
+msgstr "質問の例"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "試すには、いずれかをAIアプリにコピーしてください。"
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "開いているプロジェクトの概要を教えてください。何も変更しないでください。"
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "プロジェクトをチェックし、間違っている点や未完成の点をわかりやすい言葉で説明してください。何も変更しないでください。"
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "廊下の押しボタンでライトが点灯しません。原因を調べてください。ただし、まだ何も変更しないでください。"
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "どのデバイスにもリンクされていないグループ・アドレスはどれですか？"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "すべてのブラインドアクチュエーターの走行時間を比較し、異なるものを示してください。"
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "次の部屋のライト、ブラインド、暖房のグループ・アドレスを計画してください：... 何かを作成する前に、一覧を見せてください。"
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "ネットワーク上の他のデバイスからサーバーにアクセスできるようにするには、ホスト0.0.0.0を使用してください。127.0.0.1/localhostではこのコンピューターからのみアクセスできます。"
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "コピーしました"
@@ -446,6 +482,12 @@ msgstr "MyKNXから証明書を取得中…"
 msgid "Cancelling…"
 msgstr "キャンセル中…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "次のテキストには、ファイルに保存できない見えない制御文字が含まれています。ファイルでは削除されたか、空白に置き換えられました:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "次のパラメーター値には、ファイルに保存できない見えない制御文字が含まれています。値を入力し直してから、もう一度エクスポートしてください:"
+
 msgid "Export cancelled, no file was written"
 msgstr "エクスポートはキャンセルされ、ファイルは書き込まれませんでした"
 
@@ -578,6 +620,12 @@ msgstr "ETSのinstaller.guidファイルを選択"
 msgid "ETS installer id"
 msgstr "ETSインストーラーID"
 
+msgid "Group Keys Not Protected"
+msgstr "グループ・キーは保護されません"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "プロジェクトのパスワードは、ProjectStoreへのエクスポートを保護しません。エクスポートされたフォルダーを開ける人は誰でも、セキュアなグループ・アドレスのキーを読み取れます。不要になったフォルダーのコピーは削除してください。"
+
 msgid "Project Already in the Store"
 msgstr "プロジェクトはすでにストアにあります"
 
@@ -593,8 +641,8 @@ msgstr "コピーを追加"
 msgid "XKNX Export"
 msgstr "XKNXエクスポート"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "ライセンス済みのご自身のETSでプロジェクトを再ライセンスします。ETSがドングル・ライセンスでコピーに再署名します：\n\nETS 6 - ローカルのプロジェクト・ストアを使用：\n1. 「ProjectStoreにエクスポート」をクリックします。プロジェクトの'P-XXXX'フォルダーがETS 6のプロジェクト・ストアに直接書き込まれます。このコンピューターにETSがインストールされていない場合は、ストア・フォルダー（または後で手動でコピーする任意のフォルダー）を尋ねられます。\n2. エクスポートには、C:\\ProgramData\\KNX\\ETS6\\Installerにある'installer.guid'が必要です。自動的に見つからない場合は、選択するよう求められます。\n3. ETS 6を再起動します。プロジェクトがプロジェクト一覧に表示されます。\n4. そこでプロジェクトのコピーを作成します（一覧の「コピー」）。コピーはご自身のライセンスで再署名されます。コピーを開いて、通常どおり使用またはエクスポートしてください。\n\nETS 5 - プロジェクト・ストアは不要：\n「証明書なしでエクスポート」（バージョンはETS 5）を有効な署名キーと共に選択して.knxprojを保存し、そのファイルをETS 5にインポートします。\n\nこれはライセンスのプロジェクトあたりのデバイス数の上限に制限されます。"
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "ライセンス済みのご自身のETSでプロジェクトを再ライセンスします。ETSがドングル・ライセンスでコピーに再署名します：\n\nETS 6 - ローカルのプロジェクト・ストアを使用：\n1. 「ProjectStoreにエクスポート」をクリックします。プロジェクトの'P-XXXX'フォルダーがETS 6のプロジェクト・ストアに直接書き込まれます。このコンピューターにETSがインストールされていない場合は、ストア・フォルダー（または後で手動でコピーする任意のフォルダー）を尋ねられます。プロジェクトのパスワードはこのフォルダーを保護しません。セキュアなグループ・アドレスのキーはフォルダー内で読み取れます。\n2. エクスポートには、C:\\ProgramData\\KNX\\ETS6\\Installerにある'installer.guid'が必要です。自動的に見つからない場合は、選択するよう求められます。\n3. ETS 6を再起動します。プロジェクトがプロジェクト一覧に表示されます。\n4. そこでプロジェクトのコピーを作成します（一覧の「コピー」）。コピーはご自身のライセンスで再署名されます。コピーを開いて、通常どおり使用またはエクスポートしてください。\n\nETS 5 - プロジェクト・ストアは不要：\n「証明書なしでエクスポート」（バージョンはETS 5）を有効な署名キーと共に選択して.knxprojを保存し、そのファイルをETS 5にインポートします。\n\nこれはライセンスのプロジェクトあたりのデバイス数の上限に制限されます。"
 
 msgid "Sign & Export"
 msgstr "署名してエクスポート"
@@ -608,29 +656,29 @@ msgstr "ETSプロジェクトのエクスポート"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "KNX製品を読み込む（.knxprod/.vd1-.vd5）…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "URLまたはフォルダーからOpenKNXを読み込む…"
+msgid "Load Products from URL or Folder…"
+msgstr "URLまたはフォルダーから製品を読み込む…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "URLまたはファイルからOpenKNXを読み込む…"
+msgid "Load Products from URL or Files…"
+msgstr "URLまたはファイルから製品を読み込む…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "URLまたはフォルダーからOpenKNXを読み込む"
+msgid "Load Products from URL or Folder"
+msgstr "URLまたはフォルダーから製品を読み込む"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "URLまたはファイルからOpenKNXを読み込む"
+msgid "Load Products from URL or Files"
+msgstr "URLまたはファイルから製品を読み込む"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "OpenKNXのGitHubリリースURLを貼り付けてください（リリース・ページで動作します — .zipアセットは自動的に検出されます）。.knxprodまたはKNX製品XMLへの直接リンクも使用できます。\n\n例：\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "または、製品ファイル（.knxprod、.vd1-.vd5、OpenKNXリリース.zip、またはKNX製品XML）を含むローカル・フォルダーを選択して、全てインポートします。"
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "または、製品ファイル（.knxprod、.vd1-.vd5、これらのファイルを含む.zip、OpenKNXリリース.zip、またはKNX製品XML）を含むローカル・フォルダーを選択して、全てインポートします。"
 
 msgid "Choose Folder…"
 msgstr "フォルダーを選択…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "または、このコンピューターから製品ファイル（.knxprod、.vd1-.vd5、OpenKNXリリース.zip、またはKNX製品XML）をアップロードして、全てインポートします。"
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "または、このコンピューターから製品ファイル（.knxprod、.vd1-.vd5、これらのファイルを含む.zip、OpenKNXリリース.zip、またはKNX製品XML）をアップロードして、全てインポートします。"
 
 msgid "Choose Files…"
 msgstr "ファイルを選択…"
@@ -902,8 +950,8 @@ msgstr "取り消しを取り消す"
 msgid "Open KNX Product Archive"
 msgstr "KNX製品アーカイブを開く"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX製品（*.knxprod、*.vd1-*.vd5）"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX製品（*.knxprod、*.vd1-*.vd5、*.zip）"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETSプロジェクト（*.knxproj）"
@@ -1253,6 +1301,25 @@ msgstr "サーバー上のファイル"
 msgid "No files yet."
 msgstr "ファイルはまだありません。"
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "種類の異なる{count}個のファイルは表示されていません。"
+
+msgid "No folders here."
+msgstr "ここにフォルダーはありません。"
+
+msgid "This folder cannot be read."
+msgstr "このフォルダーを読み取れません。"
+
+msgid "There is no folder {name} here."
+msgstr "ここにフォルダー {name} はありません。"
+
+msgid "Without a name, the folder shown is selected."
+msgstr "名前を入力しない場合は、表示中のフォルダーが選択されます。"
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} をダウンロードできません: {error}"
+
 msgid "Open"
 msgstr "開く"
 
@@ -1550,9 +1617,6 @@ msgstr "ネットワーク上"
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "このエディターは、内蔵のMCPサーバーを通じてAIアシスタントから操作できます。サーバーはカタログとプロジェクトをStreamable HTTP経由のツールとして公開します。そのエンドポイントをAIツールに登録してください。"
 
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "例：AIツールにMCPサーバーを登録します："
-
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "例：AIツールにMCPサーバーを登録します（HOME_ASSISTANT_TOKEN をご自身のトークンに置き換えてください）："
 
@@ -1828,13 +1892,13 @@ msgid "{count} line had the same address in different installations. One of each
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."
 msgstr[0] "{count}本のラインが、異なるインストレーションで同じアドレスを持っていました。統合時にそれぞれ1つが保持されました。"
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "デバイスを削除して再エクスポート"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "これらのデバイスを除いてエクスポート"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "互換性のない{count}台のデバイスを削除しました。再エクスポート中"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "選択したETSバージョンが製品データを読み取れないため、次のデバイスはファイルに含まれていません。プロジェクトには残っています："
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "このエクスポートの署名は無効な可能性があり、ETS がインポートを拒否することがあります：以下のファイル名には、並び順が不明な特殊文字（例：キリル文字や日本語）が含まれています。元のプロジェクトでこれらのファイルの名前を変更し、もう一度インポートしてください。"
@@ -1845,9 +1909,9 @@ msgstr "正しい署名がないと有効にならないため、証明書は要
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "このファイルは選択したETSバージョンにインポート「できません」：これらのメーカーの製品データは新しいETS用にしか存在しないため（例：ETS 5エクスポート内のETS 6製品）、ETSはプロジェクト全体を拒否します。"
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "該当するデバイスを削除するか、新しいETS用にエクスポートしてください。"
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "新しいETS用にエクスポートするか、該当するデバイスをファイルから除外してください。プロジェクトには残ります。"
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -1971,3 +2035,69 @@ msgstr "{device} はプログラミング LED の消灯を確認しませんで�
 
 msgid "Problems at the Last Exit"
 msgstr "前回の終了時の問題"
+
+msgid "Import Failed"
+msgstr "インポート失敗"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "ETS プロジェクト {file} を開けませんでした。"
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "ETS プロジェクト {file} はインポートされましたが、エラーが発生しました。"
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "ファイルが破損しているか不完全です。ダウンロードが途中で終わった可能性などがあります。ファイルを入手し直すか、ETS からもう一度エクスポートしてください。"
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "このファイルには ETS プロジェクトがありません。ETS からエクスポートした .knxproj ファイルを選択してください。"
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "ファイルを読み取れません。ファイルがまだ存在するか、ドライブが接続されているか、開く権限があるかを確認してください。"
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "新しいプロジェクトがインポート元のファイルを置き換えてしまいます。別の名前を選択してください。"
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "新しいプロジェクトを {path} として保存できません。ディスクに空きがあるか、他のプログラムがファイルを使用していないか、フォルダーへの書き込み権限があるかを確認するか、別のフォルダーを選択してください。"
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "予期しないエラーが発生しました。もう一度お試しください。再び発生する場合は、「{menu}」から報告してください。"
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "新しいプロジェクトは保存されましたが、その後に予期しないエラーが発生しました。プロジェクトに欠けているものがないか確認してください。"
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "プロジェクトファイル {path} を元の状態に戻せませんでした。元の内容は {kept} として残っています。"
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "未完成のプロジェクトファイルが {path} に残っています。削除してかまいません。"
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "以前に開いていたプロジェクトを再び開けませんでした: {path}"
+
+msgid "The project open now: {path}"
+msgstr "現在開いているプロジェクト: {path}"
+
+msgid "No project is open now."
+msgstr "現在開いているプロジェクトはありません。"
+
+msgid "Details: {error}"
+msgstr "詳細: {error}"
+
+msgid "No products found in it"
+msgstr "製品が見つかりませんでした"
+
+msgid "No password was entered"
+msgstr "パスワードが入力されませんでした"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "これは製品ファイルではなくETSプロジェクトです。「ファイル」メニューから開いてください（ZIP内にある場合は、先に展開してください）。"
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP内のZIPは読み込まれません。先に外側のZIPを展開してください。"
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "大きすぎるため、ここでは展開できません。先にZIPを展開してください。"
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIPはパスワードで保護されています。先に展開してください。"

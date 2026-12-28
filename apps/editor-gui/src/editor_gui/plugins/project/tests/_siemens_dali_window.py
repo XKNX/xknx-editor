@@ -19,6 +19,7 @@ from xknx import XKNX
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import siemens_dali2
 from editor_gui.widgets.tabs import forget_shown_tab_bars
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.plugins.base.api import API_VERSION, PluginAPI
@@ -356,12 +357,23 @@ class Window(Editor):
             "checkbox",
             "selectable",
             "input_int",
+            "input_text",
             "input_float",
             "input_int4",
             "begin_combo",
             "begin_tab_item",
         ):
             wrap(name, item)
+        number_field = siemens_dali2.number_field
+
+        def number(label: str, *args: Any) -> Any:
+            result = number_field(label, *args)
+            # The text field in it: the range may be drawn last.
+            rect = next(r for _, part, r in reversed(self._items) if part == "##number")
+            self._items.append((tuple(self._ids), label, rect))
+            return result
+
+        monkeypatch.setattr(siemens_dali2, "number_field", number)
         for name in ("text", "text_unformatted", "text_disabled", "text_wrapped"):
             wrap(name, text)
         wrap("text_colored", colored)

@@ -232,23 +232,59 @@ msgstr "Este editor puede ser controlado por un asistente de IA (Claude, Codex, 
 msgid "MCP Endpoint"
 msgstr "Endpoint MCP"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Ejemplo: registrar el servidor MCP en su herramienta de IA (ajuste host/puerto):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Elija su aplicación de IA. El servidor MCP debe estar en marcha mientras la usa."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "En la aplicación ChatGPT de este ordenador, abra Configuración > Servidores MCP > Añadir servidor. Elija Streamable HTTP, introduzca el nombre {name} y la dirección de abajo, y después guarde y reinicie:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Introduzca este comando en una terminal:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Añada esto al archivo {file} y reinicie la aplicación:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Haga clic en el botón y confirme en la aplicación. Si no funciona, añada esto al archivo {file} y reinicie la aplicación:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ es su carpeta de usuario (%USERPROFILE% en Windows). Si el archivo no existe, créelo."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Si el archivo ya contiene otros servidores en «mcpServers», añada allí solo la entrada «{name}»."
+
+msgid "Add to {app}"
+msgstr "Añadir a {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "No se pudo abrir {app}. ¿Está instalada la aplicación?"
+
+msgid "Example Questions"
+msgstr "Preguntas de Ejemplo"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Para probarlo: copie una pregunta en su aplicación de IA."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Dame una visión general del proyecto abierto. No cambies nada."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Revisa el proyecto y explica con palabras sencillas qué está mal o sin terminar. No cambies nada."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "El pulsador del pasillo no enciende ni apaga la luz. Averigua por qué, pero no cambies nada todavía."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "¿Qué direcciones de grupo no están vinculadas a ningún dispositivo?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Compara los tiempos de recorrido de todos los actuadores de persianas y muéstrame cuáles difieren."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Planifica las direcciones de grupo para luces, persianas y calefacción en estas estancias: ... Muéstrame la lista antes de crear nada."
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Use el host 0.0.0.0 para que el servidor sea accesible desde otros dispositivos de la red; 127.0.0.1/localhost solo permite este equipo."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "Copiado"
@@ -454,6 +490,12 @@ msgstr "Obteniendo el certificado de MyKNX…"
 msgid "Cancelling…"
 msgstr "Cancelando…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Estos textos contienen caracteres de control invisibles que el archivo no puede contener. En el archivo se omitieron o se sustituyeron por un espacio:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Estos valores de parámetros contienen caracteres de control invisibles que el archivo no puede contener. Introduzca los valores de nuevo y repita después la exportación:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Exportación cancelada, no se ha escrito ningún archivo"
 
@@ -586,6 +628,12 @@ msgstr "Seleccione el archivo installer.guid de ETS"
 msgid "ETS installer id"
 msgstr "ID de instalador de ETS"
 
+msgid "Group Keys Not Protected"
+msgstr "Claves de grupo sin proteger"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "La contraseña del proyecto no protege una exportación a ProjectStore: quien pueda abrir la carpeta exportada puede leer las claves de las direcciones de grupo aseguradas. Elimine las copias de la carpeta que ya no necesite."
+
 msgid "Project Already in the Store"
 msgstr "El Proyecto ya Está en el Store"
 
@@ -601,8 +649,8 @@ msgstr "Añadir Copia"
 msgid "XKNX Export"
 msgstr "Exportación XKNX"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Vuelva a licenciar el proyecto mediante su propio ETS con licencia, que vuelve a firmar la copia con la licencia de su dongle:\n\nETS 6 - use el almacén de proyectos local:\n1. Haga clic en 'Exportar a ProjectStore'. Esto escribe la carpeta 'P-XXXX' del proyecto directamente en su almacén de proyectos de ETS 6. Si ETS no está instalado en este equipo, se le pedirá la carpeta del almacén (o cualquier carpeta que después copie manualmente).\n2. La exportación necesita su 'installer.guid' de C:\\ProgramData\\KNX\\ETS6\\Installer. Si no se encuentra automáticamente, se le pedirá que lo seleccione.\n3. Reinicie ETS 6: el proyecto aparece en la vista general de proyectos.\n4. Haga allí una copia del mismo (Copiar en la vista general). La copia se vuelve a firmar con su licencia: ábrala y úsela o expórtela con normalidad.\n\nETS 5 - no se necesita almacén de proyectos:\nElija 'Exportar sin Certificado' (con ETS 5 como versión) y una clave de firma activa para guardar un .knxproj, y después importe ese archivo en ETS 5.\n\nEsto está limitado por el número máximo de dispositivos por proyecto de su licencia."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Vuelva a licenciar el proyecto mediante su propio ETS con licencia, que vuelve a firmar la copia con la licencia de su dongle:\n\nETS 6 - use el almacén de proyectos local:\n1. Haga clic en 'Exportar a ProjectStore'. Esto escribe la carpeta 'P-XXXX' del proyecto directamente en su almacén de proyectos de ETS 6. Si ETS no está instalado en este equipo, se le pedirá la carpeta del almacén (o cualquier carpeta que después copie manualmente). La contraseña del proyecto no protege esta carpeta: en ella se pueden leer las claves de las direcciones de grupo aseguradas.\n2. La exportación necesita su 'installer.guid' de C:\\ProgramData\\KNX\\ETS6\\Installer. Si no se encuentra automáticamente, se le pedirá que lo seleccione.\n3. Reinicie ETS 6: el proyecto aparece en la vista general de proyectos.\n4. Haga allí una copia del mismo (Copiar en la vista general). La copia se vuelve a firmar con su licencia: ábrala y úsela o expórtela con normalidad.\n\nETS 5 - no se necesita almacén de proyectos:\nElija 'Exportar sin Certificado' (con ETS 5 como versión) y una clave de firma activa para guardar un .knxproj, y después importe ese archivo en ETS 5.\n\nEsto está limitado por el número máximo de dispositivos por proyecto de su licencia."
 
 msgid "Sign & Export"
 msgstr "Firmar y Exportar"
@@ -616,29 +664,29 @@ msgstr "Exportar Proyecto ETS"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Cargar producto KNX (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Cargar OpenKNX desde URL o Carpeta…"
+msgid "Load Products from URL or Folder…"
+msgstr "Cargar productos desde URL o Carpeta…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Cargar OpenKNX desde URL o Archivos…"
+msgid "Load Products from URL or Files…"
+msgstr "Cargar productos desde URL o Archivos…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Cargar OpenKNX desde URL o Carpeta"
+msgid "Load Products from URL or Folder"
+msgstr "Cargar productos desde URL o Carpeta"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Cargar OpenKNX desde URL o Archivos"
+msgid "Load Products from URL or Files"
+msgstr "Cargar productos desde URL o Archivos"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Pegue una URL de release de OpenKNX en GitHub (sirve la página de la release — el recurso .zip se encuentra automáticamente). También sirve un enlace directo a un .knxprod o a un XML de producto KNX.\n\nEjemplos:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "O elija una carpeta local con archivos de producto (.knxprod, .vd1-.vd5, .zip de release de OpenKNX o XML de producto KNX) para importarlos todos."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "O elija una carpeta local con archivos de producto (.knxprod, .vd1-.vd5, .zip con esos archivos, .zip de release de OpenKNX o XML de producto KNX) para importarlos todos."
 
 msgid "Choose Folder…"
 msgstr "Elegir Carpeta…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "O suba archivos de producto (.knxprod, .vd1-.vd5, .zip de release de OpenKNX o XML de producto KNX) desde este equipo para importarlos todos."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "O suba archivos de producto (.knxprod, .vd1-.vd5, .zip con esos archivos, .zip de release de OpenKNX o XML de producto KNX) desde este equipo para importarlos todos."
 
 msgid "Choose Files…"
 msgstr "Elegir Archivos…"
@@ -910,8 +958,8 @@ msgstr "Rehacer"
 msgid "Open KNX Product Archive"
 msgstr "Abrir Archivo de Productos KNX"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Producto KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Productos KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "Proyecto ETS (*.knxproj)"
@@ -1261,6 +1309,27 @@ msgstr "Archivos en el Servidor"
 msgid "No files yet."
 msgstr "Aún no hay archivos."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} archivo de otro tipo no se muestra."
+msgstr[1] "{count} de archivos de otros tipos no se muestran."
+msgstr[2] "{count} archivos de otros tipos no se muestran."
+
+msgid "No folders here."
+msgstr "Aquí no hay carpetas."
+
+msgid "This folder cannot be read."
+msgstr "No se puede leer esta carpeta."
+
+msgid "There is no folder {name} here."
+msgstr "Aquí no hay ninguna carpeta {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Sin nombre se selecciona la carpeta mostrada."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "No se puede descargar {name}: {error}"
+
 msgid "Open"
 msgstr "Abrir"
 
@@ -1557,9 +1626,6 @@ msgstr "En la red"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Este editor puede ser controlado por un asistente de IA a través del servidor MCP integrado: expone el catálogo y el proyecto como herramientas mediante Streamable HTTP. Registre su endpoint en su herramienta de IA."
-
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Ejemplo: registrar el servidor MCP en su herramienta de IA:"
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Ejemplo: registrar el servidor MCP en su herramienta de IA, con su token en lugar de HOME_ASSISTANT_TOKEN:"
@@ -1864,17 +1930,17 @@ msgstr[0] "{count} línea tenía la misma dirección en distintas instalaciones.
 msgstr[1] "{count} de líneas tenían la misma dirección en distintas instalaciones. Al combinarlas se conservó una de cada."
 msgstr[2] "{count} líneas tenían la misma dirección en distintas instalaciones. Al combinarlas se conservó una de cada."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Eliminar dispositivo y volver a exportar"
-msgstr[1] "Eliminar dispositivos y volver a exportar"
-msgstr[2] "Eliminar dispositivos y volver a exportar"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Exportar sin este dispositivo"
+msgstr[1] "Exportar sin estos dispositivos"
+msgstr[2] "Exportar sin estos dispositivos"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} dispositivo incompatible eliminado; exportando de nuevo"
-msgstr[1] "{count} de dispositivos incompatibles eliminados; exportando de nuevo"
-msgstr[2] "{count} dispositivos incompatibles eliminados; exportando de nuevo"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Este dispositivo falta en el archivo, ya que la versión de ETS elegida no puede leer sus datos de producto. El proyecto lo conserva:"
+msgstr[1] "Estos dispositivos faltan en el archivo, ya que la versión de ETS elegida no puede leer sus datos de producto. El proyecto los conserva:"
+msgstr[2] "Estos dispositivos faltan en el archivo, ya que la versión de ETS elegida no puede leer sus datos de producto. El proyecto los conserva:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Es posible que la firma de esta exportación no sea válida, por lo que ETS podría rechazar la importación: los nombres de archivo siguientes contienen caracteres especiales cuyo orden de clasificación se desconoce (p. ej. cirílicos o japoneses). Cambie el nombre de estos archivos en el proyecto original e impórtelo de nuevo."
@@ -1885,11 +1951,11 @@ msgstr "No se solicitó ningún certificado, ya que no sería válido sin una fi
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Este archivo NO se podrá importar en la versión de ETS elegida: los datos de producto de estos fabricantes solo existen para una versión de ETS más reciente (p. ej. un producto de ETS 6 en una exportación de ETS 5), por lo que ETS rechaza todo el proyecto."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Elimine el dispositivo afectado o exporte para la versión de ETS más reciente."
-msgstr[1] "Elimine los dispositivos afectados o exporte para la versión de ETS más reciente."
-msgstr[2] "Elimine los dispositivos afectados o exporte para la versión de ETS más reciente."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exporte para la versión de ETS más reciente u omita el dispositivo afectado en el archivo. El proyecto lo conserva."
+msgstr[1] "Exporte para la versión de ETS más reciente u omita los dispositivos afectados en el archivo. El proyecto los conserva."
+msgstr[2] "Exporte para la versión de ETS más reciente u omita los dispositivos afectados en el archivo. El proyecto los conserva."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -2021,3 +2087,69 @@ msgstr "{device} no confirmó que su LED de programación esté apagado. Si sale
 
 msgid "Problems at the Last Exit"
 msgstr "Problemas al Salir la Última Vez"
+
+msgid "Import Failed"
+msgstr "Error al importar"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "No se pudo abrir el proyecto ETS {file}."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "El proyecto ETS {file} se importó, pero se produjo un error."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "El archivo está dañado o incompleto, por ejemplo porque no se descargó por completo. Consígalo de nuevo o vuelva a exportarlo desde ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Este archivo no contiene ningún proyecto ETS. Elija un archivo .knxproj exportado desde ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "No se puede leer el archivo. Compruebe que sigue ahí, que su unidad está conectada y que tiene permiso para abrirlo."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "El nuevo proyecto sustituiría el archivo desde el que se importa. Elija otro nombre para él."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "El nuevo proyecto no se puede guardar como {path}. Compruebe que el disco no está lleno, que ningún otro programa usa el archivo y que tiene permiso para escribir en la carpeta, o elija otra carpeta."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Se produjo un error inesperado. Inténtelo de nuevo. Si vuelve a ocurrir, infórmenos mediante «{menu}»."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "El nuevo proyecto se guardó, pero después se produjo un error inesperado. Compruebe que el proyecto está completo."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "No se pudo restaurar el archivo de proyecto {path} tal como estaba antes. Lo que había allí se conserva en {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Ha quedado un archivo de proyecto sin terminar en {path}. Puede eliminarlo."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "No se pudo volver a abrir el proyecto que estaba abierto antes: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Proyecto abierto ahora: {path}"
+
+msgid "No project is open now."
+msgstr "Ahora no hay ningún proyecto abierto."
+
+msgid "Details: {error}"
+msgstr "Detalles: {error}"
+
+msgid "No products found in it"
+msgstr "No se han encontrado productos en él"
+
+msgid "No password was entered"
+msgstr "No se ha introducido ninguna contraseña"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Es un proyecto de ETS, no un archivo de producto. Ábralo en el menú Archivo (si está en un ZIP, descomprímalo primero)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "No se lee un ZIP dentro de otro ZIP. Descomprima primero el exterior."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Demasiado grande para descomprimirlo aquí. Descomprima primero el ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "El ZIP está protegido con una contraseña. Descomprímalo primero."

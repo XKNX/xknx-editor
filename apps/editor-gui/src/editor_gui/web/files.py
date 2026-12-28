@@ -2,8 +2,16 @@
 
 In the browser UI the app's files live in one folder on the server (the *file folder*): uploads land
 there, a save writes there, and the browser can download what the app wrote or delete what it no
-longer needs. Only names inside that folder are accepted, and only files the app offered can be
-downloaded."""
+longer needs. A name the page sends only ever means a file inside that folder, and only files the
+app offered can be downloaded.
+
+Its subfolders are reached by their names, as listed: hidden ones and links that lead outside are
+neither listed nor taken. A path inside it is written with "/", from the file folder on
+("Customers/House/House.xknx").
+
+This keeps the files in one place, but it does not limit who signed in. Some settings take any
+folder of the server. Whoever may use the browser UI has the rights of the user the editor runs
+as."""
 
 from __future__ import annotations
 
@@ -12,12 +20,14 @@ import itertools
 import logging
 import os
 import threading
+import unicodedata
 import zipfile
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
 from xknxeditor.app.browser_files import FileInUseError as FileInUseError
+from xknxeditor.app.plugins.project.project_items import natural_key
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +42,7 @@ _DEVICES = frozenset(
 _LONGEST_NAME = 255
 _LONGEST_SUFFIX = 32
 # The files SQLite keeps beside an open database.
-_DATABASE_SIDE_FILES = ("-wal", "-shm", "-journal")
+DATABASE_SIDE_FILES = ("-wal", "-shm", "-journal")
 
 
 def safe_name(name: str) -> str:
@@ -73,7 +83,7 @@ def held_open(path: Path, open_files: Iterable[Path | None]) -> bool:
             continue
         if same_folder and (
             path.name == open_file.name
-            or any(path.name == f"{open_file.name}{s}" for s in _DATABASE_SIDE_FILES)
+            or any(path.name == f"{open_file.name}{s}" for s in DATABASE_SIDE_FILES)
         ):
             return True
     return False
@@ -99,15 +109,22 @@ class Entry:
         return {"name": self.name, "size": self.size, "modified": self.modified}
 
 
+def _same_name(name: str) -> str:
+    """What two spellings of ``name`` have in common that some file systems take for the same."""
+    return unicodedata.normalize("NFC", name).casefold()
+
+
+def _is_link(entry: os.DirEntry[str]) -> bool:
+    """Whether ``entry`` can lead out of the folder it is in."""
+    return entry.is_symlink() or entry.is_junction()
+
+
 class FileFolder:
     """The server folder the browser UI reads and writes."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
         root.mkdir(parents=True, exist_ok=True)
-
-    def path(self, name: str) -> Path:
-        return self.root / safe_name(name)
 
     def _inside(self, path: Path) -> bool:
         """Whether ``path`` is in the folder also when links are followed."""
@@ -125,58 +142,156 @@ class FileFolder:
             return not path.is_symlink()  # a link that leads nowhere
         return path.is_dir() == folder
 
-    def file(self, name: str) -> Path | None:
-        """The file listed as exactly ``name``; None for anything else."""
-        listed = {entry.name for entry in self.files()}
-        return self.root / name if name in listed else None
+    def relative(self, path: Path) -> str:
+        """``path``, in the file folder, from there on ("" for the file folder itself)."""
+        relative = path.relative_to(self.root).as_posix()
+        return "" if relative == "." else relative
 
-    def files(self) -> list[Entry]:
-        """The files in the folder, newest first."""
-        return self._entries(lambda p: p.is_file())
-
-    def folders(self) -> list[Entry]:
-        return self._entries(lambda p: p.is_dir())
-
-    def _entries(self, keep: Callable[[Path], bool]) -> list[Entry]:
-        out: list[Entry] = []
+    def subfolder(self, folder: Path, name: str) -> Path | None:
+        """The folder ``name`` in ``folder``, as listed there; None when there is none. A spelling
+        the file system takes for the same finds it too, and gives the name as listed."""
+        if name.startswith("."):
+            return None
         try:
-            children = list(self.root.iterdir())
+            listed = os.listdir(folder)
         except OSError:
-            return out
-        for child in children:
-            if child.name.startswith("."):
-                continue
-            try:
-                if not keep(child) or not self._inside(child):
-                    continue
-                stat = child.stat()
-            except OSError:
-                continue
-            out.append(Entry(child.name, stat.st_size, stat.st_mtime))
-        out.sort(key=lambda e: e.modified, reverse=True)
-        return out
+            return None
+        if name not in listed:
+            alike = [n for n in listed if _same_name(n) == _same_name(name)]
+            if len(alike) != 1 or not (folder / name).exists():
+                return None
+            name = alike[0]
+        path = folder / name
+        return path if path.is_dir() and self._inside(path) else None
 
-    def delete(self, name: str, in_use: Callable[[Path], bool] | None = None) -> None:
-        """Delete the file ``name``: only a file of the folder, by its name as listed
-        (:class:`FileNotFoundError` for anything else), never one ``in_use`` says the app holds
-        open (:class:`FileInUseError`)."""
-        path = self.file(name)
+    def folder(self, relative: str) -> Path | None:
+        """The folder at ``relative`` ("Customers/House"; "" is the file folder itself); None when
+        it is not one the dialogs list."""
+        found: Path | None = self.root
+        for part in relative.split("/"):
+            if part and found is not None:
+                found = self.subfolder(found, part)
+        return found
+
+    def listed_folder(self, path: Path) -> Path | None:
+        """The folder ``path``, given as the app knows it, when it is in the file folder and
+        listed; else None."""
+        try:
+            ways = [(path, self.root), (path.resolve(), self.root.resolve())]
+        except (OSError, RuntimeError):
+            return None
+        for given, root in ways:
+            if given.is_relative_to(root):
+                relative = given.relative_to(root).as_posix()
+                found = self.folder("" if relative == "." else relative)
+                if found is not None:
+                    return found
+        return None
+
+    def existing(self, folder: Path) -> Path:
+        """``folder``, or when it is gone the nearest one above it that is still there."""
+        while folder != self.root and not (folder.is_dir() and self._inside(folder)):
+            folder = folder.parent
+        return folder
+
+    def typed(self, folder: Path, name: str) -> tuple[Path, str] | None:
+        """The folder and the plain name that ``name`` means, typed while ``folder`` is shown. It
+        may name folders: from ``folder`` on, or from the file folder on with a "/" in front. None
+        when one of them does not exist, or it leads out of the file folder."""
+        *parts, last = name.replace("\\", "/").split("/")
+        if not parts:
+            return folder, last
+        if last.strip() in ("", ".", ".."):
+            return None
+        found: Path | None = folder if parts[0] else self.root
+        for part in parts:
+            if part in ("", "."):
+                continue
+            if part != "..":
+                found = self.subfolder(found, part)
+            else:
+                found = None if found == self.root else found.parent
+            if found is None:
+                return None
+        return found, last
+
+    def file(self, relative: str) -> Path | None:
+        """The file at ``relative``, by the names exactly as listed; None for anything else."""
+        above, _, name = relative.rpartition("/")
+        folder = self.folder(above)
+        if folder is None or name.startswith("."):
+            return None
+        try:
+            if name not in os.listdir(folder):
+                return None
+        except OSError:
+            return None
+        path = folder / name
+        return path if path.is_file() and self._inside(path) else None
+
+    def files(self, folder: Path | None = None) -> list[Entry]:
+        """The files in the file folder (or in ``folder`` inside it), newest first."""
+        return self._read_or_empty(folder)[1]
+
+    def folders(self, folder: Path | None = None) -> list[Entry]:
+        """The folders in the file folder (or in ``folder`` inside it), by name."""
+        return self._read_or_empty(folder)[0]
+
+    def _read_or_empty(self, folder: Path | None) -> tuple[list[Entry], list[Entry]]:
+        try:
+            return self.read(self.root if folder is None else folder)
+        except OSError:
+            return [], []
+
+    def read(self, folder: Path) -> tuple[list[Entry], list[Entry]]:
+        """The folders in ``folder``, by name, and its files, newest first, without hidden ones
+        and links that lead outside. Raises :class:`OSError` when it cannot be read."""
+        folders: list[Entry] = []
+        files: list[Entry] = []
+        with os.scandir(folder) as children:
+            for child in children:
+                if child.name.startswith("."):
+                    continue
+                try:
+                    is_folder = child.is_dir()
+                    if not is_folder and not child.is_file():
+                        continue
+                    if _is_link(child) and not self._inside(folder / child.name):
+                        continue
+                    stat = child.stat()
+                except OSError:
+                    continue
+                into = folders if is_folder else files
+                into.append(Entry(child.name, stat.st_size, stat.st_mtime, is_folder))
+        folders.sort(key=lambda e: natural_key(e.name))
+        files.sort(key=lambda e: e.modified, reverse=True)
+        return folders, files
+
+    def delete(
+        self, relative: str, in_use: Callable[[Path], bool] | None = None
+    ) -> None:
+        """Delete the file ``relative``: only a file of the folder or one below it, by its name as
+        listed (:class:`FileNotFoundError` for anything else), never one ``in_use`` says the app
+        holds open (:class:`FileInUseError`)."""
+        path = self.file(relative)
         if path is None:
-            raise FileNotFoundError(name)
+            raise FileNotFoundError(relative)
         if in_use is not None and in_use(path):
-            raise FileInUseError(name)
+            raise FileInUseError(relative)
         path.unlink()
         logger.info("web file deleted: %s", path)
 
-    def unique_name(self, name: str) -> str:
-        """``name``, or ``name (2)`` etc. when a file of that name exists."""
+    def unique_name(self, name: str, folder: Path | None = None) -> str:
+        """``name``, or ``name (2)`` etc. when a file of that name exists in ``folder`` (default:
+        the file folder)."""
+        folder = self.root if folder is None else folder
         name = safe_name(name)
         # (A link that leads nowhere counts too.)
-        if not os.path.lexists(self.root / name):
+        if not os.path.lexists(folder / name):
             return name
         for n in itertools.count(2):
             candidate = _numbered(name, f" ({n})")
-            if not os.path.lexists(self.root / candidate):
+            if not os.path.lexists(folder / candidate):
                 return candidate
         raise AssertionError("unreachable")
 

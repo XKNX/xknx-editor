@@ -6,6 +6,7 @@ import platform
 import re
 import secrets
 import shutil
+import sqlite3
 import subprocess
 import threading
 from collections.abc import (
@@ -28,9 +29,18 @@ from xknxeditor.app.device_info import serial_from_project, serial_text
 from xknxeditor.app.file_names import with_ending
 from xknxeditor.app.instances import others, with_project
 from xknxeditor.app.messages import S as APP_S
+from xknxeditor.app.plugins.backups.store import (
+    damaged_name,
+    move_aside,
+    project_damage,
+)
 from xknxeditor.app.plugins.project.group_address_files import (
     csv_headings,
     explaining_csv,
+)
+from xknxeditor.app.plugins.project.import_failure import (
+    ImportReplacesSource,
+    ImportReport,
 )
 from xknxeditor.app.plugins.project.local_copy import (
     Choice,
@@ -39,6 +49,7 @@ from xknxeditor.app.plugins.project.local_copy import (
     WriteBack,
     copy_atomic,
     is_damaged,
+    tells_damage,
 )
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
@@ -70,10 +81,15 @@ from xknxeditor.proj.core.export_inputs import (
 )
 from xknxeditor.proj.core.ga_export import GaCsvExport, GaExport, NewGaProject
 from xknxeditor.proj.core.ga_export import write_ga_csv as _write_ga_csv
-from xknxeditor.proj.core.project_secrets import check_project_password
+from xknxeditor.proj.core.project_secrets import (
+    InvalidProjectPassword,
+    ProjectPasswordRequired,
+    check_project_password,
+)
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
+    from xknxeditor.proj.core.control_characters import CleanedText
 
 __all__ = [
     "_UNTITLED_NAME",
@@ -120,6 +136,19 @@ class KeysLost(Exception):
         self.devices = devices
 
 
+def _from_damage(error: Exception) -> bool:
+    """Whether reading a project known to be damaged failed for that: not for the disk, the access
+    to the file or its password."""
+    from sqlalchemy.exc import DBAPIError
+
+    cause = error.orig if isinstance(error, DBAPIError) else error
+    if isinstance(cause, sqlite3.Error):
+        return tells_damage(cause)
+    # A RuntimeError is what the core raises for the state of the file.
+    refused = OSError, RuntimeError, ProjectPasswordRequired, InvalidProjectPassword
+    return not isinstance(cause, refused)
+
+
 def _same_file(a: Path, b: Path) -> bool:
     """Whether ``a`` and ``b`` name the same file (also in another spelling or case)."""
     try:
@@ -135,7 +164,7 @@ def _serial(key: LostKey) -> str:
 def _keep_source(source: Path, dest: Path) -> None:
     """Refuse to import ``source`` into a project that would take its place."""
     if _same_file(source, dest):
-        raise ProjectStorageError(
+        raise ImportReplacesSource(
             "The new project would replace the file it is imported from. Choose another name."
         )
 
@@ -189,6 +218,22 @@ class ProjectFileMixin(Declared):
             raise ValueError("no project is open")
         with self._io_lock:
             self._svc.copy_to(self._pid, dest)
+
+    def file_damaged(self) -> bool:
+        """Whether SQLite finds the file of the open project damaged (the whole file is read). Not
+        when it cannot be read for now. Called where the project may be read."""
+        if self._pid is None or self._working_path is None:
+            return False
+        with self._io_lock:
+            if self.file_in_place:
+                return is_damaged(self._working_path)
+            # Only the open connection still reads the project.
+            try:
+                db = self._svc.connection(self._pid).connection.driver_connection
+                assert isinstance(db, sqlite3.Connection)
+                return project_damage(db) is not None
+            except Exception as e:
+                return _from_damage(e)
 
     def _named_file(self, working: Path) -> Path | str:
         """The open project's file ``working`` as a message names it: a local copy by the project
@@ -846,6 +891,7 @@ class ProjectFileMixin(Declared):
                 self._repair_bus_interfaces()
                 self._sync_product_data()
                 self._note_loaded_filter_tables()
+                self._record_downloads_cut_off()
                 self._log.info(
                     "project opened",
                     path=str(path),
@@ -931,6 +977,23 @@ class ProjectFileMixin(Declared):
                 return replace(snapshot, file=file)
         return snapshot.with_own_copy(self.copy_to)
 
+    def capture_edit_preview(
+        self,
+    ) -> "tuple[ProjectModelSnapshot, dict[int | None, str]] | None":
+        """The project to copy and try edits on beside the window, and which devices are being
+        programmed (see ``ProjectModelSnapshot.preview_edits``)."""
+        snapshot = self.capture_model_snapshot()
+        if snapshot is None or self._pid is None:
+            return None
+        busy: dict[int | None, str] = {}
+        if (reason := self.programming_conflict(None)) is not None:
+            busy[None] = reason
+            # The stored devices: building them here could store calculated values.
+            for device in self._svc.devices(self._pid):
+                if (reason := self.programming_conflict(device.id)) is not None:
+                    busy[device.id] = reason
+        return snapshot, busy
+
     def model_export_cache(self) -> ExportCacheRows:
         return (
             self._svc.device_export_input_snapshots(self._pid)
@@ -972,8 +1035,10 @@ class ProjectFileMixin(Declared):
         project_password: str | None = None,
         cancel: threading.Event | None = None,
         committing: Callable[[], None] | None = None,
+        report: ImportReport | None = None,
     ) -> None:
-        """Import a ``.knxproj`` into a new project at ``dest`` and open it.
+        """Import a ``.knxproj`` into a new project at ``dest`` and open it. When that fails,
+        ``report`` has what it did to the files.
 
         Setting ``cancel`` stops the import with ``ImportCancelled`` up to the moment the new
         project replaces ``dest``, leaving the open project and ``dest`` unchanged (the catalog keeps
@@ -1069,7 +1134,9 @@ class ProjectFileMixin(Declared):
                 if committing is not None:
                     committing()
                 # The new project is protected with the archive's password, else the one given for it.
-                self._place_import(tmp, working, dest, project_password or password)
+                self._place_import(
+                    tmp, working, dest, project_password or password, report
+                )
                 self._note_unreadable_products(unreadable)
             finally:
                 # Clean up the temp file if it survived a failure (a successful replace consumed it).
@@ -1079,7 +1146,12 @@ class ProjectFileMixin(Declared):
         self._log.info("project imported", source=str(source), path=str(dest))
 
     def _place_import(
-        self, tmp: Path, working: Path, dest: Path, password: str | None
+        self,
+        tmp: Path,
+        working: Path,
+        dest: Path,
+        password: str | None,
+        report: ImportReport | None = None,
     ) -> None:
         """Put the finished import (or new project) ``tmp`` in the place of ``working``, the file
         (or local copy) of ``dest``, and open it. When that fails, the file there before is put
@@ -1087,7 +1159,11 @@ class ProjectFileMixin(Declared):
         before, before_password = self._path, self.project_password
         journal = Path(f"{working}-journal")
         kept = tmp.with_suffix(".old")
-        kept.unlink(missing_ok=True)
+        number = 1
+        while kept.exists() or Path(f"{kept}-journal").exists():
+            # What an earlier import could not put back: the only copy of that project.
+            number += 1
+            kept = tmp.with_suffix(f".{number}.old")
         # If we are overwriting the working file the live service currently has open, tear it down
         # first so no engine holds its inode when we replace it (old-inode/new-file +
         # pooled-connection hazard). A different working file needs no early close: open() tears
@@ -1116,17 +1192,24 @@ class ProjectFileMixin(Declared):
             self.open(dest, password, placed=True)
         except Exception:
             if placed:
-                self._undo_import(working, kept, opened=self._generation != generation)
+                self._undo_import(
+                    working, kept, report, opened=self._generation != generation
+                )
             else:
                 kept.unlink(missing_ok=True)
             if before is not None and not self.is_open:
-                self._reopen(before, before_password)
+                self._reopen(before, before_password, report=report)
             raise
+        if report is not None:
+            report.installed = True
         self._remove_project_file(kept)
 
-    def _undo_import(self, working: Path, kept: Path, *, opened: bool) -> None:
+    def _undo_import(
+        self, working: Path, kept: Path, report: ImportReport | None, *, opened: bool
+    ) -> None:
         """Put the file ``kept`` (None was there without it) back in the place of the import at
         ``working``, which could not be opened, or was only in part (``opened``)."""
+        replaced = kept.exists()
         try:
             if opened and self._working_path == working:
                 self.close(write_back=False)
@@ -1139,22 +1222,42 @@ class ProjectFileMixin(Declared):
             if kept_journal.exists():
                 os.replace(kept_journal, f"{working}-journal")
         except Exception as e:
+            shown = {}
+            if report is not None:
+                shown = {"shown": True}
+                files = kept, Path(f"{kept}-journal")
+                report.kept = [file for file in files if file.exists()]
+                if not replaced and working.exists():
+                    report.unfinished = working
             self._log.error(
                 "could not put back the file the import replaced",
                 path=str(working),
                 kept=str(kept) if kept.exists() else "",
                 error=f"{type(e).__name__}: {e}",
+                **shown,
             )
 
-    def _reopen(self, path: Path, password: str | None) -> None:
+    def _reopen(
+        self,
+        path: Path,
+        password: str | None,
+        *,
+        placed: bool = False,
+        report: ImportReport | None = None,
+    ) -> None:
         """Open the project again that was closed for one which could not take its place."""
         try:
-            self.open(path, password)
+            self.open(path, password, placed=placed)
         except Exception as e:
+            shown = {}
+            if report is not None:
+                shown = {"shown": True}
+                report.not_reopened = path
             self._log.error(
                 "could not open the previous project again",
                 path=str(path),
                 error=f"{type(e).__name__}: {e}",
+                **shown,
             )
 
     @staticmethod
@@ -1238,16 +1341,19 @@ class ProjectFileMixin(Declared):
                 shown=True,
             )
 
-    def export_ga_export(self, dest: Path) -> int:
+    def export_ga_export(
+        self, dest: Path, cleaned: "list[CleanedText] | None" = None
+    ) -> int:
         """Write the open project's group-address tree to ``dest`` as a ga-export .xml.
 
         Reads the open project, whatever is at the place of its file by now. Returns the number of
-        addresses written."""
+        addresses written; the texts written without control characters are added to
+        ``cleaned``."""
         dest = with_ending(dest, ".xml")
         if self._pid is None:
             raise RuntimeError("no project open")
         with self._io_lock:
-            count = _write_ga_export(self._svc.connection(self._pid), dest)
+            count = _write_ga_export(self._svc.connection(self._pid), dest, cleaned)
         self._log.info("ga export written", path=str(dest), addresses=count)
         return count
 
@@ -1299,6 +1405,23 @@ class ProjectFileMixin(Declared):
         with self._io_lock:
             return self._with_keys(self._svc.keys_lost_by(self._pid, source, password))
 
+    def readable_keys_lost_by(
+        self, source: Path, password: str | None
+    ) -> tuple[list[DeviceWithKey], bool]:
+        """:meth:`keys_lost_by` of an open project that is damaged, as far as its keys can be read,
+        and whether all of them can."""
+        if self._pid is None:
+            return [], True
+        lost: list[DeviceWithKey] = []
+        try:
+            lost = self.keys_lost_by(source, password)
+            with self._io_lock:
+                return lost, self._svc.devices_intact(self._pid)
+        except Exception as e:
+            if not _from_damage(e):
+                raise
+            return lost, False
+
     def _with_keys(self, lost: Collection[LostKey]) -> list[DeviceWithKey]:
         if not lost:
             return []
@@ -1330,6 +1453,87 @@ class ProjectFileMixin(Declared):
         ``without_keys`` raises :class:`KeysLost`, with the project open as it was: a download cut
         off by the closing notes the key it had sent. Returns the devices that hold something other than the project says now
         and need a download for it."""
+        return self._replace(source, password, without_keys)[0]
+
+    def replace_damaged_with(
+        self,
+        source: Path,
+        password: str | None,
+        without_keys: Collection[DeviceWithKey] | None = (),
+    ) -> tuple[tuple[int, ...], Path]:
+        """:meth:`replace_with` for an open project whose file is damaged (see
+        :meth:`file_damaged`). That file is kept under another name, for a project on a network
+        drive its local copy; it is back in its place when ``source`` cannot be put there or opened.
+        ``without_keys`` None: without any key that ``source`` lacks, also when the keys the devices
+        hold cannot be read, or not all of them.
+
+        Returns the devices that need a download as far as the damaged file tells, and where that is
+        kept."""
+        devices, kept = self._replace(source, password, without_keys, damaged=True)
+        assert kept is not None
+        return devices, kept
+
+    def _carry_from_damaged(
+        self, pid: str, source: Path, password: str | None, *, without_keys: bool
+    ) -> Carried:
+        """Take over what can still be read from the open project, which is damaged. The keys have to
+        be among it, unless ``without_keys``."""
+        try:
+            return self._svc.carry_loaded_state(pid, source, password)
+        except Exception as e:
+            if not _from_damage(e):
+                raise
+            self._log.warning(
+                "what the devices hold could not be read from the damaged project",
+                error=type(e).__name__,
+            )
+        try:
+            return self._svc.carry_keys_only(pid, source, password)
+        except Exception as e:
+            if not without_keys or not _from_damage(e):
+                raise
+            self._log.warning(
+                "the keys could not be read from the damaged project",
+                error=type(e).__name__,
+            )
+        return Carried({}, frozenset())
+
+    def _copy_aside(self, home: Path) -> Path:
+        """Write the open project, which is damaged and whose own file is not in its place any more,
+        to a file beside ``home``."""
+        kept = damaged_name(home, datetime.datetime.now(datetime.UTC))
+        try:
+            self.copy_to(kept)
+        except Exception:
+            kept.unlink(missing_ok=True)
+            raise
+        return kept
+
+    def _put_back(self, kept: Path, working: Path) -> None:
+        """Put the damaged file ``kept`` back in the place of ``working``."""
+        try:
+            try:
+                os.replace(kept, working)
+            except OSError:
+                # A local copy can be kept on the network drive.
+                copy_atomic(kept, working)
+                kept.unlink()
+        except OSError as e:
+            self._log.error(
+                "could not put back the damaged project file",
+                path=str(working),
+                kept=str(kept),
+                error=f"{type(e).__name__}: {e}",
+            )
+
+    def _replace(
+        self,
+        source: Path,
+        password: str | None,
+        without_keys: Collection[DeviceWithKey] | None,
+        *,
+        damaged: bool = False,
+    ) -> tuple[tuple[int, ...], Path | None]:
         if self._pid is None or self._path is None or self._working_path is None:
             raise ValueError("no project is open")
         check_project_password(source, password)
@@ -1338,44 +1542,78 @@ class ProjectFileMixin(Declared):
         pid = self._pid
         carried: list[Carried] = []
         failed: list[Exception] = []
-        confirmed = {(device.node_id, device.serial_number) for device in without_keys}
+        confirmed = {(d.node_id, d.serial_number) for d in without_keys or ()}
         lost: list[LostKey] = []
+        in_place = self.file_in_place
+        # Where the damaged file is kept. Before the project is closed when nothing reads it then.
+        kept = self._copy_aside(home) if damaged and not in_place else None
+
+        def move_away() -> None:
+            nonlocal kept
+            if kept is None:
+                kept = move_aside(working, datetime.datetime.now(datetime.UTC))
 
         def carry() -> None:
             try:
-                carried.append(self._svc.carry_loaded_state(pid, source, password))
-                lost.extend(
-                    key
-                    for key in carried[0].lost_keys
-                    if (key.device_id, _serial(key)) not in confirmed
+                carried.append(
+                    self._carry_from_damaged(
+                        pid, source, password, without_keys=without_keys is None
+                    )
+                    if damaged
+                    else self._svc.carry_loaded_state(pid, source, password)
                 )
+                if without_keys is not None:
+                    lost.extend(
+                        key
+                        for key in carried[0].lost_keys
+                        if (key.device_id, _serial(key)) not in confirmed
+                    )
                 if lost:
                     raise KeysLost([])
             except Exception as e:
                 # The listeners have been told that the project closes, so it closes first.
                 failed.append(e)
 
+        def open_restored() -> None:
+            protected = carried[0].protected
+            self.open(home, password_before if protected else password, placed=True)
+
         with self.switching_project():
-            selected = self._selected_node_id
+            # What tells whether it is the same one can be damaged.
+            selected = None if damaged else self._selected_node_id
             identity = self._device_identity(selected)
             self._teardown_current(write_back=False, before_close=carry)
             try:
                 if failed:
                     raise failed[0]
-                if working == home:
+                if working == home and damaged:
+                    self._copy_atomic(source, working, before_replace=move_away)
+                elif working == home:
                     self._copy_atomic(source, working)
                 else:
-                    self._local_copy(home, working).replace(source)
+                    copy = self._local_copy(home, working)
+                    if damaged and kept is None:
+                        kept = copy.keep_damaged()
+                    copy.replace(source)
+                if damaged:
+                    # No backup has the state before, so it returns when this one does not open.
+                    open_restored()
             except Exception:
-                self.open(home, password_before, placed=True)
+                if damaged:
+                    if self.is_open:
+                        self.close(write_back=False)
+                    if kept is not None and in_place:
+                        self._put_back(kept, working)
+                    self._reopen(home, password_before, placed=True)
+                else:
+                    self.open(home, password_before, placed=True)
                 self._select_same_device(selected, identity)
                 if lost:
                     # Named with the devices as they are now.
                     raise KeysLost(self._with_keys(carried[0].lost_keys)) from None
                 raise
-            if carried[0].protected:
-                password = password_before
-            self.open(home, password, placed=True)
+            if not damaged:
+                open_restored()
             self._select_same_device(selected, identity)
             devices = self._needing_download(carried[0])
         self._log.info(
@@ -1383,8 +1621,9 @@ class ProjectFileMixin(Declared):
             path=str(home),
             source=str(source),
             devices_to_download=len(devices),
+            **({"damaged_file_kept": str(kept)} if kept else {}),
         )
-        return devices
+        return devices, kept
 
     def _needing_download(self, carried: Carried) -> tuple[int, ...]:
         """The devices whose loaded state changed with ``carried`` and that need a download now:

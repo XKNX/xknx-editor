@@ -211,6 +211,11 @@ def _overwrite() -> Callable[[], None]:
     return lambda: KnxGuiApp._render_overwrite_modal(app)
 
 
+def _project_import_failure() -> Callable[[], None]:
+    app = _app(_import_failure=MagicMock(), _import_thread=None)
+    return lambda: KnxGuiApp._render_import_failure_modal(app)
+
+
 def _copy_conflict() -> Callable[[], None]:
     app = _app(_copy_conflict=(MagicMock(), MagicMock()))
     return lambda: KnxGuiApp._render_copy_conflict_modal(app)
@@ -239,6 +244,11 @@ def _sign_export() -> Callable[[], None]:
 def _project_store() -> Callable[[], None]:
     app = _app(_projectstore_confirm=(Path("store"), "guid", 1))
     return lambda: KnxGuiApp._render_projectstore_confirm_modal(app)
+
+
+def _project_store_keys() -> Callable[[], None]:
+    app = _app(_projectstore_keys_confirm=(Path("store"), "guid", 1))
+    return lambda: KnxGuiApp._render_projectstore_keys_modal(app)
 
 
 def _disconnect() -> Callable[[], None]:
@@ -348,11 +358,13 @@ def _light() -> Callable[[], None]:
 _ASKED = [
     _language,
     _overwrite,
+    _project_import_failure,
     _copy_conflict,
     _import_result,
     _signing_warning,
     _sign_export,
     _project_store,
+    _project_store_keys,
     _disconnect,
     _select_connection,
     _startup_question,

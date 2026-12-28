@@ -75,3 +75,15 @@ msgid_plural "{count} devices without product data"
 msgstr[0] "{count} dispozitiv fără date de produs"
 msgstr[1] "{count} dispozitive fără date de produs"
 msgstr[2] "{count} de dispozitive fără date de produs"
+
+msgid "Last Download"
+msgstr "Ultima programare"
+
+msgid "Room"
+msgstr "Cameră"
+
+msgid "Serial Number"
+msgstr "Număr de serie"
+
+msgid "Show Room in Buildings"
+msgstr "Afișează camera în Clădiri"
