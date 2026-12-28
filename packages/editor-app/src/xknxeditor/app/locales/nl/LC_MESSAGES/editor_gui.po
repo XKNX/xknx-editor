@@ -18,6 +18,9 @@ msgstr "Open in de ChatGPT-app op deze computer Instellingen > MCP-servers > Ser
 msgid "Enter this command in a terminal:"
 msgstr "Voer deze opdracht in een terminal in:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Of voer deze opdracht in een terminal in. ChatGPT en Codex gebruiken dezelfde instellingen:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Voeg dit toe aan het bestand {file} en start de app daarna opnieuw:"
 

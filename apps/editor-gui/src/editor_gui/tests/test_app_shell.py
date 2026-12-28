@@ -209,11 +209,10 @@ def test_mcp_client_commands_and_endpoint(
     assert clients.get and clients.render
     texts = clients.get()
     assert list(texts) == [
-        "ChatGPT",
-        "Cursor (Grok Build)",
+        "ChatGPT (Codex)",
+        "Grok Build (Cursor)",
         "VS Code",
         "Claude Code",
-        "Codex",
     ]
     copied: list[str] = []
 
@@ -236,13 +235,36 @@ def test_mcp_client_commands_and_endpoint(
         assert f"\n{snippet.replace(token, '<token>')}" in text
 
 
+def test_chatgpt_and_codex_are_one_app_with_a_command_too(
+    app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app, "_mcp_url", lambda: "http://pc:1/mcp", raising=False)
+    monkeypatch.setattr(app, "_mcp_command_token", lambda: "", raising=False)
+    controls = {s.key: s for s in app._mcp_settings()}
+    clients = controls["mcp_clients"]
+    copied: list[str] = []
+    monkeypatch.setattr(
+        settings_pages, "text_with_copy_button", lambda _id, text: copied.append(text)
+    )
+    app._ai_app = "ChatGPT (Codex)"
+    imgui.new_frame()
+    clients.render()
+    imgui.end_frame()
+    assert copied == [
+        "http://pc:1/mcp",
+        "codex mcp add xknx-editor --url http://pc:1/mcp",
+    ]
+    told = clients.get()["ChatGPT (Codex)"]
+    assert all(text in told for text in copied)
+
+
 def test_an_ai_app_is_opened_with_its_link(
     app: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     messages: list[str] = []
     opened: list[str] = []
     monkeypatch.setattr(app, "_flash_toast", messages.append, raising=False)
-    cursor = next(a for a in app._ai_apps() if a.name.startswith("Cursor"))
+    cursor = next(a for a in app._ai_apps() if "Cursor" in a.name)
     for installed in (True, False):
 
         def open_url(url: str, found: bool = installed) -> bool:

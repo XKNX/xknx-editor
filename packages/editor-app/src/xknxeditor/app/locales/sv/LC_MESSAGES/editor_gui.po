@@ -241,6 +241,9 @@ msgstr "Öppna Inställningar > MCP-servrar > Lägg till server i ChatGPT-appen 
 msgid "Enter this command in a terminal:"
 msgstr "Ange det här kommandot i en terminal:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Eller ange det här kommandot i en terminal. ChatGPT och Codex använder samma inställningar:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Lägg till detta i filen {file} och starta sedan om appen:"
 

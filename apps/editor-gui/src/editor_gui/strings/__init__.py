@@ -642,6 +642,13 @@ class MenuStrings:
         return _("Enter this command in a terminal:")
 
     @property
+    def MCP_APP_OR_COMMAND(self) -> str:
+        # Below the way through the settings of the ChatGPT app, above a command to copy.
+        return _(
+            "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+        )
+
+    @property
     def MCP_APP_FILE(self) -> str:
         return _("Add this to the file {file}, then restart the app:")
 

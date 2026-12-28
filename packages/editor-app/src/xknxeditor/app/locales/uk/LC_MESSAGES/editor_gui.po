@@ -241,6 +241,9 @@ msgstr "У застосунку ChatGPT на цьому комп'ютері ві
 msgid "Enter this command in a terminal:"
 msgstr "Введіть цю команду в терміналі:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Або введіть цю команду в терміналі. ChatGPT і Codex використовують ті самі налаштування:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Додайте це до файлу {file}, а потім перезапустіть застосунок:"
 

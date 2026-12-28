@@ -241,6 +241,9 @@ msgstr "Dans l'application ChatGPT sur cet ordinateur, ouvrez Paramètres > Serv
 msgid "Enter this command in a terminal:"
 msgstr "Saisissez cette commande dans un terminal :"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Ou saisissez cette commande dans un terminal. ChatGPT et Codex utilisent les mêmes paramètres :"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Ajoutez ceci au fichier {file}, puis redémarrez l'application :"
 

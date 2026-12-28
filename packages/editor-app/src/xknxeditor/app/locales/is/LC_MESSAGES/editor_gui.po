@@ -376,6 +376,9 @@ msgstr "Opnaðu Stillingar > MCP-þjónar > Bæta við þjóni í ChatGPT-forrit
 msgid "Enter this command in a terminal:"
 msgstr "Sláðu inn þessa skipun í skjáhermi:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Eða sláðu inn þessa skipun í skjáhermi. ChatGPT og Codex nota sömu stillingar:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Bættu þessu við skrána {file} og endurræstu síðan forritið:"
 

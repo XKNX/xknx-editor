@@ -241,6 +241,9 @@ msgstr "V aplikaci ChatGPT na tomto počítači otevřete Nastavení > Servery M
 msgid "Enter this command in a terminal:"
 msgstr "Zadejte tento příkaz v terminálu:"
 
+msgid "Or enter this command in a terminal. ChatGPT and Codex use the same settings:"
+msgstr "Nebo zadejte tento příkaz v terminálu. ChatGPT a Codex používají stejné nastavení:"
+
 msgid "Add this to the file {file}, then restart the app:"
 msgstr "Přidejte toto do souboru {file} a poté aplikaci restartujte:"
 
