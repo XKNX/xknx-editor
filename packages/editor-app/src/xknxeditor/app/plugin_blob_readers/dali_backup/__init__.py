@@ -474,11 +474,12 @@ def _container_rows(
                 if key == "setting" and root.get("type") == "gc16":
                     writable = False  # its flags are not known from any file
                 if key == "func" and root.get("type") != "e64pro":
-                    # The gateways have no effects, and none of them programs "None".
+                    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
+                        GC16_FUNCTIONS,
+                    )
+
                     choices = tuple(
-                        (k, v)
-                        for k, v in choices
-                        if k == value or k not in ("None", "CallEffect")
+                        (k, v) for k, v in choices if k == value or k in GC16_FUNCTIONS
                     )
                 ref = (
                     f"{_REF_PREFIX}:{name}:{tag}:{idx}:leaf:{n}:{key}"

@@ -908,7 +908,8 @@ async def test_the_time_control_of_a_gateway_with_two_channels_is_planned(
         async with Client(build_server(ctx)) as client:
             state: Any = await _data(client, "project_e64pro_read", **gateway)
             assert "ColourXY" in state["template_functions"]["2"]
-            assert "CallEffect" not in state["template_functions"]["2"]
+            unknown = {"CallEffect", "CallScene", "ColourHSVW"}
+            assert not unknown & set(state["template_functions"]["2"])
             cursor = project.cursor
             edits = [
                 {**member, "index": "0"},
