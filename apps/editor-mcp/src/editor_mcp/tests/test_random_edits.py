@@ -51,6 +51,7 @@ _NO_REFUSALS = (
     "Unknown tool",
     "validation error",
     "unknown op",
+    "unknown params",
     "missing params",
 )
 # The seeds are chosen so that each of them makes these edits.
@@ -250,6 +251,26 @@ _BATCHED: list[Callable[[_Project], _Edit]] = [
             "status": p.rng.choice(["Editing", "Tested", "Undefined"]),
         },
     ),
+    lambda p: (
+        "project_create_space",
+        {
+            "space_type": p.rng.choice(["Building", "BuildingPart", "Room", "Floor"]),
+            "name": _text(p.rng),
+            "parent_id": p.one_or_top("spaces"),
+        },
+    ),
+    lambda p: (
+        "project_move_space",
+        {"space_id": p.one("spaces"), "new_parent_id": p.one_or_top("spaces")},
+    ),
+    lambda p: (
+        "project_set_device_space",
+        {"node_id": p.one("devices"), "space_id": p.one_or_top("spaces")},
+    ),
+    lambda p: (
+        "project_create_function",
+        {"space_id": p.one("spaces"), "name": _text(p.rng)},
+    ),
 ]
 _OTHERS: list[Callable[[_Project], _Edit]] = [
     _batch,
@@ -287,27 +308,7 @@ _OTHERS: list[Callable[[_Project], _Edit]] = [
             "mode": p.rng.choice(["Auto", "On", "Off"]),
         },
     ),
-    lambda p: (
-        "project_create_space",
-        {
-            "space_type": p.rng.choice(["Building", "BuildingPart", "Room", "Floor"]),
-            "name": _text(p.rng),
-            "parent_id": p.one_or_top("spaces"),
-        },
-    ),
-    lambda p: (
-        "project_move_space",
-        {"space_id": p.one("spaces"), "new_parent_id": p.one_or_top("spaces")},
-    ),
     lambda p: ("project_remove_space", {"space_id": p.one("spaces")}),
-    lambda p: (
-        "project_set_device_space",
-        {"node_id": p.one("devices"), "space_id": p.one_or_top("spaces")},
-    ),
-    lambda p: (
-        "project_create_function",
-        {"space_id": p.one("spaces"), "name": _text(p.rng)},
-    ),
     lambda p: (
         "project_create_trade",
         {"name": _text(p.rng), "parent_id": p.one_or_top("trades")},
@@ -496,7 +497,7 @@ async def _shown(client: Client, listed: dict[str, Any]) -> dict[str, Any]:
     return shown
 
 
-@pytest.mark.parametrize("seed", [1014, 1065, 1095])
+@pytest.mark.parametrize("seed", [1014, 1095, 1865])
 async def test_random_edits_keep_the_project_consistent(
     tmp_path: Path, seed: int
 ) -> None:

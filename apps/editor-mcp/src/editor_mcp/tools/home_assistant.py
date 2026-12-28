@@ -20,6 +20,7 @@ from editor_mcp.context import (
     require_project,
 )
 from xknxeditor.app.integrations.home_assistant.areas import AreaRow, AreaState
+from xknxeditor.app.integrations.home_assistant.entities import AddressUse
 from xknxeditor.app.integrations.home_assistant.imports import (
     HomeAssistantAddress,
     HomeAssistantSpace,
@@ -54,13 +55,13 @@ def _items(rows: list[dict[str, Any]]) -> dict[str, Any]:
 def _wanted(row: EntityRow, function_ids: list[int] | None) -> bool:
     """Whether ``row`` is one of ``function_ids``; without them each where nothing is unclear."""
     if function_ids is None:
-        return row.unclear is None
+        return not row.is_unclear
     return row.candidate.function_id in function_ids
 
 
 def _unclear_left(rows: list[EntityRow], function_ids: list[int] | None) -> str:
     """For an error: that unclear ones of ``rows``, which could be taken, were left out."""
-    if function_ids is not None or not any(row.unclear for row in rows):
+    if function_ids is not None or not any(row.is_unclear for row in rows):
         return ""
     return (
         "; pass the function_ids of the unclear ones of home_assistant_entities that are "
@@ -631,7 +632,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "source": candidate.source,
             "unmatched": list(candidate.unmatched),
             "unclear": row.unclear,
+            "addresses": address_uses(candidate.uses),
+            "unclear_roles": candidate.unclear_roles,
         }
+
+    def address_uses(uses: Iterable[AddressUse]) -> list[dict[str, Any]]:
+        return [
+            {"address": u.address, "role": u.role or None, "certain": u.certain}
+            for u in uses
+        ]
+
+    def without_entity(rows: list[EntityRow]) -> list[dict[str, Any]]:
+        ha = service()
+        return [
+            {
+                "function_id": f.function_id,
+                "path": f.path,
+                "function_type": f.function_type,
+                "reason": "missing_roles" if f.missing else "function_type",
+                "missing_roles": list(f.missing),
+                "addresses": address_uses(f.uses),
+                "entity_id": ha.entity_links.get(f.key),
+            }
+            for f in ha.functions_without_entity(rows)
+        ]
 
     def orphan_row(orphan: OrphanEntity) -> dict[str, Any]:
         return {"entity_id": orphan.entity_id, "functions": list(orphan.functions)}
@@ -682,7 +706,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         makes them instead while it holds the open project: its platform, configuration and
         name (prefixed with the room where names repeat); a function it suggests nothing for
         keeps the editor's own (source "editor").
-        Returns {items, count, suggestions}; each item has {function_id, name, path,
+        Returns {items, count, without_entity, suggestions}; each item has {function_id, name, path,
         platform, knx (the configuration), group_addresses, area_id, state, entity_id,
         existing_entity_ids, reason, source ("home_assistant" or "editor": who made it),
         unmatched (what of the function Home Assistant could not use), unclear}. state: "new" (Home
@@ -693,13 +717,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         tells what is not certain, as functions and spaces get new numbers when a project is read
         in again: "link" (changed, and the entity does not write to the function's main address,
         or another function has that address too: it can be another function's entity) or "area"
-        (not created yet, and area_id can be another room's). suggestions: {source (of the items), supported
+        (not created yet, and area_id can be another room's). addresses tells what each group
+        address of the function is used for: [{address, role (of KNX, e.g. "SwitchOnOff" writes and
+        "InfoOnOff" reports; from Home Assistant's suggestions also a configuration key; null: not
+        used), certain}]. certain is false where neither a stored role, the datapoint type nor the
+        linked group objects tell the role: it is a guess, the entity may write to the wrong
+        address, and unclear_roles of the item is true. Unclear ones (unclear or unclear_roles) are
+        only created or updated by their function_ids: do that only once the user confirmed the
+        roles. without_entity are the functions that give no entity: [{function_id, path,
+        function_type, reason ("function_type": there is none for this type, "missing_roles": no
+        group address for missing_roles), missing_roles, addresses, entity_id (created for it
+        before, else null)}]. suggestions: {source (of the items), supported
         (the KNX integration has function suggestions), hints (what it says about the
         functions, e.g. {state: "ok"}), error (why its suggestions could not be read)}."""
         require_project(ctx)
         rows = checked_rows()
         return {
             **_items([entity_row(r) for r in rows]),
+            "without_entity": ctx.run_locked(lambda: without_entity(rows)),
             "suggestions": ctx.run_locked(suggestions_state),
         }
 
@@ -709,7 +744,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Create the entities of the functions ``function_ids`` in Home Assistant (Entities from
         Functions…, Create); without function_ids every "new" one of home_assistant_entities
-        that is not unclear. Only "new" ones are created. Waits until Home Assistant created them; returns {created}
+        where nothing is unclear (neither unclear nor unclear_roles). Only "new" ones are created. Waits until Home Assistant created them; returns {created}
         and the rows as home_assistant_entities gives them, with a reason for each one that was
         not created."""
         require_project(ctx)
@@ -794,7 +829,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         home_assistant_entities); only entities whose devices have their links downloaded
         ("changed_not_downloaded": download those devices first), without function_ids all of
         them that are not unclear: pass the function_ids of unclear ones only if entity_id is
-        the right one. Their names and the rest stay. Returns the rows as home_assistant_entities."""
+        the right one and the roles of its addresses are. Their names and the rest stay. Returns the rows as home_assistant_entities."""
         require_project(ctx)
 
         def _update(ha: HomeAssistantService) -> bool:

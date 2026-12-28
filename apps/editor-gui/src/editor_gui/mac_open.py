@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import importlib
 import logging
+import os
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -27,13 +28,22 @@ def supported(*, web: bool) -> bool:
     return sys.platform == "darwin" and bool(getattr(sys, "frozen", False)) and not web
 
 
-def install(on_open: Callable[[list[str]], None]) -> bool:
+def install(on_open: Callable[[list[str]], None], left_out: Iterable[str] = ()) -> bool:
     """Call ``on_open`` with the paths of each open event; whether GLFW's delegate was found. Before
-    the window is created, so the event of a start is not missed."""
+    the window is created, so the event of a start is not missed. AppKit can report arguments of the
+    command line as files too: those in ``left_out`` are none, and are passed over once each."""
     objc: Any = importlib.import_module("objc")
+    not_files = {os.path.realpath(arg) for arg in left_out}
 
     def open_files(_delegate: Any, application: Any, files: Any) -> None:
-        on_open([str(file) for file in files])
+        opened: list[str] = []
+        for file in map(str, files):
+            path = os.path.realpath(file)
+            if path in not_files:
+                not_files.remove(path)
+            else:
+                opened.append(file)
+        on_open(opened)
         application.replyToOpenOrPrint_(_REPLY_SUCCESS)
 
     try:

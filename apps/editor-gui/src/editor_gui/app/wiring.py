@@ -1,8 +1,9 @@
 import collections
 import os
+import sys
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -11,7 +12,7 @@ from editor_mcp import McpServerPlugin
 from editor_mcp.settings import McpSettings
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import file_dialogs, host, web
+from editor_gui import cli, file_dialogs, host, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.layout import (
     _DOCK_LABELS,  # pyright: ignore[reportPrivateUsage]
@@ -65,6 +66,7 @@ from xknxeditor.app.instances import (
     Instance,
     Registry,
 )
+from xknxeditor.app.log_file import session_log
 from xknxeditor.app.master_data import MasterDataInfo
 from xknxeditor.app.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
@@ -94,7 +96,12 @@ from xknxeditor.proj.core.import_notes import ImportLoss
 from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
+    from editor_gui.integration_plugin import IntegrationPlugin
     from editor_gui.main import KnxGuiApp
+    from xknxeditor.app.plugins.project.service import (
+        BusInterfaceInfo,
+        SuggestedGroupAddresses,
+    )
 
 
 __all__ = [
@@ -190,6 +197,8 @@ class WiringMixin(Declared):
         self._ga_export_empty_requested = False
         # Clear Cache…: the confirmation, with the size the cache had when it was asked for.
         self._clear_cache_requested = False
+        # The AI app whose setup the settings show ("": the first one).
+        self._ai_app = ""
         self._clear_cache_size = 0
         # Whether the cache holds files, and when that was looked up (at most once a second, for
         # the Clear Cache button, which is off while it is empty).
@@ -311,6 +320,8 @@ class WiringMixin(Declared):
         self._vd_password_requested = False
         self._vd_password = ""
         self._vd_password_retry: Callable[[], None] | None = None
+        self._vd_password_given_up: Callable[[], None] | None = None
+        self._vd_password_files = ""
         # The password a project with KNX Secure data needs: set it (``_action``) or give up.
         self._new_password_requested = False
         self._new_password_action: Callable[[str], None] | None = None
@@ -397,10 +408,16 @@ class WiringMixin(Declared):
         # signature on import). Acknowledged once per session; the deferred export is re-run then.
         self._signing_warning_acknowledged = False
         self._signing_warning_pending: (
-            tuple[str, int, Callable[[str, bytes, str], bytes | None] | None] | None
+            tuple[
+                str,
+                int,
+                Callable[[str, bytes, str], bytes | None] | None,
+                Sequence[str],
+            ]
+            | None
         ) = None
         # The certificate signer used for the export, kept so the export-complete window can
-        # re-export after removing a device whose product data is too new for the chosen ETS.
+        # export again without the devices whose product data is too new for the chosen ETS.
         self._export_summary_signer: (
             Callable[[str, bytes, str], bytes | None] | None
         ) = None
@@ -408,6 +425,9 @@ class WiringMixin(Declared):
         # and the project session they were exported in: their ids are only valid there.
         self._export_summary_incompat_rows: list[tuple[int, str]] = []
         self._export_summary_session = 0
+        # The devices missing in the file, and the manufacturers to leave out of the next one.
+        self._export_summary_left_out: list[tuple[int, str]] = []
+        self._export_summary_leave_out: list[str] = []
         # Set by the .knxprod load worker; the render loop opens a modal message box with it so a
         # catalog import gives explicit, click-to-dismiss feedback (not just a log line). _msg holds
         # the text while the modal is open (worker->render handoff via _result, latched into _msg).
@@ -570,8 +590,8 @@ class WiringMixin(Declared):
         self._keyring_plugin = KeyringPlugin(self._plugin_api, rt.keyring)
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
-        self._home_assistant_plugin = HomeAssistantPlugin(
-            self._plugin_api, rt.home_assistant
+        self._integrations: tuple[IntegrationPlugin, ...] = (
+            (HomeAssistantPlugin.attach(rt),) if options.home_assistant else ()
         )
         self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
         self._cockpit_plugin = CockpitPlugin(self._plugin_api)
@@ -654,13 +674,8 @@ class WiringMixin(Declared):
         )
         self._project_plugin.set_show_backups(self._backups_plugin.show_window)
         self._project_plugin.restore_step = self._backups_plugin.restore_step
-        self._project_plugin.group_address_extras = (
-            self._home_assistant_plugin.render_group_address
-        )
-        self._project_plugin.suggest_tunnel_group_addresses = (
-            self._home_assistant_plugin.addresses_for_tunnel
-        )
-        self._home_assistant_plugin.connect_like = self._connect_like_home_assistant
+        self._project_plugin.group_address_extras = self._render_group_address_extras
+        self._project_plugin.suggest_tunnel_group_addresses = self._addresses_for_tunnel
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None
         self._settings_window = SettingsWindow(
@@ -671,7 +686,8 @@ class WiringMixin(Declared):
         self._language_question: str | None = None
         self._backups_plugin.open_settings = self._settings_window.open
         self._connection_plugin.open_settings = self._settings_window.open
-        self._home_assistant_plugin.open_settings = self._settings_window.open
+        for integration in self._integrations:
+            integration.open_settings = self._settings_window.open
 
         self._plugins: list[Any] = [
             self._catalog_plugin,
@@ -688,6 +704,19 @@ class WiringMixin(Declared):
             self._health_plugin,
             self._logger_plugin,
         ]
+
+    def _render_group_address_extras(self, raw: int) -> None:
+        for integration in self._integrations:
+            integration.render_group_address(raw)
+
+    def _addresses_for_tunnel(
+        self, interface: "BusInterfaceInfo"
+    ) -> "SuggestedGroupAddresses | None":
+        for integration in self._integrations:
+            suggestion = integration.addresses_for_tunnel(interface)
+            if suggestion is not None:
+                return suggestion
+        return None
 
     def setup(self) -> None:
         self._log.info("editor started", installation=self._update_scope or "none")
@@ -720,6 +749,8 @@ class WiringMixin(Declared):
                 path,
                 [self._project_service.path, self._project_service.working_path],
             )
+            web.active_hub.project_file = lambda: self._project_service.path
+            web.active_hub.copy_project = self._project_service.copy_to
         # Apply a previously extracted/saved signing key so exports are signed with it.
         if signing_key_store.apply_cached_key():
             self._log.info("signing key loaded")
@@ -737,6 +768,14 @@ class WiringMixin(Declared):
     def block_bus_writes_this_start(self) -> None:
         """``--no-bus-writes``: nothing is written to the bus until the editor ends."""
         self._connection_session.block_bus_writes_this_start()
+
+    def tell_start_options(self, messages: list[str]) -> None:
+        """Tell in the terminal and in the log what of the command line was not understood."""
+        for message in messages:
+            self._log.warning(message)
+        # The log writes to the terminal too, but the packaged Windows app has none of its own.
+        if messages and sys.stdout is session_log():
+            cli.write_parent_console("\n".join(messages))
 
     def log_frames(self) -> None:
         """``--log-frames``: every frame exchanged with the KNX interface goes into the log."""

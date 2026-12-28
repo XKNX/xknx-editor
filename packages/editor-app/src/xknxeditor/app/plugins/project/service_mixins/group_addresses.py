@@ -564,6 +564,7 @@ class GroupAddressesMixin(Declared):
             list(export.left_out),
             list(export.unknown_types),
             list(export.swallowed),
+            event.described,
         )
 
     def remove_group_range(self, range_id: int) -> None:

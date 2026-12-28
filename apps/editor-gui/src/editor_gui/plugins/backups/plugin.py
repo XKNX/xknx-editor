@@ -26,6 +26,7 @@ from editor_gui.widgets.dialog import (
     focus_when_appearing,
 )
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tables import (
@@ -1136,11 +1137,12 @@ class BackupsPlugin:
             shown = settings.folder or str(settings.root)
         imgui.set_next_item_width(-1)
         changed, text = imgui.input_text("##backup_folder", shown)
+        finished = finished_edit(shown, text)
         if changed:
             self._folder_text = text
         if imgui.is_item_deactivated():
-            if self._folder_text is not None:
-                typed = self._folder_text.strip()
+            if finished:
+                typed = text.strip()
                 self._change(folder="" if typed == str(settings.root) else typed)
             self._folder_text = None
         if imgui.button(S.BTN_CHOOSE_FOLDER) and self._folder_dialog is None:

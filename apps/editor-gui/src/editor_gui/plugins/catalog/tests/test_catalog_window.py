@@ -379,7 +379,7 @@ def test_the_online_search_shows_what_matches(
 ) -> None:
     online.search(ONLINE_SEARCH, text)
     assert online.listed() == found
-    count = S.ONLINE_MATCH_COUNT(1).format(count=1) if found else S.ONLINE_NO_PRODUCTS
+    count = S.ONLINE_MATCH_COUNT(1).format(count=1) if found else S.ONLINE_NOTHING_FOUND
     assert online.shows(count)
 
 

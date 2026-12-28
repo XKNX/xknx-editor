@@ -515,6 +515,22 @@ msgstr "间距 X/Y (mm)"
 msgid "Export HTML…"
 msgstr "导出 HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "过滤设备（名称、地址、位置）…"
+
+msgid "Heading"
+msgstr "标题"
+
+msgid "KNX Legend"
+msgstr "KNX 图例"
+
+msgid "KNX Labels"
+msgstr "KNX 标签"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "文本已缩短的标签：{count}"
+
 msgid "Select at least one field."
 msgstr "请至少选择一个字段。"
 
@@ -1687,8 +1703,17 @@ msgstr "此设备还需使用厂家的单独软件进行配置。"
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "此设备包含 XKNX Editor 无法运行的厂家配置应用（“{name}”）。仍可对设备的标准参数进行编程，但无法使用该应用提供的附加功能。"
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "此设备包含无法在 XKNX Editor 中直接运行的厂家配置应用（“{name}”），但该应用已被移植，因此其最重要的功能可在此使用（参见 DALI 选项卡）。"
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor 无法运行厂家插件，但其部分功能可在此处的“{tab}”选项卡中使用。"
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor 无法运行厂家插件。数据在此处仅供查看，见“{tab}”选项卡。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "此设备包含无法在 XKNX Editor 中直接运行的厂家配置应用（“{name}”），但其部分功能可在此处的“{tab}”选项卡中使用。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "此设备包含 XKNX Editor 无法运行的厂家配置应用（“{name}”）。数据在此处仅供查看，见“{tab}”选项卡。仍可对设备的标准参数进行编程。"
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "厂家仅允许使用其插件对此设备编程，但此处没有该插件。不使用插件编程可能导致设备配置错误或处于错误状态。"
@@ -2035,8 +2060,38 @@ msgstr "新建安装"
 msgid "post installation"
 msgstr "后续安装"
 
-msgid "programming the groups"
-msgstr "编程群组"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "将镇流器编号和群组写入 DALI 总线？这将更改网关及其镇流器。"
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "用项目中保存的定时控制替换网关中此 DALI 通道的全部定时控制？此操作无法在项目中撤销。"
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "项目中保存的定时控制为空。删除网关中此 DALI 通道的全部定时控制？此操作无法在项目中撤销。"
+
+msgid "programming the ECG numbers and groups"
+msgstr "编程镇流器编号和群组"
+
+msgid "programming the time control"
+msgstr "编程定时控制"
+
+msgid "ECG Number"
+msgstr "镇流器编号"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "为找到的每个灯具选择项目中的镇流器。如果其他灯具已使用此编号，则两者互换位置。"
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "这些更改与找到的灯具不再匹配，已被丢弃：{changes}"
+
+msgid "Program Assignment…"
+msgstr "编程分配…"
+
+msgid "Program Time Control…"
+msgstr "编程定时控制…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "项目中没有保存此 DALI 通道的定时控制。"
 
 msgid "programming the scenes"
 msgstr "编程场景"
@@ -2097,9 +2152,6 @@ msgstr "仅写入勾选的值。网关中的其他值保持不变。"
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "没有灯具的群组的值不会被写入：{groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "扫描在这些编号处发现了其他灯具或没有灯具。其群组更改已被丢弃：{changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "灯具现在可能有新地址。请在写入群组之前扫描总线。"
@@ -3623,6 +3675,10 @@ msgstr[0] "已添加 {count} 个组地址"
 msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "已更新 {count} 个"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} 个组的说明已更改。"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6211,9 +6267,6 @@ msgstr "此 DALI 线路上的设备将需要超过 190 mA。请先移除一个�
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "此 DALI 线路上的传感器将需要超过 64 个地址。请先移除一个。"
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} 不是有效的组地址。已改用接下来的空闲地址。"
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "无法从产品文件中读取 {device} 的帮助和图片。请重新导入该产品。"
 
@@ -6247,8 +6300,8 @@ msgstr "序列号为 {serial} 的设备未确认地址 {address}。请检查它�
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "设备的序列号为 {found}，而项目中为 {stored}。请确认它是正确的设备，或更正项目中的序列号。"
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "处于编程模式的设备未提供其序列号，因此它可能不是序列号为 {stored} 的设备。请确认它是正确的设备，然后重新开始操作。"
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "处于编程模式的设备未提供其序列号，因此它可能不是序列号为 {stored} 的设备。请确认它是正确的设备，然后重新开始操作。如果它用于替换项目中的设备，请先将其设备证书添加到项目中。"
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "另一个设备已在使用地址 {address}。请为其中一个设备分配其他地址，然后重新开始操作。"
@@ -6611,6 +6664,15 @@ msgstr "未选择用于停止的组对象。"
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX 的此类功能没有对应的角色：会创建其组地址和链接，但它们不属于该功能。"
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "“{field}”允许的范围：{low} 到 {high}。"
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "从 {start} 开始没有足够的空间容纳全部。"
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "没有起始地址时，使用最小的空闲地址。"
+
 msgid "Wind Alarm"
 msgstr "风力警报"
 
@@ -6634,3 +6696,35 @@ msgstr "暖通空调模式"
 
 msgid "Window Contact"
 msgstr "窗户触点"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "“{name}”不能放在所选位置。请选择以下类型作为目标：{places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "请输入要由副本名称替换的文本。"
+
+msgid "Enter a name for each copy."
+msgstr "请为每个副本输入一个名称。"
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "每个副本需要一个名称。已提供：{names}，{copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "此名称会过长：{name}"
+
+msgid "Names of the Copies"
+msgstr "副本名称"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "每个副本一行一个名称，例如厨房、浴室和走廊。它会替换其副本所有名称中要查找的文本。下方各页的重命名在此之后进行。"
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "此处没有要查找的文本，因此每个副本都保留名称：{names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} 个名称"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} 个副本"

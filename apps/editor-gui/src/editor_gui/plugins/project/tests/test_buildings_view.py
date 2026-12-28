@@ -3,7 +3,6 @@ and where it can be moved, the trades with their devices, and the texts of the t
 
 from __future__ import annotations
 
-import gc
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -12,6 +11,7 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.project.tests.buildings_view_support import _panel
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
+from editor_gui.tests.reference_cycles_support import left_in_cycles
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.logger.service import LogService
@@ -118,13 +118,7 @@ def test_drawing_the_view_leaves_no_reference_cycles(project: ProjectService) ->
 
     draw()
     draw()
-    gc.collect()
-    gc.disable()
-    try:
-        draw()
-        assert gc.collect() == 0
-    finally:
-        gc.enable()
+    assert left_in_cycles(draw) == []
 
 
 def test_a_trade_shows_its_details(project: ProjectService) -> None:

@@ -1,5 +1,6 @@
 import contextlib
 import functools
+from collections import defaultdict
 from collections.abc import (
     Callable,
     Collection,
@@ -9,7 +10,7 @@ from collections.abc import (
     Sequence,
 )
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Literal, NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 from xknxeditor.app.concurrency import (
     io_guarded,
@@ -26,7 +27,8 @@ from xknxeditor.app.device import (
     flag_letter,
     priority_text,
 )
-from xknxeditor.app.plugin_providers import fixed_priority
+from xknxeditor.app.integrations import Integration
+from xknxeditor.app.plugin_providers import fixed_priority, provider_for
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.downloads import (
@@ -85,6 +87,7 @@ __all__ = [
     "GroupAddressUse",
     "GroupLinksMixin",
     "ObjectsChanged",
+    "OutgrownGroupTables",
     "SuggestedGroupAddresses",
     "_effective_flags",
     "_parse_group_address",
@@ -94,6 +97,37 @@ __all__ = [
 
 # The most group addresses or links a message names that nothing was changed for.
 _REFUSED_SHOWN = 10
+
+
+@dataclass(frozen=True)
+class OutgrownGroupTables:
+    """A device with more group addresses or links than its application allows, and how many of
+    each fit (``None``: any number, or not known)."""
+
+    device: Device
+    addresses: int
+    address_places: int | None
+    links: int
+    link_places: int | None
+
+    @property
+    def too_many_addresses(self) -> bool:
+        return self.address_places is not None and self.addresses > self.address_places
+
+    @property
+    def too_many_links(self) -> bool:
+        return self.link_places is not None and self.links > self.link_places
+
+
+def _tables_told(device: Device) -> bool:
+    """Whether the group objects of ``device`` tell what a download writes into its tables: not
+    those of a manufacturer's plug-in."""
+    if device.download_plugin_required or device.native_objects is not None:
+        return False
+    try:
+        return provider_for(device) is None
+    except ValueError:
+        return False
 
 
 class _NoneChanged(Exception):
@@ -156,6 +190,13 @@ def _effective_flags(
 
 
 @dataclass
+class _DeviceLinks:
+    stored: list["DeviceLinkInfo"]
+    flags: dict[int, tuple[bool, ...]]
+    links: list["DeviceLinkInfo"]
+
+
+@dataclass
 class _LinkReads:
     """The links read since the project changed last (see ``_stored_links``), and the address
     and name of the group addresses linked, by id (see ``linked_group_address``)."""
@@ -201,12 +242,12 @@ class ObjectsChanged(NamedTuple):
 
 
 class GroupAddressUse(NamedTuple):
-    """What uses a group address other than a group object: Home Assistant, a bus interface of a
+    """What uses a group address other than a group object: an integration, a bus interface of a
     device (``name``: the device), a building function (``name``: its room and name), or another
     program, as it is marked "Written by Another Program" (``name``: the group marked, "" for the
     address itself)."""
 
-    kind: Literal["home_assistant", "tunnel", "function", "another_program"]
+    kind: str
     name: str = ""
 
 
@@ -260,8 +301,7 @@ def _used_by_functions(
 
 
 class GroupLinksMixin(Declared):
-    # The group addresses (raw) Home Assistant uses; set by the app.
-    home_assistant_uses: Callable[[], frozenset[int]] = staticmethod(frozenset[int])
+    integrations: tuple[Integration, ...] = ()
 
     def _ensure_topology_cache(self) -> None:
         if (
@@ -751,12 +791,16 @@ class GroupLinksMixin(Declared):
     def group_address_uses(self) -> Mapping[int, tuple[GroupAddressUse, ...]]:
         """What uses each group address (by id) other than group objects; those without such a
         use are left out."""
-        return self._uses_with(self.home_assistant_uses())
+        return self._uses_with(tuple((i.name, i.uses()) for i in self.integrations))
+
+    def integration_label(self, kind: str) -> str:
+        """Display name of the integration, falling back to its identifier."""
+        return next((i.label for i in self.integrations if i.name == kind), kind)
 
     @io_guarded(dict)
     @revision_cached_by_args
     def _uses_with(
-        self, home_assistant: frozenset[int]
+        self, integrations: tuple[tuple[str, frozenset[int]], ...]
     ) -> dict[int, tuple[GroupAddressUse, ...]]:
         if self._pid is None:
             return {}
@@ -775,9 +819,13 @@ class GroupLinksMixin(Declared):
             functions.setdefault(ga_id, {})[use] = None
         uses: dict[int, tuple[GroupAddressUse, ...]] = {}
         for ga in self.group_addresses:
-            found = [*tunnels.get(ga.raw, ()), *functions.get(ga.id, ())]
-            if ga.raw in home_assistant:
-                found.insert(0, GroupAddressUse("home_assistant"))
+            found = [
+                GroupAddressUse(name)
+                for name, addresses in integrations
+                if ga.raw in addresses
+            ]
+            found.extend(tunnels.get(ga.raw, ()))
+            found.extend(functions.get(ga.id, ()))
             if ga.has_another_program_sender:
                 group = ga.written_by_another_program_from
                 own = ga.written_by_another_program
@@ -824,16 +872,89 @@ class GroupLinksMixin(Declared):
         Group Objects view shows it."""
         if self._pid is None:
             return []
+        devices = self.devices
+        writes = self._svc.device_link_writes(self._pid)
+        previous, cached = self._revision_cache.get("stored_device_links", (None, None))
+        if previous == writes and isinstance(cached, _DeviceLinks):
+            stored = cached.stored
+        else:
+            stored = self._svc.device_links(self._pid)
         flags = {
             co.db_id: co.flags
-            for device in self.devices
+            for device in devices
             for co in device.com_objects
             if co.db_id is not None
         }
-        return [
-            _effective_flags(link, flags.get(link.com_object_id))
-            for link in self._svc.device_links(self._pid)
-        ]
+        # Application flags can change in place without a write to either table.
+        inherited = {
+            key: (f.communication, f.read, f.write, f.transmit, f.update)
+            for key in {link.com_object_id for link in stored}
+            if (f := flags.get(key)) is not None
+        }
+        if (
+            not isinstance(cached, _DeviceLinks)
+            or cached.stored is not stored
+            or cached.flags != inherited
+        ):
+            links = [
+                _effective_flags(link, flags.get(link.com_object_id)) for link in stored
+            ]
+            cached = _DeviceLinks(stored, inherited, links)
+        self._revision_cache["stored_device_links"] = (writes, cached)
+        return cached.links
+
+    @io_guarded(list)
+    @revision_cached
+    def outgrown_group_tables(self) -> list[OutgrownGroupTables]:
+        """Every device with more group addresses or links than its application allows as the
+        project is now: its next download is refused."""
+        return self._outgrown_group_tables(self.devices)
+
+    def _outgrown_group_tables(
+        self, devices: Iterable[Device]
+    ) -> list[OutgrownGroupTables]:
+        """Those of ``devices`` for :meth:`outgrown_group_tables`. Counted as a download does:
+        only links of active group objects, each group address once."""
+        links: defaultdict[int, list[DeviceLinkInfo]] = defaultdict(list)
+        for link in self.device_links():
+            links[link.device_id].append(link)
+        raw: dict[int, int | None] | None = None
+        out: list[OutgrownGroupTables] = []
+        for device in devices:
+            limits = device.table_limits
+            linked = links.get(device.node_id)
+            # Mostly there is room for all links, whichever objects and addresses they have.
+            if (
+                limits is None
+                or not linked
+                or limits.hold_any(len(linked))
+                or not _tables_told(device)
+            ):
+                continue
+            if raw is None:
+                raw = {
+                    ga.id: _parse_group_address(ga.address)
+                    for ga in self.group_addresses
+                }
+            active = {co.db_id for co in device.get_visible_com_objects()}
+            addresses = [
+                address
+                for link in linked
+                if link.com_object_id in active
+                and (address := raw.get(link.group_address_id)) is not None
+            ]
+            used = len(set(addresses))
+            if not limits.hold(used, len(addresses)):
+                out.append(
+                    OutgrownGroupTables(
+                        device,
+                        used,
+                        limits.addresses,
+                        len(addresses),
+                        limits.link_places(used),
+                    )
+                )
+        return out
 
     @io_guarded(list)
     @revision_cached_by_args
