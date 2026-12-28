@@ -5,9 +5,10 @@ dimming, up/down). The first of them only listens, that of a push button or a wi
 sends. And on a channel that is only switched, one that sends tells the state: it can be read and
 does not listen. Neither is enough alone: a push button that can be read and shows the state has
 the flags of an actuator, and a presence detector may have the object that locks it before its
-output. That a channel has the object it is for first, and those for the state after it, is how
-products are made and not a rule of KNX. The datapoint type says which command it is, and with the direction it gives the role of
-each group address in the function (see :mod:`.function_roles`).
+output. After the state a start/stop may be sent as well, as a meter does at a limit. That a
+channel has the object it is for first, and those for the state after it, is how products are made
+and not a rule of KNX. The datapoint type says which command it is, and with the direction it
+gives the role of each group address in the function (see :mod:`.function_roles`).
 
 Lights and blinds only, and in doubt nothing: a flag or a datapoint type that is not known, or a
 channel that could also be something else, gives no function.
@@ -159,15 +160,21 @@ def _channel(
     if not received(_ACTUATOR):
         # Only switched, or set to a value: a push button or a detector can look the same when an
         # object that locks it comes before its output. What it sends has to be a state, which can
-        # be read and does not listen.
+        # be read and does not listen. A start/stop after that state is the report of a meter;
+        # without the state before it, it may be how a detector starts a staircase light.
+        tells_state = False
         for obj in objects:
             if not obj.sends:
+                continue
+            if tells_state and obj.write is False and obj.has_type(_START_STOP):
                 continue
             command = obj.has_type(_COMMANDS)
             if command and (obj.write or obj.read is False or obj.has_type(_ACTUATOR)):
                 return None
             if obj.write and obj.links and obj.has_type(_SWITCH_STATE):
                 return None
+            if obj.read and not obj.write and obj.has_type(_SWITCH_STATE):
+                tells_state = True
 
     def tells(types: frozenset[tuple[int, int]]) -> list[LinkedObject]:
         return [o for o in objects if o.sends and not o.write and o.has_type(types)]
