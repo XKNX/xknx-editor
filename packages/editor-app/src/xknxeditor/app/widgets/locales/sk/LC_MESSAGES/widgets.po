@@ -106,6 +106,15 @@ msgstr "Adresa"
 msgid "Name"
 msgstr "Názov"
 
+msgid "The main group is a number from 0 to 31."
+msgstr "Hlavná skupina je číslo od 0 do 31."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "Stredná skupina je číslo od 0 do 7."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "Podskupina je číslo od 0 do 255."
+
 msgid "Create & Link"
 msgstr "Vytvoriť a prepojiť"
 

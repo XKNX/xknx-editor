@@ -344,6 +344,14 @@ def _application_program(db: Session, application_id: str) -> HardwareProgram | 
     ).first()
 
 
+def has_application_file(db: Session, application_id: str) -> bool:
+    """Whether the product file an application id is resolved from is there (not opened)."""
+    program = _application_program(db, application_id)
+    return program is not None and os.path.exists(
+        product_file(db, program.knxprod_path)
+    )
+
+
 def get_application_facts(db: Session, application_id: str) -> ApplicationFacts | None:
     """Read the stored application's header using its catalog row and XML start tag."""
     program = _application_program(db, application_id)

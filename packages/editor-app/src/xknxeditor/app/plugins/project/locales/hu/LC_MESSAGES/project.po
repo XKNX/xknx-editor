@@ -1130,8 +1130,17 @@ msgstr "Ez a készülék a gyártó külön szoftverével is konfigurálandó."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amelyet az XKNX Editor nem tud futtatni. A készülék szabványos paraméterei továbbra is programozhatók, de az alkalmazás által nyújtott további funkciók nem."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amely közvetlenül nem futtatható az XKNX Editorban – de át lett ültetve, így a legfontosabb funkciói itt is használhatók (lásd a DALI lapot)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult, de a funkcióinak egy része itt, a(z) {tab} lapon elérhető."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "Az XKNX Editor nem tudja futtatni a gyártói beépülő modult. Az adatok itt, a(z) {tab} lapon csak megtekinthetők."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amely közvetlenül nem futtatható az XKNX Editorban, de a funkcióinak egy része itt, a(z) {tab} lapon elérhető."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Ez a készülék tartalmaz egy gyártói konfigurációs alkalmazást („{name}”), amelyet az XKNX Editor nem tud futtatni. Az adatok itt, a(z) {tab} lapon csak megtekinthetők. A készülék szabványos paraméterei továbbra is programozhatók."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "A gyártó ezt a készüléket csak a beépülő moduljával engedi programozni, amely itt nem érhető el. A beépülő modul nélküli programozás után a készülék hibásan konfigurált vagy hibaállapotban maradhat."
@@ -1393,6 +1402,22 @@ msgstr "Az ETS titkosítja a napló megjegyzéseit. Az olvasásukhoz nyerje ki a
 
 msgid "Export HTML…"
 msgstr "HTML exportálása…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Készülékek szűrése (név, cím, hely)…"
+
+msgid "Heading"
+msgstr "Címsor"
+
+msgid "KNX Legend"
+msgstr "KNX jelmagyarázat"
+
+msgid "KNX Labels"
+msgstr "KNX címkék"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Rövidített szövegű címkék: {count}"
 
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Kinyerés a Knx.Ets.Common.dll fájlból…"
@@ -1985,8 +2010,38 @@ msgstr "új telepítés"
 msgid "post installation"
 msgstr "utólagos telepítés"
 
-msgid "programming the groups"
-msgstr "csoportok programozása"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Az előtétszámok és a csoportok írása a DALI-buszra? Ez módosítja az átjárót és az előtéteit."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Lecseréli ennek a DALI-csatornának a teljes idővezérlését az átjáróban a projektben mentettre? Ez a projektben nem vonható vissza."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "A projektben mentett idővezérlés üres. Törli ennek a DALI-csatornának a teljes idővezérlését az átjáróban? Ez a projektben nem vonható vissza."
+
+msgid "programming the ECG numbers and groups"
+msgstr "előtétszámok és csoportok programozása"
+
+msgid "programming the time control"
+msgstr "idővezérlés programozása"
+
+msgid "ECG Number"
+msgstr "Előtét száma"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Válassza ki minden megtalált lámpához a projekt előtétjét. Ha egy másik lámpának már ez a száma, a kettő helyet cserél."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Ezek a módosítások már nem illenek a megtalált lámpákhoz, ezért elvesztek: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Hozzárendelés programozása…"
+
+msgid "Program Time Control…"
+msgstr "Idővezérlés programozása…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "A projektben nincs mentett idővezérlés ehhez a DALI-csatornához."
 
 msgid "programming the scenes"
 msgstr "jelenetek programozása"
@@ -2047,9 +2102,6 @@ msgstr "Csak a bejelölt értékek kerülnek programozásra. Az összes többi v
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "A lámpa nélküli csoportok értékei nem kerülnek programozásra: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Az átvizsgálás ezeknél a számoknál másik lámpát talált, vagy egyet sem. A csoportmódosításaik elvesztek: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "A lámpáknak most új címük lehet. A csoportok programozása előtt vizsgálja át a buszt."
@@ -3712,6 +3764,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} frissítve"
 msgstr[1] "{count} frissítve"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} csoport új leírást kapott."
+msgstr[1] "{count} csoport új leírást kapott."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6320,9 +6377,6 @@ msgstr "Az ezen a DALI-vonalon lévő eszközöknek több mint 190 mA kellene. E
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Az ezen a DALI-vonalon lévő érzékelőknek több mint 64 cím kellene. Először távolítson el egyet."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "A(z) {address} nem érvényes csoportcím. Helyette a következő szabad címek lettek felhasználva."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "A(z) {device} súgója és képei nem olvashatók ki a termékfájlból. Importálja újra a terméket."
 
@@ -6356,8 +6410,8 @@ msgstr "A(z) {serial} sorozatszámú eszköz nem erősítette meg a(z) {address}
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Az eszköz sorozatszáma {found}, a projektben {stored} szerepel hozzá. Ellenőrizze, hogy ez a megfelelő eszköz-e, vagy javítsa ki a sorozatszámot a projektben."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "A programozási módban lévő eszköz nem közölte a sorozatszámát, ezért lehet, hogy nem a(z) {stored} sorozatszámú eszköz. Ellenőrizze, hogy ez a megfelelő eszköz-e, majd indítsa újra a műveletet."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "A programozási módban lévő eszköz nem közölte a sorozatszámát, ezért lehet, hogy nem a(z) {stored} sorozatszámú eszköz. Ellenőrizze, hogy ez a megfelelő eszköz-e, majd indítsa újra a műveletet. Ha a projektben lévő eszközt váltja fel, először adja hozzá az eszköztanúsítványát a projekthez."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Egy másik eszköz már használja a(z) {address} címet. Adjon a kettő közül az egyiknek másik címet, majd indítsa újra a műveletet."
@@ -6729,6 +6783,15 @@ msgstr "Nincs kiválasztva kommunikációs objektum a leállításhoz."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "A KNX-ben ennek nincs szerepe az ilyen típusú funkcióban: a csoportcíme és az összekapcsolásai létrejönnek, de nem részei a funkciónak."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Megengedett itt: „{field}”: {low} – {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Nincs elég hely mindegyiknek innen kezdve: {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Kezdőcím nélkül a legalacsonyabb szabad cím lesz használva."
 
 msgid "Wind Alarm"
 msgstr "Szélriasztás"

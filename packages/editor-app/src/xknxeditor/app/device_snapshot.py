@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from xknxeditor.app.device import ComObject, ComObjectFlags
 from xknxeditor.app.dpt import DPT
+from xknxeditor.download.tables import GroupTableLimits
 
 if TYPE_CHECKING:
     from xknxeditor.prod import Application
@@ -43,6 +44,8 @@ class DeviceSnapshot:
     # The positions of the group objects visible with the device's parameters.
     visible: list[int]
     native: bool | None = None
+    # None in a snapshot of an editor that did not store them.
+    table_limits: GroupTableLimits | None = None
 
 
 # Written into a frozen build by its build, which has the sources a frozen build does not ship.
@@ -159,26 +162,34 @@ def _decode_co(data: dict[str, Any]) -> ComObject:
     return ComObject(**values)
 
 
+def _decode_limits(data: object) -> GroupTableLimits | None:
+    if data is None:
+        return None
+    limits = [None if n is None else int(n) for n in cast(list[Any], data)]
+    return GroupTableLimits(*limits)
+
+
 def encode_snapshot(
     app: Application,
     com_objects: list[ComObject],
     visible: list[ComObject],
     *,
     native: bool = False,
+    table_limits: GroupTableLimits | None = None,
 ) -> str:
     """The snapshot data of a device built with ``app``; ``visible`` are objects of
     ``com_objects``."""
     shown = {id(co) for co in visible}
-    return json.dumps(
-        {
-            "format": SNAPSHOT_FORMAT,
-            "application": [app.name, app.version, app.manufacturer_id],
-            "com_objects": [_encode_co(co) for co in com_objects],
-            "visible": [i for i, co in enumerate(com_objects) if id(co) in shown],
-            "native": native,
-        },
-        separators=(",", ":"),
-    )
+    content: dict[str, Any] = {
+        "format": SNAPSHOT_FORMAT,
+        "application": [app.name, app.version, app.manufacturer_id],
+        "com_objects": [_encode_co(co) for co in com_objects],
+        "visible": [i for i, co in enumerate(com_objects) if id(co) in shown],
+        "native": native,
+    }
+    if table_limits is not None:
+        content["table_limits"] = dataclasses.astuple(table_limits)
+    return json.dumps(content, separators=(",", ":"))
 
 
 def decode_snapshot(data: str) -> DeviceSnapshot | None:
@@ -198,6 +209,7 @@ def decode_snapshot(data: str) -> DeviceSnapshot | None:
             com_objects=[_decode_co(co) for co in content["com_objects"]],
             visible=[int(i) for i in content["visible"]],
             native=content.get("native"),
+            table_limits=_decode_limits(content.get("table_limits")),
         )
     except (ValueError, KeyError, TypeError, IndexError):
         return None

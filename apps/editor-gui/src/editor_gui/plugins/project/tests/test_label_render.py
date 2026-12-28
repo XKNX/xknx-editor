@@ -2,6 +2,16 @@
 
 from __future__ import annotations
 
+import json
+import os
+import re
+import subprocess
+from html import unescape
+from pathlib import Path
+from typing import Any
+
+import pytest
+
 from editor_gui.plugins.project.ui import label_render as lr
 
 
@@ -10,6 +20,12 @@ def _records(n: int) -> list[dict[str, str]]:
         {"ia": f"1.1.{i}", "name": f"Dev {i}", "order": "ORD", "location": "B / F / R"}
         for i in range(1, n + 1)
     ]
+
+
+def _labels(rows: list[list[str]], sheet: lr.LabelSheet = lr.SHEET_L7651) -> str:
+    return lr.render_labels_html(
+        rows, sheet, title="KNX Labels: Müller & Söhne", shortened="Shortened: {count}"
+    )
 
 
 def test_order_fields_canonical_regardless_of_input_order():
@@ -42,7 +58,7 @@ def test_l7651_geometry_is_verified_values():
 
 def test_render_labels_html_page_size_and_count_and_position():
     rows = [[f"1.1.{i}", f"Dev {i}"] for i in range(1, 4)]
-    html = lr.render_labels_html(rows, lr.SHEET_L7651)
+    html = _labels(rows)
     assert "size: 210mm 297mm" in html
     assert html.count("class='label'") == 3
     # First label sits at the sheet's top-left margin.
@@ -53,24 +69,26 @@ def test_render_labels_html_page_size_and_count_and_position():
 
 def test_render_labels_html_paginates_beyond_one_sheet():
     rows = [[f"1.1.{i}"] for i in range(lr.SHEET_L7651.per_page + 1)]
-    html = lr.render_labels_html(rows, lr.SHEET_L7651)
+    html = _labels(rows)
     assert html.count("class='sheet'") == 2  # 66 labels -> 2 pages
 
 
 def test_render_labels_html_escapes_and_bolds_first_value():
-    html = lr.render_labels_html([["1.1.1", "A & B"]], lr.SHEET_L7651)
+    html = _labels([["1.1.1", "A & B"]])
     assert "<div class='ia'>1.1.1</div>" in html
     assert "A &amp; B" in html  # HTML-escaped
 
 
 def test_render_legend_html_one_row_per_device():
     header, rows = lr.build_table(_records(3), ["ia", "name"], {})
-    html = lr.render_legend_html(header, rows)
+    html = lr.render_legend_html(
+        header, rows, ["ia", "name"], heading="Board", title="KNX Legend"
+    )
     assert (
         html.count("</tr>\n") == 3
     )  # 3 data rows (the header row ends "</tr></thead>")
     assert "<th>ia</th>" in html
-    assert "<td>1.1.2</td>" in html
+    assert "<td class='row'>1.1.2</td>" in html
 
 
 def test_custom_grid_to_sheet():
@@ -82,3 +100,148 @@ def test_custom_grid_to_sheet():
 def test_custom_grid_clamps_zero_dimensions():
     sheet = lr.CustomGrid(cols=0, rows=0).to_sheet()
     assert sheet.cols == 1 and sheet.rows == 1  # never divide-by-zero in pagination
+
+
+def test_the_page_of_labels_tells_shortened_ones_on_the_screen_only():
+    html = _labels([["1.1.1", "Küche"]])
+    assert "<p id='notice' hidden>Shortened: <span></span></p>" in html
+    assert "@media print { #notice { display: none; } }" in html
+    assert "<title>KNX Labels: Müller &amp; Söhne</title>" in html
+
+
+def test_a_label_hides_text_only_once_the_page_made_it_fit():
+    """Without the script (switched off in the browser), text runs over instead of vanishing."""
+    html = _labels([["1.1.1", "Küche"]])
+    label = next(line for line in html.splitlines() if line.startswith(".label {"))
+    assert "overflow: hidden" not in label
+    assert ".fitted .label { overflow: hidden; }" in html
+
+
+def test_the_heading_of_the_legend_is_escaped():
+    html = lr.render_legend_html(
+        ["Name"], [["A"]], ["name"], heading="Board <1> & Söhne", title="A & B"
+    )
+    assert "<h1>Board &lt;1&gt; &amp; Söhne</h1>" in html
+    assert "<title>A &amp; B</title>" in html
+
+
+def test_a_legend_without_a_heading():
+    html = lr.render_legend_html(["Name"], [["A"]], ["name"], heading="", title="T")
+    assert "<h1>" not in html
+
+
+# The text is laid out by a browser, so these tests need one: set the variable to the program of
+# Chrome, Chromium or Edge. They are skipped otherwise.
+_BROWSER = os.environ.get("XKNX_TEST_BROWSER")
+_PLACE = "Gebäude Süd / Erdgeschoß / Schlafzimmer Übergröße Nord-West / Unterverteilung"
+_DESCRIPTION = (
+    "Beschreibung mit ungefähr siebzig Zeichen für das Etikett im Verteiler, Reihe 3"
+)
+
+
+def _laid_out(html: str, tmp_path: Path, script: str) -> Any:
+    """What ``script`` returns in a browser that shows ``html``."""
+    assert _BROWSER is not None
+    page = tmp_path / "page.html"
+    call = (
+        "<script>document.fonts.ready.then(() => setTimeout(() => {"
+        "const out = document.createElement('pre'); out.id = 'out';"
+        f"out.textContent = JSON.stringify((() => {{{script}}})());"
+        "document.body.append(out); }))</script></body>"
+    )
+    page.write_text(html.replace("</body>", call), "utf-8")
+    done = subprocess.run(
+        [
+            _BROWSER,
+            "--headless=new",
+            f"--user-data-dir={tmp_path / 'profile'}",
+            "--no-first-run",
+            "--disable-background-networking",
+            "--virtual-time-budget=2000",
+            "--dump-dom",
+            page.as_uri(),
+        ],
+        capture_output=True,
+        timeout=60,
+        check=True,
+    )
+    found = re.search(r'<pre id="out">(.*?)</pre>', done.stdout.decode("utf-8"), re.S)
+    assert found is not None
+    return json.loads(unescape(found[1]))
+
+
+_READ_LABELS = """
+const over = (label) => label.firstElementChild
+  && label.firstElementChild.getBoundingClientRect().bottom
+    > label.getBoundingClientRect().bottom;
+const labels = [...document.querySelectorAll('.label')];
+return {
+  over: labels.filter(over).length,
+  size: labels.map(l => l.firstElementChild.style.getPropertyValue('--size')),
+  lines: labels.map(l => [...l.querySelectorAll('.ia, .line')].map(e => e.textContent)),
+  notice: document.getElementById('notice').hidden
+    ? null : document.getElementById('notice').textContent,
+};
+"""
+
+
+@pytest.mark.skipif(_BROWSER is None, reason="XKNX_TEST_BROWSER is not set")
+@pytest.mark.parametrize("font", ["Arial", "'DejaVu Sans', Verdana"])
+def test_text_too_long_is_made_smaller_and_then_ends_with_dots(
+    font: str, tmp_path: Path
+) -> None:
+    short = ["1.1.1", "Taster"]
+    smaller = [
+        "1.1.2",
+        "Glastaster Küche, 6-fach",
+        _PLACE,
+        _DESCRIPTION,
+    ]
+    cut = ["1.1.3", _PLACE, _DESCRIPTION, _PLACE, _DESCRIPTION, "MDT"]
+    many = ["1.1.4", *(f"Wert {i}" for i in range(20))]
+    # On two sheets.
+    rows = [short, smaller, cut, many] * 17
+    html = _labels(rows).replace("'DejaVu Sans', Arial", font)
+    seen = _laid_out(html, tmp_path, _READ_LABELS)
+
+    assert seen["over"] == 0
+    assert seen["notice"] == "Shortened: 34"
+    assert seen["lines"][:2] == [short, smaller]
+    assert seen["size"][0] == "1"
+    assert 0.72 <= float(seen["size"][1]) < 1
+    # Every value is still there, the long ones shortened.
+    assert [line[:4] for line in seen["lines"][2]] == [value[:4] for value in cut]
+    assert any(line.endswith("…") for line in seen["lines"][2])
+    # Too many values: the last line shown says that more follow.
+    assert 2 < len(seen["lines"][3]) < len(many)
+    assert seen["lines"][3][-1].endswith("…")
+
+
+@pytest.mark.skipif(_BROWSER is None, reason="XKNX_TEST_BROWSER is not set")
+def test_a_tiny_label_and_an_empty_one(tmp_path: Path) -> None:
+    sheet = lr.CustomGrid(cols=4, rows=4, label_w_mm=9, label_h_mm=6).to_sheet()
+    html = _labels([["15.15.255", _PLACE], ["1.1.1"]], sheet)
+    seen = _laid_out(html, tmp_path, _READ_LABELS)
+    assert seen["over"] == 0
+    assert seen["lines"][0][-1].endswith("…")
+
+
+@pytest.mark.skipif(_BROWSER is None, reason="XKNX_TEST_BROWSER is not set")
+@pytest.mark.parametrize("font", ["Arial", "'DejaVu Sans', Verdana"])
+def test_every_column_of_the_legend_is_on_the_page(font: str, tmp_path: Path) -> None:
+    fields = list(lr.FIELD_IDS)
+    row = ["15.15.255", *([f"{_PLACE} {'W' * 60}"] * (len(fields) - 1))]
+    row[fields.index("serial")] = "0083:7AA2039C"
+    html = lr.render_legend_html(
+        ["Bestellnummer"] * len(fields), [row] * 3, fields, heading="W" * 200, title="T"
+    ).replace("'DejaVu Sans', Arial", font)
+    # As wide as the page between its margins.
+    html = html.replace("<body>", "<body style='margin: 0; width: 186mm'>")
+    wide = _laid_out(
+        html,
+        tmp_path,
+        "return [document.body.scrollWidth, document.body.clientWidth,"
+        " document.querySelector('table').offsetWidth]",
+    )
+    assert wide[0] <= wide[1]
+    assert wide[2] <= wide[1]

@@ -11,6 +11,7 @@ from typing import Any
 from sqlalchemy import Case, ColumnElement, Select, case, exists, func, select
 from sqlalchemy.orm import InstrumentedAttribute, Session, aliased
 
+from xknxeditor.catalog.core.applications import has_application_file
 from xknxeditor.catalog.core.translated_names import name_in, names_of
 from xknxeditor.catalog.models import (
     Application,
@@ -53,6 +54,8 @@ class ProductSummary:
     main_name: str | None = None
     # Its names in other languages, by language identifier in lower case ("de-de").
     translations: dict[str, str] = field(default_factory=dict[str, str], repr=False)
+    # Whether a catalog item lists it (a product a project brought has none).
+    has_catalog_item: bool = True
 
     def translated_name(self, languages: str) -> str | None:
         """Its name in ``languages`` ("de-DE", or several in order of preference, comma separated),
@@ -112,9 +115,12 @@ def _own[T](
     return case((HardwareProduct.id.is_(None), hardware), else_=product)
 
 
-def _list_products(db: Session) -> list[ProductSummary]:
+def _list_products(
+    db: Session, *conditions: ColumnElement[bool]
+) -> list[ProductSummary]:
     """The products of the catalog items, joined to program/application/manufacturer, then those
-    that came without one (from a project) but with their application program, or need none."""
+    that came without one (from a project) but with their application program, or need none.
+    Only those that meet ``conditions`` (on what :func:`_product_rows` joins)."""
     item, other = CatalogSectionProduct, UncatalogedProduct
     items = _product_rows(
         item.product_ref_id, item.hardware_program_id, item.name, item.id
@@ -131,7 +137,10 @@ def _list_products(db: Session) -> list[ProductSummary]:
             item.hardware_program_id == other.hardware_program_id,
         ),
     )
-    return _summaries(db, items) + _summaries(db, uncataloged)
+    return _summaries(db, items.where(*conditions)) + [
+        dataclasses.replace(product, has_catalog_item=False)
+        for product in _summaries(db, uncataloged.where(*conditions))
+    ]
 
 
 def _product_rows(
@@ -303,6 +312,7 @@ def _uncataloged_versions(
                 bus_current=bus_current,
                 is_power_supply=is_power_supply,
                 main_name=hardware_name,
+                has_catalog_item=False,
             )
     products = sorted({product for product, _program in versions})
     own: dict[str, tuple[str | None, bool | None, float | None]] = {}
@@ -363,80 +373,23 @@ def find_products_for_application(
     (useful when the installed version is no longer in the catalog).
     ``mask_version`` (e.g. ``"MV-0705"``) additionally constrains the mask version,
     so a product for a different device model is not offered.
+
+    The products of the catalog items come first, then those a project brought without one, each
+    product version once. One whose application program cannot be loaded, because the product file
+    is gone, is left out.
     """
-    query = (
-        select(
-            CatalogSectionProduct.product_ref_id,
-            CatalogSectionProduct.hardware_program_id,
-            CatalogSectionProduct.name,
-            _own(HardwareProduct.order_number, Hardware.order_number),
-            HardwareProgram.application_id,
-            Manufacturer.id,
-            Manufacturer.name,
-            Hardware.name,
-            Application.application_version,
-            Application.name,
-            _ProductNames.names,
-            _ItemNames.names,
-        )
-        .join(
-            HardwareProgram,
-            HardwareProgram.id == CatalogSectionProduct.hardware_program_id,
-        )
-        .join(Hardware, Hardware.id == HardwareProgram.hardware_id)
-        .join(
-            HardwareProduct,
-            HardwareProduct.id == CatalogSectionProduct.product_ref_id,
-            isouter=True,
-        )
-        .join(Manufacturer, Manufacturer.id == Hardware.manufacturer_id)
-        .join(Application, Application.id == HardwareProgram.application_id)
-        .join(
-            _ProductNames,
-            _ProductNames.ref_id == CatalogSectionProduct.product_ref_id,
-            isouter=True,
-        )
-        .join(_ItemNames, _ItemNames.ref_id == CatalogSectionProduct.id, isouter=True)
-        .where(
-            CatalogSectionProduct.product_ref_id.is_not(None),
-            Manufacturer.id == manufacturer_id,
-            Application.application_number == application_number,
-        )
-        .distinct()
-    )
-    if application_version is not None:
-        query = query.where(Application.application_version == application_version)
-    if mask_version is not None:
-        query = query.where(Application.mask_version == mask_version)
-    rows = db.execute(query).all()
-    return [
-        ProductSummary(
-            product_ref_id=product_ref_id,
-            hardware2program_ref_id=hardware_program_id,
-            name=name,
-            order_number=order_number,
-            application_id=application_id,
-            manufacturer_id=row_manufacturer_id,
-            manufacturer_name=manufacturer_name,
-            hardware_name=hardware_name,
-            application_version=version,
-            application_name=application_name,
-            main_name=name,
-            translations=names_of(product_names, item_names),
-        )
-        for (
-            product_ref_id,
-            hardware_program_id,
-            name,
-            order_number,
-            application_id,
-            row_manufacturer_id,
-            manufacturer_name,
-            hardware_name,
-            version,
-            application_name,
-            product_names,
-            item_names,
-        ) in rows
-        if product_ref_id is not None
+    conditions = [
+        Manufacturer.id == manufacturer_id,
+        Application.application_number == application_number,
     ]
+    if application_version is not None:
+        conditions.append(Application.application_version == application_version)
+    if mask_version is not None:
+        conditions.append(Application.mask_version == mask_version)
+    products = _list_products(db, *conditions)
+    available = {
+        application_id
+        for application_id in {product.application_id for product in products}
+        if application_id is not None and has_application_file(db, application_id)
+    }
+    return [product for product in products if product.application_id in available]

@@ -21,6 +21,7 @@ from xknxeditor.app.plugins.connection import usb
 from xknxeditor.app.plugins.connection.service import ConnectionService
 from xknxeditor.app.plugins.project.service import RouteCoupler
 from xknxeditor.download.scope import DownloadScope
+from xknxeditor.proj.core.service import DeviceKeys
 
 DOMAIN_ADDRESS = bytes.fromhex("00fa12345678")
 _DEVICE = SimpleNamespace(
@@ -30,6 +31,10 @@ _DEVICE = SimpleNamespace(
     factory_image=None,
     second_application=None,
 )
+
+
+_TOOL_KEY, _LOADED, _FDSK = (bytes([n]) * 16 for n in (1, 2, 3))
+_SERIAL = bytes.fromhex("00FA0A0B0C0D")
 
 
 def _service(
@@ -80,6 +85,38 @@ def test_an_address_download_gets_the_lines_domain_address(
     assert kwargs["domain_address"] == domain
     # the interface gets it before the address is written
     assert ensured == ([domain] if domain is not None else [])
+
+
+@pytest.mark.parametrize(
+    ("keys", "serial", "domain", "secured"),
+    [
+        (DeviceKeys(_TOOL_KEY, None, _FDSK), _SERIAL, None, [_FDSK, _TOOL_KEY]),
+        # As before: the key it was downloaded with comes first.
+        (DeviceKeys(_TOOL_KEY, _LOADED, _FDSK), _SERIAL, None, [_LOADED, _FDSK]),
+        # Nothing tells the new devices apart: no number, no certificate, or not secured.
+        (DeviceKeys(_TOOL_KEY, None, _FDSK), None, None, None),
+        (DeviceKeys(_TOOL_KEY, None, None), _SERIAL, None, None),
+        (DeviceKeys(None, None, _FDSK), _SERIAL, None, None),
+        (None, _SERIAL, None, None),
+        # A KNX RF device is reached as before.
+        (DeviceKeys(_TOOL_KEY, None, _FDSK), _SERIAL, DOMAIN_ADDRESS, None),
+    ],
+)
+def test_the_address_of_a_device_never_downloaded_securely_goes_with_its_factory_key(
+    monkeypatch: pytest.MonkeyPatch,
+    keys: DeviceKeys | None,
+    serial: bytes | None,
+    domain: bytes | None,
+    secured: list[bytes] | None,
+) -> None:
+    """So that it goes to the project's device, not to any other new one that was pressed."""
+    service, calls, _ = _service(monkeypatch, domain)
+    service.project_keys = lambda _device: keys
+    service.program_device(
+        cast(Any, _DEVICE), DownloadScope.INDIVIDUAL_ADDRESS, serial_number=serial
+    )
+    security = calls[0]["security"]
+    assert (None if security is None else list(security.keys)) == secured
 
 
 def test_without_a_project_there_is_no_domain_address(

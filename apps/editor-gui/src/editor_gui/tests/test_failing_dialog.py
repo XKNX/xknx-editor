@@ -211,6 +211,11 @@ def _overwrite() -> Callable[[], None]:
     return lambda: KnxGuiApp._render_overwrite_modal(app)
 
 
+def _project_import_failure() -> Callable[[], None]:
+    app = _app(_import_failure=MagicMock(), _import_thread=None)
+    return lambda: KnxGuiApp._render_import_failure_modal(app)
+
+
 def _copy_conflict() -> Callable[[], None]:
     app = _app(_copy_conflict=(MagicMock(), MagicMock()))
     return lambda: KnxGuiApp._render_copy_conflict_modal(app)
@@ -353,6 +358,7 @@ def _light() -> Callable[[], None]:
 _ASKED = [
     _language,
     _overwrite,
+    _project_import_failure,
     _copy_conflict,
     _import_result,
     _signing_warning,

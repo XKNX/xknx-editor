@@ -13,6 +13,7 @@ tables), where to break from ``line_break_table`` (measured from WPF). Character
 
 from __future__ import annotations
 
+import re
 import struct
 import unicodedata
 from functools import cache, lru_cache
@@ -355,18 +356,35 @@ def wrap(text: str, width: float) -> list[str]:
     """``text`` broken into lines at most ``width`` pixels wide, as a WPF TextBlock breaks it;
     a line feed starts a new line. The lines lose the spaces they end with."""
     name = imgui.get_font().get_debug_name()
+    return [line for _joiner, line in _wrap(text, width, name, font_size(), px(1.0))]
+
+
+def wrap_with_joiners(text: str, width: float) -> list[tuple[str, str]]:
+    """The lines of :func:`wrap`, each with what stands before it in ``text`` when it is copied
+    (the first line has "")."""
+    name = imgui.get_font().get_debug_name()
     return list(_wrap(text, width, name, font_size(), px(1.0)))
 
 
 @lru_cache(maxsize=8192)
 def _wrap(
     text: str, width: float, _font: str, _size: float, _scale: float
-) -> tuple[str, ...]:
-    """``wrap`` in the current font, cached by the font, its size and the scaling as well."""
-    lines: list[str] = []
-    for paragraph in text.replace("\u2029", "\n").replace("\u2028", "\n").split("\n"):
+) -> tuple[tuple[str, str], ...]:
+    """``wrap`` and its joiners in the current font, cached by the font, its size and the scaling
+    as well."""
+    lines: list[tuple[str, str]] = []
+    parts = re.split(r"([\n\u2028\u2029])", text)
+    joiner = ""
+    for number in range(0, len(parts), 2):
+        if number:
+            joiner += parts[number - 1]
+        paragraph = parts[number]
         cuts = [0, *line_starts(paragraph, width), len(paragraph)]
-        lines.extend(paragraph[a:b].rstrip(" ") for a, b in pairwise(cuts))
+        for a, b in pairwise(cuts):
+            raw = paragraph[a:b]
+            line = raw.rstrip(" ")
+            lines.append((joiner, line))
+            joiner = raw[len(line) :]
     return tuple(lines)
 
 

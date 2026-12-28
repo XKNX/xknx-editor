@@ -18,6 +18,7 @@ from xknxeditor.app.plugins.project.service_mixins.plugin_config import (
     _qualified_com_object_ref,
 )
 from xknxeditor.catalog.core.hardware import FactoryData
+from xknxeditor.download.tables import GroupTableLimits
 from xknxeditor.namespaces.intermediate import (
     ComObjectInstanceRef,
     ParameterInstanceRef,
@@ -173,6 +174,16 @@ class _DeviceInputs:
     project_code_page: Callable[[], str | None] | None = None
 
 
+def _table_limits(app: Application) -> GroupTableLimits | None:
+    from xknxeditor.download.image import group_table_limits
+
+    try:
+        return group_table_limits(app)
+    except Exception:
+        # Product data a download could not use either: the device is shown all the same.
+        return None
+
+
 def _compute_device(
     inputs: _DeviceInputs, app: Application, *, release: bool = True
 ) -> Device:
@@ -222,6 +233,8 @@ def _compute_device(
     # per-device DynamicUI evaluator (~15 MB each) — it is rebuilt lazily only when a device
     # is inspected or edited. This keeps memory bounded to the active device.
     device.get_visible_com_objects()
+    # While the application is loaded: a device opened from its snapshot does not load it.
+    device.table_limits = _table_limits(app)
     if release:
         device.release_dynamic_ui()
     return device

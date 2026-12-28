@@ -16,6 +16,7 @@ from editor_gui.plugins.project.ui.add_dialog import (
     add_rows,
     no_room,
     no_undo_step,
+    numbers_fit,
     start_add,
 )
 from editor_gui.plugins.project.ui.config_dialog import DeviceConfigDialog
@@ -208,6 +209,17 @@ class _DeleteElement:
     name: str
     segment_ids: frozenset[int]
     delete: Callable[[], None]
+
+
+def _numbers(request: AddRequest, taken: Iterable[Area | Line]) -> AddressPool:
+    """The free numbers of areas or lines beside ``taken``, given out as ``request`` says."""
+    return AddressPool(
+        0,
+        15,
+        (each.number for each in taken),
+        request.allocation,
+        start_with=request.start_with,
+    )
 
 
 def _segment_ids(*lines: Line) -> frozenset[int]:
@@ -1389,19 +1401,16 @@ class TopologyPanel:
                 ),
                 choice=choice,
                 numbered=True,
-                start_maximum=15,
+                start_range=(1, 15),
+                has_room=lambda request: numbers_fit(
+                    request, _numbers(request, self._get_areas())
+                ),
                 limit=_MAX_AREAS - len(areas),
             ),
         )
 
     def _add_areas(self, request: AddRequest, target: str) -> None:
-        pool = AddressPool(
-            0,
-            15,
-            (a.number for a in self._get_areas()),
-            request.allocation,
-            start_with=request.start_with,
-        )
+        pool = _numbers(request, self._get_areas())
 
         def add(row: AddRow) -> str | None:
             number = pool.take()
@@ -1438,7 +1447,10 @@ class TopologyPanel:
                 ),
                 choice=choice,
                 numbered=True,
-                start_maximum=15,
+                start_range=(1, 15),
+                has_room=lambda request: numbers_fit(
+                    request, _numbers(request, self._get_lines(area.id))
+                ),
                 limit=MAX_LINES - len(lines),
             ),
         )
@@ -1449,13 +1461,7 @@ class TopologyPanel:
         if deleted:
             self._notify(M.ELEMENT_DELETED)
             return
-        pool = AddressPool(
-            0,
-            15,
-            (ln.number for ln in self._get_lines(area.id)),
-            request.allocation,
-            start_with=request.start_with,
-        )
+        pool = _numbers(request, self._get_lines(area.id))
 
         def add(row: AddRow) -> str | None:
             number = pool.take()

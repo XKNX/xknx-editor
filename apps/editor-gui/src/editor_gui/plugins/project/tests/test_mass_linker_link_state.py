@@ -27,7 +27,7 @@ def test_bulk_link_reads_each_objects_links_once_and_tracks_successes() -> None:
     plugin._api = SimpleNamespace(project=project, log=Mock())  # type: ignore[assignment]
     first = SimpleNamespace(db_id=1, name="First")
     second = SimpleNamespace(db_id=2, name="Second")
-    count, errors = plugin._ml_link_ga_co(
+    count, errors = plugin.mass_link_group_addresses(
         [
             (first, 10),
             (first, 11),
@@ -50,5 +50,8 @@ def test_bulk_link_reads_each_objects_links_once_and_tracks_successes() -> None:
         call(1, 11, is_sending=True, on_refused=ANY),
         call(1, 12, is_sending=False, on_refused=ANY),
     ]
-    assert plugin._ml_link_ga_co([(first, 10)]) == (0, ["First: already linked"])
+    assert plugin.mass_link_group_addresses([(first, 10)]) == (
+        0,
+        ["First: already linked"],
+    )
     assert read.call_args_list == [call(1), call(2), call(1)]

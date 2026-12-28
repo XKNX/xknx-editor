@@ -44,6 +44,8 @@ def _recorded(
             download_ip_config=lambda d, parts: None,
             download_disables_security=lambda d: False,
             download_routing_blocking=lambda d: None,
+            note_running_download=lambda *args, **kwargs: None,
+            drop_running_download=lambda node_id: None,
         ),
     )
     plugin._group_communication_for = lambda d: None
@@ -119,6 +121,8 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
             download_ip_config=lambda d, parts: None,
             download_disables_security=lambda d: False,
             download_routing_blocking=lambda d: None,
+            note_running_download=lambda *args, **kwargs: None,
+            drop_running_download=lambda node_id: None,
         ),
     )
     plugin._group_communication_for = lambda d: None
