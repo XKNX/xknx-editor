@@ -26,6 +26,7 @@ from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.project_session import Reading, never_busy
 from xknxeditor.app.device import Device, device_label
 from xknxeditor.app.plugins.bus_diagram.flow import (
     HEADING_ROW,
@@ -118,9 +119,11 @@ class LinkView:
         on_open: Callable[[int], None],
         device_tooltip: Callable[[Device], str],
         get_group_objects: Callable[[int], Mapping[int, GroupObject]] = (lambda _n: {}),
+        reading: Reading = never_busy,
     ) -> None:
         self._get_devices = get_devices
         self._get_space_tree = get_space_tree
+        self._reading = reading
         self._get_hubs = get_hubs
         self._get_group_names = get_group_names
         self._on_open = on_open
@@ -142,7 +145,8 @@ class LinkView:
         self._top_pending = False
         self._drag = DragToMove()
         self._rooms_key: tuple[int, int] | None = None
-        self._rooms: list[tuple[str, list[int]]] = []
+        self._rooms: list[tuple[str, str, list[int]]] = []
+        self._room_paths: dict[str, str] = {}
         self._layout_key: tuple[Any, ...] | None = None
         self._layout: FlowLayout | None = None
         self._fitted: dict[tuple[str, float], str] = {}
@@ -151,6 +155,7 @@ class LinkView:
 
     def render_toolbar(self) -> None:
         """The choice of what to show, Back and Fit, in one row."""
+        self._leave_deleted_room()
         hubs = self._get_hubs()
         scope = self._scope
         imgui.align_text_to_frame_padding()
@@ -169,12 +174,13 @@ class LinkView:
         if begin_combo("##topo_scope", self._scope_label(scope, hubs)):
             if imgui.selectable(S.BUS_DIAGRAM_SCOPE_ALL, scope == Scope("all"))[0]:
                 self.show(Scope("all"))
-            rooms = [label for label, _ids in self._room_order()]
+            rooms = self._room_order()
             if rooms:
                 imgui.separator_text(S.BUS_DIAGRAM_SCOPE_ROOMS)
-                for label in rooms:
-                    if imgui.selectable(label, scope == Scope("room", label))[0]:
-                        self.show(Scope("room", label))
+                for key, label, _ids in rooms:
+                    candidate = Scope("room", key)
+                    if imgui.selectable(f"{label}##{key}", scope == candidate)[0]:
+                        self.show(candidate)
             mains = sorted({main_of(h.address) for h in hubs if len(h.members) > 1})
             if mains:
                 imgui.separator_text(S.BUS_DIAGRAM_SCOPE_MAINS)
@@ -230,6 +236,8 @@ class LinkView:
         self._closed.clear()
         # Cached by the revision, which starts again in every project.
         self._rooms_key = None
+        self._rooms.clear()
+        self._room_paths.clear()
         self._layout_key = None
         self._fit_pending = True
 
@@ -241,6 +249,15 @@ class LinkView:
         self._expanded.clear()
         self._closed.clear()
         self._top_pending = True
+        self._leave_deleted_room()
+
+    def _leave_deleted_room(self) -> None:
+        """Leave a room scope that no longer exists for the whole project."""
+        if self._scope.kind != "room":
+            return
+        self._refresh_rooms()
+        if self._rooms_key is not None and str(self._scope.key) not in self._room_paths:
+            self._scope = Scope("all")
 
     def show(self, scope: Scope) -> None:
         """Show ``scope``; Back returns to what was shown before."""
@@ -285,7 +302,8 @@ class LinkView:
         if scope.kind == "all":
             return S.BUS_DIAGRAM_SCOPE_ALL
         if scope.kind == "room":
-            return str(scope.key)
+            # Use the same paths that were checked in _leave_deleted_room.
+            return self._room_paths.get(str(scope.key), "")
         if scope.kind == "main":
             name = self._get_group_names().get(str(scope.key), "")
             return f"{scope.key}/*  {name}".rstrip()
@@ -306,32 +324,42 @@ class LinkView:
         text = f"{hub.address}  {hub.name}".strip() if hub else str(scope.key)
         return S.BUS_DIAGRAM_SCOPE_GA.format(address=text)
 
-    def _room_order(self) -> list[tuple[str, list[int]]]:
-        """Every room as (label, device node ids) in building-tree order, plus a trailing
-        'Unassigned' group for devices placed in no space; cached while the sources are unchanged."""
-        tree, devices = self._get_space_tree(), self._get_devices()
+    def _refresh_rooms(self) -> None:
+        """Keep the last rooms and paths while the project is busy."""
+        with self._reading() as real:
+            if not real:
+                return
+            tree, devices = self._get_space_tree(), self._get_devices()
         key = (id(tree), id(devices))
-        if key == self._rooms_key:
-            return self._rooms
-        placed: set[int] = set()
-        rooms: list[tuple[str, list[int]]] = []
+        if key != self._rooms_key:
+            placed: set[int] = set()
+            rooms: list[tuple[str, str, list[int]]] = []
+            paths: dict[str, str] = {"": S.BUS_DIAGRAM_UNASSIGNED}
 
-        def walk(node: Any, prefix: str) -> None:
-            name = node.name or node.space_type
-            here = [sd.id for sd in node.devices]
-            if here:
-                rooms.append((f"{prefix}{name}" if prefix else name, here))
-                placed.update(here)
-            for child in node.children:
-                walk(child, f"{prefix}{name} / " if name else prefix)
+            def walk(node: Any, prefix: str) -> None:
+                name = node.name or node.space_type
+                label = f"{prefix}{name}" if prefix else name
+                room_key = str(node.id)
+                paths[room_key] = label
+                here = [sd.id for sd in node.devices]
+                if here:
+                    rooms.append((room_key, label, here))
+                    placed.update(here)
+                for child in node.children:
+                    walk(child, f"{prefix}{name} / " if name else prefix)
 
-        for top in tree:
-            walk(top, "")
-        rest = sorted(d.node_id for d in devices if d.node_id not in placed)
-        if rest:
-            rooms.append((S.BUS_DIAGRAM_UNASSIGNED, rest))
-        self._rooms_key, self._rooms = key, rooms
-        return rooms
+            for top in tree:
+                walk(top, "")
+            rest = sorted(d.node_id for d in devices if d.node_id not in placed)
+            if rest:
+                rooms.append(("", S.BUS_DIAGRAM_UNASSIGNED, rest))
+            self._rooms_key, self._rooms, self._room_paths = key, rooms, paths
+
+    def _room_order(self) -> list[tuple[str, str, list[int]]]:
+        """Every room as (key, label, device node ids) in building-tree order, plus a trailing
+        'Unassigned' group with key "" for devices placed in no space."""
+        self._refresh_rooms()
+        return self._rooms
 
     def _open_devices(self, scope: Scope) -> set[int]:
         """The devices that list their group objects: those opened with their arrow, and the one
@@ -355,11 +383,13 @@ class LinkView:
     def _flow(self, scope: Scope, hubs: list[Hub]) -> FlowLayout:
         devices = self._get_devices()
         names = self._get_group_names()
+        rooms = self._room_order()
         objects = {
             nid: self._get_group_objects(nid) for nid in self._open_devices(scope)
         }
         key = (
             scope,
+            self._rooms_key,
             id(hubs),
             id(devices),
             id(names),
@@ -370,7 +400,7 @@ class LinkView:
             self._layout = build_flow(
                 hubs,
                 scope,
-                {label: set(ids) for label, ids in self._room_order()},
+                {room_key: set(ids) for room_key, _label, ids in rooms},
                 {d.node_id: device_label(d) for d in devices},
                 names,
                 self._expanded,

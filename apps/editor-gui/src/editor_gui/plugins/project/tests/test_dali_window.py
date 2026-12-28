@@ -25,10 +25,12 @@ from xknxeditor.app.plugins.project.tests.dali_window_support import (
     NEW,
     POST,
     REPLACE,
+    SAVED_SCENES,
     SCENES,
     TEMPLATES,
 )
 from xknxeditor.dali.backup_store import (
+    BackupSceneItem,
     BackupStore,
     BackupTplCommand,
     BackupTplMember,
@@ -629,3 +631,110 @@ def test_a_time_control_that_cannot_be_sent_says_why(window: DaliWindow) -> None
     window.click(TEMPLATES)
     assert any("ECG 9 belongs to a group" in text for text in window.settle())
     assert S.DALI_CONFIRM_TEMPLATES not in window.texts and not window.gateway.sent
+
+
+# --- the scenes the project has saved ------------------------------------------------------------
+
+
+DELETE = S.DALI_DELETE_EMPTY_SCENES + "##delete_scenes"
+
+
+def _marked(window: DaliWindow) -> list[str | None]:
+    """The scenes the project has marked as not programmed."""
+    saved = _saved(window)
+    assert saved is not None
+    slots = saved.findall("scenes/Scene[@isDirty='True']")
+    return [slot.get("index") for slot in slots]
+
+
+def _plan_scenes(window: DaliWindow, *, value: int = 40, channel: int = 0) -> None:
+    """Save DALI data with a named scene 2 and an emptied scene 5."""
+    store = BackupStore.defaults(individual_address="1.1.1")
+    scene = store.scenes[1]
+    scene.description, scene.is_dirty = "Evening", True
+    scene.items = [BackupSceneItem("Dali.DcaApp.Group", 2, value=value)]
+    store.scenes[4].is_dirty = True
+    name = BLOB if channel == 0 else f"{BLOB}.{channel}"
+    window.project.persist_device_blob(window.device, name, dump_backup_store(store))
+
+
+def test_the_saved_scenes_are_named_programmed_and_shown(window: DaliWindow) -> None:
+    window.settle()
+    assert window.drawn(SAVED_SCENES) == 0  # nothing saved
+    _plan_scenes(window)
+    _scan(window)
+    window.click(SAVED_SCENES)
+    question = [
+        S.DALI_CONFIRM_SAVED_SCENES,
+        S.DALI_SCENES_REPLACED.format(scenes="2 (Evening)"),
+    ]
+    assert "\n".join(question) in window.settle()
+    window.click(S.DALI_CANCEL)
+    assert not window.gateway.sent
+    window.confirm(SAVED_SCENES)
+    assert window.gateway.sent == [("saved scenes", 0, {1: {2: 102}})]
+    assert _marked(window) == ["4"]  # empty in the project, and left alone
+    # Only when the user says so, the empty one is deleted in the gateway.
+    window.click(SAVED_SCENES)
+    window.settle()
+    window.click(DELETE.format(scenes="5"))
+    window.click(S.DALI_CONTINUE)
+    window.settle()
+    assert window.gateway.sent[1:] == [("saved scenes", 0, {1: {2: 102}, 4: {}})]
+    assert _marked(window) == []
+    # The levels below are those the gateway has now.
+    levels = window.dali._ui[window.dali._key(window.device), 0].scene_levels
+    assert levels == {1: {2: 102}, 4: {}}
+
+
+def test_with_only_an_emptied_scene_the_tick_is_needed(window: DaliWindow) -> None:
+    store = BackupStore.defaults(individual_address="1.1.1")
+    store.scenes[4].is_dirty = True
+    window.project.persist_device_blob(window.device, BLOB, dump_backup_store(store))
+    window.confirm(SAVED_SCENES)
+    assert not window.gateway.sent
+    window.click(DELETE.format(scenes="5"))
+    window.click(S.DALI_CONTINUE)
+    window.settle()
+    assert window.gateway.sent == [("saved scenes", 0, {4: {}})]
+    # The tick is not kept for the next question.
+    window.project.persist_device_blob(window.device, BLOB, dump_backup_store(store))
+    window.confirm(SAVED_SCENES)
+    assert len(window.gateway.sent) == 1
+
+
+def test_the_scenes_of_the_channel_shown_are_programmed(window: DaliWindow) -> None:
+    _plan_scenes(window, channel=1)
+    window.channel(1)
+    window.confirm(SAVED_SCENES)
+    assert [sent[:2] for sent in window.gateway.sent] == [("saved scenes", 1)]
+
+
+def test_scenes_edited_while_the_question_is_open_are_not_sent(
+    window: DaliWindow,
+) -> None:
+    _plan_scenes(window)
+    window.click(SAVED_SCENES)
+    window.settle()
+    _plan_scenes(window, value=50)  # over MCP
+    window.click(S.DALI_CONTINUE)
+    assert any(M.E64_CONFIGURATION_CHANGED in text for text in window.settle())
+    assert not window.gateway.sent
+
+
+def test_scenes_that_failed_to_program_stay_marked(window: DaliWindow) -> None:
+    _plan_scenes(window)
+    window.gateway.failure = RuntimeError("no answer")
+    window.confirm(SAVED_SCENES)
+    assert any("no answer" in text for text in window.texts)
+    saved = _saved(window)
+    assert saved is not None
+    scene = saved.find("scenes/Scene[@index='1']")
+    assert scene is not None and scene.get("isDirty") == "True"
+
+
+def test_without_saved_scenes_the_window_says_so(window: DaliWindow) -> None:
+    _plan(window)  # only a time control
+    window.click(SAVED_SCENES)
+    assert M.DALI_NO_SAVED_SCENES in window.settle()
+    assert S.DALI_CONFIRM_SAVED_SCENES not in window.texts and not window.gateway.sent

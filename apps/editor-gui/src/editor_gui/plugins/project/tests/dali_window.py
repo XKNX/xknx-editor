@@ -54,7 +54,8 @@ class DaliWindow(E64Window):
         self.dali = self.plugin._dali_panel
         for name in ("button", "input_int"):
             monkeypatch.setattr(imgui, name, self._recorded(getattr(imgui, name)))
-        monkeypatch.setattr(ui, "checkbox", self._recorded(ui.checkbox))
+        for name in ("checkbox", "wrapped_checkbox"):
+            monkeypatch.setattr(ui, name, self._recorded(getattr(ui, name)))
         for name in ("text", "text_wrapped", "text_disabled"):
             monkeypatch.setattr(imgui, name, self._text(getattr(imgui, name)))
         monkeypatch.setattr(ui, "combo", self._combo)
