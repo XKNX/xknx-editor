@@ -81,6 +81,7 @@ from .errors import (
     UnsupportedProcedureError,
     VerificationError,
 )
+from .management_transport import address_reply_hops
 from .mask_check import NO_MASK, IncompatibleMaskVersion
 from .rf_commissioning import (
     domain_address_serial_number_write,
@@ -799,12 +800,28 @@ async def _write_address_via_programming_mode(
     re-checked here: commissioning only runs when no device already answers at
     ``address``. ``mask_check`` refuses a device of another type before.
     """
-    with one_device_to_address():
-        devices = await nm_individual_address_read(xknx, raise_if_multiple=True)
-    if not devices:
-        raise NoDeviceToAddress("No device in programming mode detected.")
-    if mask_check is not None:
-        await _refuse_other_type(xknx, address, devices[0], mask_check)
+    with address_reply_hops(xknx) as hops:
+        with one_device_to_address():
+            devices = await nm_individual_address_read(xknx, raise_if_multiple=True)
+        if not devices:
+            raise NoDeviceToAddress("No device in programming mode detected.")
+        current = devices[0]
+        if mask_check is not None:
+            try:
+                await _refuse_other_type(xknx, address, current, mask_check)
+            except IncompatibleMaskVersion:
+                # The broadcast can reach a moved device while the descriptor
+                # request goes to its old line. Check the mask at the new address
+                # before loading, as for a device that did not answer.
+                button = hops.get((current.raw, apci.IndividualAddressResponse))
+                descriptor = hops.get((current.raw, apci.DeviceDescriptorResponse))
+                if (
+                    current == address
+                    or button is None
+                    or descriptor is None
+                    or button == descriptor
+                ):
+                    raise
 
     await xknx.management.broadcast.send(
         payload=apci.IndividualAddressWrite(address=address),
