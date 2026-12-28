@@ -545,3 +545,253 @@ def test_references_of_constructor_and_factory_are_both_kept() -> None:
     assert result.understood
     fields = instance_fields(result.cases[0].value)
     assert fields == {"Referenced": (("First", "Second"), ("Third", "Fourth"))}
+
+
+_CONTEXT = "BJE.pp.ProductData.CreateImageContext"
+
+
+def _constructs(
+    code: bytes, metadata: Metadata | None = None, result: str = "object"
+) -> list[str]:
+    info = _info(result=result, parameters=("object",))
+    method = Interpreter(metadata or Metadata()).interpret(info, code)
+    return [d.construct for d in method.diagnostics]
+
+
+def test_branches_of_a_factory_change_separate_objects() -> None:
+    metadata = Metadata()
+    machine = Interpreter(metadata)
+    machine.constructors["Example"] = {"Num": 1}
+    set_type = metadata.call("BJE.pp.ProductData.Channel", "set_AppType", ("i4",))
+    code = metadata.call("Example", ".ctor", opcode=0x73) + b"\x0a\x02\x2c\x07"
+    code += b"\x06\x18" + set_type + b"\x06\x2a"
+    method = machine.interpret(_info(parameters=("bool",)), code)
+    assert method.understood
+    truth = Expression("truth", (Expression("argument", (0,)),))
+    skipped = Expression("not", (truth,))
+    assert {case.guards: instance_fields(case.value) for case in method.cases} == {
+        (skipped,): {"Num": 1},
+        (Expression("not", (skipped,)),): {"Num": 1, "AppType": 2},
+    }
+
+
+def test_exception_is_a_path_of_its_own() -> None:
+    metadata = Metadata()
+    code = b"\x02\x2d\x0b" + metadata.text("Example message")
+    code += metadata.call(
+        "System.InvalidOperationException", ".ctor", ("string",), opcode=0x73
+    )
+    method = Interpreter(metadata).interpret(
+        _info(result="i4", parameters=("bool",)), code + b"\x7a\x17\x2a"
+    )
+    assert method.understood
+    thrown = next(case for case in method.cases if case.effects)
+    assert (thrown.value, thrown.effects[0].operation) == (None, "throw")
+    assert thrown.effects[0].arguments == (
+        Expression(
+            "exception", ("System.InvalidOperationException", "Example message")
+        ),
+    )
+    assert [case.value for case in method.cases if not case.effects] == [1]
+
+
+def test_context_fields_tables_and_array_elements_stay_symbolic() -> None:
+    metadata = Metadata()
+    for token, name in ((0x04000001, "Functions"), (0x04000002, "Extra")):
+        metadata.members[token] = Member(_CONTEXT, name, Signature(False, (), "object"))
+    table = "System.Collections.Hashtable"
+    code = metadata.call(table, ".ctor", opcode=0x73) + b"\x0a"
+    code += b"\x06" + metadata.text("Key") + b"\x02\x7b" + struct.pack("<I", 0x04000001)
+    code += b"\x17\x9a" + metadata.call(table, "Add", ("object", "object"))
+    code += b"\x02\x06\x7d" + struct.pack("<I", 0x04000002)
+    code += b"\x06" + metadata.text("Key")
+    code += metadata.call(table, "Contains", ("object",), "bool") + b"\x2a"
+    method = Interpreter(metadata).interpret(
+        _info(result="bool", parameters=("object",)), code
+    )
+    assert method.understood, method.diagnostics
+    argument, created = Expression("argument", (0,)), Expression("result", (0,))
+    functions = Expression("field", (f"{_CONTEXT}::Functions", argument))
+    effects = method.cases[0].effects
+    assert [(e.operation, e.target, e.arguments) for e in effects] == [
+        ("new", table, ()),
+        (
+            "call",
+            f"{table}::Add",
+            (created, "Key", Expression("element", (functions, 1))),
+        ),
+        ("store", f"{_CONTEXT}::Extra", (argument, created)),
+        ("call", f"{table}::Contains", (created, "Key")),
+    ]
+    assert method.cases[0].value == Expression("result", (effects[-1].offset,))
+
+
+def test_fields_of_a_new_object_can_be_read_back() -> None:
+    metadata = Metadata()
+    machine = Interpreter(metadata)
+    machine.constructors["Example"] = {"SubType": 3}
+    code = metadata.call("Example", ".ctor", opcode=0x73)
+    code += metadata.call("BJE.pp.ProductData.Parameter", "get_SubType", result="i4")
+    assert machine.interpret(_info(), code + b"\x2a").cases[0].value == 3
+    code = metadata.call("Example", ".ctor", opcode=0x73)
+    code += metadata.call("BJE.pp.ProductData.Element", "get_ItemID", result="object")
+    refused = machine.interpret(_info(), code + b"\x2a")
+    assert [d.construct for d in refused.diagnostics] == ["Uninitialized element field"]
+
+
+def test_object_flags_follow_their_own_initializer() -> None:
+    metadata = Metadata()
+    machine = Interpreter(metadata)
+    machine.constructors["Example"] = {"Communication": True, "Read": True}
+    code = metadata.call("Example", ".ctor", opcode=0x73) + b"\x25\x17\x16\x17\x16"
+    code += metadata.call(
+        "BJE.pp.ProductData.ProdObject", "InitializeRCPFlags", ("bool",) * 4
+    )
+    method = machine.interpret(_info(), code + b"\x2a")
+    assert instance_fields(method.cases[0].value) == {
+        "Communication": 1,
+        "Read": 0,
+        "Receive": 1,
+        "StateRequest": 0,
+    }
+
+
+@pytest.mark.parametrize(
+    ("code", "reason"),
+    [
+        (b"\x03\x2a", "Invalid argument index 1"),
+        (b"\x17", "Method falls through without return"),
+        (b"\x17\x14\x7a", "Nonempty evaluation stack at throw"),
+        (b"\x14\x45\0\0\0\0\x2a", "opcode switch"),
+        (b"\x02\x8d\1\0\0\0\x2a", "Expected a constant integer"),
+        (b"\x15\x8d\1\0\0\0\x2a", "Array size limit exceeded"),
+        (b"\x17\x8d\1\0\0\0\x17\x91\x2a", "Invalid array load"),
+        (b"\x17\x8d\1\0\0\0\x15\x91\x2a", "Invalid array load"),
+        (b"\x17\x8d\1\0\0\0\x17\x17\x9c\x14\x2a", "Invalid array store"),
+        (b"\x02\x16\x17\x9c\x14\x2a", "Invalid array store"),
+        (b"\x28\1\0\0\x06\x2a", "Unresolved test member"),
+        (b"\x17" * 258 + b"\x2a", "Evaluation stack limit exceeded"),
+        (b"\xfe\x0c\xff\xff\x2a", "Local index limit exceeded"),
+    ],
+)
+def test_invalid_operands_are_reported(code: bytes, reason: str) -> None:
+    assert reason in _constructs(code)
+
+
+@pytest.mark.parametrize(
+    ("owner", "name", "parameters", "before", "reason"),
+    [
+        ("System.Guid", ".ctor", ("i4",), b"\x17", "Unsupported GUID constructor"),
+        (
+            "BJE.pp.ProductData.Channel",
+            "Initialize",
+            ("i4",),
+            b"\x02\x17",
+            "Initialize receiver is not a new definition",
+        ),
+        (
+            "BJE.pp.PDBEnums.OptionStruct",
+            "set_Item",
+            ("i4", "i4"),
+            b"\x02\x17\x17",
+            "Invalid value list entry",
+        ),
+        (
+            "System.Resources.ResourceManager",
+            "GetString",
+            ("object",),
+            b"\x02\x02",
+            "Unsupported resource lookup",
+        ),
+        (
+            "BJE.pp.ProductData.SuperGlobalParameterList",
+            "Add",
+            ("i4",),
+            b"\x02\x17",
+            "Unsupported global parameter operation",
+        ),
+        ("System.Type", "GetTypeFromHandle", (), b"\x02", "Unsupported type handle"),
+        (
+            "System.Runtime.CompilerServices.RuntimeHelpers",
+            "InitializeArray",
+            ("object",),
+            b"\x02\x02",
+            "Unsupported static array initializer",
+        ),
+    ],
+)
+def test_known_calls_with_other_arguments_are_reported(
+    owner: str, name: str, parameters: tuple[str, ...], before: bytes, reason: str
+) -> None:
+    metadata = Metadata()
+    opcode = 0x73 if name == ".ctor" else 0x6F
+    code = before + metadata.call(owner, name, parameters, opcode=opcode)
+    assert _constructs(code + b"\x14\x2a", metadata) == [reason]
+
+
+def test_malformed_guid_and_unresolved_static_field_are_reported() -> None:
+    metadata = Metadata()
+    code = metadata.text("no guid")
+    code += metadata.call("System.Guid", ".ctor", ("string",), opcode=0x73)
+    assert _constructs(code + b"\x2a", metadata) == [
+        "badly formed hexadecimal UUID string"
+    ]
+    metadata.members[0x04000005] = Member("Other", "Value", Signature(False, (), "i4"))
+    assert _constructs(b"\x7e" + struct.pack("<I", 0x04000005) + b"\x2a", metadata) == [
+        "unresolved static field Other::Value"
+    ]
+
+
+def test_too_many_paths_and_steps_stop_with_a_diagnostic() -> None:
+    # Independent conditions of a factory double the paths.
+    code = b"\x02\x2c\x00" * 12 + b"\x14\x2a"
+    assert set(_constructs(code)) == {"Symbolic interpretation budget exceeded"}
+    assert _constructs(b"\x00" * 50_001 + b"\x14\x2a") == [
+        "Symbolic interpretation budget exceeded"
+    ]
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["filter", "type", "gap", "call", "store", "no registration", "second region"],
+)
+def test_other_exception_handlers_are_not_taken_for_a_registration(change: str) -> None:
+    class CatchMetadata(Metadata):
+        def type_name(self, token: int) -> str:
+            return "System.Exception" if token == 3 else super().type_name(token)
+
+    metadata = CatchMetadata()
+    shared = "BJE.pp.ProductData.SuperGlobalParameterList"
+    body = metadata.call(
+        shared, "get_Instance", (), "object", instance=False, opcode=0x28
+    )
+    body += b"\x06\x06\x06"
+    if change == "store":
+        body += b"\x0b\x07"
+    if change == "no registration":
+        body = b"\x06"
+    else:
+        body += metadata.call(
+            "Other" if change == "call" else shared, "Add", ("object",) * 3
+        )
+    start, handler = 2, 4 + len(body)
+    code = b"\x17\x0a" + body + b"\xde\x03\x26\xde\x00\x06\x2a"
+    region = ExceptionRegion(
+        int(change == "filter"),
+        start,
+        handler - start - (2 if change == "gap" else 0),
+        handler,
+        3,
+        1 if change == "type" else 3,
+    )
+    regions = (region,) * (2 if change == "second region" else 1)
+    method = Interpreter(metadata).interpret(
+        _info(result="i4"), code, has_sections=True, regions=regions
+    )
+    assert "exception handling sections" in [d.construct for d in method.diagnostics]
+
+
+def test_instance_fields_need_a_created_instance() -> None:
+    assert instance_fields(3) is None
+    assert instance_fields(Expression("instance", ("Example", 3))) is None
+    assert instance_fields(Expression("instance", ("Example", ((1, 2),)))) is None
