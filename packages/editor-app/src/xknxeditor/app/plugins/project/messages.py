@@ -3267,6 +3267,18 @@ class ProjectMessages:
         return _("Program Groups…")
 
     @property
+    def DALI_PROGRAM_ASSIGNMENT(self) -> str:
+        return _("Program Assignment…")
+
+    @property
+    def DALI_PROGRAM_TEMPLATES(self) -> str:
+        return _("Program Time Control…")
+
+    @property
+    def DALI_NO_SAVED_TIME_CONTROL(self) -> str:
+        return _("The project has no saved time control for this DALI channel.")
+
+    @property
     def DALI_SCENES(self) -> str:
         return _("Scenes")
 

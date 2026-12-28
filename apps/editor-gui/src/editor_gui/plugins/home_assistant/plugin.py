@@ -8,11 +8,12 @@ done by :class:`~xknxeditor.app.integrations.home_assistant.service.HomeAssistan
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 from typing import TYPE_CHECKING, Any, cast
 
 from imgui_bundle import imgui
 
-from editor_gui import host
+from editor_gui.integration_plugin import IntegrationPlugin
 from editor_gui.plugins.home_assistant.strings import S
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
@@ -36,16 +37,18 @@ from xknxeditor.app.integrations.home_assistant.service import (
 )
 from xknxeditor.app.local_time import date_text, iso_date_text, parse_stamp, stamp_text
 from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
-from xknxeditor.app.runtime.wiring import build_home_assistant
-from xknxeditor.app.settings_model import Setting
+from xknxeditor.app.plugins.connection.controller import parse_connection_type
+from xknxeditor.app.settings_model import Setting, SettingsPage
 from xknxeditor.proj.core.addressing import format_ga
 
 if TYPE_CHECKING:
     from xknxeditor.app.integrations.home_assistant.host_link import HostLink
+    from xknxeditor.app.plugins.connection.session import ConnectionSession
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
         SuggestedGroupAddresses,
     )
+    from xknxeditor.app.runtime import Runtime
 
 # The Home Assistant page of the Settings window.
 SETTINGS_PAGE = "home_assistant"
@@ -68,16 +71,29 @@ def _question_title() -> str:
 type _Choice = tuple[str, str | None]
 
 
-class HomeAssistantPlugin:
+def connect_like(session: ConnectionSession, transport: str, address: str) -> None:
+    """Connect the editor over the interface or router Home Assistant's KNX integration
+    uses (``address``: the gateway, or the multicast group for routing)."""
+    routing = transport == "routing"
+    session.configure(
+        "" if routing else address,
+        address if routing else "",
+        routing,
+        connection_type=parse_connection_type(transport),
+    )
+    session.connect()
+
+
+class HomeAssistantPlugin(IntegrationPlugin):
     name = "home_assistant"
 
     def __init__(
         self,
         api: PluginAPI,
-        service: HomeAssistantService | None = None,
+        service: HomeAssistantService,
     ) -> None:
         self._api = api
-        self._service = service or build_home_assistant(api, active_host_link)
+        self._service = service
         # Connects the editor's own connection like Home Assistant's: (transport, address).
         # Set by the app.
         self.connect_like: Callable[[str, str], None] | None = None
@@ -114,8 +130,12 @@ class HomeAssistantPlugin:
         self._keys_sent = False
         self._keys_taken = False
         self._project = api.project
-        # Opens a page of the Settings window (set by the app).
-        self.open_settings: Callable[[str], None] | None = None
+
+    @classmethod
+    def attach(cls, runtime: Runtime) -> HomeAssistantPlugin:
+        plugin = cls(runtime.api, runtime.home_assistant)
+        plugin.connect_like = partial(connect_like, runtime.connection_session)
+        return plugin
 
     def _tell(self, text: str) -> None:
         if self._api.notify is not None:
@@ -140,15 +160,11 @@ class HomeAssistantPlugin:
         """The live service (shared with the embedded MCP server)."""
         return self._service
 
-    @property
-    def active(self) -> bool:
-        return host.home_assistant()
-
     def addresses_for_tunnel(
         self, interface: BusInterfaceInfo
     ) -> SuggestedGroupAddresses | None:
-        """What the Device panel suggests for a tunnel; None outside Home Assistant."""
-        return self._service.addresses_for_tunnel(interface) if self.active else None
+        """What the Device panel suggests for a tunnel."""
+        return self._service.addresses_for_tunnel(interface)
 
     @property
     def panels(self) -> list[PanelDefinition]:
@@ -164,8 +180,6 @@ class HomeAssistantPlugin:
 
     @property
     def menu_label(self) -> str:
-        """The label of the Home Assistant menu, which the app draws in the menu bar while the
-        editor runs inside Home Assistant (``active``)."""
         return S.MENU
 
     def render_menu(self) -> None:
@@ -248,23 +262,24 @@ class HomeAssistantPlugin:
             ),
         ]
 
-    def settings(self) -> list[Setting]:
-        """The settings of the Home Assistant page of the Settings window (and MCP)."""
-        return [
-            Setting(
-                "home_assistant_auto_update",
-                lambda: S.MENU_AUTO_UPDATE,
-                "bool",
-                get=lambda: self._service.auto_update,
-                set=lambda value: self._service.set_auto_update(bool(value)),
-                hint=lambda: S.AUTO_UPDATE_HINT,
-            )
-        ]
+    def settings_page(self) -> SettingsPage:
+        return SettingsPage(
+            SETTINGS_PAGE,
+            lambda: S.MENU,
+            [
+                Setting(
+                    "home_assistant_auto_update",
+                    lambda: S.MENU_AUTO_UPDATE,
+                    "bool",
+                    get=lambda: self._service.auto_update,
+                    set=lambda value: self._service.set_auto_update(bool(value)),
+                    hint=lambda: S.AUTO_UPDATE_HINT,
+                )
+            ],
+        )
 
     def render_group_address(self, raw: int) -> None:
         """Below a group address's details: what Home Assistant does with it."""
-        if not self.active:
-            return
         imgui.spacing()
         imgui.separator_text(S.MENU)
         service = self._service
@@ -303,8 +318,6 @@ class HomeAssistantPlugin:
 
     def render_status(self, part: Callable[..., Any]) -> None:
         """The status bar's part: ``part(text, color, tooltip=...)`` of the app's status bar."""
-        if not self.active:
-            return
         state = self._service.state
         if state is LinkState.NO_PROJECT:
             return
@@ -315,8 +328,6 @@ class HomeAssistantPlugin:
         """The question whether to use the open project in Home Assistant, or whether an older
         copy replaces the newer version there: asked once per opened project (and version there),
         after the other dialogs (e.g. the progress of opening it) have closed."""
-        if not self.active:
-            return
         asked = (self._project.generation, self._service.question)
         if self._asked != asked and self._service.wants_question():
             self._asked = asked

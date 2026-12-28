@@ -40,6 +40,7 @@ UNRELATED_TABLES = frozenset(
         "device_snapshots",
         "device_export_inputs",
         "device_loads",
+        "running_downloads",
     }
 )
 

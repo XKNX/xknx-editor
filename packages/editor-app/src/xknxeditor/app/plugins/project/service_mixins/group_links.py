@@ -9,7 +9,7 @@ from collections.abc import (
     Sequence,
 )
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Literal, NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 from xknxeditor.app.concurrency import (
     io_guarded,
@@ -26,6 +26,7 @@ from xknxeditor.app.device import (
     flag_letter,
     priority_text,
 )
+from xknxeditor.app.integrations import Integration
 from xknxeditor.app.plugin_providers import fixed_priority
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
@@ -201,12 +202,12 @@ class ObjectsChanged(NamedTuple):
 
 
 class GroupAddressUse(NamedTuple):
-    """What uses a group address other than a group object: Home Assistant, a bus interface of a
+    """What uses a group address other than a group object: an integration, a bus interface of a
     device (``name``: the device), a building function (``name``: its room and name), or another
     program, as it is marked "Written by Another Program" (``name``: the group marked, "" for the
     address itself)."""
 
-    kind: Literal["home_assistant", "tunnel", "function", "another_program"]
+    kind: str
     name: str = ""
 
 
@@ -260,8 +261,7 @@ def _used_by_functions(
 
 
 class GroupLinksMixin(Declared):
-    # The group addresses (raw) Home Assistant uses; set by the app.
-    home_assistant_uses: Callable[[], frozenset[int]] = staticmethod(frozenset[int])
+    integrations: tuple[Integration, ...] = ()
 
     def _ensure_topology_cache(self) -> None:
         if (
@@ -751,12 +751,16 @@ class GroupLinksMixin(Declared):
     def group_address_uses(self) -> Mapping[int, tuple[GroupAddressUse, ...]]:
         """What uses each group address (by id) other than group objects; those without such a
         use are left out."""
-        return self._uses_with(self.home_assistant_uses())
+        return self._uses_with(tuple((i.name, i.uses()) for i in self.integrations))
+
+    def integration_label(self, kind: str) -> str:
+        """Display name of the integration, falling back to its identifier."""
+        return next((i.label for i in self.integrations if i.name == kind), kind)
 
     @io_guarded(dict)
     @revision_cached_by_args
     def _uses_with(
-        self, home_assistant: frozenset[int]
+        self, integrations: tuple[tuple[str, frozenset[int]], ...]
     ) -> dict[int, tuple[GroupAddressUse, ...]]:
         if self._pid is None:
             return {}
@@ -775,9 +779,13 @@ class GroupLinksMixin(Declared):
             functions.setdefault(ga_id, {})[use] = None
         uses: dict[int, tuple[GroupAddressUse, ...]] = {}
         for ga in self.group_addresses:
-            found = [*tunnels.get(ga.raw, ()), *functions.get(ga.id, ())]
-            if ga.raw in home_assistant:
-                found.insert(0, GroupAddressUse("home_assistant"))
+            found = [
+                GroupAddressUse(name)
+                for name, addresses in integrations
+                if ga.raw in addresses
+            ]
+            found.extend(tunnels.get(ga.raw, ()))
+            found.extend(functions.get(ga.id, ()))
             if ga.has_another_program_sender:
                 group = ga.written_by_another_program_from
                 own = ga.written_by_another_program

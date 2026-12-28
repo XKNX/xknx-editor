@@ -1990,8 +1990,38 @@ msgstr "instalare nouă"
 msgid "post installation"
 msgstr "postinstalare"
 
-msgid "programming the groups"
-msgstr "programarea grupurilor"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Se scriu numerele balasturilor și grupurile pe magistrala DALI? Aceasta modifică gateway-ul și balasturile sale."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Înlocuiți întregul control orar al acestui canal DALI din gateway cu cel salvat în proiect? Această acțiune nu poate fi anulată în proiect."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Controlul orar salvat în proiect este gol. Ștergeți întregul control orar al acestui canal DALI din gateway? Această acțiune nu poate fi anulată în proiect."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programarea numerelor balasturilor și a grupurilor"
+
+msgid "programming the time control"
+msgstr "programarea controlului orar"
+
+msgid "ECG Number"
+msgstr "Număr balast"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Alegeți balastul din proiect pentru fiecare lampă găsită. Dacă o altă lampă are acest număr, cele două își schimbă locurile."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Aceste modificări nu se mai potrivesc cu lămpile găsite și au fost abandonate: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programare alocare…"
+
+msgid "Program Time Control…"
+msgstr "Programare control orar…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Proiectul nu are salvat un control orar pentru acest canal DALI."
 
 msgid "programming the scenes"
 msgstr "programarea scenelor"
@@ -2052,9 +2082,6 @@ msgstr "Se programează doar valorile bifate. Gateway-ul le păstrează pe toate
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Valorile grupurilor fără lampă nu se programează: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Scanarea a găsit la aceste numere o altă lampă sau niciuna. Modificările lor de grup au fost abandonate: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Lămpile pot avea acum adrese noi. Scanați magistrala înainte de a programa grupurile."

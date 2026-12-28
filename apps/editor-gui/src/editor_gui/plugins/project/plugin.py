@@ -527,6 +527,7 @@ class ProjectPlugin(ParamEdits):
             ),
             get_without_link=api.project.group_addresses_without_link,
             get_uses=api.project.group_address_uses,
+            integration_label=api.project.integration_label,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
@@ -566,6 +567,8 @@ class ProjectPlugin(ParamEdits):
             ),
             get_bus_load=api.project.bus_load_texts,
             get_session=lambda: api.project.download_generation,
+            get_functions=api.project.functions_of_group_address,
+            on_show_function=self._show_function,
             dpt_names=lambda: shown_master_names(api.connection.master),
         )
         self._space_details = SpaceDetailsPanel(
@@ -1096,6 +1099,11 @@ class ProjectPlugin(ParamEdits):
 
     def _set_selected_device(self, device: "Device") -> None:
         self._api.project.selected_device = device
+
+    def _show_function(self, function_id: int) -> None:
+        """Show and select a building function in the Buildings view."""
+        self._api.project.request_building_element("function", function_id)
+        self._api.project.focus_buildings()
 
     def _select_space(self, space_id: int) -> None:
         self._api.project.selected_space_id = space_id
