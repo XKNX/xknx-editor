@@ -82,7 +82,7 @@ def test_many_edits_compare_the_tables_once(
     pairs = [(own[at], ga) for own in objects for at, ga in enumerate(gas)]
     steps, before = len(proj.history()), _links(proj)
     compared.clear()
-    done = _bulk(proj)._ml_link_ga_co(pairs)  # pyright: ignore[reportPrivateUsage]
+    done = _bulk(proj).mass_link_group_addresses(pairs)
     assert done == (4, [])
     assert len(compared) == 2
     linked = _links(proj)
@@ -119,7 +119,7 @@ def test_a_refused_link_leaves_the_others(
     before, steps = _links(proj), len(proj.history())
     refused: list[tuple[int, str]] = []
     pairs = [(free, other), (sender, shared), (sender, third)]
-    count, errors = _bulk(proj)._ml_link_ga_co(  # pyright: ignore[reportPrivateUsage]
+    count, errors = _bulk(proj).mass_link_group_addresses(
         pairs, lambda index, reason: refused.append((index, reason))
     )
     assert (count, len(errors)) == (2, 1)
@@ -148,7 +148,7 @@ def test_each_is_checked_while_a_device_is_programmed(
         lambda node: "busy" if node in (None, second) else None, pytest.fail
     )
     pairs = [(_objects(proj, first)[at], ga) for at in (0, 1)]
-    done = _bulk(proj)._ml_link_ga_co(pairs)  # pyright: ignore[reportPrivateUsage]
+    done = _bulk(proj).mass_link_group_addresses(pairs)
     assert done == (2, [])
 
 
@@ -184,7 +184,7 @@ def test_a_refusal_is_told_and_logged_once(
     log.clear()
     refused: list[int] = []
     pairs = [(free, typed), (sender, shared), (free, other)]
-    count, _ = _bulk(proj)._ml_link_ga_co(  # pyright: ignore[reportPrivateUsage]
+    count, _ = _bulk(proj).mass_link_group_addresses(
         pairs, lambda index, _reason: refused.append(index)
     )
     assert (count, refused) == (2, [1])
@@ -229,7 +229,7 @@ def test_a_warning_is_logged_once(proj: ProjectService) -> None:
 
     log.clear()
     pairs = [(objects[0], typed), (objects[1], other)]
-    assert _bulk(proj)._ml_link_ga_co(pairs) == (2, [])  # pyright: ignore[reportPrivateUsage]
+    assert _bulk(proj).mass_link_group_addresses(pairs) == (2, [])
     assert len(warnings()) == 1
     specs = [(objects[0], objects[1], "", "First"), (*objects[:2], "zz", "Second")]
     assert _bulk(proj).mass_link_objects(specs)[0] == 1
@@ -261,7 +261,7 @@ def test_a_drive_that_is_gone_for_a_moment_is_not_tried_again(
     bulk = _bulk(proj)
     one, two, three = objects
     edits: dict[str, Callable[[], object]] = {
-        "links": lambda: bulk._ml_link_ga_co([(one, gas[1]), (two, gas[2])]),  # pyright: ignore[reportPrivateUsage]
+        "links": lambda: bulk.mass_link_group_addresses([(one, gas[1]), (two, gas[2])]),
         "pairs": lambda: bulk.mass_link_objects(
             [(one, two, "", "First"), (two, three, "", "Second")]
         ),
@@ -310,7 +310,7 @@ def test_what_was_read_during_a_failed_edit_is_not_kept(
     monkeypatch.setattr(LinkComObject, "apply", drive_gone)
     pairs = [(objects[0], gas[0]), (objects[0], gas[0]), (objects[1], gas[1])]
     with pytest.raises(ProjectWriteError):
-        _bulk(proj)._ml_link_ga_co(pairs)  # pyright: ignore[reportPrivateUsage]
+        _bulk(proj).mass_link_group_addresses(pairs)
     assert next(left, None) is None
     assert proj.get_links_for_com_object(objects[0].db_id) == []
 
@@ -325,7 +325,7 @@ def test_a_change_by_another_program_is_noticed(proj: ProjectService) -> None:
     core.rename_group_address(other, ga, "Elsewhere")
     core.close(other)
     with pytest.raises(ProjectWriteError):
-        _bulk(proj)._ml_link_ga_co([(co, ga) for co in objects])  # pyright: ignore[reportPrivateUsage]
+        _bulk(proj).mass_link_group_addresses([(co, ga) for co in objects])
     assert not proj.get_assignments_for_ga(ga)
 
 

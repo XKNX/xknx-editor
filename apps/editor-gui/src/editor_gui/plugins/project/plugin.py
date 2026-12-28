@@ -681,7 +681,7 @@ class ProjectPlugin(ParamEdits):
             get_devices=lambda: api.project.devices,
             get_range_tree=api.project.get_group_range_tree,
             is_open=lambda: api.project.is_open,
-            on_link_ga_co=self._ml_link_ga_co,
+            on_link_ga_co=self.mass_link_group_addresses,
             on_link_co_co=self.mass_link_objects,
             get_selected_node_id=self._selected_node_id,
             group_style=lambda: api.project.group_address_style,
@@ -1971,7 +1971,9 @@ class ProjectPlugin(ParamEdits):
                 return
             pairs += [(co, ga_id) for ga_id in new]
         refused: list[tuple[int, str]] = []
-        link = self._ml_link_ga_co if len(ga_ids) == 1 else self._link_addresses
+        link = (
+            self.mass_link_group_addresses if len(ga_ids) == 1 else self._link_addresses
+        )
         # A device being programmed refuses a link with an exception, so that its reason is
         # told with the others.
         token = raise_on_refusal.set(True)
