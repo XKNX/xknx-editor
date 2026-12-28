@@ -423,6 +423,87 @@ def test_the_mouse_selects(context: None, monkeypatch: pytest.MonkeyPatch) -> No
         assert field.caret == (1, 5)
 
 
+def _char_point(
+    field: _Field, line: int, column: int, fraction: float
+) -> tuple[float, float]:
+    """A point on character ``column`` of paragraph ``line``, ``fraction`` across it."""
+    edit = field.edit
+    rows = edit._rows  # pyright: ignore[reportPrivateUsage]
+    for index, row in enumerate(rows):
+        if row.line == line and row.start <= column < row.end:
+            left = row.xs[column - row.start]
+            width = row.xs[column + 1 - row.start] - left
+            origin = edit._origin  # pyright: ignore[reportPrivateUsage]
+            height = edit._line_height  # pyright: ignore[reportPrivateUsage]
+            return (
+                origin.x + left + width * fraction,
+                origin.y + (index + 0.5) * height,
+            )
+    raise AssertionError(f"no character {column} in line {line}")
+
+
+@pytest.mark.parametrize(
+    ("text", "column", "fraction", "expected"),
+    [
+        ("One two. Three", 2, 0.25, "One"),
+        ("One two. Three", 2, 0.75, "One"),
+        ("One two. Three", 3, 0.25, " "),
+        ("One two. Three", 3, 0.75, " "),
+        ("One two.", 6, 0.75, "two"),
+        ("One two.", 7, 0.75, "."),
+    ],
+)
+def test_a_double_click_selects_the_character_under_the_mouse(
+    context: None,
+    monkeypatch: pytest.MonkeyPatch,
+    text: str,
+    column: int,
+    fraction: float,
+    expected: str,
+) -> None:
+    field = _Field(monkeypatch, text)
+    field.click(_char_point(field, 0, column, fraction), times=2)
+    assert active_selection() == expected
+
+
+def test_a_double_click_right_of_the_line_selects_its_last_word(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    field = _Field(monkeypatch, "One two")
+    row = field.edit._rows[0]  # pyright: ignore[reportPrivateUsage]
+    origin = field.edit._origin  # pyright: ignore[reportPrivateUsage]
+    height = field.edit._line_height  # pyright: ignore[reportPrivateUsage]
+    x = row.xs[-1] + 30.0
+    field.click((origin.x + x, origin.y + height / 2), times=2)
+    assert active_selection() == "two"
+
+
+def test_a_double_click_at_the_end_of_a_wrapped_row(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    text = "one two three four five six seven eight nine ten"
+    field = _Field(monkeypatch, text, width=130.0)
+    rows = field.rows
+    assert len(rows) > 2
+    line, _start, end = rows[1]
+    assert text[end - 1] == " "
+    last = end - 2
+    first = last
+    while first > 0 and (text[first - 1].isalnum() or text[first - 1] == "_"):
+        first -= 1
+    field.click(_char_point(field, line, last, 0.75), times=2)
+    assert active_selection() == text[first : end - 1]
+
+
+def test_a_single_click_keeps_the_caret_after_a_character(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    field = _Field(monkeypatch, "One two")
+    field.click(_char_point(field, 0, 1, 0.75))
+    assert field.caret == (0, 2)
+    assert active_selection() == ""
+
+
 # --- deleting and undo within the field --------------------------------------------------------
 
 
