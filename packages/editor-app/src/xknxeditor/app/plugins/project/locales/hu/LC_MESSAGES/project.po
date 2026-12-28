@@ -2037,6 +2037,21 @@ msgstr "Ezek a módosítások már nem illenek a megtalált lámpákhoz, ezért 
 msgid "Program Assignment…"
 msgstr "Hozzárendelés programozása…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Beírja a projektben mentett jeleneteket az átjáró ezen DALI-csatornájába? Ott pontosan a projekt csoportjait, előtétjeit és beállításait kapják. Az összes többi jelenet változatlan marad. Ez a projektben nem vonható vissza."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Lecserélve az átjáróban: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Ezek törlése is az átjáróból, a projektben üresek: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Mentett jelenetek programozása…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "A projektben nincs programozható jelenet ehhez a DALI-csatornához."
+
 msgid "Program Time Control…"
 msgstr "Idővezérlés programozása…"
 

@@ -212,6 +212,7 @@ def _confirmations(sent: list[str | bytes]) -> int:
     )
 
 
+@pytest.mark.playwright
 def test_the_page_confirms_every_frame_it_was_sent(hub: WebHub) -> None:
     url = _serve(hub)
     broken = [
@@ -246,6 +247,7 @@ def test_the_page_confirms_every_frame_it_was_sent(hub: WebHub) -> None:
         _wait_until(lambda: confirmed(23))
 
 
+@pytest.mark.playwright
 def test_a_late_confirmation_goes_to_the_connection_of_its_frame(hub: WebHub) -> None:
     url = _serve(hub)
     with _chromium() as browser:
