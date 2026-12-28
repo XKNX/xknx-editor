@@ -517,6 +517,22 @@ msgstr "Проміжок X/Y (мм)"
 msgid "Export HTML…"
 msgstr "Експортувати HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Фільтрувати пристрої (ім'я, адреса, розташування)…"
+
+msgid "Heading"
+msgstr "Заголовок"
+
+msgid "KNX Legend"
+msgstr "Легенда KNX"
+
+msgid "KNX Labels"
+msgstr "Етикетки KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Етикетки зі скороченим текстом: {count}"
+
 msgid "Select at least one field."
 msgstr "Виберіть принаймні одне поле."
 
@@ -1698,8 +1714,17 @@ msgstr "Цей пристрій також налаштовується окре
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Цей пристрій містить застосунок налаштування від виробника («{name}»), який XKNX Editor не може запустити. Стандартні параметри пристрою можна програмувати й надалі, але не додаткові функції цього застосунку."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Цей пристрій містить застосунок налаштування від виробника («{name}»), який неможливо запустити безпосередньо в XKNX Editor — але його портовано, тому його найважливіші функції доступні тут (див. вкладку DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor не може запустити плагін виробника, але частина його функцій доступна тут на вкладці {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor не може запустити плагін виробника. Дані тут лише показано, на вкладці {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Цей пристрій містить застосунок налаштування від виробника («{name}»), який неможливо запустити безпосередньо в XKNX Editor, але частина його функцій доступна тут на вкладці {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Цей пристрій містить застосунок налаштування від виробника («{name}»), який XKNX Editor не може запустити. Дані тут лише показано, на вкладці {tab}. Стандартні параметри пристрою можна програмувати й надалі."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Виробник дозволяє програмувати цей пристрій лише своїм плагіном, який тут недоступний. Програмування без плагіна може залишити пристрій неправильно налаштованим або в стані помилки."
@@ -2048,8 +2073,38 @@ msgstr "нова інсталяція"
 msgid "post installation"
 msgstr "доінсталяція"
 
-msgid "programming the groups"
-msgstr "програмування груп"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Записати номери ЕПРА та групи на шину DALI? Це змінить шлюз і його ЕПРА."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Замінити все керування за часом цього каналу DALI у шлюзі збереженим у проєкті? Скасувати це в проєкті неможливо."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Збережене в проєкті керування за часом порожнє. Видалити все керування за часом цього каналу DALI у шлюзі? Скасувати це в проєкті неможливо."
+
+msgid "programming the ECG numbers and groups"
+msgstr "програмування номерів ЕПРА та груп"
+
+msgid "programming the time control"
+msgstr "програмування керування за часом"
+
+msgid "ECG Number"
+msgstr "Номер ЕПРА"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Виберіть для кожного знайденого світильника ЕПРА з проєкту. Якщо цей номер має інший світильник, вони поміняються місцями."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Ці зміни більше не відповідають знайденим світильникам, тому їх відкинуто: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Програмувати призначення…"
+
+msgid "Program Time Control…"
+msgstr "Програмувати керування за часом…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "У проєкті немає збереженого керування за часом для цього каналу DALI."
 
 msgid "programming the scenes"
 msgstr "програмування сцен"
@@ -2110,9 +2165,6 @@ msgstr "Програмуються лише позначені значення.
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Значення груп без світильників не програмуються: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Під час сканування за цими номерами знайдено інший світильник або жодного. Їхні зміни груп відкинуто: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Тепер світильники можуть мати нові адреси. Проскануйте шину перед програмуванням груп."
@@ -3744,6 +3796,12 @@ msgid_plural "{count} updated"
 msgstr[0] "оновлено {count}"
 msgstr[1] "оновлено {count}"
 msgstr[2] "оновлено {count}"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} група отримала інший опис."
+msgstr[1] "{count} групи отримали інший опис."
+msgstr[2] "{count} груп отримали інший опис."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6405,8 +6463,8 @@ msgstr "Пристрій із серійним номером {serial} не пі
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Пристрій має серійний номер {found}, у проєкті для нього вказано {stored}. Перевірте, чи це той пристрій, або виправте серійний номер у проєкті."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Пристрій у режимі програмування не повідомив свій серійний номер, тож це, можливо, не пристрій із серійним номером {stored}. Перевірте, чи це той пристрій, і запустіть операцію знову."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Пристрій у режимі програмування не повідомив свій серійний номер, тож це, можливо, не пристрій із серійним номером {stored}. Перевірте, чи це той пристрій, і запустіть операцію знову. Якщо він замінює пристрій проєкту, спочатку додайте його сертифікат пристрою до проєкту."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Адресу {address} уже використовує інший пристрій. Призначте одному з них іншу адресу та запустіть операцію знову."

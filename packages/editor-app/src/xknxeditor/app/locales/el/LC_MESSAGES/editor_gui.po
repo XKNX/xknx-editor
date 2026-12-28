@@ -486,6 +486,12 @@ msgstr "Λήψη του πιστοποιητικού από το MyKNX…"
 msgid "Cancelling…"
 msgstr "Ακύρωση…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Αυτά τα κείμενα περιέχουν αόρατους χαρακτήρες ελέγχου, τους οποίους δεν μπορεί να περιέχει το αρχείο. Στο αρχείο παραλείφθηκαν ή αντικαταστάθηκαν με κενό:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Αυτές οι τιμές παραμέτρων περιέχουν αόρατους χαρακτήρες ελέγχου, τους οποίους δεν μπορεί να περιέχει το αρχείο. Εισαγάγετε ξανά τις τιμές και μετά επαναλάβετε την εξαγωγή:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Η εξαγωγή ακυρώθηκε, δεν γράφτηκε κανένα αρχείο"
 
@@ -1885,15 +1891,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} γραμμή είχε την ίδια διεύθυνση σε διαφορετικές εγκαταστάσεις. Κατά τον συνδυασμό διατηρήθηκε μία από την καθεμία."
 msgstr[1] "{count} γραμμές είχαν την ίδια διεύθυνση σε διαφορετικές εγκαταστάσεις. Κατά τον συνδυασμό διατηρήθηκε μία από την καθεμία."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Αφαίρεση συσκευής & νέα εξαγωγή"
-msgstr[1] "Αφαίρεση συσκευών & νέα εξαγωγή"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Εξαγωγή χωρίς αυτή τη συσκευή"
+msgstr[1] "Εξαγωγή χωρίς αυτές τις συσκευές"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "Αφαιρέθηκε {count} μη συμβατή συσκευή· νέα εξαγωγή"
-msgstr[1] "Αφαιρέθηκαν {count} μη συμβατές συσκευές· νέα εξαγωγή"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Αυτή η συσκευή λείπει από το αρχείο, επειδή η επιλεγμένη έκδοση ETS δεν μπορεί να διαβάσει τα δεδομένα προϊόντος της. Το έργο εξακολουθεί να την περιέχει:"
+msgstr[1] "Αυτές οι συσκευές λείπουν από το αρχείο, επειδή η επιλεγμένη έκδοση ETS δεν μπορεί να διαβάσει τα δεδομένα προϊόντων τους. Το έργο εξακολουθεί να τις περιέχει:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Η υπογραφή αυτής της εξαγωγής ενδέχεται να μην είναι έγκυρη, οπότε το ETS μπορεί να απορρίψει την εισαγωγή: τα παρακάτω ονόματα αρχείων περιέχουν ειδικούς χαρακτήρες με άγνωστη σειρά ταξινόμησης (π.χ. κυριλλικούς ή ιαπωνικούς). Μετονομάστε αυτά τα αρχεία στο αρχικό έργο και εισαγάγετέ το ξανά."
@@ -1904,10 +1910,10 @@ msgstr "Δεν ζητήθηκε πιστοποιητικό, καθώς δεν θ
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Αυτό το αρχείο ΔΕΝ θα εισαχθεί στην επιλεγμένη έκδοση ETS: τα δεδομένα προϊόντων αυτών των κατασκευαστών υπάρχουν μόνο για νεότερο ETS (π.χ. ένα προϊόν ETS 6 σε εξαγωγή ETS 5), οπότε το ETS απορρίπτει ολόκληρο το έργο."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Αφαιρέστε την επηρεαζόμενη συσκευή ή κάντε εξαγωγή για το νεότερο ETS."
-msgstr[1] "Αφαιρέστε τις επηρεαζόμενες συσκευές ή κάντε εξαγωγή για το νεότερο ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Κάντε εξαγωγή για το νεότερο ETS ή παραλείψτε την επηρεαζόμενη συσκευή από το αρχείο. Στο έργο παραμένει."
+msgstr[1] "Κάντε εξαγωγή για το νεότερο ETS ή παραλείψτε τις επηρεαζόμενες συσκευές από το αρχείο. Στο έργο παραμένουν."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -2035,3 +2041,51 @@ msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED
 
 msgid "Problems at the Last Exit"
 msgstr "Προβλήματα κατά τον Τελευταίο Τερματισμό"
+
+msgid "Import Failed"
+msgstr "Η εισαγωγή απέτυχε"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου ETS {file}."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Το έργο ETS {file} εισήχθη, αλλά παρουσιάστηκε σφάλμα."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Το αρχείο είναι κατεστραμμένο ή ελλιπές, για παράδειγμα επειδή δεν λήφθηκε ολόκληρο. Αποκτήστε το ξανά ή εξαγάγετέ το ξανά από το ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Δεν υπάρχει έργο ETS σε αυτό το αρχείο. Επιλέξτε ένα αρχείο .knxproj που έχει εξαχθεί από το ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Δεν είναι δυνατή η ανάγνωση του αρχείου. Ελέγξτε αν υπάρχει ακόμη, αν η μονάδα του είναι συνδεδεμένη και αν έχετε δικαίωμα να το ανοίξετε."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Το νέο έργο θα αντικαθιστούσε το αρχείο από το οποίο εισάγεται. Επιλέξτε άλλο όνομα για αυτό."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Το νέο έργο δεν μπορεί να αποθηκευτεί ως {path}. Ελέγξτε ότι ο δίσκος δεν είναι γεμάτος, ότι κανένα άλλο πρόγραμμα δεν χρησιμοποιεί το αρχείο και ότι έχετε δικαίωμα εγγραφής στον φάκελο, ή επιλέξτε άλλον φάκελο."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Παρουσιάστηκε μη αναμενόμενο σφάλμα. Δοκιμάστε ξανά. Αν επαναληφθεί, αναφέρετέ το μέσω «{menu}»."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Το νέο έργο αποθηκεύτηκε, αλλά στη συνέχεια παρουσιάστηκε μη αναμενόμενο σφάλμα. Ελέγξτε ότι το έργο είναι πλήρες."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Δεν ήταν δυνατή η επαναφορά του αρχείου έργου {path} όπως ήταν πριν. Ό,τι υπήρχε εκεί διατηρείται ως {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Ένα ημιτελές αρχείο έργου έμεινε στη θέση {path}. Μπορείτε να το διαγράψετε."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Δεν ήταν δυνατό να ανοίξει ξανά το έργο που ήταν ανοιχτό πριν: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Έργο ανοιχτό τώρα: {path}"
+
+msgid "No project is open now."
+msgstr "Δεν υπάρχει ανοιχτό έργο τώρα."
+
+msgid "Details: {error}"
+msgstr "Λεπτομέρειες: {error}"

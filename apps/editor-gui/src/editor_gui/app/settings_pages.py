@@ -3,6 +3,7 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from editor_mcp.plugin import DISCOVERY_TOKENS
 from editor_mcp.plugin import advertise_url as _mcp_advertise_url
@@ -20,11 +21,6 @@ from editor_gui.plugins.backups.plugin import SETTINGS_PAGE as BACKUPS_SETTINGS_
 from editor_gui.plugins.connection.plugin import (
     SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
 )
-from editor_gui.plugins.connection.plugin import parse_connection_type
-from editor_gui.plugins.home_assistant.plugin import (
-    SETTINGS_PAGE as HOME_ASSISTANT_SETTINGS_PAGE,
-)
-from editor_gui.plugins.home_assistant.strings import S as _home_assistant_strings
 from editor_gui.plugins.monitor.strings import S as _monitor_strings
 from editor_gui.strings import S, get_locale
 from editor_gui.theme import (
@@ -45,6 +41,9 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import text_with_copy_button
 from editor_gui.widgets.parameter_widgets import set_highlight_changes
 from xknxeditor.app.cache import cache_dir, cache_size
+from xknxeditor.app.feedback import (
+    _in_container,  # pyright: ignore[reportPrivateUsage]
+)
 from xknxeditor.app.languages import LANGUAGES, culture, product_language
 from xknxeditor.app.log_file import log_dir
 from xknxeditor.app.settings import (
@@ -57,7 +56,6 @@ from xknxeditor.app.settings_model import Setting, SettingsPage
 __all__ = [
     "BACKUPS_SETTINGS_PAGE",
     "CONNECTION_SETTINGS_PAGE",
-    "HOME_ASSISTANT_SETTINGS_PAGE",
     "SettingsPagesMixin",
 ]
 
@@ -85,6 +83,18 @@ def _language_items() -> list[tuple[str, str]]:
             label = S.LANGUAGE_ITEM.format(name=label, native=language.native)
         items.append((language.code, label))
     return sorted(items, key=lambda item: _alphabetical(item[1]))
+
+
+def _only_here(mcp_url: str) -> bool:
+    """Whether the browser UI may run on another computer than the one ``mcp_url`` is good for:
+    an address of this computer or of the inside of a container is another one there."""
+    if web.active_hub is None:
+        return False
+    return _in_container() or urlsplit(mcp_url).hostname in {
+        "127.0.0.1",
+        "localhost",
+        "::1",
+    }
 
 
 class SettingsPagesMixin(SettingsValuesMixin):
@@ -196,18 +206,6 @@ class SettingsPagesMixin(SettingsValuesMixin):
 
     # --- the Settings window ---------------------------------------------------------------
 
-    def _connect_like_home_assistant(self, transport: str, address: str) -> None:
-        """Connect the editor over the interface or router Home Assistant's KNX integration
-        uses (``address``: the gateway, or the multicast group for routing)."""
-        routing = transport == "routing"
-        self._connection_session.configure(
-            "" if routing else address,
-            address if routing else "",
-            routing,
-            connection_type=parse_connection_type(transport),
-        )
-        self._connection_session.connect()
-
     def _settings_pages(self) -> list[SettingsPage]:
         """The pages of the Settings window (built once; their settings read the live state)."""
         if self._settings_page_list is None:
@@ -247,14 +245,10 @@ class SettingsPagesMixin(SettingsValuesMixin):
                     self._monitor_plugin.settings(self._open_folder),
                 ),
             ]
-            if host.home_assistant():
-                self._settings_page_list.append(
-                    SettingsPage(
-                        HOME_ASSISTANT_SETTINGS_PAGE,
-                        lambda: _home_assistant_strings.MENU,
-                        self._home_assistant_plugin.settings(),
-                    )
-                )
+            for integration in self._integrations:
+                page = integration.settings_page()
+                if page is not None:
+                    self._settings_page_list.append(page)
         return self._settings_page_list
 
     def _general_settings(self) -> list[Setting]:
@@ -625,9 +619,9 @@ class SettingsPagesMixin(SettingsValuesMixin):
         token = self._mcp_command_token()
         if token and placeholder:
             token = "<token>"
-        return ai_apps(
-            self._mcp_url(), token, links=not self._mcp_token_is_placeholder()
-        )
+        url = self._mcp_url()
+        links = not self._mcp_token_is_placeholder() and not _only_here(url)
+        return ai_apps(url, token, links=links)
 
     def _mcp_command_token(self) -> str:
         """The bearer token in the example commands: the one set here; inside Home Assistant a

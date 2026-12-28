@@ -245,3 +245,23 @@ msgstr "Laite"
 
 msgid "Group Address"
 msgstr "Ryhmäosoite"
+
+msgid "Too Many Group Addresses or Links"
+msgstr "Liikaa ryhmäosoitteita tai linkkejä"
+
+msgid "{device}: places for group addresses: {places}, needed: {needed}"
+msgstr "{device}: paikkoja ryhmäosoitteille: {places}, tarvitaan: {needed}"
+
+msgid "{device}: places for links: {places}, needed: {needed}"
+msgstr "{device}: paikkoja linkeille: {places}, tarvitaan: {needed}"
+
+msgid ""
+"Devices with more group addresses or links than their application allows. Their next download is refused.\n"
+"- group addresses: each counts once, however many group objects use it\n"
+"- links: each group address of each group object counts\n"
+"Inactive group objects do not count."
+msgstr ""
+"Laitteet, joilla on enemmän ryhmäosoitteita tai linkkejä kuin niiden sovellus sallii. Niiden seuraava lataus hylätään.\n"
+"- ryhmäosoitteet: kukin lasketaan kerran riippumatta siitä, kuinka moni ryhmäobjekti sitä käyttää\n"
+"- linkit: jokaisen ryhmäobjektin jokainen ryhmäosoite lasketaan\n"
+"Ei-aktiivisia ryhmäobjekteja ei lasketa."

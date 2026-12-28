@@ -167,6 +167,26 @@ class FunctionsMixin(Declared):
             read_channels=self._kept_channels,
         )
 
+    @io_guarded(dict)
+    @revision_cached
+    def told_function_roles(self) -> dict[int, dict[int, frozenset[str]]]:
+        """The roles the linked group objects tell of the group addresses of the functions that
+        are not certain without them, as the core's ``ProjectService.told_function_roles``. Empty
+        without a project or while another thread holds it."""
+        if self._pid is None:
+            return {}
+
+        def read_facts(node_id: int) -> dict[int, GroupObjectFacts]:
+            device = self.find_device_by_node_id(node_id)
+            return {} if device is None else _facts(device)
+
+        return self._svc.told_function_roles(
+            self._pid,
+            _INSTALLATION,
+            read_facts=read_facts,
+            read_channels=self._kept_channels,
+        )
+
     def _kept_channels(self, node_id: int) -> dict[int, str]:
         """:meth:`_read_channels`, read once until something changes: a preview is made again for
         every character typed, and evaluating a large device takes a while."""

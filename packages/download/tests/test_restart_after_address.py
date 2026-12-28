@@ -112,6 +112,38 @@ async def test_by_serial_number_nothing_is_restarted() -> None:
     assert device.restarts == 0
 
 
+@pytest.mark.parametrize("security_mode", [False, True])
+async def test_a_pressed_device_that_got_it_by_its_serial_number_is_restarted(
+    clock: Callable[[], float], security_mode: bool
+) -> None:
+    """A new secured device: its number tells it from other new ones, its button was pressed."""
+    device = Device(
+        FACTORY,
+        _SERIAL,
+        programming_mode=True,
+        restart_time=10,
+        key=_KEY,
+        security_mode=security_mode,
+    )
+    other = Device(FACTORY, _OTHER_SERIAL)
+    bus = AddressBus(other, device)
+    await program_individual_address(
+        bus.xknx,
+        _ADDRESS,
+        serial_number=_SERIAL,
+        security=DeviceSecurity(address=_ADDRESS, tool_key=_KEY),
+        restart=True,
+    )
+    assert [type(what) for _to, what in bus.writes()] == [
+        apci.IndividualAddressSerialWrite
+    ]
+    assert device.state == ("1.1.5", False)
+    assert clock() >= device.off_until > 0
+    assert other.state == ("15.15.255", False)
+    assert (device.restarts, other.restarts) == (1, 0)
+    await bus.assert_closed()
+
+
 class _Loading(Exception):
     """The download goes on to the application."""
 

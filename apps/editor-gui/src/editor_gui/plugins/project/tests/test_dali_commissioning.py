@@ -17,9 +17,9 @@ from xknx.exceptions import ManagementConnectionTimeout
 
 from editor_gui.plugins.project.ui.dali_commissioning import (
     DaliCommissioningPanel,
-    _assignments_from,
     _scenes_from,
 )
+from xknxeditor.app.dali_assignment import LampEdits
 from xknxeditor.app.dali_lamps import LampNumbers
 from xknxeditor.app.programming_dali import (
     GatewayTables,
@@ -49,6 +49,13 @@ def test_gating_matches_only_dali_dca_apps() -> None:
     # The layout of its version 1 is unknown.
     assert not is_dali_dca_app("M-0083_A-0153-10-297A-O00EF")
     assert is_dali_dca_app("M-0048_A-DA11-21-9400-O00EF")  # Theben P64
+    assert is_dali_dca_app("M-0048_A-DA22-21-9D41-O00EF")  # Theben S64 V2
+    assert is_dali_dca_app("M-0048_A-DA23-21-174E-O00EF")  # Theben S128 V2
+    assert not is_dali_dca_app("M-0048_A-DA20-10-C573-O00EF")  # Theben S64 v1
+    assert not is_dali_dca_app("M-0048_A-DA21-10-AEB3-O00EF")  # Theben S128 v1
+    assert is_dali_dca_app("M-0064_A-7312-40-C823-O00EF")  # Schneider MTN6725-0003 v4.0
+    assert is_dali_dca_app("M-0064_A-7312-11-E511-O00EF")  # Schneider MTN6725-0003 v1.1
+    assert not is_dali_dca_app("M-0064_A-7308-10-08B9-O00EF")  # Schneider 7308 v1.0
     assert not is_dali_dca_app("M-0083_A-9999-40")  # other MDT app
     assert not is_dali_dca_app("M-0001_A-0154")  # other manufacturer
     assert not is_dali_dca_app(None)
@@ -56,7 +63,10 @@ def test_gating_matches_only_dali_dca_apps() -> None:
 
 def test_object_index_base_is_vendor_specific() -> None:
     assert dali_object_index_base("M-0083_A-0154-40-0F69-O00EF") == 6  # MDT
-    assert dali_object_index_base("M-0048_A-DA11-21-9400-O00EF") == 7  # Theben
+    assert dali_object_index_base("M-0048_A-DA11-21-9400-O00EF") == 7  # Theben P64
+    assert dali_object_index_base("M-0048_A-DA22-21-9D41-O00EF") == 6  # Theben S64 V2
+    assert dali_object_index_base("M-0048_A-DA23-21-174E-O00EF") == 6  # Theben S128 V2
+    assert dali_object_index_base("M-0064_A-7312-40-C823-O00EF") == 6  # Schneider 1-ch
     assert dali_object_index_base("M-0083_A-0153-21-8829-O00EF") == 7  # MDT Pro64
     assert dali_object_index_base("M-0001_A-0154") == 6  # unknown -> default
 
@@ -67,7 +77,12 @@ def test_channel_count_from_order_number() -> None:
     assert dali_channel_count("SCN-DA642.04") == 2  # 2x64 gateway
     assert dali_channel_count("scn-da642") == 2  # case-insensitive
     assert dali_channel_count("IC02D01DAL") == 2  # Eelectron 2-channel gateway
+    assert dali_channel_count("MTN6725-0003") == 1  # Schneider 1-channel gateway
     assert dali_channel_count("MTN6725-0004") == 2  # Schneider 2-channel gateway
+    assert dali_channel_count("4940301") == 1  # Theben S64
+    assert dali_channel_count("4940302") == 2  # Theben S128
+    assert dali_channel_count("", app_id="M-0048_A-DA23-21-174E-O00EF") == 2
+    assert dali_channel_count("", app_id="M-0048_A-DA22-21-9D41-O00EF") == 1
     assert dali_channel_count("Something Else") == 1  # unknown -> single channel
     assert dali_channel_count("") == 1
     assert dali_channel_count(None) == 1
@@ -195,13 +210,13 @@ def test_persistence_uses_only_completed_operation_snapshot(operation):
     state.scan = DaliBusState(
         channel=0, ecgs=[EcgState(slot=0, present=True, group_index=1, ets_ecg_index=0)]
     )
-    state.group_edits = {0: 5}
+    state.edits.groups = {0: 5}
     state.scene_edits = {2: {5: 128}}
     if operation == "groups":
         panel._start_program_groups(device, key)
     else:
         panel._start_program_scenes(device, key)
-    state.group_edits[0] = 9
+    state.edits.groups[0] = 9
     state.scene_edits[2][5] = 200
 
     async def write_scenes(scenes, *, levels_only):
@@ -223,7 +238,7 @@ def test_persistence_uses_only_completed_operation_snapshot(operation):
     else:
         assert assignments == []
         assert scenes[0].values[0].level == 128
-    assert state.group_edits == {0: 9}
+    assert state.edits.groups == {0: 9}
     assert state.scene_edits == {2: {5: 200}}
     assert not state.persist_pending
 
@@ -237,7 +252,7 @@ def test_failed_write_does_not_persist():
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(channel=0, ecgs=[EcgState(slot=0, present=True)])
-    state.group_edits[0] = 5
+    state.edits.groups[0] = 5
     panel._start_program_groups(device, key)
     assert not state.persist_pending
     assert "write failed" in state.error
@@ -274,7 +289,7 @@ def test_completed_write_saves_without_rendering_tab(switch_project):
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(0, ecgs=[EcgState(0, present=True)])
-    state.group_edits[0] = 5
+    state.edits.groups[0] = 5
     panel._start_program_groups(device, key)
     if switch_project:
         generation[0] += 1
@@ -312,7 +327,7 @@ def test_queued_completion_persists_on_ui_thread():
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(0, ecgs=[EcgState(0, present=True)])
-    state.group_edits[0] = 5
+    state.edits.groups[0] = 5
     panel._start_program_groups(device, key)
 
     def finish():
@@ -340,11 +355,12 @@ def test_assignments_from_applies_group_edits() -> None:
             EcgState(slot=7, present=False, group_index=255, ets_ecg_index=255),
         ],
     )
-    assignments = _assignments_from(bus, {0: 7})  # move slot 0 to group 7
+    edits = LampEdits(groups={0: 7})  # move slot 0 to group 7
+    assignments = edits.assignments(bus)
     assert assignments == [
         EcgAssignment(slot=0, ets_index=0, group_index=7),  # edited
     ]
-    assert _assignments_from(bus, {}) == []
+    assert LampEdits().assignments(bus) == []
 
 
 def test_scenes_from_builds_sorted_values_and_skips_empty() -> None:
@@ -365,11 +381,11 @@ def test_new_scan_clears_stale_group_edits() -> None:
     bus = DaliBusState(channel=0, ecgs=[EcgState(slot=0, present=True, group_index=5)])
     commissioner = SimpleNamespace(scan=lambda: _coro(bus))
     panel = DaliCommissioningPanel(_runner(commissioner))
-    panel._state((1, ""), 0).group_edits[0] = 9  # stale edit from a prior scan
+    panel._state((1, ""), 0).edits.groups[0] = 9  # stale edit from a prior scan
 
     panel._start(_device(), "scan", "Scan Bus", lambda c: c.scan(), store_scan=True)
 
-    assert panel._state((1, ""), 0).group_edits == {}  # dropped on fresh bus state
+    assert panel._state((1, ""), 0).edits.groups == {}  # dropped on fresh bus state
 
 
 def test_only_a_scan_is_marked_as_writing_nothing() -> None:
@@ -750,14 +766,14 @@ def test_the_tab_saves_nothing_when_a_table_of_the_gateway_cannot_be_read(
     key = panel._key(device)
     state = panel._state(key, 0)
     state.scan = DaliBusState(channel=0, ecgs=[EcgState(0, True, group_index=4)])
-    state.group_edits = {0: 5}
+    state.edits.groups = {0: 5}
     panel._start_program_groups(device, key)
     asyncio.run(queued[0][1](commissioner))
     panel._persist_backup(device, 0, state)
 
     # The gateway has the new groups, and the tab tells that the project does not.
     assert len(written) == 1
-    assert not state.group_edits
+    assert not state.edits.groups
     assert not saved
     assert state.error == S.DALI_PROJECT_NOT_UPDATED
 
@@ -804,6 +820,10 @@ def test_the_tab_saves_the_gateway_tables_of_a_new_blob() -> None:
     [
         ("M-0064_A-7313-11-A4B6-O00EF", True),
         ("M-0064_A-7313-40-94C6-O00EF", False),
+        ("M-0064_A-7312-40-C823-O00EF", True),
+        ("M-0064_A-7312-11-E511-O00EF", True),
+        ("M-0048_A-DA22-21-9D41-O00EF", True),
+        ("M-0048_A-DA23-21-174E-O00EF", True),
         ("M-0083_A-0153-21-8829-O00EF", False),
         ("M-0083_A-0154-40-0F69-O00EF", False),
     ],
@@ -818,6 +838,7 @@ def test_a_read_only_gateway_offers_only_reading(monkeypatch, app_id, read_only)
     panel = DaliCommissioningPanel(lambda *_: None, lambda *_: True)
     device = _device()
     device.app = SimpleNamespace(id=app_id)
+    device.dynamic_ui, device.binary_data = None, []
     panel._state(panel._key(device), 0).scan = DaliBusState(
         channel=0, ecgs=[EcgState(slot=0, present=True, group_index=5)]
     )

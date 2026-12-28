@@ -4,6 +4,7 @@ runs in the window."""
 from __future__ import annotations
 
 import threading
+import zipfile
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
@@ -43,6 +44,7 @@ async def _names(client: Client[Any]) -> list[str]:
     ("kind", "password", "reason"),
     [
         ("damaged", None, "Not a readable .knxproj archive"),
+        ("foreign", None, "contains no ETS project"),
         ("missing", None, "is missing"),
         ("protected", None, "Password required"),
         ("protected", "wrong", "Invalid password"),
@@ -55,6 +57,9 @@ async def test_a_failed_import_says_why_and_changes_nothing(
     source, dest = tmp_path / "source.knxproj", tmp_path / "new.xknx"
     if kind == "damaged":
         source.write_bytes(b"This is a letter.")
+    elif kind == "foreign":
+        with zipfile.ZipFile(source, "w") as archive:
+            archive.writestr("readme.txt", "no project")
     elif kind == "protected":
         knxproj_variant(source, password="secret")
     elif kind == "itself":

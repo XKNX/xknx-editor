@@ -517,6 +517,22 @@ msgstr "Mezera X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Exportovat HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrovat zařízení (název, adresa, místo)…"
+
+msgid "Heading"
+msgstr "Nadpis"
+
+msgid "KNX Legend"
+msgstr "Legenda KNX"
+
+msgid "KNX Labels"
+msgstr "Štítky KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Štítky se zkráceným textem: {count}"
+
 msgid "Select at least one field."
 msgstr "Vyberte alespoň jedno pole."
 
@@ -1698,8 +1714,17 @@ msgstr "Toto zařízení se navíc konfiguruje samostatným softwarem výrobce."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou XKNX Editor nemůže spustit. Standardní parametry zařízení lze nadále programovat, ale ne doplňkové funkce, které tato aplikace poskytuje."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou nelze v XKNX Editor spustit přímo — byla však portována, takže její nejdůležitější funkce jsou zde použitelné (viz karta DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nemůže spustit plugin výrobce, část jeho funkcí je však k dispozici zde na kartě {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nemůže spustit plugin výrobce. Data jsou zde pouze zobrazena, na kartě {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou nelze v XKNX Editor spustit přímo, část jejích funkcí je však k dispozici zde na kartě {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Toto zařízení obsahuje konfigurační aplikaci výrobce („{name}“), kterou XKNX Editor nemůže spustit. Data jsou zde pouze zobrazena, na kartě {tab}. Standardní parametry zařízení lze nadále programovat."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Výrobce povoluje programovat toto zařízení jen jeho pluginem, který zde není k dispozici. Programování bez pluginu může zařízení nechat chybně nakonfigurované nebo v chybovém stavu."
@@ -2048,8 +2073,38 @@ msgstr "nová instalace"
 msgid "post installation"
 msgstr "doinstalace"
 
-msgid "programming the groups"
-msgstr "programování skupin"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Zapsat čísla předřadníků a skupiny na sběrnici DALI? Změní se tím brána a její předřadníky."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Nahradit celé časové řízení tohoto kanálu DALI v bráně tím, které je uloženo v projektu? V projektu to nelze vrátit zpět."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Časové řízení uložené v projektu je prázdné. Smazat celé časové řízení tohoto kanálu DALI v bráně? V projektu to nelze vrátit zpět."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programování čísel předřadníků a skupin"
+
+msgid "programming the time control"
+msgstr "programování časového řízení"
+
+msgid "ECG Number"
+msgstr "Číslo předřadníku"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Pro každé nalezené svítidlo vyberte předřadník z projektu. Pokud toto číslo má jiné svítidlo, obě si vymění místa."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Tyto změny už neodpovídají nalezeným svítidlům a byly zahozeny: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programovat přiřazení…"
+
+msgid "Program Time Control…"
+msgstr "Programovat časové řízení…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "V projektu není pro tento kanál DALI uloženo žádné časové řízení."
 
 msgid "programming the scenes"
 msgstr "programování scén"
@@ -2110,9 +2165,6 @@ msgstr "Programují se jen zaškrtnuté hodnoty. Všechny ostatní zůstanou v b
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Hodnoty skupin bez svítidla se neprogramují: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Prohledání našlo u těchto čísel jiné svítidlo nebo žádné. Jejich změny skupin byly zahozeny: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Svítidla teď mohou mít nové adresy. Před programováním skupin prohledejte sběrnici."
@@ -3744,6 +3796,12 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} aktualizována"
 msgstr[1] "{count} aktualizovány"
 msgstr[2] "{count} aktualizováno"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} skupina dostala jiný popis."
+msgstr[1] "{count} skupiny dostaly jiný popis."
+msgstr[2] "{count} skupin dostalo jiný popis."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6404,8 +6462,8 @@ msgstr "Zařízení se sériovým číslem {serial} nepotvrdilo adresu {address}
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Zařízení má sériové číslo {found}, projekt pro něj má {stored}. Zkontrolujte, zda jde o správné zařízení, nebo opravte sériové číslo v projektu."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Zařízení v programovacím režimu nesdělilo své sériové číslo, takže to nemusí být zařízení se sériovým číslem {stored}. Zkontrolujte, zda jde o správné zařízení, a spusťte operaci znovu."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Zařízení v programovacím režimu nesdělilo své sériové číslo, takže to nemusí být zařízení se sériovým číslem {stored}. Zkontrolujte, zda jde o správné zařízení, a spusťte operaci znovu. Pokud nahrazuje zařízení z projektu, nejprve přidejte jeho certifikát zařízení do projektu."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Adresu {address} už používá jiné zařízení. Dejte jednomu z nich jinou adresu a spusťte operaci znovu."

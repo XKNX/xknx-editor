@@ -142,6 +142,7 @@ class Runtime:
     def _advance_operations(self) -> None:
         # A recovery can finish behind another tab. Apply its results and release the
         # bus before the programming queue tries to start the next operation.
+        self.recover.match_changed_catalog()
         self.recover.poll()
         self.operations.tick()
         self.api.catalog.tend()
@@ -212,7 +213,7 @@ def build_runtime(
         api, hooks.host_link, monitor, enabled=options.home_assistant
     )
     health = HealthService(project)
-    use_health_senders(health, monitor, home_assistant)
+    use_health_senders(health, monitor, project.integrations)
     session = ConnectionSession(api, connect_unasked=options.connect_unasked)
     session.bind_service()
     runtime = Runtime(

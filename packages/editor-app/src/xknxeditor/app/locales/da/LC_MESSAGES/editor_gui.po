@@ -486,6 +486,12 @@ msgstr "Henter certifikatet fra MyKNX…"
 msgid "Cancelling…"
 msgstr "Annullerer…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Disse tekster indeholder usynlige styretegn, som filen ikke kan indeholde. De blev udeladt i filen eller erstattet af et mellemrum:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Disse parameterværdier indeholder usynlige styretegn, som filen ikke kan indeholde. Indtast værdierne igen, og gentag derefter eksporten:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Eksport annulleret, ingen fil blev skrevet"
 
@@ -1885,15 +1891,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} linje havde samme adresse i forskellige installationer. Én af hver blev bevaret ved sammenlægningen."
 msgstr[1] "{count} linjer havde samme adresse i forskellige installationer. Én af hver blev bevaret ved sammenlægningen."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Fjern enhed & eksporter igen"
-msgstr[1] "Fjern enheder & eksporter igen"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Eksporter uden denne enhed"
+msgstr[1] "Eksporter uden disse enheder"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} inkompatibel enhed fjernet; eksporterer igen"
-msgstr[1] "{count} inkompatible enheder fjernet; eksporterer igen"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Denne enhed mangler i filen, da den valgte ETS-version ikke kan læse dens produktdata. Projektet har den stadig:"
+msgstr[1] "Disse enheder mangler i filen, da den valgte ETS-version ikke kan læse deres produktdata. Projektet har dem stadig:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Signaturen for denne eksport kan være ugyldig, så ETS afviser muligvis importen: filnavnene nedenfor indeholder specialtegn, hvis sorteringsrækkefølge er ukendt (f.eks. kyrilliske eller japanske). Omdøb disse filer i det oprindelige projekt, og importér det igen."
@@ -1904,10 +1910,10 @@ msgstr "Der blev ikke anmodet om et certifikat, da det ikke ville være gyldigt 
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Denne fil kan IKKE importeres i den valgte ETS-version: produktdataene fra disse producenter findes kun til en nyere ETS (f.eks. et ETS 6-produkt i en ETS 5-eksport), så ETS afviser hele projektet."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Fjern den berørte enhed, eller eksporter til den nyere ETS."
-msgstr[1] "Fjern de berørte enheder, eller eksporter til den nyere ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Eksporter til den nyere ETS, eller udelad den berørte enhed fra filen. Projektet beholder den."
+msgstr[1] "Eksporter til den nyere ETS, eller udelad de berørte enheder fra filen. Projektet beholder dem."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -2035,3 +2041,51 @@ msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket. Hvis d
 
 msgid "Problems at the Last Exit"
 msgstr "Problemer ved sidste afslutning"
+
+msgid "Import Failed"
+msgstr "Import mislykkedes"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "ETS-projektet {file} kunne ikke åbnes."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "ETS-projektet {file} blev importeret, men ikke uden fejl."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Filen er beskadiget eller ufuldstændig, for eksempel fordi den ikke blev hentet helt. Hent den igen, eller eksportér den fra ETS igen."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Der er intet ETS-projekt i denne fil. Vælg en .knxproj-fil, der er eksporteret fra ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Filen kan ikke læses. Kontrollér, at den stadig findes, at dens drev er tilsluttet, og at du har lov til at åbne den."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Det nye projekt ville erstatte den fil, det importeres fra. Vælg et andet navn til det."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Det nye projekt kan ikke gemmes som {path}. Kontrollér, at disken ikke er fuld, at intet andet program bruger filen, og at du har lov til at skrive i mappen, eller vælg en anden mappe."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Der opstod en uventet fejl. Prøv igen. Hvis den opstår igen, så rapportér den via \"{menu}\"."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Det nye projekt blev gemt, men derefter opstod der en uventet fejl. Kontrollér, at projektet er fuldstændigt."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Projektfilen {path} kunne ikke gendannes, som den var før. Det, der var der, er bevaret som {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Der ligger en ufærdig projektfil tilbage i {path}. Du kan slette den."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Projektet, der var åbent før, kunne ikke åbnes igen: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Åbent projekt nu: {path}"
+
+msgid "No project is open now."
+msgstr "Intet projekt er åbent nu."
+
+msgid "Details: {error}"
+msgstr "Detaljer: {error}"

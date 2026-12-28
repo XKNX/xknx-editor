@@ -38,7 +38,7 @@ def app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Any]:
     app._mcp_config = McpSettings()
     app._mcp = Mock(is_running=False)
     app._mcp_error = None
-    app._home_assistant_plugin = Mock(active=False)
+    app._integrations = ()
     for plugin in ("catalog", "monitor", "connection", "backups", "keyring"):
         stub = Mock(menu_label=plugin)
         stub.settings.return_value = []
@@ -253,6 +253,29 @@ def test_an_ai_app_is_opened_with_its_link(
         app._open_ai_app(cursor)
     assert opened == [cursor.link] * 2
     assert messages == [S.MCP_APP_NOT_OPENED.format(app=cursor.name)]
+
+
+@pytest.mark.parametrize(
+    ("url", "browser", "container", "links"),
+    [
+        ("http://127.0.0.1:8080/mcp", False, False, True),
+        ("http://127.0.0.1:8080/mcp", True, False, False),
+        ("http://192.0.2.1:8080/mcp", True, False, True),
+        ("http://172.17.0.2:8080/mcp", True, True, False),
+    ],
+)
+def test_an_app_gets_no_address_that_is_not_the_editors_there(
+    app: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    url: str,
+    browser: bool,
+    container: bool,
+    links: bool,
+) -> None:
+    monkeypatch.setattr(app, "_mcp_url", lambda: url, raising=False)
+    monkeypatch.setattr(settings_pages, "_in_container", lambda: container)
+    monkeypatch.setattr(web, "active_hub", object() if browser else None)
+    assert any(a.link for a in app._ai_apps()) == links
 
 
 def test_home_assistants_token_is_the_users_own(

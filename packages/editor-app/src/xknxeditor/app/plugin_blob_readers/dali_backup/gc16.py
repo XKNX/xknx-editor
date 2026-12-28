@@ -155,9 +155,12 @@ def sync_parameters(
 ) -> dict[str, bytes]:
     """The gc16 blobs of ``device`` after a change of its parameters to ``values``, by name;
     only those that change. Blobs supplied by the same edit already hold the intended values.
-    An assignment sets the group of an ECG and binds it to a device on the DALI line."""
+    An assignment sets the group of an ECG and binds it to a device on the DALI line.
+    Read-only gateways keep their saved blobs untouched."""
+    from xknxeditor.app.plugin_params import is_blob_read_only
+
     blobs: dict[str, bytes] = {}
-    if not values or device.dynamic_ui is None:
+    if not values or device.dynamic_ui is None or is_blob_read_only(device):
         return blobs
     for entry in device.binary_data:
         if entry.name in supplied:
