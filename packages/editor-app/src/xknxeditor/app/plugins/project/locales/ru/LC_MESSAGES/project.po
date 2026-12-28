@@ -2048,8 +2048,38 @@ msgstr "новая инсталляция"
 msgid "post installation"
 msgstr "доустановка"
 
-msgid "programming the groups"
-msgstr "программирование групп"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Записать номера ЭПРА и группы на шину DALI? Это изменит шлюз и его ЭПРА."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Заменить всё управление по времени этого канала DALI в шлюзе сохранённым в проекте? Отменить это в проекте нельзя."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Сохранённое в проекте управление по времени пусто. Удалить всё управление по времени этого канала DALI в шлюзе? Отменить это в проекте нельзя."
+
+msgid "programming the ECG numbers and groups"
+msgstr "программирование номеров ЭПРА и групп"
+
+msgid "programming the time control"
+msgstr "программирование управления по времени"
+
+msgid "ECG Number"
+msgstr "Номер ЭПРА"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Выберите для каждого найденного светильника ЭПРА из проекта. Если этот номер уже у другого светильника, они поменяются местами."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Эти изменения больше не подходят к найденным светильникам и отброшены: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Программировать назначение…"
+
+msgid "Program Time Control…"
+msgstr "Программировать управление по времени…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "В проекте нет сохранённого управления по времени для этого канала DALI."
 
 msgid "programming the scenes"
 msgstr "программирование сцен"
@@ -2110,9 +2140,6 @@ msgstr "Программируются только отмеченные зна�
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Значения групп без светильников не программируются: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "При сканировании под этими номерами найден другой светильник или ни одного. Их изменения групп отброшены: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Теперь у светильников могут быть новые адреса. Просканируйте шину перед программированием групп."

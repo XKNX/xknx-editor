@@ -9,7 +9,7 @@ from collections.abc import (
     Sequence,
 )
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Literal, NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 from xknxeditor.app.concurrency import (
     io_guarded,
@@ -26,6 +26,7 @@ from xknxeditor.app.device import (
     flag_letter,
     priority_text,
 )
+from xknxeditor.app.integrations import Integration
 from xknxeditor.app.plugin_providers import fixed_priority
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
@@ -156,6 +157,13 @@ def _effective_flags(
 
 
 @dataclass
+class _DeviceLinks:
+    stored: list["DeviceLinkInfo"]
+    flags: dict[int, tuple[bool, ...]]
+    links: list["DeviceLinkInfo"]
+
+
+@dataclass
 class _LinkReads:
     """The links read since the project changed last (see ``_stored_links``), and the address
     and name of the group addresses linked, by id (see ``linked_group_address``)."""
@@ -201,12 +209,12 @@ class ObjectsChanged(NamedTuple):
 
 
 class GroupAddressUse(NamedTuple):
-    """What uses a group address other than a group object: Home Assistant, a bus interface of a
+    """What uses a group address other than a group object: an integration, a bus interface of a
     device (``name``: the device), a building function (``name``: its room and name), or another
     program, as it is marked "Written by Another Program" (``name``: the group marked, "" for the
     address itself)."""
 
-    kind: Literal["home_assistant", "tunnel", "function", "another_program"]
+    kind: str
     name: str = ""
 
 
@@ -260,8 +268,7 @@ def _used_by_functions(
 
 
 class GroupLinksMixin(Declared):
-    # The group addresses (raw) Home Assistant uses; set by the app.
-    home_assistant_uses: Callable[[], frozenset[int]] = staticmethod(frozenset[int])
+    integrations: tuple[Integration, ...] = ()
 
     def _ensure_topology_cache(self) -> None:
         if (
@@ -751,12 +758,16 @@ class GroupLinksMixin(Declared):
     def group_address_uses(self) -> Mapping[int, tuple[GroupAddressUse, ...]]:
         """What uses each group address (by id) other than group objects; those without such a
         use are left out."""
-        return self._uses_with(self.home_assistant_uses())
+        return self._uses_with(tuple((i.name, i.uses()) for i in self.integrations))
+
+    def integration_label(self, kind: str) -> str:
+        """Display name of the integration, falling back to its identifier."""
+        return next((i.label for i in self.integrations if i.name == kind), kind)
 
     @io_guarded(dict)
     @revision_cached_by_args
     def _uses_with(
-        self, home_assistant: frozenset[int]
+        self, integrations: tuple[tuple[str, frozenset[int]], ...]
     ) -> dict[int, tuple[GroupAddressUse, ...]]:
         if self._pid is None:
             return {}
@@ -775,9 +786,13 @@ class GroupLinksMixin(Declared):
             functions.setdefault(ga_id, {})[use] = None
         uses: dict[int, tuple[GroupAddressUse, ...]] = {}
         for ga in self.group_addresses:
-            found = [*tunnels.get(ga.raw, ()), *functions.get(ga.id, ())]
-            if ga.raw in home_assistant:
-                found.insert(0, GroupAddressUse("home_assistant"))
+            found = [
+                GroupAddressUse(name)
+                for name, addresses in integrations
+                if ga.raw in addresses
+            ]
+            found.extend(tunnels.get(ga.raw, ()))
+            found.extend(functions.get(ga.id, ()))
             if ga.has_another_program_sender:
                 group = ga.written_by_another_program_from
                 own = ga.written_by_another_program
@@ -824,16 +839,36 @@ class GroupLinksMixin(Declared):
         Group Objects view shows it."""
         if self._pid is None:
             return []
+        devices = self.devices
+        writes = self._svc.device_link_writes(self._pid)
+        previous, cached = self._revision_cache.get("stored_device_links", (None, None))
+        if previous == writes and isinstance(cached, _DeviceLinks):
+            stored = cached.stored
+        else:
+            stored = self._svc.device_links(self._pid)
         flags = {
             co.db_id: co.flags
-            for device in self.devices
+            for device in devices
             for co in device.com_objects
             if co.db_id is not None
         }
-        return [
-            _effective_flags(link, flags.get(link.com_object_id))
-            for link in self._svc.device_links(self._pid)
-        ]
+        # Application flags can change in place without a write to either table.
+        inherited = {
+            key: (f.communication, f.read, f.write, f.transmit, f.update)
+            for key in {link.com_object_id for link in stored}
+            if (f := flags.get(key)) is not None
+        }
+        if (
+            not isinstance(cached, _DeviceLinks)
+            or cached.stored is not stored
+            or cached.flags != inherited
+        ):
+            links = [
+                _effective_flags(link, flags.get(link.com_object_id)) for link in stored
+            ]
+            cached = _DeviceLinks(stored, inherited, links)
+        self._revision_cache["stored_device_links"] = (writes, cached)
+        return cached.links
 
     @io_guarded(list)
     @revision_cached_by_args

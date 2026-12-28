@@ -64,6 +64,7 @@ from xknxeditor.app.instances import others, with_project
 from xknxeditor.app.messages import S as APP_S
 from xknxeditor.app.parameter_search import is_changed, parameter_matches
 from xknxeditor.app.plugins.backups.store import BackupError
+from xknxeditor.app.plugins.project.bulk_edits import BulkEdits
 from xknxeditor.app.plugins.project.code_page import code_page_text
 from xknxeditor.app.plugins.project.element_status import usage_label, usage_options
 from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
@@ -1010,9 +1011,9 @@ def _link_annotations(
     co_dpt_token: str | None,
     co_dpt_code: str | None,
     ga_dpt_token: str | None,
-    is_sending: bool,
-    existing: list[Any],
-    group_address_id: int,
+    is_sending: bool = False,
+    existing: Collection[Any] = (),
+    group_address_id: int | None = None,
 ) -> dict[str, Any]:
     """Feedback a link should surface but the service only logs: a DPT mismatch (the GA keeps its
     own DPT, so a differing com-object DPT is a real wiring issue) and, for a sending link, the
@@ -1644,6 +1645,15 @@ def require_group_address_id(
             "project_list_group_addresses for valid ids"
         )
     return group_address_id
+
+
+@dataclass(frozen=True)
+class GroupAddressLink:
+    com_object_ref_id: str
+    node_id: int | None = None
+    device_address: str | None = None
+    group_address_id: int | None = None
+    group_address: str | None = None
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -3625,8 +3635,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "DPT-16") also matches its subtypes, and "none" keeps the addresses without a type.
         ``without_link`` keeps only the addresses no group object is linked with, and gives each
         item ``used_by``: what else uses it, [{kind, name}] (empty for nothing known). kind is
-        "home_assistant" (told only inside Home Assistant), "tunnel" (a tunnel or USB port of the
-        device ``name``), "function" (a building function, ``name`` with its room) or
+        an integration's name (e.g. "home_assistant", with an empty ``name``), "tunnel" (a tunnel
+        or USB port of the device ``name``), "function" (a building function, ``name`` with its room) or
         "another_program" (marked as written by another program, ``name`` the group marked, "" for
         the address itself). Ask the user before you remove one that has any.
         Filters combine. ``compact`` gives each item only id, address, name and datapoint_type
@@ -5971,6 +5981,71 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return ctx.run_locked(_set)
+
+    @tool("write", edits_project=True)
+    def project_link_group_addresses(pairs: list[GroupAddressLink]) -> dict[str, Any]:
+        """Link group objects to existing group addresses in one project_undo step.
+        Each pair needs com_object_ref_id from project_list_com_objects, node_id OR
+        device_address (like "1.1.30"), and group_address_id OR group_address (like
+        "1/2/3"). All are resolved before editing. The first link sends and subsequent
+        links keep that sender. To create a new address per pair of objects use
+        project_link_com_objects.
+
+        Returns linked (new links), errors (including skipped duplicates and refused
+        links), and already_linked [{index, group_address_id}] for links present before
+        the call. Optional warnings give the zero-based pair index and hidden: true
+        for objects hidden by parameters and/or dpt_mismatch {com_object, group_address}
+        for differing data point types. Both still link. unsecured_group_address_ids
+        lists automatically secured addresses put in the clear, when any."""
+        require_project(ctx)
+
+        def _link() -> dict[str, Any]:
+            specs: list[tuple[ComObject, int]] = []
+            already_linked: list[dict[str, int]] = []
+            hidden: set[int] = set()
+            for index, pair in enumerate(pairs):
+                device = _require_device(pair.node_id, pair.device_address)
+                ga_id = _require_group_address_id(
+                    pair.group_address_id, pair.group_address
+                )
+                co = device.find_com_object(pair.com_object_ref_id)
+                if co is None:
+                    raise ToolError(no_com_object(device, pair.com_object_ref_id))
+                if com_object_hidden(device, co.id):
+                    hidden.add(index)
+                if co.db_id is not None and any(
+                    link.group_address_id == ga_id
+                    for link in project.get_links_for_com_object(co.db_id)
+                ):
+                    already_linked.append({"index": index, "group_address_id": ga_id})
+                specs.append((co, ga_id))
+
+            with project.noticing_unsecured() as unsecured:
+                linked, errors = BulkEdits(ctx.api).mass_link_group_addresses(specs)
+            # The first link can supply the DPT of an untyped address in this call.
+            warnings: list[dict[str, Any]] = []
+            for index, (co, ga_id) in enumerate(specs):
+                annotations = _link_annotations(
+                    co.dpt.token,
+                    co.dpt.code,
+                    project.group_address_dpt(ga_id),
+                    False,
+                    [],
+                    ga_id,
+                )
+                if index in hidden:
+                    annotations["hidden"] = True
+                if annotations:
+                    warnings.append({"index": index, **annotations})
+            return {
+                "linked": linked,
+                "errors": errors,
+                "already_linked": already_linked,
+                **({"warnings": warnings} if warnings else {}),
+                **unsecured_ids(unsecured),
+            }
+
+        return ctx.run_locked(_link, timeout=300.0)
 
     @tool("write", edits_project=True)
     def project_link_com_object(

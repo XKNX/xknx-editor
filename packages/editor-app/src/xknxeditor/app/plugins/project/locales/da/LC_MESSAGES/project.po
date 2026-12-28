@@ -2043,8 +2043,38 @@ msgstr "ny installation"
 msgid "post installation"
 msgstr "efterinstallation"
 
-msgid "programming the groups"
-msgstr "programmerer grupperne"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Skriv forkoblingsnumre og grupper til DALI-bussen? Det ændrer gatewayen og dens forkoblinger."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Erstat hele tidsstyringen for denne DALI-kanal i gatewayen med den, der er gemt i projektet? Det kan ikke fortrydes i projektet."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Tidsstyringen, der er gemt i projektet, er tom. Slet hele tidsstyringen for denne DALI-kanal i gatewayen? Det kan ikke fortrydes i projektet."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programmerer forkoblingsnumre og grupper"
+
+msgid "programming the time control"
+msgstr "programmerer tidsstyringen"
+
+msgid "ECG Number"
+msgstr "Forkoblingsnummer"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Vælg projektets forkobling for hver fundet lampe. Hvis en anden lampe har dette nummer, bytter de to plads."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Disse ændringer passer ikke længere til de fundne lamper og blev kasseret: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programmer tildeling…"
+
+msgid "Program Time Control…"
+msgstr "Programmer tidsstyring…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projektet har ingen gemt tidsstyring for denne DALI-kanal."
 
 msgid "programming the scenes"
 msgstr "programmerer scenerne"
@@ -2105,9 +2135,6 @@ msgstr "Kun markerede værdier programmeres. Gatewayen beholder alle andre, som 
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Værdier for grupper uden en lampe programmeres ikke: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Scanningen fandt en anden lampe eller ingen ved disse numre. Deres gruppeændringer blev kasseret: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Lamperne kan nu have nye adresser. Scan bussen, før du programmerer grupperne."

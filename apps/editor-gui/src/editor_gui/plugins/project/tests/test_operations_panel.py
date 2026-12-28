@@ -1239,6 +1239,7 @@ def test_partial_download_during_project_io(
     project.download_ip_secure = lambda d, parts, keyring: None
     project.download_disables_security = lambda d: False
     project.download_routing_blocking = lambda d: None
+    project.note_running_download = lambda *args, **kwargs: None
     plugin._api.log = SimpleNamespace(debug=lambda *a, **k: None)
     connection = plugin._api.connection
     connection.use_serial_number = True

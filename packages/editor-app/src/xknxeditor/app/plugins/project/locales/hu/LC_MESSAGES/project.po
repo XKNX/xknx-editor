@@ -1985,8 +1985,38 @@ msgstr "új telepítés"
 msgid "post installation"
 msgstr "utólagos telepítés"
 
-msgid "programming the groups"
-msgstr "csoportok programozása"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Az előtétszámok és a csoportok írása a DALI-buszra? Ez módosítja az átjárót és az előtéteit."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Lecseréli ennek a DALI-csatornának a teljes idővezérlését az átjáróban a projektben mentettre? Ez a projektben nem vonható vissza."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "A projektben mentett idővezérlés üres. Törli ennek a DALI-csatornának a teljes idővezérlését az átjáróban? Ez a projektben nem vonható vissza."
+
+msgid "programming the ECG numbers and groups"
+msgstr "előtétszámok és csoportok programozása"
+
+msgid "programming the time control"
+msgstr "idővezérlés programozása"
+
+msgid "ECG Number"
+msgstr "Előtét száma"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Válassza ki minden megtalált lámpához a projekt előtétjét. Ha egy másik lámpának már ez a száma, a kettő helyet cserél."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Ezek a módosítások már nem illenek a megtalált lámpákhoz, ezért elvesztek: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Hozzárendelés programozása…"
+
+msgid "Program Time Control…"
+msgstr "Idővezérlés programozása…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "A projektben nincs mentett idővezérlés ehhez a DALI-csatornához."
 
 msgid "programming the scenes"
 msgstr "jelenetek programozása"
@@ -2047,9 +2077,6 @@ msgstr "Csak a bejelölt értékek kerülnek programozásra. Az összes többi v
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "A lámpa nélküli csoportok értékei nem kerülnek programozásra: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Az átvizsgálás ezeknél a számoknál másik lámpát talált, vagy egyet sem. A csoportmódosításaik elvesztek: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "A lámpáknak most új címük lehet. A csoportok programozása előtt vizsgálja át a buszt."

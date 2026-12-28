@@ -360,6 +360,7 @@ class EventStore:
         # While a trial runs: the devices its steps affect (see trial).
         self._trial: set[int] | None = None
         self._history_steps = 0
+        self._history_base = object()
         self.on_history_change: Callable[[], None] | None = None
         # The security tables as the last step left them, and how many
         # ``keep_security_tables`` run.
@@ -624,6 +625,7 @@ class EventStore:
             yield affected
         finally:
             self._trial = None
+            self._history_base = object()
             self._session.rollback()
             self._cursor, self._can_redo, self._left = cursor, can_redo, left
 
@@ -651,12 +653,27 @@ class EventStore:
         edits that are no undo step."""
         return self._history_steps
 
-    def commit_history(self) -> None:
+    def history_base(self) -> object:
+        """Stable while the only changes to this history are appends.
+
+        Like :class:`.address_writes.AddressWrites`, this only tracks the open
+        project's own writes. Writes by another program are not seen.
+        """
+        return self._history_base
+
+    def commit_history(self, *, appended: bool = False) -> None:
         """:meth:`commit` a change of the history or of the project's password, or an edit that
         is no undo step."""
         self._session.flush()
         left = self._history_state()
         self.commit()
+        # An edit after undo replaces the redo branch and can reuse its ids.
+        if (
+            not appended
+            or self._left.done != self._left.last
+            or self._trial is not None
+        ):
+            self._history_base = object()
         self._left = left
         if self._trial is None:
             self._history_steps += 1
@@ -959,7 +976,7 @@ class EventStore:
         self._session.add(model)
         self._session.flush()
         event_id = model.id
-        self.commit_history()
+        self.commit_history(appended=True)
         self._cursor = event_id
         self._can_redo = False
 
@@ -979,6 +996,7 @@ class EventStore:
         model.data = {**model.data, "label": label}
         try:
             self._session.commit()
+            self._history_base = object()
         except Exception:
             self._session.rollback()
             raise
@@ -1183,11 +1201,14 @@ class EventStore:
             while self._cursor < target_id and self.can_redo():
                 self.redo()
 
-    def history(self) -> list[HistoryEntry]:
-        """Every event newest-first as (id, command name, payload, reverted, time in UTC, origin);
-        labelling is left to the caller (a UI concern)."""
+    def history(self, *, after: int = 0) -> list[HistoryEntry]:
+        """Steps newer than ``after``, newest first. The caller supplies the labels."""
         models = (
-            self._session.execute(select(EventModel).order_by(EventModel.id.desc()))
+            self._session.execute(
+                select(EventModel)
+                .where(EventModel.id > after)
+                .order_by(EventModel.id.desc())
+            )
             .scalars()
             .all()
         )

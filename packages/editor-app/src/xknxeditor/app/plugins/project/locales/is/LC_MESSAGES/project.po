@@ -1984,8 +1984,38 @@ msgstr "ný uppsetning"
 msgid "post installation"
 msgstr "viðbótaruppsetning"
 
-msgid "programming the groups"
-msgstr "forritar hópana"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Skrifa númer straumfesta og hópa á DALI-brautina? Þetta breytir gáttinni og straumfestum hennar."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Skipta allri tímastýringu þessarar DALI-rásar í gáttinni út fyrir þá sem er vistuð í verkefninu? Ekki er hægt að afturkalla þetta í verkefninu."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Tímastýringin sem er vistuð í verkefninu er tóm. Eyða allri tímastýringu þessarar DALI-rásar í gáttinni? Ekki er hægt að afturkalla þetta í verkefninu."
+
+msgid "programming the ECG numbers and groups"
+msgstr "forritar númer straumfesta og hópa"
+
+msgid "programming the time control"
+msgstr "forritar tímastýringuna"
+
+msgid "ECG Number"
+msgstr "Númer straumfestis"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Veldu straumfesti verkefnisins fyrir hvern lampa sem fannst. Ef annar lampi er með þetta númer skipta þeir tveir um sæti."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Þessar breytingar passa ekki lengur við lampana sem fundust og var hent: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Forrita úthlutun…"
+
+msgid "Program Time Control…"
+msgstr "Forrita tímastýringu…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Verkefnið á enga vistaða tímastýringu fyrir þessa DALI-rás."
 
 msgid "programming the scenes"
 msgstr "forritar senurnar"
@@ -2046,9 +2076,6 @@ msgstr "Aðeins merkt gildi eru forrituð. Gáttin heldur öllum öðrum óbreyt
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Gildi hópa án lampa eru ekki forrituð: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Leitin fann annan lampa eða engan við þessi númer. Hópabreytingum þeirra var hent: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Lamparnir gætu nú verið með ný vistföng. Leitaðu á brautinni áður en þú forritar hópana."

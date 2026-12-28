@@ -3,14 +3,14 @@
 """DALI tools (BUS): the commissioning of a DALI gateway's bus as its DALI tabs do it.
 
 MDT and Theben gateways: scan a DALI channel, identify an ECG or a group, run a new or a post
-installation, and program the groups and scenes; a programmed channel is saved into the device's
+installation, and program the ECG numbers, groups, scenes and time control; a programmed channel is saved into the device's
 backup data in the project, as the tab does. Siemens KNX/DALI Gateway plus N 141/03: a read-only
 scan and programming the DALI device data the project holds for it.
 
 The Schneider MTN6725-0004 is written with application version 4.0 only; with any other version
 everything that writes is refused.
 
-As in the tab, programming groups needs a scan first. Only requested ECGs enter the plan;
+As in the tab, programming ECG numbers and groups needs a scan first. Only requested ECGs enter the plan;
 the commissioner reads the other assignments immediately before writing.
 """
 
@@ -118,6 +118,20 @@ def scan_dict(node_id: int, channel: int, scan: DaliBusState) -> dict[str, Any]:
     }
 
 
+def _ecg_index(number: Any) -> int:
+    from xknxeditor.dali.model import MAX_ECG, SHORT_ADDR_UNASSIGNED
+
+    if number is None:
+        return SHORT_ADDR_UNASSIGNED
+    if (
+        isinstance(number, int)
+        and not isinstance(number, bool)
+        and 0 <= number < MAX_ECG
+    ):
+        return number
+    raise ToolError(f"ecg_number must be 0-{MAX_ECG - 1} or null, not {number!r}")
+
+
 def siemens_scan_dict(node_id: int, scan: SiemensN141BusState) -> dict[str, Any]:
     return {
         "node_id": node_id,
@@ -150,7 +164,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Select node_id OR device_address. Returns xml and revision for project_insta_dgwd_import.
         Includes hidden fields, defaults and module instances; no bus access.
         Supported applications: Gira C030/C031 v21 and v22, Jung C030/C031 v22, Hager
-        E80A/E809 v22, Steinel C030/C031 v22.
+        E80A/E809 v22, Steinel C030/C031 v22, Feller C030/C031 v21 and v22, and Elsner
+        10CB/10CA v10 and v11.
         The exchange does not contain KNX group-address links.
         """
         import hashlib
@@ -921,18 +936,34 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             lambda: reading_gateway_tables(ctx.api.project, device, channel, op, sink)
         )
 
-    def _assignments(scan: DaliBusState, groups: dict[int, int]) -> list[Any]:
-        from xknxeditor.dali.model import EcgAssignment
+    @tool("read")
+    def project_dali_planned_ecgs(
+        node_id: int | None = None,
+        device_address: str | None = None,
+        channel: int = 0,
+    ) -> dict[str, Any]:
+        """Read the ECGs the project plans for a DALI channel of an MDT, Theben, IPAS, Eelectron
+        or Schneider gateway (by ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64
+        gateway), without bus access. Returns {node_id, channel, ecgs}: each of the 64 ECGs has
+        {ecg_number (0-63; the window shows it counted from 1), name, group (0-15, "single" or
+        null without one)}. connection_dali_program_groups assigns a lamp found to such a
+        number."""
+        from xknxeditor.app.dali_assignment import planned_ecgs
 
-        return [
-            EcgAssignment(
-                slot=e.slot,
-                ets_index=e.ets_ecg_index,
-                group_index=groups[e.slot],
-            )
-            for e in scan.present_ecgs
-            if e.slot in groups
-        ]
+        device = _gateway(node_id, device_address, channel)
+        planned = ctx.run_locked(lambda: planned_ecgs(device, channel))
+        return {
+            "node_id": device.node_id,
+            "channel": channel,
+            "ecgs": [
+                {
+                    "ecg_number": number,
+                    "name": ecg.name,
+                    "group": None if ecg.group is None else _group_value(ecg.group),
+                }
+                for number, ecg in planned.items()
+            ],
+        }
 
     @tool("read", open_world=True, queued=True)
     def connection_dali_scan(
@@ -1224,17 +1255,32 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         channel: int = 0,
         timeout: float = 300.0,
     ) -> dict[str, Any]:
-        """CHANGES THE DALI BUS: program the group of the ECGs of a channel of an MDT, Theben,
-        Eelectron or Schneider (application 4.0) gateway (by ``node_id`` OR ``device_address``). Needs a connection_dali_scan of the channel first,
-        and another one after an installation, replacement or restore in the editor's window.
-        ``groups`` is a nonempty list of {slot, group} with group 0-15, "single" or "unassigned".
+        """CHANGES THE DALI BUS: program the group and the ECG number of lamps of a channel of an
+        MDT, Theben, Eelectron or Schneider (application 4.0) gateway (by ``node_id`` OR ``device_address``). Needs a connection_dali_scan of the channel first,
+        and another one after an installation, replacement, restore or programmed assignment in
+        the editor's window, or after a call with ecg_number that failed. ``groups`` is a nonempty list of {slot, group, ecg_number} with group
+        0-15, "single" or "unassigned"; give one of group and ecg_number, or both. ``ecg_number``
+        (0-63, see project_dali_planned_ecgs; null for none) says which ECG of the project the
+        lamp found in this slot is. Without ``group`` a lamp with a new number gets the group of
+        the lamp that has this number in the gateway, else the one the project plans for it, else
+        it keeps its own; with null it loses its group too. A lamp that had the number and is not listed
+        with an ecg_number gets the number and group that became free (the two change places). Without
+        ``ecg_number`` a lamp keeps its number.
         New backup data leaves out the scene values of ECGs that are in a group.
-        Requested ECGs keep their scanned logical number; all other assignments are read from
+        All other assignments are read from
         the device immediately before writing. Completed edits are saved in the project's
         backup data (one undo step); when the project has none for the channel yet, the
         gateway's scenes and time control are read after the write and saved with it. When they
-        cannot be read, nothing is saved. Returns {node_id, channel, programmed, saved}."""
+        cannot be read, nothing is saved. Returns {node_id, channel, programmed (the number of
+        lamps), assignments (each lamp changed: slot, ecg_number, group), saved}."""
+        from xknxeditor.app.dali_assignment import (
+            LampEdits,
+            apply_assignments,
+            planned_ecgs,
+            renumbers,
+        )
         from xknxeditor.app.programming_dali import GatewayTables
+        from xknxeditor.dali.model import SHORT_ADDR_UNASSIGNED
 
         device = _gateway(node_id, device_address, channel)
         scan = _last_scan(device, channel)
@@ -1242,41 +1288,136 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError("scan the channel first with connection_dali_scan")
         present = {e.slot for e in scan.present_ecgs}
         changes: dict[int, int] = {}
+        numbers: dict[int, int] = {}
+        listed: set[int] = set()
         for entry in groups:
             slot = entry.get("slot")
             if not isinstance(slot, int) or slot not in present:
                 raise ToolError(f"no ECG at slot {slot!r} in the last scan")
-            if slot in changes:
+            if slot in listed:
                 raise ToolError(f"slot {slot} is listed twice")
-            changes[slot] = _group_index(entry.get("group"))
-        assignments = _assignments(scan, changes)
-        if not assignments:
-            raise ToolError("no group changes to program")
+            listed.add(slot)
+            if "ecg_number" in entry:
+                number = _ecg_index(entry["ecg_number"])
+                if number in numbers.values() and number != SHORT_ADDR_UNASSIGNED:
+                    raise ToolError(f"ecg_number {number} is listed twice")
+                numbers[slot] = number
+            if "group" in entry or "ecg_number" not in entry:
+                changes[slot] = _group_index(entry.get("group"))
+        if not listed:
+            raise ToolError("no changes to program")
+        edits = LampEdits()
+        if numbers:
+            planned = ctx.run_locked(
+                lambda: planned_ecgs(
+                    require_device(ctx.api.project, device.node_id), channel
+                )
+            )
+            edits.assign(scan, numbers, planned)
+        edits.groups.update(changes)
+        # A lamp listed as it is already is programmed again, as asked for.
+        assignments = edits.assignments(scan, always=listed)
 
         def op(c: Any) -> Any:
             return c.commission(assignments)
 
+        lamps = ctx.api.project.dali_lamps
+        line = device.node_id, channel
+        own: list[int] = []
         gateway = GatewayTables()
-        _run(
-            device,
-            _from_scan(
+        tables = _reading_gateway_tables(device, channel, op, gateway)
+
+        async def run(commissioner: Any) -> Any:
+            # The window's scan has the old numbers and groups, and would write them back.
+            own.append(lamps.changed(*line))
+            return await tables(commissioner)
+
+        try:
+            _run(
                 device,
+                _from_scan(device, channel, run),
                 channel,
-                _reading_gateway_tables(device, channel, op, gateway),
-            ),
-            channel,
-            timeout,
-            S.DALI_PROGRAM_GROUPS,
-        )
-        for e in scan.present_ecgs:
-            if e.slot in changes:
-                e.group_index = changes[e.slot]
+                timeout,
+                S.DALI_PROGRAM_ASSIGNMENT,
+            )
+        except Exception:
+            if own and not renumbers(scan, assignments):
+                _keep_scan(device, channel, scan, own[-1])
+            raise
+        apply_assignments(scan, assignments)
+        _keep_scan(device, channel, scan, own[-1])
         saved = _persist(device, channel, assignments, [], gateway)
         return {
             "node_id": device.node_id,
             "channel": channel,
             "programmed": len(assignments),
+            "assignments": [
+                {
+                    "slot": a.slot,
+                    "ecg_number": None
+                    if a.ets_index == SHORT_ADDR_UNASSIGNED
+                    else a.ets_index,
+                    "group": _group_value(a.group_index),
+                }
+                for a in assignments
+            ],
             "saved": saved,
+        }
+
+    @tool("destructive", open_world=True, queued=True)
+    def connection_dali_program_templates(
+        revision: str,
+        node_id: int | None = None,
+        device_address: str | None = None,
+        channel: int = 0,
+        timeout: float = 300.0,
+    ) -> dict[str, Any]:
+        """CHANGES THE GATEWAY: program the time control (all 16 templates) the project has saved
+        for a DALI channel of an MDT, Theben, IPAS, Eelectron or Schneider (application 4.0)
+        gateway (by ``node_id`` OR ``device_address``; ``channel`` 0, or 1 on a 2x64 gateway).
+        Replaces the whole time control of the channel in the gateway, also templates that are
+        only there; with an empty one in the project (``used`` 0) it deletes them. Compare both
+        first with connection_dali_read_templates. Project undo cannot undo it. Pass the current
+        backup ``revision`` from project_dali_replacement_state. The gateway is read back and must
+        match. Returns {node_id, channel, used (templates with commands or members), commands}."""
+        from xknxeditor.app.dali_time_control import (
+            complete_time_control,
+            prepare_time_control,
+        )
+        from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
+            revision as backup_revision,
+        )
+        from xknxeditor.app.programming_dali import GuardedDaliOperation
+
+        device = _gateway(node_id, device_address, channel)
+        generation = ctx.run_locked(lambda: ctx.api.project.generation)
+        plan = ctx.run_locked(lambda: prepare_time_control(device, channel))
+        if backup_revision(plan.expected) != revision:
+            raise ToolError("DALI revision changed")
+        _run(
+            device,
+            GuardedDaliOperation(
+                ctx.api.project,
+                device,
+                plan.expected,
+                generation,
+                plan.program([]),
+                channel,
+            ),
+            channel,
+            timeout,
+            S.DALI_PROGRAM_TEMPLATES,
+        )
+        ctx.run_locked(
+            lambda: complete_time_control(
+                ctx.api.project, device, plan, generation, channel
+            )
+        )
+        return {
+            "node_id": device.node_id,
+            "channel": channel,
+            "used": plan.used,
+            "commands": sum(len(t.commands) for t in plan.templates),
         }
 
     @tool("destructive", open_world=True, queued=True)

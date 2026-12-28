@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import contextlib
+import importlib
 from types import SimpleNamespace
 from typing import cast
 
 import pytest
 from xknx.exceptions import ManagementConnectionError
-from xknx.telegram import Telegram
+from xknx.telegram import IndividualAddress, Telegram
 from xknx.telegram.apci import (
     APCI,
     FunctionPropertyCommand,
@@ -24,14 +25,16 @@ from packages.download.tests.secure_config_support import (
     _SecurityDevice,
     _tables,
 )
-from xknxeditor.download.data_secure import SECURE_APDU_OVERHEAD
+from xknxeditor.download.data_secure import SECURE_APDU_OVERHEAD, DeviceSecurity
 from xknxeditor.download.errors import (
     InsufficientApduLength,
     ToolKeyNotTaken,
     TooManyEntries,
 )
 from xknxeditor.download.image import DownloadImage
+from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.procedure import LoadProcedureRunner
+from xknxeditor.download.scope import DownloadScope
 from xknxeditor.download.secure_config import (
     GroupSecurity,
     commissioning_controls,
@@ -401,6 +404,68 @@ async def test_switching_to_plain_empties_the_tables() -> None:
     assert device.commands == [(51, bytes(3))]
     # Without a Point-to-point Key Table, that one is left alone.
     assert all(getattr(c, "prop_id", None) != 52 for c in plain_controls(p2p=False))
+
+
+@pytest.mark.parametrize("p2p_entries", [0, 5])
+@pytest.mark.parametrize(
+    ("scope", "tool_key", "entries", "emptied"),
+    [
+        (DownloadScope.FULL, _TOOL_KEY, 10, True),
+        (DownloadScope.APPLICATION, _TOOL_KEY, 10, True),
+        (DownloadScope.GROUP_COMMUNICATION, _TOOL_KEY, 10, True),
+        (DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION, _TOOL_KEY, 10, True),
+        # The group addresses are not written, so the keys stay with them.
+        (DownloadScope.PARAMETERS, _TOOL_KEY, 10, False),
+        (DownloadScope.UNLOAD, _TOOL_KEY, 10, False),
+        (DownloadScope.UNLOAD_ALL, _TOOL_KEY, 10, False),
+        # Not commissioned securely, or without a Group Key Table (a coupler).
+        (DownloadScope.FULL, None, 10, False),
+        (DownloadScope.FULL, _TOOL_KEY, 0, False),
+    ],
+)
+async def test_the_keys_go_with_the_last_secured_group_address(
+    monkeypatch: pytest.MonkeyPatch,
+    scope: DownloadScope,
+    tool_key: bytes | None,
+    entries: int,
+    emptied: bool,
+    p2p_entries: int,
+) -> None:
+    """The device would go on securing a group object whose partners now send in the clear."""
+    download = importlib.import_module("xknxeditor.download.download")
+    monkeypatch.setattr(
+        download, "_resolve_procedure", lambda *_args: [LdCtrlRestart()]
+    )
+    application = _application()
+    program = cast("SimpleNamespace", application.program)
+    program.max_security_group_key_table_entries = entries
+    program.max_security_p2_pkey_table_entries = p2p_entries
+    image = DownloadImage(segments=(), properties=())
+    controls = download._resolve_controls(
+        application,
+        None,
+        image,
+        scope,
+        security=DeviceSecurity(IndividualAddress("1.1.5"), _TOOL_KEY),
+        tool_key=tool_key,
+    )
+    device = _SecurityDevice()
+    runner = LoadProcedureRunner(
+        application,
+        image,
+        connection_manager=_Manager(device, _TOOL_KEY),
+        max_apdu_length=50,
+        controls=controls,
+        object_types=device.object_types,
+        scope=scope,
+    )
+    await runner.run()
+    cleared = {w[1] for w in device.writes if w[2] == 0 and w[4] == bytes(2)}
+    tables = {53, 54, 61} | ({52} if p2p_entries else set())
+    assert cleared == (tables if emptied else set())
+    # Loaded again, else it would have no secured communication at all.
+    assert device.load_states.get(7) == (LoadState.LOADED if emptied else None)
+    assert device.restarted
 
 
 def test_routing_control_on_both_sides() -> None:
