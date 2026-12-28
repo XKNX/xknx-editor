@@ -367,8 +367,56 @@ msgstr "Ta urejevalnik lahko upravlja pomočnik UI (Claude, Codex, …) prek vgr
 msgid "MCP Endpoint"
 msgstr "Končna točka MCP"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Primer: registracija strežnika MCP v orodju UI (prilagodite gostitelja/vrata):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Izberite svojo aplikacijo UI. Med njeno uporabo mora strežnik MCP delovati."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "V aplikaciji ChatGPT v tem računalniku odprite Nastavitve > Strežniki MCP > Dodaj strežnik. Izberite Streamable HTTP, vnesite ime {name} in spodnji naslov, nato shranite in znova zaženite aplikacijo:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Vnesite ta ukaz v terminal:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Dodajte to v datoteko {file} in nato znova zaženite aplikacijo:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Kliknite gumb in potrdite v aplikaciji. Če to ne deluje, dodajte to v datoteko {file} in nato znova zaženite aplikacijo:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ je vaša uporabniška mapa (v sistemu Windows %USERPROFILE%). Če datoteka ne obstaja, jo ustvarite."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Če so v datoteki pod »mcpServers« že navedeni drugi strežniki, tja dodajte samo vnos »{name}«."
+
+msgid "Add to {app}"
+msgstr "Dodaj v aplikacijo {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "Aplikacije {app} ni bilo mogoče odpreti. Je nameščena?"
+
+msgid "Example Questions"
+msgstr "Primeri vprašanj"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Za preizkus: kopirajte eno od njih v svojo aplikacijo UI."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Pripravi mi pregled odprtega projekta. Ničesar ne spreminjaj."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Preveri projekt in s preprostimi besedami razloži, kaj je narobe ali nedokončano. Ničesar ne spreminjaj."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Tipka na hodniku ne vklaplja luči. Ugotovi, zakaj, vendar zaenkrat ničesar ne spreminjaj."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Kateri skupinski naslovi niso povezani z nobeno napravo?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Primerjaj čase pomika vseh aktuatorjev za žaluzije in mi pokaži, kateri se razlikujejo."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Načrtuj skupinske naslove za luči, žaluzije in ogrevanje v teh prostorih: ... Preden kar koli ustvariš, mi pokaži seznam."
 
 msgid "Copied"
 msgstr "Kopirano"
@@ -827,18 +875,6 @@ msgstr "Trinivojska"
 msgid "Create…"
 msgstr "Ustvari…"
 
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-
 msgid "Export Group Addresses…"
 msgstr "Izvozi skupinske naslove…"
 
@@ -1186,6 +1222,12 @@ msgstr "Pridobivanje potrdila iz MyKNX…"
 
 msgid "Cancelling…"
 msgstr "Preklicevanje…"
+
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Ta besedila vsebujejo nevidne krmilne znake, ki jih datoteka ne more vsebovati. V datoteki so bili izpuščeni ali nadomeščeni s presledkom:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Te vrednosti parametrov vsebujejo nevidne krmilne znake, ki jih datoteka ne more vsebovati. Znova vnesite vrednosti in nato ponovite izvoz:"
 
 msgid "Export cancelled, no file was written"
 msgstr "Izvoz je preklican, nobena datoteka ni bila zapisana"
@@ -1640,9 +1682,6 @@ msgstr "V omrežju"
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Ta urejevalnik lahko upravlja pomočnik UI prek vgrajenega strežnika MCP: ta katalog in projekt ponuja kot orodja prek Streamable HTTP. Njegovo končno točko registrirajte v svojem orodju UI."
 
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Primer: registracija strežnika MCP v orodju UI:"
-
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Primer: registracija strežnika MCP v orodju UI, pri čemer HOME_ASSISTANT_TOKEN nadomestite s svojim žetonom:"
 
@@ -1960,19 +1999,19 @@ msgstr[1] "{count} liniji sta imeli enak naslov v različnih inštalacijah. Pri 
 msgstr[2] "{count} linije so imele enak naslov v različnih inštalacijah. Pri združevanju je bila ohranjena po ena."
 msgstr[3] "{count} linij je imelo enak naslov v različnih inštalacijah. Pri združevanju je bila ohranjena po ena."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Odstrani napravo in znova izvozi"
-msgstr[1] "Odstrani napravi in znova izvozi"
-msgstr[2] "Odstrani naprave in znova izvozi"
-msgstr[3] "Odstrani naprave in znova izvozi"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Izvozi brez te naprave"
+msgstr[1] "Izvozi brez teh naprav"
+msgstr[2] "Izvozi brez teh naprav"
+msgstr[3] "Izvozi brez teh naprav"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "Odstranjena {count} nezdružljiva naprava; ponovni izvoz"
-msgstr[1] "Odstranjeni {count} nezdružljivi napravi; ponovni izvoz"
-msgstr[2] "Odstranjene {count} nezdružljive naprave; ponovni izvoz"
-msgstr[3] "Odstranjenih {count} nezdružljivih naprav; ponovni izvoz"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Ta naprava v datoteki manjka, ker izbrana različica ETS ne more prebrati njenih podatkov izdelka. V projektu je še vedno:"
+msgstr[1] "Ti napravi v datoteki manjkata, ker izbrana različica ETS ne more prebrati njunih podatkov izdelka. V projektu sta še vedno:"
+msgstr[2] "Te naprave v datoteki manjkajo, ker izbrana različica ETS ne more prebrati njihovih podatkov izdelka. V projektu so še vedno:"
+msgstr[3] "Te naprave v datoteki manjkajo, ker izbrana različica ETS ne more prebrati njihovih podatkov izdelka. V projektu so še vedno:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Podpis tega izvoza morda ni veljaven, zato lahko ETS uvoz zavrne: spodnja imena datotek vsebujejo posebne znake, katerih vrstni red razvrščanja ni znan (npr. cirilico ali japonske znake). Preimenujte te datoteke v izvirnem projektu in ga znova uvozite."
@@ -1983,12 +2022,12 @@ msgstr "Potrdilo ni bilo zahtevano, ker brez pravilnega podpisa ne bi bilo velja
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Te datoteke NI mogoče uvoziti v izbrano različico ETS: podatki izdelkov teh proizvajalcev obstajajo le za novejši ETS (npr. izdelek ETS 6 v izvozu za ETS 5), zato ETS zavrne celoten projekt."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Odstranite prizadeto napravo ali izvozite za novejši ETS."
-msgstr[1] "Odstranite prizadeti napravi ali izvozite za novejši ETS."
-msgstr[2] "Odstranite prizadete naprave ali izvozite za novejši ETS."
-msgstr[3] "Odstranite prizadete naprave ali izvozite za novejši ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Izvozite za novejši ETS ali prizadeto napravo izpustite iz datoteke. V projektu ostane."
+msgstr[1] "Izvozite za novejši ETS ali prizadeti napravi izpustite iz datoteke. V projektu ostaneta."
+msgstr[2] "Izvozite za novejši ETS ali prizadete naprave izpustite iz datoteke. V projektu ostanejo."
+msgstr[3] "Izvozite za novejši ETS ali prizadete naprave izpustite iz datoteke. V projektu ostanejo."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -2124,6 +2163,54 @@ msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če zd
 
 msgid "Problems at the Last Exit"
 msgstr "Težave ob zadnjem izhodu"
+
+msgid "Import Failed"
+msgstr "Uvoz ni uspel"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Projekta ETS {file} ni bilo mogoče odpreti."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Projekt ETS {file} je bil uvožen, vendar je prišlo do napake."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Datoteka je poškodovana ali nepopolna, na primer ker ni bila v celoti prenesena. Pridobite jo znova ali jo znova izvozite iz ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "V tej datoteki ni projekta ETS. Izberite datoteko .knxproj, izvoženo iz ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Datoteke ni mogoče prebrati. Preverite, ali še obstaja, ali je njen pogon povezan in ali jo smete odpreti."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Novi projekt bi zamenjal datoteko, iz katere se uvaža. Izberite zanj drugo ime."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Novega projekta ni mogoče shraniti kot {path}. Preverite, ali disk ni poln, ali datoteke ne uporablja drug program in ali smete pisati v mapo, ali pa izberite drugo mapo."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Prišlo je do nepričakovane napake. Poskusite znova. Če se ponovi, jo prijavite prek »{menu}«."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Novi projekt je bil shranjen, nato pa je prišlo do nepričakovane napake. Preverite, ali je projekt popoln."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Projektne datoteke {path} ni bilo mogoče povrniti v prejšnje stanje. Kar je bilo tam, je ohranjeno kot {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Na mestu {path} je ostala nedokončana projektna datoteka. Lahko jo izbrišete."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Prej odprtega projekta ni bilo mogoče znova odpreti: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Zdaj odprti projekt: {path}"
+
+msgid "No project is open now."
+msgstr "Zdaj ni odprt noben projekt."
+
+msgid "Details: {error}"
+msgstr "Podrobnosti: {error}"
 
 msgid "No products found in it"
 msgstr "V njej ni bilo najdenih izdelkov"

@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from xknxeditor.app.device import ComObjectFlags
+from xknxeditor.app.plugins.project.service_mixins.carry_over import DevicePlace
 
 
 class _FakeComObject:
@@ -56,8 +57,34 @@ class _FakeProject:
         self.history: list[str] = []
         self.undone: list[str] = []
         self.removed: list[int] = []
+        # What a device took over from the one it replaces.
+        self.places: list[DevicePlace] = []
         # The product of the device added last.
         self.product: tuple[str, str | None] = ("", None)
+
+    def device_settings(self, node_id: int) -> Any:
+        """Nobody changes the device here."""
+        return None
+
+    def device_place(self, node_id: int) -> DevicePlace:
+        return DevicePlace(
+            space_id=None,
+            segment_id=1,
+            trades=(),
+            texts={},
+            attributes={},
+            additional_addresses=(),
+            ip_config={},
+            secure=False,
+            lost=(),
+        )
+
+    def take_over_place(self, node_id: int, place: DevicePlace) -> list[str]:
+        self.places.append(place)
+        return []
+
+    def set_device_text(self, node_id: int, *, name: str) -> None:
+        self.names.append(name)
 
     def loaded_key_ids(self) -> frozenset[int]:
         return frozenset()
@@ -153,7 +180,10 @@ class _FakeProject:
 
     def get_device_info(self, node_id: int) -> Any:
         return SimpleNamespace(
-            product_ref_id=self.product[0], hardware2program_ref_id=self.product[1]
+            name="Its name",
+            serial_number="",
+            product_ref_id=self.product[0],
+            hardware2program_ref_id=self.product[1],
         )
 
     def remove_device(self, node_id: int) -> None:

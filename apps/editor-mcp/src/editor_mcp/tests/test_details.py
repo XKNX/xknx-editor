@@ -351,6 +351,48 @@ async def test_descriptions_and_numbers_of_topology_and_groups(tmp_path: Path) -
         )
 
 
+async def test_a_group_address_tells_the_functions_it_is_in(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        building = project.get_space_tree()[0]
+        room = project.create_space(building.id, "Room", "Kitchen")
+        address = project.create_group_address("1/1/1", "Lamp")
+        assert room is not None and address is not None
+
+        async def functions() -> Any:
+            return (
+                await _data(
+                    client,
+                    "project_get_element",
+                    kind="group_address",
+                    element_id=address,
+                )
+            )["functions"]
+
+        assert await functions() == []
+        light = project.create_function(room, "FT-1", "Light")
+        assert light is not None
+        for role in ("SwitchOnOff", "InfoOnOff"):
+            project.add_function_group_address(light, address, role)
+        assert await functions() == [
+            {
+                "function_id": light,
+                "name": "Light",
+                "function_type": "FT-1",
+                "role": role,
+                "space_id": room,
+                "places": [building.name, "Kitchen"],
+            }
+            for role in ("SwitchOnOff", "InfoOnOff")
+        ]
+        group = project.get_group_range_tree()[0].id
+        read = await _data(
+            client, "project_get_element", kind="group_range", element_id=group
+        )
+        assert "functions" not in read
+
+
 @_needs_fixture
 async def test_com_object_properties_links_and_project_name(tmp_path: Path) -> None:
     mcp, _project = _build(tmp_path)

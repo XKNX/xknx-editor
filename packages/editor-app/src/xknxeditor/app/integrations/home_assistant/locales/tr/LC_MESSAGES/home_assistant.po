@@ -190,6 +190,12 @@ msgstr "“{name}” olarak mevcut"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "“{name}” ile bağlı: aynısı olup olmadığı belirsiz"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "“{name}” ile bağlı, buradaki adı alır"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Daha önce kat veya alan olarak bağlandı: aynısı olup olmadığı belirsiz"
+
 msgid "Linked"
 msgstr "Bağlı"
 
@@ -385,3 +391,66 @@ msgstr "Bir proje yeniden okunduktan sonra, hâlâ gerekli olan varlıklar da bu
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} hâlâ şunun grup adresini kullanıyor: {functions}"
+
+msgid "Switching"
+msgstr "Anahtarlama"
+
+msgid "Brightness"
+msgstr "Parlaklık"
+
+msgid "Brightness State"
+msgstr "Parlaklık durumu"
+
+msgid "Up/Down"
+msgstr "Yukarı/Aşağı"
+
+msgid "Stop/Step"
+msgstr "Durdurma/Adım"
+
+msgid "Current Position"
+msgstr "Mevcut konum"
+
+msgid "Current Slat Position"
+msgstr "Mevcut lamel konumu"
+
+msgid "Reason"
+msgstr "Neden"
+
+msgid "Not used"
+msgstr "Kullanılmıyor"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Oda sıcaklığı"
+
+msgid "Target Temperature"
+msgstr "Hedef sıcaklık"
+
+msgid "Valve Position"
+msgstr "Vana konumu"
+
+msgid "Valve Open/Closed"
+msgstr "Vana açık/kapalı"
+
+msgid "Operating Mode"
+msgstr "Çalışma modu"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (belirsiz)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Grup adreslerinin ne için kullanıldığı belirsiz"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Grup adreslerinin ne için kullanıldığı belirsizse gösterilen kullanım bir tahmindir ve varlık işaretli değildir. Yanlışsa Home Assistant yanlış grup adresine yazar. Yalnızca gösterilen kullanım doğruysa işaretleyin."
+
+msgid "Functions Without an Entity"
+msgstr "Varlığı olmayan fonksiyonlar"
+
+msgid "There is no entity for this type of function"
+msgstr "Bu fonksiyon türü için varlık yok"
+
+msgid "No group address for: {uses}"
+msgstr "Şunun için grup adresi yok: {uses}"

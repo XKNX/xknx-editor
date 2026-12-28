@@ -190,6 +190,12 @@ msgstr "Existe como «{name}»"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Associado a «{name}»: não é claro se é o mesmo"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Associado a «{name}», que recebe o nome daqui"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Associado antes como piso ou área: não é claro se é o mesmo"
+
 msgid "Linked"
 msgstr "Associado"
 
@@ -387,3 +393,66 @@ msgstr "Depois de um projeto ser lido de novo, também podem aparecer aqui entid
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} ainda utiliza o endereço de grupo de: {functions}"
+
+msgid "Switching"
+msgstr "Comutação"
+
+msgid "Brightness"
+msgstr "Luminosidade"
+
+msgid "Brightness State"
+msgstr "Estado da luminosidade"
+
+msgid "Up/Down"
+msgstr "Subir/descer"
+
+msgid "Stop/Step"
+msgstr "Paragem/passo"
+
+msgid "Current Position"
+msgstr "Posição atual"
+
+msgid "Current Slat Position"
+msgstr "Posição atual das lamelas"
+
+msgid "Reason"
+msgstr "Motivo"
+
+msgid "Not used"
+msgstr "Não utilizado"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Temperatura ambiente"
+
+msgid "Target Temperature"
+msgstr "Temperatura pretendida"
+
+msgid "Valve Position"
+msgstr "Posição da válvula"
+
+msgid "Valve Open/Closed"
+msgstr "Válvula aberta/fechada"
+
+msgid "Operating Mode"
+msgstr "Modo de funcionamento"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (não é claro)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Não é claro para que são utilizados os seus endereços de grupo"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Onde não é claro para que são utilizados os endereços de grupo, a utilização mostrada é uma suposição e a entidade não está assinalada. Se estiver errada, o Home Assistant escreve no endereço de grupo errado. Assinale-a apenas se a utilização mostrada for a correta."
+
+msgid "Functions Without an Entity"
+msgstr "Funções sem entidade"
+
+msgid "There is no entity for this type of function"
+msgstr "Não existe uma entidade para este tipo de função"
+
+msgid "No group address for: {uses}"
+msgstr "Nenhum endereço de grupo para: {uses}"

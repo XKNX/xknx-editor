@@ -9,8 +9,56 @@ msgstr "Deze editor is bestuurbaar door een AI (Claude, Codex, …) via de ingeb
 msgid "MCP Endpoint"
 msgstr "MCP-eindpunt"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Voorbeeld: registreer de MCP-server in je AI-tool (pas host/poort aan):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Kies je AI-app. De MCP-server moet actief zijn terwijl je de app gebruikt."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "Open in de ChatGPT-app op deze computer Instellingen > MCP-servers > Server toevoegen. Kies Streamable HTTP, voer {name} als naam en het onderstaande adres in, sla dit op en start de app daarna opnieuw:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Voer deze opdracht in een terminal in:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Voeg dit toe aan het bestand {file} en start de app daarna opnieuw:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Klik op de knop en bevestig in de app. Werkt dat niet, voeg dit dan toe aan het bestand {file} en start de app daarna opnieuw:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ is je gebruikersmap (%USERPROFILE% in Windows). Maak het bestand aan als het nog niet bestaat."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Staan er in het bestand onder \"mcpServers\" al andere servers, voeg daar dan alleen de vermelding \"{name}\" toe."
+
+msgid "Add to {app}"
+msgstr "Toevoegen aan {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "{app} kon niet worden geopend. Is het programma geïnstalleerd?"
+
+msgid "Example Questions"
+msgstr "Voorbeeldvragen"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Om het uit te proberen: kopieer er één naar je AI-app."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Geef me een overzicht van het geopende project. Wijzig niets."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Controleer het project en leg in eenvoudige woorden uit wat er fout of nog niet af is. Wijzig niets."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "De drukknop in de hal schakelt de lamp niet. Zoek uit waarom, maar wijzig nog niets."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Welke groepsadressen zijn aan geen enkel apparaat gekoppeld?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Vergelijk de looptijden van alle jaloezieactoren en laat me zien welke afwijken."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Plan de groepsadressen voor verlichting, jaloezieën en verwarming in deze ruimtes: ... Laat me de lijst zien voordat je iets aanmaakt."
 
 msgid "Copied"
 msgstr "Gekopieerd"
@@ -516,18 +564,6 @@ msgstr "Server stoppen"
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Gebruik host 0.0.0.0 om de server bereikbaar te maken vanaf andere apparaten in het netwerk; 127.0.0.1/localhost staat alleen deze computer toe."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Download Language"
 msgstr "Downloadtaal"
@@ -1167,6 +1203,12 @@ msgstr "Certificaat wordt van MyKNX opgehaald…"
 msgid "Cancelling…"
 msgstr "Bezig met annuleren…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Deze teksten bevatten onzichtbare besturingstekens, die het bestand niet kan bevatten. Ze zijn in het bestand weggelaten of door een spatie vervangen:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Deze parameterwaarden bevatten onzichtbare besturingstekens, die het bestand niet kan bevatten. Voer de waarden opnieuw in en herhaal daarna de export:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Exporteren geannuleerd, er is geen bestand geschreven"
 
@@ -1620,9 +1662,6 @@ msgstr "Op het netwerk"
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Deze editor is bestuurbaar door een AI via de ingebouwde MCP-server: hij stelt de catalogus en het project beschikbaar als tools via Streamable HTTP. Registreer het eindpunt in je AI-tool."
 
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Voorbeeld: registreer de MCP-server in je AI-tool:"
-
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Voorbeeld: registreer de MCP-server in je AI-tool, met je token in plaats van HOME_ASSISTANT_TOKEN:"
 
@@ -1909,15 +1948,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} lijn had in verschillende installaties hetzelfde adres. Bij het samenvoegen is er van elk één behouden."
 msgstr[1] "{count} lijnen hadden in verschillende installaties hetzelfde adres. Bij het samenvoegen is er van elk één behouden."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Apparaat verwijderen & opnieuw exporteren"
-msgstr[1] "Apparaten verwijderen & opnieuw exporteren"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Exporteren zonder dit apparaat"
+msgstr[1] "Exporteren zonder deze apparaten"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} incompatibel apparaat verwijderd; opnieuw exporteren"
-msgstr[1] "{count} incompatibele apparaten verwijderd; opnieuw exporteren"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Dit apparaat ontbreekt in het bestand, omdat de gekozen ETS-versie de productgegevens ervan niet kan lezen. Het project heeft het nog:"
+msgstr[1] "Deze apparaten ontbreken in het bestand, omdat de gekozen ETS-versie de productgegevens ervan niet kan lezen. Het project heeft ze nog:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "De handtekening van deze export is mogelijk ongeldig, dus ETS kan de import weigeren: de onderstaande bestandsnamen bevatten speciale tekens waarvan de sorteervolgorde onbekend is (bijv. Cyrillische of Japanse). Hernoem deze bestanden in het oorspronkelijke project en importeer het opnieuw."
@@ -1928,10 +1967,10 @@ msgstr "Er is geen certificaat aangevraagd, omdat het zonder een juiste handteke
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Dit bestand importeert NIET in de gekozen ETS-versie: de productgegevens van deze fabrikanten bestaan alleen voor een nieuwere ETS (bijv. een ETS 6-product in een ETS 5-export), dus ETS weigert het hele project."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Verwijder het betrokken apparaat of exporteer voor de nieuwere ETS."
-msgstr[1] "Verwijder de betrokken apparaten of exporteer voor de nieuwere ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exporteer voor de nieuwere ETS of laat het betrokken apparaat weg uit het bestand. Het blijft in het project."
+msgstr[1] "Exporteer voor de nieuwere ETS of laat de betrokken apparaten weg uit het bestand. Ze blijven in het project."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -2059,6 +2098,54 @@ msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is. Als u nu af
 
 msgid "Problems at the Last Exit"
 msgstr "Problemen bij het laatste afsluiten"
+
+msgid "Import Failed"
+msgstr "Importeren mislukt"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Het ETS-project {file} kon niet worden geopend."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Het ETS-project {file} is geïmporteerd, maar niet zonder fouten."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Het bestand is beschadigd of onvolledig, bijvoorbeeld omdat het niet volledig is gedownload. Haal het opnieuw op of exporteer het opnieuw uit ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Dit bestand bevat geen ETS-project. Kies een .knxproj-bestand dat uit ETS is geëxporteerd."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Het bestand kan niet worden gelezen. Controleer of het er nog is, of het station is verbonden en of u het mag openen."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Het nieuwe project zou het bestand vervangen waaruit het wordt geïmporteerd. Kies er een andere naam voor."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Het nieuwe project kan niet worden opgeslagen als {path}. Controleer of de schijf niet vol is, of geen ander programma het bestand gebruikt en of u in de map mag schrijven, of kies een andere map."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Er is een onverwachte fout opgetreden. Probeer het opnieuw. Meld de fout via \"{menu}\" als die weer optreedt."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Het nieuwe project is opgeslagen, maar daarna is een onverwachte fout opgetreden. Controleer of het project volledig is."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Het projectbestand {path} kon niet worden teruggezet zoals het was. Wat er stond, is bewaard als {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Er is een onvoltooid projectbestand achtergebleven op {path}. U kunt het verwijderen."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Het project dat eerder open was, kon niet opnieuw worden geopend: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Nu geopend project: {path}"
+
+msgid "No project is open now."
+msgstr "Er is nu geen project geopend."
+
+msgid "Details: {error}"
+msgstr "Details: {error}"
 
 msgid "No products found in it"
 msgstr "Geen producten in gevonden"

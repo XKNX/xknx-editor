@@ -121,6 +121,8 @@ class _Project:
         self.pid = svc.open(path)
         svc.set_project_password(pid, _PASSWORD)
         svc.set_security_context(pid, _Couplers())
+        self.link_writes = svc.device_link_writes(pid)
+        self.links = svc.device_links(pid)
         self.at = -1
         self.shown: Any = None
         self.keeps: dict[str, bool] = {}
@@ -145,6 +147,11 @@ class _Project:
     def check(self, step: str) -> None:
         """Compare what the view shows with a new read, and note whether it was kept. The
         changed addresses alone read again give the same as well."""
+        version = self.svc.device_link_writes(self.pid)
+        links = self.svc.device_links(self.pid)
+        if version == self.link_writes:
+            assert links == self.links, step
+        self.link_writes, self.links = version, links
         count = self.svc.address_writes(self.pid)
         kept = count == self.at
         listed = self.svc.grouped_addresses(self.pid)
@@ -523,6 +530,20 @@ def test_a_write_taken_back_counts(project: _Project) -> None:
     assert {ga.name for ga in project.svc.group_addresses(project.pid)} == {"Lost"}
     session.rollback()
     assert project.svc.address_writes(project.pid) > during
+
+
+def test_rolled_back_links(project: _Project) -> None:
+    svc, pid = project.svc, project.pid
+    before = svc.device_links(pid)
+    assert before
+    conn = svc.connection(pid)
+    savepoint = conn.begin_nested()
+    conn.exec_driver_sql("DELETE FROM com_object_links")
+    assert not svc.device_links(pid)
+    during = svc.device_link_writes(pid)
+    savepoint.rollback()
+    assert svc.device_link_writes(pid) > during
+    assert svc.device_links(pid) == before
 
 
 def test_the_flags_of_a_group_object_count_for_a_connection(project: _Project) -> None:

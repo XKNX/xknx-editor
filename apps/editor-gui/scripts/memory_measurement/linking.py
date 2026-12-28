@@ -73,7 +73,7 @@ def measure_links(root: Path, devices: int, links: int) -> dict[str, int | float
         try:
             with recorder.phase("Link All"):
                 start = perf_counter()
-                linked, errors = plugin._ml_link_ga_co(pairs)  # pyright: ignore[reportPrivateUsage]
+                linked, errors = plugin.mass_link_group_addresses(pairs)
                 grouped = perf_counter()
                 current = project.devices
                 end = perf_counter()

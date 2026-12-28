@@ -590,11 +590,7 @@ class MenuStrings:
 
     @property
     def MCP_COMMANDS_HINT(self) -> str:
-        return _("Example: register the MCP server in your AI tool (adjust host/port):")
-
-    @property
-    def MCP_COMMANDS_HINT_MANAGED(self) -> str:
-        return _("Example: register the MCP server in your AI tool:")
+        return _("Choose your AI app. The MCP server has to run while you use it.")
 
     @property
     def MCP_COMMANDS_HINT_HOME_ASSISTANT(self) -> str:
@@ -633,26 +629,83 @@ class MenuStrings:
         return _("On the Network")
 
     @property
-    def MCP_CLAUDE_CMD(self) -> str:
-        return _("claude mcp add --transport http xknx-editor {url}")
-
-    @property
-    def MCP_CLAUDE_CMD_AUTH(self) -> str:
+    def MCP_APP_CHATGPT(self) -> str:
+        # Names of menus and fields in the ChatGPT app.
         return _(
-            "claude mcp add --transport http xknx-editor {url} "
-            '--header "Authorization: Bearer {token}"'
+            "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. "
+            "Choose Streamable HTTP, enter {name} as the name and the address below, then save "
+            "and restart:"
         )
 
     @property
-    def MCP_CODEX_CMD(self) -> str:
-        return _("codex mcp add xknx-editor --url {url}")
+    def MCP_APP_COMMAND(self) -> str:
+        return _("Enter this command in a terminal:")
 
     @property
-    def MCP_CODEX_CMD_AUTH(self) -> str:
+    def MCP_APP_FILE(self) -> str:
+        return _("Add this to the file {file}, then restart the app:")
+
+    @property
+    def MCP_APP_LINK(self) -> str:
         return _(
-            "export XKNX_MCP_TOKEN='{token}'\n"
-            "codex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
+            "Click the button and confirm in the app. If that does not work, add this to the file "
+            "{file}, then restart the app:"
         )
+
+    @property
+    def MCP_APP_FILE_NOTE(self) -> str:
+        return _(
+            "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not "
+            "exist."
+        )
+
+    @property
+    def MCP_APP_JSON_NOTE(self) -> str:
+        # Follows MCP_APP_FILE_NOTE. mcpServers is a word in the file.
+        return _(
+            'If the file already lists other servers under "mcpServers", add only the entry '
+            '"{name}" there.'
+        )
+
+    @property
+    def MCP_APP_ADD(self) -> str:
+        # Button: opens the AI app, which asks whether to add the editor's MCP server.
+        return _("Add to {app}")
+
+    @property
+    def MCP_APP_NOT_OPENED(self) -> str:
+        return _("{app} could not be opened. Is it installed?")
+
+    @property
+    def SETTING_MCP_QUESTIONS(self) -> str:
+        return _("Example Questions")
+
+    @property
+    def SETTING_MCP_QUESTIONS_HINT(self) -> str:
+        return _("To try it out: copy one into your AI app.")
+
+    @property
+    def MCP_QUESTIONS(self) -> dict[str, str]:
+        # What a user may ask an AI app about the open project.
+        return {
+            "overview": _("Give me an overview of the open project. Change nothing."),
+            "check": _(
+                "Check the project and explain in simple words what is wrong or unfinished. "
+                "Change nothing."
+            ),
+            "fault": _(
+                "The push button in the hall does not switch the light. Find out why, but "
+                "change nothing yet."
+            ),
+            "unused": _("Which group addresses are not linked to any device?"),
+            "compare": _(
+                "Compare the travel times of all blind actuators and show me which differ."
+            ),
+            "plan": _(
+                "Plan the group addresses for lights, blinds and heating in these rooms: ... "
+                "Show me the list before you create anything."
+            ),
+        }
 
     @property
     def COPIED(self) -> str:
@@ -889,6 +942,22 @@ class MenuStrings:
     @property
     def EXPORT_STAGE_CANCELLING(self) -> str:
         return _("Cancelling…")
+
+    @property
+    def EXPORT_CLEANED_TEXTS(self) -> str:
+        # A list of the texts follows.
+        return _(
+            "These texts contain invisible control characters, which the file cannot hold. They "
+            "were left out of the file or became a space:"
+        )
+
+    @property
+    def EXPORT_FAILED_CONTROL_CHARACTERS(self) -> str:
+        # A list of devices and values follows.
+        return _(
+            "These parameter values contain invisible control characters, which the file cannot "
+            "hold. Enter the values again, then repeat the export:"
+        )
 
     @property
     def EXPORT_CANCELLED(self) -> str:
@@ -1134,17 +1203,19 @@ class MenuStrings:
     def EXPORT_FORMAT(self) -> str:
         return _("Format Version")
 
-    def EXPORT_INCOMPAT_REMOVE(self, count: int) -> str:
+    def EXPORT_INCOMPAT_LEAVE_OUT(self, count: int) -> str:
         return _.plural(
-            "Remove Device & Re-Export",
-            "Remove Devices & Re-Export",
+            "Export Without This Device",
+            "Export Without These Devices",
             count,
         )
 
-    def EXPORT_INCOMPAT_REMOVED(self, count: int) -> str:
+    def EXPORT_SUMMARY_LEFT_OUT(self, count: int) -> str:
         return _.plural(
-            "Removed {count} incompatible device; re-exporting",
-            "Removed {count} incompatible devices; re-exporting",
+            "This device is missing in the file, as the chosen ETS version cannot read its "
+            "product data. The project still has it:",
+            "These devices are missing in the file, as the chosen ETS version cannot read their "
+            "product data. The project still has them:",
             count,
         )
 
@@ -1178,10 +1249,12 @@ class MenuStrings:
             "export), so the whole project is rejected."
         )
 
-    def EXPORT_SUMMARY_INCOMPAT_REMOVE(self, count: int) -> str:
+    def EXPORT_SUMMARY_INCOMPAT_LEAVE_OUT(self, count: int) -> str:
         return _.plural(
-            "Remove the affected device or export for the newer ETS.",
-            "Remove the affected devices or export for the newer ETS.",
+            "Export for the newer ETS, or leave the affected device out of the file. The project "
+            "keeps it.",
+            "Export for the newer ETS, or leave the affected devices out of the file. The project "
+            "keeps them.",
             count,
         )
 
@@ -1860,6 +1933,86 @@ class MenuStrings:
     @property
     def PROGRESS_APPLICATION_PROGRAMS(self) -> str:
         return _("{done}/{total} application programs")
+
+    @property
+    def IMPORT_FAILED_TITLE(self) -> str:
+        return _("Import Failed")
+
+    @property
+    def IMPORT_FAILED(self) -> str:
+        return _("The ETS project {file} could not be opened.")
+
+    @property
+    def IMPORT_FAILED_IMPORTED(self) -> str:
+        return _("The ETS project {file} was imported, but not without an error.")
+
+    @property
+    def IMPORT_FAILED_DAMAGED(self) -> str:
+        return _(
+            "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+        )
+
+    @property
+    def IMPORT_FAILED_NO_PROJECT(self) -> str:
+        return _(
+            "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+        )
+
+    @property
+    def IMPORT_FAILED_UNREADABLE(self) -> str:
+        return _(
+            "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+        )
+
+    @property
+    def IMPORT_FAILED_REPLACES_SOURCE(self) -> str:
+        return _(
+            "The new project would replace the file it is imported from. Choose another name for it."
+        )
+
+    @property
+    def IMPORT_FAILED_NOT_SAVED(self) -> str:
+        return _(
+            "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+        )
+
+    @property
+    def IMPORT_FAILED_UNEXPECTED(self) -> str:
+        return _(
+            'An unexpected error occurred. Try again. If it happens again, please report it with "{menu}".'
+        )
+
+    @property
+    def IMPORT_FAILED_AFTERWARDS(self) -> str:
+        return _(
+            "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+        )
+
+    @property
+    def IMPORT_FAILED_KEPT(self) -> str:
+        return _(
+            "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+        )
+
+    @property
+    def IMPORT_FAILED_UNFINISHED(self) -> str:
+        return _("An unfinished project file is left at {path}. You can delete it.")
+
+    @property
+    def IMPORT_FAILED_NOT_REOPENED(self) -> str:
+        return _("The project that was open before could not be opened again: {path}")
+
+    @property
+    def IMPORT_FAILED_OPEN_NOW(self) -> str:
+        return _("The project open now: {path}")
+
+    @property
+    def IMPORT_FAILED_NONE_OPEN(self) -> str:
+        return _("No project is open now.")
+
+    @property
+    def IMPORT_FAILED_DETAILS(self) -> str:
+        return _("Details: {error}")
 
     @property
     def IMPORT_CANCELLED(self) -> str:

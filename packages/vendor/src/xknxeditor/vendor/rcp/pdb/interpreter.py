@@ -45,6 +45,19 @@ _SETTERS = {
     "Channel": {"AppType"},
     "Timer": {"Factor", "Range"},
 }
+# Bits an integer element occupies on the evaluation stack; a new array holds zeros.
+_ELEMENT_BITS = {
+    "System.Boolean": 32,
+    "System.Char": 32,
+    "System.SByte": 32,
+    "System.Byte": 32,
+    "System.Int16": 32,
+    "System.UInt16": 32,
+    "System.Int32": 32,
+    "System.UInt32": 32,
+    "System.Int64": 64,
+    "System.UInt64": 64,
+}
 _COMPILER_CALLS = {
     "GetTotalParameterSize",
     "CreateStdParameters",
@@ -143,6 +156,11 @@ def instance_fields(value: Value) -> dict[str, Value] | None:
             return None
         result[pair[0]] = pair[1]
     return result
+
+
+def _sized(value: Value, kind: str) -> _Value:
+    """Give a stored integer the width of its declared type back."""
+    return _Int(value, 64) if type(value) is int and kind in ("i8", "u8") else value
 
 
 def _integer(value: _Value) -> int:
@@ -624,7 +642,12 @@ class Interpreter:
             if self._allocated_cells > 65536:
                 raise PdbError("Total array allocation limit exceeded")
             name = self.metadata.type_name(_integer(operand))
-            stack.append(_Object(name + "[]", items=[None] * count))
+            empty: _Value = None
+            if name in _ELEMENT_BITS:
+                empty = _Int(0, _ELEMENT_BITS[name])
+            elif name in ("System.Single", "System.Double"):
+                empty = 0.0
+            stack.append(_Object(name + "[]", items=[empty] * count))
         elif op.startswith("stelem"):
             value, index, array = state.pop(), _integer(state.pop()), state.pop()
             if not isinstance(array, _Object) or not 0 <= index < len(array.items):
@@ -661,7 +684,11 @@ class Interpreter:
                     )
                 )
             elif op.startswith("lds") and member.full_name in self.static_fields:
-                stack.append(self.static_fields[member.full_name])
+                stack.append(
+                    _sized(
+                        self.static_fields[member.full_name], member.signature.result
+                    )
+                )
             elif op.startswith("lds"):
                 raise PdbError("unresolved static field " + member.full_name)
             else:
@@ -774,7 +801,7 @@ class Interpreter:
                 for a in ([target, *args] if member.signature.instance else args)
             )
             case = self.helpers[member]
-            result = _substitute(case.value, inputs)
+            result = _sized(_substitute(case.value, inputs), member.signature.result)
             for effect in case.effects:
                 state.effects.append(
                     Effect(
@@ -801,6 +828,15 @@ class Interpreter:
                 if owner not in self.constructors:
                     raise PdbError("unresolved constructor " + owner)
                 result = _Object(owner, dict(self.constructors[owner]))
+                references = result.fields.get("Referenced")
+                if isinstance(references, tuple):
+                    # The factory may add references to those of the constructor.
+                    result.fields["Referenced"] = _Object(
+                        "references",
+                        pairs=[
+                            (r[0], r[1]) for r in references if isinstance(r, tuple)
+                        ],
+                    )
         elif name == ".ctor":
             state.effects.append(
                 Effect(
