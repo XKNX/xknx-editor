@@ -219,7 +219,8 @@ def test_the_legend_is_a_page_opened_in_the_browser(panel: Tools) -> None:
     panel.user.press(S.TOOLS_LABELS_EXPORT_HTML)
     page = panel.folder / "legend.html"
     assert panel.asked == ["labels.html"]
-    assert re.findall(r"<td>(.*?)</td>", page.read_text("utf-8")) == ["1.1.1", "Alpha"]
+    cells = re.findall(r"<td[^>]*>(.*?)</td>", page.read_text("utf-8"))
+    assert cells == ["1.1.1", "Alpha"]
     assert panel.saved == panel.opened == [str(page)]
 
 

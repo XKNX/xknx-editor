@@ -1402,6 +1402,22 @@ msgstr "ETS dulritar athugasemdirnar í annálnum. Dragðu afkóðunarlykilinn �
 msgid "Export HTML…"
 msgstr "Flytja út HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Sía tæki (heiti, vistfang, staðsetning)…"
+
+msgid "Heading"
+msgstr "Fyrirsögn"
+
+msgid "KNX Legend"
+msgstr "KNX-skýringar"
+
+msgid "KNX Labels"
+msgstr "KNX-merkimiðar"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Merkimiðar með styttum texta: {count}"
+
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Draga út úr Knx.Ets.Common.dll…"
 

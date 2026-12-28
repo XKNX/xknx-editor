@@ -1407,6 +1407,22 @@ msgstr "ETS šifruje komentáre v denníku. Na ich čítanie extrahujte dešifro
 msgid "Export HTML…"
 msgstr "Exportovať HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrovať zariadenia (názov, adresa, umiestnenie)…"
+
+msgid "Heading"
+msgstr "Nadpis"
+
+msgid "KNX Legend"
+msgstr "Legenda KNX"
+
+msgid "KNX Labels"
+msgstr "Štítky KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Štítky so skráteným textom: {count}"
+
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Extrahovať z Knx.Ets.Common.dll…"
 

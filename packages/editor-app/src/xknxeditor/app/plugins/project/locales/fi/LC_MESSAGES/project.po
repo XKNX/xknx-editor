@@ -516,6 +516,22 @@ msgstr "Väli X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Vie HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Suodata laitteita (nimi, osoite, sijainti)…"
+
+msgid "Heading"
+msgstr "Otsikko"
+
+msgid "KNX Legend"
+msgstr "KNX-selite"
+
+msgid "KNX Labels"
+msgstr "KNX-tarrat"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Tarrat, joiden tekstiä on lyhennetty: {count}"
+
 msgid "Select at least one field."
 msgstr "Valitse vähintään yksi kenttä."
 

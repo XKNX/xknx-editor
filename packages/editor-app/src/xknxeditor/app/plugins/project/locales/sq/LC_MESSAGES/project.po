@@ -516,6 +516,22 @@ msgstr "Hapësira X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Eksporto HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtro pajisjet (emri, adresa, vendndodhja)…"
+
+msgid "Heading"
+msgstr "Titulli"
+
+msgid "KNX Legend"
+msgstr "Legjenda KNX"
+
+msgid "KNX Labels"
+msgstr "Etiketat KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etiketa me tekst të shkurtuar: {count}"
+
 msgid "Select at least one field."
 msgstr "Zgjidhni të paktën një fushë."
 

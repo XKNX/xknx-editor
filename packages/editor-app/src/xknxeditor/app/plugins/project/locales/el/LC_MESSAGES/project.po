@@ -516,6 +516,22 @@ msgstr "Διάκενο X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Εξαγωγή HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Φιλτράρισμα συσκευών (όνομα, διεύθυνση, θέση)…"
+
+msgid "Heading"
+msgstr "Επικεφαλίδα"
+
+msgid "KNX Legend"
+msgstr "Υπόμνημα KNX"
+
+msgid "KNX Labels"
+msgstr "Ετικέτες KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Ετικέτες με συντομευμένο κείμενο: {count}"
+
 msgid "Select at least one field."
 msgstr "Επιλέξτε τουλάχιστον ένα πεδίο."
 

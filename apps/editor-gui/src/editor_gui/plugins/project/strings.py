@@ -2229,6 +2229,27 @@ class ProjectStrings:
         return _("Export HTML…")
 
     @property
+    def TOOLS_LABELS_FILTER_HINT(self) -> str:
+        return _("Filter devices (name, address, place)…")
+
+    @property
+    def TOOLS_LABELS_HEADING(self) -> str:
+        return _("Heading")
+
+    @property
+    def TOOLS_LABELS_LEGEND_TITLE(self) -> str:
+        return _("KNX Legend")
+
+    @property
+    def TOOLS_LABELS_SHEET_TITLE(self) -> str:
+        return _("KNX Labels")
+
+    @property
+    def TOOLS_LABELS_SHORTENED(self) -> str:
+        """Shown by the exported page itself, which counts the labels: no plural form."""
+        return _("Labels with shortened text: {count}")
+
+    @property
     def TOOLS_LABELS_NO_FIELDS(self) -> str:
         return _("Select at least one field.")
 

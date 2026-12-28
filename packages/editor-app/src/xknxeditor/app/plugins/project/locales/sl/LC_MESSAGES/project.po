@@ -1411,6 +1411,22 @@ msgstr "ETS šifrira komentarje v dnevniku. Če jih želite prebrati, izvlecite 
 msgid "Export HTML…"
 msgstr "Izvozi HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtriraj naprave (ime, naslov, mesto)…"
+
+msgid "Heading"
+msgstr "Naslov"
+
+msgid "KNX Legend"
+msgstr "Legenda KNX"
+
+msgid "KNX Labels"
+msgstr "Nalepke KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Nalepke s skrajšanim besedilom: {count}"
+
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Izvleci iz Knx.Ets.Common.dll…"
 

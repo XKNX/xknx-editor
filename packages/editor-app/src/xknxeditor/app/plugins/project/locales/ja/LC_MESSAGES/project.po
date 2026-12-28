@@ -515,6 +515,22 @@ msgstr "間隔 X/Y (mm)"
 msgid "Export HTML…"
 msgstr "HTML をエクスポート…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "デバイスをフィルター（名前、アドレス、場所）…"
+
+msgid "Heading"
+msgstr "見出し"
+
+msgid "KNX Legend"
+msgstr "KNX 凡例"
+
+msgid "KNX Labels"
+msgstr "KNX ラベル"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "テキストを短縮したラベル: {count}"
+
 msgid "Select at least one field."
 msgstr "少なくとも 1 つのフィールドを選択してください。"
 

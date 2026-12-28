@@ -1080,6 +1080,22 @@ msgstr "Evaluatie mislukt"
 msgid "Export HTML…"
 msgstr "HTML exporteren…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Apparaten filteren (naam, adres, locatie)…"
+
+msgid "Heading"
+msgstr "Kop"
+
+msgid "KNX Legend"
+msgstr "KNX-legenda"
+
+msgid "KNX Labels"
+msgstr "KNX-labels"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Labels met ingekorte tekst: {count}"
+
 msgid "Export…"
 msgstr "Exporteren…"
 

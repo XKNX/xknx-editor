@@ -516,6 +516,22 @@ msgstr "Afstand X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Eksporter HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrer enheder (navn, adresse, placering)…"
+
+msgid "Heading"
+msgstr "Overskrift"
+
+msgid "KNX Legend"
+msgstr "KNX-forklaring"
+
+msgid "KNX Labels"
+msgstr "KNX-etiketter"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etiketter med forkortet tekst: {count}"
+
 msgid "Select at least one field."
 msgstr "Vælg mindst ét felt."
 

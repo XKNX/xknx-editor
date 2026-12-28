@@ -517,6 +517,22 @@ msgstr "Mezera X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Exportovat HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrovat zařízení (název, adresa, místo)…"
+
+msgid "Heading"
+msgstr "Nadpis"
+
+msgid "KNX Legend"
+msgstr "Legenda KNX"
+
+msgid "KNX Labels"
+msgstr "Štítky KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Štítky se zkráceným textem: {count}"
+
 msgid "Select at least one field."
 msgstr "Vyberte alespoň jedno pole."
 
