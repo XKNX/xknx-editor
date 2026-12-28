@@ -3303,10 +3303,14 @@ class ProjectService:
     def create_function(
         self, project_id: str, space_id: int, function_type: str, name: str
     ) -> int:
-        """Create a building function in a space; returns the new function id."""
+        """Create a building function in a space, after its others; returns the new function
+        id."""
         state = self._state(project_id)
         event = CreateFunction(
-            space_id=space_id, function_type=function_type, name=name
+            space_id=space_id,
+            function_type=function_type,
+            name=name,
+            order=self._next_function_order(state, space_id),
         )
         state.store.append(event)
         assert event.function_id is not None
@@ -3326,10 +3330,22 @@ class ProjectService:
             raise KeyError(f"No function {function_id} or space {space_id}")
         if function.space_id == space_id:
             return
-        order = max((f.order for f in space.functions), default=-1) + 1
         state.store.append(
-            MoveFunction(function_id=function_id, space_id=space_id, new_order=order)
+            MoveFunction(
+                function_id=function_id,
+                space_id=space_id,
+                new_order=self._next_function_order(state, space_id),
+            )
         )
+
+    @staticmethod
+    def _next_function_order(state: _Open, space_id: int) -> int:
+        highest = (
+            state.session.query(func.max(Function.order))
+            .filter(Function.space_id == space_id)
+            .scalar()
+        )
+        return highest + 1 if highest is not None else 0
 
     def rename_function(self, project_id: str, function_id: int, name: str) -> None:
         self._state(project_id).store.append(
@@ -3569,6 +3585,7 @@ class ProjectService:
             name=name,
             group_address_ids=[ga_id for ga_id, _role in group_addresses],
             roles=[role for _ga_id, role in group_addresses],
+            order=self._next_function_order(state, space_id),
         )
         state.store.append(event)
         assert event.function_id is not None
