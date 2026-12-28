@@ -8,6 +8,12 @@ from xknxeditor.namespaces.intermediate.parameter_type_t_type_color import (
 from xknxeditor.namespaces.intermediate.parameter_type_t_type_color_space import (
     ParameterTypeTypeColorSpace,
 )
+from xknxeditor.namespaces.intermediate.parameter_type_t_type_date import (
+    ParameterTypeTypeDate,
+)
+from xknxeditor.namespaces.intermediate.parameter_type_t_type_date_encoding import (
+    ParameterTypeTypeDateEncoding,
+)
 from xknxeditor.namespaces.intermediate.parameter_type_t_type_float import (
     ParameterTypeTypeFloat,
 )
@@ -44,6 +50,8 @@ from xknxeditor.namespaces.intermediate.parameter_type_t_type_restriction_enumer
 from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
     ParameterTypeTypeText,
 )
+from xknxeditor.prod.application import parse_application_xml
+from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.prod.script.values import (
     ScriptValueError,
     check_value,
@@ -79,6 +87,50 @@ IP = ParameterTypeTypeIpaddress(
     address_type=ParameterTypeTypeIpaddressAddressType.HOST_ADDRESS,
     version=ParameterTypeTypeIpaddressVersion.IPV4,
 )
+DATE = ParameterTypeTypeDate(
+    encoding=ParameterTypeTypeDateEncoding.DPT_11,
+    display_the_year=True,
+)
+
+_DATE_APP = "M-00FA_A-0004-01-0000"
+_DATE_REF = f"{_DATE_APP}_P-1_R-1"
+_DATE_SEGMENT = f"{_DATE_APP}_AS-0000"
+_DATE_XML = f"""<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
+  <ManufacturerData>
+    <Manufacturer RefId="M-00FA">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="{_DATE_APP}" ApplicationNumber="4" ApplicationVersion="1"
+            ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Date"
+            LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="en-US"
+            DynamicTableManagement="false" Linkable="false" MinEtsVersion="5.0">
+          <Static>
+            <Code>
+              <AbsoluteSegment Id="{_DATE_SEGMENT}" Address="0" Size="3"><Data>AAAA</Data></AbsoluteSegment>
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="{_DATE_APP}_PT-D" Name="D"><TypeDate Encoding="DPT 11" DisplayTheYear="true" /></ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="{_DATE_APP}_P-1" Name="Date" ParameterType="{_DATE_APP}_PT-D" Text="Date" Value="2000-01-01">
+                <Memory CodeSegment="{_DATE_SEGMENT}" Offset="0" BitOffset="0" />
+              </Parameter>
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="{_DATE_REF}" RefId="{_DATE_APP}_P-1" />
+            </ParameterRefs>
+          </Static>
+          <Dynamic>
+            <ChannelIndependentBlock>
+              <ParameterBlock Id="{_DATE_APP}_PB-1" Text="Date"><ParameterRefRef RefId="{_DATE_REF}" /></ParameterBlock>
+            </ChannelIndependentBlock>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>
+"""
 
 
 def test_to_js() -> None:
@@ -204,6 +256,45 @@ def test_check_value() -> None:
     ]:
         with pytest.raises(ValueError):
             check_value(value, tc)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("2026-12-24", "2026-12-24"),
+        ("20261224", "2026-12-24"),
+        ("2026-W52-4", "2026-12-24"),
+    ],
+)
+def test_check_value_normalizes_dates(value: str, expected: str) -> None:
+    assert check_value(value, DATE) == expected
+
+
+@pytest.mark.parametrize("value", ["2026-13-01", "2026-02-30", "24.12.2026", ""])
+def test_check_value_rejects_dates(value: str) -> None:
+    with pytest.raises(ValueError) as err:
+        check_value(value, DATE)
+    assert str(err.value) == f"value {value!r} is not a date"
+
+
+@pytest.mark.parametrize(
+    ("js", "expected"),
+    [
+        ("2026-12-24", "2026-12-24"),
+        ("20261224", "2026-12-24"),
+        ("2026-W52-4", "2026-12-24"),
+    ],
+)
+def test_coerce_date(js: str, expected: str) -> None:
+    assert coerce_script_value(js, DATE) == expected
+
+
+def test_edit_parameter_normalizes_a_date_for_the_memory_image() -> None:
+    program = parse_application_xml(_DATE_XML.encode(), "M-00FA")[0].program
+    ui = DynamicUI(program)
+    ui.ui()
+    ui.edit_parameter(_DATE_REF, "20261224")
+    assert ui.encode_to_memory()[_DATE_SEGMENT] == b"\x18\x0c\x1a"
 
 
 @pytest.mark.parametrize(

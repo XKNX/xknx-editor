@@ -306,3 +306,24 @@ msgstr "Sans sa clé, un participant n'est réutilisable qu'après une réinitia
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Le fichier endommagé n'indique pas de façon fiable ce qui a été chargé dans les participants depuis cette sauvegarde. Il peut y avoir plus de participants à programmer que le projet n'en indique."
+
+msgid "Before going back in the history"
+msgstr "Avant retour dans l'historique"
+
+msgid "Restore Step"
+msgstr "Restaurer l'étape"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "La prochaine modification supprime les étapes ultérieures de l'historique. Elles sont conservées dans la sauvegarde du {created} (Fichier > Sauvegardes)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Les étapes ultérieures ne peuvent pas être enregistrées comme sauvegarde : {error}\n\nRestaurer quand même l'étape choisie ? La prochaine modification supprimera alors définitivement les étapes ultérieures."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Le projet a changé pendant la création de la sauvegarde, l'étape n'a donc pas été restaurée. Réessayez."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} n'est pas un chemin complet. Le dossier de sauvegarde reste {current}.\nSaisissez le chemin complet du dossier. ~ désigne votre dossier personnel."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Le dossier de sauvegarde a été enregistré sans son chemin complet : {folder}\nLes sauvegardes se trouvent maintenant dans {path}. Les précédentes peuvent se trouver dans {earlier} ou dans un dossier {folder} à l'endroit d'où l'éditeur avait été démarré. Choisissez à nouveau le dossier de sauvegarde avec son chemin complet."

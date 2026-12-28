@@ -970,8 +970,9 @@ async def test_a_gateway_without_saved_data_is_planned(tmp_path, monkeypatch, ba
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.new(tmp_path / "project.xknx")
-    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
-    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    # Of the class, as a preview works on a copy of the project.
+    monkeypatch.setattr(type(project), "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(type(project), "_application_source", lambda *args: None)
     try:
         node_id = project.add_device("P-1", "HP-1", "Gateway", app)
         gateway = {"node_id": node_id, "channel": 1}
@@ -995,6 +996,13 @@ async def test_a_gateway_without_saved_data_is_planned(tmp_path, monkeypatch, ba
             if batch:
                 params = {**call, "edits": [edit]}
                 operations = [{"op": "edit_e64pro", "params": params}]
+                # The preview starts from the same data, on its own copy of the project.
+                shown: Any = await _data(
+                    client, "project_batch", operations=operations, dry_run=True
+                )
+                assert shown["valid"], shown
+                assert project.cursor == cursor
+                assert not project.devices[0].binary_data
                 await _data(client, "project_batch", operations=operations)
             else:
                 await _data(client, "project_e64pro_edit", **call, **edit)

@@ -134,6 +134,7 @@ _ITEMS = (
     "input_text",
     "input_text_with_hint",
     "slider_float",
+    "slider_int",
     "invisible_button",
     "arrow_button",
     "button",

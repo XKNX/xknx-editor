@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_mcp.context import McpContext, make_tool, require_project
+from editor_mcp.context import HostPath, McpContext, make_tool, require_project
 from editor_mcp.tools.project import require_device
 from xknxeditor.app.plugins.project.service_mixins.carel import (
     CarelConfirmation,
@@ -289,9 +289,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", edits_project=True)
     def project_carel_import(
-        path: str,
+        path: HostPath,
         crosstable: int | None = None,
-        translations_path: str | None = None,
+        translations_path: HostPath | None = None,
         confirm: bool = False,
         node_id: int | None = None,
         device_address: str | None = None,

@@ -368,3 +368,24 @@ msgstr "Die Linie hat keine freie physikalische Adresse mehr."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Das Zertifikat jedes Geräts wird bei dessen Download abgefragt."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} Produkt durch den Marktfilter ausgeblendet"
+msgstr[1] "{count} Produkte durch den Marktfilter ausgeblendet"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} Produkt durch den Sprachfilter ausgeblendet"
+msgstr[1] "{count} Produkte durch den Sprachfilter ausgeblendet"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} Produkt durch Markt- und Sprachfilter ausgeblendet"
+msgstr[1] "{count} Produkte durch Markt- und Sprachfilter ausgeblendet"
+
+msgid "Show Hidden Products"
+msgstr "Ausgeblendete Produkte anzeigen"
+
+msgid "Nothing found for this search"
+msgstr "Zu dieser Suche wurde nichts gefunden"

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import ast
+import re
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -10,36 +13,36 @@ import pytest
 from editor_gui import cli, main
 from editor_gui.web import web_options
 
-# Every argument the editor reads (main.py, editor_gui.web.web_options).
-_ARGUMENTS = (
-    "--help",
-    "--new-instance",
-    "--no-bus-writes",
-    "--no-connect",
-    "--log-frames",
-    "--password-file=",
-    "--profile",
-    "--web[=",
-    "--web-password-file=",
-    "--web-trust-proxy",
-    "--web-proxy-ip=",
-    "--web-files=",
-    "--web-idle=",
-    "--web-cert=",
-    "--web-key=",
-    "--web-no-browser",
-    "--web-no-tray",
-    "--home-assistant",
-    "--mcp=",
-    "--mcp-url=",
-)
+_SOURCE = Path(main.__file__).parent
 
 
-def test_help_names_every_argument() -> None:
-    text = cli.help_text()
-    for argument in _ARGUMENTS:
-        assert argument in text
-    assert all(len(line) <= 80 for line in text.splitlines())
+def _options_read() -> set[str]:
+    """The options named in the code that reads the command line."""
+    found: set[str] = set()
+    for module in ("main.py", "host.py", "web/__init__.py"):
+        tree = ast.parse((_SOURCE / module).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                match = re.fullmatch(r"(--[a-z][a-z-]*)=?", node.value)
+                if match:
+                    found.add(match.group(1))
+    return found
+
+
+def test_the_help_and_the_code_know_the_same_options() -> None:
+    # The options of the help are those the editor takes as known (start_options.py).
+    assert _options_read() | {"-h", "--help"} == set(cli.options())
+
+
+def test_the_help_fits_a_terminal() -> None:
+    assert all(len(line) <= 80 for line in cli.help_text().splitlines())
+
+
+def test_the_help_tells_which_options_take_a_value() -> None:
+    options = cli.options()
+    assert options["--web"].value == "optional"
+    assert options["--web-key"] == cli.Option("--web-key=FILE", "needed")
+    assert options["--no-connect"] == cli.Option("--no-connect", "none")
 
 
 def test_help_warns_that_logged_frames_can_contain_keys() -> None:

@@ -391,3 +391,66 @@ msgstr "Etter at et prosjekt er lest inn på nytt, kan entiteter som fortsatt tr
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} bruker fortsatt gruppeadressen til: {functions}"
+
+msgid "Switching"
+msgstr "Svitsjing"
+
+msgid "Brightness"
+msgstr "Lysstyrke"
+
+msgid "Brightness State"
+msgstr "Lysstyrketilstand"
+
+msgid "Up/Down"
+msgstr "Opp/ned"
+
+msgid "Stop/Step"
+msgstr "Stopp/trinn"
+
+msgid "Current Position"
+msgstr "Gjeldende posisjon"
+
+msgid "Current Slat Position"
+msgstr "Gjeldende posisjon lameller"
+
+msgid "Reason"
+msgstr "Begrunnelse"
+
+msgid "Not used"
+msgstr "Ikke brukt"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Romtemperatur"
+
+msgid "Target Temperature"
+msgstr "Måltemperatur"
+
+msgid "Valve Position"
+msgstr "Ventilstilling"
+
+msgid "Valve Open/Closed"
+msgstr "Ventil åpen/lukket"
+
+msgid "Operating Mode"
+msgstr "Driftsmodus"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (uklart)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Uklart hva gruppeadressene brukes til"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Der det er uklart hva gruppeadressene brukes til, er bruken som vises, en gjetning, og entiteten er ikke merket. Hvis den er feil, skriver Home Assistant til feil gruppeadresse. Merk den bare hvis bruken som vises, er riktig."
+
+msgid "Functions Without an Entity"
+msgstr "Funksjoner uten entitet"
+
+msgid "There is no entity for this type of function"
+msgstr "Det finnes ingen entitet for denne funksjonstypen"
+
+msgid "No group address for: {uses}"
+msgstr "Ingen gruppeadresse for: {uses}"

@@ -101,7 +101,8 @@ class Layout:
         self.height = (
             720
             if any(
-                ref.endswith("_P-646_R-1") and value in ("2", "3")
+                (ref.endswith("_P-646_R-1") and value in ("2", "3"))
+                or ref.upper().startswith("M-0083_A-018C-30-")
                 for ref, value in values.items()
             )
             else 1440
@@ -129,6 +130,36 @@ class Layout:
                     raise ValueError("Ambiguous page parameter reference")
                 self.refs[key] = ref
 
+    @property
+    def orientation(self) -> Orientation:
+        """Display orientation set in the device parameters."""
+        return (
+            "H"
+            if any(
+                ref.endswith("_P-28_R-128") and value == "1"
+                for ref, value in self.values.items()
+            )
+            else "V"
+        )
+
+    def _status_enabled(self, number: int) -> bool:
+        if number not in (0, -1):
+            return False
+        if any(
+            ref.endswith("_P-646_R-1") and value == "255"
+            for ref, value in self.values.items()
+        ):
+            return False
+        if not any(
+            ref.endswith("_P-569_R-352") and value == "1"
+            for ref, value in self.values.items()
+        ):
+            return False
+        return number != -1 or any(
+            ref.endswith("_P-336_R-353") and value == "1"
+            for ref, value in self.values.items()
+        )
+
     def _value(self, page: int, orientation: str, kind: str, slot: int = 0) -> str:
         ref = self.refs.get((page, orientation, kind, slot))
         if ref is None or self.values[ref] is None:
@@ -141,15 +172,7 @@ class Layout:
         result: list[Page] = []
         for number in sorted({key[0] for key in self.refs}):
             status = number <= 0
-            if status and not any(
-                ref.endswith("_P-569_R-352") and value == "1"
-                for ref, value in self.values.items()
-            ):
-                continue
-            if number == -1 and not any(
-                ref.endswith("_P-336_R-353") and value == "1"
-                for ref, value in self.values.items()
-            ):
+            if status and not self._status_enabled(number):
                 continue
             bank = "" if status else orientation
             tiles: list[Tile] = []
@@ -166,7 +189,6 @@ class Layout:
                         int(self._value(number, bank, "TP", slot)),
                         0 if color == 255 else color,
                     )
-                    tile.validate(orientation, self.height)
                     tiles.append(tile)
             result.append(
                 Page(
@@ -180,10 +202,22 @@ class Layout:
         return tuple(result)
 
     def changes(self, page: Page) -> dict[str, str]:
-        if page.orientation not in ("V", "H") or len(page.tiles) > 12:
-            raise ValueError("Invalid page orientation or tile count")
+        if (
+            type(page.number) is not int
+            or type(page.name) is not str
+            or page.orientation not in ("V", "H")
+            or len(page.tiles) > 12
+        ):
+            raise ValueError("Invalid page name, orientation or tile count")
         result: dict[str, str] = {}
         status = page.number <= 0
+        if status:
+            if not self._status_enabled(page.number):
+                raise ValueError("Status page is not enabled")
+            if page.orientation != self.orientation:
+                raise ValueError(
+                    "Status page orientation must match device orientation"
+                )
         bank = "" if status else page.orientation
 
         def put(

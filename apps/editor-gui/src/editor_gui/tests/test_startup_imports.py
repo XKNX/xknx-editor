@@ -113,7 +113,7 @@ from editor_gui.main import KnxGuiApp
 
 with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
     app = KnxGuiApp(Path("catalog.xknxcatalog"))
-assert app._home_assistant_plugin.service is app._runtime.home_assistant
+assert app._integrations == ()
 assert app._monitor_plugin.service is app._runtime.monitor
 assert app._connection_plugin.session is app._runtime.connection_session
 assert app._mcp._context_args["settings"] is app._settings_window.model

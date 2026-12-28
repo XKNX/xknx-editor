@@ -11,7 +11,12 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.tests.gc16_support import APP, BLOB, NAME, SECOND
+from editor_gui.plugins.project.tests.gc16_support import (
+    BLOB,
+    NAME,
+    SECOND,
+    _gateway,
+)
 from editor_gui.plugins.project.tests.gc16_support import gateway as gateway
 from editor_gui.plugins.project.tests.gc16_support import new_gateway as new_gateway
 from xknxeditor.app.plugin_blob_readers.dali_backup import (
@@ -37,10 +42,11 @@ from xknxeditor.dali.project_persistence import patch_assignments_in_blob
 
 
 def _ref(device, module: int, number: int, parameter: str) -> str:
+    prefix = device.app.id
     instance = next(
         i
         for i, _ in device.get_module_instances()
-        if i.startswith(f"{APP}_MD-{module}_M-{number}")
+        if i.startswith(f"{prefix}_MD-{module}_M-{number}")
     )
     return device.dynamic_ui.find_parameter_ref("name", parameter, instance)
 
@@ -214,6 +220,90 @@ def test_parameter_edits_reach_the_blob_of_their_channel(gateway):
     project.undo()
     device = project.find_device_by_node_id(node)
     assert project.device_binary_data(device, NAME) == BLOB
+
+
+@pytest.mark.parametrize(
+    "app_id",
+    [
+        "M-0048_A-DA22-21-9D41-O00EF",
+        "M-0048_A-DA23-21-174E-O00EF",
+        "M-0064_A-7312-40-C823-O00EF",
+        "M-0064_A-7312-11-E511-O00EF",
+        "M-0064_A-7312-10-5233-O00EF",
+        "M-0064_A-7313-11-A4B6-O00EF",
+    ],
+)
+def test_read_only_gateway_keeps_saved_blob_untouched_by_parameter_and_backup_edits(
+    tmp_path, monkeypatch, app_id
+):
+    with _gateway(tmp_path, monkeypatch, NAME, SECOND, app_id=app_id) as (
+        project,
+        node,
+    ):
+        device = project.find_device_by_node_id(node)
+        cursor = project.cursor
+
+        # Normal parameter edits update the parameters without rewriting the read-only blob.
+        project.edit_params(
+            device,
+            [
+                (_ref(device, 1, 1, "DCA1-Description"), "Kitchen"),
+                (_ref(device, 2, 2, "DCE1-ECGType"), "8"),
+                (
+                    device.dynamic_ui.find_parameter_ref(
+                        "name", "1PROP-TEMPLATE_MODE.1"
+                    ),
+                    "0",
+                ),
+            ],
+        )
+        device = project.find_device_by_node_id(node)
+        assert (
+            device.get_param_value(_ref(device, 1, 1, "DCA1-Description")) == "Kitchen"
+        )
+        assert project.device_binary_data(device, NAME) == BLOB
+        assert project.device_binary_data(device, SECOND) == BLOB
+        assert project.cursor == cursor + 1
+
+        # Direct backup edits via service, strict persist, and panel handler are refused.
+        ref = f"dali_backup:{NAME}:groups:1:description"
+        changed = apply_edit(BLOB, ref, "Landing")
+        with pytest.raises(ValueError, match="read-only"):
+            project.edit_dali_backup(device, NAME, BLOB, ref, "Landing")
+        with pytest.raises(ValueError, match="read-only"):
+            project.persist_dali_backup(device, NAME, changed, strict=True)
+        plugin = ProjectPlugin.__new__(ProjectPlugin)
+        plugin._api = SimpleNamespace(
+            project=project,
+            log=SimpleNamespace(
+                info=lambda *_a, **_k: None, warning=lambda *_a, **_k: None
+            ),
+            tell_refused=lambda *_a, **_k: None,
+        )  # pyright: ignore[reportAttributeAccessIssue]
+        with pytest.raises(ValueError, match="read-only"):
+            plugin.handle_param_change(device, ref, "Landing", raise_on_error=True)
+        assert (
+            project.device_binary_data(project.find_device_by_node_id(node), NAME)
+            == BLOB
+        )
+        assert project.cursor == cursor + 1
+
+        # Bus commissioning persistence is refused, while recovery (strict=False) still stores a blob.
+        scan = DaliBusState(channel=0, ecgs=[EcgState(slot=0, present=True)])
+        assert not persist_dali_backup(
+            project,
+            device,
+            scan,
+            [],
+            [],
+            0,
+            label="test",
+        )
+        project.persist_dali_backup(device, NAME, changed, strict=False)
+        assert (
+            project.device_binary_data(project.find_device_by_node_id(node), NAME)
+            == changed
+        )
 
 
 def test_a_run_on_the_bus_is_recorded_even_where_a_parameter_refuses(gateway):

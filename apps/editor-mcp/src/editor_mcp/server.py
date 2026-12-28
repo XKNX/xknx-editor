@@ -135,6 +135,8 @@ INSTRUCTIONS = (
     "- product_ref_id (str): from catalog_list_products (filter it — the catalog is large).\n"
     '- GA strings like "1/2/3" parse per project_info.group_address_style (ThreeLevel/TwoLevel/Free).\n'
     "\n"
+    "FILES: a path names a file on the editor's computer, best as a full path. ~/… is in the home "
+    "folder of the user the editor runs as.\n"
     "CALLING TOOLS: take argument names and types from each tool's input_schema — do not guess them "
     "from prose (e.g. project_set_parameter takes `parameter_ref_id`, not `ref_id`). List tools return "
     "{items, count}; read the documented field names rather than guessing response keys. Read a long "

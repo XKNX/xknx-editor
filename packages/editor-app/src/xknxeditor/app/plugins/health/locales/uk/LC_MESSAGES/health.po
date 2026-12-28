@@ -249,3 +249,23 @@ msgstr "Пристрій"
 
 msgid "Group Address"
 msgstr "Групова адреса"
+
+msgid "Too Many Group Addresses or Links"
+msgstr "Забагато групових адрес або зв'язків"
+
+msgid "{device}: places for group addresses: {places}, needed: {needed}"
+msgstr "{device}: місць для групових адрес: {places}, потрібно: {needed}"
+
+msgid "{device}: places for links: {places}, needed: {needed}"
+msgstr "{device}: місць для зв'язків: {places}, потрібно: {needed}"
+
+msgid ""
+"Devices with more group addresses or links than their application allows. Their next download is refused.\n"
+"- group addresses: each counts once, however many group objects use it\n"
+"- links: each group address of each group object counts\n"
+"Inactive group objects do not count."
+msgstr ""
+"Пристрої, які мають більше групових адрес або зв'язків, ніж дозволяє їхній застосунок. Їхнє наступне завантаження буде відхилено.\n"
+"- групові адреси: кожна рахується один раз, скільки б групових об'єктів її не використовувало\n"
+"- зв'язки: рахується кожна групова адреса кожного групового об'єкта\n"
+"Неактивні групові об'єкти не рахуються."

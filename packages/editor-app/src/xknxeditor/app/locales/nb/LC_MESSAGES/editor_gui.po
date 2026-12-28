@@ -232,23 +232,59 @@ msgstr "Denne editoren kan styres av en KI-assistent (Claude, Codex, …) via de
 msgid "MCP Endpoint"
 msgstr "MCP-endepunkt"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Eksempel: registrer MCP-serveren i KI-verktøyet ditt (tilpass vert/port):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Velg KI-appen din. MCP-serveren må kjøre mens du bruker appen."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "Åpne Innstillinger > MCP-servere > Legg til server i ChatGPT-appen på denne datamaskinen. Velg Streamable HTTP, skriv inn {name} som navn samt adressen nedenfor, lagre og start deretter appen på nytt:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Skriv inn denne kommandoen i en terminal:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Legg til dette i filen {file}, og start deretter appen på nytt:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Klikk på knappen og bekreft i appen. Hvis det ikke fungerer, legger du til dette i filen {file} og starter deretter appen på nytt:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ er brukermappen din (%USERPROFILE% i Windows). Opprett filen hvis den ikke finnes."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Hvis filen allerede har andre servere under «mcpServers», legger du bare til oppføringen «{name}» der."
+
+msgid "Add to {app}"
+msgstr "Legg til i {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "{app} kunne ikke åpnes. Er appen installert?"
+
+msgid "Example Questions"
+msgstr "Eksempelspørsmål"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Prøv det ut: Kopier et av dem inn i KI-appen din."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Gi meg en oversikt over det åpne prosjektet. Ikke endre noe."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Kontroller prosjektet og forklar med enkle ord hva som er feil eller uferdig. Ikke endre noe."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Trykknappen i gangen slår ikke lyset av og på. Finn ut hvorfor, men ikke endre noe ennå."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Hvilke gruppeadresser er ikke koblet til noen enhet?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Sammenlign kjøretidene til alle solskjermingsaktuatorer og vis meg hvilke som avviker."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Planlegg gruppeadressene for lys, persienner og varme i disse rommene: ... Vis meg listen før du oppretter noe."
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Bruk vert 0.0.0.0 for å gjøre serveren tilgjengelig fra andre enheter i nettverket; 127.0.0.1/localhost tillater bare denne maskinen."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "Kopiert"
@@ -450,6 +486,12 @@ msgstr "Henter sertifikatet fra MyKNX…"
 msgid "Cancelling…"
 msgstr "Avbryter…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Disse tekstene inneholder usynlige kontrolltegn som filen ikke kan inneholde. De ble utelatt i filen eller erstattet med et mellomrom:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Disse parameterverdiene inneholder usynlige kontrolltegn som filen ikke kan inneholde. Skriv inn verdiene på nytt, og gjenta deretter eksporten:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Eksporten ble avbrutt, ingen fil ble skrevet"
 
@@ -618,29 +660,29 @@ msgstr "Eksporter ETS-prosjekt"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Last inn KNX-produkt (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Last inn OpenKNX fra URL eller mappe…"
+msgid "Load Products from URL or Folder…"
+msgstr "Last inn produkter fra URL eller mappe…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Last inn OpenKNX fra URL eller filer…"
+msgid "Load Products from URL or Files…"
+msgstr "Last inn produkter fra URL eller filer…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Last inn OpenKNX fra URL eller mappe"
+msgid "Load Products from URL or Folder"
+msgstr "Last inn produkter fra URL eller mappe"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Last inn OpenKNX fra URL eller filer"
+msgid "Load Products from URL or Files"
+msgstr "Last inn produkter fra URL eller filer"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Lim inn en OpenKNX GitHub-release-URL (release-siden fungerer — .zip-filen blir funnet automatisk). En direkte lenke til en .knxprod eller KNX-produkt-XML fungerer også.\n\nEksempler:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Eller velg en lokal mappe med produktfiler (.knxprod, .vd1-.vd5, OpenKNX-release-.zip eller KNX-produkt-XML) for å importere alle."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Eller velg en lokal mappe med produktfiler (.knxprod, .vd1-.vd5, .zip med slike filer, OpenKNX-release-.zip eller KNX-produkt-XML) for å importere alle."
 
 msgid "Choose Folder…"
 msgstr "Velg mappe…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Eller last opp produktfiler (.knxprod, .vd1-.vd5, OpenKNX-release-.zip eller KNX-produkt-XML) fra denne datamaskinen for å importere alle."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Eller last opp produktfiler (.knxprod, .vd1-.vd5, .zip med slike filer, OpenKNX-release-.zip eller KNX-produkt-XML) fra denne datamaskinen for å importere alle."
 
 msgid "Choose Files…"
 msgstr "Velg filer…"
@@ -912,8 +954,8 @@ msgstr "Gjør om"
 msgid "Open KNX Product Archive"
 msgstr "Åpne KNX-produktarkiv"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-produkt (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-produkter (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETS-prosjekt (*.knxproj)"
@@ -1263,6 +1305,26 @@ msgstr "Filer på serveren"
 msgid "No files yet."
 msgstr "Ingen filer ennå."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} fil av en annen filtype vises ikke."
+msgstr[1] "{count} filer av andre filtyper vises ikke."
+
+msgid "No folders here."
+msgstr "Ingen mapper her."
+
+msgid "This folder cannot be read."
+msgstr "Denne mappen kan ikke leses."
+
+msgid "There is no folder {name} here."
+msgstr "Det finnes ingen mappe {name} her."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Uten navn velges mappen som vises."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} kan ikke lastes ned: {error}"
+
 msgid "Open"
 msgstr "Åpne"
 
@@ -1560,9 +1622,6 @@ msgstr "På nettverket"
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Denne editoren kan styres av en KI-assistent via den innebygde MCP-serveren: den gjør katalogen og prosjektet tilgjengelig som verktøy via Streamable HTTP. Registrer endepunktet i KI-verktøyet ditt."
 
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Eksempel: registrer MCP-serveren i KI-verktøyet ditt:"
-
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Eksempel: registrer MCP-serveren i KI-verktøyet ditt, med tokenet ditt i stedet for HOME_ASSISTANT_TOKEN:"
 
@@ -1852,15 +1911,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} linje hadde samme adresse i ulike installasjoner. Én av hver ble beholdt ved sammenslåingen."
 msgstr[1] "{count} linjer hadde samme adresse i ulike installasjoner. Én av hver ble beholdt ved sammenslåingen."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Fjern enhet og eksporter på nytt"
-msgstr[1] "Fjern enheter og eksporter på nytt"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Eksporter uten denne enheten"
+msgstr[1] "Eksporter uten disse enhetene"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "Fjernet {count} inkompatibel enhet; eksporterer på nytt"
-msgstr[1] "Fjernet {count} inkompatible enheter; eksporterer på nytt"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Denne enheten mangler i filen, fordi den valgte ETS-versjonen ikke kan lese produktdataene dens. Prosjektet har den fortsatt:"
+msgstr[1] "Disse enhetene mangler i filen, fordi den valgte ETS-versjonen ikke kan lese produktdataene deres. Prosjektet har dem fortsatt:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Signaturen til denne eksporten kan være ugyldig, så ETS kan avvise importen: filnavnene nedenfor inneholder spesialtegn med ukjent sorteringsrekkefølge (f.eks. kyrilliske eller japanske). Gi disse filene nye navn i det opprinnelige prosjektet, og importer det på nytt."
@@ -1871,10 +1930,10 @@ msgstr "Det ble ikke bedt om noe sertifikat, siden det ikke ville vært gyldig u
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Denne filen kan IKKE importeres i den valgte ETS-versjonen: produktdataene til disse produsentene finnes bare for en nyere ETS (f.eks. et ETS 6-produkt i en ETS 5-eksport), så ETS avviser hele prosjektet."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Fjern den berørte enheten, eller eksporter for den nyere ETS-en."
-msgstr[1] "Fjern de berørte enhetene, eller eksporter for den nyere ETS-en."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Eksporter for den nyere ETS-en, eller utelat den berørte enheten fra filen. Prosjektet beholder den."
+msgstr[1] "Eksporter for den nyere ETS-en, eller utelat de berørte enhetene fra filen. Prosjektet beholder dem."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -2002,3 +2061,69 @@ msgstr "{device} bekreftet ikke at programmerings-LED-en er av. Hvis du avslutte
 
 msgid "Problems at the Last Exit"
 msgstr "Problemer ved forrige avslutning"
+
+msgid "Import Failed"
+msgstr "Import mislyktes"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "ETS-prosjektet {file} kunne ikke åpnes."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "ETS-prosjektet {file} ble importert, men ikke uten feil."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Filen er skadet eller ufullstendig, for eksempel fordi den ikke ble lastet ned helt. Skaff den på nytt, eller eksporter den fra ETS igjen."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Det er ikke noe ETS-prosjekt i denne filen. Velg en .knxproj-fil som er eksportert fra ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Filen kan ikke leses. Kontroller at den fortsatt finnes, at stasjonen er tilkoblet, og at du har lov til å åpne den."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Det nye prosjektet ville erstatte filen det importeres fra. Velg et annet navn på det."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Det nye prosjektet kan ikke lagres som {path}. Kontroller at disken ikke er full, at ingen andre programmer bruker filen, og at du har lov til å skrive i mappen, eller velg en annen mappe."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Det oppstod en uventet feil. Prøv igjen. Hvis den oppstår på nytt, kan du rapportere den via «{menu}»."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Det nye prosjektet ble lagret, men deretter oppstod det en uventet feil. Kontroller at prosjektet er fullstendig."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Prosjektfilen {path} kunne ikke gjenopprettes slik den var før. Det som var der, er beholdt som {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "En uferdig prosjektfil ligger igjen i {path}. Du kan slette den."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Prosjektet som var åpent før, kunne ikke åpnes igjen: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Åpent prosjekt nå: {path}"
+
+msgid "No project is open now."
+msgstr "Ingen prosjekter er åpne nå."
+
+msgid "Details: {error}"
+msgstr "Detaljer: {error}"
+
+msgid "No products found in it"
+msgstr "Ingen produkter funnet i den"
+
+msgid "No password was entered"
+msgstr "Ingen passord ble skrevet inn"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Dette er et ETS-prosjekt, ikke en produktfil. Åpne det i Fil-menyen (hvis det ligger i en ZIP, må den pakkes ut først)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "En ZIP i en ZIP leses ikke. Pakk ut den ytterste først."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "For stor til å pakkes ut her. Pakk ut ZIP-filen først."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP-filen er beskyttet med et passord. Pakk den ut først."

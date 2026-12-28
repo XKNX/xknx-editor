@@ -36,7 +36,9 @@ class _Table:
         self.service.skipped_count.return_value = 0
         self.service.rows.return_value = rows
         self.selected: list[int] = []
-        self.panel = CockpitPanel(self.service, self.selected.append, lambda: True)
+        self.panel = CockpitPanel(
+            self.service, self.selected.append, lambda: True, lambda _space: None
+        )
         # The addresses drawn, with the top of their rows.
         self.drawn: dict[str, float] = {}
         self.scroll_max = 0.0

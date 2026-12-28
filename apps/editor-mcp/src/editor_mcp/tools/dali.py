@@ -7,8 +7,9 @@ installation, and program the ECG numbers, groups, scenes and time control; a pr
 backup data in the project, as the tab does. Siemens KNX/DALI Gateway plus N 141/03: a read-only
 scan and programming the DALI device data the project holds for it.
 
-The Schneider MTN6725-0004 is written with application version 4.0 only; with any other version
-everything that writes is refused.
+The Schneider MTN6725-0004 is written with application version 4.0 only; with any other version,
+and on the Schneider MTN6725-0003 (application versions 1.1 and 4.0) and Theben S64/S128 KNX V2
+(application version 2.1), everything that writes is refused.
 
 As in the tab, programming ECG numbers and groups needs a scan first. Only requested ECGs enter the plan;
 the commissioner reads the other assignments immediately before writing.
@@ -22,7 +23,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from fastmcp.exceptions import ToolError
 
-from editor_mcp.context import McpContext, make_tool, no_connection
+from editor_mcp.context import HostPath, McpContext, make_tool, no_connection
 from editor_mcp.tools.connection import (
     await_operation,
     not_started,
@@ -165,7 +166,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Select node_id OR device_address. Returns xml and revision for project_insta_dgwd_import.
         Includes hidden fields, defaults and module instances; no bus access.
         Supported applications: Gira C030/C031 v21 and v22, Jung C030/C031 v22, Hager
-        E80A/E809 v22, Steinel C030/C031 v22.
+        E80A/E809 v22, Steinel C030/C031 v22, Feller C030/C031 v21 and v22, and Elsner
+        10CB/10CA v10 and v11.
         The exchange does not contain KNX group-address links.
         """
         import hashlib
@@ -187,7 +189,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
         xml: str | None = None,
-        path: str | None = None,
+        path: HostPath | None = None,
     ) -> dict[str, str]:
         """Import .dgwd parameters as one offline undo step after validating every value.
         Select node_id OR device_address and supply the revision from project_insta_dgwd_read.
@@ -292,7 +294,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         revision: str = "",
         node_id: int | None = None,
         device_address: str | None = None,
-        path: str | None = None,
+        path: HostPath | None = None,
     ) -> str:
         """Import a complete e64 Pro device XML as one offline undo step.
         Supply exactly one of path (a file on the editor host) or xml (inline XML).
@@ -462,7 +464,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         section: Literal["scenes", "effects", "templates"],
         slot: str,
         revision: str,
-        path: str,
+        path: HostPath,
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> str:
@@ -613,7 +615,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             device = require_device(ctx.api.project, node_id, device_address)
             info = ctx.api.project.get_device_info(device.node_id)
             order = getattr(info, "order_number", "") if info is not None else ""
-            return device, dali_channel_count(order if isinstance(order, str) else "")
+            return device, dali_channel_count(
+                order if isinstance(order, str) else "",
+                app_id=device.app.id if device.app is not None else None,
+            )
 
         nonlocal channel_generation
         generation = ctx.run_locked(lambda: ctx.api.project.generation)
@@ -1034,7 +1039,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (0-15, "single", "unassigned" or null), type, sub_type, long_address, min_value, alarm};
         each group {index, ecg_count, lamp_failures, ecg_failures, run_hours}.
         The tools that change a gateway refuse a Schneider MTN6725-0004 unless it has application
-        version 4.0."""
+        version 4.0, as well as the read-only Schneider MTN6725-0003 (v1.1/v4.0) and Theben
+        S64/S128 KNX V2 (v2.1)."""
         device = _gateway(node_id, device_address, channel)
 
         def op(c: Any) -> Any:

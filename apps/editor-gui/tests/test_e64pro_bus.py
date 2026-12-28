@@ -221,7 +221,7 @@ async def test_template_group_selection_uses_shared_plan_without_saving(monkeypa
             ),
         )
         monkeypatch.setattr(
-            imgui, "button", lambda label: label == M.E64_BUS_ACTIONS["test"]
+            imgui, "button", lambda label, *_: label == M.E64_BUS_ACTIONS["test"]
         )
         imgui.new_frame()
         imgui.begin("DCA")

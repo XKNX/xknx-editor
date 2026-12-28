@@ -32,6 +32,22 @@ class CockpitStrings:
         return _("Name")
 
     @property
+    def COCKPIT_COL_ROOM(self) -> str:
+        return _("Room")
+
+    @property
+    def COCKPIT_COL_SERIAL_NUMBER(self) -> str:
+        return _("Serial Number")
+
+    @property
+    def COCKPIT_COL_LAST_DOWNLOAD(self) -> str:
+        return _("Last Download")
+
+    @property
+    def COCKPIT_SHOW_ROOM(self) -> str:
+        return _("Show Room in Buildings")
+
+    @property
     def COCKPIT_COL_PRODUCT(self) -> str:
         return _("Product")
 
