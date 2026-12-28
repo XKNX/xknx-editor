@@ -91,6 +91,16 @@ def bindings(device: Device, channel: int) -> dict[Field, str]:
     return found
 
 
+def planned_modes(device: Device, channel: int) -> dict[int, int]:
+    """The mode the parameters give each template of ``channel`` that has such a parameter."""
+    modes: dict[int, int] = {}
+    for (container, index, _), ref in bindings(device, channel).items():
+        value = device.get_param_value(ref) if container == "templates" else None
+        if value in _TEMPLATE_MODE_NAMES:
+            modes[int(index)] = int(value)
+    return modes
+
+
 def _fields(root: ET.Element) -> dict[Field, str]:
     """Every copied field of a blob, as the value its parameter takes."""
     values: dict[Field, str] = {}
@@ -114,7 +124,9 @@ def parameter_edits(
     """The parameters to set when the blob ``name`` of ``device`` changes to ``after``.
 
     Only a field that differs from ``before`` is followed, so a parameter that already disagreed
-    with the blob stays as it is. A first blob is compared with an empty one.
+    with the blob stays as it is. A first blob is compared with an empty one, and its template
+    modes are not followed: they are the gateway's, and a parameter planned otherwise shows or
+    hides the group object of its template with the links.
     """
     channel = channel_of(name)
     if channel is None:
@@ -127,6 +139,8 @@ def parameter_edits(
         old_root = backup_store_element(BackupStore.defaults(individual_address=""))
     old, new = _fields(old_root), _fields(new_root)
     changed = {key: value for key, value in new.items() if old.get(key) != value}
+    if before is None:
+        changed = {key: value for key, value in changed.items() if key[2] != "mode"}
     if not changed:
         return []
     return [
@@ -141,9 +155,12 @@ def sync_parameters(
 ) -> dict[str, bytes]:
     """The gc16 blobs of ``device`` after a change of its parameters to ``values``, by name;
     only those that change. Blobs supplied by the same edit already hold the intended values.
-    An assignment sets the group of an ECG and binds it to a device on the DALI line."""
+    An assignment sets the group of an ECG and binds it to a device on the DALI line.
+    Read-only gateways keep their saved blobs untouched."""
+    from xknxeditor.app.plugin_params import is_blob_read_only
+
     blobs: dict[str, bytes] = {}
-    if not values or device.dynamic_ui is None:
+    if not values or device.dynamic_ui is None or is_blob_read_only(device):
         return blobs
     for entry in device.binary_data:
         if entry.name in supplied:
@@ -183,4 +200,10 @@ def sync_parameters(
     return blobs
 
 
-__all__ = ["bindings", "channel_of", "parameter_edits", "sync_parameters"]
+__all__ = [
+    "bindings",
+    "channel_of",
+    "parameter_edits",
+    "planned_modes",
+    "sync_parameters",
+]

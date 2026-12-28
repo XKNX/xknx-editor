@@ -1179,6 +1179,12 @@ msgstr "A tanúsítvány lekérése a MyKNX-től…"
 msgid "Cancelling…"
 msgstr "Megszakítás…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Ezek a szövegek láthatatlan vezérlőkaraktereket tartalmaznak, amelyek a fájlban nem szerepelhetnek. A fájlból kimaradtak, vagy szóköz került a helyükre:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Ezek a paraméterértékek láthatatlan vezérlőkaraktereket tartalmaznak, amelyek a fájlban nem szerepelhetnek. Adja meg újra az értékeket, majd ismételje meg az exportálást:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Az exportálás megszakítva, nem készült fájl"
 
@@ -1924,15 +1930,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} vonalnak azonos címe volt különböző telepítésekben. Az egyesítéskor mindegyikből egy maradt meg."
 msgstr[1] "{count} vonalnak azonos címe volt különböző telepítésekben. Az egyesítéskor mindegyikből egy maradt meg."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Készülékek eltávolítása és újraexportálás"
-msgstr[1] "Készülékek eltávolítása és újraexportálás"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Exportálás e készülék nélkül"
+msgstr[1] "Exportálás e készülékek nélkül"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} inkompatibilis készülék eltávolítva; újraexportálás"
-msgstr[1] "{count} inkompatibilis készülék eltávolítva; újraexportálás"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Ez a készülék hiányzik a fájlból, mert a kiválasztott ETS-verzió nem tudja olvasni a termékadatait. A projektben továbbra is megvan:"
+msgstr[1] "Ezek a készülékek hiányoznak a fájlból, mert a kiválasztott ETS-verzió nem tudja olvasni a termékadataikat. A projektben továbbra is megvannak:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Az export aláírása érvénytelen lehet, ezért az ETS elutasíthatja az importálást: az alábbi fájlnevek olyan különleges karaktereket tartalmaznak, amelyek rendezési sorrendje ismeretlen (pl. cirill vagy japán). Nevezd át ezeket a fájlokat az eredeti projektben, és importáld újra."
@@ -1943,10 +1949,10 @@ msgstr "Nem történt tanúsítványkérés, mert helyes aláírás nélkül nem
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Ez a fájl NEM importálható a kiválasztott ETS-verzióba: ezeknek a gyártóknak a termékadatai csak újabb ETS-hez léteznek (pl. ETS 6-termék ETS 5-exportban), ezért az ETS a teljes projektet elutasítja."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Távolítsa el az érintett készülékeket, vagy exportáljon az újabb ETS-hez."
-msgstr[1] "Távolítsa el az érintett készülékeket, vagy exportáljon az újabb ETS-hez."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exportáljon az újabb ETS-hez, vagy hagyja ki az érintett készüléket a fájlból. A projektben megmarad."
+msgstr[1] "Exportáljon az újabb ETS-hez, vagy hagyja ki az érintett készülékeket a fájlból. A projektben megmaradnak."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"

@@ -992,10 +992,16 @@ class WebHub:
         return JSONResponse({"name": name, "size": size})
 
     async def _socket(self, socket: WebSocket) -> None:
-        if not self._authorized(socket) or not self._same_origin(socket):
+        if not self._host_allowed(socket) or not self._same_origin(socket):
             await socket.close(code=4403)
             return
         await socket.accept()
+        if not self._authorized(socket):
+            # Only the sign-in is missing, e.g. after a restart: the page loads the sign-in page. A
+            # browser sees the code only of a connection that was accepted, otherwise just a
+            # failure (HTTP 403), as above, where loading the page again would not help.
+            await socket.close(code=4403)
+            return
         if self._loop is None:  # served without start(), e.g. by a test client
             self._loop = asyncio.get_running_loop()
         # Without a cookie (blocked by the browser) the connection is a browser of its own.

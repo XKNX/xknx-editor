@@ -127,8 +127,8 @@ msgstr "Maksimal"
 msgid "Search Again"
 msgstr "Søk Igjen"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Søker på nytt etter innstillingene til de valgte ufullstendige enhetene i det som ble lest fra dem, med valgt søkeinnsats. Trenger ingen buss. En enhet som allerede er lagt til i prosjektet, erstattes (ett angretrinn)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Søker på nytt etter innstillingene til de valgte ufullstendige enhetene i det som ble lest fra dem, med valgt søkeinnsats. Trenger ingen buss. En enhet som allerede er lagt til i prosjektet, får de nye parameterne, flaggene og koblingene (ett angretrinn)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Søker på nytt i %(address)s  (%(done)d/%(total)d)…"
@@ -283,6 +283,9 @@ msgstr "Ikke erstattet i prosjektet: Enheten som ble lagt til tidligere, er fjer
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Ikke erstattet i prosjektet: Enheten er lastet ned sikkert, og KNX Secure-nøkkelen ville blitt slettet sammen med den. Det nye resultatet beholdes her."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Ikke erstattet i prosjektet: Innstillinger for enheten (f.eks. parametere, flagg eller koblinger) er endret siden den ble lagt til, og endringene ville gått tapt. Det nye resultatet beholdes her. Hvis du vil bruke det, sletter du enheten og velger «Legg til i åpent prosjekt»."
 
 msgid "Adding the devices to the project…"
 msgstr "Legger til enhetene i prosjektet…"

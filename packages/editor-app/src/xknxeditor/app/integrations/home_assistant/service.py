@@ -33,22 +33,25 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
+from xknxeditor.app.integrations import Integration
 from xknxeditor.app.integrations.home_assistant.areas import (
     AreaRow,
-    AreaState,
     by_id,
     compare,
     plan_spaces,
+    renames_old_link,
     request,
-    space_key,
 )
 from xknxeditor.app.integrations.home_assistant.entities import (
     EntityCandidate,
+    FunctionWithoutEntity,
     addresses_differ,
     addresses_written,
+    could_have_entity,
     entity_candidates,
     entity_request,
     existing_entities,
+    functions_without_entity,
     main_address,
     suggestion_candidates,
 )
@@ -221,6 +224,11 @@ class EntityRow:
     # area is that of its room ("area").
     unclear: Literal["link", "area"] | None = None
 
+    @property
+    def is_unclear(self) -> bool:
+        """Whether anything is not certain: ``unclear``, or what its addresses are used for."""
+        return self.unclear is not None or self.candidate.unclear_roles
+
 
 @dataclass(frozen=True)
 class OrphanEntity:
@@ -255,8 +263,11 @@ def _start_worker(run: Callable[[], None]) -> None:
     threading.Thread(target=run, name="home-assistant-model", daemon=True).start()
 
 
-class HomeAssistantService:
+class HomeAssistantService(Integration):
     """Keeps the KNX integration's project in step with the open, linked project (GUI thread)."""
+
+    name = "home_assistant"
+    label = "Home Assistant"
 
     def __init__(
         self,
@@ -325,6 +336,7 @@ class HomeAssistantService:
         # links}), None until the integration reports them.
         self.home_assistant_areas: dict[str, Any] | None = None
         self._areas_request: int | None = None
+        self._areas_sent_twice = 0
         # The outcome of the last apply_areas: an error, or None.
         self.areas_error: str | None = None
         # Told how many floors and areas an apply_areas created, linked or renamed.
@@ -701,7 +713,9 @@ class HomeAssistantService:
     ) -> bool:
         """Create, link or rename the floors and areas of ``rows`` in Home Assistant (those of
         ``targets``, by key, are linked to the floor or area given there as it is); False
-        without a connection, without rows or while an earlier request is open."""
+        without a connection, without rows or while an earlier request is open. A project with
+        floors or rooms that have no lasting number yet (one of an earlier version of the editor)
+        gets them first."""
         link = self._link()
         if (
             link is None
@@ -710,11 +724,17 @@ class HomeAssistantService:
             or self._areas_request is not None
         ):
             return False
+        if any(row.planned.key == row.planned.old_key for row in rows):
+            self._project.give_missing_puids()
+            spaces = {row.planned.space_id for row in rows}
+            rows = [row for row in self.area_rows() if row.planned.space_id in spaces]
         self._next_id += 1
         message = {"type": "apply_areas", "id": self._next_id, **request(rows, targets)}
         if not link.send(message):
             return False
         self._areas_request = self._next_id
+        # Home Assistant counts these twice: linked, then renamed.
+        self._areas_sent_twice = sum(map(renames_old_link, rows))
         self.areas_error = None
         return True
 
@@ -728,13 +748,6 @@ class HomeAssistantService:
         planned = plan_spaces(self._project.get_space_tree(), guid)
         return spaces_to_add(planned, self.home_assistant_areas)
 
-    def _area_links(self) -> dict[str, str]:
-        """Home Assistant's floors and areas by the key of the space they are linked to."""
-        links = (self.home_assistant_areas or {}).get("links")
-        if not isinstance(links, dict):
-            return {}
-        return {str(k): str(v) for k, v in cast("dict[object, object]", links).items()}
-
     def buildings(self) -> list[SpaceInfo]:
         """The project's buildings (where floors and rooms from Home Assistant go)."""
         return [s for s in self._project.get_space_tree() if s.space_type == BUILDING]
@@ -745,7 +758,7 @@ class HomeAssistantService:
         """Add Home Assistant's floors (``spaces``) as floors of the building ``building_id``
         (None: the first one; a new one named like Home Assistant's home when there is none)
         and its areas as rooms on their floors (on no floor, or one only linked to a floor of
-        another name here: in the building), one undo step;
+        another name here and unclear: in the building), one undo step;
         then link them to the floors and areas they were made from. Returns how many spaces
         were added."""
         guid = self.project_guid()
@@ -755,18 +768,22 @@ class HomeAssistantService:
         rows = self.area_rows()
         planned = [row.planned for row in rows]
         state = self.home_assistant_areas or {}
-        # The project's floors by Home Assistant's floor: linked, or of the same name. A link
-        # to a floor of another name can be that of another space.
-        links = self._area_links()
+        # The project's floors by Home Assistant's floor: linked, or of the same name. An
+        # unclear link can be that of another space.
         floor_spaces: dict[str, int] = {}
         for row in rows:
-            if row.planned.kind == "floor" and row.state is AreaState.LINKED:
-                floor_spaces.setdefault(links[row.planned.key], row.planned.space_id)
+            if (
+                row.planned.kind == "floor"
+                and row.linked_id is not None
+                and row.unclear is None
+            ):
+                floor_spaces.setdefault(row.linked_id, row.planned.space_id)
         by_name = {p.name.casefold(): p.space_id for p in planned if p.kind == "floor"}
         for ha_id, floor in by_id(state.get("floors"), "floor_id").items():
             if (sid := by_name.get(str(floor.get("name", "")).casefold())) is not None:
                 floor_spaces.setdefault(ha_id, sid)
-        targets: dict[str, str] = {}
+        # The floor or area of Home Assistant by the space made from it.
+        made: dict[int, str] = {}
         with self._project.one_undo_step(S.UNDO_ADD_SPACES):
             if building_id is None:
                 buildings = [s.id for s in tree if s.space_type == BUILDING]
@@ -787,17 +804,19 @@ class HomeAssistantService:
                 if space.level is not None:
                     self._project.set_space_number(sid, str(space.level))
                 floor_spaces[space.ha_id] = sid
-                targets[space_key(guid, sid)] = space.ha_id
+                made[sid] = space.ha_id
             for space in spaces:
                 if space.kind != "area":
                     continue
                 parent = floor_spaces.get(space.floor_id or "", building_id)
                 sid = self._project.create_space(parent, ROOM, space.name)
                 if sid is not None:
-                    targets[space_key(guid, sid)] = space.ha_id
-        rows = [row for row in self.area_rows() if row.planned.key in targets]
-        self.apply_areas(rows, targets)
-        return len(targets)
+                    made[sid] = space.ha_id
+        rows = [row for row in self.area_rows() if row.planned.space_id in made]
+        self.apply_areas(
+            rows, {row.planned.key: made[row.planned.space_id] for row in rows}
+        )
+        return len(made)
 
     def addresses_to_add(self) -> list[HomeAssistantAddress]:
         """The group addresses Home Assistant uses that the open project does not have."""
@@ -938,40 +957,54 @@ class HomeAssistantService:
         if guid is None:
             return []
         tree = self._project.get_space_tree()
+        told = self._project.told_function_roles()
+        own_candidates = entity_candidates(tree, guid, self._lookup, told)
         if self.uses_function_suggestions and self.function_suggestions is not None:
             addresses = {
                 ga.address: (ga.raw, ga.id) for ga in self._project.group_addresses
             }
-            own = {
-                c.function_id: c for c in entity_candidates(tree, guid, self._lookup)
-            }
+            own = {c.function_id: c for c in own_candidates}
             candidates = suggestion_candidates(
                 tree, guid, self.function_suggestions, addresses, own
             )
         else:
-            candidates = entity_candidates(tree, guid, self._lookup)
-        links = self._area_links()
+            candidates = own_candidates
         # The spaces with an area there is: one on a floor itself has none (its link is that of
         # the floor).
         area_rows = {
-            row.planned.key: row
+            row.planned.space_id: row
             for row in compare(plan_spaces(tree, guid), self.home_assistant_areas)
-            if row.planned.kind == "area"
-            and row.state in (AreaState.LINKED, AreaState.RENAMED)
+            if row.planned.kind == "area" and row.linked_id is not None
         }
         users = {raw: usage.users for raw, usage in self.usage.items()}
         mains = Counter(main_address(c) for c in candidates)
         return [
             self._entity_row(
                 c,
-                links[c.space_key] if area is not None else None,
+                area.linked_id if area is not None else None,
                 users,
                 area_unclear=area is not None and area.unclear == "link",
                 main_shared=mains[main_address(c)] > 1,
             )
             for c in candidates
-            for area in (area_rows.get(c.space_key),)
+            for area in (area_rows.get(c.space_id),)
         ]
+
+    def functions_without_entity(
+        self, rows: list[EntityRow]
+    ) -> list[FunctionWithoutEntity]:
+        """The building functions of the open project that are none of ``rows`` (all of
+        :meth:`entity_rows`)."""
+        guid = self.project_guid()
+        if guid is None:
+            return []
+        return functions_without_entity(
+            self._project.get_space_tree(),
+            guid,
+            self._lookup,
+            [row.candidate for row in rows],
+            self._project.told_function_roles(),
+        )
 
     def _entity_row(
         self,
@@ -1152,13 +1185,16 @@ class HomeAssistantService:
 
     def orphans(self) -> list[OrphanEntity]:
         """The entities created for building functions the open project no longer has (or that
-        no longer make one). A project that was read in again has its functions with other
-        numbers, so some can still be needed."""
+        no longer make one; one that only became unclear, or has the addresses for it, still
+        counts). A project that was read in again has its functions with other numbers, so some
+        can still be needed."""
         guid = self.project_guid()
         if guid is None:
             return []
         candidates = [row.candidate for row in self.entity_rows()]
-        current = {candidate.key for candidate in candidates}
+        current = {candidate.key for candidate in candidates} | could_have_entity(
+            self._project.get_space_tree(), guid, self._lookup
+        )
         prefix = f"{guid}:function:"
         found: list[OrphanEntity] = []
         for key, entity_id in sorted(self.entity_links.items()):
@@ -1400,7 +1436,11 @@ class HomeAssistantService:
                 self.areas_error = str(error)
             elif self.on_areas_applied is not None:
                 changed = message.get("changed")
-                self.on_areas_applied(changed if isinstance(changed, int) else 0)
+                self.on_areas_applied(
+                    max(changed - self._areas_sent_twice, 0)
+                    if isinstance(changed, int)
+                    else 0
+                )
         elif kind in ("values", "telegram"):
             telegrams = (
                 message.get("telegrams")

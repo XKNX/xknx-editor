@@ -10,7 +10,7 @@ import re
 from collections import deque
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Literal, Protocol
 
 
 class Element(Protocol):
@@ -62,6 +62,12 @@ class Item:
     not_stored: frozenset[str] = field(default_factory=frozenset[str])
 
 
+# Whether two projects are files of the same one, or even one project before and after edits
+# ("later"): then an element is the same one exactly when it has the same id, and one created at
+# the place of a removed one is another.
+type SameProject = bool | Literal["later"]
+
+
 class Matcher[T: Element]:
     """Pairs what is the same in two projects, one ``by`` after the other; ``left`` and
     ``right`` are what is still without a counterpart, in their order."""
@@ -87,7 +93,7 @@ class Matcher[T: Element]:
             if right is not None and allowed(self.left[left], self.right[right]):
                 self.pair(left, right)
 
-    def by_id(self, *, same_project: bool) -> None:
+    def by_id(self, *, same_project: SameProject) -> None:
         """Pair by the id from the imported file, then (two files of one project) by the id in
         the project where not both have one from the file."""
         self.by(lambda e: e.source_id or None)
@@ -126,7 +132,7 @@ def match_items(
     base: Sequence[Item],
     other: Sequence[Item],
     *,
-    same_project: bool,
+    same_project: SameProject,
     alike: Callable[[Item, Item], bool],
     above: Mapping[int, int] | None = None,
 ) -> Matcher[Item]:
@@ -136,6 +142,8 @@ def match_items(
     name) those that are ``alike`` come first, then the remaining ones in their order."""
     matcher = Matcher(base, other)
     matcher.by_id(same_project=same_project)
+    if same_project == "later":
+        return matcher
     lefts, rights = _below(matcher.left), _below(matcher.right)
     parents: deque[tuple[int | None, int | None]] = deque([(None, None)])
     if above is None:

@@ -126,7 +126,7 @@ _COOL = _stage(
     ((0x5A, (1, 0x30)), (0x5E, (1, 0x34)), (0x5D, (1, 0x3C))),
     "Kühlen (Regelkreis 1)",
     (0x2C, 0x30),
-    (0xC6, 0xCE, 0xC2),
+    (0xC6, 0xCE, 0xC6),
 )
 _HEAT_EXTRA = _stage(
     (0x7C, 0),
@@ -681,6 +681,8 @@ def _outputs(ctx: Context, dm: View, main: Rec) -> None:
         direction(0x62, 0, 0x34)
     if two_circuits and variant == 1:
         direction(0x8C, 4, 0x44)
+    if variant == 2 and shared:
+        direction(0x62, 1, 0x30, 0x34)
     if variant == 3 or (variant == 5 and not shared):
         direction(0x62, 1, 0x48)
         direction(0x7C, 5, 0x4C)

@@ -30,6 +30,7 @@ class Editor:
         self.ctx = ctx
         self.client = client
         self.sent: list[tuple[str, Payload]] = []
+        self.answer: dict[str, Any] = {}  # to the last value sent
         ctx.monitor.elsewhere_available = lambda: True
         ctx.monitor.send_elsewhere = self._send
 
@@ -42,9 +43,11 @@ class Editor:
         result = await _data(
             self.client, "monitor_send_write", address=ADDRESS, value=value, dpt=dpt
         )
-        assert result == {"status": "queued", "address": ADDRESS}
         [(address, payload)] = self.sent
         assert address == ADDRESS
+        assert (result["status"], result["address"]) == ("queued", ADDRESS)
+        assert result["payload"] == str(payload)
+        self.answer = result
         return payload
 
     async def refused(self, value: Any, dpt: str | None = None) -> str:

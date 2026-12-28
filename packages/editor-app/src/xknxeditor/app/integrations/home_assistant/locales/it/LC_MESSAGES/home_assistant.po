@@ -190,6 +190,12 @@ msgstr "Esiste come «{name}»"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Collegato a «{name}»: non è chiaro se sia lo stesso"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Collegato a «{name}», che riceve il nome usato qui"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Collegato in precedenza come piano o area: non è chiaro se sia lo stesso"
+
 msgid "Linked"
 msgstr "Collegato"
 
@@ -387,3 +393,66 @@ msgstr "Dopo la rilettura di un progetto, qui possono comparire anche entità an
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} usa ancora l’indirizzo di gruppo di: {functions}"
+
+msgid "Switching"
+msgstr "Commutazione"
+
+msgid "Brightness"
+msgstr "Luminosità"
+
+msgid "Brightness State"
+msgstr "Stato luminosità"
+
+msgid "Up/Down"
+msgstr "Su/giù"
+
+msgid "Stop/Step"
+msgstr "Stop/passo"
+
+msgid "Current Position"
+msgstr "Posizione attuale"
+
+msgid "Current Slat Position"
+msgstr "Posizione attuale lamelle"
+
+msgid "Reason"
+msgstr "Motivo"
+
+msgid "Not used"
+msgstr "Non utilizzato"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Temperatura ambiente"
+
+msgid "Target Temperature"
+msgstr "Temperatura desiderata"
+
+msgid "Valve Position"
+msgstr "Posizione della valvola"
+
+msgid "Valve Open/Closed"
+msgstr "Valvola aperta/chiusa"
+
+msgid "Operating Mode"
+msgstr "Modalità di funzionamento"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (non chiaro)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Non è chiaro per cosa vengano usati i suoi indirizzi di gruppo"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Dove non è chiaro per cosa vengano usati gli indirizzi di gruppo, l’uso mostrato è un’ipotesi e l’entità non è selezionata. Se è sbagliato, Home Assistant scrive sull’indirizzo di gruppo sbagliato. Selezionarla solo se l’uso mostrato è corretto."
+
+msgid "Functions Without an Entity"
+msgstr "Funzioni senza entità"
+
+msgid "There is no entity for this type of function"
+msgstr "Non esiste un’entità per questo tipo di funzione"
+
+msgid "No group address for: {uses}"
+msgstr "Nessun indirizzo di gruppo per: {uses}"

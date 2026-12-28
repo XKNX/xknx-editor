@@ -397,7 +397,7 @@ def test_without_a_connection_group_telegrams_go_over_another_programs() -> None
     service.elsewhere_available = lambda: available[0]
     assert service.can_send()
     service.send_read("1/2/3")
-    assert service.send_write("1/2/4", "DPST-1-1", "1")
+    assert service.send_payload("1/2/4", DPTBinary(1))
     assert [address for address, _ in sent] == ["1/2/3", "1/2/4"]
     assert connection.sent == []
     available[0] = False
@@ -422,7 +422,7 @@ def test_nothing_is_sent_or_replayed_through_local_device_access() -> None:
     service = MonitorService(connection)  # type: ignore[arg-type]
     service.on_connected()
     service.send_read("1/2/3")
-    assert not service.send_write("1/2/3", "DPST-1-1", "1")
+    assert not service.send_payload("1/2/3", DPTBinary(1))
     plan = service.start_replay(
         [
             MonitorRecord(
@@ -448,14 +448,14 @@ def test_nothing_is_sent_or_replayed_to_a_protected_group_address() -> None:
     try:
         # Not even a read, also not through another program's connection.
         service.send_read("7/0/1")
-        assert not service.send_write("7/0/2", "DPST-1-1", "1")
+        assert not service.send_payload("7/0/2", DPTBinary(1))
         service.send_read("1/2/3")
         assert sent == ["1/2/3"]
         # Every spelling of 7/0/1, which Home Assistant would parse itself.
         for spelling in ("7/1", "14337", "07/0/1"):
             assert service.protected_reason(spelling)
             service.send_read(spelling)
-            assert not service.send_write(spelling, "DPST-1-1", "1")
+            assert not service.send_payload(spelling, DPTBinary(1))
         assert sent == ["1/2/3"]
         # A replay holding one does not start at all.
         connection.xknx = FakeXknx("1.1.250")
@@ -490,11 +490,11 @@ def test_nothing_is_sent_without_a_device_to_send_it_secured() -> None:
     assert (
         service.secure_sender_refusal("1/2/3", write=True) == connection.secure_reason
     )
-    assert not service.send_write("1/2/3", "DPST-1-1", "1")
+    assert not service.send_payload("1/2/3", DPTBinary(1))
     service.send_read("1/2/3")
     assert connection.sent == []
     connection.secure_reason = ""
-    assert service.send_write("1/2/3", "DPST-1-1", "1")
+    assert service.send_payload("1/2/3", DPTBinary(1))
     assert connection.sent == [b"x"]
     # Without a connection of its own, nothing of the editor's is in the way.
     connection.xknx = None

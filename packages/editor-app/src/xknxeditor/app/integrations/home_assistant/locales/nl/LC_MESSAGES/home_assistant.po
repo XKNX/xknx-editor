@@ -190,6 +190,12 @@ msgstr "Bestaat als “{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Gekoppeld aan “{name}”: onduidelijk of het dezelfde is"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Gekoppeld aan “{name}”, dat de naam van hier krijgt"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Eerder gekoppeld als verdieping of ruimte: onduidelijk of het dezelfde is"
+
 msgid "Linked"
 msgstr "Gekoppeld"
 
@@ -385,3 +391,66 @@ msgstr "Nadat een project opnieuw is ingelezen, kunnen hier ook entiteiten staan
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} gebruikt nog het groepsadres van: {functions}"
+
+msgid "Switching"
+msgstr "Schakelen"
+
+msgid "Brightness"
+msgstr "Helderheid"
+
+msgid "Brightness State"
+msgstr "Helderheidsstatus"
+
+msgid "Up/Down"
+msgstr "Op/neer"
+
+msgid "Stop/Step"
+msgstr "Stop/stap"
+
+msgid "Current Position"
+msgstr "Huidige positie"
+
+msgid "Current Slat Position"
+msgstr "Huidige lamelpositie"
+
+msgid "Reason"
+msgstr "Reden"
+
+msgid "Not used"
+msgstr "Niet gebruikt"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Ruimtetemperatuur"
+
+msgid "Target Temperature"
+msgstr "Gewenste temperatuur"
+
+msgid "Valve Position"
+msgstr "Klepstand"
+
+msgid "Valve Open/Closed"
+msgstr "Klep open/dicht"
+
+msgid "Operating Mode"
+msgstr "Bedrijfsmodus"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (onduidelijk)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Onduidelijk waarvoor de groepsadressen worden gebruikt"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Waar onduidelijk is waarvoor de groepsadressen worden gebruikt, is het getoonde gebruik een gok en is de entiteit niet aangevinkt. Als het niet klopt, schrijft Home Assistant naar het verkeerde groepsadres. Vink de entiteit alleen aan als het getoonde gebruik klopt."
+
+msgid "Functions Without an Entity"
+msgstr "Functies zonder entiteit"
+
+msgid "There is no entity for this type of function"
+msgstr "Voor dit type functie bestaat geen entiteit"
+
+msgid "No group address for: {uses}"
+msgstr "Geen groepsadres voor: {uses}"

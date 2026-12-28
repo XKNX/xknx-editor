@@ -8,6 +8,7 @@ from imgui_bundle import imgui
 from editor_gui.widgets import dpt_select
 from editor_gui.widgets.dpt_select import dpt_combo
 from editor_gui.widgets.tests._field_input import Fields, fields
+from xknxeditor.app.dpt_formats import TypeNames
 
 __all__ = ["fields"]
 
@@ -31,7 +32,7 @@ class Combo:
     def __init__(self, fields: Fields, monkeypatch: pytest.MonkeyPatch) -> None:
         self.fields = fields
         self.token: str | None = "DPST-1-1"
-        self.names = _NAMES
+        self.names: dict[str, str] = _NAMES
         self.mains: frozenset[int] | None = None
         self.chosen: list[str] = []
         self.shown = ""
@@ -168,3 +169,30 @@ def test_other_master_data_replaces_the_list(combo: Combo) -> None:
         combo.fields.frames()
         choices = dpt_select._cached_choices(combo.names)  # pyright: ignore[reportPrivateUsage]
         assert [choice.token for choice in choices] == [f"DPT-{number}"]
+
+
+@pytest.mark.parametrize("text", ["schalt", "SWITCH", "1.001"])
+def test_a_translated_type_is_found_by_both_names_and_the_number(
+    combo: Combo, text: str
+) -> None:
+    combo.names = TypeNames(_NAMES, {"DPST-1-1": "Schalten", "DPT-1": "1-Bit"})
+    combo.fields.frames(2)
+    assert combo.shown == "1.001 Schalten"
+    combo.open()
+    # In the order of the numbers; one without a translation is listed in English.
+    assert combo.listed[1:4] == [
+        "1.* 1-Bit##DPT-1",
+        "1.001 Schalten##DPST-1-1",
+        _BOOLEAN,
+    ]
+    combo.filter(text)
+    assert combo.listed == ["1.001 Schalten##DPST-1-1"]
+
+
+def test_the_list_follows_the_language(combo: Combo) -> None:
+    combo.open()
+    assert _SWITCH in combo.listed
+    combo.names = TypeNames(_NAMES, {"DPST-1-1": "Schalten"})
+    combo.fields.frames(2)
+    assert "1.001 Schalten##DPST-1-1" in combo.listed
+    assert _SWITCH not in combo.listed

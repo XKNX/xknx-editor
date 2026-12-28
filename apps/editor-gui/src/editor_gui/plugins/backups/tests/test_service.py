@@ -4,6 +4,7 @@ project changed, restored (the state before kept as a backup), exported, and exp
 from __future__ import annotations
 
 import base64
+import json
 import os
 import re
 import shutil
@@ -35,6 +36,7 @@ from xknxeditor.app.plugins.backups.store import (
     KIND_RESTORE,
     Backup,
     BackupError,
+    BackupInfo,
     extract_project,
     list_backups,
 )
@@ -187,6 +189,112 @@ def test_restore_without_a_change_saves_nothing_before(env: Env) -> None:
     backup = _wait(env.backups.create())
     env.backups.restore(backup)
     assert [b.info.kind for b in env.made()] == [KIND_MANUAL]
+
+
+def _name_undone(env: Env, *names: str) -> None:
+    """Name the project ``names`` one after the other and go back to before the first."""
+    project = env.project
+    at = project.cursor
+    for name in names:
+        project.set_project_name(name)
+    project.jump_to(at)
+    assert project.can_redo()
+
+
+def _before_restore(env: Env) -> list[Backup]:
+    return [b for b in env.made() if b.info.kind == KIND_RESTORE]
+
+
+def test_restore_keeps_undone_steps(env: Env) -> None:
+    """The backup restored holds the same earlier state, but not the steps undone since."""
+    backup = _wait(env.backups.create())
+    _name_undone(env, "One", "Two", "Three")
+    assert env.project.state_key() == backup.info.state
+    env.later(minutes=5)
+
+    env.backups.restore(backup)
+    assert not env.project.can_redo()
+    [before] = _before_restore(env)
+
+    env.later(minutes=5)
+    env.backups.restore(before)
+    assert _name(env) == "Home"
+    names: list[str] = []
+    while env.project.can_redo():
+        env.project.redo()
+        names.append(_name(env))
+    assert names == ["One", "Two", "Three"]
+
+
+def test_restore_keeps_other_undone_steps_than_the_newest_backup_has(env: Env) -> None:
+    _name_undone(env, "One")
+    backup = _wait(env.backups.create())
+    _name_undone(env, "Two")
+    assert env.project.state_key() == backup.info.state
+    env.later(minutes=5)
+
+    env.backups.restore(backup)
+    [before] = _before_restore(env)
+    env.later(minutes=5)
+    env.backups.restore(before)
+    env.project.redo()
+    assert _name(env) == "Two"
+
+
+def test_restore_saves_undone_steps_only_once(env: Env) -> None:
+    """The newest backup holds the undone steps already, or there are none any more."""
+    _name_undone(env, "One")
+    backup = _wait(env.backups.create())
+    env.later(minutes=5)
+    env.backups.restore(backup)
+    assert env.project.can_redo()
+    env.backups.restore(backup)
+    assert _before_restore(env) == []
+
+
+def test_restore_without_undone_steps_saves_no_state_twice(env: Env) -> None:
+    """Also when the newest backup of the same state has undone steps."""
+    backup = _wait(env.backups.create())
+    _name_undone(env, "One")
+    env.later(minutes=5)
+    env.backups.restore(backup)
+    assert not env.project.can_redo()
+    env.later(minutes=5)
+    env.backups.restore(backup)
+    assert len(_before_restore(env)) == 1
+
+
+def test_restore_keeps_undone_steps_beside_a_backup_of_an_older_version(
+    env: Env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Such a backup does not say which undone steps it has."""
+    _name_undone(env, "One")
+    to_json = BackupInfo.to_json
+
+    def older(info: BackupInfo) -> str:
+        data = json.loads(to_json(info))
+        del data["undone"]
+        return json.dumps(data)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(BackupInfo, "to_json", older)
+        backup = _wait(env.backups.create())
+    assert env.made()[0].info.undone == ""
+    env.later(minutes=5)
+    env.backups.restore(backup)
+    assert len(_before_restore(env)) == 1
+
+
+def test_undone_steps_alone_make_no_backup_on_close(env: Env) -> None:
+    """The project file keeps them."""
+    env.backups.set_settings(BackupSettings(folder=str(env.root), on_close=True))
+    _wait(env.backups.create())
+    _name_undone(env, "One")
+    env.later(minutes=5)
+    env.project.close()
+    assert len(env.made()) == 1
+    env.project.open(env.path)
+    assert env.project.can_redo()
 
 
 def test_restore_of_a_backup_with_another_password(env: Env) -> None:
@@ -689,6 +797,24 @@ def test_a_restore_keeps_the_open_project_of_a_replaced_file(
     before = next(b for b in env.made() if b.info.kind == KIND_RESTORE)
     assert before.info.state == state
     assert _saved_name(before, tmp_path) == "Changed"
+
+
+@_not_on_windows
+def test_restore_keeps_undone_steps_of_a_replaced_file(env: Env) -> None:
+    backup = _wait(env.backups.create())
+    older = env.path.with_name("older.xknx")
+    shutil.copyfile(env.path, older)
+    _name_undone(env, "One")
+    older.replace(env.path)
+    assert not env.project.file_in_place
+    env.later(minutes=5)
+
+    env.backups.restore(backup)
+    [before] = _before_restore(env)
+    env.later(minutes=5)
+    env.backups.restore(before)
+    env.project.redo()
+    assert _name(env) == "One"
 
 
 @_not_on_windows

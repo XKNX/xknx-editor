@@ -1167,6 +1167,12 @@ msgstr "Certificaat wordt van MyKNX opgehaald…"
 msgid "Cancelling…"
 msgstr "Bezig met annuleren…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Deze teksten bevatten onzichtbare besturingstekens, die het bestand niet kan bevatten. Ze zijn in het bestand weggelaten of door een spatie vervangen:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Deze parameterwaarden bevatten onzichtbare besturingstekens, die het bestand niet kan bevatten. Voer de waarden opnieuw in en herhaal daarna de export:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Exporteren geannuleerd, er is geen bestand geschreven"
 
@@ -1909,15 +1915,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} lijn had in verschillende installaties hetzelfde adres. Bij het samenvoegen is er van elk één behouden."
 msgstr[1] "{count} lijnen hadden in verschillende installaties hetzelfde adres. Bij het samenvoegen is er van elk één behouden."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Apparaat verwijderen & opnieuw exporteren"
-msgstr[1] "Apparaten verwijderen & opnieuw exporteren"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Exporteren zonder dit apparaat"
+msgstr[1] "Exporteren zonder deze apparaten"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} incompatibel apparaat verwijderd; opnieuw exporteren"
-msgstr[1] "{count} incompatibele apparaten verwijderd; opnieuw exporteren"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Dit apparaat ontbreekt in het bestand, omdat de gekozen ETS-versie de productgegevens ervan niet kan lezen. Het project heeft het nog:"
+msgstr[1] "Deze apparaten ontbreken in het bestand, omdat de gekozen ETS-versie de productgegevens ervan niet kan lezen. Het project heeft ze nog:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "De handtekening van deze export is mogelijk ongeldig, dus ETS kan de import weigeren: de onderstaande bestandsnamen bevatten speciale tekens waarvan de sorteervolgorde onbekend is (bijv. Cyrillische of Japanse). Hernoem deze bestanden in het oorspronkelijke project en importeer het opnieuw."
@@ -1928,10 +1934,10 @@ msgstr "Er is geen certificaat aangevraagd, omdat het zonder een juiste handteke
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Dit bestand importeert NIET in de gekozen ETS-versie: de productgegevens van deze fabrikanten bestaan alleen voor een nieuwere ETS (bijv. een ETS 6-product in een ETS 5-export), dus ETS weigert het hele project."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Verwijder het betrokken apparaat of exporteer voor de nieuwere ETS."
-msgstr[1] "Verwijder de betrokken apparaten of exporteer voor de nieuwere ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exporteer voor de nieuwere ETS of laat het betrokken apparaat weg uit het bestand. Het blijft in het project."
+msgstr[1] "Exporteer voor de nieuwere ETS of laat de betrokken apparaten weg uit het bestand. Ze blijven in het project."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
