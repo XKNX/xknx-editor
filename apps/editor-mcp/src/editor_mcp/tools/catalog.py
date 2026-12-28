@@ -23,7 +23,11 @@ from urllib.parse import quote_plus, urlparse
 from fastmcp.exceptions import ToolError
 
 from editor_mcp.context import McpContext, make_tool
-from editor_mcp.product_import import import_products, others_may_import
+from editor_mcp.product_import import (
+    import_product_files,
+    import_products,
+    others_may_import,
+)
 from xknxeditor.app.cache import docs_cache_dir
 from xknxeditor.app.doc_links import (
     MANUFACTURER_DOC_DOMAINS as _MANUFACTURER_DOC_DOMAINS,
@@ -75,6 +79,16 @@ def added_products(products: list[ProductSummary]) -> dict[str, Any]:
             for p in products
         ],
     }
+
+
+def _imported(
+    added: list[ProductSummary], parts: list[LeftOut], skipped: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """The result of an import tool; ``skipped``: the files inside a ZIP not imported."""
+    result = with_left_out(added_products(added), parts)
+    if skipped:
+        result["not_imported"] = skipped
+    return result
 
 
 def with_left_out(result: dict[str, Any], parts: list[LeftOut]) -> dict[str, Any]:
@@ -590,32 +604,36 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def catalog_import_product(path: str) -> dict[str, Any]:
-        """Import a .knxprod, or an older .vd1-.vd5 product database (converted to the same product
-        data first; a large database takes minutes), at path on the editor host into the local
-        catalog, keeping existing versions. For a file on a remote client, use
-        catalog_import_product_bytes.
-        Returns {added_refs, added_versions, left_out?}: added_refs lists distinct product refs for added
+        """Import a .knxprod, an older .vd1-.vd5 product database (converted to the same product
+        data first; a large database takes minutes), an OpenKNX release ZIP, a KNX product XML, or
+        a ZIP with .knxprod and .vd1-.vd5 files inside (as manufacturers hand them out; other files
+        in it are ignored), at path on the editor host into the local catalog, keeping existing
+        versions. For a file on a remote client, use catalog_import_product_bytes.
+        Returns {added_refs, added_versions, left_out?, not_imported?}: added_refs lists distinct product refs for added
         versions; each added_versions item has {product_ref_id, hardware2program_ref_id,
         application_id, application_version}. Pass product_ref_id and optional
         hardware2program_ref_id to project_add_device. left_out is only there when parts of a
         product database could not be converted and are missing: each {kind: "program" or "file",
         name, reason, products}; products are those that lack this program, each {product_ref_id,
         name, order_number, manufacturer_name, hardware2program_ref_id}, whose
-        hardware2program_ref_id is null when the product was not imported because of it. Catalog
+        hardware2program_ref_id is null when the product was not imported because of it.
+        not_imported is only there when files inside a ZIP could not be imported while others were:
+        each {name, reason}; it also names an ETS project or another ZIP with products inside,
+        which are never unpacked. Nothing imported at all is an error with the reasons. Catalog
         imports are outside project_undo history and do not program devices."""
-        parts: list[LeftOut] = []
-        data = catalog.knxprod_bytes(Path(path).read_bytes(), left_out=parts.append)
-        added = import_products(ctx, lambda: catalog.import_knxprod_data(data))
-        return with_left_out(added_products(added), parts)
+        source = Path(path)
+        added, parts, skipped = import_product_files(ctx, source, source.name)
+        return _imported(added, parts, skipped)
 
     @tool("write")
     def catalog_import_product_bytes(filename: str, data_base64: str) -> dict[str, Any]:
-        """Import a .knxprod (or an older .vd1-.vd5 product database, converted first) from a remote
-        client: pass its filename and base64 bytes as data_base64 (decoded size at most 25 MB).
+        """Import a .knxprod, an older .vd1-.vd5 product database (converted first), an OpenKNX
+        release ZIP, or a ZIP with .knxprod and .vd1-.vd5 files inside from a remote client: pass its filename and base64 bytes as data_base64 (decoded size at most 25 MB).
         Prefer catalog_import_product for files on the editor host.
-        Returns {added_refs, added_versions, filename, size_bytes, left_out?}; filename is sanitized
-        and size_bytes is the decoded size. left_out lists what of a product database could not be
-        converted, as catalog_import_product does. added_refs lists distinct product refs for added versions;
+        Returns {added_refs, added_versions, filename, size_bytes, left_out?, not_imported?};
+        filename is sanitized and size_bytes is the decoded size. left_out lists what of a product
+        database could not be converted and not_imported the files inside a ZIP that were not
+        imported, as catalog_import_product does. added_refs lists distinct product refs for added versions;
         each added_versions item has {product_ref_id, hardware2program_ref_id, application_id,
         application_version}. Pass product_ref_id and optional hardware2program_ref_id to
         project_add_device. This changes the local catalog, outside project_undo history."""
@@ -629,19 +647,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(
                 f"the product file is larger than {_MAX_PRODUCT_BYTES // (1024 * 1024)} MB"
             )
-        if raw[:2] != b"PK":  # .knxprod and .vd1-.vd5 are ZIP archives
+        if raw[:2] != b"PK":  # .knxprod and .vd1-.vd5 are ZIP archives too
             raise ToolError(
-                "data is not a .knxprod or .vd1-.vd5 archive (ZIP signature missing)"
+                "data is not a .knxprod or .vd1-.vd5 archive or another ZIP (ZIP signature missing)"
             )
         safe = re.sub(r"[^A-Za-z0-9._-]", "_", filename.rsplit("/", 1)[-1]) or "upload"
-        if not safe.lower().endswith(".knxprod") and not is_vd_file(safe):
+        if not safe.lower().endswith((".knxprod", ".zip")) and not is_vd_file(safe):
             safe += ".knxprod"
-        parts: list[LeftOut] = []
-        data = catalog.knxprod_bytes(raw, left_out=parts.append)
-        added = import_products(ctx, lambda: catalog.import_knxprod_data(data))
-        return with_left_out(
-            {**added_products(added), "filename": safe, "size_bytes": len(raw)}, parts
-        )
+        added, parts, skipped = import_product_files(ctx, raw, safe)
+        return {
+            **_imported(added, parts, skipped),
+            "filename": safe,
+            "size_bytes": len(raw),
+        }
 
     @tool("destructive")
     def catalog_delete_product(product_ref_id: str) -> dict[str, Any]:

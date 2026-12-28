@@ -65,6 +65,15 @@ def knxprod(number: int, *, items: int = 1) -> bytes:
     return monolithic_to_knxprod(product_xml(number, items=items), MASTER)
 
 
+def zip_of(entries: dict[str, bytes], compression: int = zipfile.ZIP_DEFLATED) -> bytes:
+    """A ZIP with ``entries``."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compression) as zf:
+        for name, content in entries.items():
+            zf.writestr(name, content)
+    return buffer.getvalue()
+
+
 def release_zip(number: int) -> bytes:
     """An OpenKNX release with the product ``number``."""
     buffer = io.BytesIO()

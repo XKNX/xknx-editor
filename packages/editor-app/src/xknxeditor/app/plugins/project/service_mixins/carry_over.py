@@ -30,6 +30,7 @@ from xknxeditor.proj.models import Device as DeviceRow
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.paste import Shortfall
     from xknxeditor.app.plugins.project.service_mixins.plugin_copy import OnLost
+    from xknxeditor.proj.core.service import DeviceSettings
 
 __all__ = [
     "CarryOverMixin",
@@ -519,6 +520,12 @@ class CarryOverMixin(Declared):
             label = ", ".join([co.text_override or reference, *addresses])
             names.append(S.TOOLS_REPLACE_NO_OBJECT.format(object=label))
         return names
+
+    def device_settings(self, node_id: int) -> "DeviceSettings | None":
+        """What is set on the device now, to tell later whether it was changed since."""
+        if self._device_row(node_id) is None or self._pid is None:
+            return None
+        return self._svc.device_settings(self._pid, node_id)
 
     def take_over_place(self, node_id: int, place: DevicePlace) -> list[str]:
         """Put the device where the one ``place`` is from was, which is no longer in the

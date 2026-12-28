@@ -334,7 +334,7 @@ async def test_gear_test_button_queues_selected_gear_on_second_line(
         lambda *args: commissioner,
     )
     label = M.E64_STATUS if action == "status" else S.E64_TEST
-    monkeypatch.setattr(imgui, "button", lambda text: text == label)
+    monkeypatch.setattr(imgui, "button", lambda text, *_: text == label)
     panel = SiemensDali2Panel(lambda *args: queued.append(args))
     gateway = device()
     state = panel._state(gateway)

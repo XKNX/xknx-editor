@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
 
 from xknxeditor.proj import ProjectService
 from xknxeditor.proj.core.event_store import EventStore
@@ -407,3 +408,44 @@ def test_a_number_of_a_device_kept_aside_is_not_given(project: _Project) -> None
     project.reopen()
     project.add("Up")
     assert project.puids()["space Up"] == 71
+
+
+def _restored_with_the_keys_only(project: _Project, backup: Path) -> None:
+    """Opens the backup after it took over what is read of a damaged project."""
+    project.svc.carry_keys_only(project.pid, backup)
+    project.svc.close(project.pid)
+    project.path = backup
+    project.open()
+
+
+def test_what_a_damaged_project_gave_is_not_given_after_restoring_a_backup(
+    project: _Project, tmp_path: Path
+) -> None:
+    backup = tmp_path / "backup.xknx"
+    shutil.copy(project.path, backup)
+    project.add("Up")
+    # One that is gone counts too, and only the project still tells its number.
+    project.svc.remove_space(project.pid, project.add("Bath"))
+    project.check()
+    last = project.last_used()
+    # What was loaded cannot be read, so only the keys are taken over.
+    project.sql("DROP TABLE IF EXISTS device_loads")
+    project.sql("CREATE TABLE device_loads (damaged)")
+    project.sql("INSERT INTO device_loads VALUES (1)")
+    with pytest.raises(OperationalError):
+        project.svc.carry_loaded_state(project.pid, backup)
+    _restored_with_the_keys_only(project, backup)
+    assert last is not None and project.last_used() == last
+    project.add("Down")
+    project.check()
+    assert project.puids()["space Down"] == last + 1
+
+
+def test_a_later_number_of_the_backup_stays(project: _Project, tmp_path: Path) -> None:
+    backup = tmp_path / "backup.xknx"
+    project.add("Up")
+    last = project.last_used()
+    shutil.copy(project.path, backup)
+    project.sql("UPDATE projects SET last_used_puid = 1")
+    _restored_with_the_keys_only(project, backup)
+    assert last is not None and last > 1 and project.last_used() == last

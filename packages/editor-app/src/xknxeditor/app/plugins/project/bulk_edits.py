@@ -374,7 +374,7 @@ class BulkEdits:
     @_one_undo_step(
         lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n), structural=False, atomic=True
     )
-    def _ml_link_ga_co(
+    def mass_link_group_addresses(
         self,
         pairs: list[tuple[Any, int]],
         on_refused: Callable[[int, str], None] | None = None,

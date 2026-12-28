@@ -83,8 +83,10 @@ BLOB = _blob()
 
 
 @contextmanager
-def _gateway(tmp_path, monkeypatch, *names: str):
-    app = parse_application_xml(XML.encode(), "M-006C")[0]
+def _gateway(tmp_path, monkeypatch, *names: str, app_id: str = APP):
+    manufacturer = app_id.split("_", 1)[0]
+    xml = XML.replace(APP, app_id).replace('RefId="M-006C"', f'RefId="{manufacturer}"')
+    app = parse_application_xml(xml.encode(), manufacturer)[0]
     project = ProjectService(CatalogService(tmp_path / "catalog.xknxcatalog"))
     project.set_logger(Logger(LogService(), "project"))
     project.new(tmp_path / "fixture.xknx")

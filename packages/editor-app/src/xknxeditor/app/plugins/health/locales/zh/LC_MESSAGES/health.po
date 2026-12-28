@@ -241,3 +241,23 @@ msgstr "设备"
 
 msgid "Group Address"
 msgstr "组地址"
+
+msgid "Too Many Group Addresses or Links"
+msgstr "组地址或链接过多"
+
+msgid "{device}: places for group addresses: {places}, needed: {needed}"
+msgstr "{device}：组地址位置：{places}，需要：{needed}"
+
+msgid "{device}: places for links: {places}, needed: {needed}"
+msgstr "{device}：链接位置：{places}，需要：{needed}"
+
+msgid ""
+"Devices with more group addresses or links than their application allows. Their next download is refused.\n"
+"- group addresses: each counts once, however many group objects use it\n"
+"- links: each group address of each group object counts\n"
+"Inactive group objects do not count."
+msgstr ""
+"组地址或链接多于其应用程序允许数量的设备。其下次下载会被拒绝。\n"
+"- 组地址：无论有多少组对象使用，每个只计一次\n"
+"- 链接：每个组对象的每个组地址都计入\n"
+"未激活的组对象不计入。"

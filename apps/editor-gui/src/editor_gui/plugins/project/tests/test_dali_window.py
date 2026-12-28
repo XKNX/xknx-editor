@@ -26,6 +26,13 @@ from xknxeditor.app.plugins.project.tests.dali_window_support import (
     POST,
     REPLACE,
     SCENES,
+    TEMPLATES,
+)
+from xknxeditor.dali.backup_store import (
+    BackupStore,
+    BackupTplCommand,
+    BackupTplMember,
+    dump_backup_store,
 )
 
 from .dali_window import DaliWindow
@@ -67,7 +74,7 @@ def test_the_groups_changed_in_the_table_are_sent_and_saved(window: DaliWindow) 
     assert ecg is not None and ecg.get("groupindex") == "7"
     # Nothing is left to program.
     window.click(GROUPS)
-    assert S.DALI_CONFIRM_GROUPS not in window.settle()
+    assert S.DALI_CONFIRM_ASSIGNMENT not in window.settle()
     assert len(window.gateway.sent) == 1
 
 
@@ -198,7 +205,7 @@ def _edit(window: DaliWindow) -> None:
         (NEW, S.DALI_CONFIRM_NEW),
         (POST, f"{S.DALI_CONFIRM_POST_POWER}\n{S.DALI_CONFIRM_POST}"),
         (REPLACE, S.E64_REPLACE_CONFIRM),
-        (GROUPS, S.DALI_CONFIRM_GROUPS),
+        (GROUPS, S.DALI_CONFIRM_ASSIGNMENT),
         (SCENES, S.DALI_CONFIRM_SCENES),
     ],
 )
@@ -239,7 +246,7 @@ def test_a_replacement_keeps_the_edits_of_the_other_lamps(window: DaliWindow) ->
     window.confirm(REPLACE)
     assert window.gateway.sent == [("replace", 0)]
     assert window.groups() == {0: "7", 1: "2", 2: M.DALI_GROUP_SINGLE}
-    assert S.DALI_GROUP_EDITS_LOST.format(changes="#1 (8)") in window.texts
+    assert S.DALI_LAMP_EDITS_LOST.format(changes="#1 (8)") in window.texts
     assert M.DALI_SCAN_OUTDATED not in window.texts
     assert _saved(window) is not None
 
@@ -271,7 +278,7 @@ def test_a_scan_keeps_the_edits_of_the_same_lamps_and_names_the_lost_ones(
     ]
     _scan(window)
     assert window.groups() == {0: "7", 1: "2", 3: "2", 4: "1"}
-    assert S.DALI_GROUP_EDITS_LOST.format(changes="#1 (8), #2 (9)") in window.texts
+    assert S.DALI_LAMP_EDITS_LOST.format(changes="#1 (8), #2 (9)") in window.texts
     hidden = S.DALI_GROUP_NUMBER.format(number=8)
     assert S.DALI_SCENE_LEVELS_HIDDEN.format(groups=hidden) in window.texts
     window.confirm(GROUPS)
@@ -286,7 +293,7 @@ def test_lamps_without_a_known_long_address_are_not_taken_for_the_same(
     window.group(0, "7")
     _scan(window)
     assert window.groups() == {0: "1"}
-    assert S.DALI_GROUP_EDITS_LOST.format(changes="#0 (7)") in window.texts
+    assert S.DALI_LAMP_EDITS_LOST.format(changes="#0 (7)") in window.texts
 
 
 @pytest.mark.parametrize("button", [NEW, POST, REPLACE])
@@ -302,11 +309,11 @@ def test_after_an_installation_that_failed_the_groups_wait_for_a_scan(
     assert M.DALI_SCAN_OUTDATED in texts
     window.gateway.sent.clear()
     window.click(GROUPS)
-    assert S.DALI_CONFIRM_GROUPS not in window.settle()
+    assert S.DALI_CONFIRM_ASSIGNMENT not in window.settle()
     assert not window.gateway.sent
     _scan(window)
     assert M.DALI_SCAN_OUTDATED not in window.texts
-    assert S.DALI_GROUP_EDITS_LOST.format(changes="#0 (7)") in window.texts
+    assert S.DALI_LAMP_EDITS_LOST.format(changes="#0 (7)") in window.texts
 
 
 # --- failures ------------------------------------------------------------------------------------
@@ -452,7 +459,7 @@ def test_a_project_opened_meanwhile_gets_nothing(
     assert S.DALI_SCAN_HINT in window.settle()
     assert _nothing_saved(window)
     _scan(window)
-    assert not any(state.group_edits for state in window.dali._ui.values())
+    assert not any(state.edits.slots() for state in window.dali._ui.values())
 
 
 def test_a_gateway_deleted_meanwhile_is_not_saved(window: DaliWindow) -> None:
@@ -464,3 +471,161 @@ def test_a_gateway_deleted_meanwhile_is_not_saved(window: DaliWindow) -> None:
     assert window.gateway.sent
     assert _nothing_saved(window)  # the second gateway is the first one now
     assert S.DALI_SCAN_HINT in window.settle()
+
+
+# --- which lamp is which ECG of the project ------------------------------------------------------
+
+
+def _plan(window: DaliWindow, *, used: bool = True, channel: int = 0) -> None:
+    """Save DALI data with a named ECG in group 5 and, if ``used``, a time control."""
+    store = BackupStore.defaults(individual_address="1.1.1")
+    store.ecgs[8].description, store.ecgs[8].groupindex = "Hall", 5
+    if used:
+        template = store.templates[0]
+        template.mode, template.is_dirty = "Enabled", True
+        template.members = [BackupTplMember("Dali.DcaApp.Group", 5)]
+        template.commands = [
+            BackupTplCommand("SetValue", "30", "VFadeIn0", "07:30", "1111111")
+        ]
+    name = BLOB if channel == 0 else f"{BLOB}.{channel}"
+    window.project.persist_device_blob(window.device, name, dump_backup_store(store))
+
+
+def test_a_lamp_found_becomes_a_planned_ecg(window: DaliWindow) -> None:
+    _plan(window)
+    _scan(window)
+    assert window.numbers() == {0: "1 (#0)", 1: "2 (#1)", 2: "3 (#2)"}
+    window.number(0, "9: Hall")
+    assert window.numbers()[0] == "9: Hall"
+    assert window.groups()[0] == "5"  # the group planned for it
+    window.confirm(GROUPS)
+    assert window.gateway.sent == [("groups", 0, {0: (8, 5)})]
+    assert window.numbers()[0] == "9: Hall (#0)"
+    assert M.DALI_SCAN_OUTDATED not in window.texts
+    saved = _saved(window)
+    assert saved is not None
+    row = saved.find("ecgs/ECG[@index='8']")
+    lamp_row = saved.find("devecgs/DevECG[@index='0']")
+    assert row is not None and lamp_row is not None
+    assert [row.get(k) for k in ("short-address", "groupindex", "description")] == [
+        *("0", "5", "Hall")
+    ]
+    assert lamp_row.get("short-address") == "8"
+
+
+def test_two_lamps_change_places_and_back(window: DaliWindow) -> None:
+    _scan(window)
+    window.number(0, "2 (#1)")
+    assert window.numbers() == {0: "2 (#1)", 1: "1 (#0)", 2: "3 (#2)"}
+    assert window.groups() == {0: "2", 1: "1", 2: M.DALI_GROUP_SINGLE}
+    window.number(0, "1 (#0)")
+    window.click(GROUPS)  # nothing is left to program
+    assert S.DALI_CONFIRM_ASSIGNMENT not in window.settle()
+    window.number(0, "2 (#1)")
+    window.confirm(GROUPS)
+    assert window.gateway.sent == [("groups", 0, {0: (1, 2), 1: (0, 1)})]
+    assert window.numbers() == {0: "2 (#0)", 1: "1 (#1)", 2: "3 (#2)"}
+
+
+def test_a_number_set_back_while_programming_is_still_a_change(
+    window: DaliWindow,
+) -> None:
+    _scan(window)
+    window.number(2, "9")
+    window.hold = True
+    window.confirm(GROUPS)
+    window.number(2, "3 (#2)")
+    window.release()
+    assert window.numbers()[2] == "3"
+    window.confirm(GROUPS)
+    assert window.gateway.sent[1:] == [("groups", 0, {2: (2, 16)})]
+
+
+def test_a_scan_that_finds_another_lamp_drops_its_number(window: DaliWindow) -> None:
+    _scan(window)
+    window.number(0, "2 (#1)")
+    window.gateway.lamps[0][1].long_address = 0xFF
+    _scan(window)
+    changes = f"#0 ({M.E64_ECG} 2, 2), #1 ({M.E64_ECG} 1, 1)"
+    assert S.DALI_LAMP_EDITS_LOST.format(changes=changes) in window.texts
+    assert window.numbers() == {0: "1 (#0)", 1: "2 (#1)", 2: "3 (#2)"}
+
+
+def test_after_numbers_that_failed_to_program_a_scan_is_needed(
+    window: DaliWindow,
+) -> None:
+    _scan(window)
+    window.number(0, "9")
+    window.gateway.failure = RuntimeError("no answer")
+    window.confirm(GROUPS)
+    assert M.DALI_SCAN_OUTDATED in window.texts
+    assert window.numbers()[0] == "9"  # the change is still there
+
+
+# --- the time control the project has saved ------------------------------------------------------
+
+
+def test_the_saved_time_control_is_programmed_and_shown(window: DaliWindow) -> None:
+    assert window.drawn(TEMPLATES) == 0  # nothing saved
+    _plan(window)
+    window.click(TEMPLATES)
+    assert S.DALI_CONFIRM_TEMPLATES in window.settle()
+    window.click(S.DALI_CANCEL)
+    assert not window.gateway.sent
+    window.confirm(TEMPLATES)
+    assert window.gateway.sent == [("templates", 0, list(range(16)))]
+    shown = window.dali._ui[window.dali._key(window.device), 0].templates
+    assert shown is not None
+    assert [(t.gateway.index, t.same) for t in shown.templates] == [(0, True)]
+    saved = _saved(window)
+    assert saved is not None
+    assert {t.get("isDirty") for t in saved.findall("templates/*")} == {"False"}
+
+
+def test_the_time_control_of_the_channel_shown_is_programmed(
+    window: DaliWindow,
+) -> None:
+    _plan(window, channel=1)
+    window.settle()
+    assert window.drawn(TEMPLATES) == 0
+    window.channel(1)
+    window.confirm(TEMPLATES)
+    assert [sent[:2] for sent in window.gateway.sent] == [("templates", 1)]
+
+
+def test_an_empty_time_control_asks_before_it_deletes(window: DaliWindow) -> None:
+    _plan(window, used=False)
+    window.click(TEMPLATES)
+    texts = window.settle()
+    assert S.DALI_CONFIRM_CLEAR_TEMPLATES in texts
+    assert S.DALI_CONFIRM_TEMPLATES not in texts
+    _plan(window)  # edited over MCP while the question is open
+    window.click(S.DALI_CONTINUE)
+    assert M.E64_CONFIGURATION_CHANGED in window.settle()
+    assert not window.gateway.sent
+
+
+def test_a_time_control_edited_while_it_is_programmed_is_kept(
+    window: DaliWindow,
+) -> None:
+    _plan(window)
+    window.hold = True
+    window.confirm(TEMPLATES)
+    _plan(window, used=False)
+    window.release()
+    assert M.E64_CONFIGURATION_CHANGED in window.settle()
+    # The gateway has what was sent, the project what was edited, and the comparison shows it.
+    saved = _saved(window)
+    assert saved is not None and not saved.findall("templates/Tpl/Commands/TplCmd")
+    shown = window.dali._ui[window.dali._key(window.device), 0].templates
+    assert shown is not None and [t.same for t in shown.templates] == [False]
+
+
+def test_a_time_control_that_cannot_be_sent_says_why(window: DaliWindow) -> None:
+    store = BackupStore.defaults(individual_address="1.1.1")
+    store.ecgs[8].groupindex = 5
+    store.templates[0].members = [BackupTplMember("Dali.DcaApp.ECG", 8)]
+    window.project.persist_device_blob(window.device, BLOB, dump_backup_store(store))
+    window.click(TEMPLATES)
+    assert any("ECG 9 belongs to a group" in text for text in window.settle())
+    assert S.DALI_CONFIRM_TEMPLATES not in window.texts and not window.gateway.sent

@@ -389,3 +389,66 @@ msgstr "プロジェクトを再度読み込んだ後は、まだ必要なエン
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} は次の機能のグループ・アドレスをまだ使用しています: {functions}"
+
+msgid "Switching"
+msgstr "スイッチング"
+
+msgid "Brightness"
+msgstr "明るさ"
+
+msgid "Brightness State"
+msgstr "明るさの状態"
+
+msgid "Up/Down"
+msgstr "上/下"
+
+msgid "Stop/Step"
+msgstr "停止/ステップ"
+
+msgid "Current Position"
+msgstr "現在位置"
+
+msgid "Current Slat Position"
+msgstr "スラット現在位置"
+
+msgid "Reason"
+msgstr "理由"
+
+msgid "Not used"
+msgstr "未使用"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Target Temperature"
+msgstr "目標温度"
+
+msgid "Valve Position"
+msgstr "バルブ位置"
+
+msgid "Valve Open/Closed"
+msgstr "バルブ開/閉"
+
+msgid "Operating Mode"
+msgstr "運転モード"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (不明)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "グループ・アドレスの用途が不明です"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "グループ・アドレスの用途が不明な場合、表示されている用途は推測であり、エンティティにはチェックが入っていません。推測が誤っていると、Home Assistant は誤ったグループ・アドレスに書き込みます。表示されている用途が正しい場合のみチェックしてください。"
+
+msgid "Functions Without an Entity"
+msgstr "エンティティのない機能"
+
+msgid "There is no entity for this type of function"
+msgstr "この種類の機能に対応するエンティティはありません"
+
+msgid "No group address for: {uses}"
+msgstr "グループ・アドレスがない用途: {uses}"
