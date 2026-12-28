@@ -218,6 +218,18 @@ def clipboard(project: ProjectService) -> GiraGatewayClipboard | None:
     return item if item is not None and item.generation == project.generation else None
 
 
+def capture_session(project: ProjectService) -> Callable[[ProjectService], None]:
+    """What was copied and decided in the project's session now, to be given to a copy of it."""
+    item, decisions = clipboard(project), name_decisions(project)
+
+    def give(copy: ProjectService) -> None:
+        if item is not None:
+            _clipboards[copy] = replace(item, generation=copy.generation)
+        _name_decisions[copy] = (copy.generation, decisions)
+
+    return give
+
+
 def tree_candidates(
     values: Mapping[int, str], kind: str, *, profile: GiraGatewayProfile = GIRA_TW
 ) -> tuple[int, ...]:

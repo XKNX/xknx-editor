@@ -321,3 +321,9 @@ msgstr "I passaggi successivi non possono essere salvati come backup: {error}\n\
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Il progetto è cambiato durante la creazione del backup, quindi il passaggio non è stato ripristinato. Riprova."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} non è un percorso completo. La cartella dei backup è ancora {current}.\nInserire il percorso completo della cartella. ~ indica la propria cartella home."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "La cartella dei backup è stata salvata senza il percorso completo: {folder}\nOra i backup si trovano in {path}. Quelli precedenti possono trovarsi in {earlier} o in una cartella {folder} nella posizione da cui era stato avviato l'editor. Scegliere di nuovo la cartella dei backup con il percorso completo."

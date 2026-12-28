@@ -71,6 +71,15 @@ class ImportFolders:
         for level in ranges_for(address, self._style, self._names):
             parent = self._add_default(level, parent)
 
+    def changed_descriptions(self) -> dict[int, str]:
+        """Those of ``descriptions`` that are new: of new folders, and of folders of the project
+        that have another one."""
+        return {
+            position: text
+            for position, text in self.descriptions.items()
+            if (row := self._rows[position]) is None or row.description != text
+        }
+
     def _add_default(self, level: tuple[int, int, str], parent: int | None) -> int:
         """The folder ``level`` (see :func:`ranges_for`), named so only when it is new."""
         start, end, name = level

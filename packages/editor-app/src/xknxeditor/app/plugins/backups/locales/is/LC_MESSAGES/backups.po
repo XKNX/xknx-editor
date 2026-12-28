@@ -320,3 +320,9 @@ msgstr "Ekki er hægt að vista síðari skref sem öryggisafrit: {error}\n\nEnd
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Verkefnið breyttist á meðan öryggisafritið var búið til og því var skrefið ekki endurheimt. Reyndu aftur."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} er ekki full slóð. Mappa öryggisafrita er áfram {current}.\nSláðu inn fulla slóð möppunnar. ~ stendur fyrir heimamöppuna þína."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Mappa öryggisafrita var vistuð án fullrar slóðar: {folder}\nÖryggisafrit eru nú í {path}. Eldri afrit geta verið í {earlier} eða í möppu {folder} á þeim stað sem ritillinn var þá ræstur frá. Veldu möppu öryggisafrita aftur með fullri slóð."

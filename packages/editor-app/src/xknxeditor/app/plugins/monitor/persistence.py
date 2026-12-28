@@ -236,7 +236,10 @@ class LogSaver:
             with tmp.open("wb") as file:
                 file.writelines(parts)
             tmp.replace(path)
-        except (OSError, ValueError) as error:  # ValueError: text that is no Unicode
+        except (
+            OSError,
+            ValueError,
+        ) as error:  # ValueError: a record that cannot be written
             if self._failed is not None and not self._failing:
                 self._failed(path, str(error))
             self._failing = True

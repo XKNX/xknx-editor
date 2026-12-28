@@ -71,3 +71,15 @@ msgid "{count} device without product data"
 msgid_plural "{count} devices without product data"
 msgstr[0] "{count} enhet uten produktdata"
 msgstr[1] "{count} enheter uten produktdata"
+
+msgid "Last Download"
+msgstr "Siste nedlasting"
+
+msgid "Room"
+msgstr "Rom"
+
+msgid "Serial Number"
+msgstr "Serienummer"
+
+msgid "Show Room in Buildings"
+msgstr "Vis rom i Bygninger"

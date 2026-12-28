@@ -71,3 +71,15 @@ msgid "{count} device without product data"
 msgid_plural "{count} devices without product data"
 msgstr[0] "{count} συσκευή χωρίς δεδομένα προϊόντος"
 msgstr[1] "{count} συσκευές χωρίς δεδομένα προϊόντος"
+
+msgid "Last Download"
+msgstr "Τελευταία Φόρτιση"
+
+msgid "Room"
+msgstr "Δωμάτιο"
+
+msgid "Serial Number"
+msgstr "Σειριακός Αριθμός"
+
+msgid "Show Room in Buildings"
+msgstr "Εμφάνιση Δωματίου στα Κτίρια"

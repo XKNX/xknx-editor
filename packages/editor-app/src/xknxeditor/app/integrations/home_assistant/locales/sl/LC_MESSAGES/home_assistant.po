@@ -395,3 +395,66 @@ msgstr "Po ponovnem branju projekta so tu lahko navedene tudi entitete, ki so š
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} še vedno uporablja skupinski naslov: {functions}"
+
+msgid "Switching"
+msgstr "Stikanje"
+
+msgid "Brightness"
+msgstr "Svetlost"
+
+msgid "Brightness State"
+msgstr "Stanje svetlosti"
+
+msgid "Up/Down"
+msgstr "Gor/dol"
+
+msgid "Stop/Step"
+msgstr "Ustavitev/korak"
+
+msgid "Current Position"
+msgstr "Trenutni položaj"
+
+msgid "Current Slat Position"
+msgstr "Trenutni položaj lamel"
+
+msgid "Reason"
+msgstr "Razlog"
+
+msgid "Not used"
+msgstr "Ni v uporabi"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Sobna temperatura"
+
+msgid "Target Temperature"
+msgstr "Ciljna temperatura"
+
+msgid "Valve Position"
+msgstr "Položaj ventila"
+
+msgid "Valve Open/Closed"
+msgstr "Ventil odprt/zaprt"
+
+msgid "Operating Mode"
+msgstr "Način delovanja"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (ni jasno)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Ni jasno, za kaj se uporabljajo njeni skupinski naslovi"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Kjer ni jasno, za kaj se uporabljajo skupinski naslovi, je prikazana uporaba le ugibanje in entiteta ni označena. Če je napačna, Home Assistant piše na napačen skupinski naslov. Označite jo le, če je prikazana uporaba pravilna."
+
+msgid "Functions Without an Entity"
+msgstr "Funkcije brez entitete"
+
+msgid "There is no entity for this type of function"
+msgstr "Za to vrsto funkcije ni entitete"
+
+msgid "No group address for: {uses}"
+msgstr "Ni skupinskega naslova za: {uses}"

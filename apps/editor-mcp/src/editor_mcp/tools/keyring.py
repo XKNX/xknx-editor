@@ -7,7 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from editor_mcp.context import McpContext, make_tool, writing
+from editor_mcp.context import HostPath, McpContext, make_tool, writing
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -18,7 +18,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     keyring = ctx.keyring
 
     @tool("destructive")
-    def keyring_load(path: str, password: str) -> dict[str, Any]:
+    def keyring_load(path: HostPath, password: str) -> dict[str, Any]:
         """Decrypt a .knxkeys file at path on the editor host and replace the keyring held in memory.
         Raises on a wrong password or invalid file. Returns {loaded: true, path}. This is runtime
         state, outside project_undo history; it is not stored in the project or written to the bus."""
@@ -26,7 +26,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"loaded": True, "path": str(keyring.path) if keyring.path else None}
 
     @tool("destructive")
-    def keyring_export(path: str, password: str) -> dict[str, Any]:
+    def keyring_export(path: HostPath, password: str) -> dict[str, Any]:
         """Export the loaded keyring to path on the editor host, re-encrypted and signed under
         password with the same key material. Requires a loaded keyring. An existing destination
         file is overwritten; this cannot be undone with project_undo. Returns {exported: true, path}.

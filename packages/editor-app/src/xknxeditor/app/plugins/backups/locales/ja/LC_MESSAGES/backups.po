@@ -319,3 +319,9 @@ msgstr "以降のステップをバックアップとして保存できません
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "バックアップの作成中にプロジェクトが変更されたため、ステップは復元されませんでした。もう一度お試しください。"
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} は完全なパスではありません。バックアップフォルダーは引き続き {current} です。\nフォルダーの完全なパスを入力してください。~ はホームフォルダーを表します。"
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "バックアップフォルダーが完全なパスなしで保存されていました：{folder}\nバックアップは現在 {path} に保存されます。以前のバックアップは {earlier}、または当時エディターを起動した場所のフォルダー {folder} にある可能性があります。バックアップフォルダーを完全なパスで選択し直してください。"

@@ -378,3 +378,27 @@ msgstr "Linia nu mai are nicio adresă fizică liberă."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Certificatul fiecărui dispozitiv este cerut la programarea acestuia."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} produs ascuns de filtrul de piață"
+msgstr[1] "{count} produse ascunse de filtrul de piață"
+msgstr[2] "{count} de produse ascunse de filtrul de piață"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} produs ascuns de filtrul de limbă"
+msgstr[1] "{count} produse ascunse de filtrul de limbă"
+msgstr[2] "{count} de produse ascunse de filtrul de limbă"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} produs ascuns de filtrele de piață și limbă"
+msgstr[1] "{count} produse ascunse de filtrele de piață și limbă"
+msgstr[2] "{count} de produse ascunse de filtrele de piață și limbă"
+
+msgid "Show Hidden Products"
+msgstr "Afișează produsele ascunse"
+
+msgid "Nothing found for this search"
+msgstr "Nu s-a găsit nimic pentru această căutare"

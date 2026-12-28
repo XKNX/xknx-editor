@@ -527,6 +527,48 @@ def test_a_pair_refused_for_a_full_table_leaves_no_group_address(
 # -- Object <> Object --------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("start", ["1/1/300", "-5", "0/0/0", "1/1"])
+def test_a_start_address_out_of_range_links_nothing(
+    proj: ProjectService, window: MassLinkerWindow, start: str
+) -> None:
+    window.click(S.ML_TAB_CO_CO)
+    window.add_device(_node(proj))
+    window.pick(0, _entry(proj, SWITCH_1))
+    window.pick(3, _entry(proj, STATUS_2))
+    window.enter("1:4", "2/0/1")
+    assert window.shows(S.ML_START_HINT)
+    window.enter(S.ML_START_ADDRESS, start)
+    allowed = S.RANGE_ALLOWED.format(
+        field=S.ML_START_ADDRESS, low="0/0/1", high="31/7/255"
+    )
+    assert window.shows(allowed) and not window.shows(S.ML_START_HINT)
+    before = len(proj.history())
+    window.click(S.ML_LINK_ALL.format(count=0))
+    window.key(imgui.Key.enter)
+    assert window.calls == 0 and len(proj.history()) == before
+    assert window.panel._co_start == start  # pyright: ignore[reportPrivateUsage]
+    # Without one it is the lowest free address, as the hint says.
+    window.enter(S.ML_START_ADDRESS, "")
+    assert window.shows(S.ML_START_HINT)
+    window.link_all(2)
+    assert {ga.address for ga in proj.group_addresses} == {"0/0/1", "0/0/2"}
+
+
+def test_too_little_room_from_the_start_address_is_told(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    window.click(S.ML_TAB_CO_CO)
+    window.add_device(_node(proj))
+    window.pick(0, _entry(proj, SWITCH_1))
+    window.pick(3, _entry(proj, STATUS_2))
+    window.enter(S.ML_START_ADDRESS, "31/7/255")
+    assert window.shows(S.NO_ROOM_FROM.format(start="31/7/255"))
+    window.enter(S.ML_START_ADDRESS, "31/7/254")
+    assert window.shows(S.ML_START_HINT)
+    window.link_all(2)
+    assert {ga.address for ga in proj.group_addresses} == {"31/7/254", "31/7/255"}
+
+
 def test_pairs_get_the_address_and_name_shown_in_one_undo_step(
     proj: ProjectService, window: MassLinkerWindow
 ) -> None:

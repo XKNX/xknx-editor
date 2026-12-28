@@ -320,3 +320,9 @@ msgstr "A későbbi lépések nem menthetők biztonsági mentésként: {error}\n
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "A projekt a biztonsági mentés készítése közben megváltozott, ezért a lépés nem lett visszaállítva. Próbálja újra."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "Ez nem teljes elérési út: {folder}. A biztonsági mentések mappája továbbra is {current}.\nAdja meg a mappa teljes elérési útját. A ~ a saját mappáját jelenti."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "A biztonsági mentések mappája a teljes elérési útja nélkül lett elmentve: {folder}\nA biztonsági mentések most itt vannak: {path}. A korábbiak itt lehetnek: {earlier}, vagy egy {folder} mappában azon a helyen, ahonnan a szerkesztőt akkor elindították. Válassza ki újra a biztonsági mentések mappáját a teljes elérési útjával."

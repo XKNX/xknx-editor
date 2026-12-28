@@ -33,26 +33,39 @@ def validate_group_communication(
 ) -> list[LinkWarning]:
     """Return anomalies in the recovered group links across ``devices``.
 
-    Flags a group address that has receivers but no sending object (``no_sender``)
-    and one that has more than one sending object (``multiple_senders``). Both can
-    be legitimate (a status-only address, or a scan that did not cover the sending
-    device), so they are warnings, not errors. A group address with a single
-    sender is not reported.
+    Reports a group address with links but no possible source as ``no_sender`` and one
+    with more than one sender as ``multiple_senders``. ``sending`` alone does not make
+    a sender: it only marks the first group address of a group object. An object that
+    answers reads counts as a possible source, as does one with unknown flags, because
+    nothing rules it out. Both findings can be legitimate (a status-only address, or a
+    scan that did not cover the sending device), so they are warnings, not errors.
     """
     senders: dict[int, int] = defaultdict(int)
     receivers: dict[int, int] = defaultdict(int)
+    sources: set[int] = set()
     for device in devices:
         for link in device.links:
-            if link.sending:
+            if not link.sending:
+                receivers[link.group_address] += 1
+                continue
+            group_object = device.group_objects.get(link.group_object_number)
+            if group_object is None:
+                receivers[link.group_address] += 1
+                sources.add(link.group_address)
+                continue
+            if group_object.communication and group_object.transmit:
                 senders[link.group_address] += 1
+                sources.add(link.group_address)
             else:
                 receivers[link.group_address] += 1
+                if group_object.communication and group_object.read:
+                    sources.add(link.group_address)
 
     warnings: list[LinkWarning] = []
     for group_address in sorted(set(senders) | set(receivers)):
         sending = senders.get(group_address, 0)
         receiving = receivers.get(group_address, 0)
-        if sending == 0 and receiving > 0:
+        if group_address not in sources:
             kind = "no_sender"
         elif sending > 1:
             kind = "multiple_senders"

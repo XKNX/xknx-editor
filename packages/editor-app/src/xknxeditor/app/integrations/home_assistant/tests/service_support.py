@@ -23,6 +23,9 @@ class _Project:
     model_catalog_stamp: tuple[int, str] = (1, "en-US")
     io_lock: threading.RLock = field(default_factory=threading.RLock)
 
+    def told_function_roles(self) -> dict[int, dict[int, frozenset[str]]]:
+        return {}
+
     def store_model_export_cache(self, _rows: object) -> None:
         pass
 

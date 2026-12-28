@@ -3,8 +3,7 @@ by grouping instance-qualified ParameterRef ids (``…_MD-x_M-y_MI-n_P-p_R-r``).
 
 from __future__ import annotations
 
-import gc
-
+from editor_gui.tests.reference_cycles_support import left_in_cycles
 from editor_gui.widgets.module_table import (
     ModuleRow,
     _column_header,
@@ -136,11 +135,5 @@ def test_leaves_no_reference_cycles() -> None:
     """The parameters of a device viewed before are freed without the garbage collector, which
     may have been told to leave them alone (see xknxeditor.prod.gc_pause)."""
     tree = _tree()
-    build_module_tables(tree)  # caches of the first use
-    gc.collect()
-    gc.disable()
-    try:
-        assert build_module_tables(tree)
-        assert gc.collect() == 0
-    finally:
-        gc.enable()
+    assert build_module_tables(tree)  # caches of the first use
+    assert left_in_cycles(lambda: build_module_tables(tree)) == []
