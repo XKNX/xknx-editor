@@ -6840,3 +6840,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} αντίγραφο"
 msgstr[1] "{count} αντίγραφα"
+
+msgid "Not linked with a group object"
+msgstr "Δεν συνδέεται με αντικείμενο επικοινωνίας"
+
+msgid "Show in Group Addresses"
+msgstr "Εμφάνιση στις διευθύνσεις ομάδων"
+
+msgid "Sends"
+msgstr "Στέλνει"
+
+msgid "Receives"
+msgstr "Λαμβάνει"
+
+msgid "Sends and receives"
+msgstr "Στέλνει και λαμβάνει"
+
+msgid "Neither sends nor receives"
+msgstr "Ούτε στέλνει ούτε λαμβάνει"
+
+msgid "The product data of the device is missing"
+msgstr "Λείπουν τα δεδομένα προϊόντος της συσκευής"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} ακόμη αντικείμενο επικοινωνίας στις διευθύνσεις ομάδων"
+msgstr[1] "{count} ακόμη αντικείμενα επικοινωνίας στις διευθύνσεις ομάδων"

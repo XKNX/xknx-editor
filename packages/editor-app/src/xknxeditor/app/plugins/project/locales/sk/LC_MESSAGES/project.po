@@ -6953,3 +6953,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kópia"
 msgstr[1] "{count} kópie"
 msgstr[2] "{count} kópií"
+
+msgid "Not linked with a group object"
+msgstr "Neprepojené so skupinovým objektom"
+
+msgid "Show in Group Addresses"
+msgstr "Zobraziť v skupinových adresách"
+
+msgid "Sends"
+msgstr "Vysiela"
+
+msgid "Receives"
+msgstr "Prijíma"
+
+msgid "Sends and receives"
+msgstr "Vysiela a prijíma"
+
+msgid "Neither sends nor receives"
+msgstr "Nevysiela ani neprijíma"
+
+msgid "The product data of the device is missing"
+msgstr "Chýbajú produktové údaje zariadenia"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Ešte {count} skupinový objekt v skupinových adresách"
+msgstr[1] "Ešte {count} skupinové objekty v skupinových adresách"
+msgstr[2] "Ešte {count} skupinových objektov v skupinových adresách"

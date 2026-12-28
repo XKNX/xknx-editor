@@ -6863,3 +6863,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} afrit"
 msgstr[1] "{count} afrit"
+
+msgid "Not linked with a group object"
+msgstr "Ekki tengt við samskiptahlut"
+
+msgid "Show in Group Addresses"
+msgstr "Sýna í hópvistföngum"
+
+msgid "Sends"
+msgstr "Sendir"
+
+msgid "Receives"
+msgstr "Tekur við"
+
+msgid "Sends and receives"
+msgstr "Sendir og tekur við"
+
+msgid "Neither sends nor receives"
+msgstr "Hvorki sendir né tekur við"
+
+msgid "The product data of the device is missing"
+msgstr "Vörugögn tækisins vantar"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} samskiptahlutur til viðbótar í hópvistföngum"
+msgstr[1] "{count} samskiptahlutir til viðbótar í hópvistföngum"

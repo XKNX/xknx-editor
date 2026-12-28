@@ -6837,3 +6837,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopio"
 msgstr[1] "{count} kopiota"
+
+msgid "Not linked with a group object"
+msgstr "Ei linkitetty ryhmäobjektiin"
+
+msgid "Show in Group Addresses"
+msgstr "Näytä ryhmäosoitteissa"
+
+msgid "Sends"
+msgstr "Lähettää"
+
+msgid "Receives"
+msgstr "Vastaanottaa"
+
+msgid "Sends and receives"
+msgstr "Lähettää ja vastaanottaa"
+
+msgid "Neither sends nor receives"
+msgstr "Ei lähetä eikä vastaanota"
+
+msgid "The product data of the device is missing"
+msgstr "Laitteen tuotetiedot puuttuvat"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} ryhmäobjekti lisää ryhmäosoitteissa"
+msgstr[1] "{count} ryhmäobjektia lisää ryhmäosoitteissa"

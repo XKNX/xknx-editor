@@ -7042,3 +7042,31 @@ msgstr[0] "{count} kopija"
 msgstr[1] "{count} kopiji"
 msgstr[2] "{count} kopije"
 msgstr[3] "{count} kopij"
+
+msgid "Not linked with a group object"
+msgstr "Ni povezano s komunikacijskim objektom"
+
+msgid "Show in Group Addresses"
+msgstr "Pokaži v skupinskih naslovih"
+
+msgid "Sends"
+msgstr "Pošilja"
+
+msgid "Receives"
+msgstr "Prejema"
+
+msgid "Sends and receives"
+msgstr "Pošilja in prejema"
+
+msgid "Neither sends nor receives"
+msgstr "Ne pošilja in ne prejema"
+
+msgid "The product data of the device is missing"
+msgstr "Manjkajo podatki o izdelku naprave"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Še {count} komunikacijski objekt v skupinskih naslovih"
+msgstr[1] "Še {count} komunikacijska objekta v skupinskih naslovih"
+msgstr[2] "Še {count} komunikacijski objekti v skupinskih naslovih"
+msgstr[3] "Še {count} komunikacijskih objektov v skupinskih naslovih"

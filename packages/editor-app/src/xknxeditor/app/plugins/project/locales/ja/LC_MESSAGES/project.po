@@ -6744,3 +6744,28 @@ msgstr[0] "{count} 個の名前"
 msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} 個のコピー"
+
+msgid "Not linked with a group object"
+msgstr "グループ・オブジェクトにリンクされていません"
+
+msgid "Show in Group Addresses"
+msgstr "グループ・アドレスに表示"
+
+msgid "Sends"
+msgstr "送信"
+
+msgid "Receives"
+msgstr "受信"
+
+msgid "Sends and receives"
+msgstr "送信と受信"
+
+msgid "Neither sends nor receives"
+msgstr "送信も受信もしません"
+
+msgid "The product data of the device is missing"
+msgstr "デバイスの製品データがありません"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "グループ・アドレスにあと{count}件のグループ・オブジェクト"

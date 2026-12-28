@@ -113,6 +113,7 @@ if TYPE_CHECKING:
         DeviceInfo,
         DeviceKeys,
         DeviceLinkInfo,
+        FunctionInfo,
         GroupAddressSecurityError,
         GroupRangeInfo,
         LinkAddress,
@@ -766,6 +767,7 @@ class Declared:
             self, kind: str, element_id: int
         ) -> "_Area | _Line | None": ...
         def find_space(self, space_id: int) -> "SpaceInfo | None": ...
+        def find_function(self, function_id: int) -> "FunctionInfo | None": ...
         def move_space(
             self, space_id: int, new_parent_id: int | None
         ) -> str | None: ...

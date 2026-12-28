@@ -3558,6 +3558,50 @@ class ProjectStrings:
         return _("Functions")
 
     @property
+    def LINKED_GROUP_OBJECTS(self) -> str:
+        # Above the group objects linked with a group address or a building function.
+        return _("Group Objects")
+
+    @property
+    def NO_LINKED_GROUP_OBJECT(self) -> str:
+        return _("Not linked with a group object")
+
+    def MORE_IN_GROUP_ADDRESSES(self, count: int) -> str:
+        # A link below the first group objects of a group address: the others are listed in the
+        # Group Addresses tab.
+        return _.plural(
+            "{count} more group object in Group Addresses",
+            "{count} more group objects in Group Addresses",
+            count,
+        )
+
+    @property
+    def SHOW_IN_GROUP_ADDRESSES(self) -> str:
+        return _("Show in Group Addresses")
+
+    @property
+    def LINKED_SENDS(self) -> str:
+        # What a group object does on a group address, like the three below.
+        return _("Sends")
+
+    @property
+    def LINKED_RECEIVES(self) -> str:
+        return _("Receives")
+
+    @property
+    def LINKED_SENDS_AND_RECEIVES(self) -> str:
+        return _("Sends and receives")
+
+    @property
+    def LINKED_NO_DIRECTION(self) -> str:
+        return _("Neither sends nor receives")
+
+    @property
+    def LINKED_WITHOUT_PRODUCT_DATA(self) -> str:
+        # In place of the number and name of a group object.
+        return _("The product data of the device is missing")
+
+    @property
     def GA_USED_ELSEWHERE(self) -> str:
         # A mark: no group object uses the group address, but something else does.
         return _("Used elsewhere")

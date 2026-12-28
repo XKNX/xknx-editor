@@ -6837,3 +6837,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopya"
 msgstr[1] "{count} kopya"
+
+msgid "Not linked with a group object"
+msgstr "Bir grup nesnesine bağlı değil"
+
+msgid "Show in Group Addresses"
+msgstr "Grup Adreslerinde Göster"
+
+msgid "Sends"
+msgstr "Gönderir"
+
+msgid "Receives"
+msgstr "Alır"
+
+msgid "Sends and receives"
+msgstr "Gönderir ve alır"
+
+msgid "Neither sends nor receives"
+msgstr "Ne gönderir ne alır"
+
+msgid "The product data of the device is missing"
+msgstr "Cihazın ürün verileri eksik"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Grup Adreslerinde {count} grup nesnesi daha"
+msgstr[1] "Grup Adreslerinde {count} grup nesnesi daha"

@@ -6837,3 +6837,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopi"
 msgstr[1] "{count} kopier"
+
+msgid "Not linked with a group object"
+msgstr "Ikke koblet til et gruppeobjekt"
+
+msgid "Show in Group Addresses"
+msgstr "Vis i gruppeadresser"
+
+msgid "Sends"
+msgstr "Sender"
+
+msgid "Receives"
+msgstr "Mottar"
+
+msgid "Sends and receives"
+msgstr "Sender og mottar"
+
+msgid "Neither sends nor receives"
+msgstr "Verken sender eller mottar"
+
+msgid "The product data of the device is missing"
+msgstr "Enhetens produktdata mangler"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} gruppeobjekt til i gruppeadresser"
+msgstr[1] "{count} gruppeobjekter til i gruppeadresser"

@@ -6865,3 +6865,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} másolat"
 msgstr[1] "{count} másolat"
+
+msgid "Not linked with a group object"
+msgstr "Nincs kommunikációs objektummal összekapcsolva"
+
+msgid "Show in Group Addresses"
+msgstr "Megjelenítés a csoportcímeknél"
+
+msgid "Sends"
+msgstr "Küld"
+
+msgid "Receives"
+msgstr "Fogad"
+
+msgid "Sends and receives"
+msgstr "Küld és fogad"
+
+msgid "Neither sends nor receives"
+msgstr "Nem küld és nem fogad"
+
+msgid "The product data of the device is missing"
+msgstr "A készülék termékadatai hiányoznak"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "További {count} kommunikációs objektum a csoportcímeknél"
+msgstr[1] "További {count} kommunikációs objektum a csoportcímeknél"

@@ -39,6 +39,7 @@ from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestio
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
+from editor_gui.plugins.project.ui.linked_object_rows import LinkedObjectRows
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
@@ -499,7 +500,7 @@ class ProjectPlugin(ParamEdits):
 
         self._group_addresses_panel = GroupAddressesPanel(
             get_range_tree=api.project.get_group_range_tree,
-            on_select_element=api.project.select_element,
+            on_select_element=self._select_in_group_addresses,
             get_assignments_for_ga=api.project.get_assignments_for_ga,
             get_devices=lambda: api.project.devices,
             on_remove_ga=api.project.remove_group_address,
@@ -549,6 +550,10 @@ class ProjectPlugin(ParamEdits):
         # The group addresses the program behind a tunnel uses that are not assigned to it (Home
         # Assistant); set by the app.
         self.suggest_tunnel_group_addresses: SuggestGroupAddresses | None = None
+        # The group address selected last in the Buildings tree, unless one was selected in the
+        # Group Addresses tree since: only its details list its group objects, as those are below
+        # the other tree.
+        self._address_in_buildings: int | None = None
         self._element_details = ElementDetailsPanel(
             on_rename=api.project.rename_element,
             on_set_description=api.project.set_element_description,
@@ -582,6 +587,14 @@ class ProjectPlugin(ParamEdits):
             get_session=lambda: api.project.download_generation,
             get_functions=api.project.functions_of_group_address,
             on_show_function=self._show_function,
+            linked_objects=LinkedObjectRows(
+                of_function=api.project.function_group_objects,
+                of_address=api.project.linked_group_objects,
+                beside_list=lambda ga_id: self._address_in_buildings != ga_id,
+                open_device=self._select_device_by_id,
+                show_object=api.project.request_group_object,
+                show_address=self._navigate_to_group_address,
+            ),
             dpt_names=lambda: shown_master_names(api.connection.master),
         )
         self._space_details = SpaceDetailsPanel(
@@ -627,7 +640,8 @@ class ProjectPlugin(ParamEdits):
             on_show_links=api.project.show_in_bus_diagram,
             # A function's and a trade's details (name, description, status) show in the Device
             # tab.
-            on_select_element=api.project.select_element,
+            on_select_element=self._select_in_buildings,
+            on_show_group_address=self._navigate_to_group_address,
             get_selected_node_id=self._selected_node_id,
             on_create_trade=api.project.create_trade,
             on_move_trade=api.project.move_trade,
@@ -1137,6 +1151,14 @@ class ProjectPlugin(ParamEdits):
         """Show and select a building function in the Buildings view."""
         self._api.project.request_building_element("function", function_id)
         self._api.project.focus_buildings()
+
+    def _select_in_buildings(self, kind: str, element_id: int) -> None:
+        self._address_in_buildings = element_id if kind == "group_address" else None
+        self._api.project.select_element(kind, element_id)
+
+    def _select_in_group_addresses(self, kind: str, element_id: int) -> None:
+        self._address_in_buildings = None
+        self._api.project.select_element(kind, element_id)
 
     def _select_space(self, space_id: int) -> None:
         self._api.project.selected_space_id = space_id

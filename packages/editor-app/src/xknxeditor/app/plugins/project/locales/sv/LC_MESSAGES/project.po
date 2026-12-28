@@ -6837,3 +6837,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopia"
 msgstr[1] "{count} kopior"
+
+msgid "Not linked with a group object"
+msgstr "Inte förbunden med något gruppobjekt"
+
+msgid "Show in Group Addresses"
+msgstr "Visa i gruppadresser"
+
+msgid "Sends"
+msgstr "Sänder"
+
+msgid "Receives"
+msgstr "Tar emot"
+
+msgid "Sends and receives"
+msgstr "Sänder och tar emot"
+
+msgid "Neither sends nor receives"
+msgstr "Varken sänder eller tar emot"
+
+msgid "The product data of the device is missing"
+msgstr "Apparatens produktdata saknas"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} gruppobjekt till i gruppadresser"
+msgstr[1] "{count} gruppobjekt till i gruppadresser"
