@@ -9,10 +9,12 @@ import time
 from collections.abc import Sequence
 from itertools import islice, permutations
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from xknxeditor.prod.application import parse_application_xml
+from xknxeditor.prod.parser_v2 import activation
 from xknxeditor.prod.parser_v2.activation import (
     ActivationError,
     Goal,
@@ -484,6 +486,94 @@ def test_the_search_ends_with_many_switches(excluded: bool) -> None:
     ):
         plan_goals(ui, goals)
     assert time.monotonic() - started < 10
+
+
+def _stopped_at_every_point(
+    ui: DynamicUI, goals: Sequence[Goal], monkeypatch: pytest.MonkeyPatch
+) -> tuple[list[GoalsPlan | str], GoalsPlan | str]:
+    """The plans or errors of searches stopped at their first look at the time, at their second,
+    … and that of a search without a limit."""
+    looks = 0
+
+    def search(limit: float | None) -> GoalsPlan | str:
+        nonlocal looks
+        looks = 0
+
+        def monotonic() -> int:
+            nonlocal looks
+            looks += 1
+            return looks - 1
+
+        monkeypatch.setattr(activation, "time", SimpleNamespace(monotonic=monotonic))
+        try:
+            return plan_goals(ui, goals, limit=limit)
+        except ActivationError as exc:
+            return str(exc)
+
+    shown = {ref: ui.get_value(ref) for ref in shown_parameters(ui.ui())}
+    stopped: list[GoalsPlan | str] = []
+    for limit in range(2000):
+        outcome = search(limit)
+        assert {r: ui.get_value(r) for r in shown_parameters(ui.ui())} == shown
+        if looks <= limit + 1:  # it was never told to stop
+            assert outcome == search(None)
+            return stopped, outcome
+        stopped.append(outcome)
+    raise AssertionError("the search never ended")
+
+
+def test_a_search_that_takes_too_long(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Stopped wherever it is, it says so and leaves the device as it was. A plan it has found by
+    then is returned, only not made shorter."""
+    ui = _ui()
+    goals = [Goal((_ref(4),), "20"), Goal((_ref(1),))]
+    stopped, plan = _stopped_at_every_point(ui, goals, monkeypatch)
+    assert isinstance(plan, GoalsPlan) and plan.steps
+    errors = [outcome for outcome in stopped if isinstance(outcome, str)]
+    assert len(errors) > 5
+    assert errors == [f"no plan was found within {n} s" for n in range(len(errors))]
+    found = stopped[len(errors) :]
+    assert found
+    for early in found:
+        assert isinstance(early, GoalsPlan) and early.targets == plan.targets
+        with ui.simulation():
+            for step in early.steps:
+                ui.edit_parameter(step.ref_id, step.value)
+            assert ui.get_value(_ref(4)) == "20"
+
+
+def test_what_is_known_when_the_time_is_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Once it is clear that there is no plan, the error says what was found out until then, and
+    not that they exclude each other as long as that is not known."""
+    ui = _made_ui(
+        {n: (0, 9, 0) for n in (1, 2, 3, 4, 5, 8, 9)},
+        "[1]<8:1>[2]</><9:1>[3]</><1:1>[4]</><1:2>[5]</>",
+        hidden=[8, 9],
+    )
+    goals = [Goal((_ref(n),), "5") for n in (4, 5, 2, 3)]
+    stopped, end = _stopped_at_every_point(ui, goals, monkeypatch)
+    assert isinstance(end, str) and "'P2'" in end and "'P3'" in end
+    errors = [str(outcome) for outcome in stopped]
+    assert not any("cannot be set together" in error for error in errors)
+    assert any("plan fewer at a time" in error for error in errors)
+    partly = [e for e in errors if e.endswith("no time to check the others")]
+    assert partly and all("cannot be shown" in error for error in partly)
+
+
+def test_one_that_cannot_be_reached_when_the_time_is_up(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stopped, end = _stopped_at_every_point(
+        _ui(), [Goal((_ref(4),), "500")], monkeypatch
+    )
+    assert isinstance(end, str) and "cannot be shown" in end
+    assert stopped == [f"no plan was found within {n} s" for n in range(len(stopped))]
+
+
+def test_many_goals_that_need_no_search_take_time_too() -> None:
+    goals = [Goal((f"{APP}_P-9{n}_R-1",)) for n in range(20)]
+    with pytest.raises(ActivationError, match="no plan was found within 0 s"):
+        plan_goals(_ui(), goals, limit=0.0)
 
 
 def test_a_channel_that_another_goal_makes() -> None:

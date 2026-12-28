@@ -19,8 +19,10 @@ from __future__ import annotations
 import functools
 import re
 import threading
+import time
 from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
@@ -1293,16 +1295,37 @@ def resolve_parameter_id(device: Any, parameter_id: str) -> str:
     )
 
 
-def activation_plan(device: Any, goals: Sequence[Goal]) -> GoalsPlan:
+# How many seconds a plan may be searched for: the window waits meanwhile.
+_PLANNING_LIMIT = 5.0
+
+# When the time for the plans of all edits in one call is up (see shared_planning_limit).
+_planning_ends: ContextVar[float | None] = ContextVar("_planning_ends", default=None)
+
+
+@contextmanager
+def shared_planning_limit() -> Generator[None]:
+    """The edits made inside the block have the time for one plan together to look for what shows
+    a hidden parameter."""
+    token = _planning_ends.set(time.monotonic() + _PLANNING_LIMIT)
+    try:
+        yield
+    finally:
+        _planning_ends.reset(token)
+
+
+def activation_plan(
+    device: Any, goals: Sequence[Goal], *, limit: float | None = None
+) -> GoalsPlan:
     """The edits that reach ``goals`` on ``device`` together, see plan_goals; raises ToolError
-    with the reason when no plan does."""
+    with the reason when no plan does. ``limit``: how many seconds it may take, if not as long
+    as any plan."""
     from xknxeditor.prod.parser_v2.activation import ActivationError, plan_goals
 
     ui = device.dynamic_ui
     if ui is None:
         raise ToolError(f"device {device.node_id} has no application parameters")
     try:
-        return plan_goals(ui, goals)
+        return plan_goals(ui, goals, limit=_PLANNING_LIMIT if limit is None else limit)
     except ActivationError as exc:
         raise ToolError(str(exc)) from exc
 
@@ -1315,11 +1338,18 @@ def _step_text(step: PlanStep) -> str:
 
 def _activation_hint(device: Any, ref_id: str) -> str:
     """What shows a hidden ``ref_id``, for the message that rejects setting it."""
-    from xknxeditor.prod.parser_v2.activation import Goal
+    from xknxeditor.prod.parser_v2.activation import Goal, OutOfTime
 
+    elsewhere = "project_plan_parameter tells how to show it"
+    ends = _planning_ends.get()
+    left = None if ends is None else ends - time.monotonic()
+    if left is not None and left <= 0:
+        return elsewhere  # Even to begin a search takes a while on a large device.
     try:
-        plan = activation_plan(device, [Goal((ref_id,))])
+        plan = activation_plan(device, [Goal((ref_id,))], limit=left)
     except ToolError as exc:
+        if ends is not None and isinstance(exc.__cause__, OutOfTime):
+            return elsewhere
         return str(exc)
     if not plan.steps:
         return ""
@@ -3723,7 +3753,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its results tell the links it dropped (lost_links). ``also_shown`` / ``also_hidden``
         how many other parameters the plan shows or hides. No steps means the parameter is shown
         already. A parameter no plan shows raises with the reason: it is never shown to users,
-        a switch on its way is set by the application, or no value selects its part."""
+        a switch on its way is set by the application, or no value selects its part. The search
+        is stopped after 5 seconds: with an error that says so, plan fewer targets at a time."""
         if (parameter_ref_id is None) == (targets is None):
             raise ToolError("pass exactly one of parameter_ref_id or targets")
         if targets is not None and not (value is None and value_label is None):
