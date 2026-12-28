@@ -164,7 +164,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Select node_id OR device_address. Returns xml and revision for project_insta_dgwd_import.
         Includes hidden fields, defaults and module instances; no bus access.
         Supported applications: Gira C030/C031 v21 and v22, Jung C030/C031 v22, Hager
-        E80A/E809 v22, Steinel C030/C031 v22.
+        E80A/E809 v22, Steinel C030/C031 v22, Feller C030/C031 v21 and v22, and Elsner
+        10CB/10CA v10 and v11.
         The exchange does not contain KNX group-address links.
         """
         import hashlib
