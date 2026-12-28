@@ -24,7 +24,7 @@ def test_the_types_of_a_projects_addresses_are_shown(
     editor: Editor, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     names = {"DPST-5-1": "scaling by percent"}
-    monkeypatch.setattr(plugin, "cached_master_names", lambda _master: names)
+    monkeypatch.setattr(plugin, "shown_master_names", lambda _master: names)
     drawn: list[str] = []
     monkeypatch.setattr(
         widgets, "_draw_text", lambda _at, _color, text: drawn.append(text)

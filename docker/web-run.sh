@@ -4,7 +4,8 @@
 # PUID / PGID: the user and group to run as. Without PUID, or with PUID=0, it runs as root. With them,
 # /data is handed to that user and group, and the files the editor writes to a bind-mounted /projects
 # belong to them on the host (e.g. 1000, or 99:100 on Unraid). PGID defaults to PUID. UMASK sets the
-# permissions of new files (e.g. 002, or 000 on Unraid). Started as a non-root user already
+# permissions of new files (e.g. 002, or 000 on Unraid), but /data itself is open to that user only,
+# so nobody else gets at anything in it. Started as a non-root user already
 # (`docker run --user`, Kubernetes), it runs the editor as is.
 #
 # Serves the browser UI on XKNX_WEB_PORT (default 8080). On a bridge network remap with
@@ -33,10 +34,25 @@ set -- --web="0.0.0.0:${XKNX_WEB_PORT:-8080}" --web-no-browser --web-files=/proj
 if [ "${XKNX_WEB_TRUST_PROXY:-}" = "1" ]; then set -- "$@" --web-trust-proxy; fi
 if [ -n "${XKNX_WEB_PROXY_IP:-}" ]; then set -- "$@" --web-proxy-ip="$XKNX_WEB_PROXY_IP"; fi
 
-uid=${PUID:-0}
-gid=${PGID:-$uid}
+data=${XDG_DATA_HOME:-/data}
+cache=${XDG_CACHE_HOME:-$data/cache}
+# An ID as everything else prints it: 0 for 00, 99 for 099.
+plain_id() {
+  id=$1
+  while [ "${#id}" -gt 1 ] && [ "${id#0}" != "$id" ]; do id=${id#0}; done
+  echo "$id"
+}
+uid=$(plain_id "${PUID:-0}")
+gid=$(plain_id "${PGID:-$uid}")
 # Already non-root, or asked to stay root: run the editor as the current user.
 if [ "$(id -u)" != 0 ] || [ "$uid" = 0 ]; then
+  # /data and the cache are only for the user the editor runs as, whatever UMASK is, also those an
+  # earlier version made. /data can belong to another user (`docker run --user`, a Kubernetes volume)
+  # and then stays as it is. The editor does not use a cache that others can write.
+  chmod 700 "$data" 2>/dev/null || true
+  if ! { mkdir -p "$cache" && test -O "$cache" && chmod 700 "$cache"; } 2>/dev/null; then
+    echo "Warning: $cache does not belong to $(id -u):$(id -g), so it may not be used - delete it" >&2
+  fi
   exec python -m editor_gui.main "$@"
 fi
 for id in "$uid" "$gid"; do
@@ -49,9 +65,12 @@ for id in "$uid" "$gid"; do
 done
 
 # /data is the app's own folder (settings, catalog, cache, logs): it follows PUID/PGID, also after a
-# change of them or an upgrade from the root-only image. The rest of the image stays root's.
+# change of them or an upgrade from the root-only image. The rest of the image stays root's. The
+# parsed product data is not handed over: the new user parses the products again.
 if [ "$(stat -c %u:%g /data)" != "$uid:$gid" ]; then
   echo "Handing /data to $uid:$gid"
+  chmod 700 /data
+  rm -rf "$cache/xknx-editor/product-data"
   chown -R "$uid:$gid" /data
 fi
 # /projects holds the user's files, so it is only handed over while empty - as Docker creates a
@@ -67,4 +86,5 @@ fi
 
 # HOME is root's; everything the editor keeps goes to XDG_* under /data.
 export HOME=/tmp
-exec setpriv --reuid="$uid" --regid="$gid" --clear-groups python -m editor_gui.main "$@"
+# This script again, as that user: it goes on where it runs as the current user.
+exec setpriv --reuid="$uid" --regid="$gid" --clear-groups sh "$0"

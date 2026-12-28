@@ -328,6 +328,12 @@ msgstr "Veldu ETS-skrána installer.guid"
 msgid "ETS installer id"
 msgstr "ETS-uppsetningarauðkenni"
 
+msgid "Group Keys Not Protected"
+msgstr "Hóplyklar ekki varðir"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "Aðgangsorð verkefnisins ver ekki útflutning í ProjectStore: hver sem getur opnað útfluttu möppuna getur lesið lykla öruggra hópvistfanga. Eyddu afritum af möppunni sem þú þarft ekki lengur."
+
 msgid "Project Already in the Store"
 msgstr "Verkefnið er þegar í geymslunni"
 
@@ -1173,6 +1179,12 @@ msgstr "Sækir vottorðið frá MyKNX…"
 msgid "Cancelling…"
 msgstr "Hættir við…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Þessir textar innihalda ósýnilega stýristafi sem skráin getur ekki geymt. Þeim var sleppt í skránni eða bil sett í staðinn:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Þessi færibreytugildi innihalda ósýnilega stýristafi sem skráin getur ekki geymt. Sláðu gildin inn aftur og endurtaktu svo útflutninginn:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Hætt við útflutning, engin skrá var skrifuð"
 
@@ -1293,8 +1305,8 @@ msgstr "(aðeins í útflutningnum, verkefnið helst óbreytt)"
 msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
 msgstr "Til að flytja út án þess skaltu velja 'Flytja út án vottorðs' eða flipann 'Leyfi með vélbúnaðarlykli' í glugganum 'Undirrita útflutning'."
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Veittu verkefninu leyfi að nýju í gegnum þitt eigið ETS með leyfi, sem undirritar afritið að nýju með leyfi vélbúnaðarlykilsins:\n\nETS 6 - notaðu staðbundnu verkefnageymsluna:\n1. Smelltu á 'Flytja út í ProjectStore'. Það skrifar 'P-XXXX'-möppu verkefnisins beint í ETS 6-verkefnageymsluna. Ef ETS er ekki uppsett á þessari tölvu ertu beðin(n) um geymslumöppuna (eða einhverja möppu sem þú afritar svo handvirkt).\n2. Útflutningurinn þarf 'installer.guid' skrána þína úr C:\\ProgramData\\KNX\\ETS6\\Installer. Ef hún finnst ekki sjálfkrafa ertu beðin(n) um að velja hana.\n3. Endurræstu ETS 6 - verkefnið birtist í verkefnayfirlitinu.\n4. Gerðu afrit af því þar (Copy í yfirlitinu). Afritið er undirritað að nýju með leyfinu þínu - opnaðu það og notaðu það eða fluttu það út eins og venjulega.\n\nETS 5 - engin verkefnageymsla er nauðsynleg:\nVeldu 'Flytja út án vottorðs' (með ETS 5 sem útgáfu) og virkan undirritunarlykil til að vista .knxproj-skrá og fluttu þá skrá svo inn í ETS 5.\n\nÞetta takmarkast af hámarksfjölda tækja í verkefni samkvæmt leyfinu þínu."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Veittu verkefninu leyfi að nýju í gegnum þitt eigið ETS með leyfi, sem undirritar afritið að nýju með leyfi vélbúnaðarlykilsins:\n\nETS 6 - notaðu staðbundnu verkefnageymsluna:\n1. Smelltu á 'Flytja út í ProjectStore'. Það skrifar 'P-XXXX'-möppu verkefnisins beint í ETS 6-verkefnageymsluna. Ef ETS er ekki uppsett á þessari tölvu ertu beðin(n) um geymslumöppuna (eða einhverja möppu sem þú afritar svo handvirkt). Aðgangsorð verkefnisins ver ekki þessa möppu: lyklar öruggra hópvistfanga eru læsilegir í henni.\n2. Útflutningurinn þarf 'installer.guid' skrána þína úr C:\\ProgramData\\KNX\\ETS6\\Installer. Ef hún finnst ekki sjálfkrafa ertu beðin(n) um að velja hana.\n3. Endurræstu ETS 6 - verkefnið birtist í verkefnayfirlitinu.\n4. Gerðu afrit af því þar (Copy í yfirlitinu). Afritið er undirritað að nýju með leyfinu þínu - opnaðu það og notaðu það eða fluttu það út eins og venjulega.\n\nETS 5 - engin verkefnageymsla er nauðsynleg:\nVeldu 'Flytja út án vottorðs' (með ETS 5 sem útgáfu) og virkan undirritunarlykil til að vista .knxproj-skrá og fluttu þá skrá svo inn í ETS 5.\n\nÞetta takmarkast af hámarksfjölda tækja í verkefni samkvæmt leyfinu þínu."
 
 msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
 msgstr "Aðeins nauðsynlegt fyrir aðganga með tveggja þátta auðkenningu. 2FA-innskráningin opnast sjálfkrafa í vafranum þegar venjulegri innskráningu er hafnað. Sláðu inn OAuth client id/secret eða dragðu þau út úr uppsettu ETS: veldu 'Knx.Ets.MyKnx.dll' úr forritamöppu ETS (t.d. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nEf þú ert með einhverja ETS-uppsetningu með leyfi getur þú líka sleppt undirritun á netinu alveg og notað staðbundnu verkefnageymsluna í staðinn - sjá flipann 'Leyfi með vélbúnaðarlykli'."
@@ -1918,15 +1930,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} lína hafði sama vistfang í mismunandi uppsetningum. Einni af hverri var haldið við sameininguna."
 msgstr[1] "{count} línur höfðu sama vistfang í mismunandi uppsetningum. Einni af hverri var haldið við sameininguna."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Fjarlægja tæki og flytja út aftur"
-msgstr[1] "Fjarlægja tæki og flytja út aftur"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Flytja út án þessa tækis"
+msgstr[1] "Flytja út án þessara tækja"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} ósamhæft tæki fjarlægt; flytur út aftur"
-msgstr[1] "{count} ósamhæf tæki fjarlægð; flytur út aftur"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Þetta tæki vantar í skrána, þar sem valda ETS-útgáfan getur ekki lesið vörugögn þess. Það er áfram í verkefninu:"
+msgstr[1] "Þessi tæki vantar í skrána, þar sem valda ETS-útgáfan getur ekki lesið vörugögn þeirra. Þau eru áfram í verkefninu:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Undirritun þessa útflutnings gæti verið ógild og því gæti ETS hafnað innflutningnum: skráaheitin hér að neðan innihalda sérstafi með óþekktri röðun (t.d. kyrillíska eða japanska). Endurnefndu þessar skrár í upprunalega verkefninu og flyttu það inn aftur."
@@ -1937,10 +1949,10 @@ msgstr "Ekki var beðið um vottorð þar sem það væri ekki gilt án réttrar
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Þessi skrá verður EKKI flutt inn í valda ETS-útgáfu: vörugögn þessara framleiðenda eru aðeins til fyrir nýrri ETS (t.d. ETS 6-vara í ETS 5-útflutningi), svo ETS hafnar öllu verkefninu."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Fjarlægðu tækið sem um ræðir eða flyttu út fyrir nýrri ETS."
-msgstr[1] "Fjarlægðu tækin sem um ræðir eða flyttu út fyrir nýrri ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Flyttu út fyrir nýrri ETS eða slepptu tækinu sem um ræðir úr skránni. Það verður áfram í verkefninu."
+msgstr[1] "Flyttu út fyrir nýrri ETS eða slepptu tækjunum sem um ræðir úr skránni. Þau verða áfram í verkefninu."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"

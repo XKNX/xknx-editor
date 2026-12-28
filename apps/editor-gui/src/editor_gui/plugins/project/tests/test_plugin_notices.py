@@ -12,6 +12,11 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 from xknxeditor.app.device_plugins import PluginConfirmation
+from xknxeditor.app.plugins.project.manufacturer_tool import (
+    Coverage,
+    ManufacturerTool,
+    ToolTab,
+)
 from xknxeditor.app.plugins.project.messages import S as M
 
 
@@ -20,6 +25,7 @@ def _notices(
     *,
     app_id: str | None = None,
     capabilities: Any = None,
+    tool: ManufacturerTool | None = None,
     **plugins: Any,
 ) -> list[str]:
     shown: list[str] = []
@@ -44,8 +50,9 @@ def _notices(
     monkeypatch.setattr(configure, "status_color", kinds.append)
     panel = cast(Any, ConfigurePanel.__new__(ConfigurePanel))
     panel._capabilities = lambda _d: capabilities
+    panel._get_manufacturer_tool = None if tool is None else lambda _d: tool
     app = SimpleNamespace(id=app_id, program=None) if app_id is not None else None
-    panel._render_plugin_notices(SimpleNamespace(app=app))
+    panel._render_plugin_notices(SimpleNamespace(app=app, dynamic_ui=None))
     assert kinds == (["warning"] if shown else [])
     return shown
 
@@ -96,7 +103,11 @@ def test_without_plugins_nothing_is_shown(monkeypatch: pytest.MonkeyPatch) -> No
 
 @pytest.mark.parametrize(
     ("programming_error", "expected"),
-    [(None, []), ("Locked", [M.PLUGIN_DOWNLOAD_REQUIRED])],
+    [
+        (None, [S.PLUGIN_NATIVE_FULL]),
+        # The configuration is edited, but the device not programmed.
+        ("Locked", [M.PLUGIN_DOWNLOAD_REQUIRED, S.PLUGIN_NATIVE_PARTIAL]),
+    ],
 )
 def test_a_supporting_provider_replaces_the_plugin_points(
     monkeypatch: pytest.MonkeyPatch, programming_error, expected
@@ -110,8 +121,7 @@ def test_a_supporting_provider_replaces_the_plugin_points(
         user_interface=True,
         data_handler=True,
     )
-    native = S.PLUGIN_NATIVE_PLUGIN_CONFIG.format(tab=S.EDITOR_TAB_PLUGIN_PARAMS)
-    assert shown == [*expected, native]
+    assert shown == [text.format(tab=S.EDITOR_TAB_PLUGIN_PARAMS) for text in expected]
     unsupported = PluginCapabilities(True, False, False, "Missing product data")
     assert _notices(monkeypatch, capabilities=unsupported, user_interface=True) == [
         S.PLUGIN_USER_INTERFACE
@@ -119,44 +129,131 @@ def test_a_supporting_provider_replaces_the_plugin_points(
 
 
 @pytest.mark.parametrize(
-    ("app_id", "name", "ported"),
+    ("app_id", "template", "tab"),
     [
-        ("M-0008_A-C030-22-8D1A-O000A", "DALI Gateway Colour DCA", True),
-        ("M-0008_A-C031-21-1234", "DALI Gateway Colour DCA", True),
-        ("M-0083_A-0154-40-0F69-O00EF", "MDT DALI DCA", True),
-        ("M-0083_A-0153-21-8829-O00EF", "MDT DALI DCA", True),
-        # The layout of its version 1 is unknown.
-        ("M-0083_A-0153-10-297A-O00EF", "MDT DALI DCA", False),
-        ("M-0064_A-7313-40-94C6-O00EF", "SpaceLogic DALI DCA", True),
+        (
+            "M-0008_A-C030-22-8D1A-O000A",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Gira)",
+        ),
+        # A sibling of the Gira gateway.
+        (
+            "M-0004_A-C030-22-EE1A-O000A",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Gira)",
+        ),
+        (
+            "M-001E_A-C030-22-BDB1-O000A",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Gira)",
+        ),
+        (
+            "M-00C9_A-10CB-11-3754-O000A",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Gira)",
+        ),
+        (
+            "M-00C9_A-10CA-10-E73A-O000A",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Gira)",
+        ),
+        (
+            "M-0083_A-0154-40-0F69-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Bus)",
+        ),
+        (
+            "M-0064_A-7313-40-94C6-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Bus)",
+        ),
         # Its older versions are only read.
-        ("M-0064_A-7313-11-A4B6-O00EF", "SpaceLogic DALI DCA", False),
-        ("M-0001_A-9A1B-03-0000", "Siemens DALI DCA", True),
-        ("M-0008_A-9999-10-0000", "Unknown DCA", False),
+        (
+            "M-0064_A-7313-11-A4B6-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        # These are only read and recovered so far.
+        (
+            "M-0064_A-7312-40-C823-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-0064_A-7312-11-E511-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-0048_A-DA22-21-9D41-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-0048_A-DA23-21-174E-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        ("M-0001_A-9A1B-03-0000", S.PLUGIN_CONFIGURATION_APP_PARTIAL, "DALI (Siemens)"),
+        ("M-0083_A-0054-10-0000", S.PLUGIN_CONFIGURATION_APP_FULL, "Plugin Config"),
+        ("M-0008_A-9999-10-0000", S.PLUGIN_CONFIGURATION_APP, ""),
     ],
 )
-def test_configuration_app_ported_notice(
-    monkeypatch: pytest.MonkeyPatch,
-    app_id: str,
-    name: str,
-    ported: bool,
+def test_an_app_in_the_project_says_what_is_covered_and_where(
+    monkeypatch: pytest.MonkeyPatch, app_id: str, template: str, tab: str
 ) -> None:
-    expected = (
-        S.PLUGIN_CONFIGURATION_APP_PORTED if ported else S.PLUGIN_CONFIGURATION_APP
-    ).format(name=name)
-    assert _notices(monkeypatch, app_id=app_id, configuration_app=name) == [expected]
+    assert _notices(monkeypatch, app_id=app_id, configuration_app="Some DCA") == [
+        template.format(name="Some DCA", tab=tab)
+    ]
 
 
-def test_smarttouch_points_to_plugin_config(monkeypatch: pytest.MonkeyPatch) -> None:
-    # The stub has no application program to tell a panel by; the detection is tested apart.
-    monkeypatch.setattr(configure, "is_smarttouch", lambda _d: True)
-    expected = S.PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG.format(
-        name="BJE Touch DCA", tab=S.EDITOR_TAB_PLUGIN_PARAMS
+@pytest.mark.parametrize("tab", ToolTab)
+def test_every_tab_has_its_label(monkeypatch: pytest.MonkeyPatch, tab: ToolTab) -> None:
+    # The MCP names are the English labels.
+    shown = _notices(
+        monkeypatch,
+        tool=ManufacturerTool(Coverage.PARTIAL, tab),
+        user_interface=True,
     )
+    assert shown == [S.PLUGIN_NATIVE_PARTIAL.format(tab=tab.value)]
+
+
+@pytest.mark.parametrize(
+    ("coverage", "note", "data_missing"),
+    [
+        (Coverage.FULL, S.PLUGIN_NATIVE_FULL, False),
+        (Coverage.PARTIAL, S.PLUGIN_NATIVE_PARTIAL, True),
+        (Coverage.READ_ONLY, S.PLUGIN_NATIVE_READ_ONLY, True),
+    ],
+)
+def test_what_the_product_data_asks_for_and_a_tab_covers(
+    monkeypatch: pytest.MonkeyPatch, coverage: Coverage, note: str, data_missing: bool
+) -> None:
+    """The dialog's settings are in the tab. How the device is programmed is still told, as the
+    download asks because of it."""
+    shown = _notices(
+        monkeypatch,
+        tool=ManufacturerTool(coverage, ToolTab.GRIESSER),
+        download_required=True,
+        user_interface=True,
+        data_handler=True,
+    )
+    assert S.PLUGIN_ITEM_USER_INTERFACE not in shown
+    assert (S.PLUGIN_ITEM_DATA_HANDLER in shown) == data_missing
+    assert (S.PLUGIN_ITEM_DOWNLOAD_REQUIRED in shown) == data_missing
+    assert (M.PLUGIN_DOWNLOAD_REQUIRED in shown) == (not data_missing)
+    assert shown[-1] == note.format(tab="Griesser")
+
+
+def test_an_app_and_a_plugin_give_one_note_on_the_tab(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     assert _notices(
         monkeypatch,
-        app_id="M-0007_A-6136-32-8B05",
-        configuration_app="BJE Touch DCA",
-    ) == [expected]
+        tool=ManufacturerTool(Coverage.FULL, ToolTab.CAREL),
+        user_interface=True,
+        configuration_app="Carel DCA",
+    ) == [S.PLUGIN_CONFIGURATION_APP_FULL.format(name="Carel DCA", tab="Carel")]
 
 
 def test_smarttouch_parameters_tab_opens_plugin_config(

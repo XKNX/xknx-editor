@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from zipfile import ZipFile
 
 import pytest
+from imgui_bundle import imgui
 
 from editor_gui import os_open, web
 from editor_gui.plugins.project.strings import S
@@ -57,51 +58,100 @@ def test_missing_archive_baggage_and_corrupt_archive(tmp_path, monkeypatch):
     assert result.path is None and result.error
 
 
-@pytest.mark.parametrize("browser", [False, True])
-def test_panel_help_opens_file_on_desktop_or_offers_download(
-    tmp_path, monkeypatch, browser
-):
+def _panel(monkeypatch, path):
+    """The Gira gateway panel's help with the help file ``path``: the panel, its state, what was
+    opened and a function that shows the question for some frames and clicks a button of it."""
     from editor_gui.plugins.project.ui import gira_gateway
 
-    path = tmp_path / "sample.chm"
-    path.write_bytes(b"sample")
-    offered = []
     opened = []
     monkeypatch.setattr(
         gira_gateway, "help_file", lambda *_: manufacturer_help.HelpFile(path, "en")
     )
-    monkeypatch.setattr(
-        web,
-        "active_hub",
-        SimpleNamespace(offer_file=lambda p, **kw: offered.append((p, kw)))
-        if browser
-        else None,
-    )
+    monkeypatch.setattr(web, "active_hub", None)
     monkeypatch.setattr(
         os_open.webbrowser, "open", lambda uri: opened.append(uri) or True
     )
-    panel = SimpleNamespace(project=object())
-    state = SimpleNamespace(error="Previous failure")
-    gira_gateway.GiraGatewayPanel._help(panel, object(), state)
-    assert state.error == ""
-    assert offered == ([(path, {"download": True})] if browser else [])
-    assert opened == ([] if browser else [path.resolve().as_uri()])
+    panel = gira_gateway.GiraGatewayPanel(lambda *_: None, object())
+    state = gira_gateway._State(error="Previous failure")
+
+    def answer(button):
+        shown = []
+
+        def buttons(*labels):
+            shown.append(labels)
+            return button if len(shown) == 2 else None
+
+        monkeypatch.setattr(gira_gateway, "dialog_buttons", buttons)
+        for _ in range(4):
+            imgui.new_frame()
+            panel._help_prompt(state)
+            imgui.end_frame()
+        return shown
+
+    return panel, state, opened, answer
+
+
+@pytest.fixture
+def context():
+    ctx = imgui.create_context()
+    imgui.get_io().display_size = imgui.ImVec2(800, 600)
+    imgui.get_io().backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    yield
+    imgui.destroy_context(ctx)
+
+
+def test_panel_help_offers_download_in_the_browser(tmp_path, monkeypatch):
+    path = tmp_path / "sample.chm"
+    path.write_bytes(b"browser sample")
+    panel, state, opened, _ = _panel(monkeypatch, path)
+    offered = []
+    hub = SimpleNamespace(offer_file=lambda p, **kw: offered.append((p, kw)))
+    monkeypatch.setattr(web, "active_hub", hub)
+    panel._help(object(), state)
+    assert (state.error, state.help_path) == ("", None)
+    assert offered == [(path, {"download": True})]
+    assert opened == []
+
+
+def test_panel_help_asks_once_per_file_before_it_opens(tmp_path, monkeypatch, context):
+    path = tmp_path / "sample.chm"
+    path.write_bytes(b"first sample")
+    panel, state, opened, answer = _panel(monkeypatch, path)
+    panel._help(object(), state)
+    assert state.error == "" and opened == []
+    assert len(answer(0)) == 2  # it closed with the answer
+    assert opened == [path.resolve().as_uri()]
+    # The same file opens at once from now on, another one of the name asks again.
+    panel._help(object(), state)
+    assert opened == [path.resolve().as_uri()] * 2 and answer(0) == []
+    path.write_bytes(b"other sample")
+    panel._help(object(), state)
+    assert len(opened) == 2 and state.help_path == path
+
+
+@pytest.mark.parametrize("button,folder", [(1, True), (2, False)])
+def test_panel_help_not_accepted_stays_closed(
+    tmp_path, monkeypatch, context, button, folder
+):
+    path = tmp_path / "sample.chm"
+    path.write_bytes(b"sample not accepted")
+    panel, state, opened, answer = _panel(monkeypatch, path)
+    panel._help(object(), state)
+    assert len(answer(button)) == 2
+    assert opened == ([tmp_path.resolve().as_uri()] if folder else [])
+    assert state.help_path is None and not manufacturer_help.is_accepted(path)
 
 
 def test_panel_reports_open_failure(tmp_path, monkeypatch):
-    from editor_gui.plugins.project.ui import gira_gateway
-
-    monkeypatch.setattr(
-        gira_gateway,
-        "help_file",
-        lambda *_: manufacturer_help.HelpFile(tmp_path / "sample.chm", "en"),
-    )
-    monkeypatch.setattr(web, "active_hub", None)
+    path = tmp_path / "sample.chm"
+    path.write_bytes(b"sample that fails")
+    panel, state, _, _ = _panel(monkeypatch, path)
     monkeypatch.setattr(os_open, "open_path", lambda _: False)
-    state = SimpleNamespace(error="")
-    gira_gateway.GiraGatewayPanel._help(
-        SimpleNamespace(project=object()), object(), state
-    )
+    panel._help(object(), state)
+    panel._answer_help(state, path, folder=False)
+    assert state.error == S.MANUFACTURER_HELP_OPEN_FAILED
+    state.error = ""
+    panel._help(object(), state)
     assert state.error == S.MANUFACTURER_HELP_OPEN_FAILED
 
 

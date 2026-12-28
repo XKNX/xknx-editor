@@ -25,6 +25,14 @@ _LISTS = (
     "project_list_links",
     "project_link_graph",
     "project_health",
+    "project_list_com_objects",
+    "project_list_parameters",
+)
+# Those of a single device.
+_OF_A_DEVICE = (
+    "find_potential_com_objects",
+    "project_list_com_objects",
+    "project_list_parameters",
 )
 
 
@@ -99,6 +107,19 @@ def _filters(site: _Site) -> list[tuple[str, dict[str, Any]]]:
         ("project_health", {}),
         ("project_health", {"category": "group-address"}),
         ("project_health", {"severities": ["warning"], "include_hidden": False}),
+        ("project_list_com_objects", {"node_id": site.nodes[0]}),
+        ("project_list_com_objects", {"node_id": site.nodes[1], "linked_only": True}),
+        (
+            "project_list_com_objects",
+            {"node_id": site.nodes[2], "search": "input", "compact": True},
+        ),
+        ("project_list_parameters", {"node_id": site.nodes[0]}),
+        (
+            "project_list_parameters",
+            {"node_id": site.nodes[1], "search": "function", "compact": True},
+        ),
+        # The visible ones first, then the hidden ones.
+        ("project_list_parameters", {"node_id": site.nodes[0], "include_hidden": True}),
     ]
 
 
@@ -138,11 +159,7 @@ async def test_the_first_part_of_a_project_just_opened(tmp_path: Path) -> None:
 async def test_an_offset_alone_reads_the_rest(tmp_path: Path) -> None:
     async with _site(tmp_path) as site:
         for tool in _LISTS:
-            args = (
-                {"node_id": site.nodes[0]}
-                if tool == "find_potential_com_objects"
-                else {}
-            )
+            args = {"node_id": site.nodes[0]} if tool in _OF_A_DEVICE else {}
             items = (await _data(site.client, tool, **args))["items"]
             rest = await _data(site.client, tool, **args, offset=1)
             assert rest["items"] == items[1:], tool
@@ -157,11 +174,7 @@ async def test_an_offset_alone_reads_the_rest(tmp_path: Path) -> None:
 async def test_a_wrong_part_is_refused(tmp_path: Path, wrong: dict[str, int]) -> None:
     async with _site(tmp_path) as site:
         for tool in (*_LISTS, "project_log"):
-            args = (
-                {"node_id": site.nodes[0]}
-                if tool == "find_potential_com_objects"
-                else {}
-            )
+            args = {"node_id": site.nodes[0]} if tool in _OF_A_DEVICE else {}
             with pytest.raises(
                 Exception, match="offset must be 0 or more and limit 1 or more"
             ):

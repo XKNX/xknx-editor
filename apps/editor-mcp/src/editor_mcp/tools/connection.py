@@ -274,7 +274,7 @@ def wait_for_operation(
 
                 raise ToolError(S.DOWNLOAD_RECORDING_PENDING)
             # Read first: canceling the operation takes its question back.
-            question = _open_question(item)
+            question = _open_question(ctx, item)
             if ctx.api.cancel_operation is not None:
                 ctx.api.cancel_operation(item)
             return None
@@ -308,8 +308,18 @@ def wait_for_operation(
         ) from exc
 
 
-def _open_question(item: QueueItem) -> str | None:
-    """What a download asks that nobody has answered yet, with the tool that answers it."""
+def _open_question(ctx: McpContext, item: QueueItem) -> str | None:
+    """What the operation is waiting for and how the client can proceed."""
+    if (
+        item.future is not None
+        and ctx.api.connection.waiting_for_connection(item.future)
+        and ctx.connection.select_connection_open
+    ):
+        return (
+            "which connection to use (Select Connection in the editor). Before retrying, "
+            "connect with connection_connect or set the project's Bus Connection with "
+            "connection_set_project_connection"
+        )
     serial = item.serial_number_question
     if serial is not None and not serial.done() and item.serial_number_asked:
         found, stored = (number.hex().upper() for number in item.serial_number_asked)

@@ -129,3 +129,71 @@ def test_a_tile_or_page_that_does_not_exist_can_not_be_typed(
     assert window.values[S.MDT_LAYOUT_FIELDS[field]] == shown
     window.frame()
     assert window.values[S.MDT_LAYOUT_FIELDS[field]] == shown
+
+
+def test_out_of_bounds_stored_status_tile_can_be_opened_and_removed(
+    project: ProjectService, window: Window
+) -> None:
+    from xknxeditor.vendor.mdt.layout import parameter_map, status_map
+
+    page_fields = {
+        f"P-{param}_R-{max(1, ref)}": "Home" if field == "PageName" else "0"
+        for (param, ref), (field, _, _ori) in parameter_map().items()
+    }
+    top_params = {
+        "P-646_R-1": "0",
+        "P-28_R-128": "0",
+        "P-569_R-352": "1",
+        "P-336_R-353": "0",
+        "P-570_R-408": "0",
+        **{f"P-{param}_R-{ref}": "0" for param, ref in status_map()},
+    }
+    node = add_device(
+        project,
+        "M-0083_A-018C-23-81D7",
+        {1: {"P-7_R-1": "Status 1"}, 2: {"P-1_R-1": "Light"}, 3: page_fields},
+        top_params=top_params,
+    )
+    project.set_mdt_layout(
+        node, 0, "", "V", [{"x": 19, "y": 1200, "kind": 6, "function": 1}]
+    )
+    device = project.find_device_by_node_id(node)
+    assert device is not None and device.dynamic_ui is not None
+    ori_ref = next(
+        r for r in device.dynamic_ui.parameter_ref_ids() if r.endswith("_P-28_R-128")
+    )
+    project.edit_params(device, [(ori_ref, "1")])
+
+    # The GUI opens the broken status page, reports the error, and lets the user remove & save.
+    texts = window.frame()
+    assert "Tile coordinates are outside the display" in texts
+    window.click(S.PLUGIN_PARAMS_REMOVE)
+    texts = window.click(S.BTN_SAVE)
+    assert "Tile coordinates are outside the display" not in texts
+    assert project.mdt_layout(node)["pages"][0]["tiles"] == ()
+
+
+def test_invalid_stored_size_and_transparency_can_be_corrected_to_first_option(
+    project: ProjectService, node: int, window: Window
+) -> None:
+    project.set_mdt_layout(
+        node, 1, "Room", "V", [{"x": 19, "y": 29, "kind": 2, "function": 1}]
+    )
+    device = project.find_device_by_node_id(node)
+    assert device is not None and device.dynamic_ui is not None
+    refs = device.dynamic_ui.parameter_ref_ids()
+    size_ref = next(r for r in refs if r.endswith("_P-25_R-668"))
+    opacity_ref = next(r for r in refs if r.endswith("_P-49_R-644"))
+    project.edit_params(device, [(size_ref, "99"), (opacity_ref, "77")])
+
+    window.frame()
+    assert window.values[S.PREFLIGHT_COL_SIZE] == -1
+    assert window.values[S.MDT_LAYOUT_FIELDS["transparency"]] == -1
+    window.enter = {
+        S.PREFLIGHT_COL_SIZE: 0,
+        S.MDT_LAYOUT_FIELDS["transparency"]: 0,
+    }
+    window.frame()
+    window.click(S.BTN_SAVE)
+    saved = page(project, node)["tiles"][0]
+    assert saved["kind"] == 0 and saved["transparency"] == 255

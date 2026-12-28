@@ -45,10 +45,18 @@ _REPEAT = {600: 0x1B, 3000: 0x1E, 6000: 0x1F, 18000: 0x21, 36000: 0x23, 54000: 0
 
 
 def x_position(
-    ctx: Context, unit: str, raw: int, limit: int, parameter: str, initial: int = 1
+    ctx: Context,
+    unit: str,
+    raw: int,
+    limit: int,
+    parameter: str,
+    initial: int = 1,
+    *,
+    scale: int = 1,
 ) -> int:
-    """A column from a byte holding it minus one; the byte wraps, so 0xFF gives 0."""
-    x = (raw + 1) & 0xFF
+    """A column from a byte holding it minus one, times ``scale`` (the size of the
+    characters); the byte wraps, so 0xFF gives 0."""
+    x = ((raw + scale) & 0xFF) // scale
     if x <= limit:
         return x
     ctx.default(unit, parameter.replace("%d", str(limit)), str(initial))
@@ -317,10 +325,9 @@ class _Line:
                         self.default("Auszuwertendes Bit", "0")
                     rec[0x58] = bit
                     rec[0x7C], more[0x7C], rec[0x80], more[0x80] = self.texts(4)
-            elif gain == _PERCENT:
-                rec[0x48] = 1
-            elif gain == _DEGREES:
-                rec[0x48] = 2
+            elif gain in (_PERCENT, _DEGREES):
+                rec[0x48] = 1 if gain == _PERCENT else 2
+                _double(rec, 0x40, float32(gain))
         rec[0x34] = self.x(4)
         if rec[0x48] == 4:
             return rec.handle
@@ -532,14 +539,18 @@ class _Line:
                 self.default("Zeit bis zur Wiedervorlage", "10 min")
             rec[0x50] = time
         raw = params.dword(6)
+        condition = params.bits(0x0A, 2, 3)
         if style == 0:
             if raw > 1:
                 raw = 1
                 self.default("Objektwert zur Aktivierung des Alarms", "1-Telegramm")
+            elif condition == 4:
+                # An alarm on a 0 telegram is stored as "less than 1".
+                raw = 0
             rec[0x54] = raw
         else:
             rec[0x84] = _value_text(raw, eis, format_)
-            compare = {4: 1, 5: 0}.get(params.bits(0x0A, 2, 3))
+            compare = {4: 1, 5: 0}.get(condition)
             if compare is None:
                 compare = 0
                 self.default("Alarm aktiv, wenn Objektwert", ">=")

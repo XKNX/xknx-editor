@@ -28,6 +28,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_select import dpt_combo
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
 from editor_gui.widgets.number_field import (
     number_in_range,
@@ -308,10 +309,10 @@ class CarelPanel:
         self, state: _State, key: str, value: str, commit: Callable[[str], None]
     ) -> None:
         """A field that changes ``value`` when it is left (or on Enter) after an edit."""
-        text = state.buffers.get(key, value)
-        _, text = imgui.input_text(f"##{key}", text)
+        before = state.buffers.get(key, value)
+        _, text = imgui.input_text(f"##{key}", before)
         state.buffers[key] = text
-        if imgui.is_item_deactivated_after_edit() and text != value:
+        if finished_edit(before, text) and text != value:
             commit(text)
         if not imgui.is_item_active():
             state.buffers.pop(key, None)

@@ -2,7 +2,7 @@ import collections
 import os
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -94,7 +94,12 @@ from xknxeditor.proj.core.import_notes import ImportLoss
 from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
+    from editor_gui.integration_plugin import IntegrationPlugin
     from editor_gui.main import KnxGuiApp
+    from xknxeditor.app.plugins.project.service import (
+        BusInterfaceInfo,
+        SuggestedGroupAddresses,
+    )
 
 
 __all__ = [
@@ -209,6 +214,8 @@ class WiringMixin(Declared):
         # Set when a P-XXXX folder already exists in the store: (store_root, installer_guid, project
         # session) held until the user picks overwrite vs. new copy in the confirmation modal.
         self._projectstore_confirm: tuple[Path, str, int] | None = None
+        # The same, held until the user agrees to an export with the group keys in the clear.
+        self._projectstore_keys_confirm: tuple[Path, str, int] | None = None
         self._last_export_path: str | None = None
         self._file_dialogs_available: bool | None = None
         self._file_dialog_missing: list[str] = []
@@ -395,10 +402,16 @@ class WiringMixin(Declared):
         # signature on import). Acknowledged once per session; the deferred export is re-run then.
         self._signing_warning_acknowledged = False
         self._signing_warning_pending: (
-            tuple[str, int, Callable[[str, bytes, str], bytes | None] | None] | None
+            tuple[
+                str,
+                int,
+                Callable[[str, bytes, str], bytes | None] | None,
+                Sequence[str],
+            ]
+            | None
         ) = None
         # The certificate signer used for the export, kept so the export-complete window can
-        # re-export after removing a device whose product data is too new for the chosen ETS.
+        # export again without the devices whose product data is too new for the chosen ETS.
         self._export_summary_signer: (
             Callable[[str, bytes, str], bytes | None] | None
         ) = None
@@ -406,6 +419,9 @@ class WiringMixin(Declared):
         # and the project session they were exported in: their ids are only valid there.
         self._export_summary_incompat_rows: list[tuple[int, str]] = []
         self._export_summary_session = 0
+        # The devices missing in the file, and the manufacturers to leave out of the next one.
+        self._export_summary_left_out: list[tuple[int, str]] = []
+        self._export_summary_leave_out: list[str] = []
         # Set by the .knxprod load worker; the render loop opens a modal message box with it so a
         # catalog import gives explicit, click-to-dismiss feedback (not just a log line). _msg holds
         # the text while the modal is open (worker->render handoff via _result, latched into _msg).
@@ -516,7 +532,10 @@ class WiringMixin(Declared):
         rt = build_runtime(
             catalog_path,
             hooks,
-            options=RuntimeOptions(home_assistant=options.home_assistant),
+            options=RuntimeOptions(
+                home_assistant=options.home_assistant,
+                connect_unasked=options.home_assistant,
+            ),
         )
         self._catalog_service = rt.api.catalog
         self._project_service = rt.project
@@ -565,8 +584,8 @@ class WiringMixin(Declared):
         self._keyring_plugin = KeyringPlugin(self._plugin_api, rt.keyring)
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
-        self._home_assistant_plugin = HomeAssistantPlugin(
-            self._plugin_api, rt.home_assistant
+        self._integrations: tuple[IntegrationPlugin, ...] = (
+            (HomeAssistantPlugin.attach(rt),) if options.home_assistant else ()
         )
         self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
         self._cockpit_plugin = CockpitPlugin(self._plugin_api)
@@ -648,13 +667,8 @@ class WiringMixin(Declared):
             compare=self._project_plugin.open_project_diff,
         )
         self._project_plugin.set_show_backups(self._backups_plugin.show_window)
-        self._project_plugin.group_address_extras = (
-            self._home_assistant_plugin.render_group_address
-        )
-        self._project_plugin.suggest_tunnel_group_addresses = (
-            self._home_assistant_plugin.addresses_for_tunnel
-        )
-        self._home_assistant_plugin.connect_like = self._connect_like_home_assistant
+        self._project_plugin.group_address_extras = self._render_group_address_extras
+        self._project_plugin.suggest_tunnel_group_addresses = self._addresses_for_tunnel
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None
         self._settings_window = SettingsWindow(
@@ -665,7 +679,8 @@ class WiringMixin(Declared):
         self._language_question: str | None = None
         self._backups_plugin.open_settings = self._settings_window.open
         self._connection_plugin.open_settings = self._settings_window.open
-        self._home_assistant_plugin.open_settings = self._settings_window.open
+        for integration in self._integrations:
+            integration.open_settings = self._settings_window.open
 
         self._plugins: list[Any] = [
             self._catalog_plugin,
@@ -682,6 +697,19 @@ class WiringMixin(Declared):
             self._health_plugin,
             self._logger_plugin,
         ]
+
+    def _render_group_address_extras(self, raw: int) -> None:
+        for integration in self._integrations:
+            integration.render_group_address(raw)
+
+    def _addresses_for_tunnel(
+        self, interface: "BusInterfaceInfo"
+    ) -> "SuggestedGroupAddresses | None":
+        for integration in self._integrations:
+            suggestion = integration.addresses_for_tunnel(interface)
+            if suggestion is not None:
+                return suggestion
+        return None
 
     def setup(self) -> None:
         self._log.info("editor started", installation=self._update_scope or "none")

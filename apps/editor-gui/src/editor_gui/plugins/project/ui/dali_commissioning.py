@@ -3,20 +3,23 @@
 Renders on the GUI thread and runs the protocol through the programming queue. The async operation
 stores its result under a lock; the queue dispatches its completion callback on the GUI thread.
 Write/installation actions change the bus, so they sit
-behind a confirm and every session should start with a read-only scan. The programmed payload (group
-assignment, scenes) is built from the scan plus the user's edits held in :class:`_DeviceUi`.
+behind a confirm and every session should start with a read-only scan. The programmed payload (ECG
+numbers and groups, scenes) is built from the scan plus the user's edits held in :class:`_DeviceUi`;
+the time control is programmed as the project has it saved.
 """
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import threading
 import time
-from collections.abc import Awaitable, Callable, Collection
+from collections.abc import Awaitable, Callable, Collection, Mapping
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
+from imgui_bundle.imgui import internal
 
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import failure
@@ -31,6 +34,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tables import (
     begin_data_table,
     data_table_headers,
@@ -38,25 +42,39 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.dali_assignment import (
+    LampEdits,
+    PlannedEcg,
+    apply_assignments,
+    planned_ecgs,
+    renumbers,
+)
 from xknxeditor.app.dali_lamps import LampNumbers
+from xknxeditor.app.dali_time_control import (
+    complete_time_control,
+    prepare_time_control,
+)
 from xknxeditor.app.device import Device
 from xknxeditor.app.identifying import IdentifyingOperation
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.program_queue import OperationState, QueueItem
 from xknxeditor.app.programming_dali import (
+    GatewayTables,
     GuardedDaliOperation,
     TemplateReadback,
     blink_identifies,
     compare_gateway_templates,
-    reading_gateway_scenes,
+    reading_gateway_tables,
     saved_dali_backup,
 )
 from xknxeditor.dali import DaliBusState, MdtDaliCommissioner
 from xknxeditor.dali.model import (
     GROUP_SINGLE,
     GROUP_UNASSIGNED,
+    MAX_ECG,
     MAX_GROUP,
     MAX_SCENES,
+    SHORT_ADDR_UNASSIGNED,
     EcgAssignment,
     Scene,
     SceneValue,
@@ -84,7 +102,7 @@ DaliRunner = Callable[
 ]
 
 # Persist the commissioning result into the project blob for one channel:
-# (device, scan, assignments, scenes, channel, gateway scenes for a new blob or None).
+# (device, scan, assignments, scenes, channel, what was read from the gateway for a new blob).
 DaliPersist = Callable[
     [
         Device,
@@ -92,7 +110,7 @@ DaliPersist = Callable[
         "list[EcgAssignment]",
         "list[Scene]",
         int,
-        "list[Scene] | None",
+        GatewayTables,
     ],
     bool,
 ]
@@ -123,6 +141,7 @@ def _task_text(task: str) -> str:
         "post-install": S.DALI_TASK_POST,
         "program-groups": S.DALI_TASK_GROUPS,
         "program-scenes": S.DALI_TASK_SCENES,
+        "program-templates": S.DALI_TASK_PROGRAM_TEMPLATES,
         "replace": M.E64_BUS_ACTIONS["replace"],
     }
     return texts.get(task, task)
@@ -152,36 +171,30 @@ def _combo_to_group(combo_index: int) -> int:
     return GROUP_UNASSIGNED
 
 
-def _assignments_from(
-    scan: DaliBusState, group_edits: dict[int, int]
-) -> list[EcgAssignment]:
-    """Build a plan for edited ECGs, keeping their logical numbers from the scan."""
-    return [
-        EcgAssignment(
-            slot=e.slot,
-            ets_index=e.ets_ecg_index,
-            group_index=group_edits[e.slot],
-        )
-        for e in scan.present_ecgs
-        if e.slot in group_edits
-    ]
+def _ecg_items(planned: Mapping[int, PlannedEcg], scan: DaliBusState) -> list[str]:
+    """The ECG numbers to choose from, after "-" for none: each with its name in the project and
+    the lamp that has it in the gateway."""
+    slots = {e.ets_ecg_index: e.slot for e in scan.present_ecgs}
+    items = ["-"]
+    for number in range(MAX_ECG):
+        text = str(number + 1)
+        if name := planned[number].name if number in planned else "":
+            text += f": {name.replace('##', '')}"
+        if number in slots:
+            text += f" (#{slots[number]})"
+        items.append(text)
+    return items
 
 
-def _lost_group_edits(
-    before: DaliBusState | None, after: DaliBusState, group_edits: dict[int, int]
-) -> dict[int, int]:
-    """The group edits that are for another lamp than the one now found in their slot, or for
-    none. A lamp is known by its long address."""
-
-    def lamps(scan: DaliBusState | None) -> dict[int, int]:
-        return {e.slot: e.long_address for e in scan.present_ecgs} if scan else {}
-
-    old, new = lamps(before), lamps(after)
-    return {
-        slot: group
-        for slot, group in group_edits.items()
-        if not old.get(slot) or old[slot] != new.get(slot)
-    }
+def _lost_text(number: int | None, group: int | None) -> str:
+    """A dropped change of a lamp as the user made it."""
+    parts: list[str] = []
+    if number is not None:
+        ecg = "-" if number == SHORT_ADDR_UNASSIGNED else str(number + 1)
+        parts.append(f"{M.E64_ECG} {ecg}")
+    if group is not None:
+        parts.append(_group_items()[_group_to_combo(group)])
+    return ", ".join(parts)
 
 
 def _groups_in_use(scan: DaliBusState, group_edits: dict[int, int]) -> list[int]:
@@ -222,8 +235,25 @@ class _Programmed:
     version: int  # of the lamps' numbers, as in ``_DeviceUi``
     assignments: list[EcgAssignment]
     scenes: list[Scene]
-    # The gateway's scene tables, read after the write when the project has no blob yet.
-    gateway_scenes: list[Scene] = field(default_factory=list[Scene])
+    # Read after the write when the project has no blob yet.
+    gateway: GatewayTables = field(default_factory=GatewayTables)
+
+
+def _renumbers(programmed: _Programmed) -> bool:
+    return renumbers(programmed.scan, programmed.assignments)
+
+
+def _counted(
+    op: Callable[[MdtDaliCommissioner], Awaitable[object]], begins: Callable[[], None]
+) -> Callable[[MdtDaliCommissioner], Awaitable[object]]:
+    """``op``, which changes the lamps' numbers or groups. The scans of the other windows and of
+    MCP have the old ones and would write them back, so they no longer count once it ``begins``."""
+
+    async def run(commissioner: MdtDaliCommissioner) -> object:
+        begins()
+        return await op(commissioner)
+
+    return run
 
 
 @dataclass
@@ -238,9 +268,14 @@ class _DeviceUi:
     # The last operation in the queue, which tells why it did not finish.
     operation: QueueItem | None = None
     progress: str = ""
-    group_edits: dict[int, int] = field(default_factory=dict[int, int])  # slot -> group
-    # The group edits the last scan dropped, as it found another lamp there or none.
-    lost_edits: dict[int, int] = field(default_factory=dict[int, int])
+    edits: LampEdits = field(default_factory=LampEdits)
+    # The edits the last scan dropped (number, group), as it found another lamp there or none.
+    lost_edits: dict[int, tuple[int | None, int | None]] = field(
+        default_factory=dict[int, tuple[int | None, int | None]]
+    )
+    # The project's ECGs, and the revision of the project they were read from.
+    planned: dict[int, PlannedEcg] = field(default_factory=dict[int, PlannedEcg])
+    planned_from: tuple[int, int] | None = None
     # The version of the lamps' numbers (``LampNumbers``) that ``scan`` was made for.
     version: int = 0
     scene_sel: int = 0  # scene currently being edited
@@ -253,6 +288,8 @@ class _DeviceUi:
     # Successful async writes are persisted by the queue completion on the GUI thread.
     persist_pending: list[_Programmed] = field(default_factory=list[_Programmed])
     pending: str = ""
+    # Whether the project's time control to be programmed is empty, which clears the gateway's.
+    clears_templates: bool = False
     # The time control last read, compared with what the project holds, and when it was read.
     templates: TemplateReadback | None = None
     templates_read_at: str = ""
@@ -353,8 +390,8 @@ class DaliCommissioningPanel:
             else None
         )
         if programmed is not None and self._project is not None:
-            op = reading_gateway_scenes(
-                self._project, device, channel, op, programmed.gateway_scenes
+            op = reading_gateway_tables(
+                self._project, device, channel, op, programmed.gateway
             )
         wrapped = self._wrap(
             state, label, op, store_scan, (device.node_id, channel), programmed
@@ -407,9 +444,18 @@ class DaliCommissioningPanel:
         programmed: _Programmed | None = None,
     ) -> Callable[[MdtDaliCommissioner], Awaitable[object]]:
         lamps = self._lamps
+        own: list[int] = []  # the version this operation made, if it began
+        if programmed is not None and programmed.assignments:
+            op = _counted(op, lambda: own.append(lamps.changed(*line)))
         if programmed is not None:
             # An installation may run while this waits in the queue.
             op = lamps.expecting(*line, programmed.version, op)
+
+        def still_known(programmed: _Programmed) -> None:
+            """The window's scan goes on after its own operation, which only the others do not
+            know."""
+            if own and state.version == programmed.version:
+                state.version = own[-1]
 
         async def runner(commissioner: MdtDaliCommissioner) -> object:
             if label in _READDRESSES:
@@ -417,11 +463,17 @@ class DaliCommissioningPanel:
             version = lamps.version(*line)
             try:
                 result = await op(commissioner)
+            except asyncio.CancelledError:
+                if programmed is not None and not _renumbers(programmed):
+                    still_known(programmed)
+                raise
             except Exception as exc:  # surface any bus/protocol error in the UI
                 with self._lock:  # set error AND release busy in one acquisition
                     st = state
                     st.error = f"{type(exc).__name__}: {exc}"
                     st.busy = ""
+                    if programmed is not None and not _renumbers(programmed):
+                        still_known(programmed)
                 raise
             # Store the result and clear busy atomically, so a follow-up op that starts the instant
             # busy clears cannot have its state overwritten by this (older) result.
@@ -429,21 +481,21 @@ class DaliCommissioningPanel:
                 st = state
                 if store_scan and isinstance(result, DaliBusState):
                     # An edit stays with its lamp; it is not moved to another one.
-                    st.lost_edits = _lost_group_edits(st.scan, result, st.group_edits)
-                    for slot in st.lost_edits:
-                        del st.group_edits[slot]
+                    st.lost_edits = st.edits.drop_lost(st.scan, result)
                     st.scan = result
                     st.version = version
                 if programmed is not None:
-                    groups = {a.slot: a.group_index for a in programmed.assignments}
-                    for scan in (programmed.scan, st.scan):
-                        if scan is not None:
-                            for ecg in scan.ecgs:
-                                if ecg.slot in groups:
-                                    ecg.group_index = groups[ecg.slot]
-                    for slot, group in groups.items():
-                        if st.group_edits.get(slot) == group:
-                            del st.group_edits[slot]
+                    apply_assignments(programmed.scan, programmed.assignments)
+                    if st.scan is not None and st.version == programmed.version:
+                        apply_assignments(st.scan, programmed.assignments)
+                        still_known(programmed)
+                    for a in programmed.assignments:
+                        for edits, value in (
+                            (st.edits.numbers, a.ets_index),
+                            (st.edits.groups, a.group_index),
+                        ):
+                            if edits.get(a.slot) == value:
+                                del edits[a.slot]
                     for scene in programmed.scenes:
                         edits = st.scene_edits.get(scene.index, {})
                         levels = st.scene_levels.setdefault(scene.index, {})
@@ -473,7 +525,7 @@ class DaliCommissioningPanel:
                     result.assignments,
                     result.scenes,
                     channel,
-                    result.gateway_scenes or None,
+                    result.gateway,
                 )
                 if not saved:
                     state.error = S.DALI_PROJECT_NOT_UPDATED
@@ -549,7 +601,7 @@ class DaliCommissioningPanel:
         if imgui.button(M.DALI_READ_TEMPLATES):
             self._start_read_templates(device, channel, state)
         if not read_only:
-            self._render_bus_actions(device, state)
+            self._render_bus_actions(device, channel, state)
         imgui.end_disabled()
 
         if busy:
@@ -576,7 +628,13 @@ class DaliCommissioningPanel:
         # Nothing is programmed from an old scan; its edits wait for the next one.
         blocked = bool(busy) or outdated
         self._render_ecg_table(
-            device, scan, state, busy=bool(busy), blocked=blocked, read_only=read_only
+            device,
+            channel,
+            scan,
+            state,
+            busy=bool(busy),
+            blocked=blocked,
+            read_only=read_only,
         )
         if not read_only:
             self._render_scenes(scan, state, blocked=blocked)
@@ -597,12 +655,11 @@ class DaliCommissioningPanel:
         if outdated:
             warnings.append(M.DALI_SCAN_OUTDATED)
         if state.lost_edits:
-            names = _group_items()
             warnings.append(
-                S.DALI_GROUP_EDITS_LOST.format(
+                S.DALI_LAMP_EDITS_LOST.format(
                     changes=", ".join(
-                        f"#{slot} ({names[_group_to_combo(group)]})"
-                        for slot, group in sorted(state.lost_edits.items())
+                        f"#{slot} ({_lost_text(number, group)})"
+                        for slot, (number, group) in sorted(state.lost_edits.items())
                     )
                 )
             )
@@ -728,7 +785,9 @@ class DaliCommissioningPanel:
                     )
         imgui.end_table()
 
-    def _render_bus_actions(self, device: Device, state: _DeviceUi) -> None:
+    def _render_bus_actions(
+        self, device: Device, channel: int, state: _DeviceUi
+    ) -> None:
         """The buttons beside the scan, which switch or change the DALI bus."""
         imgui.same_line()
         if imgui.button(M.DALI_ALL_ON):
@@ -744,8 +803,28 @@ class DaliCommissioningPanel:
         imgui.same_line()
         if imgui.button(M.DALI_POST_INSTALLATION):
             state.pending = "post"
-        if self._project is not None and imgui.button(M.E64_BUS_ACTIONS["replace"]):
+        if self._project is None:
+            return
+        if imgui.button(M.E64_BUS_ACTIONS["replace"]):
             state.pending = "replace"
+        if saved_dali_backup(device, channel) is not None:
+            same_line_if_fits(button_width(M.DALI_PROGRAM_TEMPLATES))
+            if imgui.button(M.DALI_PROGRAM_TEMPLATES):
+                self._ask_program_templates(device, channel, state)
+
+    def _ask_program_templates(
+        self, device: Device, channel: int, state: _DeviceUi
+    ) -> None:
+        """Ask before the saved time control is programmed, unless it cannot be."""
+        state.operation = None
+        state.error = ""
+        try:
+            plan = prepare_time_control(device, channel)
+        except Exception as exc:
+            state.error = str(exc)
+            return
+        state.clears_templates = not plan.used
+        state.pending = "templates"
 
     def _install_progress(self, key: tuple[int, str]) -> Callable[[object], None]:
         state = self._state(key, self._current_channel(key))
@@ -767,7 +846,7 @@ class DaliCommissioningPanel:
         if state.pending:
             imgui.open_popup(title)
         if begin_dialog(title, width=QUESTION_WIDTH):
-            imgui.text_wrapped(_confirm_text(state.pending))
+            imgui.text_wrapped(_confirm_text(state.pending, state.clears_templates))
             clicked = dialog_buttons(S.DALI_CONTINUE, S.DALI_CANCEL)
             if clicked == 0:
                 kind = state.pending
@@ -788,6 +867,47 @@ class DaliCommissioningPanel:
             self._start_program_scenes(device, key)
         elif kind == "replace":
             self._start_replacement(device, key)
+        elif kind == "templates":
+            self._start_program_templates(device, key)
+
+    def _start_program_templates(self, device: Device, key: tuple[int, str]) -> None:
+        """Program the time control the project has saved, and show what the gateway has then."""
+        project = self._project
+        if project is None:
+            return
+        channel = self._current_channel(key)
+        state = self._state(key, channel)
+        state.operation = None
+        read: list[Template] = []
+        try:
+            plan = prepare_time_control(device, channel)
+            if state.clears_templates != (not plan.used):
+                # Edited while the question was open: it asked about something else.
+                raise ValueError(M.E64_CONFIGURATION_CHANGED)
+        except Exception as exc:
+            state.error = str(exc)
+            return
+        generation = project.generation
+
+        def complete() -> None:
+            if not read:  # it failed or was canceled
+                return
+            try:
+                complete_time_control(project, device, plan, generation, channel)
+            finally:
+                current = project.find_device_by_node_id(device.node_id) or device
+                state.templates = compare_gateway_templates(current, channel, read)
+                state.templates_read_at = time.strftime("%H:%M:%S")
+
+        self._start(
+            device,
+            "program-templates",
+            M.DALI_PROGRAM_TEMPLATES,
+            GuardedDaliOperation(
+                project, device, plan.expected, generation, plan.program(read), channel
+            ),
+            complete=complete,
+        )
 
     def _start_replacement(self, device: Device, key: tuple[int, str]) -> None:
         from xknxeditor.app.programming_dali import (
@@ -854,13 +974,13 @@ class DaliCommissioningPanel:
         st = self._state(key, channel)
         if st.scan is None or self._outdated(device, channel, st):
             return
-        assignments = _assignments_from(st.scan, st.group_edits)
+        assignments = st.edits.assignments(st.scan)
         if not assignments:
             return
         self._start(
             device,
             "program-groups",
-            M.DALI_PROGRAM_GROUPS,
+            M.DALI_PROGRAM_ASSIGNMENT,
             lambda c: c.commission(assignments),
             assignments=assignments,
         )
@@ -870,7 +990,7 @@ class DaliCommissioningPanel:
         st = self._state(key, channel)
         if st.scan is None or self._outdated(device, channel, st):
             return
-        scenes = _scenes_from(st.scene_edits, _groups_in_use(st.scan, st.group_edits))
+        scenes = _scenes_from(st.scene_edits, _groups_in_use(st.scan, st.edits.groups))
         if not scenes:
             return
         self._start(
@@ -881,9 +1001,21 @@ class DaliCommissioningPanel:
             scenes=scenes,
         )
 
+    def _planned(
+        self, device: Device, channel: int, state: _DeviceUi
+    ) -> dict[int, PlannedEcg]:
+        """The project's ECGs of the channel, read again only after the project was changed."""
+        project = self._project
+        now = (project.generation, project.revision) if project is not None else (0, 0)
+        if state.planned_from != now:
+            state.planned = planned_ecgs(device, channel)
+            state.planned_from = now
+        return state.planned
+
     def _render_ecg_table(
         self,
         device: Device,
+        channel: int,
         scan: DaliBusState,
         state: _DeviceUi,
         *,
@@ -895,6 +1027,12 @@ class DaliCommissioningPanel:
         imgui.text_disabled(
             S.DALI_ECGS_PRESENT(len(present)).format(count=len(present))
         )
+        if not read_only:
+            imgui.push_style_color(
+                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
+            )
+            imgui.text_wrapped(S.DALI_ECG_NUMBER_HINT)
+            imgui.pop_style_color()
         flags = (
             imgui.TableFlags_.borders
             | imgui.TableFlags_.row_bg
@@ -909,9 +1047,17 @@ class DaliCommissioningPanel:
                 imgui.get_content_region_avail().y,
                 min(text_table_height(len(present)), px(240.0)),
             )
-        if not begin_data_table("##dali_ecgs", 6, flags, size):
+        if not begin_data_table("##dali_ecgs", 7, flags, size):
             return
         imgui.table_setup_column("#", imgui.TableColumnFlags_.width_fixed, px(40.0))
+        table = internal.get_current_table()
+        sideways = bool(table.flags & imgui.TableFlags_.scroll_x)
+        # The names of the project's ECGs need more room than the other columns.
+        if sideways:
+            imgui.table_setup_column(S.DALI_COL_ECG_NUMBER)
+        else:
+            stretch = imgui.TableColumnFlags_.width_stretch
+            imgui.table_setup_column(S.DALI_COL_ECG_NUMBER, stretch, 2.0)
         for col in (
             M.DALI_COL_GROUP,
             S.DALI_COL_TYPE,
@@ -921,12 +1067,27 @@ class DaliCommissioningPanel:
         ):
             imgui.table_setup_column(col)
         data_table_headers()
+        items = _ecg_items(self._planned(device, channel, state), scan)
+        # A table that scrolls sideways makes the column as wide as this, else it is the column's.
+        width = px(220.0) if sideways else -imgui.FLT_MIN
+        # Read once: a choice may move two lamps, the other one shows it in the next frame.
+        places = state.edits.places(scan)
         for ecg in present:
             imgui.table_next_row()
             imgui.table_next_column()
             imgui.text(str(ecg.slot))
             imgui.table_next_column()
-            effective = state.group_edits.get(ecg.slot, ecg.group_index)
+            number, effective = places[ecg.slot]
+            item = number + 1 if number < MAX_ECG else 0
+            if read_only:
+                imgui.text(items[item])
+            else:
+                imgui.set_next_item_width(width)
+                changed, picked = combo(f"##ecg{ecg.slot}", item, items)
+                if changed:
+                    chosen = picked - 1 if picked else SHORT_ADDR_UNASSIGNED
+                    state.edits.assign(scan, {ecg.slot: chosen}, state.planned)
+            imgui.table_next_column()
             if read_only:
                 imgui.text(_group_items()[_group_to_combo(effective)])
             else:
@@ -935,7 +1096,7 @@ class DaliCommissioningPanel:
                     f"##grp{ecg.slot}", _group_to_combo(effective), _group_items()
                 )
                 if changed:
-                    state.group_edits[ecg.slot] = _combo_to_group(picked)
+                    state.edits.groups[ecg.slot] = _combo_to_group(picked)
             imgui.table_next_column()
             imgui.text(str(ecg.ecg_type))
             imgui.table_next_column()
@@ -966,16 +1127,16 @@ class DaliCommissioningPanel:
         if read_only:
             return
 
-        changed = any(ecg.slot in state.group_edits for ecg in present)
+        changed = bool(state.edits.assignments(scan))
         imgui.begin_disabled(blocked or not changed)
-        if imgui.button(M.DALI_PROGRAM_GROUPS):
+        if imgui.button(M.DALI_PROGRAM_ASSIGNMENT):
             state.pending = "groups"
         imgui.end_disabled()
 
     def _render_scenes(
         self, scan: DaliBusState, state: _DeviceUi, *, blocked: bool
     ) -> None:
-        groups_in_use = _groups_in_use(scan, state.group_edits)
+        groups_in_use = _groups_in_use(scan, state.edits.groups)
         imgui.separator()
         imgui.text(M.DALI_SCENES)
         hidden = {
@@ -1106,13 +1267,16 @@ def _template_settings(
     return text
 
 
-def _confirm_text(kind: str) -> str:
+def _confirm_text(kind: str, clears_templates: bool = False) -> str:
     """What confirming the pending ``kind`` of programming does."""
     texts = {
         "new": S.DALI_CONFIRM_NEW,
-        "post": S.DALI_CONFIRM_POST,
-        "groups": S.DALI_CONFIRM_GROUPS,
+        "post": f"{S.DALI_CONFIRM_POST_POWER}\n{S.DALI_CONFIRM_POST}",
+        "groups": S.DALI_CONFIRM_ASSIGNMENT,
         "scenes": S.DALI_CONFIRM_SCENES,
         "replace": S.E64_REPLACE_CONFIRM,
+        "templates": S.DALI_CONFIRM_CLEAR_TEMPLATES
+        if clears_templates
+        else S.DALI_CONFIRM_TEMPLATES,
     }
     return texts.get(kind, "")

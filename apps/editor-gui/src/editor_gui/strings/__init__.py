@@ -891,6 +891,22 @@ class MenuStrings:
         return _("Cancelling…")
 
     @property
+    def EXPORT_CLEANED_TEXTS(self) -> str:
+        # A list of the texts follows.
+        return _(
+            "These texts contain invisible control characters, which the file cannot hold. They "
+            "were left out of the file or became a space:"
+        )
+
+    @property
+    def EXPORT_FAILED_CONTROL_CHARACTERS(self) -> str:
+        # A list of devices and values follows.
+        return _(
+            "These parameter values contain invisible control characters, which the file cannot "
+            "hold. Enter the values again, then repeat the export:"
+        )
+
+    @property
     def EXPORT_CANCELLED(self) -> str:
         return _("Export cancelled, no file was written")
 
@@ -1134,17 +1150,19 @@ class MenuStrings:
     def EXPORT_FORMAT(self) -> str:
         return _("Format Version")
 
-    def EXPORT_INCOMPAT_REMOVE(self, count: int) -> str:
+    def EXPORT_INCOMPAT_LEAVE_OUT(self, count: int) -> str:
         return _.plural(
-            "Remove Device & Re-Export",
-            "Remove Devices & Re-Export",
+            "Export Without This Device",
+            "Export Without These Devices",
             count,
         )
 
-    def EXPORT_INCOMPAT_REMOVED(self, count: int) -> str:
+    def EXPORT_SUMMARY_LEFT_OUT(self, count: int) -> str:
         return _.plural(
-            "Removed {count} incompatible device; re-exporting",
-            "Removed {count} incompatible devices; re-exporting",
+            "This device is missing in the file, as the chosen ETS version cannot read its "
+            "product data. The project still has it:",
+            "These devices are missing in the file, as the chosen ETS version cannot read their "
+            "product data. The project still has them:",
             count,
         )
 
@@ -1178,10 +1196,12 @@ class MenuStrings:
             "export), so the whole project is rejected."
         )
 
-    def EXPORT_SUMMARY_INCOMPAT_REMOVE(self, count: int) -> str:
+    def EXPORT_SUMMARY_INCOMPAT_LEAVE_OUT(self, count: int) -> str:
         return _.plural(
-            "Remove the affected device or export for the newer ETS.",
-            "Remove the affected devices or export for the newer ETS.",
+            "Export for the newer ETS, or leave the affected device out of the file. The project "
+            "keeps it.",
+            "Export for the newer ETS, or leave the affected devices out of the file. The project "
+            "keeps them.",
             count,
         )
 
@@ -1253,6 +1273,18 @@ class MenuStrings:
         return _("ETS installer id")
 
     @property
+    def PROJECTSTORE_KEYS_TITLE(self) -> str:
+        return _("Group Keys Not Protected")
+
+    @property
+    def PROJECTSTORE_KEYS_PROMPT(self) -> str:
+        return _(
+            "The project password does not protect an export to the ProjectStore: whoever can open "
+            "the exported folder can read the keys of the secured group addresses. Delete copies "
+            "of the folder you no longer need."
+        )
+
+    @property
     def MYKNX_DONGLE_EXISTS_TITLE(self) -> str:
         return _("Project Already in the Store")
 
@@ -1284,7 +1316,9 @@ class MenuStrings:
             "ETS 6 - use the local project store:\n"
             "1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder "
             "straight into your ETS 6 project store. If ETS is not installed on this computer, you "
-            "are asked for the store folder (or any folder you then copy over manually).\n"
+            "are asked for the store folder (or any folder you then copy over manually). The "
+            "project password does not protect this folder: the keys of secured group addresses "
+            "can be read in it.\n"
             "2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. "
             "If it cannot be found automatically, you are asked to select it.\n"
             "3. Restart ETS 6 - the project appears in the project overview.\n"

@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     import collections
     import threading
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from contextlib import AbstractContextManager
     from pathlib import Path
     from typing import Any
@@ -15,12 +15,12 @@ if TYPE_CHECKING:
     from editor_gui.app.palette_search import PaletteItem, PaletteSearch
     from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
     from editor_gui.dock_proportions import SectionProportions
+    from editor_gui.integration_plugin import IntegrationPlugin
     from editor_gui.keep_awake import KeepAwake
     from editor_gui.late_views import LateViews
     from editor_gui.plugins.backups import BackupsPlugin
     from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
     from editor_gui.plugins.connection.plugin import ConnectionPlugin
-    from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
     from editor_gui.plugins.keyring import KeyringPlugin
     from editor_gui.plugins.logger import LogService
     from editor_gui.plugins.monitor import MonitorPlugin
@@ -110,6 +110,8 @@ class Declared:
         _export_summary: ExportResult | None
         _export_summary_at: str
         _export_summary_incompat_rows: list[tuple[int, str]]
+        _export_summary_leave_out: list[str]
+        _export_summary_left_out: list[tuple[int, str]]
         _export_summary_path: str
         _export_summary_requested: bool
         _export_summary_schema: str
@@ -131,7 +133,7 @@ class Declared:
         _ga_export_options_session: int
         _gl_logged: bool
         _highlight_changes: bool
-        _home_assistant_plugin: HomeAssistantPlugin
+        _integrations: tuple[IntegrationPlugin, ...]
         _idle_frames: int
         _import_ga_export_save_dialog: file_dialogs.SaveFileDialog | None
         _import_ga_export_source: str | None
@@ -232,6 +234,7 @@ class Declared:
         _project_plugin: ProjectPlugin
         _project_service: ProjectService
         _projectstore_confirm: tuple[Path, str, int] | None
+        _projectstore_keys_confirm: tuple[Path, str, int] | None
         _projectstore_dialog: file_dialogs.SelectFolderDialog | None
         _projectstore_format: project_store.StoreFormat
         _projectstore_session: int
@@ -251,7 +254,13 @@ class Declared:
         _signing_plugin: SigningPlugin
         _signing_warning_acknowledged: bool
         _signing_warning_pending: (
-            tuple[str, int, Callable[[str, bytes, str], bytes | None] | None] | None
+            tuple[
+                str,
+                int,
+                Callable[[str, bytes, str], bytes | None] | None,
+                Sequence[str],
+            ]
+            | None
         )
         _status_full: bool
         _status_reserved: float
@@ -327,9 +336,6 @@ class Declared:
         def _choose_language(self, code: str, *, ask: bool = True) -> None: ...
         def _choose_product_file(self) -> None: ...
         def _clear_import_prompt(self) -> None: ...
-        def _connect_like_home_assistant(
-            self, transport: str, address: str
-        ) -> None: ...
         def _context_help_setting(self) -> tuple[str, bool]: ...
         def _count_idle_frames(self) -> None: ...
         def _do_export_ga_export(self, dest: str, session: int) -> None: ...
@@ -338,6 +344,7 @@ class Declared:
             dest: str,
             session: int,
             signer: Callable[[str, bytes, str], bytes | None] | None = None,
+            leave_out: Sequence[str] = (),
         ) -> None: ...
         def _do_export_via_ets(
             self, dest: str, session: int, *, accept_untested: bool
@@ -437,6 +444,7 @@ class Declared:
         def _render_progress_modal(self) -> None: ...
         def _render_project_elsewhere_modal(self) -> None: ...
         def _render_projectstore_confirm_modal(self) -> None: ...
+        def _render_projectstore_keys_modal(self) -> None: ...
         def _render_running_editors_modal(self) -> None: ...
         def _render_settings_dialogs(self) -> None: ...
         def _render_signing_key_modal(self) -> None: ...

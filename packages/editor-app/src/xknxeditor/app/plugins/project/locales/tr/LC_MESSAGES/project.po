@@ -333,8 +333,8 @@ msgstr "Topoloji Kontrolü"
 msgid "Project Diff"
 msgstr "Proje Karşılaştırma"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Açık projeyi başka bir proje dosyasıyla (.knxproj, .xknx veya bir yedek) karşılaştırın: cihazlarda, grup adreslerinde, ana ve orta gruplarda, odalarda, fonksiyonlarda, topolojide ve iş kollarında ne eklendi, kaldırıldı veya değiştirildi. Diğer proje yalnızca okunur; hiçbir şey değiştirilmez."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Açık projeyi başka bir proje dosyasıyla (.knxproj, .xknx veya bir yedek) karşılaştırın: hangi cihazlar, grup adresleri, ana ve orta gruplar, odalar, fonksiyonlar, topoloji bölümleri ve iş kolları ikisinden yalnızca birinde var ve diğerlerinde ne farklı. Diğer proje yalnızca okunur; hiçbir şey değiştirilmez."
 
 msgid "Choose Project to Compare…"
 msgstr "Karşılaştırılacak Projeyi Seç…"
@@ -678,8 +678,8 @@ msgstr "Parolayı Kaldır"
 msgid "Project Password"
 msgstr "Proje Parolası"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Proje ve dışa aktarılan dosyaları bu parolayla korunur; açılırken veya içe aktarılırken parola sorulur. Parola değişikliği geri alınamaz."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Proje ve dışa aktarılan .knxproj dosyaları bu parolayla korunur; açılırken veya içe aktarılırken parola sorulur. Parola değişikliği geri alınamaz."
 
 msgid "Repeat Password"
 msgstr "Parolayı Tekrarla"
@@ -687,8 +687,8 @@ msgstr "Parolayı Tekrarla"
 msgid "The passwords do not match."
 msgstr "Parola uyuşmuyor."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "KNX Secure cihazlar içeren bir proje parola gerektirir: parola, cihazların anahtarlarını projede ve dışa aktarılan dosyalarda korur."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "KNX Secure cihazlar içeren bir proje parola gerektirir: parola, cihazların anahtarlarını projede ve dışa aktarılan .knxproj dosyalarında korur."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Bu projenin tarihçesi hâlâ KNX Secure cihazlarının anahtarlarını içeriyor. Parola olmadan bunlar proje dosyasında okunabilir olurdu."
@@ -1694,8 +1694,17 @@ msgstr "Bu cihaz ayrıca üreticinin ayrı bir yazılımıyla yapılandırılır
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Bu cihaz, XKNX Editor'ün çalıştıramadığı bir üretici yapılandırma uygulaması (“{name}”) içeriyor. Cihazın standart parametreleri yine programlanabilir, ancak bu uygulamanın sağladığı ek işlevler programlanamaz."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Bu cihaz, doğrudan XKNX Editor'de çalıştırılamayan bir üretici yapılandırma uygulaması (“{name}”) içeriyor — ancak uygulama uyarlandığı için en önemli işlevleri burada kullanılabilir (DALI sekmesine bakın)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor üretici eklentisini çalıştıramaz, ancak işlevlerinin bir bölümü burada {tab} sekmesinde kullanılabilir."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor üretici eklentisini çalıştıramaz. Veriler burada, {tab} sekmesinde yalnızca gösterilir."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Bu cihaz, doğrudan XKNX Editor'de çalıştırılamayan bir üretici yapılandırma uygulaması (“{name}”) içeriyor, ancak işlevlerinin bir bölümü burada {tab} sekmesinde kullanılabilir."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Bu cihaz, XKNX Editor'ün çalıştıramadığı bir üretici yapılandırma uygulaması (“{name}”) içeriyor. Veriler burada, {tab} sekmesinde yalnızca gösterilir. Cihazın standart parametreleri yine programlanabilir."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Üretici bu cihazın yalnızca kendi eklentisiyle programlanmasına izin veriyor; bu eklenti burada mevcut değil. Eklenti olmadan programlamak cihazı hatalı yapılandırılmış veya hata durumunda bırakabilir."
@@ -2043,8 +2052,38 @@ msgstr "yeni tesisat"
 msgid "post installation"
 msgstr "sonradan tesisat"
 
-msgid "programming the groups"
-msgstr "gruplar programlanıyor"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Balast numaraları ve gruplar DALI bus'ına yazılsın mı? Bu işlem ağ geçidini ve balastlarını değiştirir."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Ağ geçidindeki bu DALI kanalının tüm zaman kontrolü, projede kayıtlı olanla değiştirilsin mi? Bu işlem projede geri alınamaz."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Projede kayıtlı zaman kontrolü boş. Ağ geçidindeki bu DALI kanalının tüm zaman kontrolü silinsin mi? Bu işlem projede geri alınamaz."
+
+msgid "programming the ECG numbers and groups"
+msgstr "balast numaraları ve gruplar programlanıyor"
+
+msgid "programming the time control"
+msgstr "zaman kontrolü programlanıyor"
+
+msgid "ECG Number"
+msgstr "Balast Numarası"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Bulunan her lamba için projedeki balastı seçin. Bu numara başka bir lambadaysa ikisi yer değiştirir."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Bu değişiklikler artık bulunan lambalara uymuyor ve atıldı: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Atamayı Programla…"
+
+msgid "Program Time Control…"
+msgstr "Zaman Kontrolünü Programla…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projede bu DALI kanalı için kayıtlı bir zaman kontrolü yok."
 
 msgid "programming the scenes"
 msgstr "sahneler programlanıyor"
@@ -2069,6 +2108,9 @@ msgstr "Yeni tesisat DALI bus'ını yeniden tarar ve HER balastın kısa\nadresi
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Sonradan tesisat, bus'ta yeni balastları arar ve adreslemelerini günceller.\nBu işlem cihazı değiştirir. Devam edilsin mi?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Önce tüm lambaların elektriği olduğundan emin olun: elektriği olmayan bir lamba atamasını kaybedebilir."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Grup atamasını DALI bus'ına yaz. Bu işlem grupları ağ geçidine\nve balastlarına uygular. Devam edilsin mi?"
@@ -2102,9 +2144,6 @@ msgstr "Yalnızca işaretli değerler programlanır. Ağ geçidi diğerlerinin t
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Lambası olmayan grupların değerleri programlanmaz: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Tarama bu numaralarda başka bir lamba buldu veya hiç bulamadı. Grup değişiklikleri atıldı: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Lambaların artık yeni adresleri olabilir. Grupları programlamadan önce bus'ı tarayın."
@@ -2411,14 +2450,19 @@ msgstr "Grup aralığı oluştur: {name}"
 msgid "Rename group range to {name}"
 msgstr "Grup aralığını yeniden adlandır: {name}"
 
-msgid "added"
-msgstr "eklendi"
+msgid "Only in the open project"
+msgstr "Yalnızca açık projede"
 
-msgid "removed"
-msgstr "kaldırıldı"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Yalnızca şurada: {name}"
 
-msgid "changed"
-msgstr "değiştirildi"
+msgid "Different"
+msgstr "Farklı"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: açık projede '{current}', şurada '{other}': {name}"
 
 msgid "Installation Hints"
 msgstr "Kurulum İpuçları"
@@ -5917,6 +5961,12 @@ msgstr "İçe aktarılan ürün verileri üreticinin yardım dosyasını içermi
 msgid "Could not open the manufacturer help file."
 msgstr "Üreticinin yardım dosyası açılamadı."
 
+msgid "Open Manufacturer Help"
+msgstr "Üretici yardımını aç"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Bu yardım dosyası bir projenin veya ürün dosyasının ürün verilerinden gelir ve denetlenmemiştir. Açıldığında program başlatabilir. Yalnızca ürün verilerinin kaynağına güveniyorsanız açın. Bu soru her dosya için yalnızca bir kez sorulur."
+
 msgid "Blink continuously"
 msgstr "Sürekli yanıp sön"
 
@@ -6314,8 +6364,8 @@ msgstr "{serial} seri numaralı cihaz {address} adresini onaylamadı. Enerjili v
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Cihazın seri numarası {found}, projede onun için {stored} var. Doğru cihaz olduğunu kontrol edin veya projedeki seri numarasını düzeltin."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Programlama modundaki cihaz seri numarasını bildirmedi, bu yüzden {stored} seri numaralı cihaz olmayabilir. Doğru cihaz olduğunu kontrol edin, ardından işlemi yeniden başlatın."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Programlama modundaki cihaz seri numarasını bildirmedi, bu yüzden {stored} seri numaralı cihaz olmayabilir. Doğru cihaz olduğunu kontrol edin, ardından işlemi yeniden başlatın. Projedeki cihazın yerine geçiyorsa önce cihaz sertifikasını projeye ekleyin."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "{address} adresini zaten başka bir cihaz kullanıyor. İkisinden birine başka bir adres verin, ardından işlemi yeniden başlatın."
@@ -6687,3 +6737,27 @@ msgstr "Durdurma için grup nesnesi seçilmedi."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX bu fonksiyon tipinde bunun için bir rol öngörmüyor: grup adresi ve bağlantıları oluşturulur ancak fonksiyonun parçası olmaz."
+
+msgid "Wind Alarm"
+msgstr "Rüzgar alarmı"
+
+msgid "Rain Alarm"
+msgstr "Yağmur alarmı"
+
+msgid "Room Temperature"
+msgstr "Oda sıcaklığı"
+
+msgid "Setpoint Temperature"
+msgstr "Ayar sıcaklığı"
+
+msgid "Valve Position"
+msgstr "Vana konumu"
+
+msgid "Valve"
+msgstr "Vana"
+
+msgid "HVAC Mode"
+msgstr "HVAC modu"
+
+msgid "Window Contact"
+msgstr "Pencere kontağı"

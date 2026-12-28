@@ -68,15 +68,42 @@ _INTERVAL_CHECK = 60.0
 class ProjectMeta:
     """What a backup of the open project records, read while it is open. ``file`` is the file at
     ``working`` then, to notice another one put in its place, and ``generation`` tells the
-    project from one opened later."""
+    project from one opened later. ``undone`` is the key of its undone steps."""
 
     guid: str
     name: str
     source: Path
     working: Path
     state: str
+    undone: str
     file: os.stat_result | None
     generation: int
+
+
+@dataclass(frozen=True)
+class RestoredOverDamaged:
+    """A backup restored over a damaged project: the ``devices`` that need a download as far as that
+    could be read (see :meth:`BackupService.restore`), and where the damaged file is ``kept``."""
+
+    devices: tuple[int, ...]
+    kept: Path
+
+
+class ProjectDamaged(Exception):
+    """The file ``path`` of the open project is damaged, so its state cannot be saved as a backup
+    before another one is restored; nothing was changed. ``keys_lost``: the devices whose KNX Secure
+    keys only that file would have then, None when the keys in it cannot be read completely.
+    ``keys_known_lost``: those of these devices that could be read, also then."""
+
+    def __init__(
+        self, path: Path, keys_lost: list[DeviceWithKey], complete: bool = True
+    ) -> None:
+        super().__init__(
+            f"the open project file {path} is damaged, so its state before cannot be saved"
+        )
+        self.path = path
+        self.keys_known_lost = keys_lost
+        self.keys_lost = keys_lost if complete else None
 
 
 class BackupJob:
@@ -191,7 +218,7 @@ class BackupService:
             file = None
             with contextlib.suppress(OSError):
                 file = working.stat()
-            state = project.state_key()
+            state, undone = project.state_key(), project.undone_key()
             info = project.get_project_metadata()
             if not state or info is None:
                 return None
@@ -201,6 +228,7 @@ class BackupService:
                 source,
                 working,
                 state,
+                undone,
                 file,
                 project.generation,
             )
@@ -213,6 +241,12 @@ class BackupService:
         if self._guid_of[0] != project.generation and not project.loading:
             self._guid_of = (project.generation, project.ensure_guid())
         return self._guid_of[1] if self._guid_of[0] == project.generation else ""
+
+    def project_guid(self) -> str:
+        """The GUID the open project's backups are found by, also when its file is damaged; empty
+        with none open (or while a background open holds it). Called where the project may be
+        read."""
+        return self._guid()
 
     def backups(self) -> list[Backup]:
         """The open project's backups as last read, the newest first; reads them again in the
@@ -240,8 +274,8 @@ class BackupService:
 
     def list_now(self) -> list[Backup]:
         """The open project's backups, read now (for a caller that may wait)."""
-        meta = self.meta()
-        return [] if meta is None else list_backups(self.root, meta.guid)
+        guid = self.project_guid()
+        return list_backups(self.root, guid) if guid else []
 
     def refresh(self) -> None:
         self._listing_stale = True
@@ -388,6 +422,7 @@ class BackupService:
             source=str(meta.source),
             state=meta.state,
             app_version=__version__,
+            undone=meta.undone,
         )
 
     def _make_live(
@@ -463,6 +498,14 @@ class BackupService:
         """Whether the newest backup holds the project's state already."""
         found = list_backups(root, meta.guid)
         return bool(found) and found[0].info.state == meta.state
+
+    def _kept(self, root: Path, meta: ProjectMeta) -> bool:
+        """Whether the newest backup holds all that a restore replaces: the project's state and
+        the steps undone in it."""
+        found = list_backups(root, meta.guid)
+        if not found or found[0].info.state != meta.state:
+            return False
+        return not meta.undone or found[0].info.undone == meta.undone
 
     def _on_closing(self) -> None:
         self._closing = self._closing_copy = None
@@ -571,9 +614,9 @@ class BackupService:
         *,
         without_keys: Collection[DeviceWithKey] = (),
     ) -> tuple[int, ...]:
-        """Replace the open project by the state of ``backup``, after saving its current state
-        as a backup (so the restore can be taken back). ``password`` opens a backup protected
-        with another password than the project's now (raises ``ProjectPasswordRequired`` /
+        """Replace the open project by the state of ``backup``, after saving its current state,
+        with its undone steps, as a backup (so the restore can be taken back). ``password`` opens a
+        backup protected with another password than the project's now (raises ``ProjectPasswordRequired`` /
         ``InvalidProjectPassword`` before anything changes). Runs in the caller's thread, which
         holds the project meanwhile.
 
@@ -585,28 +628,29 @@ class BackupService:
         Their KNX Secure keys and serial numbers are kept too. The keys of devices the backup does
         not have cannot be: that raises :class:`KeysLost`, with the project as it was, unless all
         these devices are in ``without_keys`` (those of an earlier :class:`KeysLost`). The state
-        with them is always written as a new backup then, and pinned: nothing else has them."""
-        from xknxeditor.proj.core.project_secrets import check_project_password
+        with them is always written as a new backup then, and pinned: nothing else has them.
 
+        When the file of the open project is damaged, its state cannot be saved: that raises
+        :class:`ProjectDamaged` once ``backup`` is found intact. See
+        :meth:`restore_over_damaged`."""
         with (
             self._io_lock,
             tempfile.TemporaryDirectory(prefix="xknx-restore-") as tmp,
         ):
-            meta = self.meta()
-            if meta is None:
+            damaged = self._project.file_damaged()
+            # What it reads can be damaged.
+            meta = None if damaged else self.meta()
+            if meta is None and not damaged:
                 raise BackupError("no project is open")
             restored = Path(tmp) / "restored.xknx"
-            extract_project(backup.path, restored, progress)
-            problem = check_project_file(restored)
-            if problem is not None:
-                raise BackupError(problem)
-            password = password or self._project.project_password
-            check_project_password(restored, password)
+            password = self._extract(backup, restored, password, progress)
+            if meta is None:
+                raise self._project_damaged(backup, restored, password)
             with self._telling_failures(backup):
                 lost = self._project.keys_lost_by(restored, password)
             if not set(lost) <= set(without_keys):
                 raise KeysLost(lost)
-            if lost or not self._unchanged(self.root, meta):
+            if lost or not self._kept(self.root, meta):
                 root = self.root
                 job = BackupJob(KIND_RESTORE, meta.source, root)
                 try:
@@ -633,6 +677,87 @@ class BackupService:
             devices_to_download=len(devices),
         )
         return devices
+
+    def _extract(
+        self,
+        backup: Backup,
+        restored: Path,
+        password: str | None,
+        progress: Callable[[int, int], None] | None,
+    ) -> str | None:
+        """Write the project of ``backup`` to ``restored`` and check it. Returns its password: that
+        of the open project unless there is another ``password``."""
+        from xknxeditor.proj.core.project_secrets import check_project_password
+
+        extract_project(backup.path, restored, progress)
+        problem = check_project_file(restored)
+        if problem is not None:
+            raise BackupError(problem)
+        password = password or self._project.project_password
+        check_project_password(restored, password)
+        return password
+
+    def _project_damaged(
+        self, backup: Backup, restored: Path, password: str | None
+    ) -> ProjectDamaged:
+        path = self._project.path
+        assert path is not None
+        with self._telling_failures(backup):
+            lost, complete = self._project.readable_keys_lost_by(restored, password)
+        return ProjectDamaged(path, lost, complete)
+
+    def restore_over_damaged(
+        self,
+        backup: Backup,
+        password: str | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        *,
+        without_keys: Collection[DeviceWithKey] | None = (),
+    ) -> RestoredOverDamaged:
+        """:meth:`restore` for an open project whose file is damaged. Its state is not saved as a
+        backup; the damaged file is kept under another name instead (for a project on a network
+        drive its local copy). When the state of ``backup`` cannot be put in place, the damaged file
+        is back in its own.
+
+        ``without_keys`` is the ``keys_lost`` of an earlier :class:`ProjectDamaged`, which is raised
+        again when other keys would be lost. What the devices hold is carried over as far as the
+        damaged file can be read, so the devices returned may not be all that need a
+        download."""
+        with (
+            self._io_lock,
+            tempfile.TemporaryDirectory(prefix="xknx-restore-") as tmp,
+        ):
+            if not self._project.file_damaged():
+                raise BackupError("the open project is not damaged")
+            restored = Path(tmp) / "restored.xknx"
+            password = self._extract(backup, restored, password, progress)
+            question = self._project_damaged(backup, restored, password)
+            lost = question.keys_lost
+            if lost is None:
+                confirmed = without_keys is None
+            else:
+                confirmed = set(lost) <= set(without_keys or ())
+            if not confirmed:
+                raise question
+            self._restoring = True
+            try:
+                with self._telling_failures(backup):
+                    devices, kept = self._project.replace_damaged_with(
+                        restored, password, lost
+                    )
+            except KeysLost as e:
+                raise ProjectDamaged(question.path, e.devices) from e
+            finally:
+                self._restoring = False
+        self._listing_stale = True
+        self._log.warning(
+            "project restored over a damaged one",
+            backup=str(backup.path),
+            devices_to_download=len(devices),
+            kept=str(kept),
+            shown=True,
+        )
+        return RestoredOverDamaged(devices, kept)
 
     @contextlib.contextmanager
     def _telling_failures(self, backup: Backup) -> Generator[None]:

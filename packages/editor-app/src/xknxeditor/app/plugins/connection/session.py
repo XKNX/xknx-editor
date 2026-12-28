@@ -201,9 +201,9 @@ class ConnectionSession:
         *,
         loop: asyncio.AbstractEventLoop | None = None,
         persist_settings: bool = False,
-        home_assistant: bool = False,
+        connect_unasked: bool = False,
     ) -> None:
-        self._home_assistant = home_assistant
+        self._connect_unasked = connect_unasked
         self._loop = loop
         self._api = api
         self._log = Logger(api.log, "connection")
@@ -406,8 +406,8 @@ class ConnectionSession:
         self._ip_settings = settings.ip_settings
         self._api.connection.use_serial_number = settings.use_serial_number
         self._connect_at_startup = settings.connect_at_startup
-        if self._connect_at_startup is None and self._home_assistant:
-            self._connect_at_startup = True  # not asked there
+        if self._connect_at_startup is None and self._connect_unasked:
+            self._connect_at_startup = True
         self._use_project_bus = settings.use_project_bus
         self._configured = settings.configured
         self._block_bus_writes_setting = settings.block_bus_writes
@@ -2173,6 +2173,16 @@ class ConnectionSession:
         ):
             return
         key = (str(gateway.individual_address), str(config.individual_address))
+        if (
+            secure.device_authentication_password is None
+            and key not in self._tunnel_users
+        ):
+            self._log.warning(
+                "connected without checking the interface: its authentication code is "
+                "neither in the project nor in the keyring",
+                interface=key[0],
+                shown=LOG_ONLY,
+            )
         self._tunnel_users[key] = secure.user_id
         if first is not None and first.user_id != secure.user_id:
             self._log.info(

@@ -247,7 +247,8 @@ class FrameMixin(Declared):
 
         if self._mcp.is_running:
             self._status_part(S.STATUS_MCP_RUNNING, status_color("success"))
-        self._home_assistant_plugin.render_status(self._status_part)
+        for integration in self._integrations:
+            integration.render_status(self._status_part)
 
         # KNX master data (mask-version procedures) version and date.
         if self._master_info is not None:
@@ -478,6 +479,7 @@ class FrameMixin(Declared):
         # Asked from the Settings window inside it, else (the command palette) here.
         if not self._settings_window.is_open():
             self._render_language_question()
+        self._render_projectstore_keys_modal()
         self._render_projectstore_confirm_modal()
         self._render_url_prompt_modal()
         self._render_new_project_modal()
@@ -496,7 +498,8 @@ class FrameMixin(Declared):
         self._keyring_plugin.render_window()
         self._frame_work.backups()
         self._backups_plugin.render_window()
-        self._home_assistant_plugin.render_window()
+        for integration in self._integrations:
+            integration.render_window()
         # The Signing Key dialog asked for from Settings or the command palette.
         if self._signing_plugin.take_open_request():
             imgui.open_popup(S.SIGNING_KEY_TITLE)

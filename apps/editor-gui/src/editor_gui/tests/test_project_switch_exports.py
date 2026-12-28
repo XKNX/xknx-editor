@@ -4,6 +4,7 @@ goes on with the same project, and so does the export."""
 
 from __future__ import annotations
 
+import base64
 import threading
 import time
 from collections.abc import Iterator
@@ -27,7 +28,7 @@ from xknxeditor.app import settings
 from xknxeditor.proj.core.knxproj_export import ExportResult
 from xknxeditor.proj.core.project_store import StoreFormat
 from xknxeditor.proj.db import make_engine, url_for
-from xknxeditor.proj.models import Project
+from xknxeditor.proj.models import GroupAddress, Project
 
 # pyright: reportPrivateUsage=false
 
@@ -66,6 +67,7 @@ class _ExportApp(_App):
         self._signing_warning_pending = None
         self._projectstore_format = StoreFormat.ETS6
         self._projectstore_confirm = None
+        self._projectstore_keys_confirm = None
         self._pending_store = None
         # The projects written, by name.
         self.exported: list[str] = []
@@ -106,6 +108,7 @@ class _ExportApp(_App):
             self._poll_dialogs()
             self._render_overwrite_modal()
             self._render_ga_export_options_modal()
+            self._render_projectstore_keys_modal()
             self._render_projectstore_confirm_modal()
             self._render_myknx_sign_modal()
             self._render_export_summary_modal()
@@ -509,20 +512,17 @@ def test_a_file_chosen_in_the_portal_is_exported_only_from_its_project(
 
 
 @pytest.fixture
-def removed(app: _ExportApp, monkeypatch: pytest.MonkeyPatch) -> list[int]:
-    """The devices removed. The export says that the ETS version chosen cannot read device 7."""
-    ids: list[int] = []
-    monkeypatch.setattr(app._project_service, "remove_device", ids.append)
+def incompatible(app: _ExportApp, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The export says that the ETS version chosen cannot read device 7."""
     patch_app_global(monkeypatch, "devices_of_manufacturers", lambda *_: [(7, "1.1.7")])
     export = main.export_knxproj
 
-    def incompatible(*args: Any, **options: Any) -> ExportResult:
+    def export_incompatible(*args: Any, **options: Any) -> ExportResult:
         result = export(*args, **options)
         result.schema_incompatible_products = ["M-0001"]
         return result
 
-    patch_app_global(monkeypatch, "export_knxproj", incompatible)
-    return ids
+    patch_app_global(monkeypatch, "export_knxproj", export_incompatible)
 
 
 def _exported(app: _ExportApp, dialog: _FileDialog, target: Path) -> None:
@@ -531,14 +531,14 @@ def _exported(app: _ExportApp, dialog: _FileDialog, target: Path) -> None:
     assert app.exported == ["A"]
 
 
-def test_devices_are_not_removed_from_a_project_opened_right_after_the_click(
-    app: _ExportApp, dialog: _FileDialog, target: Path, removed: list[int]
+@pytest.mark.usefixtures("incompatible")
+def test_a_project_opened_right_after_the_click_is_not_exported_without_devices(
+    app: _ExportApp, dialog: _FileDialog, target: Path
 ) -> None:
     _exported(app, dialog, target)
     app.frames()
     app.switch_on_click = True
-    assert app.press(S.EXPORT_INCOMPAT_REMOVE(1))
-    assert removed == []
+    assert app.press(S.EXPORT_INCOMPAT_LEAVE_OUT(1))
     assert app.exported == ["A"]
     assert _refused(target)[0] in app.told
 
@@ -967,12 +967,95 @@ def test_group_addresses_waiting_for_the_lock_are_not_those_of_the_project_opene
     assert app.told == _refused(target)
 
 
-def test_devices_removed_after_waiting_for_the_lock_are_not_those_of_another_project(
-    app: _ExportApp, dialog: _FileDialog, target: Path, removed: list[int]
+@pytest.mark.usefixtures("incompatible")
+def test_an_export_without_devices_waiting_for_the_lock_is_not_of_another_project(
+    app: _ExportApp, dialog: _FileDialog, target: Path
 ) -> None:
     _exported(app, dialog, target)
     app.frames()
     app.switch_while_waiting = True
-    assert app.press(S.EXPORT_INCOMPAT_REMOVE(1))
-    assert removed == []
+    assert app.press(S.EXPORT_INCOMPAT_LEAVE_OUT(1))
+    assert app.exported == ["A"]
+
+
+def _with_group_keys(app: _ExportApp, password: str | None = "secret") -> None:
+    """The group address of the open project is secured, so it has a key."""
+    project = app._project_service
+    if password is not None:
+        project.set_project_password(password)
+    pid = project.pid
+    assert pid is not None
+    session = project._svc._state(pid).session
+    session.query(GroupAddress).update(
+        {GroupAddress.security_key: base64.b64encode(bytes(range(16))).decode()}
+    )
+    session.commit()
+    project._bump(structural=False)
+
+
+def test_a_protected_project_is_not_put_in_the_store_unasked(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> None:
+    """The folder has the group keys in the clear, which the project password protects."""
+    _with_group_keys(app)
+    store = _store(tmp_path)
+    _choose_store(app, dialog, target)
+    dialog.answer = str(store)
+    app.frames()
+    assert _popup_open()
+    assert app.exported == []
+    assert app.press(S.BTN_CANCEL)
+    assert not _popup_open()
+    assert app.exported == []
+
+    _choose_store(app, dialog, target)
+    dialog.answer = str(store)
+    app.frames()
+    assert app.press(S.SIGNING_WARNING_EXPORT_ANYWAY)
+    assert not _popup_open()
+    assert app.exported == ["A"]
+
+
+def test_the_question_about_the_keys_comes_before_that_about_the_folder(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> None:
+    _with_group_keys(app)
+    _store_question(app, dialog, target, tmp_path)
+    assert not app.press(S.MYKNX_DONGLE_OVERWRITE)
+    assert app.press(S.SIGNING_WARNING_EXPORT_ANYWAY)
+    assert app.exported == []
+    assert app.press(S.MYKNX_DONGLE_OVERWRITE)
+    assert app.exported == ["A"]
+
+
+def test_the_question_about_the_keys_closes_with_its_project(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
+) -> None:
+    _with_group_keys(app)
+    store = _store(tmp_path)
+    _choose_store(app, dialog, target)
+    dialog.answer = str(store)
+    app.frames()
+    assert _popup_open()
+    app.switch()
+    app.frames()
+    assert not _popup_open()
+    assert app.told == _refused(store)
+    assert app.exported == []
+
+
+@pytest.mark.parametrize("keys", [False, True])
+def test_a_store_export_that_reveals_nothing_is_not_asked_about(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path, keys: bool
+) -> None:
+    """A password without keys, or keys that no password protects."""
+    if keys:
+        _with_group_keys(app, password=None)
+    else:
+        app._project_service.set_project_password("secret")
+    store = _store(tmp_path)
+    _choose_store(app, dialog, target)
+    dialog.answer = str(store)
+    app.frames()
+    assert not _popup_open()
     assert app.exported == ["A"]

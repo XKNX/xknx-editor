@@ -328,6 +328,12 @@ msgstr "Válassza ki az ETS installer.guid fájlját"
 msgid "ETS installer id"
 msgstr "ETS-telepítésazonosító"
 
+msgid "Group Keys Not Protected"
+msgstr "A csoportkulcsok nincsenek védve"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "A projekt jelszava nem védi a ProjectStore-ba végzett exportálást: aki meg tudja nyitni az exportált mappát, az el tudja olvasni a biztonságos csoportcímek kulcsait. Törölje a mappa azon másolatait, amelyekre már nincs szüksége."
+
 msgid "Project Already in the Store"
 msgstr "A projekt már a tárban van"
 
@@ -1173,6 +1179,12 @@ msgstr "A tanúsítvány lekérése a MyKNX-től…"
 msgid "Cancelling…"
 msgstr "Megszakítás…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Ezek a szövegek láthatatlan vezérlőkaraktereket tartalmaznak, amelyek a fájlban nem szerepelhetnek. A fájlból kimaradtak, vagy szóköz került a helyükre:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Ezek a paraméterértékek láthatatlan vezérlőkaraktereket tartalmaznak, amelyek a fájlban nem szerepelhetnek. Adja meg újra az értékeket, majd ismételje meg az exportálást:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Az exportálás megszakítva, nem készült fájl"
 
@@ -1293,8 +1305,8 @@ msgstr "(csak az exportban, a projekt nem változik)"
 msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
 msgstr "A tanúsítvány nélküli exportáláshoz válassza az „Export aláírása” ablakban az „Exportálás tanúsítvány nélkül” lehetőséget vagy a „Licencelés donglével” lapot."
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Licencelje újra a projektet a saját licencelt ETS-ével, amely a másolatot a dongle-licencével újra aláírja:\n\nETS 6 – használja a helyi projekttárat:\n1. Kattintson az „Exportálás a ProjectStore-ba” gombra. Ez a projekt „P-XXXX” mappáját közvetlenül az ETS 6 projekttárába írja. Ha az ETS nincs telepítve erre a számítógépre, a program bekéri a tár mappáját (vagy bármely mappát, ahonnan utána kézzel átmásolja).\n2. Az exportáláshoz szükség van az „installer.guid” fájlra a C:\\ProgramData\\KNX\\ETS6\\Installer mappából. Ha a program nem találja meg automatikusan, kéri, hogy válassza ki.\n3. Indítsa újra az ETS 6-ot – a projekt megjelenik a projektáttekintésben.\n4. Ott készítsen róla másolatot (Copy az áttekintésben). A másolatot a program az Ön licencével újra aláírja – nyissa meg, majd használja vagy exportálja a szokásos módon.\n\nETS 5 – nincs szükség projekttárra:\nVálassza az „Exportálás tanúsítvány nélkül” lehetőséget (ETS 5 verzióval) aktív aláírókulccsal egy .knxproj fájl mentéséhez, majd importálja ezt a fájlt az ETS 5-be.\n\nEzt a licenc projektenkénti készülékszám-korlátja határolja be."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Licencelje újra a projektet a saját licencelt ETS-ével, amely a másolatot a dongle-licencével újra aláírja:\n\nETS 6 – használja a helyi projekttárat:\n1. Kattintson az „Exportálás a ProjectStore-ba” gombra. Ez a projekt „P-XXXX” mappáját közvetlenül az ETS 6 projekttárába írja. Ha az ETS nincs telepítve erre a számítógépre, a program bekéri a tár mappáját (vagy bármely mappát, ahonnan utána kézzel átmásolja). A projekt jelszava nem védi ezt a mappát: a biztonságos csoportcímek kulcsai olvashatók benne.\n2. Az exportáláshoz szükség van az „installer.guid” fájlra a C:\\ProgramData\\KNX\\ETS6\\Installer mappából. Ha a program nem találja meg automatikusan, kéri, hogy válassza ki.\n3. Indítsa újra az ETS 6-ot – a projekt megjelenik a projektáttekintésben.\n4. Ott készítsen róla másolatot (Copy az áttekintésben). A másolatot a program az Ön licencével újra aláírja – nyissa meg, majd használja vagy exportálja a szokásos módon.\n\nETS 5 – nincs szükség projekttárra:\nVálassza az „Exportálás tanúsítvány nélkül” lehetőséget (ETS 5 verzióval) aktív aláírókulccsal egy .knxproj fájl mentéséhez, majd importálja ezt a fájlt az ETS 5-be.\n\nEzt a licenc projektenkénti készülékszám-korlátja határolja be."
 
 msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
 msgstr "Csak kétlépcsős hitelesítést használó fiókokhoz szükséges. A kétlépcsős bejelentkezés automatikusan megnyílik a böngészőben, ha a szokásos bejelentkezést a kiszolgáló elutasítja. Adja meg az OAuth ügyfél-azonosítót és -kulcsot, vagy nyerje ki őket a telepített ETS-ből: válassza ki a „Knx.Ets.MyKnx.dll” fájlt az ETS programmappájából (pl. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nMásik lehetőség: ha bármilyen licencelt ETS telepítve van, hagyja ki teljesen az online aláírást, és használja helyette a helyi projekttárat – lásd a „Licencelés donglével” lapot."
@@ -1918,15 +1930,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} vonalnak azonos címe volt különböző telepítésekben. Az egyesítéskor mindegyikből egy maradt meg."
 msgstr[1] "{count} vonalnak azonos címe volt különböző telepítésekben. Az egyesítéskor mindegyikből egy maradt meg."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Készülékek eltávolítása és újraexportálás"
-msgstr[1] "Készülékek eltávolítása és újraexportálás"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Exportálás e készülék nélkül"
+msgstr[1] "Exportálás e készülékek nélkül"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} inkompatibilis készülék eltávolítva; újraexportálás"
-msgstr[1] "{count} inkompatibilis készülék eltávolítva; újraexportálás"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Ez a készülék hiányzik a fájlból, mert a kiválasztott ETS-verzió nem tudja olvasni a termékadatait. A projektben továbbra is megvan:"
+msgstr[1] "Ezek a készülékek hiányoznak a fájlból, mert a kiválasztott ETS-verzió nem tudja olvasni a termékadataikat. A projektben továbbra is megvannak:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Az export aláírása érvénytelen lehet, ezért az ETS elutasíthatja az importálást: az alábbi fájlnevek olyan különleges karaktereket tartalmaznak, amelyek rendezési sorrendje ismeretlen (pl. cirill vagy japán). Nevezd át ezeket a fájlokat az eredeti projektben, és importáld újra."
@@ -1937,10 +1949,10 @@ msgstr "Nem történt tanúsítványkérés, mert helyes aláírás nélkül nem
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Ez a fájl NEM importálható a kiválasztott ETS-verzióba: ezeknek a gyártóknak a termékadatai csak újabb ETS-hez léteznek (pl. ETS 6-termék ETS 5-exportban), ezért az ETS a teljes projektet elutasítja."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Távolítsa el az érintett készülékeket, vagy exportáljon az újabb ETS-hez."
-msgstr[1] "Távolítsa el az érintett készülékeket, vagy exportáljon az újabb ETS-hez."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exportáljon az újabb ETS-hez, vagy hagyja ki az érintett készüléket a fájlból. A projektben megmarad."
+msgstr[1] "Exportáljon az újabb ETS-hez, vagy hagyja ki az érintett készülékeket a fájlból. A projektben megmaradnak."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"

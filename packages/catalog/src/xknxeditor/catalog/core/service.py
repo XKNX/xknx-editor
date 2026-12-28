@@ -3,18 +3,24 @@
 from __future__ import annotations
 
 import logging
+import os
 import sqlite3
+import stat
 import threading
+import time
 from collections.abc import Callable, Collection, Sequence
+from contextlib import suppress
 from dataclasses import dataclass
 from functools import wraps
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import TYPE_CHECKING, Concatenate
 from weakref import WeakSet
 
 from sqlalchemy import exists, func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import QueuePool
 
 from xknxeditor.catalog.core.applications import (
     ApplicationSummary,
@@ -74,9 +80,11 @@ from xknxeditor.catalog.core.upload import (
     upload_knxprod,
 )
 from xknxeditor.catalog.damage import (
+    REPLACEMENT_PREFIX,
     CatalogUnusableError,
     DamagedCatalog,
     is_damaged,
+    publish,
     put_aside,
     report_damaged,
     tells_damage,
@@ -87,6 +95,7 @@ from xknxeditor.catalog.db import (
     STORE_NOT_TAKEN_IN,
     create_schema,
     knxprod_dir_for,
+    mark_stored_files,
     open_engine,
     url_for,
 )
@@ -114,6 +123,40 @@ _mending = threading.RLock()
 _replaced: dict[Path, int] = {}
 
 
+def _replace(path: Path) -> None:
+    """Build the schema under a different name. A reader still opening the old
+    file (even in another process) must not see the new schema's journal."""
+    original = path.stat()
+    with NamedTemporaryFile(
+        dir=path.parent, prefix=REPLACEMENT_PREFIX, suffix=".tmp", delete=False
+    ) as temp:
+        temporary = Path(temp.name)
+    try:
+        engine = open_engine(url_for(temporary))
+        try:
+            create_schema(engine)
+            if os.name != "nt":
+                temporary.chmod(stat.S_IMODE(original.st_mode))
+            # Another editor may have replaced the file while we made the schema.
+            if not os.path.samestat(original, path.stat()):
+                return
+            kept = put_aside(path)
+            _replaced[path] = _replaced.get(path, 0) + 1
+            logger.info("damaged catalog put aside as %s", kept)
+            report_damaged(DamagedCatalog(path, kept))
+            # The first import may have committed between schema creation and rename.
+            with engine.begin() as connection:
+                mark_stored_files(connection)
+        finally:
+            engine.dispose()
+        publish(temporary, path)
+    finally:
+        # A file still locked on Windows is picked up by tidy_store later.
+        for file in (temporary, temporary.with_name(temporary.name + "-journal")):
+            with suppress(OSError):
+                file.unlink()
+
+
 def _survives_damage[**P, T](
     method: Callable[Concatenate[CatalogService, P], T],
 ) -> Callable[Concatenate[CatalogService, P], T]:
@@ -125,7 +168,9 @@ def _survives_damage[**P, T](
     def call(self: CatalogService, *args: P.args, **kwargs: P.kwargs) -> T:
         found_before = False
         for last in (False, False, True):
-            replaced = self.times_replaced
+            # Do not start a new operation while the file is being replaced.
+            with _mending:
+                replaced = self.times_replaced
             try:
                 return method(self, *args, **kwargs)
             except (SQLAlchemyError, sqlite3.Error) as exc:
@@ -222,6 +267,20 @@ class CatalogService:
             unusable.args = (self.unusable_text(unusable),)
         return unusable
 
+    def _close_connections(self) -> None:
+        """Let old readers finish before they can mistake a later write's journal
+        for their own. Never wait indefinitely for a caller that may depend on us."""
+        services = [s for s in _services if s.path == self.path]
+        pools = [s._engine.pool for s in services]
+        deadline = time.monotonic() + 0.1
+        while any(isinstance(p, QueuePool) and p.checkedout() for p in pools):
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(0.001)
+        for service in services:
+            # Windows renames no file that is open.
+            service.close()
+
     def mend(self, *, unless_replaced_since: int | None = None) -> None:
         """Open the database again; a damaged one is put aside first, and a new one made. What was
         put aside is told by :func:`~xknxeditor.catalog.damage.take_damaged`.
@@ -230,20 +289,16 @@ class CatalogService:
         it was replaced since; without, all of it is read to find out. Raises
         :class:`CatalogUnusableError`, and leaves the file, when it cannot be used or renamed."""
         with _mending:
-            for service in list(_services):
-                if service._db_path == self._db_path:
-                    # Windows renames no file that is open.
-                    service.close()
+            self._close_connections()
             try:
                 if (
                     is_damaged(self._db_path)
                     if unless_replaced_since is None
                     else unless_replaced_since == self.times_replaced
                 ):
-                    kept = put_aside(self._db_path)
-                    _replaced[self._db_path] = self.times_replaced + 1
-                    logger.info("damaged catalog put aside as %s", kept)
-                    report_damaged(DamagedCatalog(self._db_path, kept))
+                    # Another editor can have moved the file out of the way.
+                    with suppress(FileNotFoundError):
+                        _replace(self._db_path)
                 create_schema(self._engine)
             except (OSError, SQLAlchemyError, sqlite3.Error) as exc:
                 if (unusable := self.unusable(exc)) is not None:

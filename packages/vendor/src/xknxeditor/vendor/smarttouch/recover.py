@@ -375,10 +375,13 @@ def gate_values(plan: Plan, segment: bytes) -> dict[str, str]:
     """The settings the function table in ``segment`` (the plan's code segment as read off the
     device) tells: every ``ModuleExists`` ref, the ``FunctionCode`` of each page and switched on
     module instance whose flag (and block) names one value, the gates further out a switched on
-    instance is under and the numbers of a switched on function."""
+    instance is under and the numbers of a switched on function. A gate whose flag lies beyond
+    the end of ``segment`` gives nothing."""
     values: dict[str, str] = {}
     for gate in plan.gates:
         flag = bytes(segment[gate.address : gate.address + 2])
+        if len(flag) < len(OFF):
+            continue
         if gate.module_exists is not None:
             values[gate.module_exists] = "0" if flag == OFF else "1"
             if flag == OFF:

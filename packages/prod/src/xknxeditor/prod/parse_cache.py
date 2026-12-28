@@ -8,6 +8,10 @@ mean a Python/xsdata upgrade (or a corrupt file) simply misses and re-parses, ne
 result. Language translations are applied by the caller after parsing (cheap), so one cached IR
 serves every language.
 
+The cache is private to the user the editor runs as, whatever the umask is: what others can write
+is not read but parsed again (see :func:`_is_private`). A folder others can write is replaced by an
+empty one, and one that can not be made private is not used.
+
 An entry also keeps the evaluation trees of its application programs (see
 :class:`~xknxeditor.prod.parser_v2.dynamic.DynamicTreeBuilder`): building one takes about twice as
 long as loading the program, and loading it with the program half as long again. A tree is the same
@@ -24,6 +28,10 @@ import logging
 import multiprocessing
 import os
 import pickle
+import shutil
+import stat
+import sys
+import tempfile
 import threading
 import zlib
 from collections import Counter
@@ -74,6 +82,12 @@ _CANCEL_POLL = 0.2
 CACHE_VERSION = "8"
 # The cache folders whose entries of other cache versions this process removed.
 _SWEPT: set[Path] = set()
+# The cache folders this process has logged as not usable (see _private_folder).
+_UNUSABLE: set[Path] = set()
+# Held while a cache folder is made or replaced: several threads parse.
+_FOLDER_LOCK = threading.Lock()
+# Write access of the group and of everybody.
+_WRITE_OF_OTHERS = 0o022
 # The memory of a parsed program and its tree per octet of its cache entry, as a load leaves it.
 # Measured in a new process with programs of 0.6 to 101 MB XML, with and without modules: 4.1 to
 # 4.8 for the first one, 3.4 to 4.2 for each of several together. Encoding a device's memory
@@ -353,6 +367,74 @@ _MAGIC = b"XKNX rows\n"
 _CHECKSUM_SIZE = 4
 
 
+def _is_private(status: os.stat_result) -> bool:
+    """Whether a cache folder or entry is of the user the editor runs as and only they can write
+    it. Windows keeps this in access lists instead, and those the cache folder inherits from the
+    user's AppData folder are for that user already."""
+    if sys.platform == "win32":
+        return True
+    return status.st_uid == os.geteuid() and not status.st_mode & _WRITE_OF_OTHERS
+
+
+def _private_folder(folder: Path) -> bool:
+    """Make the cache folder if it is missing, and open it to the user only. False when it can not
+    be used, which is logged once."""
+    try:
+        with _FOLDER_LOCK:
+            usable = _make_private(folder)
+        reason = "it has to belong to the user the editor runs as, and only they may write it"
+    except OSError as exc:  # a cache failure must never break parsing
+        usable = False
+        reason = str(exc)
+    if not usable and folder not in _UNUSABLE:
+        _UNUSABLE.add(folder)
+        logger.warning(
+            "The product data cache %s is not used: %s. Products open more slowly without it.",
+            folder,
+            reason,
+        )
+    return usable
+
+
+def _make_private(folder: Path) -> bool:
+    """The work of :func:`_private_folder`: whether the folder can be used."""
+    if sys.platform == "win32":
+        # Without a mode: Python turns 0o700 into an access list of its own, and a folder made by
+        # an editor started as administrator would be closed to the user afterwards.
+        folder.mkdir(parents=True, exist_ok=True)
+        return True
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    status = folder.stat()
+    if status.st_uid != os.geteuid():
+        return False
+    if status.st_mode & _WRITE_OF_OTHERS:
+        if (
+            folder in _UNUSABLE
+        ):  # a new one did not help, as on a drive without permissions
+            return False
+        _replace_folder(folder.resolve())
+    elif stat.S_IMODE(status.st_mode) != 0o700:
+        with contextlib.suppress(OSError):  # only the user writes it, so it can be used
+            folder.chmod(0o700)
+    return _is_private(folder.stat())
+
+
+def _replace_folder(folder: Path) -> None:
+    """Put an empty folder for the user only in the place of ``folder``, in one step for others
+    that use it, and delete the former one."""
+    aside = Path(tempfile.mkdtemp(prefix=f"{folder.name}-", dir=folder.parent))
+    try:
+        folder.rename(aside / folder.name)
+        folder.mkdir(mode=0o700)
+    finally:
+        shutil.rmtree(aside, ignore_errors=True)
+
+
+def _open_private(path: str, flags: int) -> int:
+    """An opener for files only the user can read and write, whatever the umask is."""
+    return os.open(path, flags, 0o600)
+
+
 def _checksum(file: IO[bytes]) -> bytes:
     """The checksum of ``file`` from its position to its end."""
     value = 0
@@ -463,7 +545,7 @@ def _write_entry(path: Path, entry: object) -> None:
     never in memory beside the parse."""
     partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     try:
-        with partial.open("w+b") as file:
+        with open(partial, "w+b", opener=_open_private) as file:
             try:
                 _dump_entry(entry, file)
             except RecursionError:
@@ -497,8 +579,9 @@ class CacheReference:
         """Register this entry for a known source without reopening the source XML."""
         digest = self.path.stem.rsplit("_", 1)[1]
         cache_dir = self.path.parent
+        if not _private_folder(cache_dir):
+            return
         try:
-            cache_dir.mkdir(parents=True, exist_ok=True)
             path = _source_path(source, cache_dir)
             partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
             partial.write_text(f"{self.version} {digest} {self.size}", encoding="ascii")
@@ -515,6 +598,15 @@ class CacheReference:
         except OSError:
             return None
         with file:
+            try:
+                private = _is_private(os.fstat(file.fileno())) and _is_private(
+                    self.path.parent.stat()
+                )
+            except OSError:
+                return None
+            if not private:
+                logger.debug("parse cache miss (%s is not private)", self.path.name)
+                return None
             if before_load is not None:
                 before_load(self.memory)
             try:
@@ -739,7 +831,7 @@ def cached_parse(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Cach
 
 
 def _cached_parse(xml_bytes: bytes, version: str, cache_dir: Path | None) -> CacheHit:
-    if cache_dir is None:
+    if cache_dir is None or not _private_folder(cache_dir):
         return CacheHit(
             _staged_to_ir(xml_bytes, version), version, len(xml_bytes), None, None
         )
@@ -762,7 +854,6 @@ def _cached_parse(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Cac
         if trees is not None:
             translations = take_translations(knx)
     try:
-        cache_dir.mkdir(parents=True, exist_ok=True)
         _remove_other_versions(cache_dir)
         _write_entry(
             path,
@@ -915,7 +1006,10 @@ def fill_cache(
     with ``failure_level``; what it left is not in the result.
     """
     prepared = PreparedApplications()
-    if not worker_processes([size for size, _read in xmls]):
+    # The workers hand their parses over in the cache.
+    if not worker_processes([size for size, _read in xmls]) or not _private_folder(
+        cache_dir
+    ):
         return prepared
 
     missing: dict[Path, XmlSource] = {}

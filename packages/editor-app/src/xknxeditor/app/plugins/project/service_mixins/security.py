@@ -1323,20 +1323,29 @@ class SecurityMixin(Declared):
             )
         self._bump(structural=False)
 
+    @io_guarded(list)
+    @revision_cached
     def device_certificate_list(self) -> list[tuple[bytes, str]]:
         """The project's device certificates as ``(serial number, the device with it)``, the
         device as ``address name`` or empty when no device has its serial number."""
         if self._pid is None:
             return []
-        owners = {
-            serial: f"{d.individual_address or '-'} {d.display_name}".strip()
-            for d in self.devices
-            if (serial := self._device_serial(d.node_id)) is not None
-        }
-        return [
-            (fdsk.serial_number, owners.get(fdsk.serial_number, ""))
+        serials = [
+            fdsk.serial_number
             for fdsk in self._svc.device_certificates(self._pid).values()
         ]
+        if not serials:
+            return []
+        matches = self._svc.device_serials(self._pid, serials)
+        # As before, the last device in address order wins for a shared serial.
+        owners: dict[bytes, str] = {}
+        if matches:
+            for d in self.devices:
+                if (serial := matches.get(d.node_id)) is not None:
+                    owners[serial] = (
+                        f"{d.individual_address or '-'} {d.display_name}".strip()
+                    )
+        return [(serial, owners.get(serial, "")) for serial in serials]
 
     def _device_serial(self, node_id: int) -> bytes | None:
         from xknxeditor.app.device_info import serial_from_project
@@ -1565,6 +1574,12 @@ class SecurityMixin(Declared):
         """Whether the undo history holds KNX Secure keys, e.g. of a removed device: without the
         project password they would be in the project file in the clear."""
         return self._pid is not None and self._svc.history_has_secure_data(self._pid)
+
+    @io_guarded(lambda: True)
+    @revision_cached
+    def has_group_keys(self) -> bool:
+        """Whether a group address of the project has a key for KNX Data Secure."""
+        return self._pid is not None and bool(self._svc.group_key_digests(self._pid))
 
     def device_keys(self, device: Device | UnloadedDevice) -> "DeviceKeys | None":
         """The device's KNX Data Secure tool keys from the project, or ``None`` when it has none."""

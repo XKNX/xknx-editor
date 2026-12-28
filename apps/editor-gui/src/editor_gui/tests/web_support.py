@@ -116,6 +116,28 @@ class _Network:
                 end.shutdown(socket.SHUT_RDWR)
 
 
+class _Outage(_Network):
+    """A network whose connections can be cut, with another server behind it afterwards."""
+
+    def restart(self, url: str) -> None:
+        self._open.clear()
+        self._target = ("127.0.0.1", int(url.rpartition(":")[2]))
+        ends, self._ends = self._ends, []
+        for end in ends:
+            with contextlib.suppress(OSError):
+                end.shutdown(socket.SHUT_RDWR)
+        self._open.set()
+
+
+def _told(page: Any, controls: bool) -> bool:
+    """Whether the page is connected and shows whether it has control."""
+    return (
+        page.locator("#status").inner_text() == ""
+        and page.evaluate("() => window.xknxWebStats?.events > 0")
+        and page.locator("#banner").is_hidden() == controls
+    )
+
+
 def _receive_until(
     socket: Any, test: Callable[[bytes], bool], limit: int = 50
 ) -> list[bytes]:

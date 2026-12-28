@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from xknxeditor.app.plugins.project.service_mixins.carry_over import (
     ObjectSettings,
@@ -34,6 +34,7 @@ __all__ = [
     "DeviceProduct",
     "ElementDetails",
     "FilterTableEntry",
+    "FunctionOfGroupAddress",
     "GroupAddressInfo",
     "ProjectInfo",
     "ProjectTrace",
@@ -71,6 +72,8 @@ class ChannelEdit[PrimaryResult]:
     applied: list[str]  # the same parameter in the other channels that took the value
     skipped: list[str]  # names of the channels that have no such parameter to edit now
     rejected: list[tuple[str, str, str]]  # (parameter, name of its channel, message)
+    # The links the edits of the other channels removed, as in ``Device.last_lost_links``.
+    lost_links: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
 
     @property
     def left_out(self) -> list[str]:
@@ -152,6 +155,19 @@ class AddedDevices:
     line_full: bool = False
     # Why the next device was refused, as the user is told; "" when none was.
     refused: str = ""
+
+
+@dataclass(frozen=True)
+class FunctionOfGroupAddress:
+    """A building function a group address is in: what it is for there (``role``, "" for none)
+    and the building parts the function is in, from the top."""
+
+    function_id: int
+    name: str
+    function_type: str
+    role: str
+    space_id: int
+    places: tuple[str, ...]
 
 
 @dataclass(frozen=True)

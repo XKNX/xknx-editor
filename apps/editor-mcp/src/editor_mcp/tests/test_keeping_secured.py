@@ -132,6 +132,7 @@ async def test_a_certificate_belongs_to_one_device(
     first = proj.devices[0].node_id
     second = proj.clone_device(first)[0]
     history = len(proj.history())
+    assert proj.device_certificate_list() == []
     tool = "project_add_device_certificate"
     async with Client(_server(tmp_path, proj)) as client:
         await _data(client, tool, code=_CODE, node_id=first)

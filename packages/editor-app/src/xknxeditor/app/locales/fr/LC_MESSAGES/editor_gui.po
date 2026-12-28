@@ -454,6 +454,12 @@ msgstr "Obtention du certificat auprès de MyKNX…"
 msgid "Cancelling…"
 msgstr "Annulation…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Ces textes contiennent des caractères de contrôle invisibles que le fichier ne peut pas contenir. Dans le fichier, ils ont été omis ou remplacés par une espace :"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Ces valeurs de paramètres contiennent des caractères de contrôle invisibles que le fichier ne peut pas contenir. Saisissez de nouveau les valeurs, puis relancez l'exportation :"
+
 msgid "Export cancelled, no file was written"
 msgstr "Exportation annulée, aucun fichier n'a été écrit"
 
@@ -586,6 +592,12 @@ msgstr "Sélectionnez le fichier installer.guid d'ETS"
 msgid "ETS installer id"
 msgstr "ID d'installation ETS"
 
+msgid "Group Keys Not Protected"
+msgstr "Clés de groupe non protégées"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "Le mot de passe du projet ne protège pas une exportation vers le ProjectStore : toute personne pouvant ouvrir le dossier exporté peut lire les clés des adresses de groupe sécurisées. Supprimez les copies du dossier dont vous n'avez plus besoin."
+
 msgid "Project Already in the Store"
 msgstr "Projet déjà présent dans le store"
 
@@ -601,8 +613,8 @@ msgstr "Ajouter une copie"
 msgid "XKNX Export"
 msgstr "Exportation XKNX"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Faites relicencier le projet par votre propre ETS sous licence, qui re-signe la copie avec votre licence dongle :\n\nETS 6 - utilisez le ProjectStore local :\n1. Cliquez sur « Exporter vers le ProjectStore ». Le dossier « P-XXXX » du projet est écrit directement dans votre ProjectStore ETS 6. Si ETS n'est pas installé sur cet ordinateur, le dossier du store vous est demandé (ou n'importe quel dossier que vous copiez ensuite manuellement).\n2. L'exportation nécessite votre fichier « installer.guid » situé dans C:\\ProgramData\\KNX\\ETS6\\Installer. S'il ne peut pas être trouvé automatiquement, il vous est demandé de le sélectionner.\n3. Redémarrez ETS 6 - le projet apparaît dans la vue d'ensemble des projets.\n4. Faites-en une copie à cet endroit (Copier dans la vue d'ensemble). La copie est re-signée avec votre licence - ouvrez-la, puis utilisez-la ou exportez-la normalement.\n\nETS 5 - aucun ProjectStore n'est nécessaire :\nChoisissez « Exporter sans certificat » (avec ETS 5 comme version) et une clé de signature active pour sauvegarder un fichier .knxproj, puis importez ce fichier dans ETS 5.\n\nCette méthode est limitée par le nombre de participants par projet de votre licence."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Faites relicencier le projet par votre propre ETS sous licence, qui re-signe la copie avec votre licence dongle :\n\nETS 6 - utilisez le ProjectStore local :\n1. Cliquez sur « Exporter vers le ProjectStore ». Le dossier « P-XXXX » du projet est écrit directement dans votre ProjectStore ETS 6. Si ETS n'est pas installé sur cet ordinateur, le dossier du store vous est demandé (ou n'importe quel dossier que vous copiez ensuite manuellement). Le mot de passe du projet ne protège pas ce dossier : les clés des adresses de groupe sécurisées y sont lisibles.\n2. L'exportation nécessite votre fichier « installer.guid » situé dans C:\\ProgramData\\KNX\\ETS6\\Installer. S'il ne peut pas être trouvé automatiquement, il vous est demandé de le sélectionner.\n3. Redémarrez ETS 6 - le projet apparaît dans la vue d'ensemble des projets.\n4. Faites-en une copie à cet endroit (Copier dans la vue d'ensemble). La copie est re-signée avec votre licence - ouvrez-la, puis utilisez-la ou exportez-la normalement.\n\nETS 5 - aucun ProjectStore n'est nécessaire :\nChoisissez « Exporter sans certificat » (avec ETS 5 comme version) et une clé de signature active pour sauvegarder un fichier .knxproj, puis importez ce fichier dans ETS 5.\n\nCette méthode est limitée par le nombre de participants par projet de votre licence."
 
 msgid "Sign & Export"
 msgstr "Signer et exporter"
@@ -1864,17 +1876,17 @@ msgstr[0] "{count} ligne avait la même adresse dans différentes installations.
 msgstr[1] "{count} de lignes avaient la même adresse dans différentes installations. Une de chaque a été conservée lors du regroupement."
 msgstr[2] "{count} lignes avaient la même adresse dans différentes installations. Une de chaque a été conservée lors du regroupement."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Enlever le participant et réexporter"
-msgstr[1] "Enlever les participants et réexporter"
-msgstr[2] "Enlever les participants et réexporter"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Exporter sans ce participant"
+msgstr[1] "Exporter sans ces participants"
+msgstr[2] "Exporter sans ces participants"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} participant incompatible enlevé ; réexportation"
-msgstr[1] "{count} de participants incompatibles enlevés ; réexportation"
-msgstr[2] "{count} participants incompatibles enlevés ; réexportation"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Ce participant manque dans le fichier, car la version d'ETS choisie ne peut pas lire ses données produit. Le projet le conserve :"
+msgstr[1] "Ces participants manquent dans le fichier, car la version d'ETS choisie ne peut pas lire leurs données produit. Le projet les conserve :"
+msgstr[2] "Ces participants manquent dans le fichier, car la version d'ETS choisie ne peut pas lire leurs données produit. Le projet les conserve :"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "La signature de cette exportation n'est peut-être pas valide, ETS risque donc de refuser l'import : les noms de fichiers ci-dessous contiennent des caractères spéciaux dont l'ordre de tri est inconnu (p. ex. cyrilliques ou japonais). Renommez ces fichiers dans le projet d'origine et importez-le à nouveau."
@@ -1885,11 +1897,11 @@ msgstr "Aucun certificat n'a été demandé, car il ne serait pas valide sans un
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Ce fichier ne pourra PAS être importé dans la version d'ETS choisie : les données produit de ces fabricants n'existent que pour un ETS plus récent (p. ex. un produit ETS 6 dans une exportation ETS 5), si bien qu'ETS rejette l'ensemble du projet."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Enlevez le participant concerné ou exportez pour l'ETS plus récent."
-msgstr[1] "Enlevez les participants concernés ou exportez pour l'ETS plus récent."
-msgstr[2] "Enlevez les participants concernés ou exportez pour l'ETS plus récent."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exportez pour l'ETS plus récent ou omettez le participant concerné dans le fichier. Le projet le conserve."
+msgstr[1] "Exportez pour l'ETS plus récent ou omettez les participants concernés dans le fichier. Le projet les conserve."
+msgstr[2] "Exportez pour l'ETS plus récent ou omettez les participants concernés dans le fichier. Le projet les conserve."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"

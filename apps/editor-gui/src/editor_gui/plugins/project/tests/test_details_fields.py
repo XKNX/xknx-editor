@@ -18,11 +18,11 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project import plugin as plugin_module
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import element_details, name_focus
-from editor_gui.plugins.project.ui.finished_edit import (
-    _entered,  # pyright: ignore[reportPrivateUsage]
-)
 from editor_gui.strings import get_locale, in_locale, set_locale
 from editor_gui.tests.mcp.server_support import _build_project_plugin
+from editor_gui.widgets.finished_edit import (
+    _entered,  # pyright: ignore[reportPrivateUsage]
+)
 from editor_gui.widgets.tests._field_input import Fields, fields
 from xknxeditor.app.plugins.project.element_status import status_label, usage_label
 from xknxeditor.app.plugins.project.messages import S as M
@@ -189,7 +189,7 @@ def window(
 
     for name in ("input_text", "input_text_with_hint", "input_text_multiline"):
         monkeypatch.setattr(imgui, name, noted(getattr(imgui, name), True))
-    for name in ("begin_combo", "checkbox", "selectable", "button"):
+    for name in ("begin_combo", "checkbox", "selectable", "button", "text_link"):
         monkeypatch.setattr(imgui, name, noted(getattr(imgui, name), False))
 
     def text_noted(real: Callable[..., Any], index: int) -> Callable[..., Any]:
@@ -307,6 +307,64 @@ def test_a_room_s_use_and_current_line_are_chosen_in_one_step_each(
     assert window.steps() == steps + 4
 
 
+def _functions(window: Window) -> list[str]:
+    """The functions in the details of a group address, as shown."""
+    return [
+        label.partition("##")[0]
+        for label in window.fields.rects
+        if "##element_function" in label
+    ]
+
+
+def test_a_group_address_shows_its_functions_and_opens_them(window: Window) -> None:
+    project = window.project
+    _kind, address = window.show("group address")
+    assert _functions(window) == []
+    _kind, light = window.elements["function"]
+    _kind, building = window.elements["building"]
+    project.rename_space(building, "House")
+    _kind, floor = window.elements["floor"]
+    hall = _made(project.create_space(floor, "Room", "Hall"))
+    scene = _made(project.create_function(hall, "FT-0", "Scene"))
+    project.add_function_group_address(light, address, "SwitchOnOff")
+    project.add_function_group_address(light, address, "InfoOnOff")
+    project.add_function_group_address(scene, address)
+    window.fields.frames(3)
+    # What it is for in each, and the room.
+    # In the order of the Buildings tree.
+    assert _functions(window) == ["Scene", "Light (Switching)", "Light (State)"]
+    texts.clear()
+    window.fields.frames()
+    assert [t for t in texts if t.startswith("House")] == [
+        "House > Floor > Hall",
+        "House > Floor > Living",
+        "House > Floor > Living",
+    ]
+    with in_locale("de"):
+        window.fields.frames(3)
+        assert _functions(window)[1] == "Light (Schalten)"
+    window.fields.frames(3)
+    steps = window.steps()
+    window.fields.click(next(r for r in window.fields.rects if r.startswith("Scene")))
+    assert project.take_requested_building_element() == ("function", scene)
+    assert project.take_focus_buildings()
+    # Only shown: nothing changes in the project.
+    assert window.steps() == steps
+
+
+def test_the_functions_of_a_group_address_follow_the_project(window: Window) -> None:
+    project = window.project
+    _kind, address = window.show("group address")
+    _kind, light = window.elements["function"]
+    link = _made(project.add_function_group_address(light, address, "SwitchOnOff"))
+    project.rename_function(light, "Lamp")
+    window.fields.frames(3)
+    assert _functions(window) == ["Lamp (Switching)"]
+    project.remove_function_group_address(link)
+    window.fields.frames(3)
+    assert _functions(window) == []
+
+
 @pytest.mark.parametrize("name", ["building", "floor"])
 def test_only_a_room_has_a_use(window: Window, name: str) -> None:
     window.show(name)
@@ -401,7 +459,7 @@ def test_the_data_type_is_chosen_from_the_master_data(
     window: Window, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     names = {"DPST-1-1": "1.001 Switch", "DPST-5-1": "5.001 Percentage"}
-    monkeypatch.setattr(plugin_module, "cached_master_names", lambda _master: names)
+    monkeypatch.setattr(plugin_module, "shown_master_names", lambda _master: names)
     element = window.show("group address")
     steps = window.steps()
     window.fields.click("##element_dpt")

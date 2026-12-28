@@ -450,6 +450,12 @@ msgstr "Henter sertifikatet fra MyKNX…"
 msgid "Cancelling…"
 msgstr "Avbryter…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Disse tekstene inneholder usynlige kontrolltegn som filen ikke kan inneholde. De ble utelatt i filen eller erstattet med et mellomrom:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Disse parameterverdiene inneholder usynlige kontrolltegn som filen ikke kan inneholde. Skriv inn verdiene på nytt, og gjenta deretter eksporten:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Eksporten ble avbrutt, ingen fil ble skrevet"
 
@@ -582,6 +588,12 @@ msgstr "Velg ETS-filen installer.guid"
 msgid "ETS installer id"
 msgstr "ETS-installasjons-ID"
 
+msgid "Group Keys Not Protected"
+msgstr "Gruppenøkler er ikke beskyttet"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "Prosjektpassordet beskytter ikke en eksport til ProjectStore: Den som kan åpne den eksporterte mappen, kan lese nøklene til de sikrede gruppeadressene. Slett kopier av mappen som du ikke lenger trenger."
+
 msgid "Project Already in the Store"
 msgstr "Prosjektet finnes allerede i lageret"
 
@@ -597,8 +609,8 @@ msgstr "Legg til kopi"
 msgid "XKNX Export"
 msgstr "XKNX-eksport"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Lisensier prosjektet på nytt via din egen lisensierte ETS, som signerer kopien på nytt med donglelisensen din:\n\nETS 6 - bruk det lokale prosjektlageret:\n1. Klikk på «Eksporter til ProjectStore». Den skriver prosjektets «P-XXXX»-mappe direkte inn i ETS 6-prosjektlageret ditt. Hvis ETS ikke er installert på denne datamaskinen, blir du bedt om lagermappen (eller en hvilken som helst mappe som du deretter kopierer over manuelt).\n2. Eksporten trenger «installer.guid» fra C:\\ProgramData\\KNX\\ETS6\\Installer. Hvis den ikke finnes automatisk, blir du bedt om å velge den.\n3. Start ETS 6 på nytt - prosjektet vises i prosjektoversikten.\n4. Lag en kopi av det der (Kopier i oversikten). Kopien signeres på nytt med lisensen din - åpne den, og bruk eller eksporter den deretter som vanlig.\n\nETS 5 - ikke behov for prosjektlager:\nVelg «Eksporter uten sertifikat» (med ETS 5 som versjon) og en aktiv signeringsnøkkel for å lagre en .knxproj, og importer deretter filen i ETS 5.\n\nDette begrenses av lisensens grense for antall enheter per prosjekt."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Lisensier prosjektet på nytt via din egen lisensierte ETS, som signerer kopien på nytt med donglelisensen din:\n\nETS 6 - bruk det lokale prosjektlageret:\n1. Klikk på «Eksporter til ProjectStore». Den skriver prosjektets «P-XXXX»-mappe direkte inn i ETS 6-prosjektlageret ditt. Hvis ETS ikke er installert på denne datamaskinen, blir du bedt om lagermappen (eller en hvilken som helst mappe som du deretter kopierer over manuelt). Prosjektpassordet beskytter ikke denne mappen: Nøklene til sikrede gruppeadresser kan leses i den.\n2. Eksporten trenger «installer.guid» fra C:\\ProgramData\\KNX\\ETS6\\Installer. Hvis den ikke finnes automatisk, blir du bedt om å velge den.\n3. Start ETS 6 på nytt - prosjektet vises i prosjektoversikten.\n4. Lag en kopi av det der (Kopier i oversikten). Kopien signeres på nytt med lisensen din - åpne den, og bruk eller eksporter den deretter som vanlig.\n\nETS 5 - ikke behov for prosjektlager:\nVelg «Eksporter uten sertifikat» (med ETS 5 som versjon) og en aktiv signeringsnøkkel for å lagre en .knxproj, og importer deretter filen i ETS 5.\n\nDette begrenses av lisensens grense for antall enheter per prosjekt."
 
 msgid "Sign & Export"
 msgstr "Signer og eksporter"
@@ -1846,15 +1858,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} linje hadde samme adresse i ulike installasjoner. Én av hver ble beholdt ved sammenslåingen."
 msgstr[1] "{count} linjer hadde samme adresse i ulike installasjoner. Én av hver ble beholdt ved sammenslåingen."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Fjern enhet og eksporter på nytt"
-msgstr[1] "Fjern enheter og eksporter på nytt"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Eksporter uten denne enheten"
+msgstr[1] "Eksporter uten disse enhetene"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "Fjernet {count} inkompatibel enhet; eksporterer på nytt"
-msgstr[1] "Fjernet {count} inkompatible enheter; eksporterer på nytt"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Denne enheten mangler i filen, fordi den valgte ETS-versjonen ikke kan lese produktdataene dens. Prosjektet har den fortsatt:"
+msgstr[1] "Disse enhetene mangler i filen, fordi den valgte ETS-versjonen ikke kan lese produktdataene deres. Prosjektet har dem fortsatt:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Signaturen til denne eksporten kan være ugyldig, så ETS kan avvise importen: filnavnene nedenfor inneholder spesialtegn med ukjent sorteringsrekkefølge (f.eks. kyrilliske eller japanske). Gi disse filene nye navn i det opprinnelige prosjektet, og importer det på nytt."
@@ -1865,10 +1877,10 @@ msgstr "Det ble ikke bedt om noe sertifikat, siden det ikke ville vært gyldig u
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Denne filen kan IKKE importeres i den valgte ETS-versjonen: produktdataene til disse produsentene finnes bare for en nyere ETS (f.eks. et ETS 6-produkt i en ETS 5-eksport), så ETS avviser hele prosjektet."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Fjern den berørte enheten, eller eksporter for den nyere ETS-en."
-msgstr[1] "Fjern de berørte enhetene, eller eksporter for den nyere ETS-en."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Eksporter for den nyere ETS-en, eller utelat den berørte enheten fra filen. Prosjektet beholder den."
+msgstr[1] "Eksporter for den nyere ETS-en, eller utelat de berørte enhetene fra filen. Prosjektet beholder dem."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"

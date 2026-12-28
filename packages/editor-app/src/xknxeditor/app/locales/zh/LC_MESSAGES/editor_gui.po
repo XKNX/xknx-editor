@@ -446,6 +446,12 @@ msgstr "正在从 MyKNX 获取证书…"
 msgid "Cancelling…"
 msgstr "正在取消…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "以下文本包含文件无法保存的不可见控制字符。它们在文件中已被删除或替换为空格："
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "以下参数值包含文件无法保存的不可见控制字符。请重新输入这些值，然后再次导出："
+
 msgid "Export cancelled, no file was written"
 msgstr "导出已取消，未写入任何文件"
 
@@ -578,6 +584,12 @@ msgstr "选择 ETS installer.guid 文件"
 msgid "ETS installer id"
 msgstr "ETS 安装程序 ID"
 
+msgid "Group Keys Not Protected"
+msgstr "组密钥未受保护"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "项目密码不保护导出到 ProjectStore 的内容：任何能够打开导出文件夹的人都可以读取安全组地址的密钥。请删除不再需要的文件夹副本。"
+
 msgid "Project Already in the Store"
 msgstr "项目已在存储中"
 
@@ -593,8 +605,8 @@ msgstr "添加副本"
 msgid "XKNX Export"
 msgstr "XKNX 导出"
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "通过您自己已授权的 ETS 重新授权项目，ETS 会使用您的加密狗许可证对副本重新签名：\n\nETS 6 - 使用本地项目存储：\n1. 单击“导出到 ProjectStore”。它会将项目的“P-XXXX”文件夹直接写入您的 ETS 6 项目存储。如果此计算机上未安装 ETS，系统会要求您选择存储文件夹（或任意文件夹，之后再手动复制过去）。\n2. 导出需要 C:\\ProgramData\\KNX\\ETS6\\Installer 中的“installer.guid”。如果无法自动找到，系统会要求您选择该文件。\n3. 重启 ETS 6——项目会出现在项目概览中。\n4. 在概览中复制该项目（复制）。副本会使用您的许可证重新签名——打开它，然后正常使用或导出。\n\nETS 5 - 无需项目存储：\n选择“不带证书导出”（版本选择 ETS 5）并使用有效的签名密钥保存 .knxproj，然后将该文件导入 ETS 5。\n\n此操作受您许可证的每个项目设备数量限制。"
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "通过您自己已授权的 ETS 重新授权项目，ETS 会使用您的加密狗许可证对副本重新签名：\n\nETS 6 - 使用本地项目存储：\n1. 单击“导出到 ProjectStore”。它会将项目的“P-XXXX”文件夹直接写入您的 ETS 6 项目存储。如果此计算机上未安装 ETS，系统会要求您选择存储文件夹（或任意文件夹，之后再手动复制过去）。项目密码不保护此文件夹：其中可以读取安全组地址的密钥。\n2. 导出需要 C:\\ProgramData\\KNX\\ETS6\\Installer 中的“installer.guid”。如果无法自动找到，系统会要求您选择该文件。\n3. 重启 ETS 6——项目会出现在项目概览中。\n4. 在概览中复制该项目（复制）。副本会使用您的许可证重新签名——打开它，然后正常使用或导出。\n\nETS 5 - 无需项目存储：\n选择“不带证书导出”（版本选择 ETS 5）并使用有效的签名密钥保存 .knxproj，然后将该文件导入 ETS 5。\n\n此操作受您许可证的每个项目设备数量限制。"
 
 msgid "Sign & Export"
 msgstr "签名并导出"
@@ -1828,13 +1840,13 @@ msgid "{count} line had the same address in different installations. One of each
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."
 msgstr[0] "有 {count} 条支线在不同安装中具有相同地址。合并时每组仅保留一条。"
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "移除设备并重新导出"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "导出时不包含这些设备"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "已移除 {count} 个不兼容的设备；正在重新导出"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "所选的 ETS 版本无法读取以下设备的产品数据，因此文件中不包含它们。项目中仍保留这些设备："
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "此导出的签名可能无效，因此 ETS 可能会拒绝导入：以下文件名包含排序顺序未知的特殊字符（例如西里尔字母或日文）。请在原始项目中重命名这些文件，然后重新导入该项目。"
@@ -1845,9 +1857,9 @@ msgstr "未请求证书，因为没有正确的签名，证书也不会有效。
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "此文件无法导入所选的 ETS 版本：这些厂家的产品数据仅适用于较新的 ETS（例如 ETS 5 导出中的 ETS 6 产品），因此 ETS 会拒绝整个项目。"
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "请移除受影响的设备，或为较新的 ETS 导出。"
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "请为较新的 ETS 导出，或在文件中省略受影响的设备。项目中会保留它们。"
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"

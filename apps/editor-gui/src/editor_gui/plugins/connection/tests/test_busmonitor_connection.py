@@ -41,11 +41,10 @@ from xknxeditor.app.plugins.connection.tests.editor_session import editor_sessio
 from xknxeditor.app.plugins.connection.tests.server.conftest import (
     FakeInterface as FakeBus,
 )
+from xknxeditor.app.plugins.connection.tests.simulated_network import _Link, _Network
 from xknxeditor.app.plugins.connection.xknx_server import KNXIPTunnellingServer
 from xknxeditor.app.plugins.monitor.records import RecordKind
 from xknxeditor.app.plugins.monitor.service import MonitorKind
-
-from .connection_window_support import _Link, _Network
 
 # pyright: reportPrivateUsage=false
 

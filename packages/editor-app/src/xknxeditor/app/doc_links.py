@@ -7,14 +7,17 @@ any documentation link is returned. Unverified matches return None.
 from __future__ import annotations
 
 import json
+import logging
 import re
+from collections.abc import Generator
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from html import unescape
 from html.parser import HTMLParser
 from io import BytesIO
 from time import monotonic
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import (
     parse_qs,
     quote,
@@ -27,7 +30,18 @@ from urllib.parse import (
 
 import structlog
 
+if TYPE_CHECKING:
+    from pypdf import PdfReader
+
 _log = structlog.get_logger("doc_links")
+
+# pypdf logs which parts of a file it skipped and quotes them. That is no help in the editor's log, and
+# a file that cannot be read raises an exception. pypdf logs nothing as critical.
+logging.getLogger("pypdf").setLevel(logging.CRITICAL)
+
+# The most bytes one compressed part of a PDF may unpack to. The value is set, not measured on
+# manuals: a third of pypdf's own limit, which should leave ample room for a page of text and drawings.
+_MAX_UNPACKED = 25_000_000
 
 # Official domains for common KNX manufacturers, keyed by a lowercase substring of the catalog
 # manufacturer name. Basis is the online catalog manufacturer list; domains verified 2026-09. This is
@@ -531,10 +545,19 @@ def _language_rank(url: str) -> int:
     return 2
 
 
+@contextmanager
+def open_pdf(data: bytes | bytearray) -> Generator[PdfReader]:
+    """Read a downloaded PDF. Its pages are only unpacked when they are used, so use them inside the
+    ``with`` block, where the limit applies."""
+    from pypdf import PdfReader, apply_configuration
+
+    with apply_configuration(zlib_maximum_output_length=_MAX_UNPACKED):
+        yield PdfReader(BytesIO(data))
+
+
 def _pdf_matches(url: str, identifier: str) -> bool:
     """Check the cover and device overview of a family manual, with bounded downloads."""
     import httpx
-    from pypdf import PdfReader
 
     try:
         data = bytearray()
@@ -551,13 +574,13 @@ def _pdf_matches(url: str, identifier: str) -> bool:
                     return False
         if not data.startswith(b"%PDF"):
             return False
-        reader = PdfReader(BytesIO(data))
-        if not identifier:
-            return bool(reader.pages)
-        return any(
-            _contains_identifier(page.extract_text(), identifier)
-            for page in reader.pages[:6]
-        )
+        with open_pdf(data) as reader:
+            if not identifier:
+                return bool(reader.pages)
+            return any(
+                _contains_identifier(page.extract_text(), identifier)
+                for page in reader.pages[:6]
+            )
     except Exception as exc:
         _log.debug("manual identity check failed", url=url, error=str(exc))
         return False

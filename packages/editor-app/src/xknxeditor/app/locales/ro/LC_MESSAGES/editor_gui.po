@@ -328,6 +328,12 @@ msgstr "Selectați fișierul ETS installer.guid"
 msgid "ETS installer id"
 msgstr "ID instalare ETS"
 
+msgid "Group Keys Not Protected"
+msgstr "Cheile de grup nu sunt protejate"
+
+msgid "The project password does not protect an export to the ProjectStore: whoever can open the exported folder can read the keys of the secured group addresses. Delete copies of the folder you no longer need."
+msgstr "Parola proiectului nu protejează un export în ProjectStore: oricine poate deschide folderul exportat poate citi cheile adreselor de grup securizate. Ștergeți copiile folderului de care nu mai aveți nevoie."
+
 msgid "Project Already in the Store"
 msgstr "Proiectul există deja în store"
 
@@ -1177,6 +1183,12 @@ msgstr "Se obține certificatul de la MyKNX…"
 msgid "Cancelling…"
 msgstr "Se întrerupe…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Aceste texte conțin caractere de control invizibile, pe care fișierul nu le poate conține. În fișier au fost omise sau înlocuite cu un spațiu:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Aceste valori de parametri conțin caractere de control invizibile, pe care fișierul nu le poate conține. Introduceți din nou valorile, apoi repetați exportul:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Export întrerupt, nu s-a scris niciun fișier"
 
@@ -1297,8 +1309,8 @@ msgstr "(doar în export, proiectul rămâne neschimbat)"
 msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
 msgstr "Pentru a exporta fără certificat, alegeți în fereastra „Semnare export” opțiunea „Export fără certificat” sau fila „Licențiere cu dongle”."
 
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually).\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Relicențiați proiectul prin propriul ETS licențiat, care resemnează copia cu licența dongle-ului dumneavoastră:\n\nETS 6 - folosiți ProjectStore-ul local:\n1. Faceți clic pe 'Export în ProjectStore'. Folderul 'P-XXXX' al proiectului este scris direct în ProjectStore-ul ETS 6. Dacă ETS nu este instalat pe acest computer, vi se cere folderul store-ului (sau orice folder din care îl copiați apoi manual).\n2. Exportul are nevoie de fișierul 'installer.guid' din C:\\ProgramData\\KNX\\ETS6\\Installer. Dacă nu poate fi găsit automat, vi se cere să-l selectați.\n3. Reporniți ETS 6 - proiectul apare în prezentarea generală a proiectelor.\n4. Faceți acolo o copie a lui (Copy în prezentarea generală). Copia este resemnată cu licența dumneavoastră - deschideți-o, apoi folosiți-o sau exportați-o normal.\n\nETS 5 - nu este nevoie de ProjectStore:\nAlegeți 'Export fără certificat' (cu ETS 5 ca versiune) și o cheie de semnare activă pentru a salva un fișier .knxproj, apoi importați acest fișier în ETS 5.\n\nAcest lucru este limitat de numărul maxim de dispozitive per proiect al licenței dumneavoastră."
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Relicențiați proiectul prin propriul ETS licențiat, care resemnează copia cu licența dongle-ului dumneavoastră:\n\nETS 6 - folosiți ProjectStore-ul local:\n1. Faceți clic pe 'Export în ProjectStore'. Folderul 'P-XXXX' al proiectului este scris direct în ProjectStore-ul ETS 6. Dacă ETS nu este instalat pe acest computer, vi se cere folderul store-ului (sau orice folder din care îl copiați apoi manual). Parola proiectului nu protejează acest folder: cheile adreselor de grup securizate pot fi citite în el.\n2. Exportul are nevoie de fișierul 'installer.guid' din C:\\ProgramData\\KNX\\ETS6\\Installer. Dacă nu poate fi găsit automat, vi se cere să-l selectați.\n3. Reporniți ETS 6 - proiectul apare în prezentarea generală a proiectelor.\n4. Faceți acolo o copie a lui (Copy în prezentarea generală). Copia este resemnată cu licența dumneavoastră - deschideți-o, apoi folosiți-o sau exportați-o normal.\n\nETS 5 - nu este nevoie de ProjectStore:\nAlegeți 'Export fără certificat' (cu ETS 5 ca versiune) și o cheie de semnare activă pentru a salva un fișier .knxproj, apoi importați acest fișier în ETS 5.\n\nAcest lucru este limitat de numărul maxim de dispozitive per proiect al licenței dumneavoastră."
 
 msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
 msgstr "Necesar doar pentru conturile cu autentificare cu doi factori. Autentificarea 2FA se deschide automat în browser când o autentificare normală este respinsă. Introduceți ID-ul/secretul clientului OAuth sau extrageți-le din ETS-ul instalat: alegeți 'Knx.Ets.MyKnx.dll' din folderul de program ETS (de ex. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternativ, dacă aveți instalat orice ETS licențiat, renunțați complet la semnarea online și folosiți în schimb ProjectStore-ul local - vedeți fila 'Licențiere cu dongle'."
@@ -1936,17 +1948,17 @@ msgstr[0] "{count} linie avea aceeași adresă în instalații diferite. La comb
 msgstr[1] "{count} linii aveau aceeași adresă în instalații diferite. La combinare s-a păstrat câte una."
 msgstr[2] "{count} de linii aveau aceeași adresă în instalații diferite. La combinare s-a păstrat câte una."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Eliminare dispozitiv și reexport"
-msgstr[1] "Eliminare dispozitive și reexport"
-msgstr[2] "Eliminare dispozitive și reexport"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Export fără acest dispozitiv"
+msgstr[1] "Export fără aceste dispozitive"
+msgstr[2] "Export fără aceste dispozitive"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "S-a eliminat {count} dispozitiv incompatibil; se exportă din nou"
-msgstr[1] "S-au eliminat {count} dispozitive incompatibile; se exportă din nou"
-msgstr[2] "S-au eliminat {count} de dispozitive incompatibile; se exportă din nou"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Acest dispozitiv lipsește din fișier, deoarece versiunea ETS aleasă nu îi poate citi datele de produs. Proiectul îl conține în continuare:"
+msgstr[1] "Aceste dispozitive lipsesc din fișier, deoarece versiunea ETS aleasă nu le poate citi datele de produs. Proiectul le conține în continuare:"
+msgstr[2] "Aceste dispozitive lipsesc din fișier, deoarece versiunea ETS aleasă nu le poate citi datele de produs. Proiectul le conține în continuare:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Este posibil ca semnătura acestui export să nu fie validă, așa că ETS poate respinge importul: numele de fișiere de mai jos conțin caractere speciale a căror ordine de sortare nu este cunoscută (de ex. chirilice sau japoneze). Redenumiți aceste fișiere în proiectul original și importați-l din nou."
@@ -1957,11 +1969,11 @@ msgstr "Nu a fost solicitat niciun certificat, deoarece nu ar fi valid fără o 
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Acest fișier NU se va importa în versiunea ETS aleasă: datele de produs ale acestor producători există doar pentru un ETS mai nou (de ex. un produs ETS 6 într-un export ETS 5), așa că ETS respinge întregul proiect."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Eliminați dispozitivul afectat sau exportați pentru ETS-ul mai nou."
-msgstr[1] "Eliminați dispozitivele afectate sau exportați pentru ETS-ul mai nou."
-msgstr[2] "Eliminați dispozitivele afectate sau exportați pentru ETS-ul mai nou."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exportați pentru ETS-ul mai nou sau omiteți din fișier dispozitivul afectat. Proiectul îl păstrează."
+msgstr[1] "Exportați pentru ETS-ul mai nou sau omiteți din fișier dispozitivele afectate. Proiectul le păstrează."
+msgstr[2] "Exportați pentru ETS-ul mai nou sau omiteți din fișier dispozitivele afectate. Proiectul le păstrează."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
