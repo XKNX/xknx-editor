@@ -110,9 +110,6 @@ from editor_gui.app.settings_pages import BACKUPS_SETTINGS_PAGE as BACKUPS_SETTI
 from editor_gui.app.settings_pages import (
     CONNECTION_SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
 )
-from editor_gui.app.settings_pages import (
-    HOME_ASSISTANT_SETTINGS_PAGE as HOME_ASSISTANT_SETTINGS_PAGE,
-)
 from editor_gui.app.settings_pages import SettingsPagesMixin
 from editor_gui.app.settings_pages import _language_items as _language_items  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.updates import _REPO_URL as _REPO_URL  # pyright: ignore[reportPrivateUsage]
@@ -148,9 +145,6 @@ from editor_gui.plugins.connection.plugin import (
     parse_connection_type as parse_connection_type,
 )
 from editor_gui.plugins.health import HealthPlugin as HealthPlugin
-from editor_gui.plugins.home_assistant.plugin import (
-    HomeAssistantPlugin as HomeAssistantPlugin,
-)
 from editor_gui.plugins.keyring import KeyringPlugin as KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin as LoggerPlugin
 from editor_gui.plugins.monitor import MonitorPlugin as MonitorPlugin

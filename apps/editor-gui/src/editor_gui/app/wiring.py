@@ -94,7 +94,12 @@ from xknxeditor.proj.core.import_notes import ImportLoss
 from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
+    from editor_gui.integration_plugin import IntegrationPlugin
     from editor_gui.main import KnxGuiApp
+    from xknxeditor.app.plugins.project.service import (
+        BusInterfaceInfo,
+        SuggestedGroupAddresses,
+    )
 
 
 __all__ = [
@@ -570,8 +575,8 @@ class WiringMixin(Declared):
         self._keyring_plugin = KeyringPlugin(self._plugin_api, rt.keyring)
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
-        self._home_assistant_plugin = HomeAssistantPlugin(
-            self._plugin_api, rt.home_assistant
+        self._integrations: tuple[IntegrationPlugin, ...] = (
+            (HomeAssistantPlugin.attach(rt),) if options.home_assistant else ()
         )
         self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
         self._cockpit_plugin = CockpitPlugin(self._plugin_api)
@@ -653,13 +658,8 @@ class WiringMixin(Declared):
             compare=self._project_plugin.open_project_diff,
         )
         self._project_plugin.set_show_backups(self._backups_plugin.show_window)
-        self._project_plugin.group_address_extras = (
-            self._home_assistant_plugin.render_group_address
-        )
-        self._project_plugin.suggest_tunnel_group_addresses = (
-            self._home_assistant_plugin.addresses_for_tunnel
-        )
-        self._home_assistant_plugin.connect_like = self._connect_like_home_assistant
+        self._project_plugin.group_address_extras = self._render_group_address_extras
+        self._project_plugin.suggest_tunnel_group_addresses = self._addresses_for_tunnel
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None
         self._settings_window = SettingsWindow(
@@ -670,7 +670,8 @@ class WiringMixin(Declared):
         self._language_question: str | None = None
         self._backups_plugin.open_settings = self._settings_window.open
         self._connection_plugin.open_settings = self._settings_window.open
-        self._home_assistant_plugin.open_settings = self._settings_window.open
+        for integration in self._integrations:
+            integration.open_settings = self._settings_window.open
 
         self._plugins: list[Any] = [
             self._catalog_plugin,
@@ -687,6 +688,19 @@ class WiringMixin(Declared):
             self._health_plugin,
             self._logger_plugin,
         ]
+
+    def _render_group_address_extras(self, raw: int) -> None:
+        for integration in self._integrations:
+            integration.render_group_address(raw)
+
+    def _addresses_for_tunnel(
+        self, interface: "BusInterfaceInfo"
+    ) -> "SuggestedGroupAddresses | None":
+        for integration in self._integrations:
+            suggestion = integration.addresses_for_tunnel(interface)
+            if suggestion is not None:
+                return suggestion
+        return None
 
     def setup(self) -> None:
         self._log.info("editor started", installation=self._update_scope or "none")
