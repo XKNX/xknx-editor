@@ -232,23 +232,59 @@ msgstr "Este editor puede ser controlado por un asistente de IA (Claude, Codex, 
 msgid "MCP Endpoint"
 msgstr "Endpoint MCP"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Ejemplo: registrar el servidor MCP en su herramienta de IA (ajuste host/puerto):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Elija su aplicación de IA. El servidor MCP debe estar en marcha mientras la usa."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "En la aplicación ChatGPT de este ordenador, abra Configuración > Servidores MCP > Añadir servidor. Elija Streamable HTTP, introduzca el nombre {name} y la dirección de abajo, y después guarde y reinicie:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Introduzca este comando en una terminal:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Añada esto al archivo {file} y reinicie la aplicación:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Haga clic en el botón y confirme en la aplicación. Si no funciona, añada esto al archivo {file} y reinicie la aplicación:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ es su carpeta de usuario (%USERPROFILE% en Windows). Si el archivo no existe, créelo."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Si el archivo ya contiene otros servidores en «mcpServers», añada allí solo la entrada «{name}»."
+
+msgid "Add to {app}"
+msgstr "Añadir a {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "No se pudo abrir {app}. ¿Está instalada la aplicación?"
+
+msgid "Example Questions"
+msgstr "Preguntas de Ejemplo"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Para probarlo: copie una pregunta en su aplicación de IA."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Dame una visión general del proyecto abierto. No cambies nada."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Revisa el proyecto y explica con palabras sencillas qué está mal o sin terminar. No cambies nada."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "El pulsador del pasillo no enciende ni apaga la luz. Averigua por qué, pero no cambies nada todavía."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "¿Qué direcciones de grupo no están vinculadas a ningún dispositivo?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Compara los tiempos de recorrido de todos los actuadores de persianas y muéstrame cuáles difieren."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Planifica las direcciones de grupo para luces, persianas y calefacción en estas estancias: ... Muéstrame la lista antes de crear nada."
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Use el host 0.0.0.0 para que el servidor sea accesible desde otros dispositivos de la red; 127.0.0.1/localhost solo permite este equipo."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "Copiado"
@@ -1569,9 +1605,6 @@ msgstr "En la red"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Este editor puede ser controlado por un asistente de IA a través del servidor MCP integrado: expone el catálogo y el proyecto como herramientas mediante Streamable HTTP. Registre su endpoint en su herramienta de IA."
-
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Ejemplo: registrar el servidor MCP en su herramienta de IA:"
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Ejemplo: registrar el servidor MCP en su herramienta de IA, con su token en lugar de HOME_ASSISTANT_TOKEN:"

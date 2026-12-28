@@ -70,6 +70,7 @@ class Declared:
         _cache_has_files: bool
         _catalog_plugin: CatalogPlugin
         _catalog_service: CatalogService
+        _ai_app: str
         _clear_cache_requested: bool
         _clear_cache_size: int
         _compact_analysis: CompactResult | None

@@ -3,17 +3,20 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from editor_mcp.plugin import DISCOVERY_TOKENS
 from editor_mcp.plugin import advertise_url as _mcp_advertise_url
 from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import host, web
+from editor_gui.app.ai_apps import AiApp, ai_apps
 from editor_gui.app.language import (
     _alphabetical,  # pyright: ignore[reportPrivateUsage]
     product_language_items,
 )
 from editor_gui.app.settings_values import SettingsValuesMixin
+from editor_gui.os_open import open_app_link
 from editor_gui.plugins.backups.plugin import SETTINGS_PAGE as BACKUPS_SETTINGS_PAGE
 from editor_gui.plugins.connection.plugin import (
     SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
@@ -38,6 +41,9 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import text_with_copy_button
 from editor_gui.widgets.parameter_widgets import set_highlight_changes
 from xknxeditor.app.cache import cache_dir, cache_size
+from xknxeditor.app.feedback import (
+    _in_container,  # pyright: ignore[reportPrivateUsage]
+)
 from xknxeditor.app.languages import LANGUAGES, culture, product_language
 from xknxeditor.app.log_file import log_dir
 from xknxeditor.app.settings import (
@@ -77,6 +83,18 @@ def _language_items() -> list[tuple[str, str]]:
             label = S.LANGUAGE_ITEM.format(name=label, native=language.native)
         items.append((language.code, label))
     return sorted(items, key=lambda item: _alphabetical(item[1]))
+
+
+def _only_here(mcp_url: str) -> bool:
+    """Whether the browser UI may run on another computer than the one ``mcp_url`` is good for:
+    an address of this computer or of the inside of a container is another one there."""
+    if web.active_hub is None:
+        return False
+    return _in_container() or urlsplit(mcp_url).hostname in {
+        "127.0.0.1",
+        "localhost",
+        "::1",
+    }
 
 
 class SettingsPagesMixin(SettingsValuesMixin):
@@ -505,10 +523,22 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 "mcp_clients",
                 lambda: S.SETTING_MCP_CLIENTS,
                 "custom",
-                get=lambda: dict(self._mcp_client_commands(placeholder=True)),
-                # Found by the names of the tools too.
-                keywords=lambda: " ".join(n for n, _ in self._mcp_client_commands()),
+                get=lambda: {
+                    app.name: "\n".join(filter(None, (app.text, app.snippet, app.note)))
+                    for app in self._ai_apps(placeholder=True)
+                },
+                # Found by the names of the apps too.
+                keywords=lambda: " ".join(app.name for app in self._ai_apps()),
                 render=self._render_mcp_clients,
+                wide=True,
+            ),
+            Setting(
+                "mcp_questions",
+                lambda: S.SETTING_MCP_QUESTIONS,
+                "custom",
+                get=lambda: list(S.MCP_QUESTIONS.values()),
+                hint=lambda: S.SETTING_MCP_QUESTIONS_HINT,
+                render=self._render_mcp_questions,
                 wide=True,
             ),
         ]
@@ -539,45 +569,59 @@ class SettingsPagesMixin(SettingsValuesMixin):
             self._mcp_config.set_host(chosen if chosen is not None else address)
 
     def _render_mcp_clients(self) -> None:
+        """The chosen AI app: what to do there, with the text to copy."""
         imgui.push_text_wrap_pos(0.0)
-        managed = host.current().mcp_managed
-        if host.home_assistant() and managed:
-            imgui.text_disabled(S.MCP_COMMANDS_HINT_HOME_ASSISTANT)
-        else:
-            imgui.text_disabled(
-                S.MCP_COMMANDS_HINT_MANAGED if managed else S.MCP_COMMANDS_HINT
-            )
+        imgui.text_disabled(
+            S.MCP_COMMANDS_HINT_HOME_ASSISTANT
+            if self._mcp_token_is_placeholder()
+            else S.MCP_COMMANDS_HINT
+        )
         imgui.pop_text_wrap_pos()
-        for label, command in self._mcp_client_commands():
-            # Each tool as the section itself: its name, then the text, as close as the
-            # section's title is to its text; the copy button right of the text it copies.
-            imgui.spacing()
-            imgui.text(label)
-            if text_with_copy_button(f"mcp_cmd_{label}", command):
+        apps = self._ai_apps()
+        chosen = next((a for a in apps if a.name == self._ai_app), apps[0])
+        imgui.set_next_item_width(-1)
+        if begin_combo("##mcp_ai_app", chosen.name):
+            for app in apps:
+                if imgui.selectable(app.name, app is chosen)[0]:
+                    self._ai_app = app.name
+            end_combo()
+        imgui.spacing()
+        imgui.push_text_wrap_pos(0.0)
+        imgui.text(chosen.text)
+        imgui.pop_text_wrap_pos()
+        if chosen.link is not None and imgui.button(
+            S.MCP_APP_ADD.format(app=chosen.name)
+        ):
+            self._open_ai_app(chosen)
+        if text_with_copy_button(f"mcp_cmd_{chosen.name}", chosen.snippet):
+            self._flash_toast(S.COPIED)
+        if chosen.note:
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_disabled(chosen.note)
+            imgui.pop_text_wrap_pos()
+
+    def _open_ai_app(self, app: AiApp) -> None:
+        assert app.link is not None
+        if not open_app_link(app.link):
+            self._flash_toast(S.MCP_APP_NOT_OPENED.format(app=app.name))
+
+    def _render_mcp_questions(self) -> None:
+        for name, question in S.MCP_QUESTIONS.items():
+            if text_with_copy_button(f"mcp_question_{name}", question):
                 self._flash_toast(S.COPIED)
 
-    def _mcp_client_commands(
-        self, *, placeholder: bool = False
-    ) -> list[tuple[str, str]]:
-        """The commands that register the MCP server in the AI tools, with the tools' names. A
-        bearer token, when set, is woven in (an inline header for the first, an env var for the
-        second, which only takes the token by env-var name); ``placeholder`` puts ``<token>`` in
-        its place."""
-        url = self._mcp_url()
+    def _mcp_token_is_placeholder(self) -> bool:
+        return host.current().mcp_managed and host.home_assistant()
+
+    def _ai_apps(self, *, placeholder: bool = False) -> list[AiApp]:
+        """How to register the MCP server in the AI apps. ``placeholder`` puts ``<token>`` in
+        place of a bearer token."""
         token = self._mcp_command_token()
         if token and placeholder:
             token = "<token>"
-        claude_cmd = (
-            S.MCP_CLAUDE_CMD_AUTH.format(url=url, token=token)
-            if token
-            else S.MCP_CLAUDE_CMD.format(url=url)
-        )
-        codex_cmd = (
-            S.MCP_CODEX_CMD_AUTH.format(url=url, token=token)
-            if token
-            else S.MCP_CODEX_CMD.format(url=url)
-        )
-        return [("Claude Code", claude_cmd), ("Codex", codex_cmd)]
+        url = self._mcp_url()
+        links = not self._mcp_token_is_placeholder() and not _only_here(url)
+        return ai_apps(url, token, links=links)
 
     def _mcp_command_token(self) -> str:
         """The bearer token in the example commands: the one set here; inside Home Assistant a

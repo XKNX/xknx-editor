@@ -590,11 +590,7 @@ class MenuStrings:
 
     @property
     def MCP_COMMANDS_HINT(self) -> str:
-        return _("Example: register the MCP server in your AI tool (adjust host/port):")
-
-    @property
-    def MCP_COMMANDS_HINT_MANAGED(self) -> str:
-        return _("Example: register the MCP server in your AI tool:")
+        return _("Choose your AI app. The MCP server has to run while you use it.")
 
     @property
     def MCP_COMMANDS_HINT_HOME_ASSISTANT(self) -> str:
@@ -633,26 +629,83 @@ class MenuStrings:
         return _("On the Network")
 
     @property
-    def MCP_CLAUDE_CMD(self) -> str:
-        return _("claude mcp add --transport http xknx-editor {url}")
-
-    @property
-    def MCP_CLAUDE_CMD_AUTH(self) -> str:
+    def MCP_APP_CHATGPT(self) -> str:
+        # Names of menus and fields in the ChatGPT app.
         return _(
-            "claude mcp add --transport http xknx-editor {url} "
-            '--header "Authorization: Bearer {token}"'
+            "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. "
+            "Choose Streamable HTTP, enter {name} as the name and the address below, then save "
+            "and restart:"
         )
 
     @property
-    def MCP_CODEX_CMD(self) -> str:
-        return _("codex mcp add xknx-editor --url {url}")
+    def MCP_APP_COMMAND(self) -> str:
+        return _("Enter this command in a terminal:")
 
     @property
-    def MCP_CODEX_CMD_AUTH(self) -> str:
+    def MCP_APP_FILE(self) -> str:
+        return _("Add this to the file {file}, then restart the app:")
+
+    @property
+    def MCP_APP_LINK(self) -> str:
         return _(
-            "export XKNX_MCP_TOKEN='{token}'\n"
-            "codex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
+            "Click the button and confirm in the app. If that does not work, add this to the file "
+            "{file}, then restart the app:"
         )
+
+    @property
+    def MCP_APP_FILE_NOTE(self) -> str:
+        return _(
+            "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not "
+            "exist."
+        )
+
+    @property
+    def MCP_APP_JSON_NOTE(self) -> str:
+        # Follows MCP_APP_FILE_NOTE. mcpServers is a word in the file.
+        return _(
+            'If the file already lists other servers under "mcpServers", add only the entry '
+            '"{name}" there.'
+        )
+
+    @property
+    def MCP_APP_ADD(self) -> str:
+        # Button: opens the AI app, which asks whether to add the editor's MCP server.
+        return _("Add to {app}")
+
+    @property
+    def MCP_APP_NOT_OPENED(self) -> str:
+        return _("{app} could not be opened. Is it installed?")
+
+    @property
+    def SETTING_MCP_QUESTIONS(self) -> str:
+        return _("Example Questions")
+
+    @property
+    def SETTING_MCP_QUESTIONS_HINT(self) -> str:
+        return _("To try it out: copy one into your AI app.")
+
+    @property
+    def MCP_QUESTIONS(self) -> dict[str, str]:
+        # What a user may ask an AI app about the open project.
+        return {
+            "overview": _("Give me an overview of the open project. Change nothing."),
+            "check": _(
+                "Check the project and explain in simple words what is wrong or unfinished. "
+                "Change nothing."
+            ),
+            "fault": _(
+                "The push button in the hall does not switch the light. Find out why, but "
+                "change nothing yet."
+            ),
+            "unused": _("Which group addresses are not linked to any device?"),
+            "compare": _(
+                "Compare the travel times of all blind actuators and show me which differ."
+            ),
+            "plan": _(
+                "Plan the group addresses for lights, blinds and heating in these rooms: ... "
+                "Show me the list before you create anything."
+            ),
+        }
 
     @property
     def COPIED(self) -> str:
