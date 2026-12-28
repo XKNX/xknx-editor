@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from collections import deque
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
@@ -93,13 +93,14 @@ class Matcher[T: Element]:
             if right is not None and allowed(self.left[left], self.right[right]):
                 self.pair(left, right)
 
-    def by_id(self, *, same_project: SameProject) -> None:
+    def by_id(self, *, same_project: SameProject, reused: Collection[int] = ()) -> None:
         """Pair by the id from the imported file, then (two files of one project) by the id in
-        the project where not both have one from the file."""
+        the project where not both have one from the file. ``reused`` are the ids that stand for
+        two different elements there."""
         self.by(lambda e: e.source_id or None)
         if same_project:
             self.by(
-                lambda e: e.id or None,
+                lambda e: None if e.id in reused else e.id or None,
                 lambda a, b: not (a.source_id and b.source_id),
             )
 
@@ -135,13 +136,15 @@ def match_items(
     same_project: SameProject,
     alike: Callable[[Item, Item], bool],
     above: Mapping[int, int] | None = None,
+    reused: Collection[int] = (),
 ) -> Matcher[Item]:
-    """Pair the items of two projects that are the same one: by their ids, then by their place
-    below the same item, from the top down. ``above`` are the pairs of the items they are in,
-    None where that are items of the same tree. Of several in one place (two rooms of the same
-    name) those that are ``alike`` come first, then the remaining ones in their order."""
+    """Pair the items of two projects that are the same one: by their ids (see
+    :meth:`Matcher.by_id`), then by their place below the same item, from the top down.
+    ``above`` are the pairs of the items they are in, None where that are items of the same tree.
+    Of several in one place (two rooms of the same name) those that are ``alike`` come first, then
+    the remaining ones in their order."""
     matcher = Matcher(base, other)
-    matcher.by_id(same_project=same_project)
+    matcher.by_id(same_project=same_project, reused=reused)
     if same_project == "later":
         return matcher
     lefts, rights = _below(matcher.left), _below(matcher.right)

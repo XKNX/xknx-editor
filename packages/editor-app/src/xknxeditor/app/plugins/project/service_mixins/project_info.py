@@ -160,7 +160,15 @@ class ProjectInfoMixin(Declared):
             theirs = replace(
                 theirs, snapshot=replace(theirs.snapshot, later_state=True)
             )
-        names = renumbered_addresses(base.snapshot, theirs.snapshot)
+        # Another project has a history of its own, and its ids do not count. A later state of
+        # this one has reused none (see keep_ids_unique).
+        reused = (
+            mine.reused_ids(mine_pid, other, other_pid)
+            if not later_state
+            and base.snapshot.project_id == theirs.snapshot.project_id
+            else {}
+        )
+        names = renumbered_addresses(base.snapshot, theirs.snapshot, reused)
 
         def details(a: "DeviceSnap", b: "DeviceSnap") -> "list[DetailRow] | None":
             if canceled():
@@ -175,7 +183,7 @@ class ProjectInfoMixin(Declared):
                 )
                 return []
 
-        return diff_projects(base.snapshot, theirs.snapshot, details, progress)
+        return diff_projects(base.snapshot, theirs.snapshot, details, progress, reused)
 
     def keep_ids_unique(self) -> None:
         """For a copy that is compared with its earlier state: nothing created from now on gets

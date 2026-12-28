@@ -302,6 +302,7 @@ from xknxeditor.proj.core.project_secrets import (
     seal_left_in_the_clear,
 )
 from xknxeditor.proj.core.puids import raise_last_used
+from xknxeditor.proj.core.reused_ids import reused_ids
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import (
     CABINET,
@@ -8034,6 +8035,15 @@ class ProjectService:
                 session.rollback()
                 raise
         return origin
+
+    def reused_ids(
+        self, project_id: str, other: ProjectService, other_id: str
+    ) -> dict[str, set[int]]:
+        """The ids that stand for different elements here and in ``other_id`` of ``other``, another
+        file of the same project (see :func:`.reused_ids.reused_ids`)."""
+        return reused_ids(
+            self._state(project_id).session, other._state(other_id).session
+        )
 
     def project_traces(self, project_id: str) -> list[tuple[str, str, str]]:
         """The project log entries as ``(date, user_name, comment)``, in document order: a project
