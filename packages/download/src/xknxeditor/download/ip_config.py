@@ -103,14 +103,16 @@ def _ipv4(text: str | None) -> bytes | None:
 def friendly_name(name: str) -> bytes:
     """The name as the device stores it: in ISO 8859-1, transliterated where needed, cut or
     padded with zeros to 30."""
-    text = name.strip()
-    try:
-        data = text.encode("latin-1")
-    except UnicodeEncodeError:
-        ascii_text = (
-            unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-        )
-        data = ascii_text.strip().encode("latin-1")
+    text = unicodedata.normalize("NFC", name).strip()
+    joined = "".join(
+        character
+        if character <= "\xff"
+        else unicodedata.normalize("NFKD", character)
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        for character in text
+    )
+    data = joined.strip().encode("latin-1")
     return data[:_FRIENDLY_NAME_LENGTH].ljust(_FRIENDLY_NAME_LENGTH, b"\x00")
 
 

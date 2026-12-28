@@ -152,6 +152,7 @@ def dpt_combo(
         if imgui.begin_child(f"##{widget_id}_list"):
             if mains is None and not needle and imgui.selectable("-", not current)[0]:
                 current, changed = "", True
+                imgui.close_current_popup()
             for choice in choices:
                 if needle not in choice.label.lower() and (
                     needle not in choice.english.lower()

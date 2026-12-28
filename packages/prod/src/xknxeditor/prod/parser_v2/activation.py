@@ -14,6 +14,7 @@ gate may then only get values that keep those reached before shown.
 from __future__ import annotations
 
 import re
+import time
 from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -99,6 +100,10 @@ class GoalsPlan:
 
 class ActivationError(ValueError):
     """No plan shows the parameter; the message says why."""
+
+
+class OutOfTime(ActivationError):
+    """The search took longer than its caller waits."""
 
 
 def value_label(parameter: UiParameter, value: str) -> str | None:
@@ -220,10 +225,24 @@ def values_to_try(
     return [v for v in dict.fromkeys(values) if v != current]
 
 
+class _Clock:
+    """Stops a search after ``limit`` seconds (``None``: never)."""
+
+    def __init__(self, limit: float | None) -> None:
+        self._limit = limit
+        self._started = time.monotonic()
+
+    def check(self) -> None:
+        """Raise :class:`OutOfTime` once the time is up."""
+        if self._limit is not None and time.monotonic() - self._started > self._limit:
+            raise OutOfTime(f"no plan was found within {self._limit:g} s")
+
+
 @dataclass(slots=True)
 class _Budget:
-    """How many values of calculation inputs may still be tried."""
+    """How long a search may take, and how many values of calculation inputs it may still try."""
 
+    clock: _Clock
     trials: int = _MAX_ALL_TRIALS
 
 
@@ -416,6 +435,7 @@ class _Planner:
         if not gates:
             yield []
             return
+        self._budget.clock.check()
         self._looks += 1
         if self._looks > _MAX_LOOKS:
             self.cut_short = True
@@ -548,7 +568,7 @@ class _Planner:
             self._trials += 1
             self._budget.trials -= 1
             with self._ui.simulation():
-                if _apply(self._ui, edits) is not None:
+                if _apply(self._ui, edits, self._budget.clock) is not None:
                     return None
                 self._computed[key] = self._ui.get_value(param) or ""
         return self._computed[key]
@@ -577,9 +597,13 @@ def _instantiate_new_objects(ui: DynamicUI, before: set[str]) -> None:
         ui.set_com_obj_instance_ref(ref_id, ComObjectInstanceRef(ref_id=ref_id))
 
 
-def _apply(ui: DynamicUI, edits: Iterable[tuple[str, str]]) -> str | None:
-    """Make ``edits`` on ``ui`` one by one, as a user would: why one is rejected, else ``None``."""
+def _apply(
+    ui: DynamicUI, edits: Iterable[tuple[str, str]], clock: _Clock
+) -> str | None:
+    """Make ``edits`` on ``ui`` one by one, as a user would: why one is rejected, else ``None``.
+    These take most of the time of a search, so each looks at the ``clock``."""
     for ref_id, value in edits:
+        clock.check()
         before = ui.active_parameter_driven_com_object_ref_ids()
         try:
             ui.edit_parameters([(ref_id, value)])
@@ -590,12 +614,16 @@ def _apply(ui: DynamicUI, edits: Iterable[tuple[str, str]]) -> str | None:
 
 
 def _try(
-    ui: DynamicUI, steps: list[tuple[str, str]], target: str, value: str | None
+    ui: DynamicUI,
+    steps: list[tuple[str, str]],
+    target: str,
+    value: str | None,
+    clock: _Clock,
 ) -> tuple[dict[str, UiParameter], str | None]:
     """Apply ``steps`` (and the target's ``value``) to ``ui``: the shown parameters afterwards, and
     why the plan fails (``None`` when it shows the target)."""
     edits = [*steps, (target, value)] if value is not None else steps
-    rejected = _apply(ui, edits)
+    rejected = _apply(ui, edits, clock)
     if rejected is not None:
         return {}, rejected
     shown = shown_parameters(ui.ui())
@@ -679,6 +707,7 @@ class _Search:
                     return edits
                 ref_id = _shown_ref(goal, shown)
                 turns[goal] += 1
+                budget.clock.check()
                 if turns[goal] > _MAX_TURNS:
                     raise _Unreached(
                         goal,
@@ -691,7 +720,7 @@ class _Search:
                     edits += self._show(goal, wanted, kept, budget)
                     continue
                 if goal.value is not None:
-                    rejected = _apply(ui, [(ref_id, goal.value)])
+                    rejected = _apply(ui, [(ref_id, goal.value)], budget.clock)
                     if rejected is not None:
                         raise _Unreached(goal, rejected)
                     edits.append((ref_id, goal.value))
@@ -731,14 +760,14 @@ class _Search:
                 planner.cut_short = True
             for steps in sorted(candidates, key=len)[:_MAX_TRIES]:
                 with ui.simulation():
-                    shown, failure = _try(ui, steps, ref_id, goal.value)
+                    shown, failure = _try(ui, steps, ref_id, goal.value, budget.clock)
                     if failure is None:
                         lost = [o for o in reached if _shown_ref(o, shown) is None]
                         if lost:
                             hidden = lost[0].refs[0]
                             failure = f"{planner.name(hidden)} is not shown with it"
                 if failure is None:
-                    _apply(ui, steps)
+                    _apply(ui, steps, budget.clock)
                     return steps
         raise _Unreached(
             goal,
@@ -751,12 +780,12 @@ class _Search:
         )
 
     def holds(
-        self, edits: Iterable[tuple[str, str]], goals: Sequence[Goal]
+        self, edits: Iterable[tuple[str, str]], goals: Sequence[Goal], clock: _Clock
     ) -> dict[str, UiParameter] | None:
         """The shown parameters after ``edits``, or ``None`` when they do not reach ``goals``."""
         ui = self._ui
         with ui.simulation():
-            if _apply(ui, edits) is not None:
+            if _apply(ui, edits, clock) is not None:
                 return None
             shown = shown_parameters(ui.ui())
             for goal in goals:
@@ -785,14 +814,17 @@ def _each_once(
     yield edits
 
 
-def plan_goals(ui: DynamicUI, goals: Sequence[Goal]) -> GoalsPlan:
+def plan_goals(
+    ui: DynamicUI, goals: Sequence[Goal], *, limit: float | None = None
+) -> GoalsPlan:
     """The edits that show the parameters of all ``goals`` on ``ui``'s device together, each with
     its value when it has one. The order of the goals does not matter.
 
     Raises :class:`ActivationError` when no plan does, naming every goal that cannot be reached
     (the parameter is unknown, never shown to users, behind a parameter the application sets
     itself, or every plan tried fails on the copy of the device's state), or why they cannot be
-    reached together. ``ui`` is left as it was."""
+    reached together. A search that takes longer than ``limit`` seconds is stopped with that error
+    too, for a caller that holds up a window. ``ui`` is left as it was."""
     before = shown_parameters(ui.ui())
     values: dict[str, str] = {}
     for goal in goals:
@@ -802,7 +834,8 @@ def plan_goals(ui: DynamicUI, goals: Sequence[Goal]) -> GoalsPlan:
                 raise ActivationError(
                     f"{ref_id} is asked to be both {values[ref_id]!r} and {goal.value!r}"
                 )
-    budget = _Budget()
+    clock = _Clock(limit)
+    budget = _Budget(clock)
     placements = _explore(ui)
     search = _Search(ui, placements)
     missing = [g for g in goals if placements.keys().isdisjoint(g.refs)]
@@ -810,31 +843,34 @@ def plan_goals(ui: DynamicUI, goals: Sequence[Goal]) -> GoalsPlan:
         # Others may make them: the number of channels decides which of them there are.
         rest = [g for g in goals if g not in missing]
         try:
-            edits = search.reach(_in_order(ui, placements, rest), budget)
+            edits = search.reach(_in_order(ui, placements, rest, clock), budget)
         except _Unreached:
             break
         with ui.simulation():
-            _apply(ui, edits)
+            _apply(ui, edits, clock)
             placements.update(_explore(ui))
         before_it = missing
         missing = [g for g in missing if placements.keys().isdisjoint(g.refs)]
         if len(missing) == len(before_it):
             break
     planner = _Planner(ui, placements, {}, (), budget)
-    order = _in_order(ui, placements, goals)
+    order = _in_order(ui, placements, goals, clock)
     moved = set[Goal]()
     while True:
         try:
             edits = search.reach(order, budget)
             break
         except _Unreached as exc:
-            if exc.goal in moved or len(order) == 1:
-                _check_alone(search, planner, order)
+            if len(order) == 1:
+                name = repr(planner.label(exc.goal.refs[0]))
+                raise ActivationError(_not_shown(name, exc)) from exc
+            if exc.goal in moved:
+                all_checked = _check_alone(search, planner, order, clock)
                 raise ActivationError(
                     (
                         "no plan for all of them was found within the limits of the search, "
                         "plan fewer at a time: "
-                        if exc.cut_short
+                        if exc.cut_short or not all_checked
                         else "these cannot be set together: "
                     )
                     + f"{planner.name(exc.goal.refs[0])}: {exc.reason}"
@@ -845,12 +881,15 @@ def plan_goals(ui: DynamicUI, goals: Sequence[Goal]) -> GoalsPlan:
     after = before
     if edits:
         with ui.simulation():
-            _apply(ui, edits)
-            end = shown_parameters(ui.ui())
-        for steps in _each_once(edits, order, end):
-            if (found := search.holds(steps, order)) is not None:
-                edits, after = steps, found
-                break
+            _apply(ui, edits, _Clock(None))
+            after = shown_parameters(ui.ui())
+        try:
+            for steps in _each_once(edits, order, after):
+                if (found := search.holds(steps, order, clock)) is not None:
+                    edits, after = steps, found
+                    break
+        except OutOfTime:
+            pass  # They reach the goals, only with some set more than once.
     targets = tuple(_shown_ref(goal, after) or goal.refs[0] for goal in goals)
     return _plan(planner, targets, edits, before, after)
 
@@ -864,12 +903,15 @@ def _explore(ui: DynamicUI) -> dict[str, list[Placement]]:
 
 
 def _in_order(
-    ui: DynamicUI, placements: dict[str, list[Placement]], goals: Iterable[Goal]
+    ui: DynamicUI,
+    placements: dict[str, list[Placement]],
+    goals: Iterable[Goal],
+    clock: _Clock,
 ) -> list[Goal]:
     """``goals``, each once: the switches among them first, with what they are calculated from, as
     they decide what else is shown. Last those that only have to be shown and are: they may be
     shown at another place then."""
-    planner = _Planner(ui, placements, {}, (), _Budget())
+    planner = _Planner(ui, placements, {}, (), _Budget(clock))
     first = {g.param for ps in placements.values() for p in ps for g in p.gates}
     first.update(planner.all_inputs(first))
     return sorted(
@@ -881,21 +923,30 @@ def _in_order(
     )
 
 
-def _check_alone(search: _Search, planner: _Planner, goals: Sequence[Goal]) -> None:
-    """Raise :class:`ActivationError` naming the goals that cannot even be reached alone."""
+def _not_shown(name: str, exc: _Unreached) -> str:
+    more = " (not every way was tried)" if exc.cut_short else ""
+    return f"{name} cannot be shown: {exc.reason}{more}"
+
+
+def _check_alone(
+    search: _Search, planner: _Planner, goals: Sequence[Goal], clock: _Clock
+) -> bool:
+    """Raise :class:`ActivationError` naming the goals that cannot even be reached alone. Whether
+    there was the time to check all."""
     failed: list[str] = []
     for goal in goals:
         try:
-            search.reach([goal], _Budget())
+            search.reach([goal], _Budget(clock))
+        except OutOfTime:
+            if not failed:
+                return False
+            failed.append("there was no time to check the others")
+            break
         except _Unreached as exc:
-            more = " (not every way was tried)" if exc.cut_short else ""
-            ref_id = goal.refs[0]
-            name = (
-                planner.name(ref_id) if len(goals) > 1 else repr(planner.label(ref_id))
-            )
-            failed.append(f"{name} cannot be shown: {exc.reason}{more}")
+            failed.append(_not_shown(planner.name(goal.refs[0]), exc))
     if failed:
         raise ActivationError("; ".join(failed))
+    return True
 
 
 def _plan(

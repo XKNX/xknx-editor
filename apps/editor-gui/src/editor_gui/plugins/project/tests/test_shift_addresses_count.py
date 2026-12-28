@@ -14,6 +14,10 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
 from xknxeditor.app.device import UnloadedDevice, device_label
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.tests.duplicate_group_addresses_support import (
+    make_duplicate,
+)
+from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
 from ._tree_user import TreeUser, build_project, tree_user
 
@@ -276,3 +280,103 @@ def test_nothing_changes_without_a_choice_or_an_offset(tab: _Tab) -> None:
     assert tab.tells(0) and not tab.enabled
     tab.choose(*_names(tab), offset=0)
     assert tab.tells(0) and tab.hides() == [] and not tab.enabled
+
+
+def _ident(tab: _Tab, name: str) -> int:
+    if tab._mode == "ia":
+        return tab._user.id(name)
+    return next(ga.id for ga in tab._user.project.group_addresses if ga.name == name)
+
+
+def _address(tab: _Tab, name: str) -> str:
+    return tab.addresses()[_ident(tab, name)]
+
+
+def _make_duplicate(tab: _Tab, name: str, of: str) -> None:
+    """Give ``name`` the address of ``of``, as an imported project may have it."""
+    project: Any = tab._user.project
+    if tab._mode == "ga":
+        make_duplicate(project, _ident(tab, name), _ident(tab, of))
+        return
+    target = project.find_device_by_node_id(_ident(tab, of))
+    assert target is not None
+    octet = int(target.individual_address.rsplit(".", 1)[1])
+    project._svc.set_fields(
+        project._pid, [["device", _ident(tab, name), {"address": octet}]]
+    )
+    project._bump()
+
+
+def _target_address(tab: _Tab, first: str, offset: int) -> str:
+    address = _address(tab, first)
+    if tab._mode == "ia":
+        area, line, device = address.split(".")
+        return f"{area}.{line}.{int(device) + offset}"
+    raw = next(g.raw for g in tab._user.project.group_addresses if g.name == first)
+    return format_ga(raw + offset, GroupAddressStyle.THREE_LEVEL)
+
+
+def test_a_shift_beside_an_unrelated_duplicate_works_and_is_counted(
+    tab: _Tab,
+) -> None:
+    first, second, third = _names(tab)
+    _make_duplicate(tab, second, first)
+    duplicate = _address(tab, first)
+    assert _address(tab, second) == duplicate
+    tab.choose(third, offset=10)
+    assert tab.tells(1)
+    assert M.TOPOLOGY_ADDRESS_IN_USE.format(address=duplicate) not in tab.notes
+    assert tab.enabled
+    assert tab.click() == 1
+    assert _address(tab, first) == _address(tab, second) == duplicate
+    assert _address(tab, third) != duplicate
+
+
+def test_one_of_two_duplicates_can_be_shifted_away(tab: _Tab) -> None:
+    first, second, _third = _names(tab)
+    _make_duplicate(tab, second, first)
+    duplicate = _address(tab, first)
+    tab.choose(second, offset=10)
+    assert tab.tells(1)
+    assert tab.enabled
+    assert tab.click() == 1
+    assert _address(tab, first) == duplicate
+    assert _address(tab, second) != duplicate
+
+
+def test_a_shift_onto_a_duplicated_address_is_refused(tab: _Tab) -> None:
+    first, second, third = _names(tab)
+    _make_duplicate(tab, second, first)
+    duplicate = _address(tab, first)
+    if tab._mode == "ia":
+        offset = int(duplicate.rsplit(".", 1)[1]) - int(
+            _address(tab, third).rsplit(".", 1)[1]
+        )
+    else:
+        project = tab._user.project
+        raw = next(g.raw for g in project.group_addresses if g.name == third)
+        duplicate_raw = next(g.raw for g in project.group_addresses if g.name == first)
+        offset = duplicate_raw - raw
+    before = tab.addresses()
+    tab.choose(third, offset=offset)
+    reason = M.TOPOLOGY_ADDRESS_IN_USE.format(address=duplicate)
+    assert tab.tells(0)
+    assert reason in tab.notes
+    assert tab.enabled
+    assert tab.click() == 0
+    assert tab.addresses() == before
+
+
+def test_two_duplicates_shifted_together_are_refused(tab: _Tab) -> None:
+    first, second, _third = _names(tab)
+    _make_duplicate(tab, second, first)
+    offset = 10
+    taken = _target_address(tab, first, offset)
+    before = tab.addresses()
+    tab.choose(first, second, offset=offset)
+    reason = M.TOPOLOGY_ADDRESS_IN_USE.format(address=taken)
+    assert tab.tells(0)
+    assert reason in tab.notes
+    assert tab.enabled
+    assert tab.click() == 0
+    assert tab.addresses() == before

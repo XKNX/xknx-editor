@@ -228,3 +228,65 @@ async def test_two_pairs_with_one_address_name_the_group_address(
             ],
             "already_linked": [],
         }
+
+
+async def test_shifting_group_addresses_beside_a_duplicate_works(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        ids = [
+            (
+                await _data(
+                    client,
+                    "project_create_group_address",
+                    address=address,
+                    name=name,
+                )
+            )["group_address_id"]
+            for address, name in (
+                ("1/1/1", "First"),
+                ("1/1/2", "Second"),
+                ("1/1/3", "Third"),
+            )
+        ]
+        first, second, third = ids
+        make_duplicate(project, second, first)
+        shifted = await _data(
+            client,
+            "project_shift_group_addresses",
+            group_address_ids=[third],
+            offset=1,
+        )
+        assert shifted == {"changed": 1, "errors": []}
+        assert (
+            project.get_group_address(first).address
+            == project.get_group_address(second).address
+            == "1/1/1"
+        )
+        assert project.get_group_address(third).address == "1/1/4"
+
+
+async def test_shifting_devices_beside_a_duplicate_works(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        first = await _device(client, "1.1.10")
+        second = await _device(client, "1.1.20")
+        third = await _device(client, "1.1.30")
+        core: Any = project._svc  # pyright: ignore[reportPrivateUsage]
+        pid = project._pid  # pyright: ignore[reportPrivateUsage]
+        assert pid is not None
+        core.set_fields(pid, [["device", second, {"address": 10}]])
+        project._bump()  # pyright: ignore[reportPrivateUsage]
+        shifted = await _data(
+            client,
+            "project_shift_individual_addresses",
+            node_ids=[third],
+            offset=5,
+        )
+        assert shifted == {"changed": 1, "errors": []}
+        addresses = {d.node_id: d.individual_address for d in project.devices}
+        assert addresses[first] == addresses[second] == "1.1.10"
+        assert addresses[third] == "1.1.35"

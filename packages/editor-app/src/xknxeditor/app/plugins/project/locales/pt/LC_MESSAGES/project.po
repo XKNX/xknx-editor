@@ -2104,6 +2104,21 @@ msgstr "Estas alterações já não correspondem às luminárias encontradas e f
 msgid "Program Assignment…"
 msgstr "Programar Atribuição…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Escrever as cenas guardadas no projeto neste canal DALI do gateway? Aí ficam exatamente com os grupos, balastros e definições do projeto. Todas as outras cenas ficam como estão. Isto não pode ser anulado no projeto."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Substituídas no gateway: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Eliminar também estas no gateway, estão vazias no projeto: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programar Cenas Guardadas…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "O projeto não tem cenas para programar neste canal DALI."
+
 msgid "Program Time Control…"
 msgstr "Escrever Programação Horária…"
 

@@ -283,6 +283,9 @@ def test_a_start_uses_what_was_understood(monkeypatch: pytest.MonkeyPatch) -> No
 
     monkeypatch.setattr(main, "KnxGuiApp", App)
     monkeypatch.setattr(main, "others", others)
+    # The start sets the language of the system for the whole process, also for the tests after.
+    monkeypatch.setattr(main, "_detect_locale", lambda: "en")
+    monkeypatch.setattr(main, "set_locale", lambda _language: None)
     monkeypatch.setattr(
         sys, "argv", ["editor", "--no-conect", "--no-bus-write", "--foo", "secret"]
     )

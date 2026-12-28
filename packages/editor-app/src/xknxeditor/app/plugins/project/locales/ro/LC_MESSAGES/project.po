@@ -2045,6 +2045,21 @@ msgstr "Aceste modificări nu se mai potrivesc cu lămpile găsite și au fost a
 msgid "Program Assignment…"
 msgstr "Programare alocare…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Se scriu scenele salvate în proiect în acest canal DALI al gateway-ului? Acolo primesc exact grupurile, balasturile și setările din proiect. Toate celelalte scene rămân neschimbate. Această acțiune nu poate fi anulată în proiect."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Înlocuite în gateway: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Șterge și acestea în gateway, sunt goale în proiect: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programare scene salvate…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Proiectul nu are scene de programat pentru acest canal DALI."
+
 msgid "Program Time Control…"
 msgstr "Programare control orar…"
 

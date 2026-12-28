@@ -2098,6 +2098,21 @@ msgstr "Këto ndryshime nuk u përshtaten më llambave të gjetura dhe u hodhën
 msgid "Program Assignment…"
 msgstr "Programo caktimin…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Të shkruhen skenat e ruajtura në projekt në këtë kanal DALI të portës? Atje ato marrin saktësisht grupet, ECG-të dhe cilësimet e projektit. Të gjitha skenat e tjera mbeten siç janë. Kjo nuk mund të zhbëhet në projekt."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Zëvendësohen në portë: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Fshi edhe këto në portë, janë bosh në projekt: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programo skenat e ruajtura…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Projekti nuk ka skena për të programuar për këtë kanal DALI."
+
 msgid "Program Time Control…"
 msgstr "Programo kontrollin kohor…"
 

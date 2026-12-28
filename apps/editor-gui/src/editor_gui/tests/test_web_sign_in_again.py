@@ -119,6 +119,7 @@ def _shows_sign_in(page: Any) -> Callable[[], bool]:
     return lambda: page.locator("#password").count() == 1
 
 
+@pytest.mark.playwright
 def test_open_pages_ask_for_the_password_after_a_restart(
     tmp_path: Path, hub: WebHub
 ) -> None:
@@ -145,6 +146,7 @@ def test_open_pages_ask_for_the_password_after_a_restart(
         _wait_until(lambda: _told(used, True) and _told(other, False))
 
 
+@pytest.mark.playwright
 def test_a_page_denied_again_and_again_stops_loading_itself(
     hub: WebHub, monkeypatch: pytest.MonkeyPatch
 ) -> None:

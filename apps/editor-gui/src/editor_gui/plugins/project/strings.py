@@ -5584,6 +5584,22 @@ class ProjectStrings:
         )
 
     @property
+    def DALI_CONFIRM_SAVED_SCENES(self) -> str:
+        return _(
+            "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+        )
+
+    @property
+    def DALI_SCENES_REPLACED(self) -> str:
+        return _("Replaced in the gateway: {scenes}")
+
+    @property
+    def DALI_DELETE_EMPTY_SCENES(self) -> str:
+        return _(
+            "Also delete these in the gateway, they are empty in the project: {scenes}"
+        )
+
+    @property
     def DALI_CONFIRM_SCENES(self) -> str:
         return _("Write the scene values to the DALI bus. Continue?")
 

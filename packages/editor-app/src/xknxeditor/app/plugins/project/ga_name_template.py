@@ -35,6 +35,8 @@ _TOKEN = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)(?::([^{}]*))?\}")
 _SEP_RUN = re.compile(r"\s*[-/:|,](?:\s*[-/:|,])+\s*")
 # Leading/trailing whitespace and separators left when an edge placeholder is empty.
 _EDGE = re.compile(r"^[\s\-/:|,]+|[\s\-/:|,]+$")
+# Marker for a non-empty value while separator cleanup runs on the template text.
+_KEPT = "\0"
 
 
 def _render_token(name: str, spec: str | None, values: Mapping[str, object]) -> str:
@@ -45,10 +47,17 @@ def _render_token(name: str, spec: str | None, values: Mapping[str, object]) -> 
         spec
     ):  # e.g. {n:02} -> apply the Python format spec (zero-padding etc.) to the value
         try:
-            return format(value, spec)
+            rendered = format(value, spec)
         except (ValueError, TypeError):
-            return str(value).strip()
-    return str(value).strip()
+            rendered = str(value)
+    else:
+        rendered = str(value)
+    rendered = re.sub(r"\s+", " ", rendered).strip()
+    # Products name objects without a description "Channel B:", leaving a dangling colon.
+    rendered = re.sub(r"\s*:$", "", rendered)
+    if not _EDGE.sub("", rendered):
+        return ""
+    return rendered
 
 
 def _collapse_run(match: re.Match[str]) -> str:
@@ -66,9 +75,23 @@ def render_name_template(template: str, values: Mapping[str, object]) -> str:
 
     Unknown placeholders become empty (never raising), ``{name:spec}`` applies a Python format spec
     (e.g. ``{n:02}`` zero-pads), and separators left by an empty placeholder are collapsed so a
-    missing part does not leave a dangling ``-``/``/`` or doubled separator."""
-    text = _TOKEN.sub(lambda m: _render_token(m.group(1), m.group(2), values), template)
+    missing part does not leave a dangling ``-``/``/`` or doubled separator. Values are protected
+    from that collapsing: their whitespace is normalised, a value of only separators counts as
+    empty, and a colon at the end is dropped together with the spaces before it."""
+    kept: list[str] = []
+
+    def replace_token(match: re.Match[str]) -> str:
+        rendered = _render_token(match.group(1), match.group(2), values)
+        if not rendered:
+            return ""
+        kept.append(rendered)
+        return _KEPT
+
+    # Take values out of the text so separator cleanup only applies to the template.
+    text = _TOKEN.sub(replace_token, template.replace(_KEPT, ""))
     text = re.sub(r"\s+", " ", text)
     text = _SEP_RUN.sub(_collapse_run, text)
     text = _EDGE.sub("", text)
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    kept_iter = iter(kept)
+    return re.sub(re.escape(_KEPT), lambda _match: next(kept_iter), text)
