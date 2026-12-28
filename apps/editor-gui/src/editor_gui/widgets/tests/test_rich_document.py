@@ -72,6 +72,70 @@ def test_undo_takes_back_typing_at_once() -> None:
     assert doc.lines == ["abc "]
 
 
+def test_typing_over_a_selection_uses_its_first_character() -> None:
+    # Bold switched on for plain text, then typed over in both directions.
+    for start, end in (((0, 6), (0, 10)), ((0, 10), (0, 6))):
+        doc = RichDocument.from_rich_text(((Span("plain bold"),),))
+        doc.move_to(start)
+        doc.move_to(end, extend=True)
+        doc.toggle(BOLD)
+        doc.insert("x")
+        assert doc.rich_text() == ((Span("plain "), Span("x", bold=True)),)
+    # A bold word between plain text, typed over from either end, and typed on.
+    for start, end in (((0, 6), (0, 10)), ((0, 10), (0, 6))):
+        doc = RichDocument.from_rich_text(
+            ((Span("plain "), Span("bold", bold=True), Span(" end")),)
+        )
+        doc.move_to(start)
+        doc.move_to(end, extend=True)
+        doc.insert("x")
+        doc.insert("y")
+        assert doc.rich_text() == (
+            (Span("plain "), Span("xy", bold=True), Span(" end")),
+        )
+    # Mixed formats take the first character's format.
+    doc = RichDocument.from_rich_text(
+        ((Span("a", bold=True), Span("bc", italic=True)),)
+    )
+    doc.select_all()
+    doc.insert("x")
+    assert doc.rich_text() == ((Span("x", bold=True),),)
+    # Plain text pasted over paragraphs takes the format too.
+    doc = RichDocument.from_rich_text(((Span("bold", bold=True),),))
+    doc.select_all()
+    doc.insert("one\ntwo")
+    assert doc.rich_text() == ((Span("one", bold=True),), (Span("two", bold=True),))
+
+
+def test_selection_first_character_across_paragraphs() -> None:
+    # Starting at the end of a paragraph, the next paragraph's first character counts.
+    for start, end in (((0, 3), (1, 4)), ((1, 4), (0, 3))):
+        doc = RichDocument.from_rich_text(((Span("one"),), (Span("bold", bold=True),)))
+        doc.move_to(start)
+        doc.move_to(end, extend=True)
+        doc.insert("x")
+        assert doc.rich_text() == ((Span("one"), Span("x", bold=True)),)
+    # A selection of only paragraph ends keeps the typing format.
+    doc = RichDocument.from_rich_text(((Span("ab", bold=True),), (Span("cd"),)))
+    doc.move_to((0, 2))
+    doc.move_to((1, 0), extend=True)
+    doc.insert("x")
+    assert doc.rich_text() == ((Span("ab", bold=True), Span("xcd")),)
+
+
+def test_undo_after_typing_over_a_selection() -> None:
+    doc = RichDocument.from_rich_text(
+        ((Span("plain "), Span("bold", bold=True), Span(" end")),)
+    )
+    doc.move_to((0, 6))
+    doc.move_to((0, 10), extend=True)
+    doc.insert("x")
+    doc.insert("y")
+    assert doc.rich_text() == ((Span("plain "), Span("xy", bold=True), Span(" end")),)
+    assert doc.undo()
+    assert doc.rich_text() == ((Span("plain "), Span("bold", bold=True), Span(" end")),)
+
+
 def test_words_and_rich_paste() -> None:
     doc = RichDocument.from_rich_text(((Span("one two"),), (Span("three"),)))
     assert doc.word_at((0, 5)) == ((0, 4), (0, 7))

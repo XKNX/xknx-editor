@@ -2036,6 +2036,21 @@ msgstr "Deze wijzigingen passen niet meer bij de gevonden lampen en zijn verworp
 msgid "Program Assignment…"
 msgstr "Toewijzing programmeren…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "De scènes die in het project zijn opgeslagen naar dit DALI-kanaal van de gateway schrijven? Daar krijgen ze precies de groepen, EVSA's en instellingen van het project. Alle andere scènes blijven zoals ze zijn. Dit kan niet in het project ongedaan worden gemaakt."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Worden in de gateway vervangen: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Ook deze in de gateway verwijderen, ze zijn leeg in het project: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Opgeslagen scènes programmeren…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Het project heeft geen scènes om voor dit DALI-kanaal te programmeren."
+
 msgid "Program Time Control…"
 msgstr "Tijdsturing programmeren…"
 

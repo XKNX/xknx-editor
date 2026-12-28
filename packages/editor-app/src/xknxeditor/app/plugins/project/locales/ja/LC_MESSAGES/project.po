@@ -2085,6 +2085,21 @@ msgstr "これらの変更は見つかった照明に合わなくなったため
 msgid "Program Assignment…"
 msgstr "割り当てをプログラム…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "プロジェクトに保存されているシーンを、ゲートウェイのこの DALI チャンネルに書き込みますか？ゲートウェイ内のシーンは、プロジェクトのグループ、安定器、設定とまったく同じになります。その他のシーンはそのまま保持されます。プロジェクトでは元に戻せません。"
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "ゲートウェイで置き換えられるシーン: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "プロジェクトで空の次のシーンもゲートウェイから削除する: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "保存済みシーンをプログラム…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "この DALI チャンネルにプログラムするシーンはプロジェクトにありません。"
+
 msgid "Program Time Control…"
 msgstr "時間制御をプログラム…"
 

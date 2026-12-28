@@ -62,6 +62,7 @@ from editor_mcp.tools.project import (
     resolve_in_scope,
     resolve_parameter_id,
     set_device_space,
+    shared_planning_limit,
 )
 from editor_mcp.tools.structure import (
     FunctionType,
@@ -1484,6 +1485,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 project.grouped_steps() if one_undo_step else nullcontext(),
                 project.keep_used_addresses(),
                 project.rollback_on_error(enabled=atomic),
+                shared_planning_limit(),
             ):
                 rolled_back = _apply_operations(results) and atomic
                 if rolled_back:

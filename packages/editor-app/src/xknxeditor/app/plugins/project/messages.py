@@ -3296,6 +3296,14 @@ class ProjectMessages:
         return _("Program Time Control…")
 
     @property
+    def DALI_PROGRAM_SAVED_SCENES(self) -> str:
+        return _("Program Saved Scenes…")
+
+    @property
+    def DALI_NO_SAVED_SCENES(self) -> str:
+        return _("The project has no scenes to program for this DALI channel.")
+
+    @property
     def DALI_NO_SAVED_TIME_CONTROL(self) -> str:
         return _("The project has no saved time control for this DALI channel.")
 

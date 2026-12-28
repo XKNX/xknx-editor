@@ -4,7 +4,9 @@ beside the view buttons."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import ExitStack
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -15,12 +17,16 @@ from editor_gui.plugins.bus_diagram import links_view
 from editor_gui.plugins.bus_diagram import ui as ui_module
 from editor_gui.plugins.bus_diagram.canvas import crisp_zoom
 from editor_gui.plugins.bus_diagram.links_view import LinkView
+from editor_gui.plugins.bus_diagram.plugin import BusDiagramPlugin
 from editor_gui.plugins.bus_diagram.strings import S
 from editor_gui.plugins.bus_diagram.ui import BusDiagramPanel
 from editor_gui.plugins.project.tests._clicks import Clicks
+from editor_gui.plugins.project.tests.bulk_undo_support import _hold_io_lock
+from editor_gui.plugins.project.tests.device_reuse_support import _project
 from editor_gui.widgets.dpi import px
 from xknxeditor.app.device import Device
 from xknxeditor.app.plugins.bus_diagram.flow import GroupObject, Hub, Member, Scope
+from xknxeditor.app.plugins.project.service import ProjectService
 
 _DEVICES = [
     Device(1, "Dimmer", None, "1.1.1", description="Hall"),
@@ -59,8 +65,9 @@ _OBJECTS = {
 }
 
 
-def _space(name: str, devices: list[int], *children: Any) -> Any:
+def _space(space_id: int, name: str, devices: list[int], *children: Any) -> Any:
     return SimpleNamespace(
+        id=space_id,
         name=name,
         space_type="Room",
         devices=[
@@ -77,10 +84,11 @@ def _space(name: str, devices: list[int], *children: Any) -> Any:
     )
 
 
-_TREE = [_space("House", [], _space("Kitchen", [1, 3]), _space("Hall", [2]))]
+_TREE = [_space(1, "House", [], _space(2, "Kitchen", [1, 3]), _space(3, "Hall", [2]))]
+_NAMES = {"1": "Lights", "1/1": "Hall"}
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def clicks(monkeypatch: pytest.MonkeyPatch) -> Iterator[Clicks]:
     ctx = imgui.create_context()
     io = imgui.get_io()
@@ -94,15 +102,18 @@ def _panel(
     opened: list[int],
     is_open: bool = True,
     requests: list[tuple[int, str]] | None = None,
+    get_devices: Callable[[], list[Device]] | None = None,
+    get_space_tree: Callable[[], list[Any]] | None = None,
+    hubs: list[Hub] | None = None,
 ) -> BusDiagramPanel:
     asked = requests if requests is not None else []
     return BusDiagramPanel(
-        get_devices=lambda: _DEVICES,
-        get_space_tree=lambda: _TREE,
+        get_devices=get_devices or (lambda: _DEVICES),
+        get_space_tree=get_space_tree or (lambda: _TREE),
         on_select=opened.append,
         is_open=lambda: is_open,
-        get_link_graph=lambda: _HUBS,
-        get_group_names=lambda: {"1": "Lights", "1/1": "Hall"},
+        get_link_graph=lambda: hubs if hubs is not None else _HUBS,
+        get_group_names=lambda: _NAMES,
         get_group_objects=lambda node_id: _OBJECTS.get(node_id, {}),
         take_request=lambda: asked.pop(0) if asked else None,
     )
@@ -187,9 +198,9 @@ def test_the_links_view_shows_a_room_a_main_group_and_goes_back(
     links = panel._links  # pyright: ignore[reportPrivateUsage]
     assert links is not None
     clicks.combos.add("##topo_scope")
-    clicks.items.add("House / Kitchen")
+    clicks.items.add("House / Kitchen##2")
     _frames(panel, count=1)
-    assert links._scope == Scope("room", "House / Kitchen")  # pyright: ignore[reportPrivateUsage]
+    assert links._scope == Scope("room", "2")  # pyright: ignore[reportPrivateUsage]
     clicks.combos.add("##topo_scope")
     clicks.items.add("1/*  Lights")
     _frames(panel, count=1)
@@ -234,6 +245,329 @@ def _links(panel: BusDiagramPanel) -> LinkView:
     links = panel._links  # pyright: ignore[reportPrivateUsage]
     assert links is not None
     return links
+
+
+def _addresses(links: LinkView) -> list[str]:
+    layout = links._layout  # pyright: ignore[reportPrivateUsage]
+    assert layout is not None
+    return [n.address for n in layout.nodes if n.column == 1]
+
+
+def test_two_rooms_with_the_same_name_show_their_own_devices(
+    clicks: Clicks, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tree = [
+        _space(
+            1,
+            "House",
+            [],
+            _space(2, "New room", [1]),
+            _space(3, "New room", [2]),
+        )
+    ]
+    hubs = [
+        Hub(20, "1/1/1", "First", (Member(1, True, False), Member(4, False, True))),
+        Hub(21, "1/1/2", "Second", (Member(2, True, False), Member(4, False, True))),
+    ]
+    panel = _panel([], get_space_tree=lambda: tree, hubs=hubs)
+    _choose(monkeypatch, S.BUS_DIAGRAM_MODE_LINKS)
+    _frames(panel)
+    links = _links(panel)
+    clicks.combos.add("##topo_scope")
+    clicks.items.add("House / New room##2")
+    _frames(panel, count=1)
+    assert links._scope == Scope("room", "2")  # pyright: ignore[reportPrivateUsage]
+    assert _addresses(links) == ["1/1/1"]
+    layout = links._layout  # pyright: ignore[reportPrivateUsage]
+    assert layout is not None
+    assert any(n.key == ("s", 1) and n.inside for n in layout.nodes)
+    assert not any(n.key[0] == "s" and n.key[1] != 1 for n in layout.nodes)
+    clicks.combos.add("##topo_scope")
+    clicks.items.add("House / New room##3")
+    _frames(panel, count=1)
+    assert links._scope == Scope("room", "3")  # pyright: ignore[reportPrivateUsage]
+    assert _addresses(links) == ["1/1/2"]
+    layout = links._layout  # pyright: ignore[reportPrivateUsage]
+    assert layout is not None
+    assert any(n.key == ("s", 2) and n.inside for n in layout.nodes)
+    assert not any(n.key[0] == "s" and n.key[1] != 2 for n in layout.nodes)
+
+
+def test_a_renamed_or_moved_room_stays_shown_with_its_new_path(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tree = [_space(1, "House", [], _space(2, "Kitchen", [1]))]
+    panel = _panel([], get_space_tree=lambda: tree)
+    _choose(monkeypatch, S.BUS_DIAGRAM_MODE_LINKS)
+    _frames(panel)
+    links = _links(panel)
+    links.show(Scope("room", "2"))
+    _frames(panel)
+    assert links._scope_label(links._scope, _HUBS) == "House / Kitchen"  # pyright: ignore[reportPrivateUsage]
+    tree = [_space(1, "House", [], _space(2, "Living", [1]))]
+    _frames(panel)
+    assert links._scope == Scope("room", "2")  # pyright: ignore[reportPrivateUsage]
+    assert links._scope_label(links._scope, _HUBS) == "House / Living"  # pyright: ignore[reportPrivateUsage]
+    tree = [
+        _space(1, "House", []),
+        _space(4, "Annex", [], _space(2, "Living", [1])),
+    ]
+    _frames(panel)
+    assert links._scope == Scope("room", "2")  # pyright: ignore[reportPrivateUsage]
+    assert links._scope_label(links._scope, _HUBS) == "Annex / Living"  # pyright: ignore[reportPrivateUsage]
+
+
+def test_a_shown_room_without_devices_stays_chosen(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tree = [_space(1, "House", [], _space(2, "Kitchen", [1]))]
+    panel = _panel([], get_space_tree=lambda: tree)
+    _choose(monkeypatch, S.BUS_DIAGRAM_MODE_LINKS)
+    _frames(panel)
+    links = _links(panel)
+    links.show(Scope("room", "2"))
+    _frames(panel)
+    assert _addresses(links)
+    tree = [
+        _space(
+            1,
+            "House",
+            [],
+            _space(2, "Kitchen", []),
+            _space(3, "Hall", [1]),
+        )
+    ]
+    _frames(panel)
+    assert links._scope == Scope("room", "2")  # pyright: ignore[reportPrivateUsage]
+    assert links._scope_label(links._scope, _HUBS) == "House / Kitchen"  # pyright: ignore[reportPrivateUsage]
+    layout = links._layout  # pyright: ignore[reportPrivateUsage]
+    assert layout is not None
+    assert layout.nodes == []
+
+
+def test_unassigned_stays_chosen_under_its_name_when_empty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tree = [_space(1, "House", [], _space(2, "Kitchen", [3]))]
+    panel = _panel([], get_space_tree=lambda: tree)
+    _choose(monkeypatch, S.BUS_DIAGRAM_MODE_LINKS)
+    _frames(panel)
+    links = _links(panel)
+    links.show(Scope("room", ""))
+    _frames(panel)
+    assert _addresses(links)
+    assert links._scope_label(links._scope, _HUBS) == S.BUS_DIAGRAM_UNASSIGNED  # pyright: ignore[reportPrivateUsage]
+    tree = [
+        _space(
+            1,
+            "House",
+            [],
+            _space(2, "Kitchen", [3]),
+            _space(3, "Hall", [1, 2, 4]),
+        )
+    ]
+    _frames(panel)
+    assert links._scope == Scope("room", "")  # pyright: ignore[reportPrivateUsage]
+    assert links._scope_label(links._scope, _HUBS) == S.BUS_DIAGRAM_UNASSIGNED  # pyright: ignore[reportPrivateUsage]
+    layout = links._layout  # pyright: ignore[reportPrivateUsage]
+    assert layout is not None
+    assert layout.nodes == []
+
+
+def _scope(panel: BusDiagramPanel) -> Scope:
+    return _links(panel)._scope  # pyright: ignore[reportPrivateUsage]
+
+
+def _scope_labels(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    labels: list[str] = []
+    real_begin_combo = links_view.begin_combo
+
+    def begin_combo(label: str, preview: str, *args: Any, **kwargs: Any) -> bool:
+        if label == "##topo_scope":
+            labels.append(preview)
+        return real_begin_combo(label, preview, *args, **kwargs)
+
+    monkeypatch.setattr(links_view, "begin_combo", begin_combo)
+    return labels
+
+
+def test_a_deleted_room_shows_the_whole_project(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tree = [_space(1, "House", [], _space(2, "Kitchen", [1]))]
+    panel = _panel([], get_space_tree=lambda: tree)
+    _choose(monkeypatch, S.BUS_DIAGRAM_MODE_LINKS)
+    _frames(panel)
+    links = _links(panel)
+    links.show(Scope("room", "2"))
+    _frames(panel)
+    assert _scope(panel) == Scope("room", "2")
+    history = list(links._history)  # pyright: ignore[reportPrivateUsage]
+    labels = _scope_labels(monkeypatch)
+    tree = [_space(1, "House", [])]
+    _frames(panel, count=1)
+    assert labels == [S.BUS_DIAGRAM_SCOPE_ALL]
+    assert links._scope == Scope("all")  # pyright: ignore[reportPrivateUsage]
+    assert links._history == history  # pyright: ignore[reportPrivateUsage]
+    assert _addresses(links)
+
+
+def test_back_to_a_deleted_room_shows_the_whole_project(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tree = [_space(1, "House", [], _space(2, "Kitchen", [1]))]
+    panel = _panel([], get_space_tree=lambda: tree)
+    _choose(monkeypatch, S.BUS_DIAGRAM_MODE_LINKS)
+    _frames(panel)
+    links = _links(panel)
+    links.show(Scope("room", "2"))
+    links.show(Scope("ga", 10))
+    _frames(panel)
+    tree = [_space(1, "House", [])]
+    _frames(panel)
+    assert links._scope == Scope("ga", 10)  # pyright: ignore[reportPrivateUsage]
+    links.back()
+    assert links._scope == Scope("all")  # pyright: ignore[reportPrivateUsage]
+    _frames(panel)
+    assert _addresses(links)
+
+
+@pytest.fixture
+def shown_room(
+    tmp_path: Path, clicks: Clicks, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[tuple[ProjectService, BusDiagramPanel, int]]:
+    project, (device, _) = _project(tmp_path)
+    try:
+        building = project.get_space_tree()[0].id
+        project.rename_space(building, "House")
+        room = project.create_space(building, "Room", "Kitchen")
+        assert room is not None
+        project.set_device_space(device, room)
+        api = SimpleNamespace(project=project)
+        plugin = BusDiagramPlugin(api)  # pyright: ignore[reportArgumentType]
+        panel = plugin._panel  # pyright: ignore[reportPrivateUsage]
+        _choose(monkeypatch, S.BUS_DIAGRAM_MODE_LINKS)
+        clicks.combos.add("##topo_scope")
+        clicks.items.add(f"House / Kitchen##{room}")
+        _frames(panel)
+        assert _scope(panel) == Scope("room", str(room))
+        yield project, panel, room
+    finally:
+        project.close()
+
+
+@pytest.mark.parametrize("go_back", [False, True])
+def test_a_busy_project_keeps_the_room_and_its_name(
+    shown_room: tuple[ProjectService, BusDiagramPanel, int],
+    go_back: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project, panel, room = shown_room
+    links = _links(panel)
+    labels = _scope_labels(monkeypatch)
+    if go_back:
+        links.show(Scope("all"))
+    with _hold_io_lock(project):
+        if go_back:
+            links.back()
+        _frames(panel, count=1)
+        assert _scope(panel) == Scope("room", str(room))
+        assert labels == ["House / Kitchen"]
+    _frames(panel, count=1)
+    assert _scope(panel) == Scope("room", str(room))
+    assert labels[-1] == "House / Kitchen"
+
+
+def test_a_room_deleted_before_the_project_becomes_busy(
+    shown_room: tuple[ProjectService, BusDiagramPanel, int],
+) -> None:
+    project, panel, room = shown_room
+    project.remove_space(room)
+    with _hold_io_lock(project):
+        _frames(panel, count=1)
+        assert _scope(panel) == Scope("room", str(room))
+    _frames(panel, count=1)
+    assert _scope(panel) == Scope("all")
+
+
+@pytest.mark.parametrize("release", [False, True])
+def test_lock_changes_between_checking_the_room_and_drawing_its_label(
+    shown_room: tuple[ProjectService, BusDiagramPanel, int],
+    monkeypatch: pytest.MonkeyPatch,
+    release: bool,
+) -> None:
+    project, panel, room = shown_room
+    links = _links(panel)
+    labels = _scope_labels(monkeypatch)
+    with ExitStack() as stack:
+        if release:
+            project.remove_space(room)
+            stack.enter_context(_hold_io_lock(project))
+        get_hubs = links._get_hubs  # pyright: ignore[reportPrivateUsage]
+
+        def change_lock() -> list[Hub]:
+            monkeypatch.setattr(links, "_get_hubs", get_hubs)
+            if release:
+                stack.close()
+            else:
+                stack.enter_context(_hold_io_lock(project))
+            return get_hubs()
+
+        monkeypatch.setattr(links, "_get_hubs", change_lock)
+        _frames(panel, count=1)
+        assert labels == ["House / Kitchen"]
+    _frames(panel, count=1)
+    expected = Scope("all") if release else Scope("room", str(room))
+    assert _scope(panel) == expected
+
+
+def test_a_busy_new_project_offers_no_rooms_from_the_last_project(
+    shown_room: tuple[ProjectService, BusDiagramPanel, int],
+    tmp_path: Path,
+    clicks: Clicks,
+) -> None:
+    project, panel, room = shown_room
+    project.new(tmp_path / "second.xknx")
+    with _hold_io_lock(project):
+        clicks.combos.add("##topo_scope")
+        clicks.items.add(f"House / Kitchen##{room}")
+        _frames(panel, count=1)
+        assert _scope(panel) == Scope("all")
+        assert clicks.items == {f"House / Kitchen##{room}"}
+
+
+def test_a_room_change_rebuilds_the_diagram(monkeypatch: pytest.MonkeyPatch) -> None:
+    tree = [
+        _space(
+            1,
+            "House",
+            [],
+            _space(2, "Room", [1]),
+            _space(3, "Other", [2]),
+        )
+    ]
+    hubs = [
+        Hub(20, "1/1/1", "First", (Member(1, True, False), Member(4, False, True))),
+        Hub(21, "1/1/2", "Second", (Member(2, True, False), Member(4, False, True))),
+    ]
+    panel = _panel([], get_space_tree=lambda: tree, hubs=hubs)
+    _choose(monkeypatch, S.BUS_DIAGRAM_MODE_LINKS)
+    _frames(panel)
+    links = _links(panel)
+    links.show(Scope("room", "2"))
+    _frames(panel)
+    assert _addresses(links) == ["1/1/1"]
+    tree = [
+        _space(
+            1,
+            "House",
+            [],
+            _space(2, "Room", [2]),
+            _space(3, "Other", [1]),
+        )
+    ]
+    _frames(panel, count=1)
+    assert _addresses(links) == ["1/1/2"]
 
 
 def test_the_back_keys_go_back(clicks: Clicks) -> None:

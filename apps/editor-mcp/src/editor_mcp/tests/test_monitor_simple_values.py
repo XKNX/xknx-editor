@@ -6,12 +6,14 @@ Nothing reaches a bus: the way through another program's connection is replaced 
 from __future__ import annotations
 
 import struct
+from pathlib import Path
 
 import pytest
 from xknx.dpt.payload import DPTArray, DPTBinary
 
 from editor_mcp.tests.monitor_compound_values_support import Editor, Payload
 from editor_mcp.tests.monitor_compound_values_support import editor as editor
+from editor_mcp.tests.server_support import _data
 
 
 def _text(text: str, length: int = 14) -> DPTArray:
@@ -157,3 +159,83 @@ async def test_blocked_writes_are_told_before_a_wrong_value(editor: Editor) -> N
     editor.ctx.api.connection.block_bus_writes = True
     for value, dpt in (("warm", "9.001"), ({"red": 1}, "232.600"), ("1", None)):
         assert "Block Bus Writes is on" in await editor.refused(value, dpt)
+
+
+@pytest.mark.parametrize(
+    ("style", "project_address"),
+    [
+        ("ThreeLevel", "1/2/5"),
+        ("TwoLevel", "1/517"),
+        ("Free", "2565"),
+    ],
+)
+async def test_the_projects_dpt_is_found_in_every_address_spelling(
+    editor: Editor, tmp_path: Path, style: str, project_address: str
+) -> None:
+    await _data(
+        editor.client,
+        "project_new",
+        path=str(tmp_path / "p.xknx"),
+        group_address_style=style,
+    )
+    await _data(
+        editor.client,
+        "project_create_group_address",
+        address=project_address,
+        dpt="1.001",
+    )
+    for address in ("1/2/5", "1/517", "2565"):
+        editor.sent.clear()
+        result = await _data(
+            editor.client, "monitor_send_write", address=address, value="1"
+        )
+        assert editor.sent == [(address, DPTBinary(1))]
+        assert result["address"] == address
+        assert result["text"] == "On"
+
+
+async def test_a_given_dpt_wins_over_the_projects_dpt(
+    editor: Editor, tmp_path: Path
+) -> None:
+    await _data(
+        editor.client,
+        "project_new",
+        path=str(tmp_path / "p.xknx"),
+        group_address_style="TwoLevel",
+    )
+    await _data(
+        editor.client,
+        "project_create_group_address",
+        address="1/517",
+        dpt="1.001",
+    )
+    result = await _data(
+        editor.client,
+        "monitor_send_write",
+        address="2565",
+        value="7",
+        dpt="5.010",
+    )
+    assert editor.sent == [("2565", DPTArray((7,)))]
+    assert result["address"] == "2565"
+
+
+async def test_an_address_missing_in_the_project_has_no_dpt(
+    editor: Editor, tmp_path: Path
+) -> None:
+    await _data(
+        editor.client,
+        "project_new",
+        path=str(tmp_path / "p.xknx"),
+    )
+    await _data(
+        editor.client,
+        "project_create_group_address",
+        address="1/2/5",
+        dpt="1.001",
+    )
+    for address in ("1/2/6", "not an address"):
+        editor.sent.clear()
+        with pytest.raises(Exception, match="the DPT is missing or not supported"):
+            await _data(editor.client, "monitor_send_write", address=address, value="1")
+        assert editor.sent == []

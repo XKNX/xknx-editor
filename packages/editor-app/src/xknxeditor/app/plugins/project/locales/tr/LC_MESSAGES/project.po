@@ -2092,6 +2092,21 @@ msgstr "Bu değişiklikler artık bulunan lambalara uymuyor ve atıldı: {change
 msgid "Program Assignment…"
 msgstr "Atamayı Programla…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Projede kayıtlı sahneler ağ geçidinin bu DALI kanalına yazılsın mı? Orada tam olarak projedeki grupları, balastları ve ayarları alırlar. Diğer tüm sahneler olduğu gibi kalır. Bu işlem projede geri alınamaz."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Ağ geçidinde değiştirilecek: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Bunları da ağ geçidinde sil, projede boşlar: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Kayıtlı Sahneleri Programla…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Projede bu DALI kanalı için programlanacak sahne yok."
+
 msgid "Program Time Control…"
 msgstr "Zaman Kontrolünü Programla…"
 

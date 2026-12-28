@@ -41,6 +41,9 @@ pythonpath = ["."]
 asyncio_mode = "auto"
 # A SQLAlchemy warning is a bug in our database handling (e.g. deleting rows that are gone).
 filterwarnings = ["error::sqlalchemy.exc.SAWarning"]
+markers = [
+    "playwright: browser UI tests that drive Chromium via Playwright",
+]
 
 [tool.coverage.run]
 # Measured in CI with `pytest --cov` and uploaded to Codecov: the packages and the app,
