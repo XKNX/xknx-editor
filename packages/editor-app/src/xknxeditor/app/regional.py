@@ -244,18 +244,18 @@ def _installed_locales() -> list[str]:
     return [path.name for path in Path("/usr/share/locale").glob("*_*.UTF-8")]
 
 
-def os_locale_name() -> str:
-    """The name of the user's locale on Windows ("pl-PL", "zh-Hans-CN"), "" on other systems and
-    when Windows gives none. ``locale.getlocale`` gives only some Windows languages as a code and
-    names others in English ("Polish_Poland")."""
+def os_language() -> str:
+    """The display language of the user's Windows ("pl_PL"), not its region format, and "" on
+    other systems or for a number ``locale.windows_locale`` does not know. ``locale.getlocale``
+    gives the region format, and some languages only in English words ("Polish_Poland")."""
     if sys.platform != "win32":
         return ""
     import ctypes
+    import locale
 
-    # A locale name has at most 85 characters including the end.
-    buffer = ctypes.create_unicode_buffer(85)
-    found = ctypes.windll.kernel32.GetLocaleInfoEx(None, _LOCALE_SNAME, buffer, 85)
-    return buffer.value if found else ""
+    # ctypes reads 32 bits; the language number is 16 bits.
+    number = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0xFFFF
+    return locale.windows_locale.get(number, "")
 
 
 @cache
@@ -396,4 +396,3 @@ _LOCALE_STIMEFORMAT = 0x1003
 _LOCALE_S1159 = 0x28
 _LOCALE_S2359 = 0x29
 _LOCALE_SISO3166CTRYNAME = 0x5A
-_LOCALE_SNAME = 0x5C

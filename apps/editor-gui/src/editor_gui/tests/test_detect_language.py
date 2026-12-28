@@ -1,5 +1,5 @@
-"""The interface language at startup: the locale name from Windows decides when there is one,
-else the C library's locale. The tests never change the locale of the test process."""
+"""The interface language at startup: the display language from Windows decides when there is
+one, else the C library's locale. The tests never change the locale of the test process."""
 
 # pyright: reportPrivateUsage=false
 
@@ -27,28 +27,37 @@ def _locale_calls(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, str]]:
 
 
 @pytest.mark.parametrize(
-    ("name", "language"),
+    ("code", "language"),
     [
-        ("pl-PL", "pl"),
-        ("it-IT", "it"),
-        ("nb-NO", "nb"),
-        ("zh-Hans-CN", "zh"),
+        ("pl_PL", "pl"),
+        ("it_IT", "it"),
+        ("nb_NO", "nb"),
+        ("zh_CN", "zh"),
         # A language the editor lacks.
-        ("ko-KR", "en"),
+        ("ko_KR", "en"),
     ],
 )
-def test_the_windows_name_decides(
-    monkeypatch: pytest.MonkeyPatch, name: str, language: str
+def test_the_display_language_decides(
+    monkeypatch: pytest.MonkeyPatch, code: str, language: str
 ) -> None:
-    monkeypatch.setattr(main, "os_locale_name", lambda: name)
+    monkeypatch.setattr(main, "os_language", lambda: code)
     monkeypatch.setattr(locale, "getlocale", lambda *_args: ("Polish_Poland", None))
     assert main._detect_locale() == language
 
 
-def test_without_a_windows_name_getlocale_decides(
+@pytest.mark.parametrize("c_locale", ["Polish_Poland", "de_DE"])
+def test_the_display_language_wins_over_the_region_format(
+    monkeypatch: pytest.MonkeyPatch, c_locale: str
+) -> None:
+    monkeypatch.setattr(main, "os_language", lambda: "en_US")
+    monkeypatch.setattr(locale, "getlocale", lambda *_args: (c_locale, None))
+    assert main._detect_locale() == "en"
+
+
+def test_without_a_display_language_getlocale_decides(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(main, "os_locale_name", lambda: "")
+    monkeypatch.setattr(main, "os_language", lambda: "")
     monkeypatch.setattr(locale, "getlocale", lambda *_args: ("de_DE", "UTF-8"))
     assert main._detect_locale() == "de"
 
@@ -56,36 +65,36 @@ def test_without_a_windows_name_getlocale_decides(
 def test_setlocale_is_called_with_all_and_the_environment(
     monkeypatch: pytest.MonkeyPatch, _locale_calls: list[tuple[int, str]]
 ) -> None:
-    monkeypatch.setattr(main, "os_locale_name", lambda: "pl-PL")
+    monkeypatch.setattr(main, "os_language", lambda: "pl_PL")
     assert main._detect_locale() == "pl"
     assert _locale_calls == [(locale.LC_ALL, "")]
 
 
 @pytest.mark.parametrize(
-    ("name", "language"),
-    [("it-IT", "it"), ("", "en")],
+    ("code", "language"),
+    [("it_IT", "it"), ("", "en")],
 )
-def test_a_failing_setlocale_keeps_the_windows_name(
-    monkeypatch: pytest.MonkeyPatch, name: str, language: str
+def test_a_failing_setlocale_keeps_the_display_language(
+    monkeypatch: pytest.MonkeyPatch, code: str, language: str
 ) -> None:
     def fail(*_args: object) -> str:
         raise locale.Error("unsupported")
 
-    monkeypatch.setattr(main, "os_locale_name", lambda: name)
+    monkeypatch.setattr(main, "os_language", lambda: code)
     monkeypatch.setattr(locale, "setlocale", fail)
     assert main._detect_locale() == language
 
 
 @pytest.mark.parametrize(
-    ("name", "language"),
-    [("sv-SE", "sv"), ("", "en")],
+    ("code", "language"),
+    [("sv_SE", "sv"), ("", "en")],
 )
-def test_a_failing_getlocale_keeps_the_windows_name(
-    monkeypatch: pytest.MonkeyPatch, name: str, language: str
+def test_a_failing_getlocale_keeps_the_display_language(
+    monkeypatch: pytest.MonkeyPatch, code: str, language: str
 ) -> None:
     def fail(*_args: object) -> tuple[None, None]:
         raise ValueError("unknown locale")
 
-    monkeypatch.setattr(main, "os_locale_name", lambda: name)
+    monkeypatch.setattr(main, "os_language", lambda: code)
     monkeypatch.setattr(locale, "getlocale", fail)
     assert main._detect_locale() == language

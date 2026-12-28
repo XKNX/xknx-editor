@@ -260,7 +260,6 @@ _SWISS = {
     regional._LOCALE_S1159: "vorm.",
     regional._LOCALE_S2359: "nachm.",
     regional._LOCALE_SISO3166CTRYNAME: "ch",
-    regional._LOCALE_SNAME: "de-CH",
     **{regional._LOCALE_SMONTHNAME1 + i: f"Monat {i + 1}" for i in range(12)},
 }
 
@@ -276,7 +275,6 @@ def test_the_settings_of_windows(windows: Callable[[dict[int, str]], None]) -> N
     assert date_time_text(EVENING, regional=shown).strip() == "29.2.24 20h05"
     assert time_text(EVENING, regional=shown) == "20h05:03"
     assert regional.os_region() == "CH"
-    assert regional.os_locale_name() == "de-CH"
 
 
 def test_settings_windows_does_not_have(
@@ -289,7 +287,6 @@ def test_settings_windows_does_not_have(
     )
     assert (shown.decimal, shown.months) == (".", RegionalFormat().months)
     assert regional.os_region() == ""
-    assert regional.os_locale_name() == ""
 
 
 def test_a_month_windows_does_not_name(
@@ -308,18 +305,43 @@ def test_the_settings_of_another_system_are_not_asked_for(
     assert regional._posix_format() is None
 
 
-def test_another_system_has_no_locale_name(
+@pytest.mark.parametrize(
+    ("number", "code"),
+    [
+        (0x0415, "pl_PL"),
+        (0x0414, "nb_NO"),
+        (0x0804, "zh_CN"),
+        # ctypes reads 32 bits; the language number is 16 bits.
+        (0x7FFF0415, "pl_PL"),
+        (0x9999, ""),
+    ],
+)
+def test_the_display_language_of_windows(
+    monkeypatch: pytest.MonkeyPatch, number: int, code: str
+) -> None:
+    def language() -> int:
+        return number
+
+    monkeypatch.setattr(sys, "platform", "win32")
+    kernel32 = SimpleNamespace(GetUserDefaultUILanguage=language)
+    monkeypatch.setattr(
+        ctypes, "windll", SimpleNamespace(kernel32=kernel32), raising=False
+    )
+    assert regional.os_language() == code
+
+
+def test_another_system_has_no_display_language(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def asked(*_args: object) -> int:
+    def asked() -> int:
         raise AssertionError("Windows was asked")
 
-    kernel32 = SimpleNamespace(GetLocaleInfoEx=asked)
+    kernel32 = SimpleNamespace(GetUserDefaultUILanguage=asked)
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(
         ctypes, "windll", SimpleNamespace(kernel32=kernel32), raising=False
     )
-    assert regional.os_locale_name() == ""
+    assert regional.os_language() == ""
 
 
 # --- macOS -----------------------------------------------------------------
