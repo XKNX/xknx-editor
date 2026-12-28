@@ -56,7 +56,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """The checks as Health computes them: with Home Assistant's senders and what the
         Group Monitor saw."""
         health = HealthService(project)
-        use_health_senders(health, ctx.monitor, ctx.home_assistant)
+        ha = ctx.home_assistant
+        use_health_senders(health, ctx.monitor, (ha,) if ha is not None else ())
         return health
 
     def _selected(

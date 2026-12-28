@@ -1261,6 +1261,12 @@ msgstr "Zertifikat wird von MyKNX geholt…"
 msgid "Cancelling…"
 msgstr "Wird abgebrochen…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Diese Texte enthalten unsichtbare Steuerzeichen, die in der Datei nicht stehen können. Sie wurden in der Datei weggelassen oder durch ein Leerzeichen ersetzt:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Diese Parameterwerte enthalten unsichtbare Steuerzeichen, die in der Datei nicht stehen können. Geben Sie die Werte neu ein und wiederholen Sie dann den Export:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Export abgebrochen, es wurde keine Datei geschrieben"
 
@@ -2006,15 +2012,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} Linie hatte in verschiedenen Anlagen dieselbe Adresse. Beim Zusammenfassen wurde je eine behalten."
 msgstr[1] "{count} Linien hatten in verschiedenen Anlagen dieselbe Adresse. Beim Zusammenfassen wurde je eine behalten."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Gerät entfernen & neu exportieren"
-msgstr[1] "Geräte entfernen & neu exportieren"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Ohne dieses Gerät exportieren"
+msgstr[1] "Ohne diese Geräte exportieren"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} inkompatibles Gerät entfernt; wird neu exportiert"
-msgstr[1] "{count} inkompatible Geräte entfernt; wird neu exportiert"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Dieses Gerät fehlt in der Datei, da die gewählte ETS-Version seine Produktdaten nicht lesen kann. Im Projekt ist es weiterhin vorhanden:"
+msgstr[1] "Diese Geräte fehlen in der Datei, da die gewählte ETS-Version ihre Produktdaten nicht lesen kann. Im Projekt sind sie weiterhin vorhanden:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Die Signatur dieses Exports ist möglicherweise ungültig, daher lehnt ETS den Import eventuell ab: Die folgenden Dateinamen enthalten Sonderzeichen, deren Sortierreihenfolge nicht bekannt ist (z. B. kyrillische oder japanische). Benennen Sie diese Dateien im ursprünglichen Projekt um und importieren Sie es erneut."
@@ -2025,10 +2031,10 @@ msgstr "Es wurde kein Zertifikat angefordert, da es ohne korrekte Signatur nicht
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Diese Datei lässt sich NICHT in die gewählte ETS-Version importieren: Die Produktdaten dieser Hersteller gibt es nur für eine neuere ETS (z. B. ein ETS-6-Produkt in einem ETS-5-Export), daher lehnt ETS das ganze Projekt ab."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Entfernen Sie das betroffene Gerät oder exportieren Sie für die neuere ETS."
-msgstr[1] "Entfernen Sie die betroffenen Geräte oder exportieren Sie für die neuere ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exportieren Sie für die neuere ETS oder lassen Sie das betroffene Gerät in der Datei weg. Im Projekt bleibt es erhalten."
+msgstr[1] "Exportieren Sie für die neuere ETS oder lassen Sie die betroffenen Geräte in der Datei weg. Im Projekt bleiben sie erhalten."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -2156,3 +2162,51 @@ msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist. Wenn Si
 
 msgid "Problems at the Last Exit"
 msgstr "Probleme beim letzten Beenden"
+
+msgid "Import Failed"
+msgstr "Import fehlgeschlagen"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Das ETS-Projekt {file} konnte nicht geöffnet werden."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Das ETS-Projekt {file} wurde importiert, aber nicht ohne Fehler."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Die Datei ist beschädigt oder unvollständig, zum Beispiel weil sie nicht ganz heruntergeladen wurde. Besorgen Sie sie noch einmal oder exportieren Sie sie erneut aus der ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "In dieser Datei ist kein ETS-Projekt. Wählen Sie eine .knxproj-Datei, die aus der ETS exportiert wurde."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Die Datei kann nicht gelesen werden. Prüfen Sie, ob sie noch da ist, ob ihr Laufwerk verbunden ist und ob Sie sie öffnen dürfen."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Das neue Projekt würde die Datei ersetzen, aus der es importiert wird. Wählen Sie einen anderen Namen dafür."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Das neue Projekt kann nicht als {path} gespeichert werden. Prüfen Sie, ob der Datenträger voll ist, ob ein anderes Programm die Datei verwendet und ob Sie in den Ordner schreiben dürfen, oder wählen Sie einen anderen Ordner."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Ein unerwarteter Fehler ist aufgetreten. Versuchen Sie es noch einmal. Tritt er wieder auf, melden Sie ihn bitte über „{menu}“."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Das neue Projekt wurde gespeichert, danach ist aber ein unerwarteter Fehler aufgetreten. Prüfen Sie, ob das Projekt vollständig ist."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Die Projektdatei {path} konnte nicht so wiederhergestellt werden, wie sie vorher war. Was dort war, liegt noch in {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Unter {path} ist eine unfertige Projektdatei übrig geblieben. Sie können sie löschen."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Das vorher geöffnete Projekt konnte nicht wieder geöffnet werden: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Jetzt geöffnetes Projekt: {path}"
+
+msgid "No project is open now."
+msgstr "Jetzt ist kein Projekt geöffnet."
+
+msgid "Details: {error}"
+msgstr "Einzelheiten: {error}"

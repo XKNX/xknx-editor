@@ -190,6 +190,12 @@ msgstr "Υπάρχει ως «{name}»"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Συνδεδεμένο με «{name}»: δεν είναι σαφές αν είναι το ίδιο"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Συνδεδεμένο με «{name}», που παίρνει το όνομα από εδώ"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Συνδέθηκε παλαιότερα ως όροφος ή περιοχή: δεν είναι σαφές αν είναι το ίδιο"
+
 msgid "Linked"
 msgstr "Συνδεδεμένο"
 
@@ -385,3 +391,66 @@ msgstr "Αφού ένα έργο διαβαστεί ξανά, εδώ μπορε�
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "Το {entity} χρησιμοποιεί ακόμη τη διεύθυνση ομάδας: {functions}"
+
+msgid "Switching"
+msgstr "Μεταγωγή"
+
+msgid "Brightness"
+msgstr "Φωτεινότητα"
+
+msgid "Brightness State"
+msgstr "Κατάσταση φωτεινότητας"
+
+msgid "Up/Down"
+msgstr "Πάνω/Κάτω"
+
+msgid "Stop/Step"
+msgstr "Διακοπή/Βήμα"
+
+msgid "Current Position"
+msgstr "Τρέχουσα θέση"
+
+msgid "Current Slat Position"
+msgstr "Τρέχουσα θέση λαμελών"
+
+msgid "Reason"
+msgstr "Λόγος"
+
+msgid "Not used"
+msgstr "Δεν χρησιμοποιείται"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Θερμοκρασία χώρου"
+
+msgid "Target Temperature"
+msgstr "Επιθυμητή θερμοκρασία"
+
+msgid "Valve Position"
+msgstr "Θέση βαλβίδας"
+
+msgid "Valve Open/Closed"
+msgstr "Βαλβίδα ανοιχτή/κλειστή"
+
+msgid "Operating Mode"
+msgstr "Τρόπος λειτουργίας"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (ασαφές)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Δεν είναι σαφές για ποιον σκοπό χρησιμοποιούνται οι διευθύνσεις ομάδων της"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Όπου δεν είναι σαφές για ποιον σκοπό χρησιμοποιούνται οι διευθύνσεις ομάδων, η χρήση που εμφανίζεται είναι εικασία και η οντότητα δεν είναι επιλεγμένη. Αν είναι λανθασμένη, το Home Assistant γράφει σε λάθος διεύθυνση ομάδας. Επιλέξτε την μόνο αν η χρήση που εμφανίζεται είναι σωστή."
+
+msgid "Functions Without an Entity"
+msgstr "Λειτουργίες χωρίς οντότητα"
+
+msgid "There is no entity for this type of function"
+msgstr "Δεν υπάρχει οντότητα για αυτόν τον τύπο λειτουργίας"
+
+msgid "No group address for: {uses}"
+msgstr "Καμία διεύθυνση ομάδας για: {uses}"

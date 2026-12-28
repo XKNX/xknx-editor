@@ -284,3 +284,9 @@ def test_an_entry_in_use_here_is_not_dropped_when_deleted_elsewhere() -> None:
         [_B, _A],
         [Conflict(_A, None)],
     )
+
+
+def test_a_control_character_in_a_name_leaves_the_file_readable() -> None:
+    connection = ConfiguredConnection(name="Router\x0bhall", host="192.0.2.1")
+    (read,) = import_xml(export_xml([connection]))
+    assert (read.name, read.host) == ("Router hall", "192.0.2.1")

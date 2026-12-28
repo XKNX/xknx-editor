@@ -49,20 +49,33 @@ def dali_object_index_base(app_id: str | None) -> int:
     return profile.object_index_base if profile is not None else 6
 
 
-def dali_channel_count(order_number: str | None) -> int:
+_TWO_CHANNEL_ORDERS = frozenset({"MTN6725-0004", "4940302"})
+_TWO_CHANNEL_APP_PREFIXES = (
+    "M-0083_A-0154",
+    "M-006C_A-C030",
+    "M-0064_A-7313",
+    "M-0048_A-DA23",
+)
+
+
+def dali_channel_count(order_number: str | None, *, app_id: str | None = None) -> int:
     """Number of independent DALI bus channels a gateway has (1 if unknown).
 
     MDT encodes it in the order number: ``SCN-DA641`` is a 1x64 gateway (one bus), ``SCN-DA642``
     a 2x64 (two buses). The digit right after ``DA64`` is the channel count. Eelectron does the
-    same with ``IC02D01DAL``, its two-channel gateway: the digits after ``IC``. Schneider's
-    numbers do not tell it: ``MTN6725-0004`` is the two-channel gateway.
+    same with ``IC02D01DAL``, its two-channel gateway: the digits after ``IC``. Schneider's and
+    Theben's numbers do not tell it: ``MTN6725-0004`` and ``4940302`` (S128) are the two-channel
+    gateways. When the order number is absent, ``app_id`` identifies the known two-channel
+    applications.
     """
-    if order_number == "MTN6725-0004":
+    if order_number in _TWO_CHANNEL_ORDERS:
         return 2
     if order_number:
         match = re.search(r"DA64(\d)|IC(\d\d)D\d\dDAL", order_number.upper())
         if match:
             return max(1, int(match.group(1) or match.group(2)))
+    elif app_id and app_id.upper().startswith(_TWO_CHANNEL_APP_PREFIXES):
+        return 2
     return 1
 
 
@@ -278,6 +291,7 @@ def persist_dali_backup(
     would clear the gateway's scenes and time control. Returns False when the device has no
     supported backup to update or make.
     """
+    from xknxeditor.app.plugins.recover.dali import color_types
     from xknxeditor.dali import merge_commissioning_blob, patch_assignments_in_blob
     from xknxeditor.dali.profiles import backup_blob_name
 
@@ -287,7 +301,7 @@ def persist_dali_backup(
     device = current
     app_id = device.app.id if device.app is not None else None
     profile = profile_for(app_id)
-    if profile is None:
+    if profile is None or profile.read_only:
         return False
     name = backup_blob_name(profile.backup_blob_base, channel)
     existing = project.device_binary_data(device, name)
@@ -304,6 +318,7 @@ def persist_dali_backup(
             state=scan,
             assignments=assignments,
             scenes=[],
+            color_types=color_types(device, channel) if existing is None else None,
             individual_address=device.individual_address,
             project_name=metadata.name if metadata is not None else "",
             dca_version=profile.blob_version,
@@ -556,6 +571,7 @@ def prepare_dali_replacement(
     """Prepare replacement and refresh physical records without changing planned settings."""
     from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
     from xknxeditor.app.plugins.project.messages import S
+    from xknxeditor.app.plugins.recover.dali import color_types
     from xknxeditor.dali.backup_store import backup_store_element
     from xknxeditor.dali.profiles import backup_blob_name
     from xknxeditor.dali.project_persistence import (
@@ -590,6 +606,7 @@ def prepare_dali_replacement(
             for i in indexes
         ):
             raise ValueError(S.E64_INVALID_CONFIGURATION)
+    colors = color_types(device, channel) if expected is None else None
 
     async def execute(commissioner: MdtDaliCommissioner) -> tuple[DaliBusState, bytes]:
         if (
@@ -609,6 +626,7 @@ def prepare_dali_replacement(
             templates=templates,
             individual_address=device.individual_address,
             dca_version=profile.blob_version,
+            color_types=colors,
         )
         drop_grouped_members(store)
         fresh = backup_store_element(store)

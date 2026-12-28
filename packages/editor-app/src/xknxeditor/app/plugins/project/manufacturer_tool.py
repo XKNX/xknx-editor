@@ -1,0 +1,110 @@
+"""How much of the manufacturer's tool for a device (its plug-in or configuration app) the editor
+covers, and in which tab. Asked by the notes above the parameters and by the MCP tools."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from typing import TYPE_CHECKING
+
+from xknxeditor.app.native_pages import native_pages
+from xknxeditor.app.plugin_blob_readers.siemens_dali.layout import (
+    line_count as siemens_classic_line_count,
+)
+from xknxeditor.app.plugin_params import mapping_for_device
+from xknxeditor.app.plugins.project.service_mixins.carel import is_carel
+from xknxeditor.app.plugins.project.service_mixins.griesser import is_griesser
+from xknxeditor.app.plugins.project.smarttouch import is_smarttouch
+from xknxeditor.dali.gira_model import line_count as gira_dali_line_count
+from xknxeditor.dali.profiles import (
+    is_dali_dca_app,
+    is_read_only,
+    siemens_dali2_line_count,
+)
+from xknxeditor.vendor.mdt import profile_for_application
+
+if TYPE_CHECKING:
+    from xknxeditor.app.device import Device
+    from xknxeditor.app.plugin_providers import PluginCapabilities
+
+
+class Coverage(Enum):
+    FULL = "full"
+    PARTIAL = "partial"
+    # The editor shows the tool's data, but neither changes nor programs them.
+    READ_ONLY = "read_only"
+    NONE = "none"
+
+
+class ToolTab(Enum):
+    """The device tab with the functions, by its English name."""
+
+    PLUGIN_CONFIG = "Plugin Config"
+    DALI = "DALI (Bus)"
+    GIRA_DALI = "DALI (Gira)"
+    SIEMENS_DALI = "DALI (Siemens)"
+    CAREL = "Carel"
+    GRIESSER = "Griesser"
+
+
+@dataclass(frozen=True, slots=True)
+class ManufacturerTool:
+    coverage: Coverage = Coverage.NONE
+    tab: ToolTab | None = None
+
+
+def manufacturer_tool(
+    device: Device, capabilities: PluginCapabilities | None
+) -> ManufacturerTool:
+    """What the editor covers of the manufacturer's tool for ``device``, whose plug-in provider
+    has ``capabilities`` (None without one, or when it cannot be used).
+
+    The devices of ABB's i-bus Tool are not among them: nothing in the product data tells whether
+    an app or plug-in named there is that tool."""
+    if capabilities is not None and capabilities.supported:
+        return ManufacturerTool(
+            _provider_coverage(device, capabilities), ToolTab.PLUGIN_CONFIG
+        )
+    if device.app is None:
+        return ManufacturerTool()
+    app_id = device.app.id
+    if is_smarttouch(device):
+        return ManufacturerTool(Coverage.FULL, ToolTab.PLUGIN_CONFIG)
+    if (mdt := profile_for_application(app_id)) is not None:
+        # The configuration of a VisuControl is imported and exported, its content not edited.
+        coverage = Coverage.PARTIAL if mdt.kind == "visucontrol" else Coverage.FULL
+        return ManufacturerTool(coverage, ToolTab.PLUGIN_CONFIG)
+    if is_carel(device):
+        return ManufacturerTool(Coverage.FULL, ToolTab.CAREL)
+    if is_griesser(device):
+        # The manufacturer also programs the device with its plug-in.
+        return ManufacturerTool(Coverage.PARTIAL, ToolTab.GRIESSER)
+    if is_dali_dca_app(app_id):
+        coverage = Coverage.READ_ONLY if is_read_only(app_id) else Coverage.PARTIAL
+        return ManufacturerTool(coverage, ToolTab.DALI)
+    if gira_dali_line_count(app_id) or native_pages(app_id) is not None:
+        return ManufacturerTool(Coverage.PARTIAL, ToolTab.GIRA_DALI)
+    if siemens_classic_line_count(app_id) or siemens_dali2_line_count(app_id):
+        return ManufacturerTool(Coverage.PARTIAL, ToolTab.SIEMENS_DALI)
+    mapping = mapping_for_device(device)
+    if mapping is not None and mapping.blob_reader:
+        # A mapping without a reader only sorts the standard parameters.
+        read_only = mapping.blob_read_only(app_id)
+        coverage = Coverage.READ_ONLY if read_only else Coverage.PARTIAL
+        return ManufacturerTool(coverage, ToolTab.PLUGIN_CONFIG)
+    return ManufacturerTool()
+
+
+def _provider_coverage(device: Device, capabilities: PluginCapabilities) -> Coverage:
+    if capabilities.stored_configuration and not capabilities.project_file_export:
+        # An RCP panel read from the bus: some of its settings are unknown.
+        return Coverage.READ_ONLY
+    if capabilities.programming_error is None:
+        return Coverage.FULL
+    mapping = mapping_for_device(device)
+    # A configuration not set up yet cannot be programmed either, but then nothing is missing.
+    # The Siemens Generic Plug-in needs no setup: there it is a fault of the product data.
+    set_up = capabilities.configured or (
+        mapping is not None and mapping.provider == "siemens-generic"
+    )
+    return Coverage.PARTIAL if set_up else Coverage.FULL

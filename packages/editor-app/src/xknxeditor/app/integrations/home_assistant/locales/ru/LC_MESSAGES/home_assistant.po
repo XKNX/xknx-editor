@@ -190,6 +190,12 @@ msgstr "Существует как «{name}»"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Связано с «{name}»: неясно, то же ли это самое"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Связано с «{name}», получит здешнее название"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Раньше связано как этаж или пространство: неясно, то же ли это самое"
+
 msgid "Linked"
 msgstr "Связано"
 
@@ -387,3 +393,66 @@ msgstr "После повторного чтения проекта здесь �
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} всё ещё использует групповой адрес: {functions}"
+
+msgid "Switching"
+msgstr "Переключение"
+
+msgid "Brightness"
+msgstr "Яркость"
+
+msgid "Brightness State"
+msgstr "Состояние яркости"
+
+msgid "Up/Down"
+msgstr "Вверх/вниз"
+
+msgid "Stop/Step"
+msgstr "Стоп/шаг"
+
+msgid "Current Position"
+msgstr "Текущее положение"
+
+msgid "Current Slat Position"
+msgstr "Текущее положение ламелей"
+
+msgid "Reason"
+msgstr "Причина"
+
+msgid "Not used"
+msgstr "Не используется"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Температура помещения"
+
+msgid "Target Temperature"
+msgstr "Заданная температура"
+
+msgid "Valve Position"
+msgstr "Положение клапана"
+
+msgid "Valve Open/Closed"
+msgstr "Клапан открыт/закрыт"
+
+msgid "Operating Mode"
+msgstr "Режим работы"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (неясно)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Неясно, для чего используются его групповые адреса"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Если неясно, для чего используются групповые адреса, показанное назначение — лишь предположение, и объект не отмечен. Если оно неверно, Home Assistant пишет на неправильный групповой адрес. Отмечайте, только если показанное назначение верно."
+
+msgid "Functions Without an Entity"
+msgstr "Функции без объекта"
+
+msgid "There is no entity for this type of function"
+msgstr "Для этого типа функции нет объекта"
+
+msgid "No group address for: {uses}"
+msgstr "Нет группового адреса для: {uses}"

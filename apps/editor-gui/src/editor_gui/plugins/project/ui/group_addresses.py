@@ -78,7 +78,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.dpt_value import GroupValueBus, dpt_label
+from editor_gui.widgets.dpt_value import GroupValueBus, type_label
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
 from editor_gui.widgets.project_session import (
@@ -341,6 +341,7 @@ class GroupAddressesPanel:
         link_actions: LinkActions | None = None,
         get_without_link: Callable[[], frozenset[int]] = frozenset[int],
         get_uses: "Callable[[], Mapping[int, tuple[GroupAddressUse, ...]]]" = dict,
+        integration_label: Callable[[str], str] = str,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -414,6 +415,7 @@ class GroupAddressesPanel:
         # another object after each change of the project.
         self._get_without_link = get_without_link
         self._get_uses = get_uses
+        self._integration_label = integration_label
         self._only_without_link = False
         self._without_link: frozenset[int] = frozenset()
         self._filtered_without_link: frozenset[int] | None = None
@@ -459,6 +461,7 @@ class GroupAddressesPanel:
         self._popup_range_id: int = 0
         self._open_delete_range = False
         self._on_move_gas = on_move_gas
+        self._dpt_names = dpt_names
         self._delete_question = DeleteQuestion(
             count_links,
             lambda ga_ids: self._report(on_remove_gas(ga_ids)),
@@ -783,6 +786,10 @@ class GroupAddressesPanel:
             added_text = S.GA_IMPORT_ADDED(added).format(count=added)
             updated_text = S.GA_IMPORT_UPDATED(updated).format(count=updated)
             self._import_message = f"{added_text}, {updated_text}."
+            if described := result.groups_described:
+                self._import_message += "\n" + S.GA_IMPORT_GROUPS_DESCRIBED(
+                    described
+                ).format(count=described)
             if skipped:
                 self._import_message += "\n" + S.GA_IMPORT_SKIPPED(skipped).format(
                     count=skipped
@@ -1078,7 +1085,7 @@ class GroupAddressesPanel:
                     imgui.text_colored(status_color("warning"), S.GA_USED_ELSEWHERE)
                 if imgui.is_item_hovered():
                     hovered = False
-                    imgui.set_tooltip(_uses_text(uses[ga.id]))
+                    imgui.set_tooltip(_uses_text(uses[ga.id], self._integration_label))
                 end += spacing + imgui.calc_text_size(S.GA_USED_ELSEWHERE).x
             live = (
                 self._get_latest_value(ga.text, ga.datapoint_type)
@@ -1097,7 +1104,7 @@ class GroupAddressesPanel:
                     )
             if hovered:
                 lines: list[str] = []
-                dpt = dpt_label(ga.datapoint_type)
+                dpt = type_label(ga.datapoint_type, self._dpt_names())
                 if dpt:
                     lines.append(dpt)
                 lines.extend(self._hover_object_lines(ga.id))
@@ -1244,7 +1251,7 @@ class GroupAddressesPanel:
         if not several:
             if self._only_without_link and (used := self._get_uses().get(ga.id)):
                 # On touch nothing can be hovered.
-                imgui.text_disabled(_uses_text(used))
+                imgui.text_disabled(_uses_text(used, self._integration_label))
                 imgui.separator()
             render_copy_group_address_item(ga.text)
             render_copy_name_path_items(ga.name, self._name_path(ga_id=ga.id))
@@ -1932,15 +1939,15 @@ class GroupAddressesPanel:
         return names
 
 
-def _uses_text(uses: "Iterable[GroupAddressUse]") -> str:
+def _uses_text(
+    uses: "Iterable[GroupAddressUse]", integration_label: Callable[[str], str]
+) -> str:
     """What uses a group address other than group objects, a line each."""
-    return "\n".join(map(_use_text, uses))
+    return "\n".join(_use_text(use, integration_label) for use in uses)
 
 
-def _use_text(use: "GroupAddressUse") -> str:
+def _use_text(use: "GroupAddressUse", integration_label: Callable[[str], str]) -> str:
     match use.kind:
-        case "home_assistant":
-            return "Home Assistant"
         case "tunnel":
             return S.GA_USE_TUNNEL.format(device=use.name)
         case "function":
@@ -1948,6 +1955,8 @@ def _use_text(use: "GroupAddressUse") -> str:
         case "another_program":
             marked = S.GA_WRITTEN_BY_ANOTHER_PROGRAM
             return f"{marked} ({use.name})" if use.name else marked
+        case _:
+            return integration_label(use.kind)
 
 
 def _contains_range(node: "GroupRangeInfo", range_id: int) -> bool:

@@ -10,6 +10,8 @@ from imgui_bundle import imgui
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.ui import MonitorPanel
 from editor_gui.widgets.menu_action import MenuAction
+from xknxeditor.app.dpt_formats import shown_master_names
+from xknxeditor.app.i18n import get_locale
 from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
 from xknxeditor.app.plugins.monitor import persistence
 from xknxeditor.app.plugins.monitor.formatting import (
@@ -199,6 +201,7 @@ class MonitorPlugin:
             project.is_open,
             id(master),
             decimal,
+            get_locale(),
         )
         key = (project.revision, of)
         if self._index.revision == key or project.loading:
@@ -226,6 +229,7 @@ class MonitorPlugin:
             ga_style=style,
             formats=self._formats[1],
             decimal=decimal,
+            type_names=shown_master_names(master),
         )
         return self._index
 

@@ -6,7 +6,7 @@ from __future__ import annotations
 import functools
 import threading
 import time
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Hashable, Mapping
 from concurrent.futures import Future
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -26,6 +26,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.number_field import number_field
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
 from xknxeditor.app.dali_lamps import LampNumbers
@@ -82,6 +83,9 @@ if TYPE_CHECKING:
 _REFRESH_SECONDS = 5.0
 # Page, channel and item a state was read for.
 _Key = tuple[str, int, ParamValue | None]
+# The values of fields by their keys, None for a number that is not valid: no action that uses it
+# starts.
+_Entered = dict[str, ParamValue | None]
 # A table of such a page.
 _TableKey = tuple[str, int, ParamValue | None, str]
 
@@ -119,14 +123,16 @@ class _State:
     pending: _Pending | None = None
     pages: dict[_Key, PageState] = field(default_factory=dict[_Key, PageState])
     # Changed cells not written yet, per table: row -> column -> value.
-    edits: dict[_TableKey, dict[str, dict[str, ParamValue]]] = field(
-        default_factory=dict[_TableKey, dict[str, dict[str, ParamValue]]]
+    edits: dict[_TableKey, dict[str, _Entered]] = field(
+        default_factory=dict[_TableKey, dict[str, _Entered]]
     )
     # The inputs of the actions and items, per page and action.
-    inputs: dict[tuple[str, str], dict[str, ParamValue]] = field(
-        default_factory=dict[tuple[str, str], dict[str, ParamValue]]
+    inputs: dict[tuple[str, str], _Entered] = field(
+        default_factory=dict[tuple[str, str], _Entered]
     )
-    items: dict[str, ParamValue] = field(default_factory=dict[str, ParamValue])
+    items: _Entered = field(default_factory=dict[str, ParamValue | None])
+    # What is typed into the number fields that hold no number in their range.
+    typed_numbers: dict[Hashable, str] = field(default_factory=dict[Hashable, str])
     selected: dict[_TableKey, str] = field(default_factory=dict[_TableKey, str])
     # Per channel, which addresses of the DALI devices (LampNumbers) what is kept is for.
     versions: dict[int, int] = field(default_factory=dict[int, int])
@@ -188,10 +194,23 @@ def value_text(value: Value, unit: str = "") -> str:
     return format_value(value, label, unit)
 
 
+def _valid(entered: Mapping[str, ParamValue | None]) -> dict[str, ParamValue] | None:
+    """``entered``, None when one of its numbers is not valid."""
+    values = {key: value for key, value in entered.items() if value is not None}
+    return values if len(values) == len(entered) else None
+
+
 def param_widget(
-    param: Param, value: ParamValue, widget_id: str, *, width: float | None = None
-) -> ParamValue:
-    """The input of ``param`` showing ``value``; returns the value entered. In a table cell
+    param: Param,
+    value: ParamValue | None,
+    widget_id: str,
+    typed: dict[Hashable, str],
+    typed_key: Hashable,
+    *,
+    width: float | None = None,
+) -> ParamValue | None:
+    """The input of ``param`` showing ``value``; returns the value entered, None for a whole
+    number that is not in the range, which ``typed`` keeps under ``typed_key``. In a table cell
     (``width`` -1) a checkbox has no text."""
     imgui.push_id(widget_id)
     try:
@@ -200,6 +219,16 @@ def param_widget(
             changed, checked = checkbox(text, bool(value), centred=width is None)
             return checked if changed else value
         imgui.set_next_item_width(imgui.get_font_size() * 9 if width is None else width)
+        if param.kind == "int":
+            return number_field(
+                f"##{param.key}",
+                None if value is None else int(value),
+                int(param.minimum),
+                int(param.maximum),
+                typed,
+                typed_key,
+            )
+        assert value is not None  # only a whole number can be refused
         if param.kind == "choice":
             values: list[ParamValue] = [c.value for c in param.choices]
             texts = [label(c.label) for c in param.choices]
@@ -209,14 +238,10 @@ def param_widget(
                 texts.append(value_text(value))
             changed, index = combo(f"##{param.key}", values.index(value), texts)
             return values[index] if changed else value
-        if param.kind == "float":
-            changed, number = imgui.input_double(f"##{param.key}", float(value))
-        else:
-            changed, number = imgui.input_int(f"##{param.key}", int(value))
+        changed, number = imgui.input_double(f"##{param.key}", float(value))
         if not changed:
             return value
-        number = min(max(number, param.minimum), param.maximum)
-        return int(number) if param.kind == "int" else float(number)
+        return float(min(max(number, param.minimum), param.maximum))
     finally:
         imgui.pop_id()
 
@@ -335,6 +360,8 @@ class AbbIbusPanel:
                     if definition.item is None
                     else state.items.get(page, definition.item.default)
                 )
+                if definition.item is not None and item is None:
+                    return
                 if action is not None:
                     chosen, table = definition.action(action)
                     page_action = table is None
@@ -347,7 +374,12 @@ class AbbIbusPanel:
                         and action == table.apply.key
                     ):
                         applied = table.key
-                        edits = state.edits.get((page, channel, item, applied), {})
+                        cells = state.edits.get((page, channel, item, applied), {})
+                        for key, entered in cells.items():
+                            values = _valid(entered)
+                            if values is None:
+                                return
+                            edits[key] = values
                 operation = prepare_operation(
                     app_id,
                     page,
@@ -606,6 +638,13 @@ class AbbIbusPanel:
     def _refresh(
         self, device: Device, state: _State, busy: bool, connected: bool
     ) -> None:
+        # A refresh locks the fields, so what is typed then would be lost: 1 instead of 12.
+        if ("item", state.page) in state.typed_numbers or (
+            state.typed_numbers and imgui.is_any_item_active()
+        ):
+            with self._lock:
+                state.finished = self._clock()
+            return
         if (
             state.auto_refresh
             and state.page
@@ -655,9 +694,7 @@ class AbbIbusPanel:
                 imgui.close_current_popup()
             end_dialog()
 
-    def _inputs(
-        self, state: _State, page: str, action: Action
-    ) -> dict[str, ParamValue]:
+    def _inputs(self, state: _State, page: str, action: Action) -> _Entered:
         return state.inputs.setdefault(
             (page, action.key), {p.key: p.default for p in action.params}
         )
@@ -665,13 +702,11 @@ class AbbIbusPanel:
     def _run_action(
         self, device: Device, state: _State, page: str, action: Action, row: str | None
     ) -> None:
+        args = _valid(self._inputs(state, page, action))
+        if args is None:
+            return
         self.start(
-            device,
-            page,
-            label(action.label),
-            action=action.key,
-            args=dict(self._inputs(state, page, action)),
-            row=row,
+            device, page, label(action.label), action=action.key, args=args, row=row
         )
 
     def _action_button(
@@ -688,7 +723,13 @@ class AbbIbusPanel:
         for index, param in enumerate(action.params):
             if index:
                 same_line_if_fits(_param_width(param))
-            inputs[param.key] = param_widget(param, inputs[param.key], param.key)
+            inputs[param.key] = param_widget(
+                param,
+                inputs[param.key],
+                param.key,
+                state.typed_numbers,
+                ("input", page, action.key, param.key),
+            )
             if param.kind != "bool":
                 text = param_text(param)
                 same_line_if_fits(imgui.calc_text_size(text).x)
@@ -696,7 +737,11 @@ class AbbIbusPanel:
         text = action_text(action)
         if action.params:
             same_line_if_fits(button_width(text))
-        allowed = enabled and (state.allow_changes or not action.changes)
+        allowed = (
+            enabled
+            and (state.allow_changes or not action.changes)
+            and _valid(inputs) is not None
+        )
         imgui.begin_disabled(not allowed)
         if imgui.button(text) and allowed:
             if action.confirm:
@@ -705,6 +750,10 @@ class AbbIbusPanel:
                 self._run_action(device, state, page, action, row)
         imgui.end_disabled()
         imgui.pop_id()
+
+    @staticmethod
+    def _item_refused(page: Page, state: _State) -> bool:
+        return page.item is not None and state.items.get(page.key, 0) is None
 
     def _page(
         self,
@@ -718,16 +767,24 @@ class AbbIbusPanel:
         imgui.begin_disabled(busy or not connected)
         if page.item is not None:
             value = state.items.get(page.key, page.item.default)
-            state.items[page.key] = param_widget(page.item, value, "item")
+            state.items[page.key] = param_widget(
+                page.item, value, "item", state.typed_numbers, ("item", page.key)
+            )
             imgui.same_line()
             imgui.text(label(page.item.label))
+        imgui.begin_disabled(self._item_refused(page, state))
         if imgui.button(S.READ):
             self.start(device, page.key, S.READ)
+        imgui.end_disabled()
         same_line_if_fits(button_width(S.AUTO_REFRESH) + imgui.get_frame_height())
         _, state.auto_refresh = checkbox(
             S.AUTO_REFRESH, state.auto_refresh, centred=True
         )
         imgui.end_disabled()
+        if self._item_refused(page, state):
+            # Nothing is shown for it, and nothing can be done with it.
+            imgui.pop_id()
+            return
         with self._lock:
             item = state.items.get(page.key, page.item.default) if page.item else None
             view: _Key = (page.key, state.channel, item)
@@ -827,9 +884,11 @@ class AbbIbusPanel:
                 )
         if table.apply is not None:
             with self._lock:
-                changed = bool(state.edits.get(key))
+                edited = state.edits.get(key, {})
+                changed = bool(edited)
+                valid = all(_valid(cells) is not None for cells in edited.values())
             self._action_button(
-                device, state, page, table.apply, None, enabled and changed
+                device, state, page, table.apply, None, enabled and changed and valid
             )
             same_line_if_fits(button_width(S.DISCARD_CHANGES))
             imgui.begin_disabled(not changed or busy)
@@ -843,7 +902,7 @@ class AbbIbusPanel:
         self,
         table: Table,
         row: Row,
-        edits: dict[str, dict[str, ParamValue]],
+        edits: dict[str, _Entered],
         state: _State,
         key: _TableKey,
         busy: bool,
@@ -864,7 +923,14 @@ class AbbIbusPanel:
             with self._lock:
                 shown = edits.get(row.key, {}).get(column.key, value)
             imgui.begin_disabled(busy or not state.allow_changes)
-            entered = param_widget(column.edit, shown, column.key, width=-1)
+            entered = param_widget(
+                column.edit,
+                shown,
+                column.key,
+                state.typed_numbers,
+                ("cell", *key, row.key, column.key),
+                width=-1,
+            )
             imgui.end_disabled()
             if entered != shown:
                 with self._lock:

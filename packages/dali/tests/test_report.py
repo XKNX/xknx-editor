@@ -123,3 +123,13 @@ async def test_report_only_labels_uniquely_assigned_converters(group, duplicate_
         [(7, 12)] if group in (0, 16, 64, 80) and duplicate_group != 16 else []
     )
     assert programmer.writes == []
+
+
+def test_report_xml_can_be_read_with_a_control_character_in_a_name():
+    test = EmergencyTest.decode(
+        0, 0, bytes([255, 1, 0, 0, 0, 0, 0, 0, 0, 0]), bytes([0x31, 0, 0, 0, 0])
+    )
+    summary = FailureSummary.decode(bytes(10))
+    report = DiagnosticReport("2026-01-02T03:04:05", summary, (test,))
+    root = ET.fromstring(report.to_xml({0: "Lamp\x0bhall"}))
+    assert [t.get("ecg-name") for t in root.iter("Test")] == ["Lamp hall"]

@@ -291,3 +291,9 @@ def test_a_number_that_does_not_fit_is_a_value_error(value: int) -> None:
 
     with pytest.raises(ValueError):
         swap_word(value)
+
+
+def test_a_value_xml_cannot_hold_is_refused() -> None:
+    document = GatewayXml(0xC020, 18, 8, {"Common": {65014: "a\x0bb"}}, ())
+    with pytest.raises(ValueError, match=r"U\+000B"):
+        serialize(document)

@@ -446,6 +446,12 @@ msgstr "MyKNXから証明書を取得中…"
 msgid "Cancelling…"
 msgstr "キャンセル中…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "次のテキストには、ファイルに保存できない見えない制御文字が含まれています。ファイルでは削除されたか、空白に置き換えられました:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "次のパラメーター値には、ファイルに保存できない見えない制御文字が含まれています。値を入力し直してから、もう一度エクスポートしてください:"
+
 msgid "Export cancelled, no file was written"
 msgstr "エクスポートはキャンセルされ、ファイルは書き込まれませんでした"
 
@@ -1834,13 +1840,13 @@ msgid "{count} line had the same address in different installations. One of each
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."
 msgstr[0] "{count}本のラインが、異なるインストレーションで同じアドレスを持っていました。統合時にそれぞれ1つが保持されました。"
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "デバイスを削除して再エクスポート"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "これらのデバイスを除いてエクスポート"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "互換性のない{count}台のデバイスを削除しました。再エクスポート中"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "選択したETSバージョンが製品データを読み取れないため、次のデバイスはファイルに含まれていません。プロジェクトには残っています："
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "このエクスポートの署名は無効な可能性があり、ETS がインポートを拒否することがあります：以下のファイル名には、並び順が不明な特殊文字（例：キリル文字や日本語）が含まれています。元のプロジェクトでこれらのファイルの名前を変更し、もう一度インポートしてください。"
@@ -1851,9 +1857,9 @@ msgstr "正しい署名がないと有効にならないため、証明書は要
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "このファイルは選択したETSバージョンにインポート「できません」：これらのメーカーの製品データは新しいETS用にしか存在しないため（例：ETS 5エクスポート内のETS 6製品）、ETSはプロジェクト全体を拒否します。"
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "該当するデバイスを削除するか、新しいETS用にエクスポートしてください。"
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "新しいETS用にエクスポートするか、該当するデバイスをファイルから除外してください。プロジェクトには残ります。"
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -1977,3 +1983,51 @@ msgstr "{device} はプログラミング LED の消灯を確認しませんで�
 
 msgid "Problems at the Last Exit"
 msgstr "前回の終了時の問題"
+
+msgid "Import Failed"
+msgstr "インポート失敗"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "ETS プロジェクト {file} を開けませんでした。"
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "ETS プロジェクト {file} はインポートされましたが、エラーが発生しました。"
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "ファイルが破損しているか不完全です。ダウンロードが途中で終わった可能性などがあります。ファイルを入手し直すか、ETS からもう一度エクスポートしてください。"
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "このファイルには ETS プロジェクトがありません。ETS からエクスポートした .knxproj ファイルを選択してください。"
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "ファイルを読み取れません。ファイルがまだ存在するか、ドライブが接続されているか、開く権限があるかを確認してください。"
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "新しいプロジェクトがインポート元のファイルを置き換えてしまいます。別の名前を選択してください。"
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "新しいプロジェクトを {path} として保存できません。ディスクに空きがあるか、他のプログラムがファイルを使用していないか、フォルダーへの書き込み権限があるかを確認するか、別のフォルダーを選択してください。"
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "予期しないエラーが発生しました。もう一度お試しください。再び発生する場合は、「{menu}」から報告してください。"
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "新しいプロジェクトは保存されましたが、その後に予期しないエラーが発生しました。プロジェクトに欠けているものがないか確認してください。"
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "プロジェクトファイル {path} を元の状態に戻せませんでした。元の内容は {kept} として残っています。"
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "未完成のプロジェクトファイルが {path} に残っています。削除してかまいません。"
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "以前に開いていたプロジェクトを再び開けませんでした: {path}"
+
+msgid "The project open now: {path}"
+msgstr "現在開いているプロジェクト: {path}"
+
+msgid "No project is open now."
+msgstr "現在開いているプロジェクトはありません。"
+
+msgid "Details: {error}"
+msgstr "詳細: {error}"

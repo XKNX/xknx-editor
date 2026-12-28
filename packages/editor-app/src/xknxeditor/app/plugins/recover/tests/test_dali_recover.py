@@ -17,6 +17,7 @@ from xknxeditor.app.plugins.recover import dali
 from xknxeditor.app.plugins.recover.service import RecoverEntry, RecoverService
 from xknxeditor.app.plugins.recover.tests.dali_recover_support import (
     _application,
+    _Programmer,
     _project,
     _recovered,
 )
@@ -24,9 +25,7 @@ from xknxeditor.dali.configuration import compile_configuration, inputs_from_xml
 from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.profiles import PROFILES, profile_for
 from xknxeditor.dali.properties import PropertyType as P
-from xknxeditor.dali.properties import element_size_for, property_id_for
 from xknxeditor.dali.restore import prepare_restore
-from xknxeditor.dali.structs import EcgProp, EcgStatic, TemplateProp
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.proj import export_knxproj, import_knxproj
 from xknxeditor.recover import (
@@ -35,120 +34,30 @@ from xknxeditor.recover import (
 )
 
 
-class _Programmer:
-    def __init__(self, profile, count=1, *, no_map=False):
-        self.profile = profile
-        self.reads = []
-        self.tables = {}
-        self.no_map = no_map
-        # What the gateway runs.
-        self.application = bytes.fromhex(
-            "0064731340" if profile.key == "schneider" else "0083015321"
-        )
-        for channel in range(count):
-            base = profile.object_index_base + channel
-            default = EcgProp(0, 0, 255, 255)
-            props = {3: EcgProp(8, 8, 16, 12), 7: EcgProp(8, 2, 0, 2)}
-            values = {
-                P.EVG_PROP: b"".join(props.get(i, default).encode() for i in range(64)),
-                P.EVG_STATUS: bytes(5 * 64),
-                P.EVG_STATIC: EcgStatic(0xABCDEF, 10, 2700, 6500).encode() * 64,
-                P.GROUP_DYN: bytes(6 * 16),
-                P.GROUP_STATUS: bytes(element_size_for(P.GROUP_STATUS, profile) * 16),
-                P.GROUP_FAILURE: bytes(6 * 16),
-                P.SCENE_ASSIGN: bytes([7] * 16),
-                P.SCENE_KNX_MAP: bytes(range(20, 36)),
-                P.SCENE_GROUP_VALUE: bytes((0, 0, 255, 0x34, 0x12, 0, 0, 0))
-                + bytes((1, 28, 51 + channel * 51, 1, 2, 3, 4, 0))
-                + b"\xff" * 8,
-                P.COLOUR_C_ASSIGN: b"\x01\x00" + bytes(8) + bytes(10 * 15),
-                P.COLOUR_C_EVENT: TemplateProp(
-                    0, 4, b"\xb8\x0b\x00\x00", 7, 31, 6, 30, 1, True
-                ).encode()
-                + b"\xff" * 10,
-            }
-            if profile.supports_extended_templates:
-                values |= {
-                    P.EFFECT_MODE: bytes([1] + [0] * 15),
-                    P.EFFECT_STEP: bytes((0, 0, 255, 0x10, 0x0E, 0, 0, 0, 2, 7))
-                    + b"\xff" * 10,
-                    P.INPUT_TABLE: bytes(6 * 3)
-                    + bytes.fromhex("123456036400")
-                    + bytes(6 * 60),
-                    P.INSTANCE_TABLE: bytes(8 * 100)
-                    + bytes(
-                        (
-                            3,
-                            4,
-                            7,
-                            10,
-                            0,
-                            1,
-                            0x76,
-                            0,
-                            3,
-                            1,
-                            8,
-                            1,
-                            1,
-                            0x11,
-                            0x22,
-                            0,
-                            3,
-                            2,
-                            9,
-                            8,
-                            2,
-                            0,
-                            1,
-                            0,
-                        )
-                    ),
-                    P.INPUT_STATUS: bytes(5 * 103),
-                    P.GTIN: (1234567890123).to_bytes(6, "big") * 128,
-                    P.CONSTANT_LIGHT: bytes.fromhex("3300640055CC03E80320") * 8,
-                    P.ECG_NAME: b"Gear".ljust(20, b"\0") * 64,
-                    P.GROUP_NAME: b"Living".ljust(20, b"\0") * 16,
-                    P.INPUT_NAME: b"Sensor".ljust(20, b"\0") * 8,
-                }
-            for prop, data in values.items():
-                self.tables[base, property_id_for(prop, profile)] = (
-                    element_size_for(prop, profile),
-                    data,
-                )
-
-    def property_chunk_size(self, size):
-        return min(15, 30 // size)
-
-    async def locate_object(self, object_type):
-        assert object_type == 3
-        return 4
-
-    async def read_property(self, object_index, property_id, *, count=1, start_index=1):
-        self.reads.append((object_index, property_id, start_index, count))
-        if object_index == 0 and property_id == 25:
-            return bytes((4, 0, 1))
-        if (object_index, property_id) == (4, 13):
-            return self.application
-        if property_id == P.SCENE_KNX_MAP and self.no_map:
-            return b""
-        size, data = self.tables[object_index, property_id]
-        if start_index == 0:
-            return (len(data) // size).to_bytes(2, "big")
-        return data[(start_index - 1) * size : (start_index - 1 + count) * size]
-
-    async def write_property(self, *args, **kwargs):
-        pytest.fail("Recovery must not write to the bus")
-
-
 @pytest.mark.parametrize(
-    "profile", [p for p in PROFILES if not p.read_only], ids=lambda p: p.key
+    ("profile", "prefix", "count"),
+    [
+        (
+            profile,
+            prefix,
+            2
+            if profile.key in ("mdt", "schneider") or prefix == "M-0048_A-DA23-21"
+            else 1,
+        )
+        for profile in PROFILES
+        if profile.supports_recovery
+        for prefix in (
+            profile.app_id_prefixes
+            if profile.key == "theben-s"
+            else (profile.app_id_prefixes[0],)
+        )
+    ],
+    ids=lambda v: v.key if hasattr(v, "key") else str(v),
 )
 async def test_bus_snapshot_apply_undo_reopen_and_export(
-    tmp_path, monkeypatch, profile
+    tmp_path, monkeypatch, profile, prefix, count
 ):
-    count = 2 if profile.key in ("mdt", "schneider") else 1
-    app = _application(profile.app_id_prefixes[0] + "-40-0000", count)
+    app = _application(prefix + "-40-0000", count)
     programmer = _Programmer(profile, count, no_map=profile.key == "mdt")
     reader = dali.addin_reader(app)
     assert reader is not None
@@ -523,10 +432,46 @@ def test_real_mdt_application_resolves_two_channels_and_scoped_color_overrides()
 
 
 def test_a_read_only_gateway_is_recovered_without_its_dali_configuration():
-    # Its layout is not verified: reading it could fail the recovery of the whole device.
+    # Unverified versions are skipped: reading them could fail the recovery of the whole device.
     assert dali.addin_reader(_application("M-0064_A-7313-11-A4B6", 2)) is None
+    assert dali.addin_reader(_application("M-0064_A-7312-10-5233", 1)) is None
+    assert dali.addin_reader(_application("M-0064_A-7308-10-08B9", 1)) is None
+    assert dali.addin_reader(_application("M-0048_A-DA20-10-C573", 1)) is None
+    assert dali.addin_reader(_application("M-0048_A-DA21-10-AEB3", 2)) is None
+    # Verified layouts are recovered, including read-only profiles with application checks.
     assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is not None
+    assert dali.addin_reader(_application("M-0064_A-7312-40-C823", 1)) is not None
+    assert dali.addin_reader(_application("M-0064_A-7312-11-E511", 1)) is not None
+    assert dali.addin_reader(_application("M-0048_A-DA22-21-9D41", 1)) is not None
+    assert dali.addin_reader(_application("M-0048_A-DA23-21-174E", 2)) is not None
     assert dali.addin_reader(_application("M-0083_A-0154-40-0F69", 2)) is not None
+
+
+@pytest.mark.parametrize(
+    ("app_id", "count", "running", "fits"),
+    [
+        ("M-0048_A-DA22-21-9D41-O00EF", 1, "0048DA2221", True),
+        ("M-0048_A-DA22-21-9D41-O00EF", 1, "0048DA2010", False),
+        ("M-0048_A-DA23-21-174E-O00EF", 2, "0048DA2321", True),
+        ("M-0048_A-DA23-21-174E-O00EF", 2, "0048DA2310", False),
+        ("M-0064_A-7312-40-C823-O00EF", 1, "0064731240", True),
+        ("M-0064_A-7312-40-C823-O00EF", 1, "0064731211", False),
+        ("M-0064_A-7312-11-E511-O00EF", 1, "0064731211", True),
+        ("M-0064_A-7312-11-E511-O00EF", 1, "0064731210", False),
+    ],
+)
+async def test_read_only_recoverable_gateways_check_their_application(
+    app_id, count, running, fits
+):
+    profile = profile_for(app_id)
+    assert profile is not None
+    app = _application(app_id, count)
+    programmer = _Programmer(profile, count, application=running)
+    captured = await dali.addin_reader(app)(programmer)
+    assert list(captured) == ([app.id] if fits else [])
+    assert any(index == 6 for index, *_ in programmer.reads) is fits
+    if count == 2:
+        assert any(index == 7 for index, *_ in programmer.reads) is fits
 
 
 @pytest.mark.parametrize("application", ["0083015310", "0083015321", ""])
@@ -557,11 +502,18 @@ async def test_a_connection_lost_while_the_application_is_read_ends_the_recovery
         await reader(programmer)
 
 
+@pytest.mark.parametrize(
+    "app_id",
+    [
+        "M-0083_A-0153-10-297A-O00EF",  # MDT Pro64 v1: no profile
+        "M-0064_A-7313-11-A4B6-O00EF",  # Schneider MTN6725-0004 v1.1: supports_recovery=False
+    ],
+)
 def test_an_older_snapshot_of_version_1_is_added_without_its_dali_configuration(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, app_id
 ):
     # Editor versions that took it for a simple MDT gateway saved DALI data for it.
-    app = _application("M-0083_A-0153-10-297A-O00EF")
+    app = _application(app_id)
     capture = {app.id: {"dali-recovery.json": b"[]"}}
     project = _project(tmp_path, monkeypatch, app)
     entry = RecoverEntry(

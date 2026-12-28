@@ -878,6 +878,31 @@ def test_comma_and_point_give_the_same_number(
     assert field.state() == [(f"21{regional.decimal}5", 0, 0)]
 
 
+@pytest.mark.parametrize(
+    ("regional", "text"),
+    [
+        (RegionalFormat(decimal=",", group="."), "1,000.5"),
+        (RegionalFormat(decimal=".", group=","), "1.000,5"),
+        (RegionalFormat(decimal=".", group="\u2019"), "1,000.5"),
+        (RegionalFormat(decimal=".", group="\u2019"), "1.000,5"),
+    ],
+    ids=["german", "english", "swiss", "swiss_comma"],
+)
+@pytest.mark.parametrize("token", ["DPST-14-56", "DPST-99-1"])
+def test_the_separators_of_another_language_are_refused(
+    field: Field,
+    monkeypatch: pytest.MonkeyPatch,
+    regional: RegionalFormat,
+    text: str,
+    token: str,
+) -> None:
+    monkeypatch.setattr(dpt_value, "regional_format", lambda: regional)
+    layout: Formats = {"DPST-99-1": CompositeFormat((FieldFormat("float", 32),))}
+    field.show(token, layout).enter(text)
+    assert field.refused() == S.DPT_VALUE_NOT_A_NUMBER
+    assert field.state() == [(text, 0, 0)]
+
+
 # --- Drop-downs, radio buttons and the dialog of a one-line bar ------------------------------
 
 

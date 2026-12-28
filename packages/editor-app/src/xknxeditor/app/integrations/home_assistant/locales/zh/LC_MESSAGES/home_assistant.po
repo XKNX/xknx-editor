@@ -190,6 +190,12 @@ msgstr "已存在为“{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "已关联到“{name}”：不确定是否为同一个"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "已关联到“{name}”，将改为此处的名称"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "之前关联为楼层或区域：不确定是否为同一个"
+
 msgid "Linked"
 msgstr "已关联"
 
@@ -383,3 +389,66 @@ msgstr "重新读入项目后，仍然需要的实体也可能列在这里。删
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} 仍在使用以下功能的组地址：{functions}"
+
+msgid "Switching"
+msgstr "开关"
+
+msgid "Brightness"
+msgstr "亮度"
+
+msgid "Brightness State"
+msgstr "亮度状态"
+
+msgid "Up/Down"
+msgstr "上/下"
+
+msgid "Stop/Step"
+msgstr "停止/步进"
+
+msgid "Current Position"
+msgstr "当前位置"
+
+msgid "Current Slat Position"
+msgstr "当前叶片位置"
+
+msgid "Reason"
+msgstr "原因"
+
+msgid "Not used"
+msgstr "未使用"
+
+msgid "{address}: {use}"
+msgstr "{address}：{use}"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Target Temperature"
+msgstr "目标温度"
+
+msgid "Valve Position"
+msgstr "阀门位置"
+
+msgid "Valve Open/Closed"
+msgstr "阀门开/关"
+
+msgid "Operating Mode"
+msgstr "运行模式"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}：{use}（不确定）"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "不确定其组地址的用途"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "如果不确定组地址的用途，则显示的用途只是推测，且实体未勾选。如果推测错误，Home Assistant 会写入错误的组地址。仅在显示的用途正确时才勾选。"
+
+msgid "Functions Without an Entity"
+msgstr "没有实体的功能"
+
+msgid "There is no entity for this type of function"
+msgstr "此类型的功能没有对应的实体"
+
+msgid "No group address for: {uses}"
+msgstr "缺少以下用途的组地址：{uses}"

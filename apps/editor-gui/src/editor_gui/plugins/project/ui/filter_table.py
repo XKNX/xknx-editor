@@ -6,7 +6,7 @@ a download; this only shows and exports it."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
@@ -21,7 +21,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.dpt_value import dpt_label
+from editor_gui.widgets.dpt_value import dpt_label, type_label
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from xknxeditor.app.csv_file import csv_text, write_csv
@@ -39,8 +39,13 @@ class FilterTableDialog:
 
     ``get_table`` computes the table for a device node id (None for a device that is no coupler)."""
 
-    def __init__(self, get_table: Callable[[int], CouplerFilterTable | None]) -> None:
+    def __init__(
+        self,
+        get_table: Callable[[int], CouplerFilterTable | None],
+        dpt_names: Callable[[], Mapping[str, str]] = dict,
+    ) -> None:
         self._get_table = get_table
+        self._dpt_names = dpt_names
         self._pending: int | None = None
         self._table: CouplerFilterTable | None = None
         self._save: file_dialogs.SaveFileDialog | None = None
@@ -110,6 +115,7 @@ class FilterTableDialog:
         imgui.table_setup_column(S.FILTER_TABLE_NAME, stretch, 0.55)
         imgui.table_setup_column(S.GA_WRITE_DPT, stretch, 0.25)
         data_table_headers()
+        names = self._dpt_names()
         clipper = imgui.ListClipper()
         clipper.begin(len(table.entries))
         while clipper.step():
@@ -121,7 +127,7 @@ class FilterTableDialog:
                 imgui.table_set_column_index(1)
                 text_clipped_tooltip(entry.name)
                 imgui.table_set_column_index(2)
-                text_clipped_tooltip(dpt_label(entry.datapoint_type))
+                text_clipped_tooltip(type_label(entry.datapoint_type, names))
         imgui.end_table()
 
     def _poll_save(self) -> None:
@@ -140,7 +146,8 @@ class FilterTableDialog:
 
 
 def _csv(table: CouplerFilterTable) -> str:
-    """The filter table as CSV: a header row, then one row per routed group address."""
+    """The filter table as CSV: a header row, then one row per routed group address.
+    The types stay in English, whatever the language of the window."""
     return csv_text(
         (S.GA_WRITE_ADDRESS, S.FILTER_TABLE_NAME, S.GA_WRITE_DPT),
         (
