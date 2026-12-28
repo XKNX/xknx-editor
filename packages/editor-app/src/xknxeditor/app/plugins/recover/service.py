@@ -364,13 +364,16 @@ class RecoverService:
         self.fetch_error = ""
         self._catalog_changed = False
         self._fetch_thread: threading.Thread | None = None
+        # The state of the catalog (its ``generation``) the devices are matched against.
+        self._matched_generation = 0
         # Outcome of the last add-to-project action, shown in the window.
         self.apply_status = ""
         # The devices the last add-to-project action could not add, shown in the window.
         self.apply_error = ""
         # How many devices the last add-to-project action tried and could not add.
         self.apply_failed = 0
-        # Whether an add or a snapshot import runs on a worker thread, or is about to.
+        # Whether an add, a snapshot import or matching against a changed catalog runs on a
+        # worker thread, or is about to.
         self.working = False
         # Cooperative cancel flag for a running scan/recover/verify.
         self._cancel = False
@@ -940,6 +943,9 @@ class RecoverService:
         devices (when ``auto_apply``)."""
         self.advance()
         self._finish_search()
+        # The devices are being matched again: what is noted at them now would be lost.
+        if self.working:
+            return
         # While a background task holds the project it reads as empty: a later frame writes. The
         # lock is kept for the whole write, so none can take the project in the middle of it.
         lock = self._api.project.io_lock
@@ -1272,6 +1278,9 @@ class RecoverService:
             self.apply_error = S.SNAPSHOT_UNREADABLE % {"file": name, "error": exc}
             return 0
         entries = {entry.address: entry for entry in self.entries}
+        if entries.keys() <= {device.address for device in devices}:
+            # All are matched with the present catalog here, so not once more afterwards.
+            self._matched_generation = self._api.catalog.generation
         for device in devices:
             entry = RecoverEntry(
                 address=device.address,
@@ -1280,33 +1289,8 @@ class RecoverService:
                 recovered=device,
                 origin=history_origin.get(),
             )
+            self._identify_snapshot(entry, device)
             entries[device.address] = entry
-            self._identify_catalog(entry, application_id=device.application_id)
-            if entry.application is not None:
-                application = entry.application
-                # A snapshot of an older version can lack what the calculations compute:
-                # computed before the group objects are resolved from the values.
-                try:
-                    values = with_calculated_values(
-                        application, device.parameters.values
-                    )
-                    refs = com_object_ref_by_number(
-                        application, seed_dynamic_ui(application, values)
-                    )
-                except AllocatorOverflow as exc:
-                    entry.recovered = None
-                    entry.state = S.STATE_ERROR
-                    entry.error = _error_text(exc)
-                    continue
-                device = replace(
-                    device,
-                    parameters=replace(device.parameters, values=values),
-                    com_object_refs=refs,
-                    # A search again compares the properties with the factory contents too.
-                    factory_image=self._factory_image(entry.hardware2program_ref_id),
-                )
-                entry.recovered = device
-                entry.state = _recovered_state(device)
         self.entries = list(entries.values())
         self.phase = "recovered"
         self.apply_status = S.SNAPSHOT_IMPORTED(len(devices)) % {
@@ -1314,6 +1298,123 @@ class RecoverService:
             "file": name,
         }
         return len(devices)
+
+    def _identify_snapshot(self, entry: RecoverEntry, device: RecoveredDevice) -> None:
+        """Match ``entry`` of a snapshot, with what was read off its ``device``."""
+        from xknxeditor.app.plugins.recover.messages import S
+
+        self._identify_catalog(entry, application_id=device.application_id)
+        application = entry.application
+        if application is None:
+            return
+        # A snapshot of an older version can lack what the calculations compute: computed before
+        # the group objects are resolved from the values.
+        try:
+            values = with_calculated_values(application, device.parameters.values)
+            refs = com_object_ref_by_number(
+                application, seed_dynamic_ui(application, values)
+            )
+        except AllocatorOverflow as exc:
+            entry.recovered = None
+            entry.state = S.STATE_ERROR
+            entry.error = _error_text(exc)
+            return
+        entry.recovered = replace(
+            device,
+            parameters=replace(device.parameters, values=values),
+            com_object_refs=refs,
+            # A search again compares the properties with the factory contents too.
+            factory_image=self._factory_image(entry.hardware2program_ref_id),
+        )
+        entry.state = _recovered_state(entry.recovered)
+
+    # --- products that came into the catalog since --------------------------
+
+    def match_changed_catalog(self) -> None:
+        """Match the devices in the background against products that came into the catalog since
+        (an import, another project), without reading them again. Every frame, main thread."""
+        catalog = self._api.catalog
+        generation = catalog.generation
+        if not self.entries:
+            self._matched_generation = generation
+        if (
+            generation == self._matched_generation
+            or self.busy
+            or self._search is not None
+            or self._searched
+        ):
+            return
+        # An import still at work: once it is done.
+        if not catalog.io_lock.acquire(blocking=False):
+            return
+        catalog.io_lock.release()
+        self._matched_generation = generation
+        self.working = True
+        threading.Thread(
+            target=self._match_again, name="recover-match", daemon=True
+        ).start()
+
+    def _match_again(self) -> None:
+        entries = self.entries
+        try:
+            matched = [self._matched_again(entry) for entry in entries]
+            # What MCP adds or imports meanwhile holds the lock.
+            with self._api.catalog.io_lock:
+                if self.entries is entries:
+                    self.entries = [
+                        before if self.is_applied(before) else after
+                        for before, after in zip(entries, matched, strict=True)
+                    ]
+                else:
+                    self._matched_generation = -1  # other devices: once more
+        except Exception as exc:
+            self._catalog_error("catalog", exc)
+        finally:
+            self.working = False
+
+    def _matched_again(self, entry: RecoverEntry) -> RecoverEntry:
+        """``entry`` with the products the catalog has now: itself when they are the same. The
+        product it has stays its product, as long as none fits the device better."""
+        from xknxeditor.app.plugins.recover.messages import S
+
+        app_id, device = entry.app_id, entry.recovered
+        if app_id is None or self.is_applied(entry):
+            return entry
+        with self._api.catalog.io_lock:
+            found = catalog_candidates(
+                self._api.catalog,
+                app_id,
+                f"MV-{entry.mask_version:04X}",
+                self._api.connection.master,
+                application_id=None if device is None else device.application_id,
+            )
+            if not found or (
+                entry.application is not None
+                and found
+                == [c for c in entry.catalog_candidates if self.can_choose(entry, c)]
+            ):
+                return entry
+            fresh = replace(entry)
+            application = entry.application
+            if application is not None and any(
+                (c.product_ref_id, c.hardware2program_ref_id, c.application_id)
+                == (entry.product_ref_id, entry.hardware2program_ref_id, application.id)
+                for c in found
+            ):
+                fresh.catalog_candidates = found
+                fresh.candidates = len(found)
+                if device is None and len(found) > 1:
+                    fresh.ambiguous = True
+                    if fresh.state == S.STATE_FOUND:
+                        fresh.state = S.STATE_AMBIGUOUS
+            elif device is None:
+                self._identify_catalog(fresh)
+            elif application is None:
+                self._identify_snapshot(fresh, device)
+            else:
+                # Read with a product the catalog does not have any more: it stays.
+                return entry
+        return fresh
 
     # --- online-catalog auto-fetch ---------------------------------------
 

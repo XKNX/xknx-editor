@@ -244,6 +244,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _read() -> dict[str, Any]:
             recover.advance()
+            recover.match_changed_catalog()
             return _state(recover, recover.connected(), ctx.api.connection.interrupted)
 
         return ctx.run_on_ui(_read)
@@ -313,7 +314,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself sends from, as that of a USB interface, is not listed. Empty when no project, or
         another one, was open during the scan), not_readable [{address, node_id, name}] (a device
         responded, but its data could not be read; node_id and name null when the project has no
-        device there), entries}. Each entry has
+        device there), entries}. After a change of the catalog (an import, another project) the
+        devices are matched with its products again, without the bus: busy is true meanwhile.
+        Each entry has
         {address, mask_version, manufacturer_id, application_number, application_version,
         application_version_text (major.minor, 0x2A is 2.10), product_ref_id, product_name (in
         the product language), status (found | ambiguous | no_application | unprogrammed

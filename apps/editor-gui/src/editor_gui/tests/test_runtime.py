@@ -66,6 +66,7 @@ def test_one_tick_per_frame_in_service_order(app: MagicMock) -> None:
         "services.monitor_log.autosave_tick",
         "services.backups.tick",
         "_backups_plugin.render_window",
+        "services.recover.match_changed_catalog",
         "services.recover.poll",
         "services.operations.tick",
         "services.api.catalog.tend",

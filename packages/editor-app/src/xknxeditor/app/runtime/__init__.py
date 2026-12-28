@@ -142,6 +142,7 @@ class Runtime:
     def _advance_operations(self) -> None:
         # A recovery can finish behind another tab. Apply its results and release the
         # bus before the programming queue tries to start the next operation.
+        self.recover.match_changed_catalog()
         self.recover.poll()
         self.operations.tick()
         self.api.catalog.tend()
