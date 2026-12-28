@@ -71,6 +71,7 @@ from editor_mcp.tools.structure import (
     set_function_type,
 )
 from xknxeditor.app.device_plugins import parameters_in_plugin
+from xknxeditor.app.file_names import full_path
 from xknxeditor.app.gira_gateway import capture_session
 from xknxeditor.app.plugins.project.service import DeviceProduct
 from xknxeditor.app.plugins.project.service_mixins.carel import CarelConfirmation
@@ -790,7 +791,9 @@ def _operations(
     def _op_mdt_import_library(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
         project.import_mdt_symbol_library(
-            device.node_id, Path(p["path"]).read_bytes(), invert=p.get("invert", False)
+            device.node_id,
+            Path(full_path(p["path"])).read_bytes(),
+            invert=p.get("invert", False),
         )
         return {"node_id": device.node_id}
 
@@ -798,7 +801,7 @@ def _operations(
         from xknxeditor.vendor.mdt.symbol_resources import MAX_APP_SIZE
 
         device = _device(p)
-        with Path(p["path"]).open("rb") as stream:
+        with Path(full_path(p["path"])).open("rb") as stream:
             archive = stream.read(MAX_APP_SIZE + 1)
         project.import_mdt_default_library(device.node_id, archive)
         return {"node_id": device.node_id}
@@ -860,7 +863,7 @@ def _operations(
         return {
             "node_id": device.node_id,
             "lost_links": project.import_mdt_visucontrol(
-                device.node_id, Path(p["path"]).read_bytes()
+                device.node_id, Path(full_path(p["path"])).read_bytes()
             ),
         }
 

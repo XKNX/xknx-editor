@@ -25,9 +25,10 @@ import anyio
 from fastmcp import Context
 from fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
-from pydantic import Field
+from pydantic import AfterValidator, Field
 
 from xknxeditor.app.concurrency import raise_on_refusal
+from xknxeditor.app.file_names import full_path
 from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogError
 from xknxeditor.namespaces.xml_text import invalid_xml_character
 from xknxeditor.prod.errors import ArchiveError
@@ -63,6 +64,10 @@ T = TypeVar("T")
 #   copying onto other devices, replacing the open project), writes files outside the project, or
 #   acts on devices on the bus (programming, addresses, restarts, resets, group writes, DALI).
 ToolKind = Literal["read", "write", "destructive"]
+
+# The parameter of a tool that names a file or folder on the editor's computer. The tool gets its full
+# path, also for "~/…" in the home folder, and returns that one.
+HostPath = Annotated[str, AfterValidator(full_path)]
 
 # Substrings that mark an argument as secret; its value is never logged. A substring denylist (not an
 # exact name) so future args like ``auth_token`` or ``api_key`` are redacted without revisiting this.

@@ -321,3 +321,9 @@ msgstr "Późniejszych kroków nie można zapisać jako kopii zapasowej: {error}
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt zmienił się podczas tworzenia kopii zapasowej, dlatego krok nie został przywrócony. Spróbuj ponownie."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} nie jest pełną ścieżką. Folder kopii zapasowych to nadal {current}.\nPodaj pełną ścieżkę folderu. ~ oznacza Twój folder domowy."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Folder kopii zapasowych został zapisany bez pełnej ścieżki: {folder}\nKopie zapasowe są teraz w {path}. Wcześniejsze mogą być w {earlier} lub w folderze {folder} w miejscu, z którego wtedy uruchomiono edytor. Wybierz ponownie folder kopii zapasowych, podając pełną ścieżkę."

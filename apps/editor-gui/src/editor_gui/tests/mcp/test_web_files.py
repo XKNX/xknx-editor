@@ -71,3 +71,20 @@ async def test_folders_are_listed_and_their_files_deleted(
         with pytest.raises(Exception, match="no file"):
             await client.call_tool("web_file_delete", {"name": "Customers/House"})
     assert [e.name for e in hub.files.files(house)] == ["Haus.xknx"]
+
+
+@pytest.mark.parametrize("name", ["~", "~/export.knxproj", "~/files/export.knxproj"])
+async def test_the_home_folder_is_no_way_around_the_file_folder(
+    tmp_path: Path, hub: WebHub, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    outside = tmp_path / "export.knxproj"
+    outside.write_bytes(b"outside")
+    ctx = _build_ctx(tmp_path)
+    ctx.browser_files = lambda: hub
+    async with Client(build_server(ctx)) as client:
+        with pytest.raises(Exception, match="no file"):
+            await client.call_tool("web_file_delete", {"name": name})
+    assert outside.exists()
+    assert len(hub.files.files()) == 2

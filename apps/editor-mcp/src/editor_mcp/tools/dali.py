@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from fastmcp.exceptions import ToolError
 
-from editor_mcp.context import McpContext, make_tool, no_connection
+from editor_mcp.context import HostPath, McpContext, make_tool, no_connection
 from editor_mcp.tools.connection import (
     await_operation,
     not_started,
@@ -189,7 +189,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
         xml: str | None = None,
-        path: str | None = None,
+        path: HostPath | None = None,
     ) -> dict[str, str]:
         """Import .dgwd parameters as one offline undo step after validating every value.
         Select node_id OR device_address and supply the revision from project_insta_dgwd_read.
@@ -279,7 +279,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         revision: str = "",
         node_id: int | None = None,
         device_address: str | None = None,
-        path: str | None = None,
+        path: HostPath | None = None,
     ) -> str:
         """Import a complete e64 Pro device XML as one offline undo step.
         Supply exactly one of path (a file on the editor host) or xml (inline XML).
@@ -445,7 +445,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         section: Literal["scenes", "effects", "templates"],
         slot: str,
         revision: str,
-        path: str,
+        path: HostPath,
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> str:

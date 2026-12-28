@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, cast, get_args
 
 from editor_mcp.context import (
+    HostPath,
     McpContext,
     make_tool,
     require_project,
@@ -559,7 +560,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_smarttouch_export_project(
-        path: str, node_id: int | None = None, device_address: str | None = None
+        path: HostPath, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Write the SmartTouch panel as a project file of the Busch-Jaeger configuration tool
         (.stpl) to ``path`` (on the editor's computer): its navigation data with the favourite
@@ -577,7 +578,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", edits_project=True)
     def project_smarttouch_import_project(
-        path: str,
+        path: HostPath,
         assignments: bool = False,
         node_id: int | None = None,
         device_address: str | None = None,
@@ -607,7 +608,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_smarttouch_export_pid(
-        path: str, node_id: int | None = None, device_address: str | None = None
+        path: HostPath, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Write the image file (.pid) of a SmartTouch panel for its SD card to ``path`` on the
         editor's computer (a folder: the file gets the name the configuration tool proposes,

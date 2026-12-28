@@ -15,6 +15,7 @@ from fastmcp.exceptions import ToolError
 from pydantic import StrictInt
 
 from editor_mcp.context import (
+    HostPath,
     McpContext,
     make_tool,
     require_project,
@@ -239,7 +240,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(lambda: project.apply_mdt_firmware_read(target, info))
 
     @tool("write", edits_project=True)
-    def project_import_mdt_firmware_catalog(path: str) -> dict[str, Any]:
+    def project_import_mdt_firmware_catalog(path: HostPath) -> dict[str, Any]:
         """Import public firmware metadata and blacklist from an MDT .etsapp or Firmware.zip.
         Path is on the editor host. One undo step, shared by all MDT devices in this
         project. Stores metadata only, without firmware binaries or executable code.
@@ -448,7 +449,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write", edits_project=True)
     def project_import_mdt_default_library(
-        path: str,
+        path: HostPath,
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
@@ -475,7 +476,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write", edits_project=True)
     def project_import_mdt_symbol_library(
-        path: str,
+        path: HostPath,
         invert: bool = False,
         node_id: int | None = None,
         device_address: str | None = None,
@@ -499,7 +500,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_export_mdt_symbol_library(
-        path: str, node_id: int | None = None, device_address: str | None = None
+        path: HostPath, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Export all editable effective symbols to a ZIP at a local editor path.
         Address by node_id OR device_address. Contains 64x64 black/white BMP files named
@@ -518,7 +519,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write", edits_project=True)
     def project_import_mdt_visucontrol(
-        path: str, node_id: int | None = None, device_address: str | None = None
+        path: HostPath, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Import an .etsvcp into a VisuControl Plus device. Path is local to the editor.
         Address by node_id OR device_address. Validates the complete image before an atomic
@@ -537,7 +538,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_export_mdt_visucontrol(
-        path: str, node_id: int | None = None, device_address: str | None = None
+        path: HostPath, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Export the current VisuControl Plus configuration to .etsvcp at a local editor path.
         Address by node_id OR device_address. Returns path and bytes; no project or bus changes.
@@ -669,7 +670,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write", edits_project=True)
     def project_import_mdt_symbol(
-        path: str,
+        path: HostPath,
         slot: int,
         node_id: int | None = None,
         device_address: str | None = None,
@@ -693,7 +694,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_export_mdt_symbol(
-        path: str,
+        path: HostPath,
         slot: int,
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1160,7 +1161,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_compare_projects(
-        path: str, password: str | None = None, timeout: float = 300.0
+        path: HostPath, password: str | None = None, timeout: float = 300.0
     ) -> dict[str, Any]:
         """The Tools window's project comparison: compare the open project with the project at
         ``path`` (an .xknx or .knxproj file on the editor's machine, opened read-only; the open
@@ -2059,7 +2060,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_setup)
 
     @tool("write", edits_project=True)
-    def project_import_triton_prj(path: str) -> dict[str, Any]:
+    def project_import_triton_prj(path: HostPath) -> dict[str, Any]:
         """Import a Busch-Jaeger LVS 2 ".prj" project file onto the matching project devices.
 
         Reads the ".prj" file at ``path`` (on the editor's machine) and writes each display's
@@ -2088,7 +2089,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_export_triton_prj(
-        path: str,
+        path: HostPath,
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:

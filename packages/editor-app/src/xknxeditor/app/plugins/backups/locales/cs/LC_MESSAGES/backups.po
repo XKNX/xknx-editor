@@ -321,3 +321,9 @@ msgstr "Pozdější kroky nelze uložit jako zálohu: {error}\n\nPřesto obnovit
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt se během vytváření zálohy změnil, proto krok nebyl obnoven. Zkuste to znovu."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} není úplná cesta. Složka záloh je nadále {current}.\nZadejte úplnou cestu ke složce. ~ znamená vaši domovskou složku."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Složka záloh byla uložena bez úplné cesty: {folder}\nZálohy se nyní ukládají do {path}. Dřívější mohou být v {earlier} nebo ve složce {folder} v místě, odkud byl editor tehdy spuštěn. Zvolte složku záloh znovu s úplnou cestou."

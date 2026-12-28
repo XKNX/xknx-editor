@@ -321,3 +321,9 @@ msgstr "Более поздние шаги не удаётся сохранит�
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Проект изменился, пока создавалась резервная копия, поэтому шаг не восстановлен. Повторите попытку."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} — не полный путь. Папка резервных копий по-прежнему {current}.\nВведите полный путь к папке. ~ обозначает вашу домашнюю папку."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Папка резервных копий была сохранена без полного пути: {folder}\nТеперь резервные копии находятся в {path}. Более ранние могут быть в {earlier} или в папке {folder} там, откуда тогда был запущен редактор. Выберите папку резервных копий ещё раз с полным путём."

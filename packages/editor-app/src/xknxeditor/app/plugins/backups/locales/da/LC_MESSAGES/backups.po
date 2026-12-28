@@ -320,3 +320,9 @@ msgstr "De senere trin kan ikke gemmes som sikkerhedskopi: {error}\n\nGendan det
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projektet blev ændret, mens sikkerhedskopien blev oprettet, så trinnet blev ikke gendannet. Prøv igen."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} er ikke en fuld sti. Mappen til sikkerhedskopier er stadig {current}.\nAngiv mappens fulde sti. ~ står for din hjemmemappe."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "Mappen til sikkerhedskopier blev gemt uden sin fulde sti: {folder}\nSikkerhedskopier ligger nu i {path}. Tidligere kan ligge i {earlier} eller i en mappe {folder} på det sted, editoren dengang blev startet fra. Vælg mappen til sikkerhedskopier igen med dens fulde sti."

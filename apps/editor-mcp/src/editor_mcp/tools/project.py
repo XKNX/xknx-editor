@@ -29,6 +29,7 @@ from fastmcp.exceptions import ToolError
 from pydantic import Field
 
 from editor_mcp.context import (
+    HostPath,
     McpContext,
     ProjectBusyError,
     change_project,
@@ -2052,7 +2053,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_new(
-        path: str,
+        path: HostPath,
         group_address_style: Literal["ThreeLevel", "TwoLevel", "Free"] = "ThreeLevel",
     ) -> dict[str, Any]:
         """Create a new empty KNX project (.xknx) at ``path`` (on the editor host; the extension is
@@ -2081,7 +2082,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_open(
-        path: str,
+        path: HostPath,
         password: str | None = None,
         on_conflict: Choice | None = None,
     ) -> dict[str, Any]:
@@ -2155,8 +2156,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_import_knxproj(
-        source: str,
-        dest: str,
+        source: HostPath,
+        dest: HostPath,
         password: str | None = None,
         project_password: str | None = None,
     ) -> dict[str, Any]:
@@ -2509,7 +2510,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_set)
 
     @tool("destructive")
-    def project_export_keyring(dest: str, password: str) -> dict[str, Any]:
+    def project_export_keyring(dest: HostPath, password: str) -> dict[str, Any]:
         """Export the open project's key material as a keyring (``.knxkeys``) to ``dest``,
         encrypted with ``password``: the backbone key, the devices commissioned securely, the
         tunnels of the KNX IP Secure devices and the keys of the secured group addresses (e.g. for
@@ -2552,7 +2553,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_export_group_addresses(
-        dest: str,
+        dest: HostPath,
         file_format: Literal["xml", "csv"] = "xml",
         csv_layout: Literal["3/1", "1/3", "1/1", "3/3"] = "3/1",
         csv_separator: Literal["tab", "comma", "semicolon"] = "tab",
@@ -2605,7 +2606,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return out
 
     @tool("write", edits_project=True)
-    def project_import_group_addresses(source: str) -> dict[str, Any]:
+    def project_import_group_addresses(source: HostPath) -> dict[str, Any]:
         """Import the group addresses of the file ``source`` (on the editor host) into the open
         project, as one undo step (project_undo): an XML or CSV export of ETS or of
         project_export_group_addresses, or a CSV table made in a spreadsheet. An address the
@@ -2637,7 +2638,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
 
     @tool("destructive")
-    def project_new_from_group_addresses(source: str, dest: str) -> dict[str, Any]:
+    def project_new_from_group_addresses(
+        source: HostPath, dest: HostPath
+    ) -> dict[str, Any]:
         """Create a new project (.xknx) at ``dest`` from the group addresses of the file ``source``
         and open it, as opening such a file in the window does. Both paths are on the editor host;
         ``source`` is read as in project_import_group_addresses. The project has the address style
@@ -2713,7 +2716,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_export_knxproj(
-        dest: str, leave_out_incompatible: bool = False
+        dest: HostPath, leave_out_incompatible: bool = False
     ) -> dict[str, Any]:
         """Export the open project to a .knxproj archive at ``dest`` (the extension is added when it
         is missing; with manufacturer bundle), in the format of the ``export_format`` setting
@@ -2864,7 +2867,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", open_world=True)
     def project_export_via_ets(
-        dest: str, accept_untested: bool = False
+        dest: HostPath, accept_untested: bool = False
     ) -> dict[str, Any]:
         """Export the open project through a locally installed, licensed ETS so it is signed and
         certified with your own licence, lifting the import device cap. ETS 6.4 supports a licensed

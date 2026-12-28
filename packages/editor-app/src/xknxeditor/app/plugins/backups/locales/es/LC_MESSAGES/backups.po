@@ -321,3 +321,9 @@ msgstr "Los pasos posteriores no se pueden guardar como copia de seguridad: {err
 
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "El proyecto cambió mientras se creaba la copia de seguridad, por lo que no se restauró el paso. Inténtelo de nuevo."
+
+msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
+msgstr "{folder} no es una ruta completa. La carpeta de copias de seguridad sigue siendo {current}.\nIntroduzca la ruta completa de la carpeta. ~ representa su carpeta personal."
+
+msgid "The backup folder was stored without its full path: {folder}\nBackups are kept in {path} now. Earlier ones may be in {earlier}, or in a folder {folder} in the place the editor was started from then. Choose the backup folder again with its full path."
+msgstr "La carpeta de copias de seguridad se guardó sin su ruta completa: {folder}\nLas copias de seguridad se guardan ahora en {path}. Las anteriores pueden estar en {earlier} o en una carpeta {folder} en el lugar desde el que se inició entonces el editor. Elija de nuevo la carpeta de copias de seguridad con su ruta completa."
