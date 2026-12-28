@@ -11,7 +11,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
 from xknxeditor.app.concurrency import MainThreadExecutor

@@ -11,7 +11,7 @@ from xml.etree import ElementTree as ET
 import pytest
 from sqlalchemy.orm import Session
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
 from xknxeditor.app import export_snapshot, running_tasks
 from xknxeditor.app.concurrency import MainThreadExecutor

@@ -16,7 +16,7 @@ import pytest
 from editor_mcp.settings import McpSettings
 
 from editor_gui.app.lifecycle import LifecycleMixin
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S, in_locale
 from xknxeditor.app import memory_cap_cache, settings, trace_key
 from xknxeditor.app.plugins.backups import settings as backup_settings

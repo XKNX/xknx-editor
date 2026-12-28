@@ -93,8 +93,8 @@ from xknxeditor.proj.core.import_notes import ImportLoss
 from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
+    from editor_gui.classic import KnxGuiApp
     from editor_gui.integration_plugin import IntegrationPlugin
-    from editor_gui.main import KnxGuiApp
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
         SuggestedGroupAddresses,

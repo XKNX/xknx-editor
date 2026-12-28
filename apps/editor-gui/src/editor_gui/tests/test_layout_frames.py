@@ -9,13 +9,15 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import main, web
+from editor_gui import classic as main
+from editor_gui import web
 from editor_gui.app import frame, layout
 from editor_gui.app.settings_values import SettingsValuesMixin
 from editor_gui.app.wiring import WiringMixin
 from editor_gui.plugins.project.strings import S as ProjectStrings
 from editor_gui.strings import S
 from editor_gui.widgets import tables
+from xknxeditor.app.interfaces import Start
 from xknxeditor.app.settings import load_settings, save_settings
 
 _PANELS = {
@@ -405,7 +407,6 @@ def test_restart_after_phone_session_uses_only_current_layout(
     monkeypatch.setattr(
         main, "system_theme", lambda: hello_imgui.ImGuiTheme_.darcula_darker
     )
-    monkeypatch.setattr("sys.argv", ["xknx-editor", "--new-instance"])
     monkeypatch.setattr(main, "config_dir", lambda: tmp_path)
     monkeypatch.setattr(main, "KnxGuiApp", lambda path: restarted)
     monkeypatch.setattr(
@@ -414,14 +415,10 @@ def test_restart_after_phone_session_uses_only_current_layout(
         lambda app: _windows(),
     )
     for name in (
-        "set_locale",
-        "set_product_language",
         "install_bidi",
         "configure_app_window",
         "remove_leftovers",
         "draw_while_minimized",
-        "ensure_ca_bundle",
-        "_detect_locale",
     ):
         monkeypatch.setattr(main, name, MagicMock())
     monkeypatch.setattr(main.host, "set_current", MagicMock())
@@ -431,7 +428,7 @@ def test_restart_after_phone_session_uses_only_current_layout(
     monkeypatch.setattr(hello_imgui, "RunnerParams", lambda: runner)
     monkeypatch.setattr(hello_imgui, "set_assets_folder", MagicMock())
     monkeypatch.setattr(hello_imgui, "run", MagicMock())
-    main.main()
+    main.start(Start(["xknx-editor", "--new-instance"], [], []))
     _draw(restarted)
     assert _panel("tools").dock_space_name == (
         "RightSpace" if outdated else "LeftSpace"

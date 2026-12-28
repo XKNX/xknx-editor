@@ -12,7 +12,7 @@ from unittest.mock import Mock
 import pytest
 from sqlalchemy.orm import Session
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app.concurrency import MainThreadExecutor

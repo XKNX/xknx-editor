@@ -13,7 +13,7 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui import web
 from editor_gui.app import menus
 from editor_gui.app.palette_places import menu_items, recent_items, tab_items
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 from editor_gui.widgets.tab_request import Tab, TabRequest

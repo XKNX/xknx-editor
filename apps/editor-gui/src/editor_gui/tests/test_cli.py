@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from editor_gui import cli, main
+from editor_gui import classic, cli, main
 from editor_gui.web import web_options
 
 _SOURCE = Path(main.__file__).parent
@@ -19,7 +19,7 @@ _SOURCE = Path(main.__file__).parent
 def _options_read() -> set[str]:
     """The options named in the code that reads the command line."""
     found: set[str] = set()
-    for module in ("main.py", "host.py", "web/__init__.py"):
+    for module in ("main.py", "classic.py", "host.py", "web/__init__.py"):
         tree = ast.parse((_SOURCE / module).read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Constant) and isinstance(node.value, str):
@@ -111,7 +111,7 @@ def test_no_terminal_elsewhere_than_on_windows(monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_log_frames_is_only_set_by_its_option() -> None:
-    assert main.log_frames(["editor", "--log-frames"])
-    assert not main.log_frames(["editor"])
+    assert classic.log_frames(["editor", "--log-frames"])
+    assert not classic.log_frames(["editor"])
     # the program name is no option
-    assert not main.log_frames(["--log-frames"])
+    assert not classic.log_frames(["--log-frames"])

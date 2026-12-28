@@ -18,8 +18,9 @@ import pytest
 from imgui_bundle import hello_imgui, imgui
 from sqlalchemy.orm import Session
 
-from editor_gui import file_dialogs, main
-from editor_gui.main import KnxGuiApp
+from editor_gui import classic as main
+from editor_gui import file_dialogs
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global

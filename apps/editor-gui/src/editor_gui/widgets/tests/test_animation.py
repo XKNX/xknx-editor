@@ -83,7 +83,7 @@ def test_a_busy_bar_has_a_draw_list_of_its_own_as_wide_as_asked() -> None:
 def test_a_progress_dialog_redraws_less_often_in_the_browser(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui import main
+    from editor_gui import classic as main
 
     monkeypatch.setattr(web, "active_hub", None)
     desktop = main.progress_fps()

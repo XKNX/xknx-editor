@@ -12,9 +12,9 @@ import os
 import re
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
 
 from editor_gui import cli
+from xknxeditor.app.interfaces import Start
 
 # The options that keep the editor from doing something. When in doubt they are on, so whatever
 # comes close to one counts as it. With what is told then.
@@ -37,18 +37,6 @@ _ADDRESS = re.compile(r"(?:[\w.\-\[\]:]*:)?\d+")
 # can hold spaces.
 _SEVERAL = re.compile(r"[^=\s]+\s+-")
 _AND_NEXT = " (what follows it is ignored too)"
-
-
-@dataclass(frozen=True)
-class StartArguments:
-    """The command line as the editor takes it."""
-
-    # The program and the arguments that are understood, as ``sys.argv``.
-    argv: list[str]
-    # What to tell about the others.
-    messages: list[str]
-    # What followed an option that takes no value, or takes it after a "=": no project to open.
-    left_out: list[str]
 
 
 def _letters(name: str) -> str:
@@ -110,9 +98,7 @@ def _shown(arg: str, *, understood: bool) -> str:
     return name
 
 
-def check(
-    argv: list[str], exists: Callable[[str], bool] = os.path.exists
-) -> StartArguments:
+def check(argv: list[str], exists: Callable[[str], bool] = os.path.exists) -> Start:
     """Sort out ``argv``: what is not understood is left out and told, and a mistyped protection
     is put right."""
     known = cli.options()
@@ -203,4 +189,4 @@ def check(
             + (f", did you mean {meant.form}?" if meant is not None else "")
             + (_AND_NEXT if followed else "")
         )
-    return StartArguments(taken, messages, left_out)
+    return Start(taken, messages, left_out)

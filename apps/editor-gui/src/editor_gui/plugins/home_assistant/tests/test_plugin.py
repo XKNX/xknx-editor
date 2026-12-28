@@ -11,8 +11,8 @@ from unittest.mock import patch
 import pytest
 
 from editor_gui import host
+from editor_gui.classic import KnxGuiApp
 from editor_gui.host import HostOptions, host_options
-from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
 from xknxeditor.app import settings
 from xknxeditor.app.integrations.home_assistant import service as service_module

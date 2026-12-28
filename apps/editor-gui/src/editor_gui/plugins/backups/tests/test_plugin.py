@@ -1749,7 +1749,7 @@ def test_the_history_panel_goes_through_the_backups() -> None:
 
 
 def test_the_app_connects_the_history_with_the_backups(tmp_path: Path) -> None:
-    from editor_gui.main import KnxGuiApp
+    from editor_gui.classic import KnxGuiApp
 
     with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
         app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")

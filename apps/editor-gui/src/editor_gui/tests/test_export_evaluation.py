@@ -16,7 +16,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from editor_gui.app import knxproj_export
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app import export_snapshot, settings

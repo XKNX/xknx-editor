@@ -11,10 +11,11 @@ import pytest
 from editor_mcp.plugin import DISCOVERY_TOKENS
 from editor_mcp.settings import McpSettings
 
-from editor_gui import host, main
+from editor_gui import classic as main
+from editor_gui import host
+from editor_gui.classic import KnxGuiApp
 from editor_gui.host import HostOptions, host_options
 from editor_gui.integration_plugin import IntegrationPlugin
-from editor_gui.main import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.markdown import COMPACT, Layout
