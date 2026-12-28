@@ -131,6 +131,11 @@ def test_a_supporting_provider_replaces_the_plugin_points(
         ("M-0064_A-7313-40-94C6-O00EF", "SpaceLogic DALI DCA", True),
         # Its older versions are only read.
         ("M-0064_A-7313-11-A4B6-O00EF", "SpaceLogic DALI DCA", False),
+        # Single-channel Schneider and Theben S64/S128 V2 are only read and recovered so far.
+        ("M-0064_A-7312-40-C823-O00EF", "SpaceLogic DALI DCA", False),
+        ("M-0064_A-7312-11-E511-O00EF", "SpaceLogic DALI DCA", False),
+        ("M-0048_A-DA22-21-9D41-O00EF", "Theben DALI DCA", False),
+        ("M-0048_A-DA23-21-174E-O00EF", "Theben DALI DCA", False),
         ("M-0001_A-9A1B-03-0000", "Siemens DALI DCA", True),
         ("M-0008_A-9999-10-0000", "Unknown DCA", False),
     ],

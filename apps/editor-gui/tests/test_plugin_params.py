@@ -427,10 +427,15 @@ def test_collection_ids_accept_named_bare_and_missing_labels() -> None:
         ("M-0083_A-0154-40-0F69-O00EF", True),  # MDT
         ("M-0064_A-7313-40-94C6-O00EF", True),  # Schneider
         ("M-0064_A-7313-11-A4B6-O00EF", False),  # its older version: only read so far
+        ("M-0064_A-7312-40-C823-O00EF", False),  # Schneider 1-ch v4.0: only read so far
+        ("M-0064_A-7312-11-E511-O00EF", False),  # Schneider 1-ch v1.1: only read so far
+        ("M-0064_A-7312-10-5233-O00EF", False),  # Schneider 1-ch v1.0: unverified
         ("M-000C_A-7309-10-0000", False),  # Merten: the same mapping
         ("M-0083_A-0153-21-8829-O00EF", True),  # MDT Pro64
         ("M-0083_A-0153-10-297A-O00EF", False),  # its version 1: layout unknown
-        ("M-0048_A-DA11-21-9400-O00EF", True),  # Theben: shares the mapping
+        ("M-0048_A-DA11-21-9400-O00EF", True),  # Theben P64: shares the mapping
+        ("M-0048_A-DA22-21-9D41-O00EF", False),  # Theben S64 V2: only read so far
+        ("M-0048_A-DA23-21-174E-O00EF", False),  # Theben S128 V2: only read so far
     ],
 )
 def test_saved_dali_data_of_an_unverified_gateway_is_shown_but_not_editable(

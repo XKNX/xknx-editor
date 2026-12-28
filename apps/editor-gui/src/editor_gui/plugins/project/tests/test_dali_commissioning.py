@@ -49,6 +49,13 @@ def test_gating_matches_only_dali_dca_apps() -> None:
     # The layout of its version 1 is unknown.
     assert not is_dali_dca_app("M-0083_A-0153-10-297A-O00EF")
     assert is_dali_dca_app("M-0048_A-DA11-21-9400-O00EF")  # Theben P64
+    assert is_dali_dca_app("M-0048_A-DA22-21-9D41-O00EF")  # Theben S64 V2
+    assert is_dali_dca_app("M-0048_A-DA23-21-174E-O00EF")  # Theben S128 V2
+    assert not is_dali_dca_app("M-0048_A-DA20-10-C573-O00EF")  # Theben S64 v1
+    assert not is_dali_dca_app("M-0048_A-DA21-10-AEB3-O00EF")  # Theben S128 v1
+    assert is_dali_dca_app("M-0064_A-7312-40-C823-O00EF")  # Schneider MTN6725-0003 v4.0
+    assert is_dali_dca_app("M-0064_A-7312-11-E511-O00EF")  # Schneider MTN6725-0003 v1.1
+    assert not is_dali_dca_app("M-0064_A-7308-10-08B9-O00EF")  # Schneider 7308 v1.0
     assert not is_dali_dca_app("M-0083_A-9999-40")  # other MDT app
     assert not is_dali_dca_app("M-0001_A-0154")  # other manufacturer
     assert not is_dali_dca_app(None)
@@ -56,7 +63,10 @@ def test_gating_matches_only_dali_dca_apps() -> None:
 
 def test_object_index_base_is_vendor_specific() -> None:
     assert dali_object_index_base("M-0083_A-0154-40-0F69-O00EF") == 6  # MDT
-    assert dali_object_index_base("M-0048_A-DA11-21-9400-O00EF") == 7  # Theben
+    assert dali_object_index_base("M-0048_A-DA11-21-9400-O00EF") == 7  # Theben P64
+    assert dali_object_index_base("M-0048_A-DA22-21-9D41-O00EF") == 6  # Theben S64 V2
+    assert dali_object_index_base("M-0048_A-DA23-21-174E-O00EF") == 6  # Theben S128 V2
+    assert dali_object_index_base("M-0064_A-7312-40-C823-O00EF") == 6  # Schneider 1-ch
     assert dali_object_index_base("M-0083_A-0153-21-8829-O00EF") == 7  # MDT Pro64
     assert dali_object_index_base("M-0001_A-0154") == 6  # unknown -> default
 
@@ -67,7 +77,12 @@ def test_channel_count_from_order_number() -> None:
     assert dali_channel_count("SCN-DA642.04") == 2  # 2x64 gateway
     assert dali_channel_count("scn-da642") == 2  # case-insensitive
     assert dali_channel_count("IC02D01DAL") == 2  # Eelectron 2-channel gateway
+    assert dali_channel_count("MTN6725-0003") == 1  # Schneider 1-channel gateway
     assert dali_channel_count("MTN6725-0004") == 2  # Schneider 2-channel gateway
+    assert dali_channel_count("4940301") == 1  # Theben S64
+    assert dali_channel_count("4940302") == 2  # Theben S128
+    assert dali_channel_count("", app_id="M-0048_A-DA23-21-174E-O00EF") == 2
+    assert dali_channel_count("", app_id="M-0048_A-DA22-21-9D41-O00EF") == 1
     assert dali_channel_count("Something Else") == 1  # unknown -> single channel
     assert dali_channel_count("") == 1
     assert dali_channel_count(None) == 1
@@ -804,6 +819,10 @@ def test_the_tab_saves_the_gateway_tables_of_a_new_blob() -> None:
     [
         ("M-0064_A-7313-11-A4B6-O00EF", True),
         ("M-0064_A-7313-40-94C6-O00EF", False),
+        ("M-0064_A-7312-40-C823-O00EF", True),
+        ("M-0064_A-7312-11-E511-O00EF", True),
+        ("M-0048_A-DA22-21-9D41-O00EF", True),
+        ("M-0048_A-DA23-21-174E-O00EF", True),
         ("M-0083_A-0153-21-8829-O00EF", False),
         ("M-0083_A-0154-40-0F69-O00EF", False),
     ],
