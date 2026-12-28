@@ -170,7 +170,7 @@ class _StoreBuilder:
             self._next("A", area.id)
             for line in sorted(area.lines, key=lambda line_: line_.address):
                 self._next("L", line.id)
-                for segment in line.segments:
+                for segment in sorted(line.segments, key=lambda s: (s.number, s.id)):
                     self._next("S", segment.id)
         for space in sorted(
             (s for s in inst.spaces if s.parent_id is None),
@@ -179,7 +179,7 @@ class _StoreBuilder:
             self._assign_space_puids(space)
         for area in sorted(inst.areas, key=lambda a: a.address):
             for line in sorted(area.lines, key=lambda line_: line_.address):
-                for segment in line.segments:
+                for segment in sorted(line.segments, key=lambda s: (s.number, s.id)):
                     for device in segment.devices:
                         self._next("DI", device.id)
         for group_range in sorted(
@@ -449,7 +449,7 @@ class _StoreBuilder:
                 Puid=str(self._p("A", area.id)),
             )
             for line in sorted(area.lines, key=lambda line_: line_.address):
-                segments = list(line.segments)
+                segments = sorted(line.segments, key=lambda s: (s.number, s.id))
                 if self._format is StoreFormat.ETS5:
                     # ETS 5 has no segment layer: the medium type sits on the line and the devices
                     # are its direct children. Writing an ETS 6 ``<Segment>`` here costs the whole
