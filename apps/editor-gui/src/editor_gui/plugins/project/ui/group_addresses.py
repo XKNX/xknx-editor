@@ -786,6 +786,10 @@ class GroupAddressesPanel:
             added_text = S.GA_IMPORT_ADDED(added).format(count=added)
             updated_text = S.GA_IMPORT_UPDATED(updated).format(count=updated)
             self._import_message = f"{added_text}, {updated_text}."
+            if described := result.groups_described:
+                self._import_message += "\n" + S.GA_IMPORT_GROUPS_DESCRIBED(
+                    described
+                ).format(count=described)
             if skipped:
                 self._import_message += "\n" + S.GA_IMPORT_SKIPPED(skipped).format(
                     count=skipped

@@ -3660,6 +3660,10 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "已更新 {count} 个"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} 个组的说明已更改。"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "有 {count} 个组地址无法放入组中。"

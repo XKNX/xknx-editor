@@ -3722,6 +3722,11 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} uppdaterad"
 msgstr[1] "{count} uppdaterade"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} grupp fick en annan beskrivning."
+msgstr[1] "{count} grupper fick en annan beskrivning."
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} gruppadress kunde inte placeras i en grupp."

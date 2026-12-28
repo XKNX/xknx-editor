@@ -105,6 +105,7 @@ from xknxeditor.proj.core.events import (
     CreateTrade,
     Event,
     ImportGroupAddresses,
+    ImportWithDescriptions,
     LinkComObject,
     MoveDevice,
     MoveFunction,
@@ -2663,7 +2664,12 @@ class ProjectService:
         )
         if export.has_security:
             self._check_import_security(state, event, requires_security)
-        state.store.append(event)
+        descriptions = folders.changed_descriptions()
+        state.store.append(
+            ImportWithDescriptions([event], label=label, descriptions=descriptions)
+            if descriptions
+            else event
+        )
         return event
 
     def _check_import_security(

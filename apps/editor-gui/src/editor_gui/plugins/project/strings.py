@@ -5102,6 +5102,13 @@ class ProjectStrings:
     def GA_IMPORT_UPDATED(self, count: int) -> str:
         return _.plural("{count} updated", "{count} updated", count)
 
+    def GA_IMPORT_GROUPS_DESCRIBED(self, count: int) -> str:
+        return _.plural(
+            "{count} group got another description.",
+            "{count} groups got another description.",
+            count,
+        )
+
     def GA_IMPORT_SKIPPED(self, count: int) -> str:
         return _.plural(
             "{count} group address could not be placed in a group.",

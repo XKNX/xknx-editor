@@ -3808,6 +3808,12 @@ msgstr[0] "{count} aktualizovaná"
 msgstr[1] "{count} aktualizované"
 msgstr[2] "{count} aktualizovaných"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} skupina dostala iný popis."
+msgstr[1] "{count} skupiny dostali iný popis."
+msgstr[2] "{count} skupín dostalo iný popis."
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} skupinovú adresu sa nepodarilo zaradiť do skupiny."

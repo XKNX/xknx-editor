@@ -3749,6 +3749,11 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} frissítve"
 msgstr[1] "{count} frissítve"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} csoport új leírást kapott."
+msgstr[1] "{count} csoport új leírást kapott."
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} csoportcímet nem lehetett csoporthoz rendelni."

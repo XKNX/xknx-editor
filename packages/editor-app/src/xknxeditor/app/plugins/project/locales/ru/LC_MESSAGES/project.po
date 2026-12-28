@@ -3781,6 +3781,12 @@ msgstr[0] "обновлён {count}"
 msgstr[1] "обновлено {count}"
 msgstr[2] "обновлено {count}"
 
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} группа получила другое описание."
+msgstr[1] "{count} группы получили другое описание."
+msgstr[2] "{count} групп получили другое описание."
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Не удалось поместить в группу {count} групповой адрес."
