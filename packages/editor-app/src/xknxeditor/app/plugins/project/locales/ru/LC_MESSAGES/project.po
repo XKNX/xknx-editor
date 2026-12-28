@@ -2118,6 +2118,21 @@ msgstr "Эти изменения больше не подходят к найд
 msgid "Program Assignment…"
 msgstr "Программировать назначение…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Записать сохранённые в проекте сцены в этот канал DALI шлюза? Там они получат в точности группы, ЭПРА и настройки проекта. Все остальные сцены останутся без изменений. Отменить это в проекте нельзя."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Будут заменены в шлюзе: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Удалить в шлюзе и эти, в проекте они пусты: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Программировать сохранённые сцены…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "В проекте нет сцен для программирования в этом канале DALI."
+
 msgid "Program Time Control…"
 msgstr "Программировать управление по времени…"
 

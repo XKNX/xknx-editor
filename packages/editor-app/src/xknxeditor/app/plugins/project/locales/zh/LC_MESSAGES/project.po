@@ -2103,6 +2103,21 @@ msgstr "这些更改与找到的灯具不再匹配，已被丢弃：{changes}"
 msgid "Program Assignment…"
 msgstr "编程分配…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "将项目中保存的场景写入网关的此 DALI 通道？网关中的这些场景将与项目中的群组、镇流器和设置完全一致。所有其他场景保持不变。此操作无法在项目中撤销。"
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "将在网关中替换：{scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "同时删除网关中的以下场景（在项目中为空）：{scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "编程已保存的场景…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "项目中没有可编程到此 DALI 通道的场景。"
+
 msgid "Program Time Control…"
 msgstr "编程定时控制…"
 

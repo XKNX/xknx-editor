@@ -2066,6 +2066,21 @@ msgstr "Te spremembe se ne ujemajo več z najdenimi svetilkami in so bile zavrž
 msgid "Program Assignment…"
 msgstr "Programiraj dodelitev…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Zapišem scene, shranjene v projektu, v ta kanal DALI prehoda? Tam dobijo natanko skupine, predstikalne naprave in nastavitve projekta. Vse druge scene ostanejo nespremenjene. Tega v projektu ni mogoče razveljaviti."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "V prehodu bodo zamenjane: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "V prehodu izbriši tudi te, v projektu so prazne: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programiraj shranjene scene…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Projekt za ta kanal DALI nima scen za programiranje."
+
 msgid "Program Time Control…"
 msgstr "Programiraj časovno krmiljenje…"
 

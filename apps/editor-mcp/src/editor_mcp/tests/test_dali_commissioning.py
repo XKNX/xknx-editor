@@ -16,6 +16,7 @@ from editor_mcp.tests.structure_support import _error
 from xknxeditor.app import programming_dali
 from xknxeditor.app.plugins.project.tests.dali_window import lamp
 from xknxeditor.dali.backup_store import (
+    BackupSceneItem,
     BackupStore,
     BackupTplCommand,
     dump_backup_store,
@@ -24,6 +25,7 @@ from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.model import Template, TemplateCommand
 
 _TEMPLATES = "connection_dali_program_templates"
+_SAVED_SCENES = "connection_dali_program_saved_scenes"
 
 _persist_dali_backup = programming_dali.persist_dali_backup
 
@@ -311,3 +313,39 @@ async def test_a_failed_call_can_be_repeated_unless_it_changed_numbers(
         number = {"node_id": 7, "groups": [{"slot": 0, "ecg_number": 9}]}
         await _error(client, _GROUPS, "no answer", **number)
         await _error(client, _GROUPS, "scan the channel first", **number)
+
+
+async def test_the_saved_scenes_are_programmed(editor: _Editor) -> None:
+    store = BackupStore.defaults(individual_address="1.1.20")
+    store.scenes[1].items = [BackupSceneItem("Dali.DcaApp.Group", 2, value=40)]
+    store.scenes[4].is_dirty = True
+    editor.device.binary_data = [
+        SimpleNamespace(name="DaliGC16-Backup-Store.1", data=dump_backup_store(store))
+    ]
+    persisted: list[str] = []
+    editor.project.persist_dali_backup = lambda _d, name, _data, **_: persisted.append(
+        name
+    )
+    target: dict[str, Any] = {"node_id": 7, "channel": 1}
+    async with Client(editor.server) as client:
+        state = await _data(client, "project_dali_replacement_state", **target)
+        await _error(client, _SAVED_SCENES, "revision changed", revision="x", **target)
+        await _error(client, _SAVED_SCENES, "no scenes", node_id=7, revision="x")
+        editor.gateway.failure = RuntimeError("no answer")
+        revision = state["revision"]
+        await _error(client, _SAVED_SCENES, "no answer", revision=revision, **target)
+        assert not persisted
+        target["revision"] = revision
+        for delete in ([1], [16]):
+            await _error(client, _SAVED_SCENES, "not an empty", delete=delete, **target)
+        done = await _data(client, _SAVED_SCENES, **target)
+        del target["revision"]
+        assert done == {**target, "replaced": [1], "deleted": [], "emptied": [4]}
+        options = {**target, "revision": revision, "delete": [4]}
+        done = await _data(client, _SAVED_SCENES, **options)
+        assert done == {**target, "replaced": [1], "deleted": [4], "emptied": []}
+        read = await _data(client, "connection_dali_read_scenes", **target)
+    values = {s["scene"]: len(s["values"]) for s in read["scenes"]}
+    assert values == {3: 1, 1: 1, 4: 0}  # scene 3 is only in the gateway, and stays
+    # Scene 1 was not marked as changed, so only the second call has something to save.
+    assert persisted == ["DaliGC16-Backup-Store.1"]

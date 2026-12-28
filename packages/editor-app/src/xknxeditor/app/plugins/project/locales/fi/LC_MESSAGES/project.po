@@ -2112,6 +2112,21 @@ msgstr "Nämä muutokset eivät enää vastaa löydettyjä valaisimia, ja ne hyl
 msgid "Program Assignment…"
 msgstr "Ohjelmoi määritykset…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Kirjoitetaanko projektiin tallennetut tilanteet tähän yhdyskäytävän DALI-kanavaan? Siellä ne saavat täsmälleen projektin ryhmät, liitäntälaitteet ja asetukset. Kaikki muut tilanteet säilyvät ennallaan. Tätä ei voi kumota projektissa."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Korvataan yhdyskäytävässä: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Poista myös nämä yhdyskäytävästä, ne ovat projektissa tyhjiä: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Ohjelmoi tallennetut tilanteet…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Projektissa ei ole ohjelmoitavia tilanteita tälle DALI-kanavalle."
+
 msgid "Program Time Control…"
 msgstr "Ohjelmoi aikaohjaus…"
 

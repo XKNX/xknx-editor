@@ -2060,6 +2060,21 @@ msgstr "Tieto zmeny už nezodpovedajú nájdeným svietidlám a boli zahodené: 
 msgid "Program Assignment…"
 msgstr "Programovať priradenie…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Zapísať scény uložené v projekte do tohto kanála DALI v bráne? Budú tam mať presne skupiny, predradníky a nastavenia z projektu. Všetky ostatné scény zostanú bez zmeny. V projekte to nemožno vrátiť späť."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "V bráne budú nahradené: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Vymazať v bráne aj tieto, v projekte sú prázdne: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programovať uložené scény…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "V projekte nie sú pre tento kanál DALI žiadne scény na programovanie."
+
 msgid "Program Time Control…"
 msgstr "Programovať časové riadenie…"
 

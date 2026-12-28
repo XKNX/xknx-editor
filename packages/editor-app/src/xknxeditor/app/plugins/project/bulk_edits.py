@@ -77,11 +77,12 @@ def shifted_ia(ia: str, offset: int) -> str | None:
     return f"{area}.{line}.{new_device}"
 
 
-def address_used_twice[T](addresses: Iterable[T]) -> T | None:
-    """An address that would be used more than once after a shift; None when there is none."""
+def address_used_twice[T](addresses: Iterable[T], among: set[T]) -> T | None:
+    """The first address in ``addresses`` that occurs more than once and is in ``among``.
+    None when there is none."""
     seen: set[T] = set()
     for address in addresses:
-        if address in seen:
+        if address in seen and address in among:
             return address
         seen.add(address)
     return None
@@ -181,11 +182,12 @@ class BulkEdits:
     @staticmethod
     def _ga_object_values(com_object: Any) -> dict[str, object]:
         """Those of :meth:`_ga_name_values` that the group object gives."""
+        number = getattr(com_object, "number", None)
         return {
             "object": com_object.name or "",
             "ganame": com_object.name or "",
             "function": getattr(com_object, "function_text", "") or "",
-            "number": getattr(com_object, "number", "") or "",
+            "number": "" if number is None else number,
             "dpt": getattr(getattr(com_object, "dpt", None), "name", "") or "",
         }
 
@@ -807,8 +809,9 @@ class BulkEdits:
         for unloaded in self._api.project.unloaded_devices:
             if unloaded.individual_address in wanted:
                 final[unloaded.individual_address].append(unloaded)
+        # Only an address a mover gets counts: an existing duplicate elsewhere stays as it is.
         for ia, group in final.items():
-            if len(group) > 1:
+            if ia in wanted and len(group) > 1:
                 who = ", ".join(device_label(d) for d in group)
                 errors.append(f"{who}: {S.TOPOLOGY_ADDRESS_IN_USE.format(address=ia)}")
 
@@ -879,8 +882,10 @@ class BulkEdits:
         for g in gas:
             raw = targets.get(g.id, g.raw)
             final.setdefault(raw, []).append(g.name or g.address)
+        wanted = set(targets.values())
+        # Only an address a mover gets counts: an existing duplicate elsewhere stays as it is.
         for raw, who in final.items():
-            if len(who) > 1:
+            if raw in wanted and len(who) > 1:
                 taken = S.TOPOLOGY_ADDRESS_IN_USE.format(address=format_ga(raw, style))
                 errors.append(f"{', '.join(who)}: {taken}")
 

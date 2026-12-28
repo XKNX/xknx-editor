@@ -2118,6 +2118,21 @@ msgstr "Te zmiany nie pasują już do znalezionych lamp i zostały odrzucone: {c
 msgid "Program Assignment…"
 msgstr "Programuj przypisanie…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Zapisać sceny z projektu w tym kanale DALI bramki? Otrzymają tam dokładnie grupy, stateczniki i ustawienia z projektu. Wszystkie pozostałe sceny pozostaną bez zmian. Nie można tego cofnąć w projekcie."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Zastąpione w bramce: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Usuń w bramce także te, w projekcie są puste: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programuj zapisane sceny…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Projekt nie zawiera scen do zaprogramowania dla tego kanału DALI."
+
 msgid "Program Time Control…"
 msgstr "Programuj sterowanie czasowe…"
 

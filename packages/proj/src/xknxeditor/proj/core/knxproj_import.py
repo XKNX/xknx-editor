@@ -1050,13 +1050,17 @@ def _is_true(value: str | None) -> bool:
 
 
 def _read_additional_addresses(device: ET.Element) -> list[_AddrEntry]:
-    """The device's ``<AdditionalAddresses>/<Address>`` entries (extra individual addresses)."""
+    """The device's ``<AdditionalAddresses>/<Address>`` entries (extra individual addresses).
+
+    The octet is ``@Address`` when present (project/12+), else the element's text (project/10
+    and /11); an entry without a valid number stays address-less.
+    """
     for child in device:
         if _localname(child.tag) != "AdditionalAddresses":
             continue
         return [
             _AddrEntry(
-                address=_int_attr(addr, "Address"),
+                address=_additional_address(addr),
                 name=addr.get("Name", "") or "",
                 description=addr.get("Description", "") or "",
                 comment=addr.get("Comment", "") or "",
@@ -1065,6 +1069,14 @@ def _read_additional_addresses(device: ET.Element) -> list[_AddrEntry]:
             if _localname(addr.tag) == "Address"
         ]
     return []
+
+
+def _additional_address(addr: ET.Element) -> int | None:
+    """The octet of an ``<Address>`` entry: ``@Address`` if present, else its text."""
+    try:
+        return int(addr.get("Address", addr.text or ""))
+    except ValueError:
+        return None
 
 
 def _read_ip_config(device: ET.Element) -> dict[str, str] | None:
@@ -1516,7 +1528,9 @@ def _read_com_object_text_overrides(
     xknxproject backfills ``@Text``/``@FunctionText`` (and resolves flags) from the application-program
     default after parsing, so the raw XML is the only place the genuine user override survives. The
     non-text instance attributes ``@Priority``/``@DatapointType``/``@Acknowledges`` are not surfaced at
-    all. Yields only refs carrying at least one of the captured attributes; an absent attribute stays
+    all. Up to project/14 the acknowledgement marks sit on the ``<Send>`` and ``<Receive>`` links of
+    the direct ``<Connectors>`` child; they are stored as ``@Acknowledges`` is from project/20 on.
+    Yields only refs carrying at least one of the captured attributes; an absent attribute stays
     ``None`` (inherit the app default).
 
     Keyed by ``(@RefId, @ChannelId)``, not the optional ``@Id``: ETS 6 omits ``@Id`` entirely, and a
@@ -1528,13 +1542,16 @@ def _read_com_object_text_overrides(
         ref_id = elem.get("RefId")
         if not ref_id:
             continue
+        acknowledges = elem.get("Acknowledges")
+        if acknowledges is None:
+            acknowledges = _connector_acknowledges(elem)
         override = _CoirOverride(
             text=elem.get("Text"),
             function_text=elem.get("FunctionText"),
             description=elem.get("Description"),
             priority=elem.get("Priority"),
             datapoint_type=elem.get("DatapointType"),
-            acknowledges=elem.get("Acknowledges"),
+            acknowledges=acknowledges,
             read_flag=_enable_flag(elem.get("ReadFlag")),
             write_flag=_enable_flag(elem.get("WriteFlag")),
             communication_flag=_enable_flag(elem.get("CommunicationFlag")),
@@ -1545,6 +1562,22 @@ def _read_com_object_text_overrides(
         if override != _CoirOverride():
             result.append(((ref_id, elem.get("ChannelId")), override))
     return result
+
+
+def _connector_acknowledges(elem: ET.Element) -> str | None:
+    """Acknowledged group-address tokens of the direct ``<Connectors>`` child (project/14)."""
+    return (
+        " ".join(
+            ref_id.rsplit("_", 1)[-1]
+            for connectors in elem
+            if _localname(connectors.tag) == "Connectors"
+            for child in connectors
+            if _localname(child.tag) in ("Send", "Receive")
+            if _is_true(child.get("Acknowledge"))
+            if (ref_id := child.get("GroupAddressRefId"))
+        )
+        or None
+    )
 
 
 def _enable_flag(value: str | None) -> bool | None:
