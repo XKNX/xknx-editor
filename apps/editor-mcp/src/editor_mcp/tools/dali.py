@@ -679,7 +679,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Program the saved DCA state: mapped ECGs, full colour scenes and schedules,
         plus effects and input assignments on IPAS/Theben/MDT Pro64 gateways. All tables are validated
-        before connecting. Pass the current backup revision from project_dali_replacement_state
+        before connecting. Replaces all scenes (with their KNX scene numbers and fade times) and
+        the whole time control of the channel: what is empty in the project is deleted in the
+        gateway. Compare first with connection_dali_read_scenes and connection_dali_read_templates.
+        Pass the current backup revision from project_dali_replacement_state
         or project_e64pro_read. This changes hardware; project undo cannot undo the bus writes. A failure can leave
         earlier tables applied. Returns the fresh scan and clears saved dirty flags after
         successful programming and project synchronization. If the project or backup changed
