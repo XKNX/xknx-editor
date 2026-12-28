@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from copy import deepcopy
 from types import SimpleNamespace
 from typing import Any
@@ -11,6 +11,7 @@ from xknxeditor.dali.model import (
     EcgState,
     Scene,
     SceneValue,
+    Template,
 )
 from xknxeditor.dali.profiles import profile_for
 
@@ -39,6 +40,8 @@ class Gateway:
         # The lamps an installation finds, by channel.
         self.found: dict[int, list[EcgState]] = {}
         self.sent: list[tuple[Any, ...]] = []
+        # The time control, by channel.
+        self.templates: dict[int, list[Template]] = {0: [], 1: []}
         # Raised by the next operation once it reached the gateway.
         self.failure: BaseException | None = None
 
@@ -51,11 +54,14 @@ class Gateway:
 
         async def commission(assignments: list[EcgAssignment]) -> bool:
             groups = {a.slot: (a.ets_index, a.group_index) for a in assignments}
+            numbers = {a.ets_index for a in assignments} - {255}
             self.sent.append(("groups", channel, groups))
             self._reached()
             for ecg in self.lamps[channel]:
                 if ecg.slot in groups:
-                    ecg.group_index = groups[ecg.slot][1]
+                    ecg.ets_ecg_index, ecg.group_index = groups[ecg.slot]
+                elif ecg.ets_ecg_index in numbers:  # it loses its number and its group
+                    ecg.ets_ecg_index, ecg.group_index = 255, 32
             return True
 
         async def write_scenes(scenes: list[Scene], *, levels_only: bool) -> None:
@@ -86,12 +92,18 @@ class Gateway:
             self.sent.append(("blink", channel, slot, on))
             self._reached()
 
-        async def read_templates() -> list[Any]:
-            return []
+        async def read_templates() -> list[Template]:
+            return list(self.templates[channel])
+
+        async def write_templates(templates: Sequence[Template]) -> None:
+            self.sent.append(("templates", channel, [t.index for t in templates]))
+            self._reached()
+            self.templates[channel] = list(templates)
 
         return SimpleNamespace(
             connection=SimpleNamespace(profile=profile_for(APP_ID), channel=channel),
             read_templates=read_templates,
+            write_templates=write_templates,
             scan=scan,
             commission=commission,
             write_scenes=write_scenes,

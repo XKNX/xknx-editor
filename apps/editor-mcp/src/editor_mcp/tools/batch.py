@@ -1,6 +1,6 @@
 # The @mcp.tool decorator registers each tool via its side effect, not a direct call.
 # pyright: reportUnusedFunction=false
-"""A batch tool: apply many project mutations in one call, with dry-run validation and atomic apply.
+"""A batch tool: apply many project mutations in one call, with a preview and atomic apply.
 
 Lets an LLM parametrise-and-link a device in one round-trip instead of a dozen calls (fewer lost ids,
 one place to fail). Only fast, undoable *project* mutations are allowed — no bus/programming ops.
@@ -9,17 +9,25 @@ Atomic apply rolls back the project edits and restores history on the first fail
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 from pathlib import Path
+from threading import Event, Timer
 from typing import TYPE_CHECKING, Any, cast, get_args
 
 from fastmcp.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from editor_mcp.context import McpContext, make_tool, require_project
+from editor_mcp.context import (
+    McpContext,
+    ProjectBusyError,
+    make_tool,
+    require_project,
+)
 from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
+from editor_mcp.project_changes import changes
 from editor_mcp.tools import carel, griesser, smarttouch
 from editor_mcp.tools.details import (
     CommentKind,
@@ -63,13 +71,14 @@ from editor_mcp.tools.structure import (
     set_function_type,
 )
 from xknxeditor.app.device_plugins import parameters_in_plugin
+from xknxeditor.app.gira_gateway import capture_session
 from xknxeditor.app.plugins.project.service import DeviceProduct
 from xknxeditor.app.plugins.project.service_mixins.carel import CarelConfirmation
+from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     check_topology_number,
-    format_ga,
     parse_ga,
     parse_ia,
 )
@@ -78,13 +87,31 @@ from xknxeditor.proj.core.text_limits import MAX_NAME
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
     from xknxeditor.app.plugins.project.service import ProjectService
 
 _SLOW = 300.0
+# How often a preview copies the project when it is changed meanwhile.
+_COPIES = 3
 _FLAGS = ("communication", "read", "write", "transmit", "update", "read_on_init")
 _COMMENT_KINDS: tuple[str, ...] = get_args(CommentKind)
 _STATUS_KINDS: tuple[str, ...] = get_args(StatusKind)
 _STATUSES: tuple[str, ...] = get_args(Status)
+# What an op's result says beside the ids, which a preview has from its copy of the project.
+_PREVIEWED = (
+    "lost_links",
+    "devices_with_loaded_key",
+    "dpt_mismatch",
+    "hidden",
+    "already_linked",
+    "replaced_sending_group_address_ids",
+    "unsecured_group_address_ids",
+    "security_tables_too_small",
+    # Of an import into a Gira gateway.
+    "rejected_associations",
+    "message",
+)
 # The ops that give an element of the project a name.
 _NAMING = frozenset(
     {
@@ -338,31 +365,54 @@ def _value_issue(op: str, params: dict[str, Any]) -> str | None:
     return None
 
 
-def _free(
-    params: dict[str, Any],
-    style: GroupAddressStyle,
-    used: dict[int, dict[int, str]],
-    raw_of: dict[int, int],
-) -> None:
-    """Take the group address a remove_group_address names out of ``used``, if it names one as
-    the operation resolves it when it is applied."""
-    ga_id, address = params.get("group_address_id"), params.get("group_address")
-    if (ga_id is None) == (address is None):
-        return
-    with suppress(ValueError, TypeError):
-        if ga_id is not None:
-            used.get(raw_of.get(int(ga_id), 0), {}).pop(int(ga_id), None)
-        elif isinstance(address, str):
-            raw = parse_ga(address, style)
-            users = used.get(raw, {})
-            # Of duplicates, the printed address names none.
-            if format_ga(raw, style) == address and len(users) == 1:
-                users.clear()
+def _try_operations(
+    ctx: McpContext,
+    operations: list[dict[str, Any]],
+    checks: list[dict[str, Any]],
+    copy: ProjectService,
+    give_session: Callable[[ProjectService], None],
+    cancel: Event,
+) -> list[dict[str, Any]]:
+    """Make the operations that passed the ``checks`` on ``copy``, a copy of the project, each
+    also after one that failed: the check of each, now with what only making it tells."""
+    give_session(copy)
+    handlers = _operations(ctx, copy, copy.catalog)
+    # Which operation created a group address: its id only means something in the copy.
+    created: dict[int, int] = {}
+    results: list[dict[str, Any]] = []
+    for index, (operation, check) in enumerate(zip(operations, checks, strict=True)):
+        check_cancelled(cancel)
+        if check["valid"]:
+            try:
+                with copy.noticing_outgrown() as outgrown:
+                    made = handlers[operation["op"]][1](operation.get("params") or {})
+            except Exception as exc:
+                check_cancelled(cancel)
+                issue = str(exc)
+                if (
+                    isinstance(exc, GroupAddressInUseError)
+                    and (by := created.get(exc.group_address_id)) is not None
+                ):
+                    issue = f"group address {exc.address} is already created by operation {by}"
+                check = {**check, "valid": False, "issue": issue}
+            else:
+                if operation["op"] == "create_group_address":
+                    created[made["group_address_id"]] = index
+                made = {**made, **outgrown_tables(outgrown)}
+                check |= {key: made[key] for key in _PREVIEWED if made.get(key)}
+        results.append(check)
+    return results
 
 
-def register(mcp: FastMCP, ctx: McpContext) -> None:
-    tool = make_tool(mcp, ctx)
-    project = ctx.api.project
+type _Handlers = dict[
+    str, tuple[tuple[str, ...], Callable[[dict[str, Any]], dict[str, Any]]]
+]
+
+
+def _operations(
+    ctx: McpContext, project: ProjectService, catalog: CatalogService
+) -> _Handlers:
+    """The ops on ``project``, each with its required params."""
 
     def _device(p: dict[str, Any]) -> Any:
         """Resolve the batch op's device by node_id OR device_address (e.g. '1.0.30'). Exactly one
@@ -438,7 +488,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         product = next(
             (
                 x
-                for x in ctx.api.catalog.get_products()
+                for x in catalog.get_products()
                 if x.product_ref_id == p["product_ref_id"]
             ),
             None,
@@ -447,7 +497,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ValueError(f"unknown product {p['product_ref_id']!r}")
         # A product without an application program (e.g. a power supply) has none to load.
         app = (
-            ctx.api.catalog.get_application(product.application_id)
+            catalog.get_application(product.application_id)
             if product.application_id is not None
             else None
         )
@@ -461,7 +511,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             hardware2program_ref_id=product.hardware2program_ref_id,
             name=p.get("name") or "",
             app=app,
-            product=DeviceProduct.of(product, ctx.api.catalog.product_name(product)),
+            product=DeviceProduct.of(product, catalog.product_name(product)),
             space_id=space_id,
         )
         return {"node_id": node_id}
@@ -818,7 +868,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
 
         device = _device(p)
-        entry = e64pro.backup(device)
+        channel = p.get("channel", 0)
+        if type(channel) is not int:
+            raise ValueError("channel must be a number")
+        entry = e64pro.channel_backup(device, channel)
         if entry is None or e64pro.revision(entry[1]) != p["revision"]:
             raise ValueError("DALI revision changed")
         edits: list[e64pro.Edit] = []
@@ -837,7 +890,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 edits.append(e64pro.Edit(**edit))
             except TypeError as exc:
                 raise ValueError("Invalid DCA edit fields") from exc
-        data = project.edit_e64pro(device, entry[1], edits)
+        data = project.edit_e64pro(device, entry[1], edits, channel)
         return {"node_id": device.node_id, "revision": e64pro.revision(data)}
 
     def _op_import_insta_dgwd(p: dict[str, Any]) -> dict[str, Any]:
@@ -906,9 +959,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             update_project_id=update_project_id,
         )
 
-    handlers: dict[
-        str, tuple[tuple[str, ...], Callable[[dict[str, Any]], dict[str, Any]]]
-    ] = {
+    return {
         "add_device": (("product_ref_id",), _op_add_device),
         "rename_device": ((), _op_rename_device),
         "move_device_to_segment": (("segment_id",), _op_move_device_to_segment),
@@ -1019,9 +1070,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 {"kind": p["kind"], "element_id": int(p["element_id"])},
             )[1],
         ),
+        **_tool_operations(project),
     }
 
-    def _as_tool(
+
+def _tool_operations(project: ProjectService) -> _Handlers:
+    """The ops of :data:`_TOOL_OPS` on ``project``."""
+
+    def as_tool(
         model: type[_ToolOp],
     ) -> tuple[tuple[str, ...], Callable[[dict[str, Any]], dict[str, Any]]]:
         required = tuple(
@@ -1029,14 +1085,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         return required, lambda p: model.model_validate(p).apply(project)
 
-    handlers |= {op: _as_tool(model) for op, model in _TOOL_OPS.items()}
+    return {op: as_tool(model) for op, model in _TOOL_OPS.items()}
+
+
+def register(mcp: FastMCP, ctx: McpContext) -> None:
+    tool = make_tool(mcp, ctx)
+    project = ctx.api.project
+    handlers = _operations(ctx, project, ctx.api.catalog)
 
     def _validate(
         op: dict[str, Any], index: int, style: GroupAddressStyle
     ) -> dict[str, Any]:
         name = op.get("op")
-        params: dict[str, Any] = op.get("params", {}) or {}
-        if name not in handlers:
+        given: Any = op.get("params") or {}
+        if not isinstance(given, dict):
+            return {
+                "index": index,
+                "op": name,
+                "valid": False,
+                "issue": "params must be an object of names and values",
+            }
+        params = cast("dict[str, Any]", given)
+        if not isinstance(name, str) or name not in handlers:
             return {
                 "index": index,
                 "op": name,
@@ -1089,47 +1159,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return {"index": index, "op": name, "valid": False, "issue": issue}
         return {"index": index, "op": name, "valid": True}
 
-    def _dry_run(operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """:func:`_validate` for each operation, and whether the address of a new group address
-        is in use at its turn: by the project, or by one an earlier operation creates."""
-        style = project.group_address_style
-        # Who has an address, by its raw value: {group address id: the message}; one the batch
-        # creates has the negative number of its operation as id.
-        used: dict[int, dict[int, str]] = {}
-        raw_of: dict[int, int] = {}
-        for ga in project.group_addresses:
-            message = str(GroupAddressInUseError(ga.address, ga.id, ga.name))
-            used.setdefault(ga.raw, {})[ga.id] = message
-            raw_of[ga.id] = ga.raw
-        checks: list[dict[str, Any]] = []
-        for index, op in enumerate(operations):
-            check = _validate(op, index, style)
-            params: dict[str, Any] = op.get("params", {}) or {}
-            if check["valid"] and op["op"] == "create_group_address":
-                address = params.get("address")
-                raw = parse_ga(address, style) if address else None
-                if raw is not None and (users := used.get(raw)):
-                    check |= {"valid": False, "issue": users[min(users, key=abs)]}
-                elif raw is not None:
-                    text = format_ga(raw, style)
-                    used[raw] = {
-                        -1 - index: f"group address {text} is already created by "
-                        f"operation {index}"
-                    }
-            elif check["valid"] and op["op"] == "remove_group_address":
-                _free(params, style, used, raw_of)
-            checks.append(check)
-        return checks
-
     @tool("destructive", edits_project=True)
     def project_batch(
         operations: list[dict[str, Any]],
         atomic: bool = True,
         dry_run: bool = False,
+        one_undo_step: bool = False,
     ) -> dict[str, Any]:
         """Apply project edits in order. Each operations entry is {"op": name, "params": {...}}.
         These are undoable project steps; applying changes to hardware requires connection tools.
-        A batch may require multiple project_undo calls. IDs must be known before the call; later
+        A batch may require multiple project_undo calls; with one_undo_step=true a single one
+        takes back all its edits. IDs must be known before the call; later
         operations cannot reference earlier results — but a printed ``group_address`` is resolved
         when its op runs, so it can name a group address an earlier op of the batch created.
 
@@ -1164,8 +1204,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - import_plugin_config: device, config_json. Atomic mapped-provider configuration import.
         - set_plugin_parameter: device, ref_id, value. Native field edit in the displayed unit/format
           (or a choice's value), not raw_value; returns lost_links.
-        - edit_e64pro: device, revision, edits -> {node_id, revision}. Pass the revision from
-          project_e64pro_read. Each edit takes the section, slot, action and optional row, field,
+        - edit_e64pro: device, revision, edits [channel=0] -> {node_id, revision}. Pass the
+          revision from project_e64pro_read, for the same channel. Each edit takes the section, slot, action and optional row, field,
           value, target and index from project_e64pro_edit. All edits for the device form one
           undo step. Later edits use the row positions after earlier ones.
         - import_mdt_visucontrol: device, path (local .etsvcp). Returns lost_links.
@@ -1240,8 +1280,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - rename_function: function_id, name -> {function_id}.
         - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}.
         - move_group_address: ga, group_range_id -> {group_address_id}; as
-          project_move_group_address. The three ops on one group address each are an undo step of
-          their own; for several group addresses in one undo step use
+          project_move_group_address. For the same change of several group addresses use
           project_move_group_addresses, project_remove_group_addresses and
           project_set_group_addresses_dpt.
         - remove_group_address: ga -> {group_address_id}.
@@ -1254,7 +1293,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           dpt_mismatch?, hidden?}; the object sends on this linked group address from then on, as
           project_set_com_object_sending.
         - unlink_com_object: assignment_id, or device, com_object_ref_id, ga (the linked pair) ->
-          {assignment_id}. For several links in one undo step use project_unlink_com_objects.
+          {assignment_id}. For several links use project_unlink_com_objects.
         - change_bus_interface_group_addresses: device, interface, action ("add" or "remove"),
           group_address_ids | group_addresses | group_range_ids | group_ranges (one or more) ->
           {node_id, changed, needs_download, bus_interface}; the group addresses of a tunnel, as
@@ -1293,17 +1332,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         A name has at most 255 characters.
 
-        dry_run=true checks only operation names, required params, flag names, the numbers of new
-        areas and lines, media, the types of new spaces and functions, the length of names,
-        true/false values and whether the address
-        of create_group_address (in the project's group_address_style) and set_individual_address
-        exists (0/0/1 to 31/7/255, 0.0.0 to 15.15.255), and whether the address of a
-        create_group_address is in use at its turn: by a group address of the project, or by one an
-        earlier operation creates with an address (a remove_group_address before it frees it; the
-        addresses that operations take by themselves are not foreseen). It applies no edits and
-        validates neither referenced entities nor other values. Returns
-        {dry_run, valid, results}; each result has {index, op, valid}, plus issue when invalid.
-        index is zero-based.
+        dry_run=true makes the operations on a copy of the project and leaves the project as it
+        is: use it before a large change, and to show the user what would change. It tells every
+        problem at once, as each operation is also made after one that failed (one that needs what
+        the failed one was to create fails too). Returns {dry_run, valid, results, changes}: each
+        result has {index, op, valid}, plus issue when invalid, else what the operation would also
+        do, when it does: lost_links, devices_with_loaded_key (as for project_remove_device: tell
+        the user), dpt_mismatch, hidden, already_linked,
+        replaced_sending_group_address_ids, unsecured_group_address_ids,
+        security_tables_too_small, and rejected_associations with message for an import into a
+        Gira gateway. index is zero-based. ``changes`` is what all valid operations
+        change together, by devices, group_addresses, project, group_ranges, spaces, functions,
+        topology and trades (only those with changes): lists of {key, kind, detail} as
+        project_compare_projects describes them, kind being added, removed or changed and a
+        "->" in detail standing between the old and the new value. A changed device also has
+        parameters and group_objects as {label, kind, before, after}, a parameter also before_text
+        and after_text, the values as the window shows them. What project_compare_projects does
+        not compare (e.g. plug-in data) is not in changes either. An id the project does not have
+        belongs to something the operations would create.
 
         With dry_run=false, returns {applied, atomic, rolled_back, ok, failed, results}. Each result
         has {index, op, status}, plus result on "ok" or error on "error"; "skipped" has neither.
@@ -1316,13 +1362,74 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         each result. An operation whose value is set already is "ok" too."""
         require_project(ctx)
 
+        def _capture() -> dict[str, Any]:
+            style = project.group_address_style
+            checks = [_validate(op, i, style) for i, op in enumerate(operations)]
+            if (notice := project.read_only_notice) is not None:
+                checks = [
+                    {**check, "valid": False, "issue": notice}
+                    if check["valid"]
+                    else check
+                    for check in checks
+                ]
+            elif (captured := project.capture_edit_preview()) is not None:
+                session = capture_session(project)
+                return {"checks": checks, "captured": (*captured, session)}
+            else:
+                raise ProjectBusyError(
+                    "project busy: it is being loaded; retry shortly"
+                )
+            return {"checks": checks, "captured": None}
+
         def _preview() -> dict[str, Any]:
-            checks = _dry_run(operations)
-            return {
-                "dry_run": True,
-                "valid": all(c["valid"] for c in checks),
-                "results": checks,
-            }
+            """Make the operations on a copy of the project, beside the window."""
+            cancel = Event()
+            stop = Timer(_SLOW, cancel.set)
+            stop.daemon = True
+            stop.start()
+            try:
+                return _previewed(cancel)
+            except ImportCancelled as exc:
+                raise ToolError(
+                    f"the preview did not finish within {_SLOW:g} s and was stopped"
+                ) from exc
+            finally:
+                stop.cancel()
+
+        def _previewed(cancel: Event) -> dict[str, Any]:
+            for _ in range(_COPIES):
+                state = ctx.run_project_edit(_capture, timeout=_SLOW)
+                results, told = state["checks"], dict[str, Any]()
+                if state["captured"] is not None:
+                    snapshot: ProjectModelSnapshot
+                    give_session: Callable[[ProjectService], None]
+                    snapshot, busy, give_session = state["captured"]
+                    snapshot = snapshot.settled(cancel)
+                    # Copied beside the window, where the user can go on editing.
+                    now = ctx.run_locked(lambda: project.project_revision)
+                    if now != state["project_revision"]:
+                        continue
+                    results, diff = snapshot.preview_edits(
+                        cancel,
+                        functools.partial(
+                            _try_operations,
+                            ctx,
+                            operations,
+                            results,
+                            give_session=give_session,
+                            cancel=cancel,
+                        ),
+                        busy,
+                    )
+                    told = changes(diff)
+                return {
+                    "dry_run": True,
+                    "valid": all(result["valid"] for result in results),
+                    "results": results,
+                    "changes": told,
+                    "project_revision": state["project_revision"],
+                }
+            raise ProjectBusyError("project busy: it is being changed; retry shortly")
 
         def _apply_operations(results: list[dict[str, Any]]) -> bool:
             failed = False
@@ -1371,6 +1478,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             rolled_back = False
             with (
                 suppress(_BatchFailed),
+                project.grouped_steps() if one_undo_step else nullcontext(),
                 project.keep_used_addresses(),
                 project.rollback_on_error(enabled=atomic),
             ):
@@ -1388,5 +1496,5 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         if dry_run:
-            return ctx.run_project_edit(_preview)
+            return _preview()
         return ctx.run_project_edit(_apply, timeout=_SLOW)

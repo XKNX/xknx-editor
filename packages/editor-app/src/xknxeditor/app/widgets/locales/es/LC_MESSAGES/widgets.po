@@ -136,6 +136,15 @@ msgstr "Dirección"
 msgid "Name"
 msgstr "Nombre"
 
+msgid "The main group is a number from 0 to 31."
+msgstr "El grupo principal es un número de 0 a 31."
+
+msgid "The middle group is a number from 0 to 7."
+msgstr "El grupo intermedio es un número de 0 a 7."
+
+msgid "The subgroup is a number from 0 to 255."
+msgstr "El subgrupo es un número de 0 a 255."
+
 msgid "Create & Link"
 msgstr "Crear y Enlazar"
 
@@ -297,6 +306,27 @@ msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "El texto puede ocupar como máximo {count} byte."
 msgstr[1] "El texto puede ocupar como máximo {count} de bytes."
 msgstr[2] "El texto puede ocupar como máximo {count} bytes."
+
+msgid "Nothing was pasted, as the project is in use by another task. Try again in a moment."
+msgstr "No se ha pegado nada porque otra tarea está usando el proyecto. Inténtelo de nuevo en un momento."
+
+msgid "{count} copied group address was deleted and is not linked:"
+msgid_plural "{count} copied group addresses were deleted and are not linked:"
+msgstr[0] "{count} dirección de grupo copiada se eliminó y no se vincula:"
+msgstr[1] "{count} de direcciones de grupo copiadas se eliminaron y no se vinculan:"
+msgstr[2] "{count} direcciones de grupo copiadas se eliminaron y no se vinculan:"
+
+msgid "{count} group object was to send on a deleted group address and sends on another one now:"
+msgid_plural "{count} group objects were to send on a deleted group address and send on another one now:"
+msgstr[0] "{count} objeto de grupo debía enviar en una dirección de grupo eliminada y ahora envía en otra:"
+msgstr[1] "{count} de objetos de grupo debían enviar en una dirección de grupo eliminada y ahora envían en otra:"
+msgstr[2] "{count} objetos de grupo debían enviar en una dirección de grupo eliminada y ahora envían en otra:"
+
+msgid "None of the copied group addresses is left for {count} group object, which keeps its links:"
+msgid_plural "None of the copied group addresses is left for {count} group objects, which keep their links:"
+msgstr[0] "No queda ninguna de las direcciones de grupo copiadas para {count} objeto de grupo, que conserva sus enlaces:"
+msgstr[1] "No queda ninguna de las direcciones de grupo copiadas para {count} de objetos de grupo, que conservan sus enlaces:"
+msgstr[2] "No queda ninguna de las direcciones de grupo copiadas para {count} objetos de grupo, que conservan sus enlaces:"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"

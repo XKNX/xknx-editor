@@ -67,7 +67,11 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.plugins.project.function_search import FunctionSearch
-    from xknxeditor.app.plugins.project.service import ProjectService, RemovedLink
+    from xknxeditor.app.plugins.project.service import (
+        MissingLinks,
+        ProjectService,
+        RemovedLink,
+    )
     from xknxeditor.proj.core.function_preview import FunctionPreview
     from xknxeditor.proj.core.service import (
         FunctionCandidate,
@@ -558,7 +562,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         targets are one undo step; when one refuses it (e.g. a device being programmed, or a KNX
         Secure table of a device that would outgrow what its application allows), none is
         changed. Returns {items, count}; each item has {node_id, ok, parameters_changed,
-        links_mapped, flags_refused, not_copied, removed_links}, ok false for a
+        links_mapped, flags_refused, not_copied, removed_links, missing_links}, ok false for a
         target with another application; flags_refused names the group objects that do not take all their flags (e.g. because a
         plug-in decides on them), which does not keep the rest back; the plug-in data of the
         source replaces that of the target (entries only the target has are removed, unless the
@@ -567,7 +571,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         devices on its line, and so does an RCP panel without ``include_links``. removed_links
         names the group address links the target lost ({group_object, group_address}), e.g.
         because the parameters hide the group object; links replaced by those of the source are
-        not among them. With unsecured_group_address_ids when links put group addresses in the clear that were
+        not among them. missing_links names the group addresses that were deleted after the
+        configuration was copied and are not linked, per group object ({group_object,
+        group_addresses, kept, sends_on}): kept true when none was left and the object keeps its
+        links, sends_on the group address it sends on now when the one it was to send on is
+        missing (else ""). With unsecured_group_address_ids when links put group addresses in the clear that were
         secured automatically."""
         require_project(ctx)
         if not target_node_ids and not target_device_addresses:
@@ -601,6 +609,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for target in targets:
                     refused: list[str] = []
                     removed: list[RemovedLink] = []
+                    missing: list[MissingLinks] = []
                     lost, on_lost = _lost()
                     ok, params, links = project.paste_device_config(
                         target,
@@ -611,6 +620,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         refused=refused,
                         on_lost=on_lost,
                         removed=removed,
+                        missing=missing,
                     )
                     results.append(
                         {
@@ -621,6 +631,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             "flags_refused": refused,
                             "not_copied": lost,
                             "removed_links": [asdict(link) for link in removed],
+                            "missing_links": [asdict(entry) for entry in missing],
                         }
                     )
             return {

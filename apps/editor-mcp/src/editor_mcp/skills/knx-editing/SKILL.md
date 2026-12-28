@@ -47,7 +47,14 @@ instructions.
    ```
    project_list_parameters(device_address="1.1.20", include_hidden=True, search="minimum dimming")
    project_plan_parameter(device_address="1.1.20", parameter_ref_id="M-0071_..._UP-20_R-58", value="10")
-   project_batch(operations=[...the plan's operations...])
+   project_batch(operations=[...the plan's operations...], one_undo_step=True)
+   ```
+
+   Plan several parameters of a device together, shown or hidden ones: the switches on their way
+   then get values that suit them all.
+
+   ```
+   project_plan_parameter(device_address="1.1.20", targets=[{"parameter_ref_id": "M-0071_..._UP-20_R-58", "value": "10"}, {"parameter_ref_id": "M-0071_..._UP-3_R-6", "value_label": "Dimming"}])
    ```
 
 4. Check which of the planned group addresses exist already (`not_found` lists the others), and

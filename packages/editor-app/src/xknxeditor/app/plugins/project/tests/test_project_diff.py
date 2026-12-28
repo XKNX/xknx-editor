@@ -78,6 +78,22 @@ def test_devices_added_in_the_editor_match_by_id_within_one_project():
     assert [e.kind for e in result.devices] == ["changed"]
 
 
+def test_an_id_given_again_matches_only_at_the_same_address():
+    base = (
+        DeviceSnap("1.1.1", "New", "", "", id=7),
+        DeviceSnap("1.1.2", "", "", "", 8),
+    )
+    other = (
+        DeviceSnap("1.1.3", "Old", "", "", id=7),
+        DeviceSnap("1.1.2", "", "", "", 8),
+    )
+    assert match_devices(base, other, same_project=True, reused={7, 8}) == [
+        (base[1], other[1]),
+        (base[0], None),
+        (None, other[0]),
+    ]
+
+
 def test_an_imported_device_is_not_matched_by_the_id_of_another():
     base = [DeviceSnap("1.1.5", "A", "P", "O", id=3, source_id="DI-1")]
     other = [DeviceSnap("1.1.9", "B", "P", "O", id=3, source_id="DI-2")]

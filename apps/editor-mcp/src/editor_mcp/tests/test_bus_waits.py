@@ -446,6 +446,48 @@ def test_a_timeout_names_the_question_nobody_answered(
     assert str(raised.value) == (f"{ended}; {reason}" if reason else ended)
 
 
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+@pytest.mark.parametrize("connecting", [False, True])
+async def test_download_timeout_names_select_connection(
+    tmp_path: Path, connecting: bool
+) -> None:
+    from xknxeditor.app.plugins.connection.session import ConnectionSession
+
+    ctx = _build_ctx(tmp_path)
+    assert ctx.api.operations is not None
+    ctx.api.queue_program = ctx.api.operations.enqueue_program
+    session = ConnectionSession(ctx.api)
+    ctx.live_connection = session.controller
+
+    def select_connection() -> None:
+        session.select_open = True
+        if connecting:
+            from xknxeditor.app.plugins.connection.state import ConnectionState
+
+            ctx.api.connection.state = ConnectionState.CONNECTING
+
+    session.set_dialogs(select_connection, lambda _: "")
+    async with Client(build_server(ctx)) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        with pytest.raises(ToolError) as raised:
+            await _data(
+                client,
+                "connection_program_device",
+                node_id=node_id,
+                scope="FULL",
+                timeout=0,
+            )
+    assert session.select_open
+    message = str(raised.value)
+    assert "was canceled" in message
+    if connecting:
+        assert "Select Connection" not in message
+        return
+    assert "Select Connection" in message
+    assert "connection_connect" in message
+    assert "connection_set_project_connection" in message
+
+
 @pytest.mark.parametrize("sent", [True, False, None])
 def test_a_reset_that_was_sent_is_not_told_as_canceled(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sent: bool | None

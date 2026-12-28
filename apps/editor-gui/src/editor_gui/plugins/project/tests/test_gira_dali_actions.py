@@ -51,7 +51,7 @@ def test_offline_group_assignment_and_validation(
 
 
 def test_offline_move_and_remove_selected_ecg(window: GiraWindow) -> None:
-    window.inputs[f"{S.GIRA_DALI_TARGET_SA} (0..63)"] = 70
+    window.inputs[f"{S.GIRA_DALI_TARGET_SA} (0..63)"] = 63
     window.frame(S.GIRA_DALI_MOVE_OR_SWAP, connected=False)
     line = read_project_line(window.device, 0)
     assert line is not None and line.groups == {1: (63,)}

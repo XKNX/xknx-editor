@@ -19,6 +19,10 @@ from xknx.telegram.apci import GroupValueWrite
 from editor_mcp.server import build_server
 from editor_mcp.tests.security_tables_full_support import _server
 from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
+from xknxeditor.app.integrations.home_assistant.service import (
+    GroupAddressUsage,
+    HomeAssistantService,
+)
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
     _project_with_device,
 )
@@ -277,6 +281,21 @@ async def test_a_write_from_outside_the_project_in_the_group_monitor_is_a_source
         assert await _missing(client) == ["1/1/2"]
         ctx.monitor.clear_log(MonitorKind.GROUP)
         assert await _missing(client) == ["1/1/1", "1/1/2"]
+
+
+async def test_health_counts_both_home_assistant_and_group_monitor_writers(
+    tmp_path: Path,
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    ha = HomeAssistantService(ctx.api.project, lambda: None, persist=False)
+    ctx.home_assistant = ha
+    async with Client(build_server(ctx)) as client:
+        await _no_source_project(client, tmp_path)
+        ha.usage = {GroupAddress("1/1/2").raw: GroupAddressUsage(sends=True)}
+        ctx.monitor.on_raw_cemi(_write_from("1.1.250", "1/1/1"))
+        assert await _missing(client) == []
+        ctx.monitor.clear_log(MonitorKind.GROUP)
+        assert await _missing(client) == ["1/1/1"]
 
 
 async def test_a_router_cut_off_from_the_secured_routing(

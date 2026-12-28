@@ -124,14 +124,27 @@ def _project(tmp_path, monkeypatch, app):
 
 
 class _Programmer:
-    def __init__(self, profile, count=1, *, no_map=False):
+    def __init__(
+        self,
+        profile,
+        count=1,
+        *,
+        no_map=False,
+        application: str | None = None,
+    ):
         self.profile = profile
         self.reads = []
         self.tables = {}
         self.no_map = no_map
         # What the gateway runs.
+        default_app = {
+            "schneider": "0064731340",
+            "schneider-1ch": "0064731240",
+            "schneider-1ch-11": "0064731211",
+            "theben-s": "0048DA2321" if count == 2 else "0048DA2221",
+        }.get(profile.key, "0083015321")
         self.application = bytes.fromhex(
-            "0064731340" if profile.key == "schneider" else "0083015321"
+            default_app if application is None else application
         )
         for channel in range(count):
             base = profile.object_index_base + channel

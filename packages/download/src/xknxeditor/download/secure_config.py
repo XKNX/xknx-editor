@@ -395,8 +395,9 @@ def plain_controls(*, p2p: bool) -> list[object]:
     return controls
 
 
-def table_controls(tables: SecurityTables) -> list[object]:
-    """The load controls writing ``tables``."""
+def table_controls(tables: SecurityTables, *, clear_p2p: bool = False) -> list[object]:
+    """The load controls writing ``tables``; with ``clear_p2p`` the Point-to-point Key Table is
+    emptied also when they have no such key."""
     controls: list[object] = [
         LdCtrlUnload(obj_type=SECURITY_OBJECT, applies_to=_TABLES),
         LdCtrlLoad(obj_type=SECURITY_OBJECT, applies_to=_TABLES),
@@ -410,7 +411,7 @@ def table_controls(tables: SecurityTables) -> list[object]:
         controls.append(
             _write(PID_GRP_KEY_TABLE, index, table_index.to_bytes(2, "big") + key)
         )
-    if tables.p2p_keys:
+    if tables.p2p_keys or clear_p2p:
         controls.append(_clear(PID_P2P_KEY_TABLE))
         for index, (ia_index, key, roles) in enumerate(tables.p2p_keys, start=1):
             element = ia_index.to_bytes(2, "big") + key + roles.to_bytes(2, "big")
