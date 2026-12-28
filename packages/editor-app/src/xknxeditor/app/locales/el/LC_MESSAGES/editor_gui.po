@@ -2008,3 +2008,51 @@ msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED
 
 msgid "Problems at the Last Exit"
 msgstr "Προβλήματα κατά τον Τελευταίο Τερματισμό"
+
+msgid "Import Failed"
+msgstr "Η εισαγωγή απέτυχε"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου ETS {file}."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Το έργο ETS {file} εισήχθη, αλλά παρουσιάστηκε σφάλμα."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Το αρχείο είναι κατεστραμμένο ή ελλιπές, για παράδειγμα επειδή δεν λήφθηκε ολόκληρο. Αποκτήστε το ξανά ή εξαγάγετέ το ξανά από το ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Δεν υπάρχει έργο ETS σε αυτό το αρχείο. Επιλέξτε ένα αρχείο .knxproj που έχει εξαχθεί από το ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Δεν είναι δυνατή η ανάγνωση του αρχείου. Ελέγξτε αν υπάρχει ακόμη, αν η μονάδα του είναι συνδεδεμένη και αν έχετε δικαίωμα να το ανοίξετε."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Το νέο έργο θα αντικαθιστούσε το αρχείο από το οποίο εισάγεται. Επιλέξτε άλλο όνομα για αυτό."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Το νέο έργο δεν μπορεί να αποθηκευτεί ως {path}. Ελέγξτε ότι ο δίσκος δεν είναι γεμάτος, ότι κανένα άλλο πρόγραμμα δεν χρησιμοποιεί το αρχείο και ότι έχετε δικαίωμα εγγραφής στον φάκελο, ή επιλέξτε άλλον φάκελο."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Παρουσιάστηκε μη αναμενόμενο σφάλμα. Δοκιμάστε ξανά. Αν επαναληφθεί, αναφέρετέ το μέσω «{menu}»."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Το νέο έργο αποθηκεύτηκε, αλλά στη συνέχεια παρουσιάστηκε μη αναμενόμενο σφάλμα. Ελέγξτε ότι το έργο είναι πλήρες."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Δεν ήταν δυνατή η επαναφορά του αρχείου έργου {path} όπως ήταν πριν. Ό,τι υπήρχε εκεί διατηρείται ως {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Ένα ημιτελές αρχείο έργου έμεινε στη θέση {path}. Μπορείτε να το διαγράψετε."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Δεν ήταν δυνατό να ανοίξει ξανά το έργο που ήταν ανοιχτό πριν: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Έργο ανοιχτό τώρα: {path}"
+
+msgid "No project is open now."
+msgstr "Δεν υπάρχει ανοιχτό έργο τώρα."
+
+msgid "Details: {error}"
+msgstr "Λεπτομέρειες: {error}"

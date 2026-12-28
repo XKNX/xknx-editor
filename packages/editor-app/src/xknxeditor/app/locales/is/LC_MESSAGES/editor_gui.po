@@ -2080,3 +2080,51 @@ msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu. Ef þ�
 
 msgid "Problems at the Last Exit"
 msgstr "Vandamál við síðustu lokun"
+
+msgid "Import Failed"
+msgstr "Innflutningur mistókst"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Ekki tókst að opna ETS-verkefnið {file}."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "ETS-verkefnið {file} var flutt inn, en villa kom upp."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Skráin er skemmd eða ófullgerð, til dæmis vegna þess að hún var ekki sótt að fullu. Náðu í hana aftur eða flyttu hana aftur út úr ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Ekkert ETS-verkefni er í þessari skrá. Veldu .knxproj-skrá sem flutt var út úr ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Ekki er hægt að lesa skrána. Athugaðu hvort hún sé enn til staðar, hvort drif hennar sé tengt og hvort þú hafir heimild til að opna hana."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Nýja verkefnið myndi koma í stað skrárinnar sem það er flutt inn úr. Veldu annað heiti á það."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Ekki er hægt að vista nýja verkefnið sem {path}. Athugaðu hvort diskurinn sé fullur, hvort annað forrit noti skrána og hvort þú hafir heimild til að skrifa í möppuna, eða veldu aðra möppu."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Óvænt villa kom upp. Reyndu aftur. Ef hún kemur aftur upp skaltu tilkynna hana í „{menu}“."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Nýja verkefnið var vistað en síðan kom upp óvænt villa. Athugaðu hvort verkefnið sé heilt."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Ekki tókst að koma verkefnisskránni {path} í fyrra horf. Það sem þar var er geymt sem {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Ókláruð verkefnisskrá varð eftir í {path}. Þú getur eytt henni."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Ekki tókst að opna aftur verkefnið sem var opið áður: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Verkefni sem er opið núna: {path}"
+
+msgid "No project is open now."
+msgstr "Ekkert verkefni er opið núna."
+
+msgid "Details: {error}"
+msgstr "Nánar: {error}"

@@ -2033,3 +2033,51 @@ msgstr "{device} non ha confermato che il suo LED di programmazione è spento. U
 
 msgid "Problems at the Last Exit"
 msgstr "Problemi all'ultima chiusura"
+
+msgid "Import Failed"
+msgstr "Importazione non riuscita"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Impossibile aprire il progetto ETS {file}."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Il progetto ETS {file} è stato importato, ma si è verificato un errore."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Il file è danneggiato o incompleto, ad esempio perché non è stato scaricato completamente. Procurarselo di nuovo o esportarlo nuovamente da ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Questo file non contiene alcun progetto ETS. Scegliere un file .knxproj esportato da ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Impossibile leggere il file. Verificare che esista ancora, che la sua unità sia collegata e di avere il permesso di aprirlo."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Il nuovo progetto sostituirebbe il file da cui viene importato. Scegliere un altro nome."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Il nuovo progetto non può essere salvato come {path}. Verificare che il disco non sia pieno, che nessun altro programma usi il file e di avere il permesso di scrivere nella cartella, oppure scegliere un'altra cartella."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Si è verificato un errore imprevisto. Riprovare. Se si ripete, segnalarlo tramite \"{menu}\"."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Il nuovo progetto è stato salvato, ma in seguito si è verificato un errore imprevisto. Verificare che il progetto sia completo."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Non è stato possibile ripristinare il file di progetto {path} com'era prima. Ciò che conteneva è conservato in {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "In {path} è rimasto un file di progetto incompiuto. È possibile eliminarlo."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Non è stato possibile riaprire il progetto aperto in precedenza: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Progetto ora aperto: {path}"
+
+msgid "No project is open now."
+msgstr "Ora non è aperto alcun progetto."
+
+msgid "Details: {error}"
+msgstr "Dettagli: {error}"

@@ -487,6 +487,7 @@ class FrameMixin(Declared):
         self._render_about_modal()
         self._render_update_check_modal()
         self._render_update_modal()
+        self._render_import_failure_modal()
         self._render_import_notes_modal()
         self._render_export_summary_modal()
         self._render_export_failure_modal()

@@ -38,6 +38,10 @@ from xknxeditor.app.plugins.project.group_address_files import (
     csv_headings,
     explaining_csv,
 )
+from xknxeditor.app.plugins.project.import_failure import (
+    ImportReplacesSource,
+    ImportReport,
+)
 from xknxeditor.app.plugins.project.local_copy import (
     Choice,
     LocalCopy,
@@ -160,7 +164,7 @@ def _serial(key: LostKey) -> str:
 def _keep_source(source: Path, dest: Path) -> None:
     """Refuse to import ``source`` into a project that would take its place."""
     if _same_file(source, dest):
-        raise ProjectStorageError(
+        raise ImportReplacesSource(
             "The new project would replace the file it is imported from. Choose another name."
         )
 
@@ -1031,8 +1035,10 @@ class ProjectFileMixin(Declared):
         project_password: str | None = None,
         cancel: threading.Event | None = None,
         committing: Callable[[], None] | None = None,
+        report: ImportReport | None = None,
     ) -> None:
-        """Import a ``.knxproj`` into a new project at ``dest`` and open it.
+        """Import a ``.knxproj`` into a new project at ``dest`` and open it. When that fails,
+        ``report`` has what it did to the files.
 
         Setting ``cancel`` stops the import with ``ImportCancelled`` up to the moment the new
         project replaces ``dest``, leaving the open project and ``dest`` unchanged (the catalog keeps
@@ -1128,7 +1134,9 @@ class ProjectFileMixin(Declared):
                 if committing is not None:
                     committing()
                 # The new project is protected with the archive's password, else the one given for it.
-                self._place_import(tmp, working, dest, project_password or password)
+                self._place_import(
+                    tmp, working, dest, project_password or password, report
+                )
                 self._note_unreadable_products(unreadable)
             finally:
                 # Clean up the temp file if it survived a failure (a successful replace consumed it).
@@ -1138,7 +1146,12 @@ class ProjectFileMixin(Declared):
         self._log.info("project imported", source=str(source), path=str(dest))
 
     def _place_import(
-        self, tmp: Path, working: Path, dest: Path, password: str | None
+        self,
+        tmp: Path,
+        working: Path,
+        dest: Path,
+        password: str | None,
+        report: ImportReport | None = None,
     ) -> None:
         """Put the finished import (or new project) ``tmp`` in the place of ``working``, the file
         (or local copy) of ``dest``, and open it. When that fails, the file there before is put
@@ -1146,7 +1159,11 @@ class ProjectFileMixin(Declared):
         before, before_password = self._path, self.project_password
         journal = Path(f"{working}-journal")
         kept = tmp.with_suffix(".old")
-        kept.unlink(missing_ok=True)
+        number = 1
+        while kept.exists() or Path(f"{kept}-journal").exists():
+            # What an earlier import could not put back: the only copy of that project.
+            number += 1
+            kept = tmp.with_suffix(f".{number}.old")
         # If we are overwriting the working file the live service currently has open, tear it down
         # first so no engine holds its inode when we replace it (old-inode/new-file +
         # pooled-connection hazard). A different working file needs no early close: open() tears
@@ -1175,17 +1192,24 @@ class ProjectFileMixin(Declared):
             self.open(dest, password, placed=True)
         except Exception:
             if placed:
-                self._undo_import(working, kept, opened=self._generation != generation)
+                self._undo_import(
+                    working, kept, report, opened=self._generation != generation
+                )
             else:
                 kept.unlink(missing_ok=True)
             if before is not None and not self.is_open:
-                self._reopen(before, before_password)
+                self._reopen(before, before_password, report=report)
             raise
+        if report is not None:
+            report.installed = True
         self._remove_project_file(kept)
 
-    def _undo_import(self, working: Path, kept: Path, *, opened: bool) -> None:
+    def _undo_import(
+        self, working: Path, kept: Path, report: ImportReport | None, *, opened: bool
+    ) -> None:
         """Put the file ``kept`` (None was there without it) back in the place of the import at
         ``working``, which could not be opened, or was only in part (``opened``)."""
+        replaced = kept.exists()
         try:
             if opened and self._working_path == working:
                 self.close(write_back=False)
@@ -1198,24 +1222,42 @@ class ProjectFileMixin(Declared):
             if kept_journal.exists():
                 os.replace(kept_journal, f"{working}-journal")
         except Exception as e:
+            shown = {}
+            if report is not None:
+                shown = {"shown": True}
+                files = kept, Path(f"{kept}-journal")
+                report.kept = [file for file in files if file.exists()]
+                if not replaced and working.exists():
+                    report.unfinished = working
             self._log.error(
                 "could not put back the file the import replaced",
                 path=str(working),
                 kept=str(kept) if kept.exists() else "",
                 error=f"{type(e).__name__}: {e}",
+                **shown,
             )
 
     def _reopen(
-        self, path: Path, password: str | None, *, placed: bool = False
+        self,
+        path: Path,
+        password: str | None,
+        *,
+        placed: bool = False,
+        report: ImportReport | None = None,
     ) -> None:
         """Open the project again that was closed for one which could not take its place."""
         try:
             self.open(path, password, placed=placed)
         except Exception as e:
+            shown = {}
+            if report is not None:
+                shown = {"shown": True}
+                report.not_reopened = path
             self._log.error(
                 "could not open the previous project again",
                 path=str(path),
                 error=f"{type(e).__name__}: {e}",
+                **shown,
             )
 
     @staticmethod

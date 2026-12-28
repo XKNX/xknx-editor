@@ -1983,3 +1983,51 @@ msgstr "{device} 未确认其编程 LED 已熄灭。如果现在退出，它可�
 
 msgid "Problems at the Last Exit"
 msgstr "上次退出时的问题"
+
+msgid "Import Failed"
+msgstr "导入失败"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "无法打开 ETS 项目 {file}。"
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "ETS 项目 {file} 已导入，但出现了错误。"
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "文件已损坏或不完整，例如没有下载完整。请重新获取该文件，或从 ETS 重新导出。"
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "此文件中没有 ETS 项目。请选择从 ETS 导出的 .knxproj 文件。"
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "无法读取该文件。请检查文件是否仍然存在、其驱动器是否已连接，以及您是否有权打开它。"
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "新项目会替换用于导入的源文件。请为它选择其他名称。"
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "无法将新项目保存为 {path}。请检查磁盘是否已满、是否有其他程序正在使用该文件，以及您是否有权写入该文件夹，或选择其他文件夹。"
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "发生意外错误。请重试。如果再次发生，请通过“{menu}”报告。"
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "新项目已保存，但随后发生意外错误。请检查项目是否完整。"
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "无法将项目文件 {path} 恢复到之前的状态。原有内容保留在 {kept}。"
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "{path} 处留有一个未完成的项目文件。您可以将其删除。"
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "无法重新打开之前打开的项目：{path}"
+
+msgid "The project open now: {path}"
+msgstr "当前打开的项目：{path}"
+
+msgid "No project is open now."
+msgstr "当前没有打开的项目。"
+
+msgid "Details: {error}"
+msgstr "详细信息：{error}"

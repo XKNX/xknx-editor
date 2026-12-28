@@ -2033,3 +2033,51 @@ msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá. Pokud nyn�
 
 msgid "Problems at the Last Exit"
 msgstr "Problémy při posledním ukončení"
+
+msgid "Import Failed"
+msgstr "Import se nezdařil"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Projekt ETS {file} se nepodařilo otevřít."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Projekt ETS {file} byl importován, ale došlo k chybě."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Soubor je poškozený nebo neúplný, například proto, že se nestáhl celý. Opatřete si jej znovu nebo jej znovu exportujte z ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "V tomto souboru není žádný projekt ETS. Vyberte soubor .knxproj exportovaný z ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Soubor nelze přečíst. Zkontrolujte, zda stále existuje, zda je jeho jednotka připojená a zda jej smíte otevřít."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Nový projekt by nahradil soubor, ze kterého se importuje. Zvolte pro něj jiný název."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Nový projekt nelze uložit jako {path}. Zkontrolujte, zda není disk plný, zda soubor nepoužívá jiný program a zda smíte do složky zapisovat, nebo zvolte jinou složku."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Došlo k neočekávané chybě. Zkuste to znovu. Pokud se bude opakovat, nahlaste ji prosím přes „{menu}“."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Nový projekt byl uložen, ale poté došlo k neočekávané chybě. Zkontrolujte, zda je projekt úplný."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Soubor projektu {path} se nepodařilo vrátit do původního stavu. Co v něm bylo, je uchováno jako {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "V umístění {path} zůstal nedokončený soubor projektu. Můžete jej smazat."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Dříve otevřený projekt se nepodařilo znovu otevřít: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Nyní otevřený projekt: {path}"
+
+msgid "No project is open now."
+msgstr "Nyní není otevřen žádný projekt."
+
+msgid "Details: {error}"
+msgstr "Podrobnosti: {error}"

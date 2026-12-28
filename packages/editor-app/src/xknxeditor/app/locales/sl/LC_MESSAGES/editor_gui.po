@@ -2130,3 +2130,51 @@ msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če zd
 
 msgid "Problems at the Last Exit"
 msgstr "Težave ob zadnjem izhodu"
+
+msgid "Import Failed"
+msgstr "Uvoz ni uspel"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Projekta ETS {file} ni bilo mogoče odpreti."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Projekt ETS {file} je bil uvožen, vendar je prišlo do napake."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Datoteka je poškodovana ali nepopolna, na primer ker ni bila v celoti prenesena. Pridobite jo znova ali jo znova izvozite iz ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "V tej datoteki ni projekta ETS. Izberite datoteko .knxproj, izvoženo iz ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Datoteke ni mogoče prebrati. Preverite, ali še obstaja, ali je njen pogon povezan in ali jo smete odpreti."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Novi projekt bi zamenjal datoteko, iz katere se uvaža. Izberite zanj drugo ime."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Novega projekta ni mogoče shraniti kot {path}. Preverite, ali disk ni poln, ali datoteke ne uporablja drug program in ali smete pisati v mapo, ali pa izberite drugo mapo."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Prišlo je do nepričakovane napake. Poskusite znova. Če se ponovi, jo prijavite prek »{menu}«."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Novi projekt je bil shranjen, nato pa je prišlo do nepričakovane napake. Preverite, ali je projekt popoln."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Projektne datoteke {path} ni bilo mogoče povrniti v prejšnje stanje. Kar je bilo tam, je ohranjeno kot {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Na mestu {path} je ostala nedokončana projektna datoteka. Lahko jo izbrišete."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Prej odprtega projekta ni bilo mogoče znova odpreti: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Zdaj odprti projekt: {path}"
+
+msgid "No project is open now."
+msgstr "Zdaj ni odprt noben projekt."
+
+msgid "Details: {error}"
+msgstr "Podrobnosti: {error}"

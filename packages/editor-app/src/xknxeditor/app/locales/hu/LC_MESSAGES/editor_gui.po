@@ -2080,3 +2080,51 @@ msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt: {
 
 msgid "Problems at the Last Exit"
 msgstr "Problémák a legutóbbi kilépéskor"
+
+msgid "Import Failed"
+msgstr "Az importálás nem sikerült"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "A(z) {file} ETS-projektet nem sikerült megnyitni."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "A(z) {file} ETS-projekt importálása megtörtént, de hiba lépett fel."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "A fájl sérült vagy hiányos, például mert nem töltődött le teljesen. Szerezze be újra, vagy exportálja újra az ETS-ből."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Ebben a fájlban nincs ETS-projekt. Válasszon az ETS-ből exportált .knxproj fájlt."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "A fájl nem olvasható. Ellenőrizze, hogy megvan-e még, csatlakoztatva van-e a meghajtója, és van-e joga megnyitni."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Az új projekt lecserélné azt a fájlt, amelyből az importálás történik. Válasszon neki másik nevet."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Az új projekt nem menthető ide: {path}. Ellenőrizze, hogy nincs-e tele a lemez, nem használja-e másik program a fájlt, és van-e írási joga a mappában, vagy válasszon másik mappát."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Váratlan hiba történt. Próbálja újra. Ha ismét előfordul, jelentse itt: „{menu}”."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Az új projekt mentése megtörtént, de utána váratlan hiba lépett fel. Ellenőrizze, hogy a projekt teljes-e."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "A(z) {path} projektfájlt nem sikerült a korábbi állapotába visszaállítani. A korábbi tartalma itt maradt meg: {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Befejezetlen projektfájl maradt itt: {path}. Törölheti."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "A korábban megnyitott projektet nem sikerült újra megnyitni: {path}"
+
+msgid "The project open now: {path}"
+msgstr "A most megnyitott projekt: {path}"
+
+msgid "No project is open now."
+msgstr "Most nincs megnyitott projekt."
+
+msgid "Details: {error}"
+msgstr "Részletek: {error}"
