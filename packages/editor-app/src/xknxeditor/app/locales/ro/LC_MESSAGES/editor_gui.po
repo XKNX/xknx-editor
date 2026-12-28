@@ -1183,6 +1183,12 @@ msgstr "Se obține certificatul de la MyKNX…"
 msgid "Cancelling…"
 msgstr "Se întrerupe…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Aceste texte conțin caractere de control invizibile, pe care fișierul nu le poate conține. În fișier au fost omise sau înlocuite cu un spațiu:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Aceste valori de parametri conțin caractere de control invizibile, pe care fișierul nu le poate conține. Introduceți din nou valorile, apoi repetați exportul:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Export întrerupt, nu s-a scris niciun fișier"
 

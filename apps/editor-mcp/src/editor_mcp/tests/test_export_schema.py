@@ -45,6 +45,7 @@ async def test_export_uses_the_export_format(
             schema_incompatible_products=[],
             import_notes=[],
             long_texts=[],
+            cleaned_texts=[],
         )
     )
     monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
@@ -88,7 +89,9 @@ async def test_local_export_uses_the_export_format(
     project.new(tmp_path / "project.xknx")
     monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
     stage = Mock(
-        return_value=SimpleNamespace(missing_references=[], unverifiable_files=[])
+        return_value=SimpleNamespace(
+            missing_references=[], unverifiable_files=[], cleaned_texts=[]
+        )
     )
     asked: list[str] = []
 
@@ -226,7 +229,9 @@ async def test_a_failed_local_export_names_files_without_a_reliable_signature(
         "xknxeditor.proj.export_knxproj",
         Mock(
             return_value=SimpleNamespace(
-                missing_references=[], unverifiable_files=["P-1/UserFiles/план.pdf"]
+                missing_references=[],
+                unverifiable_files=["P-1/UserFiles/план.pdf"],
+                cleaned_texts=[],
             )
         ),
     )

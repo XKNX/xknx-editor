@@ -17,6 +17,7 @@ from xknxeditor.app.plugins.monitor.records import (
     datetime_to_ticks,
     ticks_to_datetime,
 )
+from xknxeditor.namespaces.xml_text import clean_xml_text
 
 NAMESPACE = "http://knx.org/xml/telegrams/01"
 _TIMESTAMP = re.compile(
@@ -121,6 +122,7 @@ def _row(
 
 
 def _escape(text: str) -> str:
+    text = clean_xml_text(text)
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 

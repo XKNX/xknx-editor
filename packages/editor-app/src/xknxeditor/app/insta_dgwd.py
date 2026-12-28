@@ -10,6 +10,7 @@ from decimal import Decimal
 from xml.etree import ElementTree as ET
 
 from xknxeditor.app.device import Device
+from xknxeditor.namespaces.xml_text import checked_xml
 from xknxeditor.prod.script.values import check_value
 
 _APP = re.compile(
@@ -163,6 +164,7 @@ def export_configuration(device: Device) -> bytes:
         ET.SubElement(block, "GroupAddresseBlock", GroupAddressBlockId=""),
         "GroupAddresses",
     )
+    checked_xml(ET.tostring(root, encoding="unicode"))
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 

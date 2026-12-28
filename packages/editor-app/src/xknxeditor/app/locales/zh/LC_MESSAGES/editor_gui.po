@@ -446,6 +446,12 @@ msgstr "正在从 MyKNX 获取证书…"
 msgid "Cancelling…"
 msgstr "正在取消…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "以下文本包含文件无法保存的不可见控制字符。它们在文件中已被删除或替换为空格："
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "以下参数值包含文件无法保存的不可见控制字符。请重新输入这些值，然后再次导出："
+
 msgid "Export cancelled, no file was written"
 msgstr "导出已取消，未写入任何文件"
 

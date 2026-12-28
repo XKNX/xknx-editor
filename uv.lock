@@ -2317,6 +2317,7 @@ source = { editable = "packages/dali" }
 dependencies = [
     { name = "xknx" },
     { name = "xknxeditor-download" },
+    { name = "xknxeditor-namespaces" },
     { name = "xknxeditor-prod" },
 ]
 
@@ -2324,6 +2325,7 @@ dependencies = [
 requires-dist = [
     { name = "xknx", specifier = ">=4.1.1,<5" },
     { name = "xknxeditor-download", editable = "packages/download" },
+    { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxeditor-prod", editable = "packages/prod" },
 ]
 

@@ -450,6 +450,12 @@ msgstr "Po merret certifikata nga MyKNX…"
 msgid "Cancelling…"
 msgstr "Po anulohet…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Këto tekste përmbajnë karaktere kontrolli të padukshme, të cilat skedari nuk mund t'i përmbajë. Në skedar ato u lanë jashtë ose u zëvendësuan me një hapësirë:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Këto vlera parametrash përmbajnë karaktere kontrolli të padukshme, të cilat skedari nuk mund t'i përmbajë. Futni përsëri vlerat dhe pastaj përsëritni eksportin:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Eksportimi u anulua, nuk u shkrua asnjë skedar"
 

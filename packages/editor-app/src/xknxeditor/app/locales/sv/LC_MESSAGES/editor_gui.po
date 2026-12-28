@@ -450,6 +450,12 @@ msgstr "Hämtar certifikatet från MyKNX…"
 msgid "Cancelling…"
 msgstr "Avbryter…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Dessa texter innehåller osynliga styrtecken som filen inte kan innehålla. De utelämnades i filen eller ersattes med ett blanksteg:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Dessa parametervärden innehåller osynliga styrtecken som filen inte kan innehålla. Ange värdena igen och upprepa sedan exporten:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Exporten avbröts, ingen fil skrevs"
 

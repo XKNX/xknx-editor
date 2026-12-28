@@ -450,6 +450,12 @@ msgstr "Λήψη του πιστοποιητικού από το MyKNX…"
 msgid "Cancelling…"
 msgstr "Ακύρωση…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Αυτά τα κείμενα περιέχουν αόρατους χαρακτήρες ελέγχου, τους οποίους δεν μπορεί να περιέχει το αρχείο. Στο αρχείο παραλείφθηκαν ή αντικαταστάθηκαν με κενό:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Αυτές οι τιμές παραμέτρων περιέχουν αόρατους χαρακτήρες ελέγχου, τους οποίους δεν μπορεί να περιέχει το αρχείο. Εισαγάγετε ξανά τις τιμές και μετά επαναλάβετε την εξαγωγή:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Η εξαγωγή ακυρώθηκε, δεν γράφτηκε κανένα αρχείο"
 

@@ -450,6 +450,12 @@ msgstr "Henter sertifikatet fra MyKNX…"
 msgid "Cancelling…"
 msgstr "Avbryter…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Disse tekstene inneholder usynlige kontrolltegn som filen ikke kan inneholde. De ble utelatt i filen eller erstattet med et mellomrom:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Disse parameterverdiene inneholder usynlige kontrolltegn som filen ikke kan inneholde. Skriv inn verdiene på nytt, og gjenta deretter eksporten:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Eksporten ble avbrutt, ingen fil ble skrevet"
 

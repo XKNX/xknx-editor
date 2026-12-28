@@ -1179,6 +1179,12 @@ msgstr "Sækir vottorðið frá MyKNX…"
 msgid "Cancelling…"
 msgstr "Hættir við…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Þessir textar innihalda ósýnilega stýristafi sem skráin getur ekki geymt. Þeim var sleppt í skránni eða bil sett í staðinn:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Þessi færibreytugildi innihalda ósýnilega stýristafi sem skráin getur ekki geymt. Sláðu gildin inn aftur og endurtaktu svo útflutninginn:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Hætt við útflutning, engin skrá var skrifuð"
 
