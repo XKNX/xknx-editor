@@ -12,7 +12,6 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
-from editor_gui.plugins.project.ui.finished_edit import finished_edit
 from editor_gui.plugins.project.ui.refused_edit import entered_by_user, refused
 from editor_gui.plugins.project.ui.status_field import (
     bus_connection_combo,
@@ -23,6 +22,7 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dpi import label_column_width
 from editor_gui.widgets.dpt_select import dpt_combo
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.text_layout import text_width, widest_word
 from editor_gui.widgets.wrapping import wrap_lines, wrapped_text
