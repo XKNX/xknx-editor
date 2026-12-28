@@ -398,6 +398,28 @@ def test_move_limits(device: Device, monkeypatch: pytest.MonkeyPatch) -> None:
         device.touch().move(10200, 0, room.id)
 
 
+def test_move_a_room_to_a_full_floor(
+    device: Device, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _limit(monkeypatch, max_floor_rooms=1)
+    device.apply(device.touch().add_floor())
+    device.apply(device.touch().add_room(3001))
+    device.apply(device.touch().add_room())
+    with pytest.raises(SmartTouchError) as refused:
+        device.touch().move(11000, 0, 3001)
+    assert refused.value.key == "floor_rooms"
+    # Within the full floor its room can still be moved.
+    assert device.touch().move(10000, 0) == []
+
+
+def test_the_first_page_of_a_new_room_takes_the_first_place(device: Device) -> None:
+    """Its channel may keep a position from before."""
+    position = layout(device.program).named(10100, "Position")[0]
+    device.ui.apply_parameter_values({position: "4"})
+    device.apply(device.touch().add_room())
+    assert [p.position for p in device.touch().panel.rooms[0].pages] == [0]
+
+
 def test_move_to_the_homepages_up_to_the_limit(
     device: Device, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -143,6 +143,21 @@ def test_a_supporting_provider_replaces_the_plugin_points(
             "DALI (Gira)",
         ),
         (
+            "M-001E_A-C030-22-BDB1-O000A",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Gira)",
+        ),
+        (
+            "M-00C9_A-10CB-11-3754-O000A",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Gira)",
+        ),
+        (
+            "M-00C9_A-10CA-10-E73A-O000A",
+            S.PLUGIN_CONFIGURATION_APP_PARTIAL,
+            "DALI (Gira)",
+        ),
+        (
             "M-0083_A-0154-40-0F69-O00EF",
             S.PLUGIN_CONFIGURATION_APP_PARTIAL,
             "DALI (Bus)",
@@ -155,6 +170,27 @@ def test_a_supporting_provider_replaces_the_plugin_points(
         # Its older versions are only read.
         (
             "M-0064_A-7313-11-A4B6-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        # These are only read and recovered so far.
+        (
+            "M-0064_A-7312-40-C823-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-0064_A-7312-11-E511-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-0048_A-DA22-21-9D41-O00EF",
+            S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
+            "DALI (Bus)",
+        ),
+        (
+            "M-0048_A-DA23-21-174E-O00EF",
             S.PLUGIN_CONFIGURATION_APP_READ_ONLY,
             "DALI (Bus)",
         ),

@@ -12,6 +12,8 @@ from typing import Any, NamedTuple, Protocol
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
+# The module, not status_color: the theme module imports the widgets package itself.
+from editor_gui import theme
 from editor_gui.color import sending_green, themed
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
@@ -363,16 +365,24 @@ _PICKER_TYPE_SHARE = 0.4
 _PICKER_WIDTH = 460.0
 # The rows its list shows at least, however low the window is.
 _PICKER_ROWS = 5
+# The highest number of each part of a group address with three levels.
+_HIGHEST_MAIN, _HIGHEST_MIDDLE, _HIGHEST_SUB = 31, 7, 255
 # Valid per-instance ComObjectInstanceRef @Priority values (ComObjectPriority_t).
 _PRIORITIES = ("Low", "High", "Alert")
 
 
-def _clamp_int(text: str, lo: int, hi: int) -> int:
-    """Parse a group-address field to an int in [lo, hi]; empty/invalid text is treated as ``lo``."""
-    try:
-        return max(lo, min(hi, int(text.strip() or lo)))
-    except ValueError:
-        return lo
+def _typed_number(text: str, highest: int) -> int | None:
+    """The number typed in a field of a group address, None unless it is one from 0 to
+    ``highest``."""
+    text = text.strip()
+    # Only plain digits: int() also takes "+1" and "1_0".
+    if not (text.isascii() and text.isdigit()):
+        return None
+    # The length first, as int() refuses thousands of digits.
+    digits = text.lstrip("0") or "0"
+    if len(digits) > len(str(highest)) or int(digits) > highest:
+        return None
+    return int(digits)
 
 
 def _value_role(com_object: ComObject) -> tuple[str, imgui.ImVec4]:
@@ -572,6 +582,8 @@ class GroupObjectsTable:
         self._create_main = "0"
         self._create_middle = "0"
         self._create_sub = "0"
+        # Why the address in these fields was refused, until another one is entered.
+        self._create_error = ""
         # Debounce timestamp for recomputing the next free sub after typing stops (monotonic secs).
         self._sub_recompute_at: float | None = None
         # The link/create dialog is a persistent, dockable window (not a popup that closes on a
@@ -1524,7 +1536,7 @@ class GroupObjectsTable:
         if self._on_create_and_link is None:
             return
         imgui.text_disabled(S.GA_CREATE_NEW)
-        address = self._render_address_inputs()
+        self._render_address_inputs()
         imgui.set_next_item_width(-1.0)
         name_changed, self._create_name = limited_input(
             "##newname", self._create_name, MAX_NAME, S.GA_CREATE_NAME_HINT
@@ -1540,18 +1552,21 @@ class GroupObjectsTable:
             px(120.0), imgui.get_content_region_avail().x - close_w - spacing
         )
         if imgui.button(S.GA_CREATE_BUTTON, imgui.ImVec2(create_w, 0)):
-            self._create_and_link(device, com_object, address, self._create_name)
+            self._create_and_link(device, com_object, self._create_name)
         imgui.same_line()
         if imgui.button(f"{S.GA_LINK_CLOSE}##newga_close", imgui.ImVec2(close_w, 0)):
             self._add_open = False
 
     def _create_and_link(
-        self, device: Device, com_object: ComObject, address: str, name: str
+        self, device: Device, com_object: ComObject, name: str
     ) -> bool:
-        """Create the group address and link it; whether it was done. Refused, the window stays open, so that another
-        address can be entered; kept open after a link, it suggests the next one."""
+        """Create the group address in the form and link it; whether it was done. Refused, the
+        window stays open, so that another address can be entered; kept open after a link, it
+        suggests the next one."""
+        address = self._entered_address()
         if (
-            self._on_create_and_link is None
+            address is None
+            or self._on_create_and_link is None
             or self._on_create_and_link(device, com_object, address, name) is not None
         ):
             return False
@@ -1563,6 +1578,7 @@ class GroupObjectsTable:
     def _suggest_new_address(self, device: Device, com_object: ComObject) -> None:
         """Fill the form for a new group address with the next free one and its name."""
         self._sub_recompute_at = None
+        self._create_error = ""
         self._create_name_edited = False
         if self._suggest_ga is None:
             return
@@ -1599,16 +1615,16 @@ class GroupObjectsTable:
                 imgui.text_disabled(extra)
             imgui.tree_pop()
 
-    def _render_address_inputs(self) -> str:
+    def _render_address_inputs(self) -> None:
         """Address entry for the new GA. In 3-level style three int fields (main/middle/sub) where
-        changing main or middle auto-fills the next free sub; otherwise a single text field.
-        Returns the assembled address string."""
+        changing main or middle auto-fills the next free sub, with the reason below when they were
+        refused; otherwise a single text field."""
         if not self._three_level():
             imgui.set_next_item_width(px(_PICKER_WIDTH))
             _, self._create_addr = imgui.input_text_with_hint(
                 "##newaddr", S.GA_CREATE_ADDR_HINT, self._create_addr
             )
-            return self._create_addr
+            return
 
         w = px(_PICKER_WIDTH * 0.2)
         digits = imgui.InputTextFlags_.chars_decimal
@@ -1630,8 +1646,8 @@ class GroupObjectsTable:
         ch_sub, self._create_sub = imgui.input_text(
             "##ga_sub", self._create_sub, digits
         )
-        main = _clamp_int(self._create_main, 0, 31)
-        middle = _clamp_int(self._create_middle, 0, 7)
+        if ch_main or ch_mid or ch_sub:
+            self._create_error = ""
         # Debounce: recompute the next free sub ~1 s after the last keystroke in main/middle (so
         # typing a multi-digit value doesn't recompute mid-entry). Editing the sub directly cancels
         # the pending recompute (respect the manual value). input_text reports ch_* per keystroke,
@@ -1645,10 +1661,15 @@ class GroupObjectsTable:
             and time.monotonic() >= self._sub_recompute_at
             and self._next_free_sub is not None
         ):
-            sub = self._next_free_sub(main, middle)
-            self._create_sub = str(sub)
+            main = _typed_number(self._create_main, _HIGHEST_MAIN)
+            middle = _typed_number(self._create_middle, _HIGHEST_MIDDLE)
+            if main is not None and middle is not None:
+                self._create_sub = str(self._next_free_sub(main, middle))
             self._sub_recompute_at = None
-        return self._entered_address()
+        if self._create_error:
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(theme.status_color("error"), self._create_error)
+            imgui.pop_text_wrap_pos()
 
     def _three_level(self) -> bool:
         return (
@@ -1657,14 +1678,27 @@ class GroupObjectsTable:
             and self._group_style() == GroupAddressStyle.THREE_LEVEL
         )
 
-    def _entered_address(self) -> str:
-        """The address in the form for a new group address."""
+    def _entered_address(self) -> str | None:
+        """The address in the form for a new group address. In three-level style None unless each
+        of its numbers is one the address can have: the reason is shown below them then, and they
+        stay as they were typed."""
         if not self._three_level():
             return self._create_addr
-        main = _clamp_int(self._create_main, 0, 31)
-        middle = _clamp_int(self._create_middle, 0, 7)
-        sub = _clamp_int(self._create_sub, 0, 255)
-        return f"{main}/{middle}/{sub}"
+        main = _typed_number(self._create_main, _HIGHEST_MAIN)
+        middle = _typed_number(self._create_middle, _HIGHEST_MIDDLE)
+        sub = _typed_number(self._create_sub, _HIGHEST_SUB)
+        if main is not None and middle is not None and sub is not None:
+            self._create_error = ""
+            return f"{main}/{middle}/{sub}"
+        reasons = (
+            (main, S.GA_CREATE_MAIN_INVALID),
+            (middle, S.GA_CREATE_MIDDLE_INVALID),
+            (sub, S.GA_CREATE_SUB_INVALID),
+        )
+        self._create_error = "\n".join(text for part, text in reasons if part is None)
+        # The next free address would replace what was typed.
+        self._sub_recompute_at = None
+        return None
 
     def _render_add(
         self,
@@ -1872,8 +1906,7 @@ class GroupObjectsTable:
             return
         if imgui.button(S.GA_LINK_CREATE_SEARCHED):
             name = self._picker_filter.strip()
-            address = self._entered_address()
-            if self._create_and_link(device, com_object, address, name):
+            if self._create_and_link(device, com_object, name):
                 self._picker_filter = ""
 
     def _focus_first_row(self) -> None:

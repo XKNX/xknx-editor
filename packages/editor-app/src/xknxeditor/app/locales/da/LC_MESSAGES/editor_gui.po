@@ -1852,15 +1852,15 @@ msgid_plural "{count} lines had the same address in different installations. One
 msgstr[0] "{count} linje havde samme adresse i forskellige installationer. Én af hver blev bevaret ved sammenlægningen."
 msgstr[1] "{count} linjer havde samme adresse i forskellige installationer. Én af hver blev bevaret ved sammenlægningen."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Fjern enhed & eksporter igen"
-msgstr[1] "Fjern enheder & eksporter igen"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Eksporter uden denne enhed"
+msgstr[1] "Eksporter uden disse enheder"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "{count} inkompatibel enhed fjernet; eksporterer igen"
-msgstr[1] "{count} inkompatible enheder fjernet; eksporterer igen"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Denne enhed mangler i filen, da den valgte ETS-version ikke kan læse dens produktdata. Projektet har den stadig:"
+msgstr[1] "Disse enheder mangler i filen, da den valgte ETS-version ikke kan læse deres produktdata. Projektet har dem stadig:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Signaturen for denne eksport kan være ugyldig, så ETS afviser muligvis importen: filnavnene nedenfor indeholder specialtegn, hvis sorteringsrækkefølge er ukendt (f.eks. kyrilliske eller japanske). Omdøb disse filer i det oprindelige projekt, og importér det igen."
@@ -1871,10 +1871,10 @@ msgstr "Der blev ikke anmodet om et certifikat, da det ikke ville være gyldigt 
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Denne fil kan IKKE importeres i den valgte ETS-version: produktdataene fra disse producenter findes kun til en nyere ETS (f.eks. et ETS 6-produkt i en ETS 5-eksport), så ETS afviser hele projektet."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Fjern den berørte enhed, eller eksporter til den nyere ETS."
-msgstr[1] "Fjern de berørte enheder, eller eksporter til den nyere ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Eksporter til den nyere ETS, eller udelad den berørte enhed fra filen. Projektet beholder den."
+msgstr[1] "Eksporter til den nyere ETS, eller udelad de berørte enheder fra filen. Projektet beholder dem."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"

@@ -2091,8 +2091,38 @@ msgstr "Neuinstallation"
 msgid "post installation"
 msgstr "Nachinstallation"
 
-msgid "programming the groups"
-msgstr "Gruppen werden programmiert"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "EVG-Nummern und Gruppen auf den DALI-Bus schreiben? Dies ändert das Gateway und seine EVGs."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Die gesamte Zeitsteuerung dieses DALI-Kanals im Gateway durch die im Projekt gespeicherte ersetzen? Dies kann im Projekt nicht rückgängig gemacht werden."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Die im Projekt gespeicherte Zeitsteuerung ist leer. Die gesamte Zeitsteuerung dieses DALI-Kanals im Gateway löschen? Dies kann im Projekt nicht rückgängig gemacht werden."
+
+msgid "programming the ECG numbers and groups"
+msgstr "EVG-Nummern und Gruppen werden programmiert"
+
+msgid "programming the time control"
+msgstr "Zeitsteuerung wird programmiert"
+
+msgid "ECG Number"
+msgstr "EVG-Nummer"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Für jede gefundene Leuchte das EVG aus dem Projekt wählen. Hat eine andere Leuchte diese Nummer, tauschen die beiden die Plätze."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Diese Änderungen passen nicht mehr zu den gefundenen Leuchten und wurden verworfen: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Zuordnung programmieren…"
+
+msgid "Program Time Control…"
+msgstr "Zeitsteuerung programmieren…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Im Projekt ist für diesen DALI-Kanal keine Zeitsteuerung gespeichert."
 
 msgid "programming the scenes"
 msgstr "Szenen werden programmiert"
@@ -2153,9 +2183,6 @@ msgstr "Nur angehakte Werte werden programmiert. Alle anderen bleiben im Gateway
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Werte von Gruppen ohne Leuchte werden nicht programmiert: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Der Scan hat bei diesen Nummern eine andere oder keine Leuchte gefunden. Ihre Gruppenänderungen wurden verworfen: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Die Leuchten haben jetzt möglicherweise neue Adressen. Vor dem Programmieren der Gruppen den Bus scannen."
@@ -6468,8 +6495,8 @@ msgstr "Das Gerät mit der Seriennummer {serial} hat die Adresse {address} nicht
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Das Gerät hat die Seriennummer {found}, das Projekt hat {stored} dafür. Prüfen Sie, ob es das richtige Gerät ist, oder korrigieren Sie die Seriennummer im Projekt."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Das Gerät im Programmiermodus hat seine Seriennummer nicht mitgeteilt. Es ist also vielleicht nicht das Gerät mit der Seriennummer {stored}. Prüfen Sie, ob es das richtige Gerät ist, und starten Sie den Vorgang dann erneut."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Das Gerät im Programmiermodus hat seine Seriennummer nicht mitgeteilt. Es ist also vielleicht nicht das Gerät mit der Seriennummer {stored}. Prüfen Sie, ob es das richtige Gerät ist, und starten Sie den Vorgang dann erneut. Ersetzt es das Gerät des Projekts, fügen Sie zuerst sein Gerätezertifikat zum Projekt hinzu."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Ein anderes Gerät verwendet die Adresse {address} bereits. Geben Sie einem der beiden eine andere Adresse und starten Sie den Vorgang dann erneut."

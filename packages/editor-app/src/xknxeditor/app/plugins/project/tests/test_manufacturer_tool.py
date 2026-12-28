@@ -40,8 +40,7 @@ def _device(app_id: str | None, *, ui_plugin: str | None = None) -> Any:
         ("M-0083_A-0054-10-0000", Coverage.FULL, ToolTab.PLUGIN_CONFIG),
         ("M-0083_A-018C-10-0000-O00EF", Coverage.FULL, ToolTab.PLUGIN_CONFIG),
         ("M-0083_A-0180-10-0000", Coverage.PARTIAL, ToolTab.PLUGIN_CONFIG),
-        # The Glass Touch Smart 4" is not covered yet.
-        ("M-0083_A-018C-30-0000", Coverage.NONE, None),
+        ("M-0083_A-018C-30-0000", Coverage.FULL, ToolTab.PLUGIN_CONFIG),
         # DALI gateways of MDT, Theben, IPAS, Eelectron and Schneider.
         ("M-0083_A-0154-40-0F69-O00EF", Coverage.PARTIAL, ToolTab.DALI),
         ("M-0083_A-0153-21-8829-O00EF", Coverage.PARTIAL, ToolTab.DALI),

@@ -14,7 +14,6 @@ from sqlalchemy.orm import Session
 
 from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
-from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.strings import S
 from editor_gui.theme import status_color
@@ -124,9 +123,13 @@ class KnxprojExportMixin(Declared):
         dest: str,
         session: int,
         signer: Callable[[str, bytes, str], bytes | None] | None = None,
+        leave_out: Sequence[str] = (),
     ) -> None:
         """Export the project of ``session`` to ``dest`` on a worker thread, not one opened since
         the file was asked for.
+
+        The devices of the manufacturers ``leave_out`` (``M-XXXX``) are missing in the file; the
+        open project keeps them.
 
         When ``signer`` is given (the MyKnx certificate signer), the export also requests a project
         certificate and embeds it. Runs off the UI thread because signing does blocking network I/O.
@@ -136,7 +139,7 @@ class KnxprojExportMixin(Declared):
         # Warn once per session before signing with a placeholder key: the folder signature would
         # be invalid and ETS rejects the import. Defer this export until the warning is confirmed.
         if signing_key_is_placeholder() and not self._signing_warning_acknowledged:
-            self._signing_warning_pending = (dest, session, signer)
+            self._signing_warning_pending = (dest, session, signer, leave_out)
             return
         try:
             prepared = capture_export(
@@ -187,8 +190,10 @@ class KnxprojExportMixin(Declared):
                 schema=schema,
                 signed=signer is not None,
                 remove_unused_products=remove_unused,
+                left_out=", ".join(leave_out),
             )
             try:
+                left_out = prepared.leave_out(leave_out) if leave_out else []
                 inputs = prepared.evaluate(cancel_requested, self.set_progress)
                 stage(S.EXPORT_STAGE_BUNDLE)
                 result = export_knxproj(
@@ -223,6 +228,8 @@ class KnxprojExportMixin(Declared):
                     if incompatible
                     else []
                 )
+                self._export_summary_left_out = left_out
+                self._export_summary_leave_out = [*leave_out, *incompatible]
                 self._export_summary_session = session
                 # Report the schema actually written (it follows the device product data, so it may
                 # differ from the selection -- e.g. project/20 when the catalog is schema-20-era).
@@ -297,10 +304,10 @@ class KnxprojExportMixin(Declared):
                     # A product is only available at a newer schema than the chosen ETS version
                     # (e.g. an ETS6 product in an ETS5 export). The target ETS rejects the whole
                     # archive as "created with a newer version". Logged here; the export-complete
-                    # window shows the warning and offers to remove the device(s) and re-export.
+                    # window shows the warning and offers to export without the device(s).
                     self._log.error(
                         "export: products have no data for the chosen ETS version; that ETS will "
-                        "reject the import (remove the device, or export for the newer ETS)",
+                        "reject the import (export without these devices, or for the newer ETS)",
                         products=", ".join(result.schema_incompatible_products),
                         path=dest,
                     )
@@ -696,42 +703,51 @@ class KnxprojExportMixin(Declared):
             imgui.text_wrapped(text)
             imgui.pop_style_color()
             _bullet_list("##export_unsigned_files", summary.unverifiable_files)
+        if left_out := self._export_summary_left_out:
+            imgui.spacing()
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(S.EXPORT_SUMMARY_LEFT_OUT(len(left_out)))
+            imgui.pop_style_color()
+            _bullet_list("##export_left_out", [label for _nid, label in left_out])
         incompatible = bool(summary.schema_incompatible_products)
         # Only offered while the exported project is open.
-        removable = incompatible and (
-            self._export_summary_session == self._project_service.download_generation
+        count = len(self._export_summary_incompat_rows)
+        can_leave_out = (
+            incompatible
+            and count > 0
+            and self._export_summary_session
+            == self._project_service.download_generation
         )
         if incompatible:
             # The chosen ETS version cannot read some device's product data; this file will not
-            # import. Flag it in red and list the affected devices, with a remove-and-re-export
-            # action below.
+            # import. Flag it in red and list the affected devices, with an export without them
+            # below.
             imgui.spacing()
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
             text = S.EXPORT_SUMMARY_INCOMPAT
-            if removable:
-                count = len(self._export_summary_incompat_rows)
-                text += f" {S.EXPORT_SUMMARY_INCOMPAT_REMOVE(count)}"
+            if can_leave_out:
+                text += f" {S.EXPORT_SUMMARY_INCOMPAT_LEAVE_OUT(count)}"
             imgui.text_wrapped(text)
             imgui.pop_style_color()
             _bullet_list(
                 "##export_incompat_devices",
                 [label for _nid, label in self._export_summary_incompat_rows],
             )
-        if removable:
-            if text := loaded_key_text(
-                [nid for nid, _label in self._export_summary_incompat_rows],
-                self._project_service.loaded_key_ids(),
-            ):
-                imgui.text_wrapped(text)
+        if can_leave_out:
             labels = [
-                S.EXPORT_INCOMPAT_REMOVE(len(self._export_summary_incompat_rows)),
+                S.EXPORT_INCOMPAT_LEAVE_OUT(count),
                 S.BTN_OPEN_FOLDER,
                 S.EXPORT_SUMMARY_CLOSE,
             ]
             clicked = dialog_buttons(*labels)
             if clicked == 0:
                 imgui.close_current_popup()
-                self._remove_incompat_devices_and_export()
+                self._do_export_knxproj(
+                    self._export_summary_path,
+                    self._export_summary_session,
+                    self._export_summary_signer,
+                    self._export_summary_leave_out,
+                )
             elif clicked == 1:
                 self._open_folder(Path(self._export_summary_path).parent)
             elif clicked == 2:
@@ -743,24 +759,6 @@ class KnxprojExportMixin(Declared):
             elif clicked == 1:
                 imgui.close_current_popup()
         end_dialog()
-
-    def _remove_incompat_devices_and_export(self) -> None:
-        """Remove the devices the export summary names from the project exported, not from one
-        opened since then, and export it again."""
-        removed = self._export_summary_incompat_rows
-        dest, session = self._export_summary_path, self._export_summary_session
-        if not removed:
-            return
-        with self._catalog_service.io_lock:
-            if self._project_service.download_generation != session:
-                self._refuse_export(dest)
-                return
-            for nid, _label in removed:
-                self._project_service.remove_device(nid)
-        self._flash_toast(
-            S.EXPORT_INCOMPAT_REMOVED(len(removed)).format(count=len(removed))
-        )
-        self._do_export_knxproj(dest, session, self._export_summary_signer)
 
     def _render_export_failure_modal(self) -> None:
         """The Export Failed window: which file, why, and for a certificate that could not be
