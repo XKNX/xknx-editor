@@ -11,6 +11,7 @@ from xknxeditor.app.plugins.project.service_mixins.downloads import (
 )
 from xknxeditor.app.plugins.project.service_mixins.group_links import (
     CouplerWithoutFilterTable,
+    OutgrownGroupTables,
 )
 from xknxeditor.app.plugins.project.service_mixins.security import OutgrownTables
 from xknxeditor.proj.core.addressing import GroupAddressStyle, parse_ga
@@ -76,6 +77,7 @@ class _Project:
     couplers: list[CouplerWithoutFilterTable] = field(default_factory=list)
     routers: list[RouterWithoutSecuredRouting] = field(default_factory=list)
     outgrown: list[OutgrownTables] = field(default_factory=list)
+    outgrown_groups: list[OutgrownGroupTables] = field(default_factory=list)
     additional: dict[int, dict[int, str]] = field(default_factory=dict)
 
     @property
@@ -99,6 +101,9 @@ class _Project:
 
     def outgrown_security_tables(self) -> list[OutgrownTables]:
         return self.outgrown
+
+    def outgrown_group_tables(self) -> list[OutgrownGroupTables]:
+        return self.outgrown_groups
 
     def pending_downloads(self) -> dict[int, tuple[str, ...]]:
         return self.pending

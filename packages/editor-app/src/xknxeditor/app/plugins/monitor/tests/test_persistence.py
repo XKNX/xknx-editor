@@ -141,13 +141,29 @@ def test_flush_failure_keeps_previous_file(tmp_path: Path) -> None:
     assert len(persistence.load(path)) == 5
 
 
-def test_a_text_that_cannot_be_written_is_a_failed_save(tmp_path: Path) -> None:
+def test_a_text_with_a_control_character_keeps_the_log_readable(tmp_path: Path) -> None:
+    log = _log(1)
+    path = tmp_path / "group.xml"
+    for text in ("light\x0bon", "\ud800off"):
+        log.append(MonitorRecord(kind=RecordKind.COMMENT, ticks=0, text=text))
+    assert LogSaver(log).save(path, 0)
+    assert [r.text for r in persistence.load(path)[1:]] == ["light on", "off"]
+
+
+def test_a_record_that_cannot_be_written_is_a_failed_save(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     log = _log(1)
     path = tmp_path / "group.xml"
     failed: list[Path] = []
     saver = LogSaver(log, lambda path, _error: failed.append(path))
     assert saver.save(path, 0)
-    log.append(MonitorRecord(kind=RecordKind.COMMENT, ticks=0, text="\ud800"))
+    log.append(MonitorRecord(kind=RecordKind.COMMENT, ticks=0, text="new"))
+
+    def refuse(_record: MonitorRecord) -> bytes:
+        raise ValueError("no time")
+
+    monkeypatch.setattr(persistence, "export_row", refuse)
     assert not saver.save(path, 0)
     assert failed == [path]
     assert len(persistence.load(path)) == 1

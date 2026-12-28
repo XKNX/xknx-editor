@@ -33,6 +33,7 @@ from xknxeditor.app.plugins.project.project_items import (
     Element,
     Item,
     Matcher,
+    SameProject,
     match_items,
     natural_key,
 )
@@ -168,6 +169,8 @@ class ProjectSnapshot:
     group_addresses: dict[str, GaSnap]  # keyed by formatted address
     # The project's id; two files of the same project share it (and their device ids).
     project_id: str = ""
+    # Whether this is the project it is compared with, after edits (see ``SameProject``).
+    later_state: bool = False
     info: Mapping[str, str] = field(default_factory=dict[str, str])
     group_ranges: tuple[Item, ...] = ()
     spaces: tuple[Item, ...] = ()
@@ -415,7 +418,9 @@ def diff_projects(
     )
 
 
-def _same_project(base: ProjectSnapshot, other: ProjectSnapshot) -> bool:
+def _same_project(base: ProjectSnapshot, other: ProjectSnapshot) -> SameProject:
+    if other.later_state:
+        return "later"
     return bool(base.project_id) and base.project_id == other.project_id
 
 
@@ -428,7 +433,7 @@ def match_devices(
     base: Iterable[DeviceSnap],
     other: Iterable[DeviceSnap],
     *,
-    same_project: bool = False,
+    same_project: SameProject = False,
     rooms: Mapping[int, int] | None = None,
     reused: Collection[int] = (),
 ) -> list[tuple[DeviceSnap | None, DeviceSnap | None]]:
@@ -440,6 +445,8 @@ def match_devices(
     A device left over is only in its project (the pair's other side is None)."""
     matcher = Matcher(base, other)
     matcher.by_id(same_project=same_project, reused=reused)
+    if same_project == "later":
+        return matcher.all()
     matcher.by(lambda d: d.ia or None)
     for same_settings in (True, False):
         for left, device in list(matcher.left.items()):
@@ -459,10 +466,10 @@ def _match_addresses(
     base: ProjectSnapshot, other: ProjectSnapshot, reused: ReusedIds
 ) -> Matcher[GaSnap]:
     matcher = Matcher(base.group_addresses.values(), other.group_addresses.values())
-    matcher.by_id(
-        same_project=_same_project(base, other), reused=reused.get("GroupAddress", ())
-    )
-    matcher.by(lambda g: g.place)
+    same_project = _same_project(base, other)
+    matcher.by_id(same_project=same_project, reused=reused.get("GroupAddress", ()))
+    if same_project != "later":
+        matcher.by(lambda g: g.place)
     return matcher
 
 
@@ -540,7 +547,7 @@ def _sorted(entries: Iterable[DiffEntry]) -> list[DiffEntry]:
 def _match(
     base: Sequence[Item],
     other: Sequence[Item],
-    same_project: bool,
+    same_project: SameProject,
     above: Mapping[int, int] | None = None,
     reused: Collection[int] = (),
 ) -> Matcher[Item]:
@@ -557,7 +564,7 @@ def _match(
 def _diff_topology(
     base: ProjectSnapshot,
     other: ProjectSnapshot,
-    same_project: bool,
+    same_project: SameProject,
     reused: ReusedIds,
 ) -> tuple[dict[int, int], list[DiffEntry]]:
     """The lines that are the same, and what differs in areas, lines and segments."""
@@ -597,7 +604,7 @@ def _diff_items(
     above: Mapping[int, int] | None = None,
     lines: Mapping[int, int] | None = None,
     members: tuple[str, Mapping[int, int]] = ("", {}),
-    same_project: bool = True,
+    same_project: SameProject = True,
 ) -> list[DiffEntry]:
     """What differs in the items of one tree. ``above`` are the pairs of what they are in (None:
     items of the same tree), ``lines`` the pairs of the lines a room can name, and ``members``

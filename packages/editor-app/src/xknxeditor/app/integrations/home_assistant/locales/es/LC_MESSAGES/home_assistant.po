@@ -393,3 +393,66 @@ msgstr "Después de volver a leer un proyecto, aquí también pueden aparecer en
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} todavía usa la dirección de grupo de: {functions}"
+
+msgid "Switching"
+msgstr "Conmutación"
+
+msgid "Brightness"
+msgstr "Brillo"
+
+msgid "Brightness State"
+msgstr "Estado del brillo"
+
+msgid "Up/Down"
+msgstr "Subir/bajar"
+
+msgid "Stop/Step"
+msgstr "Parada/paso"
+
+msgid "Current Position"
+msgstr "Posición actual"
+
+msgid "Current Slat Position"
+msgstr "Posición actual de las lamas"
+
+msgid "Reason"
+msgstr "Motivo"
+
+msgid "Not used"
+msgstr "Sin usar"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Temperatura ambiente"
+
+msgid "Target Temperature"
+msgstr "Temperatura objetivo"
+
+msgid "Valve Position"
+msgstr "Posición de la válvula"
+
+msgid "Valve Open/Closed"
+msgstr "Válvula abierta/cerrada"
+
+msgid "Operating Mode"
+msgstr "Modo de funcionamiento"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (no está claro)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "No está claro para qué se usan sus direcciones de grupo"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Donde no está claro para qué se usan las direcciones de grupo, el uso mostrado es una suposición y la entidad no está marcada. Si es incorrecto, Home Assistant escribe en la dirección de grupo equivocada. Márquela solo si el uso mostrado es correcto."
+
+msgid "Functions Without an Entity"
+msgstr "Funciones sin entidad"
+
+msgid "There is no entity for this type of function"
+msgstr "No hay ninguna entidad para este tipo de función"
+
+msgid "No group address for: {uses}"
+msgstr "Sin dirección de grupo para: {uses}"

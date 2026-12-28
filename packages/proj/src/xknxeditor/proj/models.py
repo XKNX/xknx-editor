@@ -1017,6 +1017,24 @@ class DeviceLoad(Base):
     raised: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
+class RunningDownload(Base):
+    """A download or unload of a device that runs. Its end removes the row, so one found on opening
+    the project is of an editor that ended before it could record how the download ended (a crash,
+    a power failure). Created by its first write (see ``created_on_write``). Not part of the undo
+    history and not exported."""
+
+    __tablename__ = "running_downloads"
+    __table_args__ = {"info": {"created_on_write": True}}  # noqa: RUF012
+
+    device_id: Mapped[int] = mapped_column(
+        ForeignKey("devices.id", ondelete="CASCADE"), primary_key=True
+    )
+    # A DownloadScope value.
+    scope: Mapped[str] = mapped_column(String, nullable=False)
+    # A partial download that loads the medium configuration too.
+    medium_config: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
 HistoryOrigin = Literal["user", "mcp"]
 
 

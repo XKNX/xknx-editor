@@ -2,6 +2,7 @@ from collections.abc import (
     Callable,
     Mapping,
 )
+from dataclasses import replace
 from typing import TYPE_CHECKING, cast
 
 from xknxeditor.app.concurrency import (
@@ -134,6 +135,7 @@ class ProjectInfoMixin(Declared):
         resolve_app: "Callable[[str | None, str | None], Application | None] | None" = None,
         progress: "DiffProgress | None" = None,
         canceled: Callable[[], bool] = lambda: False,
+        later_state: bool = False,
     ) -> "DiffResult":
         """How the project ``other_pid`` of ``other`` (another file) differs from ``mine_pid`` of
         ``mine`` (the open project's file on a connection of its own): its devices, with the
@@ -142,7 +144,8 @@ class ProjectInfoMixin(Declared):
 
         It reads nothing of the open project's session, so it runs on any thread: ``resolve_app``
         finds an application (default: here, on this thread), ``progress`` learns how many
-        devices are compared, and it stops with ``DiffCanceled`` once ``canceled()``."""
+        devices are compared, and it stops with ``DiffCanceled`` once ``canceled()``.
+        ``later_state``: the other one is this project after edits."""
         from xknxeditor.app.plugins.project.project_diff import (
             DiffCanceled,
             diff_projects,
@@ -153,10 +156,16 @@ class ProjectInfoMixin(Declared):
         resolve = resolve_app or self._resolve_app
         base = read_project(mine, mine_pid, "current")
         theirs = read_project(other, other_pid, name)
-        # Another project has a history of its own, and its ids do not count.
+        if later_state:
+            theirs = replace(
+                theirs, snapshot=replace(theirs.snapshot, later_state=True)
+            )
+        # Another project has a history of its own, and its ids do not count. A later state of
+        # this one has reused none (see keep_ids_unique).
         reused = (
             mine.reused_ids(mine_pid, other, other_pid)
-            if base.snapshot.project_id == theirs.snapshot.project_id
+            if not later_state
+            and base.snapshot.project_id == theirs.snapshot.project_id
             else {}
         )
         names = renumbered_addresses(base.snapshot, theirs.snapshot, reused)
@@ -175,6 +184,27 @@ class ProjectInfoMixin(Declared):
                 return []
 
         return diff_projects(base.snapshot, theirs.snapshot, details, progress, reused)
+
+    def keep_ids_unique(self) -> None:
+        """For a copy that is compared with its earlier state: nothing created from now on gets
+        the id of something removed, which it would be taken for."""
+        assert self._pid is not None
+        self._svc.keep_ids_unique(self._pid)
+
+    def changes_since(
+        self, before: _ProjectService, before_pid: str, canceled: Callable[[], bool]
+    ) -> "DiffResult":
+        """How this project differs from ``before_pid`` of ``before``, an earlier state of it."""
+        assert self._pid is not None
+        return self.compare_projects(
+            before,
+            before_pid,
+            self._svc,
+            self._pid,
+            "",
+            canceled=canceled,
+            later_state=True,
+        )
 
     def resolve_application(
         self, program_ref: str | None, application_ref: str | None = None

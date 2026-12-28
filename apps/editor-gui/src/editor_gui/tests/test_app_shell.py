@@ -38,7 +38,7 @@ def app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Any]:
     app._mcp_config = McpSettings()
     app._mcp = Mock(is_running=False)
     app._mcp_error = None
-    app._home_assistant_plugin = Mock(active=False)
+    app._integrations = ()
     for plugin in ("catalog", "monitor", "connection", "backups", "keyring"):
         stub = Mock(menu_label=plugin)
         stub.settings.return_value = []
@@ -207,8 +207,14 @@ def test_mcp_client_commands_and_endpoint(
     url = "https://proxy/mcp" if managed else "http://127.0.0.1:9123/mcp"
     clients = controls["mcp_clients"]
     assert clients.get and clients.render
-    commands = clients.get()
-    assert set(commands) == {"Claude Code", "Codex"}
+    texts = clients.get()
+    assert list(texts) == [
+        "ChatGPT",
+        "Cursor (Grok Build)",
+        "VS Code",
+        "Claude Code",
+        "Codex",
+    ]
     copied: list[str] = []
 
     def copy_button(ident: str, text: str) -> bool:
@@ -216,14 +222,97 @@ def test_mcp_client_commands_and_endpoint(
         return False
 
     monkeypatch.setattr(settings_pages, "text_with_copy_button", copy_button)
-    imgui.new_frame()
-    clients.render()
-    imgui.end_frame()
     token = "launcher-token" if managed else "local-token"
-    assert len(copied) == 2
-    for command in copied:
-        assert url in command and token in command
-        assert command.replace(token, "<token>") in commands.values()
+    for name, text in texts.items():
+        app._ai_app = name
+        copied.clear()
+        imgui.new_frame()
+        clients.render()
+        imgui.end_frame()
+        # Only the chosen app, with the token that MCP clients do not get to see.
+        (snippet,) = copied
+        assert url in snippet and token in snippet
+        assert token not in text
+        assert f"\n{snippet.replace(token, '<token>')}" in text
+
+
+def test_an_ai_app_is_opened_with_its_link(
+    app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    messages: list[str] = []
+    opened: list[str] = []
+    monkeypatch.setattr(app, "_flash_toast", messages.append, raising=False)
+    cursor = next(a for a in app._ai_apps() if a.name.startswith("Cursor"))
+    for installed in (True, False):
+
+        def open_url(url: str, found: bool = installed) -> bool:
+            opened.append(url)
+            return found
+
+        monkeypatch.setattr(settings_pages, "open_app_link", open_url)
+        app._open_ai_app(cursor)
+    assert opened == [cursor.link] * 2
+    assert messages == [S.MCP_APP_NOT_OPENED.format(app=cursor.name)]
+
+
+@pytest.mark.parametrize(
+    ("url", "browser", "container", "links"),
+    [
+        ("http://127.0.0.1:8080/mcp", False, False, True),
+        ("http://127.0.0.1:8080/mcp", True, False, False),
+        ("http://192.0.2.1:8080/mcp", True, False, True),
+        ("http://172.17.0.2:8080/mcp", True, True, False),
+    ],
+)
+def test_an_app_gets_no_address_that_is_not_the_editors_there(
+    app: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    url: str,
+    browser: bool,
+    container: bool,
+    links: bool,
+) -> None:
+    monkeypatch.setattr(app, "_mcp_url", lambda: url, raising=False)
+    monkeypatch.setattr(settings_pages, "_in_container", lambda: container)
+    monkeypatch.setattr(web, "active_hub", object() if browser else None)
+    assert any(a.link for a in app._ai_apps()) == links
+
+
+def test_home_assistants_token_is_the_users_own(
+    app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    options = host.HostOptions(
+        home_assistant=True, mcp_port=9000, mcp_url="https://ha/mcp"
+    )
+    monkeypatch.setattr(host, "current", lambda: options)
+    monkeypatch.setattr(host, "home_assistant", lambda: True)
+    apps = app._ai_apps()
+    # A link would register the placeholder instead of a token.
+    assert all(a.link is None for a in apps)
+    assert all(host.HOME_ASSISTANT_TOKEN_PLACEHOLDER in a.snippet for a in apps)
+
+
+def test_example_questions_can_be_copied_and_read(
+    app: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    questions = SettingsModel(app._settings_pages).setting("mcp_questions")
+    assert questions is not None
+    _page, setting = questions
+    assert setting.get and setting.render
+    messages: list[str] = []
+    copied: list[str] = []
+
+    def copy_button(ident: str, text: str) -> bool:
+        copied.append(text)
+        return len(copied) == 1
+
+    monkeypatch.setattr(app, "_flash_toast", messages.append, raising=False)
+    monkeypatch.setattr(settings_pages, "text_with_copy_button", copy_button)
+    imgui.new_frame()
+    setting.render()
+    imgui.end_frame()
+    assert copied == setting.get() == list(S.MCP_QUESTIONS.values())
+    assert messages == [S.COPIED]
 
 
 def test_browser_hides_idling_and_opens_config_folder_for_download(

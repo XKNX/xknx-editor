@@ -5691,6 +5691,9 @@ class ImportGroupAddresses(Event):
     label: str | None = None
     resecured: list[list[Any]] = field(default_factory=list[list[Any]])
     cleared: dict[str, Any] = field(default_factory=dict[str, Any])
+    # How many groups that were in the project got another description. Not stored, only told
+    # to who imports (see ImportWithDescriptions).
+    described: int = 0
 
     def apply(self, session: Session) -> None:
         modes = effective_modes(session)
@@ -5894,6 +5897,38 @@ class ImportGroupAddresses(Event):
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ImportGroupAddresses:
         return cls(**data)
+
+
+@dataclass
+class ImportWithDescriptions(CompositeEvent):
+    """An :class:`ImportGroupAddresses`, the only one of ``events``, that also sets the
+    ``descriptions`` of its groups, by position in its ``ranges``. The ids of new groups are known
+    only once it is applied, so the :class:`SetFields` for the texts is made then.
+
+    Stored, and read again, as a composite of these two: a field of its own in
+    :class:`ImportGroupAddresses` would keep an earlier version from undoing the step."""
+
+    descriptions: dict[int, str] = field(default_factory=dict[int, str])
+
+    def apply(self, session: Session) -> None:
+        super().apply(session)
+        (event,) = self.events
+        assert isinstance(event, ImportGroupAddresses)
+        # By id: a group can be in ``ranges`` more than once.
+        texts = {event.range_ids[i]: text for i, text in self.descriptions.items()}
+        created = {
+            range_id
+            for range_id, new in zip(event.range_ids, event.created_ranges, strict=True)
+            if new
+        }
+        event.described = len(texts.keys() - created)
+        described = SetFields(
+            rows=[
+                ["group_range", i, {"description": text}] for i, text in texts.items()
+            ]
+        )
+        described.apply(session)
+        self.events.append(described)
 
 
 def _devices_resecured(session: Session, before: dict[int, str | None]) -> set[int]:

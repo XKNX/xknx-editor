@@ -169,6 +169,12 @@ class AddressPool:
         """How many numbers are still free."""
         return sum(1 for n in range(self._low, self._high + 1) if self._free(n))
 
+    def room_from_start(self) -> int:
+        """How many numbers are still free from ``start_with`` on, before ``START_WITH`` goes
+        on with the lowest free one."""
+        start = max(self._low, self._base + self._start_with)
+        return sum(1 for n in range(start, self._high + 1) if self._free(n))
+
 
 def place_range(
     low: int,

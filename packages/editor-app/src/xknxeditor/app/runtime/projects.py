@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     import threading
     from collections.abc import Callable
 
+    from xknxeditor.app.plugins.project.import_failure import ImportReport
     from xknxeditor.app.plugins.project.service import ProjectService
     from xknxeditor.proj.core.addressing import GroupAddressStyle
     from xknxeditor.proj.core.import_notes import ImportLoss
@@ -107,6 +108,7 @@ class ProjectFiles:
         project_password: str | None,
         cancel: threading.Event | None = None,
         committing: Callable[[], None] | None = None,
+        report: ImportReport | None = None,
     ) -> list[ImportLoss]:
         # Keep the database open through the last read, even when the editor exits.
         with self.project.switching_project():
@@ -117,6 +119,7 @@ class ProjectFiles:
                 project_password=project_password,
                 cancel=cancel,
                 committing=committing,
+                report=report,
             )
             self._opened()
             return self.project.get_import_notes()

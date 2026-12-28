@@ -794,3 +794,89 @@ async def test_version_1_of_the_mdt_pro64_gets_no_e64pro_configuration(
         assert device is not None and not device.binary_data
     finally:
         project.close()
+
+
+_GC16 = ("DaliGC16-Backup-Store", "DaliGC16-Backup-Store.1")
+
+
+@pytest.mark.parametrize(
+    ("app_id", "editable"),
+    [("M-0083_A-0154-40-0000", True), ("M-0064_A-7313-11-A4B6", False)],
+)
+async def test_scenes_of_a_gateway_with_two_channels_are_planned(
+    tmp_path, monkeypatch, app_id, editable
+):
+    from xknxeditor.app.plugins.recover.tests.dali_recover_support import _application
+
+    app = _application(app_id, 2)
+    fixtures = Path(__file__).parents[5] / "packages/dali/tests/fixtures"
+    saved = [
+        (fixtures / f"mdt_dali_backup_{name}.dat").read_bytes()
+        for name in ("ch0_colour", "ch1")
+    ]
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    try:
+        node_id = project.add_device("P-1", "HP-1", "Gateway", app)
+        for name, data in zip(_GC16, saved, strict=True):
+            project.persist_device_blob(project.devices[0], name, data)
+
+        def stored() -> list[bytes | None]:
+            return [project.device_binary_data(project.devices[0], n) for n in _GC16]
+
+        gateway = {"node_id": node_id, "channel": 1}
+        async with Client(build_server(ctx)) as client:
+            state: Any = await _data(client, "project_e64pro_read", **gateway)
+            assert state["channels"] == [0, 1]
+            assert state["editable"] is editable
+            # By its parameter group 1 has a colour temperature; nothing tells of group 3.
+            assert state["group_colours"]["0"] == ["2"]
+            assert state["group_colours"]["2"] == []
+            first: Any = await _data(client, "project_e64pro_read", node_id=node_id)
+            assert first["revision"] == e64pro.revision(saved[0])
+            with pytest.raises(Exception, match="not supported"):
+                await _data(client, "project_e64pro_read", as_export=True, **gateway)
+            add = {
+                "section": "scenes",
+                "slot": "3",
+                "action": "add",
+                "target": "groups",
+                "index": "0",
+            }
+            call = {**gateway, "revision": state["revision"]}
+            if not editable:
+                with pytest.raises(Exception, match="not supported"):
+                    await _data(client, "project_e64pro_edit", **call, **add)
+                assert stored() == saved
+                return
+            # The revision of one channel does not open the other.
+            with pytest.raises(Exception, match="revision changed"):
+                await _data(
+                    client, "project_e64pro_edit", **{**call, "channel": 0}, **add
+                )
+            revision: Any = await _data(client, "project_e64pro_edit", **call, **add)
+            one, two = stored()
+            assert one == saved[0] and two is not None
+            assert e64pro.revision(two) == revision
+            cursor = project.cursor
+            colour = {"section": "scenes", "slot": "3", "row": 0}
+            edits = [
+                {**colour, "action": "colour", "field": "2", "value": "2700"},
+                {**colour, "action": "set", "field": "value", "value": "80"},
+            ]
+            params = {**gateway, "revision": revision, "edits": edits}
+            operations = [{"op": "edit_e64pro", "params": params}]
+            await _data(client, "project_batch", operations=operations)
+            assert project.cursor == cursor + 1
+            one, planned = stored()
+            assert one == saved[0] and planned is not None
+            item = e64pro.document(planned, e64pro.GC16).find(
+                "scenes/Scene[@index='3']/SceneItem"
+            )
+            assert item is not None
+            assert (item.get("color"), item.get("value")) == ("2700", "80")
+    finally:
+        project.close()

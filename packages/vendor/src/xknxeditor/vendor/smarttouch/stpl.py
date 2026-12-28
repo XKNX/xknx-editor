@@ -23,6 +23,7 @@ from xknxeditor.namespaces.intermediate import (
     ComObjectRef,
     ParameterTypeTypeColor,
 )
+from xknxeditor.namespaces.xml_text import checked_xml
 
 from .blob import (
     BoxedValue,
@@ -362,7 +363,7 @@ def write_stpl(data: ProjectData) -> bytes:
     _items(root, "PagePictures", data.page_pictures, _picture, nullable=True)
     out = ['<?xml version="1.0" encoding="utf-8"?>']
     _lines(root, 0, out)
-    return "\r\n".join(out).encode("utf-8")
+    return checked_xml("\r\n".join(out)).encode("utf-8")
 
 
 # -- reading ------------------------------------------------------------------------------

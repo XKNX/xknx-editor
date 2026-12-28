@@ -10,7 +10,7 @@ import re
 from collections import deque
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Literal, Protocol
 
 
 class Element(Protocol):
@@ -62,6 +62,12 @@ class Item:
     not_stored: frozenset[str] = field(default_factory=frozenset[str])
 
 
+# Whether two projects are files of the same one, or even one project before and after edits
+# ("later"): then an element is the same one exactly when it has the same id, and one created at
+# the place of a removed one is another.
+type SameProject = bool | Literal["later"]
+
+
 class Matcher[T: Element]:
     """Pairs what is the same in two projects, one ``by`` after the other; ``left`` and
     ``right`` are what is still without a counterpart, in their order."""
@@ -87,7 +93,7 @@ class Matcher[T: Element]:
             if right is not None and allowed(self.left[left], self.right[right]):
                 self.pair(left, right)
 
-    def by_id(self, *, same_project: bool, reused: Collection[int] = ()) -> None:
+    def by_id(self, *, same_project: SameProject, reused: Collection[int] = ()) -> None:
         """Pair by the id from the imported file, then (two files of one project) by the id in
         the project where not both have one from the file. ``reused`` are the ids that stand for
         two different elements there."""
@@ -127,7 +133,7 @@ def match_items(
     base: Sequence[Item],
     other: Sequence[Item],
     *,
-    same_project: bool,
+    same_project: SameProject,
     alike: Callable[[Item, Item], bool],
     above: Mapping[int, int] | None = None,
     reused: Collection[int] = (),
@@ -139,6 +145,8 @@ def match_items(
     the remaining ones in their order."""
     matcher = Matcher(base, other)
     matcher.by_id(same_project=same_project, reused=reused)
+    if same_project == "later":
+        return matcher
     lefts, rights = _below(matcher.left), _below(matcher.right)
     parents: deque[tuple[int | None, int | None]] = deque([(None, None)])
     if above is None:
