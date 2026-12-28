@@ -17,8 +17,9 @@ from xknxeditor.app.plugins.monitor.service import MonitorKind, MonitorService
 from xknxeditor.app.settings import load_settings, save_settings
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
+    from xknxeditor.app.integrations import Integration
     from xknxeditor.app.integrations.home_assistant.host_link import HostLink
     from xknxeditor.app.plugins.connection.service import ConnectionService
     from xknxeditor.app.plugins.health.service import HealthService
@@ -113,7 +114,7 @@ def build_home_assistant(
     service = HomeAssistantService(api.project, host_link, wake=api.project.wake_ui)
     api.project.subscribe("closing", service.cancel_build)
     service.set_logger(Logger(api.log, "home_assistant"))
-    api.project.home_assistant_uses = service.uses
+    api.project.integrations = (service,)
     if monitor is None:
         return service
 
@@ -140,9 +141,10 @@ def build_home_assistant(
 def use_health_senders(
     health: HealthService,
     monitor: MonitorService,
-    home_assistant: HomeAssistantService | None,
+    integrations: Sequence[Integration],
 ) -> None:
-    """Count Home Assistant and writers seen outside the project as value sources."""
-    if home_assistant is not None:
-        health.external_senders = home_assistant.senders
+    """Count integrations and writers seen outside the project as value sources."""
+    health.external_senders = lambda: frozenset[int]().union(
+        *(i.senders() for i in integrations)
+    )
     health.bus_writers = monitor.group_writers

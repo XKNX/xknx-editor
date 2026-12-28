@@ -454,6 +454,12 @@ msgstr "Získávání certifikátu z MyKNX…"
 msgid "Cancelling…"
 msgstr "Rušení…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Tyto texty obsahují neviditelné řídicí znaky, které soubor nemůže obsahovat. V souboru byly vynechány nebo nahrazeny mezerou:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Tyto hodnoty parametrů obsahují neviditelné řídicí znaky, které soubor nemůže obsahovat. Zadejte hodnoty znovu a poté export zopakujte:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Export zrušen, nebyl zapsán žádný soubor"
 
@@ -1870,17 +1876,17 @@ msgstr[0] "{count} linie měla v různých instalacích stejnou adresu. Při slu
 msgstr[1] "{count} linie měly v různých instalacích stejnou adresu. Při slučování byla od každé zachována jedna."
 msgstr[2] "{count} linií mělo v různých instalacích stejnou adresu. Při slučování byla od každé zachována jedna."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Odebrat zařízení a znovu exportovat"
-msgstr[1] "Odebrat zařízení a znovu exportovat"
-msgstr[2] "Odebrat zařízení a znovu exportovat"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Exportovat bez tohoto zařízení"
+msgstr[1] "Exportovat bez těchto zařízení"
+msgstr[2] "Exportovat bez těchto zařízení"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "Odebráno {count} nekompatibilní zařízení; nový export"
-msgstr[1] "Odebrána {count} nekompatibilní zařízení; nový export"
-msgstr[2] "Odebráno {count} nekompatibilních zařízení; nový export"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Toto zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jeho produktová data. V projektu zůstává:"
+msgstr[1] "Tato zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jejich produktová data. V projektu zůstávají:"
+msgstr[2] "Tato zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jejich produktová data. V projektu zůstávají:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Podpis tohoto exportu může být neplatný, takže ETS může import odmítnout: níže uvedené názvy souborů obsahují zvláštní znaky, jejichž pořadí řazení není známo (např. cyrilici nebo japonštinu). Přejmenujte tyto soubory v původním projektu a znovu jej importujte."
@@ -1891,11 +1897,11 @@ msgstr "Certifikát nebyl vyžádán, protože bez správného podpisu by nebyl 
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Tento soubor NEPŮJDE importovat do zvolené verze ETS: produktová data těchto výrobců existují jen pro novější ETS (např. produkt ETS 6 v exportu pro ETS 5), proto ETS odmítne celý projekt."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Odeberte dotčené zařízení nebo exportujte pro novější ETS."
-msgstr[1] "Odeberte dotčená zařízení nebo exportujte pro novější ETS."
-msgstr[2] "Odeberte dotčená zařízení nebo exportujte pro novější ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Exportujte pro novější ETS, nebo dotčené zařízení v souboru vynechte. V projektu zůstane."
+msgstr[1] "Exportujte pro novější ETS, nebo dotčená zařízení v souboru vynechte. V projektu zůstanou."
+msgstr[2] "Exportujte pro novější ETS, nebo dotčená zařízení v souboru vynechte. V projektu zůstanou."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"

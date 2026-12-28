@@ -31,7 +31,7 @@ from typing import Any, NamedTuple, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import ColumnElement, String, func, inspect, or_, select, text
+from sqlalchemy import ColumnElement, String, delete, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import OperationalError
@@ -105,6 +105,7 @@ from xknxeditor.proj.core.events import (
     CreateTrade,
     Event,
     ImportGroupAddresses,
+    ImportWithDescriptions,
     LinkComObject,
     MoveDevice,
     MoveFunction,
@@ -197,13 +198,15 @@ from xknxeditor.proj.core.function_detect import (
     may_be_load,
 )
 from xknxeditor.proj.core.function_preview import (
+    TOLD_TYPES,
     FunctionPreview,
     FunctionRequest,
     KnownAddress,
     is_command_of,
     preview_function,
+    told_roles,
 )
-from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
+from xknxeditor.proj.core.function_roles import FUNCTION_POINTS, link_roles
 from xknxeditor.proj.core.ga_export import (
     GaExport,
     GroupAddressStyleMismatch,
@@ -335,6 +338,7 @@ from xknxeditor.proj.models import (
     Parameter,
     Project,
     ProjectTrace,
+    RunningDownload,
     Segment,
     Space,
     Trade,
@@ -342,6 +346,7 @@ from xknxeditor.proj.models import (
 )
 from xknxeditor.proj.models import Event as EventModel
 
+_RUNNING_DOWNLOADS = Base.metadata.tables[RunningDownload.__tablename__]
 # The key of free access (no access protection).
 _FREE_ACCESS_KEY = 0xFFFFFFFF
 # The network latency tolerance (ms) of an installation without one of its own.
@@ -706,6 +711,45 @@ class ModelSource:
     trades: list[Trade]
 
 
+# What can be set on a group object, besides its links.
+_OBJECT_SETTINGS = (
+    *COM_OBJECT_FLAGS,
+    *(f"{flag}_override" for flag in COM_OBJECT_FLAGS),
+    "text_override",
+    "function_text_override",
+    "description_override",
+    "priority",
+    "datapoint_type_override",
+    "acknowledges",
+)
+
+
+def _named_parts(subtrees: Mapping[str, str]) -> list[str]:
+    """What the user gave the channels, tunnels and fast acknowledge slots in a device's
+    ``extra_subtrees``: without which channels are active, which follows from the parameters,
+    and without the KNX Secure data."""
+    parts: list[str] = []
+    for name, tag in (
+        ("ChannelInstances", "ChannelInstance"),
+        ("BusInterfaces", "BusInterface"),
+    ):
+        if not (raw := subtrees.get(name)):
+            continue
+        try:
+            root = ET.fromstring(raw)
+        except ET.ParseError:
+            parts.append(raw)
+            continue
+        for element in root.iter(tag):
+            own = [element.get("Name", ""), element.get("Description", "")]
+            own += [ET.tostring(child, encoding="unicode") for child in element]
+            if any(own):
+                parts.append(" ".join([element.get("RefId", ""), *own]))
+    if slots := subtrees.get("RfFastAckSlots"):
+        parts.append(slots)
+    return sorted(parts)
+
+
 @dataclass(frozen=True)
 class DevicePlacement:
     """A device's segment and line (both None on no line), its device number (None for none)
@@ -715,6 +759,28 @@ class DevicePlacement:
     line_id: int | None
     address: int | None
     hardware2program_ref_id: str | None
+
+
+@dataclass(frozen=True)
+class DeviceSettings:
+    """What is set on a device and a removed and added one would lose: to compare with what was
+    set at another time. Not what says where and what it is (texts, status, room, trades,
+    additional addresses, IP settings), its KNX Secure data or what is loaded into it. Nothing in
+    here is a row id, so undoing and redoing gives the same again."""
+
+    # (reference, value, own text, whether the end customer may edit it) per parameter
+    parameters: tuple[tuple[str | None, ...], ...]
+    # (reference, reference of the instance, what is set on it, its links as (group address,
+    # sending)) per group object
+    com_objects: tuple[
+        tuple[str, str, tuple[Any, ...], tuple[tuple[int, bool], ...]], ...
+    ]
+    modules: tuple[tuple[str, str], ...]
+    # (name, digest) per attachment of a manufacturer's plug-in
+    plugin_data: tuple[tuple[str, str], ...]
+    # The names of its channels and tunnels, the group addresses of its tunnels, and its fast
+    # acknowledge slots
+    parts: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -901,6 +967,36 @@ def _linked_object(
         transmit=flag(row.transmit_flag, "transmit"),
         links=links,
     )
+
+
+def _links_of(row: ComObject) -> tuple[tuple[int, str | None, bool], ...]:
+    """The links of a group object as :class:`LinkedObject` has them."""
+    return tuple(
+        (link.group_address_id, link.group_address.datapoint_type, link.is_sending)
+        for link in sorted(row.links, key=lambda link: link.id)
+    )
+
+
+def _device_objects(
+    device: Device,
+    facts: Mapping[int, GroupObjectFacts],
+    read_channels: Callable[[int], Mapping[int, str]] | None,
+) -> dict[int, LinkedObject]:
+    """The group objects of ``device`` by their id, with their channels; ``read_channels`` is only
+    asked when the project does not know all of them."""
+    channels: dict[int, str | None] = {}
+    tree = group_object_channels(device.group_object_tree)
+    unknown = False
+    for row in device.com_objects:
+        instance = row.instance_ref_id or relidref(row.ref_id)
+        channels[row.id] = row.channel_id or tree.get(instance)
+        unknown |= not row.channel_id and instance not in tree
+    if unknown and read_channels is not None:
+        channels.update(read_channels(device.id))
+    return {
+        row.id: _linked_object(row, channels[row.id], _links_of(row), facts)
+        for row in device.com_objects
+    }
 
 
 def _forced_by(group_range: GroupRange | None) -> ForcedSecurity | None:
@@ -1194,6 +1290,15 @@ def _individual_address(device: Device) -> int | None:
         return None
     line = device.segment.line
     return (line.area.address << 12) | (line.address << 8) | device.address
+
+
+def _carry_last_puid(target: Session, current: Session) -> None:
+    """Take every ``Puid`` given in the project ``current`` as given in ``target`` too: what got one
+    since the backup keeps it for itself. The project's own number covers each one given here; the
+    rows with a ``Puid`` are not read, as a damaged table would fail this."""
+    given = current.scalar(select(Project.last_used_puid))
+    if given:
+        raise_last_used(target.connection(), given)
 
 
 def _cipher_of(
@@ -1513,23 +1618,23 @@ class ProjectService:
             backup, now = Knowledge(target), Knowledge(current)
             carried = carry_loaded(target, current, backup, now)
             lost, protected = carry_keys(target, current, backup, now, *two)
-            # What was given a Puid since the backup keeps it for itself. The project covers each
-            # one given here; its rows are not read, as a damaged table would fail this.
-            given = current.scalar(select(Project.last_used_puid))
-            if given:
-                raise_last_used(target.connection(), given)
+            _carry_last_puid(target, current)
+            # A download that ran when the backup was made: the open project knows how it ended.
+            if inspect(target.connection()).has_table(_RUNNING_DOWNLOADS.name):
+                target.execute(delete(RunningDownload))
             target.commit()
         return replace(carried, lost_keys=tuple(lost), protected=protected)
 
     def carry_keys_only(
         self, project_id: str, restored: Path, password: str | None = None
     ) -> Carried:
-        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers alone,
-        for an open project that is damaged: it reads less of it. What was loaded or unloaded since
-        the backup was made is not known in ``restored`` then."""
+        """What :meth:`carry_loaded_state` does for the KNX Secure keys and serial numbers and for
+        the last ``Puid`` given, for an open project that is damaged: it reads less of it. What was
+        loaded or unloaded since the backup was made is not known in ``restored`` then."""
         with self._restoring(project_id, restored, password) as (target, current, two):
             backup, now = Knowledge(target), Knowledge(current, noted=False)
             lost, protected = carry_keys(target, current, backup, now, *two)
+            _carry_last_puid(target, current)
             target.commit()
         return Carried({}, frozenset(), tuple(lost), protected)
 
@@ -1892,6 +1997,70 @@ class ProjectService:
             line_id=device.segment.line_id if device.segment is not None else None,
             address=device.address,
             hardware2program_ref_id=device.hardware2program_ref_id,
+        )
+
+    def device_settings(self, project_id: str, device_id: int) -> DeviceSettings:
+        """What is set on a device now. Raises ``KeyError`` for an unknown device."""
+        session = self._state(project_id).session
+        device = session.get(Device, device_id)
+        if device is None:
+            raise KeyError(f"No device with id {device_id}")
+        links: dict[int, list[tuple[int, bool]]] = {}
+        for object_id, address, is_sending in session.execute(
+            select(
+                ComObjectLink.com_object_id,
+                GroupAddress.address,
+                ComObjectLink.is_sending,
+            )
+            .join(GroupAddress, GroupAddress.id == ComObjectLink.group_address_id)
+            .join(ComObject, ComObject.id == ComObjectLink.com_object_id)
+            .where(ComObject.device_id == device_id)
+        ):
+            links.setdefault(object_id, []).append((address, is_sending))
+        com_objects = [
+            (
+                com_object.ref_id,
+                com_object.instance_ref_id,
+                tuple(getattr(com_object, name) for name in _OBJECT_SETTINGS),
+                tuple(sorted(links.get(com_object.id, ()))),
+            )
+            for com_object in session.scalars(
+                select(ComObject).where(ComObject.device_id == device_id)
+            )
+        ]
+        plugin_data = [
+            *(
+                (f"{row.app_id} {row.suffix}", row.data + row.metadata_xml.encode())
+                for row in device.addin_data
+            ),
+            *((row.name, row.data + row.ref_id.encode()) for row in device.binary_data),
+        ]
+        return DeviceSettings(
+            parameters=tuple(
+                sorted(
+                    (
+                        (
+                            parameter.ref_id,
+                            parameter.value,
+                            parameter.customized_text,
+                            parameter.grant_use_by_customer,
+                        )
+                        for parameter in device.parameters
+                    ),
+                    key=repr,
+                )
+            ),
+            com_objects=tuple(sorted(com_objects, key=repr)),
+            modules=tuple(
+                sorted((row.instance_id, row.ref_id) for row in device.module_instances)
+            ),
+            plugin_data=tuple(
+                sorted(
+                    (name, hashlib.sha256(data).hexdigest())
+                    for name, data in plugin_data
+                )
+            ),
+            parts=tuple(_named_parts(device.extra_subtrees or {})),
         )
 
     def rename_segment(self, project_id: str, segment_id: int, name: str) -> None:
@@ -2527,7 +2696,12 @@ class ProjectService:
         )
         if export.has_security:
             self._check_import_security(state, event, requires_security)
-        state.store.append(event)
+        descriptions = folders.changed_descriptions()
+        state.store.append(
+            ImportWithDescriptions([event], label=label, descriptions=descriptions)
+            if descriptions
+            else event
+        )
         return event
 
     def _check_import_security(
@@ -3451,17 +3625,7 @@ class ProjectService:
 
         def linked_object(row: ComObject, channel_id: str | None) -> LinkedObject:
             return _linked_object(
-                row,
-                channel_id,
-                tuple(
-                    (
-                        link.group_address_id,
-                        link.group_address.datapoint_type,
-                        link.is_sending,
-                    )
-                    for link in sorted(row.links, key=lambda link: link.id)
-                ),
-                facts_of(row.device_id),
+                row, channel_id, _links_of(row), facts_of(row.device_id)
             )
 
         devices: dict[int, Device] = {}
@@ -3476,17 +3640,7 @@ class ProjectService:
             )
         objects: dict[int, LinkedObject] = {}
         for device in devices.values():
-            channels: dict[int, str | None] = {}
-            tree = group_object_channels(device.group_object_tree)
-            unknown = False
-            for row in device.com_objects:
-                instance = row.instance_ref_id or relidref(row.ref_id)
-                channels[row.id] = row.channel_id or tree.get(instance)
-                unknown |= not row.channel_id and instance not in tree
-            if unknown and read_channels is not None:
-                channels.update(read_channels(device.id))
-            for row in device.com_objects:
-                objects[row.id] = linked_object(row, channels[row.id])
+            objects.update(_device_objects(device, facts_of(device.id), read_channels))
 
         # The first one when a group address is in several.
         functions = {
@@ -3576,6 +3730,70 @@ class ProjectService:
             ),
             space_name=space.name,
         )
+
+    def told_function_roles(
+        self,
+        project_id: str,
+        installation: int,
+        *,
+        read_facts: Callable[[int], Mapping[int, GroupObjectFacts]] | None = None,
+        read_channels: Callable[[int], Mapping[int, str]] | None = None,
+    ) -> dict[int, dict[int, frozenset[str]]]:
+        """The roles the linked group objects tell of the group addresses of each function (by its
+        id, then by that of the group address, see :func:`.function_preview.told_roles`). Only for
+        functions with a role that is not certain without them (see
+        :func:`.function_roles.link_roles`). ``read_facts`` and ``read_channels`` as for
+        :meth:`preview_function`."""
+        state = self._state(project_id)
+        session = state.session
+        inst = self._installation(state, installation)
+        # By device: its objects, and their sizes.
+        read: dict[int, tuple[dict[int, LinkedObject], dict[int, str]]] = {}
+
+        def of_device(device: Device) -> tuple[dict[int, LinkedObject], dict[int, str]]:
+            if device.id not in read:
+                facts: Mapping[int, GroupObjectFacts] = (
+                    read_facts(device.id) if read_facts else {}
+                )
+                read[device.id] = (
+                    _device_objects(device, facts, read_channels),
+                    {number: known.object_size for number, known in facts.items()},
+                )
+            return read[device.id]
+
+        found: dict[int, dict[int, frozenset[str]]] = {}
+        for function in (
+            session.query(Function)
+            .join(Space, Function.space_id == Space.id)
+            .filter(
+                Space.installation_id == inst.id,
+                Function.function_type.in_(TOLD_TYPES),
+            )
+            .order_by(Function.id)
+        ):
+            links = sorted(function.group_addresses, key=lambda link: link.id)
+            roles = link_roles(
+                function.function_type,
+                [(link.role, link.group_address.datapoint_type) for link in links],
+            )
+            if all(role.certain for role in roles):
+                continue
+            objects: dict[int, LinkedObject] = {}
+            sizes: dict[int, str] = {}
+            for link in links:
+                for linked in link.group_address.links:
+                    own, own_sizes = of_device(linked.com_object.device)
+                    objects.update(own)
+                    sizes.update(own_sizes)
+            told = told_roles(
+                function.function_type,
+                {link.group_address_id for link in links},
+                objects,
+                sizes,
+            )
+            if told:
+                found[function.id] = told
+        return found
 
     # --- building spaces (location tree) ----------------------------------
 
@@ -4325,6 +4543,20 @@ class ProjectService:
             except InvalidFdskError:
                 continue
         return result
+
+    def device_serials(
+        self, project_id: str, serials: Iterable[bytes]
+    ) -> dict[int, bytes]:
+        """The devices with one of the given serial numbers, by device id."""
+        encoded = {base64.b64encode(sn).decode("ascii"): sn for sn in serials}
+        session = self._state(project_id).session
+        return {
+            node_id: encoded[serial]
+            for batch in itertools.batched(encoded, 10_000, strict=False)
+            for node_id, serial in session.query(
+                Device.id, Device.serial_number
+            ).filter(Device.serial_number.in_(batch))
+        }
 
     def remove_device_certificate(self, project_id: str, serial_number: bytes) -> None:
         """Remove the device certificate of ``serial_number`` (one undo step)."""
@@ -7548,6 +7780,11 @@ class ProjectService:
         with self._state(project_id).store.check_steps(refusal):
             yield
 
+    def keep_ids_unique(self, project_id: str) -> None:
+        """From now on nothing new gets an id something had before (see
+        :meth:`.EventStore.keep_ids_unique`)."""
+        self._state(project_id).store.keep_ids_unique()
+
     @contextlib.contextmanager
     def grown_security_tables(self, project_id: str) -> Generator[set[int]]:
         """Collect the devices whose security tables can be larger after the edits made inside
@@ -7629,8 +7866,12 @@ class ProjectService:
     def jump_to(self, project_id: str, event_id: int) -> None:
         self._state(project_id).store.jump_to(event_id)
 
-    def history(self, project_id: str) -> list[HistoryEntry]:
-        return self._state(project_id).store.history()
+    def history_base(self, project_id: str) -> object:
+        """See :meth:`EventStore.history_base`."""
+        return self._state(project_id).store.history_base()
+
+    def history(self, project_id: str, *, after: int = 0) -> list[HistoryEntry]:
+        return self._state(project_id).store.history(after=after)
 
     # --- maintenance --------------------------------------------------------
 
@@ -7900,6 +8141,49 @@ class ProjectService:
             session.rollback()
             raise
 
+    def note_running_download(
+        self, project_id: str, device_id: int, scope: str, *, medium_config: bool
+    ) -> None:
+        """Note that a download of ``scope`` (a DownloadScope value) writes the device from now
+        on, until :meth:`drop_running_download`. Not an undoable step."""
+        session = self._state(project_id).session
+        try:
+            _RUNNING_DOWNLOADS.create(session.connection(), checkfirst=True)
+            session.merge(
+                RunningDownload(
+                    device_id=device_id, scope=scope, medium_config=medium_config
+                )
+            )
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+
+    def drop_running_download(self, project_id: str, device_id: int) -> None:
+        """The download of the device has ended, and the project knows how."""
+        session = self._state(project_id).session
+        if not inspect(session.connection()).has_table(_RUNNING_DOWNLOADS.name):
+            return
+        try:
+            session.execute(
+                delete(RunningDownload).where(RunningDownload.device_id == device_id)
+            )
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+
+    def running_downloads(self, project_id: str) -> dict[int, tuple[str, bool]]:
+        """By device id, the scope of each noted download and whether it loads the medium
+        configuration too (see :meth:`note_running_download`)."""
+        session = self._state(project_id).session
+        if not inspect(session.connection()).has_table(_RUNNING_DOWNLOADS.name):
+            return {}
+        return {
+            row.device_id: (row.scope, row.medium_config)
+            for row in session.query(RunningDownload)
+        }
+
     def device_export_input_snapshots(
         self, project_id: str
     ) -> dict[int, tuple[str, str]]:
@@ -8162,6 +8446,10 @@ class ProjectService:
         as far as the project data goes. The security context (:meth:`set_security_context`)
         counts for them as well."""
         return self._state(project_id).address_writes.count
+
+    def device_link_writes(self, project_id: str) -> int:
+        """Writes of the open project that can change the rows returned by device_links."""
+        return self._state(project_id).address_writes.links
 
     def data_secure_writes(self, project_id: str) -> int:
         """A count that rises with every write that can change what a connection to the bus has

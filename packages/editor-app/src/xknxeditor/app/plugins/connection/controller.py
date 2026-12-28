@@ -171,6 +171,11 @@ class ConnectionController:
         self._live.retry()
 
     @property
+    def select_connection_open(self) -> bool:
+        """Whether Select Connection is waiting for a choice, not already connecting."""
+        return self._live.select_open and self.state.can_connect
+
+    @property
     def operation_on_connection(self) -> str | None:
         return self._live.operation_on_connection
 

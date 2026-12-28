@@ -114,6 +114,54 @@ def test_a_text_that_is_no_number(text: str) -> None:
     assert parse_float(text, decimal=",", group=".") is None
 
 
+@pytest.mark.parametrize(
+    ("decimal", "group", "text"),
+    [
+        # The separators of another language.
+        (",", ".", "1,000.5"),
+        (".", ",", "1.000,5"),
+        (".", "'", "1,000.5"),
+        (".", "\u2019", "1.000,5"),
+        # Nothing is grouped behind the decimal separator, wherever the group separator stands.
+        (",", ".", "-1,000,000.5"),
+        (",", ".", "1.000,5."),
+        (",", ".", "1,5E1.0"),
+        (".", ",", ".5,0"),
+        # More than one decimal separator.
+        (",", ".", "1,5,5"),
+        (",", ".", "1.000,5,5"),
+        (".", ",", "1.5.5"),
+        (".", ",", "1,000.5.5"),
+        (".", "'", "1'000.5.5"),
+        (",", ",", "1,000,5"),
+    ],
+)
+def test_a_separator_behind_the_decimal_one_makes_it_no_number(
+    decimal: str, group: str, text: str
+) -> None:
+    assert parse_float(text, decimal=decimal, group=group) is None
+
+
+@pytest.mark.parametrize(
+    ("decimal", "group", "text", "value"),
+    [
+        # A single separator is the decimal one.
+        (",", ".", "1.234", "1.234"),
+        (".", ",", "1,234", "1.234"),
+        (".", "'", "1,234", "1.234"),
+        # Spaces and apostrophes that group are ignored wherever they stand.
+        (",", " ", "1 000,000 5", "1000.0005"),
+        (",", "\u202f", "1\u202f000,5", "1000.5"),
+        (".", "'", "1'000.000'5", "1000.0005"),
+        (".", "\u2019", "1'000.5", "1000.5"),
+    ],
+)
+def test_the_other_separators_are_read_as_before(
+    decimal: str, group: str, text: str, value: str
+) -> None:
+    assert parse_float(text, decimal=decimal, group=group) == value
+
+
 def test_the_limits_are_values_that_can_be_entered() -> None:
     limits = {"minimum": -670760.96, "maximum": 670760.96}
     german = {"decimal": ",", "group": "."}

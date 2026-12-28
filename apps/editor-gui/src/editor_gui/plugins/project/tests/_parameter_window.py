@@ -385,7 +385,8 @@ def open_window(
     monkeypatch.setattr(
         module_table, "collapsing_header", noted(module_table.collapsing_header)
     )
-    monkeypatch.setattr(configure, "checkbox", noted(configure.checkbox))
+    for name in ("begin_combo", "checkbox", "collapsing_header", "radio_button"):
+        monkeypatch.setattr(configure, name, noted(getattr(configure, name)))
     # What the pages of a test before are kept as, by the same device ids.
     for name in ("_selected_pages", "_page_cache", "_display_width_cache"):
         monkeypatch.setattr(parameter_widgets, name, {})

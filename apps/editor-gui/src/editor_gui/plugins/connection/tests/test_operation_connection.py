@@ -172,7 +172,17 @@ def test_dali_guard_and_write_block_precede_connection(blocked, method):
     assert connector.users == 0
 
 
-def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting():
+@pytest.mark.parametrize(
+    "app_id",
+    [
+        "M-0064_A-7313-11-A4B6-O00EF",
+        "M-0064_A-7312-40-C823-O00EF",
+        "M-0064_A-7312-11-E511-O00EF",
+        "M-0048_A-DA22-21-9D41-O00EF",
+        "M-0048_A-DA23-21-174E-O00EF",
+    ],
+)
+def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting(app_id):
     from unittest.mock import Mock
 
     service, connector = _service()
@@ -180,7 +190,7 @@ def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting():
     device = SimpleNamespace(
         individual_address="1.1.5",
         name="Gateway",
-        app=SimpleNamespace(id="M-0064_A-7313-11-A4B6-O00EF"),
+        app=SimpleNamespace(id=app_id),
     )
     # A caller that does not say whether it writes counts as writing.
     for options in ({"writes": True}, {}):
