@@ -2095,6 +2095,21 @@ msgstr "Αυτές οι αλλαγές δεν ταιριάζουν πλέον σ
 msgid "Program Assignment…"
 msgstr "Προγραμματισμός αντιστοίχισης…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Εγγραφή των σκηνών που είναι αποθηκευμένες στο έργο σε αυτό το κανάλι DALI της πύλης; Εκεί αποκτούν ακριβώς τις ομάδες, τα στραγγαλιστικά και τις ρυθμίσεις του έργου. Όλες οι άλλες σκηνές παραμένουν ως έχουν. Αυτό δεν μπορεί να αναιρεθεί στο έργο."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Αντικαθίστανται στην πύλη: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Διαγραφή και αυτών στην πύλη, είναι κενές στο έργο: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Προγραμματισμός Αποθηκευμένων Σκηνών…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Το έργο δεν έχει σκηνές για προγραμματισμό σε αυτό το κανάλι DALI."
+
 msgid "Program Time Control…"
 msgstr "Προγραμματισμός χρονικού ελέγχου…"
 
