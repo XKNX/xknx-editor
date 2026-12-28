@@ -6375,9 +6375,6 @@ msgstr "Tækin á þessari DALI-línu þyrftu meira en 190 mA. Fjarlægðu fyrst
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Skynjararnir á þessari DALI-línu þyrftu meira en 64 vistföng. Fjarlægðu fyrst einn þeirra."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} er ekki gilt hópvistfang. Næstu lausu vistföng voru notuð í staðinn."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Ekki er hægt að lesa hjálp og myndir fyrir {device} úr vöruskránni. Flyttu vöruna inn aftur."
 
@@ -6784,6 +6781,15 @@ msgstr "Enginn samskiptahlutur fyrir stöðvun er valinn."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX hefur ekkert hlutverk fyrir þetta í þessari gerð aðgerðar: hópvistfangið og tengingarnar verða til en tilheyra ekki aðgerðinni."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Leyfilegt fyrir „{field}“: {low} til {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Það er ekki nóg pláss fyrir allt frá {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Án upphafsvistfangs er lægsta lausa vistfangið notað."
 
 msgid "Wind Alarm"
 msgstr "Vindviðvörun"

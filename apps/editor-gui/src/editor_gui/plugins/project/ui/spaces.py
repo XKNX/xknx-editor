@@ -13,7 +13,6 @@ from editor_gui.plugins.project.ui.add_dialog import (
     AddChoice,
     AddDialog,
     AddRequest,
-    AddRow,
     UndoStep,
     add_menu_item,
     no_undo_step,
@@ -26,6 +25,9 @@ from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestio
 from editor_gui.plugins.project.ui.group_addresses import (
     add_group_addresses,
     address_groups,
+    chosen_start_range,
+    fit_from_start,
+    group_choice,
     group_text,
 )
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
@@ -97,7 +99,6 @@ from xknxeditor.app.plugins.project.space_text import (
     trade_label,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
-from xknxeditor.proj.core.paste import group_base
 from xknxeditor.proj.core.space_rules import ROOM, child_types, holds_devices
 
 if TYPE_CHECKING:
@@ -1653,12 +1654,14 @@ class SpacesPanel:
         free = style is GroupAddressStyle.FREE
         target = function_label(function)
 
+        def has_room(request: AddRequest) -> bool:
+            now = self._get_ga_range_tree() if self._get_ga_range_tree else []
+            return fit_from_start(
+                request, group_choice(address_groups(now, style)), now, style
+            )
+
         def add(request: AddRequest) -> None:
             now = self._get_ga_range_tree() if self._get_ga_range_tree else []
-            by_id = {g.id: g for g in address_groups(now, style)}
-
-            def group_of(row: AddRow) -> Any:
-                return by_id.get(int(row.choice)) if row.choice.isdigit() else None
 
             def create_linked(group_id: int, address: int, name: str) -> None:
                 ga_id = create(group_id, address, name)
@@ -1667,7 +1670,7 @@ class SpacesPanel:
 
             add_group_addresses(
                 request,
-                group_of,
+                group_choice(address_groups(now, style)),
                 now,
                 style,
                 create_linked,
@@ -1684,11 +1687,8 @@ class SpacesPanel:
                 default_name=M.GA_DEFAULT_GROUP_ADDRESS,
                 choice=choice,
                 numbered=True,
-                # "Start with" counts within the group, in the Free style it is the address.
-                start_minimum=1 if free else 0,
-                start_maximum=0xFFFF
-                if free
-                else first.range_end - group_base(first.range_start, style),
+                start_range=lambda rows: chosen_start_range(groups, rows, style),
+                has_room=has_room,
             ),
             add,
             self._notify,

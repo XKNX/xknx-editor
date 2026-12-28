@@ -6267,9 +6267,6 @@ msgstr "此 DALI 线路上的设备将需要超过 190 mA。请先移除一个�
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "此 DALI 线路上的传感器将需要超过 64 个地址。请先移除一个。"
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} 不是有效的组地址。已改用接下来的空闲地址。"
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "无法从产品文件中读取 {device} 的帮助和图片。请重新导入该产品。"
 
@@ -6666,6 +6663,15 @@ msgstr "未选择用于停止的组对象。"
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX 的此类功能没有对应的角色：会创建其组地址和链接，但它们不属于该功能。"
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "“{field}”允许的范围：{low} 到 {high}。"
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "从 {start} 开始没有足够的空间容纳全部。"
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "没有起始地址时，使用最小的空闲地址。"
 
 msgid "Wind Alarm"
 msgstr "风力警报"

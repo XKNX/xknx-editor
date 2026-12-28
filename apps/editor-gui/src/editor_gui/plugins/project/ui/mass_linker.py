@@ -312,6 +312,18 @@ def first_free_values(
     return out
 
 
+def start_address_allowed(field: str, style: GroupAddressStyle) -> str:
+    """Why what is typed in ``field`` is refused when it is no group address in ``style``: the
+    range allowed."""
+    from xknxeditor.proj.core.addressing import format_ga
+
+    return S.RANGE_ALLOWED.format(
+        field=field,
+        low=format_ga(1, style),
+        high=format_ga(GA_MAX_VALUE, style),
+    )
+
+
 def match_by_name(name: str, existing: list[tuple[int, str]]) -> int | None:
     """Pick the existing group address whose name best matches ``name`` (or ``None``).
 
@@ -810,14 +822,18 @@ class MassLinkerPanel:
     def _sequential_start(self) -> int | None:
         """The address Assign Sequential starts from (0, before all, when none is given), or None
         while the text is no group address."""
+        return self._typed_start(self._seq_start, 0)
+
+    def _typed_start(self, text: str, lowest: int) -> int | None:
+        """The start address in ``text`` (``lowest`` when none is given), or None while it is no
+        group address."""
         from xknxeditor.proj.core.addressing import parse_ga
 
-        text = self._seq_start.strip()
-        if not text:
-            return 0
+        if not text.strip():
+            return lowest
         try:
             return parse_ga(text, self._group_style())
-        except (ValueError, IndexError):
+        except ValueError:
             return None
 
     def _assign_sequential(
@@ -854,6 +870,10 @@ class MassLinkerPanel:
                 ]
             )
             * imgui.get_frame_height_with_spacing()
+            + imgui.calc_text_size(
+                self._start_note()[0], wrap_width=imgui.get_content_region_avail().x
+            ).y
+            + imgui.get_style().item_spacing.y
         )
         table_h = max(imgui.get_content_region_avail().y - below, px(120.0))
         if imgui.begin_child("##ml2_table", imgui.ImVec2(0.0, table_h)):
@@ -868,11 +888,31 @@ class MassLinkerPanel:
         _continue_row(_field_width(px(140.0), S.ML_START_ADDRESS))
         imgui.set_next_item_width(px(140.0))
         _, self._co_start = imgui.input_text(S.ML_START_ADDRESS, self._co_start)
+        note, refused = self._start_note()
+        if refused:
+            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+            imgui.text_wrapped(note)
+            imgui.pop_style_color()
+        else:
+            _hint(note)
         paired = self._linkable_rows()
         imgui.begin_disabled(not paired)
         if imgui.button(S.ML_LINK_ALL.format(count=len(paired)), imgui.ImVec2(-1, 0)):
             self._do_link_co_co()
         imgui.end_disabled()
+
+    def _start_note(self) -> tuple[str, bool]:
+        """The line below the start address, and whether it tells what is wrong with it: no
+        group address, or too little room from there on."""
+        text = self._co_start.strip()
+        if self._typed_start(text, 1) is None:
+            return start_address_allowed(S.ML_START_ADDRESS, self._group_style()), True
+        if text and any(
+            not address and not self._rows2[i].ga_addr.strip()
+            for i, (address, _name) in self._co_suggestions().items()
+        ):
+            return S.NO_ROOM_FROM.format(start=text), True
+        return S.ML_START_HINT, False
 
     def _shared(self, row: _Row) -> list[int]:
         """The ids of the group addresses both objects of the row are linked to. While the project
@@ -909,8 +949,11 @@ class MassLinkerPanel:
     def _linkable_rows(
         self,
     ) -> list[tuple[_Row, tuple[ComObject, ComObject, str, str]]]:
-        """Each row to link that shows source, target, group address and name, with these. A row
-        has no address when none is free from the start address on, or that is none."""
+        """Each row to link that shows source, target, group address and name, with these: none
+        while the start address is no group address. A row has no address when none is free from
+        the start address on."""
+        if self._typed_start(self._co_start, 1) is None:
+            return []
         # The table and footer can change rows or inputs after the frame's hints were built.
         suggestions = self._co_suggestions()
         pairs: list[tuple[_Row, tuple[ComObject, ComObject, str, str]]] = []
@@ -973,13 +1016,8 @@ class MassLinkerPanel:
             if typed:
                 with contextlib.suppress(ValueError, IndexError):
                     used.add(parse_ga(typed, style))
-        start: int | None = 1
-        if self._co_start.strip():
-            try:
-                start = parse_ga(self._co_start.strip(), style)
-            except ValueError:
-                # Not from the first address because of a typing error.
-                start = None
+        # Not from the first address because of a typing error.
+        start = self._typed_start(self._co_start, 1)
         paired = [i for i, r in enumerate(self._rows2) if r.target_co is not None]
         # Only rows without a typed address need a suggested one; skipping the others means a
         # typed override never "wastes" a free value and leaves a gap for the remaining rows.

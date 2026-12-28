@@ -88,8 +88,8 @@ def test_a_mistyped_start_address_creates_no_other_address(start: str) -> None:
     panel._rows2.extend([suggested, typed])
     panel._co_start = start
     assert panel._co_suggestions() == {0: ("", "A"), 1: ("", "B")}
-    # An address typed in the row does not depend on the start.
-    assert [pair[2] for _row, pair in panel._linkable_rows()] == ["2/0/1"]
+    # Nor is the row with an address of its own linked, as the start is refused.
+    assert panel._linkable_rows() == []
     panel._co_start = "1/1/30"
     assert [pair[2] for _row, pair in panel._linkable_rows()] == ["1/1/30", "2/0/1"]
 

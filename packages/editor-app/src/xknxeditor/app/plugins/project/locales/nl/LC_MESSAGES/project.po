@@ -6383,9 +6383,6 @@ msgstr "De apparaten op deze DALI-lijn zouden meer dan 190 mA nodig hebben. Verw
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "De sensoren op deze DALI-lijn zouden meer dan 64 adressen nodig hebben. Verwijder er eerst een."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} is geen geldig groepsadres. In plaats daarvan zijn de volgende vrije adressen gebruikt."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "De hulp en afbeeldingen van {device} kunnen niet uit het productbestand worden gelezen. Importeer het product opnieuw."
 
@@ -6792,6 +6789,15 @@ msgstr "Er is geen groepsobject voor het stoppen gekozen."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX heeft daar in dit type functie geen rol voor: het groepsadres en de koppelingen worden aangemaakt, maar horen niet bij de functie."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Toegestaan voor \"{field}\": {low} tot en met {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Vanaf {start} is er niet genoeg ruimte voor alle."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Zonder startadres wordt het laagste vrije adres gebruikt."
 
 msgid "Wind Alarm"
 msgstr "Windalarm"

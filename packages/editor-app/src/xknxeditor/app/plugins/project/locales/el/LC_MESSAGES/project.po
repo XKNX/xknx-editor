@@ -6352,9 +6352,6 @@ msgstr "Οι συσκευές σε αυτή τη γραμμή DALI θα χρει
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Οι αισθητήρες σε αυτή τη γραμμή DALI θα χρειάζονταν πάνω από 64 διευθύνσεις. Αφαιρέστε πρώτα έναν."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "Το {address} δεν είναι έγκυρη διεύθυνση ομάδας. Αντί γι' αυτό χρησιμοποιήθηκαν οι επόμενες ελεύθερες διευθύνσεις."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Η βοήθεια και οι εικόνες της συσκευής {device} δεν μπορούν να διαβαστούν από το αρχείο προϊόντος. Εισαγάγετε ξανά το προϊόν."
 
@@ -6761,6 +6758,15 @@ msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινω
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "Το KNX δεν έχει ρόλο για αυτό σε αυτόν τον τύπο λειτουργίας: η διεύθυνση ομάδας και οι συνδέσεις δημιουργούνται, αλλά δεν ανήκουν στη λειτουργία."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Επιτρέπεται για «{field}»: {low} έως {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Δεν υπάρχει αρκετός χώρος για όλα από το {start} και μετά."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Χωρίς διεύθυνση έναρξης χρησιμοποιείται η χαμηλότερη ελεύθερη."
 
 msgid "Wind Alarm"
 msgstr "Συναγερμός ανέμου"

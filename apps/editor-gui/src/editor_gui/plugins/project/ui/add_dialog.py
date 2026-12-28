@@ -7,15 +7,16 @@ each row added, takes the keyboard.
 
 A kind with room for only so many more (16 areas, 16 lines in an area, …) is given that
 ``limit``: the counts of all rows together stay within it ("The limit to add was reached."), and
-with no room left its "Add …" item is grayed out, telling why. OK always closes the dialog; the rows are added top
-to bottom, one undo step each, and a row that cannot be added does not keep the later ones from
-being added."""
+with no room left its "Add …" item is grayed out, telling why. OK closes the dialog, unless a count, a
+capacity or the start is out of range or there is too little room from the start on: the reason is
+shown then, what was typed stays and nothing is added. The rows are added top to bottom, one undo
+step each, and a row that cannot be added does not keep the later ones from being added."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
-from dataclasses import dataclass, field
+from dataclasses import astuple, dataclass, field
 from typing import Protocol
 
 from imgui_bundle import imgui
@@ -27,8 +28,9 @@ from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.limited_text import limited_input
+from editor_gui.widgets.whole_number import whole_number, whole_number_field
 from xknxeditor.app.plugins.project.messages import S as M
-from xknxeditor.proj.core.paste import Allocation
+from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 # The most rows, and the most elements one row adds.
@@ -58,6 +60,10 @@ class AddRow:
     name: str = ""
     choice: str = ""
     capacity: int = 0
+    # What is typed for the two numbers, None while the number itself is shown. When it is out of
+    # range OK is refused, and the number is still the last one in range.
+    count_text: str | None = None
+    capacity_text: str | None = None
 
 
 @dataclass(frozen=True)
@@ -134,6 +140,11 @@ def add_button(label: str, why_not: str = "") -> bool:
     return clicked and not why_not
 
 
+def numbers_fit(request: AddRequest, pool: AddressPool) -> bool:
+    """Whether ``pool`` has a number from "Start with" on for everything asked for."""
+    return pool.room_from_start() >= sum(row.count for row in request.rows)
+
+
 def add_rows(
     request: AddRequest,
     several: Callable[[int], str],
@@ -160,6 +171,16 @@ def add_rows(
                     break
 
 
+def _shown(typed: str | None, number: int) -> str:
+    """The text of a number field: what was typed in it, else its number."""
+    return str(number) if typed is None else typed
+
+
+def _in_range(text: str, highest: int) -> int | None:
+    """The number typed, None unless it is one from 1 to ``highest``."""
+    return whole_number(text, highest) or None
+
+
 class AddDialog:
     """The dialog (see the module) of one tree panel; ``dialog_id`` keeps it apart from the
     others. ``on_add`` adds what was asked for."""
@@ -172,8 +193,13 @@ class AddDialog:
         self._default_name: Callable[[AddRow], str] = lambda _row: ""
         self._choice: AddChoice | None = None
         self._numbered = False
-        self._start_minimum = 1
-        self._start_maximum: int | None = None
+        # The first and the last number "Start with" takes for the rows.
+        self._start_range: Callable[[list[AddRow]], tuple[int, int]] = lambda _r: (1, 1)
+        # What is typed in "Start with"; None (nothing yet) shows the first number it takes.
+        self.start_text: str | None = None
+        self._has_room: Callable[[AddRequest], bool] = lambda _r: True
+        # What OK refused last, and why; the reason goes once anything is changed.
+        self._refused: tuple[object, str] | None = None
         self._limit: int | None = None
         # The span a new free-style group range starts with; None: no Capacity column.
         self._capacity: int | None = None
@@ -193,8 +219,11 @@ class AddDialog:
         default_name: str | Callable[[AddRow], str] = "",
         choice: AddChoice | None = None,
         numbered: bool = False,
-        start_minimum: int = 1,
-        start_maximum: int | None = None,
+        start_range: tuple[int, int] | Callable[[list[AddRow]], tuple[int, int]] = (
+            1,
+            0xFFFF,
+        ),
+        has_room: Callable[[AddRequest], bool] = lambda _request: True,
         limit: int | None = None,
         capacity: int | None = None,
     ) -> bool:
@@ -202,9 +231,11 @@ class AddDialog:
         opens in the next frame it is rendered in. ``default_name``: the name the elements of a
         row without one get (or show with), shown dimmed in its empty name field; a function of
         the row when it follows the row's choice. ``numbered`` shows "Generate Addresses",
-        whose "Start with" takes ``start_minimum`` to ``start_maximum``. ``limit``: how many
-        more there is room for. ``capacity`` shows a "Capacity" column (1 to 65535), starting
-        at that. False (and no dialog) when there is room for none."""
+        whose "Start with" takes the numbers of ``start_range`` (first and last; a function of the
+        rows when it follows their choice), and ``has_room`` tells whether everything asked for
+        fits from there on. ``limit``: how many more there is room for. ``capacity`` shows a
+        "Capacity" column (1 to 65535), starting at that. False (and no dialog) when there is room
+        for none."""
         if limit is not None and limit <= 0:
             return False
         self._capacity = capacity
@@ -218,10 +249,17 @@ class AddDialog:
         )
         self._choice = choice
         self._numbered = numbered
-        self._start_minimum = start_minimum
-        self._start_maximum = start_maximum
+        self._start_range = (
+            start_range
+            if callable(start_range)
+            else (lambda _rows, fixed=start_range: fixed)
+        )
+        self.start_text = None
+        self._has_room = has_room
+        self._refused = None
         self._limit = limit
-        self._request = one_row(choice, start_minimum, capacity or 0)
+        self._request = one_row(choice, capacity=capacity or 0)
+        self._request.start_with = self._start_range(self._request.rows)[0]
         self._error = ""
         self._open = True
         self._focus_row = 0
@@ -249,13 +287,71 @@ class AddDialog:
             self._render_generate()
         if self._error:
             imgui.text_colored(status_color("error"), self._error)
+        if self._refused is not None:
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(status_color("error"), self._refused[1])
+            imgui.pop_text_wrap_pos()
         clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
-        if clicked == 0:
+        if clicked == 0 and (reason := self._refusal()):
+            self._refused = (self._filled_in(), reason)
+        elif clicked == 0:
             imgui.close_current_popup()
             self._on_add(self._request)
         elif clicked == 1:
             imgui.close_current_popup()
+        if (
+            self._refused is not None
+            and self._refused[0] != self._filled_in()
+            # A number field takes what was typed when the button is pressed: without the reason
+            # OK would move away from under the mouse before the click is done.
+            and not imgui.is_mouse_down(imgui.MouseButton_.left)
+        ):
+            self._refused = None
         end_dialog()
+
+    def _filled_in(self) -> object:
+        """Everything in the fields, to tell whether any of it was changed."""
+        request = self._request
+        rows = [astuple(row) for row in request.rows]
+        return rows, request.allocation, self.start_text
+
+    def _refusal(self) -> str:
+        """Why OK adds nothing: what is out of range, with the range allowed, or that there is
+        too little room from the start on ("" when it can add)."""
+        rows = self._request.rows
+
+        def allowed(name: str, low: int, high: int) -> str:
+            return S.RANGE_ALLOWED.format(field=name, low=low, high=high)
+
+        reasons: list[str] = []
+        if any(
+            _in_range(_shown(row.count_text, row.count), MAX_COUNT) is None
+            for row in rows
+        ):
+            reasons.append(allowed(S.SPACES_COUNT, 1, MAX_COUNT))
+        if self._capacity is not None and any(
+            _in_range(_shown(row.capacity_text, row.capacity), MAX_CAPACITY) is None
+            for row in rows
+        ):
+            reasons.append(allowed(S.ADD_CAPACITY, 1, MAX_CAPACITY))
+        starts = self._numbered and self._request.allocation is Allocation.START_WITH
+        if starts:
+            start = self._start()
+            if start is None:
+                reasons.append(allowed(S.PASTE_START_WITH, *self._start_range(rows)))
+            else:
+                self._request.start_with = start
+        if not reasons and starts and not self._has_room(self._request):
+            reasons.append(S.NO_ROOM_FROM.format(start=self._request.start_with))
+        return "\n".join(reasons)
+
+    def _start(self) -> int | None:
+        """The number in "Start with", None while that is none it takes."""
+        low, high = self._start_range(self._request.rows)
+        if self.start_text is None:
+            return low
+        start = whole_number(self.start_text, high)
+        return start if start is not None and start >= low else None
 
     def _clip(self, index: int) -> None:
         """Keep the counts of all rows within the limit, taking from the row ``index``."""
@@ -265,6 +361,7 @@ class AddDialog:
         others = sum(row.count for i, row in enumerate(rows) if i != index)
         if others + rows[index].count > self._limit:
             rows[index].count = max(1, self._limit - others)
+            rows[index].count_text = None
             self._error = M.ADD_LIMIT_REACHED
 
     def _render_rows(self) -> None:
@@ -295,15 +392,20 @@ class AddDialog:
         for index, row in enumerate(rows):
             imgui.push_id(index)
             imgui.set_next_item_width(count_width)
-            changed, count = imgui.input_int("##count", row.count)
-            row.count = max(1, min(count, MAX_COUNT))
-            if changed:
+            shown = _shown(row.count_text, row.count)
+            typed = whole_number_field("##count", shown, 1, MAX_COUNT)
+            if typed != shown:
+                row.count_text = typed
+                row.count = _in_range(typed, MAX_COUNT) or row.count
                 self._clip(index)
             if self._capacity is not None:
                 imgui.same_line()
                 imgui.set_next_item_width(count_width)
-                _, capacity = imgui.input_int("##capacity", row.capacity)
-                row.capacity = max(1, min(capacity, MAX_CAPACITY))
+                shown = _shown(row.capacity_text, row.capacity)
+                typed = whole_number_field("##capacity", shown, 1, MAX_CAPACITY)
+                if typed != shown:
+                    row.capacity_text = typed
+                    row.capacity = _in_range(typed, MAX_CAPACITY) or row.capacity
             imgui.same_line()
             spare = choice_width + style.item_spacing.x if self._choice else 0.0
             imgui.set_next_item_width(
@@ -364,8 +466,9 @@ class AddDialog:
             request.allocation = Allocation.START_WITH
         imgui.begin_disabled(not chosen)
         imgui.set_next_item_width(px(120.0))
-        _, start = imgui.input_int("##add_start", request.start_with)
-        if self._start_maximum is not None:
-            start = min(start, self._start_maximum)
-        request.start_with = max(self._start_minimum, start)
+        low, high = self._start_range(request.rows)
+        shown = str(low) if self.start_text is None else self.start_text
+        typed = whole_number_field("##add_start", shown, low, high)
+        if typed != shown:
+            self.start_text = typed
         imgui.end_disabled()

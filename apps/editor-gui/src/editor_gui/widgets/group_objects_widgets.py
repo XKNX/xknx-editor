@@ -50,6 +50,7 @@ from editor_gui.widgets.tree import (
     scroll_while_dragging,
     tree_node,
 )
+from editor_gui.widgets.whole_number import whole_number
 from xknxeditor.app.device import (
     FLAG_LABELS,
     ComObject,
@@ -369,20 +370,6 @@ _PICKER_ROWS = 5
 _HIGHEST_MAIN, _HIGHEST_MIDDLE, _HIGHEST_SUB = 31, 7, 255
 # Valid per-instance ComObjectInstanceRef @Priority values (ComObjectPriority_t).
 _PRIORITIES = ("Low", "High", "Alert")
-
-
-def _typed_number(text: str, highest: int) -> int | None:
-    """The number typed in a field of a group address, None unless it is one from 0 to
-    ``highest``."""
-    text = text.strip()
-    # Only plain digits: int() also takes "+1" and "1_0".
-    if not (text.isascii() and text.isdigit()):
-        return None
-    # The length first, as int() refuses thousands of digits.
-    digits = text.lstrip("0") or "0"
-    if len(digits) > len(str(highest)) or int(digits) > highest:
-        return None
-    return int(digits)
 
 
 def _value_role(com_object: ComObject) -> tuple[str, imgui.ImVec4]:
@@ -1661,8 +1648,8 @@ class GroupObjectsTable:
             and time.monotonic() >= self._sub_recompute_at
             and self._next_free_sub is not None
         ):
-            main = _typed_number(self._create_main, _HIGHEST_MAIN)
-            middle = _typed_number(self._create_middle, _HIGHEST_MIDDLE)
+            main = whole_number(self._create_main, _HIGHEST_MAIN)
+            middle = whole_number(self._create_middle, _HIGHEST_MIDDLE)
             if main is not None and middle is not None:
                 self._create_sub = str(self._next_free_sub(main, middle))
             self._sub_recompute_at = None
@@ -1684,9 +1671,9 @@ class GroupObjectsTable:
         stay as they were typed."""
         if not self._three_level():
             return self._create_addr
-        main = _typed_number(self._create_main, _HIGHEST_MAIN)
-        middle = _typed_number(self._create_middle, _HIGHEST_MIDDLE)
-        sub = _typed_number(self._create_sub, _HIGHEST_SUB)
+        main = whole_number(self._create_main, _HIGHEST_MAIN)
+        middle = whole_number(self._create_middle, _HIGHEST_MIDDLE)
+        sub = whole_number(self._create_sub, _HIGHEST_SUB)
         if main is not None and middle is not None and sub is not None:
             self._create_error = ""
             return f"{main}/{middle}/{sub}"

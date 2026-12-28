@@ -6352,9 +6352,6 @@ msgstr "Pajisjeve në këtë linjë DALI do t'u duheshin më shumë se 190 mA. H
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Sensorëve në këtë linjë DALI do t'u duheshin më shumë se 64 adresa. Hiqni së pari një."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} nuk është adresë e vlefshme grupi. Në vend të saj u përdorën adresat e lira pasuese."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Ndihma dhe figurat e {device} nuk mund të lexohen nga skedari i produktit. Importojeni përsëri produktin."
 
@@ -6761,6 +6758,15 @@ msgstr "Nuk është zgjedhur asnjë objekt grupi për ndalimin."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX nuk ka rol për të në këtë lloj funksioni: adresa e grupit dhe lidhjet krijohen, por nuk bëjnë pjesë në funksion."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Lejohet për \"{field}\": {low} deri në {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Nuk ka vend të mjaftueshëm për të gjitha duke filluar nga {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Pa adresë fillestare përdoret më e ulëta e lirë."
 
 msgid "Wind Alarm"
 msgstr "Alarmi i erës"

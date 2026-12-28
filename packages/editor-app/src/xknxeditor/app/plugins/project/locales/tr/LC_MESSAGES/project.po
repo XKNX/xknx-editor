@@ -6349,9 +6349,6 @@ msgstr "Bu DALI hattındaki cihazlar 190 mA'den fazlasına ihtiyaç duyar. Önce
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Bu DALI hattındaki sensörler 64'ten fazla adrese ihtiyaç duyar. Önce birini kaldırın."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} geçerli bir grup adresi değil. Bunun yerine sonraki boş adresler kullanıldı."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "{device} cihazının yardımı ve resimleri ürün dosyasından okunamıyor. Ürünü yeniden içe aktarın."
 
@@ -6758,6 +6755,15 @@ msgstr "Durdurma için grup nesnesi seçilmedi."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX bu fonksiyon tipinde bunun için bir rol öngörmüyor: grup adresi ve bağlantıları oluşturulur ancak fonksiyonun parçası olmaz."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "\"{field}\" için izin verilen: {low} ile {high} arası."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "{start} değerinden itibaren hepsi için yeterli yer yok."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Başlangıç adresi yoksa en düşük boş adres kullanılır."
 
 msgid "Wind Alarm"
 msgstr "Rüzgar alarmı"
