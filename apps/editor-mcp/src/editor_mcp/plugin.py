@@ -17,6 +17,8 @@ import threading
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from xknxeditor.app.integrations import find_integration
+from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.ports import PortInUseError, bind_port
 
@@ -26,7 +28,6 @@ if TYPE_CHECKING:
     from editor_mcp.context import McpContext
     from editor_mcp.settings import McpSettings
     from xknxeditor.app.browser_files import BrowserFiles
-    from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
     from xknxeditor.app.plugins.backups.service import BackupService
     from xknxeditor.app.plugins.base import PluginAPI
     from xknxeditor.app.plugins.connection.controller import ConnectionController
@@ -163,9 +164,7 @@ class McpServerPlugin:
             settings=settings,
             browser_files=browser_files,
             recover=runtime.recover,
-            home_assistant=runtime.home_assistant
-            if runtime.options.home_assistant
-            else None,
+            home_assistant=find_integration(runtime.integrations, HomeAssistantService),
             tool_discovery=lambda: config.discovery,
         )
         runtime.stop_clients = server.stop

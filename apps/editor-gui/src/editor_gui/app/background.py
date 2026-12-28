@@ -364,4 +364,4 @@ class BackgroundMixin(Declared):
                 self._short_tasks.popleft()
                 self._after_bg(start)
         self._frame_work.master()
-        self._frame_work.home_assistant()
+        self._frame_work.integrations()
