@@ -59,6 +59,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         Assignment,
         GroupAddressInfo,
+        OutgrownGroupTables,
         PassThrough,
     )
     from xknxeditor.app.plugins.project.service_mixins.history_labels import (
@@ -580,6 +581,9 @@ class Declared:
         def get_links_for_com_object(
             self, com_object_db_id: int
         ) -> list[Assignment]: ...
+        def _outgrown_group_tables(
+            self, devices: Iterable[Device]
+        ) -> list[OutgrownGroupTables]: ...
         def group_communication_for(
             self, device: Device
         ) -> "GroupCommunication | None": ...
