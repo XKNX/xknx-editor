@@ -13,7 +13,9 @@ from xknxeditor.app.device import Device
 from xknxeditor.prod.script.values import check_value
 
 _APP = re.compile(
-    r"M-(0008_A-C03[01]-2[12]|0009_A-E80A-22|008E_A-C031-22)-[0-9A-F]{4}(?:-O000A)?$"
+    r"M-(0008_A-C03[01]-2[12]|0004_A-C03[01]-22|0009_A-E80[9A]-22|008E_A-C03[01]-22"
+    r"|001E_A-C03[01]-2[12]|00C9_A-10C[AB]-1[01])"
+    r"-[0-9A-F]{4}(?:-O000A)?$"
 )
 _KINDS = (
     "Color",

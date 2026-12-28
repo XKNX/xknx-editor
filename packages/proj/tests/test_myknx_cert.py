@@ -281,6 +281,75 @@ def test_a_token_cut_off_at_the_end_of_an_answer_is_not_logged() -> None:
     assert myknx_cert._body_preview(long) == '{"access_token":"<redacted>"}'
 
 
+def test_the_license_number_and_e_mail_addresses_are_not_logged(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    answer = [
+        {
+            "id": "product-1",
+            "worksetId": "workset-1",
+            "licenseNumber": "4711-0815",
+            "contact": "jane.o'doe+knx@mail.example.org",
+        },
+        {"id": "product-2", "licenseNumber": 47110816, "worksetId": None},
+    ]
+
+    def _answer(_req: Any, timeout: float = 0.0) -> _FakeResponse:
+        response = _FakeResponse()
+        monkeypatch.setattr(
+            response, "read", partial(bytes, json.dumps(answer), "utf-8")
+        )
+        return response
+
+    monkeypatch.setattr(urllib.request, "urlopen", _answer)
+    session = MyKnxSession(access_token="", session_id="s", next_ot_token="t")
+    with caplog.at_level(logging.DEBUG, logger="xknxeditor.proj.core.myknx_cert"):
+        # The caller still gets them.
+        assert session.products() == answer
+    for hidden in ("4711", "jane", "doe", "example.org"):
+        assert hidden not in caplog.text
+    # The rest is still there to find a problem with.
+    for shown in ("product-1", "workset-1", "product-2", '"worksetId": null'):
+        assert shown in caplog.text
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        '"The license of jane.doe@example.org is not cloud enabled"',
+        '{"message": "Not cloud enabled (jane.doe@example.org)"}',
+        '{"reason": "not cloud enabled", "licenseNumber": "4711-0815"}',
+    ],
+)
+def test_a_refused_license_is_logged_without_its_owner(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, answer: str
+) -> None:
+    def _refuse(req: Any, timeout: float = 0.0) -> _FakeResponse:
+        raise urllib.error.HTTPError(
+            req.full_url, 422, "Unprocessable", Message(), io.BytesIO(answer.encode())
+        )
+
+    monkeypatch.setattr(urllib.request, "urlopen", _refuse)
+    session = MyKnxSession(access_token="", session_id="s", next_ot_token="t")
+    with (
+        caplog.at_level(logging.DEBUG, logger="xknxeditor.proj.core.myknx_cert"),
+        pytest.raises(MyKnxError) as error,
+    ):
+        session._add_product("workset-1", "product-1")
+    with pytest.raises(RuntimeError) as unread:
+        session.products()
+    for text in (caplog.text, str(error.value), str(unread.value)):
+        assert "jane" not in text and "4711" not in text
+        assert "cloud enabled" in text
+    # Still told apart from other refusals.
+    assert "cannot sign projects online" in (error.value.user_message or "")
+
+
+def test_a_certificate_is_logged_as_it_is() -> None:
+    certificate = b'CERT KNX:"P-1.certificate"\n\tID="CloudLicense"\n\tSIGN=AB+/=='
+    assert myknx_cert._body_preview(certificate) == certificate.decode()
+
+
 def test_certificate_name_is_the_certificate_filename() -> None:
     """projectName is `{pid}.certificate`; the server echoes it into the CERT header."""
     assert myknx_cert.certificate_name("P-0532") == "P-0532.certificate"

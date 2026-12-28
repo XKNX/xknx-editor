@@ -13,11 +13,12 @@ import contextlib
 import re
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Literal
 from xml.etree import ElementTree as ET
 
 from xknx import XKNX
+from xknx.exceptions import ManagementConnectionError
 from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.canceled_operation import CanceledWithHint, gira_lock_hint
@@ -48,21 +49,67 @@ def dali_object_index_base(app_id: str | None) -> int:
     return profile.object_index_base if profile is not None else 6
 
 
-def dali_channel_count(order_number: str | None) -> int:
+_TWO_CHANNEL_ORDERS = frozenset({"MTN6725-0004", "4940302"})
+_TWO_CHANNEL_APP_PREFIXES = (
+    "M-0083_A-0154",
+    "M-006C_A-C030",
+    "M-0064_A-7313",
+    "M-0048_A-DA23",
+)
+
+
+def dali_channel_count(order_number: str | None, *, app_id: str | None = None) -> int:
     """Number of independent DALI bus channels a gateway has (1 if unknown).
 
     MDT encodes it in the order number: ``SCN-DA641`` is a 1x64 gateway (one bus), ``SCN-DA642``
     a 2x64 (two buses). The digit right after ``DA64`` is the channel count. Eelectron does the
-    same with ``IC02D01DAL``, its two-channel gateway: the digits after ``IC``. Schneider's
-    numbers do not tell it: ``MTN6725-0004`` is the two-channel gateway.
+    same with ``IC02D01DAL``, its two-channel gateway: the digits after ``IC``. Schneider's and
+    Theben's numbers do not tell it: ``MTN6725-0004`` and ``4940302`` (S128) are the two-channel
+    gateways. When the order number is absent, ``app_id`` identifies the known two-channel
+    applications.
     """
-    if order_number == "MTN6725-0004":
+    if order_number in _TWO_CHANNEL_ORDERS:
         return 2
     if order_number:
         match = re.search(r"DA64(\d)|IC(\d\d)D\d\dDAL", order_number.upper())
         if match:
             return max(1, int(match.group(1) or match.group(2)))
+    elif app_id and app_id.upper().startswith(_TWO_CHANNEL_APP_PREFIXES):
+        return 2
     return 1
+
+
+async def layout_fits(programmer: DeviceProgrammer, app_id: str) -> bool:
+    """Whether the gateway can be used with the layout of the application ``app_id``: always,
+    unless its profile asks for a check and the gateway runs another application, or none."""
+    profile = profile_for(app_id)
+    if profile is None or not profile.check_application:
+        return True
+    return await runs_application(programmer, app_id)
+
+
+async def runs_application(programmer: DeviceProgrammer, app_id: str) -> bool:
+    """Whether the application loaded in the device is ``app_id``. An error of the connection is
+    raised, it tells nothing about the application."""
+    from xknxeditor.app.device_info import same_application
+    from xknxeditor.recover import parse_application_id
+    from xknxeditor.recover.identify import (
+        OBJECT_TYPE_APPLICATION_PROGRAM,
+        PID_PROGRAM_VERSION,
+    )
+
+    index = await programmer.locate_object(OBJECT_TYPE_APPLICATION_PROGRAM)
+    loaded = parse_application_id(
+        await programmer.read_property(index, PID_PROGRAM_VERSION)
+    )
+    return loaded is not None and same_application(app_id, loaded)
+
+
+def _other_application() -> Exception:
+    from xknxeditor.app.plugins.project.messages import S
+    from xknxeditor.dali.connection import DaliCommissioningError
+
+    return DaliCommissioningError(S.OTHER_APPLICATION_LOADED)
 
 
 async def run_dali_operation[T](
@@ -83,6 +130,8 @@ async def run_dali_operation[T](
     ``app_id`` picks the ``DaliProfile`` so the connection applies per-vendor element-size overrides
     (e.g. Theben P64's 10-byte Group_Status); when ``None`` the connection uses MDT defaults.
     ``interface_max_apdu_length`` (the connected interface's maximum) limits the frames.
+    Raises ``DaliCommissioningError`` before ``op`` when the profile asks for a check of the
+    application and the gateway runs another one than ``app_id``.
     """
     target = IndividualAddress(address)
     manager = management_session(xknx, target, security)
@@ -96,6 +145,8 @@ async def run_dali_operation[T](
             await programmer.read_max_apdu_length(), interface_max_apdu_length
         )
         profile = profile_for(app_id) if app_id is not None else None
+        if app_id is not None and not await layout_fits(programmer, app_id):
+            raise _other_application()
         commissioner = MdtDaliCommissioner(
             MdtDaliConnection(programmer, channel, object_index_base, profile=profile)
         )
@@ -140,10 +191,14 @@ async def run_gira_dali_operation[T](
     security: DeviceSecurity | None,
     op: Callable[[DeviceProgrammer], Awaitable[T]],
     *,
+    app_id: str | None = None,
     interface_max_apdu_length: int | None = None,
 ) -> T:
     """Open a connection to ``address``, run ``op`` against a ``DeviceProgrammer``, then close.
 
+    With the ``app_id`` of a gateway of the "DALI (Gira)" tab, raises ``DaliCommissioningError``
+    before ``op`` when the gateway runs another application: another device may have something else
+    on these objects.
     Negotiates APDU length against both the target device and ``interface_max_apdu_length``
     before running Gira/Insta DALI bus operations (scans, ``PID 213`` test/query commands,
     or ``PID 209`` commissioning) and those of the ABB i-bus Tool devices.
@@ -161,6 +216,12 @@ async def run_gira_dali_operation[T](
                 await programmer.read_max_apdu_length(),
                 interface_max_apdu_length,
             )
+            if (
+                app_id is not None
+                and is_gira_dali(app_id)
+                and not await runs_application(programmer, app_id)
+            ):
+                raise _other_application()
             return await op(programmer)
         finally:
             with contextlib.suppress(Exception):
@@ -185,6 +246,28 @@ __all__ = [
 ]
 
 
+@dataclass
+class GatewayTables:
+    """The scenes and the time control read from a DALI channel for a new gc16 blob; ``None``
+    while they were not read."""
+
+    scenes: list[Scene] | None = None
+    templates: list[Template] | None = None
+
+
+def _with_planned_modes(
+    device: Device, channel: int, templates: list[Template]
+) -> list[Template]:
+    """``templates`` as read from the gateway, which keeps a mode only with the actions: those
+    without any get the mode of their parameter, as after Recover, or are switched off."""
+    from xknxeditor.app.plugin_blob_readers.dali_backup.gc16 import planned_modes
+
+    modes = planned_modes(device, channel)
+    return [
+        t if t.commands else replace(t, mode=modes.get(t.index, 0)) for t in templates
+    ]
+
+
 def persist_dali_backup(
     project: ProjectService,
     device: Device,
@@ -194,7 +277,7 @@ def persist_dali_backup(
     channel: int,
     *,
     label: str,
-    gateway_scenes: list[Scene] | None = None,
+    gateway: GatewayTables | None = None,
 ) -> bool:
     """Write a DALI channel's state back into the project blob after a bus commissioning run
     (one undo step named ``label``).
@@ -203,10 +286,12 @@ def persist_dali_backup(
     ``DaliGC16-Backup-Store`` (``.N`` for channel N+1), preserving templates/descriptions.
     Only the supplied group assignments and scene levels are updated. Other scene
     targets, fade times, mappings and colours are preserved. Without a blob yet, a new one
-    is made from the scan and ``gateway_scenes`` (the scene tables read from the gateway, see
-    :func:`reading_gateway_scenes`), with the version of the gateway's profile. Returns False
-    when the device has no supported backup to update.
+    is made from the scan and ``gateway`` (read by :func:`reading_gateway_tables`), with the
+    version of the gateway's profile. Without these tables no blob is made: programming it later
+    would clear the gateway's scenes and time control. Returns False when the device has no
+    supported backup to update or make.
     """
+    from xknxeditor.app.plugins.recover.dali import color_types
     from xknxeditor.dali import merge_commissioning_blob, patch_assignments_in_blob
     from xknxeditor.dali.profiles import backup_blob_name
 
@@ -216,21 +301,29 @@ def persist_dali_backup(
     device = current
     app_id = device.app.id if device.app is not None else None
     profile = profile_for(app_id)
-    if profile is None:
+    if profile is None or profile.read_only:
         return False
     name = backup_blob_name(profile.backup_blob_base, channel)
     existing = project.device_binary_data(device, name)
     if profile.gc16:
+        scenes_read = templates_read = None
+        if existing is None:
+            if gateway is None or gateway.scenes is None or gateway.templates is None:
+                return False
+            scenes_read = gateway.scenes
+            templates_read = _with_planned_modes(device, channel, gateway.templates)
         metadata = project.get_project_metadata()
         blob = merge_commissioning_blob(
             existing=existing,
             state=scan,
             assignments=assignments,
             scenes=[],
+            color_types=color_types(device, channel) if existing is None else None,
             individual_address=device.individual_address,
             project_name=metadata.name if metadata is not None else "",
             dca_version=profile.blob_version,
-            gateway_scenes=gateway_scenes,
+            gateway_scenes=scenes_read,
+            gateway_templates=templates_read,
             scene_levels=scenes,
         )
     elif existing is not None:
@@ -302,17 +395,20 @@ def compare_gateway_templates(
         )
 
 
-def reading_gateway_scenes[T](
+def reading_gateway_tables[T](
     project: ProjectService,
     device: Device,
     channel: int,
     op: Callable[[MdtDaliCommissioner], Awaitable[T]],
-    sink: list[Scene],
+    sink: GatewayTables,
 ) -> Callable[[MdtDaliCommissioner], Awaitable[T]]:
-    """``op``, followed by a read of the channel's scene tables into ``sink`` when the project
-    has no gc16 blob for the channel yet: :func:`persist_dali_backup` then makes the new blob
-    with the gateway's scenes, not with empty ones. ``op`` itself when a blob exists."""
+    """``op``, followed by a read of the channel's scenes and time control into ``sink`` when the
+    project has no gc16 blob for the channel yet: :func:`persist_dali_backup` then makes the new
+    blob with them, not with empty ones. ``op`` itself when a blob exists. Tables that cannot be
+    read leave ``sink`` empty, as ``op`` has changed the gateway by then."""
+    from xknxeditor.dali.connection import DaliCommissioningError
     from xknxeditor.dali.profiles import backup_blob_name
+    from xknxeditor.download.errors import DownloadError
 
     profile = profile_for(device.app.id if device.app is not None else None)
     if profile is None or not profile.gc16:
@@ -323,7 +419,12 @@ def reading_gateway_scenes[T](
 
     async def run(commissioner: MdtDaliCommissioner) -> T:
         result = await op(commissioner)
-        sink[:] = await commissioner.read_scenes()
+        with contextlib.suppress(
+            DaliCommissioningError, DownloadError, ManagementConnectionError
+        ):
+            scenes = await commissioner.read_scenes()
+            sink.templates = await commissioner.read_templates()
+            sink.scenes = scenes
         return result
 
     return run
@@ -470,9 +571,13 @@ def prepare_dali_replacement(
     """Prepare replacement and refresh physical records without changing planned settings."""
     from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
     from xknxeditor.app.plugins.project.messages import S
+    from xknxeditor.app.plugins.recover.dali import color_types
     from xknxeditor.dali.backup_store import backup_store_element
     from xknxeditor.dali.profiles import backup_blob_name
-    from xknxeditor.dali.project_persistence import build_backup_store
+    from xknxeditor.dali.project_persistence import (
+        build_backup_store,
+        drop_grouped_members,
+    )
     from xknxeditor.dali.properties import PropertyType
 
     profile = profile_for(device.app.id if device.app else None)
@@ -501,6 +606,7 @@ def prepare_dali_replacement(
             for i in indexes
         ):
             raise ValueError(S.E64_INVALID_CONFIGURATION)
+    colors = color_types(device, channel) if expected is None else None
 
     async def execute(commissioner: MdtDaliCommissioner) -> tuple[DaliBusState, bytes]:
         if (
@@ -510,16 +616,20 @@ def prepare_dali_replacement(
             raise ValueError(S.E64_CONFIGURATION_CHANGED)
         scan = await commissioner.replace_ecg()
         scenes = await commissioner.read_scenes() if expected is None else []
-        templates = await commissioner.read_templates() if expected is None else []
-        fresh = backup_store_element(
-            build_backup_store(
-                state=scan,
-                scenes=scenes,
-                templates=templates,
-                individual_address=device.individual_address,
-                dca_version=profile.blob_version,
-            )
+        templates: list[Template] = []
+        if expected is None:
+            read = await commissioner.read_templates()
+            templates = _with_planned_modes(device, channel, read)
+        store = build_backup_store(
+            state=scan,
+            scenes=scenes,
+            templates=templates,
+            individual_address=device.individual_address,
+            dca_version=profile.blob_version,
+            color_types=colors,
         )
+        drop_grouped_members(store)
+        fresh = backup_store_element(store)
         physical = fresh.find("devecgs")
         assert physical is not None
         if not profile.gc16:

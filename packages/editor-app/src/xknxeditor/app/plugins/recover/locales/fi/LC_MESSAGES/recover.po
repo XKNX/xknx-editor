@@ -127,8 +127,8 @@ msgstr "Suurin"
 msgid "Search Again"
 msgstr "Hae Uudelleen"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
-msgstr "Hakee valittujen keskeneräisten laitteiden asetukset uudelleen niistä luetusta, valitulla haun laajuudella. Ei tarvitse väylää. Projektiin jo lisätty laite saa uudet parametrit, liput ja linkit (yksi kumoamisvaihe). Sen nimi, kuvaus, kommentti, asennusvihjeet, tila, huone ja vaihto säilyvät. Jos sen asetuksia on muutettu lisäämisen jälkeen, sitä ei korvata."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Hakee valittujen keskeneräisten laitteiden asetukset uudelleen niistä luetusta, valitulla haun laajuudella. Ei tarvitse väylää. Projektiin jo lisätty laite saa uudet parametrit, liput ja linkit (yksi kumoamisvaihe)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Haetaan uudelleen: %(address)s  (%(done)d/%(total)d)…"

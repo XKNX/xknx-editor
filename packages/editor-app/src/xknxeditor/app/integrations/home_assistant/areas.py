@@ -9,15 +9,19 @@ Each space is known to the integration by a key of the project and the space; th
 remembers which floor or area a key became (its "links"), so a renamed space renames its floor
 or area. A space whose key is not linked yet is matched to a floor or area of the same name.
 
-The key holds the space's number in the project, which reading the project in again gives anew. So
-a link to a floor or area of another name can be that of another space (see :class:`AreaRow`).
+The key holds the space's ``Puid``, the number that stays with it through export, import and ETS.
+Earlier versions of the editor linked by the space's row number in the project (:func:`old_space_key`),
+which reading the project in again gives anew. Such a link counts until the space has one of its own
+again: with a floor or area of the same name it is taken over, one of another name can be that of
+another space (see :class:`AreaRow`).
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from collections import Counter
+from collections.abc import Iterator, Mapping, Sequence, Set
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any, Literal, cast
 
@@ -38,7 +42,10 @@ _AREA_TYPES = frozenset({ROOM, CORRIDOR, STAIRWAY})
 class PlannedSpace:
     """A space and what it becomes in Home Assistant."""
 
+    # That of its Puid; for a space without one its old key (see HomeAssistantService.apply_areas).
     key: str
+    # Its key in earlier versions of the editor.
+    old_key: str
     space_id: int
     kind: Literal["floor", "area"]
     # The name in Home Assistant.
@@ -48,6 +55,8 @@ class PlannedSpace:
     # An area: the key of its floor (None: on no floor). A floor: its level (None: unknown).
     floor_key: str | None = None
     level: int | None = None
+    # An area: the space of its floor (None: on no floor).
+    floor_space_id: int | None = None
 
 
 class AreaState(StrEnum):
@@ -57,8 +66,8 @@ class AreaState(StrEnum):
     MATCH = "match"
     # Linked, with the same name.
     LINKED = "linked"
-    # Linked, but Home Assistant's has another name: the space was renamed, or the link is that
-    # of another space.
+    # Linked, but Home Assistant's has another name: the space was renamed, or (with a link of an
+    # earlier version) the link is that of another space.
     RENAMED = "renamed"
 
 
@@ -69,13 +78,31 @@ class AreaRow:
     # The name Home Assistant's floor or area has (MATCH, LINKED, RENAMED).
     current_name: str = ""
     # What is not certain, so that it is only applied when the user chooses it: whether the link
-    # is that of this space ("link"), or whether that of its floor is ("floor": a new area would
-    # go to the linked floor).
+    # is that of this space ("link"; also when it is one to a floor for an area, or the other way
+    # round), or whether that of its floor is ("floor": a new area would go to the linked floor).
     unclear: Literal["link", "floor"] | None = None
+    # The floor_id or area_id it is linked to, also by its old key alone (None: not linked).
+    linked_id: str | None = None
+    # Linked by its old key alone.
+    old_link: bool = False
+    # The key Home Assistant knows the floor of an area by.
+    floor_key: str | None = None
 
 
-def space_key(project_guid: str, space_id: int) -> str:
+def space_key(project_guid: str, puid: int) -> str:
+    """The key of a space (a floor, room, …) by its ``Puid``."""
+    return f"{project_guid}:p{puid}"
+
+
+def old_space_key(project_guid: str, space_id: int) -> str:
+    """The key of a space by its row number, as earlier versions of the editor linked it."""
     return f"{project_guid}:{space_id}"
+
+
+def _puids(tree: Sequence[SpaceInfo]) -> Iterator[int | None]:
+    for space in tree:
+        yield space.puid
+        yield from _puids(space.children)
 
 
 def _level(number: str, name: str) -> int | None:
@@ -94,6 +121,8 @@ def plan_spaces(tree: Sequence[SpaceInfo], project_guid: str) -> list[PlannedSpa
     """What the buildings of ``tree`` become, floors before the areas on them, in tree order."""
     buildings = [space for space in tree if space.space_type == BUILDING]
     several = len(buildings) > 1
+    # A damaged project can have one twice: then it tells no space.
+    puids = Counter(_puids(tree))
     floors: list[PlannedSpace] = []
     areas: list[PlannedSpace] = []
 
@@ -101,15 +130,20 @@ def plan_spaces(tree: Sequence[SpaceInfo], project_guid: str) -> list[PlannedSpa
         space: SpaceInfo,
         path: tuple[str, ...],
         building: str,
-        floor_key: str | None,
+        floor: PlannedSpace | None,
     ) -> None:
         here = (*path, space.name)
-        key = space_key(project_guid, space.id)
+        old_key = old_space_key(project_guid, space.id)
+        key = (
+            space_key(project_guid, space.puid)
+            if space.puid is not None and puids[space.puid] == 1
+            else old_key
+        )
         if space.space_type == FLOOR:
-            floor_key = key
             floors.append(
-                PlannedSpace(
+                floor := PlannedSpace(
                     key=key,
+                    old_key=old_key,
                     space_id=space.id,
                     kind="floor",
                     name=f"{building} {space.name}"
@@ -123,17 +157,19 @@ def plan_spaces(tree: Sequence[SpaceInfo], project_guid: str) -> list[PlannedSpa
             areas.append(
                 PlannedSpace(
                     key=key,
+                    old_key=old_key,
                     space_id=space.id,
                     kind="area",
                     name=space.name,
                     path=" / ".join(here),
-                    floor_key=floor_key,
+                    floor_key=floor.key if floor is not None else None,
+                    floor_space_id=floor.space_id if floor is not None else None,
                 )
             )
         if space.space_type == BUILDING:
             building = space.name
         for child in space.children:
-            walk(child, here, building, floor_key)
+            walk(child, here, building, floor)
 
     for space in tree:
         walk(space, (), "", None)
@@ -167,40 +203,101 @@ def compare(
         if isinstance(links_value, dict)
         else {}
     )
+    # What a space is linked to by its Puid is not that of another one's old link.
+    taken = {
+        (space.kind, links[space.key])
+        for space in planned
+        if space.key != space.old_key and space.key in links
+    }
     rows: list[AreaRow] = []
     # The floors come before the areas on them.
-    unclear_floors: set[str] = set()
+    floor_rows: dict[int, AreaRow] = {}
     for space in planned:
-        unclear = "floor" if space.floor_key in unclear_floors else None
-        existing = floors if space.kind == "floor" else areas
-        linked = existing.get(links.get(space.key, ""))
-        if linked is not None:
-            name = str(linked.get("name", ""))
-            if name == space.name:
-                rows.append(AreaRow(space, AreaState.LINKED, name))
-                continue
-            # Only written in another case: the same name, as for one not linked yet.
-            same_name = name.casefold() == space.name.casefold()
-            link = None if same_name else "link"
-            rows.append(AreaRow(space, AreaState.RENAMED, name, link))
-            if space.kind == "floor" and link:
-                unclear_floors.add(space.key)
-            continue
-        wanted = space.name.casefold()
-        same = next(
-            (
-                item
-                for item in existing.values()
-                if str(item.get("name", "")).casefold() == wanted
-            ),
-            None,
+        existing, others = (floors, areas) if space.kind == "floor" else (areas, floors)
+        floor = floor_rows.get(space.floor_space_id or 0)
+        floor_key = space.floor_key
+        if floor is not None and floor.old_link:
+            floor_key = floor.planned.old_key
+        lasting = links.get(space.key) if space.key != space.old_key else None
+        row = _compared(
+            space,
+            existing,
+            others,
+            lasting,
+            links.get(space.old_key) if lasting is None else None,
+            taken,
         )
-        if same is not None:
-            name = str(same.get("name", ""))
-            rows.append(AreaRow(space, AreaState.MATCH, name, unclear))
-        else:
-            rows.append(AreaRow(space, AreaState.NEW, unclear=unclear))
+        if (
+            row.unclear is None
+            and row.state in (AreaState.NEW, AreaState.MATCH)
+            # Linked already, it stays on the floor it is on.
+            and not row.old_link
+            and floor is not None
+            and floor.unclear == "link"
+        ):
+            row = replace(row, unclear="floor")
+        row = replace(row, floor_key=floor_key)
+        rows.append(row)
+        if space.kind == "floor":
+            floor_rows[space.space_id] = row
     return rows
+
+
+def _compared(
+    space: PlannedSpace,
+    existing: Mapping[str, Mapping[str, Any]],
+    others: Mapping[str, Mapping[str, Any]],
+    lasting: str | None,
+    old: str | None,
+    taken: Set[tuple[str, str]],
+) -> AreaRow:
+    """What ``space`` is among the floors (or areas) ``existing``, linked to ``lasting`` by its
+    key, or only to ``old`` by its old one; ``others`` are the areas (or floors)."""
+    unclear: Literal["link"] | None = None
+    if lasting is not None:
+        # The id does not tell whether it is that of a floor or of an area.
+        unclear = "link" if lasting in others else None
+        if lasting in existing:
+            return _linked(space, existing[lasting], lasting, unclear)
+    wanted = space.name.casefold()
+    same = next(
+        (
+            ha_id
+            for ha_id, item in existing.items()
+            if str(item.get("name", "")).casefold() == wanted
+        ),
+        None,
+    )
+    if same is not None:
+        linked_id = same if same == old else None
+        name = str(existing[same].get("name", ""))
+        return AreaRow(
+            space,
+            AreaState.MATCH,
+            name,
+            unclear,
+            linked_id,
+            old_link=linked_id is not None,
+        )
+    if old is not None and old in existing and (space.kind, old) not in taken:
+        return replace(_linked(space, existing[old], old, "link"), old_link=True)
+    return AreaRow(space, AreaState.NEW, unclear=unclear)
+
+
+def _linked(
+    space: PlannedSpace,
+    item: Mapping[str, Any],
+    ha_id: str,
+    unclear: Literal["link"] | None,
+) -> AreaRow:
+    """``space`` linked to ``item``; ``unclear`` counts when their names differ."""
+    name = str(item.get("name", ""))
+    if name == space.name:
+        return AreaRow(space, AreaState.LINKED, name, linked_id=ha_id)
+    # Only written in another case: the same name, as for one not linked yet.
+    if name.casefold() == space.name.casefold():
+        unclear = None
+    return AreaRow(space, AreaState.RENAMED, name, unclear, ha_id)
 
 
 def request(
@@ -210,29 +307,31 @@ def request(
     floors; the integration creates, links or renames them. ``targets``: the floor or area of
     Home Assistant a space's key is to be linked to as it is (the space was made from it)."""
     chosen = targets or {}
+    floor_keys = {r.planned.key for r in rows if r.planned.kind == "floor"}
+    result: dict[str, list[dict[str, Any]]] = {"floors": [], "areas": []}
+    for row in rows:
+        planned = row.planned
+        entry: dict[str, Any] = {"key": planned.key, "name": planned.name}
+        if planned.kind == "floor":
+            entries, id_key = result["floors"], "floor_id"
+            entry["level"] = planned.level
+        else:
+            entries, id_key = result["areas"], "area_id"
+            # A floor sent with it is known by its lasting key then.
+            entry["floor_key"] = (
+                planned.floor_key
+                if planned.floor_key in floor_keys
+                else row.floor_key or planned.floor_key
+            )
+        if planned.key in chosen:
+            entry[id_key] = chosen[planned.key]
+        elif renames_old_link(row):
+            # Linked to it by the lasting key first: with an id it is not renamed.
+            entries.append({**entry, id_key: row.linked_id})
+        entries.append(entry)
+    return result
 
-    def target(key: str, id_key: str) -> dict[str, str]:
-        return {id_key: chosen[key]} if key in chosen else {}
 
-    return {
-        "floors": [
-            {
-                "key": r.planned.key,
-                "name": r.planned.name,
-                "level": r.planned.level,
-                **target(r.planned.key, "floor_id"),
-            }
-            for r in rows
-            if r.planned.kind == "floor"
-        ],
-        "areas": [
-            {
-                "key": r.planned.key,
-                "name": r.planned.name,
-                "floor_key": r.planned.floor_key,
-                **target(r.planned.key, "area_id"),
-            }
-            for r in rows
-            if r.planned.kind == "area"
-        ],
-    }
+def renames_old_link(row: AreaRow) -> bool:
+    """Whether applying ``row`` renames a floor or area linked by the old key alone."""
+    return row.old_link and row.state is AreaState.RENAMED

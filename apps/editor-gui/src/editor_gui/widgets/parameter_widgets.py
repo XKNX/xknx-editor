@@ -27,6 +27,7 @@ from editor_gui.widgets.checkbox import checkbox, radio_button, radio_button_wid
 # The module, not status_color: the theme module imports the widgets package itself.
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.fonts import bold, bold_font, semilight
 from editor_gui.widgets.hint_colors import hint_colors
 from editor_gui.widgets.icons import Icon, Picture, draw_icon
@@ -690,7 +691,7 @@ def _render_text_param(
             )
         else:
             _, new_value = imgui.input_text(f"##{widget_id}", value)
-        edited = imgui.is_item_deactivated_after_edit()
+        edited = finished_edit("" if differs else value, new_value)
     # Escape ends an edit with the value as it was (empty where the devices differ).
     if edited and new_value != ("" if differs else value):
         on_change(new_value)
@@ -710,7 +711,7 @@ def _render_float_param(
         _, text = imgui.input_text_with_hint(f"##{widget_id}", S.PARAM_DIFFERS, "")
     else:
         _, text = imgui.input_text(f"##{widget_id}", shown)
-    if not imgui.is_item_deactivated_after_edit() or text == shown:
+    if not finished_edit(shown, text) or text == shown:
         return
     stored = parse_float(
         text, widget.min, widget.max, decimal=regional.decimal, group=regional.group
@@ -756,8 +757,8 @@ def _typed_number(widget_id: str, item: int) -> float | None:
         return None
     if typed is None or typed.text == typed.before:
         return None
-    # imgui turns a decimal comma into a point while it is typed.
-    number = parse_float(typed.text)
+    # imgui makes each separator typed the decimal one of the system, a comma or a point.
+    number = parse_float(typed.text.replace(",", "."))
     return float(number) if number is not None else None
 
 
@@ -904,7 +905,7 @@ def _render_time_param(
         _, text = imgui.input_text_with_hint(f"##{widget_id}", S.PARAM_DIFFERS, "")
     else:
         _, text = imgui.input_text(f"##{widget_id}", shown)
-    edited = imgui.is_item_deactivated_after_edit() and text != shown
+    edited = finished_edit(shown, text) and text != shown
     _render_suffix(_time_unit(widget))
     if edited:
         stored = parse_time(text, widget.unit.value, hint, widget.min, widget.max)
@@ -1191,12 +1192,12 @@ def _render_int_param(
                 "",
                 imgui.InputTextFlags_.chars_decimal,
             )
-            edited = imgui.is_item_deactivated_after_edit() and bool(new_text)
+            edited = finished_edit("", new_text) and bool(new_text)
         else:
             _, new_text = imgui.input_text(
                 f"##{widget_id}", value, imgui.InputTextFlags_.chars_decimal
             )
-            edited = imgui.is_item_deactivated_after_edit()
+            edited = finished_edit(value, new_text)
     steps = _spin_buttons(widget_id, enabled=not differs, frame=frame) if spin else 0
     # Escape ends an edit with the value as it was, also one outside the limits.
     edited = edited and new_text != value

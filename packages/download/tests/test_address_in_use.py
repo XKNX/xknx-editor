@@ -150,7 +150,7 @@ async def test_a_new_device_gets_an_address_the_interface_reaches_nobody_at() ->
 
     def not_taken(bus: _Bus, telegram: Telegram) -> None:
         if isinstance(telegram.tpci, tpci.TConnect):
-            connect = management_transport._CONFIRMATION_WATCHES[  # pyright: ignore[reportPrivateUsage]
+            (connect,) = management_transport._CONFIRMATION_WATCHES[  # pyright: ignore[reportPrivateUsage]
                 id(bus.xknx.cemi_handler)
             ]
             connect.negative = True
@@ -199,9 +199,10 @@ async def test_a_device_that_took_the_keys_and_then_says_nothing_keeps_its_addre
         nonlocal tries
         if tries == 3:
             if not_taken and isinstance(telegram.tpci, tpci.TConnect):
-                management_transport._CONFIRMATION_WATCHES[  # pyright: ignore[reportPrivateUsage]
+                (connect,) = management_transport._CONFIRMATION_WATCHES[  # pyright: ignore[reportPrivateUsage]
                     id(bus.xknx.cemi_handler)
-                ].negative = True
+                ]
+                connect.negative = True
         elif _acknowledge(bus, telegram):
             tries += 1
             # The end of its connection timeout.
@@ -263,10 +264,10 @@ async def test_a_secured_replacement_in_programming_mode_is_asked_about_first(
         asked.append(numbers)  # type: ignore[arg-type]
         return answer
 
-    async def read(*_: object, **__: object) -> bytes:
-        return found
+    async def tell(*_: object, **__: object) -> set[bytes]:
+        return {found}
 
-    monkeypatch.setattr(commissioning, "_plain_serial_number", read)
+    monkeypatch.setattr(commissioning, "serial_numbers_in_programming_mode", tell)
     with pytest.raises(SerialNumberTakenOver if answer else SerialNumberDeclined):
         await _download(
             _Bus(),

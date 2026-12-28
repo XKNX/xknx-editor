@@ -16,6 +16,7 @@ from functools import cache
 from imgui_bundle import imgui
 
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tabs import begin_tab_bar
 from xknxeditor.app.local_time import DATE_TOKEN, format_date, month_abbreviations
@@ -181,9 +182,11 @@ def render_color_param(
         _, text = imgui.input_text_with_hint(f"##{widget_id}", S.PARAM_DIFFERS, "")
     else:
         _, text = imgui.input_text(f"##{widget_id}", value)
+    shown = "" if differs else value
+    edited = finished_edit(shown, text)
     if rgb is not None:
         imgui.pop_style_color(4)
-    if imgui.is_item_deactivated_after_edit() and text != ("" if differs else value):
+    if edited and text != shown:
         color = parse_color(text)
         if color is not None:
             on_change(color)
@@ -261,7 +264,7 @@ def _render_color_popup(current: int | None) -> int | None:
             shown = "" if shows_none else f"#{rgb:06X}"
             imgui.set_next_item_width(width)
             _, text = imgui.input_text("##color_hex", shown)
-            if imgui.is_item_deactivated_after_edit() and text != shown:
+            if finished_edit(shown, text) and text != shown:
                 entered = parse_color(text)
                 if entered is not None:
                     picked = int(entered[1:], 16)
@@ -317,7 +320,7 @@ def render_date_param(
         _, text = imgui.input_text_with_hint(f"##{widget_id}", S.PARAM_DIFFERS, "")
     else:
         _, text = imgui.input_text(f"##{widget_id}", shown)
-    if imgui.is_item_deactivated_after_edit() and text != shown:
+    if finished_edit(shown, text) and text != shown:
         date = parse_date(text, year_shown, value, regional)
         if date is not None:
             on_change(date)

@@ -67,7 +67,8 @@ _WINDOWS_PATH = re.compile(r"[A-Za-z]:[\\/]|\\\\")
 class BackupInfo:
     """What ``backup.json`` says about a backup. ``created`` is in UTC; ``source`` is the project
     file the backup was made from and ``state`` the project's state key then (see
-    ``ProjectService.state_key``)."""
+    ``ProjectService.state_key``). ``undone`` is the key of the undone steps it holds (see
+    ``ProjectService.undone_key``), empty without any and in a backup of an older version."""
 
     project_guid: str
     project_name: str
@@ -79,6 +80,7 @@ class BackupInfo:
     source: str = ""
     state: str = ""
     app_version: str = ""
+    undone: str = ""
 
     def to_json(self) -> str:
         data = asdict(self)
@@ -123,6 +125,7 @@ class BackupInfo:
             source=text_of("source"),
             state=text_of("state"),
             app_version=text_of("app_version"),
+            undone=text_of("undone"),
         )
 
 
@@ -491,13 +494,18 @@ def expired(
     ]
 
 
-def move_aside(path: Path, now: datetime) -> Path:
-    """Rename the damaged project file ``path`` to a name beside it that says so, and return
-    that name; nothing is deleted."""
-    target = unique(
+def damaged_name(path: Path, now: datetime) -> Path:
+    """A name beside the project file ``path`` that says it is damaged, with no file there yet."""
+    return unique(
         path.with_name(
             f"{path.stem} (damaged {now.astimezone():%Y-%m-%d %H-%M-%S}){path.suffix}"
         )
     )
+
+
+def move_aside(path: Path, now: datetime) -> Path:
+    """Rename the damaged project file ``path`` to a name beside it that says so, and return
+    that name; nothing is deleted."""
+    target = damaged_name(path, now)
     shutil.move(path, target)
     return target

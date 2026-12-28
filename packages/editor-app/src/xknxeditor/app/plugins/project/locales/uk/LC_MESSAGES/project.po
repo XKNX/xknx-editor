@@ -334,8 +334,8 @@ msgstr "Перевірка топології"
 msgid "Project Diff"
 msgstr "Порівняння проєктів"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Порівняти відкритий проєкт з іншим файлом проєкту (.knxproj, .xknx або резервна копія): що було додано, видалено чи змінено в пристроях, групових адресах, головних і середніх групах, приміщеннях, функціях, топології та добірках пристроїв. Інший проєкт лише читається; нічого не змінюється."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Порівняти відкритий проєкт з іншим файлом проєкту (.knxproj, .xknx або резервна копія): які пристрої, групові адреси, головні й середні групи, приміщення, функції, частини топології та добірки пристроїв є лише в одному з них і чим відрізняються решта. Інший проєкт лише читається; нічого не змінюється."
 
 msgid "Choose Project to Compare…"
 msgstr "Вибрати проєкт для порівняння…"
@@ -679,8 +679,8 @@ msgstr "Видалити пароль"
 msgid "Project Password"
 msgstr "Пароль проєкту"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Проєкт і його експорти захищаються цим паролем; під час відкриття чи імпорту його буде запитано. Зміну пароля неможливо скасувати."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Проєкт і його експорти .knxproj захищаються цим паролем; під час відкриття чи імпорту його буде запитано. Зміну пароля неможливо скасувати."
 
 msgid "Repeat Password"
 msgstr "Повторити пароль"
@@ -688,8 +688,8 @@ msgstr "Повторити пароль"
 msgid "The passwords do not match."
 msgstr "Паролі не збігаються."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Проєкту з пристроями KNX Secure потрібен пароль: він захищає їхні ключі в проєкті та в його експортах."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Проєкту з пристроями KNX Secure потрібен пароль: він захищає їхні ключі в проєкті та в його експортах .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Історія цього проєкту досі містить ключі пристроїв KNX Secure. Без пароля їх можна було б прочитати у файлі проєкту."
@@ -2048,8 +2048,38 @@ msgstr "нова інсталяція"
 msgid "post installation"
 msgstr "доінсталяція"
 
-msgid "programming the groups"
-msgstr "програмування груп"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Записати номери ЕПРА та групи на шину DALI? Це змінить шлюз і його ЕПРА."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Замінити все керування за часом цього каналу DALI у шлюзі збереженим у проєкті? Скасувати це в проєкті неможливо."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Збережене в проєкті керування за часом порожнє. Видалити все керування за часом цього каналу DALI у шлюзі? Скасувати це в проєкті неможливо."
+
+msgid "programming the ECG numbers and groups"
+msgstr "програмування номерів ЕПРА та груп"
+
+msgid "programming the time control"
+msgstr "програмування керування за часом"
+
+msgid "ECG Number"
+msgstr "Номер ЕПРА"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Виберіть для кожного знайденого світильника ЕПРА з проєкту. Якщо цей номер має інший світильник, вони поміняються місцями."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Ці зміни більше не відповідають знайденим світильникам, тому їх відкинуто: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Програмувати призначення…"
+
+msgid "Program Time Control…"
+msgstr "Програмувати керування за часом…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "У проєкті немає збереженого керування за часом для цього каналу DALI."
 
 msgid "programming the scenes"
 msgstr "програмування сцен"
@@ -2074,6 +2104,9 @@ msgstr "Нова інсталяція повторно сканує шину DAL
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Доінсталяція шукає на шині нові ЕПРА та оновлює їхню адресацію.\nЦе змінює пристрій. Продовжити?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Спочатку переконайтеся, що на всі світильники подано живлення: світильник без живлення може втратити своє призначення."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Записати призначення груп на шину DALI. Це застосовує групи до\nшлюзу та його ЕПРА. Продовжити?"
@@ -2107,9 +2140,6 @@ msgstr "Програмуються лише позначені значення.
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Значення груп без світильників не програмуються: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Під час сканування за цими номерами знайдено інший світильник або жодного. Їхні зміни груп відкинуто: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Тепер світильники можуть мати нові адреси. Проскануйте шину перед програмуванням груп."
@@ -2417,14 +2447,19 @@ msgstr "Створити діапазон груп {name}"
 msgid "Rename group range to {name}"
 msgstr "Перейменувати діапазон груп на {name}"
 
-msgid "added"
-msgstr "додано"
+msgid "Only in the open project"
+msgstr "Лише у відкритому проєкті"
 
-msgid "removed"
-msgstr "видалено"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Лише в: {name}"
 
-msgid "changed"
-msgstr "змінено"
+msgid "Different"
+msgstr "Відрізняється"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' у відкритому проєкті, '{other}' в: {name}"
 
 msgid "Installation Hints"
 msgstr "Підказки інсталяції"
@@ -5135,8 +5170,8 @@ msgstr "ЕПРА {sa} ({device_type}) не відповідає налаштов
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Окремий пристрій {device_no} не налаштовано на лінії {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "ЕПРА {sa} вже призначено окремому пристрою {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Окремий пристрій завжди має коротку адресу. Щоб змінити її, призначте інший ЕПРА. Якщо він призначений іншому окремому пристрою, вони обмінюються короткими адресами."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Назва ЕПРА перевищує максимальну довжину {max_bytes} байтів."
@@ -5986,6 +6021,12 @@ msgstr "Імпортовані дані продукту не містять ф�
 msgid "Could not open the manufacturer help file."
 msgstr "Не вдалося відкрити файл довідки виробника."
 
+msgid "Open Manufacturer Help"
+msgstr "Відкрити довідку виробника"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Цей файл довідки походить із даних продукту проєкту або файлу продукту й не перевірявся. Під час відкриття він може запускати програми. Відкривайте його, лише якщо довіряєте джерелу даних продукту. Запитання з'являється лише один раз для кожного файлу."
+
 msgid "Blink continuously"
 msgstr "Блимати безперервно"
 
@@ -6391,8 +6432,8 @@ msgstr "Пристрій із серійним номером {serial} не пі
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Пристрій має серійний номер {found}, у проєкті для нього вказано {stored}. Перевірте, чи це той пристрій, або виправте серійний номер у проєкті."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Пристрій у режимі програмування не повідомив свій серійний номер, тож це, можливо, не пристрій із серійним номером {stored}. Перевірте, чи це той пристрій, і запустіть операцію знову."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Пристрій у режимі програмування не повідомив свій серійний номер, тож це, можливо, не пристрій із серійним номером {stored}. Перевірте, чи це той пристрій, і запустіть операцію знову. Якщо він замінює пристрій проєкту, спочатку додайте його сертифікат пристрою до проєкту."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Адресу {address} уже використовує інший пристрій. Призначте одному з них іншу адресу та запустіть операцію знову."
@@ -6774,3 +6815,27 @@ msgstr "Не вибрано групового об'єкта для зупинк
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "У KNX для нього немає ролі у функції цього типу: групова адреса і зв'язки створюються, але до функції не входять."
+
+msgid "Wind Alarm"
+msgstr "Тривога вітру"
+
+msgid "Rain Alarm"
+msgstr "Тривога дощу"
+
+msgid "Room Temperature"
+msgstr "Температура в приміщенні"
+
+msgid "Setpoint Temperature"
+msgstr "Уставка температури"
+
+msgid "Valve Position"
+msgstr "Положення клапана"
+
+msgid "Valve"
+msgstr "Клапан"
+
+msgid "HVAC Mode"
+msgstr "Режим HVAC"
+
+msgid "Window Contact"
+msgstr "Віконний контакт"

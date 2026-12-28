@@ -1017,8 +1017,8 @@ msgstr "Opmerking"
 msgid "Comments are encrypted"
 msgstr "Opmerkingen zijn versleuteld"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Het geopende project vergelijken met een ander projectbestand (.knxproj, .xknx of een back-up): wat er is toegevoegd, verwijderd of gewijzigd in apparaten, groepsadressen, hoofd- en middengroepen, ruimtes, functies, topologie en vakgebieden. Het andere project wordt alleen gelezen; er wordt niets gewijzigd."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Het geopende project vergelijken met een ander projectbestand (.knxproj, .xknx of een back-up): welke apparaten, groepsadressen, hoofd- en middengroepen, ruimtes, functies, delen van de topologie en vakgebieden alleen in een van de twee staan en waarin de overige verschillen. Het andere project wordt alleen gelezen; er wordt niets gewijzigd."
 
 msgid "Copy Log"
 msgstr "Logboek kopiëren"
@@ -1502,11 +1502,16 @@ msgstr "Gebruiker"
 msgid "Validation File"
 msgstr "Validatiebestand"
 
-msgid "added"
-msgstr "toegevoegd"
+msgid "Only in the open project"
+msgstr "Alleen in het geopende project"
 
-msgid "changed"
-msgstr "gewijzigd"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Alleen in {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' in het geopende project, '{other}' in {name}"
 
 msgid "Compared with {name}:"
 msgstr "Vergeleken met {name}:"
@@ -1550,8 +1555,8 @@ msgstr "Object {object} functie-eigenschap {property}"
 msgid "The download calls this function of the device. The test does not call it, as that can change the device."
 msgstr "De download roept deze functie van het apparaat aan. De test roept haar niet aan, omdat dat het apparaat kan wijzigen."
 
-msgid "removed"
-msgstr "verwijderd"
+msgid "Different"
+msgstr "Verschillend"
 
 msgid "Sets default"
 msgstr "Zet standaardwaarde"
@@ -1604,8 +1609,8 @@ msgstr "Wachtwoord verwijderen"
 msgid "Project Password"
 msgstr "Projectwachtwoord"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Het project en zijn exports worden met dit wachtwoord beveiligd; bij het openen of importeren wordt erom gevraagd. Een wachtwoordwijziging kan niet ongedaan worden gemaakt."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Het project en zijn .knxproj-exports worden met dit wachtwoord beveiligd; bij het openen of importeren wordt erom gevraagd. Een wachtwoordwijziging kan niet ongedaan worden gemaakt."
 
 msgid "Repeat Password"
 msgstr "Wachtwoord herhalen"
@@ -1613,8 +1618,8 @@ msgstr "Wachtwoord herhalen"
 msgid "The passwords do not match."
 msgstr "De wachtwoorden komen niet overeen."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Een project met KNX Secure apparaten heeft een wachtwoord nodig: het beveiligt hun sleutels in het project en in de exports ervan."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Een project met KNX Secure apparaten heeft een wachtwoord nodig: het beveiligt hun sleutels in het project en in de .knxproj-exports ervan."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "De geschiedenis van dit project bevat nog sleutels van KNX Secure apparaten. Zonder wachtwoord zouden ze leesbaar zijn in het projectbestand."
@@ -1982,8 +1987,38 @@ msgstr "nieuwe installatie"
 msgid "post installation"
 msgstr "nainstallatie"
 
-msgid "programming the groups"
-msgstr "groepen worden geprogrammeerd"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "De EVSA-nummers en groepen naar de DALI-bus schrijven? Dit wijzigt de gateway en de voorschakelapparaten."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "De volledige tijdsturing van dit DALI-kanaal in de gateway vervangen door die in het project? Dit kan niet in het project ongedaan worden gemaakt."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "De tijdsturing die in het project is opgeslagen, is leeg. De volledige tijdsturing van dit DALI-kanaal in de gateway verwijderen? Dit kan niet in het project ongedaan worden gemaakt."
+
+msgid "programming the ECG numbers and groups"
+msgstr "EVSA-nummers en groepen worden geprogrammeerd"
+
+msgid "programming the time control"
+msgstr "tijdsturing wordt geprogrammeerd"
+
+msgid "ECG Number"
+msgstr "EVSA-nummer"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Kies voor elke gevonden lamp het EVSA uit het project. Als een andere lamp dit nummer heeft, wisselen de twee van plaats."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Deze wijzigingen passen niet meer bij de gevonden lampen en zijn verworpen: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Toewijzing programmeren…"
+
+msgid "Program Time Control…"
+msgstr "Tijdsturing programmeren…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Het project heeft geen opgeslagen tijdsturing voor dit DALI-kanaal."
 
 msgid "programming the scenes"
 msgstr "scènes worden geprogrammeerd"
@@ -2008,6 +2043,9 @@ msgstr "Een nieuwe installatie scant de DALI-bus opnieuw en wijst het korte adre
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Een nainstallatie zoekt op de bus naar nieuwe voorschakelapparaten en past de\nadressering aan. Dit wijzigt het apparaat. Doorgaan?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Zorg er eerst voor dat alle lampen stroom hebben: een lamp zonder stroom kan haar toewijzing verliezen."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "De groepstoewijzing naar de DALI-bus schrijven. Dit past de groepen toe op de\ngateway en zijn voorschakelapparaten. Doorgaan?"
@@ -2041,9 +2079,6 @@ msgstr "Alleen aangevinkte waarden worden geprogrammeerd. De gateway behoudt all
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Waarden van groepen zonder lamp worden niet geprogrammeerd: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "De scan vond bij deze nummers een andere lamp of geen. De groepswijzigingen ervan zijn verworpen: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "De lampen hebben nu mogelijk nieuwe adressen. Scan de bus voordat u de groepen programmeert."
@@ -5103,8 +5138,8 @@ msgstr "EVSA {sa} ({device_type}) komt niet overeen met het geconfigureerde type
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Afzonderlijk apparaat {device_no} is niet geconfigureerd op lijn {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "EVSA {sa} is al toegewezen aan afzonderlijk apparaat {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Een afzonderlijk apparaat heeft altijd een kort adres. Wijs een ander EVSA toe om het te wijzigen. Als een ander afzonderlijk apparaat dat EVSA heeft, wisselen de twee hun korte adressen om."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "De EVSA-naam overschrijdt de maximale lengte van {max_bytes} bytes."
@@ -5951,6 +5986,12 @@ msgstr "De geïmporteerde productgegevens bevatten geen helpbestand van de fabri
 msgid "Could not open the manufacturer help file."
 msgstr "Het helpbestand van de fabrikant kon niet worden geopend."
 
+msgid "Open Manufacturer Help"
+msgstr "Help van fabrikant openen"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Dit helpbestand komt uit de productgegevens van een project of productbestand en is niet gecontroleerd. Bij het openen kan het programma's starten. Open het alleen als u de herkomst van de productgegevens vertrouwt. De vraag verschijnt maar één keer per bestand."
+
 msgid "Blink continuously"
 msgstr "Continu knipperen"
 
@@ -6348,8 +6389,8 @@ msgstr "Het apparaat met serienummer {serial} heeft het adres {address} niet bev
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Het apparaat heeft serienummer {found}, het project heeft er {stored} voor. Controleer of het het juiste apparaat is of corrigeer het serienummer in het project."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Het apparaat in programmeermodus heeft zijn serienummer niet doorgegeven en is dus misschien niet het apparaat met serienummer {stored}. Controleer of het het juiste apparaat is en start de bewerking opnieuw."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Het apparaat in programmeermodus heeft zijn serienummer niet doorgegeven en is dus misschien niet het apparaat met serienummer {stored}. Controleer of het het juiste apparaat is en start de bewerking opnieuw. Vervangt het het apparaat van het project, voeg dan eerst het apparaatcertificaat toe aan het project."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Een ander apparaat gebruikt het adres {address} al. Geef een van de twee een ander adres en start de bewerking opnieuw."
@@ -6721,3 +6762,27 @@ msgstr "Er is geen groepsobject voor het stoppen gekozen."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX heeft daar in dit type functie geen rol voor: het groepsadres en de koppelingen worden aangemaakt, maar horen niet bij de functie."
+
+msgid "Wind Alarm"
+msgstr "Windalarm"
+
+msgid "Rain Alarm"
+msgstr "Regenalarm"
+
+msgid "Room Temperature"
+msgstr "Ruimtetemperatuur"
+
+msgid "Setpoint Temperature"
+msgstr "Setpointtemperatuur"
+
+msgid "Valve Position"
+msgstr "Ventielstand"
+
+msgid "Valve"
+msgstr "Ventiel"
+
+msgid "HVAC Mode"
+msgstr "Klimaatmodus"
+
+msgid "Window Contact"
+msgstr "Raamcontact"

@@ -127,8 +127,8 @@ msgstr "最大"
 msgid "Search Again"
 msgstr "重新搜索"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
-msgstr "以所选搜索强度，在从所选不完整设备读取的数据中重新搜索其设置。无需总线。已添加到项目中的设备将获得新的参数、标志和链接（一个撤销步骤）。其名称、描述、备注、安装提示、状态、房间和工程作业保持不变。如果其设置在添加后被更改，则不会替换。"
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "以所选搜索强度，在从所选不完整设备读取的数据中重新搜索其设置。无需总线。已添加到项目中的设备将获得新的参数、标志和链接（一个撤销步骤）。"
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "正在重新搜索 %(address)s  (%(done)d/%(total)d)…"

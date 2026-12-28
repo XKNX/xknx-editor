@@ -30,6 +30,13 @@ from xknxeditor.proj.core.service import SpaceInfo
 _OTHER = {"name": "Old House", "guid": "other", "tool_version": "Other Tool 6.3"}
 
 
+class _Key(str):
+    """The key of a space in Home Assistant, with its row number in the project."""
+
+    __slots__ = ("space_id",)
+    space_id: int
+
+
 class _Env:
     """The editor inside Home Assistant with an open project."""
 
@@ -107,7 +114,12 @@ class _Env:
     def space(self, space_type: str, name: str, parent: int | None = None) -> str:
         """A new space; returns its key in Home Assistant."""
         sid = self.project.create_space(parent or self.building, space_type, name)
-        return f"{self.guid}:{sid}"
+        assert sid is not None
+        space = self.project.find_space(sid)
+        assert space is not None
+        key = _Key(f"{self.guid}:p{space.puid}")
+        key.space_id = sid
+        return key
 
     def light(self, room: str, name: str, raw: int) -> str:
         """A new switchable light switched with ``raw``; returns its key in Home Assistant."""
@@ -138,6 +150,8 @@ class _Env:
 
 
 def _id(key: str) -> int:
+    if isinstance(key, _Key):
+        return key.space_id
     return int(key.rpartition(":")[2])
 
 

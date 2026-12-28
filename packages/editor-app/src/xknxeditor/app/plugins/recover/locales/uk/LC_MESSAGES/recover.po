@@ -127,8 +127,8 @@ msgstr "Максимальний"
 msgid "Search Again"
 msgstr "Шукати Знову"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
-msgstr "Повторно шукає параметри вибраних неповних пристроїв у зчитаних із них даних з вибраним обсягом пошуку. Шина не потрібна. Пристрій, уже доданий до проєкту, отримує нові параметри, прапорці та зв'язки (один крок скасування). Його назва, опис, коментар, підказки інсталяції, статус, приміщення та добірка пристроїв зберігаються. Якщо його налаштування змінено після додавання, він не замінюється."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Повторно шукає параметри вибраних неповних пристроїв у зчитаних із них даних з вибраним обсягом пошуку. Шина не потрібна. Пристрій, уже доданий до проєкту, отримує нові параметри, прапорці та зв'язки (один крок скасування)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Повторний пошук для %(address)s  (%(done)d/%(total)d)…"

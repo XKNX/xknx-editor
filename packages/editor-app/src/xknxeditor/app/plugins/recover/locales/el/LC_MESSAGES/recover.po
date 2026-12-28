@@ -127,8 +127,8 @@ msgstr "Μέγιστη"
 msgid "Search Again"
 msgstr "Νέα Αναζήτηση"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
-msgstr "Αναζητά ξανά τις ρυθμίσεις των επιλεγμένων ελλιπών συσκευών σε όσα διαβάστηκαν από αυτές, με την επιλεγμένη έκταση αναζήτησης. Δεν χρειάζεται δίαυλο. Μια συσκευή που έχει ήδη προστεθεί στο έργο παίρνει τις νέες παραμέτρους, σημαίες και συνδέσεις (ένα βήμα αναίρεσης). Το όνομα, η περιγραφή, το σχόλιο, οι συμβουλές εγκατάστασης, η κατάσταση, ο χώρος και η λειτουργία της παραμένουν. Αν οι ρυθμίσεις της άλλαξαν μετά την προσθήκη, δεν αντικαθίσταται."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Αναζητά ξανά τις ρυθμίσεις των επιλεγμένων ελλιπών συσκευών σε όσα διαβάστηκαν από αυτές, με την επιλεγμένη έκταση αναζήτησης. Δεν χρειάζεται δίαυλο. Μια συσκευή που έχει ήδη προστεθεί στο έργο παίρνει τις νέες παραμέτρους, σημαίες και συνδέσεις (ένα βήμα αναίρεσης)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Νέα αναζήτηση για %(address)s  (%(done)d/%(total)d)…"

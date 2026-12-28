@@ -127,8 +127,8 @@ msgstr "Максимальный"
 msgid "Search Again"
 msgstr "Искать Снова"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
-msgstr "Повторно ищет параметры выбранных неполных устройств в считанных из них данных с выбранным объёмом поиска. Шина не нужна. Устройство, уже добавленное в проект, получает новые параметры, флаги и связи (один шаг отмены). Его название, описание, комментарий, советы по установке, статус, помещение и система сохраняются. Если его настройки изменены после добавления, оно не заменяется."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Повторно ищет параметры выбранных неполных устройств в считанных из них данных с выбранным объёмом поиска. Шина не нужна. Устройство, уже добавленное в проект, получает новые параметры, флаги и связи (один шаг отмены)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Повторный поиск для %(address)s  (%(done)d/%(total)d)…"

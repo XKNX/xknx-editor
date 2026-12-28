@@ -333,8 +333,8 @@ msgstr "Έλεγχος Τοπολογίας"
 msgid "Project Diff"
 msgstr "Σύγκριση Έργων"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Σύγκριση του ανοιχτού έργου με άλλο αρχείο έργου (.knxproj, .xknx ή αντίγραφο ασφαλείας): τι προστέθηκε, αφαιρέθηκε ή άλλαξε στις συσκευές, τις διευθύνσεις ομάδων, τις κύριες και μεσαίες ομάδες, τα δωμάτια, τις λειτουργίες, την τοπολογία και τις ειδικότητες. Το άλλο έργο είναι μόνο για ανάγνωση· δεν τροποποιείται τίποτα."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Σύγκριση του ανοιχτού έργου με άλλο αρχείο έργου (.knxproj, .xknx ή αντίγραφο ασφαλείας): ποιες συσκευές, διευθύνσεις ομάδων, κύριες και μεσαίες ομάδες, δωμάτια, λειτουργίες, τμήματα της τοπολογίας και ειδικότητες υπάρχουν μόνο στο ένα από τα δύο και σε τι διαφέρουν τα υπόλοιπα. Το άλλο έργο είναι μόνο για ανάγνωση· δεν τροποποιείται τίποτα."
 
 msgid "Choose Project to Compare…"
 msgstr "Επιλογή Έργου για Σύγκριση…"
@@ -678,8 +678,8 @@ msgstr "Αφαίρεση Κωδικού"
 msgid "Project Password"
 msgstr "Κωδικός Έργου"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Το έργο και οι εξαγωγές του προστατεύονται με αυτόν τον κωδικό· ζητείται κατά το άνοιγμα ή την εισαγωγή τους. Η αλλαγή κωδικού δεν αναιρείται."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Το έργο και οι εξαγωγές του σε .knxproj προστατεύονται με αυτόν τον κωδικό· ζητείται κατά το άνοιγμα ή την εισαγωγή τους. Η αλλαγή κωδικού δεν αναιρείται."
 
 msgid "Repeat Password"
 msgstr "Επανάληψη Κωδικού"
@@ -687,8 +687,8 @@ msgstr "Επανάληψη Κωδικού"
 msgid "The passwords do not match."
 msgstr "Οι κωδικοί δεν ταιριάζουν."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Ένα έργο με συσκευές KNX Secure χρειάζεται κωδικό: προστατεύει τα κλειδιά τους στο έργο και στις εξαγωγές του."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Ένα έργο με συσκευές KNX Secure χρειάζεται κωδικό: προστατεύει τα κλειδιά τους στο έργο και στις εξαγωγές του σε .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Το ιστορικό αυτού του έργου περιέχει ακόμη κλειδιά συσκευών KNX Secure. Χωρίς κωδικό θα ήταν αναγνώσιμα στο αρχείο του έργου."
@@ -2043,8 +2043,38 @@ msgstr "νέα εγκατάσταση"
 msgid "post installation"
 msgstr "μεταγενέστερη εγκατάσταση"
 
-msgid "programming the groups"
-msgstr "προγραμματισμός των ομάδων"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Εγγραφή των αριθμών στραγγαλιστικών και των ομάδων στο bus DALI; Αυτό αλλάζει την πύλη και τα στραγγαλιστικά της."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Αντικατάσταση ολόκληρου του χρονικού ελέγχου αυτού του καναλιού DALI στην πύλη με αυτόν που είναι αποθηκευμένος στο έργο; Αυτό δεν μπορεί να αναιρεθεί στο έργο."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Ο χρονικός έλεγχος που είναι αποθηκευμένος στο έργο είναι κενός. Διαγραφή ολόκληρου του χρονικού ελέγχου αυτού του καναλιού DALI στην πύλη; Αυτό δεν μπορεί να αναιρεθεί στο έργο."
+
+msgid "programming the ECG numbers and groups"
+msgstr "προγραμματισμός των αριθμών στραγγαλιστικών και των ομάδων"
+
+msgid "programming the time control"
+msgstr "προγραμματισμός του χρονικού ελέγχου"
+
+msgid "ECG Number"
+msgstr "Αριθμός στραγγαλιστικού"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Επιλέξτε για κάθε φωτιστικό που βρέθηκε το στραγγαλιστικό του έργου. Αν άλλο φωτιστικό έχει αυτόν τον αριθμό, τα δύο αλλάζουν θέση."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Αυτές οι αλλαγές δεν ταιριάζουν πλέον στα φωτιστικά που βρέθηκαν και απορρίφθηκαν: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Προγραμματισμός αντιστοίχισης…"
+
+msgid "Program Time Control…"
+msgstr "Προγραμματισμός χρονικού ελέγχου…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Το έργο δεν έχει αποθηκευμένο χρονικό έλεγχο για αυτό το κανάλι DALI."
 
 msgid "programming the scenes"
 msgstr "προγραμματισμός των σκηνών"
@@ -2069,6 +2099,9 @@ msgstr "Η νέα εγκατάσταση σαρώνει ξανά το bus DALI �
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Η μεταγενέστερη εγκατάσταση αναζητά στο bus νέους στραγγαλιστές και ενημερώνει τη διευθυνσιοδότησή τους.\nΑυτό αλλάζει τη συσκευή. Συνέχεια;"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Βεβαιωθείτε πρώτα ότι όλα τα φωτιστικά έχουν ρεύμα: ένα φωτιστικό χωρίς ρεύμα μπορεί να χάσει την αντιστοίχισή του."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Εγγραφή της αντιστοίχισης ομάδων στο bus DALI. Αυτό εφαρμόζει τις ομάδες στο\ngateway και στους στραγγαλιστές του. Συνέχεια;"
@@ -2102,9 +2135,6 @@ msgstr "Προγραμματίζονται μόνο οι επιλεγμένες 
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Οι τιμές ομάδων χωρίς φωτιστικό δεν προγραμματίζονται: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Η σάρωση βρήκε άλλο φωτιστικό ή κανένα σε αυτούς τους αριθμούς. Οι αλλαγές ομάδας τους απορρίφθηκαν: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Τα φωτιστικά μπορεί να έχουν τώρα νέες διευθύνσεις. Σαρώστε το bus πριν προγραμματίσετε τις ομάδες."
@@ -2411,14 +2441,19 @@ msgstr "Δημιουργία εύρους ομάδων {name}"
 msgid "Rename group range to {name}"
 msgstr "Μετονομασία εύρους ομάδων σε {name}"
 
-msgid "added"
-msgstr "προστέθηκε"
+msgid "Only in the open project"
+msgstr "Μόνο στο ανοιχτό έργο"
 
-msgid "removed"
-msgstr "αφαιρέθηκε"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Μόνο σε: {name}"
 
-msgid "changed"
-msgstr "άλλαξε"
+msgid "Different"
+msgstr "Διαφορετικό"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' στο ανοιχτό έργο, '{other}' σε: {name}"
 
 msgid "Installation Hints"
 msgstr "Συμβουλές Εγκατάστασης"
@@ -5072,8 +5107,8 @@ msgstr "Το ECG {sa} ({device_type}) δεν αντιστοιχεί στον ρ�
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Η μεμονωμένη συσκευή {device_no} δεν έχει ρυθμιστεί στη γραμμή {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Το ECG {sa} έχει ήδη ανατεθεί στη μεμονωμένη συσκευή {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Μια μεμονωμένη συσκευή έχει πάντα σύντομη διεύθυνση. Για να την αλλάξετε, αναθέστε άλλο ECG. Αν το έχει άλλη μεμονωμένη συσκευή, οι δύο ανταλλάσσουν τις σύντομες διευθύνσεις τους."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Το όνομα ECG υπερβαίνει το μέγιστο μήκος των {max_bytes} byte."
@@ -5920,6 +5955,12 @@ msgstr "Τα εισαγόμενα δεδομένα προϊόντος δεν π�
 msgid "Could not open the manufacturer help file."
 msgstr "Δεν ήταν δυνατό το άνοιγμα του αρχείου βοήθειας του κατασκευαστή."
 
+msgid "Open Manufacturer Help"
+msgstr "Άνοιγμα βοήθειας κατασκευαστή"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Αυτό το αρχείο βοήθειας προέρχεται από τα δεδομένα προϊόντος ενός έργου ή αρχείου προϊόντος και δεν έχει ελεγχθεί. Το άνοιγμά του μπορεί να εκκινήσει προγράμματα. Ανοίξτε το μόνο αν εμπιστεύεστε την προέλευση των δεδομένων προϊόντος. Η ερώτηση εμφανίζεται μόνο μία φορά για κάθε αρχείο."
+
 msgid "Blink continuously"
 msgstr "Συνεχές αναβόσβημα"
 
@@ -6317,8 +6358,8 @@ msgstr "Η συσκευή με τον σειριακό αριθμό {serial} δ�
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Η συσκευή έχει τον σειριακό αριθμό {found}, το έργο έχει τον {stored} για αυτήν. Ελέγξτε ότι είναι η σωστή συσκευή ή διορθώστε τον σειριακό αριθμό στο έργο."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Η συσκευή σε κατάσταση προγραμματισμού δεν ανέφερε τον σειριακό της αριθμό, οπότε ίσως δεν είναι η συσκευή με τον σειριακό αριθμό {stored}. Ελέγξτε ότι είναι η σωστή συσκευή και ξεκινήστε ξανά τη λειτουργία."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Η συσκευή σε κατάσταση προγραμματισμού δεν ανέφερε τον σειριακό της αριθμό, οπότε ίσως δεν είναι η συσκευή με τον σειριακό αριθμό {stored}. Ελέγξτε ότι είναι η σωστή συσκευή και ξεκινήστε ξανά τη λειτουργία. Αν αντικαθιστά τη συσκευή του έργου, προσθέστε πρώτα το πιστοποιητικό συσκευής της στο έργο."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Μια άλλη συσκευή χρησιμοποιεί ήδη τη διεύθυνση {address}. Δώστε σε μία από τις δύο άλλη διεύθυνση και ξεκινήστε ξανά τη λειτουργία."
@@ -6690,3 +6731,27 @@ msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινω
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "Το KNX δεν έχει ρόλο για αυτό σε αυτόν τον τύπο λειτουργίας: η διεύθυνση ομάδας και οι συνδέσεις δημιουργούνται, αλλά δεν ανήκουν στη λειτουργία."
+
+msgid "Wind Alarm"
+msgstr "Συναγερμός ανέμου"
+
+msgid "Rain Alarm"
+msgstr "Συναγερμός βροχής"
+
+msgid "Room Temperature"
+msgstr "Θερμοκρασία χώρου"
+
+msgid "Setpoint Temperature"
+msgstr "Επιθυμητή θερμοκρασία"
+
+msgid "Valve Position"
+msgstr "Θέση βαλβίδας"
+
+msgid "Valve"
+msgstr "Βαλβίδα"
+
+msgid "HVAC Mode"
+msgstr "Λειτουργία HVAC"
+
+msgid "Window Contact"
+msgstr "Επαφή παραθύρου"

@@ -23,6 +23,7 @@ from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.service import (
     ElementDetails,
+    FunctionOfGroupAddress,
     ProjectService,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -84,6 +85,12 @@ def elements(
     building = p.get_space_tree()[0].id
     room = _made(p.create_space(building, "Room", "Living"))
     add("function", p, "function", _made(p.create_function(room, "FT-1", "Light")))
+    lamp = _made(p.create_function(room, "FT-7", "Shutter at the Terrace Door " * 3))
+    within = _made(p.create_group_address("15/7/254", "Lamp"))
+    p.add_function_group_address(lamp, within, "CurrentAbsolutePositionSlatPercentage")
+    add("group address in a function", p, "group_address", within)
+    functions_of[within] = p.functions_of_group_address(within)
+    assert functions_of[within]
     p.close()
     free = _new(folder, "free", GroupAddressStyle.FREE)
     add(
@@ -110,6 +117,7 @@ class Panel:
             on_set_description=lambda _k, _i, _d: None,
             on_set_address=lambda _k, _i, _a: None,
             get_bus_load=lambda _k, _i: self.load,
+            get_functions=lambda i: functions_of.get(i, ()),
         )
         self.fields: dict[str, Rect] = {}
         self.buttons: dict[str, Rect] = {}
@@ -134,6 +142,7 @@ class Panel:
         ):
             monkeypatch.setattr(imgui, name, noted(self.fields, getattr(imgui, name)))
         monkeypatch.setattr(imgui, "button", noted(self.buttons, imgui.button))
+        monkeypatch.setattr(imgui, "text_link", noted(self.buttons, imgui.text_link))
 
         # Each line of a label as it is given to ImGui or to the wrapped text.
         real_text, real_line = imgui.text, text_layout.draw_text
@@ -281,6 +290,8 @@ def _check_words(panel: Panel, name: str) -> None:
 
 # The elements of the running test, for the labels they should have.
 element_of: dict[str, tuple[ElementDetails, tuple[int, str] | None]] = {}
+# The building functions of its group addresses.
+functions_of: dict[int, tuple[FunctionOfGroupAddress, ...]] = {}
 
 
 @pytest.fixture(autouse=True)
@@ -332,6 +343,30 @@ def test_each_label_is_on_one_line_beside_its_field_in_a_wide_panel(
     (button,) = panel.buttons.values()
     domain = panel.fields["##element_domain"]
     assert button[0] > domain[2] and button[1] == domain[1]
+
+
+def test_what_a_group_address_is_for_is_never_cut(
+    panel: Panel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    below: list[str] = []
+    real = imgui.text_disabled
+    monkeypatch.setattr(
+        imgui, "text_disabled", lambda text: (below.append(text), real(text))[1]
+    )
+    element = element_of["group address in a function"]
+    ((function,),) = functions_of.values()
+    role = M.FUNCTION_ROLE(function.role)
+    places = " > ".join(function.places)
+    # Beside the name where both fit, else below it.
+    panel.show(element, 1500.0)
+    assert [label.partition("##")[0] for label in panel.buttons] == [
+        f"{function.name} ({role})"
+    ]
+    assert below[-1] == places
+    panel.show(element, NOTEBOOK[0])
+    (label,) = panel.buttons
+    assert label.partition("##")[0].endswith("…")
+    assert below[-1] == f"{role}\n{places}"
 
 
 def test_labels_an_element_does_not_show_take_no_room(panel: Panel) -> None:

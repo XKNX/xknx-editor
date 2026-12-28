@@ -138,6 +138,9 @@ def test_a_typed_value_is_stored_once(
         (NumberWidget(5, 255), "10", ""),
         (_FLOAT, "1", ""),
         (_FLOAT, "1", "abc"),
+        # The separators of another language, and two decimal ones.
+        (_FLOAT, "1", "1,000.5"),
+        (_FLOAT, "1", "1,5,5"),
         (_HHMMSS, "3600", ""),
         (_HHMMSS, "3600", "soon"),
         (_HHMMSS, "3600", "01:01"),
@@ -328,6 +331,18 @@ def test_a_number_typed_into_a_slider(
     assert fields.stored == []
     fields.key(imgui.Key.enter)
     assert fields.stored == stored
+
+
+@pytest.mark.parametrize("text", ["0,1", "0.1"])
+def test_a_decimal_typed_into_a_slider_where_the_system_writes_a_comma(
+    fields: Fields, text: str
+) -> None:
+    imgui.get_platform_io().platform_locale_decimal_point = ord(",")
+    fields.show(_FLOAT_SLIDER, "1")
+    fields.edit_slider()
+    fields.type(text)
+    fields.key(imgui.Key.enter)
+    assert fields.stored == ["0.1"]
 
 
 @pytest.mark.parametrize(

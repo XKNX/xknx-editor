@@ -127,8 +127,8 @@ msgstr "Maximum"
 msgid "Search Again"
 msgstr "Rechercher à Nouveau"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
-msgstr "Recherche à nouveau les réglages des appareils incomplets sélectionnés dans ce qui a été lu, avec l'effort de recherche choisi. Aucun bus n'est nécessaire. Un appareil déjà ajouté au projet reçoit les nouveaux paramètres, drapeaux et liens (une étape d'annulation). Son nom, sa description, son commentaire, ses astuces d'installation, son statut, sa pièce et son métier sont conservés. Si ses réglages ont été modifiés depuis son ajout, il n'est pas remplacé."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Recherche à nouveau les réglages des appareils incomplets sélectionnés dans ce qui a été lu, avec l'effort de recherche choisi. Aucun bus n'est nécessaire. Un appareil déjà ajouté au projet reçoit les nouveaux paramètres, drapeaux et liens (une étape d'annulation)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Nouvelle recherche pour %(address)s  (%(done)d/%(total)d)…"

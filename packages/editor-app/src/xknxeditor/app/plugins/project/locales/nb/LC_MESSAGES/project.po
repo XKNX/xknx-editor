@@ -333,8 +333,8 @@ msgstr "Topologisjekk"
 msgid "Project Diff"
 msgstr "Prosjektsammenligning"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Sammenlign det åpne prosjektet med en annen prosjektfil (.knxproj, .xknx eller en sikkerhetskopi): hva som ble lagt til, fjernet eller endret i enheter, gruppeadresser, hoved- og mellomgrupper, rom, funksjoner, topologi og fag. Det andre prosjektet leses bare; ingenting endres."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Sammenlign det åpne prosjektet med en annen prosjektfil (.knxproj, .xknx eller en sikkerhetskopi): hvilke enheter, gruppeadresser, hoved- og mellomgrupper, rom, funksjoner, deler av topologien og fag som bare finnes i det ene av de to, og hva som er forskjellig i de andre. Det andre prosjektet leses bare; ingenting endres."
 
 msgid "Choose Project to Compare…"
 msgstr "Velg prosjekt å sammenligne…"
@@ -678,8 +678,8 @@ msgstr "Fjern passord"
 msgid "Project Password"
 msgstr "Prosjektpassord"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Prosjektet og eksportene er beskyttet med dette passordet; du blir bedt om det når du åpner eller importerer dem. En passordendring kan ikke angres."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Prosjektet og .knxproj-eksportene er beskyttet med dette passordet; du blir bedt om det når du åpner eller importerer dem. En passordendring kan ikke angres."
 
 msgid "Repeat Password"
 msgstr "Gjenta passord"
@@ -687,8 +687,8 @@ msgstr "Gjenta passord"
 msgid "The passwords do not match."
 msgstr "Passordene er ikke like."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Et prosjekt med KNX Secure-enheter trenger et passord: det beskytter nøklene deres i prosjektet og i eksportene."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Et prosjekt med KNX Secure-enheter trenger et passord: det beskytter nøklene deres i prosjektet og i .knxproj-eksportene."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "Historikken til dette prosjektet inneholder fortsatt nøkler til KNX Secure-enheter. Uten passord ville de være lesbare i prosjektfilen."
@@ -2043,8 +2043,38 @@ msgstr "ny installasjon"
 msgid "post installation"
 msgstr "etterinstallasjon"
 
-msgid "programming the groups"
-msgstr "programmerer gruppene"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Skrive forkoblingsnumrene og gruppene til DALI-bussen? Dette endrer gatewayen og forkoblingene."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Erstatte hele tidsstyringen for denne DALI-kanalen i gatewayen med den som er lagret i prosjektet? Dette kan ikke angres i prosjektet."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Tidsstyringen som er lagret i prosjektet, er tom. Slette hele tidsstyringen for denne DALI-kanalen i gatewayen? Dette kan ikke angres i prosjektet."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programmerer forkoblingsnumre og grupper"
+
+msgid "programming the time control"
+msgstr "programmerer tidsstyringen"
+
+msgid "ECG Number"
+msgstr "Forkoblingsnummer"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Velg prosjektets forkobling for hver lampe som ble funnet. Hvis en annen lampe har dette nummeret, bytter de to plass."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Disse endringene passer ikke lenger til lampene som ble funnet, og ble forkastet: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programmer tilordning…"
+
+msgid "Program Time Control…"
+msgstr "Programmer tidsstyring…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Prosjektet har ingen lagret tidsstyring for denne DALI-kanalen."
 
 msgid "programming the scenes"
 msgstr "programmerer scenene"
@@ -2069,6 +2099,9 @@ msgstr "Ny installasjon skanner DALI-bussen på nytt og TILDELER kortadressen\nt
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Etterinstallasjon søker på bussen etter nye forkoblinger og oppdaterer adresseringen deres.\nDette endrer enheten. Fortsette?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Kontroller først at alle lamper har strøm: En lampe uten strøm kan miste tilordningen sin."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Skriv gruppetilordningen til DALI-bussen. Dette overfører gruppene til\ngatewayen og forkoblingene. Fortsette?"
@@ -2102,9 +2135,6 @@ msgstr "Bare avkryssede verdier programmeres. Gatewayen beholder alle andre som 
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Verdier for grupper uten lampe programmeres ikke: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Skanningen fant en annen lampe eller ingen ved disse numrene. Gruppeendringene deres ble forkastet: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Lampene kan nå ha nye adresser. Skann bussen før du programmerer gruppene."
@@ -2411,14 +2441,19 @@ msgstr "Opprett gruppeområde {name}"
 msgid "Rename group range to {name}"
 msgstr "Gi gruppeområdet nytt navn: {name}"
 
-msgid "added"
-msgstr "lagt til"
+msgid "Only in the open project"
+msgstr "Bare i det åpne prosjektet"
 
-msgid "removed"
-msgstr "fjernet"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Bare i {name}"
 
-msgid "changed"
-msgstr "endret"
+msgid "Different"
+msgstr "Forskjellig"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' i det åpne prosjektet, '{other}' i {name}"
 
 msgid "Installation Hints"
 msgstr "Installasjonstips"
@@ -5070,8 +5105,8 @@ msgstr "Forkobling {sa} ({device_type}) samsvarer ikke med konfigurert type {exp
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "Enkeltenhet {device_no} er ikke konfigurert på linje {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Forkobling {sa} er allerede tilordnet enkeltenhet {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "En enkeltenhet har alltid en kortadresse. Tildel en annen forkobling for å endre den. Hvis en annen enkeltenhet har den forkoblingen, bytter de to kortadresse."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Forkoblingsnavnet overstiger maks lengde på {max_bytes} byte."
@@ -5917,6 +5952,12 @@ msgstr "De importerte produktdataene inneholder ingen hjelpefil fra produsenten.
 msgid "Could not open the manufacturer help file."
 msgstr "Kunne ikke åpne produsentens hjelpefil."
 
+msgid "Open Manufacturer Help"
+msgstr "Åpne produsentens hjelp"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Denne hjelpefilen kommer fra produktdataene i et prosjekt eller en produktfil og er ikke kontrollert. Når den åpnes, kan den starte programmer. Åpne den bare hvis du stoler på hvor produktdataene kommer fra. Du blir bare spurt én gang for hver fil."
+
 msgid "Blink continuously"
 msgstr "Blink kontinuerlig"
 
@@ -6314,8 +6355,8 @@ msgstr "Enheten med serienummeret {serial} bekreftet ikke adressen {address}. Ko
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Enheten har serienummeret {found}, prosjektet har {stored} for den. Kontroller at det er riktig enhet, eller rett serienummeret i prosjektet."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Enheten i programmeringsmodus oppga ikke serienummeret sitt, så det er kanskje ikke enheten med serienummeret {stored}. Kontroller at det er riktig enhet, og start operasjonen på nytt."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Enheten i programmeringsmodus oppga ikke serienummeret sitt, så det er kanskje ikke enheten med serienummeret {stored}. Kontroller at det er riktig enhet, og start operasjonen på nytt. Hvis den erstatter enheten i prosjektet, må du først legge til enhetssertifikatet i prosjektet."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "En annen enhet bruker allerede adressen {address}. Gi en av de to en annen adresse, og start operasjonen på nytt."
@@ -6687,3 +6728,27 @@ msgstr "Det er ikke valgt noe gruppeobjekt for stopp."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX har ingen rolle for det i denne typen funksjon: gruppeadressen og koblingene opprettes, men er ikke en del av funksjonen."
+
+msgid "Wind Alarm"
+msgstr "Vindalarm"
+
+msgid "Rain Alarm"
+msgstr "Regnalarm"
+
+msgid "Room Temperature"
+msgstr "Romtemperatur"
+
+msgid "Setpoint Temperature"
+msgstr "Settpunkttemperatur"
+
+msgid "Valve Position"
+msgstr "Ventilposisjon"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Klimamodus"
+
+msgid "Window Contact"
+msgstr "Vinduskontakt"

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import time
 from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
@@ -15,6 +16,7 @@ from fastmcp import Client
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
+from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.app.plugins.recover.messages import S
 from xknxeditor.app.plugins.recover.service import (
     RecoverEntry,
@@ -854,3 +856,55 @@ async def test_auto_apply_origin(
         service.poll()
         assert service.entries[0].applied
         assert service._api.project.history()[0].origin == origin
+
+
+@pytest.mark.parametrize("product_first", [True, False])
+async def test_a_product_of_a_project_recovers_a_device(
+    tmp_path: Path, product_first: bool
+) -> None:
+    """A device of a snapshot whose product came with an ETS project, before or after it."""
+    from xknxeditor.recover import snapshots_json
+
+    app = "M-0002_A-A066-14-550B"
+    mcp, service = _server(tmp_path)
+    catalog, project = service._api.catalog, service._api.project
+    source = knxproj_fixture()
+    if product_first:
+        catalog.import_project_products(source)
+    device = RecoveredDevice(
+        address="1.1.7",
+        application_id=app,
+        device_address=0x1107,
+        group_addresses=[],
+        links=[],
+        group_objects={},
+        parameters=RecoveredParameters(values={f"{app}_P-157_R-157": "1"}, unknown=[]),
+        mask_version=0x0701,
+    )
+    path = tmp_path / "site.json"
+    path.write_text(snapshots_json([device]), encoding="utf-8")
+    try:
+        async with Client(mcp) as client:
+            result = await _data(client, "recover_import_snapshot", path=str(path))
+            if not product_first:
+                assert result["entries"][0]["status"] == "no_application"
+                catalog.import_project_products(source)
+                end = time.monotonic() + 30
+                while (result := await _data(client, "recover_status"))["busy"]:
+                    assert time.monotonic() < end, "timed out"
+                    time.sleep(0.01)
+            (entry,) = result["entries"]
+            assert (entry["status"], entry["selected"]) == ("recovered", True)
+            (listed,) = (await _data(client, "catalog_list_products"))["items"]
+            (candidate,) = entry["catalog_candidates"]
+            for key in ("product_ref_id", "hardware2program_ref_id", "application_id"):
+                assert candidate[key] == listed[key]
+            await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+            result = await _data(client, "recover_add_to_project")
+            assert result["entries"][0]["applied"] is True
+        added = project.find_device_by_address("1.1.7")
+        assert added is not None and added.app is not None and added.app.id == app
+        values = {ref.ref_id: ref.value for ref in added.parameter_instance_refs}
+        assert values[f"{app}_P-157_R-157"] == "1"
+    finally:
+        project.close()

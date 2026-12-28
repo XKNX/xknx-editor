@@ -1358,8 +1358,8 @@ msgstr "Oszlopok"
 msgid "Comments are encrypted"
 msgstr "A megjegyzések titkosítva vannak"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "A megnyitott projekt összehasonlítása egy másik projektfájllal (.knxproj, .xknx vagy biztonsági mentés): mi lett hozzáadva, eltávolítva vagy módosítva a készülékekben, csoportcímekben, fő- és középcsoportokban, helyiségekben, funkciókban, a topológiában és a szakágakban. A másik projekt csak olvasható; semmi sem módosul."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "A megnyitott projekt összehasonlítása egy másik projektfájllal (.knxproj, .xknx vagy biztonsági mentés): mely készülékek, csoportcímek, fő- és középcsoportok, helyiségek, funkciók, topológiarészek és szakágak vannak csak az egyikben, és miben térnek el a többiek. A másik projekt csak olvasható; semmi sem módosul."
 
 msgid "Custom grid"
 msgstr "Egyéni rács"
@@ -1553,17 +1553,22 @@ msgstr "Ebben a projektben nincsenek csoportcímek."
 msgid "User"
 msgstr "Felhasználó"
 
-msgid "added"
-msgstr "hozzáadva"
+msgid "Only in the open project"
+msgstr "Csak a megnyitott projektben"
 
-msgid "changed"
-msgstr "módosítva"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Csak itt: {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' a megnyitott projektben, '{other}' itt: {name}"
 
 msgid "Compared with {name}:"
 msgstr "Összehasonlítva ezzel: {name}"
 
-msgid "removed"
-msgstr "eltávolítva"
+msgid "Different"
+msgstr "Eltérő"
 
 msgid "Save…"
 msgstr "Mentés…"
@@ -1607,8 +1612,8 @@ msgstr "Jelszó eltávolítása"
 msgid "Project Password"
 msgstr "Projektjelszó"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "A projektet és az exportjait ez a jelszó védi; megnyitásukkor vagy importálásukkor a program bekéri. A jelszómódosítás nem vonható vissza."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "A projektet és a .knxproj exportjait ez a jelszó védi; megnyitásukkor vagy importálásukkor a program bekéri. A jelszómódosítás nem vonható vissza."
 
 msgid "Repeat Password"
 msgstr "Jelszó megismétlése"
@@ -1616,8 +1621,8 @@ msgstr "Jelszó megismétlése"
 msgid "The passwords do not match."
 msgstr "A jelszavak nem egyeznek."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "A KNX Secure készülékeket tartalmazó projektnek jelszó kell: ez védi a készülékek kulcsait a projektben és az exportokban."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "A KNX Secure készülékeket tartalmazó projektnek jelszó kell: ez védi a készülékek kulcsait a projektben és a .knxproj exportokban."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "A projekt előzményei még tartalmazzák KNX Secure készülékek kulcsait. Jelszó nélkül ezek olvashatók lennének a projektfájlban."
@@ -1980,8 +1985,38 @@ msgstr "új telepítés"
 msgid "post installation"
 msgstr "utólagos telepítés"
 
-msgid "programming the groups"
-msgstr "csoportok programozása"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Az előtétszámok és a csoportok írása a DALI-buszra? Ez módosítja az átjárót és az előtéteit."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Lecseréli ennek a DALI-csatornának a teljes idővezérlését az átjáróban a projektben mentettre? Ez a projektben nem vonható vissza."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "A projektben mentett idővezérlés üres. Törli ennek a DALI-csatornának a teljes idővezérlését az átjáróban? Ez a projektben nem vonható vissza."
+
+msgid "programming the ECG numbers and groups"
+msgstr "előtétszámok és csoportok programozása"
+
+msgid "programming the time control"
+msgstr "idővezérlés programozása"
+
+msgid "ECG Number"
+msgstr "Előtét száma"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Válassza ki minden megtalált lámpához a projekt előtétjét. Ha egy másik lámpának már ez a száma, a kettő helyet cserél."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Ezek a módosítások már nem illenek a megtalált lámpákhoz, ezért elvesztek: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Hozzárendelés programozása…"
+
+msgid "Program Time Control…"
+msgstr "Idővezérlés programozása…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "A projektben nincs mentett idővezérlés ehhez a DALI-csatornához."
 
 msgid "programming the scenes"
 msgstr "jelenetek programozása"
@@ -2006,6 +2041,9 @@ msgstr "Az új telepítés újra átvizsgálja a DALI-buszt, és MINDEN előtét
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Az utólagos telepítés új előtéteket keres a buszon, és frissíti a címzésüket.\nEz módosítja a készüléket. Folytatja?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Először győződjön meg arról, hogy minden lámpa kap áramot: az áram nélküli lámpa elveszítheti a hozzárendelését."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "A csoport-hozzárendelés írása a DALI-buszra. Ez alkalmazza a csoportokat az\nátjáróra és az előtéteire. Folytatja?"
@@ -2039,9 +2077,6 @@ msgstr "Csak a bejelölt értékek kerülnek programozásra. Az összes többi v
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "A lámpa nélküli csoportok értékei nem kerülnek programozásra: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Az átvizsgálás ezeknél a számoknál másik lámpát talált, vagy egyet sem. A csoportmódosításaik elvesztek: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "A lámpáknak most új címük lehet. A csoportok programozása előtt vizsgálja át a buszt."
@@ -5097,8 +5132,8 @@ msgstr "A(z) {sa} ({device_type}) előtét nem felel meg a beállított {expecte
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "A(z) {device_no} egyedi eszköz nincs konfigurálva a(z) {line}. vonalon."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "A(z) {sa} előtét már hozzá van rendelve a(z) {device_no} egyedi eszközhöz."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Egy egyedi eszköznek mindig van rövid címe. A módosításához rendeljen hozzá másik előtétet. Ha az egy másik egyedi eszközé, a két eszköz rövid címet cserél."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Az előtét neve meghaladja a(z) {max_bytes} bájtos maximális hosszt."
@@ -5945,6 +5980,12 @@ msgstr "Az importált termékadatok nem tartalmaznak gyártói súgófájlt."
 msgid "Could not open the manufacturer help file."
 msgstr "Nem sikerült megnyitni a gyártói súgófájlt."
 
+msgid "Open Manufacturer Help"
+msgstr "Gyártói súgó megnyitása"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ez a súgófájl egy projekt vagy termékfájl termékadataiból származik, és nincs ellenőrizve. A megnyitása programokat indíthat el. Csak akkor nyissa meg, ha megbízik a termékadatok forrásában. A kérdés fájlonként csak egyszer jelenik meg."
+
 msgid "Blink continuously"
 msgstr "Folyamatos villogás"
 
@@ -6342,8 +6383,8 @@ msgstr "A(z) {serial} sorozatszámú eszköz nem erősítette meg a(z) {address}
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Az eszköz sorozatszáma {found}, a projektben {stored} szerepel hozzá. Ellenőrizze, hogy ez a megfelelő eszköz-e, vagy javítsa ki a sorozatszámot a projektben."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "A programozási módban lévő eszköz nem közölte a sorozatszámát, ezért lehet, hogy nem a(z) {stored} sorozatszámú eszköz. Ellenőrizze, hogy ez a megfelelő eszköz-e, majd indítsa újra a műveletet."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "A programozási módban lévő eszköz nem közölte a sorozatszámát, ezért lehet, hogy nem a(z) {stored} sorozatszámú eszköz. Ellenőrizze, hogy ez a megfelelő eszköz-e, majd indítsa újra a műveletet. Ha a projektben lévő eszközt váltja fel, először adja hozzá az eszköztanúsítványát a projekthez."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Egy másik eszköz már használja a(z) {address} címet. Adjon a kettő közül az egyiknek másik címet, majd indítsa újra a műveletet."
@@ -6715,3 +6756,27 @@ msgstr "Nincs kiválasztva kommunikációs objektum a leállításhoz."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "A KNX-ben ennek nincs szerepe az ilyen típusú funkcióban: a csoportcíme és az összekapcsolásai létrejönnek, de nem részei a funkciónak."
+
+msgid "Wind Alarm"
+msgstr "Szélriasztás"
+
+msgid "Rain Alarm"
+msgstr "Esőriasztás"
+
+msgid "Room Temperature"
+msgstr "Helyiséghőmérséklet"
+
+msgid "Setpoint Temperature"
+msgstr "Alapjel-hőmérséklet"
+
+msgid "Valve Position"
+msgstr "Szelepállás"
+
+msgid "Valve"
+msgstr "Szelep"
+
+msgid "HVAC Mode"
+msgstr "HVAC-üzemmód"
+
+msgid "Window Contact"
+msgstr "Ablakérintkező"

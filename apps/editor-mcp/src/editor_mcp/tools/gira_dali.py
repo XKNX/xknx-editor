@@ -656,7 +656,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         line: int = 0,
     ) -> dict[str, Any]:
         """Read saved ``IBN.*`` Gira/Insta DALI commissioning data from the open project.
-        Select by node_id OR device_address; line is zero-based (0 or 1 for 2-fold C030).
+        Select by node_id OR device_address; line is zero-based (0 or 1 for a gateway with two lines).
         Decodes ProjectID, EVG long addresses, per-ECG/group/sensor names, group memberships,
         single-device assignments, device types/subinfo, and DALI-2 sensor tables without
         accessing the KNX bus.
@@ -689,7 +689,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         line: int = 0,
     ) -> dict[str, Any]:
         """Read project-parameter configuration for one Gira/Insta DALI line.
-        Select by node_id OR device_address; line is zero-based (0 or 1 for 2-fold C030).
+        Select by node_id OR device_address; line is zero-based (0 or 1 for a gateway with two lines).
         Returns the addressing mode, active groups (with DT8 scopes and ECG limits),
         configured single-device channels (with assigned short addresses), scenes, and
         commissioning defaults (compatibility mode, adapt brightness, multi-group).
@@ -731,13 +731,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         update_project_id: bool = False,
     ) -> dict[str, Any]:
         """Edit saved ``IBN.*`` and single-device Gira/Insta DALI project data offline as one undo step.
-        Select by node_id OR device_address; line is zero-based (0 or 1 for 2-fold C030).
+        Select by node_id OR device_address; line is zero-based (0 or 1 for a gateway with two lines).
         Actions: ``set_ecg_groups`` (short_address + groups), ``set_group_members``
         (group 1..32 + members), ``move_or_swap_ecg`` (short_address + target_short_address),
-        ``remove_ecg`` (short_address), ``assign_single_device`` (device_no 1..64 + optional
-        short_address 0..63 or null to clear), ``rename_ecg`` (short_address + name), or
-        ``rename_sensor`` (short_address + name). Enforces addressing mode, DT8 scope/type,
-        multi-group, single-device exclusion, and group 17..32 limits. Never touches the KNX bus.
+        ``remove_ecg`` (short_address), ``assign_single_device`` (device_no 1..64 +
+        short_address 0..63), ``rename_ecg`` (short_address + name), or
+        ``rename_sensor`` (short_address + name). A single device always has a short address:
+        it cannot be cleared, ``remove_ecg`` leaves it, and assigning one that another single
+        device has swaps the two (see ``single_devices`` in the result). Enforces addressing
+        mode, DT8 scope/type, multi-group, single-device exclusion, and group 17..32 limits.
+        Never touches the KNX bus.
         """
 
         def apply_edit() -> dict[str, Any]:
@@ -770,7 +773,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         compare_with_project: bool = True,
         timeout: float = 60,
     ) -> dict[str, Any]:
-        """Read-only bus scan of a live Gira/Insta DALI gateway (C030/C031 v2.1/v2.2).
+        """Read-only bus scan of a live Gira/Insta DALI gateway: Gira and Feller C030/C031 v2.1
+        and v2.2, Elsner 10CB/10CA v1.0 and v1.1, and Jung C030/C031, Hager E80A/E809 and Steinel
+        C030/C031, each v2.2.
         Select by node_id OR device_address; line is zero-based (0 -> obj 11, 1 -> obj 12).
         Reads only gateway property tables via A_PropertyValue_Read; never writes to PID 209 or
         alters DALI state. Optionally queries non-destructive PID 213 EVG state/brightness
@@ -1790,7 +1795,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(read)
 
-    @tool("write", open_world=True)
+    @tool("destructive", open_world=True)
     def connection_gira_gateway_test_session(
         action: Literal["start", "select", "stop"],
         numbers: list[int] | None = None,
@@ -1873,8 +1878,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Address by node_id OR device_address. Uses the UI language (English/German/French,
         with fallback). Returns available, the cached server path and language,
         or an error if the imported product archive or help baggage is missing.
-        Does not open the file. In the GUI, Help opens it locally or offers it as
-        a download in the browser UI.
+        Does not open the file. In the GUI, Help opens it locally, after asking once per
+        file (it comes from the product data and is not checked), or offers it as a
+        download in the browser UI.
         """
         from xknxeditor.app.gira_gateway import help_file
 

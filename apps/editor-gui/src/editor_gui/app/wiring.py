@@ -54,6 +54,7 @@ from editor_gui.widgets.parameter_widgets import set_highlight_changes
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.toasts import Toasts
+from editor_gui.widgets.typed_numbers import use_system_decimal_separator
 from editor_gui.window_title import wake
 from xknxeditor.app import exit_notes, self_update
 from xknxeditor.app import signing_key as signing_key_store
@@ -93,7 +94,12 @@ from xknxeditor.proj.core.import_notes import ImportLoss
 from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
+    from editor_gui.integration_plugin import IntegrationPlugin
     from editor_gui.main import KnxGuiApp
+    from xknxeditor.app.plugins.project.service import (
+        BusInterfaceInfo,
+        SuggestedGroupAddresses,
+    )
 
 
 __all__ = [
@@ -208,6 +214,8 @@ class WiringMixin(Declared):
         # Set when a P-XXXX folder already exists in the store: (store_root, installer_guid, project
         # session) held until the user picks overwrite vs. new copy in the confirmation modal.
         self._projectstore_confirm: tuple[Path, str, int] | None = None
+        # The same, held until the user agrees to an export with the group keys in the clear.
+        self._projectstore_keys_confirm: tuple[Path, str, int] | None = None
         self._last_export_path: str | None = None
         self._file_dialogs_available: bool | None = None
         self._file_dialog_missing: list[str] = []
@@ -515,7 +523,10 @@ class WiringMixin(Declared):
         rt = build_runtime(
             catalog_path,
             hooks,
-            options=RuntimeOptions(home_assistant=options.home_assistant),
+            options=RuntimeOptions(
+                home_assistant=options.home_assistant,
+                connect_unasked=options.home_assistant,
+            ),
         )
         self._catalog_service = rt.api.catalog
         self._project_service = rt.project
@@ -564,8 +575,8 @@ class WiringMixin(Declared):
         self._keyring_plugin = KeyringPlugin(self._plugin_api, rt.keyring)
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
-        self._home_assistant_plugin = HomeAssistantPlugin(
-            self._plugin_api, rt.home_assistant
+        self._integrations: tuple[IntegrationPlugin, ...] = (
+            (HomeAssistantPlugin.attach(rt),) if options.home_assistant else ()
         )
         self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
         self._cockpit_plugin = CockpitPlugin(self._plugin_api)
@@ -647,13 +658,8 @@ class WiringMixin(Declared):
             compare=self._project_plugin.open_project_diff,
         )
         self._project_plugin.set_show_backups(self._backups_plugin.show_window)
-        self._project_plugin.group_address_extras = (
-            self._home_assistant_plugin.render_group_address
-        )
-        self._project_plugin.suggest_tunnel_group_addresses = (
-            self._home_assistant_plugin.addresses_for_tunnel
-        )
-        self._home_assistant_plugin.connect_like = self._connect_like_home_assistant
+        self._project_plugin.group_address_extras = self._render_group_address_extras
+        self._project_plugin.suggest_tunnel_group_addresses = self._addresses_for_tunnel
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None
         self._settings_window = SettingsWindow(
@@ -664,7 +670,8 @@ class WiringMixin(Declared):
         self._language_question: str | None = None
         self._backups_plugin.open_settings = self._settings_window.open
         self._connection_plugin.open_settings = self._settings_window.open
-        self._home_assistant_plugin.open_settings = self._settings_window.open
+        for integration in self._integrations:
+            integration.open_settings = self._settings_window.open
 
         self._plugins: list[Any] = [
             self._catalog_plugin,
@@ -682,6 +689,19 @@ class WiringMixin(Declared):
             self._logger_plugin,
         ]
 
+    def _render_group_address_extras(self, raw: int) -> None:
+        for integration in self._integrations:
+            integration.render_group_address(raw)
+
+    def _addresses_for_tunnel(
+        self, interface: "BusInterfaceInfo"
+    ) -> "SuggestedGroupAddresses | None":
+        for integration in self._integrations:
+            suggestion = integration.addresses_for_tunnel(interface)
+            if suggestion is not None:
+                return suggestion
+        return None
+
     def setup(self) -> None:
         self._log.info("editor started", installation=self._update_scope or "none")
         if web.active_hub is None:
@@ -690,6 +710,7 @@ class WiringMixin(Declared):
             io = imgui.get_io()
             io.config_error_recovery_enable_debug_log = False
             io.config_error_recovery_enable_tooltip = False
+        use_system_decimal_separator()
         self._apply_memory_use()
         # Programs and devices are left out of the garbage collections (see gc_pause), which
         # would otherwise stop the user interface for seconds now and then.

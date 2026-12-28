@@ -334,8 +334,8 @@ msgstr "Vérification de topologie"
 msgid "Project Diff"
 msgstr "Comparaison de projets"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Compare le projet ouvert avec un autre fichier de projet (.knxproj, .xknx ou une sauvegarde) : ce qui a été ajouté, supprimé ou modifié dans les participants, les adresses de groupe, les groupes principaux et médians, les pièces, les fonctions, la topologie et les métiers. L'autre projet est en lecture seule ; rien n'est modifié."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Compare le projet ouvert avec un autre fichier de projet (.knxproj, .xknx ou une sauvegarde) : quels participants, adresses de groupe, groupes principaux et médians, pièces, fonctions, parties de la topologie et métiers ne sont que dans l'un des deux, et en quoi les autres diffèrent. L'autre projet est en lecture seule ; rien n'est modifié."
 
 msgid "Choose Project to Compare…"
 msgstr "Choisir le projet à comparer…"
@@ -679,8 +679,8 @@ msgstr "Enlever le mot de passe"
 msgid "Project Password"
 msgstr "Mot de Passe du Projet"
 
-msgid "The project and its exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
-msgstr "Le projet et ses exportations sont protégés par ce mot de passe ; il est demandé à leur ouverture ou importation. Un changement de mot de passe est irréversible."
+msgid "The project and its .knxproj exports are protected with this password; opening or importing them asks for it. A password change cannot be undone."
+msgstr "Le projet et ses exportations .knxproj sont protégés par ce mot de passe ; il est demandé à leur ouverture ou importation. Un changement de mot de passe est irréversible."
 
 msgid "Repeat Password"
 msgstr "Répéter le mot de passe"
@@ -688,8 +688,8 @@ msgstr "Répéter le mot de passe"
 msgid "The passwords do not match."
 msgstr "Les mots de passe ne correspondent pas."
 
-msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
-msgstr "Un projet comportant des participants KNX Secure nécessite un mot de passe : il protège leurs clés dans le projet et dans ses exportations."
+msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its .knxproj exports."
+msgstr "Un projet comportant des participants KNX Secure nécessite un mot de passe : il protège leurs clés dans le projet et dans ses exportations .knxproj."
 
 msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
 msgstr "L'historique de ce projet contient encore des clés de participants KNX Secure. Sans mot de passe, elles seraient lisibles dans le fichier du projet."
@@ -2048,8 +2048,38 @@ msgstr "nouvelle installation"
 msgid "post installation"
 msgstr "post-installation"
 
-msgid "programming the groups"
-msgstr "programmation des groupes"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Écrire les numéros de ballast et les groupes sur le bus DALI ? Cela modifie la passerelle et ses ballasts."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Remplacer toute la programmation horaire de ce canal DALI dans la passerelle par celle enregistrée dans le projet ? Cela ne peut pas être annulé dans le projet."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "La programmation horaire enregistrée dans le projet est vide. Supprimer toute la programmation horaire de ce canal DALI dans la passerelle ? Cela ne peut pas être annulé dans le projet."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programmation des numéros de ballast et des groupes"
+
+msgid "programming the time control"
+msgstr "écriture de la programmation horaire"
+
+msgid "ECG Number"
+msgstr "Numéro de ballast"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Choisissez le ballast du projet pour chaque luminaire trouvé. Si un autre luminaire a ce numéro, les deux échangent leur place."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Ces modifications ne correspondent plus aux luminaires trouvés et ont été abandonnées : {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programmer l'affectation…"
+
+msgid "Program Time Control…"
+msgstr "Écrire la programmation horaire…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Le projet ne contient aucune programmation horaire enregistrée pour ce canal DALI."
 
 msgid "programming the scenes"
 msgstr "programmation des scènes"
@@ -2074,6 +2104,9 @@ msgstr "La nouvelle installation scanne de nouveau le bus DALI et RÉATTRIBUE l'
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "La post-installation recherche de nouveaux ballasts sur le bus et met à jour leur adressage.\nCela modifie le participant. Continuer ?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Vérifiez d'abord que tous les luminaires sont alimentés : un luminaire sans alimentation peut perdre son affectation."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Écrire l'affectation des groupes sur le bus DALI. Cela applique les groupes à la\npasserelle et à ses ballasts. Continuer ?"
@@ -2107,9 +2140,6 @@ msgstr "Seules les valeurs cochées sont programmées. La passerelle conserve to
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Les valeurs des groupes sans luminaire ne sont pas programmées : {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Le scan a trouvé un autre luminaire ou aucun à ces numéros. Leurs changements de groupe ont été abandonnés : {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Les luminaires ont peut-être de nouvelles adresses. Scannez le bus avant de programmer les groupes."
@@ -2417,14 +2447,19 @@ msgstr "Créer la plage de groupes {name}"
 msgid "Rename group range to {name}"
 msgstr "Renommer la plage de groupes en {name}"
 
-msgid "added"
-msgstr "ajouté"
+msgid "Only in the open project"
+msgstr "Uniquement dans le projet ouvert"
 
-msgid "removed"
-msgstr "supprimé"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Uniquement dans {name}"
 
-msgid "changed"
-msgstr "modifié"
+msgid "Different"
+msgstr "Différent"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field} : '{current}' dans le projet ouvert, '{other}' dans {name}"
 
 msgid "Installation Hints"
 msgstr "Astuces d'installation"
@@ -5141,8 +5176,8 @@ msgstr "Le ballast {sa} ({device_type}) ne correspond pas au type configuré {ex
 msgid "Single device {device_no} is not configured on line {line}."
 msgstr "L'appareil individuel {device_no} n'est pas configuré sur la ligne {line}."
 
-msgid "ECG {sa} is already assigned to single device {device_no}."
-msgstr "Le ballast {sa} est déjà affecté à l'appareil individuel {device_no}."
+msgid "A single device always has a short address. To change it, assign another ECG. If another single device has that ECG, the two swap their short addresses."
+msgstr "Un appareil individuel a toujours une adresse courte. Pour la modifier, affectez un autre ballast. Si un autre appareil individuel a ce ballast, les deux échangent leurs adresses courtes."
 
 msgid "ECG name exceeds maximum length of {max_bytes} bytes."
 msgstr "Le nom du ballast dépasse la longueur maximale de {max_bytes} octets."
@@ -5992,6 +6027,12 @@ msgstr "Les données du produit importé ne contiennent aucun fichier d’aide d
 msgid "Could not open the manufacturer help file."
 msgstr "Impossible d’ouvrir le fichier d’aide du fabricant."
 
+msgid "Open Manufacturer Help"
+msgstr "Ouvrir l'aide du fabricant"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ce fichier d'aide provient des données produit d'un projet ou d'un fichier produit et n'a pas été vérifié. Son ouverture peut lancer des programmes. Ne l'ouvrez que si vous faites confiance à l'origine des données produit. La question n'est posée qu'une fois par fichier."
+
 msgid "Blink continuously"
 msgstr "Clignoter en continu"
 
@@ -6397,8 +6438,8 @@ msgstr "L'appareil avec le numéro de série {serial} n'a pas confirmé l'adress
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "L'appareil a le numéro de série {found}, le projet a {stored} pour lui. Vérifiez qu'il s'agit du bon appareil, ou corrigez le numéro de série dans le projet."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "L'appareil en mode programmation n'a pas communiqué son numéro de série ; ce n'est donc peut-être pas l'appareil avec le numéro de série {stored}. Vérifiez qu'il s'agit du bon appareil, puis relancez l'opération."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "L'appareil en mode programmation n'a pas communiqué son numéro de série ; ce n'est donc peut-être pas l'appareil avec le numéro de série {stored}. Vérifiez qu'il s'agit du bon appareil, puis relancez l'opération. S'il remplace l'appareil du projet, ajoutez d'abord son certificat d'appareil au projet."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Un autre appareil utilise déjà l'adresse {address}. Donnez une autre adresse à l'un des deux, puis relancez l'opération."
@@ -6780,3 +6821,27 @@ msgstr "Aucun objet de groupe n'est choisi pour l'arrêt."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX n'a pas de rôle pour cela dans ce type de fonction : l'adresse de groupe et ses liaisons sont créées, mais ne font pas partie de la fonction."
+
+msgid "Wind Alarm"
+msgstr "Alarme vent"
+
+msgid "Rain Alarm"
+msgstr "Alarme pluie"
+
+msgid "Room Temperature"
+msgstr "Température ambiante"
+
+msgid "Setpoint Temperature"
+msgstr "Température de consigne"
+
+msgid "Valve Position"
+msgstr "Position de la vanne"
+
+msgid "Valve"
+msgstr "Vanne"
+
+msgid "HVAC Mode"
+msgstr "Mode climatique"
+
+msgid "Window Contact"
+msgstr "Contact de fenêtre"

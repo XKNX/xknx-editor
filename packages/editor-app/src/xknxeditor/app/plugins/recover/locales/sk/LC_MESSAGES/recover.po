@@ -133,8 +133,8 @@ msgstr "Maximálny"
 msgid "Search Again"
 msgstr "Hľadať Znova"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step). Its name, description, comment, installation hints, status, room and trades stay. If its settings were changed since it was added, it is not replaced."
-msgstr "Znova vyhľadá nastavenia vybraných neúplných zariadení v údajoch z nich prečítaných, so zvoleným rozsahom hľadania. Nepotrebuje zbernicu. Zariadenie už pridané do projektu dostane nové parametre, príznaky a prepojenia (jeden krok späť). Jeho názov, popis, komentár, pokyny na inštaláciu, stav, miestnosť a profesia zostanú. Ak sa jeho nastavenia od pridania zmenili, nenahradí sa."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Znova vyhľadá nastavenia vybraných neúplných zariadení v údajoch z nich prečítaných, so zvoleným rozsahom hľadania. Nepotrebuje zbernicu. Zariadenie už pridané do projektu dostane nové parametre, príznaky a prepojenia (jeden krok späť)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Nové hľadanie pre %(address)s  (%(done)d/%(total)d)…"

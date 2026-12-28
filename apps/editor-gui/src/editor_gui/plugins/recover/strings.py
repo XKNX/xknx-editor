@@ -188,9 +188,7 @@ class RecoverStrings:
         return _(
             "Searches the settings of the selected incomplete devices again in what was read "
             "from them, with the chosen search effort. Needs no bus. A device already added "
-            "to the project gets the new parameters, flags and links (one undo step). Its name, "
-            "description, comment, installation hints, status, room and trades stay. If its "
-            "settings were changed since it was added, it is not replaced."
+            "to the project gets the new parameters, flags and links (one undo step)."
         )
 
     @property

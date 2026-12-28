@@ -11,8 +11,6 @@ from typing import Any, cast
 
 import pytest
 
-from editor_gui import host
-from editor_gui.host import HostOptions
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.home_assistant.strings import S
 from editor_gui.plugins.home_assistant.tests.screen import Screen
@@ -25,9 +23,6 @@ from editor_gui.plugins.home_assistant.tests.window_support import (
 from editor_gui.strings import S as app_strings
 from editor_gui.widgets.dialog import front_dialog, is_undoable
 from xknxeditor.app.integrations.home_assistant.messages import S as M
-from xknxeditor.app.integrations.home_assistant.service import (
-    LinkState,
-)
 
 
 @pytest.fixture
@@ -218,7 +213,11 @@ def rooms(env: _Env) -> dict[str, str]:
             {"area_id": "office", "name": "Office"},
             {"area_id": "hall", "name": "Entrance"},
         ],
-        links={keys["Office"]: "office", keys["Hall"]: "hall"},
+        links={
+            keys["Office"]: "office",
+            # By an earlier version of the editor.
+            f"{env.guid}:{_id(keys['Hall'])}": "hall",
+        },
     )
     env.screen.choose_in_menu(S.MENU_AREAS)
     return {"Ground": floor, **keys}
@@ -241,7 +240,8 @@ def test_only_the_ticked_floors_and_areas_are_applied(
     assert env.shows(S.AREAS_APPLYING)
     screen.click(S.BTN_APPLY)
     assert len(env.sent) == 1
-    env.answer(changed=2)
+    # The hall was linked by its lasting key first, then renamed: that counts once.
+    env.answer(changed=3)
     assert env.told == [S.AREAS_APPLIED.format(count=2)]
     assert screen.ticked() == set()
 
@@ -724,6 +724,11 @@ def test_the_menu_offers_everything_with_a_project_and_the_knx_integration(
         S.MENU_LOAD_TELEGRAMS,
     }
     assert _offered(env) == everything
+    app = cast(Any, KnxGuiApp.__new__(KnxGuiApp))
+    app._integrations = (env.plugin,)
+    other = SimpleNamespace(menu_label="", menu_actions=lambda: [])
+    app._connection_plugin = app._keyring_plugin = app._monitor_plugin = other
+    assert {item.label for item in app._palette_plugin_menus()} == everything
     assert connected == []
     env.screen.choose_in_menu(S.MENU_CONNECT_LIKE)
     assert connected == [("tunneling", "192.0.2.7")]
@@ -760,23 +765,3 @@ def test_telegrams_are_asked_for_once_and_a_refusal_is_shown(env: _Env) -> None:
     env.answer(error="no recorder")
     assert env.shows(S.HISTORY_FAILED.format(error="no recorder"))
     assert S.MENU_LOAD_TELEGRAMS in _offered(env)
-
-
-def test_outside_home_assistant_there_is_no_menu_and_no_question(env: _Env) -> None:
-    def labels() -> list[str]:
-        app = cast("Any", SimpleNamespace(_home_assistant_plugin=env.plugin))
-        for name in ("file", "edit", "view", "mcp", "help"):
-            setattr(app, f"_render_{name}_menu", None)
-        other = SimpleNamespace(menu_label="", render_menu=None)
-        app._connection_plugin = app._keyring_plugin = other
-        return [label for label, _ in KnxGuiApp._menus(app)]  # pyright: ignore[reportPrivateUsage]
-
-    assert S.MENU in labels()
-    host.set_current(HostOptions())
-    assert S.MENU not in labels()
-    env.link.inbox.append({"type": "knx", "loaded": True, "project": None})
-    env.screen.frames(10)
-    env.service.poll()
-    assert env.service.state is LinkState.NOT_LINKED
-    assert env.screen.dialog() is None
-    assert env.sent == []

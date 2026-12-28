@@ -192,15 +192,16 @@ async def test_window_search_new_warns_on_project_id_mismatch(
     assert not window.edits
 
 
-def test_offline_single_assignment_round_trip(window: GiraWindow) -> None:
+def test_offline_single_assignment(window: GiraWindow) -> None:
     window.values["R_0_3"] = encode_ibn_b64(encode_group_assignments({}))
     # Only show the two single-device channels in the assignment pane.
     instances = window.device.dynamic_ui.get_module_instances()
     window.device.dynamic_ui.get_module_instances = lambda: instances[2:]
     window.frame(S.GIRA_DALI_ASSIGN, connected=False)
-    assert window.values["MD-1_M-4_MI-10_P-13_R-15"] == "1"
+    assert (window.values["R_SA_1"], window.values["R_SA_2"]) == ("1", "5")
+    # A single device always has a short address: there is nothing to unassign it with.
     window.frame(S.GIRA_DALI_UNASSIGN, connected=False)
-    assert window.values["MD-1_M-4_MI-10_P-13_R-15"] == "0"
-    assert window.values["MD-1_M-4_MI-11_P-13_R-15"] == "5"
-    assert len(window.edits) == 2
+    assert not window.clicked
+    assert M.GIRA_DALI_SINGLE_DEVICE_KEEPS_ADDRESS in window.messages
+    assert len(window.edits) == 1
     assert not window.pending

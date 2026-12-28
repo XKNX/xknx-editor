@@ -7,6 +7,7 @@ edits as one atomic undo step via :class:`~xknxeditor.app.plugins.project.servic
 
 from __future__ import annotations
 
+import re
 import weakref
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
@@ -193,7 +194,8 @@ class _LineRefIndex:
     )
     device_type_dt8_by_md: dict[str, str] = field(default_factory=dict[str, str])
     device_type_nodt8_by_md: dict[str, str] = field(default_factory=dict[str, str])
-    single_sa_by_md: dict[str, str] = field(default_factory=dict[str, str])
+    # The short address of each single device (1..64) that is loaded into the gateway.
+    single_sa_refs: dict[int, str] = field(default_factory=dict[int, str])
     addressing_mode_ref: str | None = None
     scene_enable_ref: str | None = None
     scene_count_ref: str | None = None
@@ -210,7 +212,9 @@ _GROUP_NAME_PARAM = "_K_A_Bezeichnung"
 _GROUP_SCOPE_PARAM = "_K_A_Gruppentyp"
 _SINGLE_TYPE_DT8_PARAM = "_K_A_Ger\u00e4tetyp_mit DT8"
 _SINGLE_TYPE_NODT8_PARAM = "_K_A_Ger\u00e4tetyp_ohne DT8"
-_SINGLE_SA_PARAM = "_K_A_Kurzadresse"
+# The parameter loaded into the gateway (1..64, there is no "unassigned"). ``_K_A_Kurzadresse`` of
+# the module only shows it, and ``… (Adr. 0)`` with the same tag is for a device that is not there.
+_SINGLE_SA_PARAM = re.compile(r"_Allg_S([12])_E(\d+)_Kurzadresse")
 _ECG_NAME_TAG_PREFIX: dict[int, str] = {0: "9", 1: "12"}
 _ECG_NAME_TAG_SUFFIX = "14"
 _SENSOR_NAME_TAG_PREFIX: dict[int, str] = {0: "41", 1: "51"}
@@ -485,7 +489,7 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
     group_scope_by_md: dict[str, list[str]] = {}
     device_type_dt8_by_md: dict[str, str] = {}
     device_type_nodt8_by_md: dict[str, str] = {}
-    single_sa_by_md: dict[str, str] = {}
+    single_sa_refs: dict[int, str] = {}
     addressing_mode_ref: str | None = None
     scene_enable_ref: str | None = None
     scene_count_ref: str | None = None
@@ -519,6 +523,9 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
                 sa = _parse_slot_tag(tag, sensor_prefix, _SENSOR_NAME_TAG_SUFFIX)
                 if sa is not None:
                     sensor_names.setdefault(sa, local)
+            elif single_sa := _SINGLE_SA_PARAM.fullmatch(pname):
+                if int(single_sa[1]) == line + 1:
+                    single_sa_refs.setdefault(int(single_sa[2]), local)
             elif tag == mode_tag or pname == f"{allg_prefix}Adressierungsart":
                 if addressing_mode_ref is None:
                     addressing_mode_ref = local
@@ -551,8 +558,6 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
                 device_type_dt8_by_md.setdefault(owner, local)
             elif pname == _SINGLE_TYPE_NODT8_PARAM:
                 device_type_nodt8_by_md.setdefault(owner, local)
-            elif pname == _SINGLE_SA_PARAM:
-                single_sa_by_md.setdefault(owner, local)
 
     required = (
         f"{ibn_prefix}Projekt ID",
@@ -585,7 +590,7 @@ def _build_line_index(device: Device, line: int, lines: int) -> _LineRefIndex:
         group_scope_by_md={k: tuple(v) for k, v in group_scope_by_md.items()},
         device_type_dt8_by_md=device_type_dt8_by_md,
         device_type_nodt8_by_md=device_type_nodt8_by_md,
-        single_sa_by_md=single_sa_by_md,
+        single_sa_refs=single_sa_refs,
         addressing_mode_ref=addressing_mode_ref,
         scene_enable_ref=scene_enable_ref,
         scene_count_ref=scene_count_ref,
@@ -789,11 +794,7 @@ def read_line_config(device: Device, line: int = 0) -> GiraLineConfig:
         instances: Any = get_instances()
         args_map: Any = get_args()
         for inst_id, md_id in instances:
-            if (
-                md_id not in idx.group_name_by_md
-                and md_id not in idx.group_scope_by_md
-                and md_id not in idx.single_sa_by_md
-            ):
+            if md_id not in idx.group_name_by_md and md_id not in idx.group_scope_by_md:
                 continue
             inst_args = args_map.get(inst_id, ())
             kind: str | None = None
@@ -830,13 +831,8 @@ def read_line_config(device: Device, line: int = 0) -> GiraLineConfig:
                     idx.device_type_dt8_by_md.get(md_id),
                     idx.device_type_nodt8_by_md.get(md_id),
                 )
-                sa_local = idx.single_sa_by_md.get(md_id)
-                sa_full_ref = (
-                    _module_full_ref(inst_id, md_id, sa_local)
-                    if sa_local is not None
-                    else None
-                )
-                sa_val = _read_int_param(device, sa_full_ref, sa_local)
+                sa_ref = idx.single_sa_refs.get(channel_no)
+                sa_val = _read_int_param(device, sa_ref, sa_ref)
                 short_address = (
                     sa_val - 1
                     if sa_val is not None and 1 <= sa_val <= MAX_ECG_PER_LINE
@@ -847,7 +843,7 @@ def read_line_config(device: Device, line: int = 0) -> GiraLineConfig:
                     name=name,
                     device_type=dev_type,
                     short_address=short_address,
-                    short_address_ref=sa_full_ref,
+                    short_address_ref=sa_ref,
                 )
 
     scenes: list[GiraConfiguredScene] = []
@@ -999,7 +995,10 @@ def assign_single_device_sa(
     *,
     label: str,
 ) -> int:
-    """Assign (or clear with ``None``) an ECG short address (``0..63``) to single-device channel ``1..64``."""
+    """Give the single device ``1..64`` the ECG with this short address (``0..63``).
+
+    A single device always has a short address, so ``None`` is refused, and one that another single
+    device has is swapped with it, as no two may have the same."""
     S = _strings()
     if not 1 <= device_no <= MAX_ECG_PER_LINE:
         raise ValueError(
@@ -1007,7 +1006,9 @@ def assign_single_device_sa(
                 max_device=MAX_ECG_PER_LINE, device_no=device_no
             )
         )
-    if short_address is not None and not 0 <= short_address < MAX_ECG_PER_LINE:
+    if short_address is None:
+        raise ValueError(S.GIRA_DALI_SINGLE_DEVICE_KEEPS_ADDRESS)
+    if not 0 <= short_address < MAX_ECG_PER_LINE:
         raise ValueError(
             S.GIRA_DALI_ERR_SHORT_ADDRESS_RANGE.format(
                 max_sa=MAX_ECG_PER_LINE - 1, sa=short_address
@@ -1026,33 +1027,33 @@ def assign_single_device_sa(
                 device_no=device_no, line=line + 1
             )
         )
-    if short_address is not None:
-        other = next(
-            (
-                sd
-                for sd in cfg.single_devices
-                if sd.device_no != device_no and sd.short_address == short_address
-            ),
-            None,
-        )
-        if other is not None:
-            raise ValueError(
-                S.GIRA_DALI_ERR_SINGLE_DEVICE_IN_USE.format(
-                    sa=short_address, device_no=other.device_no
-                )
-            )
-        project_line = read_project_line(current, line)
-        if project_line is not None:
-            ecg = project_line.ecg_by_short_address(short_address)
-            if ecg is not None:
-                err = validate_single_device_assignment(ecg, target)
-                if err is not None:
-                    raise ValueError(err)
-    raw = "0" if short_address is None else str(short_address + 1)
     if target.short_address == short_address:
         return 0
+    given = [(target, short_address)]
+    if target.short_address is not None:
+        given += [
+            (sd, target.short_address)
+            for sd in cfg.single_devices
+            if sd.short_address == short_address
+        ]
+    project_line = read_project_line(current, line)
+    if project_line is not None:
+        for single, sa in given:
+            ecg = project_line.ecg_by_short_address(sa)
+            if ecg is not None and (
+                err := validate_single_device_assignment(ecg, single)
+            ):
+                raise ValueError(err)
+    # With calculation: it copies the value to the parameter page of the single device.
     project.edit_params(
-        current, [(target.short_address_ref, raw)], mode="raw", label=label
+        current,
+        [
+            (single.short_address_ref, str(sa + 1))
+            for single, sa in given
+            if single.short_address_ref is not None
+        ],
+        mode="edit",
+        label=label,
     )
     return 1
 
@@ -1345,6 +1346,7 @@ def move_or_swap_project_ecg(
     if update_project_id and updated != project_line:
         updated = with_project_id(updated, generate_project_id())
     edits = build_line_edits(current, updated)
+    single_edits: list[tuple[str, str]] = []
     if source_sa != target_sa:
         name_refs = resolve_ecg_name_refs(current, line)
         src_ref = name_refs.get(source_sa)
@@ -1359,11 +1361,17 @@ def move_or_swap_project_ecg(
             if sd.short_address_ref is None:
                 continue
             if sd.short_address == source_sa:
-                edits.append((sd.short_address_ref, str(target_sa + 1)))
+                single_edits.append((sd.short_address_ref, str(target_sa + 1)))
             elif sd.short_address == target_sa:
-                edits.append((sd.short_address_ref, str(source_sa + 1)))
-    if edits:
-        project.edit_params(current, edits, mode="raw", label=label)
+                single_edits.append((sd.short_address_ref, str(source_sa + 1)))
+    if edits or single_edits:
+        # The short address of a single device is copied to its parameter page by calculation.
+        project.edit_params(
+            current,
+            edits + single_edits,
+            mode="edit" if single_edits else "raw",
+            label=label,
+        )
     return updated
 
 
@@ -1376,17 +1384,13 @@ def remove_project_ecg(
     update_project_id: bool = False,
     label: str,
 ) -> GiraDaliProjectLine:
-    """Remove an ECG from ``line``'s project tables (and clear any single-device SA) atomically."""
-    current, project_line, cfg = _load_project_line_for_edit(project, device, line)
+    """Remove an ECG from ``line``'s project tables. A single device keeps its short address, as it
+    always has one: assign another ECG to it."""
+    current, project_line, _ = _load_project_line_for_edit(project, device, line)
     updated = remove_ecg(project_line, short_address)
     if update_project_id and updated != project_line:
         updated = with_project_id(updated, generate_project_id())
-    edits = build_line_edits(current, updated)
-    for sd in cfg.single_devices:
-        if sd.short_address_ref is not None and sd.short_address == short_address:
-            edits.append((sd.short_address_ref, "0"))
-    if edits:
-        project.edit_params(current, edits, mode="raw", label=label)
+    save_project_line(project, current, updated, label=label)
     return updated
 
 

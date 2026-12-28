@@ -172,7 +172,37 @@ def test_dali_guard_and_write_block_precede_connection(blocked, method):
     assert connector.users == 0
 
 
-def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting():
+@pytest.mark.parametrize(
+    "app_id",
+    [
+        "M-0064_A-7313-11-A4B6-O00EF",
+        "M-0064_A-7312-40-C823-O00EF",
+        "M-0064_A-7312-11-E511-O00EF",
+        "M-0048_A-DA22-21-9D41-O00EF",
+        "M-0048_A-DA23-21-174E-O00EF",
+    ],
+)
+def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting(app_id):
+    from unittest.mock import Mock
+
+    service, connector = _service()
+    service.set_logger(Mock())
+    device = SimpleNamespace(
+        individual_address="1.1.5",
+        name="Gateway",
+        app=SimpleNamespace(id=app_id),
+    )
+    # A caller that does not say whether it writes counts as writing.
+    for options in ({"writes": True}, {}):
+        assert service.run_dali(device, Mock(), **options) is None
+        assert connector.users == 0
+        assert service.take_refusal() == M.REFUSED_READ_ONLY
+    # A scan goes ahead and opens the connection.
+    assert service.run_dali(device, Mock(spec=[]), writes=False) is not None
+    assert connector.users == 1
+
+
+def test_a_write_to_a_schneider_gateway_with_the_verified_version_connects():
     from unittest.mock import Mock
 
     service, connector = _service()
@@ -182,13 +212,7 @@ def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting():
         name="Gateway",
         app=SimpleNamespace(id="M-0064_A-7313-40-94C6-O00EF"),
     )
-    # A caller that does not say whether it writes counts as writing.
-    for options in ({"writes": True}, {}):
-        assert service.run_dali(device, Mock(), **options) is None
-        assert connector.users == 0
-        assert service.take_refusal() == M.REFUSED_READ_ONLY
-    # A scan goes ahead and opens the connection.
-    assert service.run_dali(device, Mock(spec=[]), writes=False) is not None
+    assert service.run_dali(device, Mock(spec=[]), writes=True) is not None
     assert connector.users == 1
 
 

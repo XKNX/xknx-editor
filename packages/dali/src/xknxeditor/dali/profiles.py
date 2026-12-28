@@ -1,6 +1,7 @@
 """DALI application recognition and Type-A commissioning profiles.
 
-MDT, Theben P64 and IPAS DaliControl e64 Pro use related DALI-object property protocols.
+MDT, Theben P64 and IPAS DaliControl e64 Pro use related DALI-object property protocols. MDT
+has gateways of both kinds: the DALI Control Pro64 is built like the Theben P64 V2.
 Profiles specify their object indices, property IDs and record sizes.
 
 Devices are matched by their known application prefixes. Load procedure object indices
@@ -123,6 +124,11 @@ class DaliProfile:
     # Whether the gateway is only read: how it takes writes is assumed from a related gateway, not
     # yet verified on a real one. The connection then refuses every write and command.
     read_only: bool = False
+    # Whether the gateway is asked for the application it runs before anything else: another
+    # version of the application has another layout.
+    check_application: bool = False
+    # Whether Recover reads the gateway's DALI tables and builds its project backup from them.
+    supports_recovery: bool = True
 
     @property
     def gc16(self) -> bool:
@@ -137,10 +143,9 @@ def backup_blob_name(base: str, channel: int) -> str:
 
 
 PROFILES: tuple[DaliProfile, ...] = (
-    # MDT DALI Control (1x64 / 2x64 + presence variants); DALI object at 6 + channel.
-    DaliProfile(
-        "mdt", tuple(f"M-0083_A-{n}" for n in ("0153", "0154", "0155", "0158")), 6
-    ),
+    # MDT DALI Control (1x64 / 2x64 + presence variants); DALI object at 6 + channel. Not the
+    # Pro64 (0153), see "mdt-pro64".
+    DaliProfile("mdt", tuple(f"M-0083_A-{n}" for n in ("0154", "0155", "0158")), 6),
     # Theben DALI-Gateway P64 KNX V2 (INTESIS/Dalie64); DALI object at 7 + channel.
     # Byte-count delta vs. MDT: Group_Status is 10 bytes per element (not 8).
     DaliProfile(
@@ -177,14 +182,84 @@ PROFILES: tuple[DaliProfile, ...] = (
     # Templates, installation and replacement have no capture yet. Its app writes version
     # 4.0.0.0 blobs; it opens MDT's 3.9.2.0 too and saves them as 4.0.0.0.
     DaliProfile("eelectron", ("M-006C_A-C030",), 6, blob_version="4.0.0.0"),
-    # Schneider SpaceLogic KNX DALI Gateway Basic REG-K/2/16/64 (MTN6725-0004). Its application
-    # names IPAS as the original manufacturer and its modules and parameters as Eelectron's does,
-    # and it takes MDT's layout. Verified on two real gateways (firmware 1.4.3): their four gc16
-    # blobs round-trip, and a scan matches them in the group, type, long address, minimum and
-    # number of all 161 ECGs. Read only: no capture of what its app writes yet. Its app writes
-    # version 4.0.1.0 blobs.
+    # Schneider SpaceLogic KNX DALI Gateway Basic REG-K/2/16/64 (MTN6725-0004), application version
+    # 4.0. Its product data is that of the MDT SCN-DA642.04 (0154), version 4.0: the same parameters
+    # at the same memory offsets, the same group objects and the same steps of the load procedure.
+    # Reading is verified on two real gateways (firmware 1.4.3): their four gc16 blobs round-trip,
+    # and a scan matches them in the group, type, long address, minimum and number of all 161 ECGs.
+    # Writing: a real one took the templates of a channel written back unchanged. Its app sent a
+    # simulated gateway the same templates and scenes (without colours) as the editor does. Changed
+    # templates, scenes, the assignment of found ECGs, installation and replacement were not tried
+    # on a real one, they are assumed from MDT's. Its app writes version 4.0.1.0 blobs. The gateway
+    # has to tell that it runs version 4.0, see "schneider-old".
     DaliProfile(
-        "schneider", ("M-0064_A-7313",), 6, blob_version="4.0.1.0", read_only=True
+        "schneider",
+        ("M-0064_A-7313-40",),
+        6,
+        blob_version="4.0.1.0",
+        check_application=True,
+    ),
+    # MDT DALI Control Pro64 (SCN-DA641P.04S), application version 2.1. Its product data is that
+    # of the Theben P64 V2: the same parameters at the same memory offsets, and a load procedure
+    # that writes to object 7, which that of the SCN-DA642.04 (0154) does not. That its DALI
+    # properties and its saved configuration are Theben's too is assumed from this, no real
+    # gateway, bus capture or project of its app was checked yet. Version 1.0 (0153-10) has no
+    # profile, nothing shows its layout, so the gateway has to tell that it runs version 2.1.
+    DaliProfile(
+        "mdt-pro64",
+        ("M-0083_A-0153-21",),
+        7,
+        element_size_overrides=((208, 10),),
+        backup_blob_base="Dalie64-Backup-Store",
+        property_id_overrides=((212, 213),),
+        supports_extended_templates=True,
+        check_application=True,
+    ),
+    # Every other version of the MTN6725-0004's application. Read only, with the layout of 4.0 as an
+    # assumption: 1.1 is for an older firmware, and its group objects and some parameters differ.
+    DaliProfile(
+        "schneider-old",
+        ("M-0064_A-7313",),
+        6,
+        read_only=True,
+        supports_recovery=False,
+    ),
+    # Theben DALI-Gateway S64 KNX V2 (4940301, DA22-21) and S128 KNX V2 (4940302, DA23-21).
+    # Original manufacturer IPAS (M-00EF); modular ModuleGRP_CH*/ModuleECG_CH* layout matching
+    # MDT SCN-DA641.04 / SCN-DA642.04 (firmware 3, v1.1) in parameter offsets, group objects and
+    # load procedures. Version 1 (DA20-10, DA21-10) uses an older non-modular layout and has no
+    # profile. Not yet tested on a real gateway: reading and recovery only, with application check.
+    DaliProfile(
+        "theben-s",
+        ("M-0048_A-DA22-21", "M-0048_A-DA23-21"),
+        6,
+        read_only=True,
+        check_application=True,
+    ),
+    # Schneider SpaceLogic KNX DALI Gateway Basic REG-K/1/16/64 (MTN6725-0003), application
+    # version 4.0. Its product data is identical to MDT SCN-DA641.04 (0155-40) in parameters,
+    # memory offsets, group objects and load procedure, and is the single-channel sibling of
+    # MTN6725-0004 (7313-40). Not yet tested on a real gateway: reading and recovery only, with
+    # application check.
+    DaliProfile(
+        "schneider-1ch",
+        ("M-0064_A-7312-40",),
+        6,
+        blob_version="4.0.1.0",
+        read_only=True,
+        check_application=True,
+    ),
+    # Schneider SpaceLogic KNX DALI Gateway Basic REG-K/1/16/64 (MTN6725-0003), application
+    # version 1.1. Its product data is identical to Theben S64 KNX V2 (DA22-21) and matches MDT
+    # SCN-DA641.04 (0155-11) in parameter offsets, group objects and load procedure. Version 1.0
+    # (7312-10, not downloadable) and the older non-modular 7308-10 have no profile. Not yet
+    # tested on a real gateway: reading and recovery only, with application check.
+    DaliProfile(
+        "schneider-1ch-11",
+        ("M-0064_A-7312-11",),
+        6,
+        read_only=True,
+        check_application=True,
     ),
 )
 
@@ -194,8 +269,9 @@ def profile_for(
 ) -> DaliProfile | None:
     """The Type-A profile for ``app_id``, or ``None`` if it is not a Type-A DALI app.
 
-    ``application_xml`` is accepted for compatibility but does not select a profile:
-    different families share the same load procedure object indices.
+    ``application_xml`` is accepted for compatibility but does not select a profile: the object
+    indices of a load procedure are no proof of a DALI property layout, other devices use the
+    same ones.
     """
     if not app_id:
         return None

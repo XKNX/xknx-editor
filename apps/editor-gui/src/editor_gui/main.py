@@ -110,9 +110,6 @@ from editor_gui.app.settings_pages import BACKUPS_SETTINGS_PAGE as BACKUPS_SETTI
 from editor_gui.app.settings_pages import (
     CONNECTION_SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
 )
-from editor_gui.app.settings_pages import (
-    HOME_ASSISTANT_SETTINGS_PAGE as HOME_ASSISTANT_SETTINGS_PAGE,
-)
 from editor_gui.app.settings_pages import SettingsPagesMixin
 from editor_gui.app.settings_pages import _language_items as _language_items  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.updates import _REPO_URL as _REPO_URL  # pyright: ignore[reportPrivateUsage]
@@ -148,9 +145,6 @@ from editor_gui.plugins.connection.plugin import (
     parse_connection_type as parse_connection_type,
 )
 from editor_gui.plugins.health import HealthPlugin as HealthPlugin
-from editor_gui.plugins.home_assistant.plugin import (
-    HomeAssistantPlugin as HomeAssistantPlugin,
-)
 from editor_gui.plugins.keyring import KeyringPlugin as KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin as LoggerPlugin
 from editor_gui.plugins.monitor import MonitorPlugin as MonitorPlugin
@@ -309,7 +303,7 @@ from xknxeditor.app.cache import (
     clear_cache as clear_cache,
 )
 from xknxeditor.app.cache import (
-    move_product_cache,
+    remove_old_product_cache,
 )
 from xknxeditor.app.device import device_label as device_label
 from xknxeditor.app.export_snapshot import OtherProjectOpen as OtherProjectOpen
@@ -405,6 +399,7 @@ from xknxeditor.app.plugins.project.schema_products import (
 )
 from xknxeditor.app.plugins.project.space_text import space_type_name as space_type_name
 from xknxeditor.app.ports import PortInUseError as PortInUseError
+from xknxeditor.app.regional import os_language as os_language
 from xknxeditor.app.runtime import RuntimeHooks as RuntimeHooks
 from xknxeditor.app.runtime import build_runtime as build_runtime
 from xknxeditor.app.settings import config_dir, load_settings, save_settings
@@ -725,15 +720,13 @@ def set_anti_aliasing(options: hello_imgui.OpenGlOptions) -> None:
 def _detect_locale() -> str:
     import locale
 
+    language = os_language()
     try:
         locale.setlocale(locale.LC_ALL, "")
         lang, _ = locale.getlocale()
-        if lang:
-            return supported(lang)
     except (ValueError, locale.Error):
-        pass
-
-    return "en"
+        lang = None
+    return supported(language or lang or "")
 
 
 # Read at the import: started with ``-m``, the module has no __file__ later (see the end).
@@ -801,8 +794,8 @@ def _main() -> None:
     # other runtime data, rather than cluttering the source tree.
     catalog_path = config_dir() / "catalog.xknxcatalog"
     catalog_path.parent.mkdir(parents=True, exist_ok=True)
-    # Parsed product data lived in the data folder before; it belongs to the cache folder.
-    move_product_cache(config_dir() / "ir_cache")
+    # Parsed product data was kept in the data folder before, now in the cache folder.
+    remove_old_product_cache(config_dir() / "ir_cache")
     app = KnxGuiApp(catalog_path)
     app.startup_file = startup_file(sys.argv)
     app.startup_password_file = startup_password_file(sys.argv)

@@ -28,8 +28,15 @@ from xknxeditor.app.plugins.project.service_mixins.topology import (
     _Segment,
     line_display_name,
 )
-from xknxeditor.app.plugins.project.service_mixins.views import ElementDetails
-from xknxeditor.app.plugins.project.space_text import space_error_text
+from xknxeditor.app.plugins.project.service_mixins.views import (
+    ElementDetails,
+    FunctionOfGroupAddress,
+)
+from xknxeditor.app.plugins.project.space_text import (
+    function_label,
+    space_error_text,
+    space_label,
+)
 from xknxeditor.proj import (
     ReservedGroupAddressError,
 )
@@ -165,6 +172,14 @@ class BuildingsMixin(Declared):
         )
         self._bump(structural=False)
         return sid
+
+    def give_missing_puids(self) -> None:
+        """Give every space and function a lasting number that has none yet (see the project
+        package's ``ProjectService.give_missing_puids``); no undo step."""
+        if self._pid is None:
+            return
+        self._svc.give_missing_puids(self._pid)
+        self._bump(structural=False)
 
     def rename_space(self, space_id: int, name: str) -> None:
         if self._pid is None:
@@ -662,6 +677,42 @@ class BuildingsMixin(Declared):
             return None
 
         return search(self.get_space_tree())
+
+    def functions_of_group_address(
+        self, group_address_id: int
+    ) -> tuple[FunctionOfGroupAddress, ...]:
+        """The building functions a group address is in, in the order of the Buildings tree. Not
+        part of its details, which every edit of them reads: this needs the whole tree."""
+        return self._functions_by_group_address().get(group_address_id, ())
+
+    @io_guarded(dict)
+    @revision_cached
+    def _functions_by_group_address(
+        self,
+    ) -> dict[int, tuple[FunctionOfGroupAddress, ...]]:
+        """The building functions each group address (its id) is in, once per role."""
+        found: dict[int, tuple[FunctionOfGroupAddress, ...]] = {}
+
+        def walk(spaces: "list[SpaceInfo]", above: tuple[str, ...]) -> None:
+            for space in spaces:
+                places = (*above, space_label(space))
+                for function in space.functions:
+                    for ref in function.group_addresses:
+                        found[ref.group_address_id] = (
+                            *found.get(ref.group_address_id, ()),
+                            FunctionOfGroupAddress(
+                                function.id,
+                                function_label(function),
+                                function.function_type,
+                                ref.role,
+                                space.id,
+                                places,
+                            ),
+                        )
+                walk(space.children, places)
+
+        walk(self.get_space_tree(), ())
+        return found
 
     def set_space_number(self, space_id: int, number: str) -> None:
         if self._pid is None:

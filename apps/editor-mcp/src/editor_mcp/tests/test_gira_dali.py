@@ -52,7 +52,7 @@ async def test_mcp_project_gira_dali_read(tmp_path: Path) -> None:
             "name": "Mirror Spot",
             "device_type": 6,
             "device_type_label": "DT8 Tc",
-            "short_address": None,
+            "short_address": 9,
         }
     ]
     assert data["control_device_count"] == 1
@@ -119,7 +119,7 @@ async def test_mcp_project_gira_dali_edit(tmp_path: Path) -> None:
         data2 = json.loads(res2.content[0].text)  # type: ignore[union-attr]
         assert data2["groups"]["6"] == [0]
 
-        # Clear groups, then assign & unassign single-device channel 1
+        # Clear groups, then assign single-device channel 1, which always has a short address
         await client.call_tool(
             "project_gira_dali_edit",
             {
@@ -141,16 +141,11 @@ async def test_mcp_project_gira_dali_edit(tmp_path: Path) -> None:
         data_sd = json.loads(res_sd.content[0].text)  # type: ignore[union-attr]
         assert data_sd["single_devices"][0]["short_address"] == 0
 
-        res_sd_clear = await client.call_tool(
-            "project_gira_dali_edit",
-            {
-                "action": "assign_single_device",
-                "node_id": 30,
-                "device_no": 1,
-            },
-        )
-        data_sd_clear = json.loads(res_sd_clear.content[0].text)  # type: ignore[union-attr]
-        assert data_sd_clear["single_devices"][0]["short_address"] is None
+        with pytest.raises(ToolError, match="always has a short address"):
+            await client.call_tool(
+                "project_gira_dali_edit",
+                {"action": "assign_single_device", "node_id": 30, "device_no": 1},
+            )
 
         res3 = await client.call_tool(
             "project_gira_dali_edit",
@@ -199,6 +194,7 @@ async def test_mcp_project_gira_dali_edit(tmp_path: Path) -> None:
         )
         data4 = json.loads(res4.content[0].text)  # type: ignore[union-attr]
         assert data4["ecg_count"] == 0
+        assert data4["single_devices"][0]["short_address"] == 7
 
         with pytest.raises(ToolError):
             await client.call_tool(
@@ -221,8 +217,11 @@ async def test_mcp_project_gira_dali_edit(tmp_path: Path) -> None:
                 {"action": "assign_single_device", "node_id": 30},
             )
 
-    assert len(recorded) == 9
-    assert all(mode == "raw" for _p, mode in recorded)
+    assert len(recorded) == 8
+    # The short address of a single device is copied to its parameter page by calculation.
+    assert {
+        mode for patch, mode in recorded if any(ref == "R_SA_1" for ref, _ in patch)
+    } == {"edit"}
 
 
 async def test_mcp_connection_gira_dali_scan_with_live_state_and_diff(
@@ -530,7 +529,7 @@ async def test_mcp_project_batch_edit_gira_dali(
             )
             dry_data = json.loads(dry.content[0].text)  # type: ignore[union-attr]
             assert dry_data["valid"] is False
-            assert dry_data["results"][0]["valid"] is True
+            # The copy the first one is tried on does not have the stand-in device.
             assert dry_data["results"][1]["valid"] is False
             assert "action" in dry_data["results"][1]["issue"]
 
@@ -617,6 +616,6 @@ async def test_mcp_project_batch_edit_gira_dali(
             final_line = done_data["results"][2]["result"]
             assert [ecg["short_address"] for ecg in final_line["ecgs"]] == [7]
             assert final_line["single_devices"][0]["short_address"] == 7
-            assert all(mode == "raw" for _p, mode in recorded)
+            assert [mode for _p, mode in recorded[-3:]] == ["raw", "edit", "edit"]
     finally:
         project.close()

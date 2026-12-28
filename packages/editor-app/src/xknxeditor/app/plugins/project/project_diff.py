@@ -25,12 +25,14 @@ import json
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass, field, replace
+from typing import Literal
 
 from xknxeditor.app.float_format import same_number
 from xknxeditor.app.plugins.project.project_items import (
     Element,
     Item,
     Matcher,
+    SameProject,
     match_items,
     natural_key,
 )
@@ -166,6 +168,8 @@ class ProjectSnapshot:
     group_addresses: dict[str, GaSnap]  # keyed by formatted address
     # The project's id; two files of the same project share it (and their device ids).
     project_id: str = ""
+    # Whether this is the project it is compared with, after edits (see ``SameProject``).
+    later_state: bool = False
     info: Mapping[str, str] = field(default_factory=dict[str, str])
     group_ranges: tuple[Item, ...] = ()
     spaces: tuple[Item, ...] = ()
@@ -174,6 +178,16 @@ class ProjectSnapshot:
     lines: tuple[Item, ...] = ()
     segments: tuple[Item, ...] = ()
     trades: tuple[Item, ...] = ()
+
+
+type Side = Literal["open_project", "other_project"]
+
+
+def _only_in(kind: str) -> Side | None:
+    """The project a difference of this ``kind`` is only in, None for one in both. Neither side
+    is the newer one: the other project can be a backup as well as a later file."""
+    sides: dict[str, Side] = {"added": "other_project", "removed": "open_project"}
+    return sides.get(kind)
 
 
 @dataclass(frozen=True)
@@ -189,6 +203,11 @@ class DetailRow:
     current: str
     other: str
     stored: tuple[str, str] | None = None
+
+    @property
+    def only_in(self) -> Side | None:
+        """The project it is only in, None for one in both."""
+        return _only_in(self.kind)
 
 
 @dataclass(frozen=True)
@@ -248,6 +267,11 @@ class DiffEntry:
     # What it is where a section has several types: "area", "line", "segment", the type of a
     # part of the building ("Room") or of a function ("FT-1").
     type: str = ""
+
+    @property
+    def only_in(self) -> Side | None:
+        """The project it is only in, None for one in both."""
+        return _only_in(self.kind)
 
 
 @dataclass
@@ -370,7 +394,9 @@ def diff_projects(
     )
 
 
-def _same_project(base: ProjectSnapshot, other: ProjectSnapshot) -> bool:
+def _same_project(base: ProjectSnapshot, other: ProjectSnapshot) -> SameProject:
+    if other.later_state:
+        return "later"
     return bool(base.project_id) and base.project_id == other.project_id
 
 
@@ -383,7 +409,7 @@ def match_devices(
     base: Iterable[DeviceSnap],
     other: Iterable[DeviceSnap],
     *,
-    same_project: bool = False,
+    same_project: SameProject = False,
     rooms: Mapping[int, int] | None = None,
 ) -> list[tuple[DeviceSnap | None, DeviceSnap | None]]:
     """Pair the devices of two projects that are the same device: by the id of the project file
@@ -394,6 +420,8 @@ def match_devices(
     (the pair's other side is None)."""
     matcher = Matcher(base, other)
     matcher.by_id(same_project=same_project)
+    if same_project == "later":
+        return matcher.all()
     matcher.by(lambda d: d.ia or None)
     for same_settings in (True, False):
         for left, device in list(matcher.left.items()):
@@ -411,8 +439,10 @@ def match_devices(
 
 def _match_addresses(base: ProjectSnapshot, other: ProjectSnapshot) -> Matcher[GaSnap]:
     matcher = Matcher(base.group_addresses.values(), other.group_addresses.values())
-    matcher.by_id(same_project=_same_project(base, other))
-    matcher.by(lambda g: g.place)
+    same_project = _same_project(base, other)
+    matcher.by_id(same_project=same_project)
+    if same_project != "later":
+        matcher.by(lambda g: g.place)
     return matcher
 
 
@@ -490,7 +520,7 @@ def _sorted(entries: Iterable[DiffEntry]) -> list[DiffEntry]:
 def _match(
     base: Sequence[Item],
     other: Sequence[Item],
-    same_project: bool,
+    same_project: SameProject,
     above: Mapping[int, int] | None = None,
 ) -> Matcher[Item]:
     return match_items(
@@ -503,7 +533,7 @@ def _match(
 
 
 def _diff_topology(
-    base: ProjectSnapshot, other: ProjectSnapshot, same_project: bool
+    base: ProjectSnapshot, other: ProjectSnapshot, same_project: SameProject
 ) -> tuple[dict[int, int], list[DiffEntry]]:
     """The lines that are the same, and what differs in areas, lines and segments."""
     areas = _match(base.areas, other.areas, same_project)
@@ -534,7 +564,7 @@ def _diff_items(
     above: Mapping[int, int] | None = None,
     lines: Mapping[int, int] | None = None,
     members: tuple[str, Mapping[int, int]] = ("", {}),
-    same_project: bool = True,
+    same_project: SameProject = True,
 ) -> list[DiffEntry]:
     """What differs in the items of one tree. ``above`` are the pairs of what they are in (None:
     items of the same tree), ``lines`` the pairs of the lines a room can name, and ``members``
