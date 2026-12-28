@@ -4337,6 +4337,20 @@ class ProjectService:
                 continue
         return result
 
+    def device_serials(
+        self, project_id: str, serials: Iterable[bytes]
+    ) -> dict[int, bytes]:
+        """The devices with one of the given serial numbers, by device id."""
+        encoded = {base64.b64encode(sn).decode("ascii"): sn for sn in serials}
+        session = self._state(project_id).session
+        return {
+            node_id: encoded[serial]
+            for batch in itertools.batched(encoded, 10_000, strict=False)
+            for node_id, serial in session.query(
+                Device.id, Device.serial_number
+            ).filter(Device.serial_number.in_(batch))
+        }
+
     def remove_device_certificate(self, project_id: str, serial_number: bytes) -> None:
         """Remove the device certificate of ``serial_number`` (one undo step)."""
         state = self._state(project_id)
