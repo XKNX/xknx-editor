@@ -231,6 +231,7 @@ def _typed(hub: WebHub) -> str:
     return "".join(e["s"] for e in hub.take_input() if e["t"] == "text")
 
 
+@pytest.mark.playwright
 @pytest.mark.parametrize("new_page_code", [False, True])
 def test_two_tabs_and_a_restarted_server(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, new_page_code: bool
@@ -264,6 +265,7 @@ def test_two_tabs_and_a_restarted_server(
             assert _typed(hub) == "Living room"
 
 
+@pytest.mark.playwright
 def test_a_reload_and_a_duplicated_tab_get_control(hub: WebHub) -> None:
     url = _serve(hub)
     with _chromium() as browser:

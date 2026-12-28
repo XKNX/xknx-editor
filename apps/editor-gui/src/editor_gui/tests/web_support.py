@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import socket
 import threading
 import time
 import zlib
 from collections.abc import Callable, Iterator
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -28,11 +30,23 @@ def _event(message: bytes) -> dict[str, Any]:
     return json.loads(body)
 
 
+def _require_playwright() -> bool:
+    """Whether Playwright browser tests must run instead of skipping (set in CI)."""
+    return os.environ.get("XKNX_REQUIRE_PLAYWRIGHT") == "1"
+
+
+def _playwright() -> Any:
+    """Playwright's sync API; optional locally, required when ``XKNX_REQUIRE_PLAYWRIGHT=1``."""
+    if _require_playwright():
+        return import_module("playwright.sync_api")
+    return pytest.importorskip("playwright.sync_api")
+
+
 @contextlib.contextmanager
 def _chromium(*args: str) -> Iterator[Any]:
     """A Chromium without a window, or an installed Chrome. These tests are optional:
     uv run --with playwright==1.64.0 playwright install chromium"""
-    playwright = pytest.importorskip("playwright.sync_api")
+    playwright = _playwright()
     with playwright.sync_playwright() as pw:
         installed = Path(pw.chromium.executable_path).is_file()
         try:
@@ -41,7 +55,7 @@ def _chromium(*args: str) -> Iterator[Any]:
                 args=["--enable-unsafe-swiftshader", *args],
             )
         except playwright.Error:
-            if installed:
+            if installed or _require_playwright():
                 raise
             pytest.skip("Neither Playwright's Chromium nor Chrome is installed")
         with browser:

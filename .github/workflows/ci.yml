@@ -64,9 +64,10 @@ jobs:
       - run: uv sync
       # pytest-split collects all tests and deals them out one by one, so new tests are always in
       # exactly one part. In parallel on all cores of the runner (pytest-xdist), with the coverage
-      # of what [tool.coverage.run] in pyproject.toml lists
+      # of what [tool.coverage.run] in pyproject.toml lists. Playwright browser tests run in their
+      # own job below so they are neither skipped here nor run twice.
       - run: >-
-          uv run pytest -n auto --cov --cov-report=xml
+          uv run pytest -n auto -m "not playwright" --cov --cov-report=xml
           --splits ${{ strategy.job-total }} --group ${{ matrix.part }}
           --splitting-algorithm least_duration
       # Codecov merges the uploads of all parts of a commit.
@@ -79,6 +80,26 @@ jobs:
           disable_search: true
           use_oidc: true
           fail_ci_if_error: false
+
+  web-browser:
+    name: Browser UI (Playwright)
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          enable-cache: true
+      - run: uv sync
+      - name: Install Playwright Chromium
+        run: uv run --with playwright==1.64.0 playwright install --with-deps chromium
+      - name: Run Playwright browser tests
+        env:
+          XKNX_REQUIRE_PLAYWRIGHT: "1"
+        run: >-
+          uv run --with playwright==1.64.0 pytest -m playwright -rs
+          apps/editor-gui/src/editor_gui/tests
 
   script-conformance:
     name: Script conformance (${{ matrix.os }})
