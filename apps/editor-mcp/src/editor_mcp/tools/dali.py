@@ -1420,6 +1420,73 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
 
     @tool("destructive", open_world=True, queued=True)
+    def connection_dali_program_saved_scenes(
+        revision: str,
+        delete: list[int] | None = None,
+        node_id: int | None = None,
+        device_address: str | None = None,
+        channel: int = 0,
+        timeout: float = 300.0,
+    ) -> dict[str, Any]:
+        """CHANGES THE GATEWAY: program the scenes the project has saved for a DALI channel of an
+        MDT, Theben, IPAS, Eelectron or Schneider (application 4.0) gateway (by ``node_id`` OR
+        ``device_address``; ``channel`` 0, or 1 on a 2x64 gateway). Every scene with values in the
+        project gets exactly its targets, colours, fade time and KNX scene; targets that only the
+        gateway has in such a scene are removed. ``delete`` lists scenes (0-15) that are empty in
+        the project and are to be emptied in the gateway, too. All other scenes stay as they are.
+        connection_dali_program_scenes sets only levels instead. Compare first with
+        connection_dali_read_scenes. Project undo cannot undo it. Pass the current backup
+        ``revision`` from project_dali_replacement_state. The gateway is read back and must match.
+        Returns {node_id, channel, replaced (scenes), deleted (scenes), emptied (scenes that are
+        empty and marked as changed in the project, and were not deleted)}."""
+        from xknxeditor.app.dali_saved_scenes import (
+            complete_saved_scenes,
+            prepare_saved_scenes,
+        )
+        from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
+            revision as backup_revision,
+        )
+        from xknxeditor.app.programming_dali import GuardedDaliOperation
+
+        device = _gateway(node_id, device_address, channel)
+        generation = ctx.run_locked(lambda: ctx.api.project.generation)
+        plan = ctx.run_locked(lambda: prepare_saved_scenes(device, channel))
+        if backup_revision(plan.expected) != revision:
+            raise ToolError("DALI revision changed")
+        empty = {s.index for s in plan.scenes if not s.values}
+        deleted = sorted(set(delete or []))
+        if wrong := [index for index in deleted if index not in empty]:
+            raise ToolError(f"scene {wrong[0]} is not an empty scene of the project")
+        if not plan.sent(deleted):
+            raise ToolError(S.DALI_NO_SAVED_SCENES)
+        _run(
+            device,
+            GuardedDaliOperation(
+                ctx.api.project,
+                device,
+                plan.expected,
+                generation,
+                lambda c: plan.program(c, deleted),
+                channel,
+            ),
+            channel,
+            timeout,
+            S.DALI_PROGRAM_SAVED_SCENES,
+        )
+        ctx.run_locked(
+            lambda: complete_saved_scenes(
+                ctx.api.project, device, plan, generation, channel, deleted
+            )
+        )
+        return {
+            "node_id": device.node_id,
+            "channel": channel,
+            "replaced": plan.replaced,
+            "deleted": deleted,
+            "emptied": [index for index in plan.emptied if index not in deleted],
+        }
+
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_program_scenes(
         scenes: list[dict[str, Any]],
         node_id: int | None = None,

@@ -2070,6 +2070,21 @@ msgstr "Disse ændringer passer ikke længere til de fundne lamper og blev kasse
 msgid "Program Assignment…"
 msgstr "Programmer tildeling…"
 
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Skriv scenerne, der er gemt i projektet, til denne DALI-kanal i gatewayen? Der får de præcis projektets grupper, forkoblinger og indstillinger. Alle andre scener forbliver, som de er. Det kan ikke fortrydes i projektet."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Erstattes i gatewayen: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Slet også disse i gatewayen, de er tomme i projektet: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programmer gemte scener…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Projektet har ingen scener at programmere for denne DALI-kanal."
+
 msgid "Program Time Control…"
 msgstr "Programmer tidsstyring…"
 
