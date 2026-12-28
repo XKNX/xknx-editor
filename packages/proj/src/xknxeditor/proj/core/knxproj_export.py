@@ -1786,7 +1786,7 @@ def _assign_ids(
             ga_link_id[ga.id] = ids.id("GA", ga, ga.source_id)
     for area in installation.areas:
         for line in area.lines:
-            for segment in line.segments:
+            for segment in sorted(line.segments, key=lambda s: (s.number, s.id)):
                 for device in segment.devices:
                     di_id[device.id] = (
                         f"{pid}-0_{ids.id('DI', device, device.source_id)}"
@@ -2301,16 +2301,11 @@ class _Writer:
                 self._line_ids[line.id] = line_id
                 if line.source_id:
                     exported_lines[_local_id(line.source_id)] = line_id
-                medium = line.segments[0].medium_type if line.segments else "MT-0"
-                # RF/PL DomainAddress lives on the Segment (project/22+23) or the Line (14+20).
-                line_domain = next(
-                    (
-                        s.domain_address
-                        for s in line.segments
-                        if s.domain_address is not None
-                    ),
-                    None,
-                )
+                segments = sorted(line.segments, key=lambda s: (s.number, s.id))
+                medium = segments[0].medium_type if segments else "MT-0"
+                # RF/PL DomainAddress lives on the Segment (project/22+23) or the Line (14+20);
+                # on the line it is the main segment's, never a sub-segment's.
+                line_domain = segments[0].domain_address if segments else None
                 # project/22+23 (segments) keeps MediumTypeRefId on the Segment; project/14+20 on the Line.
                 line_el = self._el(
                     area_el,
@@ -2327,7 +2322,7 @@ class _Writer:
                 )
                 first_segment_el: ET.Element | None = None
                 any_segment_aga = False
-                for segment in line.segments:
+                for segment in segments:
                     if self._uses_segments:
                         container = self._el(
                             line_el,
@@ -2377,7 +2372,7 @@ class _Writer:
                 # project/14+20 keep one bus access on the Line, after all its devices.
                 if not self._uses_segments:
                     bus_access = next(
-                        (s.bus_access for s in line.segments if s.bus_access), None
+                        (s.bus_access for s in segments if s.bus_access), None
                     )
                     if bus_access:
                         self._el(line_el, "BusAccess", **bus_access)
