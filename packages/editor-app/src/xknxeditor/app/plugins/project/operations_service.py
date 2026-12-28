@@ -783,7 +783,10 @@ class OperationsService:
 
         info = self._api.project.get_device_info(device.node_id)
         order = getattr(info, "order_number", "") if info is not None else ""
-        return dali_channel_count(order if isinstance(order, str) else "")
+        return dali_channel_count(
+            order if isinstance(order, str) else "",
+            app_id=device.app.id if device.app is not None else None,
+        )
 
     def _generic_memory_request(self, device: "Device") -> MemoryReadRequest:
         from xknxeditor.app.plugin_providers.siemens_generic import blob, sources

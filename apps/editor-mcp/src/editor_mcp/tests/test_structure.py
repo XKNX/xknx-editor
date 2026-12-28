@@ -555,6 +555,86 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
         assert len(commissioner.calls) == len(read) + 1
 
 
+@pytest.mark.parametrize(
+    ("app_id", "order_number", "channels"),
+    [
+        ("M-0048_A-DA22-21-9D41-O00EF", "4940301", 1),
+        ("M-0048_A-DA23-21-174E-O00EF", "4940302", 2),
+        ("M-0064_A-7312-40-C823-O00EF", "MTN6725-0003", 1),
+        ("M-0064_A-7312-11-E511-O00EF", "MTN6725-0003", 1),
+    ],
+)
+async def test_theben_s_and_schneider_1ch_are_read_only_over_mcp(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    app_id: str,
+    order_number: str,
+    channels: int,
+) -> None:
+    import asyncio
+
+    ctx = _build_ctx(tmp_path)
+    mcp = build_server(ctx)
+    service = ctx.api.connection
+    commissioner = _Commissioner()
+    gateway = SimpleNamespace(
+        node_id=7,
+        name="Gateway",
+        individual_address="1.1.20",
+        app=SimpleNamespace(id=app_id),
+        dynamic_ui=None,
+        binary_data=[],
+    )
+    monkeypatch.setattr(service, "_xknx", object())
+    monkeypatch.setattr(
+        ctx.api.project, "find_device_by_node_id", lambda node_id: gateway
+    )
+    monkeypatch.setattr(
+        ctx.api.project,
+        "get_device_info",
+        lambda node_id: SimpleNamespace(order_number=order_number),
+    )
+    run_dali = service.run_dali
+
+    def run(device: Any, op: Any, *, channel: int = 0, writes: bool = True) -> Any:
+        if writes:
+            return run_dali(device, op, channel=channel, writes=writes)
+        return _done(asyncio.run(op(commissioner)))
+
+    monkeypatch.setattr(service, "run_dali", run)
+
+    async with Client(mcp) as client:
+        last_channel = channels - 1
+        scan = await _data(
+            client, "connection_dali_scan", node_id=7, channel=last_channel
+        )
+        assert len(scan["ecgs"]) == 2
+        await _data(
+            client, "connection_dali_read_scenes", node_id=7, channel=last_channel
+        )
+        await _data(
+            client, "connection_dali_read_templates", node_id=7, channel=last_channel
+        )
+        await _error(
+            client,
+            "connection_dali_scan",
+            f"DALI channel 0 to {last_channel}",
+            node_id=7,
+            channel=channels,
+        )
+        read = list(commissioner.calls)
+        await _error(
+            client,
+            "connection_dali_identify",
+            "only read this DALI",
+            node_id=7,
+            channel=last_channel,
+            action="blink",
+            slot=0,
+        )
+        assert commissioner.calls == read
+
+
 async def test_dali_commissioning_of_a_gateway(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

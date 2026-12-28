@@ -1951,7 +1951,9 @@ class RecoverService:
                     profile := dali_profile(application.id)
                 ) is not None or dali.has_capture(recovered):
                     if (
-                        profile is None or not recovered.addin_data
+                        profile is None
+                        or not profile.supports_recovery
+                        or not recovered.addin_data
                     ) and self._log is not None:
                         self._log.warning(
                             "recovery snapshot contains no DALI configuration that can be used"
