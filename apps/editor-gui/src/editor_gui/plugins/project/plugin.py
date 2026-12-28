@@ -543,6 +543,9 @@ class ProjectPlugin(ParamEdits):
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
         # Assistant); set by the app.
         self.group_address_extras: Callable[[int], None] | None = None
+        # Goes to a step of the history once the later steps are saved as a backup (set by the
+        # app, see ``BackupsPlugin.restore_step``).
+        self.restore_step: Callable[[int], None] | None = None
         # The group addresses the program behind a tunnel uses that are not assigned to it (Home
         # Assistant); set by the app.
         self.suggest_tunnel_group_addresses: SuggestGroupAddresses | None = None
@@ -2865,7 +2868,10 @@ class ProjectPlugin(ParamEdits):
         return self._api.project.history()
 
     def _handle_jump_to(self, event_id: int) -> None:
-        self._api.project.jump_to(event_id)
+        if self.restore_step is not None:
+            self.restore_step(event_id)
+        else:
+            self._api.project.jump_to(event_id)
 
     def _render_configure(self) -> None:
         # Focusing this tab when another view selected a device is handled centrally in

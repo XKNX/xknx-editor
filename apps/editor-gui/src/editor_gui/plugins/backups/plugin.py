@@ -43,6 +43,8 @@ from xknxeditor.app.plugins.backups.service import (
     BackupJob,
     BackupService,
     ProjectDamaged,
+    StepRestore,
+    StepsChanged,
 )
 from xknxeditor.app.plugins.backups.settings import (
     EXPIRE_DAYS,
@@ -169,6 +171,13 @@ class BackupsPlugin:
         # The backup asked for in the Create Backup dialog: its progress and outcome are shown in
         # a dialog until confirmed.
         self._creating: BackupJob | None = None
+        # The way to an older step of the history while its later steps are saved as a backup, or
+        # while asked what to do when that failed.
+        self._step: StepRestore | None = None
+        # The last such backup job: its failure is asked about, not told in a toast.
+        self._step_job: BackupJob | None = None
+        # The steps (their key) for which the user was told where they are kept.
+        self._steps_told = ""
 
     @property
     def service(self) -> BackupService:
@@ -243,6 +252,48 @@ class BackupsPlugin:
         """Show the list of the open project's backups (a dialog)."""
         self._list_requested = True
 
+    # --- going back in the history ------------------------------------------------
+
+    def restore_step(self, event_id: int) -> None:
+        """Bring the project to the step ``event_id`` of its history, once the steps after it are
+        saved as a backup (see ``BackupService.begin_step``); a dialog shows how far that is."""
+        if self._step is not None:
+            return
+        try:
+            step = self._service.begin_step(event_id)
+        except BackupError as e:
+            self._warn(S.FAILED.format(error=e))
+            return
+        self._step_job = step.job
+        if step.job is None:
+            self._finish_step(step)
+            return
+        self._step = step
+        self._request = "step"
+
+    def _poll_step(self) -> None:
+        """Go to the step once its backup is made; a failure is asked about in the dialog."""
+        step = self._step
+        if step is None or step.job is None or not step.ready:
+            return
+        if step.job.future.exception() is None:
+            self._step = None
+            if self._request == "step":
+                self._request = None
+            self._finish_step(step)
+
+    def _finish_step(self, step: StepRestore, *, without_backup: bool = False) -> None:
+        try:
+            there = self._service.finish_step(step, without_backup=without_backup)
+        except StepsChanged:
+            self._warn(S.STEPS_CHANGED)
+            return
+        if there and step.kept is not None and self._steps_told != step.steps:
+            self._steps_told = step.steps
+            self._notify(
+                S.STEPS_KEPT.format(created=when(step.kept.info.created)),
+            )
+
     # --- a project file that cannot be opened ----------------------------------
 
     def offer_restore(self, path: str, closed: Path | None = None) -> None:
@@ -287,6 +338,7 @@ class BackupsPlugin:
         """The list of backups, the dialogs and the outcome of finished backups; called every
         frame. A dialog asked for while the list is shown opens on top of it."""
         self._report_finished()
+        self._poll_step()
         self._poll_dialogs()
         title = f"{S.WINDOW_TITLE}###backups_list"
         if self._list_requested:
@@ -310,7 +362,7 @@ class BackupsPlugin:
 
     def _report_finished(self) -> None:
         for job in self._service.take_finished():
-            if job is self._creating:
+            if job is self._creating or job is self._step_job:
                 # Its dialog tells the outcome.
                 continue
             error = job.future.exception()
@@ -749,6 +801,7 @@ class BackupsPlugin:
             "damaged": f"{S.DAMAGED_TITLE}###backup_damaged",
             "message": f"{S.WINDOW_TITLE}###backup_message",
             "creating": f"{S.CREATE_TITLE}###backup_creating",
+            "step": f"{S.STEP_TITLE}###backup_step",
         }
         # The offer for a project that could not be opened waits for the progress of the open
         # (another dialog) to end.
@@ -767,6 +820,7 @@ class BackupsPlugin:
         self._render_damaged(titles["damaged"])
         self._render_message(titles["message"])
         self._render_creating(titles["creating"])
+        self._render_step(titles["step"])
 
     def _render_create(self, title: str) -> None:
         if not begin_dialog(title, width=440.0):
@@ -972,6 +1026,30 @@ class BackupsPlugin:
         if dialog_buttons(S.BTN_OK, enabled=[done]) == 0 and done:
             self._creating = None
             imgui.close_current_popup()
+        end_dialog()
+
+    def _render_step(self, title: str) -> None:
+        """How far the backup of the later steps is, and what to do when it failed."""
+        if not begin_dialog(title, width=QUESTION_WIDTH):
+            return
+        step = self._step
+        if step is None or step.job is None:
+            imgui.close_current_popup()
+        elif not step.ready or step.job.future.exception() is None:
+            # Once made, the next frame goes to the step.
+            self._render_progress(step.job)
+            if dialog_buttons(S.BTN_CANCEL) == 0:
+                self._step = None
+                imgui.close_current_popup()
+        else:
+            error = step.job.future.exception()
+            imgui.text_wrapped(S.STEPS_NOT_KEPT.format(error=error))
+            clicked = dialog_buttons(S.BTN_RESTORE_ANYWAY, S.BTN_CANCEL)
+            if clicked is not None:
+                self._step = None
+                imgui.close_current_popup()
+            if clicked == 0:
+                self._finish_step(step, without_backup=True)
         end_dialog()
 
     def _render_message(self, title: str) -> None:

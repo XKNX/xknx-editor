@@ -147,6 +147,8 @@ async def test_the_history_is_left_at_its_start_and_at_an_entry(tmp_path: Path) 
         entry = (await _data(client, "project_history"))["items"][0]["id"]
         for event_id, there in ((0, False), (entry, True), (entry, True)):
             result = await _data(client, "project_jump_to", event_id=event_id)
+            # Only the way back leaves later steps behind.
+            assert (result.pop("later_steps_backup") is None) is there
             assert result == {
                 "status": "jumped",
                 "event_id": str(event_id),

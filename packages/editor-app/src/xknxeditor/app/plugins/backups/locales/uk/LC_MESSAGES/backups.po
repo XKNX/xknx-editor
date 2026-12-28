@@ -306,3 +306,18 @@ msgstr "Без свого ключа пристрій можна знову ви
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "За пошкодженим файлом не можна надійно визначити, що було завантажено в пристрої після створення цієї резервної копії. Можливо, запрограмувати потрібно більше пристроїв, ніж показує проєкт."
+
+msgid "Before going back in the history"
+msgstr "Перед поверненням в історії"
+
+msgid "Restore Step"
+msgstr "Відновити крок"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Наступна зміна видалить пізніші кроки з історії. Вони збережені в резервній копії від {created} (Файл > Резервні копії)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Пізніші кроки не вдається зберегти як резервну копію: {error}\n\nУсе одно відновити вибраний крок? Тоді наступна зміна остаточно видалить пізніші кроки."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Проєкт змінився, поки створювалася резервна копія, тому крок не відновлено. Спробуйте ще раз."

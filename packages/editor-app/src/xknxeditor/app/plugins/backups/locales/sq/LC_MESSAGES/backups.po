@@ -305,3 +305,18 @@ msgstr "Pa çelësin e saj, një pajisje mund të përdoret sërish vetëm pas n
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Skedari i dëmtuar nuk tregon me siguri se çfarë është ngarkuar në pajisje që kur u krijua kjo kopje rezervë. Mund të duhet të programohen më shumë pajisje sesa tregon projekti."
+
+msgid "Before going back in the history"
+msgstr "Para kthimit prapa në historik"
+
+msgid "Restore Step"
+msgstr "Rikthe hapin"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Ndryshimi i ardhshëm fshin hapat e mëvonshëm nga historiku. Ata ruhen në kopjen rezervë të {created} (Skedari > Kopjet rezervë)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Hapat e mëvonshëm nuk mund të ruhen si kopje rezervë: {error}\n\nTë rikthehet gjithsesi hapi i zgjedhur? Ndryshimi i ardhshëm i fshin atëherë përfundimisht hapat e mëvonshëm."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Projekti ndryshoi ndërsa po bëhej kopja rezervë, ndaj hapi nuk u rikthye. Provoni përsëri."

@@ -305,3 +305,18 @@ msgstr "Uten nøkkelen sin kan en enhet bare brukes igjen etter en manuell tilba
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Den skadede filen viser ikke pålitelig hva som er lastet inn i enhetene siden denne sikkerhetskopien ble laget. Flere enheter enn prosjektet viser, må kanskje programmeres."
+
+msgid "Before going back in the history"
+msgstr "Før tilbakegang i historikken"
+
+msgid "Restore Step"
+msgstr "Gjenopprett trinn"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Den neste endringen sletter de senere trinnene fra historikken. De er bevart i sikkerhetskopien fra {created} (Fil > Sikkerhetskopier)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "De senere trinnene kan ikke lagres som sikkerhetskopi: {error}\n\nGjenopprette det valgte trinnet likevel? Den neste endringen sletter da de senere trinnene for godt."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Prosjektet ble endret mens sikkerhetskopien ble opprettet, så trinnet ble ikke gjenopprettet. Prøv igjen."

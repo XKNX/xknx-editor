@@ -673,6 +673,7 @@ class WiringMixin(Declared):
             compare=self._project_plugin.open_project_diff,
         )
         self._project_plugin.set_show_backups(self._backups_plugin.show_window)
+        self._project_plugin.restore_step = self._backups_plugin.restore_step
         self._project_plugin.group_address_extras = self._render_group_address_extras
         self._project_plugin.suggest_tunnel_group_addresses = self._addresses_for_tunnel
         # The Settings window, its pages built once (their settings read the live state).

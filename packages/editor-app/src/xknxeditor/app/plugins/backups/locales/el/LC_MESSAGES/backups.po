@@ -305,3 +305,18 @@ msgstr "Χωρίς το κλειδί της, μια συσκευή μπορεί 
 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Το κατεστραμμένο αρχείο δεν δείχνει αξιόπιστα τι φορτώθηκε στις συσκευές από τότε που δημιουργήθηκε αυτό το αντίγραφο ασφαλείας. Ίσως πρέπει να προγραμματιστούν περισσότερες συσκευές από όσες δείχνει το έργο."
+
+msgid "Before going back in the history"
+msgstr "Πριν από επιστροφή στο ιστορικό"
+
+msgid "Restore Step"
+msgstr "Επαναφορά βήματος"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Η επόμενη αλλαγή διαγράφει τα μεταγενέστερα βήματα από το ιστορικό. Διατηρούνται στο αντίγραφο ασφαλείας της {created} (Αρχείο > Αντίγραφα ασφαλείας)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Τα μεταγενέστερα βήματα δεν μπορούν να αποθηκευτούν ως αντίγραφο ασφαλείας: {error}\n\nΕπαναφορά του επιλεγμένου βήματος παρ' όλα αυτά; Η επόμενη αλλαγή θα διαγράψει τότε οριστικά τα μεταγενέστερα βήματα."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Το έργο άλλαξε κατά τη δημιουργία του αντιγράφου ασφαλείας, γι' αυτό δεν έγινε επαναφορά του βήματος. Δοκιμάστε ξανά."
