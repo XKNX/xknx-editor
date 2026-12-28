@@ -31,7 +31,7 @@ from typing import Any, NamedTuple, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import ColumnElement, String, func, inspect, or_, select, text
+from sqlalchemy import ColumnElement, String, delete, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import OperationalError
@@ -335,6 +335,7 @@ from xknxeditor.proj.models import (
     Parameter,
     Project,
     ProjectTrace,
+    RunningDownload,
     Segment,
     Space,
     Trade,
@@ -342,6 +343,7 @@ from xknxeditor.proj.models import (
 )
 from xknxeditor.proj.models import Event as EventModel
 
+_RUNNING_DOWNLOADS = Base.metadata.tables[RunningDownload.__tablename__]
 # The key of free access (no access protection).
 _FREE_ACCESS_KEY = 0xFFFFFFFF
 # The network latency tolerance (ms) of an installation without one of its own.
@@ -1518,6 +1520,9 @@ class ProjectService:
             given = current.scalar(select(Project.last_used_puid))
             if given:
                 raise_last_used(target.connection(), given)
+            # A download that ran when the backup was made: the open project knows how it ended.
+            if inspect(target.connection()).has_table(_RUNNING_DOWNLOADS.name):
+                target.execute(delete(RunningDownload))
             target.commit()
         return replace(carried, lost_keys=tuple(lost), protected=protected)
 
@@ -7899,6 +7904,49 @@ class ProjectService:
         except Exception:
             session.rollback()
             raise
+
+    def note_running_download(
+        self, project_id: str, device_id: int, scope: str, *, medium_config: bool
+    ) -> None:
+        """Note that a download of ``scope`` (a DownloadScope value) writes the device from now
+        on, until :meth:`drop_running_download`. Not an undoable step."""
+        session = self._state(project_id).session
+        try:
+            _RUNNING_DOWNLOADS.create(session.connection(), checkfirst=True)
+            session.merge(
+                RunningDownload(
+                    device_id=device_id, scope=scope, medium_config=medium_config
+                )
+            )
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+
+    def drop_running_download(self, project_id: str, device_id: int) -> None:
+        """The download of the device has ended, and the project knows how."""
+        session = self._state(project_id).session
+        if not inspect(session.connection()).has_table(_RUNNING_DOWNLOADS.name):
+            return
+        try:
+            session.execute(
+                delete(RunningDownload).where(RunningDownload.device_id == device_id)
+            )
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+
+    def running_downloads(self, project_id: str) -> dict[int, tuple[str, bool]]:
+        """By device id, the scope of each noted download and whether it loads the medium
+        configuration too (see :meth:`note_running_download`)."""
+        session = self._state(project_id).session
+        if not inspect(session.connection()).has_table(_RUNNING_DOWNLOADS.name):
+            return {}
+        return {
+            row.device_id: (row.scope, row.medium_config)
+            for row in session.query(RunningDownload)
+        }
 
     def device_export_input_snapshots(
         self, project_id: str
