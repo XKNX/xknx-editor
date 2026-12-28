@@ -639,7 +639,7 @@ async def test_dali_commissioning_of_a_gateway(
         await _error(
             client,
             "connection_dali_program_groups",
-            "no group changes",
+            "no changes to program",
             node_id=7,
             groups=[],
         )
@@ -683,6 +683,7 @@ async def test_dali_commissioning_of_a_gateway(
             "node_id": 7,
             "channel": 0,
             "programmed": 1,
+            "assignments": [{"slot": 1, "ecg_number": 1, "group": 4}],
             "saved": True,
         }
         await _error(

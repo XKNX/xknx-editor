@@ -333,8 +333,8 @@ msgstr "Topologisjekk"
 msgid "Project Diff"
 msgstr "Prosjektsammenligning"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Sammenlign det åpne prosjektet med en annen prosjektfil (.knxproj, .xknx eller en sikkerhetskopi): hva som ble lagt til, fjernet eller endret i enheter, gruppeadresser, hoved- og mellomgrupper, rom, funksjoner, topologi og fag. Det andre prosjektet leses bare; ingenting endres."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Sammenlign det åpne prosjektet med en annen prosjektfil (.knxproj, .xknx eller en sikkerhetskopi): hvilke enheter, gruppeadresser, hoved- og mellomgrupper, rom, funksjoner, deler av topologien og fag som bare finnes i det ene av de to, og hva som er forskjellig i de andre. Det andre prosjektet leses bare; ingenting endres."
 
 msgid "Choose Project to Compare…"
 msgstr "Velg prosjekt å sammenligne…"
@@ -2043,8 +2043,38 @@ msgstr "ny installasjon"
 msgid "post installation"
 msgstr "etterinstallasjon"
 
-msgid "programming the groups"
-msgstr "programmerer gruppene"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Skrive forkoblingsnumrene og gruppene til DALI-bussen? Dette endrer gatewayen og forkoblingene."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Erstatte hele tidsstyringen for denne DALI-kanalen i gatewayen med den som er lagret i prosjektet? Dette kan ikke angres i prosjektet."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Tidsstyringen som er lagret i prosjektet, er tom. Slette hele tidsstyringen for denne DALI-kanalen i gatewayen? Dette kan ikke angres i prosjektet."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programmerer forkoblingsnumre og grupper"
+
+msgid "programming the time control"
+msgstr "programmerer tidsstyringen"
+
+msgid "ECG Number"
+msgstr "Forkoblingsnummer"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Velg prosjektets forkobling for hver lampe som ble funnet. Hvis en annen lampe har dette nummeret, bytter de to plass."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Disse endringene passer ikke lenger til lampene som ble funnet, og ble forkastet: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programmer tilordning…"
+
+msgid "Program Time Control…"
+msgstr "Programmer tidsstyring…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Prosjektet har ingen lagret tidsstyring for denne DALI-kanalen."
 
 msgid "programming the scenes"
 msgstr "programmerer scenene"
@@ -2105,9 +2135,6 @@ msgstr "Bare avkryssede verdier programmeres. Gatewayen beholder alle andre som 
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Verdier for grupper uten lampe programmeres ikke: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Skanningen fant en annen lampe eller ingen ved disse numrene. Gruppeendringene deres ble forkastet: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Lampene kan nå ha nye adresser. Skann bussen før du programmerer gruppene."
@@ -2414,14 +2441,19 @@ msgstr "Opprett gruppeområde {name}"
 msgid "Rename group range to {name}"
 msgstr "Gi gruppeområdet nytt navn: {name}"
 
-msgid "added"
-msgstr "lagt til"
+msgid "Only in the open project"
+msgstr "Bare i det åpne prosjektet"
 
-msgid "removed"
-msgstr "fjernet"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Bare i {name}"
 
-msgid "changed"
-msgstr "endret"
+msgid "Different"
+msgstr "Forskjellig"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' i det åpne prosjektet, '{other}' i {name}"
 
 msgid "Installation Hints"
 msgstr "Installasjonstips"
@@ -6696,3 +6728,27 @@ msgstr "Det er ikke valgt noe gruppeobjekt for stopp."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX har ingen rolle for det i denne typen funksjon: gruppeadressen og koblingene opprettes, men er ikke en del av funksjonen."
+
+msgid "Wind Alarm"
+msgstr "Vindalarm"
+
+msgid "Rain Alarm"
+msgstr "Regnalarm"
+
+msgid "Room Temperature"
+msgstr "Romtemperatur"
+
+msgid "Setpoint Temperature"
+msgstr "Settpunkttemperatur"
+
+msgid "Valve Position"
+msgstr "Ventilposisjon"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Klimamodus"
+
+msgid "Window Contact"
+msgstr "Vinduskontakt"

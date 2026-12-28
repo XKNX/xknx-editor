@@ -333,8 +333,8 @@ msgstr "Kontrolli i topologjisë"
 msgid "Project Diff"
 msgstr "Krahasimi i projekteve"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Krahasoni projektin e hapur me një skedar tjetër projekti (.knxproj, .xknx ose një kopje rezervë): çfarë u shtua, u hoq ose u ndryshua te pajisjet, adresat e grupeve, grupet kryesore dhe të mesme, dhomat, funksionet, topologjia dhe sektorët. Projekti tjetër vetëm lexohet; asgjë nuk ndryshohet."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Krahasoni projektin e hapur me një skedar tjetër projekti (.knxproj, .xknx ose një kopje rezervë): cilat pajisje, adresa grupesh, grupe kryesore dhe të mesme, dhoma, funksione, pjesë të topologjisë dhe sektorë janë vetëm në njërin prej të dyve dhe në çfarë ndryshojnë të tjerët. Projekti tjetër vetëm lexohet; asgjë nuk ndryshohet."
 
 msgid "Choose Project to Compare…"
 msgstr "Zgjidh projektin për krahasim…"
@@ -2043,8 +2043,38 @@ msgstr "instalimi i ri"
 msgid "post installation"
 msgstr "instalimi shtesë"
 
-msgid "programming the groups"
-msgstr "programimi i grupeve"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Të shkruhen numrat e ECG-ve dhe grupet në busin DALI? Kjo ndryshon portën dhe ECG-të e saj."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Të zëvendësohet i gjithë kontrolli kohor i këtij kanali DALI në portë me atë të ruajtur në projekt? Kjo nuk mund të zhbëhet në projekt."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Kontrolli kohor i ruajtur në projekt është bosh. Të fshihet i gjithë kontrolli kohor i këtij kanali DALI në portë? Kjo nuk mund të zhbëhet në projekt."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programimi i numrave të ECG-ve dhe i grupeve"
+
+msgid "programming the time control"
+msgstr "programimi i kontrollit kohor"
+
+msgid "ECG Number"
+msgstr "Numri i ECG-së"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Zgjidhni ECG-në e projektit për çdo llambë të gjetur. Nëse një llambë tjetër e ka këtë numër, të dyja ndërrojnë vendet."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Këto ndryshime nuk u përshtaten më llambave të gjetura dhe u hodhën poshtë: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programo caktimin…"
+
+msgid "Program Time Control…"
+msgstr "Programo kontrollin kohor…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projekti nuk ka kontroll kohor të ruajtur për këtë kanal DALI."
 
 msgid "programming the scenes"
 msgstr "programimi i skenave"
@@ -2105,9 +2135,6 @@ msgstr "Programohen vetëm vlerat e shënuara. Porta i ruan të gjitha të tjera
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Vlerat e grupeve pa llambë nuk programohen: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Skanimi gjeti një llambë tjetër ose asnjë te këta numra. Ndryshimet e grupeve të tyre u hodhën poshtë: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Llambat mund të kenë tani adresa të reja. Skanoni busin para se të programoni grupet."
@@ -2414,14 +2441,19 @@ msgstr "Krijo diapazonin e grupeve {name}"
 msgid "Rename group range to {name}"
 msgstr "Riemërto diapazonin e grupeve në {name}"
 
-msgid "added"
-msgstr "shtuar"
+msgid "Only in the open project"
+msgstr "Vetëm në projektin e hapur"
 
-msgid "removed"
-msgstr "hequr"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Vetëm në {name}"
 
-msgid "changed"
-msgstr "ndryshuar"
+msgid "Different"
+msgstr "Ndryshe"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' në projektin e hapur, '{other}' në {name}"
 
 msgid "Installation Hints"
 msgstr "Udhëzime instalimi"
@@ -6699,3 +6731,27 @@ msgstr "Nuk është zgjedhur asnjë objekt grupi për ndalimin."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX nuk ka rol për të në këtë lloj funksioni: adresa e grupit dhe lidhjet krijohen, por nuk bëjnë pjesë në funksion."
+
+msgid "Wind Alarm"
+msgstr "Alarmi i erës"
+
+msgid "Rain Alarm"
+msgstr "Alarmi i shiut"
+
+msgid "Room Temperature"
+msgstr "Temperatura e dhomës"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura e dëshiruar"
+
+msgid "Valve Position"
+msgstr "Pozicioni i valvulës"
+
+msgid "Valve"
+msgstr "Valvula"
+
+msgid "HVAC Mode"
+msgstr "Modaliteti HVAC"
+
+msgid "Window Contact"
+msgstr "Kontakti i dritares"

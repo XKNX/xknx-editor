@@ -333,8 +333,8 @@ msgstr "Topologian Tarkastus"
 msgid "Project Diff"
 msgstr "Projektien vertailu"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Vertaa avointa projektia toiseen projektitiedostoon (.knxproj, .xknx tai varmuuskopio): mitä on lisätty, poistettu tai muutettu laitteissa, ryhmäosoitteissa, pää- ja keskiryhmissä, huoneissa, toiminnoissa, topologiassa ja vaihdoissa. Toista projektia vain luetaan; mitään ei muuteta."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Vertaa avointa projektia toiseen projektitiedostoon (.knxproj, .xknx tai varmuuskopio): mitkä laitteet, ryhmäosoitteet, pää- ja keskiryhmät, huoneet, toiminnot, topologian osat ja vaihdot ovat vain toisessa niistä ja miten muut eroavat. Toista projektia vain luetaan; mitään ei muuteta."
 
 msgid "Choose Project to Compare…"
 msgstr "Valitse verrattava projekti…"
@@ -2043,8 +2043,38 @@ msgstr "uusi asennus"
 msgid "post installation"
 msgstr "jälkiasennus"
 
-msgid "programming the groups"
-msgstr "ryhmiä ohjelmoidaan"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Kirjoitetaanko liitäntälaitteiden numerot ja ryhmät DALI-väylään? Tämä muuttaa yhdyskäytävää ja sen liitäntälaitteita."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Korvataanko tämän DALI-kanavan koko aikaohjaus yhdyskäytävässä projektiin tallennetulla? Tätä ei voi kumota projektissa."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Projektiin tallennettu aikaohjaus on tyhjä. Poistetaanko tämän DALI-kanavan koko aikaohjaus yhdyskäytävästä? Tätä ei voi kumota projektissa."
+
+msgid "programming the ECG numbers and groups"
+msgstr "liitäntälaitteiden numeroita ja ryhmiä ohjelmoidaan"
+
+msgid "programming the time control"
+msgstr "aikaohjausta ohjelmoidaan"
+
+msgid "ECG Number"
+msgstr "Liitäntälaitteen numero"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Valitse jokaiselle löydetylle valaisimelle projektin liitäntälaite. Jos toisella valaisimella on tämä numero, ne vaihtavat paikkaa."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Nämä muutokset eivät enää vastaa löydettyjä valaisimia, ja ne hylättiin: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Ohjelmoi määritykset…"
+
+msgid "Program Time Control…"
+msgstr "Ohjelmoi aikaohjaus…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projektiin ei ole tallennettu aikaohjausta tälle DALI-kanavalle."
 
 msgid "programming the scenes"
 msgstr "tilanteita ohjelmoidaan"
@@ -2105,9 +2135,6 @@ msgstr "Vain valitut arvot ohjelmoidaan. Kaikki muut säilyvät yhdyskäytäväs
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Ilman valaisinta olevien ryhmien arvoja ei ohjelmoida: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Skannaus löysi näistä numeroista toisen valaisimen tai ei yhtään. Niiden ryhmämuutokset hylättiin: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Valaisimilla voi nyt olla uudet osoitteet. Skannaa väylä ennen ryhmien ohjelmointia."
@@ -2414,14 +2441,19 @@ msgstr "Luo ryhmäalue {name}"
 msgid "Rename group range to {name}"
 msgstr "Nimeä ryhmäalue uudelleen: {name}"
 
-msgid "added"
-msgstr "lisätty"
+msgid "Only in the open project"
+msgstr "Vain avoimessa projektissa"
 
-msgid "removed"
-msgstr "poistettu"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Vain kohteessa {name}"
 
-msgid "changed"
-msgstr "muutettu"
+msgid "Different"
+msgstr "Erilainen"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' avoimessa projektissa, '{other}' kohteessa {name}"
 
 msgid "Installation Hints"
 msgstr "Asennusvihjeitä"
@@ -6696,3 +6728,27 @@ msgstr "Pysäytyksen ryhmäobjektia ei ole valittu."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX:ssä ei ole sille roolia tämäntyyppisessä toiminnossa: ryhmäosoite ja linkit luodaan, mutta ne eivät kuulu toimintoon."
+
+msgid "Wind Alarm"
+msgstr "Tuulihälytys"
+
+msgid "Rain Alarm"
+msgstr "Sadehälytys"
+
+msgid "Room Temperature"
+msgstr "Huonelämpötila"
+
+msgid "Setpoint Temperature"
+msgstr "Asetuslämpötila"
+
+msgid "Valve Position"
+msgstr "Venttiilin asento"
+
+msgid "Valve"
+msgstr "Venttiili"
+
+msgid "HVAC Mode"
+msgstr "LVI-tila"
+
+msgid "Window Contact"
+msgstr "Ikkunakosketin"

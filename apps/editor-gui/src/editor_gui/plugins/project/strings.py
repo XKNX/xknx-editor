@@ -1428,9 +1428,9 @@ class ProjectStrings:
     def TOOLS_DIFF_DESC(self) -> str:
         return _(
             "Compare the open project with another project file (.knxproj, .xknx or a "
-            "backup): what was added, removed or changed in devices, group addresses, main "
-            "and middle groups, rooms, functions, topology and trades. The other project is "
-            "read-only; nothing is modified."
+            "backup): which devices, group addresses, main and middle groups, rooms, "
+            "functions, parts of the topology and trades are only in one of the two, and what "
+            "differs in the others. The other project is read-only; nothing is modified."
         )
 
     @property
@@ -1588,13 +1588,24 @@ class ProjectStrings:
     def TOOLS_DIFF_PROGRESS(self) -> str:
         return _("Comparing devices: {done} of {total}")
 
+    # What an entry is in, instead of "added" or "removed": the other project can be the older
+    # one (a backup) or the newer one, which nobody but the user knows.
     @property
-    def TOOLS_DIFF_KIND(self) -> dict[str, str]:
-        return {
-            "added": _("added"),
-            "removed": _("removed"),
-            "changed": _("changed"),
-        }
+    def TOOLS_DIFF_ONLY_OPEN(self) -> str:
+        return _("Only in the open project")
+
+    @property
+    def TOOLS_DIFF_ONLY_OTHER(self) -> str:
+        return _("Only in {name}")
+
+    @property
+    def TOOLS_DIFF_DIFFERENT(self) -> str:
+        return _("Different")
+
+    # The values of a field that differs; {name} is the other project.
+    @property
+    def TOOLS_DIFF_VALUES(self) -> str:
+        return _("{field}: '{current}' in the open project, '{other}' in {name}")
 
     # A field that differs (keys match project_diff.FIELD_NAMES).
     @property
@@ -2514,26 +2525,6 @@ class ProjectStrings:
     @property
     def LIGHT_FROM_OBJECTS_CHANGED(self) -> str:
         return _("The project has changed. Check what is created before you continue.")
-
-    @property
-    def LIGHT_FROM_OBJECTS_ROLES(self) -> dict[str, str]:
-        # What a group object or group address of a light is for: switching it, dimming it step by
-        # step, setting its brightness, or telling whether it is on and how bright it is. Of a
-        # blind: moving it, stopping it (or turning its slats one step), the position it is to move
-        # to, and where it is.
-        return {
-            "SwitchOnOff": _("Switching"),
-            "DimmingControl": _("Dimming"),
-            "DimmingValue": _("Brightness"),
-            "InfoOnOff": _("State"),
-            "InfoDimmingValue": _("Brightness State"),
-            "MoveUpDown": _("Up/Down"),
-            "StopStepUpDown": _("Stop/Step"),
-            "TargetPositionBlindsPercentage": _("Target Position"),
-            "TargetPositionSlatPercentage": _("Target Slat Position"),
-            "CurrentAbsolutePositionBlindsPercentage": _("Current Position"),
-            "CurrentAbsolutePositionSlatPercentage": _("Current Slat Position"),
-        }
 
     @property
     def LIGHT_FROM_OBJECTS_REASONS(self) -> dict[str, str]:
@@ -5420,11 +5411,15 @@ class ProjectStrings:
 
     @property
     def DALI_TASK_GROUPS(self) -> str:
-        return _("programming the groups")
+        return _("programming the ECG numbers and groups")
 
     @property
     def DALI_TASK_SCENES(self) -> str:
         return _("programming the scenes")
+
+    @property
+    def DALI_TASK_PROGRAM_TEMPLATES(self) -> str:
+        return _("programming the time control")
 
     @property
     def DALI_FOUND(self) -> str:
@@ -5475,6 +5470,24 @@ class ProjectStrings:
         )
 
     @property
+    def DALI_CONFIRM_ASSIGNMENT(self) -> str:
+        return _(
+            "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+        )
+
+    @property
+    def DALI_CONFIRM_TEMPLATES(self) -> str:
+        return _(
+            "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+        )
+
+    @property
+    def DALI_CONFIRM_CLEAR_TEMPLATES(self) -> str:
+        return _(
+            "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+        )
+
+    @property
     def DALI_CONFIRM_SCENES(self) -> str:
         return _("Write the scene values to the DALI bus. Continue?")
 
@@ -5483,6 +5496,16 @@ class ProjectStrings:
             "{count} ECG present",
             "{count} ECGs present",
             count,
+        )
+
+    @property
+    def DALI_COL_ECG_NUMBER(self) -> str:
+        return _("ECG Number")
+
+    @property
+    def DALI_ECG_NUMBER_HINT(self) -> str:
+        return _(
+            "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
         )
 
     @property
@@ -5512,9 +5535,9 @@ class ProjectStrings:
         return _("Levels of groups without a lamp are not programmed: {groups}")
 
     @property
-    def DALI_GROUP_EDITS_LOST(self) -> str:
+    def DALI_LAMP_EDITS_LOST(self) -> str:
         return _(
-            "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+            "These changes no longer fit the lamps found and were dropped: {changes}"
         )
 
     @property

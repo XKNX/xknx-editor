@@ -334,8 +334,8 @@ msgstr "Проверка топологии"
 msgid "Project Diff"
 msgstr "Сравнение проектов"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Сравнить открытый проект с другим файлом проекта (.knxproj, .xknx или резервная копия): что было добавлено, удалено или изменено в устройствах, групповых адресах, главных и средних группах, помещениях, функциях, топологии и системах. Другой проект только читается; ничего не изменяется."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Сравнить открытый проект с другим файлом проекта (.knxproj, .xknx или резервная копия): какие устройства, групповые адреса, главные и средние группы, помещения, функции, части топологии и системы есть только в одном из них и чем различаются остальные. Другой проект только читается; ничего не изменяется."
 
 msgid "Choose Project to Compare…"
 msgstr "Выбрать проект для сравнения…"
@@ -2048,8 +2048,38 @@ msgstr "новая инсталляция"
 msgid "post installation"
 msgstr "доустановка"
 
-msgid "programming the groups"
-msgstr "программирование групп"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Записать номера ЭПРА и группы на шину DALI? Это изменит шлюз и его ЭПРА."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Заменить всё управление по времени этого канала DALI в шлюзе сохранённым в проекте? Отменить это в проекте нельзя."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Сохранённое в проекте управление по времени пусто. Удалить всё управление по времени этого канала DALI в шлюзе? Отменить это в проекте нельзя."
+
+msgid "programming the ECG numbers and groups"
+msgstr "программирование номеров ЭПРА и групп"
+
+msgid "programming the time control"
+msgstr "программирование управления по времени"
+
+msgid "ECG Number"
+msgstr "Номер ЭПРА"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Выберите для каждого найденного светильника ЭПРА из проекта. Если этот номер уже у другого светильника, они поменяются местами."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Эти изменения больше не подходят к найденным светильникам и отброшены: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Программировать назначение…"
+
+msgid "Program Time Control…"
+msgstr "Программировать управление по времени…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "В проекте нет сохранённого управления по времени для этого канала DALI."
 
 msgid "programming the scenes"
 msgstr "программирование сцен"
@@ -2110,9 +2140,6 @@ msgstr "Программируются только отмеченные зна�
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Значения групп без светильников не программируются: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "При сканировании под этими номерами найден другой светильник или ни одного. Их изменения групп отброшены: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Теперь у светильников могут быть новые адреса. Просканируйте шину перед программированием групп."
@@ -2420,14 +2447,19 @@ msgstr "Создать диапазон групп {name}"
 msgid "Rename group range to {name}"
 msgstr "Переименовать диапазон групп в {name}"
 
-msgid "added"
-msgstr "добавлено"
+msgid "Only in the open project"
+msgstr "Только в открытом проекте"
 
-msgid "removed"
-msgstr "удалено"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Только в: {name}"
 
-msgid "changed"
-msgstr "изменено"
+msgid "Different"
+msgstr "Различается"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' в открытом проекте, '{other}' в: {name}"
 
 msgid "Installation Hints"
 msgstr "Советы по установке"
@@ -6783,3 +6815,27 @@ msgstr "Не выбран групповой объект для останов�
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "В KNX для него нет роли в функции этого типа: групповой адрес и связи создаются, но в функцию не входят."
+
+msgid "Wind Alarm"
+msgstr "Тревога по ветру"
+
+msgid "Rain Alarm"
+msgstr "Тревога по дождю"
+
+msgid "Room Temperature"
+msgstr "Температура в помещении"
+
+msgid "Setpoint Temperature"
+msgstr "Уставка температуры"
+
+msgid "Valve Position"
+msgstr "Положение клапана"
+
+msgid "Valve"
+msgstr "Клапан"
+
+msgid "HVAC Mode"
+msgstr "Режим HVAC"
+
+msgid "Window Contact"
+msgstr "Оконный контакт"

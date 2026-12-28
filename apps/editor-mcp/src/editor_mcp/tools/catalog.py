@@ -16,6 +16,7 @@ import re
 from dataclasses import asdict
 from functools import partial
 from pathlib import Path
+from time import monotonic
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote_plus, urlparse
 
@@ -827,6 +828,50 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             {"id": m.id, "name": m.name} for m in catalog.refresh_online_manufacturers()
         ]
         return {"items": items, "count": len(items)}
+
+    def online_index_status() -> dict[str, Any]:
+        status = catalog.online_index_status()
+        running = catalog.online_index_progress()
+        return {
+            "manufacturers": status.manufacturers,
+            "products": status.products,
+            "fetched_at": status.fetched_at,
+            "remaining": status.remaining,
+            "fetching": None
+            if running is None
+            else {"done": running[0], "total": running[1]},
+        }
+
+    @tool("read")
+    def catalog_online_index_status() -> dict[str, Any]:
+        """Tell how old and how complete the editor's product index of the online catalog is,
+        which the search in the Online tab uses. Never uses the network. Returns {manufacturers,
+        products, fetched_at, remaining, fetching}: fetched_at is when its oldest part was
+        fetched (ISO 8601, UTC; null when unknown or never fetched), remaining how many
+        manufacturers catalog_refresh_online_index goes on with after an unfinished fetch (0 when
+        it was finished), fetching is {done, total} in manufacturers while a fetch runs, started
+        here or in the window (0 of 0 while it starts), else null."""
+        return online_index_status()
+
+    @tool("write", open_world=True)
+    def catalog_refresh_online_index(max_seconds: float = 50.0) -> dict[str, Any]:
+        """Fetch the online catalog's manufacturer list and product index, as "Fetch Online
+        Catalog" does. A finished index is fetched anew for all manufacturers (about 62 MB, half a
+        minute on a fast connection); an unfinished one goes on with the remaining manufacturers.
+        Stops after about max_seconds and keeps what was fetched: call again while finished is
+        false. While another fetch runs, waits for that one. Returns the values of
+        catalog_online_index_status plus {finished, failed}: failed counts the manufacturers that
+        could not be fetched, whose old products are kept. This does not change the project."""
+        if not max_seconds > 0:
+            raise ToolError("max_seconds must be more than 0")
+        end = monotonic() + max_seconds
+        catalog.refresh_online_manufacturers()
+        failed = catalog.build_online_index(
+            should_cancel=lambda: monotonic() >= end
+        ).failed
+        result = online_index_status()
+        finished = not result["remaining"] and result["fetching"] is None
+        return {**result, "finished": finished, "failed": failed}
 
     @tool("read", open_world=True)
     def catalog_online_items(manufacturer_id: int) -> dict[str, Any]:

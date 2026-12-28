@@ -19,7 +19,6 @@ from typing import Any, cast
 from imgui_bundle import imgui
 from xknx.dpt.dpt import DPTBase, DPTComplex, DPTEnum, DPTNumeric
 from xknx.dpt.dpt_9 import DPT2ByteFloat
-from xknx.dpt.dpt_14 import DPT4ByteFloat
 from xknx.dpt.dpt_16 import DPTString
 from xknx.dpt.payload import DPTArray, DPTBinary
 from xknx.exceptions import ConversionError
@@ -48,6 +47,13 @@ from xknxeditor.app.dpt_formats import (
     NumberFormat,
     translated_name,
     type_name,
+)
+from xknxeditor.app.dpt_values import (
+    ValueProblem,
+    ValueRefused,
+    encode_number,
+    encode_text,
+    number_limits,
 )
 from xknxeditor.app.float_format import general_float, plain_number
 from xknxeditor.app.regional import regional_format
@@ -187,23 +193,10 @@ class _Choice(_Editor):
 class _Number(_Editor):
     transcoder: type[DPTNumeric]
     unit: str
-    integer: bool
     text: str = ""
 
-    @property
-    def step(self) -> int | float:
-        """What one count of an integer type stands for, e.g. 10 (ms) for 7.003."""
-        return self.transcoder.resolution if self.integer else 1
-
-    def limits(self) -> tuple[float, float]:
-        """The smallest and largest value; xknx has them in counts, not in the unit."""
-        low, high = self.transcoder.value_min, self.transcoder.value_max
-        if self.step == 1:
-            return low, high
-        return round(low * self.step, 6), round(high * self.step, 6)
-
     def render(self, widget_id: str, *, inline: bool) -> bool:
-        hint = _range_hint(*self.limits())
+        hint = _range_hint(*number_limits(self.transcoder))
         imgui.set_next_item_width(px(140.0 if inline else 200.0))
         submitted, self.text = imgui.input_text_with_hint(
             f"##{widget_id}", hint, self.text, imgui.InputTextFlags_.enter_returns_true
@@ -217,25 +210,19 @@ class _Number(_Editor):
         value = _parse_number(self.text)
         if value is None:
             raise ValueError(S.DPT_VALUE_NOT_A_NUMBER)
-        if self.integer and self.step >= 1 and isinstance(value, float):
-            if not value.is_integer():
-                raise ValueError(S.DPT_VALUE_WHOLE_NUMBER)
-            value = int(value)
-        minimum, maximum = self.limits()
-        if not minimum <= value <= maximum:
-            raise ValueError(
-                S.DPT_VALUE_RANGE.format(
+        try:
+            return encode_number(self.transcoder, value)
+        except ValueRefused as exc:
+            if exc.problem is ValueProblem.OUT_OF_RANGE:
+                minimum, maximum = number_limits(self.transcoder)
+                text = S.DPT_VALUE_RANGE.format(
                     minimum=_number_text(minimum), maximum=_number_text(maximum)
                 )
-            )
-        if self.step == 1:
-            return self.transcoder.to_knx(value)
-        # xknx cuts off to the count below: 15 ms would be sent as 10 ms, 1.39 % as 1.38 %.
-        count = round(value / self.step)
-        if not math.isclose(count * self.step, value, abs_tol=1e-9):
-            raise ValueError(S.DPT_VALUE_INVALID)
-        octets = self.transcoder.payload_length
-        return DPTArray((count % (1 << 8 * octets)).to_bytes(octets, "big"))
+            elif exc.problem is ValueProblem.NOT_WHOLE:
+                text = S.DPT_VALUE_WHOLE_NUMBER
+            else:
+                text = S.DPT_VALUE_INVALID
+            raise ValueError(text) from exc
 
     def set_payload(self, payload: Payload) -> None:
         value = self.transcoder.from_knx(payload)
@@ -247,7 +234,6 @@ class _Number(_Editor):
 @dataclass
 class _Text(_Editor):
     transcoder: type[DPTBase]
-    length: int
     text: str = ""
 
     def render(self, widget_id: str, *, inline: bool) -> bool:
@@ -258,15 +244,15 @@ class _Text(_Editor):
         return submitted
 
     def payload(self) -> Payload:
-        if len(self.text) > self.length:
-            raise ValueError(
-                S.DPT_VALUE_TOO_LONG(self.length).format(count=self.length)
-            )
-        payload = self.transcoder.to_knx(self.text)
-        # xknx sends "?" for a character the type does not have.
-        if self.transcoder.from_knx(payload) != self.text:
-            raise ValueError(S.DPT_VALUE_INVALID)
-        return payload
+        try:
+            return encode_text(self.transcoder, self.text)
+        except ValueRefused as exc:
+            if exc.problem is ValueProblem.TOO_LONG:
+                length = self.transcoder.payload_length
+                raise ValueError(
+                    S.DPT_VALUE_TOO_LONG(length).format(count=length)
+                ) from exc
+            raise ValueError(S.DPT_VALUE_INVALID) from exc
 
     def set_payload(self, payload: Payload) -> None:
         self.text = str(self.transcoder.from_knx(payload))
@@ -784,12 +770,11 @@ def _editor_for(token: str | None, formats: Mapping[str, DptFormat]) -> _Editor 
         unit = (
             (fmt.unit if isinstance(fmt, NumberFormat) else "") or transcoder.unit or ""
         )
-        integer = not issubclass(transcoder, (DPT2ByteFloat, DPT4ByteFloat))
-        return _Number(transcoder, unit, integer)
+        return _Number(transcoder, unit)
     if issubclass(transcoder, DPTString) or transcoder.__name__.startswith(
         "DPTCharacter"
     ):
-        return _Text(transcoder, transcoder.payload_length)
+        return _Text(transcoder)
     if issubclass(transcoder, DPTComplex):
         complex_transcoder = cast("type[DPTComplex[Any]]", transcoder)
         fields = _complex_fields(complex_transcoder)
