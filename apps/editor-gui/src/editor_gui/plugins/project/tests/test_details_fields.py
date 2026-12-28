@@ -18,11 +18,11 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project import plugin as plugin_module
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import element_details, name_focus
-from editor_gui.plugins.project.ui.finished_edit import (
-    _entered,  # pyright: ignore[reportPrivateUsage]
-)
 from editor_gui.strings import get_locale, in_locale, set_locale
 from editor_gui.tests.mcp.server_support import _build_project_plugin
+from editor_gui.widgets.finished_edit import (
+    _entered,  # pyright: ignore[reportPrivateUsage]
+)
 from editor_gui.widgets.tests._field_input import Fields, fields
 from xknxeditor.app.plugins.project.element_status import status_label, usage_label
 from xknxeditor.app.plugins.project.messages import S as M

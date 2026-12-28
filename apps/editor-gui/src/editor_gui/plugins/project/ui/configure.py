@@ -30,6 +30,7 @@ from editor_gui.plugins.project.ui.tunnel_group_addresses import (
 from editor_gui.widgets.combo import end_combo
 from editor_gui.widgets.dpi import label_column_width, px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.fonts import heading, italic
 from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_width
@@ -1241,13 +1242,14 @@ class ConfigurePanel:
     def _address_input(self, device: Device) -> None:
         imgui.set_next_item_width(-1)
         # A device on a line without a device number shows its line ("1.5.-").
+        before = self._address_buffer
         _, self._address_buffer = imgui.input_text_with_hint(
             "##individual_address",
             self._get_parked_address(device.node_id),
             self._address_buffer,
         )
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, self._address_buffer)
             and self._address_buffer != device.individual_address
         ):
             self._on_individual_address_change(device, self._address_buffer)
@@ -1264,10 +1266,11 @@ class ConfigurePanel:
     def _serial_input(self, device: Device) -> None:
         stored = serial_text(self._project_serial(device)) or ""
         imgui.set_next_item_width(-1)
+        before = self._serial_buffer
         _, self._serial_buffer = imgui.input_text_with_hint(
             "##serial_number", "0000:00000000", self._serial_buffer
         )
-        if imgui.is_item_deactivated_after_edit() and self._serial_buffer != stored:
+        if finished_edit(before, self._serial_buffer) and self._serial_buffer != stored:
             text = self._serial_buffer.strip()
             serial = parse_serial_text(text) if text else None
             if text and serial is None:
@@ -2290,15 +2293,15 @@ class ConfigurePanel:
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(label)
         imgui.same_line(self._label_w)
-        buffer = self._ip_buffers.get(field, value)
+        before = self._ip_buffers.get(field, value)
         imgui.set_next_item_width(min(px(220), imgui.get_content_region_avail().x))
         _, buffer = imgui.input_text_with_hint(
             f"##ip_{field}",
             S.CONFIGURE_IP_UNKNOWN if field == "assigned" else "",
-            buffer,
+            before,
         )
         self._ip_buffers[field] = buffer
-        left = imgui.is_item_deactivated_after_edit()
+        left = finished_edit(before, buffer)
         if left and self._ip_error is not None and self._ip_error[0] == field:
             self._ip_error = None
         if left and buffer != value:
@@ -2423,15 +2426,15 @@ class ConfigurePanel:
     ) -> None:
         """One field of an additional address; an edit is stored when the field is left."""
         key = f"{field}:{index}"
-        buffer = self._additional_buffers.get(key, value)
+        before = self._additional_buffers.get(key, value)
         imgui.set_next_item_width(-1)
         if field == "name":
-            _, buffer = limited_input(f"##additional_{key}", buffer, MAX_NAME)
+            _, buffer = limited_input(f"##additional_{key}", before, MAX_NAME)
         else:
-            _, buffer = imgui.input_text(f"##additional_{key}", buffer)
+            _, buffer = imgui.input_text(f"##additional_{key}", before)
         self._additional_buffers[key] = buffer
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, buffer)
             and buffer != value
             and self._on_additional_address_change is not None
         ):
@@ -2528,7 +2531,7 @@ class ConfigurePanel:
         """A KNX IP Secure password field (hidden unless shown) with a copy button; an edit is
         stored when the field is left."""
         button_w = icon_button_width(ICON_COPY) + imgui.get_style().item_spacing.x
-        buffer = self._ip_secure_buffers.get(key, value)
+        before = self._ip_secure_buffers.get(key, value)
         imgui.set_next_item_width(
             max(px(80), imgui.get_content_region_avail().x - button_w)
         )
@@ -2537,9 +2540,9 @@ class ConfigurePanel:
             if self._ip_secure_show
             else imgui.InputTextFlags_.password
         )
-        _, buffer = imgui.input_text(f"##ip_secure_{key}", buffer, flags)
+        _, buffer = imgui.input_text(f"##ip_secure_{key}", before, flags)
         self._ip_secure_buffers[key] = buffer
-        if imgui.is_item_deactivated_after_edit() and buffer != value:
+        if finished_edit(before, buffer) and buffer != value:
             self._ip_secure_edit(device, field, (ref, buffer) if ref else buffer)
         if not imgui.is_item_active() and buffer != value:
             self._ip_secure_buffers[key] = value
