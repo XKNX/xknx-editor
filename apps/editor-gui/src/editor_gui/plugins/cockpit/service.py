@@ -7,17 +7,23 @@ shared health checks."""
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Collection
+from collections import Counter
+from collections.abc import Callable, Collection, Iterator, Sequence
 from dataclasses import dataclass, field
+from enum import IntEnum
+from functools import cached_property
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.plugins.cockpit.messages import S
 from xknxeditor.app.device import UnloadedDevice, address_order
 from xknxeditor.app.device_info import serial_from_project, serial_text
 from xknxeditor.app.i18n import get_locale
-from xknxeditor.app.local_time import stamp_text
+from xknxeditor.app.local_time import parse_stamp, stamp_text
 from xknxeditor.app.plugins.health.service import HealthService, Severity
 from xknxeditor.app.plugins.project.commissioning import LOADED_PARTS
+from xknxeditor.app.plugins.project.project_items import natural_key
+from xknxeditor.app.plugins.project.space_text import space_label
+from xknxeditor.app.word_search import search_text
 
 _SEVERITY_RANK = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
 # The colon that ends the device a finding starts with ("1.1.2  Name: 10 unlinked ..."): with a
@@ -26,7 +32,32 @@ _LABEL_COLON = re.compile("^\\s*[:\uff1a]\\s*")
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service import ProjectService
-    from xknxeditor.proj.core.service import DeviceInfo
+    from xknxeditor.proj.core.service import DeviceInfo, SpaceInfo
+
+
+class Column(IntEnum):
+    """The columns of the table by position. The settings of the table are stored by it: another
+    order needs a new id of the table (see ``ui.py``)."""
+
+    ADDRESS = 0
+    NAME = 1
+    ROOM = 2
+    PRODUCT = 3
+    LOADED = 4
+    LAST_DOWNLOAD = 5
+    SERIAL_NUMBER = 6
+    STATUS = 7
+
+
+@dataclass(frozen=True)
+class Place:
+    """The room (or other building part) a device is in."""
+
+    space_id: int
+    # Its name, after those of as many parts around it as tell it apart from any other.
+    label: str
+    # The names of all parts it is in, from the building down to itself.
+    path: tuple[str, ...]
 
 
 @dataclass
@@ -48,6 +79,30 @@ class CockpitRow:
     parked_address: str = ""
     # Its application could not be loaded; the first of its ``issues`` says so.
     product_data_missing: bool = False
+    place: Place | None = None
+    serial_number: str = ""  # "MMMM:SSSSSSSS"
+    last_download: str | None = None  # as the project stores it
+
+    @property
+    def room(self) -> str:
+        return self.place.label if self.place is not None else ""
+
+    @cached_property
+    def search_text(self) -> str:
+        """What the filter searches, also what is in a hidden column."""
+        return search_text(
+            (
+                self.name,
+                self.description,
+                self.address_text,
+                self.product_name,
+                self.order_number,
+                self.commissioning,
+                *(self.place.path if self.place is not None else ()),
+                self.serial_number,
+                self.serial_number.replace(":", ""),
+            )
+        )
 
     @property
     def address_text(self) -> str:
@@ -99,25 +154,64 @@ class CockpitRow:
         return "\n".join(message for _, message in self.issues)
 
 
-_SORT_KEYS: tuple[Callable[[CockpitRow], Any], ...] = (
-    lambda r: address_order(r.individual_address),
-    lambda r: r.name.casefold(),
-    lambda r: r.product.casefold(),
-    lambda r: r.loaded_count,
-    lambda r: len(r.issues),
-)
+def _download_order(row: CockpitRow) -> tuple[int, float, str]:
+    """By time; one that cannot be read after them, none at the end."""
+    if not row.last_download:
+        return 2, 0.0, ""
+    moment = parse_stamp(row.last_download)
+    if moment is None:
+        return 1, 0.0, row.last_download
+    return 0, moment.timestamp(), ""
+
+
+_SORT_KEYS: dict[Column, Callable[[CockpitRow], Any]] = {
+    Column.ADDRESS: lambda r: address_order(r.individual_address),
+    Column.NAME: lambda r: r.name.casefold(),
+    Column.ROOM: lambda r: (not r.room, natural_key(r.room)),
+    Column.PRODUCT: lambda r: r.product.casefold(),
+    Column.LOADED: lambda r: r.loaded_count,
+    Column.LAST_DOWNLOAD: _download_order,
+    Column.SERIAL_NUMBER: lambda r: (not r.serial_number, r.serial_number),
+    Column.STATUS: lambda r: len(r.issues),
+}
 
 
 def sort_rows(
     rows: list[CockpitRow], column: int, descending: bool = False
 ) -> list[CockpitRow]:
     """``rows`` ordered by the given table column, ties by individual address."""
-    key = _SORT_KEYS[column]
+    key = _SORT_KEYS[Column(column)]
     return sorted(
         rows,
         key=lambda r: (key(r), address_order(r.individual_address), r.node_id),
         reverse=descending,
     )
+
+
+def device_places(spaces: Sequence[SpaceInfo]) -> dict[int, Place]:
+    """The place of every device in the building tree ``spaces``, by node id."""
+
+    def walk(
+        spaces: Sequence[SpaceInfo], around: tuple[str, ...]
+    ) -> Iterator[tuple[SpaceInfo, tuple[str, ...]]]:
+        for space in spaces:
+            path = (*around, space_label(space))
+            yield space, path
+            yield from walk(space.children, path)
+
+    found = list(walk(spaces, ()))
+    # How many building parts have the same names at the end of their path.
+    ends = Counter(path[-n:] for _, path in found for n in range(1, len(path) + 1))
+    places: dict[int, Place] = {}
+    for space, path in found:
+        if not space.devices:
+            continue
+        # The fewest names nothing else has; more only while they tell it apart from others.
+        length = min(range(1, len(path) + 1), key=lambda n: (ends[path[-n:]], n))
+        place = Place(space.id, " / ".join(path[-length:]), path)
+        for device in space.devices:
+            places.setdefault(device.id, place)
+    return places
 
 
 def _commissioning(
@@ -213,6 +307,7 @@ class CockpitService:
         devices = [*self._project.devices, *self._project.unloaded_devices]
         infos = self._project.get_device_infos()
         pending = self._project.pending_downloads()
+        places = device_places(self._project.get_space_tree())
         rows: list[CockpitRow] = []
         for d in devices:
             info = infos.get(d.node_id)
@@ -238,6 +333,12 @@ class CockpitService:
                     if d.individual_address
                     else self._project.parked_address(d.node_id),
                     product_data_missing=missing,
+                    place=places.get(d.node_id),
+                    serial_number=serial_text(serial_from_project(info.serial_number))
+                    or ""
+                    if info
+                    else "",
+                    last_download=info.last_download if info else None,
                 )
             )
         return rows

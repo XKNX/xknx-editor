@@ -76,3 +76,15 @@ msgstr[0] "{count} naprava brez podatkov izdelka"
 msgstr[1] "{count} napravi brez podatkov izdelka"
 msgstr[2] "{count} naprave brez podatkov izdelka"
 msgstr[3] "{count} naprav brez podatkov izdelka"
+
+msgid "Last Download"
+msgstr "Zadnje programiranje"
+
+msgid "Room"
+msgstr "Prostor"
+
+msgid "Serial Number"
+msgstr "Serijska številka"
+
+msgid "Show Room in Buildings"
+msgstr "Pokaži prostor v Stavbah"

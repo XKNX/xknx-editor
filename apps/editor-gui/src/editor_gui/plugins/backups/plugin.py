@@ -26,6 +26,7 @@ from editor_gui.widgets.dialog import (
     focus_when_appearing,
 )
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tables import (
@@ -42,12 +43,15 @@ from xknxeditor.app.plugins.backups.service import (
     BackupJob,
     BackupService,
     ProjectDamaged,
+    StepRestore,
+    StepsChanged,
 )
 from xknxeditor.app.plugins.backups.settings import (
     EXPIRE_DAYS,
     INTERVAL_MINUTES,
     KEEP_NEWEST,
     BackupSettings,
+    default_folder,
 )
 from xknxeditor.app.plugins.backups.store import (
     Backup,
@@ -156,6 +160,10 @@ class BackupsPlugin:
         self.open_settings: Callable[[str], None] | None = None
         # The backup folder being typed on the settings page, kept once it is left.
         self._folder_text: str | None = None
+        # Why the folder typed was refused; the text stays in the field.
+        self._folder_error = ""
+        # Whether it was told that the stored folder is not a full path.
+        self._folder_told = False
         self._folder_dialog: file_dialogs.SelectFolderDialog | None = None
         # Where to export a backup is asked in a window of its own: the backup is not the
         # ``_target``, as the list can ask about another one meanwhile.
@@ -168,6 +176,13 @@ class BackupsPlugin:
         # The backup asked for in the Create Backup dialog: its progress and outcome are shown in
         # a dialog until confirmed.
         self._creating: BackupJob | None = None
+        # The way to an older step of the history while its later steps are saved as a backup, or
+        # while asked what to do when that failed.
+        self._step: StepRestore | None = None
+        # The last such backup job: its failure is asked about, not told in a toast.
+        self._step_job: BackupJob | None = None
+        # The steps (their key) for which the user was told where they are kept.
+        self._steps_told = ""
 
     @property
     def service(self) -> BackupService:
@@ -242,6 +257,48 @@ class BackupsPlugin:
         """Show the list of the open project's backups (a dialog)."""
         self._list_requested = True
 
+    # --- going back in the history ------------------------------------------------
+
+    def restore_step(self, event_id: int) -> None:
+        """Bring the project to the step ``event_id`` of its history, once the steps after it are
+        saved as a backup (see ``BackupService.begin_step``); a dialog shows how far that is."""
+        if self._step is not None:
+            return
+        try:
+            step = self._service.begin_step(event_id)
+        except BackupError as e:
+            self._warn(S.FAILED.format(error=e))
+            return
+        self._step_job = step.job
+        if step.job is None:
+            self._finish_step(step)
+            return
+        self._step = step
+        self._request = "step"
+
+    def _poll_step(self) -> None:
+        """Go to the step once its backup is made; a failure is asked about in the dialog."""
+        step = self._step
+        if step is None or step.job is None or not step.ready:
+            return
+        if step.job.future.exception() is None:
+            self._step = None
+            if self._request == "step":
+                self._request = None
+            self._finish_step(step)
+
+    def _finish_step(self, step: StepRestore, *, without_backup: bool = False) -> None:
+        try:
+            there = self._service.finish_step(step, without_backup=without_backup)
+        except StepsChanged:
+            self._warn(S.STEPS_CHANGED)
+            return
+        if there and step.kept is not None and self._steps_told != step.steps:
+            self._steps_told = step.steps
+            self._notify(
+                S.STEPS_KEPT.format(created=when(step.kept.info.created)),
+            )
+
     # --- a project file that cannot be opened ----------------------------------
 
     def offer_restore(self, path: str, closed: Path | None = None) -> None:
@@ -286,6 +343,8 @@ class BackupsPlugin:
         """The list of backups, the dialogs and the outcome of finished backups; called every
         frame. A dialog asked for while the list is shown opens on top of it."""
         self._report_finished()
+        self._poll_step()
+        self._tell_folder_notice()
         self._poll_dialogs()
         title = f"{S.WINDOW_TITLE}###backups_list"
         if self._list_requested:
@@ -309,7 +368,7 @@ class BackupsPlugin:
 
     def _report_finished(self) -> None:
         for job in self._service.take_finished():
-            if job is self._creating:
+            if job is self._creating or job is self._step_job:
                 # Its dialog tells the outcome.
                 continue
             error = job.future.exception()
@@ -319,6 +378,19 @@ class BackupsPlugin:
             backup = job.future.result()
             if backup is not None and job.kind == "manual":
                 self._notify(S.CREATED.format(name=backup.path.name))
+
+    def _tell_folder_notice(self) -> None:
+        """Once per start: where the backups are when the stored folder is not a full path."""
+        if not self._folder_told:
+            self._folder_told = True
+            if notice := self._service.settings.folder_notice:
+                self._warn(notice)
+
+    def _render_folder_notice(self) -> None:
+        if notice := self._service.settings.folder_notice:
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(notice)
+            imgui.pop_style_color()
 
     def _notify(self, text: str) -> None:
         if self._api.notify is not None:
@@ -384,6 +456,7 @@ class BackupsPlugin:
         imgui.push_text_wrap_pos(0.0)
         imgui.text_disabled(S.FOLDER.format(path=self._service.folder()))
         imgui.pop_text_wrap_pos()
+        self._render_folder_notice()
         if not backups:
             imgui.spacing()
             imgui.text_disabled(S.NO_BACKUPS)
@@ -722,7 +795,7 @@ class BackupsPlugin:
             folder = self._folder_dialog.result()
             self._folder_dialog = None
             if folder:
-                self._change(folder=folder)
+                self._change_folder(str(Path(folder).absolute()))
         if self._export_dialog is not None and self._export_dialog.ready():
             dest = self._export_dialog.result()
             self._export_dialog = None
@@ -748,6 +821,7 @@ class BackupsPlugin:
             "damaged": f"{S.DAMAGED_TITLE}###backup_damaged",
             "message": f"{S.WINDOW_TITLE}###backup_message",
             "creating": f"{S.CREATE_TITLE}###backup_creating",
+            "step": f"{S.STEP_TITLE}###backup_step",
         }
         # The offer for a project that could not be opened waits for the progress of the open
         # (another dialog) to end.
@@ -766,6 +840,7 @@ class BackupsPlugin:
         self._render_damaged(titles["damaged"])
         self._render_message(titles["message"])
         self._render_creating(titles["creating"])
+        self._render_step(titles["step"])
 
     def _render_create(self, title: str) -> None:
         if not begin_dialog(title, width=440.0):
@@ -973,6 +1048,30 @@ class BackupsPlugin:
             imgui.close_current_popup()
         end_dialog()
 
+    def _render_step(self, title: str) -> None:
+        """How far the backup of the later steps is, and what to do when it failed."""
+        if not begin_dialog(title, width=QUESTION_WIDTH):
+            return
+        step = self._step
+        if step is None or step.job is None:
+            imgui.close_current_popup()
+        elif not step.ready or step.job.future.exception() is None:
+            # Once made, the next frame goes to the step.
+            self._render_progress(step.job)
+            if dialog_buttons(S.BTN_CANCEL) == 0:
+                self._step = None
+                imgui.close_current_popup()
+        else:
+            error = step.job.future.exception()
+            imgui.text_wrapped(S.STEPS_NOT_KEPT.format(error=error))
+            clicked = dialog_buttons(S.BTN_RESTORE_ANYWAY, S.BTN_CANCEL)
+            if clicked is not None:
+                self._step = None
+                imgui.close_current_popup()
+            if clicked == 0:
+                self._finish_step(step, without_backup=True)
+        end_dialog()
+
     def _render_message(self, title: str) -> None:
         if not begin_dialog(title, width=QUESTION_WIDTH):
             return
@@ -1010,7 +1109,7 @@ class BackupsPlugin:
                 lambda: S.BACKUP_FOLDER,
                 "custom",
                 get=lambda: self._service.settings.folder,
-                set=lambda value: self._change(folder=str(value)),
+                set=lambda value: self._change_folder(str(value)),
                 hint=lambda: S.BACKUPS_HINT,
                 render=self._render_folder,
                 wide=True,
@@ -1050,27 +1149,43 @@ class BackupsPlugin:
         settings.update(changes)
         self._service.set_settings(BackupSettings.from_dict(settings))
 
+    def _change_folder(self, folder: str) -> None:
+        """Keep ``folder`` as the backup folder, "" for the default one; raises
+        :class:`ValueError` with the reason when it is not a full path."""
+        self._service.set_settings(self._service.settings.with_folder(folder))
+        self._folder_text, self._folder_error = None, ""
+
     def _render_folder(self) -> None:
-        """The backup folder: typed (kept once the field is left), chosen, or the default."""
+        """The backup folder: typed (kept once the field is left), chosen, or the default. A text
+        that is refused stays in the field, with the reason below."""
         settings = self._service.settings
         shown = self._folder_text
         if shown is None:
-            shown = settings.folder or str(settings.root)
+            shown = str(settings.root)
         imgui.set_next_item_width(-1)
         changed, text = imgui.input_text("##backup_folder", shown)
+        finished = finished_edit(shown, text)
         if changed:
             self._folder_text = text
-        if imgui.is_item_deactivated():
-            if self._folder_text is not None:
-                typed = self._folder_text.strip()
-                self._change(folder="" if typed == str(settings.root) else typed)
+        if finished:
+            typed = text.strip()
+            try:
+                self._change_folder("" if typed == str(default_folder()) else typed)
+            except ValueError as e:
+                self._folder_text, self._folder_error = text, str(e)
+        elif imgui.is_item_deactivated() and not self._folder_error:
             self._folder_text = None
+        if self._folder_error:
+            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+            imgui.text_wrapped(self._folder_error)
+            imgui.pop_style_color()
+        self._render_folder_notice()
         if imgui.button(S.BTN_CHOOSE_FOLDER) and self._folder_dialog is None:
             self._folder_dialog = file_dialogs.select_folder(
                 S.CHOOSE_FOLDER_TITLE, str(settings.root)
             )
         imgui.same_line()
-        imgui.begin_disabled(not settings.folder)
+        imgui.begin_disabled(not settings.folder and not self._folder_error)
         if imgui.button(S.BTN_DEFAULT_FOLDER):
-            self._change(folder="")
+            self._change_folder("")
         imgui.end_disabled()

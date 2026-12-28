@@ -352,8 +352,56 @@ msgstr "Tento editor môže ovládať asistent AI (Claude, Codex, …) cez vstav
 msgid "MCP Endpoint"
 msgstr "Koncový bod MCP"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Príklad: registrácia servera MCP vo vašom nástroji AI (upravte hostiteľa/port):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Vyberte svoju aplikáciu AI. Pri jej používaní musí bežať server MCP."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "V aplikácii ChatGPT na tomto počítači otvorte Nastavenia > Servery MCP > Pridať server. Zvoľte Streamable HTTP, zadajte názov {name} a nižšie uvedenú adresu, potom nastavenie uložte a aplikáciu reštartujte:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Zadajte tento príkaz v termináli:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Pridajte toto do súboru {file} a potom aplikáciu reštartujte:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Kliknite na tlačidlo a potvrďte v aplikácii. Ak to nefunguje, pridajte toto do súboru {file} a potom aplikáciu reštartujte:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ je váš používateľský priečinok (vo Windowse %USERPROFILE%). Ak súbor neexistuje, vytvorte ho."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Ak už súbor v časti „mcpServers“ obsahuje iné servery, pridajte tam len položku „{name}“."
+
+msgid "Add to {app}"
+msgstr "Pridať do aplikácie {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "Aplikáciu {app} sa nepodarilo otvoriť. Je nainštalovaná?"
+
+msgid "Example Questions"
+msgstr "Príklady otázok"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Na vyskúšanie: skopírujte niektorú z nich do svojej aplikácie AI."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Daj mi prehľad otvoreného projektu. Nič nemeň."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Skontroluj projekt a vysvetli jednoduchými slovami, čo je zle alebo nedokončené. Nič nemeň."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Tlačidlo na chodbe nespína svetlo. Zisti prečo, ale zatiaľ nič nemeň."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Ktoré skupinové adresy nie sú prepojené so žiadnym zariadením?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Porovnaj časy pojazdu všetkých žalúziových akčných členov a ukáž mi, ktoré sa líšia."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Navrhni skupinové adresy pre svetlá, žalúzie a vykurovanie v týchto miestnostiach: ... Skôr než čokoľvek vytvoríš, ukáž mi zoznam."
 
 msgid "Copied"
 msgstr "Skopírované"
@@ -805,18 +853,6 @@ msgstr "Trojúrovňový"
 msgid "Create…"
 msgstr "Vytvoriť…"
 
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-
 msgid "Export Group Addresses…"
 msgstr "Exportovať skupinové adresy…"
 
@@ -874,8 +910,8 @@ msgstr "platnosť uplynula"
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
 msgstr "Žiadna z týchto licencií nemôže podpisovať online. Certifikát vytvárajú len licencie ETS6 (alebo cloudovej aplikácie ETS); licencie ETS5 a staršie nie. Použite namiesto toho „Licencovať pomocou hardvérového kľúča“."
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Produkt KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Produkty KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Group-Address Export (*.xml)"
 msgstr "Export skupinových adries ETS (*.xml)"
@@ -1201,6 +1237,27 @@ msgstr "Súbory na serveri"
 msgid "No files yet."
 msgstr "Zatiaľ žiadne súbory."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} súbor iného typu nie je zobrazený."
+msgstr[1] "{count} súbory iných typov nie sú zobrazené."
+msgstr[2] "{count} súborov iných typov nie je zobrazených."
+
+msgid "No folders here."
+msgstr "Nie sú tu žiadne priečinky."
+
+msgid "This folder cannot be read."
+msgstr "Tento priečinok sa nedá prečítať."
+
+msgid "There is no folder {name} here."
+msgstr "Priečinok {name} tu nie je."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Bez názvu sa vyberie zobrazený priečinok."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} sa nedá stiahnuť: {error}"
+
 msgid "Open"
 msgstr "Otvoriť"
 
@@ -1339,14 +1396,14 @@ msgstr "Príliš veľa nesprávnych hesiel. Skúste to znova o niekoľko minút.
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} už používa iný program, preto tam nemožno spustiť rozhranie v prehliadači. Spustite ho s iným portom (napr. --web={example}) alebo bez portu, aby sa použil voľný."
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Načítať OpenKNX z URL alebo priečinka…"
+msgid "Load Products from URL or Folder…"
+msgstr "Načítať produkty z URL alebo priečinka…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Načítať OpenKNX z URL alebo priečinka"
+msgid "Load Products from URL or Folder"
+msgstr "Načítať produkty z URL alebo priečinka"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Alebo vyberte lokálny priečinok s produktovými súbormi (.knxprod, .vd1-.vd5, .zip vydania OpenKNX alebo produktové XML KNX) a importujte ich všetky."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Alebo vyberte lokálny priečinok s produktovými súbormi (.knxprod, .vd1-.vd5, .zip s takýmito súbormi, .zip vydania OpenKNX alebo produktové XML KNX) a importujte ich všetky."
 
 msgid "Choose Folder…"
 msgstr "Vybrať priečinok…"
@@ -1366,14 +1423,14 @@ msgstr "Z priečinka sa neimportovalo nič nové (nenašli sa produktové súbor
 msgid "Import from folder failed: {error}"
 msgstr "Import z priečinka zlyhal: {error}"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Načítať OpenKNX z URL alebo súborov…"
+msgid "Load Products from URL or Files…"
+msgstr "Načítať produkty z URL alebo súborov…"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Načítať OpenKNX z URL alebo súborov"
+msgid "Load Products from URL or Files"
+msgstr "Načítať produkty z URL alebo súborov"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Alebo nahrajte produktové súbory (.knxprod, .vd1-.vd5, .zip vydania OpenKNX alebo produktové XML KNX) z tohto počítača a importujte ich všetky."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Alebo nahrajte produktové súbory (.knxprod, .vd1-.vd5, .zip s takýmito súbormi, .zip vydania OpenKNX alebo produktové XML KNX) z tohto počítača a importujte ich všetky."
 
 msgid "Choose Files…"
 msgstr "Vybrať súbory…"
@@ -1614,9 +1671,6 @@ msgstr "V sieti"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Tento editor môže ovládať asistent AI cez vstavaný server MCP: sprístupňuje katalóg a projekt ako nástroje cez Streamable HTTP. Zaregistrujte jeho koncový bod vo svojom nástroji AI."
-
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Príklad: registrácia servera MCP vo vašom nástroji AI:"
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Príklad: registrácia servera MCP vo vašom nástroji AI, s vaším tokenom namiesto HOME_ASSISTANT_TOKEN:"
@@ -2160,3 +2214,69 @@ msgstr "Spôsoby exportu bez certifikátu nájdete v okne „Exportovať projekt
 
 msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
 msgstr "Projekt znova licencujte cez vlastné licencované ETS, ktoré kópiu znova podpíše licenciou z vášho hardvérového kľúča:\n\nETS 6 – použite lokálny ProjectStore:\n1. Kliknite na „Exportovať do ProjectStore“. Priečinok projektu „P-XXXX“ sa zapíše priamo do vášho ProjectStore ETS 6. Ak ETS na tomto počítači nie je nainštalované, budete vyzvaní na výber priečinka úložiska (alebo ľubovoľného priečinka, ktorý potom skopírujete ručne). Heslo projektu tento priečinok nechráni: kľúče zabezpečených skupinových adries sú v ňom čitateľné.\n2. Export potrebuje váš súbor „installer.guid“ z C:\\ProgramData\\KNX\\ETS6\\Installer. Ak sa nenájde automaticky, budete vyzvaní na jeho výber.\n3. Reštartujte ETS 6 – projekt sa zobrazí v prehľade projektov.\n4. Vytvorte tam jeho kópiu (Copy v prehľade). Kópia sa znova podpíše vašou licenciou – otvorte ju a potom ju bežne používajte alebo exportujte.\n\nPlatí pritom limit zariadení na projekt vašej licencie."
+
+msgid "Import Failed"
+msgstr "Import zlyhal"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Projekt ETS {file} sa nepodarilo otvoriť."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Projekt ETS {file} bol importovaný, ale vyskytla sa chyba."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Súbor je poškodený alebo neúplný, napríklad preto, že sa nestiahol celý. Zaobstarajte si ho znova alebo ho znova exportujte z ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "V tomto súbore nie je žiadny projekt ETS. Vyberte súbor .knxproj exportovaný z ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Súbor sa nedá prečítať. Skontrolujte, či stále existuje, či je jeho jednotka pripojená a či ho smiete otvoriť."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Nový projekt by nahradil súbor, z ktorého sa importuje. Zvoľte preň iný názov."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Nový projekt sa nedá uložiť ako {path}. Skontrolujte, či disk nie je plný, či súbor nepoužíva iný program a či smiete do priečinka zapisovať, alebo zvoľte iný priečinok."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Vyskytla sa neočakávaná chyba. Skúste to znova. Ak sa zopakuje, nahláste ju cez „{menu}“."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Nový projekt bol uložený, ale potom sa vyskytla neočakávaná chyba. Skontrolujte, či je projekt úplný."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Súbor projektu {path} sa nepodarilo vrátiť do pôvodného stavu. Čo v ňom bolo, je uchované ako {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "V umiestnení {path} zostal nedokončený súbor projektu. Môžete ho odstrániť."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Predtým otvorený projekt sa nepodarilo znova otvoriť: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Teraz otvorený projekt: {path}"
+
+msgid "No project is open now."
+msgstr "Teraz nie je otvorený žiadny projekt."
+
+msgid "Details: {error}"
+msgstr "Podrobnosti: {error}"
+
+msgid "No products found in it"
+msgstr "Neobsahuje žiadne produkty"
+
+msgid "No password was entered"
+msgstr "Nebolo zadané heslo"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Toto je projekt ETS, nie produktový súbor. Otvorte ho v ponuke Súbor (ak je v ZIP, najprv ho rozbaľte)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP vo vnútri ZIP sa nečíta. Najprv rozbaľte vonkajší ZIP."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Príliš veľké na rozbalenie tu. Najprv rozbaľte ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP je chránený heslom. Najprv ho rozbaľte."

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import sqlite3
+from collections.abc import Callable, Iterator
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
@@ -10,7 +12,10 @@ from unittest.mock import MagicMock
 import pytest
 
 from xknxeditor.app.device_info import serial_to_project
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.service_mixins import downloads
 from xknxeditor.download.download import DownloadResult
 
 
@@ -434,6 +439,130 @@ def test_an_interrupted_download_leaves_its_parts_not_loaded(
         assert pending() == lost
     service.record_download(node, "ap1")
     assert pending() == set()
+
+
+@pytest.fixture
+def after_a_crash(
+    loaded: tuple[ProjectService, Any], tmp_path: Path
+) -> Iterator[Callable[..., ProjectService]]:
+    """Opens the project file as an editor finds it when the one before ended without closing."""
+    opened: list[ProjectService] = []
+
+    def reopen(password: str | None = None) -> ProjectService:
+        path = loaded[0].path
+        assert path is not None
+        left = tmp_path / f"left{len(opened)}.xknx"
+        with (
+            closing(sqlite3.connect(path)) as source,
+            closing(sqlite3.connect(left)) as copy,
+        ):
+            source.backup(copy)
+        catalog = loaded[0]._catalog  # pyright: ignore[reportPrivateUsage]
+        service = ProjectService(catalog)
+        service.set_logger(Logger(LogService(), "project"))
+        opened.append(service)
+        service.open(left, password)
+        return service
+
+    yield reopen
+    for service in opened:
+        service.close()
+
+
+@pytest.mark.parametrize(
+    ("scope", "medium", "lost"),
+    [
+        ("full", False, set(_NOT_THE_ADDRESS)),
+        ("par", False, {"application_program", "parameters"}),
+        ("grp", True, {"application_program", "group_communication", "medium_config"}),
+        ("ia", False, set[str]()),
+        ("unload", False, set(_NOT_THE_ADDRESS) - {"medium_config"}),
+    ],
+)
+def test_a_download_the_editor_did_not_survive_leaves_its_parts_not_loaded(
+    loaded: tuple[ProjectService, Any],
+    after_a_crash: Callable[..., ProjectService],
+    scope: str,
+    medium: bool,
+    lost: set[str],
+) -> None:
+    service, device = loaded
+    node = device.node_id
+    service.note_running_download(node, scope, medium_config=medium)
+    # Nothing is lost as long as the editor runs it.
+    assert service.pending_downloads() == {}
+    later = after_a_crash()
+    assert set(later.pending_downloads().get(node, ())) == lost
+    # Loaded again, it stays loaded.
+    later.record_download(node, "full", _SERIAL)
+    path = later.path
+    assert path is not None
+    later.close()
+    later.open(path)
+    assert later.pending_downloads() == {}
+
+
+def test_a_download_that_ended_leaves_nothing_behind(
+    loaded: tuple[ProjectService, Any], after_a_crash: Callable[..., ProjectService]
+) -> None:
+    service, device = loaded
+    # Also when none was noted.
+    service.drop_running_download(device.node_id)
+    service.note_running_download(device.node_id, "full")
+    service.drop_running_download(device.node_id)
+    assert after_a_crash().pending_downloads() == {}
+
+
+def test_the_download_of_another_running_editor_is_not_cut_off(
+    loaded: tuple[ProjectService, Any],
+    after_a_crash: Callable[..., ProjectService],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, device = loaded
+    service.note_running_download(device.node_id, "full")
+    monkeypatch.setattr(downloads, "with_project", lambda *_: ["the other editor"])
+    second = after_a_crash()
+    assert second.pending_downloads() == {}
+    # That one has ended too, without recording it.
+    monkeypatch.undo()
+    path = second.path
+    assert path is not None
+    second.close()
+    second.open(path)
+    assert device.node_id in second.pending_downloads()
+
+
+def test_a_secure_download_the_editor_did_not_survive_keeps_its_tool_key(
+    loaded: tuple[ProjectService, Any], after_a_crash: Callable[..., ProjectService]
+) -> None:
+    """Whether the device took it is open, so the project must not lose it."""
+    service, device = loaded
+    service.set_project_password("test")
+    service.set_secure_commissioning(device, True)
+    key = _tool_key(service, device)
+    service.note_running_download(device.node_id, "full")
+    later = after_a_crash("test")
+    (after,) = later.devices
+    later.set_secure_commissioning(after, False)
+    keys = later.device_keys(after)
+    assert keys is not None and keys.loaded_tool_key == key
+
+
+def test_a_download_runs_although_it_cannot_be_noted(
+    loaded: tuple[ProjectService, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service, device = loaded
+    core = service._svc  # pyright: ignore[reportPrivateUsage]
+    refuse = MagicMock(side_effect=OSError("disk full"))
+    for name in ("note_running_download", "drop_running_download", "running_downloads"):
+        monkeypatch.setattr(core, name, refuse)
+    service.note_running_download(device.node_id, "full")
+    service.drop_running_download(device.node_id)
+    path = service.path
+    assert path is not None
+    service.open(path)
+    assert refuse.call_count == 3
+    assert [d.node_id for d in service.devices] == [device.node_id]
 
 
 @pytest.mark.parametrize(

@@ -44,6 +44,7 @@ def add_device(
     group_object: bool = False,
     address: int = 5,
     pages: int = 1,
+    top_params: dict[str, str] | None = None,
 ) -> int:
     # DCA profiles are selected by application ID. Reuse a small application
     # for the device and keep all symbol data in the real project store.
@@ -52,6 +53,34 @@ def add_device(
         / "packages/prod/tests/fixtures/calculations_application.xml"
     )
     xml = fixture.read_text(encoding="utf-8").replace("M-00FA_A-0001-01-0000", app_id)
+    if top_params:
+        xml = xml.replace(
+            "</ParameterTypes>",
+            f'<ParameterType Id="{app_id}_PT-L" Name="L">'
+            '<TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="1440" />'
+            "</ParameterType></ParameterTypes>",
+        )
+        t_params = t_refs = t_controls = ""
+        for suffix, value in top_params.items():
+            ref = f"{app_id}_{suffix}"
+            param = ref.split("_R-")[0]
+            kind = "L" if value.isdigit() else "T"
+            t_params += (
+                f'<Parameter Id="{param}" Name="{suffix}" Text="{suffix}" '
+                f'ParameterType="{app_id}_PT-{kind}" Value="{value}" />'
+            )
+            t_refs += f'<ParameterRef Id="{ref}" RefId="{param}" />'
+            t_controls += f'<ParameterRefRef RefId="{ref}" />'
+        xml = (
+            xml.replace("</Parameters>", t_params + "</Parameters>", 1)
+            .replace("</ParameterRefs>", t_refs + "</ParameterRefs>", 1)
+            .replace(
+                "</ChannelIndependentBlock>",
+                f'<ParameterBlock Id="{app_id}_PB-TOP" Text="Top">'
+                f"{t_controls}</ParameterBlock></ChannelIndependentBlock>",
+                1,
+            )
+        )
     for module, fields in (modules or {}).items():
         mid = f"{app_id}_MD-{module}"
         params = refs = controls = ""

@@ -232,23 +232,59 @@ msgstr "Цим редактором може керувати ШІ-асисте�
 msgid "MCP Endpoint"
 msgstr "Кінцева точка MCP"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Приклад: зареєструйте сервер MCP у своєму ШІ-інструменті (змініть хост/порт):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Виберіть свій ШІ-застосунок. Поки ви ним користуєтеся, сервер MCP має працювати."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "У застосунку ChatGPT на цьому комп'ютері відкрийте Налаштування > Сервери MCP > Додати сервер. Виберіть Streamable HTTP, введіть назву {name} і наведену нижче адресу, а потім збережіть і перезапустіть застосунок:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Введіть цю команду в терміналі:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Додайте це до файлу {file}, а потім перезапустіть застосунок:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Натисніть кнопку й підтвердьте в застосунку. Якщо не вийде, додайте це до файлу {file}, а потім перезапустіть застосунок:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ позначає вашу папку користувача (у Windows %USERPROFILE%). Якщо файлу немає, створіть його."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Якщо у файлі в розділі «mcpServers» уже є інші сервери, додайте туди лише запис «{name}»."
+
+msgid "Add to {app}"
+msgstr "Додати до {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "Не вдалося відкрити {app}. Чи встановлено цей застосунок?"
+
+msgid "Example Questions"
+msgstr "Приклади запитань"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Щоб спробувати, скопіюйте одне з них у свій ШІ-застосунок."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Дай мені огляд відкритого проєкту. Нічого не змінюй."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Перевір проєкт і поясни простими словами, що в ньому неправильно або не завершено. Нічого не змінюй."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Кнопка в коридорі не вмикає світло. З'ясуй чому, але поки нічого не змінюй."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Які групові адреси не зв'язані з жодним пристроєм?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Порівняй час ходу всіх актуаторів жалюзі й покажи, де він відрізняється."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Сплануй групові адреси для освітлення, жалюзі та опалення в цих кімнатах: ... Покажи мені список, перш ніж щось створювати."
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Використовуйте хост 0.0.0.0, щоб сервер був доступний з інших пристроїв у мережі; 127.0.0.1/localhost дозволяє лише цей комп'ютер."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "Скопійовано"
@@ -604,29 +640,29 @@ msgstr "Експорт проєкту ETS"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Завантажити продукт KNX (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Завантажити OpenKNX з URL або папки…"
+msgid "Load Products from URL or Folder…"
+msgstr "Завантажити продукти з URL або папки…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Завантажити OpenKNX з URL або файлів…"
+msgid "Load Products from URL or Files…"
+msgstr "Завантажити продукти з URL або файлів…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Завантажити OpenKNX з URL або папки"
+msgid "Load Products from URL or Folder"
+msgstr "Завантажити продукти з URL або папки"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Завантажити OpenKNX з URL або файлів"
+msgid "Load Products from URL or Files"
+msgstr "Завантажити продукти з URL або файлів"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Вставте URL релізу OpenKNX на GitHub (підходить сторінка релізу — ресурс .zip знаходиться автоматично). Пряме посилання на .knxprod або XML продукту KNX також підходить.\n\nПриклади:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Або виберіть локальну папку з файлами продуктів (.knxprod, .vd1-.vd5, .zip релізу OpenKNX або XML продукту KNX), щоб імпортувати їх усі."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Або виберіть локальну папку з файлами продуктів (.knxprod, .vd1-.vd5, .zip з такими файлами, .zip релізу OpenKNX або XML продукту KNX), щоб імпортувати їх усі."
 
 msgid "Choose Folder…"
 msgstr "Вибрати папку…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Або надішліть файли продуктів (.knxprod, .vd1-.vd5, .zip релізу OpenKNX або XML продукту KNX) з цього комп'ютера, щоб імпортувати їх усі."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Або надішліть файли продуктів (.knxprod, .vd1-.vd5, .zip з такими файлами, .zip релізу OpenKNX або XML продукту KNX) з цього комп'ютера, щоб імпортувати їх усі."
 
 msgid "Choose Files…"
 msgstr "Вибрати файли…"
@@ -898,8 +934,8 @@ msgstr "Повторити дію"
 msgid "Open KNX Product Archive"
 msgstr "Відкрити архів продукту KNX"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Продукт KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Продукти KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "Проєкт ETS (*.knxproj)"
@@ -1249,6 +1285,27 @@ msgstr "Файли на сервері"
 msgid "No files yet."
 msgstr "Файлів ще немає."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} файл іншого типу не показано."
+msgstr[1] "{count} файли інших типів не показано."
+msgstr[2] "{count} файлів інших типів не показано."
+
+msgid "No folders here."
+msgstr "Тут немає папок."
+
+msgid "This folder cannot be read."
+msgstr "Цю папку неможливо прочитати."
+
+msgid "There is no folder {name} here."
+msgstr "Тут немає папки {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Без назви вибирається показана папка."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Не вдається завантажити {name}: {error}"
+
 msgid "Open"
 msgstr "Відкрити"
 
@@ -1545,9 +1602,6 @@ msgstr "У мережі"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Цим редактором може керувати ШІ-асистент через вбудований сервер MCP: він надає каталог і проєкт як інструменти через Streamable HTTP. Зареєструйте його кінцеву точку у своєму ШІ-інструменті."
-
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Приклад: зареєструйте сервер MCP у своєму ШІ-інструменті:"
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Приклад: зареєструйте сервер MCP у своєму ШІ-інструменті, підставивши свій токен замість HOME_ASSISTANT_TOKEN:"
@@ -2091,3 +2145,69 @@ msgstr "Способи експорту без сертифіката містя
 
 msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
 msgstr "Повторно ліцензуйте проєкт через власну ліцензовану ETS, яка повторно підписує копію вашою ліцензією з донглом:\n\nETS 6 - використовуйте локальне сховище проєктів:\n1. Натисніть «Експорт до ProjectStore». Папку проєкту «P-XXXX» буде записано безпосередньо у ваше сховище проєктів ETS 6. Якщо ETS не встановлено на цьому комп'ютері, буде запитано папку сховища (або будь-яку папку, яку ви потім скопіюєте вручну). Пароль проєкту не захищає цю папку: ключі захищених групових адрес у ній можна прочитати.\n2. Для експорту потрібен ваш файл «installer.guid» з C:\\ProgramData\\KNX\\ETS6\\Installer. Якщо його не вдасться знайти автоматично, вам буде запропоновано вибрати його.\n3. Перезапустіть ETS 6 - проєкт з'явиться в огляді проєктів.\n4. Створіть там його копію («Копіювати» в огляді). Копію буде повторно підписано вашою ліцензією - відкрийте її, а потім використовуйте або експортуйте як зазвичай.\n\nЦе обмежено лімітом кількості пристроїв на проєкт вашої ліцензії."
+
+msgid "Import Failed"
+msgstr "Помилка імпорту"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Не вдалося відкрити проєкт ETS {file}."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Проєкт ETS {file} імпортовано, але сталася помилка."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Файл пошкоджений або неповний, наприклад тому, що його завантажено не повністю. Отримайте його ще раз або знову експортуйте з ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "У цьому файлі немає проєкту ETS. Виберіть файл .knxproj, експортований з ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Не вдається прочитати файл. Перевірте, чи він досі на місці, чи підключено його диск і чи маєте ви право його відкрити."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Новий проєкт замінив би файл, з якого його імпортують. Виберіть для нього іншу назву."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Не вдається зберегти новий проєкт як {path}. Перевірте, чи диск не заповнений, чи файл не використовує інша програма і чи маєте ви право запису до папки, або виберіть іншу папку."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Сталася неочікувана помилка. Спробуйте ще раз. Якщо вона повториться, повідомте про неї через «{menu}»."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Новий проєкт збережено, але потім сталася неочікувана помилка. Перевірте, чи проєкт повний."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Не вдалося повернути файл проєкту {path} до попереднього стану. Те, що в ньому було, збережено як {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "У {path} залишився незавершений файл проєкту. Його можна видалити."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Не вдалося знову відкрити проєкт, який був відкритий раніше: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Зараз відкрито проєкт: {path}"
+
+msgid "No project is open now."
+msgstr "Зараз жоден проєкт не відкрито."
+
+msgid "Details: {error}"
+msgstr "Подробиці: {error}"
+
+msgid "No products found in it"
+msgstr "Продуктів у ньому не знайдено"
+
+msgid "No password was entered"
+msgstr "Пароль не введено"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Це проєкт ETS, а не файл продукту. Відкрийте його в меню «Файл» (якщо він у ZIP, спочатку розпакуйте архів)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP усередині ZIP не читається. Спочатку розпакуйте зовнішній архів."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Завеликий для розпакування тут. Спочатку розпакуйте ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP захищено паролем. Спочатку розпакуйте його."

@@ -375,3 +375,27 @@ msgstr "У лінії більше немає вільної індивідуа�
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Сертифікат кожного пристрою запитується під час його завантаження."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} продукт приховано фільтром ринку"
+msgstr[1] "{count} продукти приховано фільтром ринку"
+msgstr[2] "{count} продуктів приховано фільтром ринку"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} продукт приховано фільтром мови"
+msgstr[1] "{count} продукти приховано фільтром мови"
+msgstr[2] "{count} продуктів приховано фільтром мови"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} продукт приховано фільтрами ринку та мови"
+msgstr[1] "{count} продукти приховано фільтрами ринку та мови"
+msgstr[2] "{count} продуктів приховано фільтрами ринку та мови"
+
+msgid "Show Hidden Products"
+msgstr "Показати приховані продукти"
+
+msgid "Nothing found for this search"
+msgstr "За цим запитом нічого не знайдено"

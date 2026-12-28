@@ -399,3 +399,96 @@ def test_a_program_that_cannot_be_read_is_not_listed(
     # A project that has it readable adds it.
     _import_project(svc)
     assert _listed(svc).keys() == ALL
+
+
+def _found(
+    svc: CatalogService,
+    version: int | None = None,
+    mask: str | None = None,
+    *,
+    manufacturer: str = "M-0008",
+    number: int = 0x7072,
+) -> list[ProductSummary]:
+    return svc.find_products_for_application(
+        manufacturer_id=manufacturer,
+        application_number=number,
+        application_version=version,
+        mask_version=mask,
+    )
+
+
+def _keys(products: list[ProductSummary]) -> list[Version]:
+    return [(p.product_ref_id, p.hardware2program_ref_id) for p in products]
+
+
+def test_the_products_of_a_project_are_found_by_their_application(
+    svc: CatalogService,
+) -> None:
+    _import_project(svc)
+    found = _found(svc)
+    # The same as the list shows.
+    assert {key: p for key, p in zip(_keys(found), found, strict=True)} == _listed(svc)
+    assert len(found) == len(ALL)
+    assert not any(p.has_catalog_item for p in found)
+    first = {(_PRODUCT, _PROGRAM), (_PRODUCT_2, _PROGRAM)}
+    assert set(_keys(_found(svc, 33))) == first
+    assert set(_keys(_found(svc, 34))) == ALL - first
+    mask = svc.product_facts(_PROGRAM)
+    assert mask is not None and mask.mask_version is not None
+    assert set(_keys(_found(svc, 33, mask.mask_version))) == first
+    assert _found(svc, 33, "MV-0012") == []
+    assert _found(svc, 35) == []
+    assert _found(svc, number=0x7073) == []
+    assert _found(svc, manufacturer="M-0083") == []
+
+
+@pytest.mark.parametrize("project_first", [True, False])
+def test_a_product_with_a_catalog_item_is_found_once_and_first(
+    svc: CatalogService, tmp_path: Path, project_first: bool
+) -> None:
+    if project_first:
+        _import_project(svc, _APP)
+    svc.import_knxprod(_product_data((_PRODUCT_2, _PROGRAM)))
+    if not project_first:
+        _import_project(svc, _APP)
+    with sqlite3.connect(tmp_path / "cat.xknxcatalog") as db:
+        # As after an import by an older editor, which does not know this table.
+        db.executemany(
+            "INSERT OR IGNORE INTO uncataloged_products VALUES (?, ?, 'Old')",
+            [(_PRODUCT, _PROGRAM), (_PRODUCT_2, _PROGRAM)],
+        )
+    found = _found(svc, 33)
+    assert _keys(found) == [(_PRODUCT_2, _PROGRAM), (_PRODUCT, _PROGRAM)]
+    assert [p.has_catalog_item for p in found] == [True, False]
+    assert found[0].name == "Catalog 2001"
+
+
+def test_a_product_without_its_application_program_is_not_found(
+    svc: CatalogService,
+) -> None:
+    _import_project(svc, _APP)
+    # The project names the second program, but did not bring its application program.
+    assert set(_keys(_found(svc))) == {(_PRODUCT, _PROGRAM), (_PRODUCT_2, _PROGRAM)}
+
+
+def test_a_product_whose_file_is_gone_is_not_found_until_it_is_back(
+    svc: CatalogService,
+) -> None:
+    stored = _import_project(svc, _APP)
+    assert _found(svc)
+    stored.unlink()
+    assert _found(svc) == []
+    _import_project(svc, _APP)
+    assert _found(svc)
+
+
+def test_the_search_opens_no_product_file(
+    svc: CatalogService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _import_project(svc)
+
+    def refused(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("a product file was opened")
+
+    monkeypatch.setattr(zipfile, "ZipFile", refused)
+    assert len(_found(svc)) == len(ALL)

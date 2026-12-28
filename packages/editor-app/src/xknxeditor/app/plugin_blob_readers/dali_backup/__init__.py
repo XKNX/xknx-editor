@@ -291,18 +291,36 @@ def apply_edit(
         and new_value not in EDITABLE_ENUMS[attr]
     ):
         raise ValueError("Select a supported time value")
+    if root.get("type") == "gc16" and container == "scenes" and len(parts) == 7:
+        from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+
+        # The color has to fit its type, and no known file shows a flag in ``setting``.
+        if attr in ("color", "setting"):
+            slot = e64pro.slot_element(root, container, index)
+            row = e64pro.rows(slot, container).index(target)
+            edit = e64pro.Edit(container, index, "set", row, attr, new_value)
+            return e64pro.apply(data, edit, e64pro.GC16)
     if names:
-        # After ``index``, where the DCA writes it; left out again when the name is emptied.
-        rest = {k: v for k, v in target.attrib.items() if k not in ("index", attr)}
-        index = target.get("index", "")
-        target.attrib.clear()
-        target.attrib.update(
-            {"index": index, **({attr: new_value} if new_value else {}), **rest}
-        )
+        if container == "scenes":
+            from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+
+            e64pro.validate_description(new_value, e64pro.GC16)
+        set_gc16_name(target, new_value)
     else:
         target.set(attr, new_value)
     return ET.tostring(root, encoding="unicode", short_empty_elements=True).encode(
         "utf-16-le"
+    )
+
+
+def set_gc16_name(item: ET.Element, name: str) -> None:
+    """Write the name of a gc16 group or scene after ``index``, where the DCA writes it, or
+    leave it out when it is empty."""
+    rest = {k: v for k, v in item.attrib.items() if k not in ("index", "description")}
+    index = item.get("index", "")
+    item.attrib.clear()
+    item.attrib.update(
+        {"index": index, **({"description": name} if name else {}), **rest}
     )
 
 
@@ -441,6 +459,8 @@ def _container_rows(
                 if key in _TARGET_ATTRS:
                     continue
                 writable, choices, shown = _field(key, value)
+                if key == "setting" and root.get("type") == "gc16":
+                    writable = False  # its flags are not known from any file
                 if key == "func" and root.get("type") != "e64pro":
                     choices = tuple((k, v) for k, v in choices if k != "CallEffect")
                 ref = (

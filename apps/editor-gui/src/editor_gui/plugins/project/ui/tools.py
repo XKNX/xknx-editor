@@ -42,6 +42,7 @@ from editor_gui.widgets.spinner import busy_bar, loading
 from editor_gui.widgets.tab_request import Tab, TabRequest
 from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tabs import begin_tab_bar
+from editor_gui.widgets.text_util import fit_text
 from editor_gui.widgets.tree import tree_node
 from xknxeditor.app.csv_file import csv_text, write_csv
 from xknxeditor.app.device import device_label
@@ -65,6 +66,7 @@ from xknxeditor.app.plugins.project.space_text import (
     function_type_label,
     space_type_name,
 )
+from xknxeditor.app.word_search import has_words, search_text, search_words
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.whole_file import write_whole_text
 
@@ -86,12 +88,14 @@ class GroupAddressRow(Protocol):
 
 # Labels output modes (index into the radio group).
 _MODE_CSV, _MODE_SHEET, _MODE_LEGEND = 0, 1, 2
-# The status color (see ``status_color``) of each kind of difference between two projects.
-_DIFF_KIND_STATUS = {"added": "success", "removed": "error", "changed": "warning"}
+# The most of the line's width the name of the other project takes in an entry of Project Diff
+# (in a narrow window more: it stays readable there).
+_DIFF_NAME_SHARE = 0.3
 
 
-def _change_text(change: FieldChange) -> str:
-    """A field that differs, with its value in the open project and in the other one."""
+def _change_text(change: FieldChange, other_name: str) -> str:
+    """A field that differs, with its value in the open project and in the other one, which is
+    named ``other_name``."""
     if (differs := S.TOOLS_DIFF_DIFFERS.get(change.name)) is not None:
         return differs
     texts: dict[str, Callable[[str], str]] = {
@@ -117,7 +121,12 @@ def _change_text(change: FieldChange) -> str:
         return texts[change.name](text) if change.name in texts else text
 
     label = S.TOOLS_DIFF_FIELD[change.name]
-    return f"{label} '{value(change.current)}' -> '{value(change.other)}'"
+    return S.TOOLS_DIFF_VALUES.format(
+        field=label,
+        current=value(change.current),
+        other=value(change.other),
+        name=other_name,
+    )
 
 
 def _type_text(code: str) -> str:
@@ -286,6 +295,7 @@ class ToolsPanel:
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
         get_unloaded_devices: Callable[[], Sequence[UnloadedDevice]] = tuple,
         get_address_findings: Callable[[], list[Finding] | None] = lambda: None,
+        get_project_name: Callable[[], str] = lambda: "",
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
@@ -297,7 +307,8 @@ class ToolsPanel:
         devices (ids) that hold a KNX Secure key of the project, which Replace Device warns
         of, ``get_unloaded_devices`` those without product data, whose addresses Shift Addresses
         counts as in use. ``get_address_findings`` gives what Topology Check shows (see
-        ``HealthService.individual_address_findings``), None while that is not known yet."""
+        ``HealthService.individual_address_findings``), None while that is not known yet.
+        ``get_project_name`` gives the name the labels and the legend show in their heading."""
         self._copy_tab = ExtendedCopyTab(
             get_style=get_group_address_style,
             get_segments=get_segment_choices,
@@ -326,6 +337,7 @@ class ToolsPanel:
         self._get_unloaded_devices = get_unloaded_devices
         self._get_address_findings = get_address_findings
         self._get_space_path = get_space_path
+        self._get_project_name = get_project_name
         self._get_device_gas = get_device_gas
         self._get_group_addresses = get_group_addresses
         self._get_group_address_style = get_group_address_style
@@ -375,6 +387,8 @@ class ToolsPanel:
         # Shared device multi-selection (node ids) used by Shift + Labels.
         self._selected_nodes: set[int] = set()
         self._device_filter = ""
+        # The heading typed for the legend; None: the usual one, with the name of the project.
+        self._legend_heading: str | None = None
         # Cache of immutable device metadata (product/order/manufacturer) for the list rows, with
         # the device it is of: a new device can get the node id of one that is gone.
         self._info_cache: dict[int, tuple[weakref.ref[Device], DeviceInfo | None]] = {}
@@ -884,6 +898,31 @@ class ToolsPanel:
         hay = f"{device_label(device)} {self._describe(device)}"
         return flt in hay.lower()
 
+    def _filtered_with_places(self, devices: list[Device]) -> list[Device]:
+        """Render the filter box of the Labels tab and return the devices matching it: each word
+        anywhere in the row's text, the product or the place, so that the name of a distribution
+        board finds the devices in it."""
+        self._device_filter = filter_box(
+            "##flt_labels", S.TOOLS_LABELS_FILTER_HINT, self._device_filter
+        )
+        words = search_words(self._device_filter)
+        if not words:
+            return devices
+        return [
+            d
+            for d in devices
+            if has_words(
+                words,
+                search_text(
+                    (
+                        device_label(d),
+                        self._describe(d),
+                        self._get_space_path(d.node_id),
+                    )
+                ),
+            )
+        ]
+
     def _filtered(self, devices: list[Device], key: str) -> list[Device]:
         """Render the filter box for ``key`` and return the devices matching it."""
         self._device_filter = filter_box(
@@ -916,7 +955,7 @@ class ToolsPanel:
         _desc(S.TOOLS_LABELS_DESC)
         # Devices to include.
         imgui.separator_text(S.TOOLS_TAB_LABELS)
-        shown = self._filtered(devices, "labels")
+        shown = self._filtered_with_places(devices)
         self._device_toolbar(devices, shown)
         if imgui.begin_child("##label_list", px_vec2(0.0, 200.0), True):
             for d in shown:
@@ -972,6 +1011,25 @@ class ToolsPanel:
         imgui.new_line()
         if self._label_mode == _MODE_SHEET:
             self._render_sheet_controls()
+        elif self._label_mode == _MODE_LEGEND:
+            self._render_heading()
+
+    def _render_heading(self) -> None:
+        """The heading of the legend, which follows the project's name until it is changed."""
+        usual = self._page_title(S.TOOLS_LABELS_LEGEND_TITLE)
+        imgui.text_disabled(S.TOOLS_LABELS_HEADING)
+        imgui.set_next_item_width(-1)
+        changed, typed = imgui.input_text(
+            "##legend_heading",
+            usual if self._legend_heading is None else self._legend_heading,
+        )
+        if changed:
+            self._legend_heading = None if typed == usual else typed
+
+    def _page_title(self, kind: str) -> str:
+        """``kind`` of page (labels or legend) with the name of the project."""
+        name = " ".join(self._get_project_name().split())
+        return f"{kind}: {name}" if name else kind
 
     def _render_sheet_controls(self) -> None:
         _, self._label_use_custom = checkbox(
@@ -1015,9 +1073,18 @@ class ToolsPanel:
                 if self._label_use_custom
                 else label_render.SHEET_L7651
             )
-            self._label_content = label_render.render_labels_html(rows, sheet)
+            self._label_content = label_render.render_labels_html(
+                rows,
+                sheet,
+                title=self._page_title(S.TOOLS_LABELS_SHEET_TITLE),
+                shortened=S.TOOLS_LABELS_SHORTENED,
+            )
         else:
-            self._label_content = label_render.render_legend_html(header, rows)
+            title = self._page_title(S.TOOLS_LABELS_LEGEND_TITLE)
+            heading = title if self._legend_heading is None else self._legend_heading
+            self._label_content = label_render.render_legend_html(
+                header, rows, fields, heading=heading.strip(), title=title
+            )
         self._label_open_after = True
         self._label_dialog = file_dialogs.save_file(
             S.TOOLS_LABELS_EXPORT_HTML, "labels.html", ["HTML", "*.html"]
@@ -1028,7 +1095,7 @@ class ToolsPanel:
         info = self._get_device_info(device.node_id)
         rec: dict[str, str] = {
             "ia": device.individual_address,
-            "name": device.name,
+            "name": device.name or self._shown_without_name(device),
             "application": device.app.name if device.app else "",
         }
         if info is not None:
@@ -1040,12 +1107,27 @@ class ToolsPanel:
                 hardware=info.hardware_name,
                 serial=serial_text(serial_from_project(info.serial_number)) or "",
             )
+            # On paper, the product is not printed again beside a name that already shows it. A
+            # CSV file keeps it: there it is data, in a column of its own.
+            if (
+                not device.name
+                and self._label_mode != _MODE_CSV
+                and "name" in self._label_fields
+                and info.product_name in rec["name"]
+            ):
+                rec["product"] = ""
         # Lazily resolve the two expensive fields only when the user selected them.
         if "location" in self._label_fields:
             rec["location"] = self._get_space_path(device.node_id)
         if "gas" in self._label_fields:
             rec["gas"] = "; ".join(self._get_device_gas(device))
         return rec
+
+    def _shown_without_name(self, device: Device) -> str:
+        """What the list shows instead of the name of a device that has none of its own."""
+        shown = device.display_name or "?"
+        desc = self._unnamed_description(device)
+        return f"{shown}  ·  {desc}" if desc else shown
 
     def _poll_label_dialog(self) -> None:
         if self._label_dialog is None or not self._label_dialog.ready():
@@ -1096,7 +1178,9 @@ class ToolsPanel:
         imgui.end_disabled()
         if self._diff_other_name:
             # What it was compared with on a line of its own, the outcome right after it.
+            imgui.push_text_wrap_pos(0.0)
             imgui.text(S.TOOLS_DIFF_COMPARED_WITH.format(name=self._diff_other_name))
+            imgui.pop_text_wrap_pos()
         compared = bool(self._diff_other_name)
 
         def outcome(text: str) -> str:
@@ -1167,17 +1251,35 @@ class ToolsPanel:
             return
         imgui.separator_text(f"{title} ({len(entries)})")
         imgui.push_id(title)
+        width = imgui.get_content_region_avail().x
+        beside = imgui.calc_text_size(f"[{S.TOOLS_DIFF_ONLY_OTHER.format(name='')}]").x
+        room = min(max(width * _DIFF_NAME_SHARE, px(200.0)), width - beside)
+        other = fit_text(self._diff_other_name, room)
         for index, e in enumerate(entries):
-            color = status_color(_DIFF_KIND_STATUS[e.kind])
-            tag = S.TOOLS_DIFF_KIND[e.kind]
+            if e.only_in is None:
+                tag = S.TOOLS_DIFF_DIFFERENT
+            elif e.only_in == "open_project":
+                tag = S.TOOLS_DIFF_ONLY_OPEN
+            else:
+                tag = S.TOOLS_DIFF_ONLY_OTHER.format(name=other)
+            # Neither side is good or bad, so both have the same color.
+            color = status_color("warning" if e.only_in is None else "info")
             imgui.text_colored(color, f"[{tag}]")
-            imgui.same_line()
-            detail = ", ".join(map(_change_text, e.changes)) or e.detail
+            if (
+                e.only_in == "other_project"
+                and other != self._diff_other_name
+                and imgui.is_item_hovered()
+            ):
+                imgui.set_tooltip(self._diff_other_name)
+            detail = "; ".join(_change_text(c, other) for c in e.changes) or e.detail
             name = e.key
             if e.type and not e.type.startswith("FT-"):
                 kinds = S.TOOLS_DIFF_TOPOLOGY_TYPE
                 name = f"{kinds.get(e.type) or space_type_name(e.type)} {name}"
-            imgui.text_wrapped(f"{name}  {detail}".rstrip())
+            text = f"{name}  {detail}".rstrip()
+            # Beside the side, or below it where only a narrow column would be left.
+            same_line_if_fits(min(imgui.calc_text_size(text).x, px(200.0)))
+            imgui.text_wrapped(text)
             if e.rows:
                 imgui.push_id(index)
                 self._render_diff_rows(e)

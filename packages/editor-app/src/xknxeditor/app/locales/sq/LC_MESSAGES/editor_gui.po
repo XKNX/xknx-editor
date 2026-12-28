@@ -232,23 +232,59 @@ msgstr "Ky editor mund të drejtohet nga një asistent AI (Claude, Codex, …) p
 msgid "MCP Endpoint"
 msgstr "Pika fundore MCP"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Shembull: regjistroni serverin MCP në veglën tuaj AI (përshtatni host-in/portën):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Zgjidhni aplikacionin tuaj AI. Serveri MCP duhet të jetë në punë për sa kohë që e përdorni."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "Në aplikacionin ChatGPT në këtë kompjuter, hapni Cilësimet > Serverët MCP > Shto server. Zgjidhni Streamable HTTP, shkruani emrin {name} dhe adresën më poshtë, pastaj ruani dhe rinisni aplikacionin:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Shkruani këtë komandë në një terminal:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Shtoni këtë në skedarin {file}, pastaj rinisni aplikacionin:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Klikoni butonin dhe konfirmoni në aplikacion. Nëse kjo nuk funksionon, shtoni këtë në skedarin {file}, pastaj rinisni aplikacionin:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ është dosja juaj e përdoruesit (%USERPROFILE% në Windows). Nëse skedari nuk ekziston, krijojeni."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Nëse skedari ka tashmë serverë të tjerë te “mcpServers”, shtoni atje vetëm hyrjen “{name}”."
+
+msgid "Add to {app}"
+msgstr "Shto në {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "{app} nuk u hap dot. A është i instaluar?"
+
+msgid "Example Questions"
+msgstr "Shembuj pyetjesh"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Për ta provuar: kopjoni një prej tyre në aplikacionin tuaj AI."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Më jep një përmbledhje të projektit të hapur. Mos ndrysho asgjë."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Kontrollo projektin dhe shpjego me fjalë të thjeshta çfarë është e gabuar ose e papërfunduar. Mos ndrysho asgjë."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Butoni shtypës në korridor as nuk e ndez, as nuk e fik dritën. Gjej pse, por mos ndrysho ende asgjë."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Cilat adresa grupi nuk janë të lidhura me asnjë pajisje?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Krahaso kohët e lëvizjes për të gjithë aktuatorët e grilave dhe më trego cilat ndryshojnë nga të tjerat."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Planifiko adresat e grupeve për dritat, grilat dhe ngrohjen në këto dhoma: ... Më trego listën para se të krijosh diçka."
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Përdorni host-in 0.0.0.0 që serveri të arrihet nga pajisje të tjera në rrjet; 127.0.0.1/localhost lejon vetëm këtë kompjuter."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "U kopjua"
@@ -600,29 +636,29 @@ msgstr "Eksporto projektin ETS"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Ngarko produkt KNX (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Ngarko OpenKNX nga URL ose dosje…"
+msgid "Load Products from URL or Folder…"
+msgstr "Ngarko produkte nga URL ose dosje…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Ngarko OpenKNX nga URL ose skedarë…"
+msgid "Load Products from URL or Files…"
+msgstr "Ngarko produkte nga URL ose skedarë…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Ngarko OpenKNX nga URL ose dosje"
+msgid "Load Products from URL or Folder"
+msgstr "Ngarko produkte nga URL ose dosje"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Ngarko OpenKNX nga URL ose skedarë"
+msgid "Load Products from URL or Files"
+msgstr "Ngarko produkte nga URL ose skedarë"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Ngjitni URL-në e një release-i OpenKNX në GitHub (funksionon edhe faqja e release-it — skedari .zip gjendet automatikisht). Funksionon edhe një lidhje e drejtpërdrejtë .knxprod ose XML produkti KNX.\n\nShembuj:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Ose zgjidhni një dosje lokale me skedarë produktesh (.knxprod, .vd1-.vd5, .zip i një release-i OpenKNX ose XML produkti KNX) për t'i importuar të gjithë."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Ose zgjidhni një dosje lokale me skedarë produktesh (.knxprod, .vd1-.vd5, .zip me skedarë të tillë, .zip i një release-i OpenKNX ose XML produkti KNX) për t'i importuar të gjithë."
 
 msgid "Choose Folder…"
 msgstr "Zgjidh dosjen…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Ose ngarkoni skedarë produktesh (.knxprod, .vd1-.vd5, .zip i një release-i OpenKNX ose XML produkti KNX) nga ky kompjuter për t'i importuar të gjithë."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Ose ngarkoni skedarë produktesh (.knxprod, .vd1-.vd5, .zip me skedarë të tillë, .zip i një release-i OpenKNX ose XML produkti KNX) nga ky kompjuter për t'i importuar të gjithë."
 
 msgid "Choose Files…"
 msgstr "Zgjidh skedarët…"
@@ -894,8 +930,8 @@ msgstr "Ribëj"
 msgid "Open KNX Product Archive"
 msgstr "Hap arkivin e produkteve KNX"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Produkt KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Produkte KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "Projekt ETS (*.knxproj)"
@@ -1245,6 +1281,26 @@ msgstr "Skedarët në server"
 msgid "No files yet."
 msgstr "Ende pa skedarë."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} skedar i një lloji tjetër nuk shfaqet."
+msgstr[1] "{count} skedarë të llojeve të tjera nuk shfaqen."
+
+msgid "No folders here."
+msgstr "Këtu nuk ka dosje."
+
+msgid "This folder cannot be read."
+msgstr "Kjo dosje nuk mund të lexohet."
+
+msgid "There is no folder {name} here."
+msgstr "Këtu nuk ka dosje {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Pa emër zgjidhet dosja e shfaqur."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "{name} nuk mund të shkarkohet: {error}"
+
 msgid "Open"
 msgstr "Hap"
 
@@ -1541,9 +1597,6 @@ msgstr "Në rrjet"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Ky editor mund të drejtohet nga një asistent AI përmes serverit MCP të integruar: ai i ofron katalogun dhe projektin si vegla përmes Streamable HTTP. Regjistroni pikën e tij fundore në veglën tuaj AI."
-
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Shembull: regjistroni serverin MCP në veglën tuaj AI:"
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Shembull: regjistroni serverin MCP në veglën tuaj AI, me token-in tuaj në vend të HOME_ASSISTANT_TOKEN:"
@@ -2066,3 +2119,69 @@ msgstr "Mënyrat për të eksportuar pa certifikatë janë në dritaren 'Eksport
 
 msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
 msgstr "Rilicenconi projektin përmes ETS-it tuaj të licencuar, i cili e rinënshkruan kopjen me licencën tuaj në dongle:\n\nETS 6 - përdorni project store-in lokal:\n1. Klikoni 'Eksporto në ProjectStore'. Kjo e shkruan dosjen 'P-XXXX' të projektit drejtpërdrejt në project store-in tuaj të ETS 6. Nëse ETS nuk është i instaluar në këtë kompjuter, do t'ju kërkohet dosja e store-it (ose çdo dosje që më pas e kopjoni me dorë). Fjalëkalimi i projektit nuk e mbron këtë dosje: çelësat e adresave të siguruara të grupit mund të lexohen në të.\n2. Eksporti kërkon skedarin tuaj 'installer.guid' nga C:\\ProgramData\\KNX\\ETS6\\Installer. Nëse nuk gjendet automatikisht, do t'ju kërkohet ta zgjidhni.\n3. Rinisni ETS 6 - projekti shfaqet në pasqyrën e projekteve.\n4. Bëni aty një kopje të tij (Copy në pasqyrë). Kopja rinënshkruhet me licencën tuaj - hapeni, pastaj përdoreni ose eksportojeni normalisht.\n\nKjo kufizohet nga numri maksimal i pajisjeve për projekt i licencës suaj."
+
+msgid "Import Failed"
+msgstr "Importimi dështoi"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Projekti ETS {file} nuk mund të hapej."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Projekti ETS {file} u importua, por ndodhi një gabim."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Skedari është i dëmtuar ose i paplotë, për shembull sepse nuk u shkarkua plotësisht. Merreni përsëri ose eksportojeni përsëri nga ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Në këtë skedar nuk ka projekt ETS. Zgjidhni një skedar .knxproj të eksportuar nga ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Skedari nuk mund të lexohet. Kontrolloni nëse ekziston ende, nëse njësia e tij është e lidhur dhe nëse keni të drejtë ta hapni."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Projekti i ri do të zëvendësonte skedarin nga i cili importohet. Zgjidhni një emër tjetër për të."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Projekti i ri nuk mund të ruhet si {path}. Kontrolloni që disku të mos jetë plot, që asnjë program tjetër të mos e përdorë skedarin dhe që të keni të drejtë të shkruani në dosje, ose zgjidhni një dosje tjetër."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Ndodhi një gabim i papritur. Provoni përsëri. Nëse ndodh sërish, raportojeni përmes \"{menu}\"."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Projekti i ri u ruajt, por më pas ndodhi një gabim i papritur. Kontrolloni nëse projekti është i plotë."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Skedari i projektit {path} nuk mund të kthehej siç ishte më parë. Ajo që ishte aty ruhet si {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Një skedar projekti i papërfunduar ka mbetur te {path}. Mund ta fshini."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Projekti që ishte i hapur më parë nuk mund të hapej përsëri: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Projekti i hapur tani: {path}"
+
+msgid "No project is open now."
+msgstr "Tani nuk është i hapur asnjë projekt."
+
+msgid "Details: {error}"
+msgstr "Hollësi: {error}"
+
+msgid "No products found in it"
+msgstr "Nuk u gjetën produkte në të"
+
+msgid "No password was entered"
+msgstr "Nuk u fut asnjë fjalëkalim"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Ky është një projekt ETS, jo një skedar produkti. Hapeni në menynë Skedari (nëse është në një ZIP, shpaketojeni më parë)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "Një ZIP brenda një ZIP-i nuk lexohet. Shpaketoni më parë atë të jashtmin."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Tepër i madh për t'u shpaketuar këtu. Shpaketoni më parë ZIP-in."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP-i është i mbrojtur me fjalëkalim. Shpaketojeni më parë."

@@ -208,7 +208,7 @@ class LifecycleMixin(Declared):
             result = self._open_file_dialog.result()
             self._open_file_dialog = None
             if result:
-                self._load_product(result[0])
+                self._load_product(*result)
 
         if self._url_folder_dialog is not None and self._url_folder_dialog.ready():
             folder = self._url_folder_dialog.result()

@@ -232,23 +232,59 @@ msgstr "Cet éditeur peut être piloté par un assistant IA (Claude, Codex, …)
 msgid "MCP Endpoint"
 msgstr "Point de terminaison MCP"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Exemple : enregistrer le serveur MCP dans votre outil d'IA (adaptez l'hôte/le port) :"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Choisissez votre application d'IA. Le serveur MCP doit être en marche pendant que vous l'utilisez."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "Dans l'application ChatGPT sur cet ordinateur, ouvrez Paramètres > Serveurs MCP > Ajouter un serveur. Choisissez Streamable HTTP, saisissez le nom {name} et l'adresse ci-dessous, puis enregistrez et redémarrez :"
+
+msgid "Enter this command in a terminal:"
+msgstr "Saisissez cette commande dans un terminal :"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Ajoutez ceci au fichier {file}, puis redémarrez l'application :"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Cliquez sur le bouton et confirmez dans l'application. Si cela ne fonctionne pas, ajoutez ceci au fichier {file}, puis redémarrez l'application :"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ correspond à votre dossier utilisateur (%USERPROFILE% sous Windows). Si le fichier n'existe pas, créez-le."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Si le fichier contient déjà d'autres serveurs sous « mcpServers », ajoutez-y uniquement l'entrée « {name} »."
+
+msgid "Add to {app}"
+msgstr "Ajouter à {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "Impossible d'ouvrir {app}. L'application est-elle installée ?"
+
+msgid "Example Questions"
+msgstr "Exemples de questions"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Pour essayer : copiez une question dans votre application d'IA."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Donne-moi un aperçu du projet ouvert. Ne modifie rien."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Vérifie le projet et explique avec des mots simples ce qui est incorrect ou inachevé. Ne modifie rien."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Le bouton-poussoir du couloir ne commande pas la lampe. Trouve pourquoi, mais ne modifie rien pour l'instant."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Quelles adresses de groupe ne sont liées à aucun participant ?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Compare les durées de course de tous les actionneurs de stores et montre-moi lesquelles diffèrent."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Planifie les adresses de groupe pour l'éclairage, les stores et le chauffage dans ces pièces : ... Montre-moi la liste avant de créer quoi que ce soit."
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Utilisez l'hôte 0.0.0.0 pour rendre le serveur accessible depuis d'autres appareils du réseau ; 127.0.0.1/localhost n'autorise que cet ordinateur."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "Copié"
@@ -604,29 +640,29 @@ msgstr "Exporter le projet ETS"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Charger un produit KNX (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Charger OpenKNX depuis une URL ou un dossier…"
+msgid "Load Products from URL or Folder…"
+msgstr "Charger des produits depuis une URL ou un dossier…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Charger OpenKNX depuis une URL ou des fichiers…"
+msgid "Load Products from URL or Files…"
+msgstr "Charger des produits depuis une URL ou des fichiers…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Charger OpenKNX depuis une URL ou un dossier"
+msgid "Load Products from URL or Folder"
+msgstr "Charger des produits depuis une URL ou un dossier"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Charger OpenKNX depuis une URL ou des fichiers"
+msgid "Load Products from URL or Files"
+msgstr "Charger des produits depuis une URL ou des fichiers"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Collez l'URL d'une release GitHub OpenKNX (la page de la release fonctionne — l'asset .zip est trouvé automatiquement). Un lien direct vers un fichier .knxprod ou XML de produit KNX fonctionne aussi.\n\nExemples :\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Ou choisissez un dossier local contenant des fichiers produit (.knxprod, .vd1-.vd5, .zip de release OpenKNX ou XML de produit KNX) pour tous les importer."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Ou choisissez un dossier local contenant des fichiers produit (.knxprod, .vd1-.vd5, .zip contenant de tels fichiers, .zip de release OpenKNX ou XML de produit KNX) pour tous les importer."
 
 msgid "Choose Folder…"
 msgstr "Choisir un dossier…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Ou téléversez des fichiers produit (.knxprod, .vd1-.vd5, .zip de release OpenKNX ou XML de produit KNX) depuis cet ordinateur pour tous les importer."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Ou téléversez des fichiers produit (.knxprod, .vd1-.vd5, .zip contenant de tels fichiers, .zip de release OpenKNX ou XML de produit KNX) depuis cet ordinateur pour tous les importer."
 
 msgid "Choose Files…"
 msgstr "Choisir des fichiers…"
@@ -898,8 +934,8 @@ msgstr "Refaire"
 msgid "Open KNX Product Archive"
 msgstr "Ouvrir une archive de produit KNX"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Produit KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Produits KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "Projet ETS (*.knxproj)"
@@ -1249,6 +1285,27 @@ msgstr "Fichiers sur le serveur"
 msgid "No files yet."
 msgstr "Aucun fichier pour l'instant."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} fichier d'un autre type n'est pas affiché."
+msgstr[1] "{count} de fichiers d'autres types ne sont pas affichés."
+msgstr[2] "{count} fichiers d'autres types ne sont pas affichés."
+
+msgid "No folders here."
+msgstr "Aucun dossier ici."
+
+msgid "This folder cannot be read."
+msgstr "Ce dossier ne peut pas être lu."
+
+msgid "There is no folder {name} here."
+msgstr "Il n'y a pas de dossier {name} ici."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Sans nom, le dossier affiché est sélectionné."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Impossible de télécharger {name} : {error}"
+
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -1545,9 +1602,6 @@ msgstr "Sur le réseau"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Cet éditeur peut être piloté par un assistant IA via le serveur MCP intégré : il expose le catalogue et le projet sous forme d'outils via Streamable HTTP. Enregistrez son point de terminaison dans votre outil d'IA."
-
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Exemple : enregistrer le serveur MCP dans votre outil d'IA :"
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Exemple : enregistrer le serveur MCP dans votre outil d'IA, avec votre jeton à la place de HOME_ASSISTANT_TOKEN :"
@@ -2091,3 +2145,69 @@ msgstr "Les méthodes pour exporter sans certificat se trouvent dans la fenêtre
 
 msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
 msgstr "Faites relicencier le projet par votre propre ETS sous licence, qui re-signe la copie avec votre licence dongle :\n\nETS 6 - utilisez le ProjectStore local :\n1. Cliquez sur « Exporter vers le ProjectStore ». Le dossier « P-XXXX » du projet est écrit directement dans votre ProjectStore ETS 6. Si ETS n'est pas installé sur cet ordinateur, le dossier du store vous est demandé (ou n'importe quel dossier que vous copiez ensuite manuellement). Le mot de passe du projet ne protège pas ce dossier : les clés des adresses de groupe sécurisées y sont lisibles.\n2. L'exportation nécessite votre fichier « installer.guid » situé dans C:\\ProgramData\\KNX\\ETS6\\Installer. S'il ne peut pas être trouvé automatiquement, il vous est demandé de le sélectionner.\n3. Redémarrez ETS 6 - le projet apparaît dans la vue d'ensemble des projets.\n4. Faites-en une copie à cet endroit (Copier dans la vue d'ensemble). La copie est re-signée avec votre licence - ouvrez-la, puis utilisez-la ou exportez-la normalement.\n\nCette méthode est limitée par le nombre de participants par projet de votre licence."
+
+msgid "Import Failed"
+msgstr "Échec de l'importation"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Le projet ETS {file} n'a pas pu être ouvert."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Le projet ETS {file} a été importé, mais une erreur s'est produite."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Le fichier est endommagé ou incomplet, par exemple parce qu'il n'a pas été entièrement téléchargé. Procurez-vous-le à nouveau ou exportez-le de nouveau depuis ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Ce fichier ne contient aucun projet ETS. Choisissez un fichier .knxproj exporté depuis ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Le fichier ne peut pas être lu. Vérifiez qu'il existe toujours, que son lecteur est connecté et que vous avez le droit de l'ouvrir."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Le nouveau projet remplacerait le fichier depuis lequel il est importé. Choisissez un autre nom pour lui."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Le nouveau projet ne peut pas être enregistré sous {path}. Vérifiez que le disque n'est pas plein, qu'aucun autre programme n'utilise le fichier et que vous avez le droit d'écrire dans le dossier, ou choisissez un autre dossier."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Une erreur inattendue s'est produite. Réessayez. Si elle se reproduit, veuillez la signaler via « {menu} »."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Le nouveau projet a été enregistré, mais une erreur inattendue s'est produite ensuite. Vérifiez que le projet est complet."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Le fichier de projet {path} n'a pas pu être remis dans son état précédent. Son ancien contenu est conservé dans {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Un fichier de projet inachevé est resté à l'emplacement {path}. Vous pouvez le supprimer."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Le projet ouvert auparavant n'a pas pu être rouvert : {path}"
+
+msgid "The project open now: {path}"
+msgstr "Projet ouvert actuellement : {path}"
+
+msgid "No project is open now."
+msgstr "Aucun projet n'est ouvert actuellement."
+
+msgid "Details: {error}"
+msgstr "Détails : {error}"
+
+msgid "No products found in it"
+msgstr "Aucun produit trouvé dedans"
+
+msgid "No password was entered"
+msgstr "Aucun mot de passe n'a été saisi"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Ceci est un projet ETS, pas un fichier produit. Ouvrez-le dans le menu Fichier (s'il est dans un ZIP, décompressez-le d'abord)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "Un ZIP dans un ZIP n'est pas lu. Décompressez d'abord celui de l'extérieur."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Trop volumineux pour être décompressé ici. Décompressez d'abord le ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "Le ZIP est protégé par un mot de passe. Décompressez-le d'abord."

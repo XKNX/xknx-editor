@@ -222,6 +222,7 @@ class GaExportMixin(Declared):
             Path(source).with_suffix(".xknx").name,
             [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
             pfd.opt.force_overwrite,
+            beside_project=False,
         )
 
     def _do_import_ga_export(self, source: str, dest: str) -> None:

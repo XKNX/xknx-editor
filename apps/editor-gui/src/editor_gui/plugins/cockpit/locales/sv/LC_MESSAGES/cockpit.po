@@ -71,3 +71,15 @@ msgid "{count} device without product data"
 msgid_plural "{count} devices without product data"
 msgstr[0] "{count} apparat utan produktdata"
 msgstr[1] "{count} apparater utan produktdata"
+
+msgid "Last Download"
+msgstr "Senaste programmering"
+
+msgid "Room"
+msgstr "Rum"
+
+msgid "Serial Number"
+msgstr "Serienummer"
+
+msgid "Show Room in Buildings"
+msgstr "Visa rum i Byggnader"

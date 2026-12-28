@@ -3,19 +3,24 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any
+from unittest.mock import patch
 
 import pytest
 
 from editor_gui import host
-from editor_gui.host import HostOptions
+from editor_gui.host import HostOptions, host_options
+from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
+from xknxeditor.app import settings
 from xknxeditor.app.integrations.home_assistant import service as service_module
 from xknxeditor.app.plugins.project.service import (
     BusInterfaceInfo,
     SuggestedGroupAddresses,
 )
+from xknxeditor.app.runtime.wiring import build_home_assistant
 
 
 @pytest.fixture
@@ -41,16 +46,16 @@ def standalone() -> Iterator[None]:
 
 
 def _plugin() -> HomeAssistantPlugin:
-    api = SimpleNamespace(
+    api: Any = SimpleNamespace(
         log=None,
         project=SimpleNamespace(subscribe=lambda *_args: None, wake_ui=lambda: None),
     )
-    return HomeAssistantPlugin(cast("Any", api))
+    return HomeAssistantPlugin(api, build_home_assistant(api, lambda: None))
 
 
 def test_automatic_updates_are_a_setting(stored: dict[str, dict[str, Any]]) -> None:
     plugin = _plugin()
-    (setting,) = plugin.settings()
+    (setting,) = plugin.settings_page().settings
     assert setting.key == "home_assistant_auto_update"
     assert setting.kind == "bool"
     assert setting.get is not None and setting.set is not None
@@ -62,22 +67,58 @@ def test_automatic_updates_are_a_setting(stored: dict[str, dict[str, Any]]) -> N
     assert _plugin().service.auto_update is False
 
 
-def test_only_inside_home_assistant(stored: dict[str, dict[str, Any]]) -> None:
-    assert not _plugin().active
-    host.set_current(HostOptions(home_assistant=True))
-    assert _plugin().active
-
-
-def test_a_tunnel_gets_suggestions_only_inside_home_assistant(
-    stored: dict[str, dict[str, Any]], monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("inside", [False, True])
+def test_home_assistant_in_the_app(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, inside: bool
 ) -> None:
-    plugin = _plugin()
+    from imgui_bundle import imgui
+
+    from editor_gui.plugins.home_assistant.strings import S
+    from xknxeditor.app.integrations.home_assistant.service import LinkState
+
+    host.set_current(
+        host_options(["editor", "--home-assistant"] if inside else ["editor"])
+    )
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
+        app: Any = KnxGuiApp(tmp_path / "catalog.xknxcatalog")
+
+    assert len(app._integrations) == int(inside)
+    assert [label for label, _ in app._menus()].count(S.MENU) == int(inside)
+    pages = app._settings_pages()
+    assert [page.key for page in pages].count("home_assistant") == int(inside)
+    if inside:
+        (plugin,) = app._integrations
+        assert isinstance(plugin, HomeAssistantPlugin)
+        assert plugin.service is app._runtime.home_assistant
+        assert pages[-1].key == "home_assistant"
+        assert [setting.key for setting in pages[-1].settings] == [
+            "home_assistant_auto_update"
+        ]
+
     suggested = SuggestedGroupAddresses({})
-    monkeypatch.setattr(plugin.service, "addresses_for_tunnel", lambda _i: suggested)
+    monkeypatch.setattr(
+        app._runtime.home_assistant, "addresses_for_tunnel", lambda _i: suggested
+    )
     tunnel = BusInterfaceInfo("BI-1", "Tunneling", 1, None, "", [])
-    assert plugin.addresses_for_tunnel(tunnel) is None
-    host.set_current(HostOptions(home_assistant=True))
-    assert plugin.addresses_for_tunnel(tunnel) is suggested
+    assert app._project_plugin.suggest_tunnel_group_addresses(tunnel) is (
+        suggested if inside else None
+    )
+
+    monkeypatch.setattr(
+        service_module.HomeAssistantService,
+        "state",
+        property(lambda _: LinkState.BUILDING),
+    )
+    app._connection_plugin.render_status_indicator = lambda: None
+    parts: list[str] = []
+    app._status_part = lambda text, *_args, **_kw: parts.append(text)
+    context = imgui.create_context()
+    try:
+        app.gui_status_bar()
+    finally:
+        imgui.destroy_context(context)
+    assert parts.count(S.STATUS_BUILDING) == int(inside)
 
 
 def test_the_status_bar_shows_the_model_build(

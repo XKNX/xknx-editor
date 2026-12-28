@@ -352,8 +352,56 @@ msgstr "Ez a szerkesztő egy MI-asszisztenssel (Claude, Codex, …) vezérelhet�
 msgid "MCP Endpoint"
 msgstr "MCP-végpont"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Példa: az MCP-kiszolgáló regisztrálása az MI-eszközben (a gazdagépet/portot igazítsa):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Válassza ki az MI-alkalmazását. Használat közben az MCP-kiszolgálónak futnia kell."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "A ChatGPT-alkalmazásban ezen a számítógépen nyissa meg a Beállítások > MCP-kiszolgálók > Kiszolgáló hozzáadása menüpontot. Válassza a Streamable HTTP lehetőséget, névként adja meg ezt: {name}, címként pedig az alábbi címet, majd mentse, és indítsa újra az alkalmazást:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Írja be ezt a parancsot egy terminálba:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Illessze be ezt a következő fájlba: {file}, majd indítsa újra az alkalmazást:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Kattintson a gombra, és erősítse meg az alkalmazásban. Ha ez nem működik, illessze be ezt a következő fájlba: {file}, majd indítsa újra az alkalmazást:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "A ~ az Ön felhasználói mappája (Windowson %USERPROFILE%). Ha a fájl nem létezik, hozza létre."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Ha a fájlban az „mcpServers” alatt már vannak más kiszolgálók, csak ezt a bejegyzést adja hozzá: „{name}”."
+
+msgid "Add to {app}"
+msgstr "Hozzáadás ehhez: {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "Az alkalmazás nem nyitható meg: {app}. Telepítve van?"
+
+msgid "Example Questions"
+msgstr "Példakérdések"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Kipróbáláshoz másolja be az egyiket az MI-alkalmazásába."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Adj áttekintést a megnyitott projektről. Ne módosíts semmit."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Ellenőrizd a projektet, és magyarázd el egyszerű szavakkal, mi hibás vagy befejezetlen. Ne módosíts semmit."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Az előszobai nyomógomb nem kapcsolja a lámpát. Derítsd ki, miért, de még ne módosíts semmit."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Mely csoportcímek nincsenek összekapcsolva egyetlen készülékkel sem?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Hasonlítsd össze az összes redőnyaktor menetidejét, és mutasd meg, melyek térnek el a többitől."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Tervezd meg a világítás, a zsaluk és a fűtés csoportcímeit ezekhez a helyiségekhez: ... Mutasd meg a listát, mielőtt bármit létrehozol."
 
 msgid "Copied"
 msgstr "Másolva"
@@ -801,18 +849,6 @@ msgstr "Háromszintű"
 msgid "Create…"
 msgstr "Létrehozás…"
 
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-
 msgid "Export Group Addresses…"
 msgstr "Csoportcímek exportálása…"
 
@@ -870,8 +906,8 @@ msgstr "lejárt"
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
 msgstr "Ezek közül egyik licenc sem tud online aláírni. Csak az ETS6-licencek (vagy felhőképes ETS-alkalmazások licencei) állítanak ki tanúsítványt; az ETS5- és régebbi licencek nem. Használja helyette a „Licencelés donglével” módszert."
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-termék (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-termékek (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Group-Address Export (*.xml)"
 msgstr "ETS csoportcím-export (*.xml)"
@@ -1197,6 +1233,26 @@ msgstr "Fájlok a kiszolgálón"
 msgid "No files yet."
 msgstr "Még nincsenek fájlok."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} más típusú fájl nem látható."
+msgstr[1] "{count} más típusú fájl nem látható."
+
+msgid "No folders here."
+msgstr "Itt nincsenek mappák."
+
+msgid "This folder cannot be read."
+msgstr "Ez a mappa nem olvasható."
+
+msgid "There is no folder {name} here."
+msgstr "Itt nincs {name} mappa."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Név nélkül a megjelenített mappa lesz kiválasztva."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "A(z) {name} nem tölthető le: {error}"
+
 msgid "Open"
 msgstr "Megnyitás"
 
@@ -1335,14 +1391,14 @@ msgstr "Túl sok hibás jelszó. Próbálja újra néhány perc múlva."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "A port már használatban van egy másik programnál, ezért a böngészős felület nem indulhat el rajta: {port}. Indítsa más porttal (pl. --web={example}), vagy port nélkül, hogy szabad portot válasszon."
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "OpenKNX betöltése URL-ről vagy mappából…"
+msgid "Load Products from URL or Folder…"
+msgstr "Termékek betöltése URL-ről vagy mappából…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "OpenKNX betöltése URL-ről vagy mappából"
+msgid "Load Products from URL or Folder"
+msgstr "Termékek betöltése URL-ről vagy mappából"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Vagy válasszon egy termékfájlokat (.knxprod, .vd1-.vd5, OpenKNX kiadási .zip vagy KNX-termék XML) tartalmazó helyi mappát az összes importálásához."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Vagy válasszon egy termékfájlokat (.knxprod, .vd1-.vd5, ilyen fájlokat tartalmazó .zip, OpenKNX kiadási .zip vagy KNX-termék XML) tartalmazó helyi mappát az összes importálásához."
 
 msgid "Choose Folder…"
 msgstr "Mappa kiválasztása…"
@@ -1362,14 +1418,14 @@ msgstr "Semmi új nem lett importálva a mappából (nem található termékfáj
 msgid "Import from folder failed: {error}"
 msgstr "Az importálás mappából nem sikerült: {error}"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "OpenKNX betöltése URL-ről vagy fájlokból…"
+msgid "Load Products from URL or Files…"
+msgstr "Termékek betöltése URL-ről vagy fájlokból…"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "OpenKNX betöltése URL-ről vagy fájlokból"
+msgid "Load Products from URL or Files"
+msgstr "Termékek betöltése URL-ről vagy fájlokból"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Vagy töltsön fel termékfájlokat (.knxprod, .vd1-.vd5, OpenKNX kiadási .zip vagy KNX-termék XML) erről a számítógépről az összes importálásához."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Vagy töltsön fel termékfájlokat (.knxprod, .vd1-.vd5, ilyen fájlokat tartalmazó .zip, OpenKNX kiadási .zip vagy KNX-termék XML) erről a számítógépről az összes importálásához."
 
 msgid "Choose Files…"
 msgstr "Fájlok kiválasztása…"
@@ -1610,9 +1666,6 @@ msgstr "A hálózaton"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Ez a szerkesztő egy MI-asszisztenssel vezérelhető a beépített MCP-kiszolgálón keresztül: a katalógust és a projektet eszközökként teszi elérhetővé Streamable HTTP-n keresztül. Regisztrálja a végpontját az MI-eszközében."
-
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Példa: az MCP-kiszolgáló regisztrálása az MI-eszközben:"
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Példa: az MCP-kiszolgáló regisztrálása az MI-eszközben, a HOME_ASSISTANT_TOKEN helyén a saját tokenjével:"
@@ -2135,3 +2188,69 @@ msgstr "A tanúsítvány nélküli exportálás módjai a „Projekt exportálá
 
 msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
 msgstr "Licencelje újra a projektet a saját licencelt ETS-ével, amely a másolatot a dongle-licencével újra aláírja:\n\nETS 6 – használja a helyi projekttárat:\n1. Kattintson az „Exportálás a ProjectStore-ba” gombra. Ez a projekt „P-XXXX” mappáját közvetlenül az ETS 6 projekttárába írja. Ha az ETS nincs telepítve erre a számítógépre, a program bekéri a tár mappáját (vagy bármely mappát, ahonnan utána kézzel átmásolja). A projekt jelszava nem védi ezt a mappát: a biztonságos csoportcímek kulcsai olvashatók benne.\n2. Az exportáláshoz szükség van az „installer.guid” fájlra a C:\\ProgramData\\KNX\\ETS6\\Installer mappából. Ha a program nem találja meg automatikusan, kéri, hogy válassza ki.\n3. Indítsa újra az ETS 6-ot – a projekt megjelenik a projektáttekintésben.\n4. Ott készítsen róla másolatot (Copy az áttekintésben). A másolatot a program az Ön licencével újra aláírja – nyissa meg, majd használja vagy exportálja a szokásos módon.\n\nEzt a licenc projektenkénti készülékszám-korlátja határolja be."
+
+msgid "Import Failed"
+msgstr "Az importálás nem sikerült"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "A(z) {file} ETS-projektet nem sikerült megnyitni."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "A(z) {file} ETS-projekt importálása megtörtént, de hiba lépett fel."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "A fájl sérült vagy hiányos, például mert nem töltődött le teljesen. Szerezze be újra, vagy exportálja újra az ETS-ből."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "Ebben a fájlban nincs ETS-projekt. Válasszon az ETS-ből exportált .knxproj fájlt."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "A fájl nem olvasható. Ellenőrizze, hogy megvan-e még, csatlakoztatva van-e a meghajtója, és van-e joga megnyitni."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Az új projekt lecserélné azt a fájlt, amelyből az importálás történik. Válasszon neki másik nevet."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Az új projekt nem menthető ide: {path}. Ellenőrizze, hogy nincs-e tele a lemez, nem használja-e másik program a fájlt, és van-e írási joga a mappában, vagy válasszon másik mappát."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Váratlan hiba történt. Próbálja újra. Ha ismét előfordul, jelentse itt: „{menu}”."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Az új projekt mentése megtörtént, de utána váratlan hiba lépett fel. Ellenőrizze, hogy a projekt teljes-e."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "A(z) {path} projektfájlt nem sikerült a korábbi állapotába visszaállítani. A korábbi tartalma itt maradt meg: {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "Befejezetlen projektfájl maradt itt: {path}. Törölheti."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "A korábban megnyitott projektet nem sikerült újra megnyitni: {path}"
+
+msgid "The project open now: {path}"
+msgstr "A most megnyitott projekt: {path}"
+
+msgid "No project is open now."
+msgstr "Most nincs megnyitott projekt."
+
+msgid "Details: {error}"
+msgstr "Részletek: {error}"
+
+msgid "No products found in it"
+msgstr "Nem található benne termék"
+
+msgid "No password was entered"
+msgstr "Nem adtak meg jelszót"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Ez egy ETS-projekt, nem termékfájl. Nyissa meg a Fájl menüben (ha ZIP-ben van, előbb csomagolja ki)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "A ZIP-en belüli ZIP nem olvasható be. Előbb csomagolja ki a külsőt."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Túl nagy ahhoz, hogy itt ki lehessen csomagolni. Előbb csomagolja ki a ZIP-et."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "A ZIP jelszóval védett. Előbb csomagolja ki."

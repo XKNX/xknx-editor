@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 from fastmcp.exceptions import ToolError
 
 from editor_mcp.context import (
+    HostPath,
     McpContext,
     change_project,
     make_tool,
@@ -66,7 +67,9 @@ def _to_download(
 
 
 def _settings(settings: BackupSettings) -> dict[str, Any]:
+    notice = settings.folder_notice
     return {
+        **({"folder_notice": notice} if notice else {}),
         **settings.to_dict(),
         "effective_folder": str(settings.root),
         "default_folder": str(default_folder()),
@@ -95,6 +98,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         when a project is closed), interval and interval_minutes (a backup every that many minutes
         while a project is open and changed), expire, expire_days and keep_newest (automatic
         backups older than expire_days days are deleted, all but the newest keep_newest)}.
+        Only when an earlier version stored the folder without its full path also folder_notice:
+        where the backups are now and may have been before. Tell the user.
         Backups made by hand and pinned ones are never deleted automatically."""
         return _settings(service().settings)
 
@@ -109,13 +114,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         keep_newest: int | None = None,
     ) -> dict[str, Any]:
         """Change the backup settings (see backup_settings); a parameter left out keeps its
-        value, ``folder`` "" means the default folder. Numbers are kept within their bounds
+        value. ``folder`` is a full path ("~/…" for one in the home folder, any other is refused
+        and changes nothing), "" means the default folder. Numbers are kept within their bounds
         (interval_minutes 5-1440, expire_days 1-36500, keep_newest 0-1000). Not part of the
         project's undo history. Returns the settings as kept."""
         changes = {
             name: value
             for name, value in {
-                "folder": folder,
                 "on_close": on_close,
                 "interval": interval,
                 "interval_minutes": interval_minutes,
@@ -125,19 +130,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }.items()
             if value is not None
         }
-        current = service().settings
-        return _settings(service().set_settings(replace(current, **changes)))
+        changed = replace(service().settings, **changes)
+        if folder is not None:
+            changed = changed.with_folder(folder)
+        return _settings(service().set_settings(changed))
 
     @tool("read")
     def backup_list() -> dict[str, Any]:
         """The backups of the open project, the newest first: {folder, backups: [{path,
-        created (ISO time, UTC), kind (manual, close, interval, or restore: the project as it
-        was before a restore), comment, user, machine, source (the project file it was made
+        created (ISO time, UTC), kind (manual, close, interval, restore: the project as it
+        was before a restore, or history: the project with all its steps before it went back in
+        its history, see project_jump_to), comment, user, machine, source (the project file it was made
         from, "" when not known), of_open_file (whether that is the file of the open project; null
         when not known), size (bytes), pinned}]}. The backups of every file of the same project
         are listed, e.g. of a copy someone goes on working with: with ``of_open_file`` false, the
         backup can hold the state of such a copy, or the project was only renamed, moved or
-        backed up on another computer. A backup's path also works as the other project of
+        backed up on another computer. ``folder_notice`` as in backup_settings, only when there
+        is one. A backup's path also works as the other project of
         project_compare_projects."""
         require_project(ctx)
         guid = ctx.run_locked(lambda: service().project_guid())
@@ -145,8 +154,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError("the project is busy; retry shortly")
         found = list_backups(service().root, guid)
         folder = found[0].path.parent if found else service().root
+        notice = service().settings.folder_notice
         return {
             "folder": str(folder),
+            **({"folder_notice": notice} if notice else {}),
             "backups": [_backup(service(), b) for b in found],
         }
 
@@ -178,7 +189,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", edits_project=True)
     def backup_restore(
-        path: str,
+        path: HostPath,
         password: str | None = None,
         without_keys: bool = False,
         over_damaged: bool = False,
@@ -188,8 +199,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         backup was made from another project file, and restoring it can put the state of a copy in
         the place of the open project; ask the user unless they named that backup. Nothing is
         refused for it. The project file is replaced and opened again. Its state before is saved
-        as a backup first (kind "restore"), so a restore can be taken back by restoring that one;
-        the undo history is the backup's. ``password``: the project's password when the backup was made,
+        as a backup first (kind "restore"), with the steps undone in it, so a restore can be taken
+        back by restoring that one; none is made when the newest backup holds all that already. The
+        undo history is the backup's. ``password``: the project's password when the backup was made,
         when it differs from the current one. Returns {restored: true, path, created, notices,
         devices_to_download, devices_to_download_complete, damaged_file_kept} (``notices`` as in
         project_close).
@@ -298,7 +310,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
 
     @tool("write")
-    def backup_pin(path: str, pinned: bool = True) -> dict[str, Any]:
+    def backup_pin(path: HostPath, pinned: bool = True) -> dict[str, Any]:
         """Pin (or with ``pinned`` false unpin) the backup at ``path``: a pinned backup is never
         deleted automatically. Only automatic backups are pinned (one made by hand is never
         deleted automatically: an error). Returns the backup."""
@@ -309,7 +321,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(str(e)) from e
 
     @tool("destructive")
-    def backup_delete(path: str) -> dict[str, Any]:
+    def backup_delete(path: HostPath) -> dict[str, Any]:
         """Delete the backup at ``path``; this cannot be undone. Returns {deleted: path}."""
         backup = find(path)
         try:
@@ -319,7 +331,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"deleted": str(backup.path)}
 
     @tool("destructive")
-    def backup_export(path: str, dest: str) -> dict[str, Any]:
+    def backup_export(path: HostPath, dest: HostPath) -> dict[str, Any]:
         """Write the project of the backup at ``path`` as a project file ``dest`` (.xknx) on the
         editor host, e.g. to open it beside the project; the extension is added when it is missing.
         An existing file there is replaced (not the open project's file). Returns {exported}, the
@@ -333,7 +345,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"exported": str(file)}
 
     @tool("read")
-    def backup_check(path: str) -> dict[str, Any]:
+    def backup_check(path: HostPath) -> dict[str, Any]:
         """Check that the backup at ``path`` can be restored: its file is complete and the project
         in it intact. Returns {ok, problem} (problem: why not, else "")."""
         backup = find(path)
