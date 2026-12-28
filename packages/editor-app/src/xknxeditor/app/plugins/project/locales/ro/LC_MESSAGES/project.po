@@ -3722,6 +3722,12 @@ msgstr[0] "{count} copie creată"
 msgstr[1] "{count} copii create"
 msgstr[2] "{count} de copii create"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Copiile folosesc {count} adresă de grup a sursei: {addresses}"
+msgstr[1] "Copiile folosesc {count} adrese de grup ale sursei: {addresses}"
+msgstr[2] "Copiile folosesc {count} de adrese de grup ale sursei: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresă se va modifica"
@@ -5898,8 +5904,8 @@ msgstr "Necreat"
 msgid "Existing group used"
 msgstr "S-a folosit grupa existentă"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Legată de fiecare copie: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Copiile folosesc adresele de grup ale sursei. Pentru a le da unele noi, alegeți „{create}” la „{associations}”."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Unele asocieri se pierd, deoarece nu toate adresele de grup noi au putut fi create."

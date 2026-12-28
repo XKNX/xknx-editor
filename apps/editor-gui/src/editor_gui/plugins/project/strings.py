@@ -1893,8 +1893,11 @@ class ProjectStrings:
         return _("Existing group used")
 
     @property
-    def COPY_KEPT(self) -> str:
-        return _("Linked by every copy: {addresses}")
+    def COPY_SHARES_HINT(self) -> str:
+        return _(
+            "The copies use the group addresses of the source. To give them new ones, choose "
+            "“{create}” under “{associations}”."
+        )
 
     @property
     def COPY_NAMES(self) -> str:

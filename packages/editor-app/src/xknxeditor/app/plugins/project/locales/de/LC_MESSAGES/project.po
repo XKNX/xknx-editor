@@ -3779,6 +3779,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} Kopie erstellt"
 msgstr[1] "{count} Kopien erstellt"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Die Kopien verwenden {count} Gruppenadresse der Quelle: {addresses}"
+msgstr[1] "Die Kopien verwenden {count} Gruppenadressen der Quelle: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} Adresse wird geändert"
@@ -5933,8 +5938,8 @@ msgstr "Nicht angelegt"
 msgid "Existing group used"
 msgstr "Vorhandene Gruppe verwendet"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Von jeder Kopie verknüpft: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Die Kopien verwenden die Gruppenadressen der Quelle. Für neue wählen Sie unter „{associations}“ die Option „{create}“."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Einige Zuordnungen gehen verloren, weil nicht alle neuen Gruppenadressen angelegt werden konnten."

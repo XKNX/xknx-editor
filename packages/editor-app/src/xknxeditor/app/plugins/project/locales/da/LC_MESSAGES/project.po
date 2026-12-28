@@ -3655,6 +3655,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} kopi oprettet"
 msgstr[1] "{count} kopier oprettet"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopierne bruger {count} af kildens gruppeadresser: {addresses}"
+msgstr[1] "Kopierne bruger {count} af kildens gruppeadresser: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresse ændres"
@@ -5802,8 +5807,8 @@ msgstr "Ikke oprettet"
 msgid "Existing group used"
 msgstr "Eksisterende gruppe brugt"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Koblet af hver kopi: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopierne bruger kildens gruppeadresser. Vælg “{create}” under “{associations}” for at give dem nye."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Nogle tilknytninger går tabt, fordi ikke alle nye gruppeadresser kunne oprettes."

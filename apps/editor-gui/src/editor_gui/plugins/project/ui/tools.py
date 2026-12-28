@@ -280,6 +280,9 @@ class ToolsPanel:
         on_extended_copy_preview: Callable[
             [list[int], ExtendedCopyOptions], tuple[Preview | None, list[str]]
         ] = lambda _ids, _options: (None, []),
+        keeps_group_addresses: Callable[
+            [list[int], ExtendedCopyOptions], bool
+        ] = lambda _ids, _options: False,
         get_segment_choices: Callable[[], list[tuple[int, str]]] = list,
         load_copy_options: Callable[[SourceKind], ExtendedCopyOptions] = lambda kind: (
             ExtendedCopyOptions(source=kind)
@@ -299,7 +302,8 @@ class ToolsPanel:
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
-        is closed. The Extended Copy tab previews with ``on_extended_copy_preview``, offers
+        is closed. The Extended Copy tab previews with ``on_extended_copy_preview``, tells
+        beforehand that the copies share group addresses when ``keeps_group_addresses``, offers
         the target lines of ``get_segment_choices`` for devices, the other sources of
         ``get_copy_sources`` with their targets of ``get_copy_targets`` (group ranges by their
         level, ``get_copy_level``) and starts with ``load_copy_options`` of the kind of source,
@@ -315,6 +319,7 @@ class ToolsPanel:
             on_copy=on_extended_copy,
             show_status=self._show_status,
             on_preview=on_extended_copy_preview,
+            keeps_group_addresses=keeps_group_addresses,
             load_options=load_copy_options,
             save_options=save_copy_options,
             get_sources=get_copy_sources,

@@ -895,7 +895,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         building_parts, trades, functions, devices, group_ranges, group_addresses,
         kept_group_addresses}} as the dialog's preview shows it: each entry with copy (from
         1), its source, new address (None: not created) and name, fallback (the address asked
-        for was not free) and created. Without ``accept_losses`` a copy that cannot give every
+        for was not free) and created. kept_group_addresses lists the group addresses (as printed)
+        the copied devices and functions share with the source, so that a telegram to one reaches
+        the source and every copy. With ``associations`` "keep" these are all the source links
+        (none for functions copied without any device, which get new ones); with "create" only
+        the central ones (``keep_central``); with "lose" only central ones of copied functions
+        (``function_keep_central``). Tell the user when it is not empty with "keep": "create"
+        gives each copy its own. Without ``accept_losses`` a copy that cannot give every
         new area, line, segment, device or group address a place is refused (errors says so);
         with it those are dropped (with what is in them) and the copies do not link them. So is a
         device whose product data is missing ("lost": "product_data"). A device that does not
@@ -904,8 +910,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         copy, also the preview.
         Nothing is copied when a KNX Secure table of a device would outgrow what its application
         allows (errors names the device).
-        Returns {copied, ids, node_ids, new_ip_addresses, errors}: ids of the copies of the
-        sources, node_ids of all new devices. Device copies have the data of configuration plug-ins, the IP settings
+        Returns {copied, ids, node_ids, kept_group_addresses, new_ip_addresses, errors}: ids of
+        the copies of the sources, node_ids of all new devices, kept_group_addresses as in the
+        preview. Device copies have the data of configuration plug-ins, the IP settings
         (with a new address for a fixed one), the channel names and the texts of additional
         addresses too, as project_copy_device tells; when they lack some of it, errors names it
         although the copies were made."""
@@ -1000,6 +1007,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "copied": copied,
                 "ids": new_ids,
                 "node_ids": new_devices,
+                "kept_group_addresses": list(edits.extended_copy_shared),
                 "new_ip_addresses": new_ip_addresses(project, before),
                 "errors": errors,
             }

@@ -3613,6 +3613,10 @@ msgid "Created {count} copy"
 msgid_plural "Created {count} copies"
 msgstr[0] "{count} 個のコピーを作成しました"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "コピーはコピー元のグループ・アドレス {count} 件を使用します：{addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} 件のアドレスが変更されます"
@@ -5729,8 +5733,8 @@ msgstr "作成されません"
 msgid "Existing group used"
 msgstr "既存のグループを使用"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "すべてのコピーがリンク: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "コピーはコピー元のグループ・アドレスを使用します。新しいアドレスを割り当てるには、「{associations}」で「{create}」を選択してください。"
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "新しいグループ・アドレスをすべて作成できなかったため、一部の割り当てが失われます。"

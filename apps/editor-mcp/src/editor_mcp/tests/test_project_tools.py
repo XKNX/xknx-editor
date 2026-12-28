@@ -389,10 +389,12 @@ async def test_extended_copy_of_building_parts_lines_and_group_addresses(
             "Kitchen B",
         ]
         assert [r["name"] for r in preview["preview"]["functions"]] == ["Ceiling"] * 2
+        assert preview["preview"]["kept_group_addresses"] == ["1/1/10"]
         copy = await _data(
             client, "project_extended_copy", space_ids=[building], count=2
         )
         assert copy["copied"] == 2 and copy["errors"] == []
+        assert copy["kept_group_addresses"] == ["1/1/10"]
         assert len(copy["ids"]) == 2 and len(copy["node_ids"]) == 2
         # The copies follow the building part they are in.
         spaces = {s.id for s in project._installation().spaces}  # pyright: ignore[reportPrivateUsage]
@@ -405,6 +407,8 @@ async def test_extended_copy_of_building_parts_lines_and_group_addresses(
             lines={"address": "start_with", "value": 7},
         )
         assert lines["errors"] == []
+        # The device links no group address.
+        assert lines["kept_group_addresses"] == []
         assert any(d.individual_address == "1.7.10" for d in project.devices), (
             "the line copy keeps the device number"
         )
