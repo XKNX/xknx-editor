@@ -464,8 +464,18 @@ def test_the_ip_routing_of_the_backbone(tmp_path: Path) -> None:
 
 def test_domain_addresses_entered() -> None:
     assert parse_domain_address(MEDIUM_RF, " 0001:0000ABCD ") == (1 << 32) | 0xABCD
+    assert parse_domain_address(MEDIUM_RF, "0001:FFFFFFFF") == (1 << 32) | 0xFFFFFFFF
+    assert parse_domain_address(MEDIUM_RF, "0001:ABCD") == (1 << 32) | 0xABCD
+    assert parse_domain_address(MEDIUM_RF, "10000:00000000") == 1 << 48
     assert parse_domain_address(MEDIUM_PL, "7") == 7
-    for medium, text in ((MEDIUM_RF, "12"), (MEDIUM_RF, "x:1"), (MEDIUM_PL, "a")):
+    for medium, text in (
+        (MEDIUM_RF, "12"),
+        (MEDIUM_RF, "x:1"),
+        (MEDIUM_RF, "0001:234567890"),
+        (MEDIUM_RF, "0001:100000000"),
+        (MEDIUM_RF, "0001:-1"),
+        (MEDIUM_PL, "a"),
+    ):
         with pytest.raises(MediumError) as error:
             parse_domain_address(medium, text)
         assert _reason(error) == "domain_invalid"
