@@ -11,6 +11,7 @@ from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import GroupAddress
 
 from xknxeditor.dali.profiles import GIRA_TW, GiraGatewayProfile, gira_gateway_profile
+from xknxeditor.namespaces.xml_text import checked_xml
 from xknxeditor.prod import Application
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
@@ -337,6 +338,7 @@ def serialize(document: GatewayXml) -> bytes:
             str(GroupAddress(a).raw) for a in entry.addresses
         )
     ET.indent(root, space="  ")
+    checked_xml(ET.tostring(root, encoding="unicode"))
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 

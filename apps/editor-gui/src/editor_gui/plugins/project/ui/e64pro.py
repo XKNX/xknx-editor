@@ -1,9 +1,10 @@
-"""Offline workspace for IPAS DaliControl e64 Pro, Theben P64 V2 and MDT Pro64."""
+"""Offline workspace for IPAS DaliControl e64 Pro, Theben P64 V2 and MDT Pro64, and for the scenes
+of the gateways with a gc16 backup (MDT SCN-DA641.04 and SCN-DA642.04 and those built like them)."""
 
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -123,7 +124,18 @@ def row_buttons_width(section: str) -> float:
     return sum(widths) + imgui.get_style().item_spacing.x * (len(widths) - 1)
 
 
-def colour_buttons_width(root: ET.Element, section: str, item: ET.Element) -> float:
+def shown_colour(value: str, fmt: dca.Format) -> str:
+    """A stored colour as :class:`Colour` reads it."""
+    return value if fmt.complete else dca.decimal_point(value)
+
+
+def colour_buttons_width(
+    root: ET.Element,
+    section: str,
+    item: ET.Element,
+    fmt: dca.Format = dca.E64PRO,
+    colour_types: Mapping[int, int] | None = None,
+) -> float:
     """The width of the widest colour button in the rows of ``item``; 0 without one."""
     widths = [0.0]
     for entry in dca.rows(item, section):
@@ -135,8 +147,9 @@ def colour_buttons_width(root: ET.Element, section: str, item: ET.Element) -> fl
             if mode == "2":
                 value = value.removesuffix(dca.LEGACY_KELVIN_SUFFIX)
         else:
-            mode, value = entry.get("color-type", ""), entry.get("color", "")
-            if not value and not dca.colour_modes(root, entry):
+            mode = entry.get("color-type", "")
+            value = shown_colour(entry.get("color", ""), fmt)
+            if not value and not dca.colour_modes(root, entry, fmt, colour_types):
                 continue
         colour = Colour.parse(mode, value)
         widths.append(button_width(colour.summary if colour else M.E64_COLOR + "…"))
@@ -175,9 +188,9 @@ def targets(root: ET.Element) -> dict[str, str]:
     }
 
 
-def target_key(e: ET.Element) -> str:
+def target_key(e: ET.Element, fmt: dca.Format = dca.E64PRO) -> str:
     kind = e.get("itemtype", "")
-    prefix = next((k for k, v in dca.TARGETS.items() if kind == v), kind)
+    prefix = next((k for k, v in fmt.targets().items() if kind == v), kind)
     return prefix + ":" + e.get("itemindex", "?")
 
 
@@ -414,6 +427,11 @@ class Workspace:
     program_error: str = ""
     # The project the open question was asked for: which one, and its state.
     asked_for: tuple[int, int] | None = None
+    # What is shown, set by ``render``: the format, the colour types of its targets where the data
+    # does not hold them, and whether it is only shown.
+    fmt: dca.Format = dca.E64PRO
+    colour_types: Mapping[int, int] | None = None
+    read_only: bool = False
 
     def program(self, device: Device, project: ProjectService, run: DaliRunner) -> None:
         if not self.programming and (reason := failure(self.operation)):
@@ -539,7 +557,14 @@ class Workspace:
         project: ProjectService | None = None,
         report: Callable[[], None] | None = None,
         service: Callable[[], None] | None = None,
+        *,
+        fmt: dca.Format = dca.E64PRO,
+        colour_types: Mapping[int, int] | None = None,
+        read_only: bool = False,
+        above: Callable[[], None] | None = None,
     ) -> None:
+        """``above`` draws what stands above the slots, such as the choice of the channel."""
+        self.fmt, self.colour_types, self.read_only = fmt, colour_types, read_only
         if self.snapshot != data:
             self.drafts.clear()
             self.colour_draft = None
@@ -555,6 +580,8 @@ class Workspace:
             "templates": S.E64_TIME_CONTROL,
             "descriptions": S.E64_DESCRIPTIONS,
         }
+        if not fmt.complete:
+            views = {"scenes": S.E64_SCENES}
         if report is not None:
             views["report"] = S.E64_REPORT
         if service is not None:
@@ -576,6 +603,8 @@ class Workspace:
                         elif section == "service" and service is not None:
                             service()
                         else:
+                            if above is not None:
+                                above()
                             self._render_view(
                                 device, data, root, write, section, label, project
                             )
@@ -948,8 +977,16 @@ class Workspace:
         names: dict[str, str],
         submit: Callable[..., None],
     ) -> None:
+        # No known gc16 file shows a single ECG in a scene, so only groups are offered there.
+        offered = (
+            {}
+            if self.read_only
+            else names
+            if self.fmt.complete
+            else {k: v for k, v in names.items() if k.startswith("groups:")}
+        )
         if (
-            names
+            offered
             and imgui.get_content_region_avail().x >= px(1120)
             and imgui.begin_table("##section_layout", 2, imgui.TableFlags_.resizable)
         ):
@@ -963,11 +1000,11 @@ class Workspace:
                 imgui.table_next_column()
                 self.editor(root, section, item, names, submit)
                 imgui.table_next_column()
-                self._target_picker(section, item, names, submit)
+                self._target_picker(section, item, offered, submit)
             finally:
                 imgui.end_table()
         else:
-            if names:
+            if offered:
                 button = (
                     S.E64_ASSIGNED_GROUPS_AND_ECGS
                     if section == "templates"
@@ -977,10 +1014,12 @@ class Workspace:
                     imgui.open_popup("##target_picker")
                 if imgui.begin_popup("##target_picker"):
                     try:
-                        self._target_picker(section, item, names, submit)
+                        self._target_picker(section, item, offered, submit)
                     finally:
                         imgui.end_popup()
+            imgui.begin_disabled(self.read_only)
             self.editor(root, section, item, names, submit)
+            imgui.end_disabled()
         self._colour_popup(section, submit)
 
     def _target_picker(
@@ -1004,7 +1043,7 @@ class Workspace:
             )
             query = self.target_query.strip().casefold()
             members = {
-                target_key(entry)
+                target_key(entry, self.fmt)
                 for entry in (
                     item.findall("Members/TplItem")
                     if section == "templates"
@@ -1054,7 +1093,21 @@ class Workspace:
         verified = tuple(
             candidate for candidate in modes if candidate in dca.VERIFIED_COLOUR_MODES
         )
-        if colour is None:
+        if (
+            not self.fmt.complete
+            and value
+            and verified
+            and not keep
+            and (colour is None or mode not in verified)
+        ):
+            # The parameters give the target another color type now, or the value is unreadable:
+            # choosing a new color sets both.
+            text = colour.summary if colour else value
+            if not imgui.button(f"{text}##colour", imgui.ImVec2(-1, 0)):
+                return
+            draft = Colour.parse(verified[0], dca.DEFAULT_COLOURS[verified[0]])
+            colour = None
+        elif colour is None:
             if value:
                 imgui.text_unformatted(
                     f"{dca.COLOURS.get(mode, mode)}  {value}".strip()
@@ -1288,7 +1341,9 @@ class Workspace:
         colour_weight = weights[1 if section == "templates" else 2]
         others_width = max(
             px(min_width) * shared / sum(weights),
-            colour_buttons_width(root, section, item) * shared / colour_weight,
+            colour_buttons_width(root, section, item, self.fmt, self.colour_types)
+            * shared
+            / colour_weight,
         )
         style = imgui.get_style()
         row_height = imgui.get_frame_height() + 2 * style.cell_padding.y
@@ -1387,7 +1442,7 @@ class Workspace:
                             else:
                                 imgui.text_disabled("—")
                     else:
-                        key = target_key(e)
+                        key = target_key(e, self.fmt)
                         target = names.get(key, key)
                         imgui.text_unformatted(
                             f"{n + 1}. {target}" if section == "effects" else target
@@ -1403,13 +1458,16 @@ class Workspace:
                             section,
                             n,
                             e.get("color-type", ""),
-                            e.get("color", ""),
-                            dca.colour_modes(root, e),
-                            bool(mask & 1),
+                            shown_colour(e.get("color", ""), self.fmt),
+                            dca.colour_modes(root, e, self.fmt, self.colour_types),
+                            # No gc16 file shows what a color beside a temperature looks like.
+                            bool(mask & (1 if self.fmt.complete else 5)),
                         )
                         for flag, mask in (("keepValue", 2), ("keepColor", 1)):
                             imgui.table_next_column()
                             if flags.isdecimal() and (mask == 2 or "color" in e.attrib):
+                                # A gc16 file never has these set, so they are only shown.
+                                imgui.begin_disabled(not self.fmt.complete)
                                 tick(
                                     "##" + flag,
                                     bool(int(flags) & mask),
@@ -1417,6 +1475,7 @@ class Workspace:
                                         "set", row, f, str(v)
                                     ),
                                 )
+                                imgui.end_disabled()
                             else:
                                 imgui.text_disabled("—")
                         if section == "effects":

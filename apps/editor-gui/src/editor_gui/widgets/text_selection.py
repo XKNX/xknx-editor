@@ -36,8 +36,8 @@ def active_selection() -> str:
 @dataclass
 class _Line:
     text: str
-    # What comes before the line when the text is copied: a space for a line a paragraph was
-    # wrapped into, a line feed for the first line of a block.
+    # What comes before the line when the text is copied: what stood between it and the line
+    # before in the text, and a line feed for the first line of a block.
     joiner: str
     x: float
     y: float
@@ -111,8 +111,9 @@ class TextSelection:
 
     def line(self, text: str, joiner: str, prefix: str = "") -> None:
         """The line ``text`` is drawn at the cursor next, in the current font; ``joiner`` is
-        what comes before it when it is copied (" " inside a paragraph, "\\n" before a block),
-        ``prefix`` what a copy from its start begins with (a list item's marker)."""
+        what comes before it when it is copied (what stood between it and the line before in
+        the text, "\\n" before a block), ``prefix`` what a copy from its start begins with (a
+        list item's marker)."""
         if self._draw_list is None:
             return
         origin = imgui.get_cursor_screen_pos()

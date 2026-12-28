@@ -24,6 +24,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.tree_drag import Dragged
+from editor_gui.plugins.project.ui.tree_rows import TreeRows
 from editor_gui.shortcuts import delete_key, mac_keys, shortcut
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_beside_field, radio_button
@@ -177,9 +178,10 @@ def delete_pressed() -> bool:
     )
 
 
-def handle_row_keys(row: ShortcutRow | None) -> None:
+def handle_row_keys(row: ShortcutRow | None, rows: TreeRows | None = None) -> None:
     """The Delete key and F2 on the element selected in the tree (``row``), while the tree has
-    the keyboard and no text is typed.
+    the keyboard and no text is typed. ``rows``: the tree's, which gets the keyboard back once
+    the name is edited.
     Called inside the tree's window."""
     if row is None or imgui.get_io().want_text_input:
         return
@@ -188,7 +190,7 @@ def handle_row_keys(row: ShortcutRow | None) -> None:
     if row.named and imgui.shortcut(int(imgui.Key.f2)):
         if row.on_rename is not None:
             row.on_rename()
-        name_focus.request()
+        name_focus.request(rows)
 
 
 def _flat(ranges: list[GroupRangeInfo]) -> list[GroupRangeInfo]:
@@ -359,11 +361,13 @@ class PasteSpecialDialog:
         if error:
             self._notify(error)
 
-    def handle_shortcuts(self, row: ShortcutRow | None) -> None:
+    def handle_shortcuts(
+        self, row: ShortcutRow | None, rows: TreeRows | None = None
+    ) -> None:
         """Ctrl+C, Ctrl+X and Ctrl+V on the element selected in the tree (``row``), while the
         tree has the keyboard and no text is typed, and its Delete key and F2 (see
         :func:`handle_row_keys`). Called inside the tree's window."""
-        handle_row_keys(row)
+        handle_row_keys(row, rows)
         if row is None or imgui.get_io().want_text_input:
             return
         if row.copied is not None and imgui.shortcut(_chord(imgui.Key.c)):

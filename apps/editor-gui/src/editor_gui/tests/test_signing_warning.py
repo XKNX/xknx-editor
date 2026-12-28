@@ -38,10 +38,11 @@ def test_placeholder_key_defers_export(
     app = _app(acknowledged=False)
     dest = str(tmp_path / "export.knxproj")
 
-    KnxGuiApp._do_export_knxproj(app, dest, 1)  # type: ignore[arg-type]
+    KnxGuiApp._do_export_knxproj(app, dest, 1, leave_out=["M-0001"])  # type: ignore[arg-type]
 
-    # Deferred before any export work: the call is remembered, which opens the warning.
-    assert app._signing_warning_pending == (dest, 1, None)
+    # Deferred before any export work: the call is remembered, which opens the warning. Also what
+    # to leave out, as the file would have it otherwise.
+    assert app._signing_warning_pending == (dest, 1, None, ["M-0001"])
     app._project_service.program_refs.assert_not_called()
 
 

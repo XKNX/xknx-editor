@@ -47,7 +47,11 @@ def test_object_index_uses_base_and_channel() -> None:
         ("M-0083_A-0153-21-8829-O00EF", "mdt-pro64", 7, 10, 213, True, False),
         ("M-006C_A-C030-40-CD03-O00EF", "eelectron", 6, 8, 212, False, True),
         ("M-0064_A-7313-40-94C6-O00EF", "schneider", 6, 8, 212, False, True),
+        ("M-0064_A-7312-40-C823-O00EF", "schneider-1ch", 6, 8, 212, False, True),
+        ("M-0064_A-7312-11-E511-O00EF", "schneider-1ch-11", 6, 8, 212, False, True),
         ("M-0048_A-DA11-21-9400-O00EF", "theben", 7, 10, 213, True, False),
+        ("M-0048_A-DA22-21-9D41-O00EF", "theben-s", 6, 8, 212, False, True),
+        ("M-0048_A-DA23-21-174E-O00EF", "theben-s", 6, 8, 212, False, True),
         ("M-00EF_A-DA11-22-A545", "ipas", 7, 10, 213, True, False),
     ],
 )
@@ -70,6 +74,12 @@ def test_shared_load_procedures_preserve_vendor_protocol(
         None,
         "M-0083_A-9999-21-1234",
         "M-0083_A-0153-10-297A-O00EF",  # MDT Pro64 version 1: layout unknown
+        "M-0048_A-DA20-10-C573-O00EF",  # Theben S64 v1: older non-modular layout
+        "M-0048_A-DA21-10-AEB3-O00EF",  # Theben S128 v1: older non-modular layout
+        "M-0048_A-DA23-10-0000-O00EF",  # Theben S128 V2 v1.0: unverified
+        "M-0064_A-7308-10-08B9-O00EF",  # Schneider 7308 v1.0: older non-modular layout
+        "M-0064_A-7312-10-5233-O00EF",  # Schneider 7312 v1.0: unverified
+        "M-0064_A-7312-41-0000-O00EF",  # Schneider 7312 future version: unverified
         "M-0008_A-C030-21-AA50-O000A",
     ],
 )
@@ -83,6 +93,10 @@ def test_load_procedures_alone_do_not_enable_an_unverified_protocol(app_id):
         ("M-0083_A-0154-40-0F69-O00EF", "3.9.2.0"),  # MDT
         ("M-006C_A-C030-40-CD03-O00EF", "4.0.0.0"),  # Eelectron: its app writes 4.0.0.0
         ("M-0064_A-7313-40-94C6-O00EF", "4.0.1.0"),  # Schneider: its app writes 4.0.1.0
+        ("M-0064_A-7312-40-C823-O00EF", "4.0.1.0"),  # Schneider 1-ch v4.0
+        ("M-0064_A-7312-11-E511-O00EF", "3.9.2.0"),  # Schneider 1-ch v1.1
+        ("M-0048_A-DA22-21-9D41-O00EF", "3.9.2.0"),  # Theben S64 V2
+        ("M-0048_A-DA23-21-174E-O00EF", "3.9.2.0"),  # Theben S128 V2
     ],
 )
 def test_a_new_gc16_blob_takes_the_vendor_app_version(app_id, version):
@@ -95,19 +109,37 @@ def test_only_gateways_with_another_layout_in_an_older_version_are_asked_for_it(
     assert [p.key for p in PROFILES if p.check_application] == [
         "schneider",
         "mdt-pro64",
+        "theben-s",
+        "schneider-1ch",
+        "schneider-1ch-11",
     ]
 
 
 @pytest.mark.parametrize("version", ["10-4370", "11-A4B6", "20-0000", "41-0000"])
 def test_the_schneider_gateway_is_written_only_with_the_verified_version(version):
     # An older one is for another firmware, and nothing is known of a version to come.
-    assert [p.key for p in PROFILES if p.read_only] == ["schneider-old"]
+    assert [p.key for p in PROFILES if p.read_only] == [
+        "schneider-old",
+        "theben-s",
+        "schneider-1ch",
+        "schneider-1ch-11",
+    ]
+    assert [p.key for p in PROFILES if not p.supports_recovery] == ["schneider-old"]
     assert not is_read_only("M-0064_A-7313-40-94C6-O00EF")
     old = profile_for(f"M-0064_A-7313-{version}-O00EF")
-    assert old is not None and old.read_only
+    assert old is not None and old.read_only and not old.supports_recovery
     # It is still read, with the same layout.
     new = profile_for("M-0064_A-7313-40-94C6-O00EF")
     assert new is not None
     assert old.object_index_base == new.object_index_base
+    for app_id in (
+        "M-0048_A-DA22-21-9D41-O00EF",
+        "M-0048_A-DA23-21-174E-O00EF",
+        "M-0064_A-7312-40-C823-O00EF",
+        "M-0064_A-7312-11-E511-O00EF",
+    ):
+        assert is_read_only(app_id)
+        profile = profile_for(app_id)
+        assert profile is not None and profile.supports_recovery
     assert not is_read_only("M-006C_A-C030-40-CD03-O00EF")
     assert not is_read_only(None)

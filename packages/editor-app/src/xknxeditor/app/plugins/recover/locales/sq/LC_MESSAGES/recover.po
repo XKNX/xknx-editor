@@ -127,8 +127,8 @@ msgstr "Maksimale"
 msgid "Search Again"
 msgstr "Kërko përsëri"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Kërkon përsëri cilësimet e pajisjeve të paplota të zgjedhura në atë që u lexua prej tyre, me përpjekjen e zgjedhur të kërkimit. Nuk ka nevojë për bus. Një pajisje e shtuar tashmë në projekt zëvendësohet (një hap zhbërjeje)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Kërkon përsëri cilësimet e pajisjeve të paplota të zgjedhura në atë që u lexua prej tyre, me përpjekjen e zgjedhur të kërkimit. Nuk ka nevojë për bus. Një pajisje e shtuar tashmë në projekt merr parametrat, flamujt dhe lidhjet e reja (një hap zhbërjeje)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Po kërkohet përsëri %(address)s  (%(done)d/%(total)d)…"
@@ -283,6 +283,9 @@ msgstr "Nuk u zëvendësua në projekt: pajisja e shtuar më parë u hoq, ose u 
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Nuk u zëvendësua në projekt: pajisja është programuar në mënyrë të sigurt dhe çelësi i saj KNX Secure do të fshihej bashkë me të. Rezultati i ri ruhet këtu."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Nuk u zëvendësua në projekt: cilësime të pajisjes (p.sh. parametra, flamuj ose lidhje) janë ndryshuar që kur u shtua, dhe këto ndryshime do të humbisnin. Rezultati i ri ruhet këtu. Për ta përdorur, fshini pajisjen dhe zgjidhni \"Shto në projektin e hapur\"."
 
 msgid "Adding the devices to the project…"
 msgstr "Po shtohen pajisjet në projekt…"

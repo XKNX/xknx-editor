@@ -8,7 +8,8 @@ role a group address has in a function of that type (the ``Name`` of the point's
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass
 
 # Function type -> (role, datapoint type) of each function point, in the master data's order.
 FUNCTION_POINTS: dict[str, tuple[tuple[str, str], ...]] = {
@@ -119,3 +120,124 @@ def function_roles(
         if role:
             taken.add(role)
     return roles
+
+
+# The datapoint type of a state, which no command has.
+_STATE_TYPE = "DPST-1-11"
+_STATE_ROLE = "InfoOnOff"
+
+
+@dataclass(frozen=True, slots=True)
+class LinkRole:
+    """What a group address is for in its function: its role ("" for none), and whether that is
+    certain. If not, ``role`` is a guess and ``possible`` has every role it could have."""
+
+    role: str
+    certain: bool
+    possible: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True, slots=True)
+class _Fit:
+    """The roles a link can have by its datapoint type and its group objects. ``exact`` when they
+    name them, ``sure`` when at least nothing speaks against them (a main type alone)."""
+
+    roles: frozenset[str]
+    exact: bool
+    sure: bool
+
+
+def _fit(
+    points: Sequence[tuple[str, str]], dpt: str | None, told: Collection[str]
+) -> _Fit:
+    every = frozenset(name for name, _dpt in points)
+    main = _main_type(dpt or "")
+    if not main:
+        fit = _Fit(every, exact=False, sure=False)
+    elif same := frozenset(name for name, point_dpt in points if point_dpt == dpt):
+        fit = _Fit(same, exact=True, sure=True)
+    elif dpt == _STATE_TYPE and _STATE_ROLE in every:
+        fit = _Fit(frozenset({_STATE_ROLE}), exact=True, sure=True)
+    else:
+        # Another subtype can be anything of the main type, or nothing of the function.
+        fit = _Fit(
+            frozenset(name for name, d in points if _main_type(d) == main),
+            exact=False,
+            sure=(dpt or "").startswith("DPT-"),
+        )
+    if not told:
+        return fit
+    if len(told) == 1 and (both := fit.roles.intersection(told)):
+        return _Fit(both, exact=True, sure=True)
+    # The group objects contradict each other or the datapoint type.
+    return _Fit(fit.roles, exact=False, sure=False)
+
+
+def link_roles(
+    function_type: str | None,
+    links: Sequence[tuple[str, str | None]],
+    told: Sequence[Collection[str]] | None = None,
+) -> list[LinkRole]:
+    """The roles of ``links`` (as for :func:`function_roles`), and which of them are certain:
+
+    - a stored one of the type,
+    - the only one left that the datapoint type fits, if no other link could have it as well,
+    - the one its group objects tell: ``told`` has the roles they give each link (see
+      :func:`.function_preview.told_roles`).
+
+    The order of the links never makes one certain. All others are guessed as
+    :func:`function_roles` does, from the roles that are left."""
+    points = FUNCTION_POINTS.get(function_type or "")
+    if not points:
+        return [LinkRole(role, certain=True) for role, _dpt in links]
+    names = {name for name, _dpt in points}
+    found = {index: role for index, (role, _dpt) in enumerate(links) if role in names}
+    fits = {
+        index: _fit(points, dpt, told[index] if told is not None else ())
+        for index, (_role, dpt) in enumerate(links)
+        if index not in found
+    }
+
+    def left(index: int) -> frozenset[str]:
+        return fits[index].roles.difference(found.values())
+
+    def named(index: int) -> bool:
+        """Whether it can have one role only, whatever the other links are."""
+        return fits[index].exact and len(fits[index].roles) == 1
+
+    def is_certain(index: int, role: str) -> bool:
+        return not any(
+            role in left(other) and (named(other) or not named(index))
+            for other in fits
+            if other != index and other not in found
+        )
+
+    while True:
+        # All at once, so that the order does not matter.
+        settled: dict[int, str] = {}
+        for index, fit in fits.items():
+            if index in found or not fit.sure or len(roles := left(index)) != 1:
+                continue
+            (role,) = roles
+            if is_certain(index, role):
+                settled[index] = role
+        if not settled:
+            break
+        found.update(settled)
+
+    open_links = [index for index in fits if index not in found and left(index)]
+    guessed = function_roles(
+        function_type,
+        [
+            *((role, None) for role in found.values()),
+            *(("", links[index][1]) for index in open_links),
+        ],
+    )[len(found) :]
+    result = {index: LinkRole(role, certain=True) for index, role in found.items()}
+    for index, role in zip(open_links, guessed, strict=True):
+        possible = left(index).union({role} if role else ())
+        result[index] = LinkRole(role, certain=False, possible=possible)
+    # Those whose roles others have for certain are not used.
+    return [
+        result.get(index, LinkRole("", certain=True)) for index in range(len(links))
+    ]

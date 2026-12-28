@@ -19,7 +19,6 @@ from xknx.telegram.apci import AuthorizeRequest, PropertyValueResponse
 
 from editor_gui.app import product_import
 from editor_gui.main import KnxGuiApp
-from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.log_file import session_log, set_session_log
 from xknxeditor.app.plugins.keyring.service import KeyringService
@@ -101,6 +100,12 @@ class _Url:
     """The part of the app that loads a product from an address."""
 
     _start_url_import = KnxGuiApp._start_url_import
+    _import_product_files = KnxGuiApp._import_product_files
+    _import_product_file = KnxGuiApp._import_product_file
+    _skip_product_file = KnxGuiApp._skip_product_file
+    _end_product_import = KnxGuiApp._end_product_import
+    _show_product_import = KnxGuiApp._show_product_import
+    _after_product_import = KnxGuiApp._after_product_import
     _conversion_progress = None
     _parsed_share = 0.5
 
@@ -108,8 +113,8 @@ class _Url:
         self._log = _Logger(log)
         self._knxprod_result = ""
         self._catalog_service = SimpleNamespace(
-            import_product_source_contents=lambda *_args, **_kwargs: SimpleNamespace(
-                products=[], left_out=[]
+            import_knxprod_contents=lambda *_args, **_kwargs: SimpleNamespace(
+                products=[], left_out=[], new=set()
             )
         )
         self._project_service = SimpleNamespace(
@@ -138,7 +143,6 @@ def test_an_address_with_a_password_or_a_token(
             raise ValueError(f"nonnumeric port: '{SECRET}@files.example'")
         return b"file"
 
-    patch_app_global(monkeypatch, "master_xml_bytes", lambda: b"master")
     monkeypatch.setattr(product_import, "_download_bytes", download)
     monkeypatch.setattr(product_import, "_resolve_download_url", lambda url: url)
     app: Any = _Url(written.log)

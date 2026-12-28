@@ -22,6 +22,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.number_field import number_field
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.app.dali_lamps import LampNumbers
 from xknxeditor.app.device import Device
@@ -66,8 +67,10 @@ if TYPE_CHECKING:
 class _State:
     line: int = 0
     sensors: bool = False
-    address: int = 0
-    target: int = 0
+    # None while what is typed is no short address, which ``typed_numbers`` keeps then.
+    address: int | None = 0
+    target: int | None = 0
+    typed_numbers: dict[str, str] = field(default_factory=dict[str, str])
     busy: bool = False
     error: str = ""
     run: int = 0
@@ -173,8 +176,9 @@ class SiemensDali2Panel:
             action,
             line=state.line,
             sensors=state.sensors,
-            address=state.address,
-            new_address=state.target,
+            # No short address is refused with the range, as one out of range.
+            address=-1 if state.address is None else state.address,
+            new_address=-1 if state.target is None else state.target,
             random_address=selected.random_address if selected else 0,
             duration=state.duration,
             level=state.level,
@@ -418,7 +422,9 @@ class SiemensDali2Panel:
                 return
             self._table(state, scan)
             imgui.begin_disabled(busy or not connected or not scan.devices)
-            _, state.address = imgui.input_int(S.E64_ADDRESS, state.address)
+            state.address = number_field(
+                S.E64_ADDRESS, state.address, 0, 63, state.typed_numbers, "address"
+            )
             identify_actions: tuple[tuple[Action, str], ...] = (
                 ("blink", M.DALI_BLINK),
                 ("stop", M.DALI_STOP),
@@ -437,7 +443,9 @@ class SiemensDali2Panel:
                     same_line_if_fits(button_width(label))
                 if imgui.button(label):
                     self._start(device, action, label)
-            _, state.target = imgui.input_int(M.E64_SHORT_ADDRESS, state.target)
+            state.target = number_field(
+                M.E64_SHORT_ADDRESS, state.target, 0, 63, state.typed_numbers, "target"
+            )
             if imgui.button(f"{S.E64_APPLY}…"):
                 self._ask(device, "address")
             if not state.sensors:
@@ -450,7 +458,11 @@ class SiemensDali2Panel:
                 if imgui.button(S.E64_TEST):
                     self._start(device, "level", S.E64_TEST)
                 with self._lock:
-                    current = state.gear_states.get((state.line, state.address))
+                    current = (
+                        None
+                        if state.address is None
+                        else state.gear_states.get((state.line, state.address))
+                    )
                 if current is not None:
                     status = (
                         f"0x{current.status:02X}" if current.status is not None else "?"
@@ -495,7 +507,11 @@ class SiemensDali2Panel:
                 if imgui.button(S.E64_TEST):
                     self._start(device, action, label, set_color=True)
                 with self._lock:
-                    current = state.colors.get((state.line, state.address, action))
+                    current = (
+                        None
+                        if state.address is None
+                        else state.colors.get((state.line, state.address, action))
+                    )
                 if isinstance(current, ColorTemperatureState):
                     imgui.text_unformatted(
                         f"{M.E64_STATUS}: {current.kelvin if current.kelvin is not None else '?'} K"

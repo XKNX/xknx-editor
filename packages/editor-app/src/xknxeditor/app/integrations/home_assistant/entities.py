@@ -5,6 +5,8 @@ function points, see :mod:`xknxeditor.proj.core.function_roles`). That is what a
 Assistant's KNX integration needs: a switchable light becomes a light with its switching
 address, a dimmable one a light with its brightness, sun protection a cover, heating a climate
 entity with its room temperature and setpoint, a switch a switch.
+A role that is not certain (see :func:`~xknxeditor.proj.core.function_roles.link_roles`) is only a
+guess: such an entity is shown, but nothing is done for it unless the user chooses it.
 The entity gets the function's name and the area its room became (see :mod:`.areas`).
 
 Whether Home Assistant takes a configuration is for Home Assistant to say: the integration checks
@@ -18,11 +20,16 @@ functions such a KNX integration suggests nothing for, so an entity created for 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
-from xknxeditor.proj.core.function_roles import function_roles
+from xknxeditor.proj.core.function_roles import (
+    FUNCTION_POINTS,
+    LinkRole,
+    function_roles,
+    link_roles,
+)
 from xknxeditor.proj.core.service import (
     FunctionGroupAddressInfo,
     FunctionInfo,
@@ -119,6 +126,19 @@ SOURCE_HOME_ASSISTANT = "home_assistant"
 
 
 @dataclass(frozen=True)
+class AddressUse:
+    """What an entity uses a group address of its function for."""
+
+    # As printed.
+    address: str
+    # A role of KNX, for others of the KNX integration's suggestions the key of its configuration;
+    # "" when it is not used.
+    role: str
+    # Whether that is certain; if not, it is a guess.
+    certain: bool = True
+
+
+@dataclass(frozen=True)
 class EntityCandidate:
     """A building function and the entity it becomes."""
 
@@ -141,10 +161,71 @@ class EntityCandidate:
     source: str = SOURCE_EDITOR
     # What of the function the KNX integration could not use (its suggestions only).
     unmatched: tuple[str, ...] = ()
+    # What each group address is used for, and whether the entity would be another one if a guess
+    # among them is wrong.
+    uses: tuple[AddressUse, ...] = ()
+    unclear_roles: bool = False
+
+
+@dataclass(frozen=True)
+class FunctionWithoutEntity:
+    """A building function that becomes no entity, and why: there is none for its type, or
+    ``missing`` has the roles it needs and has no group address for."""
+
+    key: str
+    function_id: int
+    path: str
+    function_type: str
+    missing: tuple[str, ...]
+    uses: tuple[AddressUse, ...]
+
+
+# Gives a group address's datapoint type and raw address by its id (None: not there).
+type Lookup = Callable[[int], tuple[str | None, int] | None]
+# The roles the linked group objects tell, by function and group address (their ids).
+type ToldRoles = Mapping[int, Mapping[int, frozenset[str]]]
 
 
 def function_key(project_guid: str, function_id: int) -> str:
     return f"{project_guid}:function:{function_id}"
+
+
+def _typed_links(
+    function: FunctionInfo, lookup: Lookup
+) -> list[tuple[str, str | None]]:
+    """The stored role and the datapoint type of each group address of ``function``."""
+    known = [lookup(link.group_address_id) for link in function.group_addresses]
+    return [
+        (link.role, k[0] if k else None)
+        for link, k in zip(function.group_addresses, known, strict=True)
+    ]
+
+
+def _link_roles(
+    function: FunctionInfo, lookup: Lookup, told: ToldRoles
+) -> list[LinkRole]:
+    own = told.get(function.id, {})
+    return link_roles(
+        function.function_type,
+        _typed_links(function, lookup),
+        [own.get(link.group_address_id, ()) for link in function.group_addresses],
+    )
+
+
+def _uses(
+    function: FunctionInfo, roles: Sequence[LinkRole], kind: _Kind | None
+) -> tuple[AddressUse, ...]:
+    """What an entity of ``kind`` uses the group addresses of ``function`` for. Of several with the
+    same role the first one counts."""
+    wanted = {role for role, _key, _slot in kind.roles} if kind else set[str]()
+    found: list[AddressUse] = []
+    for link, role in zip(function.group_addresses, roles, strict=True):
+        used = role.role if role.role in wanted else ""
+        wanted.discard(used)
+        # Not used is certain only where it could not be used either.
+        certain = role.certain or not (used or role.possible & wanted)
+        found.append(AddressUse(link.text, used, certain))
+    return tuple(found)
 
 
 def _candidate(
@@ -152,35 +233,30 @@ def _candidate(
     space: SpaceInfo,
     path: str,
     project_guid: str,
-    lookup: Callable[[int], tuple[str | None, int] | None],
+    lookup: Lookup,
+    told: ToldRoles,
 ) -> EntityCandidate | None:
     kind = _TYPES.get(function.function_type)
     if kind is None:
         return None
     roles = kind.roles
-    links = function.group_addresses
-    known = [lookup(link.group_address_id) for link in links]
-    named = function_roles(
-        function.function_type,
-        [
-            (link.role, k[0] if k else None)
-            for link, k in zip(links, known, strict=True)
-        ],
-    )
+    named = _link_roles(function, lookup, told)
     # Of several addresses with the same role the first one counts, as in the KNX integration's
     # suggestions; the others are not used.
     by_role: dict[str, tuple[FunctionGroupAddressInfo, int | None]] = {}
-    for role, link, k in zip(named, links, known, strict=True):
-        if role:
-            by_role.setdefault(role, (link, k[1] if k else None))
+    for link, found in zip(function.group_addresses, named, strict=True):
+        if found.role:
+            k = lookup(link.group_address_id)
+            by_role.setdefault(found.role, (link, k[1] if k else None))
     if any(role not in by_role for role in kind.required):
         return None
+    uses = _uses(function, named, kind)
     knx: dict[str, Any] = {}
     # Printed address -> id.
     used: dict[str, int] = {}
     for role, key, slot in roles:
-        if (found := by_role.get(role)) is not None:
-            address = found[0].text
+        if (used_link := by_role.get(role)) is not None:
+            address = used_link[0].text
             *parts, name = key.split(".")
             part = knx
             for step in parts:
@@ -188,7 +264,7 @@ def _candidate(
             part.setdefault(name, {"write": None, "state": None, "passive": []})[
                 slot
             ] = address
-            used[address] = found[0].group_address_id
+            used[address] = used_link[0].group_address_id
     return EntityCandidate(
         key=function_key(project_guid, function.id),
         function_id=function.id,
@@ -200,7 +276,70 @@ def _candidate(
         space_id=space.id,
         main_raw=by_role[kind.required[0]][1],
         group_address_ids=tuple(used.values()),
+        uses=uses,
+        unclear_roles=any(not use.certain for use in uses),
     )
+
+
+def functions_without_entity(
+    tree: Sequence[SpaceInfo],
+    project_guid: str,
+    lookup: Lookup,
+    candidates: Sequence[EntityCandidate],
+    told: ToldRoles | None = None,
+) -> list[FunctionWithoutEntity]:
+    """The building functions of ``tree`` that are none of ``candidates``, in tree order."""
+    known = {candidate.function_id for candidate in candidates}
+    found: list[FunctionWithoutEntity] = []
+    for function, _space, path in _functions(tree):
+        if function.id in known:
+            continue
+        kind = _TYPES.get(function.function_type)
+        roles = _link_roles(function, lookup, told or {})
+        there = {role.role for role in roles}
+        order = [role for role, _dpt in FUNCTION_POINTS.get(function.function_type, ())]
+        found.append(
+            FunctionWithoutEntity(
+                key=function_key(project_guid, function.id),
+                function_id=function.id,
+                path=f"{path} / {function.name}",
+                function_type=function.function_type,
+                missing=tuple(
+                    role
+                    for role in order
+                    if kind is not None and role in kind.required and role not in there
+                ),
+                uses=_uses(function, roles, kind),
+            )
+        )
+    return found
+
+
+def could_have_entity(
+    tree: Sequence[SpaceInfo], project_guid: str, lookup: Lookup
+) -> set[str]:
+    """The keys of the functions that have the addresses for an entity if their roles are only
+    guessed, which was enough for one in earlier versions of the editor."""
+    found: set[str] = set()
+    for function, _space, _path in _functions(tree):
+        kind = _TYPES.get(function.function_type)
+        if kind is None:
+            continue
+        guessed = function_roles(function.function_type, _typed_links(function, lookup))
+        if all(role in guessed for role in kind.required):
+            found.add(function_key(project_guid, function.id))
+    return found
+
+
+def _functions(
+    tree: Sequence[SpaceInfo], above: tuple[str, ...] = ()
+) -> Iterator[tuple[FunctionInfo, SpaceInfo, str]]:
+    """Each function of ``tree`` in tree order, with its space and the path of that."""
+    for space in tree:
+        here = (*above, space.name)
+        for function in space.functions:
+            yield function, space, " / ".join(here)
+        yield from _functions(space.children, here)
 
 
 def addresses_differ(
@@ -269,27 +408,23 @@ def _is_group_address(config: Mapping[str, Any]) -> bool:
 def entity_candidates(
     tree: Sequence[SpaceInfo],
     project_guid: str,
-    lookup: Callable[[int], tuple[str | None, int] | None],
+    lookup: Lookup,
+    told: ToldRoles | None = None,
 ) -> list[EntityCandidate]:
     """The entities the building functions of ``tree`` become, in tree order; a function of a
-    type without an entity, or without the address it needs, becomes none. ``lookup`` gives a
-    group address's datapoint type and raw address by its id (None: not there)."""
-    found: list[EntityCandidate] = []
-
-    def walk(space: SpaceInfo, path: tuple[str, ...]) -> None:
-        here = (*path, space.name)
-        for function in space.functions:
-            candidate = _candidate(
-                function, space, " / ".join(here), project_guid, lookup
+    type without an entity, or without the address it needs, becomes none (see
+    :func:`functions_without_entity`). ``told`` has what the linked group objects tell of the
+    roles."""
+    return [
+        candidate
+        for function, space, path in _functions(tree)
+        if (
+            candidate := _candidate(
+                function, space, path, project_guid, lookup, told or {}
             )
-            if candidate is not None:
-                found.append(candidate)
-        for child in space.children:
-            walk(child, here)
-
-    for space in tree:
-        walk(space, ())
-    return found
+        )
+        is not None
+    ]
 
 
 def suggestion_candidates(
@@ -310,33 +445,53 @@ def suggestion_candidates(
     from xknxeditor.proj.core.project_model import function_identifier
 
     found: list[EntityCandidate] = []
-
-    def walk(space: SpaceInfo, path: tuple[str, ...]) -> None:
-        here = (*path, space.name)
-        for function in space.functions:
-            suggestion = suggestions.get(
-                function_identifier(function.source_id, function.id)
-            )
-            candidate = (
-                _suggested(
-                    function,
-                    space,
-                    " / ".join(here),
-                    project_guid,
-                    suggestion,
-                    addresses,
-                )
-                if suggestion is not None
-                else None
-            ) or own.get(function.id)
-            if candidate is not None:
-                found.append(candidate)
-        for child in space.children:
-            walk(child, here)
-
-    for space in tree:
-        walk(space, ())
+    for function, space, path in _functions(tree):
+        suggestion = suggestions.get(
+            function_identifier(function.source_id, function.id)
+        )
+        candidate = (
+            _suggested(function, space, path, project_guid, suggestion, addresses)
+            if suggestion is not None
+            else None
+        ) or own.get(function.id)
+        if candidate is not None:
+            found.append(candidate)
     return found
+
+
+# The role of each part of a configuration: (its key without the part it is in, slot).
+_ROLE_OF = {
+    (key.rpartition(".")[2], slot): role
+    for kind in _TYPES.values()
+    for role, key, slot in kind.roles
+}
+
+
+def _suggested_uses(
+    knx: Mapping[str, Any], addresses: Sequence[str]
+) -> tuple[AddressUse, ...]:
+    """What a configuration of the KNX integration uses each of ``addresses`` for."""
+    roles: dict[str, dict[str, None]] = {address: {} for address in addresses}
+
+    def walk(config: Mapping[str, Any]) -> None:
+        for key, value in config.items():
+            if not isinstance(value, Mapping):
+                continue
+            part = cast("Mapping[str, Any]", value)
+            if not _is_group_address(part):
+                walk(part)
+                continue
+            for slot in ("write", "state"):
+                if isinstance(address := part.get(slot), str):
+                    role = _ROLE_OF.get((key, slot), key)
+                    roles.setdefault(address, {})[role] = None
+
+    walk(knx)
+    return tuple(
+        AddressUse(address, role)
+        for address, found in roles.items()
+        for role in found or ("",)
+    )
 
 
 def _suggested(
@@ -388,6 +543,7 @@ def _suggested(
         main_raw=main[0] if main is not None else None,
         group_address_ids=tuple(k[1] for k in known if k is not None),
         source=SOURCE_HOME_ASSISTANT,
+        uses=_suggested_uses(cast("dict[str, Any]", knx), used),
         unmatched=tuple(
             str(u)
             for u in (

@@ -430,6 +430,69 @@ class HomeAssistantStrings:
         return _("Unclear which area it belongs in")
 
     @property
+    def ENTITIES_ROLES(self) -> dict[str, str]:
+        # What a group address of a function is used for: switching a light, setting its brightness,
+        # moving a blind, or telling a state.
+        return {
+            "SwitchOnOff": _("Switching"),
+            "DimmingValue": _("Brightness"),
+            "InfoOnOff": _("State"),
+            "InfoDimmingValue": _("Brightness State"),
+            "MoveUpDown": _("Up/Down"),
+            "StopStepUpDown": _("Stop/Step"),
+            "CurrentAbsolutePositionBlindsPercentage": _("Current Position"),
+            "CurrentAbsolutePositionSlatPercentage": _("Current Slat Position"),
+            "TempRoom": _("Room Temperature"),
+            "TempRoomSetpoint": _("Target Temperature"),
+            "ValvePosition": _("Valve Position"),
+            "ValveSwitch": _("Valve Open/Closed"),
+            "HVACMode": _("Operating Mode"),
+        }
+
+    @property
+    def ENTITIES_ADDRESS_USE(self) -> str:
+        # A group address and what it is used for, like "1/1/1: Switching".
+        return _("{address}: {use}")
+
+    @property
+    def ENTITIES_ADDRESS_USE_UNCLEAR(self) -> str:
+        # As before, but only guessed.
+        return _("{address}: {use} (unclear)")
+
+    @property
+    def ENTITIES_ADDRESS_NOT_USED(self) -> str:
+        return _("Not used")
+
+    @property
+    def ENTITIES_UNCLEAR_ROLES(self) -> str:
+        return _("Unclear what its group addresses are used for")
+
+    @property
+    def ENTITIES_UNCLEAR_ROLES_HINT(self) -> str:
+        return _(
+            "Where it is unclear what the group addresses are used for, the use shown is a guess "
+            "and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong "
+            "group address. Only tick it if the use shown is right."
+        )
+
+    @property
+    def ENTITIES_WITHOUT(self) -> str:
+        return _("Functions Without an Entity")
+
+    @property
+    def ENTITIES_COLUMN_REASON(self) -> str:
+        return _("Reason")
+
+    @property
+    def ENTITIES_WITHOUT_TYPE(self) -> str:
+        return _("There is no entity for this type of function")
+
+    @property
+    def ENTITIES_WITHOUT_ADDRESS(self) -> str:
+        # {uses} are what a group address is missing for, like "Switching".
+        return _("No group address for: {uses}")
+
+    @property
     def ENTITIES_ORPHANS_HINT(self) -> str:
         return _(
             "After a project was read in again, entities that are still needed can be listed "

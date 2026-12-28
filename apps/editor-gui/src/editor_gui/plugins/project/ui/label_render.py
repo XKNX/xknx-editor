@@ -105,27 +105,125 @@ _HTML_HEAD = (
 )
 _HTML_TAIL = "</body></html>\n"
 
+# How small the text of a label may get before it is shortened, as a share of its normal size:
+# 7 pt become 5 pt, which can still be read on a printed label.
+_SMALLEST = 0.72
+
+# Makes the text of each label fit in the browser that prints it, as only that one knows the font
+# and so the space the text takes. First all lines of a label get smaller together. Where that is
+# not enough, the line that takes the most rows is shortened with "…" as far as needed, then the
+# next one; when even one row for each value is too much, the last values are left out and the
+# line before them ends with "…". Every shortened label counts in the notice above the sheets.
+_FIT_SCRIPT = """
+(function () {
+  var smallest = SMALLEST;
+  // Room left below the text: a printer sets it a little wider or higher than the screen.
+  var spare = 1;
+  function fit(label) {
+    var text = label.firstElementChild;
+    if (!text) return false;
+    var style = getComputedStyle(label);
+    var room = label.clientHeight - parseFloat(style.paddingTop)
+      - parseFloat(style.paddingBottom) - spare;
+    function fits() { return text.getBoundingClientRect().height <= room; }
+    for (var size = 100; size >= smallest * 100; size -= 4) {
+      text.style.setProperty("--size", size / 100);
+      if (fits()) return false;
+    }
+    text.style.setProperty("--size", smallest);
+    if (fits()) return false;
+    var full = Array.prototype.map.call(text.children, function (line) {
+      return line.textContent;
+    }).join("\\n");
+    function height(line) { return line.getBoundingClientRect().height; }
+    // The longest beginning of the line, with "…" after it, that passes the test.
+    function shorten(line, passes) {
+      var letters = Array.from(line.textContent);
+      var low = 0, high = letters.length;
+      while (low < high) {
+        var middle = Math.ceil((low + high) / 2);
+        line.textContent = letters.slice(0, middle).join("").trimEnd() + "…";
+        if (passes()) low = middle; else high = middle - 1;
+      }
+      line.textContent = letters.slice(0, low).join("").trimEnd() + "…";
+    }
+    var lines = Array.prototype.slice.call(text.children);
+    lines.sort(function (a, b) { return height(b) - height(a); });
+    lines.forEach(function (line) {
+      if (fits()) return;
+      // Down to one row, as high as "…" alone, but not further than needed.
+      var before = line.textContent;
+      line.textContent = "…";
+      var row = height(line);
+      line.textContent = before;
+      if (height(line) <= row * 1.5) return;
+      shorten(line, function () { return fits() || height(line) <= row * 1.5; });
+    });
+    while (!fits() && text.children.length > 1) {
+      text.removeChild(text.lastElementChild);
+      var last = text.lastElementChild;
+      if (!last.textContent.endsWith("…")) {
+        var row = height(last);
+        last.textContent += " …";
+        if (height(last) > row) {
+          shorten(last, function () { return height(last) <= row; });
+        }
+      }
+    }
+    label.title = full;
+    label.classList.add("shortened");
+    return true;
+  }
+  function run() {
+    var labels = document.querySelectorAll(".label");
+    // From here on a label hides what is outside it: nothing should be any more.
+    document.body.classList.add("fitted");
+    var count = Array.prototype.filter.call(labels, fit).length;
+    var notice = document.getElementById("notice");
+    notice.querySelector("span").textContent = count;
+    notice.hidden = !count;
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); else run();
+})();
+""".replace("SMALLEST", str(_SMALLEST))
+
 
 def render_labels_html(
-    rows: list[list[str]], sheet: LabelSheet, *, title: str = "KNX labels"
+    rows: list[list[str]], sheet: LabelSheet, *, title: str, shortened: str
 ) -> str:
     """Render device ``rows`` (each a list of field values) onto ``sheet`` as printable HTML.
 
     The first value of each row is shown bold (the individual address); remaining non-empty values
     follow as lines. Rows are paginated ``sheet.per_page`` at a time, one absolutely-positioned grid
-    per A4 page.
+    per A4 page. Text too long for its label is made smaller and then shortened by the page itself
+    (``_FIT_SCRIPT``), which tells on the screen how many labels it shortened: ``shortened`` with
+    the number at its ``{count}``. Without the script the text runs over the edge of its label
+    instead of disappearing.
     """
     style = (
         f"@page {{ size: {_num(sheet.page_w_mm)}mm {_num(sheet.page_h_mm)}mm; margin: 0; }}\n"
-        "html, body { margin: 0; padding: 0; }\n"
+        "html, body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; "
+        "text-size-adjust: 100%; }\n"
         f".sheet {{ position: relative; width: {_num(sheet.page_w_mm)}mm; "
         f"height: {_num(sheet.page_h_mm)}mm; page-break-after: always; }}\n"
-        ".label { position: absolute; overflow: hidden; box-sizing: border-box; "
-        "padding: 1mm 1.5mm; font-family: 'DejaVu Sans', Arial, sans-serif; }\n"
-        ".ia { font-weight: bold; font-size: 9pt; }\n"
-        ".line { font-size: 7pt; line-height: 1.15; }\n"
+        ".label { position: absolute; box-sizing: border-box; "
+        "padding: 1mm 1.5mm; font-family: 'DejaVu Sans', Arial, sans-serif; "
+        "word-break: break-word; overflow-wrap: anywhere; }\n"
+        ".fitted .label { overflow: hidden; }\n"
+        ".text { --size: 1; }\n"
+        ".ia { font-weight: bold; font-size: calc(9pt * var(--size)); line-height: 1.2; }\n"
+        ".line { font-size: calc(7pt * var(--size)); line-height: 1.15; }\n"
+        "#notice { margin: 0; padding: 3mm 5mm; background: #fff3cd; color: #333; "
+        "font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 11pt; }\n"
+        "#notice[hidden] { display: none; }\n"
+        "@media screen { .shortened { outline: 1px dashed #c60; } }\n"
+        "@media print { #notice { display: none; } }\n"
     )
-    out = [_HTML_HEAD.format(title=html.escape(title), style=style)]
+    before, _count, after = shortened.partition("{count}")
+    out = [
+        _HTML_HEAD.format(title=html.escape(title), style=style),
+        f"<p id='notice' hidden>{html.escape(before)}<span></span>{html.escape(after)}</p>\n",
+    ]
     per_page = sheet.per_page or 1
     for start in range(0, len(rows), per_page):
         out.append("<div class='sheet'>\n")
@@ -141,35 +239,64 @@ def render_labels_html(
             )
             values = [v for v in row if v]
             if values:
+                out.append("<div class='text'>")
                 out.append(f"<div class='ia'>{html.escape(values[0])}</div>")
                 for v in values[1:]:
                     out.append(f"<div class='line'>{html.escape(v)}</div>")
+                out.append("</div>")
             out.append("</div>\n")
         out.append("</div>\n")
+    out.append(f"<script>{_FIT_SCRIPT}</script>\n")
     out.append(_HTML_TAIL)
     return "".join(out)
 
 
+# The columns of the legend that stay in one row: broken, their text is hard to read.
+_ONE_ROW = frozenset({"ia", "serial"})
+
+
+def _legend_font_pt(columns: int) -> int:
+    """The size of the legend's text: smaller with many columns, which share the page's width."""
+    return 9 if columns <= 6 else 8 if columns <= 8 else 7
+
+
 def render_legend_html(
-    header: list[str], rows: list[list[str]], *, title: str = "KNX legend"
+    header: list[str],
+    rows: list[list[str]],
+    field_ids: list[str],
+    *,
+    heading: str,
+    title: str,
 ) -> str:
-    """Render a full-page A4 legend table (one row per device) for a distribution-board door."""
+    """Render a full-page A4 legend table (one row per device) for a distribution-board door,
+    below ``heading`` (none when empty); ``title`` names the page in the browser. ``field_ids``
+    are the fields of the columns. Long texts wrap, so every column stays on the page."""
     style = (
         "@page { size: 210mm 297mm; margin: 12mm; }\n"
-        "body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9pt; }\n"
-        "h1 { font-size: 13pt; }\n"
+        "body { font-family: 'DejaVu Sans', Arial, sans-serif; "
+        f"font-size: {_legend_font_pt(len(header))}pt; }}\n"
+        "h1 { font-size: 13pt; overflow-wrap: anywhere; }\n"
         "table { border-collapse: collapse; width: 100%; }\n"
-        "th, td { border: 1px solid #999; padding: 2px 5px; text-align: left; }\n"
+        "th, td { border: 1px solid #999; padding: 2px 5px; text-align: left; "
+        "vertical-align: top; min-width: 4.5em; "
+        "word-break: break-word; overflow-wrap: anywhere; }\n"
+        ".row { white-space: nowrap; }\n"
         "thead { display: table-header-group; }\n"
         "tr { page-break-inside: avoid; }\n"
     )
+    kinds = [" class='row'" if f in _ONE_ROW else "" for f in field_ids]
     out = [_HTML_HEAD.format(title=html.escape(title), style=style)]
-    out.append(f"<h1>{html.escape(title)}</h1>\n<table><thead><tr>")
+    if heading:
+        out.append(f"<h1>{html.escape(heading)}</h1>\n")
+    out.append("<table><thead><tr>")
     out.extend(f"<th>{html.escape(h)}</th>" for h in header)
     out.append("</tr></thead><tbody>\n")
     for row in rows:
         out.append("<tr>")
-        out.extend(f"<td>{html.escape(v)}</td>" for v in row)
+        out.extend(
+            f"<td{kind}>{html.escape(v)}</td>"
+            for kind, v in zip(kinds, row, strict=True)
+        )
         out.append("</tr>\n")
     out.append("</tbody></table>\n")
     out.append(_HTML_TAIL)

@@ -133,8 +133,8 @@ msgstr "Hámark"
 msgid "Search Again"
 msgstr "Leita Aftur"
 
-msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project is replaced (one undo step)."
-msgstr "Leitar aftur að stillingum valinna ófullgerðra tækja í því sem var lesið úr þeim, með völdu leitarumfangi. Þarf ekki bus. Tæki sem þegar hefur verið bætt við verkefnið er skipt út (eitt afturköllunarskref)."
+msgid "Searches the settings of the selected incomplete devices again in what was read from them, with the chosen search effort. Needs no bus. A device already added to the project gets the new parameters, flags and links (one undo step)."
+msgstr "Leitar aftur að stillingum valinna ófullgerðra tækja í því sem var lesið úr þeim, með völdu leitarumfangi. Þarf ekki bus. Tæki sem þegar hefur verið bætt við verkefnið fær nýju færibreyturnar, flöggin og tengingarnar (eitt afturköllunarskref)."
 
 msgid "Searching %(address)s again  (%(done)d/%(total)d)…"
 msgstr "Leitar aftur í %(address)s  (%(done)d/%(total)d)…"
@@ -289,6 +289,9 @@ msgstr "Ekki skipt út í verkefninu: tækið sem var bætt við áður var fjar
 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Ekki skipt út í verkefninu: tækinu var hlaðið á öruggan hátt og KNX Secure-lykli þess yrði eytt með því. Nýja niðurstaðan er geymd hér."
+
+msgid "Not replaced in the project: settings of the device (e.g. parameters, flags or links) were changed since it was added, and that would be lost. The new result is kept here. To use it, delete the device and choose \"Add to Open Project\"."
+msgstr "Ekki skipt út í verkefninu: stillingum tækisins (t.d. færibreytum, flöggum eða tengingum) var breytt síðan því var bætt við og þær breytingar myndu glatast. Nýja niðurstaðan er geymd hér. Til að nota hana skaltu eyða tækinu og velja „Bæta við opna verkefnið“."
 
 msgid "Adding the devices to the project…"
 msgstr "Bæti tækjunum við verkefnið…"

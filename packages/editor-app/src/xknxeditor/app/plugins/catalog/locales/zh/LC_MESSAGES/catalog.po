@@ -351,3 +351,21 @@ msgstr "该支线已没有空闲的物理地址。"
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "每个设备的证书将在下载该设备时要求提供。"
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "市场筛选隐藏了 {count} 个产品"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "语言筛选隐藏了 {count} 个产品"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "市场和语言筛选隐藏了 {count} 个产品"
+
+msgid "Show Hidden Products"
+msgstr "显示隐藏的产品"
+
+msgid "Nothing found for this search"
+msgstr "此搜索未找到任何内容"
