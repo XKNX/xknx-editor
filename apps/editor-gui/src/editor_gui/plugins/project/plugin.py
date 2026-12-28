@@ -400,6 +400,7 @@ class ProjectPlugin(ParamEdits):
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
             ),
             plugin_capabilities=api.project.plugin_capabilities,
+            get_manufacturer_tool=api.project.manufacturer_tool,
             on_navigate_ga=self._navigate_to_group_address,
             on_paste_links=self._paste_com_object_links,
             paste_whole=self._paste_whole,
@@ -527,6 +528,7 @@ class ProjectPlugin(ParamEdits):
             ),
             get_without_link=api.project.group_addresses_without_link,
             get_uses=api.project.group_address_uses,
+            integration_label=api.project.integration_label,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
@@ -566,6 +568,8 @@ class ProjectPlugin(ParamEdits):
             ),
             get_bus_load=api.project.bus_load_texts,
             get_session=lambda: api.project.download_generation,
+            get_functions=api.project.functions_of_group_address,
+            on_show_function=self._show_function,
             dpt_names=lambda: shown_master_names(api.connection.master),
         )
         self._space_details = SpaceDetailsPanel(
@@ -678,7 +682,7 @@ class ProjectPlugin(ParamEdits):
             get_devices=lambda: api.project.devices,
             get_range_tree=api.project.get_group_range_tree,
             is_open=lambda: api.project.is_open,
-            on_link_ga_co=self._ml_link_ga_co,
+            on_link_ga_co=self.mass_link_group_addresses,
             on_link_co_co=self.mass_link_objects,
             get_selected_node_id=self._selected_node_id,
             group_style=lambda: api.project.group_address_style,
@@ -1096,6 +1100,11 @@ class ProjectPlugin(ParamEdits):
 
     def _set_selected_device(self, device: "Device") -> None:
         self._api.project.selected_device = device
+
+    def _show_function(self, function_id: int) -> None:
+        """Show and select a building function in the Buildings view."""
+        self._api.project.request_building_element("function", function_id)
+        self._api.project.focus_buildings()
 
     def _select_space(self, space_id: int) -> None:
         self._api.project.selected_space_id = space_id
@@ -1963,7 +1972,9 @@ class ProjectPlugin(ParamEdits):
                 return
             pairs += [(co, ga_id) for ga_id in new]
         refused: list[tuple[int, str]] = []
-        link = self._ml_link_ga_co if len(ga_ids) == 1 else self._link_addresses
+        link = (
+            self.mass_link_group_addresses if len(ga_ids) == 1 else self._link_addresses
+        )
         # A device being programmed refuses a link with an exception, so that its reason is
         # told with the others.
         token = raise_on_refusal.set(True)

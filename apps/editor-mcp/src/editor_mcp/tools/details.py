@@ -263,6 +263,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result["central"] = details.central
         if details.datapoint_type is not None:
             result["datapoint_type"] = details.datapoint_type or None
+        if kind == "group_address":
+            result["functions"] = [
+                {
+                    "function_id": function.function_id,
+                    "name": function.name,
+                    "function_type": function.function_type,
+                    "role": function.role,
+                    "space_id": function.space_id,
+                    "places": list(function.places),
+                }
+                for function in project.functions_of_group_address(element_id)
+            ]
         if details.written_by_another_program is not None:
             marked = details.written_by_another_program_from
             result["written_by_another_program"] = details.written_by_another_program
@@ -340,7 +352,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         security (their own mode: Auto, On or Off) and security_forced_by (the group above that
         overrides it, {group_range_id, name, mode} or null), written_by_another_program (their
         own mark) and written_by_another_program_from (the group above that marks it so,
-        {group_range_id, name} or null); a group address also central and
+        {group_range_id, name} or null); a group address also central, functions (the building
+        functions it is in, [{function_id, name, function_type, role, space_id, places}], once per
+        role: role as in project_add_function_group_address, places the names of the building
+        parts from the top) and
         datapoint_type (its "Data Type" as a DPST token, null for none; see
         project_set_group_address_dpt). An area (its main line), a line and a segment also have
         device_count (a line counts the devices of all its segments) and bus_current (as shown:

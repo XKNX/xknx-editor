@@ -12,6 +12,7 @@ from fastmcp import Client
 
 from editor_mcp.tests.project_tools_support import _device, _error, _server
 from editor_mcp.tests.server_support import _FIXTURE, _data
+from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.app.plugins.project.generic_plugin_views import GenericPluginViews
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.proj.models import Device as DeviceRow
@@ -1682,3 +1683,45 @@ async def test_a_replacement_and_copies_keep_the_object_settings(
         await _data(client, "project_undo")
         assert priority(node_id) == "High"
         assert {d.node_id for d in project.devices} == {node_id, template}
+
+
+async def test_mass_link_reports_hidden_and_mismatched_pairs(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        source, target = await _device(client), await _device(client)
+        device = project.find_device_by_node_id(target)
+        objects = [
+            co for co in device.get_visible_com_objects() if co.db_id and co.dpt.token
+        ]
+        first, hidden = objects[:2]
+        other = objects[2]
+        other.dpt = dpt_from_token("5.001")
+        # An instantiated object hidden by the current parameters.
+        device._cached_visible_cos = [
+            co for co in device.get_visible_com_objects() if co.id != hidden.id
+        ]
+        result = await _data(
+            client,
+            "project_link_com_objects",
+            pairs=[
+                dict(
+                    source_node_id=source,
+                    source_com_object_ref_id=src.id,
+                    target_node_id=target,
+                    target_com_object_ref_id=dst.id,
+                )
+                for src, dst in [(hidden, hidden), (first, other), (first, first)]
+            ],
+        )
+        assert result["linked"] == 3
+        assert result["warnings"] == [
+            {"index": 0, "hidden": True, "hidden_sides": ["target"]},
+            {
+                "index": 1,
+                "dpt_mismatch": {
+                    "com_object": other.dpt.code,
+                    "group_address": first.dpt.code,
+                },
+            },
+        ]

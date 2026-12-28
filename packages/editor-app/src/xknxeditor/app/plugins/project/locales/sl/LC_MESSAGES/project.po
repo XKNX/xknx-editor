@@ -1138,8 +1138,17 @@ msgstr "Ta naprava se konfigurira tudi z ločeno programsko opremo proizvajalca.
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je XKNX Editor ne more zagnati. Standardne parametre naprave je še vedno mogoče programirati, dodatnih funkcij te aplikacije pa ne."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je ni mogoče zagnati neposredno v XKNX Editor – vendar je bila prenesena, zato so njene najpomembnejše funkcije uporabne tukaj (glejte zavihek DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor ne more zagnati vtičnika proizvajalca, vendar je del njegovih funkcij na voljo tukaj na zavihku {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor ne more zagnati vtičnika proizvajalca. Podatki so tukaj samo prikazani, na zavihku {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je ni mogoče zagnati neposredno v XKNX Editor, vendar je del njenih funkcij na voljo tukaj na zavihku {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je XKNX Editor ne more zagnati. Podatki so tukaj samo prikazani, na zavihku {tab}. Standardne parametre naprave je še vedno mogoče programirati."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Proizvajalec dovoljuje programiranje te naprave samo z njegovim vtičnikom, ki tukaj ni na voljo. Programiranje brez vtičnika lahko pusti napravo napačno konfigurirano ali v stanju napake."
@@ -1995,8 +2004,38 @@ msgstr "nova namestitev"
 msgid "post installation"
 msgstr "naknadna namestitev"
 
-msgid "programming the groups"
-msgstr "programiranje skupin"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Zapišem številke predstikalnih naprav in skupine na vodilo DALI? To spremeni prehod in njegove predstikalne naprave."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Zamenjam celotno časovno krmiljenje tega kanala DALI v prehodu s tistim, ki je shranjeno v projektu? Tega v projektu ni mogoče razveljaviti."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Časovno krmiljenje, shranjeno v projektu, je prazno. Izbrišem celotno časovno krmiljenje tega kanala DALI v prehodu? Tega v projektu ni mogoče razveljaviti."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programiranje številk predstikalnih naprav in skupin"
+
+msgid "programming the time control"
+msgstr "programiranje časovnega krmiljenja"
+
+msgid "ECG Number"
+msgstr "Številka predstikalne naprave"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Za vsako najdeno svetilko izberite predstikalno napravo iz projekta. Če ima to številko druga svetilka, se zamenjata."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Te spremembe se ne ujemajo več z najdenimi svetilkami in so bile zavržene: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programiraj dodelitev…"
+
+msgid "Program Time Control…"
+msgstr "Programiraj časovno krmiljenje…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projekt za ta kanal DALI nima shranjenega časovnega krmiljenja."
 
 msgid "programming the scenes"
 msgstr "programiranje scen"
@@ -2057,9 +2096,6 @@ msgstr "Programirajo se samo označene vrednosti. Prehod vse druge ohrani nespre
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Vrednosti skupin brez svetilke se ne programirajo: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Iskanje je pri teh številkah našel drugo svetilko ali nobene. Njihove spremembe skupin so bile zavržene: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Svetilke imajo zdaj morda nove naslove. Pred programiranjem skupin preiščite vodilo."
@@ -6514,8 +6550,8 @@ msgstr "Naprava s serijsko številko {serial} ni potrdila naslova {address}. Pre
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Naprava ima serijsko številko {found}, projekt ima zanjo {stored}. Preverite, ali je to prava naprava, ali popravite serijsko številko v projektu."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Naprava v programirnem načinu ni sporočila svoje serijske številke, zato morda ni naprava s serijsko številko {stored}. Preverite, ali je to prava naprava, in nato znova zaženite postopek."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Naprava v programirnem načinu ni sporočila svoje serijske številke, zato morda ni naprava s serijsko številko {stored}. Preverite, ali je to prava naprava, in nato znova zaženite postopek. Če nadomešča napravo iz projekta, najprej dodajte njen certifikat naprave v projekt."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Naslov {address} že uporablja druga naprava. Eni od njiju dodelite drug naslov in nato znova zaženite postopek."

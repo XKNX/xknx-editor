@@ -3510,6 +3510,11 @@ class ProjectStrings:
         )
 
     @property
+    def GA_FUNCTIONS(self) -> str:
+        # In the details of a group address: the building functions it is in.
+        return _("Functions")
+
+    @property
     def GA_USED_ELSEWHERE(self) -> str:
         # A mark: no group object uses the group address, but something else does.
         return _("Used elsewhere")
@@ -4829,10 +4834,24 @@ class ProjectStrings:
         return _("The manufacturer plugin is not available here:")
 
     @property
-    def PLUGIN_NATIVE_PLUGIN_CONFIG(self) -> str:
+    def PLUGIN_NATIVE_FULL(self) -> str:
         return _(
             "XKNX Editor can't run the manufacturer plugin, but its functions are available "
             "here in the {tab} tab."
+        )
+
+    @property
+    def PLUGIN_NATIVE_PARTIAL(self) -> str:
+        return _(
+            "XKNX Editor can't run the manufacturer plugin, but part of its functions is "
+            "available here in the {tab} tab."
+        )
+
+    @property
+    def PLUGIN_NATIVE_READ_ONLY(self) -> str:
+        return _(
+            "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in "
+            "the {tab} tab."
         )
 
     @property
@@ -4866,15 +4885,23 @@ class ProjectStrings:
         )
 
     @property
-    def PLUGIN_CONFIGURATION_APP_PORTED(self) -> str:
+    def PLUGIN_CONFIGURATION_APP_PARTIAL(self) -> str:
         return _(
-            "This device includes a manufacturer configuration app (“{name}”) that can't "
-            "be run directly in XKNX Editor — but it has been ported, so its most important "
-            "functions are usable here (see the DALI tab)."
+            "This device includes a manufacturer configuration app (“{name}”) that can't be "
+            "run directly in XKNX Editor, but part of its functions is available here in the "
+            "{tab} tab."
         )
 
     @property
-    def PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG(self) -> str:
+    def PLUGIN_CONFIGURATION_APP_READ_ONLY(self) -> str:
+        return _(
+            "This device includes a manufacturer configuration app (“{name}”) that XKNX "
+            "Editor can't run. Its data is only shown here, in the {tab} tab. The device's "
+            "standard parameters can still be programmed."
+        )
+
+    @property
+    def PLUGIN_CONFIGURATION_APP_FULL(self) -> str:
         return _(
             "This device includes a manufacturer configuration app (“{name}”) that can't be "
             "run directly in XKNX Editor, but its functions are available here in the {tab} "
@@ -5418,11 +5445,15 @@ class ProjectStrings:
 
     @property
     def DALI_TASK_GROUPS(self) -> str:
-        return _("programming the groups")
+        return _("programming the ECG numbers and groups")
 
     @property
     def DALI_TASK_SCENES(self) -> str:
         return _("programming the scenes")
+
+    @property
+    def DALI_TASK_PROGRAM_TEMPLATES(self) -> str:
+        return _("programming the time control")
 
     @property
     def DALI_FOUND(self) -> str:
@@ -5473,6 +5504,24 @@ class ProjectStrings:
         )
 
     @property
+    def DALI_CONFIRM_ASSIGNMENT(self) -> str:
+        return _(
+            "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+        )
+
+    @property
+    def DALI_CONFIRM_TEMPLATES(self) -> str:
+        return _(
+            "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+        )
+
+    @property
+    def DALI_CONFIRM_CLEAR_TEMPLATES(self) -> str:
+        return _(
+            "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+        )
+
+    @property
     def DALI_CONFIRM_SCENES(self) -> str:
         return _("Write the scene values to the DALI bus. Continue?")
 
@@ -5481,6 +5530,16 @@ class ProjectStrings:
             "{count} ECG present",
             "{count} ECGs present",
             count,
+        )
+
+    @property
+    def DALI_COL_ECG_NUMBER(self) -> str:
+        return _("ECG Number")
+
+    @property
+    def DALI_ECG_NUMBER_HINT(self) -> str:
+        return _(
+            "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
         )
 
     @property
@@ -5510,9 +5569,9 @@ class ProjectStrings:
         return _("Levels of groups without a lamp are not programmed: {groups}")
 
     @property
-    def DALI_GROUP_EDITS_LOST(self) -> str:
+    def DALI_LAMP_EDITS_LOST(self) -> str:
         return _(
-            "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+            "These changes no longer fit the lamps found and were dropped: {changes}"
         )
 
     @property

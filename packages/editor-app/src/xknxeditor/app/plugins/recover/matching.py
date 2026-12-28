@@ -57,7 +57,8 @@ def catalog_candidates(
     Compatibility is directional and requires an explicit master declaration. Hardware
     media must overlap the actual device mask's media whenever both are known. The products have
     their names in the product language, but are sorted by their own ones, so the first candidate
-    and the indexes are the same in every language.
+    and the indexes are the same in every language. Those of a catalog item come before those a
+    project brought without one.
     """
     compatible = master.compatible_masks(mask_id) if master is not None else ()
     device_mediums = master.mask_mediums(mask_id) if master is not None else ()
@@ -124,7 +125,8 @@ def catalog_candidates(
                     or candidate.product_name,
                 )
                 for candidate, product in sorted(
-                    candidates.values(), key=lambda item: item[0].label
+                    candidates.values(),
+                    key=lambda item: (not item[1].has_catalog_item, item[0].label),
                 )
             ]
     return []

@@ -1129,8 +1129,17 @@ msgstr "Þetta tæki er einnig stillt með sérstökum hugbúnaði frá framlei�
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem XKNX Editor getur ekki keyrt. Samt er hægt að forrita hefðbundnar færibreytur tækisins, en ekki þá viðbótarvirkni sem forritið veitir."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem ekki er hægt að keyra beint í XKNX Editor — en það hefur verið flutt yfir, svo mikilvægustu aðgerðir þess eru nothæfar hér (sjá DALI-flipann)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans, en hluti aðgerða hennar er tiltækur hér á flipanum {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans. Gögnin eru aðeins sýnd hér, á flipanum {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem ekki er hægt að keyra beint í XKNX Editor, en hluti aðgerða þess er tiltækur hér á flipanum {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem XKNX Editor getur ekki keyrt. Gögnin eru aðeins sýnd hér, á flipanum {tab}. Samt er hægt að forrita hefðbundnar færibreytur tækisins."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Framleiðandinn leyfir aðeins forritun þessa tækis með viðbót sinni, sem er ekki tiltæk hér. Forritun án viðbótarinnar getur skilið tækið eftir rangt stillt eða í villuástandi."
@@ -1984,8 +1993,38 @@ msgstr "ný uppsetning"
 msgid "post installation"
 msgstr "viðbótaruppsetning"
 
-msgid "programming the groups"
-msgstr "forritar hópana"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Skrifa númer straumfesta og hópa á DALI-brautina? Þetta breytir gáttinni og straumfestum hennar."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Skipta allri tímastýringu þessarar DALI-rásar í gáttinni út fyrir þá sem er vistuð í verkefninu? Ekki er hægt að afturkalla þetta í verkefninu."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Tímastýringin sem er vistuð í verkefninu er tóm. Eyða allri tímastýringu þessarar DALI-rásar í gáttinni? Ekki er hægt að afturkalla þetta í verkefninu."
+
+msgid "programming the ECG numbers and groups"
+msgstr "forritar númer straumfesta og hópa"
+
+msgid "programming the time control"
+msgstr "forritar tímastýringuna"
+
+msgid "ECG Number"
+msgstr "Númer straumfestis"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Veldu straumfesti verkefnisins fyrir hvern lampa sem fannst. Ef annar lampi er með þetta númer skipta þeir tveir um sæti."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Þessar breytingar passa ekki lengur við lampana sem fundust og var hent: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Forrita úthlutun…"
+
+msgid "Program Time Control…"
+msgstr "Forrita tímastýringu…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Verkefnið á enga vistaða tímastýringu fyrir þessa DALI-rás."
 
 msgid "programming the scenes"
 msgstr "forritar senurnar"
@@ -2046,9 +2085,6 @@ msgstr "Aðeins merkt gildi eru forrituð. Gáttin heldur öllum öðrum óbreyt
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Gildi hópa án lampa eru ekki forrituð: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Leitin fann annan lampa eða engan við þessi númer. Hópabreytingum þeirra var hent: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Lamparnir gætu nú verið með ný vistföng. Leitaðu á brautinni áður en þú forritar hópana."
@@ -6359,8 +6395,8 @@ msgstr "Tækið með raðnúmerið {serial} staðfesti ekki vistfangið {address
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Tækið hefur raðnúmerið {found}, verkefnið hefur {stored} fyrir það. Athugaðu hvort þetta sé rétta tækið eða leiðréttu raðnúmerið í verkefninu."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Tækið í forritunarham gaf ekki upp raðnúmer sitt, svo það er hugsanlega ekki tækið með raðnúmerið {stored}. Athugaðu hvort þetta sé rétta tækið og byrjaðu aðgerðina aftur."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Tækið í forritunarham gaf ekki upp raðnúmer sitt, svo það er hugsanlega ekki tækið með raðnúmerið {stored}. Athugaðu hvort þetta sé rétta tækið og byrjaðu aðgerðina aftur. Ef það kemur í stað tækis verkefnisins skaltu fyrst bæta tækjaskírteini þess við verkefnið."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Annað tæki notar nú þegar vistfangið {address}. Gefðu öðru þeirra annað vistfang og byrjaðu aðgerðina aftur."

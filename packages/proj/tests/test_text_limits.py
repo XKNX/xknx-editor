@@ -11,87 +11,22 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import update
 from sqlalchemy.orm import Session
 
-from packages.proj.tests.project_model_fixture import knxproj_fixture
+from packages.proj.tests.named_elements_support import _TEXTS, _imported, _set
 from xknxeditor.namespaces import SUPPORTED_VERSIONS
-from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
+from xknxeditor.proj import ProjectService, export_knxproj
 from xknxeditor.proj.core.text_limits import MAX_NAME, MAX_PROJECT_NAME, long_texts
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
-    Area,
-    ComObject,
     Device,
-    DeviceAdditionalAddress,
-    Function,
-    FunctionGroupAddress,
-    GroupAddress,
-    GroupRange,
     Installation,
-    Line,
     Project,
     Segment,
-    Space,
-    Trade,
 )
 
 _LONGEST = "ü" * (MAX_NAME - 1) + "😀"
 _TOO_LONG = _LONGEST + "x"
-
-# (kind, class, column): each text long_texts checks besides the project's own.
-_TEXTS: list[tuple[str, Any, str]] = [
-    ("area name", Area, "name"),
-    ("line name", Line, "name"),
-    ("segment name", Segment, "name"),
-    ("device name", Device, "name"),
-    ("name of an additional address", DeviceAdditionalAddress, "name"),
-    ("group name", GroupRange, "name"),
-    ("group address name", GroupAddress, "name"),
-    ("space name", Space, "name"),
-    ("space number", Space, "number"),
-    ("trade name", Trade, "name"),
-    ("trade number", Trade, "number"),
-    ("function name", Function, "name"),
-    ("function number", Function, "number"),
-    ("name of a function's group address", FunctionGroupAddress, "name"),
-    ("role of a function's group address", FunctionGroupAddress, "role"),
-    ("group object text", ComObject, "text_override"),
-    ("group object function", ComObject, "function_text_override"),
-]
-
-
-def _imported(tmp_path: Path) -> Path:
-    """The fixture project with one of every element that has a name."""
-    path = tmp_path / "p.xknx"
-    import_knxproj(knxproj_fixture(), path)
-    with Session(make_engine(url_for(path))) as session:
-        installation = session.query(Installation).first()
-        device = session.query(Device).first()
-        address = session.query(GroupAddress).first()
-        space = session.query(Space).first()
-        assert installation and device and address and space
-        if session.query(Trade).first() is None:
-            session.add(Trade(installation_id=installation.id, name="T"))
-        function = Function(space_id=space.id, name="F", function_type="FT-0")
-        session.add(function)
-        session.flush()
-        session.add(
-            FunctionGroupAddress(function_id=function.id, group_address_id=address.id)
-        )
-        session.add(DeviceAdditionalAddress(device_id=device.id, address=77, name="A"))
-        session.commit()
-    return path
-
-
-def _set(path: Path, model: Any, column: str, text: str) -> int:
-    """Give the first row of ``model`` the text; its row id."""
-    with Session(make_engine(url_for(path))) as session:
-        row = session.query(model).order_by(model.id).first()
-        assert row is not None, model
-        session.execute(update(model).where(model.id == row.id).values({column: text}))
-        session.commit()
-        return row.id
 
 
 def _found(path: Path, **options: Any) -> list[tuple[str, int | None, str, int]]:

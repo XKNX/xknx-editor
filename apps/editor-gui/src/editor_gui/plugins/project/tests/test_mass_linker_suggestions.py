@@ -2,6 +2,8 @@
 
 from unittest.mock import ANY, patch
 
+import pytest
+
 from editor_gui.plugins.project.tests.mass_linker_suggestions_support import (
     _object,
     _panel,
@@ -74,6 +76,22 @@ def test_link_all_reads_current_rows_and_inputs() -> None:
     link.assert_called_once_with(
         [(second.co, second.target_co, "0/0/8", "Second link")], ANY
     )
+
+
+@pytest.mark.parametrize("start", ["1/1/300", "1/9/20", "40/1/7", "0/0/0", "1/", "x"])
+def test_a_mistyped_start_address_creates_no_other_address(start: str) -> None:
+    panel = _panel([])
+    suggested = mass_linker._Row("Device", _object("A"), target_co=_object("Target"))
+    typed = mass_linker._Row(
+        "Device", _object("B"), target_co=_object("Target"), ga_addr="2/0/1"
+    )
+    panel._rows2.extend([suggested, typed])
+    panel._co_start = start
+    assert panel._co_suggestions() == {0: ("", "A"), 1: ("", "B")}
+    # An address typed in the row does not depend on the start.
+    assert [pair[2] for _row, pair in panel._linkable_rows()] == ["2/0/1"]
+    panel._co_start = "1/1/30"
+    assert [pair[2] for _row, pair in panel._linkable_rows()] == ["1/1/30", "2/0/1"]
 
 
 def test_the_group_addresses_are_listed_again_only_for_another_tree() -> None:

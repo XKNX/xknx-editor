@@ -512,20 +512,17 @@ def test_a_file_chosen_in_the_portal_is_exported_only_from_its_project(
 
 
 @pytest.fixture
-def removed(app: _ExportApp, monkeypatch: pytest.MonkeyPatch) -> list[int]:
-    """The devices removed. The export says that the ETS version chosen cannot read device 7."""
-    ids: list[int] = []
-    monkeypatch.setattr(app._project_service, "remove_device", ids.append)
+def incompatible(app: _ExportApp, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The export says that the ETS version chosen cannot read device 7."""
     patch_app_global(monkeypatch, "devices_of_manufacturers", lambda *_: [(7, "1.1.7")])
     export = main.export_knxproj
 
-    def incompatible(*args: Any, **options: Any) -> ExportResult:
+    def export_incompatible(*args: Any, **options: Any) -> ExportResult:
         result = export(*args, **options)
         result.schema_incompatible_products = ["M-0001"]
         return result
 
-    patch_app_global(monkeypatch, "export_knxproj", incompatible)
-    return ids
+    patch_app_global(monkeypatch, "export_knxproj", export_incompatible)
 
 
 def _exported(app: _ExportApp, dialog: _FileDialog, target: Path) -> None:
@@ -534,14 +531,14 @@ def _exported(app: _ExportApp, dialog: _FileDialog, target: Path) -> None:
     assert app.exported == ["A"]
 
 
-def test_devices_are_not_removed_from_a_project_opened_right_after_the_click(
-    app: _ExportApp, dialog: _FileDialog, target: Path, removed: list[int]
+@pytest.mark.usefixtures("incompatible")
+def test_a_project_opened_right_after_the_click_is_not_exported_without_devices(
+    app: _ExportApp, dialog: _FileDialog, target: Path
 ) -> None:
     _exported(app, dialog, target)
     app.frames()
     app.switch_on_click = True
-    assert app.press(S.EXPORT_INCOMPAT_REMOVE(1))
-    assert removed == []
+    assert app.press(S.EXPORT_INCOMPAT_LEAVE_OUT(1))
     assert app.exported == ["A"]
     assert _refused(target)[0] in app.told
 
@@ -970,14 +967,14 @@ def test_group_addresses_waiting_for_the_lock_are_not_those_of_the_project_opene
     assert app.told == _refused(target)
 
 
-def test_devices_removed_after_waiting_for_the_lock_are_not_those_of_another_project(
-    app: _ExportApp, dialog: _FileDialog, target: Path, removed: list[int]
+@pytest.mark.usefixtures("incompatible")
+def test_an_export_without_devices_waiting_for_the_lock_is_not_of_another_project(
+    app: _ExportApp, dialog: _FileDialog, target: Path
 ) -> None:
     _exported(app, dialog, target)
     app.frames()
     app.switch_while_waiting = True
-    assert app.press(S.EXPORT_INCOMPAT_REMOVE(1))
-    assert removed == []
+    assert app.press(S.EXPORT_INCOMPAT_LEAVE_OUT(1))
     assert app.exported == ["A"]
 
 

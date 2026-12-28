@@ -792,8 +792,17 @@ msgstr "Dit apparaat wordt ook geconfigureerd met afzonderlijke software van de 
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Dit apparaat bevat een configuratie-app van de fabrikant (“{name}”) die XKNX Editor niet kan uitvoeren. De standaardparameters van het apparaat kunnen nog steeds worden geprogrammeerd, maar niet de extra functionaliteit van die app."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Dit apparaat bevat een configuratie-app van de fabrikant (“{name}”) die niet rechtstreeks in XKNX Editor kan worden uitgevoerd — maar deze is geport, zodat de belangrijkste functies hier bruikbaar zijn (zie het DALI-tabblad)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor kan de plug-in van de fabrikant niet uitvoeren, maar een deel van de functies ervan is hier beschikbaar op het tabblad {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor kan de plug-in van de fabrikant niet uitvoeren. De gegevens worden hier alleen weergegeven, op het tabblad {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Dit apparaat bevat een configuratie-app van de fabrikant (“{name}”) die niet rechtstreeks in XKNX Editor kan worden uitgevoerd, maar een deel van de functies ervan is hier beschikbaar op het tabblad {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Dit apparaat bevat een configuratie-app van de fabrikant (“{name}”) die XKNX Editor niet kan uitvoeren. De gegevens worden hier alleen weergegeven, op het tabblad {tab}. De standaardparameters van het apparaat kunnen nog steeds worden geprogrammeerd."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "De fabrikant staat het programmeren van dit apparaat alleen toe met zijn plug-in, die hier niet beschikbaar is. Zonder de plug-in kan het apparaat verkeerd geconfigureerd of in een foutstatus achterblijven."
@@ -1987,8 +1996,38 @@ msgstr "nieuwe installatie"
 msgid "post installation"
 msgstr "nainstallatie"
 
-msgid "programming the groups"
-msgstr "groepen worden geprogrammeerd"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "De EVSA-nummers en groepen naar de DALI-bus schrijven? Dit wijzigt de gateway en de voorschakelapparaten."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "De volledige tijdsturing van dit DALI-kanaal in de gateway vervangen door die in het project? Dit kan niet in het project ongedaan worden gemaakt."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "De tijdsturing die in het project is opgeslagen, is leeg. De volledige tijdsturing van dit DALI-kanaal in de gateway verwijderen? Dit kan niet in het project ongedaan worden gemaakt."
+
+msgid "programming the ECG numbers and groups"
+msgstr "EVSA-nummers en groepen worden geprogrammeerd"
+
+msgid "programming the time control"
+msgstr "tijdsturing wordt geprogrammeerd"
+
+msgid "ECG Number"
+msgstr "EVSA-nummer"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Kies voor elke gevonden lamp het EVSA uit het project. Als een andere lamp dit nummer heeft, wisselen de twee van plaats."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Deze wijzigingen passen niet meer bij de gevonden lampen en zijn verworpen: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Toewijzing programmeren…"
+
+msgid "Program Time Control…"
+msgstr "Tijdsturing programmeren…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Het project heeft geen opgeslagen tijdsturing voor dit DALI-kanaal."
 
 msgid "programming the scenes"
 msgstr "scènes worden geprogrammeerd"
@@ -2049,9 +2088,6 @@ msgstr "Alleen aangevinkte waarden worden geprogrammeerd. De gateway behoudt all
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Waarden van groepen zonder lamp worden niet geprogrammeerd: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "De scan vond bij deze nummers een andere lamp of geen. De groepswijzigingen ervan zijn verworpen: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "De lampen hebben nu mogelijk nieuwe adressen. Scan de bus voordat u de groepen programmeert."
@@ -6367,8 +6403,8 @@ msgstr "Het apparaat met serienummer {serial} heeft het adres {address} niet bev
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Het apparaat heeft serienummer {found}, het project heeft er {stored} voor. Controleer of het het juiste apparaat is of corrigeer het serienummer in het project."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Het apparaat in programmeermodus heeft zijn serienummer niet doorgegeven en is dus misschien niet het apparaat met serienummer {stored}. Controleer of het het juiste apparaat is en start de bewerking opnieuw."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Het apparaat in programmeermodus heeft zijn serienummer niet doorgegeven en is dus misschien niet het apparaat met serienummer {stored}. Controleer of het het juiste apparaat is en start de bewerking opnieuw. Vervangt het het apparaat van het project, voeg dan eerst het apparaatcertificaat toe aan het project."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Een ander apparaat gebruikt het adres {address} al. Geef een van de twee een ander adres en start de bewerking opnieuw."
