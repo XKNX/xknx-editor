@@ -143,6 +143,15 @@ class E64Window:
             *("input_text", "input_text_with_hint", "input_int"),
         ):
             monkeypatch.setattr(imgui, name, self._recorded(getattr(imgui, name)))
+        number_field = e64pro_bus.number_field
+
+        def number(label: str, *args: Any) -> Any:
+            result = number_field(label, *args)
+            # The text field in it: the range may be drawn last.
+            self._rects.setdefault(label, []).append(self._rects["##number"][-1])
+            return result
+
+        monkeypatch.setattr(e64pro_bus, "number_field", number)
         for name in ("checkbox", "x_button"):
             monkeypatch.setattr(ui, name, self._recorded(getattr(ui, name)))
         for name in ("text_wrapped", "text_unformatted", "text_disabled"):

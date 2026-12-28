@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_mcp.context import McpContext, make_tool, no_connection
+from editor_mcp.context import HostPath, McpContext, make_tool, no_connection
 from editor_mcp.tools.connection import (
     await_operation,
     not_started,
@@ -333,7 +333,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
 
     @tool("destructive")
-    def connection_abb_ibus_load_descriptions(path: str) -> dict[str, Any]:
+    def connection_abb_ibus_load_descriptions(path: HostPath) -> dict[str, Any]:
         """Load the device descriptions that the pages of ABB's newer actuators need (SA/S,
         SAH/S, JRA/S; connection_abb_ibus_describe reports descriptions_needed for them),
         as the ABB i-bus tab's Load Device Descriptions does: path is a file of ABB's free

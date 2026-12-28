@@ -14,7 +14,7 @@ from xknxeditor.app.plugins.backups.store import BackupError
 from xknxeditor.proj import ExportCancelled, ExportInputs
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Collection, Mapping
     from threading import Event
 
     from xknxeditor.app.concurrency import MainThreadExecutor
@@ -73,6 +73,19 @@ class ExportSnapshot:
     # opened anew.
     outdated_couplers: frozenset[int] = frozenset()
     evaluated: EvaluatedExport | None = field(default=None, init=False, repr=False)
+    _devices_left_out: bool = field(default=False, init=False, repr=False)
+
+    def leave_out(self, folders: Collection[str]) -> list[tuple[int, str]]:
+        """Take the devices of the manufacturer ``folders`` out of the copy, with their product
+        data; the open project keeps them. To be called before :meth:`evaluate`. Gives (node_id,
+        label) of the devices (see :func:`leave_out_manufacturers`)."""
+        from xknxeditor.app.plugins.project.schema_products import (
+            leave_out_manufacturers,
+        )
+
+        left_out = leave_out_manufacturers(self.source, folders)
+        self._devices_left_out = self._devices_left_out or bool(left_out)
+        return left_out
 
     def evaluate(
         self, cancel: Event, report: Callable[[float | None, str], None]
@@ -96,6 +109,9 @@ class ExportSnapshot:
             # The copy reads the catalog later than the open project did.
             raise ValueError(DELETED_MEANWHILE)
         self.evaluated = evaluated
+        if self._devices_left_out:
+            # The filter tables are those without these devices, which only the copy knows.
+            return evaluated.inputs
         return replace(evaluated.inputs, outdated_couplers=self.outdated_couplers)
 
     @property

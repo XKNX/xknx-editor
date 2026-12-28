@@ -166,3 +166,24 @@ async def test_a_tunnel_that_loses_a_group_address(
     assert result["changed"]
     (told,) = [row for row in result[_KEY] if row["node_id"] == peer]
     assert (told["senders_needed"], told["sender_places"]) == (2, 1)
+
+
+async def test_each_edit_of_one_undo_step_names_the_devices(
+    tmp_path: Path, site: Site
+) -> None:
+    link = {"assignment_id": site.link(site.plain)}
+    async with Client(_server(tmp_path, site.proj)) as client:
+        steps = len((await _data(client, "project_history"))["items"])
+        result: Any = await _data(
+            client,
+            "project_batch",
+            operations=[
+                {"op": "rename_device", "params": {"node_id": site.plain, "name": "A"}},
+                {"op": "unlink_com_object", "params": link},
+            ],
+            one_undo_step=True,
+        )
+        renamed, unlinked = result["results"]
+        assert _KEY not in renamed["result"]
+        assert unlinked["result"][_KEY] == _expected(site)
+        assert len((await _data(client, "project_history"))["items"]) == steps + 1

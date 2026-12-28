@@ -18,10 +18,16 @@ class BrowserFile:
 
 
 class BrowserFiles(Protocol):
-    def list_files(self) -> tuple[Path, list[BrowserFile]]:
-        """The folder and its files, newest first."""
+    def list_files(self, folder: str = "") -> tuple[Path, list[BrowserFile]]:
+        """The file folder, or ``folder`` in it ("Customers/House"), and its files, newest first.
+        Raises FileNotFoundError when there is no such folder."""
+        ...
+
+    def list_folders(self, folder: str = "") -> list[str]:
+        """The names of the folders in the file folder, or in ``folder`` in it."""
         ...
 
     def delete_file(self, name: str) -> None:
-        """Delete a file by name, raising FileInUseError for an open project file."""
+        """Delete a file by name, with its folders in front ("Customers/House.xknx"), raising
+        FileInUseError for an open project file."""
         ...

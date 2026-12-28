@@ -111,7 +111,7 @@ class _Dialog(TreeInput):
         self.added: list[AddRequest] = []
         self.drawn: dict[str, tuple[imgui.ImVec2, imgui.ImVec2]] = {}
         self._row = -1
-        for name in ("input_int", "input_text_with_hint", "button"):
+        for name in ("input_text", "input_text_with_hint", "button"):
             self._record(monkeypatch, name)
         super().__init__(self._render_dialog, "Tree")
 

@@ -17,6 +17,7 @@ from xsdata.formats.dataclass.serializers import XmlSerializer
 from xsdata.formats.dataclass.serializers.config import SerializerConfig
 
 from xknxeditor.namespaces.binding import Binder, Unsupported
+from xknxeditor.namespaces.xml_text import checked_xml
 
 logger = logging.getLogger(__name__)
 
@@ -131,5 +132,8 @@ def load_xml(source: bytes, version: str | None = None) -> Any:
 
 
 def serialize_xml(obj: object, version: str) -> bytes:
+    """``obj`` as a document of its KNX schema version. Raises ValueError for a text with a character
+    XML cannot hold, as the document could not be read again."""
     ns_map = {"": VERSION_NAMESPACES[version]}
-    return _serializer.render(obj, ns_map=ns_map).encode("utf-8")  # type: ignore[reportUnknownMemberType]
+    document = _serializer.render(obj, ns_map=ns_map)  # type: ignore[reportUnknownMemberType]
+    return checked_xml(document).encode("utf-8")

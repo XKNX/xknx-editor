@@ -672,6 +672,41 @@ async def test_the_building_functions_become_entities(
             await client.call_tool(
                 "home_assistant_create_entities", {"function_ids": [ceiling]}
             )
+
+        # Only the order of linking tells which address switches: a guess, not created by default.
+        lamp = await function("Lamp", "FT-1", ("1/1/3", ""), ("1/1/1", ""))
+        listed = await _data(client, "home_assistant_entities")
+        (unclear,) = (e for e in listed["items"] if e["function_id"] == lamp)
+        assert (unclear["unclear"], unclear["unclear_roles"]) == (None, True)
+        assert unclear["addresses"] == [
+            {"address": "1/1/3", "role": "SwitchOnOff", "certain": False},
+            {"address": "1/1/1", "role": "InfoOnOff", "certain": False},
+        ]
+        assert not entities[0]["unclear_roles"]
+        assert entities[0]["addresses"][1] == {
+            "address": "1/1/2",
+            "role": "DimmingValue",
+            "certain": True,
+        }
+        (blind,) = listed["without_entity"]
+        assert blind.pop("path").endswith("Kitchen / Blind")
+        assert blind.pop("function_id") > ceiling
+        assert blind == {
+            "function_type": "FT-7",
+            "reason": "missing_roles",
+            "missing_roles": ["MoveUpDown"],
+            "addresses": [],
+            "entity_id": None,
+        }
+        with pytest.raises(
+            Exception, match="pass the function_ids of the unclear ones"
+        ):
+            await client.call_tool("home_assistant_create_entities", {})
+        result = await _data(
+            client, "home_assistant_create_entities", function_ids=[lamp]
+        )
+        assert result["created"] == 1
+        assert created[-1]["name"] == "Lamp"
     assert service.entity_links
 
 

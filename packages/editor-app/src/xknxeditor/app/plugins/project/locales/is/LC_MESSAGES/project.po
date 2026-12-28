@@ -1129,8 +1129,17 @@ msgstr "Þetta tæki er einnig stillt með sérstökum hugbúnaði frá framlei�
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem XKNX Editor getur ekki keyrt. Samt er hægt að forrita hefðbundnar færibreytur tækisins, en ekki þá viðbótarvirkni sem forritið veitir."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem ekki er hægt að keyra beint í XKNX Editor — en það hefur verið flutt yfir, svo mikilvægustu aðgerðir þess eru nothæfar hér (sjá DALI-flipann)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans, en hluti aðgerða hennar er tiltækur hér á flipanum {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor getur ekki keyrt viðbót framleiðandans. Gögnin eru aðeins sýnd hér, á flipanum {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem ekki er hægt að keyra beint í XKNX Editor, en hluti aðgerða þess er tiltækur hér á flipanum {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Þetta tæki inniheldur stillingarforrit frá framleiðanda („{name}“) sem XKNX Editor getur ekki keyrt. Gögnin eru aðeins sýnd hér, á flipanum {tab}. Samt er hægt að forrita hefðbundnar færibreytur tækisins."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Framleiðandinn leyfir aðeins forritun þessa tækis með viðbót sinni, sem er ekki tiltæk hér. Forritun án viðbótarinnar getur skilið tækið eftir rangt stillt eða í villuástandi."
@@ -1392,6 +1401,22 @@ msgstr "ETS dulritar athugasemdirnar í annálnum. Dragðu afkóðunarlykilinn �
 
 msgid "Export HTML…"
 msgstr "Flytja út HTML…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Sía tæki (heiti, vistfang, staðsetning)…"
+
+msgid "Heading"
+msgstr "Fyrirsögn"
+
+msgid "KNX Legend"
+msgstr "KNX-skýringar"
+
+msgid "KNX Labels"
+msgstr "KNX-merkimiðar"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Merkimiðar með styttum texta: {count}"
 
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Draga út úr Knx.Ets.Common.dll…"
@@ -2010,6 +2035,21 @@ msgstr "Þessar breytingar passa ekki lengur við lampana sem fundust og var hen
 
 msgid "Program Assignment…"
 msgstr "Forrita úthlutun…"
+
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Skrifa senurnar sem eru vistaðar í verkefninu á þessa DALI-rás gáttarinnar? Þar fá þær nákvæmlega hópa, straumfesta og stillingar verkefnisins. Allar aðrar senur haldast óbreyttar. Ekki er hægt að afturkalla þetta í verkefninu."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Skipt út í gáttinni: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Eyða líka þessum í gáttinni, þær eru tómar í verkefninu: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Forrita vistaðar senur…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Verkefnið hefur engar senur til að forrita fyrir þessa DALI-rás."
 
 msgid "Program Time Control…"
 msgstr "Forrita tímastýringu…"
@@ -3738,6 +3778,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} uppfært"
 msgstr[1] "{count} uppfærð"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} hópur fékk aðra lýsingu."
+msgstr[1] "{count} hópar fengu aðra lýsingu."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6345,9 +6390,6 @@ msgstr "Tækin á þessari DALI-línu þyrftu meira en 190 mA. Fjarlægðu fyrst
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Skynjararnir á þessari DALI-línu þyrftu meira en 64 vistföng. Fjarlægðu fyrst einn þeirra."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} er ekki gilt hópvistfang. Næstu lausu vistföng voru notuð í staðinn."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Ekki er hægt að lesa hjálp og myndir fyrir {device} úr vöruskránni. Flyttu vöruna inn aftur."
 
@@ -6381,8 +6423,8 @@ msgstr "Tækið með raðnúmerið {serial} staðfesti ekki vistfangið {address
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Tækið hefur raðnúmerið {found}, verkefnið hefur {stored} fyrir það. Athugaðu hvort þetta sé rétta tækið eða leiðréttu raðnúmerið í verkefninu."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Tækið í forritunarham gaf ekki upp raðnúmer sitt, svo það er hugsanlega ekki tækið með raðnúmerið {stored}. Athugaðu hvort þetta sé rétta tækið og byrjaðu aðgerðina aftur."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Tækið í forritunarham gaf ekki upp raðnúmer sitt, svo það er hugsanlega ekki tækið með raðnúmerið {stored}. Athugaðu hvort þetta sé rétta tækið og byrjaðu aðgerðina aftur. Ef það kemur í stað tækis verkefnisins skaltu fyrst bæta tækjaskírteini þess við verkefnið."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Annað tæki notar nú þegar vistfangið {address}. Gefðu öðru þeirra annað vistfang og byrjaðu aðgerðina aftur."
@@ -6755,6 +6797,15 @@ msgstr "Enginn samskiptahlutur fyrir stöðvun er valinn."
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX hefur ekkert hlutverk fyrir þetta í þessari gerð aðgerðar: hópvistfangið og tengingarnar verða til en tilheyra ekki aðgerðinni."
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Leyfilegt fyrir „{field}“: {low} til {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Það er ekki nóg pláss fyrir allt frá {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Án upphafsvistfangs er lægsta lausa vistfangið notað."
+
 msgid "Wind Alarm"
 msgstr "Vindviðvörun"
 
@@ -6778,3 +6829,37 @@ msgstr "HVAC-hamur"
 
 msgid "Window Contact"
 msgstr "Gluggasnerta"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}“ getur ekki verið á völdum stað. Veldu sem mark: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Sláðu inn textann sem nöfn afritanna koma í staðinn fyrir."
+
+msgid "Enter a name for each copy."
+msgstr "Sláðu inn nafn fyrir hvert afrit."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Hvert afrit þarf eitt nafn. Gefið: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Þetta nafn yrði of langt: {name}"
+
+msgid "Names of the Copies"
+msgstr "Nöfn afritanna"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Eitt nafn í línu fyrir hvert afrit, til dæmis Eldhús, Bað og Gangur. Það kemur í stað textans sem leitað er að í öllum nöfnum afritsins. Endurnefningin á síðunum hér að neðan kemur á eftir."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Textann sem leitað er að vantar hér, svo hvert afrit heldur nafninu: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} nafn"
+msgstr[1] "{count} nöfn"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} afrit"
+msgstr[1] "{count} afrit"

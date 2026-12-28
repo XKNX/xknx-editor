@@ -671,6 +671,7 @@ class ProductDataMixin(Declared):
             return None
         with self._io_lock:
             result = self._svc.compact(self._pid, progress, cancelled, expected)
+            self._labelled_history = None
             self._revision_cache.clear()
             self._imported_programs = None
             self._bump(structural=False)

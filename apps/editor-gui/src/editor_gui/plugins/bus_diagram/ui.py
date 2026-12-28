@@ -34,7 +34,13 @@ from editor_gui.widgets.description import (
     wrapped_tooltip,
 )
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
+from editor_gui.widgets.project_session import (
+    GetSession,
+    Reading,
+    SessionWatch,
+    never_busy,
+    one_session,
+)
 from xknxeditor.app.device import Device, address_order, device_label
 from xknxeditor.app.plugins.bus_diagram.flow import GroupObject, Hub, Scope
 
@@ -90,6 +96,7 @@ class BusDiagramPanel:
         take_request: Callable[[], tuple[int, str] | None] | None = None,
         get_revision: Callable[[], int] = lambda: 0,
         get_session: GetSession = one_session,
+        reading: Reading = never_busy,
     ) -> None:
         """``take_request`` gives the device and channel (its id, or ``""``) the Links view was
         asked to show from elsewhere ("Show in Bus Diagram"), once."""
@@ -122,6 +129,7 @@ class BusDiagramPanel:
                 on_select,
                 _device_tooltip,
                 get_group_objects or (lambda _n: {}),
+                reading=reading,
             )
             if get_link_graph is not None
             else None
@@ -276,25 +284,21 @@ class BusDiagramPanel:
         # Cross-reference the resolved devices so building boxes show name/application, not just the
         # address (SpaceDeviceInfo only carries id/name/address).
         dev_by_id = {d.node_id: d for d in self._get_devices()}
-        # Flatten the space tree to (root building label, room label, devices) groups.
-        flat: list[tuple[str, str, list[Any]]] = []
 
-        def walk(node: Any, root_label: str) -> None:
-            label = root_label or node.name or node.space_type
+        def walk(node: Any, rooms: list[tuple[str, list[Any]]]) -> None:
             if node.devices:
-                flat.append((label, node.name or node.space_type, list(node.devices)))
+                rooms.append((node.name or node.space_type, list(node.devices)))
             for child in node.children:
-                walk(child, root_label or node.name or node.space_type)
-
-        for top in spaces:
-            walk(top, "")
+                walk(child, rooms)
 
         layout = _Layout()
         row = 0
-        by_root: dict[str, list[tuple[str, list[Any]]]] = {}
-        for root_label, room_label, devs in flat:
-            by_root.setdefault(root_label, []).append((room_label, devs))
-        for root_label, rooms in by_root.items():
+        for top in spaces:
+            rooms: list[tuple[str, list[Any]]] = []
+            walk(top, rooms)
+            if not rooms:
+                continue
+            root_label = top.name or top.space_type
             root_rows: list[float] = []
             for room_label, devs in rooms:
                 dev_rows: list[float] = []

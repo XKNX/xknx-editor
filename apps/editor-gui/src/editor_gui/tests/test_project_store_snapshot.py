@@ -366,6 +366,7 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
                 unverifiable_files=[],
                 certificate=False,
                 schema_incompatible_products=[],
+                cleaned_texts=[],
             )
 
         patch_app_global(monkeypatch, "export_knxproj", write_archive)

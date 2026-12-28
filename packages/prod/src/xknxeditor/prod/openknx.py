@@ -31,8 +31,18 @@ if TYPE_CHECKING:
 # Manufacturer/application identifiers as they appear in the monolithic XML (and the package paths).
 _MANUFACTURER_RE = re.compile(rb'<Manufacturer\s+RefId="(M-[0-9A-Fa-f]{4})"')
 _APPLICATION_RE = re.compile(rb'<ApplicationProgram\s+Id="(M-[0-9A-Fa-f]{4}_A-[^"]+)"')
+# The product XML a release names in its content.xml, which is short: only its start is looked at to
+# tell a release from another archive.
+_PRODUCT_XML_NAME = re.compile(rb'XmlFile="([^"]+)"')
+_CONTENT_START = 1 << 20
 _APPLICATION_PROGRAMS_OPEN = b"<ApplicationPrograms"
 _APPLICATION_PROGRAMS_CLOSE = b"</ApplicationPrograms>"
+
+
+NO_PRODUCT_IN_ZIP = (
+    "ZIP is neither a .knxprod (no knx_master.xml), an OpenKNX release (no content.xml) "
+    "nor a product database (.vd1-.vd5)"
+)
 
 
 def monolithic_to_knxprod(product_xml: bytes, master_xml: bytes) -> bytes:
@@ -90,7 +100,7 @@ def openknx_release_to_knxprod(release_zip: bytes, master_xml: bytes) -> bytes:
         if content_name is None:
             raise ArchiveError("OpenKNX release has no content.xml")
         content = zf.read(content_name)
-        xml_match = re.search(rb'XmlFile="([^"]+)"', content)
+        xml_match = _PRODUCT_XML_NAME.search(content)
         if xml_match is None:
             raise NotAProductFile('content.xml has no <ETSapp XmlFile="…"/>')
         xml_file = xml_match.group(1).decode("utf-8")
@@ -100,9 +110,29 @@ def openknx_release_to_knxprod(release_zip: bytes, master_xml: bytes) -> bytes:
         return monolithic_to_knxprod(zf.read(product_name), master_xml)
 
 
+def is_openknx_release(archive: zipfile.ZipFile) -> bool:
+    """Whether ``archive`` is an OpenKNX release: its ``content.xml`` names a product XML that it
+    holds. Other archives may have a file of that name among their documents."""
+    names = archive.namelist()
+    content_name = _find_entry(names, "content.xml")
+    if content_name is None:
+        return False
+    from xknxeditor.prod.vd.archive import UNREADABLE_ENTRY
+
+    try:
+        with archive.open(content_name) as file:
+            match = _PRODUCT_XML_NAME.search(file.read(_CONTENT_START))
+    except UNREADABLE_ENTRY:
+        return False
+    return (
+        match is not None
+        and _find_entry(names, match.group(1).decode("utf-8", "replace")) is not None
+    )
+
+
 def knxprod_from_source(
     data: bytes,
-    master_xml: bytes,
+    master_xml: bytes | Callable[[], bytes],
     *,
     passwords: Sequence[bytes] | None = None,
     opened: Callable[[bytes], None] | None = None,
@@ -114,10 +144,14 @@ def knxprod_from_source(
 
     Accepts a real ``.knxprod`` (returned unchanged), an OpenKNX release ZIP, a ``.vd1`` … ``.vd5``
     product database (converted), or a raw monolithic KNX product XML. ``master_xml`` supplies
-    ``knx_master.xml`` for the other cases. ``passwords``, ``opened``,
+    ``knx_master.xml`` for the other cases; a function is only called for them. ``passwords``, ``opened``,
     ``cancel``, ``progress`` and ``left_out`` go to the conversion of a product database (see
     :func:`~.vd.vd_to_knxprod`). Data that is none of these is a
     :class:`~.errors.NotAProductFile`."""
+
+    def master() -> bytes:
+        return master_xml if isinstance(master_xml, bytes) else master_xml()
+
     # A ZIP is a real .knxprod, an OpenKNX release or a .vd* database.
     if data[:2] == b"PK":
         from xknxeditor.prod import vd
@@ -127,23 +161,20 @@ def knxprod_from_source(
         if "knx_master.xml" in names:
             return data  # already a .knxprod (signatures are ignored on load)
         if _find_entry(names, "content.xml") is not None:
-            return openknx_release_to_knxprod(data, master_xml)
+            return openknx_release_to_knxprod(data, master())
         if vd.holds_vd_dump(names):
             return vd.vd_to_knxprod(
                 data,
-                master_xml,
+                master(),
                 passwords=passwords,
                 opened=opened,
                 cancel=cancel,
                 progress=progress,
                 left_out=left_out,
             )
-        raise NotAProductFile(
-            "ZIP is neither a .knxprod (no knx_master.xml), an OpenKNX release (no content.xml) "
-            "nor a product database (.vd1-.vd5)"
-        )
+        raise NotAProductFile(NO_PRODUCT_IN_ZIP)
     if b"<KNX" in data[:4096]:  # a raw monolithic product XML
-        return monolithic_to_knxprod(data, master_xml)
+        return monolithic_to_knxprod(data, master())
     raise NotAProductFile(
         "unrecognized data: not a .knxprod, an OpenKNX release ZIP, or a KNX product XML"
     )

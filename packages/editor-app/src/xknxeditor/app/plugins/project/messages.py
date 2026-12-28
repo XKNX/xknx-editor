@@ -1107,6 +1107,32 @@ class ProjectMessages:
         return _("The copies cannot go to the chosen target.")
 
     @property
+    def COPY_BAD_TARGET_TYPE(self) -> str:
+        return _("“{name}” cannot be at the chosen place. Choose as target: {places}")
+
+    @property
+    def COPY_NAMES_FIND_MISSING(self) -> str:
+        return _("Enter the text that the names of the copies replace.")
+
+    @property
+    def COPY_NAMES_MISSING(self) -> str:
+        return _("Enter a name for each copy.")
+
+    @property
+    def COPY_NAMES_COUNT(self) -> str:
+        return _("Each copy needs one name. Given: {names}, {copies}")
+
+    def COPY_NAMES_GIVEN(self, count: int) -> str:
+        return _.plural("{count} name", "{count} names", count)
+
+    def COPY_COPIES_GIVEN(self, count: int) -> str:
+        return _.plural("{count} copy", "{count} copies", count)
+
+    @property
+    def COPY_NAME_TOO_LONG(self) -> str:
+        return _("This name would be too long: {name}")
+
+    @property
     def COPY_BAD_REGEX(self) -> str:
         return _("Invalid regular expression: {error}")
 
@@ -2791,7 +2817,8 @@ class ProjectMessages:
         return _(
             "The device in programming mode did not tell its serial number, so it may not "
             "be the device with the serial number {stored}. Check that it is the right "
-            "device, then start the operation again."
+            "device, then start the operation again. If it replaces the project's device, "
+            "add its device certificate to the project first."
         )
 
     @property
@@ -3084,12 +3111,6 @@ class ProjectMessages:
         )
 
     @property
-    def GA_START_ADDRESS_INVALID(self) -> str:
-        return _(
-            "{address} is no valid group address. The next free addresses were used instead."
-        )
-
-    @property
     def PRODUCT_HELP_UNAVAILABLE(self) -> str:
         return _(
             "The help and pictures of {device} cannot be read from its product file. Import the product again."
@@ -3273,6 +3294,14 @@ class ProjectMessages:
     @property
     def DALI_PROGRAM_TEMPLATES(self) -> str:
         return _("Program Time Control…")
+
+    @property
+    def DALI_PROGRAM_SAVED_SCENES(self) -> str:
+        return _("Program Saved Scenes…")
+
+    @property
+    def DALI_NO_SAVED_SCENES(self) -> str:
+        return _("The project has no scenes to program for this DALI channel.")
 
     @property
     def DALI_NO_SAVED_TIME_CONTROL(self) -> str:

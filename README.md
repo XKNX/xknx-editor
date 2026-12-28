@@ -8,7 +8,7 @@ KNX building-automation projects, based on KNX Standard Vol. 3. It builds on the
 
 **What it does:**
 
-- Import and export `.knxproj` projects, `.knxprod` and OpenKNX product files, and the older `.vd1`-`.vd5` product databases
+- Import and export `.knxproj` projects, `.knxprod` and OpenKNX product files (also several at once or in a ZIP), and the older `.vd1`-`.vd5` product databases
 - Program devices over a real KNX bus: System B, System 7, System 300 and BCU1, KNX Secure, more than 25 mask versions
 - Recover a project straight from the bus, without a project file
 - Integrated AI MCP server to organize a project, program devices and fetch device manuals
@@ -148,7 +148,8 @@ Objects…" makes a switchable or dimmable light, a socket or a blind, its group
 from the group objects you choose.
 **Extended Copy** (Tools) copies devices, building parts, trades, areas, lines, segments, groups or
 group addresses many times with what is in them, linking the same group addresses, none, or new ones
-per copy (central ones stay shared), numbered and renamed as you choose, with a preview.
+per copy (central ones stay shared), numbered and renamed as you choose, also with a name for each
+copy (Kitchen, Bath, Hall), with a preview.
 
 ![Project editor](docs/images/editor.png)
 
@@ -199,13 +200,13 @@ written. **Programming Mode** lights the programming LED of the selected device,
 **DALI** — for DALI gateways (MDT, Eelectron, and the shared MDT/Theben/IPAS platform), read and edit the
 gateway's DALI configuration — control gear, groups, scenes, time control and effects — in a table
 view, and, over the bus, scan, address and commission the connected control gear from a **DALI
-(Bus)** tab, including automatic ECG replacement with updated project inventory. The tab also assigns the lamps found to the ECGs planned in the project. **Read Time Control** reads the gateway's templates and compares them with the project, **Program Time Control…** sends the saved ones. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 is supported with application version 4.0 (of the writing, only the time control was tried on a real device). Other versions can only be read. IPAS e64 Pro, Theben P64 V2 and the MDT DALI Control Pro64 (SCN-DA641P.04S, application version 2.1, not yet tested on a real device) also support offline input assignments, bulk
+(Bus)** tab, including automatic ECG replacement with updated project inventory. The tab also assigns the lamps found to the ECGs planned in the project. The scenes of some MDT, Eelectron and Schneider gateways are planned without the bus, with a color picker. **Read Time Control** reads the gateway's templates and compares them with the project, **Program Time Control…** sends the saved ones. **Program Saved Scenes…** sends the scenes saved in the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 is supported with application version 4.0 (of the writing, only the time control was tried on a real device). Other versions can only be read. Some Theben and Schneider gateways can only be read and recovered (not yet tested on a real device). IPAS e64 Pro, Theben P64 V2 and the MDT DALI Control Pro64 (SCN-DA641P.04S, application version 2.1, not yet tested on a real device) also support offline input assignments, bulk
 descriptions, individual scene/effect/template XML exchange and read-only diagnostic reports.
 Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status and brightness tests. Versions 02/03/30 also support color-temperature and RGBW tests.
-Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) and their siblings Jung 30064 and 30128 1S DA2 R, Hager TYFS671D and TYFS672D, and Steinel DALI64 and DALI128 KNX-S (v2.2) add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning. The siblings are not yet tested on a real device.
+Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) and their siblings Jung 30064 and 30128 1S DA2 R, Hager TYFS671D and TYFS672D, Steinel DALI64 and DALI128 KNX-S (v2.2), Feller 36163-01-A.REG and 36163-02-A.REG (v2.1/v2.2), and Elsner KNX DALI L1 (70584) and L2 (70583, v1.0/v1.1) add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning. The siblings are not yet tested on a real device.
 Gira 1060 00 (C00C-13, C00C-14), 2180 00 DALI Gateway Plus (C00D-11 to C00D-1A), 2108 00 Tunable White Plus (C020-11 to C020-1A) and the Hager TYA670W (C020-11 to C020-13, not yet tested on a real device) add parameter pages, group/ECG and scene editing (plus effects on the Plus models), manufacturer XML exchange, printable reports, bus test sessions and recovery of stored configuration, with unavailable values reported as losses.
 ABB and Busch-Jaeger DALI gateways (DG/S, DGN/S, DLR) are in the **ABB i-bus** tab (below).
-Supported Gira, Jung, Hager and Steinel DALI applications exchange their complete offline parameters as `.dgwd` files.
+Supported Gira, Jung, Hager, Steinel, Feller and Elsner DALI applications exchange their complete offline parameters as `.dgwd` files.
 Still maturing — verify against your own installation.
 
 **ABB i-bus Tool devices**: for the ABB and Busch-Jaeger devices of ABB's i-bus Tool, the **ABB i-bus** tab and MCP read their state from the bus and run the tool's functions: DALI gateways and light controllers (DG/S, DGN/S, DLR, LR/S), switch, shutter and blind actuators (SA/S, SAH/S, JRA/S), dimmers (UD/S), analog inputs and outputs (AE/S, AA/A, AA/S), the weather station and time switch (WS/S, WZ/S), fan coil, heating and valve controllers (FCA/S, FCC/S, HCC/S, VC/S, BCI/S), energy meters (SE/S, EM/S), power supplies (SV/S), line couplers (LK/S) and gateways (EG/A, SUG/U). No i-bus Tool installation is needed; SA/S, SAH/S and the newer JRA/S x.x.x.2 read their device descriptions once from the i-bus Tool's installer (`.msi`) or DLLs. Not yet tested on real devices.
@@ -223,7 +224,7 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Siemens plug-ins** are supported in **Plugin Config**; **Recover from the bus** reads a Generic Plug-in configuration back from the device.
 
-**MDT DCAs**: edit GTS layouts and Smart device symbols, or import/export VisuControl Plus configurations, through **Plugin Config** and MCP; recover stored DCA data from devices that allow it to be read. Read installed MDT firmware versions and compare compatible releases from the firmware catalog.
+**MDT DCAs**: edit Glass Touch Smart layouts (6" and 4"; 4" not yet tested on a real device) and Smart device symbols, or import/export VisuControl Plus configurations, through **Plugin Config** and MCP; recover stored DCA data from devices that allow it to be read. Read installed MDT firmware versions and compare compatible releases from the firmware catalog.
 
 **Busch-Jaeger and ABB touch panels** (SmartTouch 7 and 10, IP-Touch 7 and 10, RoomTouch, FTS-Display): configure their pages, rooms, floors, controls, fault and alarm messages, logic functions, scene actuators, time programs, room temperature controllers and the RoomTouch's mounting position in **Plugin Config** and MCP, with copy and paste, favourite controls, the floors and rooms of the project's buildings, import and export of the tool's project files (`.stpl`) and the PID file for the panel's SD card; the navigation data of the Busch-Jaeger configuration tool is kept in step, so the tool shows the same structure. **Recover from the bus** reads a panel back from the device.
 
@@ -235,7 +236,7 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Griesser actuators** (MSX-2, MSX-2F, MSX-6 and MGX-9): the **Griesser** tab and MCP choose each channel's facade product and motor from Griesser's library, which sets their settings as the manufacturer's plug-in does, and copy them to the other channels. Not yet tested on a real device.
 
-**Cockpit and health checks** — a site-wide device table with live status, plus a panel that flags
+**Cockpit and health checks** — a site-wide device table with room and live status, plus a panel that flags
 issues (missing or duplicate addresses, applications missing from the catalog, unlinked objects,
 group addresses without a type or sender), grouped by check with counts; hide checks per project,
 export the list as CSV, and click a finding to jump to the device.
@@ -266,7 +267,8 @@ securely commissioned device that sends on it.
 **Backups** — a backup of a project is one ZIP file with the complete project, made on request,
 when the project is closed or at an interval, into a folder of your choice (a network drive or a
 cloud folder keeps them off the computer). Compare a backup with the project in Project Diff, or
-restore it; the state before a restore is kept as a backup too.
+restore it; the state before a restore, also of an older step in the history, is kept as a backup
+too.
 
 **Bus Diagram** — the installation drawn by its topology or by its buildings, and as links: which
 devices send on each group address and which receive from it, for the whole project, a room, a
@@ -289,10 +291,10 @@ review a recovered project before relying on it.
 
 **MCP server (LLM control)** — an embedded [Model Context Protocol](https://modelcontextprotocol.io)
 server lets an LLM drive the editor in the same live session as the GUI (shared project, catalog, and
-connection). Start it from **Tools → MCP Server** (host, port, token and the commands that register
-it in an AI tool are under **Settings → AI/MCP**), or with the editor through `--mcp` (see
-[Started by another program](#started-by-another-program)). For AI models with a small context,
-**Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
+connection). Start it from **Tools → MCP Server**, or with the editor through `--mcp` (see
+[Started by another program](#started-by-another-program)). **Settings → AI/MCP** shows how to add it
+to ChatGPT, Cursor, VS Code, Claude Code and Codex, and example questions to try it out. For AI
+models with a small context, **Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
 inventory of every tool. Clients with `subscriptions/listen` can subscribe to
 `xknx://editor/operations` for queue and progress updates and `xknx://editor/project`
 for edits, undo, redo and project switches. The server can edit the
@@ -377,8 +379,9 @@ another watches and can take over with **Take Control** (or automatically after 
 
 Files go through the browser: **Open** uploads a file from your computer (or drop it on the page)
 or picks one already on the server; **Save** and **Export** write into the server's file folder and
-download the result to your computer when **Download to this computer** is ticked. The **x** in a
-file's row deletes it from the server.
+download the result to your computer when **Download to this computer** is ticked. A click on a
+folder in the list goes into it. The buttons in a file's row download it or delete it (**x**) from the
+server.
 
 ### Container and Unraid
 
