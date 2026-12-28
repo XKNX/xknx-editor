@@ -157,6 +157,13 @@ def _effective_flags(
 
 
 @dataclass
+class _DeviceLinks:
+    stored: list["DeviceLinkInfo"]
+    flags: dict[int, tuple[bool, ...]]
+    links: list["DeviceLinkInfo"]
+
+
+@dataclass
 class _LinkReads:
     """The links read since the project changed last (see ``_stored_links``), and the address
     and name of the group addresses linked, by id (see ``linked_group_address``)."""
@@ -832,16 +839,36 @@ class GroupLinksMixin(Declared):
         Group Objects view shows it."""
         if self._pid is None:
             return []
+        devices = self.devices
+        writes = self._svc.device_link_writes(self._pid)
+        previous, cached = self._revision_cache.get("stored_device_links", (None, None))
+        if previous == writes and isinstance(cached, _DeviceLinks):
+            stored = cached.stored
+        else:
+            stored = self._svc.device_links(self._pid)
         flags = {
             co.db_id: co.flags
-            for device in self.devices
+            for device in devices
             for co in device.com_objects
             if co.db_id is not None
         }
-        return [
-            _effective_flags(link, flags.get(link.com_object_id))
-            for link in self._svc.device_links(self._pid)
-        ]
+        # Application flags can change in place without a write to either table.
+        inherited = {
+            key: (f.communication, f.read, f.write, f.transmit, f.update)
+            for key in {link.com_object_id for link in stored}
+            if (f := flags.get(key)) is not None
+        }
+        if (
+            not isinstance(cached, _DeviceLinks)
+            or cached.stored is not stored
+            or cached.flags != inherited
+        ):
+            links = [
+                _effective_flags(link, flags.get(link.com_object_id)) for link in stored
+            ]
+            cached = _DeviceLinks(stored, inherited, links)
+        self._revision_cache["stored_device_links"] = (writes, cached)
+        return cached.links
 
     @io_guarded(list)
     @revision_cached_by_args
