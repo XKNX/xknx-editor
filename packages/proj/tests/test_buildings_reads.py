@@ -139,7 +139,11 @@ def test_the_tree_holds_devices_and_functions_in_their_order(project: _Project) 
                 ],
             ),
         ],
+        puid=room.puid,
     )
+    # Each has a lasting number of its own.
+    numbers = {building.puid, *(space.puid for space in building.children)}
+    assert len(numbers) == 3 and None not in numbers
     assert building.children[1].devices == [] == building.children[1].functions
     # The list of all devices has those without an address last too.
     assert svc.space_devices(pid, 0) == [

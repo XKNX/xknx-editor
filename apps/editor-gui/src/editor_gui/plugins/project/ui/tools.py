@@ -42,6 +42,7 @@ from editor_gui.widgets.spinner import busy_bar, loading
 from editor_gui.widgets.tab_request import Tab, TabRequest
 from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tabs import begin_tab_bar
+from editor_gui.widgets.text_util import fit_text
 from editor_gui.widgets.tree import tree_node
 from xknxeditor.app.csv_file import csv_text, write_csv
 from xknxeditor.app.device import device_label
@@ -86,12 +87,14 @@ class GroupAddressRow(Protocol):
 
 # Labels output modes (index into the radio group).
 _MODE_CSV, _MODE_SHEET, _MODE_LEGEND = 0, 1, 2
-# The status color (see ``status_color``) of each kind of difference between two projects.
-_DIFF_KIND_STATUS = {"added": "success", "removed": "error", "changed": "warning"}
+# The most of the line's width the name of the other project takes in an entry of Project Diff
+# (in a narrow window more: it stays readable there).
+_DIFF_NAME_SHARE = 0.3
 
 
-def _change_text(change: FieldChange) -> str:
-    """A field that differs, with its value in the open project and in the other one."""
+def _change_text(change: FieldChange, other_name: str) -> str:
+    """A field that differs, with its value in the open project and in the other one, which is
+    named ``other_name``."""
     if (differs := S.TOOLS_DIFF_DIFFERS.get(change.name)) is not None:
         return differs
     texts: dict[str, Callable[[str], str]] = {
@@ -117,7 +120,12 @@ def _change_text(change: FieldChange) -> str:
         return texts[change.name](text) if change.name in texts else text
 
     label = S.TOOLS_DIFF_FIELD[change.name]
-    return f"{label} '{value(change.current)}' -> '{value(change.other)}'"
+    return S.TOOLS_DIFF_VALUES.format(
+        field=label,
+        current=value(change.current),
+        other=value(change.other),
+        name=other_name,
+    )
 
 
 def _type_text(code: str) -> str:
@@ -1096,7 +1104,9 @@ class ToolsPanel:
         imgui.end_disabled()
         if self._diff_other_name:
             # What it was compared with on a line of its own, the outcome right after it.
+            imgui.push_text_wrap_pos(0.0)
             imgui.text(S.TOOLS_DIFF_COMPARED_WITH.format(name=self._diff_other_name))
+            imgui.pop_text_wrap_pos()
         compared = bool(self._diff_other_name)
 
         def outcome(text: str) -> str:
@@ -1167,17 +1177,35 @@ class ToolsPanel:
             return
         imgui.separator_text(f"{title} ({len(entries)})")
         imgui.push_id(title)
+        width = imgui.get_content_region_avail().x
+        beside = imgui.calc_text_size(f"[{S.TOOLS_DIFF_ONLY_OTHER.format(name='')}]").x
+        room = min(max(width * _DIFF_NAME_SHARE, px(200.0)), width - beside)
+        other = fit_text(self._diff_other_name, room)
         for index, e in enumerate(entries):
-            color = status_color(_DIFF_KIND_STATUS[e.kind])
-            tag = S.TOOLS_DIFF_KIND[e.kind]
+            if e.only_in is None:
+                tag = S.TOOLS_DIFF_DIFFERENT
+            elif e.only_in == "open_project":
+                tag = S.TOOLS_DIFF_ONLY_OPEN
+            else:
+                tag = S.TOOLS_DIFF_ONLY_OTHER.format(name=other)
+            # Neither side is good or bad, so both have the same color.
+            color = status_color("warning" if e.only_in is None else "info")
             imgui.text_colored(color, f"[{tag}]")
-            imgui.same_line()
-            detail = ", ".join(map(_change_text, e.changes)) or e.detail
+            if (
+                e.only_in == "other_project"
+                and other != self._diff_other_name
+                and imgui.is_item_hovered()
+            ):
+                imgui.set_tooltip(self._diff_other_name)
+            detail = "; ".join(_change_text(c, other) for c in e.changes) or e.detail
             name = e.key
             if e.type and not e.type.startswith("FT-"):
                 kinds = S.TOOLS_DIFF_TOPOLOGY_TYPE
                 name = f"{kinds.get(e.type) or space_type_name(e.type)} {name}"
-            imgui.text_wrapped(f"{name}  {detail}".rstrip())
+            text = f"{name}  {detail}".rstrip()
+            # Beside the side, or below it where only a narrow column would be left.
+            same_line_if_fits(min(imgui.calc_text_size(text).x, px(200.0)))
+            imgui.text_wrapped(text)
             if e.rows:
                 imgui.push_id(index)
                 self._render_diff_rows(e)

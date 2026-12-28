@@ -143,7 +143,8 @@ def test_labels_that_cannot_be_written_are_told(panel: Tools) -> None:
     panel.path = str(panel.folder / "missing" / "labels.csv")
     panel.user.press(S.TOOLS_LABELS_EXPORT)
     panel.user.frames(3)
-    assert panel.path in panel.tells()
+    # Windows errors show the path with its backslashes escaped.
+    assert repr(panel.path) in panel.tells()
     assert panel.saved == []
 
 
@@ -307,7 +308,15 @@ def test_the_chosen_project_is_compared(panel: Tools, files: Path) -> None:
     told = panel.compared()
     assert S.TOOLS_DIFF_COMPARED_WITH.format(name="other.xknx") in told
     assert S.TOOLS_DIFF_COUNT(1).format(count=1) in told
-    assert f"{S.TOOLS_DIFF_FIELD['name']} 'Renamed' -> 'Alpha'" in told
+    assert (
+        S.TOOLS_DIFF_VALUES.format(
+            field=S.TOOLS_DIFF_FIELD["name"],
+            current="Renamed",
+            other="Alpha",
+            name="other.xknx",
+        )
+        in told
+    )
     assert panel.user.steps() == steps
 
 
