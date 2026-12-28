@@ -3625,8 +3625,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "DPT-16") also matches its subtypes, and "none" keeps the addresses without a type.
         ``without_link`` keeps only the addresses no group object is linked with, and gives each
         item ``used_by``: what else uses it, [{kind, name}] (empty for nothing known). kind is
-        "home_assistant" (told only inside Home Assistant), "tunnel" (a tunnel or USB port of the
-        device ``name``), "function" (a building function, ``name`` with its room) or
+        an integration's name (e.g. "home_assistant", with an empty ``name``), "tunnel" (a tunnel
+        or USB port of the device ``name``), "function" (a building function, ``name`` with its room) or
         "another_program" (marked as written by another program, ``name`` the group marked, "" for
         the address itself). Ask the user before you remove one that has any.
         Filters combine. ``compact`` gives each item only id, address, name and datapoint_type
