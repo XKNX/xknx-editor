@@ -1058,15 +1058,18 @@ def perform_link(
     when there is no such group address, so the caller raises its own error. Shared by project_link_com_object and the batch
     link op so both give the same feedback."""
     existing = list(project.get_links_for_com_object(co.db_id))
+    # Idempotent: re-linking the same pair returns the existing link, never a duplicate.
+    dup = next((a for a in existing if a.group_address_id == group_address_id), None)
     # A linked group object always sends on one of its group addresses: its first link sends.
     is_sending = bool(is_sending) or not any(link.is_sending for link in existing)
     co_dpt = getattr(co, "dpt", None)
     ga_dpt_before = project.group_address_dpt(group_address_id)
+    # An existing link keeps its sending marker; only a new link takes over sending.
     annotations = _link_annotations(
         getattr(co_dpt, "token", None),
         getattr(co_dpt, "code", None),
         ga_dpt_before,
-        is_sending,
+        is_sending and dup is None,
         existing,
         group_address_id,
     )
@@ -1078,8 +1081,6 @@ def perform_link(
     }
     if hidden:
         base["hidden"] = True
-    # Idempotent: re-linking the same pair returns the existing link, never a duplicate.
-    dup = next((a for a in existing if a.group_address_id == group_address_id), None)
     if dup is not None:
         return {
             **base,
