@@ -160,7 +160,7 @@ def test_pairs_and_new_addresses_are_one_change_too(
     monkeypatch.setattr(
         event_store.EventStore,
         "commit_history",
-        lambda self: (stored.append(None), store(self))[1],
+        lambda self, **kwargs: (stored.append(None), store(self, **kwargs))[1],
     )
     device = proj.devices[0]
     one, two, three = _objects(proj, device.node_id)[:3]

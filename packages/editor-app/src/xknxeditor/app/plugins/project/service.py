@@ -440,6 +440,7 @@ class ProjectService(
         # idling and churned the GC). Cleared on _reset so one project's cache is never reused for the
         # next. Adding a new per-frame read is now just the decorator, no bespoke cache fields.
         self._revision_cache: dict[str, tuple[int, object]] = {}
+        self._labelled_history = None
         # Reads per device that depend on the catalog too (see _device_read).
         self._device_reads: dict[tuple[str, int], tuple[tuple[int, int], object]] = {}
         self._plugin_reads: dict[tuple[str, int], tuple[Device, object]] = {}
@@ -1014,6 +1015,7 @@ class ProjectService(
             return self._svc.ensure_guid(self._pid)
 
     def _reset(self) -> None:
+        self._labelled_history = None
         if self._pid is not None:
             self._svc.set_history_listener(self._pid, self._history_changed)
         self._navigation = _NavigationState()
