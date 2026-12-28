@@ -130,6 +130,7 @@ class ProjectFilesMixin(Declared):
             f"{file_name(self._new_project_name) or 'New project'}.xknx",
             [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
             pfd.opt.force_overwrite,
+            beside_project=False,
         )
 
     def _save_as(self) -> None:

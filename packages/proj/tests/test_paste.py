@@ -182,3 +182,22 @@ def test_set_fields_is_undone_and_redone(tmp_path: Path) -> None:
     entries = len(svc.history(pid))
     svc.set_fields(pid, [])
     assert len(svc.history(pid)) == entries
+
+
+def test_the_room_from_the_start_leaves_out_what_is_before_it() -> None:
+    def room(start: int, base: int = 0x900) -> int:
+        return AddressPool(
+            0x900,
+            0x9FF,
+            [0x9FE, 0x901],
+            Allocation.START_WITH,
+            start_with=start,
+            base=base,
+        ).room_from_start()
+
+    assert [room(0), room(1), room(253), room(254), room(255)] == [254, 253, 2, 1, 1]
+    assert room(256) == 0
+    # Before the first number it counts from that one.
+    assert room(5, base=0) == 254
+    # The reserved address 0 is no room.
+    assert AddressPool(0, 3, [], start_with=0).room_from_start() == 3

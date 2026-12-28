@@ -12,7 +12,9 @@ from imgui_bundle import imgui
 
 from editor_gui.main import KnxGuiApp
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
+from xknxeditor.proj.core.control_characters import CleanedText
 from xknxeditor.proj.core.knxproj_export import ExportResult
 
 
@@ -35,6 +37,8 @@ def _app() -> Any:
         _export_summary_signer=None,
         _export_summary_requested=True,
         _export_summary_incompat_rows=[],
+        _export_summary_left_out=[],
+        _export_summary_leave_out=[],
         _export_summary_session=1,
         _project_service=SimpleNamespace(download_generation=1),
         _ets_result=None,
@@ -120,10 +124,10 @@ def test_the_summary_names_files_without_a_reliable_signature(
 
 
 @pytest.mark.usefixtures("context")
-@pytest.mark.parametrize("loaded", [{7}, {9}])
-def test_removing_devices_after_the_export_tells_of_their_keys(
-    monkeypatch: pytest.MonkeyPatch, loaded: set[int]
+def test_leaving_devices_out_of_the_file_says_nothing_of_their_keys(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """The project keeps the devices, and so their KNX Secure keys."""
     texts: list[str] = []
     monkeypatch.setattr(imgui, "text_wrapped", lambda text: texts.append(text))
     app = _app()
@@ -131,8 +135,80 @@ def test_removing_devices_after_the_export_tells_of_their_keys(
         schema="20", schema_incompatible_products=["M-0001"]
     )
     app._export_summary_incompat_rows = [(7, "1.1.7"), (8, "1.1.8")]
-    app._project_service.loaded_key_ids = lambda: loaded
+    app._project_service.loaded_key_ids = lambda: {7}
+    for _ in range(4):
+        texts.clear()
+        _frame(app)
+    assert PROJECT_S.DELETE_LOADED_KEYS(1).format(count=1) not in texts
+    (warning,) = [text for text in texts if S.EXPORT_SUMMARY_INCOMPAT in text]
+    assert S.EXPORT_SUMMARY_INCOMPAT_LEAVE_OUT(2) in warning
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("rows", [[], [(7, "1.1.7")], [(7, "1.1.7"), (8, "1.1.8")]])
+def test_the_summary_names_the_devices_missing_in_the_file(
+    monkeypatch: pytest.MonkeyPatch, rows: list[tuple[int, str]]
+) -> None:
+    texts: list[str] = []
+    bullets: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lambda text: texts.append(text))
+    monkeypatch.setattr(imgui, "bullet_text", lambda text: bullets.append(text))
+    app = _app()
+    app._export_summary_left_out = rows
+    for _ in range(4):
+        texts.clear()
+        bullets.clear()
+        _frame(app)
+    assert bullets == [label for _nid, label in rows]
+    assert (S.EXPORT_SUMMARY_LEFT_OUT(len(rows)) in texts) is bool(rows)
+
+
+@pytest.mark.usefixtures("context")
+def test_nothing_is_offered_when_no_device_uses_the_product_data(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    labels: list[str] = []
+
+    def buttons(*shown: str) -> None:
+        labels[:] = shown
+
+    patch_app_global(monkeypatch, "dialog_buttons", buttons)
+    app = _app()
+    app._export_summary = ExportResult(
+        schema="20", schema_incompatible_products=["M-0001"]
+    )
     for _ in range(4):
         _frame(app)
-    hint = PROJECT_S.DELETE_LOADED_KEYS(1).format(count=1)
-    assert (hint in texts) is (7 in loaded)
+    assert labels == [S.BTN_OPEN_FOLDER, S.EXPORT_SUMMARY_CLOSE]
+
+
+@pytest.mark.usefixtures("context")
+def test_the_summary_names_texts_with_control_characters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    texts: list[str] = []
+    bullets: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lambda text: texts.append(text))
+    monkeypatch.setattr(imgui, "bullet_text", lambda text: bullets.append(text))
+    app = _app()
+    _frame(app)
+    assert S.EXPORT_CLEANED_TEXTS not in texts
+    app._export_summary = ExportResult(
+        schema="23",
+        cleaned_texts=[
+            CleanedText("GroupAddress", "Name", "Licht Küche"),
+            CleanedText("DeviceInstance", "Comment", "two\nlines"),
+        ],
+    )
+    for _ in range(4):
+        texts.clear()
+        bullets.clear()
+        _frame(app)
+    assert S.EXPORT_CLEANED_TEXTS in texts
+    assert bullets == ["Licht Küche", "two lines"]
+
+    # Drawn in every frame: a very long list is cut, the log has it all.
+    app._export_summary.cleaned_texts *= 200
+    bullets.clear()
+    _frame(app)
+    assert (len(bullets), bullets[-1]) == (201, "…")

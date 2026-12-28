@@ -245,3 +245,23 @@ msgstr "Συσκευή"
 
 msgid "Group Address"
 msgstr "Διεύθυνση Ομάδας"
+
+msgid "Too Many Group Addresses or Links"
+msgstr "Πάρα πολλές διευθύνσεις ομάδας ή συνδέσεις"
+
+msgid "{device}: places for group addresses: {places}, needed: {needed}"
+msgstr "{device}: θέσεις για διευθύνσεις ομάδας: {places}, απαιτούνται: {needed}"
+
+msgid "{device}: places for links: {places}, needed: {needed}"
+msgstr "{device}: θέσεις για συνδέσεις: {places}, απαιτούνται: {needed}"
+
+msgid ""
+"Devices with more group addresses or links than their application allows. Their next download is refused.\n"
+"- group addresses: each counts once, however many group objects use it\n"
+"- links: each group address of each group object counts\n"
+"Inactive group objects do not count."
+msgstr ""
+"Συσκευές με περισσότερες διευθύνσεις ομάδας ή συνδέσεις από όσες επιτρέπει η εφαρμογή τους. Η επόμενη φόρτισή τους απορρίπτεται.\n"
+"- διευθύνσεις ομάδας: καθεμία μετρά μία φορά, όσα αντικείμενα επικοινωνίας κι αν τη χρησιμοποιούν\n"
+"- συνδέσεις: μετρά κάθε διεύθυνση ομάδας κάθε αντικειμένου επικοινωνίας\n"
+"Τα ανενεργά αντικείμενα επικοινωνίας δεν μετρούν."

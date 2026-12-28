@@ -43,7 +43,7 @@ class MassLinkerWindow:
             get_devices=lambda: project.devices,
             get_range_tree=project.get_group_range_tree,
             is_open=lambda: project.is_open,
-            on_link_ga_co=counted(plugin._ml_link_ga_co),  # pyright: ignore[reportPrivateUsage]
+            on_link_ga_co=counted(plugin.mass_link_group_addresses),
             on_link_co_co=counted(plugin.mass_link_objects),
             get_selected_node_id=lambda: self.selected,
             group_style=lambda: project.group_address_style,

@@ -87,7 +87,7 @@ def test_main_groups_middle_groups_and_addresses_are_added(
     request = panel._adder.request  # pyright: ignore[reportPrivateUsage]
     request.rows[0].count = 2
     request.allocation = Allocation.START_WITH
-    request.start_with = 5
+    panel._adder.start_text = "5"
     clicks.button = S.BTN_OK
     _frames(panel)
     added = {k: v for k, v in _main(project).items() if k not in before}
@@ -118,7 +118,7 @@ def test_main_groups_middle_groups_and_addresses_are_added(
     request = panel._adder.request  # pyright: ignore[reportPrivateUsage]
     request.rows[0].count = 3
     request.allocation = Allocation.START_WITH
-    request.start_with = 10
+    panel._adder.start_text = "10"
     clicks.button = S.BTN_OK
     _frames(panel)
     main = next(n for n in project.get_group_range_tree() if n.address == "5")
@@ -167,7 +167,7 @@ def test_free_style_ranges_and_their_addresses_are_added(
         request.rows[0].count = 2
         request.rows[0].capacity = 100
         request.allocation = Allocation.START_WITH
-        request.start_with = 5000
+        panel._adder.start_text = "5000"
         clicks.button = S.BTN_OK
         _frames(panel)
         added = [
@@ -187,7 +187,7 @@ def test_free_style_ranges_and_their_addresses_are_added(
         assert request.start_with == 5000
         request.rows[0].count = 2
         request.allocation = Allocation.START_WITH
-        request.start_with = 5010
+        panel._adder.start_text = "5010"
         clicks.button = S.BTN_OK
         _frames(panel)
         first = next(n for n in project.get_group_range_tree() if n.id == added[0].id)
@@ -305,3 +305,40 @@ def test_an_empty_tree_tells_whether_a_project_is_open(
     texts.clear()
     _frames(_panel(project, [], is_open=lambda: False), 1)
     assert texts == [S.GA_NO_PROJECT]
+
+
+@pytest.mark.usefixtures("context")
+def test_free_ranges_without_room_from_the_start_are_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.proj.core.addressing import GroupAddressStyle
+
+    project = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    project.set_logger(Logger(LogService(), "project"))
+    project.new(tmp_path / "free.xknx", group_address_style=GroupAddressStyle.FREE)
+    try:
+        clicks = Clicks(monkeypatch, group_addresses, add_dialog)
+        panel = _panel(
+            project, [], on_create_free_range=project.create_free_group_range
+        )
+        _frames(panel)
+        before = len(project.get_group_range_tree())
+        clicks.context = "##ga_context"
+        clicks.items.add(S.GA_ADD_GROUP_RANGES)
+        _frames(panel)
+        adder = panel._adder  # pyright: ignore[reportPrivateUsage]
+        adder.request.rows[0].count = 2
+        adder.request.rows[0].capacity = 100
+        adder.request.allocation = Allocation.START_WITH
+        for start in ("65400", "70000", ""):
+            adder.start_text = start
+            clicks.button = S.BTN_OK
+            _frames(panel)
+            assert len(project.get_group_range_tree()) == before
+        adder.start_text = "65336"
+        clicks.button = S.BTN_OK
+        _frames(panel)
+        added = [(n.range_start, n.range_end) for n in project.get_group_range_tree()]
+        assert {(65336, 65435), (65436, 65535)} <= set(added)
+    finally:
+        project.close()

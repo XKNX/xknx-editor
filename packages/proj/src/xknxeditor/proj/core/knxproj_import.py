@@ -147,6 +147,18 @@ _DEVICE_MANAGED_ATTRS = frozenset(
 _INSTALLATION_INDEX = 0
 
 
+class NoProjectInFile(UnexpectedFileContent):
+    """The file is an archive, but not one of an ETS project."""
+
+
+class SourceUnreadable(OSError):
+    """The system does not let the file be read that is imported."""
+
+
+class SourceMissing(SourceUnreadable, FileNotFoundError):
+    """The file that is imported is gone."""
+
+
 def _best_effort[T](label: str, fn: Callable[[], T], default: T) -> T:
     """Run an optional raw-XML reader, degrading to ``default`` (with a visible warning) on any
     failure instead of aborting the whole import.
@@ -299,14 +311,17 @@ def _parse_checked(
             raise InvalidPasswordException("Invalid password.") from e
         raise UnexpectedFileContent(f"Not a readable .knxproj archive: {e}") from e
     except ProjectNotFoundException as e:
-        raise UnexpectedFileContent("The file contains no ETS project.") from e
+        raise NoProjectInFile("The file contains no ETS project.") from e
     except (KeyError, FileNotFoundError, ET.ParseError) as e:
         if not Path(source).is_file():
-            raise FileNotFoundError(f"{source} is missing") from e
+            raise SourceMissing(f"{source} is missing") from e
         # A file is missing in the archive, or one ends too early.
         raise UnexpectedFileContent(
             f"The project file is damaged or incomplete ({type(e).__name__}: {e})."
         ) from e
+    except OSError as e:
+        # Told apart from an error of the drive the new project is written to.
+        raise SourceUnreadable(str(e)) from e
 
 
 def _capture_product_provenance(

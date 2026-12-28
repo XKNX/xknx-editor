@@ -589,7 +589,7 @@ def test_the_tree_selects_filters_takes_drops_and_compares(
     request = panel._adder.request
     request.rows[0].count = 2
     request.allocation = Allocation.START_WITH
-    request.start_with = 5
+    panel._adder.start_text = "5"
     clicks.button = S.BTN_OK
     frames()
     assert areas_added == [(5, "MT-0"), (6, "MT-0")]

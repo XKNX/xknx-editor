@@ -35,13 +35,29 @@ from xknxeditor.recover import (
 
 
 @pytest.mark.parametrize(
-    "profile", [p for p in PROFILES if not p.read_only], ids=lambda p: p.key
+    ("profile", "prefix", "count"),
+    [
+        (
+            profile,
+            prefix,
+            2
+            if profile.key in ("mdt", "schneider") or prefix == "M-0048_A-DA23-21"
+            else 1,
+        )
+        for profile in PROFILES
+        if profile.supports_recovery
+        for prefix in (
+            profile.app_id_prefixes
+            if profile.key == "theben-s"
+            else (profile.app_id_prefixes[0],)
+        )
+    ],
+    ids=lambda v: v.key if hasattr(v, "key") else str(v),
 )
 async def test_bus_snapshot_apply_undo_reopen_and_export(
-    tmp_path, monkeypatch, profile
+    tmp_path, monkeypatch, profile, prefix, count
 ):
-    count = 2 if profile.key in ("mdt", "schneider") else 1
-    app = _application(profile.app_id_prefixes[0] + "-40-0000", count)
+    app = _application(prefix + "-40-0000", count)
     programmer = _Programmer(profile, count, no_map=profile.key == "mdt")
     reader = dali.addin_reader(app)
     assert reader is not None
@@ -416,10 +432,46 @@ def test_real_mdt_application_resolves_two_channels_and_scoped_color_overrides()
 
 
 def test_a_read_only_gateway_is_recovered_without_its_dali_configuration():
-    # Its layout is not verified: reading it could fail the recovery of the whole device.
+    # Unverified versions are skipped: reading them could fail the recovery of the whole device.
     assert dali.addin_reader(_application("M-0064_A-7313-11-A4B6", 2)) is None
+    assert dali.addin_reader(_application("M-0064_A-7312-10-5233", 1)) is None
+    assert dali.addin_reader(_application("M-0064_A-7308-10-08B9", 1)) is None
+    assert dali.addin_reader(_application("M-0048_A-DA20-10-C573", 1)) is None
+    assert dali.addin_reader(_application("M-0048_A-DA21-10-AEB3", 2)) is None
+    # Verified layouts are recovered, including read-only profiles with application checks.
     assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is not None
+    assert dali.addin_reader(_application("M-0064_A-7312-40-C823", 1)) is not None
+    assert dali.addin_reader(_application("M-0064_A-7312-11-E511", 1)) is not None
+    assert dali.addin_reader(_application("M-0048_A-DA22-21-9D41", 1)) is not None
+    assert dali.addin_reader(_application("M-0048_A-DA23-21-174E", 2)) is not None
     assert dali.addin_reader(_application("M-0083_A-0154-40-0F69", 2)) is not None
+
+
+@pytest.mark.parametrize(
+    ("app_id", "count", "running", "fits"),
+    [
+        ("M-0048_A-DA22-21-9D41-O00EF", 1, "0048DA2221", True),
+        ("M-0048_A-DA22-21-9D41-O00EF", 1, "0048DA2010", False),
+        ("M-0048_A-DA23-21-174E-O00EF", 2, "0048DA2321", True),
+        ("M-0048_A-DA23-21-174E-O00EF", 2, "0048DA2310", False),
+        ("M-0064_A-7312-40-C823-O00EF", 1, "0064731240", True),
+        ("M-0064_A-7312-40-C823-O00EF", 1, "0064731211", False),
+        ("M-0064_A-7312-11-E511-O00EF", 1, "0064731211", True),
+        ("M-0064_A-7312-11-E511-O00EF", 1, "0064731210", False),
+    ],
+)
+async def test_read_only_recoverable_gateways_check_their_application(
+    app_id, count, running, fits
+):
+    profile = profile_for(app_id)
+    assert profile is not None
+    app = _application(app_id, count)
+    programmer = _Programmer(profile, count, application=running)
+    captured = await dali.addin_reader(app)(programmer)
+    assert list(captured) == ([app.id] if fits else [])
+    assert any(index == 6 for index, *_ in programmer.reads) is fits
+    if count == 2:
+        assert any(index == 7 for index, *_ in programmer.reads) is fits
 
 
 @pytest.mark.parametrize("application", ["0083015310", "0083015321", ""])
@@ -450,11 +502,18 @@ async def test_a_connection_lost_while_the_application_is_read_ends_the_recovery
         await reader(programmer)
 
 
+@pytest.mark.parametrize(
+    "app_id",
+    [
+        "M-0083_A-0153-10-297A-O00EF",  # MDT Pro64 v1: no profile
+        "M-0064_A-7313-11-A4B6-O00EF",  # Schneider MTN6725-0004 v1.1: supports_recovery=False
+    ],
+)
 def test_an_older_snapshot_of_version_1_is_added_without_its_dali_configuration(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, app_id
 ):
     # Editor versions that took it for a simple MDT gateway saved DALI data for it.
-    app = _application("M-0083_A-0153-10-297A-O00EF")
+    app = _application(app_id)
     capture = {app.id: {"dali-recovery.json": b"[]"}}
     project = _project(tmp_path, monkeypatch, app)
     entry = RecoverEntry(

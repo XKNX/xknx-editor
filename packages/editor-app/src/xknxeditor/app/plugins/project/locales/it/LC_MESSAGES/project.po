@@ -517,6 +517,22 @@ msgstr "Distanza X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Esporta HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtra dispositivi (nome, indirizzo, posizione)…"
+
+msgid "Heading"
+msgstr "Intestazione"
+
+msgid "KNX Legend"
+msgstr "Legenda KNX"
+
+msgid "KNX Labels"
+msgstr "Etichette KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etichette con testo abbreviato: {count}"
+
 msgid "Select at least one field."
 msgstr "Selezionare almeno un campo."
 
@@ -1699,8 +1715,17 @@ msgstr "Questo dispositivo viene configurato anche con un software separato del 
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Questo dispositivo include un'app di configurazione del costruttore (“{name}”) che XKNX Editor non può eseguire. I parametri standard del dispositivo possono comunque essere programmati, ma non le funzioni aggiuntive fornite dall'app."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Questo dispositivo include un'app di configurazione del costruttore (“{name}”) che non può essere eseguita direttamente in XKNX Editor — ma è stata portata, quindi le sue funzioni più importanti sono utilizzabili qui (vedere la scheda DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor non può eseguire il plugin del costruttore, ma una parte delle sue funzioni è disponibile qui nella scheda {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor non può eseguire il plugin del costruttore. I dati sono soltanto visualizzati qui, nella scheda {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Questo dispositivo include un'app di configurazione del costruttore (“{name}”) che non può essere eseguita direttamente in XKNX Editor, ma una parte delle sue funzioni è disponibile qui nella scheda {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Questo dispositivo include un'app di configurazione del costruttore (“{name}”) che XKNX Editor non può eseguire. I dati sono soltanto visualizzati qui, nella scheda {tab}. I parametri standard del dispositivo possono comunque essere programmati."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Il costruttore consente di programmare questo dispositivo solo con il suo plugin, che qui non è disponibile. Programmarlo senza il plugin può lasciare il dispositivo configurato in modo errato o in uno stato di errore."
@@ -2049,8 +2074,38 @@ msgstr "nuova installazione"
 msgid "post installation"
 msgstr "post-installazione"
 
-msgid "programming the groups"
-msgstr "programmazione dei gruppi"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Scrivere i numeri degli alimentatori e i gruppi sul bus DALI? Questo modifica il gateway e i suoi alimentatori."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Sostituire l'intera programmazione oraria di questo canale DALI nel gateway con quella salvata nel progetto? Non sarà possibile annullare nel progetto."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "La programmazione oraria salvata nel progetto è vuota. Eliminare l'intera programmazione oraria di questo canale DALI nel gateway? Non sarà possibile annullare nel progetto."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programmazione dei numeri degli alimentatori e dei gruppi"
+
+msgid "programming the time control"
+msgstr "scrittura della programmazione oraria"
+
+msgid "ECG Number"
+msgstr "Numero alimentatore"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Scegliere l'alimentatore del progetto per ogni lampada trovata. Se un'altra lampada ha questo numero, le due si scambiano di posto."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Queste modifiche non corrispondono più alle lampade trovate e sono state scartate: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programma assegnazione…"
+
+msgid "Program Time Control…"
+msgstr "Scrivi programmazione oraria…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Il progetto non contiene una programmazione oraria salvata per questo canale DALI."
 
 msgid "programming the scenes"
 msgstr "programmazione delle scene"
@@ -2111,9 +2166,6 @@ msgstr "Vengono programmati solo i valori selezionati. Il gateway mantiene tutti
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "I valori dei gruppi senza lampada non vengono programmati: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "La scansione ha trovato un'altra lampada o nessuna a questi numeri. Le relative modifiche di gruppo sono state scartate: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Le lampade potrebbero avere ora nuovi indirizzi. Eseguire la scansione del bus prima di programmare i gruppi."
@@ -3745,6 +3797,12 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} aggiornato"
 msgstr[1] "{count} aggiornati"
 msgstr[2] "{count} aggiornati"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} gruppo ha ricevuto un'altra descrizione."
+msgstr[1] "{count} di gruppi hanno ricevuto un'altra descrizione."
+msgstr[2] "{count} gruppi hanno ricevuto un'altra descrizione."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6376,9 +6434,6 @@ msgstr "I dispositivi su questa linea DALI richiederebbero più di 190 mA. Rimuo
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "I sensori su questa linea DALI richiederebbero più di 64 indirizzi. Rimuoverne prima uno."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} non è un indirizzo di gruppo valido. Al suo posto sono stati usati i prossimi indirizzi liberi."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "La guida e le immagini di {device} non possono essere lette dal file del prodotto. Importare di nuovo il prodotto."
 
@@ -6412,8 +6467,8 @@ msgstr "Il dispositivo con il numero di serie {serial} non ha confermato l'indir
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Il dispositivo ha il numero di serie {found}, il progetto ha {stored} per esso. Verificare che sia il dispositivo giusto o correggere il numero di serie nel progetto."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Il dispositivo in modalità di programmazione non ha comunicato il suo numero di serie, quindi potrebbe non essere quello con il numero di serie {stored}. Verificare che sia il dispositivo giusto, poi avviare di nuovo l'operazione."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Il dispositivo in modalità di programmazione non ha comunicato il suo numero di serie, quindi potrebbe non essere quello con il numero di serie {stored}. Verificare che sia il dispositivo giusto, poi avviare di nuovo l'operazione. Se sostituisce il dispositivo del progetto, aggiungere prima il suo certificato del dispositivo al progetto."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Un altro dispositivo usa già l'indirizzo {address}. Assegnare un altro indirizzo a uno dei due, poi avviare di nuovo l'operazione."
@@ -6795,6 +6850,15 @@ msgstr "Non è stato scelto alcun oggetto di comunicazione per lo stop."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX non prevede un ruolo per questo in questo tipo di funzione: l'indirizzo di gruppo e i collegamenti vengono creati, ma non fanno parte della funzione."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Consentito per \"{field}\": da {low} a {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Non c'è abbastanza spazio per tutti a partire da {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Senza indirizzo iniziale viene usato il più basso libero."
 
 msgid "Wind Alarm"
 msgstr "Allarme vento"

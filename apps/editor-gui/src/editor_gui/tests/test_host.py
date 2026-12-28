@@ -13,11 +13,17 @@ from editor_mcp.settings import McpSettings
 
 from editor_gui import host, main
 from editor_gui.host import HostOptions, host_options
+from editor_gui.integration_plugin import IntegrationPlugin
 from editor_gui.main import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.markdown import COMPACT, Layout
+from editor_gui.widgets.menu_action import MenuAction
 from editor_gui.widgets.text_selection import TextSelection
+from xknxeditor.app.plugins.project.service import (
+    BusInterfaceInfo,
+    SuggestedGroupAddresses,
+)
 from xknxeditor.app.ports import PortInUseError
 
 
@@ -240,24 +246,62 @@ def test_update_found_inside_home_assistant(monkeypatch: pytest.MonkeyPatch) -> 
     assert skipped == ["9.9.0"]
 
 
-def test_the_home_assistant_menu_only_inside_home_assistant() -> None:
-    app = KnxGuiApp.__new__(KnxGuiApp)
-    app._connection_plugin = cast(  # pyright: ignore[reportPrivateUsage]
-        Any, SimpleNamespace(menu_label="Gateway", render_menu=lambda: None)
+class _Integration(IntegrationPlugin):
+    def __init__(self, label: str) -> None:
+        self.label = label
+
+    @property
+    def menu_label(self) -> str:
+        return self.label
+
+    def menu_actions(self) -> list[MenuAction]:
+        return [MenuAction(f"Show {self.label}", lambda: None)]
+
+
+def test_integration_menus_and_palette() -> None:
+    app = cast(Any, KnxGuiApp.__new__(KnxGuiApp))
+    other = SimpleNamespace(
+        menu_label="Other", render_menu=lambda: None, menu_actions=lambda: []
     )
-    app._keyring_plugin = cast(  # pyright: ignore[reportPrivateUsage]
-        Any, SimpleNamespace(menu_label="KNX Secure", render_menu=lambda: None)
-    )
-    home_assistant = SimpleNamespace(
-        active=False, menu_label="Home Assistant", render_menu=lambda: None
-    )
-    app._home_assistant_plugin = cast(Any, home_assistant)  # pyright: ignore[reportPrivateUsage]
-    labels = [label for label, _render in app._menus()]  # pyright: ignore[reportPrivateUsage]
-    assert "Home Assistant" not in labels
-    home_assistant.active = True
-    labels = [label for label, _render in app._menus()]  # pyright: ignore[reportPrivateUsage]
-    # A menu of its own, after the MCP menu.
-    assert labels[labels.index(S.MENU_MCP) + 1] == "Home Assistant"
+    app._connection_plugin = app._keyring_plugin = app._monitor_plugin = other
+    app._integrations = ()
+    labels = [label for label, _ in app._menus()]
+    assert labels[labels.index(S.MENU_MCP) + 1] == "Other"
+    assert app._palette_plugin_menus() == []
+
+    app._integrations = (_Integration("Example"), _Integration("Second"))
+    labels = [label for label, _ in app._menus()]
+    start = labels.index(S.MENU_MCP) + 1
+    assert labels[start : start + 3] == ["Example", "Second", "Other"]
+    assert [(item.where, item.label) for item in app._palette_plugin_menus()] == [
+        ("Example", "Show Example"),
+        ("Second", "Show Second"),
+    ]
+
+
+def test_all_group_address_details_and_first_tunnel_suggestion() -> None:
+    rendered: list[tuple[str, int]] = []
+
+    class Suggestion(_Integration):
+        def __init__(self, label: str) -> None:
+            super().__init__(label)
+            self.suggestion = SuggestedGroupAddresses({})
+
+        def render_group_address(self, raw: int) -> None:
+            rendered.append((self.label, raw))
+
+        def addresses_for_tunnel(
+            self, interface: BusInterfaceInfo
+        ) -> SuggestedGroupAddresses:
+            return self.suggestion
+
+    app = cast(Any, KnxGuiApp.__new__(KnxGuiApp))
+    first = Suggestion("First")
+    app._integrations = (_Integration("Menu only"), first, Suggestion("Second"))
+    app._render_group_address_extras(42)
+    assert rendered == [("First", 42), ("Second", 42)]
+    tunnel = BusInterfaceInfo("BI-1", "Tunneling", 1, None, "", [])
+    assert app._addresses_for_tunnel(tunnel) is first.suggestion
 
 
 @pytest.mark.parametrize("managed", [False, True])

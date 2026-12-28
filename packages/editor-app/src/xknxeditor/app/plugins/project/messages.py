@@ -2817,7 +2817,8 @@ class ProjectMessages:
         return _(
             "The device in programming mode did not tell its serial number, so it may not "
             "be the device with the serial number {stored}. Check that it is the right "
-            "device, then start the operation again."
+            "device, then start the operation again. If it replaces the project's device, "
+            "add its device certificate to the project first."
         )
 
     @property
@@ -3110,12 +3111,6 @@ class ProjectMessages:
         )
 
     @property
-    def GA_START_ADDRESS_INVALID(self) -> str:
-        return _(
-            "{address} is no valid group address. The next free addresses were used instead."
-        )
-
-    @property
     def PRODUCT_HELP_UNAVAILABLE(self) -> str:
         return _(
             "The help and pictures of {device} cannot be read from its product file. Import the product again."
@@ -3291,6 +3286,18 @@ class ProjectMessages:
     @property
     def DALI_PROGRAM_GROUPS(self) -> str:
         return _("Program Groups…")
+
+    @property
+    def DALI_PROGRAM_ASSIGNMENT(self) -> str:
+        return _("Program Assignment…")
+
+    @property
+    def DALI_PROGRAM_TEMPLATES(self) -> str:
+        return _("Program Time Control…")
+
+    @property
+    def DALI_NO_SAVED_TIME_CONTROL(self) -> str:
+        return _("The project has no saved time control for this DALI channel.")
 
     @property
     def DALI_SCENES(self) -> str:

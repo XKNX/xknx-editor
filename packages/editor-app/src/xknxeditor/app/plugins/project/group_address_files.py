@@ -24,7 +24,8 @@ class GroupAddressImport(NamedTuple):
     """What an import into the open project gave: three counts, the addresses left out because they
     are not valid, the addresses that are in the file more than once, the headings of the columns
     not taken over (``#5`` for the fifth column when it has none), the texts that are no
-    datapoint type, and the addresses left out because of a stray quotation mark."""
+    datapoint type, the addresses left out because of a stray quotation mark, and how many groups
+    that were in the project got another description."""
 
     added: int
     updated: int
@@ -34,6 +35,7 @@ class GroupAddressImport(NamedTuple):
     left_out_columns: list[str]
     unknown_types: list[str]
     swallowed: list[str]
+    groups_described: int
 
 
 def _texts() -> dict[CsvColumn, tuple[str, ...]]:
