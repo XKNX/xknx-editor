@@ -234,7 +234,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         scene, by the group's parameters (1 xyY, 2 Kelvin, 4 RGB, 8 RGBW, 16 HSV, 32 HSVW);
         an empty list: none.
         template_functions: per template index the func values its commands can be given; a colour
-        that no member of the template has by its parameters is left out.
+        that no member of the template can show by its parameters is left out (RGB, RGBW and HSV go
+        together). CallScene and ColourHSVW are never given anew, but stay where they are.
         """
         from xml.etree import ElementTree as ET
 

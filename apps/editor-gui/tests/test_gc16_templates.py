@@ -14,8 +14,8 @@ from xknxeditor.app.plugin_blob_readers.dali_backup import (
     read,
 )
 from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
-    COMMAND_DEFAULTS,
     GC16,
+    GC16_FUNCTIONS,
     TEMPLATE_COLOURS,
     Edit,
     apply,
@@ -154,7 +154,7 @@ def test_actions_are_inserted_copied_sorted_and_removed() -> None:
     assert _commands(_edit(data, Edit("templates", "1", "clear"))) == []
 
 
-@pytest.mark.parametrize("func", [f for f in COMMAND_DEFAULTS if f != "CallEffect"])
+@pytest.mark.parametrize("func", GC16_FUNCTIONS)
 def test_each_function_starts_with_a_value_that_can_be_programmed(func: str) -> None:
     data = _edit(COLOUR, Edit("templates", "0", "set", 0, "func", func))
     (command,) = _commands(data, "0")
@@ -173,7 +173,6 @@ def test_each_function_starts_with_a_value_that_can_be_programmed(func: str) -> 
         ("ColourXY", "0.5000;0.2500;1.0000", bytes((0x00, 0x80, 0x00, 0x40))),
         ("ColourHSV", "0.5000;1.0000;0.2000", bytes((128, 255, 51, 0))),
         ("ColourRGB", "255;128;7;0", bytes((255, 128, 7, 0))),
-        ("ColourHSVW", "0.5000;1.0000;0.2000;9", bytes((128, 255, 51, 9))),
     ],
 )
 def test_a_saved_color_is_programmed_as_the_bytes_meant(
@@ -208,16 +207,80 @@ def test_a_changed_color_keeps_its_separator(typed: str, stored: str) -> None:
 def test_only_the_colors_of_the_members_are_offered() -> None:
     root = document(COLOUR, GC16)
     first, second = root.findall("templates/Tpl")[:2]  # members: groups 1 to 3; none
-    levels = {"SetValue", "SetMinValue", "SetMaxValue", "SetMaxOnValue", "CallScene"}
+    levels = {"SetValue", "SetMinValue", "SetMaxValue", "SetMaxOnValue"}
+    primary = {"ColourRGB", "ColourRGBW", "ColourHSV"}
 
     def offered(slot: ET.Element, types: dict[int, int] | None) -> set[str]:
         return set(template_functions(root, slot, GC16, types))
 
-    everything = levels | set(TEMPLATE_COLOURS)
+    everything = levels | primary | {"ColourTemp", "ColourXY"}
     assert offered(second, {0: 4}) == everything
     assert offered(first, None) == offered(first, {0: 4, 1: 4}) == everything
-    assert offered(first, {0: 4, 1: 0, 2: 6}) == {*levels, "ColourTemp", "ColourRGBW"}
+    assert offered(first, {0: 4, 1: 0, 2: 6}) == {*levels, "ColourTemp", *primary}
     assert offered(first, {0: 0, 1: 0, 2: 0}) == levels
+    # RGBW, RGB, HSV and HSVW mix the primary colors, alone and with a color temperature.
+    for kind in (6, 7, 8, 9):
+        assert offered(first, {0: kind, 1: 0, 2: 0}) == levels | primary
+    for kind in (10, 11, 12, 13):
+        with_kelvin = {*levels, "ColourTemp", *primary}
+        assert offered(first, {0: kind, 1: 0, 2: 0}) == with_kelvin
+    assert offered(first, {0: 4, 1: 5, 2: 0}) == {*levels, "ColourTemp", "ColourXY"}
+
+
+def test_the_color_the_app_saved_can_be_planned_anew() -> None:
+    types = {0: 6, 1: 5, 2: 6}  # RGBW and XY, as in the scenes of the file
+    data = _edit(
+        COLOUR,
+        Edit("templates", "0", "add"),
+        Edit("templates", "0", "set", 1, "func", "ColourHSV"),
+        types=types,
+    )
+    saved, planned = _commands(data, "0")
+    assert planned["func"] == saved["func"] == "ColourHSV"
+
+
+@pytest.mark.parametrize(
+    ("func", "value", "changed", "message"),
+    [
+        ("CallScene", "3", "5", S.E64_UNSUPPORTED_OPERATION),
+        (
+            "ColourHSVW",
+            "0,5000;1,0000;0,2000;9",
+            "0,2500;1,0000;0,2000;9",
+            S.E64_INVALID_COLOR,
+        ),
+    ],
+)
+def test_an_action_the_manual_does_not_name_is_only_kept(
+    func: str, value: str, changed: str, message: str
+) -> None:
+    for types in (None, {0: 9, 1: 9, 2: 9}):
+        with pytest.raises(ValueError, match=re.escape(message)):
+            apply(COLOUR, Edit("templates", "0", "set", 0, "func", func), GC16, types)
+    root = ET.fromstring(COLOUR.decode("utf-16-le"))
+    command = root.find("templates/Tpl/Commands/TplCmd")
+    assert command is not None
+    command.set("func", func)
+    command.set("value", value)
+    command.set("fadeIn", "VFadeIn0" if func == "CallScene" else "CFadeIn1")
+    data = ET.tostring(root, encoding="unicode").encode("utf-16-le")
+    after = _edit(
+        data,
+        Edit("templates", "0", "set", 0, "func", func),
+        Edit("templates", "0", "set", 0, "time", "08:00"),
+    )
+    (kept,) = _commands(after, "0")
+    assert (kept["func"], kept["value"], kept["time"]) == (func, value, "08:00")
+    after = _edit(after, Edit("templates", "0", "set", 0, "value", changed))
+    assert _commands(after, "0")[0]["value"] == changed
+    # The list of all data shows it, too.
+    (row,) = [
+        p
+        for section in read(data)
+        for p in section.parameters
+        if p.label.endswith(": Function")
+    ]
+    assert func in {key for key, _ in row.choices}
 
 
 def test_a_color_no_member_has_is_refused() -> None:
@@ -377,4 +440,4 @@ def test_the_list_of_all_data_uses_the_same_checks() -> None:
         for p in section.parameters
         if p.label.endswith(": Function")
     ]
-    assert not {"None", "CallEffect"} & {key for key, _ in row.choices}
+    assert {key for key, _ in row.choices} == set(GC16_FUNCTIONS)

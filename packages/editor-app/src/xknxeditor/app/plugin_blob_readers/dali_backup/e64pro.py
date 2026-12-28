@@ -585,7 +585,15 @@ COMMAND_DEFAULTS.update(
     CallScene=("0", "VFadeIn0"),
     CallEffect=("0", "VFadeIn0"),
 )
-_NO_EFFECTS = tuple(func for func in COMMAND_DEFAULTS if func != "CallEffect")
+# The manual of a gateway with gc16 data (Schneider MTN6725-0003/-0004, chapter 13.2) names neither
+# effects, nor calling a scene, nor HSVW as an action. One that is there already is kept.
+GC16_FUNCTIONS = tuple(
+    func
+    for func in COMMAND_DEFAULTS
+    if func not in ("CallEffect", "CallScene", "ColourHSVW")
+)
+# It allows these for each target whose color is mixed out of the primary colors.
+_PRIMARY_COLOURS = frozenset(("4", "8", "16"))
 CALL_FUNCTIONS = {"CallScene": "scenes", "CallEffect": "effects"}
 TEMPLATE_MODES = {"Disabled": "0", "Enabled": "1", "Controlled": "2"}
 SCALE_MODES = {
@@ -652,7 +660,8 @@ def template_functions(
     """The functions an action of a template can be given.
 
     With a gc16 backup, a color space is left out when ``colour_types`` (see
-    :func:`colour_modes`) tells that no member of the template has it.
+    :func:`colour_modes`) tells that no member of the template can show it. Unlike in a scene, a
+    member with RGB, RGBW, HSV or HSVW can be given each of RGB, RGBW and HSV.
     """
     if fmt.complete:
         return tuple(COMMAND_DEFAULTS)
@@ -668,9 +677,11 @@ def template_functions(
         )
         # A member whose color type is not known can have any.
         modes.update(COLOURS if kind is None else _GROUP_COLOURS.get(str(kind), ()))
+    if modes & {*_PRIMARY_COLOURS, "32"}:
+        modes |= _PRIMARY_COLOURS
     return tuple(
         func
-        for func in _NO_EFFECTS
+        for func in GC16_FUNCTIONS
         if not members
         or func not in TEMPLATE_COLOURS
         or TEMPLATE_COLOURS[func] in modes
