@@ -105,12 +105,17 @@ def planned_modes(device: Device, channel: int) -> dict[int, int]:
 def new_backup(device: Device, channel: int, project: str, version: str) -> bytes:
     """The data the planning of ``channel`` starts with while the project has none: no scenes, no
     time control and no lamps found, with the names, groups, types and template modes that the
-    parameters of ``device`` hold, and each scene on the KNX scene of its number."""
+    parameters of ``device`` hold, and each scene on the KNX scene of its number. A template
+    without a parameter for its mode is enabled."""
     store = BackupStore.defaults(
         individual_address=device.individual_address, project=project, version=version
     )
     for scene in store.scenes:
         scene.knx_scene = scene.index + 1
+    for template in store.templates:
+        template.mode = (
+            "Enabled"  # as the apps save an empty one, so what is added runs
+        )
     root = backup_store_element(store)
     for (container, index, attribute), ref in bindings(device, channel).items():
         value = device.get_param_value(ref) or ""

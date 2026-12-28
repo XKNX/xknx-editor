@@ -387,6 +387,29 @@ def test_planning_starts_with_what_the_parameters_hold(new_gateway):
     assert not project.find_device_by_node_id(node).binary_data
 
 
+@pytest.mark.parametrize(
+    ("value", "first"), [("0", "Disabled"), ("1", "Enabled"), ("2", "Controlled")]
+)
+def test_new_templates_run_unless_their_parameter_says_otherwise(
+    new_gateway, value, first
+):
+    """As in the files of the app; a planned action would wait for a change of the mode else."""
+    from xknxeditor.dali.configuration import compile_configuration
+
+    project, node = new_gateway
+    _plan_mode(project, node, value)
+    data = _planning(project, node)[1]
+    root = parse_device(data)
+    assert root is not None
+    # Only the first template has a parameter for its mode here.
+    modes = [e.get("mode") for e in root.findall("templates/Tpl")]
+    assert modes == [first] + ["Enabled"] * 15
+    assert [t.mode for t in compile_configuration(data).templates[:2]] == [
+        int(value),
+        1,
+    ]
+
+
 def test_the_first_edit_saves_the_data_and_its_parameter_in_one_step(new_gateway):
     from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Edit
 
