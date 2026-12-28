@@ -707,7 +707,12 @@ class BackupService:
             ):
                 raise StepsChanged
             if step.kept is not None:
-                self._steps_kept = (self.root, step.kept)
+                if step.kept.path.exists():
+                    self._steps_kept = (self.root, step.kept)
+                elif not without_backup:
+                    raise BackupError(
+                        "the backup that holds the later steps no longer exists"
+                    )
             before = project.cursor
             project.jump_to(step.event_id)
             return project.cursor != before

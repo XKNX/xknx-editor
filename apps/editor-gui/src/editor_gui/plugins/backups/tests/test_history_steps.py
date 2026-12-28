@@ -155,6 +155,40 @@ def test_no_backup_when_no_step_is_left_behind(env: Env) -> None:
     assert env.made() == []
 
 
+def test_nothing_changes_when_the_backup_is_gone_before_the_jump(env: Env) -> None:
+    """A backup that holds the later steps must still exist when the jump happens."""
+    steps = _steps(env)
+    step = env.backups.begin_step(steps[1])
+    env.backups.wait_idle(30)
+    assert step.job is not None
+    assert step.kept is not None and step.kept.path.exists()
+    step.kept.path.rename(env.path.with_name("gone.zip"))
+    with pytest.raises(BackupError, match="no longer exists"):
+        env.backups.finish_step(step)
+    assert _name(env.project) == "Four"
+    assert env.project.cursor == steps[4]
+    # Once the user confirmed it.
+    assert env.backups.finish_step(step, without_backup=True)
+    assert _name(env.project) == "One"
+
+
+def test_a_reused_backup_that_is_gone_stops_the_jump(env: Env) -> None:
+    """A kept backup reused without a job is checked again before the jump."""
+    steps = _steps(env)
+    _go(env, steps[3])
+    assert _name(env.project) == "Three"
+    again = env.backups.begin_step(steps[1])
+    assert again.job is None
+    assert again.kept is not None and again.kept.path.exists()
+    again.kept.path.rename(env.path.with_name("gone.zip"))
+    with pytest.raises(BackupError, match="no longer exists"):
+        env.backups.finish_step(again)
+    assert _name(env.project) == "Three"
+    # Once the user confirmed it.
+    assert env.backups.finish_step(again, without_backup=True)
+    assert _name(env.project) == "One"
+
+
 def test_steps_undone_before_are_kept_too(env: Env) -> None:
     steps = _steps(env)
     env.project.undo()
