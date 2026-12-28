@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import re
 import sys
 import textwrap
+from dataclasses import dataclass
+from typing import Literal
 
 from editor_gui.web import DEFAULT_HOST, DEFAULT_PORT
 
@@ -87,6 +90,31 @@ _HOST = (
 )
 
 
+@dataclass(frozen=True)
+class Option:
+    # As the help writes it, e.g. "--password-file=FILE".
+    form: str
+    # Whether a value follows the name after a "=".
+    value: Literal["none", "optional", "needed"]
+
+
+def options() -> dict[str, Option]:
+    """Every option the editor knows, by its name: those of the help."""
+    found: dict[str, Option] = {}
+    for entry, _ in (*_GENERAL, *_WEB, *_HOST):
+        for match in re.finditer(r"(--?[a-z][a-z-]*)(\[?=\S+)?", entry):
+            name, value = match.groups()
+            found[name] = Option(
+                match.group(),
+                "none"
+                if value is None
+                else "optional"
+                if value.startswith("[")
+                else "needed",
+            )
+    return found
+
+
 def wants_help(argv: list[str]) -> bool:
     return any(arg in ("-h", "--help") for arg in argv[1:])
 
@@ -144,6 +172,11 @@ def _write_terminal(text: str) -> bool:
     if sys.stdout is not None:
         print(text, flush=True)
         return True
+    return write_parent_console(text)
+
+
+def write_parent_console(text: str) -> bool:
+    """Write into the console the packaged Windows app was started from, if there is one."""
     if sys.platform != "win32":
         return False
     # The packaged Windows app is a window program: it writes into the console it was started

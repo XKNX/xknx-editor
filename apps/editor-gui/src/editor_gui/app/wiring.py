@@ -1,5 +1,6 @@
 import collections
 import os
+import sys
 import threading
 import time
 from collections.abc import Callable, Sequence
@@ -11,7 +12,7 @@ from editor_mcp import McpServerPlugin
 from editor_mcp.settings import McpSettings
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import file_dialogs, host, web
+from editor_gui import cli, file_dialogs, host, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.layout import (
     _DOCK_LABELS,  # pyright: ignore[reportPrivateUsage]
@@ -65,6 +66,7 @@ from xknxeditor.app.instances import (
     Instance,
     Registry,
 )
+from xknxeditor.app.log_file import session_log
 from xknxeditor.app.master_data import MasterDataInfo
 from xknxeditor.app.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
@@ -765,6 +767,14 @@ class WiringMixin(Declared):
     def block_bus_writes_this_start(self) -> None:
         """``--no-bus-writes``: nothing is written to the bus until the editor ends."""
         self._connection_session.block_bus_writes_this_start()
+
+    def tell_start_options(self, messages: list[str]) -> None:
+        """Tell in the terminal and in the log what of the command line was not understood."""
+        for message in messages:
+            self._log.warning(message)
+        # The log writes to the terminal too, but the packaged Windows app has none of its own.
+        if messages and sys.stdout is session_log():
+            cli.write_parent_console("\n".join(messages))
 
     def log_frames(self) -> None:
         """``--log-frames``: every frame exchanged with the KNX interface goes into the log."""

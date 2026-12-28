@@ -44,6 +44,7 @@ from editor_gui import (
 from editor_gui import (
     host,
     mac_open,
+    start_options,
 )
 from editor_gui import (
     web as web,
@@ -768,8 +769,11 @@ def main() -> None:
 
 
 def _main() -> None:
+    # What is not understood is left out here and told once the log is there.
+    arguments = start_options.check(sys.argv)
+    argv = arguments.argv
     # Where the editor runs (inside Home Assistant, an MCP server set up by its launcher).
-    host.set_current(host.host_options(sys.argv))
+    host.set_current(host.host_options(argv))
     # Applies the OS locale, whose regional formats are used in every UI language. A persisted
     # choice (Settings > General) wins over the language of the program that started the editor
     # (Home Assistant's), and that one over the auto-detected OS language.
@@ -794,15 +798,16 @@ def _main() -> None:
     # Parsed product data was kept in the data folder before, now in the cache folder.
     remove_old_product_cache(config_dir() / "ir_cache")
     app = KnxGuiApp(catalog_path)
-    app.startup_file = startup_file(sys.argv)
-    app.startup_password_file = startup_password_file(sys.argv)
-    app.no_connect = no_connect(sys.argv)
-    if no_bus_writes(sys.argv):
+    app.tell_start_options(arguments.messages)
+    app.startup_file = startup_file(argv)
+    app.startup_password_file = startup_password_file(argv)
+    app.no_connect = no_connect(argv)
+    if no_bus_writes(argv):
         app.block_bus_writes_this_start()
-    if log_frames(sys.argv):
+    if log_frames(argv):
         app.log_frames()
     # Editors running already are offered first; --new-instance starts another without asking.
-    if "--new-instance" not in sys.argv:
+    if "--new-instance" not in argv:
         app.running_editors = others()
     # Beside the start: a copy of a large project takes a moment to delete.
     threading.Thread(target=remove_leftovers, name="left-copies", daemon=True).start()
@@ -914,7 +919,7 @@ def _main() -> None:
     app.protect_drawing(runner_params)
 
     # Browser UI (--web[=host:port]): no window, the browser draws the app.
-    options = web_options(sys.argv)
+    options = web_options(argv)
     if options is not None:
         enable_web_mode(runner_params, options)
     else:
@@ -923,7 +928,7 @@ def _main() -> None:
         browser=web.active_hub is not None, home_assistant=host.home_assistant()
     )
     if mac_open.supported(web=options is not None):
-        mac_open.install(app.open_files)
+        mac_open.install(app.open_files, arguments.left_out)
 
     try:
         hello_imgui.run(runner_params)

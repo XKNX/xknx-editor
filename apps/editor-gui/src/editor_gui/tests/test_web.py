@@ -358,6 +358,67 @@ def test_a_password_file_option_without_a_file_ends_the_start(
     assert "--web-password-file=FILE" in box
 
 
+@pytest.mark.parametrize(
+    ("given", "form"),
+    [
+        *(
+            ([f"--web={address}"], "--web[=[host:]port]")
+            for address in (
+                "abc",
+                "host:abc",
+                "0.0.0.0:abc",
+                "localhost",
+                "99999",
+                "0.0.0.0:65536",
+                "-1",
+                "80.5",
+                "8_080",
+                "²",
+            )
+        ),
+        *(
+            (["--web", f"--web-idle={minutes}"], "--web-idle=MINUTES")
+            for minutes in ("abc", "10min", "2,5", "nan")
+        ),
+    ],
+)
+def test_a_port_or_an_idle_time_that_is_none_ends_the_start(
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+    boxes: list[str],
+    given: list[str],
+    form: str,
+) -> None:
+    with pytest.raises(SystemExit) as ended:
+        web.web_options(["app", *given])
+    assert ended.value.code == 2
+    (line,) = capsys.readouterr().err.splitlines()
+    assert form in line and "does not start" in line
+    assert form in caplog.text
+    (box,) = boxes
+    assert form in box
+
+
+def test_a_service_with_a_wrong_port_ends_without_a_message_box(
+    boxes: list[str],
+) -> None:
+    # Also with the option for a service after the wrong one.
+    with pytest.raises(SystemExit):
+        web.web_options(["app", "--web=abc", "--web-no-browser"])
+    assert boxes == []
+
+
+def test_the_ends_of_the_port_range_are_taken() -> None:
+    for port in (0, 1, 65535):
+        options = web.web_options(["app", f"--web=0.0.0.0:{port}"])
+        assert options == web.WebOptions("0.0.0.0", port, port_given=True)
+    # Left empty, both are the default.
+    for given in (["--web="], ["--web=127.0.0.1:"], ["--web", "--web-idle="]):
+        assert web.web_options(["app", *given]) == web.WebOptions()
+    # Without --web nothing is served, so nothing is refused.
+    assert web.web_options(["app", "--web-idle=abc"]) is None
+
+
 def test_a_service_ends_without_a_message_box(boxes: list[str]) -> None:
     options = web.WebOptions(password_file="", open_browser=False)
     with pytest.raises(SystemExit) as ended:
