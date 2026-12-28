@@ -244,6 +244,20 @@ def _installed_locales() -> list[str]:
     return [path.name for path in Path("/usr/share/locale").glob("*_*.UTF-8")]
 
 
+def os_language() -> str:
+    """The display language of the user's Windows ("pl_PL"), not its region format, and "" on
+    other systems or for a number ``locale.windows_locale`` does not know. ``locale.getlocale``
+    gives the region format, and some languages only in English words ("Polish_Poland")."""
+    if sys.platform != "win32":
+        return ""
+    import ctypes
+    import locale
+
+    # ctypes reads 32 bits; the language number is 16 bits.
+    number = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0xFFFF
+    return locale.windows_locale.get(number, "")
+
+
 @cache
 def os_region() -> str:
     """The country of the operating system's regional settings as an ISO 3166 code ("DE"), or ""

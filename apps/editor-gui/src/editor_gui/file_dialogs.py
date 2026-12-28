@@ -71,11 +71,15 @@ def save_file(
     default_path: str = "",
     filters: list[str] | None = None,
     options: pfd.opt = pfd.opt.none,
+    *,
+    beside_project: bool = True,
 ) -> SaveFileDialog:
     """Ask where to save a file. The dialog asks before the user picks an existing one, unless the
     caller does that itself (``pfd.opt.force_overwrite``). It asks about the path it returns: a
     caller that adds an extension uses :func:`with_extension`. Once the file is written, the
-    caller tells it with :func:`saved`."""
+    caller tells it with :func:`saved`. In the browser UI it starts in the folder of the open
+    project; ``beside_project=False`` for a file that does not belong to it, as a new project:
+    in the folder used last."""
     hub = web.active_hub
     if hub is not None:
         from editor_gui.web.dialogs import WebSaveFile
@@ -86,6 +90,7 @@ def save_file(
             default_path,
             filters,
             ask_replace=not options & pfd.opt.force_overwrite,
+            beside_project=beside_project,
         )
     return _track(pfd.save_file(title, default_path, filters or [], options))
 

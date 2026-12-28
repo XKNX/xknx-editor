@@ -26,7 +26,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 import zlib
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypeGuard, cast
@@ -46,6 +46,7 @@ _INDEX_FORMAT = 8
 _INDEX_SAVE_EVERY = (
     10  # persist the growing index every N manufacturers, for resumability
 )
+_WAIT_SECONDS = 0.1  # how often one who waits for another fetch looks for its progress
 _TIMEOUT_SECONDS = 30.0
 # More than any index or product: an answer that does not end does not fill the memory.
 _RESPONSE_LIMIT = 512 * 1024 * 1024
@@ -83,16 +84,24 @@ def market_for_region(markets: Iterable[OnlineMarket], region: str) -> str | Non
     return next((m.id for m in markets if m.name == name), None) if name else None
 
 
+def in_market(item: OnlineCatalogItem, market: str | None) -> bool:
+    """Whether ``item`` is offered in ``market`` (an id; None for all markets). Unknown markets
+    count as offered, so an older index hides nothing."""
+    return market is None or item.markets is None or market in item.markets
+
+
+def in_language(item: OnlineCatalogItem, language: str | None) -> bool:
+    """Whether ``item`` has texts in ``language`` ("de-DE", any region; None for all). Unknown
+    languages count as offered."""
+    if language is None or not item.languages:
+        return True
+    base = language.split("-")[0].lower()
+    return any(code.split("-")[0].lower() == base for code in item.languages)
+
+
 def offered(item: OnlineCatalogItem, market: str | None, language: str | None) -> bool:
-    """Whether ``item`` is offered in ``market`` (an id; None for all markets) and has texts in
-    ``language`` ("de-DE", any region; None for all). Unknown markets or languages count as
-    offered, so an older index hides nothing."""
-    if market is not None and item.markets is not None and market not in item.markets:
-        return False
-    if language is not None and item.languages:
-        base = language.split("-")[0].lower()
-        return any(code.split("-")[0].lower() == base for code in item.languages)
-    return True
+    """Whether ``item`` is offered in ``market`` and has texts in ``language``."""
+    return in_market(item, market) and in_language(item, language)
 
 
 def with_variants(wanted: list[str], offered: Iterable[str]) -> list[str]:
@@ -220,6 +229,63 @@ class OnlineIndexStatus:
     fetched_at: str | None
     # Manufacturers the last refresh could not fetch; what the cache has of them is kept.
     failed: int = 0
+    # Manufacturers the next refresh goes on with, after one that was canceled or failed in part.
+    remaining: int = 0
+
+
+@dataclass(frozen=True)
+class _IndexProgress:
+    """How far the product index is fetched; kept with it, so a later refresh goes on there."""
+
+    # When each manufacturer was fetched; one that is missing is as old as the whole index was
+    # when this was not kept yet.
+    dates: dict[int, str] = field(default_factory=dict[int, str])
+    # The manufacturers still to be fetched, those cached included when they are fetched anew.
+    pending: frozenset[int] = frozenset()
+    # Those of them that already failed in a refresh that asked all of them.
+    failed: frozenset[int] = frozenset()
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "dates": {str(mid): date for mid, date in self.dates.items()},
+            "pending": sorted(self.pending),
+            "failed": sorted(self.failed),
+        }
+
+    @classmethod
+    def from_dict(cls, stored: object) -> _IndexProgress:
+        """The progress as stored; a damaged part counts as not stored."""
+        if not _is_dict(stored):
+            return cls()
+
+        def ids(key: str) -> frozenset[int]:
+            return frozenset(i for i in _ci_list(stored, key) if isinstance(i, int))
+
+        dates = stored.get("dates")
+        return cls(
+            {
+                int(mid): date
+                for mid, date in (dates if _is_dict(dates) else {}).items()
+                if mid.isdecimal() and isinstance(date, str)
+            },
+            ids("pending"),
+            ids("failed"),
+        )
+
+
+def _oldest(
+    index: Iterable[int], dates: dict[int, str], otherwise: str | None
+) -> str | None:
+    """When the oldest part of ``index`` was fetched, so the date never claims more than there
+    is; ``otherwise`` for a part without a date of its own. None when unknown."""
+    oldest: str | None = None
+    for mid in index:
+        date = dates.get(mid, otherwise)
+        if date is None:
+            return None
+        if oldest is None or date < oldest:
+            oldest = date
+    return oldest
 
 
 def _local_name(tag: object) -> str:
@@ -717,6 +783,58 @@ def _json_bytes(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False).encode("utf-8", "replace")
 
 
+def matching_items(
+    index: dict[int, list[OnlineCatalogItem]], query: str
+) -> list[OnlineCatalogItem]:
+    """The items of ``index`` that have every word of ``query`` in one of their searchable
+    fields: order number, name (also the translated ones, for a product whose default name is in
+    another language), application program name or manufacturer name."""
+    tokens = search_words(query)
+    if not tokens:
+        return []
+
+    def text(item: OnlineCatalogItem) -> str:
+        # A character no word has stands between the fields, so none is found across two of them.
+        fields = [
+            item.order_number,
+            item.name,
+            item.application_program_name,
+            item.manufacturer_name,
+        ]
+        fields += [name for _, name in item.name_translations]
+        return squash("\0".join(fields))
+
+    found = [(text(item), item) for items in index.values() for item in items]
+    for token in tokens:
+        found = [pair for pair in found if token in pair[0]]
+    return [item for _, item in found]
+
+
+def most_relevant_first(
+    items: Iterable[OnlineCatalogItem], query: str
+) -> list[OnlineCatalogItem]:
+    """The hits of ``query``: order-number exact > order-number prefix > order-number contains >
+    name > other."""
+    tokens = search_words(query)
+    joined = "".join(tokens)
+
+    def rank(item: OnlineCatalogItem) -> int:
+        order = squash(item.order_number)
+        if order == joined:
+            return 0
+        if order.startswith(tokens[0]):
+            return 1
+        if any(token in order for token in tokens):
+            return 2
+        if squash(item.name).startswith(tokens[0]):
+            return 3
+        return 4
+
+    return sorted(
+        items, key=lambda i: (rank(i), i.order_number.lower(), i.name.lower())
+    )
+
+
 def search_index(
     index: dict[int, list[OnlineCatalogItem]],
     query: str,
@@ -726,52 +844,17 @@ def search_index(
     """Flat cross-manufacturer product search over a built index.
 
     The query is split into whitespace-separated tokens; an item matches when EVERY token is a
-    substring (case- and inner-whitespace-insensitive) of one of its searchable fields: order
-    number, name, application program name, or manufacturer name. So ``mdt akd`` finds MDT's
-    AKD controllers (``mdt`` in the manufacturer, ``akd`` in the order number), ``akd mdt`` finds
-    the same, and ``TXA207C-a2`` finds the catalogue's ``TXA207C - a2``.
+    substring (case- and inner-whitespace-insensitive) of one of its searchable fields (see
+    :func:`matching_items`). So ``mdt akd`` finds MDT's AKD controllers (``mdt`` in the
+    manufacturer, ``akd`` in the order number), ``akd mdt`` finds the same, and ``TXA207C-a2``
+    finds the catalogue's ``TXA207C - a2``.
 
-    Returns ``(results, total_matches)``; ``results`` is capped at ``limit`` and ordered so the
-    most relevant come first (order-number exact > order-number prefix > order-number contains >
-    name > other). ``keep`` leaves out the items it rejects (the market and language filters)."""
-    tokens = search_words(query)
-    if not tokens:
-        return [], 0
-    joined = "".join(tokens)
-
-    def fields(item: OnlineCatalogItem) -> tuple[str, ...]:
-        # Index 0 is the order number and 1 the default name (``rank`` relies on that); the
-        # translated names follow so a query in the preferred product language still matches a
-        # product whose default name is in another language.
-        return (
-            squash(item.order_number),
-            squash(item.name),
-            squash(item.application_program_name),
-            squash(item.manufacturer_name),
-            *(squash(text) for _, text in item.name_translations),
-        )
-
-    def rank(order: str, name: str) -> int:
-        if order == joined:
-            return 0
-        if order.startswith(tokens[0]):
-            return 1
-        if any(token in order for token in tokens):
-            return 2
-        if name.startswith(tokens[0]):
-            return 3
-        return 4
-
-    matches: list[tuple[int, OnlineCatalogItem]] = []
-    for items in index.values():
-        for item in items:
-            if keep is not None and not keep(item):
-                continue
-            searchable = fields(item)
-            if all(any(token in f for f in searchable) for token in tokens):
-                matches.append((rank(searchable[0], searchable[1]), item))
-    matches.sort(key=lambda m: (m[0], m[1].order_number.lower(), m[1].name.lower()))
-    return [item for _, item in matches[:limit]], len(matches)
+    Returns ``(results, total_matches)``; ``results`` is capped at ``limit``, the most relevant
+    first (see :func:`most_relevant_first`). ``keep`` leaves out the items it rejects."""
+    found = matching_items(index, query)
+    if keep is not None:
+        found = [item for item in found if keep(item)]
+    return most_relevant_first(found, query)[:limit], len(found)
 
 
 class OnlineCatalogClient:
@@ -779,6 +862,7 @@ class OnlineCatalogClient:
 
     The cache lives next to the catalog database. ``cached_manufacturers`` is a pure read
     (for per-frame UI use); ``refresh_manufacturers`` hits the network and replaces the cache.
+    Only fetching holds a lock while the server answers, never what the UI reads.
     """
 
     def __init__(
@@ -793,7 +877,17 @@ class OnlineCatalogClient:
         self._index_path = cache_dir / _INDEX_CACHE_FILE
         self._base_url = base_url
         self._master_xml = master_xml
+        # Held while the manufacturer list is fetched, and while the product index is.
+        self._fetch_lock = threading.Lock()
+        self._build_lock = threading.Lock()
+        # The refreshes of the index that ran to their end, and how far the running one is.
+        self._builds_done = 0
+        self._build_progress = (0, 0)
+        self._last_status: OnlineIndexStatus | None = None
+        # The manufacturer list, read from disk once.
         self._lock = threading.Lock()
+        self._manufacturers: list[OnlineManufacturer] | None = None
+        self._manufacturers_loaded = False
         # Full product index (all manufacturers), kept in memory once loaded so per-frame UI reads
         # are cheap; persisted to disk (slim fields only) so it survives restarts.
         self._index_lock = threading.Lock()
@@ -802,6 +896,7 @@ class OnlineCatalogClient:
         self._index_loaded = False
         # The markets of all manufacturers by id; None when the cache does not list them.
         self._markets: dict[str, OnlineMarket] | None = None
+        self._progress = _IndexProgress()
 
     def _load_cache(self) -> list[OnlineManufacturer] | None:
         try:
@@ -811,6 +906,9 @@ class OnlineCatalogClient:
             return None  # damaged: replaced by the next refresh
 
     def _save_cache(self, manufacturers: list[OnlineManufacturer]) -> None:
+        with self._lock:
+            self._manufacturers = manufacturers
+            self._manufacturers_loaded = True
         try:
             self._cache_path.parent.mkdir(parents=True, exist_ok=True)
             write_whole(
@@ -821,14 +919,20 @@ class OnlineCatalogClient:
             pass  # a missing cache only costs a re-download, never a failure
 
     def cached_manufacturers(self) -> list[OnlineManufacturer] | None:
-        """Return the manufacturer list from the cache, or None; never touches the network."""
+        """Return the manufacturer list from the cache, or None; never touches the network nor
+        waits for it."""
         with self._lock:
-            return self._load_cache()
+            if not self._manufacturers_loaded:
+                self._manufacturers = self._load_cache()
+                self._manufacturers_loaded = True
+            return None if self._manufacturers is None else list(self._manufacturers)
 
     def refresh_manufacturers(self) -> list[OnlineManufacturer]:
         """Download the manufacturer list and replace the cache."""
-        with self._lock:
-            return self._fetch_locked()
+        with self._fetch_lock:
+            manufacturers = self._fetch_manufacturers()
+            self._save_cache(manufacturers)
+            return list(manufacturers)
 
     def download_index(self, manufacturer_id: int) -> bytes:
         """Download a manufacturer's catalog index (JSON ``IndexFileData``)."""
@@ -858,16 +962,12 @@ class OnlineCatalogClient:
         )
         return _unwrap_products_knxprod(response)
 
-    def _fetch_locked(self) -> list[OnlineManufacturer]:
+    def _fetch_manufacturers(self) -> list[OnlineManufacturer]:
         ids = parse_manufacturer_ids(
             _http_get(f"{self._base_url}/Download/Manufacturers")
         )
         names = self._manufacturer_names()
-        manufacturers = [
-            OnlineManufacturer(mid, names.get(mid, f"M-{mid:04d}")) for mid in ids
-        ]
-        self._save_cache(manufacturers)
-        return manufacturers
+        return [OnlineManufacturer(mid, names.get(mid, f"M-{mid:04d}")) for mid in ids]
 
     def _manufacturer_names(self) -> dict[int, str]:
         """Names from the app's master data, else the downloaded one, else the names cached last
@@ -881,7 +981,7 @@ class OnlineCatalogClient:
         try:
             return parse_manufacturer_names(_http_get(MASTER_DATA_URL))
         except OnlineCatalogError:
-            cached = self._load_cache()
+            cached = self.cached_manufacturers()
             if not cached:
                 raise
             return {m.id: m.name for m in cached}
@@ -892,15 +992,36 @@ class OnlineCatalogClient:
         """The full product index from disk (loaded once into memory), or None if never built.
         Never touches the network. The returned dict must not be mutated by callers."""
         with self._index_lock:
-            if not self._index_loaded:
-                self._index, self._index_fetched_at, self._markets = self._load_index()
-                self._index_loaded = True
+            self._ensure_index_loaded()
             return self._index
 
+    def _ensure_index_loaded(self) -> None:
+        """Read the index from disk once; the caller holds ``_index_lock``."""
+        if not self._index_loaded:
+            (
+                self._index,
+                self._index_fetched_at,
+                self._markets,
+                self._progress,
+            ) = self._load_index()
+            self._index_loaded = True
+
     def index_status(self) -> OnlineIndexStatus:
-        index = self.cached_index() or {}
-        products = sum(len(items) for items in index.values())
-        return OnlineIndexStatus(len(index), products, self._index_fetched_at)
+        with self._index_lock:
+            self._ensure_index_loaded()
+            index = self._index or {}
+            fetched_at, progress = self._index_fetched_at, self._progress
+        return OnlineIndexStatus(
+            len(index),
+            sum(len(items) for items in index.values()),
+            fetched_at,
+            remaining=len(progress.pending),
+        )
+
+    def index_build_progress(self) -> tuple[int, int] | None:
+        """``(done, total)`` manufacturers of the refresh of the index that runs now (0, 0 while
+        it starts), or None."""
+        return self._build_progress if self._build_lock.locked() else None
 
     def refresh_index(
         self,
@@ -908,79 +1029,149 @@ class OnlineCatalogClient:
         should_cancel: Callable[[], bool] | None = None,
         *,
         force: bool = False,
+        renew: bool = False,
     ) -> OnlineIndexStatus:
-        """Build/refresh the full product index. Resumable: unless ``force``, manufacturers already
-        in the cache are skipped, so an aborted build continues where it stopped; those cached
-        without their markets are fetched again. Persists every few manufacturers so a cancel
-        keeps its progress. ``should_cancel`` stops the loop early.
+        """Build/refresh the full product index. Resumable: only the manufacturers still missing
+        are fetched, so a refresh that was canceled or failed in part continues where it stopped.
+        ``renew`` fetches all of them anew once the index was finished; ``force`` in any case.
+        ``should_cancel`` stops the loop early.
+
+        While cached manufacturers are fetched anew, the index stays as it was until the refresh
+        ends; a cancel then takes over those fetched so far. A growing index is published every
+        few manufacturers. Its date is that of its oldest part.
 
         A manufacturer that cannot be fetched keeps what the cache has of it and counts as
         ``failed``; when nothing could be fetched and nothing is cached, the last error is
-        raised."""
+        raised.
+
+        While another refresh runs, this one waits for it, telling its progress, and takes its
+        result unless that one was canceled or failed."""
+        before = self._builds_done
+        while not self._build_lock.acquire(timeout=_WAIT_SECONDS):
+            if should_cancel is not None and should_cancel():
+                return self.index_status()
+            if progress_cb is not None:
+                progress_cb(*self._build_progress)
+        try:
+            if self._builds_done != before and self._last_status is not None:
+                return self._last_status
+            self._build_progress = (0, 0)
+            return self._refresh_index(progress_cb, should_cancel, force, renew)
+        finally:
+            self._build_lock.release()
+
+    def _refresh_index(
+        self,
+        progress_cb: Callable[[int, int], None] | None,
+        should_cancel: Callable[[], bool] | None,
+        force: bool,
+        renew: bool,
+    ) -> OnlineIndexStatus:
+        """:meth:`refresh_index`, with ``_build_lock`` held."""
         ids = parse_manufacturer_ids(
             _http_get(f"{self._base_url}/Download/Manufacturers")
         )
         with self._index_lock:
-            if not self._index_loaded:
-                self._index, self._index_fetched_at, self._markets = self._load_index()
-                self._index_loaded = True
+            self._ensure_index_loaded()
             index: dict[int, list[OnlineCatalogItem]] = dict(self._index or {})
             markets: dict[str, OnlineMarket] = dict(self._markets or {})
-        total = len(ids)
-        since_save = 0
-        fetched = failed = 0
+            before = self._progress
+        dates = dict(before.dates)
+        # Those cached before the markets were kept are fetched again. Some manufacturers have no
+        # markets at all; what has a date of its own was asked for them.
+        todo = {
+            mid
+            for mid in ids
+            if mid in before.pending
+            or mid not in index
+            or (mid not in dates and any(i.markets is None for i in index[mid]))
+        }
+        # A manufacturer new on the server does not make a finished index an unfinished one.
+        finished = bool(dates) and not before.pending
+        if force or (renew and (finished or not todo)):
+            todo = set(ids)
+        # Products already there are replaced all at once.
+        growing = not any(mid in index for mid in todo)
+        pending = set(todo)
+        since_save = fetched = failed = 0
         canceled = False
         error: OnlineCatalogError | None = None
         for done, mid in enumerate(ids, start=1):
             if should_cancel is not None and should_cancel():
                 canceled = True
                 break
-            if force or mid not in index or any(i.markets is None for i in index[mid]):
+            if mid in todo:
+                asked = datetime.now(UTC).isoformat(timespec="seconds")
                 try:
                     data = self.download_index(mid)
-                    index[mid] = parse_catalog_items(data)
-                    markets.update((m.id, m) for m in parse_markets(data))
+                    items, offered_in = parse_catalog_items(data), parse_markets(data)
                 except OnlineCatalogError as exc:
+                    # Stays pending, so a later refresh asks for it again.
                     failed += 1
                     error = exc
-                    # Transient error: leave this manufacturer uncached so a later (resumable)
-                    # build retries it, instead of caching [] and skipping it forever.
-                    if progress_cb is not None:
-                        progress_cb(done, total)
-                    continue
-                fetched += 1
-                since_save += 1
-                if since_save >= _INDEX_SAVE_EVERY:
-                    self._publish_index(index, markets)
-                    since_save = 0
+                else:
+                    index[mid], dates[mid] = items, asked
+                    markets.update((m.id, m) for m in offered_in)
+                    pending.discard(mid)
+                    fetched += 1
+                    since_save += 1
+                    if growing and since_save >= _INDEX_SAVE_EVERY:
+                        self._publish_index(
+                            index, markets, _IndexProgress(dates, frozenset(pending))
+                        )
+                        since_save = 0
+            self._build_progress = (done, len(ids))
             if progress_cb is not None:
-                progress_cb(done, total)
+                progress_cb(done, len(ids))
         if error is not None and not index:
             raise error
-        if force and not canceled:
+        if not canceled:
             index = {mid: items for mid, items in index.items() if mid in ids}
-        # Without anything new the cache stays as old as it is.
-        if fetched or not failed:
-            self._publish_index(index, markets)
-        return OnlineIndexStatus(
+            if not fetched and frozenset(pending) == before.failed:
+                # They failed twice: the others do not wait for them any longer.
+                pending.clear()
+        progress = _IndexProgress(
+            {mid: date for mid, date in dates.items() if mid in index},
+            frozenset(pending),
+            frozenset() if canceled else frozenset(pending),
+        )
+        # Without anything new the cache stays as it is.
+        if index != (self._index or {}) or fetched or progress != before:
+            self._publish_index(index, markets, progress, fetched=fetched > 0)
+        status = OnlineIndexStatus(
             len(index),
             sum(len(v) for v in index.values()),
             self._index_fetched_at,
             failed,
+            len(pending),
         )
+        if not canceled and not failed:
+            self._last_status = status
+            self._builds_done += 1
+        return status
 
     def _publish_index(
         self,
         index: dict[int, list[OnlineCatalogItem]],
         markets: dict[str, OnlineMarket],
+        progress: _IndexProgress,
+        *,
+        fetched: bool = True,
     ) -> None:
-        fetched_at = datetime.now(UTC).isoformat(timespec="seconds")
         with self._index_lock:
+            # The date changes only with something fetched, not when a manufacturer is dropped.
+            fetched_at = self._index_fetched_at
+            if fetched:
+                fetched_at = _oldest(index, progress.dates, fetched_at)
+            progress = _IndexProgress(
+                dict(progress.dates), progress.pending, progress.failed
+            )
             self._index = dict(index)
             self._markets = dict(markets)
             self._index_fetched_at = fetched_at
+            self._progress = progress
             self._index_loaded = True
-        self._save_index(index, fetched_at, markets)
+        self._save_index(index, fetched_at, markets, progress)
 
     def cached_markets(self) -> list[OnlineMarket] | None:
         """The markets of the cached index, sorted by default name; None when the cache does not
@@ -997,11 +1188,12 @@ class OnlineCatalogClient:
         dict[int, list[OnlineCatalogItem]] | None,
         str | None,
         dict[str, OnlineMarket] | None,
+        _IndexProgress,
     ]:
         try:
             raw = json.loads(self._index_path.read_text(encoding="utf-8"))
             if raw.get("format") != _INDEX_FORMAT:
-                return None, None, None
+                return None, None, None, _IndexProgress()
             entries = raw["index"]
             index = {
                 int(mid): [_item_from_dict(d) for d in items]
@@ -1009,31 +1201,43 @@ class OnlineCatalogClient:
             }
             markets = _markets_from_cache(raw.get("markets"))
             fetched_at = raw.get("fetched_at")
-            return index, fetched_at if isinstance(fetched_at, str) else None, markets
+            return (
+                index,
+                fetched_at if isinstance(fetched_at, str) else None,
+                markets,
+                _IndexProgress.from_dict(raw.get("progress")),
+            )
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            return None, None, None  # damaged: replaced by the next refresh
+            # damaged: replaced by the next refresh
+            return None, None, None, _IndexProgress()
 
     def _save_index(
         self,
         index: dict[int, list[OnlineCatalogItem]],
-        fetched_at: str,
-        markets: dict[str, OnlineMarket] | None = None,
+        fetched_at: str | None,
+        markets: dict[str, OnlineMarket],
+        progress: _IndexProgress,
     ) -> None:
         try:
             self._index_path.parent.mkdir(parents=True, exist_ok=True)
-            payload: dict[str, object] = {
+            head: dict[str, object] = {
                 "format": _INDEX_FORMAT,
                 "fetched_at": fetched_at,
-                "index": {
-                    str(mid): [_item_to_dict(i) for i in items]
-                    for mid, items in index.items()
-                },
-            }
-            if markets is not None:
-                payload["markets"] = {
+                "progress": progress.to_dict(),
+                "markets": {
                     mid: {"name": m.name, "tr": [list(pair) for pair in m.translations]}
                     for mid, m in markets.items()
-                }
-            write_whole(self._index_path, _json_bytes(payload))
+                },
+            }
+            # One manufacturer after the other: encoding all of them in one call would keep the
+            # window from drawing meanwhile.
+            entries = b", ".join(
+                b'"%d": ' % mid + _json_bytes([_item_to_dict(i) for i in items])
+                for mid, items in index.items()
+            )
+            write_whole(
+                self._index_path,
+                _json_bytes(head)[:-1] + b', "index": {' + entries + b"}}",
+            )
         except OSError:
             pass  # a missing cache only costs a re-download, never a failure

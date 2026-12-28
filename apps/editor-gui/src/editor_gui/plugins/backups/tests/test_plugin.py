@@ -14,7 +14,9 @@ from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, cast
+from unittest.mock import patch
 
 import pytest
 from imgui_bundle import imgui
@@ -27,6 +29,7 @@ from editor_gui.plugins.backups.plugin import BackupsPlugin, when
 from editor_gui.plugins.backups.strings import S
 from editor_gui.plugins.backups.tests.screen import Screen
 from editor_gui.plugins.logger import LogService
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.strings import S as app_strings
 from editor_gui.widgets import dialog
 from xknxeditor.app import running_tasks
@@ -1628,3 +1631,126 @@ def test_the_list_closes_when_the_project_file_cannot_be_read(env: Env) -> None:
     # The file is there again: so is the list.
     env.plugin.show_window()
     assert all(shown() for _ in range(6))
+
+
+# --- Restore in the History: the dialogs around the backup of the later steps ---
+
+_STEP_POPUP = "###backup_step"
+
+
+def _named_steps(env: Env) -> list[int]:
+    steps = [env.project.cursor]
+    for name in ("One", "Two", "Three"):
+        env.project.set_project_name(name)
+        steps.append(env.project.cursor)
+    return steps
+
+
+def _steps_saved(env: Env) -> None:
+    assert env.plugin.service.wait_idle(30)
+    env.frames(3)
+
+
+def test_the_user_is_told_once_where_the_later_steps_are(env: Env) -> None:
+    steps = _named_steps(env)
+    env.plugin.restore_step(steps[2])
+    _steps_saved(env)
+    assert env.name() == "Two"
+    assert not env.shown(_STEP_POPUP)
+    (backup,) = env.plugin.service.list_now()
+    told = S.STEPS_KEPT.format(created=when(backup.info.created))
+    assert env.notes == [told]
+    # The same later steps: at once, and nothing more to tell.
+    env.plugin.restore_step(steps[1])
+    assert env.name() == "One"
+    assert env.notes == [told]
+    # Nothing is left behind.
+    env.plugin.restore_step(steps[3])
+    assert env.name() == "Three"
+    assert env.notes == [told]
+    assert S.KIND[backup.info.kind] == "Before going back in the history"
+
+
+def test_the_window_shows_the_backup_being_made(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    steps = _named_steps(env)
+    go_on = threading.Event()
+    copy = service_mod.snapshot
+
+    def slow(*args: Any) -> None:
+        assert go_on.wait(30)
+        copy(*args)
+
+    monkeypatch.setattr(service_mod, "snapshot", slow)
+    env.plugin.restore_step(steps[1])
+    screen.frames(4)
+    assert env.shown(_STEP_POPUP)
+    assert env.name() == "Three"
+    # A second one does not start meanwhile.
+    env.plugin.restore_step(steps[0])
+    go_on.set()
+    _steps_saved(env)
+    assert env.name() == "One"
+    assert not env.shown(_STEP_POPUP)
+
+    # Canceled, the project stays as it is.
+    env.project.set_project_name("Other")
+    at = env.project.cursor
+    go_on.clear()
+    env.plugin.restore_step(steps[0])
+    screen.click(S.BTN_CANCEL)
+    go_on.set()
+    _steps_saved(env)
+    assert env.project.cursor == at
+    assert not env.shown(_STEP_POPUP)
+
+
+@pytest.mark.parametrize("anyway", [False, True])
+def test_a_failed_backup_asks_before_anything_is_lost(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch, anyway: bool
+) -> None:
+    steps = _named_steps(env)
+    monkeypatch.setattr(service_mod, "check_project_file", lambda _path: "damaged")
+    env.plugin.restore_step(steps[1])
+    assert env.plugin.service.wait_idle(30)
+    screen.frames(4)
+    assert S.STEPS_NOT_KEPT.format(error="damaged") in screen.texts
+    assert env.name() == "Three"
+    screen.click(S.BTN_RESTORE_ANYWAY if anyway else S.BTN_CANCEL)
+    assert env.name() == ("One" if anyway else "Three")
+    assert not env.shown(_STEP_POPUP)
+    # The dialog told it, and no backup has the steps.
+    assert env.warnings == []
+    assert env.notes == []
+
+
+def test_a_change_meanwhile_is_told(env: Env) -> None:
+    steps = _named_steps(env)
+    env.plugin.restore_step(steps[1])
+    assert env.plugin.service.wait_idle(30)
+    env.project.set_project_name("Other")
+    env.frames(3)
+    assert env.name() == "Other"
+    assert env.warnings == [S.STEPS_CHANGED]
+
+
+def test_without_a_project_it_is_told(env: Env) -> None:
+    env.project.close()
+    env.plugin.restore_step(0)
+    assert env.warnings == [S.FAILED.format(error="no project is open")]
+
+
+def test_the_history_panel_goes_through_the_backups() -> None:
+    went: list[int] = []
+    plugin = cast(ProjectPlugin, SimpleNamespace(restore_step=went.append))
+    ProjectPlugin._handle_jump_to(plugin, 7)  # pyright: ignore[reportPrivateUsage]
+    assert went == [7]
+
+
+def test_the_app_connects_the_history_with_the_backups(tmp_path: Path) -> None:
+    from editor_gui.main import KnxGuiApp
+
+    with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
+        app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")
+    assert app._project_plugin.restore_step == app._backups_plugin.restore_step

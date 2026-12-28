@@ -1,4 +1,4 @@
-"""A user at the trees of the project plugin (Topology, Buildings, Group Addresses): real mouse and
+"""A user at the panels of the project plugin (Topology, Buildings, Group Addresses, Tools): real mouse and
 keyboard input on the panels of a real :class:`ProjectPlugin` with a small project, so that what a
 click, a drag, a menu or a key does is what it does in the editor.
 
@@ -49,6 +49,7 @@ _AREAS = {
     "buildings": ("_spaces_panel", "spaces_tree"),
     "group addresses": ("_group_addresses_panel", "ga_tree"),
     "editor": ("_configure_panel", "group_objects"),
+    "tools": ("_tools_panel", "tools"),
 }
 
 
@@ -181,7 +182,16 @@ class TreeUser(TreeInput):
 
             monkeypatch.setattr(imgui, name, item)
 
-        for name in ("tree_node_ex", "selectable", "button", "begin_menu", "checkbox"):
+        for name in (
+            "tree_node_ex",
+            "selectable",
+            "button",
+            "begin_menu",
+            "checkbox",
+            "radio_button",
+            "input_int",
+            "input_text",
+        ):
             record(name)
         record("menu_item", 2)
         real_text = imgui.text_wrapped
@@ -260,6 +270,14 @@ class TreeUser(TreeInput):
         for item in path:
             self.press(item)
         self.frames(_DIALOG_FRAMES)
+
+    def type(self, name: str, text: str) -> None:
+        """Type ``text`` in place of what the field ``name`` holds, and press Enter."""
+        self.press(name)
+        self.key(KEY.a, CTRL)
+        imgui.get_io().add_input_characters_utf8(text)
+        self.frames(2)
+        self.key(KEY.enter)
 
     def hit(self, key: imgui.Key, *held: imgui.Key) -> None:
         """Press ``key``, and wait for the dialog it may open."""

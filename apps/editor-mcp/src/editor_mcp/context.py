@@ -30,6 +30,7 @@ from pydantic import AfterValidator, Field
 from xknxeditor.app.concurrency import raise_on_refusal
 from xknxeditor.app.file_names import full_path
 from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogError
+from xknxeditor.namespaces.xml_text import invalid_xml_character
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.proj import ProjectStorageError
 from xknxeditor.proj.core.event_store import history_from
@@ -128,6 +129,27 @@ def _without_nested_secrets(value: Any) -> Any:
     if isinstance(value, list):
         return [_without_nested_secrets(item) for item in cast("list[Any]", value)]
     return value
+
+
+# Tools whose texts go to the bus as they are and are stored nowhere.
+_ANY_CHARACTER_TOOLS = frozenset({"monitor_send_write"})
+
+
+def _check_characters(value: Any, name: str) -> None:
+    """Raise a ToolError when a text in the argument ``name`` has a character no project file can
+    hold: an export would have to change it, or could not be read again."""
+    if isinstance(value, str):
+        if (character := invalid_xml_character(value)) is not None:
+            raise ToolError(
+                f"{name} contains the character U+{ord(character):04X}, which a project file "
+                "cannot hold; leave it out (a line break is U+000A)"
+            )
+    elif isinstance(value, dict):
+        for key, item in cast("dict[Any, Any]", value).items():
+            _check_characters(item, f"{name}.{key}")
+    elif isinstance(value, list | tuple):
+        for index, item in enumerate(cast("list[Any]", value)):
+            _check_characters(item, f"{name}[{index}]")
 
 
 # Exceptions the services raise for ordinary bad input / expected failures: surfaced to the MCP
@@ -441,7 +463,8 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
     dict) gets the ``operation_id``, and its description says so.
 
     Expected service errors become :class:`ToolError` (a clean client-facing message); anything else
-    propagates as an internal error.
+    propagates as an internal error. A text with a control character no project file can hold is
+    refused, except by tools that only read.
     """
 
     def tool(
@@ -460,6 +483,7 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
 
         def decorator(fn: Callable[..., T]) -> Callable[..., T]:
             signature = inspect.signature(fn)
+            checked = kind != "read" and fn.__name__ not in _ANY_CHARACTER_TOOLS
             assert _revision_parameter.name not in signature.parameters, (
                 f"{fn.__name__}: expected_project_revision is provided by edits_project=True"
             )
@@ -479,6 +503,9 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
                     revision = _revision_guard.set(_RevisionGuard(expected))
                 token = _started_operation.set(None)
                 try:
+                    if checked:
+                        for name, value in kwargs.items():
+                            _check_characters(value, name)
                     result = fn(*args, **kwargs)
                     return _with_operation_id(result) if queued else result
                 except ToolError as exc:

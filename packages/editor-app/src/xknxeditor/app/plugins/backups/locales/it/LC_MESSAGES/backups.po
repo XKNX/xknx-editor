@@ -307,6 +307,21 @@ msgstr "Senza la sua chiave, un dispositivo può essere riutilizzato solo dopo u
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Il file danneggiato non indica in modo affidabile che cosa è stato caricato nei dispositivi dopo la creazione di questo backup. Potrebbero essere da programmare più dispositivi di quanti ne mostri il progetto."
 
+msgid "Before going back in the history"
+msgstr "Prima di tornare indietro nello storico"
+
+msgid "Restore Step"
+msgstr "Ripristina passaggio"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "La prossima modifica elimina dallo storico i passaggi successivi. Restano nel backup del {created} (File > Backup)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "I passaggi successivi non possono essere salvati come backup: {error}\n\nRipristinare comunque il passaggio scelto? La prossima modifica eliminerà allora definitivamente i passaggi successivi."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Il progetto è cambiato durante la creazione del backup, quindi il passaggio non è stato ripristinato. Riprova."
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} non è un percorso completo. La cartella dei backup è ancora {current}.\nInserire il percorso completo della cartella. ~ indica la propria cartella home."
 

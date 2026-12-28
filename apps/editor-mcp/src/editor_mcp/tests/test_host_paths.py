@@ -23,6 +23,8 @@ from xknxeditor.app.plugins.backups.settings import BackupSettings
 # Parameters with the name of a path that are none, and the backup folder, which is refused when it
 # is not a full path.
 _NO_PATHS = {
+    # In the file folder of the browser UI, not from the root of the server.
+    ("web_files_list", "folder"),
     ("project_get_extended_copy_options", "source"),
     ("backup_set_settings", "folder"),
 }

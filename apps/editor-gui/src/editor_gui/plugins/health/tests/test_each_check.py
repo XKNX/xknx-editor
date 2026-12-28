@@ -19,7 +19,11 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.cockpit.service import CockpitService
 from editor_gui.plugins.health.strings import S
-from editor_gui.plugins.health.tests.editor_support import Editor, Target, editor
+from editor_gui.plugins.health.tests.editor_support import (
+    Editor,
+    Target,
+    editor,
+)
 from editor_gui.plugins.project.tests.device_resolution_support import _open
 from xknxeditor.app.device import ComObject, Device
 from xknxeditor.app.plugins.catalog.service import CatalogService
@@ -30,6 +34,7 @@ from xknxeditor.app.plugins.health.service import (
     CHECK_DUPLICATE_GROUP_ADDRESS,
     CHECK_DUPLICATE_IP_ADDRESS,
     CHECK_GATEWAY_OUTSIDE,
+    CHECK_GROUP_TABLES_TOO_SMALL,
     CHECK_INCOMPLETE_IP_SETTINGS,
     CHECK_INVALID_ADDRESS,
     CHECK_INVALID_GROUP_ADDRESS,
@@ -53,6 +58,7 @@ from xknxeditor.app.plugins.project.tests.duplicate_group_addresses_support impo
     make_duplicate,
 )
 from xknxeditor.app.plugins.project.tests.outgrown_tables_support import make_site
+from xknxeditor.download.tables import GroupTableLimits
 from xknxeditor.proj.core.medium import MEDIUM_TP
 
 # pyright: reportPrivateUsage=false
@@ -238,6 +244,19 @@ def _secure_tables(e: Editor) -> Steps:
     )
 
 
+def _group_tables(e: Editor) -> Steps:
+    device = e.button()
+    device.table_limits = GroupTableLimits(addresses=2)
+    co = device.get_visible_com_objects()[0]
+    addresses = [e.group_address(f"1/1/{n}") for n in (1, 2, 3)]
+    links = [e.link(co, ga) for ga in addresses[:2]]
+    return Steps(
+        lambda: e.link(co, addresses[2]),
+        [(device.node_id, None)],
+        lambda: e.project.unlink_com_object_from_ga(links[0]),
+    )
+
+
 def _size_mismatch(e: Editor) -> Steps:
     device = e.button()
     co = next(
@@ -345,6 +364,7 @@ _CASES: dict[str, tuple[Severity, Callable[[Editor], Steps]]] = {
     CHECK_GATEWAY_OUTSIDE: (Severity.WARNING, _gateway),
     CHECK_ROUTER_WITHOUT_SECURED_ROUTING: (Severity.WARNING, _secured_routing),
     CHECK_SECURE_TABLES_TOO_SMALL: (Severity.ERROR, _secure_tables),
+    CHECK_GROUP_TABLES_TOO_SMALL: (Severity.ERROR, _group_tables),
     CHECK_SIZE_MISMATCH: (Severity.ERROR, _size_mismatch),
     CHECK_NO_ADDRESS: (Severity.WARNING, _no_address),
     CHECK_MISSING_APPLICATION: (Severity.WARNING, _missing_application),

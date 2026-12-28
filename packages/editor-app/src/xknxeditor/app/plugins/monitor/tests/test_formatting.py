@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from xknx.dpt import DPTArray, DPTBinary
 
+from xknxeditor.app.dpt_formats import TypeNames
 from xknxeditor.app.float_format import parse_float
 from xknxeditor.app.plugins.monitor.formatting import (
     COLUMN_INDEX,
@@ -413,3 +414,22 @@ def test_every_style_can_be_entered_in_every_project(
         assert index.group_address_raw(text) == 1, text
     for text in ("31/7/255", "31/2047", "65535"):
         assert index.group_address_raw(text) == 0xFFFF, text
+
+
+def test_the_type_is_shown_translated_and_found_in_both_languages() -> None:
+    raw = bytes.fromhex("2900BCE0102F1820010081")
+    record = MonitorRecord(kind=RecordKind.TELEGRAM, ticks=0, raw=raw)
+    index = _index()
+    english = format_cells(record, index)
+    index.type_names = TypeNames({"DPST-1-1": "switch"}, {"DPST-1-1": "Schalten"})
+    cells = record_cells(record, index, "de")
+    assert cells[COLUMN_INDEX["dpt"]] == "1.001 Schalten"
+    # Nothing else changes with the names.
+    assert [i for i, text in enumerate(cells) if text != english[i]] == [
+        COLUMN_INDEX["dpt"]
+    ]
+    for word in ("schalten", "1.001 switch"):
+        assert word in record.haystack
+    # A type without a translation, and one with the main type only.
+    assert dpt_text("DPST-5-1", index.type_names) == dpt_text("DPST-5-1")
+    assert dpt_text("DPT-1", TypeNames({}, {"DPT-1": "1-Bit"})) == "1.xxx 1-Bit"

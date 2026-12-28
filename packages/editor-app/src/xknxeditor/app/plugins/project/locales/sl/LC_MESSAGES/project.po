@@ -1138,8 +1138,17 @@ msgstr "Ta naprava se konfigurira tudi z ločeno programsko opremo proizvajalca.
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je XKNX Editor ne more zagnati. Standardne parametre naprave je še vedno mogoče programirati, dodatnih funkcij te aplikacije pa ne."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je ni mogoče zagnati neposredno v XKNX Editor – vendar je bila prenesena, zato so njene najpomembnejše funkcije uporabne tukaj (glejte zavihek DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor ne more zagnati vtičnika proizvajalca, vendar je del njegovih funkcij na voljo tukaj na zavihku {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor ne more zagnati vtičnika proizvajalca. Podatki so tukaj samo prikazani, na zavihku {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je ni mogoče zagnati neposredno v XKNX Editor, vendar je del njenih funkcij na voljo tukaj na zavihku {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Ta naprava vsebuje konfiguracijsko aplikacijo proizvajalca (»{name}«), ki je XKNX Editor ne more zagnati. Podatki so tukaj samo prikazani, na zavihku {tab}. Standardne parametre naprave je še vedno mogoče programirati."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Proizvajalec dovoljuje programiranje te naprave samo z njegovim vtičnikom, ki tukaj ni na voljo. Programiranje brez vtičnika lahko pusti napravo napačno konfigurirano ali v stanju napake."
@@ -1366,8 +1375,8 @@ msgstr "Stolpci"
 msgid "Comments are encrypted"
 msgstr "Komentarji so šifrirani"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Primerjajte odprti projekt z drugo projektno datoteko (.knxproj, .xknx ali varnostno kopijo): kaj je bilo dodano, odstranjeno ali spremenjeno v napravah, skupinskih naslovih, glavnih in srednjih skupinah, prostorih, funkcijah, topologiji in strokah. Drugi projekt se samo bere; nič se ne spremeni."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Primerjajte odprti projekt z drugo projektno datoteko (.knxproj, .xknx ali varnostno kopijo): katere naprave, skupinski naslovi, glavne in srednje skupine, prostori, funkcije, deli topologije in stroke so samo v enem od obeh in v čem se ostali razlikujejo. Drugi projekt se samo bere; nič se ne spremeni."
 
 msgid "Custom grid"
 msgstr "Mreža po meri"
@@ -1401,6 +1410,22 @@ msgstr "ETS šifrira komentarje v dnevniku. Če jih želite prebrati, izvlecite 
 
 msgid "Export HTML…"
 msgstr "Izvozi HTML…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtriraj naprave (ime, naslov, mesto)…"
+
+msgid "Heading"
+msgstr "Naslov"
+
+msgid "KNX Legend"
+msgstr "Legenda KNX"
+
+msgid "KNX Labels"
+msgstr "Nalepke KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Nalepke s skrajšanim besedilom: {count}"
 
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Izvleci iz Knx.Ets.Common.dll…"
@@ -1561,17 +1586,22 @@ msgstr "Ta projekt nima skupinskih naslovov."
 msgid "User"
 msgstr "Uporabnik"
 
-msgid "added"
-msgstr "dodano"
+msgid "Only in the open project"
+msgstr "Samo v odprtem projektu"
 
-msgid "changed"
-msgstr "spremenjeno"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Samo v: {name}"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' v odprtem projektu, '{other}' v: {name}"
 
 msgid "Compared with {name}:"
 msgstr "V primerjavi z {name}:"
 
-msgid "removed"
-msgstr "odstranjeno"
+msgid "Different"
+msgstr "Različno"
 
 msgid "Save…"
 msgstr "Shrani…"
@@ -1990,8 +2020,38 @@ msgstr "nova namestitev"
 msgid "post installation"
 msgstr "naknadna namestitev"
 
-msgid "programming the groups"
-msgstr "programiranje skupin"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Zapišem številke predstikalnih naprav in skupine na vodilo DALI? To spremeni prehod in njegove predstikalne naprave."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Zamenjam celotno časovno krmiljenje tega kanala DALI v prehodu s tistim, ki je shranjeno v projektu? Tega v projektu ni mogoče razveljaviti."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Časovno krmiljenje, shranjeno v projektu, je prazno. Izbrišem celotno časovno krmiljenje tega kanala DALI v prehodu? Tega v projektu ni mogoče razveljaviti."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programiranje številk predstikalnih naprav in skupin"
+
+msgid "programming the time control"
+msgstr "programiranje časovnega krmiljenja"
+
+msgid "ECG Number"
+msgstr "Številka predstikalne naprave"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Za vsako najdeno svetilko izberite predstikalno napravo iz projekta. Če ima to številko druga svetilka, se zamenjata."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Te spremembe se ne ujemajo več z najdenimi svetilkami in so bile zavržene: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programiraj dodelitev…"
+
+msgid "Program Time Control…"
+msgstr "Programiraj časovno krmiljenje…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projekt za ta kanal DALI nima shranjenega časovnega krmiljenja."
 
 msgid "programming the scenes"
 msgstr "programiranje scen"
@@ -2016,6 +2076,9 @@ msgstr "Nova namestitev znova preišče vodilo DALI in ZNOVA DODELI kratki\nnasl
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Naknadna namestitev na vodilu poišče nove predstikalne naprave in posodobi njihovo naslavljanje.\nTo spremeni napravo. Želite nadaljevati?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Najprej se prepričajte, da imajo vse svetilke napajanje: svetilka brez napajanja lahko izgubi svojo dodelitev."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Zapišite dodelitev skupin na vodilo DALI. S tem se skupine prenesejo v\nprehod in njegove predstikalne naprave. Želite nadaljevati?"
@@ -2049,9 +2112,6 @@ msgstr "Programirajo se samo označene vrednosti. Prehod vse druge ohrani nespre
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Vrednosti skupin brez svetilke se ne programirajo: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Iskanje je pri teh številkah našel drugo svetilko ali nobene. Njihove spremembe skupin so bile zavržene: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Svetilke imajo zdaj morda nove naslove. Pred programiranjem skupin preiščite vodilo."
@@ -3822,6 +3882,13 @@ msgstr[0] "posodobljen {count}"
 msgstr[1] "posodobljena {count}"
 msgstr[2] "posodobljeni {count}"
 msgstr[3] "posodobljenih {count}"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} skupina je dobila drug opis."
+msgstr[1] "{count} skupini sta dobili drug opis."
+msgstr[2] "{count} skupine so dobile drug opis."
+msgstr[3] "{count} skupin je dobilo drug opis."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6463,9 +6530,6 @@ msgstr "Naprave na tej liniji DALI bi potrebovale več kot 190 mA. Najprej eno o
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Senzorji na tej liniji DALI bi potrebovali več kot 64 naslovov. Najprej enega odstranite."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} ni veljaven skupinski naslov. Namesto njega so bili uporabljeni naslednji prosti naslovi."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Pomoči in slik za {device} ni mogoče prebrati iz datoteke izdelka. Znova uvozite izdelek."
 
@@ -6499,8 +6563,8 @@ msgstr "Naprava s serijsko številko {serial} ni potrdila naslova {address}. Pre
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Naprava ima serijsko številko {found}, projekt ima zanjo {stored}. Preverite, ali je to prava naprava, ali popravite serijsko številko v projektu."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Naprava v programirnem načinu ni sporočila svoje serijske številke, zato morda ni naprava s serijsko številko {stored}. Preverite, ali je to prava naprava, in nato znova zaženite postopek."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Naprava v programirnem načinu ni sporočila svoje serijske številke, zato morda ni naprava s serijsko številko {stored}. Preverite, ali je to prava naprava, in nato znova zaženite postopek. Če nadomešča napravo iz projekta, najprej dodajte njen certifikat naprave v projekt."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Naslov {address} že uporablja druga naprava. Eni od njiju dodelite drug naslov in nato znova zaženite postopek."
@@ -6892,3 +6956,74 @@ msgstr "Izbran ni noben komunikacijski objekt za ustavitev."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX zanj v tej vrsti funkcije nima vloge: skupinski naslov in povezave se ustvarijo, vendar niso del funkcije."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Dovoljeno za »{field}«: od {low} do {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Od {start} naprej ni dovolj prostora za vse."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Brez začetnega naslova se uporabi najnižji prosti."
+
+msgid "Wind Alarm"
+msgstr "Alarm vetra"
+
+msgid "Rain Alarm"
+msgstr "Alarm dežja"
+
+msgid "Room Temperature"
+msgstr "Sobna temperatura"
+
+msgid "Setpoint Temperature"
+msgstr "Želena temperatura"
+
+msgid "Valve Position"
+msgstr "Položaj ventila"
+
+msgid "Valve"
+msgstr "Ventil"
+
+msgid "HVAC Mode"
+msgstr "Način HVAC"
+
+msgid "Window Contact"
+msgstr "Okenski kontakt"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "»{name}« ne more biti na izbranem mestu. Kot cilj izberite: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Vnesite besedilo, ki ga nadomestijo imena kopij."
+
+msgid "Enter a name for each copy."
+msgstr "Vnesite ime za vsako kopijo."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Vsaka kopija potrebuje eno ime. Navedeno: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "To ime bi bilo predolgo: {name}"
+
+msgid "Names of the Copies"
+msgstr "Imena kopij"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Eno ime v vrstici za vsako kopijo, na primer Kuhinja, Kopalnica in Hodnik. V vseh imenih svoje kopije nadomesti iskano besedilo. Preimenovanje na spodnjih straneh sledi zatem."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Iskanega besedila tukaj ni, zato vsaka kopija ohrani ime: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} ime"
+msgstr[1] "{count} imeni"
+msgstr[2] "{count} imena"
+msgstr[3] "{count} imen"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopija"
+msgstr[1] "{count} kopiji"
+msgstr[2] "{count} kopije"
+msgstr[3] "{count} kopij"

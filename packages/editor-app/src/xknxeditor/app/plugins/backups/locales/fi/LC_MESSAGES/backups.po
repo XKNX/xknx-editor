@@ -306,6 +306,21 @@ msgstr "Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn pa
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Vioittuneesta tiedostosta ei selviä luotettavasti, mitä laitteisiin on ladattu tämän varmuuskopion luomisen jälkeen. Ohjelmoitavia laitteita voi olla enemmän kuin projekti näyttää."
 
+msgid "Before going back in the history"
+msgstr "Ennen historiassa taaksepäin siirtymistä"
+
+msgid "Restore Step"
+msgstr "Palauta vaihe"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Seuraava muutos poistaa myöhemmät vaiheet historiasta. Ne säilyvät varmuuskopiossa {created} (Tiedosto > Varmuuskopiot)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Myöhempiä vaiheita ei voi tallentaa varmuuskopioksi: {error}\n\nPalautetaanko valittu vaihe silti? Seuraava muutos poistaa silloin myöhemmät vaiheet lopullisesti."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Projekti muuttui varmuuskopion luonnin aikana, joten vaihetta ei palautettu. Yritä uudelleen."
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} ei ole täydellinen polku. Varmuuskopiokansio on edelleen {current}.\nAnna kansion täydellinen polku. ~ tarkoittaa kotikansiotasi."
 

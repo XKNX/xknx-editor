@@ -127,6 +127,8 @@ class DaliProfile:
     # Whether the gateway is asked for the application it runs before anything else: another
     # version of the application has another layout.
     check_application: bool = False
+    # Whether Recover reads the gateway's DALI tables and builds its project backup from them.
+    supports_recovery: bool = True
 
     @property
     def gc16(self) -> bool:
@@ -220,6 +222,44 @@ PROFILES: tuple[DaliProfile, ...] = (
         ("M-0064_A-7313",),
         6,
         read_only=True,
+        supports_recovery=False,
+    ),
+    # Theben DALI-Gateway S64 KNX V2 (4940301, DA22-21) and S128 KNX V2 (4940302, DA23-21).
+    # Original manufacturer IPAS (M-00EF); modular ModuleGRP_CH*/ModuleECG_CH* layout matching
+    # MDT SCN-DA641.04 / SCN-DA642.04 (firmware 3, v1.1) in parameter offsets, group objects and
+    # load procedures. Version 1 (DA20-10, DA21-10) uses an older non-modular layout and has no
+    # profile. Not yet tested on a real gateway: reading and recovery only, with application check.
+    DaliProfile(
+        "theben-s",
+        ("M-0048_A-DA22-21", "M-0048_A-DA23-21"),
+        6,
+        read_only=True,
+        check_application=True,
+    ),
+    # Schneider SpaceLogic KNX DALI Gateway Basic REG-K/1/16/64 (MTN6725-0003), application
+    # version 4.0. Its product data is identical to MDT SCN-DA641.04 (0155-40) in parameters,
+    # memory offsets, group objects and load procedure, and is the single-channel sibling of
+    # MTN6725-0004 (7313-40). Not yet tested on a real gateway: reading and recovery only, with
+    # application check.
+    DaliProfile(
+        "schneider-1ch",
+        ("M-0064_A-7312-40",),
+        6,
+        blob_version="4.0.1.0",
+        read_only=True,
+        check_application=True,
+    ),
+    # Schneider SpaceLogic KNX DALI Gateway Basic REG-K/1/16/64 (MTN6725-0003), application
+    # version 1.1. Its product data is identical to Theben S64 KNX V2 (DA22-21) and matches MDT
+    # SCN-DA641.04 (0155-11) in parameter offsets, group objects and load procedure. Version 1.0
+    # (7312-10, not downloadable) and the older non-modular 7308-10 have no profile. Not yet
+    # tested on a real gateway: reading and recovery only, with application check.
+    DaliProfile(
+        "schneider-1ch-11",
+        ("M-0064_A-7312-11",),
+        6,
+        read_only=True,
+        check_application=True,
     ),
 )
 

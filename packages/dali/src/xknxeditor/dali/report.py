@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from xml.etree import ElementTree as ET
 
+from xknxeditor.namespaces.xml_text import clean_xml_text
+
 from .connection import DaliCommissioningError, MdtDaliConnection
 from .model import GROUP_SINGLE, MAX_ECG
 from .properties import PropertyType
@@ -122,7 +124,7 @@ class DiagnosticReport:
             values = {
                 "index": str(test.slot),
                 "ecg-index": str(test.ecg_index + 1),
-                "ecg-name": (names or {}).get(test.ecg_index, ""),
+                "ecg-name": clean_xml_text((names or {}).get(test.ecg_index, "")),
                 "date": test.date,
                 "time": test.time,
                 "mode": test.mode,

@@ -306,6 +306,21 @@ msgstr "Ohne seinen Schlüssel lässt sich ein Gerät erst nach einem Zurückset
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Aus der beschädigten Datei geht nicht zuverlässig hervor, was seit dieser Sicherung in die Geräte geladen wurde. Möglicherweise müssen mehr Geräte programmiert werden, als das Projekt anzeigt."
 
+msgid "Before going back in the history"
+msgstr "Vor dem Zurückgehen in der Historie"
+
+msgid "Restore Step"
+msgstr "Schritt wiederherstellen"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Die nächste Änderung löscht die späteren Schritte aus der Historie. Sie bleiben in der Sicherung vom {created} erhalten (Datei > Sicherungen)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Die späteren Schritte können nicht als Sicherung gespeichert werden: {error}\n\nDen gewählten Schritt trotzdem wiederherstellen? Die nächste Änderung löscht die späteren Schritte dann endgültig."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Das Projekt hat sich geändert, während die Sicherung erstellt wurde. Der Schritt wurde daher nicht wiederhergestellt. Versuchen Sie es erneut."
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} ist kein vollständiger Pfad. Der Sicherungsordner ist weiterhin {current}.\nGeben Sie den vollständigen Pfad des Ordners ein. ~ steht für Ihren Benutzerordner."
 

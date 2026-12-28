@@ -398,6 +398,28 @@ def test_move_limits(device: Device, monkeypatch: pytest.MonkeyPatch) -> None:
         device.touch().move(10200, 0, room.id)
 
 
+def test_move_a_room_to_a_full_floor(
+    device: Device, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _limit(monkeypatch, max_floor_rooms=1)
+    device.apply(device.touch().add_floor())
+    device.apply(device.touch().add_room(3001))
+    device.apply(device.touch().add_room())
+    with pytest.raises(SmartTouchError) as refused:
+        device.touch().move(11000, 0, 3001)
+    assert refused.value.key == "floor_rooms"
+    # Within the full floor its room can still be moved.
+    assert device.touch().move(10000, 0) == []
+
+
+def test_the_first_page_of_a_new_room_takes_the_first_place(device: Device) -> None:
+    """Its channel may keep a position from before."""
+    position = layout(device.program).named(10100, "Position")[0]
+    device.ui.apply_parameter_values({position: "4"})
+    device.apply(device.touch().add_room())
+    assert [p.position for p in device.touch().panel.rooms[0].pages] == [0]
+
+
 def test_move_to_the_homepages_up_to_the_limit(
     device: Device, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -615,6 +637,41 @@ def test_orphan_moves_to_a_parent(device: Device) -> None:
         (second.pages[0].id, 0),
         (page.id, 1),
     ]
+
+
+@pytest.mark.parametrize("parent", ["3001", "10100"])
+def test_orphan_page_under_an_item_that_holds_no_pages(
+    device: Device, parent: str
+) -> None:
+    """Its parent is a floor, or the page itself: it can still be moved and deleted."""
+    _with_main(device)
+    device.apply(device.touch().add_floor())
+    device.apply(device.touch().add_page())
+    ref = layout(device.program).named(10100, "ParentId")[0]
+    device.ui.apply_parameter_values({ref: parent})
+    assert [p.id for p in device.touch().panel.orphans] == [10100]
+    device.apply(device.touch().move(10100, 1, ROOT))
+    assert [p.id for p in device.touch().panel.homepages] == [ROOT, 10100]
+    device.ui.apply_parameter_values({ref: parent})
+    device.delete(10100)
+    panel = device.touch().panel
+    assert panel.orphans == () and [p.id for p in panel.homepages] == [ROOT]
+    assert [f.id for f in panel.floors] == [3001]
+
+
+def test_orphan_room_under_an_item_that_holds_no_rooms(device: Device) -> None:
+    device.apply(device.touch().add_room())
+    device.apply(device.touch().add_room())
+    touch = device.touch()
+    ref = touch.layout.suffixed(touch.layout.channels[10000].slots[1], "ParentId")[0]
+    device.ui.apply_parameter_values({ref: "10000"})
+    assert [r.id for r in device.touch().panel.orphans] == [11000]
+    device.apply(device.touch().move(11000, 0, ROOT))
+    assert [r.id for r in device.touch().panel.rooms] == [11000, 10000]
+    device.ui.apply_parameter_values({ref: "10000"})
+    device.delete(11000)
+    panel = device.touch().panel
+    assert panel.orphans == () and [r.id for r in panel.rooms] == [10000]
 
 
 def test_refusals_name_their_rule(device: Device) -> None:

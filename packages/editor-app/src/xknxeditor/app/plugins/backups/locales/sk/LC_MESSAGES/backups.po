@@ -307,6 +307,21 @@ msgstr "Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom rese
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Poškodený súbor spoľahlivo neuvádza, čo sa do zariadení nahralo od vytvorenia tejto zálohy. Naprogramovať môže byť potrebné viac zariadení, než projekt ukazuje."
 
+msgid "Before going back in the history"
+msgstr "Pred návratom v histórii"
+
+msgid "Restore Step"
+msgstr "Obnoviť krok"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Ďalšia zmena odstráni neskoršie kroky z histórie. Zostanú uložené v zálohe z {created} (Súbor > Zálohy)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Neskoršie kroky nemožno uložiť ako zálohu: {error}\n\nNapriek tomu obnoviť vybraný krok? Ďalšia zmena potom neskoršie kroky natrvalo odstráni."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Projekt sa počas vytvárania zálohy zmenil, preto krok nebol obnovený. Skúste to znova."
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} nie je úplná cesta. Priečinok záloh je naďalej {current}.\nZadajte úplnú cestu k priečinku. ~ znamená váš domovský priečinok."
 

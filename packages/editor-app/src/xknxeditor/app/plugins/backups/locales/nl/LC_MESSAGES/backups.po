@@ -306,6 +306,21 @@ msgstr "Zonder zijn sleutel is een apparaat pas na een handmatige reset weer te 
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "Uit het beschadigde bestand blijkt niet betrouwbaar wat er sinds deze back-up in de apparaten is geladen. Mogelijk moeten er meer apparaten worden geprogrammeerd dan het project toont."
 
+msgid "Before going back in the history"
+msgstr "Vóór teruggaan in de geschiedenis"
+
+msgid "Restore Step"
+msgstr "Stap herstellen"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "De volgende wijziging verwijdert de latere stappen uit de geschiedenis. Ze blijven bewaard in de back-up van {created} (Bestand > Back-ups)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "De latere stappen kunnen niet als back-up worden opgeslagen: {error}\n\nDe gekozen stap toch herstellen? De volgende wijziging verwijdert de latere stappen dan definitief."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Het project is gewijzigd terwijl de back-up werd gemaakt, dus de stap is niet hersteld. Probeer het opnieuw."
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} is geen volledig pad. De back-upmap is nog steeds {current}.\nVoer het volledige pad van de map in. ~ staat voor uw persoonlijke map."
 

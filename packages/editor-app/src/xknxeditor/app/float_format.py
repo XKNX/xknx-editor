@@ -57,10 +57,11 @@ def parse_float(
 
 def plain_number(text: str, *, decimal: str, group: str) -> str:
     """``text`` as entered, in the form ``float`` and ``int`` read; "" for one with an underscore,
-    which they would skip.
+    which they would skip, or with a point or comma that groups behind the decimal separator:
+    ``1,000.5`` is no number where the comma is the decimal separator, and not 1.0005.
 
-    With the decimal separator present, group separators are ignored; without it, a point or a
-    comma is taken as the decimal separator. Spaces and apostrophes that group are ignored in
+    With the decimal separator present, group separators before it are ignored; without it, a point
+    or a comma is taken as the decimal separator. Spaces and apostrophes that group are ignored in
     any case."""
     if "_" in text:
         return ""
@@ -68,9 +69,11 @@ def plain_number(text: str, *, decimal: str, group: str) -> str:
     if group in ("'", "\u2019"):
         cleaned = cleaned.replace("'", "").replace("\u2019", "")
     if decimal in cleaned:
-        if group != decimal:
-            cleaned = cleaned.replace(group, "")
-        return cleaned.replace(decimal, ".")
+        whole, _, rest = cleaned.partition(decimal)
+        # Spaces and apostrophes that group are gone by now.
+        if group and group in rest:
+            return ""
+        return f"{whole.replace(group, '')}.{rest}"
     return cleaned.replace(",", ".")
 
 

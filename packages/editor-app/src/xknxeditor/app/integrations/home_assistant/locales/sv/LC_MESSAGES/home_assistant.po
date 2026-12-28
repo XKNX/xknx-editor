@@ -190,6 +190,12 @@ msgstr "Finns som ”{name}”"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "Kopplad till ”{name}”: oklart om det är samma"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "Kopplad till ”{name}”, som får namnet härifrån"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "Tidigare kopplad som våning eller område: oklart om det är samma"
+
 msgid "Linked"
 msgstr "Kopplad"
 
@@ -385,3 +391,66 @@ msgstr "När ett projekt har lästs in igen kan även entiteter som fortfarande 
 
 msgid "{entity} still uses the group address of: {functions}"
 msgstr "{entity} använder fortfarande gruppadressen för: {functions}"
+
+msgid "Switching"
+msgstr "Till/från"
+
+msgid "Brightness"
+msgstr "Ljusstyrka"
+
+msgid "Brightness State"
+msgstr "Ljusstyrkestatus"
+
+msgid "Up/Down"
+msgstr "Upp/ned"
+
+msgid "Stop/Step"
+msgstr "Stopp/steg"
+
+msgid "Current Position"
+msgstr "Aktuell position"
+
+msgid "Current Slat Position"
+msgstr "Aktuell position lameller"
+
+msgid "Reason"
+msgstr "Anledning"
+
+msgid "Not used"
+msgstr "Används inte"
+
+msgid "{address}: {use}"
+msgstr "{address}: {use}"
+
+msgid "Room Temperature"
+msgstr "Rumstemperatur"
+
+msgid "Target Temperature"
+msgstr "Måltemperatur"
+
+msgid "Valve Position"
+msgstr "Ventilläge"
+
+msgid "Valve Open/Closed"
+msgstr "Ventil öppen/stängd"
+
+msgid "Operating Mode"
+msgstr "Driftläge"
+
+msgid "{address}: {use} (unclear)"
+msgstr "{address}: {use} (oklart)"
+
+msgid "Unclear what its group addresses are used for"
+msgstr "Oklart vad dess gruppadresser används till"
+
+msgid "Where it is unclear what the group addresses are used for, the use shown is a guess and the entity is not ticked. If it is wrong, Home Assistant writes to the wrong group address. Only tick it if the use shown is right."
+msgstr "Där det är oklart vad gruppadresserna används till är den visade användningen en gissning och entiteten är inte markerad. Om den är fel skriver Home Assistant till fel gruppadress. Markera den bara om den visade användningen är rätt."
+
+msgid "Functions Without an Entity"
+msgstr "Funktioner utan entitet"
+
+msgid "There is no entity for this type of function"
+msgstr "Det finns ingen entitet för den här typen av funktion"
+
+msgid "No group address for: {uses}"
+msgstr "Ingen gruppadress för: {uses}"

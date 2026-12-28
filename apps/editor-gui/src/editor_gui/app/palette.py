@@ -242,14 +242,13 @@ class PaletteMixin(Declared):
     def _palette_plugin_menus(self) -> list[PaletteItem]:
         """The menus of the plugins as they are now, and the recording of the monitors."""
         connection, keyring = self._connection_plugin, self._keyring_plugin
-        home_assistant = self._home_assistant_plugin
         return [
             *menu_items(connection.menu_label, connection.menu_actions()),
             *menu_items(keyring.menu_label, keyring.menu_actions()),
             *(
-                menu_items(home_assistant.menu_label, home_assistant.menu_actions())
-                if home_assistant.active
-                else []
+                item
+                for plugin in self._integrations
+                for item in menu_items(plugin.menu_label, plugin.menu_actions())
             ),
             *menu_items("", self._monitor_plugin.menu_actions()),
         ]

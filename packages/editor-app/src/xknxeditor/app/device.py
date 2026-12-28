@@ -13,6 +13,7 @@ from xknxeditor.prod import Application
 
 if TYPE_CHECKING:
     from xknxeditor.catalog.core.hardware import FactoryData
+    from xknxeditor.download.tables import GroupTableLimits
     from xknxeditor.namespaces.intermediate.com_object_instance_ref_t import (
         ComObjectInstanceRef,
     )
@@ -406,6 +407,11 @@ class Device:
     # The hardware must only be programmed with the manufacturer's plugin (NoDownloadWithoutPlugin).
     download_plugin_required: bool = field(
         default=False, repr=False, compare=False, init=False
+    )
+    # How many group addresses and links a download accepts for the application; None: not known
+    # (a device opened from a snapshot without them, until it is evaluated again).
+    table_limits: GroupTableLimits | None = field(
+        default=None, repr=False, compare=False, init=False
     )
     # Gives the image the device leaves the factory with (its product's ``LoadedImage``, the
     # base of the properties a download writes) and its stamp; read when a download needs it.

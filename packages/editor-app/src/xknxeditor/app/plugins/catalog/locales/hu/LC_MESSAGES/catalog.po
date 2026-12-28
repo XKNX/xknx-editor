@@ -366,3 +366,24 @@ msgstr "A vonalon nincs több szabad fizikai cím."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "A program minden készülék tanúsítványát a készülék programozásakor kéri be."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} terméket elrejt a piacszűrő"
+msgstr[1] "{count} terméket elrejt a piacszűrő"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} terméket elrejt a nyelvi szűrő"
+msgstr[1] "{count} terméket elrejt a nyelvi szűrő"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} terméket elrejt a piac- és a nyelvi szűrő"
+msgstr[1] "{count} terméket elrejt a piac- és a nyelvi szűrő"
+
+msgid "Show Hidden Products"
+msgstr "Rejtett termékek megjelenítése"
+
+msgid "Nothing found for this search"
+msgstr "Erre a keresésre nincs találat"

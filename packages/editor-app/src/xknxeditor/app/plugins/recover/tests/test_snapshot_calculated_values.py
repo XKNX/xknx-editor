@@ -117,11 +117,13 @@ def _service(xml: str) -> RecoverService:
         order_number="",
         application_id=application.id,
         application_version=application.program.application_version,
+        has_catalog_item=True,
     )
     api = _FakeAPI(_FakeProject(refs=[]))
     api.connection.master = None
     api.catalog = SimpleNamespace(  # type: ignore[attr-defined]
         io_lock=threading.RLock(),
+        generation=0,
         find_products_for_application=lambda **_kwargs: [product],
         get_application=lambda _id: application,
         factory_image=lambda _id: None,

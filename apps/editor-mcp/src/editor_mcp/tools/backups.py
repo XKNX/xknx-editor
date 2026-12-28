@@ -138,8 +138,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def backup_list() -> dict[str, Any]:
         """The backups of the open project, the newest first: {folder, backups: [{path,
-        created (ISO time, UTC), kind (manual, close, interval, or restore: the project as it
-        was before a restore), comment, user, machine, source (the project file it was made
+        created (ISO time, UTC), kind (manual, close, interval, restore: the project as it
+        was before a restore, or history: the project with all its steps before it went back in
+        its history, see project_jump_to), comment, user, machine, source (the project file it was made
         from, "" when not known), of_open_file (whether that is the file of the open project; null
         when not known), size (bytes), pinned}]}. The backups of every file of the same project
         are listed, e.g. of a copy someone goes on working with: with ``of_open_file`` false, the
@@ -198,8 +199,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         backup was made from another project file, and restoring it can put the state of a copy in
         the place of the open project; ask the user unless they named that backup. Nothing is
         refused for it. The project file is replaced and opened again. Its state before is saved
-        as a backup first (kind "restore"), so a restore can be taken back by restoring that one;
-        the undo history is the backup's. ``password``: the project's password when the backup was made,
+        as a backup first (kind "restore"), with the steps undone in it, so a restore can be taken
+        back by restoring that one; none is made when the newest backup holds all that already. The
+        undo history is the backup's. ``password``: the project's password when the backup was made,
         when it differs from the current one. Returns {restored: true, path, created, notices,
         devices_to_download, devices_to_download_complete, damaged_file_kept} (``notices`` as in
         project_close).

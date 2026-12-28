@@ -390,3 +390,30 @@ msgstr "Linija nima več prostega fizičnega naslova."
 
 msgid "The certificate of each device is asked for when it is downloaded."
 msgstr "Potrdilo vsake naprave se zahteva ob njenem programiranju."
+
+msgid "{count} product hidden by the market filter"
+msgid_plural "{count} products hidden by the market filter"
+msgstr[0] "{count} izdelek skriva filter trga"
+msgstr[1] "{count} izdelka skriva filter trga"
+msgstr[2] "{count} izdelke skriva filter trga"
+msgstr[3] "{count} izdelkov skriva filter trga"
+
+msgid "{count} product hidden by the language filter"
+msgid_plural "{count} products hidden by the language filter"
+msgstr[0] "{count} izdelek skriva filter jezika"
+msgstr[1] "{count} izdelka skriva filter jezika"
+msgstr[2] "{count} izdelke skriva filter jezika"
+msgstr[3] "{count} izdelkov skriva filter jezika"
+
+msgid "{count} product hidden by the market and language filters"
+msgid_plural "{count} products hidden by the market and language filters"
+msgstr[0] "{count} izdelek skrivata filtra trga in jezika"
+msgstr[1] "{count} izdelka skrivata filtra trga in jezika"
+msgstr[2] "{count} izdelke skrivata filtra trga in jezika"
+msgstr[3] "{count} izdelkov skrivata filtra trga in jezika"
+
+msgid "Show Hidden Products"
+msgstr "Pokaži skrite izdelke"
+
+msgid "Nothing found for this search"
+msgstr "Za to iskanje ni zadetkov"

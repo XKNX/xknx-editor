@@ -333,8 +333,8 @@ msgstr "Topologian Tarkastus"
 msgid "Project Diff"
 msgstr "Projektien vertailu"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Vertaa avointa projektia toiseen projektitiedostoon (.knxproj, .xknx tai varmuuskopio): mitä on lisätty, poistettu tai muutettu laitteissa, ryhmäosoitteissa, pää- ja keskiryhmissä, huoneissa, toiminnoissa, topologiassa ja vaihdoissa. Toista projektia vain luetaan; mitään ei muuteta."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Vertaa avointa projektia toiseen projektitiedostoon (.knxproj, .xknx tai varmuuskopio): mitkä laitteet, ryhmäosoitteet, pää- ja keskiryhmät, huoneet, toiminnot, topologian osat ja vaihdot ovat vain toisessa niistä ja miten muut eroavat. Toista projektia vain luetaan; mitään ei muuteta."
 
 msgid "Choose Project to Compare…"
 msgstr "Valitse verrattava projekti…"
@@ -515,6 +515,22 @@ msgstr "Väli X/Y (mm)"
 
 msgid "Export HTML…"
 msgstr "Vie HTML…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Suodata laitteita (nimi, osoite, sijainti)…"
+
+msgid "Heading"
+msgstr "Otsikko"
+
+msgid "KNX Legend"
+msgstr "KNX-selite"
+
+msgid "KNX Labels"
+msgstr "KNX-tarrat"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Tarrat, joiden tekstiä on lyhennetty: {count}"
 
 msgid "Select at least one field."
 msgstr "Valitse vähintään yksi kenttä."
@@ -1694,8 +1710,17 @@ msgstr "Tämä laite konfiguroidaan lisäksi valmistajan erillisellä ohjelmisto
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota XKNX Editor ei voi suorittaa. Laitteen vakioparametrit voi silti ohjelmoida, mutta ei sovelluksen tarjoamia lisätoimintoja."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota ei voi suorittaa suoraan XKNX Editorissa — se on kuitenkin siirretty, joten sen tärkeimmät toiminnot ovat käytettävissä täällä (katso DALI-välilehti)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor ei voi suorittaa valmistajan laajennusta, mutta osa sen toiminnoista on käytettävissä täällä välilehdellä {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor ei voi suorittaa valmistajan laajennusta. Tiedot vain näytetään täällä, välilehdellä {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota ei voi suorittaa suoraan XKNX Editorissa, mutta osa sen toiminnoista on käytettävissä täällä välilehdellä {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Tämä laite sisältää valmistajan konfigurointisovelluksen (”{name}”), jota XKNX Editor ei voi suorittaa. Tiedot vain näytetään täällä, välilehdellä {tab}. Laitteen vakioparametrit voi silti ohjelmoida."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Valmistaja sallii tämän laitteen ohjelmoinnin vain laajennuksellaan, joka ei ole käytettävissä täällä. Ohjelmointi ilman laajennusta voi jättää laitteen väärin konfiguroiduksi tai virhetilaan."
@@ -2043,8 +2068,38 @@ msgstr "uusi asennus"
 msgid "post installation"
 msgstr "jälkiasennus"
 
-msgid "programming the groups"
-msgstr "ryhmiä ohjelmoidaan"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Kirjoitetaanko liitäntälaitteiden numerot ja ryhmät DALI-väylään? Tämä muuttaa yhdyskäytävää ja sen liitäntälaitteita."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Korvataanko tämän DALI-kanavan koko aikaohjaus yhdyskäytävässä projektiin tallennetulla? Tätä ei voi kumota projektissa."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Projektiin tallennettu aikaohjaus on tyhjä. Poistetaanko tämän DALI-kanavan koko aikaohjaus yhdyskäytävästä? Tätä ei voi kumota projektissa."
+
+msgid "programming the ECG numbers and groups"
+msgstr "liitäntälaitteiden numeroita ja ryhmiä ohjelmoidaan"
+
+msgid "programming the time control"
+msgstr "aikaohjausta ohjelmoidaan"
+
+msgid "ECG Number"
+msgstr "Liitäntälaitteen numero"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Valitse jokaiselle löydetylle valaisimelle projektin liitäntälaite. Jos toisella valaisimella on tämä numero, ne vaihtavat paikkaa."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Nämä muutokset eivät enää vastaa löydettyjä valaisimia, ja ne hylättiin: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Ohjelmoi määritykset…"
+
+msgid "Program Time Control…"
+msgstr "Ohjelmoi aikaohjaus…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projektiin ei ole tallennettu aikaohjausta tälle DALI-kanavalle."
 
 msgid "programming the scenes"
 msgstr "tilanteita ohjelmoidaan"
@@ -2069,6 +2124,9 @@ msgstr "Uusi asennus scannaa DALI-väylän uudelleen ja ANTAA UUDEN lyhyen\nosoi
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Jälkiasennus etsii väylältä uusia liitäntälaitteita ja päivittää niiden osoitteet.\nTämä muuttaa laitetta. Jatketaanko?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Varmista ensin, että kaikissa valaisimissa on virta: valaisin ilman virtaa voi menettää määrityksensä."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Kirjoita ryhmäjako DALI-väylään. Tämä siirtää ryhmät\nyhdyskäytävään ja sen liitäntälaitteisiin. Jatketaanko?"
@@ -2102,9 +2160,6 @@ msgstr "Vain valitut arvot ohjelmoidaan. Kaikki muut säilyvät yhdyskäytäväs
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Ilman valaisinta olevien ryhmien arvoja ei ohjelmoida: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Skannaus löysi näistä numeroista toisen valaisimen tai ei yhtään. Niiden ryhmämuutokset hylättiin: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Valaisimilla voi nyt olla uudet osoitteet. Skannaa väylä ennen ryhmien ohjelmointia."
@@ -2411,14 +2466,19 @@ msgstr "Luo ryhmäalue {name}"
 msgid "Rename group range to {name}"
 msgstr "Nimeä ryhmäalue uudelleen: {name}"
 
-msgid "added"
-msgstr "lisätty"
+msgid "Only in the open project"
+msgstr "Vain avoimessa projektissa"
 
-msgid "removed"
-msgstr "poistettu"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Vain kohteessa {name}"
 
-msgid "changed"
-msgstr "muutettu"
+msgid "Different"
+msgstr "Erilainen"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' avoimessa projektissa, '{other}' kohteessa {name}"
 
 msgid "Installation Hints"
 msgstr "Asennusvihjeitä"
@@ -3677,6 +3737,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} päivitetty"
 msgstr[1] "{count} päivitetty"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} ryhmä sai toisen kuvauksen."
+msgstr[1] "{count} ryhmää sai toisen kuvauksen."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6284,9 +6349,6 @@ msgstr "Tämän DALI-linjan laitteet tarvitsisivat yli 190 mA. Poista ensin yksi
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Tämän DALI-linjan anturit tarvitsisivat yli 64 osoitetta. Poista ensin yksi."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} ei ole kelvollinen ryhmäosoite. Sen sijaan käytettiin seuraavia vapaita osoitteita."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Laitteen {device} ohjetta ja kuvia ei voi lukea tuotetiedostosta. Tuo tuote uudelleen."
 
@@ -6320,8 +6382,8 @@ msgstr "Laite, jonka sarjanumero on {serial}, ei vahvistanut osoitetta {address}
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Laitteen sarjanumero on {found}, projektissa sille on {stored}. Tarkista, että laite on oikea, tai korjaa sarjanumero projektissa."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Ohjelmointitilassa oleva laite ei ilmoittanut sarjanumeroaan, joten se ei ehkä ole laite, jonka sarjanumero on {stored}. Tarkista, että laite on oikea, ja käynnistä toiminto uudelleen."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Ohjelmointitilassa oleva laite ei ilmoittanut sarjanumeroaan, joten se ei ehkä ole laite, jonka sarjanumero on {stored}. Tarkista, että laite on oikea, ja käynnistä toiminto uudelleen. Jos se korvaa projektin laitteen, lisää ensin sen laitevarmenne projektiin."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Toinen laite käyttää jo osoitetta {address}. Anna toiselle niistä toinen osoite ja käynnistä toiminto uudelleen."
@@ -6693,3 +6755,70 @@ msgstr "Pysäytyksen ryhmäobjektia ei ole valittu."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX:ssä ei ole sille roolia tämäntyyppisessä toiminnossa: ryhmäosoite ja linkit luodaan, mutta ne eivät kuulu toimintoon."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Sallittu kentässä ”{field}”: {low}–{high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Kaikille ei ole tarpeeksi tilaa arvosta {start} alkaen."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Ilman alkuosoitetta käytetään alinta vapaata osoitetta."
+
+msgid "Wind Alarm"
+msgstr "Tuulihälytys"
+
+msgid "Rain Alarm"
+msgstr "Sadehälytys"
+
+msgid "Room Temperature"
+msgstr "Huonelämpötila"
+
+msgid "Setpoint Temperature"
+msgstr "Asetuslämpötila"
+
+msgid "Valve Position"
+msgstr "Venttiilin asento"
+
+msgid "Valve"
+msgstr "Venttiili"
+
+msgid "HVAC Mode"
+msgstr "LVI-tila"
+
+msgid "Window Contact"
+msgstr "Ikkunakosketin"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "”{name}” ei voi olla valitussa paikassa. Valitse kohteeksi: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Anna teksti, jonka kopioiden nimet korvaavat."
+
+msgid "Enter a name for each copy."
+msgstr "Anna nimi jokaiselle kopiolle."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Jokainen kopio tarvitsee yhden nimen. Annettu: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Tästä nimestä tulisi liian pitkä: {name}"
+
+msgid "Names of the Copies"
+msgstr "Kopioiden nimet"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Yksi nimi riviä kohti jokaiselle kopiolle, esimerkiksi Keittiö, Kylpyhuone ja Eteinen. Se korvaa haettavan tekstin kaikissa kopionsa nimissä. Alla olevien sivujen uudelleennimeäminen tehdään sen jälkeen."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Haettava teksti puuttuu tästä, joten jokainen kopio säilyttää nimen: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} nimi"
+msgstr[1] "{count} nimeä"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopio"
+msgstr[1] "{count} kopiota"

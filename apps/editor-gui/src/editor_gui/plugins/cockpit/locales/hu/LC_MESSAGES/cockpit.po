@@ -74,3 +74,15 @@ msgid "{count} device without product data"
 msgid_plural "{count} devices without product data"
 msgstr[0] "{count} készülék termékadatok nélkül"
 msgstr[1] "{count} készülék termékadatok nélkül"
+
+msgid "Last Download"
+msgstr "Utolsó programozás"
+
+msgid "Room"
+msgstr "Helyiség"
+
+msgid "Serial Number"
+msgstr "Sorozatszám"
+
+msgid "Show Room in Buildings"
+msgstr "Helyiség megjelenítése az Épületekben"

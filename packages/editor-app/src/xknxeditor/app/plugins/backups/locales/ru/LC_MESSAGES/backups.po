@@ -307,6 +307,21 @@ msgstr "Без своего ключа устройство можно снов�
 msgid "The damaged file does not reliably tell what was loaded into the devices since this backup was made. More devices than the project shows may need a download."
 msgstr "По повреждённому файлу нельзя надёжно определить, что было загружено в устройства после создания этой резервной копии. Возможно, запрограммировать нужно больше устройств, чем показывает проект."
 
+msgid "Before going back in the history"
+msgstr "Перед возвратом по истории"
+
+msgid "Restore Step"
+msgstr "Восстановить шаг"
+
+msgid "The next change deletes the later steps from the history. They are kept in the backup of {created} (File > Backups)."
+msgstr "Следующее изменение удалит более поздние шаги из истории. Они сохранены в резервной копии от {created} (Файл > Резервные копии)."
+
+msgid "The later steps cannot be saved as a backup: {error}\n\nRestore the chosen step anyway? The next change then deletes the later steps for good."
+msgstr "Более поздние шаги не удаётся сохранить как резервную копию: {error}\n\nВсё равно восстановить выбранный шаг? Тогда следующее изменение окончательно удалит более поздние шаги."
+
+msgid "The project changed while the backup was made, so the step was not restored. Try again."
+msgstr "Проект изменился, пока создавалась резервная копия, поэтому шаг не восстановлен. Повторите попытку."
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} — не полный путь. Папка резервных копий по-прежнему {current}.\nВведите полный путь к папке. ~ обозначает вашу домашнюю папку."
 

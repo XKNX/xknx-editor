@@ -193,6 +193,9 @@ class _Repeats:
 
 
 class LogService:
+    """The editor's log. Creating one makes it the one everything is logged to: a part of the
+    editor that works on a copy of the project logs to a :class:`SilentLog` instead."""
+
     def __init__(self) -> None:
         # The warnings of xknx within the last _REPEAT_SECONDS, by logger and message without its
         # values. They come from any thread.
@@ -443,3 +446,15 @@ class LogService:
             self._records.clear()
             self._new = 0
             self._version += 1
+
+
+class SilentLog(LogService):
+    """Keeps nothing, and leaves the editor's log as it is."""
+
+    def __init__(self) -> None:  # pyright: ignore[reportMissingSuperCall]
+        pass
+
+    def debug(self, event: str, plugin: str, **kwargs: Any) -> None:
+        pass
+
+    info = warning = error = debug

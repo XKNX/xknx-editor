@@ -12,6 +12,8 @@ from typing import Any, NamedTuple, Protocol
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
+# The module, not status_color: the theme module imports the widgets package itself.
+from editor_gui import theme
 from editor_gui.color import sending_green, themed
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
@@ -48,6 +50,7 @@ from editor_gui.widgets.tree import (
     scroll_while_dragging,
     tree_node,
 )
+from editor_gui.widgets.whole_number import whole_number
 from xknxeditor.app.device import (
     FLAG_LABELS,
     ComObject,
@@ -60,6 +63,7 @@ from xknxeditor.app.device import (
     priority_text,
 )
 from xknxeditor.app.dpt import dpt_from_token
+from xknxeditor.app.dpt_formats import english_name, translated_name, type_name
 from xknxeditor.app.word_search import (
     Words,
     has_words,
@@ -76,8 +80,9 @@ GroupLink = tuple[int, int, str, bool]
 GroupLinkResolver = Callable[[int], list[GroupLink]]
 # All assignable group addresses: (group_address_id, text).
 GroupAddressCatalog = Callable[[], list[tuple[int, str]]]
-# Paste a com-object's copied links onto a target: (target_db_id, [(ga_id, is_sending)], replace).
-PasteLinks = Callable[[int, list[tuple[int, bool]], bool], None]
+# Paste a com-object's copied links onto a target: (target_db_id, [(ga_id, is_sending)], replace,
+# the texts of the group addresses by their ids when they were copied).
+PasteLinks = Callable[[int, list[tuple[int, bool]], bool, dict[int, str]], None]
 # Run a paste made of many edits as one: all of them or none.
 PasteWhole = Callable[[Callable[[], None]], None]
 # The size of a main datapoint type, spelled as a group object's size; None when unknown.
@@ -115,6 +120,8 @@ class _CopiedObject:
     links: list[tuple[int, bool]]  # (ga_id, is_sending), in the source's display order
     # attr -> value (C/R/W/T/U)
     flags: dict[str, bool] = field(default_factory=dict[str, bool])
+    # ga_id -> its address and name, to name one that is deleted before pasting
+    addresses: dict[int, str] = field(default_factory=dict[int, str])
 
 
 class _PickerAddress(NamedTuple):
@@ -362,16 +369,10 @@ _PICKER_TYPE_SHARE = 0.4
 _PICKER_WIDTH = 460.0
 # The rows its list shows at least, however low the window is.
 _PICKER_ROWS = 5
+# The highest number of each part of a group address with three levels.
+_HIGHEST_MAIN, _HIGHEST_MIDDLE, _HIGHEST_SUB = 31, 7, 255
 # Valid per-instance ComObjectInstanceRef @Priority values (ComObjectPriority_t).
 _PRIORITIES = ("Low", "High", "Alert")
-
-
-def _clamp_int(text: str, lo: int, hi: int) -> int:
-    """Parse a group-address field to an int in [lo, hi]; empty/invalid text is treated as ``lo``."""
-    try:
-        return max(lo, min(hi, int(text.strip() or lo)))
-    except ValueError:
-        return lo
 
 
 def _value_role(com_object: ComObject) -> tuple[str, imgui.ImVec4]:
@@ -391,11 +392,17 @@ def _value_role(com_object: ComObject) -> tuple[str, imgui.ImVec4]:
 
 
 def _object_matches(
-    com_object: ComObject, get_links: GroupLinkResolver, words: Words
+    com_object: ComObject,
+    get_links: GroupLinkResolver,
+    words: Words,
+    names: Mapping[str, str],
 ) -> bool:
     """Whether every one of ``words`` is in a text of the object's row or in a group address
-    linked to it."""
-    left = missing_words(words, search_text(com_object_search_texts(com_object)))
+    linked to it; its type is found by its English name too when ``names`` translate it."""
+    texts = com_object_search_texts(com_object)
+    if translated := translated_name(com_object.dpt.token, names):
+        texts.append(translated)
+    left = missing_words(words, search_text(texts))
     db_id = com_object.db_id
     if not left or db_id is None:
         return not left
@@ -565,6 +572,8 @@ class GroupObjectsTable:
         self._create_main = "0"
         self._create_middle = "0"
         self._create_sub = "0"
+        # Why the address in these fields was refused, until another one is entered.
+        self._create_error = ""
         # Debounce timestamp for recomputing the next free sub after typing stops (monotonic secs).
         self._sub_recompute_at: float | None = None
         # The link/create dialog is a persistent, dockable window (not a popup that closes on a
@@ -626,8 +635,9 @@ class GroupObjectsTable:
             com_objects = [co for co in com_objects if co.id in visible]
         words = search_words(self._object_search)
         if words:
+            names = self._dpt_names()
             com_objects = [
-                co for co in com_objects if _object_matches(co, get_links, words)
+                co for co in com_objects if _object_matches(co, get_links, words, names)
             ]
         self._selected.intersection_update(co.id for co in com_objects)
         self._checked = self._checked_targets(com_objects)
@@ -855,7 +865,7 @@ class GroupObjectsTable:
         values = self._latest_values(links, com_object)
         return (
             com_object_display_name(com_object),
-            com_object.dpt.name,
+            type_name(com_object.dpt, self._dpt_names()),
             bool(com_object.supported_dpts),
             object_size_text(com_object.object_size),
             priority_text(com_object.priority),
@@ -974,7 +984,7 @@ class GroupObjectsTable:
         ):
             self._module_ids = None
         words = search_words(self._object_search)
-        if not _object_matches(com_object, get_links, words):
+        if not _object_matches(com_object, get_links, words, self._dpt_names()):
             self._object_search = ""
 
     def _render_headers(self, com_objects: list[ComObject]) -> None:
@@ -1104,6 +1114,10 @@ class GroupObjectsTable:
                 attr: bool(getattr(com_object.flags, attr))
                 for attr, _letter, _name in FLAG_LABELS
             },
+            # The table shows two spaces before the name.
+            addresses={
+                ga_id: text.replace("  ", " ", 1) for _aid, ga_id, text, _s in links
+            },
         )
 
     def _copy_checked(
@@ -1126,7 +1140,9 @@ class GroupObjectsTable:
         db_id = target.db_id
         if db_id is None or self._on_paste_links is None:
             return
-        self._on_paste_links(db_id, copied.links, not self._paste_merge)
+        self._on_paste_links(
+            db_id, copied.links, not self._paste_merge, copied.addresses
+        )
         for attr, _letter, _name in FLAG_LABELS:
             if attr not in copied.flags:
                 continue
@@ -1278,7 +1294,7 @@ class GroupObjectsTable:
         if self._on_set_dpt is not None and com_object.supported_dpts:
             self._render_dpt_combo(device, com_object)
         else:
-            imgui.text_disabled(getattr(com_object.dpt, "name", "") or "")
+            imgui.text_disabled(type_name(com_object.dpt, self._dpt_names()))
         self._end_cell()
 
         imgui.table_set_column_index(3)
@@ -1379,8 +1395,9 @@ class GroupObjectsTable:
         types, plus a "Default" entry that clears the override (inherit the application default)."""
         assert self._on_set_dpt is not None
         current = com_object.dpt
+        names = self._dpt_names()
         preview = (
-            f"{current.code} {current.name}"
+            f"{current.code} {type_name(current, names)}"
             if current.major
             else S.GROUP_OBJECTS_DPT_DEFAULT
         )
@@ -1399,7 +1416,7 @@ class GroupObjectsTable:
                 continue
             selected = token == com_object.datapoint_type_override
             if (
-                imgui.selectable(f"{dpt.code}  {dpt.name}", selected)[0]
+                imgui.selectable(f"{dpt.code}  {type_name(dpt, names)}", selected)[0]
                 and not selected
             ):
                 self._on_set_dpt(device, com_object.id, token)
@@ -1515,7 +1532,7 @@ class GroupObjectsTable:
         if self._on_create_and_link is None:
             return
         imgui.text_disabled(S.GA_CREATE_NEW)
-        address = self._render_address_inputs()
+        self._render_address_inputs()
         imgui.set_next_item_width(-1.0)
         name_changed, self._create_name = limited_input(
             "##newname", self._create_name, MAX_NAME, S.GA_CREATE_NAME_HINT
@@ -1531,18 +1548,21 @@ class GroupObjectsTable:
             px(120.0), imgui.get_content_region_avail().x - close_w - spacing
         )
         if imgui.button(S.GA_CREATE_BUTTON, imgui.ImVec2(create_w, 0)):
-            self._create_and_link(device, com_object, address, self._create_name)
+            self._create_and_link(device, com_object, self._create_name)
         imgui.same_line()
         if imgui.button(f"{S.GA_LINK_CLOSE}##newga_close", imgui.ImVec2(close_w, 0)):
             self._add_open = False
 
     def _create_and_link(
-        self, device: Device, com_object: ComObject, address: str, name: str
+        self, device: Device, com_object: ComObject, name: str
     ) -> bool:
-        """Create the group address and link it; whether it was done. Refused, the window stays open, so that another
-        address can be entered; kept open after a link, it suggests the next one."""
+        """Create the group address in the form and link it; whether it was done. Refused, the
+        window stays open, so that another address can be entered; kept open after a link, it
+        suggests the next one."""
+        address = self._entered_address()
         if (
-            self._on_create_and_link is None
+            address is None
+            or self._on_create_and_link is None
             or self._on_create_and_link(device, com_object, address, name) is not None
         ):
             return False
@@ -1554,6 +1574,7 @@ class GroupObjectsTable:
     def _suggest_new_address(self, device: Device, com_object: ComObject) -> None:
         """Fill the form for a new group address with the next free one and its name."""
         self._sub_recompute_at = None
+        self._create_error = ""
         self._create_name_edited = False
         if self._suggest_ga is None:
             return
@@ -1590,16 +1611,16 @@ class GroupObjectsTable:
                 imgui.text_disabled(extra)
             imgui.tree_pop()
 
-    def _render_address_inputs(self) -> str:
+    def _render_address_inputs(self) -> None:
         """Address entry for the new GA. In 3-level style three int fields (main/middle/sub) where
-        changing main or middle auto-fills the next free sub; otherwise a single text field.
-        Returns the assembled address string."""
+        changing main or middle auto-fills the next free sub, with the reason below when they were
+        refused; otherwise a single text field."""
         if not self._three_level():
             imgui.set_next_item_width(px(_PICKER_WIDTH))
             _, self._create_addr = imgui.input_text_with_hint(
                 "##newaddr", S.GA_CREATE_ADDR_HINT, self._create_addr
             )
-            return self._create_addr
+            return
 
         w = px(_PICKER_WIDTH * 0.2)
         digits = imgui.InputTextFlags_.chars_decimal
@@ -1621,8 +1642,8 @@ class GroupObjectsTable:
         ch_sub, self._create_sub = imgui.input_text(
             "##ga_sub", self._create_sub, digits
         )
-        main = _clamp_int(self._create_main, 0, 31)
-        middle = _clamp_int(self._create_middle, 0, 7)
+        if ch_main or ch_mid or ch_sub:
+            self._create_error = ""
         # Debounce: recompute the next free sub ~1 s after the last keystroke in main/middle (so
         # typing a multi-digit value doesn't recompute mid-entry). Editing the sub directly cancels
         # the pending recompute (respect the manual value). input_text reports ch_* per keystroke,
@@ -1636,10 +1657,15 @@ class GroupObjectsTable:
             and time.monotonic() >= self._sub_recompute_at
             and self._next_free_sub is not None
         ):
-            sub = self._next_free_sub(main, middle)
-            self._create_sub = str(sub)
+            main = whole_number(self._create_main, _HIGHEST_MAIN)
+            middle = whole_number(self._create_middle, _HIGHEST_MIDDLE)
+            if main is not None and middle is not None:
+                self._create_sub = str(self._next_free_sub(main, middle))
             self._sub_recompute_at = None
-        return self._entered_address()
+        if self._create_error:
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(theme.status_color("error"), self._create_error)
+            imgui.pop_text_wrap_pos()
 
     def _three_level(self) -> bool:
         return (
@@ -1648,14 +1674,27 @@ class GroupObjectsTable:
             and self._group_style() == GroupAddressStyle.THREE_LEVEL
         )
 
-    def _entered_address(self) -> str:
-        """The address in the form for a new group address."""
+    def _entered_address(self) -> str | None:
+        """The address in the form for a new group address. In three-level style None unless each
+        of its numbers is one the address can have: the reason is shown below them then, and they
+        stay as they were typed."""
         if not self._three_level():
             return self._create_addr
-        main = _clamp_int(self._create_main, 0, 31)
-        middle = _clamp_int(self._create_middle, 0, 7)
-        sub = _clamp_int(self._create_sub, 0, 255)
-        return f"{main}/{middle}/{sub}"
+        main = whole_number(self._create_main, _HIGHEST_MAIN)
+        middle = whole_number(self._create_middle, _HIGHEST_MIDDLE)
+        sub = whole_number(self._create_sub, _HIGHEST_SUB)
+        if main is not None and middle is not None and sub is not None:
+            self._create_error = ""
+            return f"{main}/{middle}/{sub}"
+        reasons = (
+            (main, S.GA_CREATE_MAIN_INVALID),
+            (middle, S.GA_CREATE_MIDDLE_INVALID),
+            (sub, S.GA_CREATE_SUB_INVALID),
+        )
+        self._create_error = "\n".join(text for part, text in reasons if part is None)
+        # The next free address would replace what was typed.
+        self._sub_recompute_at = None
+        return None
 
     def _render_add(
         self,
@@ -1863,8 +1902,7 @@ class GroupObjectsTable:
             return
         if imgui.button(S.GA_LINK_CREATE_SEARCHED):
             name = self._picker_filter.strip()
-            address = self._entered_address()
-            if self._create_and_link(device, com_object, address, name):
+            if self._create_and_link(device, com_object, name):
                 self._picker_filter = ""
 
     def _focus_first_row(self) -> None:
@@ -2064,20 +2102,23 @@ def _address_reader(
     names: Mapping[str, str], type_size: TypeSize
 ) -> Callable[[Any], _PickerAddress]:
     """What makes the row of a group address; it works out each datapoint type only once."""
-    types: dict[str | None, tuple[str, str | None]] = {}
+    types: dict[str | None, tuple[str, str, str | None]] = {}
 
     def read(ga: Any) -> _PickerAddress:
         token = ga.datapoint_type
         if (found := types.get(token)) is None:
-            major = dpt_from_token(token).major
+            dpt = dpt_from_token(token)
+            major = dpt.major
+            translated = translated_name(dpt.token, names) is not None
             found = (
                 dpt_label(token, names).replace("\n", " "),
+                english_name(dpt.token or "", names) if translated else "",
                 type_size(major) if major else None,
             )
             types[token] = found
-        label, size = found
+        label, english, size = found
         text = f"{ga.text}  {ga.name}"
-        search = search_text((text, label))
+        search = search_text((text, label, english))
         return _PickerAddress(ga.id, text.replace("\n", " "), label, search, size)
 
     return read

@@ -334,8 +334,8 @@ msgstr "Sprawdzenie topologii"
 msgid "Project Diff"
 msgstr "Porównanie projektów"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Porównanie otwartego projektu z innym plikiem projektu (.knxproj, .xknx lub kopią zapasową): co dodano, usunięto lub zmieniono w urządzeniach, adresach grupowych, grupach głównych i pośrednich, pomieszczeniach, funkcjach, topologii i branżach. Drugi projekt jest tylko do odczytu; nic nie jest modyfikowane."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Porównanie otwartego projektu z innym plikiem projektu (.knxproj, .xknx lub kopią zapasową): które urządzenia, adresy grupowe, grupy główne i pośrednie, pomieszczenia, funkcje, części topologii i branże są tylko w jednym z nich i czym różnią się pozostałe. Drugi projekt jest tylko do odczytu; nic nie jest modyfikowane."
 
 msgid "Choose Project to Compare…"
 msgstr "Wybierz projekt do porównania…"
@@ -516,6 +516,22 @@ msgstr "Odstęp X/Y (mm)"
 
 msgid "Export HTML…"
 msgstr "Eksportuj HTML…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtruj urządzenia (nazwa, adres, lokalizacja)…"
+
+msgid "Heading"
+msgstr "Nagłówek"
+
+msgid "KNX Legend"
+msgstr "Legenda KNX"
+
+msgid "KNX Labels"
+msgstr "Etykiety KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etykiety ze skróconym tekstem: {count}"
 
 msgid "Select at least one field."
 msgstr "Należy wybrać co najmniej jedno pole."
@@ -1698,8 +1714,17 @@ msgstr "To urządzenie jest dodatkowo konfigurowane osobnym oprogramowaniem prod
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "To urządzenie zawiera aplikację konfiguracyjną producenta („{name}”), której XKNX Editor nie może uruchomić. Standardowe parametry urządzenia można nadal programować, ale nie dodatkowe funkcje zapewniane przez tę aplikację."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "To urządzenie zawiera aplikację konfiguracyjną producenta („{name}”), której nie można uruchomić bezpośrednio w XKNX Editor — została jednak przeniesiona, więc jej najważniejsze funkcje są tu dostępne (patrz karta DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nie może uruchomić wtyczki producenta, ale część jej funkcji jest dostępna tutaj na karcie {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nie może uruchomić wtyczki producenta. Dane są tutaj tylko wyświetlane, na karcie {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "To urządzenie zawiera aplikację konfiguracyjną producenta („{name}”), której nie można uruchomić bezpośrednio w XKNX Editor, ale część jej funkcji jest dostępna tutaj na karcie {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "To urządzenie zawiera aplikację konfiguracyjną producenta („{name}”), której XKNX Editor nie może uruchomić. Dane są tutaj tylko wyświetlane, na karcie {tab}. Standardowe parametry urządzenia można nadal programować."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Producent pozwala programować to urządzenie tylko za pomocą swojej wtyczki, która nie jest tu dostępna. Programowanie bez wtyczki może spowodować błędną konfigurację urządzenia lub pozostawić je w stanie błędu."
@@ -2048,8 +2073,38 @@ msgstr "nowa instalacja"
 msgid "post installation"
 msgstr "doinstalowanie"
 
-msgid "programming the groups"
-msgstr "programowanie grup"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Zapisać numery stateczników i grupy na magistrali DALI? Zmieni to bramkę i jej stateczniki."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Zastąpić całe sterowanie czasowe tego kanału DALI w bramce sterowaniem zapisanym w projekcie? Nie można tego cofnąć w projekcie."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Sterowanie czasowe zapisane w projekcie jest puste. Usunąć całe sterowanie czasowe tego kanału DALI w bramce? Nie można tego cofnąć w projekcie."
+
+msgid "programming the ECG numbers and groups"
+msgstr "programowanie numerów stateczników i grup"
+
+msgid "programming the time control"
+msgstr "programowanie sterowania czasowego"
+
+msgid "ECG Number"
+msgstr "Numer statecznika"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Dla każdej znalezionej lampy wybierz statecznik z projektu. Jeśli inna lampa ma ten numer, obie zamienią się miejscami."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Te zmiany nie pasują już do znalezionych lamp i zostały odrzucone: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Programuj przypisanie…"
+
+msgid "Program Time Control…"
+msgstr "Programuj sterowanie czasowe…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Projekt nie zawiera zapisanego sterowania czasowego dla tego kanału DALI."
 
 msgid "programming the scenes"
 msgstr "programowanie scen"
@@ -2074,6 +2129,9 @@ msgstr "Nowa instalacja ponownie skanuje magistralę DALI i NADAJE OD NOWA adres
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Doinstalowanie wyszukuje na magistrali nowe stateczniki i aktualizuje ich adresowanie.\nZmienia to urządzenie. Kontynuować?"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Najpierw upewnij się, że wszystkie lampy mają zasilanie: lampa bez zasilania może utracić swoje przypisanie."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Zapisanie przypisania grup na magistrali DALI. Przenosi to grupy do\nbramki i jej stateczników. Kontynuować?"
@@ -2107,9 +2165,6 @@ msgstr "Programowane są tylko zaznaczone wartości. Wszystkie pozostałe pozost
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Wartości grup bez lampy nie są programowane: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Skanowanie znalazło pod tymi numerami inną lampę lub żadnej. Ich zmiany grup odrzucono: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Lampy mogą mieć teraz nowe adresy. Przed programowaniem grup przeskanuj magistralę."
@@ -2417,14 +2472,19 @@ msgstr "Utwórz zakres grup {name}"
 msgid "Rename group range to {name}"
 msgstr "Zmień nazwę zakresu grup na {name}"
 
-msgid "added"
-msgstr "dodane"
+msgid "Only in the open project"
+msgstr "Tylko w otwartym projekcie"
 
-msgid "removed"
-msgstr "usunięte"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Tylko w: {name}"
 
-msgid "changed"
-msgstr "zmienione"
+msgid "Different"
+msgstr "Różne"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' w otwartym projekcie, '{other}' w: {name}"
 
 msgid "Installation Hints"
 msgstr "Wskazówki instalacyjne"
@@ -3736,6 +3796,12 @@ msgid_plural "{count} updated"
 msgstr[0] "zaktualizowano {count}"
 msgstr[1] "zaktualizowano {count}"
 msgstr[2] "zaktualizowano {count}"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} grupa otrzymała inny opis."
+msgstr[1] "{count} grupy otrzymały inny opis."
+msgstr[2] "{count} grup otrzymało inny opis."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6360,9 +6426,6 @@ msgstr "Urządzenia na tej linii DALI potrzebowałyby ponad 190 mA. Najpierw usu
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Czujniki na tej linii DALI potrzebowałyby ponad 64 adresów. Najpierw usuń jeden z nich."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} nie jest prawidłowym adresem grupowym. Zamiast niego użyto kolejnych wolnych adresów."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Pomocy i obrazów dla {device} nie można odczytać z pliku produktu. Zaimportuj produkt ponownie."
 
@@ -6396,8 +6459,8 @@ msgstr "Urządzenie o numerze seryjnym {serial} nie potwierdziło adresu {addres
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Urządzenie ma numer seryjny {found}, a projekt ma dla niego {stored}. Sprawdź, czy to właściwe urządzenie, lub popraw numer seryjny w projekcie."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Urządzenie w trybie programowania nie podało numeru seryjnego, więc może nie być urządzeniem o numerze seryjnym {stored}. Sprawdź, czy to właściwe urządzenie, a następnie uruchom operację ponownie."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Urządzenie w trybie programowania nie podało numeru seryjnego, więc może nie być urządzeniem o numerze seryjnym {stored}. Sprawdź, czy to właściwe urządzenie, a następnie uruchom operację ponownie. Jeśli zastępuje urządzenie z projektu, najpierw dodaj jego certyfikat urządzenia do projektu."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Adresu {address} używa już inne urządzenie. Nadaj jednemu z nich inny adres, a następnie uruchom operację ponownie."
@@ -6779,3 +6842,72 @@ msgstr "Nie wybrano obiektu grupy do zatrzymania."
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX nie ma dla tego roli w tym typie funkcji: adres grupowy i powiązania zostaną utworzone, ale nie będą częścią funkcji."
+
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Dozwolone dla „{field}”: od {low} do {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Od {start} nie ma dość miejsca na wszystkie."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Bez adresu początkowego używany jest najniższy wolny."
+
+msgid "Wind Alarm"
+msgstr "Alarm wiatrowy"
+
+msgid "Rain Alarm"
+msgstr "Alarm deszczowy"
+
+msgid "Room Temperature"
+msgstr "Temperatura pomieszczenia"
+
+msgid "Setpoint Temperature"
+msgstr "Temperatura zadana"
+
+msgid "Valve Position"
+msgstr "Pozycja zaworu"
+
+msgid "Valve"
+msgstr "Zawór"
+
+msgid "HVAC Mode"
+msgstr "Tryb HVAC"
+
+msgid "Window Contact"
+msgstr "Styk okienny"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}” nie może być w wybranym miejscu. Wybierz jako cel: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Wpisz tekst, który zastąpią nazwy kopii."
+
+msgid "Enter a name for each copy."
+msgstr "Wpisz nazwę dla każdej kopii."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Każda kopia wymaga jednej nazwy. Podano: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Ta nazwa byłaby zbyt długa: {name}"
+
+msgid "Names of the Copies"
+msgstr "Nazwy kopii"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Jedna nazwa w wierszu dla każdej kopii, na przykład Kuchnia, Łazienka i Korytarz. Zastępuje szukany tekst we wszystkich nazwach swojej kopii. Zmiana nazw na stronach poniżej następuje potem."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Brakuje tu szukanego tekstu, więc każda kopia zachowuje nazwę: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} nazwa"
+msgstr[1] "{count} nazwy"
+msgstr[2] "{count} nazw"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopia"
+msgstr[1] "{count} kopie"
+msgstr[2] "{count} kopii"

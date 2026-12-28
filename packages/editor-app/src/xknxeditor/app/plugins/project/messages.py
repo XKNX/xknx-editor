@@ -1107,6 +1107,32 @@ class ProjectMessages:
         return _("The copies cannot go to the chosen target.")
 
     @property
+    def COPY_BAD_TARGET_TYPE(self) -> str:
+        return _("“{name}” cannot be at the chosen place. Choose as target: {places}")
+
+    @property
+    def COPY_NAMES_FIND_MISSING(self) -> str:
+        return _("Enter the text that the names of the copies replace.")
+
+    @property
+    def COPY_NAMES_MISSING(self) -> str:
+        return _("Enter a name for each copy.")
+
+    @property
+    def COPY_NAMES_COUNT(self) -> str:
+        return _("Each copy needs one name. Given: {names}, {copies}")
+
+    def COPY_NAMES_GIVEN(self, count: int) -> str:
+        return _.plural("{count} name", "{count} names", count)
+
+    def COPY_COPIES_GIVEN(self, count: int) -> str:
+        return _.plural("{count} copy", "{count} copies", count)
+
+    @property
+    def COPY_NAME_TOO_LONG(self) -> str:
+        return _("This name would be too long: {name}")
+
+    @property
     def COPY_BAD_REGEX(self) -> str:
         return _("Invalid regular expression: {error}")
 
@@ -1314,6 +1340,56 @@ class ProjectMessages:
     @property
     def SPACES_FN_TYPE_SOCKET(self) -> str:
         return _("Switchable Socket")
+
+    def FUNCTION_ROLE(self, role: str) -> str:
+        """What a group address is for in a building function (the role the project stores); one
+        the editor does not know as it is. A method, as the Buildings tree asks for it per row."""
+        # Of a light: switching it, dimming it step by step, setting its brightness, and telling
+        # whether it is on and how bright it is. Of a blind: moving it, stopping it (or turning its
+        # slats one step), the position it is to move to, where it is, and what moves it to safety.
+        # Of a heating: the temperature measured and the one wanted, how far the valve is open or
+        # only that it is, comfort or economy, and whether a window is open.
+        match role:
+            case "SwitchOnOff":
+                return _("Switching")
+            case "InfoOnOff":
+                return _("State")
+            case "DimmingControl":
+                return _("Dimming")
+            case "DimmingValue":
+                return _("Brightness")
+            case "InfoDimmingValue":
+                return _("Brightness State")
+            case "MoveUpDown":
+                return _("Up/Down")
+            case "StopStepUpDown":
+                return _("Stop/Step")
+            case "TargetPositionBlindsPercentage":
+                return _("Target Position")
+            case "TargetPositionSlatPercentage":
+                return _("Target Slat Position")
+            case "CurrentAbsolutePositionBlindsPercentage":
+                return _("Current Position")
+            case "CurrentAbsolutePositionSlatPercentage":
+                return _("Current Slat Position")
+            case "WindAlarm":
+                return _("Wind Alarm")
+            case "RainAlarm":
+                return _("Rain Alarm")
+            case "TempRoom":
+                return _("Room Temperature")
+            case "TempRoomSetpoint":
+                return _("Setpoint Temperature")
+            case "ValvePosition":
+                return _("Valve Position")
+            case "ValveSwitch":
+                return _("Valve")
+            case "HVACMode":
+                return _("HVAC Mode")
+            case "WindowStatus":
+                return _("Window Contact")
+            case _:
+                return role
 
     @property
     def CODE_PAGE_SYSTEM(self) -> str:
@@ -2741,7 +2817,8 @@ class ProjectMessages:
         return _(
             "The device in programming mode did not tell its serial number, so it may not "
             "be the device with the serial number {stored}. Check that it is the right "
-            "device, then start the operation again."
+            "device, then start the operation again. If it replaces the project's device, "
+            "add its device certificate to the project first."
         )
 
     @property
@@ -3034,12 +3111,6 @@ class ProjectMessages:
         )
 
     @property
-    def GA_START_ADDRESS_INVALID(self) -> str:
-        return _(
-            "{address} is no valid group address. The next free addresses were used instead."
-        )
-
-    @property
     def PRODUCT_HELP_UNAVAILABLE(self) -> str:
         return _(
             "The help and pictures of {device} cannot be read from its product file. Import the product again."
@@ -3215,6 +3286,18 @@ class ProjectMessages:
     @property
     def DALI_PROGRAM_GROUPS(self) -> str:
         return _("Program Groups…")
+
+    @property
+    def DALI_PROGRAM_ASSIGNMENT(self) -> str:
+        return _("Program Assignment…")
+
+    @property
+    def DALI_PROGRAM_TEMPLATES(self) -> str:
+        return _("Program Time Control…")
+
+    @property
+    def DALI_NO_SAVED_TIME_CONTROL(self) -> str:
+        return _("The project has no saved time control for this DALI channel.")
 
     @property
     def DALI_SCENES(self) -> str:

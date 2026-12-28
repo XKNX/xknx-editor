@@ -70,6 +70,7 @@ def _start() -> Any:
     ):
         for name in names:
             getattr(plugin, f"take_focus_{name}").return_value = False
+    app._project_plugin.take_focus_tree.return_value = ""
     app._project_plugin.take_operations_focus.return_value = False
     app._recover_plugin.take_focus_request.return_value = False
     app._signing_plugin.take_open_request.return_value = False

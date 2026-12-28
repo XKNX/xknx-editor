@@ -16,6 +16,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.password_form import NewPasswordForm
@@ -197,12 +198,13 @@ class ProjectInfoPanel:
         if not self._name_editing:
             self._name_buffer = info.name
         imgui.set_next_item_width(-1)
+        before = self._name_buffer
         _, self._name_buffer = limited_input(
             "##project_name", self._name_buffer, MAX_PROJECT_NAME
         )
         self._name_editing = imgui.is_item_active()
         # Renamed when the field is left; an empty name keeps the current one.
-        if imgui.is_item_deactivated_after_edit():
+        if finished_edit(before, self._name_buffer):
             self._on_rename(self._name_buffer)
 
     def _render_status(self) -> None:

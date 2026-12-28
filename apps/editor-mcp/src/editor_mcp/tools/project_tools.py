@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
+from pydantic import StrictInt
 
 from editor_mcp.context import (
     HostPath,
@@ -21,8 +22,11 @@ from editor_mcp.context import (
     write_file,
 )
 from editor_mcp.loaded_keys import removed_loaded_keys
+from editor_mcp.project_changes import differences
 from editor_mcp.tools.project import (
     Name,
+    _link_annotations,  # pyright: ignore[reportPrivateUsage]
+    com_object_hidden,
     require_device,
     require_group_address_id,
     unsecured_ids,
@@ -588,24 +592,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write", edits_project=True)
     def project_set_mdt_layout(
-        page_number: int,
+        page_number: StrictInt,
         name: str,
         orientation: str,
-        tiles: list[dict[str, int]],
+        tiles: list[dict[str, StrictInt]],
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
         """Replace one GTS page layout, at most 12 tiles, in one undo step. Address by node_id
         OR device_address. Use page_number, orientation and tile fields from project_mdt_layout.
+        Status pages (0, -1) must be enabled and must use the device's current orientation.
         Writes ordinary device parameters and keeps surviving object links. No bus access."""
         require_project(ctx)
 
         def apply() -> dict[str, Any]:
             device = require_device(project, node_id, device_address)
-            project.set_mdt_layout(
-                device.node_id, page_number, name, orientation, tiles
-            )
-            return project.mdt_layout(device.node_id)
+            with project.rollback_on_error():
+                project.set_mdt_layout(
+                    device.node_id, page_number, name, orientation, tiles
+                )
+                return project.mdt_layout(device.node_id)
 
         return ctx.run_locked(apply)
 
@@ -778,7 +784,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_range_ids: list[int] | None = None,
         source_group_address_ids: list[int] | None = None,
         source_group_addresses: list[str] | None = None,
-        count: int = 1,
+        count: int | None = None,
+        copy_names: list[str] | None = None,
+        copy_names_find: str = "",
         target_segment_id: int | None = None,
         target_space_id: int | None = None,
         target_trade_id: int | None = None,
@@ -804,7 +812,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         preview: bool = False,
         accept_losses: bool = False,
     ) -> dict[str, Any]:
-        """The Tools window's Extended Copy: ``count`` copies (1-999) of the sources with what
+        """The Tools window's Extended Copy: ``count`` copies (1-999, default 1) of the sources with what
         is in them, as one undo step (project_undo takes back all). Pass sources of ONE kind:
         - devices: ``node_ids`` and/or ``device_addresses`` ("1.0.30"); to the segment
           ``target_segment_id`` (a line's main segment or a sub-segment, from
@@ -827,6 +835,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - group addresses: ``source_group_address_ids`` and/or ``source_group_addresses``
           (printed); into the group ``target_group_range_id`` (a middle group in three-level,
           a main group in two-level style, any range in free style; None: each one's own).
+
+        ``copy_names`` gives each copy a name of its own (["Kitchen", "Bath", "Hall"]): in all
+        names of its copy it takes the place of the text ``copy_names_find`` ("Room 01"; plain
+        text, case-sensitive, required with names): building parts, trades, functions and the
+        names of their group addresses, devices with their descriptions, new areas, lines,
+        segments, groups and group addresses, also those the pages do not rename. A group that
+        several copies share and existing elements keep their name. Without ``count`` there are
+        as many copies as names; a ``count`` other than the number of names is refused, as is an
+        empty name. The "rename" of the pages comes after it. The preview then has
+        "building_parts_without_text" when the name of some chosen building part does not contain
+        the text (each copy keeps that name).
 
         ``associations`` says what the copied devices' group objects link: "keep" the same group
         addresses as the source (default), "lose" nothing, "create" new group addresses per copy
@@ -924,7 +943,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         try:
             options = ExtendedCopyOptions.from_dict(
                 {
-                    "count": count,
+                    "count": len(copy_names or ()) or 1 if count is None else count,
+                    "copy_names": copy_names or [],
+                    "copy_names_find": copy_names_find,
                     "target_id": targets[0] if targets else None,
                     "associations": associations,
                     "keep_central": keep_central,
@@ -1146,14 +1167,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``path`` (an .xknx or .knxproj file on the editor's machine, opened read-only; the open
         project is not changed), ``password`` for a protected one. Returns {devices,
         group_addresses, project, group_ranges, spaces, functions, topology, trades}, each a list
-        of {key, kind, detail} with kind added, removed or changed (key: the individual or group
-        address, "-" for a device without one; the others see below); or {error, needs_password}
-        when the other project cannot be opened (needs_password: it needs a (different)
-        password).
+        of {key, kind, only_in, detail} with kind added, removed or changed (key: the individual
+        or group address, "-" for a device without one; the others see below); or {error,
+        needs_password} when the other project cannot be opened (needs_password: it needs a
+        (different) password).
+
+        ``kind`` tells how the other project differs from the open one, not what happened first:
+        added is only in the other project, removed only in the open one, changed is in both.
+        ``only_in`` names that side: "other_project", "open_project", or null for changed.
+        Values read "<open project> -> <other project>". So against a backup or another older
+        file, what was created since is "removed" (only_in "open_project"), what was deleted
+        since is "added" (only_in "other_project"), and a new value stands before the "->".
 
         Devices are matched as the same device, not only by address: by the id of the project
         file they were imported from, then (two files of the same project) by their id, then by
-        individual address (those without one by name, product, application and location); so a
+        individual address (those without one by name, product, application and location). An id
+        given again to a device added after another one was deleted does not count: the history of
+        the two files tells, and the two are two entries unless they have the same address. So a
         device with another address is one changed device ("address '1.1.5' -> '1.1.7'" in its
         detail). The detail of a changed device names its differing address, name, product, order
         number, application, location (building > ... > room), description, comment, status,
@@ -1162,15 +1192,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         object channels, default flags, module arguments) is no difference where only one project
         has it stored, so a project equals its own export.
         A changed device also has ``parameters`` and ``group_objects``: the differing ones as
-        {label, kind, current, other} (their values in the open and in the other project, "" where
-        absent; a group object's value sums up DPT, flags, priority and linked group addresses). A
+        {label, kind, only_in, current, other} (their values in the open and in the other
+        project, "" where absent; a group object's value sums up DPT, flags, priority and linked group addresses). A
         parameter has its stored values there and also current_text and other_text, the values as
         the window shows them (see a_text of project_compare_devices).
 
         Everything else is matched the same way: by the id from the project file, then by the id in
-        the project, then by its place (a number, or the name below the same item). So one that was
-        renamed or got another number or place is one changed entry, and what is only linked with
-        it or in it is no difference. The detail of a changed group address names its differing
+        the project (not one given again to a new element), then by its place (a number, or the
+        name below the same item). So one that was renamed or got another number or place is one
+        changed entry, and what is only linked with it or in it is no difference. The detail of a changed group address names its differing
         address, name, DPT, description, comment ("formatting of the comment differs" for the same text),
         security (Auto, On or Off, as a main or middle group may force it), central and
         unfiltered (yes or no), each with the value in the open and in the other project. Of a
@@ -1184,8 +1214,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         name, type, number, use (a SpaceUsage id), description, comment, status and current line.
         functions (key: "building > ... > function", type: "FT-1", ...) with name, type,
         description, comment and status; a changed one also has ``group_addresses``, the ones that
-        differ as {label, kind, current, other}, a value being "1/1/1 (role)". topology: type
-        "area", "line" or "segment" (key "1", "1.1" or "1.1 (name)") with address, name,
+        differ as {label, kind, only_in, current, other}, a value being "1/1/1 (role)". topology:
+        type "area", "line" or "segment" (key "1", "1.1" or "1.1 (name)") with address, name,
         description, comment and status, a segment also medium and domain address; the segments of
         an added or removed line are not listed. trades (key: "trade > sub-trade") with name,
         number, description, comment and status; a changed one also has ``devices`` that differ. One
@@ -1212,57 +1242,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if outcome.result is None:
             return {"error": outcome.error, "needs_password": outcome.needs_password}
 
-        def _rows(entry: Any, section: str) -> list[dict[str, str]]:
-            return [
-                {
-                    "label": r.label,
-                    "kind": r.kind,
-                    "current": r.current,
-                    "other": r.other,
-                }
-                if r.stored is None
-                else {
-                    "label": r.label,
-                    "kind": r.kind,
-                    "current": r.stored[0],
-                    "other": r.stored[1],
-                    "current_text": r.current,
-                    "other_text": r.other,
-                }
-                for r in entry.rows
-                if r.section == section
-            ]
-
-        def _entries(entries: list[Any]) -> list[dict[str, Any]]:
-            out: list[dict[str, Any]] = []
-            for e in entries:
-                item: dict[str, Any] = {
-                    "key": e.key,
-                    "kind": e.kind,
-                    "detail": e.detail,
-                }
-                if e.type:
-                    item["type"] = e.type
-                if any(r.section == "group_address" for r in e.rows):
-                    item["group_addresses"] = _rows(e, "group_address")
-                elif any(r.section == "device" for r in e.rows):
-                    item["devices"] = _rows(e, "device")
-                elif e.rows:
-                    item["parameters"] = _rows(e, "parameter")
-                    item["group_objects"] = _rows(e, "group_object")
-                out.append(item)
-            return out
-
-        return {
-            "devices": _entries(outcome.result.devices),
-            "group_addresses": _entries(outcome.result.group_addresses),
-            "project": _entries(outcome.result.project),
-            "group_ranges": _entries(outcome.result.group_ranges),
-            "spaces": _entries(outcome.result.spaces),
-            "functions": _entries(outcome.result.functions),
-            "topology": _entries(outcome.result.topology),
-            "trades": _entries(outcome.result.trades),
-        }
+        return differences(outcome.result)
 
     @tool("write", edits_project=True)
     def project_create_group_addresses_for_com_objects(
@@ -1344,6 +1324,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         already_linked: its index in ``pairs`` and the group_address_ids both were linked to,
         whichever of them sends. To leave such pairs out, check project_list_links first. The
         call is one undo step for project_undo.
+        Optional warnings give the zero-based pair index, hidden: true with hidden_sides
+        (source and/or target) for objects hidden by parameters, and/or dpt_mismatch
+        {com_object, group_address} when the target differs from the source's DPT on
+        the new address. These warnings do not prevent linking.
         Returns {linked, errors, already_linked: [{index, group_address_ids}]}, and
         unsecured_group_address_ids when links put group addresses in the clear that were
         secured automatically."""
@@ -1352,7 +1336,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _link() -> dict[str, Any]:
             specs: list[tuple[Any, Any, str, str]] = []
-            for pair in pairs:
+            warnings: list[dict[str, Any]] = []
+            for index, pair in enumerate(pairs):
+                hidden: list[str] = []
                 objects: list[Any] = []
                 for side in ("source", "target"):
                     node = pair.get(f"{side}_node_id")
@@ -1375,20 +1361,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             f"no group object {ref!r} on device {device.node_id}"
                         )
                     objects.append(co)
+                    if com_object_hidden(device, ref):
+                        hidden.append(side)
+                source, target = objects
+                annotations = _link_annotations(
+                    target.dpt.token, target.dpt.code, source.dpt.token
+                )
+                if hidden:
+                    annotations.update(hidden=True, hidden_sides=hidden)
+                if annotations:
+                    warnings.append({"index": index, **annotations})
                 address = str(pair.get("address") or "").strip()
                 if address:
                     _group_address_value(address)
                 name = str(pair.get("name") or "")
                 if len(name) > MAX_NAME:
                     raise ToolError(f"a name has at most {MAX_NAME} characters")
-                specs.append(
-                    (
-                        objects[0],
-                        objects[1],
-                        address,
-                        name,
-                    )
-                )
+                specs.append((source, target, address, name))
             already_linked = [
                 {"index": index, "group_address_ids": shared}
                 for index, (source, target, _address, _name) in enumerate(specs)
@@ -1403,6 +1392,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return {
                 **result,
                 "already_linked": already_linked,
+                **({"warnings": warnings} if warnings else {}),
                 **unsecured_ids(unsecured),
             }
 
