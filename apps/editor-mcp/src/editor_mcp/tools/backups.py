@@ -188,8 +188,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         backup was made from another project file, and restoring it can put the state of a copy in
         the place of the open project; ask the user unless they named that backup. Nothing is
         refused for it. The project file is replaced and opened again. Its state before is saved
-        as a backup first (kind "restore"), so a restore can be taken back by restoring that one;
-        the undo history is the backup's. ``password``: the project's password when the backup was made,
+        as a backup first (kind "restore"), with the steps undone in it, so a restore can be taken
+        back by restoring that one; none is made when the newest backup holds all that already. The
+        undo history is the backup's. ``password``: the project's password when the backup was made,
         when it differs from the current one. Returns {restored: true, path, created, notices,
         devices_to_download, devices_to_download_complete, damaged_file_kept} (``notices`` as in
         project_close).

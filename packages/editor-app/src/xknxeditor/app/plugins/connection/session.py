@@ -201,9 +201,9 @@ class ConnectionSession:
         *,
         loop: asyncio.AbstractEventLoop | None = None,
         persist_settings: bool = False,
-        home_assistant: bool = False,
+        connect_unasked: bool = False,
     ) -> None:
-        self._home_assistant = home_assistant
+        self._connect_unasked = connect_unasked
         self._loop = loop
         self._api = api
         self._log = Logger(api.log, "connection")
@@ -406,8 +406,8 @@ class ConnectionSession:
         self._ip_settings = settings.ip_settings
         self._api.connection.use_serial_number = settings.use_serial_number
         self._connect_at_startup = settings.connect_at_startup
-        if self._connect_at_startup is None and self._home_assistant:
-            self._connect_at_startup = True  # not asked there
+        if self._connect_at_startup is None and self._connect_unasked:
+            self._connect_at_startup = True
         self._use_project_bus = settings.use_project_bus
         self._configured = settings.configured
         self._block_bus_writes_setting = settings.block_bus_writes

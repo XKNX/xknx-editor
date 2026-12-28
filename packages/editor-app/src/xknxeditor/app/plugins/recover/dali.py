@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import TYPE_CHECKING, Any, cast
 from xml.etree import ElementTree as ET
 
@@ -18,6 +18,7 @@ from xknxeditor.dali.configuration_readback import (
 )
 from xknxeditor.dali.inputs import InputDevice, InputInstance
 from xknxeditor.dali.model import (
+    MAX_GROUP,
     DaliBusState,
     EcgState,
     Effect,
@@ -75,9 +76,9 @@ def addin_reader(application: Application) -> AddinReader | None:
     from xknxeditor.app.plugins.recover import siemens, siemens_dali2
 
     profile = profile_for(application.id)
-    # A gateway only read so far: its layout is not verified, so neither reading it may fail the
+    # A gateway whose layout is not verified for recovery: neither reading it may fail the
     # recovery nor may the project get a backup its app might not open.
-    if profile is None or profile.read_only:
+    if profile is None or not profile.supports_recovery:
         return siemens.addin_reader(application) or siemens_dali2.addin_reader(
             application
         )
@@ -203,6 +204,18 @@ def _templates(rows: list[dict[str, Any]]) -> list[Template]:
     ]
 
 
+def _without_grouped_ecgs(
+    templates: list[Template], state: DaliBusState
+) -> list[Template]:
+    """``templates`` without the ECGs that are in a group: the gateway may still hold them as
+    members of their own, but they must not be programmed."""
+    grouped = {e.ets_ecg_index for e in state.ecgs if e.group_index & 0x3F < MAX_GROUP}
+    return [
+        replace(t, ecgs=tuple(index for index in t.ecgs if index not in grouped))
+        for t in templates
+    ]
+
+
 def _inputs(rows: list[dict[str, Any]]) -> tuple[InputDevice, ...]:
     return tuple(
         InputDevice(
@@ -223,6 +236,18 @@ def _group_color(ui: DynamicUI, instance: str, prefix: str) -> str:
         if _value(ui, prefix + name, instance, active=True) == "2":
             result = {7: 8, 6: 9, 11: 12, 10: 13}[result]
     return str(result)
+
+
+def color_types(device: Device, channel: int) -> dict[int, int]:
+    """The colour type of each group and ECG the parameters of ``device`` set up, by its number as
+    a scene's target."""
+    root = ET.Element("device", type="gc16")
+    _logical_parameters(root, device, channel)
+    return {
+        offset + int(item.get("index", "0")): int(item.get("ctype", "0"))
+        for section, offset in (("groups", 0), ("ecgs", MAX_GROUP))
+        for item in root.findall(section + "/*")
+    }
 
 
 def _logical_parameters(root: ET.Element, device: Device, channel: int) -> None:
@@ -302,10 +327,11 @@ def _logical_parameters(root: ET.Element, device: Device, channel: int) -> None:
             item = _slot(root, "pbs", "BtnInput", index)
             item.set("description", _value(ui, prefix + "Description") or "")
             _button_layout(item, int(fold), int(count))
+    # A gc16 application has the modes of each channel, named by its number.
+    prefix = str(channel + 1) if root.get("type") == "gc16" else ""
     for template in root.findall("templates/Tpl"):
-        mode = _value(
-            ui, "PROP-TEMPLATE_MODE." + str(int(template.get("index", "0")) + 1)
-        )
+        number = int(template.get("index", "0")) + 1
+        mode = _value(ui, f"{prefix}PROP-TEMPLATE_MODE.{number}")
         if mode is not None:
             template.set(
                 "mode", {"0": "Disabled", "1": "Enabled", "2": "Controlled"}[mode]
@@ -403,7 +429,12 @@ def apply_recovered(
     """Store validated channel backups inside the caller's device undo step."""
     app = device.app
     profile = profile_for(app.id if app is not None else None)
-    if profile is None or app is None or not recovered.addin_data:
+    if (
+        profile is None
+        or not profile.supports_recovery
+        or app is None
+        or not recovered.addin_data
+    ):
         return
     if set(recovered.addin_data) != {app.id} or set(recovered.addin_data[app.id]) != {
         _CAPTURE
@@ -468,7 +499,7 @@ def apply_recovered(
                 ET.SubElement(parent, "Effect", index=str(effect.index))
         _logical_parameters(root, device, channel)
         payload = merge_scenes(ET.tostring(root, encoding="utf-16le"), scenes)
-        payload = merge_templates(payload, templates)
+        payload = merge_templates(payload, _without_grouped_ecgs(templates, state))
         if profile.supports_extended_templates:
             payload = merge_effects(payload, _effects(row["effects"]))
             inputs = _inputs(row["inputs"])

@@ -26,7 +26,6 @@ from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import GroupAddress as XGroupAddress
 from xknx.telegram.apci import GroupValueRead, GroupValueResponse, GroupValueWrite
 
-from xknxeditor.app.dpt import transcoder_for
 from xknxeditor.app.local_time import time_text
 from xknxeditor.app.plugins.connection.busmonitor import TP1Acknowledgement
 from xknxeditor.app.plugins.connection.service import BusmonitorState
@@ -699,19 +698,6 @@ class MonitorService:
         it reaches only a USB interface's own device (local device access)."""
         return self._connection.local_device_refusal(reaches="group") or ""
 
-    def send_write(self, address: str, dpt: str | None, text: str) -> bool:
-        """Encode ``text`` per the group address' DPT and send a GroupValueWrite. Returns success."""
-        transcoder = transcoder_for(dpt)
-        if transcoder is None:
-            self._warn("cannot write: unknown DPT", address=address, dpt=dpt)
-            return False
-        try:
-            knx_value = transcoder.to_knx(_coerce(text))
-        except Exception as e:  # xknx raises ConversionError/ValueError on bad input
-            self._warn("cannot encode value", address=address, value=text, error=str(e))
-            return False
-        return self._send(address, GroupValueWrite(knx_value))
-
     def send_payload(self, address: str, payload: DPTBinary | DPTArray) -> bool:
         """Send an already encoded value as a GroupValueWrite; False when it was refused."""
         return self._send(address, GroupValueWrite(payload))
@@ -845,22 +831,3 @@ def is_activity_frame(code: int, frame: FrameInfo | None) -> bool:
     if code != L_DATA_CON or frame is None or not frame.is_data:
         return True
     return frame.confirm_error
-
-
-def _coerce(text: str) -> Any:
-    """Best-effort interpret a user-typed value: bool words, then int, then float, else the string."""
-    t = text.strip()
-    low = t.lower()
-    if low in ("on", "true", "yes"):
-        return True
-    if low in ("off", "false", "no"):
-        return False
-    try:
-        return int(t)
-    except ValueError:
-        pass
-    try:
-        return float(t.replace(",", "."))
-    except ValueError:
-        pass
-    return t

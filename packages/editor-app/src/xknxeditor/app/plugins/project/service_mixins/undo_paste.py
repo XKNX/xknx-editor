@@ -15,6 +15,7 @@ from xknxeditor.app.concurrency import (
 from xknxeditor.app.device import (
     Device,
 )
+from xknxeditor.app.i18n import get_locale
 from xknxeditor.app.plugins.project.extended_copy import (
     ExtendedCopyOptions,
     SourceKind,
@@ -323,23 +324,39 @@ class UndoPasteMixin(Declared):
         if self._pid is None:
             yield
             return
-        pid, start = self._pid, self._svc.cursor(self._pid)
+        pid = self._pid
         # Once for all edits: one can fill a table that a later one empties, and each look at
         # what is secured evaluates the whole project.
-        with self.noticing_outgrown(), self._noticing_unsecured_once():
-            try:
-                with (
-                    self._svc.keep_security_tables(pid),
-                    self._svc.keep_used_addresses(pid),
-                    self.rollback_on_error(enabled=atomic, group=True),
-                ):
-                    yield
-            finally:
-                if self._pid == pid and self._svc.cursor(pid) > start:
-                    self._svc.group_since(
-                        pid, start, label() if callable(label) else label
-                    )
-                    self._bump(structural=structural)
+        with (
+            self.noticing_outgrown(),
+            self._noticing_unsecured_once(),
+            self.grouped_steps(label, structural=structural),
+            self._svc.keep_security_tables(pid),
+            self._svc.keep_used_addresses(pid),
+            self.rollback_on_error(enabled=atomic, group=True),
+        ):
+            yield
+
+    @contextlib.contextmanager
+    def grouped_steps(
+        self,
+        label: str | Callable[[], str] | None = None,
+        *,
+        structural: bool = True,
+    ) -> Generator[None]:
+        """The edits made inside as one undo step, as :meth:`one_undo_step` makes them, but each
+        still tells for itself what it puts in the clear and which security tables it outgrows,
+        for a caller that reports every edit."""
+        if self._pid is None:
+            yield
+            return
+        pid, start = self._pid, self._svc.cursor(self._pid)
+        try:
+            yield
+        finally:
+            if self._pid == pid and self._svc.cursor(pid) > start:
+                self._svc.group_since(pid, start, label() if callable(label) else label)
+                self._bump(structural=structural)
 
     def as_one_event[T](self, edits: Callable[[], T]) -> T | None:
         """Make ``edits``, which gives something but None, with one change of the project: much
@@ -796,7 +813,11 @@ class UndoPasteMixin(Declared):
         if self._pid is None:
             return []
         style = self.group_address_style
-        return [
+        key = self._svc.history_base(self._pid), style, get_locale()
+        cached = self._labelled_history
+        previous = cached[1] if cached is not None and cached[0] == key else []
+        after = previous[0].id if previous else 0
+        steps = [
             HistoryEntry(
                 id=entry.id,
                 display_text=_history_label(entry.event_type, entry.data, style),
@@ -804,8 +825,11 @@ class UndoPasteMixin(Declared):
                 timestamp=entry.timestamp,
                 origin=entry.origin,
             )
-            for entry in self._svc.history(self._pid)
+            for entry in self._svc.history(self._pid, after=after)
         ]
+        steps.extend(previous)
+        self._labelled_history = key, steps
+        return steps
 
     def _read_history(self) -> _History:
         """The currently-effective (non-reverted) steps.

@@ -190,6 +190,12 @@ msgstr "「{name}」として存在"
 msgid "Linked to \"{name}\": unclear whether that is the same one"
 msgstr "「{name}」にリンク済み: 同じものかどうか不明です"
 
+msgid "Linked to \"{name}\", which gets the name here"
+msgstr "「{name}」にリンク済み: ここでの名前に変更されます"
+
+msgid "Linked as a floor or area before: unclear whether that is the same one"
+msgstr "以前はフロアまたはエリアとしてリンク済み: 同じものかどうか不明です"
+
 msgid "Linked"
 msgstr "リンク済み"
 

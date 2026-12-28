@@ -333,8 +333,8 @@ msgstr "Έλεγχος Τοπολογίας"
 msgid "Project Diff"
 msgstr "Σύγκριση Έργων"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "Σύγκριση του ανοιχτού έργου με άλλο αρχείο έργου (.knxproj, .xknx ή αντίγραφο ασφαλείας): τι προστέθηκε, αφαιρέθηκε ή άλλαξε στις συσκευές, τις διευθύνσεις ομάδων, τις κύριες και μεσαίες ομάδες, τα δωμάτια, τις λειτουργίες, την τοπολογία και τις ειδικότητες. Το άλλο έργο είναι μόνο για ανάγνωση· δεν τροποποιείται τίποτα."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "Σύγκριση του ανοιχτού έργου με άλλο αρχείο έργου (.knxproj, .xknx ή αντίγραφο ασφαλείας): ποιες συσκευές, διευθύνσεις ομάδων, κύριες και μεσαίες ομάδες, δωμάτια, λειτουργίες, τμήματα της τοπολογίας και ειδικότητες υπάρχουν μόνο στο ένα από τα δύο και σε τι διαφέρουν τα υπόλοιπα. Το άλλο έργο είναι μόνο για ανάγνωση· δεν τροποποιείται τίποτα."
 
 msgid "Choose Project to Compare…"
 msgstr "Επιλογή Έργου για Σύγκριση…"
@@ -1694,8 +1694,17 @@ msgstr "Αυτή η συσκευή διαμορφώνεται επιπλέον �
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) την οποία το XKNX Editor δεν μπορεί να εκτελέσει. Οι τυπικές παράμετροι της συσκευής μπορούν ακόμη να προγραμματιστούν, όχι όμως οι πρόσθετες λειτουργίες που παρέχει αυτή η εφαρμογή."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) που δεν μπορεί να εκτελεστεί απευθείας στο XKNX Editor — έχει όμως μεταφερθεί, ώστε οι σημαντικότερες λειτουργίες της να είναι διαθέσιμες εδώ (δείτε την καρτέλα DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "Το XKNX Editor δεν μπορεί να εκτελέσει το plugin του κατασκευαστή, αλλά ένα μέρος των λειτουργιών του είναι διαθέσιμο εδώ στην καρτέλα {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "Το XKNX Editor δεν μπορεί να εκτελέσει το plugin του κατασκευαστή. Τα δεδομένα εδώ μόνο εμφανίζονται, στην καρτέλα {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) που δεν μπορεί να εκτελεστεί απευθείας στο XKNX Editor, αλλά ένα μέρος των λειτουργιών της είναι διαθέσιμο εδώ στην καρτέλα {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Αυτή η συσκευή περιλαμβάνει μια εφαρμογή διαμόρφωσης του κατασκευαστή (“{name}”) την οποία το XKNX Editor δεν μπορεί να εκτελέσει. Τα δεδομένα εδώ μόνο εμφανίζονται, στην καρτέλα {tab}. Οι τυπικές παράμετροι της συσκευής μπορούν ακόμη να προγραμματιστούν."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Ο κατασκευαστής επιτρέπει τον προγραμματισμό αυτής της συσκευής μόνο με το δικό του plugin, το οποίο δεν είναι διαθέσιμο εδώ. Ο προγραμματισμός χωρίς το plugin μπορεί να αφήσει τη συσκευή με λανθασμένη διαμόρφωση ή σε κατάσταση σφάλματος."
@@ -2043,8 +2052,38 @@ msgstr "νέα εγκατάσταση"
 msgid "post installation"
 msgstr "μεταγενέστερη εγκατάσταση"
 
-msgid "programming the groups"
-msgstr "προγραμματισμός των ομάδων"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "Εγγραφή των αριθμών στραγγαλιστικών και των ομάδων στο bus DALI; Αυτό αλλάζει την πύλη και τα στραγγαλιστικά της."
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "Αντικατάσταση ολόκληρου του χρονικού ελέγχου αυτού του καναλιού DALI στην πύλη με αυτόν που είναι αποθηκευμένος στο έργο; Αυτό δεν μπορεί να αναιρεθεί στο έργο."
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "Ο χρονικός έλεγχος που είναι αποθηκευμένος στο έργο είναι κενός. Διαγραφή ολόκληρου του χρονικού ελέγχου αυτού του καναλιού DALI στην πύλη; Αυτό δεν μπορεί να αναιρεθεί στο έργο."
+
+msgid "programming the ECG numbers and groups"
+msgstr "προγραμματισμός των αριθμών στραγγαλιστικών και των ομάδων"
+
+msgid "programming the time control"
+msgstr "προγραμματισμός του χρονικού ελέγχου"
+
+msgid "ECG Number"
+msgstr "Αριθμός στραγγαλιστικού"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "Επιλέξτε για κάθε φωτιστικό που βρέθηκε το στραγγαλιστικό του έργου. Αν άλλο φωτιστικό έχει αυτόν τον αριθμό, τα δύο αλλάζουν θέση."
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "Αυτές οι αλλαγές δεν ταιριάζουν πλέον στα φωτιστικά που βρέθηκαν και απορρίφθηκαν: {changes}"
+
+msgid "Program Assignment…"
+msgstr "Προγραμματισμός αντιστοίχισης…"
+
+msgid "Program Time Control…"
+msgstr "Προγραμματισμός χρονικού ελέγχου…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "Το έργο δεν έχει αποθηκευμένο χρονικό έλεγχο για αυτό το κανάλι DALI."
 
 msgid "programming the scenes"
 msgstr "προγραμματισμός των σκηνών"
@@ -2069,6 +2108,9 @@ msgstr "Η νέα εγκατάσταση σαρώνει ξανά το bus DALI �
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "Η μεταγενέστερη εγκατάσταση αναζητά στο bus νέους στραγγαλιστές και ενημερώνει τη διευθυνσιοδότησή τους.\nΑυτό αλλάζει τη συσκευή. Συνέχεια;"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "Βεβαιωθείτε πρώτα ότι όλα τα φωτιστικά έχουν ρεύμα: ένα φωτιστικό χωρίς ρεύμα μπορεί να χάσει την αντιστοίχισή του."
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "Εγγραφή της αντιστοίχισης ομάδων στο bus DALI. Αυτό εφαρμόζει τις ομάδες στο\ngateway και στους στραγγαλιστές του. Συνέχεια;"
@@ -2102,9 +2144,6 @@ msgstr "Προγραμματίζονται μόνο οι επιλεγμένες 
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "Οι τιμές ομάδων χωρίς φωτιστικό δεν προγραμματίζονται: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "Η σάρωση βρήκε άλλο φωτιστικό ή κανένα σε αυτούς τους αριθμούς. Οι αλλαγές ομάδας τους απορρίφθηκαν: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "Τα φωτιστικά μπορεί να έχουν τώρα νέες διευθύνσεις. Σαρώστε το bus πριν προγραμματίσετε τις ομάδες."
@@ -2411,14 +2450,19 @@ msgstr "Δημιουργία εύρους ομάδων {name}"
 msgid "Rename group range to {name}"
 msgstr "Μετονομασία εύρους ομάδων σε {name}"
 
-msgid "added"
-msgstr "προστέθηκε"
+msgid "Only in the open project"
+msgstr "Μόνο στο ανοιχτό έργο"
 
-msgid "removed"
-msgstr "αφαιρέθηκε"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "Μόνο σε: {name}"
 
-msgid "changed"
-msgstr "άλλαξε"
+msgid "Different"
+msgstr "Διαφορετικό"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}: '{current}' στο ανοιχτό έργο, '{other}' σε: {name}"
 
 msgid "Installation Hints"
 msgstr "Συμβουλές Εγκατάστασης"
@@ -6323,8 +6367,8 @@ msgstr "Η συσκευή με τον σειριακό αριθμό {serial} δ�
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Η συσκευή έχει τον σειριακό αριθμό {found}, το έργο έχει τον {stored} για αυτήν. Ελέγξτε ότι είναι η σωστή συσκευή ή διορθώστε τον σειριακό αριθμό στο έργο."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Η συσκευή σε κατάσταση προγραμματισμού δεν ανέφερε τον σειριακό της αριθμό, οπότε ίσως δεν είναι η συσκευή με τον σειριακό αριθμό {stored}. Ελέγξτε ότι είναι η σωστή συσκευή και ξεκινήστε ξανά τη λειτουργία."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Η συσκευή σε κατάσταση προγραμματισμού δεν ανέφερε τον σειριακό της αριθμό, οπότε ίσως δεν είναι η συσκευή με τον σειριακό αριθμό {stored}. Ελέγξτε ότι είναι η σωστή συσκευή και ξεκινήστε ξανά τη λειτουργία. Αν αντικαθιστά τη συσκευή του έργου, προσθέστε πρώτα το πιστοποιητικό συσκευής της στο έργο."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Μια άλλη συσκευή χρησιμοποιεί ήδη τη διεύθυνση {address}. Δώστε σε μία από τις δύο άλλη διεύθυνση και ξεκινήστε ξανά τη λειτουργία."
@@ -6696,3 +6740,27 @@ msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινω
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "Το KNX δεν έχει ρόλο για αυτό σε αυτόν τον τύπο λειτουργίας: η διεύθυνση ομάδας και οι συνδέσεις δημιουργούνται, αλλά δεν ανήκουν στη λειτουργία."
+
+msgid "Wind Alarm"
+msgstr "Συναγερμός ανέμου"
+
+msgid "Rain Alarm"
+msgstr "Συναγερμός βροχής"
+
+msgid "Room Temperature"
+msgstr "Θερμοκρασία χώρου"
+
+msgid "Setpoint Temperature"
+msgstr "Επιθυμητή θερμοκρασία"
+
+msgid "Valve Position"
+msgstr "Θέση βαλβίδας"
+
+msgid "Valve"
+msgstr "Βαλβίδα"
+
+msgid "HVAC Mode"
+msgstr "Λειτουργία HVAC"
+
+msgid "Window Contact"
+msgstr "Επαφή παραθύρου"

@@ -325,9 +325,13 @@ class CatalogWindow:
 
     def work(self) -> None:
         """The workers started run to their end, and what they lead to is shown."""
+        self.work_now()
+        self.frame(3)
+
+    def work_now(self) -> None:
+        """Only the work, without a frame: also on a thread of the test."""
         while self._workers:
             self._workers.pop(0)()
-        self.frame(3)
 
     def save_as(self, path: Path | None) -> None:
         """Answer the save dialog; None: Cancel."""

@@ -361,10 +361,10 @@ def check_value(value: str, tc: object, *, text_encoding: str = "latin-1") -> st
         return value
     if isinstance(tc, ParameterTypeTypeDate):
         try:
-            datetime.date.fromisoformat(value)
+            date = datetime.date.fromisoformat(value)
         except ValueError as exc:
             raise ValueError(f"value {value!r} is not a date") from exc
-        return value
+        return date.isoformat()
     if isinstance(tc, ParameterTypeTypeIpaddress):
         addr = parse_ip_address(value)
         if addr is None:

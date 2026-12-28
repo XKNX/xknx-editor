@@ -332,8 +332,8 @@ msgstr "トポロジー・チェック"
 msgid "Project Diff"
 msgstr "プロジェクト比較"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
-msgstr "開いているプロジェクトを別のプロジェクト・ファイル（.knxproj、.xknx またはバックアップ）と比較し、デバイス、グループ・アドレス、メイン・グループとミドル・グループ、部屋、機能、トポロジー、トレードで追加・削除・変更されたものを表示します。比較先のプロジェクトは読み取り専用で、何も変更されません。"
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices, group addresses, main and middle groups, rooms, functions, parts of the topology and trades are only in one of the two, and what differs in the others. The other project is read-only; nothing is modified."
+msgstr "開いているプロジェクトを別のプロジェクト・ファイル（.knxproj、.xknx またはバックアップ）と比較し、一方にしかないデバイス、グループ・アドレス、メイン・グループとミドル・グループ、部屋、機能、トポロジーの要素、トレードと、それ以外の相違点を表示します。比較先のプロジェクトは読み取り専用で、何も変更されません。"
 
 msgid "Choose Project to Compare…"
 msgstr "比較するプロジェクトを選択…"
@@ -1688,8 +1688,17 @@ msgstr "このデバイスは、メーカーの別のソフトウェアでも設
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "このデバイスには、XKNX Editorでは実行できないメーカー設定アプリ（“{name}”）が含まれています。デバイスの標準パラメータは引き続きプログラムできますが、このアプリが提供する追加機能はプログラムできません。"
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "このデバイスには、XKNX Editorで直接実行できないメーカー設定アプリ（“{name}”）が含まれています。ただし移植済みのため、主要な機能はここで使用できます（DALIタブを参照）。"
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editorではメーカーのプラグインを実行できませんが、その機能の一部はここの{tab}タブで使用できます。"
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editorではメーカーのプラグインを実行できません。データはここの{tab}タブで表示されるだけです。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "このデバイスには、XKNX Editorで直接実行できないメーカー設定アプリ（“{name}”）が含まれていますが、その機能の一部はここの{tab}タブで使用できます。"
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "このデバイスには、XKNX Editorでは実行できないメーカー設定アプリ（“{name}”）が含まれています。データはここの{tab}タブで表示されるだけです。デバイスの標準パラメータは引き続きプログラムできます。"
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "メーカーはこのデバイスのプログラムを自社のプラグインでのみ許可していますが、そのプラグインはここでは利用できません。プラグインなしでプログラムすると、デバイスが誤って設定されたり、エラー状態になったりする可能性があります。"
@@ -2036,8 +2045,38 @@ msgstr "新しいインストール"
 msgid "post installation"
 msgstr "追加インストール"
 
-msgid "programming the groups"
-msgstr "グループをプログラム中"
+msgid "Write the ECG numbers and groups to the DALI bus? This changes the gateway and its ballasts."
+msgstr "安定器番号とグループを DALI バスに書き込みますか？ゲートウェイとその安定器が変更されます。"
+
+msgid "Replace the whole time control of this DALI channel in the gateway with the one saved in the project? This cannot be undone in the project."
+msgstr "ゲートウェイ内のこの DALI チャンネルの時間制御全体を、プロジェクトに保存されているものに置き換えますか？プロジェクトでは元に戻せません。"
+
+msgid "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+msgstr "プロジェクトに保存されている時間制御は空です。ゲートウェイ内のこの DALI チャンネルの時間制御全体を削除しますか？プロジェクトでは元に戻せません。"
+
+msgid "programming the ECG numbers and groups"
+msgstr "安定器番号とグループをプログラム中"
+
+msgid "programming the time control"
+msgstr "時間制御をプログラム中"
+
+msgid "ECG Number"
+msgstr "安定器番号"
+
+msgid "Choose the ECG of the project for each lamp found. If another lamp has this number, the two change places."
+msgstr "見つかった照明ごとに、プロジェクトの安定器を選択してください。別の照明がこの番号を使用している場合は、2 つの照明が入れ替わります。"
+
+msgid "These changes no longer fit the lamps found and were dropped: {changes}"
+msgstr "これらの変更は見つかった照明に合わなくなったため、破棄されました: {changes}"
+
+msgid "Program Assignment…"
+msgstr "割り当てをプログラム…"
+
+msgid "Program Time Control…"
+msgstr "時間制御をプログラム…"
+
+msgid "The project has no saved time control for this DALI channel."
+msgstr "この DALI チャンネルの時間制御はプロジェクトに保存されていません。"
 
 msgid "programming the scenes"
 msgstr "シーンをプログラム中"
@@ -2062,6 +2101,9 @@ msgstr "新しいインストールではDALIバスを再スキャンし、全�
 
 msgid "Post installation scans the bus for new ballasts and updates their addressing.\nThis changes the device. Continue?"
 msgstr "追加インストールではバス上の新しい安定器を検索し、アドレス指定を更新します。\nデバイスが変更されます。続けますか？"
+
+msgid "First make sure that all lamps have power: a lamp without power can lose its assignment."
+msgstr "最初に、すべての照明に電源が入っていることを確認してください。電源の入っていない照明は割り当てを失うことがあります。"
 
 msgid "Write the group assignment to the DALI bus. This applies the groups to the\ngateway and its ballasts. Continue?"
 msgstr "グループ割り当てをDALIバスに書き込みます。グループがゲートウェイと\nその安定器に適用されます。続けますか？"
@@ -2095,9 +2137,6 @@ msgstr "チェックした値だけが書き込まれます。その他の値は
 
 msgid "Levels of groups without a lamp are not programmed: {groups}"
 msgstr "照明のないグループの値は書き込まれません: {groups}"
-
-msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
-msgstr "スキャンの結果、これらの番号には別の照明があるか、照明がありませんでした。グループの変更は破棄されました: {changes}"
 
 msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
 msgstr "照明のアドレスが変わった可能性があります。グループを書き込む前にバスをスキャンしてください。"
@@ -2403,14 +2442,19 @@ msgstr "グループ範囲{name}を作成"
 msgid "Rename group range to {name}"
 msgstr "グループ範囲名を{name}に変更"
 
-msgid "added"
-msgstr "追加"
+msgid "Only in the open project"
+msgstr "開いているプロジェクトのみ"
 
-msgid "removed"
-msgstr "削除"
+#, python-brace-format
+msgid "Only in {name}"
+msgstr "{name} のみ"
 
-msgid "changed"
-msgstr "変更"
+msgid "Different"
+msgstr "相違あり"
+
+#, python-brace-format
+msgid "{field}: '{current}' in the open project, '{other}' in {name}"
+msgstr "{field}：開いているプロジェクトでは '{current}'、{name} では '{other}'"
 
 msgid "Installation Hints"
 msgstr "インストール・ヒント"
@@ -6240,8 +6284,8 @@ msgstr "シリアル番号 {serial} のデバイスがアドレス {address} を
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "デバイスのシリアル番号は {found} ですが、プロジェクトには {stored} が登録されています。正しいデバイスであることを確認するか、プロジェクトのシリアル番号を修正してください。"
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "プログラミングモードのデバイスがシリアル番号を通知しなかったため、シリアル番号 {stored} のデバイスではない可能性があります。正しいデバイスであることを確認してから、操作をもう一度開始してください。"
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "プログラミングモードのデバイスがシリアル番号を通知しなかったため、シリアル番号 {stored} のデバイスではない可能性があります。正しいデバイスであることを確認してから、操作をもう一度開始してください。プロジェクトのデバイスと交換したものである場合は、先にそのデバイス証明書をプロジェクトに追加してください。"
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "アドレス {address} は既に別のデバイスが使用しています。どちらかに別のアドレスを割り当ててから、操作をもう一度開始してください。"
@@ -6603,3 +6647,27 @@ msgstr "停止用のグループ・オブジェクトが選択されていませ
 
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNXのこの種類の機能には、この用途の役割がありません。グループ・アドレスとリンクは作成されますが、機能には含まれません。"
+
+msgid "Wind Alarm"
+msgstr "風アラーム"
+
+msgid "Rain Alarm"
+msgstr "雨アラーム"
+
+msgid "Room Temperature"
+msgstr "室温"
+
+msgid "Setpoint Temperature"
+msgstr "設定温度"
+
+msgid "Valve Position"
+msgstr "バルブ位置"
+
+msgid "Valve"
+msgstr "バルブ"
+
+msgid "HVAC Mode"
+msgstr "HVACモード"
+
+msgid "Window Contact"
+msgstr "窓接点"

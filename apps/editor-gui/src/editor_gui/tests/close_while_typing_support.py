@@ -47,6 +47,20 @@ def _select_device(phone: Phone) -> Steps:
     yield 20
 
 
+def _select_both_devices(phone: Phone) -> Steps:
+    yield from _select_device(phone)
+    nodes = sorted(d.node_id for d in phone.project.devices)
+    assert len(nodes) == 2
+    phone.project.set_multi_selection(nodes[0], nodes)
+    yield 20
+
+
+def _number_of_both(phone: Phone) -> str:
+    """The number when both devices have the same one."""
+    values = {d.get_param_value(ref("Number")) for d in phone.project.devices}
+    return values.pop() if len(values) == 1 else f"different: {values}"
+
+
 def _select_group_address(phone: Phone) -> Steps:
     yield from _open_project(phone)
     (address,) = phone.project.group_addresses
@@ -87,6 +101,11 @@ _FIELDS: dict[str, tuple[Callable[[Phone], Steps], str, Callable[[Phone], str]]]
         f"##1_{ref('Number')}",
         lambda phone: _device(phone).get_param_value(ref("Number")),
     ),
+    "number parameter of two devices": (
+        _select_both_devices,
+        f"##1_{ref('Number')}",
+        _number_of_both,
+    ),
     "group address": (
         _select_group_address,
         "##element_name",
@@ -102,7 +121,7 @@ _FIELDS: dict[str, tuple[Callable[[Phone], Steps], str, Callable[[Phone], str]]]
 
 
 def _new_value(field: str) -> str:
-    return "42" if field == "number parameter" else "Typed"
+    return "42" if field.startswith("number parameter") else "Typed"
 
 
 def _is_stored(field: str, phone: Phone) -> Steps:

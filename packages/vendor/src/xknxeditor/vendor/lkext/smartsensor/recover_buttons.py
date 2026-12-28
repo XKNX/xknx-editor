@@ -180,9 +180,9 @@ def _actuation(ctx: Context, keys: View, count: int, parent: int) -> None:
     key = 1
     while key <= count:
         offset = _KEY_SIZE * (key - 1)
-        # The status object looked at is always the first key's.
+        # A key without function still has its status object, an unused one has none.
         empty = (
-            keys.word(0xC) == NO_OBJECT
+            keys.word(offset + 0xC) == NO_OBJECT
             and keys.byte(offset) == 0xFF
             and keys.bits(offset + 1, 0, 3) == 0
         )

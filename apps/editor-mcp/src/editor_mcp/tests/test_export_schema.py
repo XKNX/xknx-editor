@@ -20,6 +20,11 @@ from editor_mcp.tests.export_schema_support import _export_offline
 from editor_mcp.tests.server_support import _build_ctx, _data
 from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.app import running_tasks
+from xknxeditor.app.plugins.project.tests.newer_product_support import (
+    NEW,
+    NEW_NAME,
+    newer_product_project,
+)
 from xknxeditor.proj import EtsExportError, export_knxproj
 
 
@@ -315,3 +320,88 @@ def _lose_product_data(ctx: McpContext) -> set[str]:
     with closing(sqlite3.connect(project.working_path)) as connection, connection:
         connection.execute("UPDATE projects SET imported_product_members = NULL")
     return refs
+
+
+@pytest.mark.parametrize("chosen", ["20", "23"])
+async def test_an_export_leaves_devices_out_only_when_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chosen: str
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.import_knxproj(
+        newer_product_project(tmp_path / "in.knxproj"), tmp_path / "project.xknx"
+    )
+    newer = next(d.node_id for d in project.devices if d.name == NEW_NAME)
+    monkeypatch.setattr(
+        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+    )
+    monkeypatch.setattr("editor_mcp.tools.project.export_schema", lambda: chosen)
+    dest = tmp_path / "out.knxproj"
+    before = (project.state_key, project.history())
+    try:
+        async with Client(build_server(ctx)) as client:
+            plain = await _data(client, "project_export_knxproj", dest=str(dest))
+            assert _has_newer(dest)
+            result = await _data(
+                client,
+                "project_export_knxproj",
+                dest=str(dest),
+                leave_out_incompatible=True,
+            )
+        assert (project.state_key, project.history()) == before
+        assert len(project.devices) == 2
+    finally:
+        project.close()
+
+    assert "left_out_devices" not in plain
+    assert "incompatible_devices" not in result
+    if chosen == "23":
+        # That version reads all of them.
+        assert result == plain
+        assert _has_newer(dest)
+        return
+    assert [d["node_id"] for d in plain["incompatible_devices"]] == [newer]
+    assert "leave_out_incompatible" in plain["warning"]
+    assert result["left_out_devices"] == plain["incompatible_devices"]
+    assert (result["status"], result.get("warning")) == ("exported", None)
+    assert not _has_newer(dest)
+    assert {p.name for p in tmp_path.glob("*.part")} == set()
+
+
+async def test_a_failed_export_without_devices_keeps_the_file_before(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.import_knxproj(
+        newer_product_project(tmp_path / "in.knxproj"), tmp_path / "project.xknx"
+    )
+    done: list[int] = []
+
+    def export(*args: Any, **options: Any) -> Any:
+        if done:
+            raise OSError("disk full")
+        done.append(1)
+        return _export_offline(export_knxproj, *args, **options)
+
+    monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
+    monkeypatch.setattr("editor_mcp.tools.project.export_schema", lambda: "20")
+    dest = tmp_path / "out.knxproj"
+    dest.write_bytes(b"before")
+    try:
+        async with Client(build_server(ctx)) as client:
+            with pytest.raises(ToolError, match="cannot write"):
+                await client.call_tool(
+                    "project_export_knxproj",
+                    {"dest": str(dest), "leave_out_incompatible": True},
+                )
+        assert len(project.devices) == 2
+    finally:
+        project.close()
+    assert done
+    assert dest.read_bytes() == b"before"
+
+
+def _has_newer(archive: Path) -> bool:
+    with zipfile.ZipFile(archive) as file:
+        return any(name.startswith(f"{NEW}/") for name in file.namelist())

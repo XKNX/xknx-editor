@@ -1150,17 +1150,19 @@ class MenuStrings:
     def EXPORT_FORMAT(self) -> str:
         return _("Format Version")
 
-    def EXPORT_INCOMPAT_REMOVE(self, count: int) -> str:
+    def EXPORT_INCOMPAT_LEAVE_OUT(self, count: int) -> str:
         return _.plural(
-            "Remove Device & Re-Export",
-            "Remove Devices & Re-Export",
+            "Export Without This Device",
+            "Export Without These Devices",
             count,
         )
 
-    def EXPORT_INCOMPAT_REMOVED(self, count: int) -> str:
+    def EXPORT_SUMMARY_LEFT_OUT(self, count: int) -> str:
         return _.plural(
-            "Removed {count} incompatible device; re-exporting",
-            "Removed {count} incompatible devices; re-exporting",
+            "This device is missing in the file, as the chosen ETS version cannot read its "
+            "product data. The project still has it:",
+            "These devices are missing in the file, as the chosen ETS version cannot read their "
+            "product data. The project still has them:",
             count,
         )
 
@@ -1194,10 +1196,12 @@ class MenuStrings:
             "export), so the whole project is rejected."
         )
 
-    def EXPORT_SUMMARY_INCOMPAT_REMOVE(self, count: int) -> str:
+    def EXPORT_SUMMARY_INCOMPAT_LEAVE_OUT(self, count: int) -> str:
         return _.plural(
-            "Remove the affected device or export for the newer ETS.",
-            "Remove the affected devices or export for the newer ETS.",
+            "Export for the newer ETS, or leave the affected device out of the file. The project "
+            "keeps it.",
+            "Export for the newer ETS, or leave the affected devices out of the file. The project "
+            "keeps them.",
             count,
         )
 

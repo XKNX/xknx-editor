@@ -51,7 +51,7 @@ from xknxeditor.app.device import (
     collect_ui_parameters as _collect_ui_parameters,
 )
 from xknxeditor.app.device_info import device_app_version
-from xknxeditor.app.device_plugins import parameters_in_plugin
+from xknxeditor.app.device_plugins import device_plugins, parameters_in_plugin
 from xknxeditor.app.dpt_formats import cached_master_names
 from xknxeditor.app.export_snapshot import (
     ExportSnapshot,
@@ -64,6 +64,7 @@ from xknxeditor.app.instances import others, with_project
 from xknxeditor.app.messages import S as APP_S
 from xknxeditor.app.parameter_search import is_changed, parameter_matches
 from xknxeditor.app.plugins.backups.store import BackupError
+from xknxeditor.app.plugins.project.bulk_edits import BulkEdits
 from xknxeditor.app.plugins.project.code_page import code_page_text
 from xknxeditor.app.plugins.project.element_status import usage_label, usage_options
 from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
@@ -96,6 +97,7 @@ from xknxeditor.proj.core.medium import (
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SpaceRuleError
 from xknxeditor.proj.core.text_limits import MAX_NAME
+from xknxeditor.proj.core.whole_file import whole_file
 from xknxeditor.vendor.mdt.display_text import display_text_fits
 
 # A device whose parameters only the manufacturer's plugin dialog sets.
@@ -112,9 +114,10 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
     )
-    from xknxeditor.prod.parser_v2.activation import ActivationPlan, PlanStep
+    from xknxeditor.prod.parser_v2.activation import Goal, GoalsPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult, ExportInputs
+    from xknxeditor.proj.core.knxproj_export import ExportResult
 
 PROJECT_URI = "xknx://editor/project"
 
@@ -1011,9 +1014,9 @@ def _link_annotations(
     co_dpt_token: str | None,
     co_dpt_code: str | None,
     ga_dpt_token: str | None,
-    is_sending: bool,
-    existing: list[Any],
-    group_address_id: int,
+    is_sending: bool = False,
+    existing: Collection[Any] = (),
+    group_address_id: int | None = None,
 ) -> dict[str, Any]:
     """Feedback a link should surface but the service only logs: a DPT mismatch (the GA keeps its
     own DPT, so a differing com-object DPT is a real wiring issue) and, for a sending link, the
@@ -1286,18 +1289,16 @@ def resolve_parameter_id(device: Any, parameter_id: str) -> str:
     )
 
 
-def activation_plan(
-    device: Any, ref_id: str, value: str | None = None
-) -> ActivationPlan:
-    """The edits that show ``ref_id`` on ``device`` (and set ``value``), see plan_activation;
-    raises ToolError with the reason when no plan does."""
-    from xknxeditor.prod.parser_v2.activation import ActivationError, plan_activation
+def activation_plan(device: Any, goals: Sequence[Goal]) -> GoalsPlan:
+    """The edits that reach ``goals`` on ``device`` together, see plan_goals; raises ToolError
+    with the reason when no plan does."""
+    from xknxeditor.prod.parser_v2.activation import ActivationError, plan_goals
 
     ui = device.dynamic_ui
     if ui is None:
         raise ToolError(f"device {device.node_id} has no application parameters")
     try:
-        return plan_activation(ui, ref_id, value)
+        return plan_goals(ui, goals)
     except ActivationError as exc:
         raise ToolError(str(exc)) from exc
 
@@ -1310,8 +1311,10 @@ def _step_text(step: PlanStep) -> str:
 
 def _activation_hint(device: Any, ref_id: str) -> str:
     """What shows a hidden ``ref_id``, for the message that rejects setting it."""
+    from xknxeditor.prod.parser_v2.activation import Goal
+
     try:
-        plan = activation_plan(device, ref_id)
+        plan = activation_plan(device, [Goal((ref_id,))])
     except ToolError as exc:
         return str(exc)
     if not plan.steps:
@@ -1545,6 +1548,18 @@ def param_change_result(
     return result
 
 
+def _manufacturer_tool(
+    project: ProjectService, device: Device
+) -> dict[str, str | None] | None:
+    tool = project.manufacturer_tool(device)
+    if tool.tab is None and not device_plugins(device).any:
+        return None
+    return {
+        "coverage": tool.coverage.value,
+        "tab": tool.tab.value if tool.tab is not None else None,
+    }
+
+
 @overload
 def require_device(
     project: ProjectService,
@@ -1645,6 +1660,15 @@ def require_group_address_id(
             "project_list_group_addresses for valid ids"
         )
     return group_address_id
+
+
+@dataclass(frozen=True)
+class GroupAddressLink:
+    com_object_ref_id: str
+    node_id: int | None = None
+    device_address: str | None = None
+    group_address_id: int | None = None
+    group_address: str | None = None
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -2556,7 +2580,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return prepared.evaluate(threading.Event(), lambda _done, _text: None)
 
     @tool("destructive")
-    def project_export_knxproj(dest: str) -> dict[str, Any]:
+    def project_export_knxproj(
+        dest: str, leave_out_incompatible: bool = False
+    ) -> dict[str, Any]:
         """Export the open project to a .knxproj archive at ``dest`` (the extension is added when it
         is missing; with manufacturer bundle), in the format of the ``export_format`` setting
         (project/23 by default, or project/20). The current PowerTool plugin blob is included after consistency validation.
@@ -2571,7 +2597,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         not be determined for: the archive is complete, but ETS may reject its signature.
         ``incompatible_devices`` (only when not empty) lists {node_id, name} of the devices whose
         product data only exists for a newer ETS than the export format is for: that ETS rejects
-        the whole project. Remove them or export for the newer ETS.
+        the whole project. Export for the newer ETS, or again with ``leave_out_incompatible``.
+        ``leave_out_incompatible=True`` leaves these devices out of the file, with their links, their
+        places in rooms and trades, and the product data of their manufacturers; group addresses and
+        rooms stay. The open project keeps the devices. ``left_out_devices`` (only when not empty)
+        lists {node_id, name} of the devices missing in the file for this reason: tell the user.
         ``import_notes`` (only when not empty) lists what the import of the project could not take
         over, as in project_import_knxproj: the export can lack it too.
         ``long_names`` (only when not empty) lists {kind, element_id, name, length, limit} of the
@@ -2589,6 +2619,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         missing_refs: list[str] = []
         unsigned_files: list[str] = []
         incompatible_devices: list[dict[str, Any]] = []
+        left_out_devices: list[dict[str, Any]] = []
         import_notes: list[dict[str, Any]] = []
         long_names: list[dict[str, Any]] = []
         cleaned_texts: list[dict[str, str]] = []
@@ -2602,12 +2633,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ),
             _exported_copy() as prepared,
         ):
-            inputs = _evaluated(prepared)
-            with writing(dest):
-                result = export_knxproj(
+            schema = export_schema()
+
+            def _write(target: Path) -> ExportResult:
+                inputs = _evaluated(prepared)
+                return export_knxproj(
                     prepared.source,
-                    Path(dest),
-                    schema=export_schema(),
+                    target,
+                    schema=schema,
                     password=prepared.password,
                     catalog_sources=prepared.catalog_sources,
                     # The current signed master, cached with the app's master data.
@@ -2618,6 +2651,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
                 )
+
+            with writing(dest):
+                if leave_out_incompatible:
+                    # Only an export tells the devices. The file asked for is replaced at the end.
+                    with whole_file(dest) as partial:
+                        result = _write(partial)
+                        if folders := result.schema_incompatible_products:
+                            left_out_devices.extend(
+                                {"node_id": node_id, "name": name}
+                                for node_id, name in prepared.leave_out(folders)
+                            )
+                            result = _write(partial)
+                else:
+                    result = _write(Path(dest))
             import_notes.extend(notes_data(result.import_notes))
             long_names.extend(
                 {
@@ -2658,7 +2705,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"the chosen format (project/{result.schema}), so that ETS rejects the whole "
                     "project: "
                     + ", ".join(result.schema_incompatible_products)
-                    + " (remove the incompatible_devices or export for the newer ETS)"
+                    + " (export for the newer ETS, or with leave_out_incompatible)"
                 )
         # Missing references mean ETS aborts the import ("key not present"), so the archive is not a
         # usable export: report it as incomplete rather than a success.
@@ -2671,6 +2718,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             out["unsigned_files"] = unsigned_files
         if incompatible_devices:
             out["incompatible_devices"] = incompatible_devices
+        if left_out_devices:
+            out["left_out_devices"] = left_out_devices
         if import_notes:
             out["import_notes"] = import_notes
         if long_names:
@@ -2914,7 +2963,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Read a project device. Identify it by ``node_id`` OR ``device_address`` (an individual
         address like "1.0.30"); pass exactly one. Returns {node_id, name, individual_address,
-        description, product_data_missing, pending_download_parts}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
+        description, product_data_missing, pending_download_parts, manufacturer_tool}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
         product_name, manufacturer_name, additional_addresses, last_modified, last_downloaded} when
         catalog metadata is available. individual_address is null when unset. last_modified (its
         configuration last changed) and last_downloaded are UTC times as the project stores them
@@ -2929,7 +2978,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (project_park_device). space is the room (or other space) it is placed in, {space_id,
         name, path} with path its spaces from the building down ("House > Ground Floor >
         Kitchen"), null when it is in no space; pass space_id to project_set_device_space.
-        pending_download_parts lists the unloaded parts as in project_list_devices."""
+        pending_download_parts lists the unloaded parts as in project_list_devices.
+        manufacturer_tool tells what the editor covers of the manufacturer's plug-in or
+        configuration app, like the notes above the device's parameters: {coverage, tab}, with
+        coverage "full", "partial", "read_only" (its data is shown, not changed or programmed) or
+        "none" and tab the device tab with the functions by its English name ("Plugin Config",
+        "DALI (Bus)", null with "none"). It is null when neither the product data nor the project
+        names a plug-in or app and the editor has no such functions for the device, and while the
+        product data is missing. How a download treats the plug-in is told by the download."""
 
         def _read() -> dict[str, Any]:
             device = require_device(
@@ -2940,6 +2996,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             data["product_data_missing"] = isinstance(device, UnloadedDevice)
             data["pending_download_parts"] = list(
                 project.pending_downloads().get(device.node_id, ())
+            )
+            data["manufacturer_tool"] = (
+                None
+                if isinstance(device, UnloadedDevice)
+                else _manufacturer_tool(project, device)
             )
             data["segment_id"] = project.device_segments().get(device.node_id)
             data["line"] = project.device_lines().get(device.node_id)
@@ -3480,13 +3541,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_plan_parameter(
-        parameter_ref_id: str,
+        parameter_ref_id: str | None = None,
         node_id: int | None = None,
         device_address: str | None = None,
         value: str | None = None,
         value_label: str | None = None,
+        targets: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
-        """The edits that show a parameter the current configuration hides, so it can be set.
+        """The edits that show a parameter the current configuration hides, so it can be set, or
+        that set several parameters of a device together (``targets``).
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. ``parameter_ref_id`` is a ref_id from
         project_list_parameters(include_hidden=True), or one a set was rejected for as not visible.
@@ -3501,29 +3564,46 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         With ``value`` (or ``value_label``, an enum choice's text) the plan ends with setting the
         parameter, and the value is checked too.
 
-        Returns {node_id, parameter_ref_id, label, steps, operations, also_shown, also_hidden}:
+        To configure several parameters, e.g. a whole push-button, pass ``targets`` instead of
+        parameter_ref_id, value and value_label: a list of {parameter_ref_id | parameter_id,
+        value | value_label}, shown or hidden ones, in any order. One without a value is only
+        shown. parameter_id (the ref_id without its trailing "_R-…") is for a parameter another
+        target may show under another ref, e.g. a time whose base changes. One plan reaches them
+        all: a switch that is a target itself gets the value asked for, any other one a value
+        that shows them all. When there is none, the error names the targets that cannot be
+        reached, or why they exclude each other.
+
+        Returns {node_id, parameter_ref_id, label, steps, operations, also_shown, also_hidden},
+        with ``targets`` a list ``targets`` of {parameter_ref_id, label} instead of those two:
         ``steps`` in order, each {parameter_ref_id, label, section, value, value_label?,
         current_value}; ``operations`` the same edits as project_batch operations
         ({op: "set_parameter", params: {node_id, parameter_ref_id, value}}) — pass them to
-        project_batch unchanged to apply the plan as one batch; ``also_shown`` / ``also_hidden``
+        project_batch unchanged, with one_undo_step=true, to apply the plan as one undo step;
+        its results tell the links it dropped (lost_links). ``also_shown`` / ``also_hidden``
         how many other parameters the plan shows or hides. No steps means the parameter is shown
         already. A parameter no plan shows raises with the reason: it is never shown to users,
         a switch on its way is set by the application, or no value selects its part."""
+        if (parameter_ref_id is None) == (targets is None):
+            raise ToolError("pass exactly one of parameter_ref_id or targets")
+        if targets is not None and not (value is None and value_label is None):
+            raise ToolError("pass the value of each target in targets")
+        if targets is not None and not targets:
+            raise ToolError("targets is empty")
+        wanted = targets or [
+            {
+                "parameter_ref_id": parameter_ref_id,
+                "value": value,
+                "value_label": value_label,
+            }
+        ]
 
         def _plan() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
             if parameters_in_plugin(device):
                 raise ToolError(PLUGIN_PARAMETERS_ERROR.format(node_id=device.node_id))
-            target_value = value
-            if value_label is not None:
-                parameter = _planned_parameter(device, parameter_ref_id)
-                try:
-                    target_value = _resolve_enum_value(
-                        parameter.widget, value_label, parameter.label
-                    )
-                except ValueError as exc:
-                    raise ToolError(str(exc)) from exc
-            plan = activation_plan(device, parameter_ref_id, target_value)
+            known = _plannable_parameters(device)
+            goals = [_goal(device, target, known) for target in wanted]
+            plan = activation_plan(device, goals)
             ui = device.dynamic_ui
             nid = device.node_id
             steps: list[dict[str, Any]] = []
@@ -3538,10 +3618,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     row["value_label"] = step.value_label
                 row["current_value"] = ui.get_value(step.ref_id) if ui else None
                 steps.append(row)
+            planned = [
+                {
+                    "parameter_ref_id": ref_id,
+                    # Another target may only make it, e.g. the number of channels.
+                    "label": known[ref_id].label if ref_id in known else label,
+                }
+                for ref_id, label in zip(plan.targets, plan.labels, strict=True)
+            ]
             return {
                 "node_id": nid,
-                "parameter_ref_id": parameter_ref_id,
-                "label": _planned_parameter(device, parameter_ref_id).label,
+                **(planned[0] if targets is None else {"targets": planned}),
                 "steps": steps,
                 "operations": [
                     {
@@ -3560,16 +3647,55 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_plan)
 
-    def _planned_parameter(device: Device, ref_id: str) -> UiParameter:
-        """The parameter ``ref_id`` as shown, else as it appears once shown."""
-        for p in _collect_ui_parameters(device.get_ui()):
-            if p.ref_id == ref_id:
-                return p
+    def _plannable_parameters(device: Device) -> dict[str, UiParameter]:
+        """The parameters of ``device`` by ref id: as shown, else as they appear once shown."""
+        known = {p.ref_id: p for p in _collect_ui_parameters(device.get_ui())}
         ui = device.dynamic_ui
         for placement in ui.explore_parameters() if ui is not None else []:
-            if placement.parameter.ref_id == ref_id:
-                return placement.parameter
-        raise ToolError(f"no parameter {ref_id!r} on device {device.node_id}")
+            known.setdefault(placement.parameter.ref_id, placement.parameter)
+        return known
+
+    def _goal(
+        device: Device, target: dict[str, Any], known: Mapping[str, UiParameter]
+    ) -> Goal:
+        """What an entry of project_plan_parameter's ``targets`` asks for."""
+        from xknxeditor.prod.parser_v2.activation import Goal
+
+        given = {key: item for key, item in target.items() if item is not None}
+        names = ("parameter_ref_id", "parameter_id")
+        if unknown := given.keys() - {*names, "value", "value_label"}:
+            raise ToolError(
+                f"unknown keys in a target: {', '.join(sorted(unknown))}; it takes "
+                "parameter_ref_id or parameter_id, and value or value_label"
+            )
+        if sum(name in given for name in names) != 1:
+            raise ToolError(
+                "a target needs exactly one of parameter_ref_id or parameter_id"
+            )
+        if "value" in given and "value_label" in given:
+            raise ToolError("pass a target's value or its value_label, not both")
+        if "parameter_id" in given:
+            name = str(given["parameter_id"])
+            refs = tuple(ref for ref in known if _parameter_of(ref) == name)
+        else:
+            name = str(given["parameter_ref_id"])
+            refs = (name,)
+        if not refs:
+            raise ToolError(f"no parameter {name!r} on device {device.node_id}")
+        wanted = given.get("value")
+        if isinstance(wanted, bool):
+            wanted = int(wanted)  # a checkbox has 1 and 0
+        if "value_label" in given:
+            parameter = known.get(refs[0])
+            if parameter is None:
+                raise ToolError(f"no parameter {name!r} on device {device.node_id}")
+            try:
+                wanted = _resolve_enum_value(
+                    parameter.widget, str(given["value_label"]), parameter.label
+                )
+            except ValueError as exc:
+                raise ToolError(f"{name}: {exc}") from exc
+        return Goal(refs, None if wanted is None else str(wanted))
 
     @tool("read")
     def project_resolve_parameter(
@@ -3651,8 +3777,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "DPT-16") also matches its subtypes, and "none" keeps the addresses without a type.
         ``without_link`` keeps only the addresses no group object is linked with, and gives each
         item ``used_by``: what else uses it, [{kind, name}] (empty for nothing known). kind is
-        "home_assistant" (told only inside Home Assistant), "tunnel" (a tunnel or USB port of the
-        device ``name``), "function" (a building function, ``name`` with its room) or
+        an integration's name (e.g. "home_assistant", with an empty ``name``), "tunnel" (a tunnel
+        or USB port of the device ``name``), "function" (a building function, ``name`` with its room) or
         "another_program" (marked as written by another program, ``name`` the group marked, "" for
         the address itself). Ask the user before you remove one that has any.
         Filters combine. ``compact`` gives each item only id, address, name and datapoint_type
@@ -5997,6 +6123,71 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return ctx.run_locked(_set)
+
+    @tool("write", edits_project=True)
+    def project_link_group_addresses(pairs: list[GroupAddressLink]) -> dict[str, Any]:
+        """Link group objects to existing group addresses in one project_undo step.
+        Each pair needs com_object_ref_id from project_list_com_objects, node_id OR
+        device_address (like "1.1.30"), and group_address_id OR group_address (like
+        "1/2/3"). All are resolved before editing. The first link sends and subsequent
+        links keep that sender. To create a new address per pair of objects use
+        project_link_com_objects.
+
+        Returns linked (new links), errors (including skipped duplicates and refused
+        links), and already_linked [{index, group_address_id}] for links present before
+        the call. Optional warnings give the zero-based pair index and hidden: true
+        for objects hidden by parameters and/or dpt_mismatch {com_object, group_address}
+        for differing data point types. Both still link. unsecured_group_address_ids
+        lists automatically secured addresses put in the clear, when any."""
+        require_project(ctx)
+
+        def _link() -> dict[str, Any]:
+            specs: list[tuple[ComObject, int]] = []
+            already_linked: list[dict[str, int]] = []
+            hidden: set[int] = set()
+            for index, pair in enumerate(pairs):
+                device = _require_device(pair.node_id, pair.device_address)
+                ga_id = _require_group_address_id(
+                    pair.group_address_id, pair.group_address
+                )
+                co = device.find_com_object(pair.com_object_ref_id)
+                if co is None:
+                    raise ToolError(no_com_object(device, pair.com_object_ref_id))
+                if com_object_hidden(device, co.id):
+                    hidden.add(index)
+                if co.db_id is not None and any(
+                    link.group_address_id == ga_id
+                    for link in project.get_links_for_com_object(co.db_id)
+                ):
+                    already_linked.append({"index": index, "group_address_id": ga_id})
+                specs.append((co, ga_id))
+
+            with project.noticing_unsecured() as unsecured:
+                linked, errors = BulkEdits(ctx.api).mass_link_group_addresses(specs)
+            # The first link can supply the DPT of an untyped address in this call.
+            warnings: list[dict[str, Any]] = []
+            for index, (co, ga_id) in enumerate(specs):
+                annotations = _link_annotations(
+                    co.dpt.token,
+                    co.dpt.code,
+                    project.group_address_dpt(ga_id),
+                    False,
+                    [],
+                    ga_id,
+                )
+                if index in hidden:
+                    annotations["hidden"] = True
+                if annotations:
+                    warnings.append({"index": index, **annotations})
+            return {
+                "linked": linked,
+                "errors": errors,
+                "already_linked": already_linked,
+                **({"warnings": warnings} if warnings else {}),
+                **unsecured_ids(unsecured),
+            }
+
+        return ctx.run_locked(_link, timeout=300.0)
 
     @tool("write", edits_project=True)
     def project_link_com_object(
