@@ -176,11 +176,12 @@ class BulkEdits:
     @staticmethod
     def _ga_object_values(com_object: Any) -> dict[str, object]:
         """Those of :meth:`_ga_name_values` that the group object gives."""
+        number = getattr(com_object, "number", None)
         return {
             "object": com_object.name or "",
             "ganame": com_object.name or "",
             "function": getattr(com_object, "function_text", "") or "",
-            "number": getattr(com_object, "number", "") or "",
+            "number": "" if number is None else number,
             "dpt": getattr(getattr(com_object, "dpt", None), "name", "") or "",
         }
 
