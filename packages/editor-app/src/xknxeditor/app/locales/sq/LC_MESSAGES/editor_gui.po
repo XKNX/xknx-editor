@@ -660,29 +660,29 @@ msgstr "Eksporto projektin ETS"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Ngarko produkt KNX (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Ngarko OpenKNX nga URL ose dosje…"
+msgid "Load Products from URL or Folder…"
+msgstr "Ngarko produkte nga URL ose dosje…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Ngarko OpenKNX nga URL ose skedarë…"
+msgid "Load Products from URL or Files…"
+msgstr "Ngarko produkte nga URL ose skedarë…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Ngarko OpenKNX nga URL ose dosje"
+msgid "Load Products from URL or Folder"
+msgstr "Ngarko produkte nga URL ose dosje"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Ngarko OpenKNX nga URL ose skedarë"
+msgid "Load Products from URL or Files"
+msgstr "Ngarko produkte nga URL ose skedarë"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Ngjitni URL-në e një release-i OpenKNX në GitHub (funksionon edhe faqja e release-it — skedari .zip gjendet automatikisht). Funksionon edhe një lidhje e drejtpërdrejtë .knxprod ose XML produkti KNX.\n\nShembuj:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Ose zgjidhni një dosje lokale me skedarë produktesh (.knxprod, .vd1-.vd5, .zip i një release-i OpenKNX ose XML produkti KNX) për t'i importuar të gjithë."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Ose zgjidhni një dosje lokale me skedarë produktesh (.knxprod, .vd1-.vd5, .zip me skedarë të tillë, .zip i një release-i OpenKNX ose XML produkti KNX) për t'i importuar të gjithë."
 
 msgid "Choose Folder…"
 msgstr "Zgjidh dosjen…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Ose ngarkoni skedarë produktesh (.knxprod, .vd1-.vd5, .zip i një release-i OpenKNX ose XML produkti KNX) nga ky kompjuter për t'i importuar të gjithë."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Ose ngarkoni skedarë produktesh (.knxprod, .vd1-.vd5, .zip me skedarë të tillë, .zip i një release-i OpenKNX ose XML produkti KNX) nga ky kompjuter për t'i importuar të gjithë."
 
 msgid "Choose Files…"
 msgstr "Zgjidh skedarët…"
@@ -954,8 +954,8 @@ msgstr "Ribëj"
 msgid "Open KNX Product Archive"
 msgstr "Hap arkivin e produkteve KNX"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Produkt KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Produkte KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "Projekt ETS (*.knxproj)"
@@ -2089,3 +2089,21 @@ msgstr "Tani nuk është i hapur asnjë projekt."
 
 msgid "Details: {error}"
 msgstr "Hollësi: {error}"
+
+msgid "No products found in it"
+msgstr "Nuk u gjetën produkte në të"
+
+msgid "No password was entered"
+msgstr "Nuk u fut asnjë fjalëkalim"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Ky është një projekt ETS, jo një skedar produkti. Hapeni në menynë Skedari (nëse është në një ZIP, shpaketojeni më parë)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "Një ZIP brenda një ZIP-i nuk lexohet. Shpaketoni më parë atë të jashtmin."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Tepër i madh për t'u shpaketuar këtu. Shpaketoni më parë ZIP-in."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP-i është i mbrojtur me fjalëkalim. Shpaketojeni më parë."

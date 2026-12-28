@@ -924,8 +924,8 @@ msgstr "lejárt"
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
 msgstr "Ezek közül egyik licenc sem tud online aláírni. Csak az ETS6-licencek (vagy felhőképes ETS-alkalmazások licencei) állítanak ki tanúsítványt; az ETS5- és régebbi licencek nem. Használja helyette a „Licencelés donglével” módszert."
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-termék (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-termékek (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Group-Address Export (*.xml)"
 msgstr "ETS csoportcím-export (*.xml)"
@@ -1398,14 +1398,14 @@ msgstr "Túl sok hibás jelszó. Próbálja újra néhány perc múlva."
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "A port már használatban van egy másik programnál, ezért a böngészős felület nem indulhat el rajta: {port}. Indítsa más porttal (pl. --web={example}), vagy port nélkül, hogy szabad portot válasszon."
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "OpenKNX betöltése URL-ről vagy mappából…"
+msgid "Load Products from URL or Folder…"
+msgstr "Termékek betöltése URL-ről vagy mappából…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "OpenKNX betöltése URL-ről vagy mappából"
+msgid "Load Products from URL or Folder"
+msgstr "Termékek betöltése URL-ről vagy mappából"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Vagy válasszon egy termékfájlokat (.knxprod, .vd1-.vd5, OpenKNX kiadási .zip vagy KNX-termék XML) tartalmazó helyi mappát az összes importálásához."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Vagy válasszon egy termékfájlokat (.knxprod, .vd1-.vd5, ilyen fájlokat tartalmazó .zip, OpenKNX kiadási .zip vagy KNX-termék XML) tartalmazó helyi mappát az összes importálásához."
 
 msgid "Choose Folder…"
 msgstr "Mappa kiválasztása…"
@@ -1425,14 +1425,14 @@ msgstr "Semmi új nem lett importálva a mappából (nem található termékfáj
 msgid "Import from folder failed: {error}"
 msgstr "Az importálás mappából nem sikerült: {error}"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "OpenKNX betöltése URL-ről vagy fájlokból…"
+msgid "Load Products from URL or Files…"
+msgstr "Termékek betöltése URL-ről vagy fájlokból…"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "OpenKNX betöltése URL-ről vagy fájlokból"
+msgid "Load Products from URL or Files"
+msgstr "Termékek betöltése URL-ről vagy fájlokból"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Vagy töltsön fel termékfájlokat (.knxprod, .vd1-.vd5, OpenKNX kiadási .zip vagy KNX-termék XML) erről a számítógépről az összes importálásához."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Vagy töltsön fel termékfájlokat (.knxprod, .vd1-.vd5, ilyen fájlokat tartalmazó .zip, OpenKNX kiadási .zip vagy KNX-termék XML) erről a számítógépről az összes importálásához."
 
 msgid "Choose Files…"
 msgstr "Fájlok kiválasztása…"
@@ -2161,3 +2161,21 @@ msgstr "Most nincs megnyitott projekt."
 
 msgid "Details: {error}"
 msgstr "Részletek: {error}"
+
+msgid "No products found in it"
+msgstr "Nem található benne termék"
+
+msgid "No password was entered"
+msgstr "Nem adtak meg jelszót"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Ez egy ETS-projekt, nem termékfájl. Nyissa meg a Fájl menüben (ha ZIP-ben van, előbb csomagolja ki)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "A ZIP-en belüli ZIP nem olvasható be. Előbb csomagolja ki a külsőt."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Túl nagy ahhoz, hogy itt ki lehessen csomagolni. Előbb csomagolja ki a ZIP-et."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "A ZIP jelszóval védett. Előbb csomagolja ki."

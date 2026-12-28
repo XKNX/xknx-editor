@@ -664,29 +664,29 @@ msgstr "Експорт проєкту ETS"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Завантажити продукт KNX (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Завантажити OpenKNX з URL або папки…"
+msgid "Load Products from URL or Folder…"
+msgstr "Завантажити продукти з URL або папки…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Завантажити OpenKNX з URL або файлів…"
+msgid "Load Products from URL or Files…"
+msgstr "Завантажити продукти з URL або файлів…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Завантажити OpenKNX з URL або папки"
+msgid "Load Products from URL or Folder"
+msgstr "Завантажити продукти з URL або папки"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Завантажити OpenKNX з URL або файлів"
+msgid "Load Products from URL or Files"
+msgstr "Завантажити продукти з URL або файлів"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Вставте URL релізу OpenKNX на GitHub (підходить сторінка релізу — ресурс .zip знаходиться автоматично). Пряме посилання на .knxprod або XML продукту KNX також підходить.\n\nПриклади:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Або виберіть локальну папку з файлами продуктів (.knxprod, .vd1-.vd5, .zip релізу OpenKNX або XML продукту KNX), щоб імпортувати їх усі."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Або виберіть локальну папку з файлами продуктів (.knxprod, .vd1-.vd5, .zip з такими файлами, .zip релізу OpenKNX або XML продукту KNX), щоб імпортувати їх усі."
 
 msgid "Choose Folder…"
 msgstr "Вибрати папку…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Або надішліть файли продуктів (.knxprod, .vd1-.vd5, .zip релізу OpenKNX або XML продукту KNX) з цього комп'ютера, щоб імпортувати їх усі."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Або надішліть файли продуктів (.knxprod, .vd1-.vd5, .zip з такими файлами, .zip релізу OpenKNX або XML продукту KNX) з цього комп'ютера, щоб імпортувати їх усі."
 
 msgid "Choose Files…"
 msgstr "Вибрати файли…"
@@ -958,8 +958,8 @@ msgstr "Повторити дію"
 msgid "Open KNX Product Archive"
 msgstr "Відкрити архів продукту KNX"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Продукт KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Продукти KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "Проєкт ETS (*.knxproj)"
@@ -2114,3 +2114,21 @@ msgstr "Зараз жоден проєкт не відкрито."
 
 msgid "Details: {error}"
 msgstr "Подробиці: {error}"
+
+msgid "No products found in it"
+msgstr "Продуктів у ньому не знайдено"
+
+msgid "No password was entered"
+msgstr "Пароль не введено"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Це проєкт ETS, а не файл продукту. Відкрийте його в меню «Файл» (якщо він у ZIP, спочатку розпакуйте архів)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP усередині ZIP не читається. Спочатку розпакуйте зовнішній архів."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Завеликий для розпакування тут. Спочатку розпакуйте ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP захищено паролем. Спочатку розпакуйте його."

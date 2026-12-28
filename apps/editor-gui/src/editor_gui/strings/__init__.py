@@ -1408,19 +1408,19 @@ class MenuStrings:
 
     @property
     def MENU_LOAD_FROM_URL(self) -> str:
-        return _("Load OpenKNX from URL or Folder…")
+        return _("Load Products from URL or Folder…")
 
     @property
     def MENU_LOAD_FROM_URL_FILES(self) -> str:
-        return _("Load OpenKNX from URL or Files…")
+        return _("Load Products from URL or Files…")
 
     @property
     def URL_PROMPT_TITLE(self) -> str:
-        return _("Load OpenKNX from URL or Folder")
+        return _("Load Products from URL or Folder")
 
     @property
     def URL_PROMPT_TITLE_FILES(self) -> str:
-        return _("Load OpenKNX from URL or Files")
+        return _("Load Products from URL or Files")
 
     @property
     def URL_PROMPT_HINT(self) -> str:
@@ -1436,8 +1436,8 @@ class MenuStrings:
     @property
     def URL_PROMPT_FOLDER_HINT(self) -> str:
         return _(
-            "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release "
-            ".zip, or KNX product XML) to import all of them."
+            "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, "
+            "OpenKNX release .zip, or KNX product XML) to import all of them."
         )
 
     @property
@@ -1447,8 +1447,8 @@ class MenuStrings:
     @property
     def URL_PROMPT_FILES_HINT(self) -> str:
         return _(
-            "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product "
-            "XML) from this computer to import all of them."
+            "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release "
+            ".zip, or KNX product XML) from this computer to import all of them."
         )
 
     @property
@@ -1850,7 +1850,7 @@ class MenuStrings:
 
     @property
     def FILE_DIALOG_PRODUCT_FILTER(self) -> str:
-        return _("KNX Product (*.knxprod, *.vd1-*.vd5)")
+        return _("KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)")
 
     @property
     def FILE_DIALOG_KNXPROJ_FILTER(self) -> str:
@@ -2122,6 +2122,33 @@ class MenuStrings:
     @property
     def KNXPROD_IMPORT_SKIPPED(self) -> str:
         return _("Files not imported ({count}):")
+
+    @property
+    def KNXPROD_IMPORT_NONE_INSIDE(self) -> str:
+        return _("No products found in it")
+
+    @property
+    def KNXPROD_IMPORT_NO_PASSWORD(self) -> str:
+        return _("No password was entered")
+
+    @property
+    def ZIP_HOLDS_PROJECT(self) -> str:
+        return _(
+            "This is an ETS project, not a product file. Open it in the File menu (if it is in a "
+            "ZIP, unpack it first)."
+        )
+
+    @property
+    def ZIP_IN_ZIP(self) -> str:
+        return _("A ZIP inside a ZIP is not read. Unpack the outer one first.")
+
+    @property
+    def ZIP_TOO_LARGE(self) -> str:
+        return _("Too large to be unpacked here. Unpack the ZIP first.")
+
+    @property
+    def ZIP_PASSWORD(self) -> str:
+        return _("The ZIP is protected with a password. Unpack it first.")
 
     @property
     def KNXPROD_IMPORT_TITLE(self) -> str:

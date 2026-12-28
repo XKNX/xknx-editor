@@ -928,8 +928,8 @@ msgstr "platnosť uplynula"
 msgid "None of these licenses can sign online. Only ETS6 (or a cloud-enabled ETS app) licenses produce a certificate; ETS5/older licenses cannot. Use 'License with a dongle' instead."
 msgstr "Žiadna z týchto licencií nemôže podpisovať online. Certifikát vytvárajú len licencie ETS6 (alebo cloudovej aplikácie ETS); licencie ETS5 a staršie nie. Použite namiesto toho „Licencovať pomocou hardvérového kľúča“."
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Produkt KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Produkty KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Group-Address Export (*.xml)"
 msgstr "Export skupinových adries ETS (*.xml)"
@@ -1402,14 +1402,14 @@ msgstr "Príliš veľa nesprávnych hesiel. Skúste to znova o niekoľko minút.
 msgid "Port {port} is already in use by another program, so the browser UI cannot start there. Start it with another port (e.g. --web={example}) or without a port to take a free one."
 msgstr "Port {port} už používa iný program, preto tam nemožno spustiť rozhranie v prehliadači. Spustite ho s iným portom (napr. --web={example}) alebo bez portu, aby sa použil voľný."
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Načítať OpenKNX z URL alebo priečinka…"
+msgid "Load Products from URL or Folder…"
+msgstr "Načítať produkty z URL alebo priečinka…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Načítať OpenKNX z URL alebo priečinka"
+msgid "Load Products from URL or Folder"
+msgstr "Načítať produkty z URL alebo priečinka"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Alebo vyberte lokálny priečinok s produktovými súbormi (.knxprod, .vd1-.vd5, .zip vydania OpenKNX alebo produktové XML KNX) a importujte ich všetky."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Alebo vyberte lokálny priečinok s produktovými súbormi (.knxprod, .vd1-.vd5, .zip s takýmito súbormi, .zip vydania OpenKNX alebo produktové XML KNX) a importujte ich všetky."
 
 msgid "Choose Folder…"
 msgstr "Vybrať priečinok…"
@@ -1429,14 +1429,14 @@ msgstr "Z priečinka sa neimportovalo nič nové (nenašli sa produktové súbor
 msgid "Import from folder failed: {error}"
 msgstr "Import z priečinka zlyhal: {error}"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Načítať OpenKNX z URL alebo súborov…"
+msgid "Load Products from URL or Files…"
+msgstr "Načítať produkty z URL alebo súborov…"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Načítať OpenKNX z URL alebo súborov"
+msgid "Load Products from URL or Files"
+msgstr "Načítať produkty z URL alebo súborov"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Alebo nahrajte produktové súbory (.knxprod, .vd1-.vd5, .zip vydania OpenKNX alebo produktové XML KNX) z tohto počítača a importujte ich všetky."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Alebo nahrajte produktové súbory (.knxprod, .vd1-.vd5, .zip s takýmito súbormi, .zip vydania OpenKNX alebo produktové XML KNX) z tohto počítača a importujte ich všetky."
 
 msgid "Choose Files…"
 msgstr "Vybrať súbory…"
@@ -2186,3 +2186,21 @@ msgstr "Teraz nie je otvorený žiadny projekt."
 
 msgid "Details: {error}"
 msgstr "Podrobnosti: {error}"
+
+msgid "No products found in it"
+msgstr "Neobsahuje žiadne produkty"
+
+msgid "No password was entered"
+msgstr "Nebolo zadané heslo"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Toto je projekt ETS, nie produktový súbor. Otvorte ho v ponuke Súbor (ak je v ZIP, najprv ho rozbaľte)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP vo vnútri ZIP sa nečíta. Najprv rozbaľte vonkajší ZIP."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Príliš veľké na rozbalenie tu. Najprv rozbaľte ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP je chránený heslom. Najprv ho rozbaľte."

@@ -660,29 +660,29 @@ msgstr "Eksporter ETS-projekt"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Indlæs KNX-produkt (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Indlæs OpenKNX fra URL eller mappe…"
+msgid "Load Products from URL or Folder…"
+msgstr "Indlæs produkter fra URL eller mappe…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Indlæs OpenKNX fra URL eller filer…"
+msgid "Load Products from URL or Files…"
+msgstr "Indlæs produkter fra URL eller filer…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Indlæs OpenKNX fra URL eller mappe"
+msgid "Load Products from URL or Folder"
+msgstr "Indlæs produkter fra URL eller mappe"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Indlæs OpenKNX fra URL eller filer"
+msgid "Load Products from URL or Files"
+msgstr "Indlæs produkter fra URL eller filer"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Indsæt en OpenKNX GitHub-release-URL (release-siden virker — .zip-filen findes automatisk). Et direkte link til en .knxprod eller en KNX-produkt-XML virker også.\n\nEksempler:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Eller vælg en lokal mappe med produktfiler (.knxprod, .vd1-.vd5, OpenKNX-release-.zip eller KNX-produkt-XML) for at importere dem alle."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Eller vælg en lokal mappe med produktfiler (.knxprod, .vd1-.vd5, .zip med sådanne filer, OpenKNX-release-.zip eller KNX-produkt-XML) for at importere dem alle."
 
 msgid "Choose Folder…"
 msgstr "Vælg mappe…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Eller upload produktfiler (.knxprod, .vd1-.vd5, OpenKNX-release-.zip eller KNX-produkt-XML) fra denne computer for at importere dem alle."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Eller upload produktfiler (.knxprod, .vd1-.vd5, .zip med sådanne filer, OpenKNX-release-.zip eller KNX-produkt-XML) fra denne computer for at importere dem alle."
 
 msgid "Choose Files…"
 msgstr "Vælg filer…"
@@ -954,8 +954,8 @@ msgstr "Annuller Fortryd"
 msgid "Open KNX Product Archive"
 msgstr "Åbn KNX-produktarkiv"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "KNX-produkt (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "KNX-produkter (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "ETS-projekt (*.knxproj)"
@@ -2089,3 +2089,21 @@ msgstr "Intet projekt er åbent nu."
 
 msgid "Details: {error}"
 msgstr "Detaljer: {error}"
+
+msgid "No products found in it"
+msgstr "Ingen produkter fundet i den"
+
+msgid "No password was entered"
+msgstr "Der blev ikke indtastet en adgangskode"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Dette er et ETS-projekt, ikke en produktfil. Åbn det i menuen Fil (hvis det ligger i en ZIP, skal den pakkes ud først)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "En ZIP i en ZIP læses ikke. Pak den yderste ud først."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "For stor til at blive pakket ud her. Pak ZIP-filen ud først."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP-filen er beskyttet med en adgangskode. Pak den ud først."

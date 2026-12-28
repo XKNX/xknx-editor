@@ -664,29 +664,29 @@ msgstr "Exporter le projet ETS"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Charger un produit KNX (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Charger OpenKNX depuis une URL ou un dossier…"
+msgid "Load Products from URL or Folder…"
+msgstr "Charger des produits depuis une URL ou un dossier…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Charger OpenKNX depuis une URL ou des fichiers…"
+msgid "Load Products from URL or Files…"
+msgstr "Charger des produits depuis une URL ou des fichiers…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Charger OpenKNX depuis une URL ou un dossier"
+msgid "Load Products from URL or Folder"
+msgstr "Charger des produits depuis une URL ou un dossier"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Charger OpenKNX depuis une URL ou des fichiers"
+msgid "Load Products from URL or Files"
+msgstr "Charger des produits depuis une URL ou des fichiers"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Collez l'URL d'une release GitHub OpenKNX (la page de la release fonctionne — l'asset .zip est trouvé automatiquement). Un lien direct vers un fichier .knxprod ou XML de produit KNX fonctionne aussi.\n\nExemples :\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Ou choisissez un dossier local contenant des fichiers produit (.knxprod, .vd1-.vd5, .zip de release OpenKNX ou XML de produit KNX) pour tous les importer."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Ou choisissez un dossier local contenant des fichiers produit (.knxprod, .vd1-.vd5, .zip contenant de tels fichiers, .zip de release OpenKNX ou XML de produit KNX) pour tous les importer."
 
 msgid "Choose Folder…"
 msgstr "Choisir un dossier…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Ou téléversez des fichiers produit (.knxprod, .vd1-.vd5, .zip de release OpenKNX ou XML de produit KNX) depuis cet ordinateur pour tous les importer."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Ou téléversez des fichiers produit (.knxprod, .vd1-.vd5, .zip contenant de tels fichiers, .zip de release OpenKNX ou XML de produit KNX) depuis cet ordinateur pour tous les importer."
 
 msgid "Choose Files…"
 msgstr "Choisir des fichiers…"
@@ -958,8 +958,8 @@ msgstr "Refaire"
 msgid "Open KNX Product Archive"
 msgstr "Ouvrir une archive de produit KNX"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Produit KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Produits KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "Projet ETS (*.knxproj)"
@@ -2114,3 +2114,21 @@ msgstr "Aucun projet n'est ouvert actuellement."
 
 msgid "Details: {error}"
 msgstr "Détails : {error}"
+
+msgid "No products found in it"
+msgstr "Aucun produit trouvé dedans"
+
+msgid "No password was entered"
+msgstr "Aucun mot de passe n'a été saisi"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Ceci est un projet ETS, pas un fichier produit. Ouvrez-le dans le menu Fichier (s'il est dans un ZIP, décompressez-le d'abord)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "Un ZIP dans un ZIP n'est pas lu. Décompressez d'abord celui de l'extérieur."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Trop volumineux pour être décompressé ici. Décompressez d'abord le ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "Le ZIP est protégé par un mot de passe. Décompressez-le d'abord."

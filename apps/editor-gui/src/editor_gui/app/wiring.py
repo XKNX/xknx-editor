@@ -318,6 +318,8 @@ class WiringMixin(Declared):
         self._vd_password_requested = False
         self._vd_password = ""
         self._vd_password_retry: Callable[[], None] | None = None
+        self._vd_password_given_up: Callable[[], None] | None = None
+        self._vd_password_files = ""
         # The password a project with KNX Secure data needs: set it (``_action``) or give up.
         self._new_password_requested = False
         self._new_password_action: Callable[[str], None] | None = None
