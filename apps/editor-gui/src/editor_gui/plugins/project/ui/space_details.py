@@ -150,6 +150,7 @@ class SpaceDetailsPanel:
             # A space keeps a name: an emptied field goes back to the current one.
             if name and name != space.name:
                 self._on_rename(space.id, name)
+        name_focus.give_keyboard_back()
         if not imgui.is_item_active() and self._name != space.name:
             self._name = space.name
 

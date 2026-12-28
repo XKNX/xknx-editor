@@ -59,6 +59,7 @@ from editor_gui.plugins.project.ui.tree_drag import (
     dragged_ids,
     drop_target,
 )
+from editor_gui.plugins.project.ui.tree_rows import TreeRows
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.description import (
@@ -445,6 +446,7 @@ class GroupAddressesPanel:
         self._adder = AddDialog("group_addresses")
         # The selected row as Ctrl+C/X/V take it, found each frame.
         self._shortcut_row: ShortcutRow | None = None
+        self._rows = TreeRows()
         self._paste_dialog = paste_dialog
         self._on_move_ga = on_move_ga
         self._on_move_range = on_move_range
@@ -574,6 +576,7 @@ class GroupAddressesPanel:
         self._reveal_ga_id = None
         self._added = []
         self._shortcut_row = None
+        self._rows = TreeRows()
         # Cached by the revision, which starts again in every project.
         self._hover_key = None
         self._com_names_key = None
@@ -670,15 +673,17 @@ class GroupAddressesPanel:
                 self._render_create_menu_items()
                 imgui.end_popup()
             self._shortcut_row = None
+            self._rows.begin()
             self._update_matches(tree, words)
             if self._only_without_link and not self._without_link:
                 imgui.text_wrapped(S.GA_ALL_LINKED)
             for node in tree:
                 self._render_range(node, is_root=True)
+            self._rows.end(real=real)
             if self._paste_dialog is not None:
-                self._paste_dialog.handle_shortcuts(self._shortcut_row)
+                self._paste_dialog.handle_shortcuts(self._shortcut_row, self._rows)
             else:
-                handle_row_keys(self._shortcut_row)
+                handle_row_keys(self._shortcut_row, self._rows)
         imgui.end_child()
         # Reveal is a one-frame action: ancestors were force-opened and the GA scrolled into view.
         self._reveal_ga_id = None
@@ -926,6 +931,7 @@ class GroupAddressesPanel:
         )
         if node.id == self._selected_range_id:
             flags |= imgui.TreeNodeFlags_.selected
+            self._rows.selected(("group_range", node.id))
             self._shortcut_row = ShortcutRow(
                 Dragged("group_range", (node.id,)),
                 lambda c: self._range_copy_target(node, is_root, c),
@@ -938,6 +944,7 @@ class GroupAddressesPanel:
                 ),
                 on_rename=lambda: self._on_select_element("group_range", node.id),
             )
+        self._rows.row(("group_range", node.id))
         open_node = tree_node(label, flags)
         if self._scroll_to == ("group_range", node.id):
             _scroll_into_view()
@@ -1076,19 +1083,24 @@ class GroupAddressesPanel:
             self._get_uses() if self._only_without_link else {}
         )
         rows = self._matches[node.id] if self._filtering else node.group_addresses
-        needed = {*always, *marked} - {None}
+        wanted = self._rows.wanted("group_address")
+        needed = {*always, *marked, wanted} - {None}
         if (
             rows
             and not (needed and any(ga.id in needed for ga in rows))
             and row_out_of_view(rows=len(rows))
         ):
             # Asked for each row, a tree with thousands of them takes longer than a frame.
+            self._rows.rows(
+                ("group_address", rows[0].id), ("group_address", rows[-1].id)
+            )
             return
         for ga in rows:
             selected = ga.id in marked
             # Also when no selected row is in view. What is pasted goes to the group of the one
             # chosen last.
             if selected and (self._shortcut_row is None or ga.id == lead):
+                self._rows.selected(("group_address", ga.id))
                 taken = self._selection.shown
                 self._shortcut_row = ShortcutRow(
                     Dragged("group_address", taken),
@@ -1102,7 +1114,8 @@ class GroupAddressesPanel:
                         "group_address", ga_id
                     ),
                 )
-            if row_out_of_view(keep=ga.id in always):
+            takes_keyboard = self._rows.row(("group_address", ga.id))
+            if row_out_of_view(keep=takes_keyboard or ga.id in always):
                 continue
             name = f"{ga.text}  {ga.name}"
             # Full-width row so the whole line is the click / right-click target and the name stays

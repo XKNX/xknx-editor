@@ -1230,6 +1230,7 @@ class ConfigurePanel:
             if name != self._original_name and self._name_buffer != self._original_name:
                 self._on_name_change(device, self._original_name, name)
             self._name_prefilled = False
+        name_focus.give_keyboard_back()
         if not imgui.is_item_active() and self._name_buffer != device.name:
             self._name_buffer = device.name
 
