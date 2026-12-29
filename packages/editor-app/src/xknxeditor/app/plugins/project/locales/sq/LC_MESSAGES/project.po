@@ -6802,6 +6802,18 @@ msgstr "Nuk ka vend të mjaftueshëm për të gjitha duke filluar nga {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Pa adresë fillestare përdoret më e ulëta e lirë."
 
+msgid "Find Free Range"
+msgstr "Gjej diapazon të lirë"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Grupi i {start} nuk ka boshllëk mjaft të madh. Tjetri fillon te {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Nuk ka boshllëk mjaft të madh duke filluar nga {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Tepër rreshta për një grup: {count} (maksimumi: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Alarmi i erës"
 

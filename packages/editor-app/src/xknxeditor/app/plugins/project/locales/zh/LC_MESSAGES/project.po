@@ -6705,6 +6705,18 @@ msgstr "从 {start} 开始没有足够的空间容纳全部。"
 msgid "Without a start address, the lowest free one is used."
 msgstr "没有起始地址时，使用最小的空闲地址。"
 
+msgid "Find Free Range"
+msgstr "查找空闲范围"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "{start} 所在的组没有足够大的空档。下一个空档从 {found} 开始。"
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "从 {start} 开始没有足够大的空档。"
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "一个组容纳不下这么多行：{count}（最多：{limit}）"
+
 msgid "Wind Alarm"
 msgstr "风力警报"
 

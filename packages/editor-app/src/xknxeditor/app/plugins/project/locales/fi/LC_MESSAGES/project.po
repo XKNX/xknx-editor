@@ -6799,6 +6799,18 @@ msgstr "Kaikille ei ole tarpeeksi tilaa arvosta {start} alkaen."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Ilman alkuosoitetta käytetään alinta vapaata osoitetta."
 
+msgid "Find Free Range"
+msgstr "Etsi vapaa alue"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Osoitteen {start} ryhmässä ei ole riittävän suurta aukkoa. Seuraava alkaa osoitteesta {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Osoitteesta {start} alkaen ei ole riittävän suurta aukkoa."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Liian monta riviä yhteen ryhmään: {count} (enintään: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Tuulihälytys"
 

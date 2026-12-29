@@ -7004,6 +7004,18 @@ msgstr "Od {start} naprej ni dovolj prostora za vse."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Brez začetnega naslova se uporabi najnižji prosti."
 
+msgid "Find Free Range"
+msgstr "Poišči prosti obseg"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Skupina naslova {start} nima dovolj velike vrzeli. Naslednja se začne pri {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Od {start} naprej ni dovolj velike vrzeli."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Preveč vrstic za eno skupino: {count} (največ: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Alarm vetra"
 

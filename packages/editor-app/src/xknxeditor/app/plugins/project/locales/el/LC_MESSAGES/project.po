@@ -6802,6 +6802,18 @@ msgstr "Δεν υπάρχει αρκετός χώρος για όλα από τ�
 msgid "Without a start address, the lowest free one is used."
 msgstr "Χωρίς διεύθυνση έναρξης χρησιμοποιείται η χαμηλότερη ελεύθερη."
 
+msgid "Find Free Range"
+msgstr "Εύρεση Ελεύθερου Εύρους"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Η ομάδα του {start} δεν έχει αρκετά μεγάλο κενό. Το επόμενο αρχίζει στο {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Δεν υπάρχει αρκετά μεγάλο κενό από το {start} και μετά."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Πάρα πολλές γραμμές για μία ομάδα: {count} (μέγιστο: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Συναγερμός ανέμου"
 
