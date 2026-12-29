@@ -117,11 +117,17 @@ class TreeRows:
             (imgui.Key.up_arrow, renaming.before),
         ):
             if imgui.is_key_pressed(key):
-                self._renaming = None
                 if beside is not None and beside in self._shown:
                     # Instead of the row that is next now.
-                    internal.nav_move_request_cancel()
+                    tree.cancel_arrow_key()
+                    self._renaming = None
                     self._take(beside, selects=True)
+                elif renaming.item == 0 and self._shown:
+                    # Without a row imgui would go to the first one of the tree. The renamed one
+                    # was the last in this direction; the other one still leads on.
+                    tree.cancel_arrow_key()
+                else:
+                    self._renaming = None
                 return
 
     def selected(self, row: RowKey) -> None:
@@ -150,7 +156,7 @@ class TreeRows:
 
     def rows(self, first: RowKey, last: RowKey) -> None:
         """The next rows, from ``first`` to ``last``, are out of view and none of them is
-        selected or wanted (:meth:`wants`)."""
+        selected or needed (:meth:`needed`, :meth:`wants`)."""
         self.row(first)
         self.row(last)
 
@@ -158,10 +164,15 @@ class TreeRows:
         """Whether ``row`` is to take the keyboard."""
         return row == self._target
 
-    def wanted(self, kind: str) -> int | None:
-        """The id of the row of this ``kind`` that is to take the keyboard."""
-        target = self._target
-        return target[1] if target is not None and target[0] == kind else None
+    def needed(self, kind: str) -> set[int]:
+        """The ids of the rows of this ``kind`` to be told one by one (:meth:`row`), also out of
+        view: the one that is to take the keyboard, and those beside the renamed one."""
+        renaming = self._renaming
+        rows = (
+            self._target,
+            *((renaming.before, renaming.after) if renaming is not None else ()),
+        )
+        return {row[1] for row in rows if row is not None and row[0] == kind}
 
     def end(self, *, real: bool = True) -> None:
         """After the last row. ``real`` False: the rows are missing, as the project is busy."""

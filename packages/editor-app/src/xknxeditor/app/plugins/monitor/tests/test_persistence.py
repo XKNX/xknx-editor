@@ -12,6 +12,7 @@ import pytest
 from xknxeditor.app.plugins.monitor import persistence
 from xknxeditor.app.plugins.monitor.persistence import LogSaver
 from xknxeditor.app.plugins.monitor.records import (
+    Mode,
     MonitorRecord,
     RecordKind,
     TelegramLog,
@@ -569,6 +570,63 @@ def test_persist_off_and_on_doubles_nothing(
     assert _seconds(persistence.load(file)) == expected
 
 
+def test_disabling_persist_right_after_project_switch_keeps_both_projects(
+    tmp_path, monkeypatch
+) -> None:
+    recording, log, file_a = _recording(tmp_path, monkeypatch, 3)
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    recording.flush_current()
+    _record(log, 2, start=10)
+    _open(recording, "guid-b", "Haus B")
+    file_b = persistence.group_file("guid-b", "Haus B")
+    assert LogSaver(_log(4)).save(file_b, 0)
+    recording.set_persist(False)
+    assert not recording.persist
+    assert _seconds(persistence.load(file_a)) == [0, 1, 2, 10, 11]
+    assert _seconds(persistence.load(file_b)) == [0, 1, 2, 3]
+    assert _seconds(log.snapshot()) == [0, 1, 2, 3]
+    # Switching on again afterwards in the same project doubles nothing and loses nothing.
+    _record(log, 2, start=100)
+    recording.set_persist(True)
+    assert _seconds(log.snapshot()) == [0, 1, 2, 3, 100, 101]
+    assert _seconds(persistence.load(file_b)) == [0, 1, 2, 3, 100, 101]
+
+
+def test_disabling_persist_right_after_first_project_opens_keeps_saved_telegrams(
+    tmp_path, monkeypatch
+) -> None:
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=4)
+    _record(log, 2, start=100)
+    recording._api.project.is_open = True
+    recording.set_persist(False)
+    assert not recording.persist
+    assert _seconds(log.snapshot()) == [0, 1, 2, 3, 100, 101]
+    assert _seconds(persistence.load(file)) == [0, 1, 2, 3, 100, 101]
+    # Switching on again afterwards in the same project doubles nothing and loses nothing.
+    _record(log, 2, start=200)
+    recording.set_persist(True)
+    assert _seconds(log.snapshot()) == [0, 1, 2, 3, 100, 101, 200, 201]
+    assert _seconds(persistence.load(file)) == [0, 1, 2, 3, 100, 101, 200, 201]
+
+
+def test_disabling_persist_while_next_project_loads_flushes_previous_owner(
+    tmp_path, monkeypatch
+) -> None:
+    recording, log, file_a = _recording(tmp_path, monkeypatch, 3)
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    recording.flush_current()
+    _record(log, 2, start=10)
+    _open(recording, "guid-b", "Haus B")
+    file_b = persistence.group_file("guid-b", "Haus B")
+    assert LogSaver(_log(4)).save(file_b, 0)
+    recording._api.project.loading = True
+    recording.set_persist(False)
+    assert not recording.persist
+    assert _seconds(persistence.load(file_a)) == [0, 1, 2, 10, 11]
+    assert _seconds(persistence.load(file_b)) == [0, 1, 2, 3]
+    assert _seconds(log.snapshot()) == [0, 1, 2, 10, 11]
+
+
 @pytest.mark.parametrize("more", [0, 2])
 @pytest.mark.parametrize("limit", [0, 10])
 def test_persist_on_without_a_project_doubles_nothing_in_the_same_project(
@@ -614,6 +672,103 @@ def test_saved_telegrams_of_another_project_do_not_move_to_the_next_one(
     assert _seconds(log.snapshot()) == expected
     assert _seconds(persistence.load(file_b)) == expected
     assert len(persistence.load(file_a)) == 5
+
+
+@pytest.mark.parametrize(
+    ("more", "exported"),
+    [(0, False), (2, False), (2, True)],
+)
+def test_enabling_persist_in_another_project_keeps_only_new_telegrams(
+    tmp_path, monkeypatch, more: int, exported: bool
+) -> None:
+    recording, log, file_a = _recording(tmp_path, monkeypatch, 5)
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    recording.set_persist(False)
+    _open(recording, "guid-b", "Haus B")
+    file_b = persistence.group_file("guid-b", "Haus B")
+    assert LogSaver(_log(2)).save(file_b, 0)
+    if more:
+        _record(log, more, start=100)
+    if exported:
+        log.mark_saved()
+    recording.set_persist(True)
+    expected = [0, 1, *range(100, 100 + more)]
+    assert _seconds(log.snapshot()) == expected
+    assert _seconds(persistence.load(file_b)) == expected
+    assert len(persistence.load(file_a)) == 5
+
+
+def test_enabling_persist_in_another_project_with_only_a_start_entry(
+    tmp_path, monkeypatch
+) -> None:
+    recording, log, file_a = _recording(tmp_path, monkeypatch, 5)
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    recording.set_persist(False)
+    _open(recording, "guid-b", "Haus B")
+    file_b = persistence.group_file("guid-b", "Haus B")
+    assert LogSaver(_log(2)).save(file_b, 0)
+    log.append(MonitorRecord(kind=RecordKind.START, ticks=990_000_000))
+    start = MonitorRecord(kind=RecordKind.START, ticks=995_000_000)
+    recording._going_on = lambda: [start]
+    recording.set_persist(True)
+    assert _seconds(log.snapshot()) == [0, 1]
+    assert [record.kind for record in log.snapshot()] == [
+        RecordKind.TELEGRAM,
+        RecordKind.TELEGRAM,
+        RecordKind.START,
+    ]
+    assert log.last() is start
+    assert _seconds(persistence.load(file_b)) == [0, 1]
+    assert len(persistence.load(file_b)) == 2
+    assert len(persistence.load(file_a)) == 5
+
+
+@pytest.mark.parametrize("exported", [False, True])
+def test_enabling_persist_in_another_project_keeps_running_start_entry(
+    tmp_path, monkeypatch, exported: bool
+) -> None:
+    recording, log = _project_log(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
+    recording.autosave_tick()
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    start_a = MonitorRecord(
+        kind=RecordKind.START,
+        ticks=10_000_000,
+        connection_name="KNX/IP",
+        mode=Mode.LINK_LAYER,
+    )
+    log.append(start_a)
+    _record(log, 5, start=2)
+    recording.set_persist(False)
+    file_a = persistence.group_file("guid-a", "Haus A")
+    _open(recording, "guid-b", "Haus B")
+    file_b = persistence.group_file("guid-b", "Haus B")
+    assert LogSaver(_log(2)).save(file_b, 0)
+    _record(log, 2, start=100)
+    if exported:
+        log.mark_saved()
+    recording.set_persist(True)
+    expected_kinds = [
+        RecordKind.TELEGRAM,
+        RecordKind.TELEGRAM,
+        RecordKind.START,
+        RecordKind.TELEGRAM,
+        RecordKind.TELEGRAM,
+    ]
+    expected_ticks = [0, 10_000_000, 1_000_000_000, 1_000_000_000, 1_010_000_000]
+    snapshot = log.snapshot()
+    assert [record.kind for record in snapshot] == expected_kinds
+    assert [record.ticks for record in snapshot] == expected_ticks
+    assert snapshot[2] is not start_a and start_a.ticks == 10_000_000
+    assert snapshot[2].connection_name == "KNX/IP"
+    assert snapshot[2].mode is Mode.LINK_LAYER
+    saved_b = persistence.load(file_b)
+    assert [record.kind for record in saved_b] == expected_kinds
+    assert [record.ticks for record in saved_b] == expected_ticks
+    saved_a = persistence.load(file_a)
+    assert [record.kind for record in saved_a] == [
+        RecordKind.START,
+        *([RecordKind.TELEGRAM] * 5),
+    ]
 
 
 # --- writing in the background --------------------------------------------
