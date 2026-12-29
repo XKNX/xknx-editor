@@ -9,6 +9,11 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.plugins.monitor.address_menu import (
+    Address,
+    ProjectPlaces,
+    RowMenu,
+)
 from editor_gui.plugins.monitor.statistics_view import StatisticsView
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.table import TelegramView
@@ -28,6 +33,7 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from editor_gui.widgets.type_choice import TypeChoice
+from xknxeditor.app.plugins.monitor.address_filter import AddressKind
 from xknxeditor.app.plugins.monitor.formatting import (
     ProjectIndex,
     dpt_code,
@@ -57,7 +63,7 @@ class MonitorPanel:
         get_group_addresses: Callable[[], list[GroupAddressInfo]],
         get_index: Callable[[], ProjectIndex],
         notify: Callable[[str], None] | None = None,
-        on_select_device: Callable[[int], None] | None = None,
+        places: ProjectPlaces | None = None,
         saved_with_project: Callable[[], bool] | None = None,
         get_current_index: Callable[[], ProjectIndex] | None = None,
         get_session: GetSession = one_session,
@@ -75,7 +81,7 @@ class MonitorPanel:
                 service,
                 connection,
                 notify,
-                on_select_device,
+                places,
                 saved_with_project if kind is MonitorKind.GROUP else None,
                 self._get_current_index,
             )
@@ -83,6 +89,7 @@ class MonitorPanel:
         }
         # Group Objects tab.
         self._selected: str | None = None
+        self._row_menu = RowMenu(places, "##mon_objects_menu")
         self._write_value = DptValueInput("mon_value")
         self._write_type = TypeChoice("mon_type")
         self._filter = ""
@@ -92,7 +99,7 @@ class MonitorPanel:
         self._cmd_type = TypeChoice("mon_cmd_type")
         self._cmd_focused: MonitorRecord | None = None
         # Statistics tab (Group Monitor telegrams aggregated).
-        self._statistics = StatisticsView(service)
+        self._statistics = StatisticsView(service, places)
         self._tab_request = TabRequest()
         self._session = SessionWatch(get_session)
 
@@ -309,6 +316,7 @@ class MonitorPanel:
         ]
         imgui.separator()
         self._render_table(shown)
+        self._row_menu.render(self._get_index())
 
     def _render_command_bar(self) -> None:
         self._drop_types_of_another_project()
@@ -409,6 +417,7 @@ class MonitorPanel:
                     imgui.SelectableFlags_.span_all_columns,
                 )[0]:
                     self._selected = ga.address
+                self._row_menu.note_row(Address(AddressKind.GROUP_ADDRESS, ga.raw))
                 imgui.table_set_column_index(1)
                 text_clipped_tooltip(ga.name)
                 imgui.table_set_column_index(2)

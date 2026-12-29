@@ -275,6 +275,9 @@ msgstr "十六进制大写"
 msgid "Show ASCII"
 msgstr "显示 ASCII"
 
+msgid "Show in Log"
+msgstr "在日志中显示"
+
 msgid "Copy"
 msgstr "复制"
 
@@ -438,3 +441,9 @@ msgstr "设备的参数目前隐藏了此组对象。"
 
 msgid "“{task}” failed: {error}"
 msgstr "“{task}”时出错：{error}"
+
+msgid "Controlled by Parameters"
+msgstr "控制参数"
+
+msgid "No visible parameter controls this group object"
+msgstr "没有可见参数控制此组对象"

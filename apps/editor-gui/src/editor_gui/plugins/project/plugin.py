@@ -45,6 +45,7 @@ from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
+from editor_gui.plugins.project.ui.parameter_reset import ParameterResetDialog
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.plugins.project.ui.problem_report import ProblemReportDialog
@@ -249,6 +250,11 @@ class ProjectPlugin(ParamEdits):
         # Copied device configuration (params + GA links) for "Paste configuration".
         self._device_config_clipboard: DeviceConfigClipboard | None = None
 
+        self._parameter_reset_dialog = ParameterResetDialog(
+            api.project.find_device_by_node_id,
+            api.project.parameter_reset,
+            self._reset_parameters,
+        )
         self._topology_panel = TopologyPanel(
             get_devices=lambda: api.project.devices,
             get_areas=self._get_areas,
@@ -265,6 +271,8 @@ class ProjectPlugin(ParamEdits):
             on_delete_device=self._on_delete_device,
             get_loaded_key_ids=api.project.loaded_key_ids,
             on_copy_config=self._on_copy_config,
+            get_parameter_reset=api.project.parameter_reset,
+            on_reset_parameters=self._parameter_reset_dialog.ask,
             on_paste_config=self._on_paste_config,
             on_duplicate_config=self._on_duplicate_config,
             can_paste_config=self._can_paste_config,
@@ -653,6 +661,8 @@ class ProjectPlugin(ParamEdits):
             on_remove_space=api.project.remove_space,
             on_set_device_space=api.project.set_device_space,
             on_copy_config=self._on_copy_config,
+            get_parameter_reset=api.project.parameter_reset,
+            on_reset_parameters=self._parameter_reset_dialog.ask,
             # This tree marks one device: only that one gets it.
             on_paste_config=self._on_paste_config_alone,
             on_duplicate_config=self._on_duplicate_config,
@@ -931,6 +941,17 @@ class ProjectPlugin(ParamEdits):
         if clip is not None:
             self._device_config_clipboard = clip
 
+    def _reset_parameters(self, node_id: int) -> None:
+        """Reset all parameters of the device, once the question is confirmed."""
+
+        def reset() -> None:
+            try:
+                self._api.project.reset_parameters(node_id)
+            except ValueError as exc:
+                self._api.tell_refused(str(exc))
+
+        self._edit_shortly(S.RESETTING_PARAMETERS, reset)
+
     def _device_text(self, node_id: int) -> str:
         """The device as the device lists show it; empty when it is not loaded."""
         device = self._api.project.find_device_by_node_id(node_id)
@@ -1030,7 +1051,9 @@ class ProjectPlugin(ParamEdits):
         lost: list[tuple[str, str]] = []
         removed: list[RemovedLink] = []
         gone: list[MissingLinks] = []
-        with self._api.project.one_undo_step(M.HISTORY_EV_PASTED_CONFIG):
+        with self._api.project.one_undo_step(
+            M.HISTORY_EV_PASTED_CONFIG, structural=False
+        ):
             for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
                 target = device_label(device) if device is not None else ""
@@ -1805,13 +1828,14 @@ class ProjectPlugin(ParamEdits):
             )
         except ValueError as exc:
             # e.g. a device name longer than the display allows, or an invalid stored blob.
+            text = S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc))
             self._api.log.warning(
                 "triton display setup failed",
                 plugin="project",
                 error=str(exc),
-                shown=True,
+                told=text,
             )
-            self._api.tell_refused(S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc)))
+            self._api.tell_refused(text)
             return
 
     def _handle_import_prj(self, device: "Device") -> None:
@@ -1853,13 +1877,11 @@ class ProjectPlugin(ParamEdits):
             data = Path(path).read_bytes()
             applied = self._api.project.apply_triton_prj_to_device(device, data)
         except (PrjError, OSError) as exc:
+            text = S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc))
             self._api.log.warning(
-                "triton .prj import failed",
-                plugin="project",
-                error=str(exc),
-                shown=True,
+                "triton .prj import failed", plugin="project", error=str(exc), told=text
             )
-            self._api.tell_refused(S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc)))
+            self._api.tell_refused(text)
             return
         self._api.log.info(
             "triton .prj imported",
@@ -1881,15 +1903,14 @@ class ProjectPlugin(ParamEdits):
         try:
             data = self._api.project.export_triton_prj(device)
         except (PrjError, ValueError) as exc:
+            text = S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
             self._api.log.warning(
                 "triton .prj export failed",
                 plugin="project",
                 error=str(exc),
-                shown=True,
+                told=text,
             )
-            self._api.tell_refused(
-                S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
-            )
+            self._api.tell_refused(text)
             return
         if data is None:
             return
@@ -1915,15 +1936,14 @@ class ProjectPlugin(ParamEdits):
         try:
             write_whole(dest, data)
         except OSError as exc:
+            text = S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
             self._api.log.warning(
                 "triton .prj export failed",
                 plugin="project",
                 error=str(exc),
-                shown=True,
+                told=text,
             )
-            self._api.tell_refused(
-                S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
-            )
+            self._api.tell_refused(text)
             return
         file_dialogs.saved(dest)
         self._api.log.info("triton .prj exported", plugin="project", dest=dest)
@@ -2356,10 +2376,11 @@ class ProjectPlugin(ParamEdits):
 
     def _rejected(self, error: MediumError) -> str:
         """Log that the media of the topology do not allow a change; the reason to tell."""
+        reason = medium_error_text(error)
         self._api.log.warning(
-            "rejected by the medium", plugin="project", error=str(error), shown=True
+            "rejected by the medium", plugin="project", error=str(error), told=reason
         )
-        return medium_error_text(error)
+        return reason
 
     def _report(self, reason: str | None) -> None:
         """Tell the user why an edit was refused (``reason``; None: it was not)."""
@@ -2702,7 +2723,7 @@ class ProjectPlugin(ParamEdits):
             self._api.project.set_secure_commissioning(device, True)
         except ProjectPasswordRequired:
             reason = M.SECURE_DOWNLOAD_PASSWORD_REQUIRED
-            self._api.log.error(reason, plugin="project", shown=True)
+            self._api.log.error(reason, plugin="project", told=reason)
             self._api.tell_refused(reason)
 
     def _deactivate_secure_commissioning(
@@ -2718,7 +2739,9 @@ class ProjectPlugin(ParamEdits):
 
         def deactivate() -> None:
             if not asked_for.matches(self._api.project):
-                self._api.log.error(M.DEVICE_CHANGED, plugin="project", shown=True)
+                self._api.log.error(
+                    M.DEVICE_CHANGED, plugin="project", told=M.DEVICE_CHANGED
+                )
                 self._api.tell_refused(M.DEVICE_CHANGED)
                 return
             done = self._api.project.set_secure_commissioning(device, False)
@@ -2752,7 +2775,9 @@ class ProjectPlugin(ParamEdits):
 
         def deactivate() -> None:
             if not asked_for.matches(project):
-                self._api.log.error(M.DEVICE_CHANGED, plugin="project", shown=True)
+                self._api.log.error(
+                    M.DEVICE_CHANGED, plugin="project", told=M.DEVICE_CHANGED
+                )
                 self._api.tell_refused(M.DEVICE_CHANGED)
                 return
             project.set_ip_secure_settings(device, secure_tunnelling=False)
@@ -3085,7 +3110,7 @@ class ProjectPlugin(ParamEdits):
             plugin="project",
             url=url,
             error=error,
-            shown=True,
+            told=S.BUG_REPORT_NOT_OPENED,
         )
         self._api.tell_refused(S.BUG_REPORT_NOT_OPENED)
 
@@ -3108,10 +3133,12 @@ class ProjectPlugin(ParamEdits):
         if self._overlay_session.switched():
             self._object_group_value.cancel()
             self._update_loss_dialog.cancel()
+            self._parameter_reset_dialog.cancel()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
         self._problem_report_dialog.render()
         self._update_loss_dialog.render()
+        self._parameter_reset_dialog.render()
         self._certificate_dialog.render()
         self._secure_commissioning_dialog.render()
         self._object_group_value.render()

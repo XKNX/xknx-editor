@@ -38,6 +38,7 @@ def project(tmp_path: Path, log: LogService) -> Iterator[ProjectService]:
 def _export(project: ProjectService, dest: Path, file_format: str) -> Any:
     app = SimpleNamespace(
         _project_service=project,
+        _log=project._log,  # pyright: ignore[reportPrivateUsage]
         _catalog_service=project._catalog,
         _ga_export_options={
             "format": file_format,

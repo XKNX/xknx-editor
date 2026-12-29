@@ -142,8 +142,8 @@ class ObjectTreeCapture:
 
 
 class EvalCapture:
-    """Records, per emitted com-object, the set of gating parameters on its emission path (its "gate
-    chain") during a full tree eval.
+    """Records, per emitted com-object, the gating parameters on its emission path (its "gate
+    chain", the outermost first) during a full tree eval.
 
     Choose/Repeat nodes ``push`` their gating parameter while evaluating their selected branch and
     ``pop`` after; a com-object leaf calls ``record_object`` to snapshot the current gate chain. An
@@ -163,7 +163,7 @@ class EvalCapture:
         else:
             self._tracked = frozenset(tracked)
         self._stack: list[str] = []
-        self.chains: dict[str, list[frozenset[str]]] = {}
+        self.chains: dict[str, list[tuple[str, ...]]] = {}
 
     def push(self, param_ref_id: str) -> None:
         self._stack.append(param_ref_id)
@@ -172,8 +172,8 @@ class EvalCapture:
         self._stack.pop()
 
     def record_object(self, ref_id: str) -> None:
-        chain = frozenset(self._stack)
-        if self._tracked is None or (self._tracked & chain):
+        chain = tuple(self._stack)
+        if self._tracked is None or not self._tracked.isdisjoint(chain):
             self.chains.setdefault(ref_id, []).append(chain)
 
     def controlled_ref_ids(self) -> set[str]:
@@ -183,10 +183,11 @@ class EvalCapture:
 
     def active_ref_ids(self, active_params: frozenset[str] | set[str]) -> set[str]:
         """Ref-ids with at least one emission whose entire gate chain is active (chain-AND)."""
+        active = frozenset(active_params)
         return {
             ref
             for ref, chains in self.chains.items()
-            if any(chain <= active_params for chain in chains)
+            if any(active.issuperset(chain) for chain in chains)
         }
 
 

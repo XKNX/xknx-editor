@@ -276,6 +276,9 @@ msgstr "Hex med store bogstaver"
 msgid "Show ASCII"
 msgstr "Vis ASCII"
 
+msgid "Show in Log"
+msgstr "Vis i loggen"
+
 msgid "Copy"
 msgstr "Kopier"
 
@@ -447,3 +450,9 @@ msgstr "Enhedens parametre skjuler dette gruppeobjekt i øjeblikket."
 
 msgid "“{task}” failed: {error}"
 msgstr "Fejl under “{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Styres af parametre"
+
+msgid "No visible parameter controls this group object"
+msgstr "Ingen synlig parameter styrer dette gruppeobjekt"

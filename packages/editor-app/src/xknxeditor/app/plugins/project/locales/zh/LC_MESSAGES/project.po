@@ -1293,8 +1293,8 @@ msgstr "没有设备。请打开或导入项目（“{menu}”菜单），或在
 msgid "Filter group addresses (address, name)…"
 msgstr "过滤组地址（地址、名称）…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "按地址、名称或说明过滤组地址…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "按地址、名称、说明或数据类型过滤组地址…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "过滤房间、设备、功能、说明…"
@@ -4018,14 +4018,20 @@ msgstr "此符号固定，无法更改。"
 msgid "No symbol preview is available in this project."
 msgstr "此项目中没有可用的符号预览。"
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "导入：恰好 64 x 64 像素的 PNG/BMP，或 MDT .data。"
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "导入：任意尺寸的 PNG/BMP，或 MDT .data。"
 
 msgid "Format Details"
 msgstr "格式详情"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "图像不会缩放。请使用带有不透明白色背景的黑白图像。透明度会被忽略。"
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "图像会缩放以适应 64 x 64 像素，并在白色背景上居中。透明部分会变为白色，因此请使用深色符号。"
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "导入的图像中没有足够深的部分可显示为黑色，因此符号全为白色。请使用带有深色符号的图像。"
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "图像过大。其像素总数最多与 4096 x 4096 的图像相同。"
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "颜色转换为红、绿、蓝的平均值。低于 128 的值在设备上显示为黑色；128 及以上显示为白色。"
@@ -6431,6 +6437,12 @@ msgstr "仅显示无关联的"
 msgid "Every group address is linked with a group object."
 msgstr "每个组地址都已与组对象关联。"
 
+msgid "Only without a data type"
+msgstr "仅显示无数据类型的"
+
+msgid "Every group address has a data type."
+msgstr "每个组地址都有数据类型。"
+
 msgid "Used elsewhere"
 msgstr "在别处使用"
 
@@ -6702,6 +6714,18 @@ msgstr "从 {start} 开始没有足够的空间容纳全部。"
 msgid "Without a start address, the lowest free one is used."
 msgstr "没有起始地址时，使用最小的空闲地址。"
 
+msgid "Find Free Range"
+msgstr "查找空闲范围"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "{start} 所在的组没有足够大的空档。下一个空档从 {found} 开始。"
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "从 {start} 开始没有足够大的空档。"
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "一个组容纳不下这么多行：{count}（最多：{limit}）"
+
 msgid "Wind Alarm"
 msgstr "风力警报"
 
@@ -6766,6 +6790,33 @@ msgstr "无法从目录中读取更新的版本"
 msgid "The update failed: {error}"
 msgstr "更新失败：{error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "编辑 Siemens DALI-2 通道分配"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "在 Siemens N 141/32 项目确认第 2 条线路的通道编号方式之前，第 2 条线路的通道分配为只读。"
+
+msgid "Channel Assignments"
+msgstr "通道分配"
+
+msgid "No channel assignments saved on this line."
+msgstr "此线路上未保存任何通道分配。"
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "设备参数中未启用此类型的通道。"
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "请在设备参数中将此 DALI 线路设为正常总线运行模式以分配通道。"
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "请读取或扫描 DALI 线路以分配新发现的设备。"
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "此应用程序版本不支持按钮分配。"
+
+msgid "Resolution"
+msgstr "分辨率"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}”不能放在所选位置。请选择以下类型作为目标：{places}"
 
@@ -6798,6 +6849,35 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} 个副本"
 
+msgid "Reset all parameters of {target}"
+msgstr "复位 {target} 的所有参数"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "此设备在其专用页面中设置，复位参数不会涉及这些页面。"
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "此设备含有制造商工具保存的数据，复位参数不会更改这些数据。"
+
+msgid "All parameters already have their default values."
+msgstr "所有参数均已为默认值。"
+
+msgid "Reset All Parameters…"
+msgstr "复位所有参数…"
+
+msgid "Reset All Parameters"
+msgstr "复位所有参数"
+
+msgid "Resetting the parameters…"
+msgstr "正在复位参数…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "'{name}' 的 {count} 个参数将恢复为产品的默认值。此操作可以撤消。"
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "其中有 {count} 个文本，例如您输入的名称。"
+
 msgid "Not linked with a group object"
 msgstr "未与组对象链接"
 
@@ -6822,3 +6902,54 @@ msgstr "缺少设备的产品数据"
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "组地址中还有 {count} 个组对象"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "在分配通道之前，必须将第 1 线路设置为正常总线运行（DaliLine.0.LineConfig = 1）。"
+
+msgid "No free mapping slot is available on line 1."
+msgstr "第 1 线路上没有可用的空闲映射位置。"
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "第 1 线路上未启用 ECG 通道（请先增加 DaliLine.0.ChannelCount）。"
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "分配新发现的 ECG 需要随机地址。"
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "随机地址 {address} 已分配给 ECG {short_address}；请先取消分配。"
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} 未分配到第 {line} 线路。"
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "分辨率仅适用于亮度传感器。"
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "此应用程序版本不支持该通道类型：{kind}。"
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "第 1 线路上未启用此类型的通道（请先增加 {parameter}）。"
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "输入设备 {short_address} 的实例 {instance_number} 已分配为 {kind}；请先取消分配。"
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "输入设备 {short_address} 已映射到随机地址 {address}。"
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "随机地址 {address} 已分配给输入设备 {short_address}；请先取消分配。"
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "分配不在已缓存清单中的输入设备需要随机地址。"
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "输入设备 {short_address} 的实例 {instance_number} 的 DALI 类型为 {actual}，但此通道类型需要类型 {expected}。"
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} 已分配给输入设备 {short_address} 的实例 {instance_number}；请先取消分配。"
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "亮度传感器需要 0 到 254 之间的分辨率。"
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "输入设备 {short_address} 的实例 {instance_number} 未分配到第 {line} 线路。"

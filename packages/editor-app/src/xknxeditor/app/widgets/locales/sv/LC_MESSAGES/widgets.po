@@ -276,6 +276,9 @@ msgstr "Hex med versaler"
 msgid "Show ASCII"
 msgstr "Visa ASCII"
 
+msgid "Show in Log"
+msgstr "Visa i loggen"
+
 msgid "Copy"
 msgstr "Kopiera"
 
@@ -447,3 +450,9 @@ msgstr "Enhetens parametrar döljer det här gruppobjektet för tillfället."
 
 msgid "“{task}” failed: {error}"
 msgstr "Fel vid ”{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Styrs av parametrar"
+
+msgid "No visible parameter controls this group object"
+msgstr "Ingen synlig parameter styr det här gruppobjektet"

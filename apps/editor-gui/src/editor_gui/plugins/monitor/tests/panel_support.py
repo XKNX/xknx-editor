@@ -49,7 +49,11 @@ class Panel:
         )
         self.group_addresses = group_addresses = [
             SimpleNamespace(
-                id=number, address=address, name=name, datapoint_type="DPST-1-1"
+                id=number,
+                address=address,
+                raw=GroupAddress(address).raw,
+                name=name,
+                datapoint_type="DPST-1-1",
             )
             for number, (address, name) in enumerate(addresses)
         ]

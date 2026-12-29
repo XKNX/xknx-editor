@@ -241,6 +241,9 @@ msgstr "Enregistrements de télégrammes"
 msgid "All files"
 msgstr "Tous les fichiers"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Les clés contenues dans les télégrammes ont été remplacées par des zéros"
+
 msgid "Export failed: {error}"
 msgstr "Échec de l'exportation : {error}"
 
@@ -279,6 +282,9 @@ msgstr "L'enregistrement a été arrêté"
 
 msgid "Connection was established"
 msgstr "Connexion établie"
+
+msgid "Key removed: {data}"
+msgstr "Clé supprimée : {data}"
 
 msgid "Connection was lost"
 msgstr "Connexion perdue"
@@ -534,6 +540,24 @@ msgstr "Masquer l'adresse de groupe {address}"
 
 msgid "Hide Device {address}"
 msgstr "Masquer le participant {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Afficher l'adresse de groupe {address}"
+
+msgid "Show Device {address}"
+msgstr "Afficher le participant {address}"
+
+msgid "This group address is not in the project"
+msgstr "Cette adresse de groupe n'est pas dans le projet"
+
+msgid "No device in the project has this address"
+msgstr "Aucun participant du projet n'a cette adresse"
+
+msgid "Several devices in the project have this address"
+msgstr "Plusieurs participants du projet ont cette adresse"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Le projet est utilisé par une autre tâche. Réessayez dans un instant."
 
 msgid "Only: {address}"
 msgstr "Uniquement : {address}"

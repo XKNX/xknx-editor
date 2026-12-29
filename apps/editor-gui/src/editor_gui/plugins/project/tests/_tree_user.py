@@ -157,6 +157,7 @@ class TreeUser(TreeInput):
             imgui.begin_child(f"##{tree}", imgui.ImVec2(0, height - 5))
             self.panel(tree).render()
             imgui.end_child()
+        self.plugin._parameter_reset_dialog.render()
 
     def _record(self, monkeypatch: pytest.MonkeyPatch) -> None:
         def record(name: str, enabled_at: int | None = None) -> None:

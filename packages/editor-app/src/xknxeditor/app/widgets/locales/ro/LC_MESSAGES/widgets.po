@@ -283,6 +283,9 @@ msgstr "Hex cu majuscule"
 msgid "Show ASCII"
 msgstr "Afișare ASCII"
 
+msgid "Show in Log"
+msgstr "Afișare în jurnal"
+
 msgid "Copy"
 msgstr "Copiere"
 
@@ -465,3 +468,9 @@ msgstr "Parametrii dispozitivului ascund momentan acest obiect de comunicare."
 
 msgid "“{task}” failed: {error}"
 msgstr "Eroare la „{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Controlat de parametri"
+
+msgid "No visible parameter controls this group object"
+msgstr "Niciun parametru vizibil nu controlează acest obiect de comunicare"

@@ -282,6 +282,9 @@ msgstr "Nagybetűs hex"
 msgid "Show ASCII"
 msgstr "ASCII megjelenítése"
 
+msgid "Show in Log"
+msgstr "Megjelenítés a naplóban"
+
 msgid "Copy"
 msgstr "Másolás"
 
@@ -456,3 +459,9 @@ msgstr "Az eszköz paraméterei jelenleg elrejtik ezt a kommunikációs objektum
 
 msgid "“{task}” failed: {error}"
 msgstr "Hiba a következő művelet közben: „{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Vezérlő paraméterek"
+
+msgid "No visible parameter controls this group object"
+msgstr "Ezt a kommunikációs objektumot egyetlen látható paraméter sem vezérli"

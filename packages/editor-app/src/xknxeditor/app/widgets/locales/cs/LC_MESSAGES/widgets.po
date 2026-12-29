@@ -277,6 +277,9 @@ msgstr "Hex velkými písmeny"
 msgid "Show ASCII"
 msgstr "Zobrazit ASCII"
 
+msgid "Show in Log"
+msgstr "Zobrazit v protokolu"
+
 msgid "Copy"
 msgstr "Kopírovat"
 
@@ -456,3 +459,9 @@ msgstr "Parametry zařízení tento skupinový objekt momentálně skrývají."
 
 msgid "“{task}” failed: {error}"
 msgstr "Chyba při akci „{task}“: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Řízeno parametry"
+
+msgid "No visible parameter controls this group object"
+msgstr "Tento skupinový objekt neřídí žádný viditelný parametr"

@@ -205,6 +205,18 @@ msgstr "インターフェイスに到達できないか、応答がありませ
 msgid "All tunnels of the interface are in use."
 msgstr "インターフェイスのトンネルはすべて使用中です。"
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "インターフェイスには、一意の個別アドレスを持つ空きトンネルがありません。インターフェイスのトンネルアドレスを確認してください。"
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "要求したインターフェイスのトンネルはすでに使用中です。"
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "使用したパスワードでは、要求したトンネルにアクセスできません。プロジェクトまたはキーリングがインターフェイスに対応しているか確認してください。"
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "要求したアドレスは、インターフェイスのトンネルアドレスではありません。プロジェクトまたはキーリングがインターフェイスに対応しているか確認してください。"
+
 msgid "The interface refused the connection ({code})."
 msgstr "インターフェイスが接続を拒否しました ({code})。"
 

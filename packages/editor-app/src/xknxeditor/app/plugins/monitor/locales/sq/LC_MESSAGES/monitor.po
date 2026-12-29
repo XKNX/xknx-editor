@@ -240,6 +240,9 @@ msgstr "Regjistrime telegramesh"
 msgid "All files"
 msgstr "Të gjithë skedarët"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Çelësat në telegrame u zëvendësuan me zero"
+
 msgid "Export failed: {error}"
 msgstr "Eksportimi dështoi: {error}"
 
@@ -278,6 +281,9 @@ msgstr "Regjistrimi u ndal"
 
 msgid "Connection was established"
 msgstr "Lidhja u vendos"
+
+msgid "Key removed: {data}"
+msgstr "Çelësi u hoq: {data}"
 
 msgid "Connection was lost"
 msgstr "Lidhja u ndërpre"
@@ -524,6 +530,24 @@ msgstr "Fshih adresën e grupit {address}"
 
 msgid "Hide Device {address}"
 msgstr "Fshih pajisjen {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Shfaq adresën e grupit {address}"
+
+msgid "Show Device {address}"
+msgstr "Shfaq pajisjen {address}"
+
+msgid "This group address is not in the project"
+msgstr "Kjo adresë grupi nuk është në projekt"
+
+msgid "No device in the project has this address"
+msgstr "Asnjë pajisje në projekt nuk e ka këtë adresë"
+
+msgid "Several devices in the project have this address"
+msgstr "Disa pajisje në projekt e kanë këtë adresë"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekti po përdoret nga një detyrë tjetër. Provoni përsëri pas pak."
 
 msgid "Only: {address}"
 msgstr "Vetëm: {address}"

@@ -118,6 +118,9 @@ msgstr "Pokaži razširjene informacije"
 msgid "Hide Extended Information"
 msgstr "Skrij razširjene informacije"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Ključi v telegramih so bili nadomeščeni z ničlami"
+
 msgid "Export failed: {error}"
 msgstr "Izvoz ni uspel: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Nalaganje ni uspelo: {error}"
 
 msgid "Connection was established"
 msgstr "Povezava je bila vzpostavljena"
+
+msgid "Key removed: {data}"
+msgstr "Ključ odstranjen: {data}"
 
 msgid "Connection was lost"
 msgstr "Povezava je bila prekinjena"
@@ -547,6 +553,24 @@ msgstr "Skrij skupinski naslov {address}"
 
 msgid "Hide Device {address}"
 msgstr "Skrij napravo {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Prikaži skupinski naslov {address}"
+
+msgid "Show Device {address}"
+msgstr "Prikaži napravo {address}"
+
+msgid "This group address is not in the project"
+msgstr "Tega skupinskega naslova ni v projektu"
+
+msgid "No device in the project has this address"
+msgstr "Nobena naprava v projektu nima tega naslova"
+
+msgid "Several devices in the project have this address"
+msgstr "Ta naslov ima v projektu več naprav"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt uporablja drugo opravilo. Poskusite znova čez trenutek."
 
 msgid "Only: {address}"
 msgstr "Samo: {address}"

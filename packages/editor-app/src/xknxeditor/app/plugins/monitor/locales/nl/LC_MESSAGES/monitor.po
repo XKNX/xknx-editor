@@ -118,6 +118,9 @@ msgstr "Uitgebreide informatie tonen"
 msgid "Hide Extended Information"
 msgstr "Uitgebreide informatie verbergen"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Sleutels in de telegrammen zijn vervangen door nullen"
+
 msgid "Export failed: {error}"
 msgstr "Exporteren mislukt: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Laden mislukt: {error}"
 
 msgid "Connection was established"
 msgstr "Verbinding is tot stand gebracht"
+
+msgid "Key removed: {data}"
+msgstr "Sleutel verwijderd: {data}"
 
 msgid "Connection was lost"
 msgstr "Verbinding is verbroken"
@@ -527,6 +533,24 @@ msgstr "Groepsadres {address} verbergen"
 
 msgid "Hide Device {address}"
 msgstr "Apparaat {address} verbergen"
+
+msgid "Show Group Address {address}"
+msgstr "Groepsadres {address} weergeven"
+
+msgid "Show Device {address}"
+msgstr "Apparaat {address} weergeven"
+
+msgid "This group address is not in the project"
+msgstr "Dit groepsadres staat niet in het project"
+
+msgid "No device in the project has this address"
+msgstr "Geen apparaat in het project heeft dit adres"
+
+msgid "Several devices in the project have this address"
+msgstr "Meerdere apparaten in het project hebben dit adres"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Het project wordt door een andere taak gebruikt. Probeer het zo meteen opnieuw."
 
 msgid "Only: {address}"
 msgstr "Alleen: {address}"
