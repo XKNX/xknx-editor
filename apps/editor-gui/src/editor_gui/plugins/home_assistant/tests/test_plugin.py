@@ -20,7 +20,6 @@ from xknxeditor.app.plugins.project.service import (
     BusInterfaceInfo,
     SuggestedGroupAddresses,
 )
-from xknxeditor.app.runtime.wiring import build_home_assistant
 
 
 @pytest.fixture
@@ -50,7 +49,9 @@ def _plugin() -> HomeAssistantPlugin:
         log=None,
         project=SimpleNamespace(subscribe=lambda *_args: None, wake_ui=lambda: None),
     )
-    return HomeAssistantPlugin(api, build_home_assistant(api, lambda: None))
+    return HomeAssistantPlugin(
+        api, service_module.HomeAssistantService(api.project, lambda: None)
+    )
 
 
 def test_automatic_updates_are_a_setting(stored: dict[str, dict[str, Any]]) -> None:
@@ -87,19 +88,20 @@ def test_home_assistant_in_the_app(
     assert [label for label, _ in app._menus()].count(S.MENU) == int(inside)
     pages = app._settings_pages()
     assert [page.key for page in pages].count("home_assistant") == int(inside)
+    suggested = SuggestedGroupAddresses({})
     if inside:
         (plugin,) = app._integrations
         assert isinstance(plugin, HomeAssistantPlugin)
-        assert plugin.service is app._runtime.home_assistant
+        assert app._runtime.integrations == (plugin.service,)
+        assert app._mcp._context_args["home_assistant"] is plugin.service
+        monkeypatch.setattr(
+            plugin.service, "addresses_for_tunnel", lambda _i: suggested
+        )
         assert pages[-1].key == "home_assistant"
         assert [setting.key for setting in pages[-1].settings] == [
             "home_assistant_auto_update"
         ]
 
-    suggested = SuggestedGroupAddresses({})
-    monkeypatch.setattr(
-        app._runtime.home_assistant, "addresses_for_tunnel", lambda _i: suggested
-    )
     tunnel = BusInterfaceInfo("BI-1", "Tunneling", 1, None, "", [])
     assert app._project_plugin.suggest_tunnel_group_addresses(tunnel) is (
         suggested if inside else None
@@ -198,3 +200,26 @@ def test_the_held_project_date_is_the_local_regional_date(
     assert date("2026-11-06") == "06.11.2026"
     assert date("") == S.UNKNOWN_DATE
     assert date(None) == S.UNKNOWN_DATE
+
+
+def test_the_service_in_the_app_uses_the_link_of_the_browser_ui(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui import web
+
+    host.set_current(HostOptions(home_assistant=True))
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    monkeypatch.setattr(web, "active_hub", None)
+    with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
+        app: Any = KnxGuiApp(tmp_path / "catalog.xknxcatalog")
+    (plugin,) = app._integrations
+    before = plugin.service.link_generation
+
+    # The browser UI starts after the services are built.
+    link = SimpleNamespace(
+        generation=before + 1, connected=False, receive=lambda _generation: []
+    )
+    monkeypatch.setattr(web, "active_hub", SimpleNamespace(host_link=link))
+    plugin.service.poll()
+
+    assert plugin.service.link_generation == before + 1
