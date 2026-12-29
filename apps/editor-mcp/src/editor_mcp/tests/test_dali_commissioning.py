@@ -217,6 +217,20 @@ async def test_a_client_learns_that_a_post_installation_needs_power(
     assert "all lamps must have power" in " ".join((tool.description or "").split())
 
 
+async def test_a_client_learns_what_programming_the_saved_data_replaces(
+    editor: _Editor,
+) -> None:
+    async with Client(editor.server) as client:
+        (tool,) = [
+            tool
+            for tool in await client.list_tools()
+            if tool.name == "connection_dali_program_configuration"
+        ]
+    text = " ".join((tool.description or "").split())
+    assert "what is empty in the project is deleted in the gateway" in text
+    assert "connection_dali_read_scenes and connection_dali_read_templates" in text
+
+
 def _saved_data(editor: _Editor, *, used: bool = True) -> None:
     store = BackupStore.defaults(individual_address="1.1.20")
     store.ecgs[8].description, store.ecgs[8].groupindex = "Hall", 5

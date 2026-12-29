@@ -5684,6 +5684,14 @@ class ProjectStrings:
         )
 
     @property
+    def DALI_NOTHING_SAVED(self) -> str:
+        return _(
+            "The project has no DALI data of this channel yet; the first change here saves it. "
+            "What the gateway already holds is not shown, and programming this plan later "
+            "replaces it."
+        )
+
+    @property
     def DALI_TASK_TEMPLATES(self) -> str:
         return _("reading the time control")
 

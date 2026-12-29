@@ -912,7 +912,7 @@ def _operations(
         channel = p.get("channel", 0)
         if type(channel) is not int:
             raise ValueError("channel must be a number")
-        entry = e64pro.channel_backup(device, channel)
+        entry = project.dali_channel_data(device, channel)
         if entry is None or e64pro.revision(entry[1]) != p["revision"]:
             raise ValueError("DALI revision changed")
         edits: list[e64pro.Edit] = []

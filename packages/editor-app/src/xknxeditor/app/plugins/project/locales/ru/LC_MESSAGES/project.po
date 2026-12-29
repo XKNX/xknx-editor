@@ -2019,6 +2019,9 @@ msgid ""
 "configuration."
 msgstr "Пока XKNX Editor только считывает данные этого шлюза. Изменить его конфигурацию DALI можно в ETS."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "В проекте ещё нет данных DALI этого канала; первое изменение здесь сохранит их. То, что уже есть в шлюзе, не показано и будет заменено при последующем программировании этого плана."
+
 msgid "Read Time Control"
 msgstr "Считать управление по времени"
 
