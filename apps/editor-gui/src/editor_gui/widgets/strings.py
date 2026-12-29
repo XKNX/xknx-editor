@@ -56,7 +56,34 @@ class WidgetStrings(BaseStrings, WidgetMessages):
 
     @property
     def TOOLTIP_LOCKED(self) -> str:
-        return _("{name} (locked)")
+        return _("{name} (locked by the product)")
+
+    # What each flag of a group object does, below its name in a tooltip: also on a phone, so short.
+    @property
+    def FLAG_HELP_COMMUNICATION(self) -> str:
+        return _(
+            "Connects the object to the bus. Without it, the other flags have no effect."
+        )
+
+    @property
+    def FLAG_HELP_READ(self) -> str:
+        return _("Answers read requests from other devices with the object's value.")
+
+    @property
+    def FLAG_HELP_WRITE(self) -> str:
+        return _("Takes over the value when another device sends one.")
+
+    @property
+    def FLAG_HELP_TRANSMIT(self) -> str:
+        return _("Sends the value to the bus when the device changes it.")
+
+    @property
+    def FLAG_HELP_UPDATE(self) -> str:
+        return _("Takes over the value from another device's answer to a read request.")
+
+    @property
+    def FLAG_HELP_READ_ON_INIT(self) -> str:
+        return _("Asks for the value on the bus when the device starts.")
 
     @property
     def GROUP_OBJECTS_AUTO_CREATE(self) -> str:

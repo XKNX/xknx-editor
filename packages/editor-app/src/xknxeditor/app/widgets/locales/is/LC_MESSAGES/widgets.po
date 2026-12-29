@@ -16,8 +16,26 @@ msgstr "Afrita allt"
 msgid "Search…"
 msgstr "Leita…"
 
-msgid "{name} (locked)"
-msgstr "{name} (læst)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (læst af vörunni)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Tengir hlutinn við bussinn. Án þess hafa hin flöggin engin áhrif."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Svarar lestrarbeiðnum annarra tækja með gildi hlutarins."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Tekur við gildinu þegar annað tæki sendir það."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Sendir gildið á bussinn þegar tækið breytir því."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Tekur við gildinu úr svari annars tækis við lestrarbeiðni."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Biður um gildið á bussinum þegar tækið ræsist."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Búa til hópvistföng ({count})"

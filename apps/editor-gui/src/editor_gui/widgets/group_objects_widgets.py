@@ -96,6 +96,24 @@ ProductFlags = Callable[[Device, Sequence[str]], Mapping[str, Mapping[str, bool]
 TypeSize = Callable[[int], str | None]
 
 
+# The columns before those of the flags: "#", name, type, length, priority and group addresses.
+_FIRST_FLAG_COLUMN = 6
+
+
+def _flag_text(attr: str, locked: bool = False) -> str:
+    """The flag's name, with a note when the product locks it, and below it what the flag does."""
+    name = flag_name(attr)
+    does = {
+        "communication": S.FLAG_HELP_COMMUNICATION,
+        "read": S.FLAG_HELP_READ,
+        "write": S.FLAG_HELP_WRITE,
+        "transmit": S.FLAG_HELP_TRANSMIT,
+        "update": S.FLAG_HELP_UPDATE,
+        "read_on_init": S.FLAG_HELP_READ_ON_INIT,
+    }[attr]
+    return f"{S.TOOLTIP_LOCKED.format(name=name) if locked else name}\n{does}"
+
+
 class RowDrop(Protocol):
     """What can be dropped on the rows of the table."""
 
@@ -760,7 +778,7 @@ class GroupObjectsTable:
             # Fills the rest of the tab and scrolls under its header row.
             | imgui.TableFlags_.scroll_y
         )
-        n_cols = 6 + len(FLAG_LABELS)
+        n_cols = _FIRST_FLAG_COLUMN + len(FLAG_LABELS)
         # One letter per flag in most languages; some use a short abbreviation, which the column
         # widens for.
         padding = 2 * imgui.get_style().cell_padding.x
@@ -1065,6 +1083,9 @@ class GroupObjectsTable:
                     self._selected = {co.id for co in com_objects} if every else set()
                 imgui.same_line()
             table_header(imgui.table_get_column_name(column) or "")
+            flag = column - _FIRST_FLAG_COLUMN
+            if flag >= 0 and imgui.is_item_hovered():
+                wrapped_tooltip(_flag_text(FLAG_LABELS[flag][0]))
         table_header_menu()
 
     def _render_module_filter(self, device: Device) -> None:
@@ -1463,8 +1484,9 @@ class GroupObjectsTable:
             _end_link_buttons()
         self._end_cell()
 
-        for col, (attr, _letter, _name) in enumerate(FLAG_LABELS, start=6):
-            full_name = flag_name(attr)
+        for col, (attr, _letter, _name) in enumerate(
+            FLAG_LABELS, start=_FIRST_FLAG_COLUMN
+        ):
             imgui.table_set_column_index(col)
             current = getattr(com_object.flags, attr)
             is_locked = (
@@ -1484,9 +1506,7 @@ class GroupObjectsTable:
             if is_locked:
                 imgui.end_disabled()
             if imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
-                imgui.set_tooltip(
-                    S.TOOLTIP_LOCKED.format(name=full_name) if is_locked else full_name
-                )
+                wrapped_tooltip(_flag_text(attr, is_locked))
 
     def _render_dpt_combo(self, device: Device, com_object: ComObject) -> None:
         """Dropdown to pin the group object's per-instance DatapointType: the object's supported

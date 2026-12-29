@@ -168,9 +168,13 @@ def description_tooltip(description: str) -> None:
 
 def wrapped_tooltip(text: str) -> None:
     """A tooltip showing ``text`` wrapped at the description width (for texts that may hold a
-    long description)."""
+    long description), or at the width of the screen where that is narrower, as on a phone."""
+    style = imgui.get_style()
+    screen = imgui.get_main_viewport().size.x - style.window_padding.x
+    # imgui keeps a window this far from the edges and cuts off what does not fit then.
+    screen -= 2 * style.display_safe_area_padding.x
     imgui.begin_tooltip()
-    imgui.push_text_wrap_pos(px(_WRAP_WIDTH))
+    imgui.push_text_wrap_pos(min(px(_WRAP_WIDTH), screen))
     imgui.text_unformatted(text)
     imgui.pop_text_wrap_pos()
     imgui.end_tooltip()

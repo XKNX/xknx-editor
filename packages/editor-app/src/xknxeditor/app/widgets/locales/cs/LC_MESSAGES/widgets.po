@@ -16,8 +16,26 @@ msgstr "Kopírovat vše"
 msgid "Search…"
 msgstr "Hledat…"
 
-msgid "{name} (locked)"
-msgstr "{name} (uzamčeno)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (uzamčeno produktem)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Připojuje objekt ke sběrnici. Bez něj nemají ostatní příznaky žádný účinek."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Odpovídá na požadavky na čtení od jiných zařízení hodnotou objektu."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Převezme hodnotu, když ji pošle jiné zařízení."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Pošle hodnotu na sběrnici, když ji zařízení změní."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Převezme hodnotu z odpovědi jiného zařízení na požadavek na čtení."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Při spuštění zařízení si vyžádá hodnotu ze sběrnice."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Vytvořit skupinové adresy ({count})"
