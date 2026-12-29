@@ -111,6 +111,12 @@ def _failure_reason(error: Exception) -> str:
     return str(error) or type(error).__name__
 
 
+def _projectstore_dir(store_format: project_store.StoreFormat) -> Path:
+    """Default project store for ``store_format``: %ProgramData%\\KNX\\ETS{5,6}\\ProjectStore."""
+    base = os.environ.get("PROGRAMDATA") or r"C:\ProgramData"
+    return Path(base) / "KNX" / store_format.app_dir / "ProjectStore"
+
+
 class KnxprojExportMixin(Declared):
     def _export_knxproj(self) -> None:
         if not self._project_service.is_open or not self._can_launch_file_dialog():
@@ -449,9 +455,7 @@ class KnxprojExportMixin(Declared):
         save_settings("app", data)
 
     def _ets_projectstore_dir(self, store_format: project_store.StoreFormat) -> Path:
-        """Default project store for ``store_format``: %ProgramData%\\KNX\\ETS{5,6}\\ProjectStore."""
-        base = os.environ.get("PROGRAMDATA") or r"C:\ProgramData"
-        return Path(base) / "KNX" / store_format.app_dir / "ProjectStore"
+        return _projectstore_dir(store_format)
 
     def _begin_projectstore_export(
         self, store_format: project_store.StoreFormat, session: int
@@ -657,8 +661,15 @@ class KnxprojExportMixin(Declared):
                 )
                 file_dialogs.saved(store)
                 if store_format is project_store.StoreFormat.ETS6:
+                    # Into a folder of the user's own, or as a download, it still has to be
+                    # copied to the ETS.
+                    done = (
+                        S.MYKNX_DONGLE_DONE
+                        if store == _projectstore_dir(store_format)
+                        else S.MYKNX_DONGLE_COPY.format(folder=built.pid)
+                    )
                     self._show_ets_result(
-                        f"{through_ets(ExportTarget.ETS6).text}\n\n{S.MYKNX_DONGLE_DONE}"
+                        f"{through_ets(ExportTarget.ETS6).text}\n\n{done}"
                     )
                 if built.cleaned_texts:
                     self._warn_toast(cleaned_notice(built.cleaned_texts))

@@ -2079,6 +2079,12 @@ msgstr "ETS wird diese Datei ablehnen: Sie muss mit einem Signierschlüssel sign
 msgid "Export Anyway"
 msgstr "Trotzdem exportieren"
 
+msgid "Read Only"
+msgstr "Nur lesen"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "KI-Programme können das Projekt ansehen, Änderungen in einer Vorschau zeigen und vom Bus lesen, aber nichts ändern: Sie können nichts bearbeiten, keine Dateien schreiben, keine Verbindung aufbauen und keine Geräte programmieren. Nur Sie können das wieder ausschalten. Ein KI-Programm sieht eine Änderung, sobald es sich neu verbindet."
+
 msgid "Tool Discovery"
 msgstr "Werkzeugsuche"
 
@@ -2255,6 +2261,9 @@ msgstr "In der Browser-Oberfläche geht das nicht, da der Editor die ETS auf Ihr
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "Das Projekt liegt im ProjectStore. Starten Sie ETS 6 neu und erstellen Sie dort eine Kopie des Projekts."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Kopieren Sie den Ordner {folder} in den ProjectStore von ETS 6. Starten Sie ETS 6 dann neu und erstellen Sie dort eine Kopie des Projekts."
 
 msgid "{ets} was not found on this computer."
 msgstr "{ets} wurde auf diesem Computer nicht gefunden."

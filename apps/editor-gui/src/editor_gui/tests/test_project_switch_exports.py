@@ -15,6 +15,7 @@ import pytest
 from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import file_dialogs, main
+from editor_gui.app import knxproj_export
 from editor_gui.main import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
@@ -558,19 +559,34 @@ def test_a_project_opened_right_after_the_click_is_not_put_in_the_store(
     assert app.told == _refused(store)
 
 
+@pytest.mark.parametrize("in_the_store", [True, False])
 @_STORE_BUTTONS
 def test_the_store_export_goes_on_after_save_as(
-    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path, button: str
+    app: _ExportApp,
+    dialog: _FileDialog,
+    target: Path,
+    tmp_path: Path,
+    button: str,
+    in_the_store: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _store_question(app, dialog, target, tmp_path)
+    store = _store_question(app, dialog, target, tmp_path)
+    if in_the_store:
+        monkeypatch.setattr(knxproj_export, "_projectstore_dir", lambda _format: store)
     app._project_service.save_as(tmp_path / "copy.xknx")
     app.frames()
     assert app.press(getattr(S, button))
     assert app.exported == ["A"]
     # Also after this way the user is told whether ETS opens it, and what is left to do.
-    assert app._ets_result == (
-        f"{S.EXPORT_OPENS.format(ets='ETS 6')}\n\n{S.MYKNX_DONGLE_DONE}"
-    )
+    result = app._ets_result
+    assert result is not None
+    opens, _, left_to_do = result.partition("\n\n")
+    assert opens == S.EXPORT_OPENS.format(ets="ETS 6")
+    if in_the_store:
+        assert left_to_do == S.MYKNX_DONGLE_DONE
+    else:
+        start, end = S.MYKNX_DONGLE_COPY.split("{folder}")
+        assert left_to_do.startswith(f"{start}P-") and left_to_do.endswith(end)
 
 
 def test_an_open_installer_guid_dialog_belongs_to_the_export_it_was_opened_for(

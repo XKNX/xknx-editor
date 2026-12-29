@@ -1928,6 +1928,12 @@ msgstr "ETS avviser denne filen: Den må være signert med en signeringsnøkkel,
 msgid "Export Anyway"
 msgstr "Eksporter likevel"
 
+msgid "Read Only"
+msgstr "Skrivebeskyttet"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "AI-verktøy kan se på prosjektet, forhåndsvise endringer og lese fra bussen, men ikke endre noe: De kan ikke redigere, skrive filer, koble til eller programmere enheter. Bare du kan slå dette av igjen. Et AI-verktøy ser en endring når det kobler til på nytt."
+
 msgid "Tool Discovery"
 msgstr "Verktøyoppdagelse"
 
@@ -2104,6 +2110,9 @@ msgstr "Dette fungerer ikke i nettleseren, siden editoren ikke når ETS på data
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "Prosjektet ligger i prosjektlageret. Start ETS 6 på nytt, og lag en kopi av prosjektet der."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Kopier mappen {folder} til prosjektlageret i ETS 6. Start deretter ETS 6 på nytt og lag en kopi av prosjektet der."
 
 msgid "{ets} was not found on this computer."
 msgstr "{ets} ble ikke funnet på denne datamaskinen."

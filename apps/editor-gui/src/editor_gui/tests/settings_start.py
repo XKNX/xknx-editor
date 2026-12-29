@@ -39,7 +39,7 @@ FILES: dict[str, dict[str, Any]] = {
         "help_height": 200.0,
     },
     "mcp": {"host": "0.0.0.0", "port": "8799", "token": "s3cret", "running": False},
-    "mcp_tools": {"discovery": "search"},
+    "mcp_tools": {"discovery": "search", "read_only": True},
     "connection": {
         "controller_ip": "192.0.2.1",
         "multicast_group": "239.1.2.3",
@@ -227,6 +227,7 @@ CHANGES: dict[str, Any] = {
     "mcp_host": "0.0.0.0",
     "mcp_port": "8801",
     "mcp_token": "t0ken",
+    "mcp_read_only": True,
     "mcp_tool_discovery": "catalog",
     "max_telegrams": 700,
     "max_bus_telegrams": 800,

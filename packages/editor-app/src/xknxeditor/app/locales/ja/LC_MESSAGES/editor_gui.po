@@ -1902,6 +1902,12 @@ msgstr "ETS はこのファイルを拒否します。署名キーによる署�
 msgid "Export Anyway"
 msgstr "それでもエクスポート"
 
+msgid "Read Only"
+msgstr "読み取り専用"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "AI ツールはプロジェクトの閲覧、変更のプレビュー、バスからの読み取りができますが、何も変更できません。編集、ファイルの書き込み、接続、デバイスのプログラミングはできません。解除できるのはユーザーだけです。AI ツールは再接続すると変更を認識します。"
+
 msgid "Tool Discovery"
 msgstr "ツールの検出"
 
@@ -2078,6 +2084,9 @@ msgstr "エディターはお使いのコンピューターのETSにアクセス
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "プロジェクトはプロジェクト・ストアにあります。ETS 6を再起動し、そこでプロジェクトのコピーを作成してください。"
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "フォルダー {folder} を ETS 6 のプロジェクト・ストアにコピーしてください。その後 ETS 6 を再起動し、そこでプロジェクトのコピーを作成してください。"
 
 msgid "{ets} was not found on this computer."
 msgstr "このコンピューターに{ets}が見つかりませんでした。"

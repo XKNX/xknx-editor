@@ -1928,6 +1928,12 @@ msgstr "ETS bu dosyayı reddeder: Dosyanın bir imzalama anahtarıyla imzalanmas
 msgid "Export Anyway"
 msgstr "Yine de dışa aktar"
 
+msgid "Read Only"
+msgstr "Salt Okunur"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Yapay zekâ araçları projeye bakabilir, değişiklikleri önizleyebilir ve veri yolundan okuyabilir, ancak hiçbir şeyi değiştiremez: düzenleme yapamaz, dosya yazamaz, bağlanamaz ve cihaz programlayamaz. Bunu yalnızca siz yeniden kapatabilirsiniz. Yapay zekâ aracı değişikliği yeniden bağlandığında görür."
+
 msgid "Tool Discovery"
 msgstr "Araç keşfi"
 
@@ -2104,6 +2110,9 @@ msgstr "Düzenleyici bilgisayarınızdaki ETS'ye erişemediği için bu, tarayı
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "Proje, proje deposunda. ETS 6'yı yeniden başlatın ve orada projenin bir kopyasını oluşturun."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "{folder} klasörünü ETS 6'nın ProjectStore klasörüne kopyalayın. Ardından ETS 6'yı yeniden başlatın ve projenin bir kopyasını orada oluşturun."
 
 msgid "{ets} was not found on this computer."
 msgstr "{ets} bu bilgisayarda bulunamadı."

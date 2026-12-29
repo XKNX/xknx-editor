@@ -1997,6 +1997,12 @@ msgstr "Az ETS elutasítja ezt a fájlt: aláíró kulccsal kell aláírni, és 
 msgid "Export Anyway"
 msgstr "Exportálás mindenképp"
 
+msgid "Read Only"
+msgstr "Csak olvasás"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Az MI-eszközök megnézhetik a projektet, előnézetben mutathatják a változtatásokat, és olvashatnak a buszról, de semmit sem változtathatnak meg: nem szerkeszthetnek, nem írhatnak fájlokat, nem csatlakozhatnak, és nem programozhatnak készülékeket. Ezt csak Ön kapcsolhatja ki újra. Az MI-eszköz az újracsatlakozás után látja a változást."
+
 msgid "Tool Discovery"
 msgstr "Eszközök felderítése"
 
@@ -2173,6 +2179,9 @@ msgstr "Ez a böngészőben nem működik, mert a szerkesztő nem éri el az Ön
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "A projekt a projekttárban van. Indítsa újra az ETS 6-ot, és készítsen ott másolatot a projektről."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Másolja a(z) {folder} mappát az ETS 6 ProjectStore mappájába. Ezután indítsa újra az ETS 6-ot, és készítsen ott másolatot a projektről."
 
 msgid "{ets} was not found on this computer."
 msgstr "Az {ets} nem található ezen a számítógépen."

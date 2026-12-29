@@ -1954,6 +1954,12 @@ msgstr "O ETS irá rejeitar este ficheiro: tem de estar assinado com uma chave d
 msgid "Export Anyway"
 msgstr "Exportar mesmo assim"
 
+msgid "Read Only"
+msgstr "Só de leitura"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "As ferramentas de IA podem ver o projeto, pré-visualizar alterações e ler do bus, mas não alterar nada: não podem editar, escrever ficheiros, ligar-se nem programar dispositivos. Só o utilizador pode voltar a desativar esta opção. Uma ferramenta de IA vê a alteração quando volta a ligar-se."
+
 msgid "Tool Discovery"
 msgstr "Descoberta de ferramentas"
 
@@ -2130,6 +2136,9 @@ msgstr "Isto não funciona no navegador, pois o editor não consegue aceder ao E
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "O projeto está no ProjectStore. Reinicie o ETS 6 e crie lá uma cópia do projeto."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Copie a pasta {folder} para o ProjectStore do ETS 6. Depois reinicie o ETS 6 e faça lá uma cópia do projeto."
 
 msgid "{ets} was not found on this computer."
 msgstr "O {ets} não foi encontrado neste computador."

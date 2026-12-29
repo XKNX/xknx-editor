@@ -1997,6 +1997,12 @@ msgstr "ETS hafnar þessari skrá: hún þarf að vera undirrituð með undirrit
 msgid "Export Anyway"
 msgstr "Flytja samt út"
 
+msgid "Read Only"
+msgstr "Skrifvarið"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Gervigreindartól geta skoðað verkefnið, forskoðað breytingar og lesið af businum en engu breytt: þau geta ekki breytt gögnum, skrifað skrár, tengst eða forritað tæki. Aðeins þú getur slökkt á þessu aftur. Gervigreindartól sér breytingu þegar það tengist aftur."
+
 msgid "Tool Discovery"
 msgstr "Leit að verkfærum"
 
@@ -2173,6 +2179,9 @@ msgstr "Þetta virkar ekki í vafranum, því ritillinn nær ekki í ETS á töl
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "Verkefnið er í verkefnageymslunni. Endurræstu ETS 6 og gerðu þar afrit af verkefninu."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Afritaðu möppuna {folder} í verkefnageymslu ETS 6. Endurræstu síðan ETS 6 og gerðu afrit af verkefninu þar."
 
 msgid "{ets} was not found on this computer."
 msgstr "{ets} fannst ekki á þessari tölvu."

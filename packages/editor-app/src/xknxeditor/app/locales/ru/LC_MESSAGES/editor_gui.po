@@ -1954,6 +1954,12 @@ msgstr "ETS отклонит этот файл: он должен быть по�
 msgid "Export Anyway"
 msgstr "Экспортировать всё равно"
 
+msgid "Read Only"
+msgstr "Только чтение"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "AI-инструменты могут просматривать проект, показывать предварительный просмотр изменений и читать данные с шины, но ничего не меняют: они не могут редактировать, записывать файлы, подключаться и программировать устройства. Отключить это снова можете только вы. AI-инструмент увидит изменение после повторного подключения."
+
 msgid "Tool Discovery"
 msgstr "Поиск инструментов"
 
@@ -2130,6 +2136,9 @@ msgstr "Это не работает в браузере, так как у ре�
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "Проект находится в хранилище проектов. Перезапустите ETS 6 и создайте там копию проекта."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Скопируйте папку {folder} в хранилище проектов ETS 6. Затем перезапустите ETS 6 и создайте там копию проекта."
 
 msgid "{ets} was not found on this computer."
 msgstr "{ets} не найдена на этом компьютере."

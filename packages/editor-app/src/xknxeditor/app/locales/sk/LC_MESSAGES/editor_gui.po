@@ -2023,6 +2023,12 @@ msgstr "ETS tento súbor odmietne: musí byť podpísaný podpisovým kľúčom 
 msgid "Export Anyway"
 msgstr "Napriek tomu exportovať"
 
+msgid "Read Only"
+msgstr "Len na čítanie"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Nástroje AI si môžu projekt prezerať, zobraziť náhľad zmien a čítať zo zbernice, ale nič nezmenia: nemôžu upravovať, zapisovať súbory, pripájať sa ani programovať prístroje. Znova to môžete vypnúť iba vy. Nástroj AI uvidí zmenu po opätovnom pripojení."
+
 msgid "Tool Discovery"
 msgstr "Vyhľadávanie nástrojov"
 
@@ -2199,6 +2205,9 @@ msgstr "V prehliadači to nefunguje, pretože editor nemá prístup k ETS na va�
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "Projekt je v úložisku projektov. Reštartujte ETS 6 a vytvorte tam kópiu projektu."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Skopírujte priečinok {folder} do úložiska projektov ETS 6. Potom ETS 6 reštartujte a vytvorte tam kópiu projektu."
 
 msgid "{ets} was not found on this computer."
 msgstr "{ets} sa na tomto počítači nenašiel."

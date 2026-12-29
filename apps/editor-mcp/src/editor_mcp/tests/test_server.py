@@ -32,6 +32,7 @@ from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import (
     _FIXTURE,
     T,
+    _all_tools_ctx,
     _build,
     _build_ctx,
     _data,
@@ -74,7 +75,7 @@ async def test_server_without_imgui(tmp_path: Path) -> None:
     )
     subprocess.run([sys.executable, "-c", code], cwd=tmp_path, check=True, timeout=120)
     headless = json.loads((tmp_path / "tools.json").read_text(encoding="utf-8"))
-    async with Client(build_server(_build_ctx(tmp_path))) as client:
+    async with Client(build_server(_all_tools_ctx(tmp_path))) as client:
         assert headless == await _schemas(client)
 
 
@@ -2916,7 +2917,7 @@ async def test_project_revision_guards_history_and_batch(tmp_path: Path) -> None
 
 
 async def test_project_revision_edit_schemas(tmp_path: Path) -> None:
-    mcp, _ = _build(tmp_path)
+    mcp = build_server(_all_tools_ctx(tmp_path))
     async with Client(mcp) as client:
         schemas = await _schemas(client)
     key = "expected_project_revision"
@@ -3010,3 +3011,41 @@ def test_mcp_project_tools_load_no_widgets() -> None:
         assert "imgui_bundle" not in sys.modules
     """
     subprocess.run([sys.executable, "-c", dedent(code)], check=True)
+
+
+@pytest.mark.parametrize("with_home_assistant", [False, True])
+async def test_integration_registers_its_own_tool(
+    tmp_path: Path, with_home_assistant: bool
+) -> None:
+    from fastmcp import FastMCP
+
+    from editor_mcp.context import McpContext, make_tool
+    from xknxeditor.app.integrations import Integration, find_integration
+
+    class Example(Integration):
+        label = "Example"
+
+    def register(mcp: FastMCP, ctx: McpContext) -> None:
+        tool = make_tool(mcp, ctx)
+
+        @tool("read")
+        def example_label() -> str:
+            """Return the example integration's label."""
+            service = find_integration(ctx.integrations, Example)
+            assert service is not None
+            return service.label
+
+    ctx = _all_tools_ctx(tmp_path) if with_home_assistant else _build_ctx(tmp_path)
+    ctx.integrations += (Example(),)
+    ctx.integration_tools += (register,)
+    async with Client(build_server(ctx)) as client:
+        names = [tool.name for tool in await client.list_tools()]
+        assert ("home_assistant_status" in names) == with_home_assistant
+        index = names.index("example_label")
+        assert names[index - 1] == (
+            "home_assistant_send_keys"
+            if with_home_assistant
+            else "recover_import_snapshot"
+        )
+        assert names[index + 1] == "home_assistant_project_model"
+        assert await _data(client, "example_label") == "Example"

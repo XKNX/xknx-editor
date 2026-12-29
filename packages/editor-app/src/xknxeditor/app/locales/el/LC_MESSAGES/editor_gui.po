@@ -1928,6 +1928,12 @@ msgstr "Το ETS θα απορρίψει αυτό το αρχείο: πρέπε�
 msgid "Export Anyway"
 msgstr "Εξαγωγή ούτως ή άλλως"
 
+msgid "Read Only"
+msgstr "Μόνο ανάγνωση"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Τα εργαλεία AI μπορούν να βλέπουν το έργο, να κάνουν προεπισκόπηση αλλαγών και να διαβάζουν από το bus, αλλά δεν αλλάζουν τίποτα: δεν μπορούν να επεξεργάζονται, να γράφουν αρχεία, να συνδέονται ή να προγραμματίζουν συσκευές. Μόνο εσείς μπορείτε να το απενεργοποιήσετε ξανά. Ένα εργαλείο AI βλέπει την αλλαγή μόλις επανασυνδεθεί."
+
 msgid "Tool Discovery"
 msgstr "Εύρεση εργαλείων"
 
@@ -2104,6 +2110,9 @@ msgstr "Αυτό δεν λειτουργεί στο πρόγραμμα περι�
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "Το έργο βρίσκεται στο project store. Επανεκκινήστε το ETS 6 και δημιουργήστε εκεί ένα αντίγραφο του έργου."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Αντιγράψτε τον φάκελο {folder} στο ProjectStore του ETS 6. Έπειτα επανεκκινήστε το ETS 6 και δημιουργήστε εκεί ένα αντίγραφο του έργου."
 
 msgid "{ets} was not found on this computer."
 msgstr "Το {ets} δεν βρέθηκε σε αυτόν τον υπολογιστή."

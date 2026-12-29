@@ -2023,6 +2023,12 @@ msgstr "ETS va respinge acest fișier: trebuie semnat cu o cheie de semnare, iar
 msgid "Export Anyway"
 msgstr "Exportă oricum"
 
+msgid "Read Only"
+msgstr "Doar citire"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Instrumentele AI pot vedea proiectul, pot previzualiza modificări și pot citi de pe magistrală, dar nu pot schimba nimic: nu pot edita, nu pot scrie fișiere, nu se pot conecta și nu pot programa dispozitive. Numai dumneavoastră puteți dezactiva din nou această opțiune. Un instrument AI vede modificarea după ce se reconectează."
+
 msgid "Tool Discovery"
 msgstr "Descoperirea instrumentelor"
 
@@ -2199,6 +2205,9 @@ msgstr "Acest lucru nu funcționează în browser, deoarece editorul nu poate ac
 
 msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
 msgstr "Proiectul este în ProjectStore. Reporniți ETS 6 și faceți acolo o copie a proiectului."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Copiați folderul {folder} în ProjectStore din ETS 6. Apoi reporniți ETS 6 și faceți acolo o copie a proiectului."
 
 msgid "{ets} was not found on this computer."
 msgstr "{ets} nu a fost găsit pe acest computer."
