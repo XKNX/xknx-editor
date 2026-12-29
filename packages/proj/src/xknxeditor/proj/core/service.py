@@ -6259,6 +6259,12 @@ class ProjectService:
                 digests[ga_id] = hashlib.sha256(key).hexdigest()
         return digests
 
+    def backbone_key_digest(self, project_id: str) -> str:
+        """A digest of the backbone key (:meth:`ip_backbone_key`), "" without one: tells whether
+        two keys are the same without handing them out."""
+        key = self.ip_backbone_key(project_id)
+        return hashlib.sha256(key).hexdigest() if key is not None else ""
+
     def security_proxy_table(
         self,
         project_id: str,
