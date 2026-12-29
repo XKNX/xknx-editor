@@ -50,7 +50,8 @@ for identifying products, and `xknxeditor-proj` for writing the result.
   for objects without a group-address link. A shown object with a conflicting size counts
   as a difference. An unlinked table entry alone does not prove that its function is active.
 - **Device dossier**: read the descriptive Device Object properties (serial number,
-  manufacturer, order info, hardware type) for display and disambiguation.
+  manufacturer, order info, hardware type) for display and disambiguation, and the name
+  an IP device holds (the friendly name of its KNXnet/IP Parameter Object).
 - **Verify** (read-only): re-encode the recovered group communication and diff it
   against the device via `xknxeditor-download`'s preflight; zero changed bytes means the
   reconstruction re-encodes exactly to what is on the device.

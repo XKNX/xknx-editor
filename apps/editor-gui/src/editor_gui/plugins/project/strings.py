@@ -1643,7 +1643,12 @@ class ProjectStrings:
     # What an entry of the topology is.
     @property
     def TOOLS_DIFF_TOPOLOGY_TYPE(self) -> dict[str, str]:
-        return {"area": _("Area"), "line": _("Line"), "segment": _("Segment")}
+        return {
+            "backbone": _("Backbone"),
+            "area": _("Area"),
+            "line": _("Line"),
+            "segment": _("Segment"),
+        }
 
     @property
     def TOOLS_DIFF_OPEN_PROJECT(self) -> str:
@@ -1702,6 +1707,8 @@ class ProjectStrings:
             "line": _("Current Line"),
             "medium": _("Medium"),
             "domain_address": _("Domain Address"),
+            "multicast_address": _("Multicast Address"),
+            "latency": _("Network Latency"),
         }
 
     # The fields that are only reported to differ, without their values.
