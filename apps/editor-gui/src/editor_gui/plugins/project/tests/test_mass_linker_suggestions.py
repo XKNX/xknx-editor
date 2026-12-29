@@ -1,15 +1,17 @@
 """Regression tests for the Mass Linker frame and Link All paths."""
 
+from collections.abc import Iterable
 from unittest.mock import ANY, patch
 
 import pytest
 
+from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.mass_linker_suggestions_support import (
     _object,
     _panel,
 )
 from editor_gui.plugins.project.ui import mass_linker
-from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga, parse_ga
 from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 
 # Exercise the panel's frame and action paths without starting ImGui.
@@ -160,3 +162,85 @@ def test_suggested_names_respect_edits_on_later_pairs() -> None:
     assert panel._co_suggestions()[0] == ("0/0/1", "Hall (2)")
     panel._rows2[1].ga_name = ""
     assert panel._co_suggestions()[0] == ("0/0/1", "Hall")
+
+
+def _paired(count: int) -> list[mass_linker._Row]:
+    return [
+        mass_linker._Row("Device", _object(f"O{i}"), target_co=_object(f"T{i}"))
+        for i in range(count)
+    ]
+
+
+def test_more_rows_than_a_group_holds_are_told_and_leave_the_start_address() -> None:
+    panel = _panel([])
+    panel._rows2.extend(_paired(257))
+    panel._co_start = "1/1/0"
+    panel._find_free_range()
+    told = S.ML_RANGE_TOO_MANY.format(count=257, limit=256)
+    assert panel._start_note() == (told, True)
+    assert panel._co_start == "1/1/0"
+    # One less fits, and what was told is gone with the row.
+    panel._rows2.pop()
+    assert panel._start_note() == (S.ML_START_HINT, False)
+    panel._find_free_range()
+    assert panel._co_start == "1/1/0"
+    assert panel._start_note() == (S.ML_START_HINT, False)
+
+
+@pytest.mark.parametrize(
+    ("style", "start", "used", "found", "elsewhere"),
+    [
+        (GroupAddressStyle.THREE_LEVEL, "1/1/254", [], "1/2/0", True),
+        (GroupAddressStyle.TWO_LEVEL, "1/254", [], "1/254", False),
+        (GroupAddressStyle.TWO_LEVEL, "1/2046", [], "2/0", True),
+        (GroupAddressStyle.FREE, "2046", [2047], "2048", False),
+        (GroupAddressStyle.THREE_LEVEL, "", [2], "0/0/3", False),
+        # Without an address typed there is no group the range could have left.
+        (GroupAddressStyle.THREE_LEVEL, "", range(1, 256), "0/1/0", False),
+    ],
+)
+def test_the_range_found_in_each_style(
+    style: GroupAddressStyle,
+    start: str,
+    used: Iterable[int],
+    found: str,
+    elsewhere: bool,
+) -> None:
+    entries = [
+        GroupAddressInfo(value, value, "", f"GA {value}", None, [], "", "", False)
+        for value in used
+    ]
+    panel = _panel([GroupRangeInfo(1, "Group", 1, 65535, [], entries)])
+    panel._group_style = lambda: style
+    panel._rows2.extend(_paired(3))
+    panel._co_start = start
+    panel._find_free_range()
+    assert panel._co_start == found
+    first = parse_ga(found, style)
+    assert [address for address, _name in panel._co_suggestions().values()] == [
+        format_ga(first + i, style) for i in range(3)
+    ]
+    note = (
+        S.ML_RANGE_ELSEWHERE.format(start=start, found=found)
+        if elsewhere
+        else S.ML_START_HINT
+    )
+    assert panel._start_note() == (note, False)
+
+
+def test_no_range_is_looked_for_while_the_project_is_busy_or_nothing_needs_one() -> (
+    None
+):
+    busy = True
+    panel = _panel([])
+    panel._is_loading = lambda: busy
+    assert not panel._can_find_range()
+    panel._rows2.extend(_paired(1))
+    assert not panel._can_find_range()
+    busy = False
+    assert panel._can_find_range()
+    panel._co_start = "1/1/300"
+    assert not panel._can_find_range()
+    panel._co_start = ""
+    panel._rows2[0].ga_addr = "1/1/1"
+    assert not panel._can_find_range()

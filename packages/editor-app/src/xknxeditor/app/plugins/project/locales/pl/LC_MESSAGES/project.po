@@ -4160,14 +4160,20 @@ msgstr "Ten symbol jest stały i nie można go zmienić."
 msgid "No symbol preview is available in this project."
 msgstr "W tym projekcie nie ma podglądu symbolu."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Import: PNG/BMP o wymiarach dokładnie 64 x 64 piksele lub MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Import: PNG/BMP o dowolnych wymiarach lub MDT .data."
 
 msgid "Format Details"
 msgstr "Szczegóły formatu"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Obrazy nie są skalowane. Użyj czerni i bieli z nieprzezroczystym białym tłem. Przezroczystość jest ignorowana."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Obrazy są skalowane tak, aby mieściły się w 64 x 64 pikselach, i wyśrodkowane na białym tle. Przezroczystość staje się biała, dlatego użyj ciemnego symbolu."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Zaimportowany obraz nie zawiera nic wystarczająco ciemnego, aby było czarne, dlatego symbol jest cały biały. Użyj obrazu z ciemnym symbolem."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Obraz jest za duży. Może mieć co najwyżej tyle pikseli, co obraz 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Kolory są przeliczane na średnią czerwieni, zieleni i niebieskiego. Wartości poniżej 128 są wyświetlane na urządzeniu jako czarne, od 128 jako białe."
@@ -6894,6 +6900,18 @@ msgstr "Od {start} nie ma dość miejsca na wszystkie."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Bez adresu początkowego używany jest najniższy wolny."
 
+msgid "Find Free Range"
+msgstr "Znajdź wolny zakres"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Grupa adresu {start} nie ma wystarczająco dużej luki. Następna zaczyna się od {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Od {start} nie ma wystarczająco dużej luki."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Za dużo wierszy na jedną grupę: {count} (maksimum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Alarm wiatrowy"
 
@@ -6972,6 +6990,33 @@ msgstr "Nie można odczytać nowszej wersji z katalogu"
 msgid "The update failed: {error}"
 msgstr "Aktualizacja nie powiodła się: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Edytuj przypisanie kanału Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Przypisania kanałów na linii 2 są tylko do odczytu, dopóki projekt Siemens N 141/32 nie potwierdzi numeracji kanałów na linii 2."
+
+msgid "Channel Assignments"
+msgstr "Przypisania kanałów"
+
+msgid "No channel assignments saved on this line."
+msgstr "Na tej linii nie zapisano żadnych przypisań kanałów."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "W parametrach urządzenia nie włączono żadnych kanałów tego typu."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Ustaw tę linię DALI na normalną pracę magistrali w parametrach urządzenia, aby przypisać kanały."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Odczytaj lub przeskanuj linię DALI, aby przypisać nowo wykryte urządzenia."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Przypisania przycisków nie są obsługiwane przez tę wersję aplikacji."
+
+msgid "Resolution"
+msgstr "Rozdzielczość"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}” nie może być w wybranym miejscu. Wybierz jako cel: {places}"
 
@@ -7008,6 +7053,39 @@ msgstr[0] "{count} kopia"
 msgstr[1] "{count} kopie"
 msgstr[2] "{count} kopii"
 
+msgid "Reset all parameters of {target}"
+msgstr "Resetuj wszystkie parametry: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "To urządzenie konfiguruje się na własnych stronach, których reset parametrów by nie objął."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "To urządzenie ma zapisane dane narzędzia producenta, których reset parametrów by nie zmienił."
+
+msgid "All parameters already have their default values."
+msgstr "Wszystkie parametry mają już wartości domyślne."
+
+msgid "Reset All Parameters…"
+msgstr "Resetuj wszystkie parametry…"
+
+msgid "Reset All Parameters"
+msgstr "Resetuj wszystkie parametry"
+
+msgid "Resetting the parameters…"
+msgstr "Resetowanie parametrów…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parametr urządzenia '{name}' odzyska domyślną wartość produktu. Można to cofnąć."
+msgstr[1] "{count} parametry urządzenia '{name}' odzyskają domyślne wartości produktu. Można to cofnąć."
+msgstr[2] "{count} parametrów urządzenia '{name}' odzyska domyślne wartości produktu. Można to cofnąć."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Jest wśród nich {count} tekst, na przykład wpisana nazwa."
+msgstr[1] "Są wśród nich {count} teksty, na przykład wpisane nazwy."
+msgstr[2] "Jest wśród nich {count} tekstów, na przykład wpisane nazwy."
+
 msgid "Not linked with a group object"
 msgstr "Niepołączony z obiektem grupy"
 
@@ -7034,3 +7112,54 @@ msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Jeszcze {count} obiekt grupy w adresach grupowych"
 msgstr[1] "Jeszcze {count} obiekty grupy w adresach grupowych"
 msgstr[2] "Jeszcze {count} obiektów grupy w adresach grupowych"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linia 1 musi być ustawiona na normalną pracę magistrali (DaliLine.0.LineConfig = 1), zanim zostaną przypisane kanały."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Na linii 1 nie ma wolnego miejsca przypisania."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Na linii 1 nie są włączone żadne kanały ECG (najpierw zwiększ DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Aby przypisać nowo wykryty ECG, potrzebny jest adres losowy."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Adres losowy {address} jest już przypisany do ECG {short_address}; najpierw usuń przypisanie."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} nie jest przypisany na linii {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Rozdzielczość dotyczy tylko czujników jasności."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Typ kanału nieobsługiwany przez tę wersję aplikacji: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Na linii 1 nie są włączone żadne kanały tego typu (najpierw zwiększ {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Urządzenie wejściowe {short_address}, instancja {instance_number}, jest już przypisane jako {kind}; najpierw usuń przypisanie."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Urządzenie wejściowe {short_address} jest już odwzorowane z adresem losowym {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Adres losowy {address} jest już przypisany do urządzenia wejściowego {short_address}; najpierw usuń przypisanie."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Aby przypisać urządzenie wejściowe, którego nie ma w zapisanym spisie, potrzebny jest adres losowy."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Urządzenie wejściowe {short_address}, instancja {instance_number}, ma typ DALI {actual}, ale ten typ kanału wymaga typu {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} jest już przypisany do urządzenia wejściowego {short_address}, instancja {instance_number}; najpierw usuń przypisanie."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Czujniki jasności wymagają rozdzielczości od 0 do 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Urządzenie wejściowe {short_address}, instancja {instance_number}, nie jest przypisane na linii {line}."

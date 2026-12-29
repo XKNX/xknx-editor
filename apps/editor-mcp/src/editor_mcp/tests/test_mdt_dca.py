@@ -532,3 +532,59 @@ async def test_mcp_set_mdt_layout_rolls_back_when_readback_fails(tmp_path):
             assert after is not None and after.get_param_value(name_ref) == "Home"
     finally:
         project.close()
+
+
+async def test_a_picture_of_any_size_becomes_a_symbol(tmp_path):
+    from fastmcp.exceptions import ToolError
+    from PIL import Image
+
+    from xknxeditor.app.plugins.project.tests.mdt_service_support import (
+        MadeUpCatalog,
+        add_device,
+    )
+    from xknxeditor.vendor.mdt import encode_symbol
+
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project._catalog = MadeUpCatalog(tmp_path / "made_up.xknxcatalog")
+    project.new(tmp_path / "symbols.xknx")
+    node = add_device(project, "M-0083_A-0054-14-0D63", {}, address=4)
+    path = tmp_path / "picture.png"
+
+    def picture(color):
+        image = Image.new("RGBA", (256, 128), (0, 0, 0, 0))
+        image.paste(color, (0, 0, 128, 128))
+        image.save(path)
+
+    async def imported(client):
+        return await _data(
+            client,
+            "project_import_mdt_symbol",
+            device_address="1.1.4",
+            slot=3,
+            path=str(path),
+        )
+
+    try:
+        async with Client(build_server(ctx)) as client:
+            picture((0, 0, 0, 255))
+            cursor = project.cursor
+            result = await imported(client)
+            assert project.cursor == cursor + 1
+            assert result == project.mdt_symbols(node)
+            row = b"\x00" * 32 + b"\xff" * 32
+            expected = b"\xff" * 64 * 16 + row * 32 + b"\xff" * 64 * 16
+            assert result["symbols"][0]["data_hex"] == encode_symbol(expected).hex()
+            # A white symbol on a transparent background is stored, with a remark.
+            picture((255, 255, 255, 255))
+            result = await imported(client)
+            assert "dark symbol" in result.pop("note")
+            assert result == project.mdt_symbols(node)
+            assert result["symbols"][0]["grayscale_hex"] == "ff" * 4096
+            Image.new("1", (4097, 4096)).save(path)
+            cursor = project.cursor
+            with pytest.raises(ToolError, match="4096 x 4096"):
+                await imported(client)
+            assert project.cursor == cursor
+    finally:
+        project.close()

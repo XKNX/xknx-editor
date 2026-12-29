@@ -4092,14 +4092,20 @@ msgstr "Bu sembol sabittir ve değiştirilemez."
 msgid "No symbol preview is available in this project."
 msgstr "Bu projede sembol önizlemesi yok."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "İçe aktarma: Tam 64 x 64 piksellik PNG/BMP veya MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "İçe aktarma: Herhangi bir boyutta PNG/BMP veya MDT .data."
 
 msgid "Format Details"
 msgstr "Biçim Ayrıntıları"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Görseller yeniden boyutlandırılmaz. Opak beyaz arka plan üzerinde siyah beyaz kullanın. Şeffaflık yok sayılır."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Görseller 64 x 64 piksele sığacak şekilde ölçeklenir ve beyaz üzerinde ortalanır. Şeffaflık beyaz olur, bu nedenle koyu bir sembol kullanın."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "İçe aktarılan görselde siyah görünecek kadar koyu bir şey yok, bu nedenle sembol tamamen beyaz. Koyu sembollü bir görsel kullanın."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Görsel çok büyük. En fazla 4096 x 4096 boyutundaki bir görsel kadar piksel içerebilir."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Renkler kırmızı, yeşil ve mavinin ortalamasına dönüştürülür. 128 altındaki değerler cihazda siyah, 128 ve üzeri beyaz görünür."
@@ -6805,6 +6811,18 @@ msgstr "{start} değerinden itibaren hepsi için yeterli yer yok."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Başlangıç adresi yoksa en düşük boş adres kullanılır."
 
+msgid "Find Free Range"
+msgstr "Boş Aralık Bul"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "{start} adresinin grubunda yeterince büyük bir boşluk yok. Sonraki {found} adresinde başlıyor."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "{start} adresinden itibaren yeterince büyük bir boşluk yok."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Tek bir grup için çok fazla satır: {count} (en fazla: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Rüzgar alarmı"
 
@@ -6876,6 +6894,33 @@ msgstr "Daha yeni sürüm katalogdan okunamıyor"
 msgid "The update failed: {error}"
 msgstr "Güncelleme başarısız oldu: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2 kanal atamasını düzenle"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "2. hattaki kanal atamaları, bir Siemens N 141/32 projesi 2. hattaki kanalların nasıl numaralandırıldığını doğrulayana kadar salt okunurdur."
+
+msgid "Channel Assignments"
+msgstr "Kanal Atamaları"
+
+msgid "No channel assignments saved on this line."
+msgstr "Bu hatta kayıtlı kanal ataması yok."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Cihaz parametrelerinde bu türde etkin kanal yok."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Kanal atamak için cihaz parametrelerinde bu DALI hattını normal veri yolu çalışmasına ayarlayın."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Yeni bulunan cihazları atamak için DALI hattını okuyun veya tarayın."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Buton atamaları bu uygulama sürümü tarafından desteklenmiyor."
+
+msgid "Resolution"
+msgstr "Çözünürlük"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}” seçilen yerde bulunamaz. Hedef olarak seçin: {places}"
 
@@ -6910,6 +6955,37 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kopya"
 msgstr[1] "{count} kopya"
 
+msgid "Reset all parameters of {target}"
+msgstr "Tüm parametreleri sıfırla: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Bu cihaz, parametre sıfırlamasının kapsamayacağı kendi sayfalarında ayarlanır."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Bu cihazda, parametre sıfırlamasının değiştirmeyeceği kayıtlı üretici aracı verileri var."
+
+msgid "All parameters already have their default values."
+msgstr "Tüm parametreler zaten varsayılan değerlerinde."
+
+msgid "Reset All Parameters…"
+msgstr "Tüm Parametreleri Sıfırla…"
+
+msgid "Reset All Parameters"
+msgstr "Tüm Parametreleri Sıfırla"
+
+msgid "Resetting the parameters…"
+msgstr "Parametreler sıfırlanıyor…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "'{name}' cihazının {count} parametresi ürünün varsayılan değerine döner. Bu geri alınabilir."
+msgstr[1] "'{name}' cihazının {count} parametresi ürünün varsayılan değerlerine döner. Bu geri alınabilir."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Bunların arasında, girdiğiniz bir ad gibi {count} metin var."
+msgstr[1] "Bunların arasında, girdiğiniz adlar gibi {count} metin var."
+
 msgid "Not linked with a group object"
 msgstr "Bir grup nesnesine bağlı değil"
 
@@ -6935,3 +7011,54 @@ msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Grup Adreslerinde {count} grup nesnesi daha"
 msgstr[1] "Grup Adreslerinde {count} grup nesnesi daha"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Kanal atamadan önce 1. hat normal veri yolu çalışmasına ayarlanmalıdır (DaliLine.0.LineConfig = 1)."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "1. hatta boş bir eşleme yeri yok."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "1. hatta etkin ECG kanalı yok (önce DaliLine.0.ChannelCount değerini artırın)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Yeni bulunan bir ECG'yi atamak için rastgele adres gerekir."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "{address} rastgele adresi zaten ECG {short_address} cihazına atanmış; önce atamayı kaldırın."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address}, {line}. hatta atanmamış."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Çözünürlük yalnızca parlaklık sensörleri için geçerlidir."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Bu uygulama sürümü kanal türünü desteklemiyor: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "1. hatta bu türde etkin kanal yok (önce {parameter} değerini artırın)."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "{short_address} giriş cihazının {instance_number} örneği zaten {kind} olarak atanmış; önce atamayı kaldırın."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "{short_address} giriş cihazı zaten {address} rastgele adresiyle eşlenmiş."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "{address} rastgele adresi zaten {short_address} giriş cihazına atanmış; önce atamayı kaldırın."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Kayıtlı envanterde olmayan bir giriş cihazını atamak için rastgele adres gerekir."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "{short_address} giriş cihazının {instance_number} örneğinin DALI türü {actual}, ancak bu kanal türü {expected} türünü gerektiriyor."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} zaten {short_address} giriş cihazının {instance_number} örneğine atanmış; önce atamayı kaldırın."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Parlaklık sensörleri için 0 ila 254 arasında bir çözünürlük gerekir."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "{short_address} giriş cihazının {instance_number} örneği {line}. hatta atanmamış."

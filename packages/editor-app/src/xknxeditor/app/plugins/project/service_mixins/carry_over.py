@@ -324,7 +324,7 @@ class CarryOverMixin(Declared):
                 refused.append(wanted)
             self._set_object_texts(stored, wanted)
         self._svc.set_com_object_flags(self._pid, flags)
-        self._bump()
+        self._bump_device(node_id)
         return refused
 
     def _set_object(

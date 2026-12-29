@@ -4160,14 +4160,20 @@ msgstr "Tento symbol je pevně daný a nelze jej změnit."
 msgid "No symbol preview is available in this project."
 msgstr "V tomto projektu není k dispozici náhled symbolu."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Import: PNG/BMP, přesně 64 x 64 pixelů, nebo MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Import: PNG/BMP libovolné velikosti, nebo MDT .data."
 
 msgid "Format Details"
 msgstr "Podrobnosti formátu"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Obrázky se nezmenšují ani nezvětšují. Použijte černobílý obrázek s neprůhledným bílým pozadím. Průhlednost se ignoruje."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Velikost obrázků se přizpůsobí na 64 x 64 pixelů, s umístěním na střed na bílém pozadí. Průhledná místa budou bílá, proto použijte tmavý symbol."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Importovaný obrázek neobsahuje nic dostatečně tmavého, aby se to zobrazilo černě, takže je celý symbol bílý. Použijte obrázek s tmavým symbolem."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Obrázek je příliš velký. Může mít nejvýše tolik pixelů jako obrázek 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Barvy se převádějí na průměr červené, zelené a modré. Hodnoty pod 128 se na zařízení zobrazí černě, od 128 bíle."
@@ -6894,6 +6900,18 @@ msgstr "Od {start} není dost místa pro všechny."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Bez počáteční adresy se použije nejnižší volná."
 
+msgid "Find Free Range"
+msgstr "Najít volný rozsah"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Skupina adresy {start} nemá dostatečně velkou mezeru. Další začíná na {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Od {start} není žádná dostatečně velká mezera."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Příliš mnoho řádků pro jednu skupinu: {count} (maximum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Větrný alarm"
 
@@ -6972,6 +6990,33 @@ msgstr "Novější verzi nelze načíst z katalogu"
 msgid "The update failed: {error}"
 msgstr "Aktualizace selhala: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Upravit přiřazení kanálu Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Přiřazení kanálů na lince 2 jsou jen pro čtení, dokud projekt Siemens N 141/32 nepotvrdí číslování kanálů na lince 2."
+
+msgid "Channel Assignments"
+msgstr "Přiřazení kanálů"
+
+msgid "No channel assignments saved on this line."
+msgstr "Na této lince nejsou uložena žádná přiřazení kanálů."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "V parametrech zařízení nejsou povoleny žádné kanály tohoto typu."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Pro přiřazení kanálů nastavte tuto linku DALI v parametrech zařízení na normální sběrnicový provoz."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Pro přiřazení nově nalezených zařízení načtěte nebo prohledejte linku DALI."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Přiřazení tlačítek není v této verzi aplikace podporováno."
+
+msgid "Resolution"
+msgstr "Rozlišení"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}“ nemůže být na zvoleném místě. Zvolte jako cíl: {places}"
 
@@ -7008,6 +7053,39 @@ msgstr[0] "{count} kopie"
 msgstr[1] "{count} kopie"
 msgstr[2] "{count} kopií"
 
+msgid "Reset all parameters of {target}"
+msgstr "Resetovat všechny parametry: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Toto zařízení se nastavuje na vlastních stránkách, kterých by se reset parametrů netýkal."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Toto zařízení má uložená data nástroje výrobce, která by reset parametrů nezměnil."
+
+msgid "All parameters already have their default values."
+msgstr "Všechny parametry již mají své výchozí hodnoty."
+
+msgid "Reset All Parameters…"
+msgstr "Resetovat všechny parametry…"
+
+msgid "Reset All Parameters"
+msgstr "Resetovat všechny parametry"
+
+msgid "Resetting the parameters…"
+msgstr "Resetování parametrů…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parametr zařízení '{name}' získá zpět výchozí hodnotu produktu. Lze to vrátit zpět."
+msgstr[1] "{count} parametry zařízení '{name}' získají zpět výchozí hodnoty produktu. Lze to vrátit zpět."
+msgstr[2] "{count} parametrů zařízení '{name}' získá zpět výchozí hodnoty produktu. Lze to vrátit zpět."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Je mezi nimi {count} text, například zadaný název."
+msgstr[1] "Jsou mezi nimi {count} texty, například zadané názvy."
+msgstr[2] "Je mezi nimi {count} textů, například zadané názvy."
+
 msgid "Not linked with a group object"
 msgstr "Nepropojeno se skupinovým objektem"
 
@@ -7034,3 +7112,54 @@ msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} další skupinový objekt ve skupinových adresách"
 msgstr[1] "{count} další skupinové objekty ve skupinových adresách"
 msgstr[2] "{count} dalších skupinových objektů ve skupinových adresách"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linka 1 musí být nastavena na normální provoz sběrnice (DaliLine.0.LineConfig = 1), než se přiřadí kanály."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Na lince 1 není volné mapovací místo."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Na lince 1 nejsou povoleny žádné kanály ECG (nejprve zvyšte DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "K přiřazení nově nalezeného ECG je zapotřebí náhodná adresa."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Náhodná adresa {address} je již přiřazena k ECG {short_address}; nejprve ji zrušte."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} není na lince {line} přiřazeno."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Rozlišení se týká pouze senzorů jasu."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Typ kanálu není touto verzí aplikace podporován: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Na lince 1 nejsou povoleny žádné kanály tohoto typu (nejprve zvyšte {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Vstupní zařízení {short_address}, instance {instance_number}, je již přiřazeno jako {kind}; nejprve je zrušte."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Vstupní zařízení {short_address} je již namapováno s náhodnou adresou {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Náhodná adresa {address} je již přiřazena vstupnímu zařízení {short_address}; nejprve ji zrušte."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "K přiřazení vstupního zařízení, které není v uložené inventuře, je zapotřebí náhodná adresa."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Vstupní zařízení {short_address}, instance {instance_number}, má typ DALI {actual}, ale tento typ kanálu vyžaduje typ {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} je již přiřazen vstupnímu zařízení {short_address}, instanci {instance_number}; nejprve jej zrušte."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Pro senzory jasu je vyžadováno rozlišení 0 až 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Vstupní zařízení {short_address}, instance {instance_number}, není na lince {line} přiřazeno."

@@ -381,3 +381,36 @@ msgstr "Поиск охватил только часть диапазона. О
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Во время поиска соединение с интерфейсом прервалось. Адреса, которые с этого момента не ответили, не указаны."
+
+msgid "Project"
+msgstr "Проект"
+
+msgid "Not in the project"
+msgstr "Нет в проекте"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Другая версия (проект %(project)s, устройство %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Другая прикладная программа"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Прикладная программа не сообщена"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Нечего сравнивать"
+
+msgid "Hide devices with the same application and version"
+msgstr "Скрыть устройства с той же прикладной программой и версией"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d устройство скрыто"
+msgstr[1] "%(count)d устройства скрыто"
+msgstr[2] "%(count)d устройств скрыто"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "из них выбрано: %(count)d"
+msgstr[1] "из них выбрано: %(count)d"
+msgstr[2] "из них выбрано: %(count)d"

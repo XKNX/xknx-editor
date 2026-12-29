@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import zipfile
 from functools import partial
 from pathlib import Path
 
@@ -139,3 +140,45 @@ async def test_a_product_that_cannot_be_read_is_named_until_it_is_imported(
             assert len(ctx.api.project.devices) == 4
     finally:
         ctx.api.project.close()
+
+
+async def test_broken_places_in_the_buildings_are_named(tmp_path: Path) -> None:
+    source = tmp_path / "p.knxproj"
+    with (
+        zipfile.ZipFile(knxproj_fixture()) as original,
+        zipfile.ZipFile(source, "w") as copy,
+    ):
+        for name in original.namelist():
+            data = original.read(name)
+            if name.endswith("/0.xml"):
+                start, building, end = data.partition(b'<Space Type="Building"')
+                attributes, _, rest = end.partition(b" />")
+                assert building
+                data = (
+                    start
+                    + b'<Space Type="Pool"'
+                    + attributes
+                    + b'><Function Id="P-01D2-0_F-1" Name="Pump" Type="FT-1" Puid="70">'
+                    b'<GroupAddressRef Id="P-01D2-0_GF-1" RefId="P-01D2-0_GA-99" />'
+                    b"</Function></Space>" + rest
+                )
+            copy.writestr(name, data)
+    ctx = _build_ctx(tmp_path)
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(
+                client,
+                "project_import_knxproj",
+                source=str(source),
+                dest=str(tmp_path / "p.xknx"),
+            )
+            info = await _data(client, "project_info")
+    finally:
+        ctx.api.project.close()
+    notes = result["import_notes"]
+    assert [(note["code"], note["count"], note["detail"]) for note in notes] == [
+        ("missing_function_addresses", 1, "Test2 / Pump (GA-99)"),
+        ("unknown_space_types", 1, "Test2 (Pool)"),
+    ]
+    assert all(note["detail"] in note["message"] for note in notes)
+    assert info["import_notes"] == notes

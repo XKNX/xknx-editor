@@ -27,6 +27,7 @@ class MassLinkerWindow:
         self.project = project
         self.selected: int | None = None  # the device selected in the tree
         self.calls = 0  # how often Link All reached the project
+        self.width = 1500.0
         plugin = ProjectPlugin.__new__(ProjectPlugin)
         log = SimpleNamespace(info=lambda *_a, **_k: None)
         plugin._api = SimpleNamespace(project=project, log=log)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
@@ -154,7 +155,7 @@ class MassLinkerWindow:
             self.texts, self._places, self._rows = [], {}, []
             imgui.new_frame()
             imgui.set_next_window_pos(imgui.ImVec2(0, 0))
-            imgui.set_next_window_size(imgui.ImVec2(1500, 1100))
+            imgui.set_next_window_size(imgui.ImVec2(self.width, 1100))
             imgui.begin("Mass Linker")
             self.panel.render()
             imgui.end()
@@ -223,6 +224,11 @@ class MassLinkerWindow:
         return texts
 
     # -- what the user sees --------------------------------------------------
+
+    def place(self, label: str) -> tuple[float, float]:
+        """Where the item with this label is."""
+        self.frame(2)
+        return self._places[label]
 
     def rows(self) -> list[Row]:
         """The cells of the table shown."""
