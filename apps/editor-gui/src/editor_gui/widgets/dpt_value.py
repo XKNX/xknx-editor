@@ -13,6 +13,7 @@ import enum
 import math
 import struct
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import Future
 from dataclasses import dataclass
 from typing import Any, cast
 
@@ -69,7 +70,7 @@ class GroupValueBus:
     """What a panel needs to read and write group values on the bus."""
 
     connected: Callable[[], bool]
-    read: Callable[[str], object]
+    read: Callable[[str], Future[Any] | None]
     write: Callable[[str, Payload], object]
     formats: Callable[[], Mapping[str, DptFormat]]
     names: Callable[[], Mapping[str, str]] = dict
@@ -77,6 +78,7 @@ class GroupValueBus:
     project_type: Callable[[str], str | None] = lambda _address: None
     # The session of the open project (see ``project_session``).
     session: Callable[[], int] = lambda: 0
+    cancel_read: Callable[[Future[Any]], object] = lambda future: future.cancel()
 
 
 def dpt_label(token: str | None, names: Mapping[str, str] | None = None) -> str:

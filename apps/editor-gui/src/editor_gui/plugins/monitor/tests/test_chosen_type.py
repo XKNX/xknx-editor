@@ -18,7 +18,7 @@ from xknx.telegram import GroupAddress
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui.plugins.monitor.strings import S
-from editor_gui.plugins.monitor.tests.test_panel import (
+from editor_gui.plugins.monitor.tests.panel_support import (
     _READ,
     _WRITE,
     Panel,
