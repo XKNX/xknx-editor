@@ -3873,8 +3873,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ({op: "set_parameter", params: {node_id, parameter_ref_id, value}}) — pass them to
         project_batch unchanged, with one_undo_step=true, to apply the plan as one undo step;
         its results tell the links it dropped (lost_links). ``also_shown`` / ``also_hidden``
-        how many other parameters the plan shows or hides. No steps means the parameter is shown
-        already. A parameter no plan shows raises with the reason: it is never shown to users,
+        how many other parameters the plan shows or hides. Only edits that are needed are
+        in the plan: a parameter that is shown and has the value asked for gets none, unless
+        another edit of the plan changes it. No steps (and no operations) means nothing has to be
+        done. A parameter no plan shows raises with the reason: it is never shown to users,
         a switch on its way is set by the application, or no value selects its part. The search
         is stopped after 5 seconds: with an error that says so, plan fewer targets at a time."""
         if (parameter_ref_id is None) == (targets is None):

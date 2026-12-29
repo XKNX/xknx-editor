@@ -661,6 +661,110 @@ def test_a_calculated_value_is_set_after_its_input() -> None:
     assert _in_any_order(ui, (2, "5"), (1, "3")) == [("P1", "3"), ("P2", "5")]
 
 
+def _double_ui(first: int = 0, second: int = 0) -> DynamicUI:
+    """Setting ``P1`` sets ``P2`` to twice its value."""
+    return _made_ui(
+        {1: (0, 9, first), 2: (0, 99, second), 3: (0, 9, 0)},
+        "[1][2][3]",
+        _calculation(1, [1], 2),
+        NOTHING + "function f1(input, output) { output.r = input.p1 * 2; }",
+    )
+
+
+def test_a_value_that_is_there_already_needs_no_edit() -> None:
+    ui = _ui()
+    for n, value in ((1, "1"), (2, "1"), (3, "1"), (4, "20")):
+        ui.edit_parameter(_ref(n), value)
+    # Also a default nobody has set, and a number written in another way.
+    assert ui.get_value(_ref(5)) == "0"
+    there = [(1, "1"), (3, "1"), (4, "20"), (5, "0")]
+    assert _in_any_order(ui, *there) == []
+    assert plan_activation(ui, _ref(4), "020").steps == ()
+    assert _in_any_order(ui, *there[:3], (6, "8")) == [("Mode", "1"), ("Advanced", "8")]
+
+
+def test_a_value_that_another_edit_takes_back_is_set_again() -> None:
+    """Both are right at the beginning, and the edit of ``P1`` changes them."""
+    ui = _double_ui(second=5)
+    assert _in_any_order(ui, (2, "5"), (3, "0")) == []
+    assert _in_any_order(ui, (2, "5"), (1, "3")) == [("P1", "3"), ("P2", "5")]
+    assert _in_any_order(ui, (2, "5"), (1, "0")) == []
+
+    source = f'<Assign TargetParamRefRef="{_ref(2)}" Value="7" />'
+    ui = _made_ui({1: (0, 2, 0), 2: (0, 9, 5)}, f"[1][2]<1:2>{source}</>")
+    assert _in_any_order(ui, (2, "5"), (1, "2")) == [("P1", "2"), ("P2", "5")]
+
+
+def test_a_value_another_edit_brings_needs_no_edit() -> None:
+    assert _together(_double_ui(), (1, "3"), (2, "6")) == [("P1", "3")]
+
+
+def test_a_value_set_again_for_what_is_calculated_from_it() -> None:
+    """The hidden ``P2`` does not fit ``P1``, as a product or an import can bring it: ``P3`` is
+    only shown once ``P1`` is set, also to the value it has."""
+    ui = _made_ui(
+        {1: (0, 9, 4), 2: (0, 1, 0), 3: (0, 9, 0)},
+        "[1]<2:1>[3]</>",
+        _calculation(1, [1], 2),
+        NOTHING + "function f1(input, output) { output.r = input.p1 == 4 ? 1 : 0; }",
+        hidden=[2],
+    )
+    assert _in_any_order(ui, (1, "4")) == []
+    assert _in_any_order(ui, (1, "4"), (3, "5")) == [("P1", "4"), ("P3", "5")]
+
+
+def test_a_value_that_is_there_but_not_allowed() -> None:
+    """The product itself gives ``P1`` a value outside its range."""
+    ui = _made_ui({1: (0, 9, 20), 2: (0, 9, 0)}, "[1][2]")
+    assert ui.get_value(_ref(1)) == "20"
+    assert _steps(ui, 1) == []
+    with pytest.raises(ActivationError, match=r"'P1' cannot be shown: .*20"):
+        plan_goals(ui, [Goal((_ref(1),), "20")])
+    with pytest.raises(ActivationError, match=r"'P1' \(.*\) cannot be shown: .*20"):
+        plan_goals(ui, [Goal((_ref(2),), "0"), Goal((_ref(1),), "20")])
+
+
+def test_a_value_that_is_there_but_a_calculation_refuses() -> None:
+    ui = _made_ui(
+        {1: (0, 9, 5), 2: (0, 9, 0)},
+        "[1]",
+        _calculation(1, [1], 2),
+        NOTHING + 'function f1(input, output) { throw "too much"; }',
+        hidden=[2],
+    )
+    with pytest.raises(ActivationError, match="'P1' cannot be shown"):
+        plan_goals(ui, [Goal((_ref(1),), "5")])
+
+
+def test_a_value_that_is_there_but_cannot_be_changed() -> None:
+    read_only = f"{APP}_P-1_R-10"
+    ui = _made_ui(
+        {1: (0, 9, 5), 2: (0, 9, 5)},
+        f'<ParameterRefRef RefId="{read_only}" />',
+        hidden=[2],
+        more_refs=f'<ParameterRef Id="{read_only}" RefId="{APP}_P-1" Access="Read" />',
+    )
+    assert ui.get_value(read_only) == ui.get_value(_ref(2)) == "5"
+    with pytest.raises(ActivationError, match="read-only"):
+        plan_goals(ui, [Goal((read_only,), "5")])
+    with pytest.raises(ActivationError, match="never shown"):
+        plan_goals(ui, [Goal((_ref(2),), "5")])
+
+
+def test_a_search_with_values_that_are_there_is_stopped_too(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ui = _double_ui(second=5)
+    goals = [Goal((_ref(n),), value) for n, value in ((2, "5"), (3, "0"), (1, "3"))]
+    stopped, plan = _stopped_at_every_point(ui, goals, monkeypatch)
+    assert isinstance(plan, GoalsPlan)
+    assert [(s.label, s.value) for s in plan.steps] == [("P1", "3"), ("P2", "5")]
+    assert stopped[0] == "no plan was found within 0 s"
+    there = [Goal((_ref(3),), "0")] * 3 + [Goal((_ref(2),), "5")]
+    with pytest.raises(ActivationError, match="no plan was found within 0 s"):
+        plan_goals(ui, there, limit=0.0)
+
+
 def test_channels_behind_calculated_switches() -> None:
     """Each needs some 14 tries to find the input."""
     channels = range(1, 21)
