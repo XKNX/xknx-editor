@@ -162,6 +162,9 @@ msgstr "Έναρξη Παρακολούθησης Bus"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Η παρακολούθηση bus συνδέει τη θύρα επικοινωνίας σε λειτουργία παρακολούθησης bus. Η κανονική σύνδεση κλείνει όσο εκτελείται η παρακολούθηση bus: σε αυτό το διάστημα δεν είναι δυνατή η αποστολή ή η φόρτιση. Με τη διακοπή της παρακολούθησης bus αποκαθίσταται η κανονική σύνδεση.\n\nΈναρξη παρακολούθησης bus;"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Η παρακολούθηση bus δεν υποστηρίζει το KNX IP Secure, με το οποίο συνδέθηκε τελευταία αυτή η θύρα επικοινωνίας."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Η παρακολούθηση bus δεν υποστηρίζεται για αυτόν τον τύπο σύνδεσης. Απαιτεί σύνδεση tunnelling."
 

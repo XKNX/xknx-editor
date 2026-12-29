@@ -199,6 +199,9 @@ msgstr "Lopeta väylän seuranta"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Rajapinta vaatii KNX IP Secure -suojauksen, mutta sen salasanoja ei ole projektissa eikä ladatussa avainnipussa."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Tämä rajapinta oli suojattu KNX IP Securella, mutta nyt se ei ilmoita sitä tai ei vastaa. Editori muodostaa yhteyden ilman KNX IP Securea vain, jos valitset niin."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Rajapintaan ei saada yhteyttä tai se ei vastaa."
 
@@ -241,6 +244,15 @@ msgstr "Core-versio: {version}"
 msgid "Services: {services}"
 msgstr "Palvelut: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Yhdistä ilman KNX IP Securea"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Suojattu KNX IP Securella"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "Ei suojattu KNX IP Securella"
+
 msgid "Retry: {target}"
 msgstr "Yritä uudelleen: {target}"
 
@@ -261,6 +273,9 @@ msgstr "XKNX Editor ei voinut määrittää käytettävissä olevaa yhteyttä."
 
 msgid "The connection {name} is not available."
 msgstr "Yhteys {name} ei ole käytettävissä."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Jos haluat käyttää rajapintaa ilman KNX IP Securea, peruuta ja muodosta siihen yhteys Yhdyskäytävä-valikossa. Kun se epäonnistuu, valikossa on ”{action}”."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Voit sen sijaan käyttää mitä tahansa alla luetelluista yhteyksistä."

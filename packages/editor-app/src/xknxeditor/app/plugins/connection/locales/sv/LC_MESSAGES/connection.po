@@ -199,6 +199,9 @@ msgstr "Stoppa bussövervakare"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Gränssnittet kräver KNX IP Secure, men varken projektet eller en inläst nyckelring innehåller dess lösenord."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Det här gränssnittet var skyddat med KNX IP Secure, men nu meddelar det inte det eller svarar inte. Editorn ansluter bara utan KNX IP Secure om du väljer det."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Gränssnittet kan inte nås eller svarar inte."
 
@@ -241,6 +244,15 @@ msgstr "Core-version: {version}"
 msgid "Services: {services}"
 msgstr "Tjänster: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Anslut utan KNX IP Secure"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Skyddad med KNX IP Secure"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "Inte skyddad med KNX IP Secure"
+
 msgid "Retry: {target}"
 msgstr "Försök igen: {target}"
 
@@ -261,6 +273,9 @@ msgstr "XKNX Editor kunde inte hitta en tillgänglig anslutning."
 
 msgid "The connection {name} is not available."
 msgstr "Anslutningen {name} är inte tillgänglig."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Om du vill använda gränssnittet utan KNX IP Secure avbryter du och ansluter till det i menyn Gateway. När det misslyckas erbjuder menyn ”{action}”."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Du kan använda någon av de anslutningar som anges nedan, istället."

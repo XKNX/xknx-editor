@@ -199,6 +199,9 @@ msgstr "Detener Monitor del Bus"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "La interfaz requiere KNX IP Secure, pero ni el proyecto ni un keyring cargado contienen sus contraseñas."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Esta interfaz estaba protegida con KNX IP Secure, pero ahora no lo indica o no responde. El editor solo se conecta sin KNX IP Secure si usted lo elige."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "No se puede acceder a la interfaz o no responde."
 
@@ -241,6 +244,15 @@ msgstr "Versión del núcleo: {version}"
 msgid "Services: {services}"
 msgstr "Servicios: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "Conectar sin KNX IP Secure"
+
+msgid "Secured with KNX IP Secure"
+msgstr "Protegida con KNX IP Secure"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "No protegida con KNX IP Secure"
+
 msgid "Retry: {target}"
 msgstr "Reintentar: {target}"
 
@@ -261,6 +273,9 @@ msgstr "XKNX Editor no pudo determinar una conexión disponible."
 
 msgid "The connection {name} is not available."
 msgstr "La conexión {name} no está disponible."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Para usar la interfaz sin KNX IP Secure, cancele y conéctese a ella en el menú Pasarela. Cuando eso falle, el menú ofrecerá «{action}»."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "En su lugar, puedes usar cualquiera de las conexiones listadas a continuación."

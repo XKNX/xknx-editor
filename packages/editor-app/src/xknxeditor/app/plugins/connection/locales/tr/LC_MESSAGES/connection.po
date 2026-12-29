@@ -199,6 +199,9 @@ msgstr "Bus İzlemeyi Durdur"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Arabirim KNX IP Secure gerektiriyor, ancak ne proje ne de yüklü bir anahtarlık bunun parolalarını içeriyor."
 
+msgid "This interface was secured with KNX IP Secure, but now it does not report it or does not answer. The editor connects without KNX IP Secure only if you choose so."
+msgstr "Bu arabirim KNX IP Secure ile korunuyordu, ancak şimdi bunu bildirmiyor veya yanıt vermiyor. Düzenleyici, yalnızca siz seçerseniz KNX IP Secure olmadan bağlanır."
+
 msgid "The interface cannot be reached or does not answer."
 msgstr "Arabirime ulaşılamıyor veya arabirim yanıt vermiyor."
 
@@ -241,6 +244,15 @@ msgstr "Core sürümü: {version}"
 msgid "Services: {services}"
 msgstr "Hizmetler: {services}"
 
+msgid "Connect Without KNX IP Secure"
+msgstr "KNX IP Secure Olmadan Bağlan"
+
+msgid "Secured with KNX IP Secure"
+msgstr "KNX IP Secure ile korunuyor"
+
+msgid "Not secured with KNX IP Secure"
+msgstr "KNX IP Secure ile korunmuyor"
+
 msgid "Retry: {target}"
 msgstr "Yeniden Dene: {target}"
 
@@ -261,6 +273,9 @@ msgstr "XKNX Editor, kullanılabilir bir bağlantı belirleyemedi."
 
 msgid "The connection {name} is not available."
 msgstr "{name} bağlantısı kullanılamıyor."
+
+msgid "To use the interface without KNX IP Secure, cancel and connect to it in the Gateway menu. When that fails, the menu offers \"{action}\"."
+msgstr "Arabirimi KNX IP Secure olmadan kullanmak için iptal edin ve Ağ Geçidi menüsünden bağlanın. Bu başarısız olduğunda menüde \"{action}\" sunulur."
 
 msgid "You may use any of the connections listed below, instead."
 msgstr "Bunun yerine aşağıda listelenen bağlantılardan herhangi birini kullanabilirsiniz."

@@ -163,6 +163,9 @@ msgstr "Spustit sběrnicový monitor"
 msgid "The bus monitor connects the interface in bus monitor mode. The normal connection is closed while the bus monitor runs: nothing can be sent or downloaded in that time. Stopping the bus monitor restores the normal connection.\n\nStart the bus monitor?"
 msgstr "Sběrnicový monitor připojí rozhraní v režimu sběrnicového monitoru. Po dobu běhu sběrnicového monitoru je normální připojení ukončeno: v této době nelze nic odesílat ani nahrávat. Zastavením sběrnicového monitoru se normální připojení obnoví.\n\nSpustit sběrnicový monitor?"
 
+msgid "The bus monitor does not support KNX IP Secure, which this interface was last connected with."
+msgstr "Sběrnicový monitor nepodporuje KNX IP Secure, se kterým bylo toto rozhraní naposledy připojeno."
+
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Sběrnicový monitor není pro tento typ připojení podporován. Vyžaduje tunelovací připojení."
 

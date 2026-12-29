@@ -903,6 +903,17 @@ class SecurityMixin(Declared):
             and interface.user_id is not None
         ]
 
+    def secures_tunnels(self, host_address: str) -> bool:
+        """Whether the tunnels of the project's interface at ``host_address`` are secured; True
+        when the project has no such device."""
+        device = next(
+            (d for d in self.devices if d.individual_address == host_address), None
+        )
+        if device is None:
+            return True
+        settings = self.ip_secure_settings(device)
+        return settings is not None and settings.secure_tunnelling
+
     def secure_backbone(self) -> tuple[bytes, int] | None:
         """The project's KNX IP Secure routing backbone ``(key, latency ms)``, unless its backbone
         security is switched off."""
