@@ -43,7 +43,11 @@ from xknxeditor.app.plugins.monitor.formatting import (
     format_cells,
     shared_cells,
 )
-from xknxeditor.app.plugins.monitor.keys import key_removed, without_key
+from xknxeditor.app.plugins.monitor.keys import (
+    key_removed,
+    text_without_key,
+    without_key,
+)
 from xknxeditor.app.plugins.monitor.messages import S
 from xknxeditor.app.plugins.monitor.records import MonitorRecord, RecordKind
 from xknxeditor.app.plugins.monitor.replay import build_plan
@@ -485,3 +489,55 @@ def test_a_telegram_whose_key_was_removed_is_not_replayed() -> None:
     data = CEMIFrame.from_knx(item.raw).data
     assert isinstance(data, CEMILData)
     assert data.payload == GroupValueWrite(DPTBinary(1))
+
+
+@pytest.mark.parametrize("name", WITH_KEY)
+def test_a_text_with_the_frame_or_a_part_of_it_shows_no_key(name: str) -> None:
+    payload, key = WITH_KEY[name]
+    for raw in (_ldata(payload), _rf_over_ip(payload)):
+        clean = without_key(raw)
+        for start in (0, 2, raw.index(key) - 2):
+            text = f"<error in {raw[start:].hex()}, dropped>"
+            expected = f"<error in {clean[start:].hex()}, dropped>"
+            assert text_without_key(text, raw) == expected
+        assert text_without_key(f"06100420{raw.hex()}", raw) == f"06100420{clean.hex()}"
+
+
+def test_a_text_with_a_frame_that_was_cut_within_the_key() -> None:
+    raw = _ldata(AuthorizeRequest(key=_ACCESS))
+    for received in range(1, len(ACCESS_KEY)):
+        cut = raw[: received - len(ACCESS_KEY)]
+        assert text_without_key(cut.hex(), cut) == without_key(cut).hex()
+
+
+def test_the_same_octets_elsewhere_in_a_text_stay() -> None:
+    raw = _ldata(AuthorizeRequest(key=_ACCESS))
+    cut = raw[: 1 - len(ACCESS_KEY)]
+    other = f"length={cut[-1]:02x} key={ACCESS_KEY.hex()}"
+    text = text_without_key(f"{cut.hex()} {other}", cut)
+    assert text == f"{without_key(cut).hex()} {other}"
+
+
+def test_every_key_of_a_table_is_removed_from_a_text() -> None:
+    table = b"".join(bytes((0x11, n)) + SECURE_KEY + bytes(2) for n in range(1, 4))
+    raw = _ldata(PropertyValueWrite(object_index=5, property_id=52, data=table))
+    text = text_without_key(raw.hex(), raw)
+    assert text == without_key(raw).hex()
+    assert SECURE_KEY.hex() not in text
+
+
+@pytest.mark.parametrize("name", WITH_KEY)
+def test_a_telegram_with_a_wrong_length_loses_its_key(name: str) -> None:
+    payload, key = WITH_KEY[name]
+    raw = _ldata(payload)
+    for length in range(raw[8]):
+        wrong = raw[:8] + bytes((length,)) + raw[9:]
+        assert key not in without_key(wrong)
+        assert without_key(wrong)[: raw.index(key)] == wrong[: raw.index(key)]
+
+
+@pytest.mark.parametrize("name", WITHOUT_KEY)
+def test_a_text_about_a_frame_without_a_key_stays_as_it_is(name: str) -> None:
+    raw = _ldata(WITHOUT_KEY[name])
+    text = f"warning cemi_raw={raw.hex()} length={len(raw)}"
+    assert text_without_key(text, raw) == text

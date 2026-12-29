@@ -38,7 +38,6 @@ from xknxeditor.app.plugins.connection.busmonitor import (
     rf_crc,
     tp1_checksum,
 )
-from xknxeditor.app.plugins.connection.xknx_usb.compat import with_rf_npdu_length
 from xknxeditor.app.plugins.monitor.frames import L_DATA_CON, L_DATA_IND, L_DATA_REQ
 from xknxeditor.app.plugins.monitor.records import MonitorRecord
 from xknxeditor.download.log_text import FREE_ACCESS_KEY, key_octets
@@ -77,6 +76,10 @@ _MAC_LENGTH: Final = 4
 _SCF_NOT_READABLE: Final = 0b0111_0111
 
 
+# The octets before a key that tell its place in a text; every service has as many before it.
+_BEFORE_KEY: Final = 2
+
+
 class _Tpdu(NamedTuple):
     # Where its octets are in the frame, as far as they were received.
     positions: Sequence[int]
@@ -105,6 +108,23 @@ def key_removed(raw: bytes) -> bool:
     """Whether the key ``raw`` is meant to hold was replaced by zeros."""
     positions = _key_positions(raw)
     return bool(positions) and not any(raw[position] for position in positions)
+
+
+def text_without_key(text: str, raw: bytes) -> str:
+    """``text``, which may show the frame ``raw`` as hex, with the octets of the key it holds as
+    zeros: in the whole frame, in a part of it and in the packet it came in."""
+    positions = _key_positions(raw)
+    for index, position in enumerate(positions):
+        if index and positions[index - 1] == position - 1:
+            continue
+        length = 1
+        while positions[index + length : index + length + 1] == [position + length]:
+            length += 1
+        # With the octets before the key: a frame that was cut may have a single one of the key.
+        before = raw[position - _BEFORE_KEY : position].hex()
+        key = raw[position : position + length].hex()
+        text = text.replace(before + key, before + "0" * len(key))
+    return text
 
 
 def record_without_key(record: MonitorRecord) -> MonitorRecord:
@@ -160,11 +180,13 @@ def _find_tpdu(raw: bytes) -> _Tpdu | None:
         return None
     start = 2 + raw[1]
     if raw[0] in (L_DATA_REQ, L_DATA_CON, L_DATA_IND):
-        length = start + 6
-        if raw[length : length + 1] == b"\x00":
-            # A frame mapped from KNX RF does not tell its length.
-            return _tpdu_after(with_rf_npdu_length(raw), length, 0xFF)
-        return _tpdu_after(raw, length, 0xFF)
+        tpdu = _tpdu_after(raw, start + 6, 0xFF)
+        if tpdu is None:
+            return None
+        # All that was received: a frame mapped from KNX RF has 0 as its length, and the length of
+        # a damaged one may be too small.
+        received = range(start + 7, len(raw))
+        return _Tpdu(received, max(tpdu.length, len(received)))
     if raw[0] != L_BUSMON_IND or start >= len(raw):
         return None
     if _is_rf(raw[start:]):
