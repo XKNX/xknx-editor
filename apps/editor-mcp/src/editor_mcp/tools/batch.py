@@ -52,6 +52,7 @@ from editor_mcp.tools.project import (
     line_medium,
     link_id_between,
     locked_flag_error,
+    lost_with_group_addresses,
     move_space,
     no_com_object,
     perform_link,
@@ -472,7 +473,7 @@ def _operations(
     def _on_group_address(
         apply: Callable[[int, dict[str, Any]], object],
     ) -> Callable[[dict[str, Any]], dict[str, Any]]:
-        """An op on one group address: resolved once, before ``apply`` changes or removes it."""
+        """An op on one group address: resolved once, before ``apply`` changes it."""
 
         def run(p: dict[str, Any]) -> dict[str, Any]:
             ga_id = _group_address_id(p)
@@ -480,6 +481,12 @@ def _operations(
             return {"group_address_id": ga_id}
 
         return run
+
+    def _op_remove_group_address(p: dict[str, Any]) -> dict[str, Any]:
+        ga_id = _group_address_id(p)
+        lost = lost_with_group_addresses(project, [ga_id])
+        project.remove_group_address(ga_id)
+        return {"group_address_id": ga_id, **lost}
 
     def _parameters_device(p: dict[str, Any]) -> Any:
         device = _device(p)
@@ -1047,10 +1054,7 @@ def _operations(
             ("group_range_id",),
             _on_group_address(_move_group_address),
         ),
-        "remove_group_address": (
-            (),
-            _on_group_address(lambda ga_id, _p: project.remove_group_address(ga_id)),
-        ),
+        "remove_group_address": ((), _op_remove_group_address),
         "link_com_object": (
             ("com_object_ref_id",),
             _op_link_com_object,
@@ -1291,7 +1295,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           project_move_group_address. For the same change of several group addresses use
           project_move_group_addresses, project_remove_group_addresses and
           project_set_group_addresses_dpt.
-        - remove_group_address: ga -> {group_address_id}.
+        - remove_group_address: ga -> {group_address_id, lost_links?}; lost_links as for
+          project_remove_group_address.
         - link_com_object: device, com_object_ref_id, ga [is_sending] ->
           {link_id, node_id, com_object_ref_id, com_object_db_id, group_address_id, is_sending,
           already_linked, dpt_mismatch?, replaced_sending_group_address_ids?, hidden?} (same feedback

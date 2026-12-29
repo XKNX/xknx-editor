@@ -177,6 +177,46 @@ def com_object_dict(co: ComObject) -> dict[str, Any]:
     }
 
 
+def lost_with_group_addresses(
+    project: ProjectService, ga_ids: Collection[int]
+) -> dict[str, Any]:
+    """``lost_links``: the links that go with the group addresses ``ga_ids``, to be read before
+    these are removed; nothing when there are none. In the order they were made, so that
+    linking them again one after the other gives each object the same links."""
+    links = sorted(
+        (link for ga_id in ga_ids for link in project.get_assignments_for_ga(ga_id)),
+        key=lambda link: link.id,
+    )
+    wanted = {link.com_object_id for link in links}
+    if not wanted:
+        return {}
+    # Also the objects the parameters hide: the project keeps their links.
+    owners = {
+        co.db_id: (device, co)
+        for device in project.devices
+        for co in (*(device.native_objects or ()), *device.com_objects)
+        if co.db_id in wanted
+    }
+    lost: list[dict[str, Any]] = []
+    for link in links:
+        device, co = owners.get(link.com_object_id, (None, None))
+        group = project.linked_group_address(link.com_object_id, link.group_address_id)
+        acknowledges = project.com_object_acknowledges(
+            link.com_object_id, link.group_address_id
+        )
+        lost.append(
+            {
+                "node_id": device.node_id if device else None,
+                "com_object_ref_id": co.id if co else None,
+                "group_address_id": link.group_address_id,
+                "address": group[0] if group else None,
+                "is_sending": link.is_sending,
+                **({} if acknowledges is None else {"acknowledges": acknowledges}),
+            }
+        )
+    return {"lost_links": lost}
+
+
 def com_object_links(project: ProjectService, co: ComObject) -> list[dict[str, Any]]:
     """The group-address links of the com-object ``co``; none when it has no project row."""
     if co.db_id is None:
@@ -6127,16 +6167,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Remove a project group address and its links. Identify it by ``group_address_id`` (id
         from project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in
         the project's style); pass exactly one. Undoable with project_undo; program affected devices
-        to remove links on the bus. Returns {status: "removed", group_address_id}, with
-        group_address_id as a string; security_tables_too_small as for project_remove_device."""
+        to remove links on the bus. Returns {status: "removed", group_address_id, lost_links?},
+        with group_address_id as a string; security_tables_too_small as for project_remove_device.
+        lost_links, only when it had links: [{node_id, com_object_ref_id, group_address_id,
+        address, is_sending, acknowledges?}], also of objects the device's parameters hide.
+        To link them again, call project_link_com_object with these for each, in this order, with
+        the new or another group address; acknowledges, on Powerline only, goes to
+        project_set_com_object_acknowledgement."""
 
         def _remove() -> dict[str, Any]:
             ga_id = _require_group_address_id(group_address_id, group_address)
+            lost = lost_with_group_addresses(project, [ga_id])
             with project.noticing_outgrown() as outgrown:
                 project.remove_group_address(ga_id)
             return {
                 "status": "removed",
                 "group_address_id": str(ga_id),
+                **lost,
                 **outgrown_tables(outgrown),
             }
 
@@ -6198,16 +6245,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_list_group_addresses) and/or ``group_addresses`` (printed addresses like
         "10/1/2"). project_list_group_addresses with without_link tells what else uses an address.
         Undoable with project_undo; program affected devices to remove links on the
-        bus. Returns {removed_group_address_ids, removed_links}, the latter the number of group
-        object links removed with them."""
+        bus. Returns {removed_group_address_ids, removed_links, lost_links?}: removed_links is the
+        number of group object links removed with them, lost_links names them as
+        project_remove_group_address does."""
 
         def _remove() -> dict[str, Any]:
             ids = _group_address_ids_of(group_address_ids, group_addresses)
             links = project.group_address_link_count(ids)
+            lost = lost_with_group_addresses(project, ids)
             reason = project.remove_group_addresses(ids)
             if reason:
                 raise ToolError(reason)
-            return {"removed_group_address_ids": ids, "removed_links": links}
+            return {"removed_group_address_ids": ids, "removed_links": links, **lost}
 
         return ctx.run_locked(_remove, timeout=_SLOW)
 
