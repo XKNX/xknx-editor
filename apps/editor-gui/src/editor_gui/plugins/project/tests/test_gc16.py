@@ -12,9 +12,12 @@ import pytest
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.tests.gc16_support import (
+    APP,
     BLOB,
     NAME,
     SECOND,
+    TWICE_NAMED_XML,
+    XML,
     _gateway,
 )
 from editor_gui.plugins.project.tests.gc16_support import gateway as gateway
@@ -436,6 +439,139 @@ def test_a_planned_mode_reaches_its_parameter_in_one_step(gateway):
     assert project.device_binary_data(device, SECOND) == data
     project.undo()
     assert modes() == before
+
+
+# The template mode of each channel in the application that names both alike.
+FIRST_MODE, SECOND_MODE = "P-7_R-7", "P-2_R-2"
+
+
+@pytest.fixture
+def twice_named(tmp_path, monkeypatch):
+    """The gateway with an application that has the template modes of channel 1 twice."""
+    with _gateway(
+        tmp_path, monkeypatch, NAME, SECOND, xml=TWICE_NAMED_XML
+    ) as project_and_node:
+        yield project_and_node
+
+
+def _twice_named_state(project, node):
+    """Both mode parameters, both saved modes and the numbers of the group objects shown."""
+    device = project.find_device_by_node_id(node)
+    return (
+        [
+            device.get_param_value(f"{device.app.id}_{ref}")
+            for ref in (FIRST_MODE, SECOND_MODE)
+        ],
+        [
+            _row(project, node, name, "templates/Tpl[@index='0']").get("mode")
+            for name in (NAME, SECOND)
+        ],
+        sorted(co.number for co in device.get_visible_com_objects()),
+    )
+
+
+@pytest.mark.parametrize(
+    ("channel", "value", "expected"),
+    [
+        (0, "0", (["0", "1"], ["Disabled", "Enabled"], [])),
+        (0, "2", (["2", "1"], ["Controlled", "Enabled"], [1])),
+        (1, "0", (["1", "0"], ["Enabled", "Disabled"], [])),
+        (1, "2", (["1", "2"], ["Enabled", "Controlled"], [2])),
+    ],
+)
+@pytest.mark.parametrize("edited", ["parameter", "time control"])
+def test_modes_named_alike_stay_in_step_with_their_channel(
+    twice_named, edited, channel, value, expected
+):
+    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import Edit
+
+    project, node = twice_named
+    before = _twice_named_state(project, node)
+    assert before == (["1", "1"], ["Enabled", "Enabled"], [])
+    device = project.find_device_by_node_id(node)
+    cursor = project.cursor
+    if edited == "parameter":
+        ref = (FIRST_MODE, SECOND_MODE)[channel]
+        project.edit_params(device, [(f"{device.app.id}_{ref}", value)])
+    else:
+        mode = expected[1][channel]
+        edit = Edit("templates", "0", "header", field="mode", value=mode)
+        project.edit_e64pro(device, BLOB, edit, channel)
+    assert project.cursor == cursor + 1
+    assert _twice_named_state(project, node) == expected
+    project.undo()
+    assert _twice_named_state(project, node) == before
+    device = project.find_device_by_node_id(node)
+    assert project.device_binary_data(device, NAME) == BLOB
+    assert project.device_binary_data(device, SECOND) == BLOB
+
+
+def _all_modes(*names: str, second_refs: bool = False) -> str:
+    """The application with the 16 template modes of each of ``names``, one after the other. With
+    ``second_refs`` every parameter has a second reference, which is no second parameter."""
+    parameters, refs = "", ""
+    for block, name in enumerate(names):
+        for n in range(1, 17):
+            # Numbered from the last one down: only the order may count.
+            number = 100 * (len(names) - block) + n
+            parameters += (
+                f'<Parameter Id="{APP}_P-{number}" Name="{name}PROP-TEMPLATE_MODE.{n}"'
+                f' ParameterType="{APP}_PT-4" Text="Mode" Value="{block + 1}" />'
+            )
+            for ref in (number, number + 1000)[: 1 + second_refs]:
+                refs += (
+                    f'<ParameterRef Id="{APP}_P-{number}_R-{ref}"'
+                    f' RefId="{APP}_P-{number}" />'
+                )
+    head, _, tail = XML.partition("</ParameterTypes><Parameters>")
+    tail = tail[tail.index("</Parameters><ParameterRefs>") :]
+    _, _, tail = tail.partition("</ParameterRefs></Static>")
+    dynamic = tail.index(f'<ParameterRefRef RefId="{APP}_P-1_R-1" />')
+    end = tail.index("</ParameterBlock>", dynamic)
+    return (
+        f"{head}</ParameterTypes><Parameters>{parameters}</Parameters><ParameterRefs>{refs}"
+        f"</ParameterRefs></Static>{tail[:dynamic]}{tail[end:]}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("names", "second_refs", "second"),
+    [
+        (("1", "1"), False, 2),  # versions 1.0 and 1.1
+        (("1", "1"), True, 2),
+        (("1", "2"), False, 2),  # version 4.0
+        (("2", "1"), False, 1),
+        (("1",), False, None),  # one channel
+        (("1",), True, None),
+        (("1", "2", "1"), False, 2),  # the name decides
+        (
+            ("1", "1", "1"),
+            False,
+            None,
+        ),  # nothing tells which one is the second channel's
+    ],
+)
+def test_the_second_channel_finds_its_template_modes(
+    tmp_path, monkeypatch, names, second_refs, second
+):
+    xml = _all_modes(*names, second_refs=second_refs)
+    with _gateway(tmp_path, monkeypatch, xml=xml) as (project, node):
+        device = project.find_device_by_node_id(node)
+        first = names.index("1") + 1
+        assert gc16.planned_modes(device, 0) == dict.fromkeys(range(16), first)
+        assert gc16.planned_modes(device, 1) == (
+            {} if second is None else dict.fromkeys(range(16), second)
+        )
+
+
+def test_modes_of_which_only_some_are_there_twice_belong_to_the_first_channel(
+    tmp_path, monkeypatch
+):
+    xml = _all_modes("1", "1").replace("1PROP-TEMPLATE_MODE.16", "1PROP-OTHER.16", 1)
+    with _gateway(tmp_path, monkeypatch, xml=xml) as (project, node):
+        device = project.find_device_by_node_id(node)
+        assert len(gc16.planned_modes(device, 0)) == 16
+        assert gc16.planned_modes(device, 1) == {}
 
 
 def _planning(project, node, channel: int = 0):
