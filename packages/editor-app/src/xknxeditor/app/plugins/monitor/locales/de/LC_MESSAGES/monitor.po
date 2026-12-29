@@ -617,3 +617,37 @@ msgstr "Sonntag"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (aus Kommunikationsobjekten)"
+
+msgid "Address not in the project"
+msgstr "Adresse nicht im Projekt"
+
+msgid "No data type"
+msgstr "Kein Datentyp"
+
+msgid "The linked group objects have different data types"
+msgstr "Die verknüpften Kommunikationsobjekte haben verschiedene Datentypen"
+
+msgid "Not a valid value of the data type"
+msgstr "Kein gültiger Wert des Datentyps"
+
+msgid "Data type not supported"
+msgstr "Datentyp nicht unterstützt"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Verschlüsselt, der Schlüssel fehlt oder ist falsch"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Falsche Länge: {received} empfangen, {needed} nötig"
+
+msgid "at most 6 bits"
+msgstr "höchstens 6 Bits"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} Byte"
+msgstr[1] "{count} Bytes"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} Bit"
+msgstr[1] "{count} Bits"

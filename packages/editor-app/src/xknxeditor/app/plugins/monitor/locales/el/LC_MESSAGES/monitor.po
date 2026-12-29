@@ -614,3 +614,37 @@ msgstr "Κυριακή"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (από αντικείμενα επικοινωνίας)"
+
+msgid "Address not in the project"
+msgstr "Η διεύθυνση δεν υπάρχει στο έργο"
+
+msgid "No data type"
+msgstr "Χωρίς τύπο δεδομένων"
+
+msgid "The linked group objects have different data types"
+msgstr "Τα συνδεδεμένα αντικείμενα επικοινωνίας έχουν διαφορετικούς τύπους δεδομένων"
+
+msgid "Not a valid value of the data type"
+msgstr "Μη έγκυρη τιμή για τον τύπο δεδομένων"
+
+msgid "Data type not supported"
+msgstr "Ο τύπος δεδομένων δεν υποστηρίζεται"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Κρυπτογραφημένο, το κλειδί λείπει ή είναι λανθασμένο"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Λανθασμένο μήκος: ελήφθησαν {received}, απαιτούνται {needed}"
+
+msgid "at most 6 bits"
+msgstr "το πολύ 6 bit"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} byte"
+msgstr[1] "{count} bytes"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bit"

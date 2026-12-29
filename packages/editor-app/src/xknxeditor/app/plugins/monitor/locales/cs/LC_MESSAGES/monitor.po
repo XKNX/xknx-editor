@@ -624,3 +624,39 @@ msgstr "Neděle"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (ze skupinových objektů)"
+
+msgid "Address not in the project"
+msgstr "Adresa není v projektu"
+
+msgid "No data type"
+msgstr "Bez datového typu"
+
+msgid "The linked group objects have different data types"
+msgstr "Propojené skupinové objekty mají různé datové typy"
+
+msgid "Not a valid value of the data type"
+msgstr "Neplatná hodnota datového typu"
+
+msgid "Data type not supported"
+msgstr "Datový typ není podporován"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Šifrováno, klíč chybí nebo je nesprávný"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Nesprávná délka: přijato {received}, potřeba {needed}"
+
+msgid "at most 6 bits"
+msgstr "nejvýše 6 bitů"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} bajt"
+msgstr[1] "{count} bajty"
+msgstr[2] "{count} bajtů"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bity"
+msgstr[2] "{count} bitů"

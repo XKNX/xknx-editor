@@ -624,3 +624,39 @@ msgstr "Domenica"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (dagli oggetti di comunicazione)"
+
+msgid "Address not in the project"
+msgstr "Indirizzo non presente nel progetto"
+
+msgid "No data type"
+msgstr "Nessun tipo di dati"
+
+msgid "The linked group objects have different data types"
+msgstr "Gli oggetti di comunicazione collegati hanno tipi di dati diversi"
+
+msgid "Not a valid value of the data type"
+msgstr "Valore non valido per il tipo di dati"
+
+msgid "Data type not supported"
+msgstr "Tipo di dati non supportato"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Crittografato, la chiave manca o è errata"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Lunghezza errata: ricevuto {received}, necessario {needed}"
+
+msgid "at most 6 bits"
+msgstr "al massimo 6 bit"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} byte"
+msgstr[1] "{count} di byte"
+msgstr[2] "{count} byte"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} di bit"
+msgstr[2] "{count} bit"

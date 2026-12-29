@@ -624,3 +624,39 @@ msgstr "Dimanche"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (des objets de groupe)"
+
+msgid "Address not in the project"
+msgstr "Adresse absente du projet"
+
+msgid "No data type"
+msgstr "Aucun type de données"
+
+msgid "The linked group objects have different data types"
+msgstr "Les objets de groupe liés ont des types de données différents"
+
+msgid "Not a valid value of the data type"
+msgstr "Valeur non valide pour le type de données"
+
+msgid "Data type not supported"
+msgstr "Type de données non pris en charge"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Chiffré, la clé est absente ou incorrecte"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Longueur incorrecte : reçu {received}, attendu {needed}"
+
+msgid "at most 6 bits"
+msgstr "au plus 6 bits"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} octet"
+msgstr[1] "{count} d'octets"
+msgstr[2] "{count} octets"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} de bits"
+msgstr[2] "{count} bits"

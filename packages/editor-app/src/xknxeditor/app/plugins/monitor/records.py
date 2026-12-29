@@ -22,6 +22,7 @@ from xknxeditor.app.plugins.monitor.frames import (
     FrameInfo,
     decode_cemi,
 )
+from xknxeditor.app.plugins.monitor.raw_reason import RawReason
 
 # Timestamps are 100 ns ticks since the Unix epoch (UTC), the resolution of recordings.
 TICKS_PER_SECOND = 10_000_000
@@ -117,6 +118,8 @@ class MonitorRecord:
     cells: tuple[str, ...] | None = field(default=None, repr=False)
     cells_key: object = field(default=None, repr=False)
     haystack: str = field(default="", repr=False)
+    # Why the value in the cells is raw.
+    raw_reason: RawReason | None = field(default=None, repr=False)
 
     @property
     def frame(self) -> FrameInfo | None:

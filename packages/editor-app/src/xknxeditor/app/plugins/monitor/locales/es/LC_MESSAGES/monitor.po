@@ -624,3 +624,39 @@ msgstr "Domingo"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (de los objetos de grupo)"
+
+msgid "Address not in the project"
+msgstr "La dirección no está en el proyecto"
+
+msgid "No data type"
+msgstr "Sin tipo de datos"
+
+msgid "The linked group objects have different data types"
+msgstr "Los objetos de grupo vinculados tienen tipos de datos distintos"
+
+msgid "Not a valid value of the data type"
+msgstr "Valor no válido para el tipo de datos"
+
+msgid "Data type not supported"
+msgstr "Tipo de datos no compatible"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Cifrado, falta la clave o es incorrecta"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Longitud incorrecta: recibido {received}, necesario {needed}"
+
+msgid "at most 6 bits"
+msgstr "como máximo 6 bits"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} byte"
+msgstr[1] "{count} de bytes"
+msgstr[2] "{count} bytes"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} de bits"
+msgstr[2] "{count} bits"

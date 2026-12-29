@@ -624,3 +624,39 @@ msgstr "Воскресенье"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (из групповых объектов)"
+
+msgid "Address not in the project"
+msgstr "Адреса нет в проекте"
+
+msgid "No data type"
+msgstr "Нет типа данных"
+
+msgid "The linked group objects have different data types"
+msgstr "У связанных групповых объектов разные типы данных"
+
+msgid "Not a valid value of the data type"
+msgstr "Недопустимое значение для типа данных"
+
+msgid "Data type not supported"
+msgstr "Тип данных не поддерживается"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Зашифровано, ключ отсутствует или неверен"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Неверная длина: получено {received}, нужно {needed}"
+
+msgid "at most 6 bits"
+msgstr "не более 6 бит"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} байт"
+msgstr[1] "{count} байта"
+msgstr[2] "{count} байт"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} бит"
+msgstr[1] "{count} бита"
+msgstr[2] "{count} бит"

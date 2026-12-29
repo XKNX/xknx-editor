@@ -617,3 +617,37 @@ msgstr "Zondag"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (van groepsobjecten)"
+
+msgid "Address not in the project"
+msgstr "Adres niet in het project"
+
+msgid "No data type"
+msgstr "Geen datatype"
+
+msgid "The linked group objects have different data types"
+msgstr "De gekoppelde groepsobjecten hebben verschillende datatypen"
+
+msgid "Not a valid value of the data type"
+msgstr "Geen geldige waarde van het datatype"
+
+msgid "Data type not supported"
+msgstr "Datatype niet ondersteund"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Versleuteld, de sleutel ontbreekt of is onjuist"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Onjuiste lengte: {received} ontvangen, {needed} nodig"
+
+msgid "at most 6 bits"
+msgstr "hoogstens 6 bits"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} byte"
+msgstr[1] "{count} bytes"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bits"

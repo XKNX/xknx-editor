@@ -614,3 +614,37 @@ msgstr "E diel"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (nga objektet e grupit)"
+
+msgid "Address not in the project"
+msgstr "Adresa nuk është në projekt"
+
+msgid "No data type"
+msgstr "Pa lloj të dhënash"
+
+msgid "The linked group objects have different data types"
+msgstr "Objektet e lidhura të grupit kanë lloje të ndryshme të dhënash"
+
+msgid "Not a valid value of the data type"
+msgstr "Vlerë e pavlefshme për llojin e të dhënave"
+
+msgid "Data type not supported"
+msgstr "Lloji i të dhënave nuk mbështetet"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "I enkriptuar, çelësi mungon ose është i gabuar"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Gjatësi e gabuar: u morën {received}, duhen {needed}"
+
+msgid "at most 6 bits"
+msgstr "së shumti 6 bit"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} bajt"
+msgstr[1] "{count} bajte"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bit"

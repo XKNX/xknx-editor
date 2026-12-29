@@ -614,3 +614,37 @@ msgstr "Sunnuntai"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (ryhmäobjekteista)"
+
+msgid "Address not in the project"
+msgstr "Osoite ei ole projektissa"
+
+msgid "No data type"
+msgstr "Ei tietotyyppiä"
+
+msgid "The linked group objects have different data types"
+msgstr "Linkitetyillä ryhmäobjekteilla on eri tietotyypit"
+
+msgid "Not a valid value of the data type"
+msgstr "Ei kelvollinen tietotyypin arvo"
+
+msgid "Data type not supported"
+msgstr "Tietotyyppiä ei tueta"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Salattu, avain puuttuu tai on väärä"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Väärä pituus: vastaanotettu {received}, tarvitaan {needed}"
+
+msgid "at most 6 bits"
+msgstr "enintään 6 bittiä"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} tavu"
+msgstr[1] "{count} tavua"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bitti"
+msgstr[1] "{count} bittiä"

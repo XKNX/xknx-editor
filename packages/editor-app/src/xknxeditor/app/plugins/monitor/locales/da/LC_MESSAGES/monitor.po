@@ -614,3 +614,37 @@ msgstr "Søndag"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (fra gruppeobjekter)"
+
+msgid "Address not in the project"
+msgstr "Adressen er ikke i projektet"
+
+msgid "No data type"
+msgstr "Ingen datatype"
+
+msgid "The linked group objects have different data types"
+msgstr "De forbundne gruppeobjekter har forskellige datatyper"
+
+msgid "Not a valid value of the data type"
+msgstr "Ikke en gyldig værdi for datatypen"
+
+msgid "Data type not supported"
+msgstr "Datatypen understøttes ikke"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Krypteret, nøglen mangler eller er forkert"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Forkert længde: {received} modtaget, {needed} nødvendig"
+
+msgid "at most 6 bits"
+msgstr "højst 6 bit"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} byte"
+msgstr[1] "{count} byte"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} bit"

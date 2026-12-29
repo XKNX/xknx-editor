@@ -627,3 +627,39 @@ msgstr "Duminică"
 
 msgid "{type} (from group objects)"
 msgstr "{type} (din obiectele de comunicare)"
+
+msgid "Address not in the project"
+msgstr "Adresa nu este în proiect"
+
+msgid "No data type"
+msgstr "Fără tip de date"
+
+msgid "The linked group objects have different data types"
+msgstr "Obiectele de comunicare legate au tipuri de date diferite"
+
+msgid "Not a valid value of the data type"
+msgstr "Valoare nevalidă pentru tipul de date"
+
+msgid "Data type not supported"
+msgstr "Tip de date neacceptat"
+
+msgid "Encrypted, the key is missing or wrong"
+msgstr "Criptat, cheia lipsește sau este greșită"
+
+msgid "Wrong length: {received} received, {needed} needed"
+msgstr "Lungime greșită: primit {received}, necesar {needed}"
+
+msgid "at most 6 bits"
+msgstr "cel mult 6 biți"
+
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} octet"
+msgstr[1] "{count} octeți"
+msgstr[2] "{count} de octeți"
+
+msgid "{count} bit"
+msgid_plural "{count} bits"
+msgstr[0] "{count} bit"
+msgstr[1] "{count} biți"
+msgstr[2] "{count} de biți"

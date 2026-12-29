@@ -155,6 +155,31 @@ class LinkedObjectsMixin(Declared):
                 types[ga_id] = ValueType(token, from_objects=True)
         return types
 
+    @io_guarded(frozenset)
+    @revision_cached
+    def addresses_with_differing_objects(self) -> frozenset[int]:
+        """The ids of the group addresses without a type of their own whose linked group objects
+        have different ones: another main type or another subtype. An object with only the main
+        type, or without any, differs from none."""
+        typed = {ga.id for ga in self.group_addresses if ga.datapoint_type}
+        objects = self._objects_by_id()
+        mains: defaultdict[int, set[int]] = defaultdict(set)
+        subtypes: defaultdict[int, set[int]] = defaultdict(set)
+        for link in self.device_links():
+            ga_id = link.group_address_id
+            entry = objects.get(link.com_object_id)
+            dpt = entry[1].dpt if entry is not None else None
+            if ga_id in typed or dpt is None or dpt.token is None:
+                continue
+            mains[ga_id].add(dpt.major)
+            if dpt.has_subtype:
+                subtypes[ga_id].add(dpt.minor)
+        return frozenset(
+            ga_id
+            for ga_id, found in mains.items()
+            if len(found) > 1 or len(subtypes[ga_id]) > 1
+        )
+
     @io_guarded(lambda: None)
     @revision_cached_by_args
     def function_group_objects(
