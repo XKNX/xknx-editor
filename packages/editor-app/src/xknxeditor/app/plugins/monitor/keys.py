@@ -31,11 +31,14 @@ from xknx.telegram.apci import (
 
 from xknxeditor.app.plugins.connection.busmonitor import (
     L_BUSMON_IND,
+    RF_C_FIELD,
+    RF_ESC_FIELD,
     is_rf_frame,
     rf_block_sizes,
     rf_crc,
     tp1_checksum,
 )
+from xknxeditor.app.plugins.connection.xknx_usb.compat import with_rf_npdu_length
 from xknxeditor.app.plugins.monitor.frames import L_DATA_CON, L_DATA_IND, L_DATA_REQ
 from xknxeditor.app.plugins.monitor.records import MonitorRecord
 from xknxeditor.download.log_text import FREE_ACCESS_KEY, key_octets
@@ -157,18 +160,23 @@ def _find_tpdu(raw: bytes) -> _Tpdu | None:
         return None
     start = 2 + raw[1]
     if raw[0] in (L_DATA_REQ, L_DATA_CON, L_DATA_IND):
-        return _tpdu_after(raw, start + 6, 0xFF)
+        length = start + 6
+        if raw[length : length + 1] == b"\x00":
+            # A frame mapped from KNX RF does not tell its length.
+            return _tpdu_after(with_rf_npdu_length(raw), length, 0xFF)
+        return _tpdu_after(raw, length, 0xFF)
     if raw[0] != L_BUSMON_IND or start >= len(raw):
         return None
-    if is_rf_frame(raw[start:]):
+    if _is_rf(raw[start:]):
         # The first block, then KNX-Ctrl, addresses and L/NPCI; a CRC after each block.
         data = [
             position
             for block, size in _rf_blocks(raw, start)
             for position in range(block, block + size)
         ]
-        return _Tpdu(data[16:], max(len(data) - 16, 0))
-    if raw[start] & 0x53 != 0x10:
+        received = [position for position in data[16:] if position < len(raw)]
+        return _Tpdu(received, max(len(data) - 16, 0))
+    if not _has_tp1_control_field(raw[start:]):
         return None
     if raw[start] & 0x80:
         return _tpdu_after(raw, start + 5, 0x0F)
@@ -184,6 +192,22 @@ def _tpdu_after(raw: bytes, length_position: int, mask: int) -> _Tpdu | None:
     return _Tpdu(range(start, min(start + length, len(raw))), length)
 
 
+def _has_tp1_control_field(frame: bytes) -> bool:
+    return frame[0] & 0x53 == 0x10
+
+
+def _is_rf(frame: bytes) -> bool:
+    """Whether a bus monitor frame is a KNX RF frame, also one that was cut. A TP1 frame from 4.4.255
+    begins like one, but not with the CRC of an RF frame's first block."""
+    if is_rf_frame(frame):
+        return True
+    if frame[1:3] != bytes((RF_C_FIELD, RF_ESC_FIELD)):
+        return False
+    size = rf_block_sizes(frame[0])[0]
+    crc = rf_crc(frame[:size]).to_bytes(2, "big")
+    return frame[size : size + 2] == crc or not _has_tp1_control_field(frame)
+
+
 def _rf_blocks(raw: bytes, start: int) -> list[tuple[int, int]]:
     """The position and size of each block of the RF frame that begins at ``start``."""
     blocks: list[tuple[int, int]] = []
@@ -197,12 +221,13 @@ def _adjust_checks(raw: bytes, clean: bytearray) -> None:
     """Change the check octets of the bus monitor frame ``clean`` as its data changed from
     ``raw``."""
     start = 2 + raw[1]
-    if is_rf_frame(raw[start:]):
+    if _is_rf(raw[start:]):
         for block, size in _rf_blocks(raw, start):
             end = block + size
             change = rf_crc(raw[block:end]) ^ rf_crc(bytes(clean[block:end]))
-            crc = int.from_bytes(raw[end : end + 2], "big") ^ change
-            clean[end : end + 2] = crc.to_bytes(2, "big")
+            for position, octet in enumerate(change.to_bytes(2, "big"), end):
+                if position < len(clean):
+                    clean[position] ^= octet
         return
     tpdu = _find_tpdu(raw)
     end = tpdu.positions[0] + tpdu.length if tpdu is not None else len(raw)

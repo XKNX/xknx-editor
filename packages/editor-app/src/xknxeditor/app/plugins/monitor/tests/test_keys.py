@@ -169,6 +169,13 @@ def _rf(payload: APCI) -> bytes:
     return build_busmon_ind(frame, status=3)
 
 
+def _rf_over_ip(payload: APCI) -> bytes:
+    """As a cEMI server maps it from KNX RF: with the RF medium information and 0 as length."""
+    raw = bytearray(_ldata(payload, bytes.fromhex("020822AABBCCDDEEFF03")))
+    raw[18] = 0
+    return bytes(raw)
+
+
 FRAMES = {
     "L_Data": _ldata,
     "L_Data with additional information": lambda payload: _ldata(  # pyright: ignore[reportUnknownLambdaType]
@@ -303,12 +310,73 @@ def test_a_wrong_check_octet_stays_wrong(layout: str) -> None:
 @pytest.mark.parametrize("name", ["authorize", "property write", "extended write"])
 def test_a_frame_that_was_cut_loses_what_it_has_of_the_key(name: str) -> None:
     payload, key = WITH_KEY[name]
-    for raw in (_ldata(payload), _tp1(payload)):
+    rf_info = bytes.fromhex("020822AABBCCDDEEFF03")
+    for raw in (_ldata(payload), _ldata(payload, rf_info), _tp1(payload)):
         start = raw.index(key)
         cut = raw[: start + 3]
         assert without_key(cut) == cut[:start] + bytes(3)
         for length in range(len(raw)):
             assert key[:3] not in without_key(raw[:length])
+
+
+@pytest.mark.parametrize("name", WITH_KEY)
+def test_an_rf_frame_that_was_cut_loses_what_it_has_of_the_key(name: str) -> None:
+    raw = _rf(WITH_KEY[name][0])
+    clean = without_key(raw)
+    first = next(i for i, octet in enumerate(raw) if octet != clean[i])
+    for length in range(len(raw)):
+        # The same octets as in the complete frame, also the first octet of a CRC alone.
+        assert without_key(raw[:length]) == clean[:length]
+        assert key_removed(clean[:length]) == (length > first)
+
+
+def test_a_cut_rf_frame_with_a_wrong_crc_loses_its_key() -> None:
+    raw = bytearray(_rf(WITH_KEY["authorize"][0]))
+    start = raw.index(b"\x44\xff") - 1
+    raw[start + 10] ^= 0x40  # the CRC of the first block
+    assert without_key(bytes(raw[:-1])) == without_key(bytes(raw))[:-1]
+    assert ACCESS_KEY not in without_key(bytes(raw[:-1]))
+
+
+@pytest.mark.parametrize("extended", [False, True])
+def test_a_tp1_frame_that_begins_like_an_rf_frame_loses_its_key(extended: bool) -> None:
+    """The source address 4.4.255 has the octets of an RF frame's fixed fields."""
+    payload, key = WITH_KEY["authorize"]
+    raw = build_busmon_ind(
+        encode_tp1(
+            source=IndividualAddress("4.4.255").raw,
+            destination=DEVICE.raw,
+            group=False,
+            tpdu=_tpdu(payload),
+            extended=extended,
+        ),
+        status=3,
+    )
+    for length in (len(raw), len(raw) - 1):
+        cut = raw[:length]
+        assert key not in without_key(cut)
+        assert without_key(cut)[: raw.index(key)] == raw[: raw.index(key)]
+
+
+@pytest.mark.parametrize("name", WITH_KEY)
+def test_an_rf_telegram_over_ip_loses_its_key(name: str) -> None:
+    payload, key = WITH_KEY[name]
+    raw = _rf_over_ip(payload)
+    clean = without_key(raw)
+    assert clean == raw.replace(key, bytes(len(key)))
+    assert key_removed(clean) and not key_removed(raw)
+    record = _record(raw)
+    (opened,) = import_xml(export_xml([record])).records
+    assert opened.raw == clean
+    cells = shared_cells(record, ProjectIndex())
+    assert key.hex() not in "".join(cells).replace(" ", "").lower()
+    assert _info(cells).startswith(S.INFO_KEY_REMOVED.format(data=""))
+
+
+@pytest.mark.parametrize("name", WITHOUT_KEY)
+def test_another_rf_telegram_over_ip_stays_as_it_is(name: str) -> None:
+    raw = _rf_over_ip(WITHOUT_KEY[name])
+    assert without_key(raw) is raw
 
 
 def _secured(payload: APCI, algorithm: SecurityAlgorithmIdentifier) -> bytes:
