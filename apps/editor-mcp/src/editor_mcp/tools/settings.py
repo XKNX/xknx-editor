@@ -81,8 +81,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Change the setting ``key`` (see settings_get) to ``value``: true/false for a bool,
         one of the choices' values for a choice, a number for an int (kept within min and max),
         a text for text and password. It takes effect as when changed in the Settings window:
-        a new interface language rebuilds the device views, a new MCP host, port or bearer
-        token applies when the server is started next. Returns the setting as it is now."""
+        the user interface changes on the next editor start, a new language rebuilds the device
+        views, a new MCP host, port or bearer token applies when the server is started next.
+        Returns the setting as it is now."""
 
         def change() -> dict[str, Any]:
             found = settings_model().setting(key)

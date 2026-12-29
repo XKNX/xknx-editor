@@ -16,6 +16,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import link_direction
+
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
     from xknxeditor.app.plugins.project.service import ProjectService
@@ -141,16 +143,11 @@ def project_hubs(project: ProjectService) -> list[Hub]:
     """One hub per group address of the open project, with the devices linked to it and the group
     objects they link with.
 
-    Direction follows the group object's flags, gated by Communication: a device SENDS on a group
-    address when it transmits there (Transmit on its sending link); it RECEIVES when it is
-    written to (Write) or takes updates (Update). Answering read requests is not sending. Every
-    group address with at least one device is kept; the view decides what to show."""
+    Which devices send and receive follows :func:`link_direction`. Every group address with at
+    least one device is kept; the view decides what to show."""
     part: dict[int, dict[int, dict[int, list[bool]]]] = {}
     for link in project.device_links():
-        if not link.communication:
-            continue
-        sends = bool(link.transmit and link.is_sending)
-        receives = bool(link.write or link.update)
+        sends, receives = link_direction(link)
         if not (sends or receives):
             continue
         bits = (

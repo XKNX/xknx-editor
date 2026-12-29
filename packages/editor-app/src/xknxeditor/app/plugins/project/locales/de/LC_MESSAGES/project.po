@@ -706,6 +706,23 @@ msgstr "Ein Gerät durch die Kopie eines anderen Geräts im Projekt (der Vorlage
 msgid "Not taken over:"
 msgstr "Nicht übernommen:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Mit einem Kommunikationsobjekt verbunden, das etwas anderes bedeuten kann:"
+
+msgid "Different data type"
+msgstr "Anderer Datentyp"
+
+msgid "Different direction"
+msgstr "Andere Richtung"
+
+msgid "Different channel"
+msgstr "Anderer Kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} Objekt kann etwas anderes bedeuten. Bitte prüfen Sie auch die anderen Zeilen, denn nicht jeder Unterschied wird erkannt."
+msgstr[1] "{count} Objekte können etwas anderes bedeuten. Bitte prüfen Sie auch die anderen Zeilen, denn nicht jeder Unterschied wird erkannt."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: kein passendes Kommunikationsobjekt"
 
@@ -1335,9 +1352,6 @@ msgstr "Einstellungen von Kommunikationsobjekten ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Namen von Kanälen ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Aktualisieren des Applikationsprogramms fehlgeschlagen"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Die Aktualisierung hat das unten Aufgeführte entfernt. Rückgängig stellt es wieder her."
@@ -3779,6 +3793,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} Kopie erstellt"
 msgstr[1] "{count} Kopien erstellt"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Die Kopien verwenden {count} Gruppenadresse der Quelle: {addresses}"
+msgstr[1] "Die Kopien verwenden {count} Gruppenadressen der Quelle: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} Adresse wird geändert"
@@ -5933,8 +5952,8 @@ msgstr "Nicht angelegt"
 msgid "Existing group used"
 msgstr "Vorhandene Gruppe verwendet"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Von jeder Kopie verknüpft: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Die Kopien verwenden die Gruppenadressen der Quelle. Für neue wählen Sie unter „{associations}“ die Option „{create}“."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Einige Zuordnungen gehen verloren, weil nicht alle neuen Gruppenadressen angelegt werden konnten."
@@ -6935,6 +6954,53 @@ msgstr "Betriebsart"
 msgid "Window Contact"
 msgstr "Fensterkontakt"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "{count} Gerät aktualisieren"
+msgstr[1] "{count} Geräte aktualisieren"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} Gerät mit dieser Version"
+msgstr[1] "Alle {count} Geräte mit dieser Version"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} Gerät aktualisiert. Es braucht jetzt einen vollständigen Download."
+msgstr[1] "{count} Geräte aktualisiert. Jedes davon braucht jetzt einen vollständigen Download."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} Gerät hat keine neuere Version und blieb unverändert."
+msgstr[1] "{count} Geräte haben keine neuere Version und blieben unverändert."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} aktualisiertes Gerät kann noch einmal aktualisiert werden, auf eine noch neuere Version."
+msgstr[1] "{count} aktualisierte Geräte können noch einmal aktualisiert werden, auf eine noch neuere Version."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} Gerät konnte nicht aktualisiert werden:"
+msgstr[1] "{count} Geräte konnten nicht aktualisiert werden:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Applikationsprogramm von {count} Gerät aktualisieren"
+msgstr[1] "Applikationsprogramm von {count} Geräten aktualisieren"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Aktualisierung abgebrochen, nichts wurde geändert"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Der Katalog hat keine neuere Version, die diese ersetzt"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Die neuere Version kann nicht aus dem Katalog gelesen werden"
+
+msgid "The update failed: {error}"
+msgstr "Die Aktualisierung ist fehlgeschlagen: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}“ kann nicht am gewählten Ort sein. Als Ziel wählen: {places}"
 
@@ -6968,3 +7034,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} Kopie"
 msgstr[1] "{count} Kopien"
+
+msgid "Not linked with a group object"
+msgstr "Mit keinem Kommunikationsobjekt verbunden"
+
+msgid "Show in Group Addresses"
+msgstr "In Gruppenadressen anzeigen"
+
+msgid "Sends"
+msgstr "Sendet"
+
+msgid "Receives"
+msgstr "Empfängt"
+
+msgid "Sends and receives"
+msgstr "Sendet und empfängt"
+
+msgid "Neither sends nor receives"
+msgstr "Sendet nicht und empfängt nicht"
+
+msgid "The product data of the device is missing"
+msgstr "Die Produktdaten des Geräts fehlen"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} weiteres Kommunikationsobjekt in den Gruppenadressen"
+msgstr[1] "{count} weitere Kommunikationsobjekte in den Gruppenadressen"

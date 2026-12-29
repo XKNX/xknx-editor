@@ -8,16 +8,16 @@ from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import pytest
 from fastmcp import Client, FastMCP
 
+from editor_mcp.context import RegisterTools
 from editor_mcp.server import build_server
-from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
+from editor_mcp.tests.server_support import _FIXTURE, _all_tools_ctx, _build_ctx, _data
 from editor_mcp.tools import details, home_assistant, structure
-from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
+from editor_mcp.tools.project import register_project_model
 from xknxeditor.app.plugins.project.service import ProjectService
 
 _needs_fixture = pytest.mark.skipif(
@@ -340,7 +340,7 @@ async def test_each_edit_is_one_undo_step_and_returns_the_fields_described(
         edits = {
             t.name
             for module in (details, structure)
-            for t in await _tools(module, tmp_path / module.__name__)
+            for t in await _tools(module.register, tmp_path / module.__name__)
             if not t.annotations.read_only_hint
         }
         # It needs a Powerline device: test_powertool_generic.py.
@@ -672,6 +672,27 @@ async def test_setting_what_is_set_already_is_no_undo_step(tmp_path: Path) -> No
             ("project_set_status", {"kind": "project", "status": "Tested"}),
             ("project_set_name", {"name": "House"}),
             ("project_set_backbone", {"latency_ms": 1000}),
+            (
+                "project_rename_group_address",
+                {"group_address_id": ids["group_address"], "name": "Hall"},
+            ),
+            (
+                "project_rename_group_range",
+                {"group_range_id": ids["group_range"], "name": "Spots"},
+            ),
+            (
+                "project_rename_function",
+                {"function_id": ids["function"], "name": "Spot"},
+            ),
+            ("project_rename_space", {"space_id": ids["space"], "name": "Hall"}),
+            (
+                "project_set_device_space",
+                {"node_id": ids["device"], "space_id": ids["space"]},
+            ),
+            (
+                "project_set_device_space",
+                {"node_id": ids["device"], "space_id": None},
+            ),
         ]
         # Stored without formatting, as older files have it.
         house.project.set_comment("area", ids["area"], "Old")
@@ -758,10 +779,10 @@ async def test_group_ranges_of_the_free_style(tmp_path: Path) -> None:
 # --- every tool -------------------------------------------------------------------------------
 
 
-async def _tools(module: ModuleType, path: Path) -> list[Any]:
+async def _tools(register: RegisterTools, path: Path) -> list[Any]:
     path.mkdir(parents=True, exist_ok=True)
     mcp: FastMCP[Any] = FastMCP("tools")
-    module.register(mcp, _build_ctx(path))
+    register(mcp, _build_ctx(path))
     async with Client(mcp) as client:
         return await client.list_tools()
 
@@ -807,14 +828,20 @@ def _busy(lock: Any) -> Iterator[None]:
         thread.join()
 
 
-@pytest.mark.parametrize("module", [details, structure, home_assistant])
+@pytest.mark.parametrize(
+    "register",
+    [
+        details.register,
+        structure.register,
+        home_assistant.register,
+        register_project_model,
+    ],
+    ids=["details", "structure", "home_assistant", "project_model"],
+)
 async def test_every_tool_without_a_project_and_with_a_busy_one(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, module: ModuleType
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, register: RegisterTools
 ) -> None:
-    ctx = _build_ctx(tmp_path)
-    ctx.home_assistant = HomeAssistantService(
-        ctx.api.project, lambda: None, persist=False
-    )
+    ctx = _all_tools_ctx(tmp_path)
     arguments: dict[str, Callable[[], dict[str, Any]]] = {
         "project_set_comment": lambda: {"kind": "project", "text": "x"},
         "project_set_com_object_properties": lambda: {
@@ -831,7 +858,7 @@ async def test_every_tool_without_a_project_and_with_a_busy_one(
         },
     }
     async with Client(build_server(ctx)) as client:
-        tools = await _tools(module, tmp_path / "tools")
+        tools = await _tools(register, tmp_path / "tools")
         assert tools
         calls = {
             t.name: arguments.get(t.name, lambda t=t: _arguments(t.input_schema))()
@@ -911,7 +938,7 @@ async def test_reading_changes_nothing(tmp_path: Path) -> None:
         assert await house.state() == before
         assert {tool for tool, _args, _fields in reads} | {"coupler_filter_table"} == {
             t.name
-            for t in await _tools(details, tmp_path / "tools")
+            for t in await _tools(details.register, tmp_path / "tools")
             if t.annotations.read_only_hint
         }
 

@@ -134,6 +134,7 @@ class Window:
         self._render = definition.render
         self.connect()
         patch.setattr(recover_service, "probe_and_identify", self.bus.probe)
+        patch.setattr(recover_service, "_SEARCH_PARALLEL", 1)
         patch.setattr(recover_service, "recover_device_at", self.bus.recover)
         patch.setattr(recover_service, "_SETTLE_SECONDS", 0)
         # The online catalogs have their own tests; nothing here may reach the internet.
