@@ -238,6 +238,7 @@ class SpacesPanel:
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
         suggestions: FunctionSuggestions | None = None,
         light: LightFromObjects | None = None,
+        on_show_group_address: Callable[[int], None] | None = None,
     ) -> None:
         """``on_add_devices`` opens the catalog to add new devices into a space (by id);
         ``notify`` shows the reason an edit was refused; ``one_undo_step`` makes the edits of
@@ -253,7 +254,9 @@ class SpacesPanel:
         KNX Secure key of the project, which the question before deleting one mentions.
         ``suggestions`` is the dialog of "Suggest Functions…", ``light`` that of "Function from
         Group Objects…". ``take_requested`` gives, once, the
-        building part ("space") or function another view asked to show here (kind, id)."""
+        building part ("space") or function another view asked to show here (kind, id).
+        ``on_show_group_address`` shows a group address (by id) in the Group Addresses tree."""
+        self._on_show_group_address = on_show_group_address
         self._take_requested = take_requested
         # What was asked for, until it is drawn: scrolled to, with the building parts it is in
         # opened.
@@ -1588,7 +1591,8 @@ class SpacesPanel:
 
     def _render_function_link(self, ref: "FunctionGroupAddressInfo") -> None:
         """A group address a function is linked with: a click selects the group address (its
-        details show), its menu's "Delete" (or the Delete key) unlinks it."""
+        details show), its menu shows it in the Group Addresses tree, and "Delete" there (or the
+        Delete key) unlinks it."""
         text = function_link_text(ref)
         selected = self._selected_link == ref.id and self._get_selected_element() in (
             None,
@@ -1609,11 +1613,18 @@ class SpacesPanel:
             self._clear_selection()
             self._selected_link = ref.id
             self._on_select_element("group_address", ref.group_address_id)
-        if remove is not None and context_menu(f"##fnga_ctx{ref.id}"):
+        show = self._on_show_group_address
+        if context_menu(f"##fnga_ctx{ref.id}"):
             render_copy_group_address_item(ref.text)
-            imgui.separator()
-            if render_delete_item():
-                remove(ref.id)
+            if (
+                show is not None
+                and imgui.menu_item(S.SHOW_IN_GROUP_ADDRESSES, "", False)[0]
+            ):
+                show(ref.group_address_id)
+            if remove is not None:
+                imgui.separator()
+                if render_delete_item():
+                    remove(ref.id)
             imgui.end_popup()
 
     def _render_function_context_menu(

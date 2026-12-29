@@ -647,6 +647,47 @@ async def test_feedback_links_report_a_failed_operation(tmp_path: Path) -> None:
             )
 
 
+@pytest.mark.parametrize("read_only", [False, True])
+async def test_a_readout_while_clients_may_only_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, read_only: bool
+) -> None:
+    """It tells the serial number the device has, but does not store it in the project."""
+    from editor_mcp.tools import connection
+
+    from xknxeditor.app.device_info import DeviceInfo, application_of_id, serial_text
+
+    ctx = _build_ctx(tmp_path)
+    ctx.project_plugin = _build_project_plugin(ctx.api)
+    project = ctx.api.project
+    bus: Future[Any] = Future()
+    monkeypatch.setattr(
+        type(ctx.api.connection), "xknx", property(lambda self: object())
+    )
+    monkeypatch.setattr(
+        ctx.api.connection, "device_info", lambda *a, **kw: None if bus.done() else bus
+    )
+    async with Client(build_server(ctx)) as client:
+        (node,) = await _devices(client, tmp_path, "1.1.5")
+        (device,) = project.devices
+        assert device.app is not None
+        result = DeviceInfo(
+            "1.1.5",
+            serial_number=b"654321",
+            application=application_of_id(device.app.id),
+        )
+
+        def wait(ended: Future[QueueItem], *_args: Any) -> QueueItem:
+            bus.set_result(result)
+            return ended.result(timeout=0)
+
+        monkeypatch.setattr(connection, "_await_result", wait)
+        ctx.read_only = lambda: read_only
+        before = project.project_revision
+        ended = await _data(client, "connection_read_device_info", node_id=node)
+        assert serial_text(b"654321") in str(ended["details"])
+        assert (project.project_revision == before) is read_only
+
+
 @pytest.mark.parametrize("origin", ["mcp", "user"])
 @pytest.mark.parametrize(
     "operation", ["program_device", "device_info", "read_mdt_symbols"]

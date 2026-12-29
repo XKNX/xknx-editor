@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 
 
 @pytest.fixture
@@ -17,13 +17,15 @@ def windows(monkeypatch: pytest.MonkeyPatch) -> list[SimpleNamespace]:
         SimpleNamespace(label="Editor###editor", focus_window_at_next_frame=False),
     ]
     params = SimpleNamespace(docking_params=SimpleNamespace(dockable_windows=panels))
-    monkeypatch.setattr("editor_gui.main.hello_imgui.get_runner_params", lambda: params)
+    monkeypatch.setattr(
+        "editor_gui.classic.hello_imgui.get_runner_params", lambda: params
+    )
     return panels
 
 
 def _modal(monkeypatch: pytest.MonkeyPatch, window: object) -> None:
     monkeypatch.setattr(
-        "editor_gui.main.imgui.internal.get_top_most_popup_modal", lambda: window
+        "editor_gui.classic.imgui.internal.get_top_most_popup_modal", lambda: window
     )
 
 

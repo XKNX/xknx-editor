@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.project.ui import group_addresses

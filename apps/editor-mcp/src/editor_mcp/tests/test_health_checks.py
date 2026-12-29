@@ -288,7 +288,7 @@ async def test_health_counts_both_home_assistant_and_group_monitor_writers(
 ) -> None:
     ctx = _build_ctx(tmp_path)
     ha = HomeAssistantService(ctx.api.project, lambda: None, persist=False)
-    ctx.home_assistant = ha
+    ctx.integrations = (ha,)
     async with Client(build_server(ctx)) as client:
         await _no_source_project(client, tmp_path)
         ha.usage = {GroupAddress("1/1/2").raw: GroupAddressUsage(sends=True)}

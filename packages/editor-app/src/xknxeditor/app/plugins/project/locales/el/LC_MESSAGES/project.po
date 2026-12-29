@@ -262,6 +262,23 @@ msgstr "Αντικατάσταση μιας συσκευής με αντίγρα
 msgid "Not taken over:"
 msgstr "Δεν μεταφέρθηκαν:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Συνδέθηκαν με αντικείμενο επικοινωνίας που μπορεί να σημαίνει κάτι άλλο:"
+
+msgid "Different data type"
+msgstr "Διαφορετικός τύπος δεδομένων"
+
+msgid "Different direction"
+msgstr "Διαφορετική κατεύθυνση"
+
+msgid "Different channel"
+msgstr "Διαφορετικό κανάλι"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} αντικείμενο μπορεί να σημαίνει κάτι άλλο. Ελέγξτε και τις υπόλοιπες γραμμές, καθώς δεν εντοπίζονται όλες οι διαφορές."
+msgstr[1] "{count} αντικείμενα μπορεί να σημαίνουν κάτι άλλο. Ελέγξτε και τις υπόλοιπες γραμμές, καθώς δεν εντοπίζονται όλες οι διαφορές."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: κανένα αντίστοιχο αντικείμενο επικοινωνίας"
 
@@ -1080,9 +1097,6 @@ msgstr "Ρυθμίσεις Αντικειμένων Επικοινωνίας ({c
 
 msgid "Names of Channels ({count})"
 msgstr "Ονόματα Καναλιών ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Η ενημέρωση του προγράμματος εφαρμογής απέτυχε"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Η ενημέρωση αφαίρεσε όσα αναφέρονται παρακάτω. Η Αναίρεση τα επαναφέρει."
@@ -3655,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "Δημιουργήθηκε {count} αντίγραφο"
 msgstr[1] "Δημιουργήθηκαν {count} αντίγραφα"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Τα αντίγραφα χρησιμοποιούν {count} διεύθυνση ομάδας της πηγής: {addresses}"
+msgstr[1] "Τα αντίγραφα χρησιμοποιούν {count} διευθύνσεις ομάδων της πηγής: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} διεύθυνση θα αλλάξει"
@@ -5805,8 +5824,8 @@ msgstr "Δεν δημιουργήθηκε"
 msgid "Existing group used"
 msgstr "Χρησιμοποιήθηκε υπάρχουσα ομάδα"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Συνδέεται από κάθε αντίγραφο: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Τα αντίγραφα χρησιμοποιούν τις διευθύνσεις ομάδας της πηγής. Για να πάρουν νέες, επιλέξτε «{create}» στην ενότητα «{associations}»."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Ορισμένες συσχετίσεις χάνονται, επειδή δεν ήταν δυνατή η δημιουργία όλων των νέων διευθύνσεων ομάδων."
@@ -6807,6 +6826,53 @@ msgstr "Λειτουργία HVAC"
 msgid "Window Contact"
 msgstr "Επαφή παραθύρου"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Ενημέρωση {count} Συσκευής"
+msgstr[1] "Ενημέρωση {count} Συσκευών"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} συσκευή με αυτή την έκδοση"
+msgstr[1] "Και οι {count} συσκευές με αυτή την έκδοση"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "Ενημερώθηκε {count} συσκευή. Χρειάζεται τώρα πλήρη λήψη."
+msgstr[1] "Ενημερώθηκαν {count} συσκευές. Καθεμία χρειάζεται τώρα πλήρη λήψη."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} συσκευή δεν έχει νεότερη έκδοση και έμεινε ως έχει."
+msgstr[1] "{count} συσκευές δεν έχουν νεότερη έκδοση και έμειναν ως έχουν."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} ενημερωμένη συσκευή μπορεί να ενημερωθεί ξανά, σε ακόμη νεότερη έκδοση."
+msgstr[1] "{count} ενημερωμένες συσκευές μπορούν να ενημερωθούν ξανά, σε ακόμη νεότερη έκδοση."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} συσκευή δεν ήταν δυνατό να ενημερωθεί:"
+msgstr[1] "{count} συσκευές δεν ήταν δυνατό να ενημερωθούν:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Ενημέρωση προγράμματος εφαρμογής {count} συσκευής"
+msgstr[1] "Ενημέρωση προγράμματος εφαρμογής {count} συσκευών"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Η ενημέρωση ακυρώθηκε, δεν άλλαξε τίποτα"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Ο κατάλογος δεν έχει νεότερη έκδοση που να αντικαθιστά αυτήν"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Η νεότερη έκδοση δεν μπορεί να διαβαστεί από τον κατάλογο"
+
+msgid "The update failed: {error}"
+msgstr "Η ενημέρωση απέτυχε: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "Το «{name}» δεν μπορεί να βρίσκεται στην επιλεγμένη θέση. Επιλέξτε ως προορισμό: {places}"
 
@@ -6871,3 +6937,29 @@ msgid "{count} text is among them, such as a name you entered."
 msgid_plural "{count} texts are among them, such as names you entered."
 msgstr[0] "Ανάμεσά τους είναι {count} κείμενο, όπως ένα όνομα που εισαγάγατε."
 msgstr[1] "Ανάμεσά τους είναι {count} κείμενα, όπως ονόματα που εισαγάγατε."
+
+msgid "Not linked with a group object"
+msgstr "Δεν συνδέεται με αντικείμενο επικοινωνίας"
+
+msgid "Show in Group Addresses"
+msgstr "Εμφάνιση στις διευθύνσεις ομάδων"
+
+msgid "Sends"
+msgstr "Στέλνει"
+
+msgid "Receives"
+msgstr "Λαμβάνει"
+
+msgid "Sends and receives"
+msgstr "Στέλνει και λαμβάνει"
+
+msgid "Neither sends nor receives"
+msgstr "Ούτε στέλνει ούτε λαμβάνει"
+
+msgid "The product data of the device is missing"
+msgstr "Λείπουν τα δεδομένα προϊόντος της συσκευής"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} ακόμη αντικείμενο επικοινωνίας στις διευθύνσεις ομάδων"
+msgstr[1] "{count} ακόμη αντικείμενα επικοινωνίας στις διευθύνσεις ομάδων"

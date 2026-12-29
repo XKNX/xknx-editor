@@ -21,6 +21,10 @@ class Integration:
         """Raw group addresses in use. Return the same set until it changes."""
         return frozenset()
 
+    def project_format(self) -> tuple[str, str] | None:
+        """The xknxproject format and full version to export, or None for no preference."""
+        return None
+
     def senders(self) -> frozenset[int]:
         """Raw group addresses the integration sends to."""
         return frozenset()

@@ -23,6 +23,7 @@ from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.text_util import fit_text
 from xknxeditor.app import running_tasks
 from xknxeditor.app.error_text import error_text
+from xknxeditor.app.plugins.base.api import CountedWork
 from xknxeditor.proj import ProjectWriteError
 
 # Refresh rate (Hz) once input stops, and while a progress dialog shows work going on (on the
@@ -266,6 +267,21 @@ class BackgroundMixin(Declared):
         self._log.debug(
             "background task dispatched", task=text, thread=self._bg_thread.name
         )
+
+    def _run_counted(self, text: str, fn: CountedWork) -> None:
+        """Run ``fn`` as ``_run_bg`` does, for work on several elements: the modal shows how many
+        are done and offers Cancel."""
+        cancel = threading.Event()
+        report = device_progress(self)
+
+        def shown(done: int, total: int, label: str) -> None:
+            if not cancel.is_set():
+                report(done, total, label)
+            if cancel.is_set():
+                # Pressed while this was shown, which is not to stay in the place of its text.
+                self.set_progress(None, S.PROGRESS_CANCELLING)
+
+        self._run_bg(text, lambda: fn(shown, cancel.is_set), cancel=cancel)
 
     def _run_short(self, text: str, fn: "Callable[[], None]") -> None:
         """Run ``fn``, an edit that is mostly over at once, on a worker thread as ``_run_bg`` does.

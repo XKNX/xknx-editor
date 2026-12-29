@@ -12,7 +12,7 @@ from unittest.mock import Mock
 import pytest
 from sqlalchemy.orm import Session
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app.concurrency import MainThreadExecutor
@@ -63,6 +63,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
         _ui_executor=MainThreadExecutor(),
         _export_remove_unused=False,
         _export_schema="23",
+        _export_for_editor=False,
         _ets_is5=False,
         _signing_warning_acknowledged=True,
         _export_summary=None,

@@ -16,7 +16,7 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.app import background
 from editor_gui.app.instances import _tasks_to_ask_about
 from editor_gui.plugins.project import ProjectPlugin
