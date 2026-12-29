@@ -148,6 +148,15 @@ msgstr "Geen gateways gevonden"
 msgid "macOS may not let XKNX Editor into the local network. Allow it in System Settings > Privacy & Security > Local Network."
 msgstr "Mogelijk laat macOS XKNX Editor niet toe tot het lokale netwerk. Sta dit toe via Systeeminstellingen > Privacy en beveiliging > Lokaal netwerk."
 
+msgid "The network of the container may not pass on the search. Enter the IP address of the interface by hand, or run the container with the host network."
+msgstr "Mogelijk geeft het netwerk van de container de zoekopdracht niet door. Voer het IP-adres van de interface handmatig in, of start de container met het netwerk van de host."
+
+msgid "A firewall may hold back the answers. Allow XKNX Editor in it, or enter the IP address of the interface by hand."
+msgstr "Mogelijk houdt een firewall de antwoorden tegen. Sta XKNX Editor daarin toe, of voer het IP-adres van de interface handmatig in."
+
+msgid "You can also enter the IP address of the interface by hand."
+msgstr "U kunt het IP-adres van de interface ook handmatig invoeren."
+
 msgid "Not in this project"
 msgstr "Niet in dit project"
 
