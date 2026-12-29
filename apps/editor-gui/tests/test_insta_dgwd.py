@@ -221,6 +221,16 @@ def test_nonfinite_stored_float_is_rejected_on_export(value):
         ("M-00C9_A-10CA-11-7410-O000A", "M-00C9"),
         ("M-00C9_A-10CB-10-CAAB-O000A", "M-00C9"),
         ("M-00C9_A-10CB-11-3754-O000A", "M-00C9"),
+        ("M-0004_A-C030-21-3B95-O000A", "M-0004"),
+        ("M-0009_A-E80A-21-6BD2-O000A", "M-0009"),
+        ("M-008E_A-C031-21-636E-O000A", "M-008E"),
+        ("M-000A_A-C030-2A-3E2B", "M-000A"),
+        ("M-000A_A-C031-2A-6B1C", "M-000A"),
+        ("M-021B_A-C030-2A-3F26-O000A", "M-021B"),
+        ("M-021B_A-C031-2A-3F10-O000A", "M-021B"),
+        ("M-00A0_A-C030-22-EB00-O000A", "M-00A0"),
+        ("M-0346_A-C030-22-DD40-O000A", "M-0346"),
+        ("M-0346_A-C031-22-F207-O000A", "M-0346"),
     ],
 )
 def test_exchange_is_reachable_through_the_mapped_plugin_panel(
