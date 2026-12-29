@@ -26,8 +26,14 @@ from editor_gui.widgets.project_session import (
     drop_active_edit,
     one_session,
 )
+from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
-from xknxeditor.app.import_note_texts import note_text, notes_intro, notes_title
+from xknxeditor.app.import_note_texts import (
+    note_text,
+    notes_as_text,
+    notes_intro,
+    notes_title,
+)
 from xknxeditor.app.local_time import stamp_text
 from xknxeditor.app.plugins.project.code_page import PROJECT_CODE_PAGES, code_page_text
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -180,10 +186,13 @@ class ProjectInfoPanel:
             return
         imgui.spacing()
         imgui.separator_text(notes_title(info.import_notes))
-        imgui.text_wrapped(notes_intro(info.import_notes, exported=False))
+        intro = notes_intro(info.import_notes, exported=False)
+        imgui.text_wrapped(intro)
         for note in info.import_notes:
             imgui.bullet()
             imgui.text_wrapped(note_text(note))
+        if imgui.button(f"{WIDGET_S.COPY_ALL}##import_notes"):
+            imgui.set_clipboard_text(notes_as_text(info.import_notes, intro))
 
     def _render_name(self, info: "ProjectInfo") -> None:
         imgui.table_next_row()

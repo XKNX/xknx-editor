@@ -2034,6 +2034,11 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Dieses Gerät fehlt in der Datei, da die gewählte ETS-Version seine Produktdaten nicht lesen kann. Im Projekt ist es weiterhin vorhanden:"
 msgstr[1] "Diese Geräte fehlen in der Datei, da die gewählte ETS-Version ihre Produktdaten nicht lesen kann. Im Projekt sind sie weiterhin vorhanden:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importieren Sie das fehlende Produkt in den Katalog und exportieren Sie erneut. In der Datei fehlt das Produkt dieses Geräts:"
+msgstr[1] "Importieren Sie die fehlenden Produkte in den Katalog und exportieren Sie erneut. In der Datei fehlen die Produkte dieser Geräte:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Die Signatur dieses Exports ist möglicherweise ungültig, daher lehnt ETS den Import eventuell ab: Die folgenden Dateinamen enthalten Sonderzeichen, deren Sortierreihenfolge nicht bekannt ist (z. B. kyrillische oder japanische). Benennen Sie diese Dateien im ursprünglichen Projekt um und importieren Sie es erneut."
 
@@ -2179,6 +2184,9 @@ msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist. Wenn Si
 msgid "Problems at the Last Exit"
 msgstr "Probleme beim letzten Beenden"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Sie liegt in {dir}. Das Projekt darin wird vor dem Ersetzen als Sicherung aufbewahrt. Danach können Sie es hier wiederherstellen: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} kann die Datei öffnen."
 
@@ -2202,6 +2210,9 @@ msgstr "Die Produktdaten einiger Geräte gibt es nur für eine neuere ETS."
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Die Signatur ist möglicherweise ungültig, da einige Dateinamen Sonderzeichen enthalten."
+
+msgid "The product of a device is missing in the file."
+msgstr "In der Datei fehlt das Produkt eines Geräts."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Einige Namen sind länger, als ein KNX-Projekt erlaubt."

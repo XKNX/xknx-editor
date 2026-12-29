@@ -1864,9 +1864,6 @@ msgstr "Datový typ"
 msgid "Value"
 msgstr "Hodnota"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Pro zápis hodnoty nastavte datový typ skupinové adresy."
-
 msgid "Write"
 msgstr "Psát"
 
@@ -2018,6 +2015,9 @@ msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
 "configuration."
 msgstr "XKNX Editor tuto bránu zatím jen čte. Její konfiguraci DALI změňte v ETS."
+
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "V projektu zatím nejsou data DALI tohoto kanálu; uloží je první změna provedená zde. Co už je v bráně, se nezobrazuje a pozdější naprogramování tohoto plánu to nahradí."
 
 msgid "Read Time Control"
 msgstr "Přečíst časové řízení"
@@ -6977,6 +6977,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Aktualizovat aplikační program {count} přístroje"
 msgstr[1] "Aktualizovat aplikační program {count} přístrojů"
 msgstr[2] "Aktualizovat aplikační program {count} přístrojů"
+
+msgid "Update Results"
+msgstr "Výsledky aktualizací"
+
+msgid "Update Results…"
+msgstr "Výsledky aktualizací…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Od otevření projektu nebyl aktualizován žádný aplikační program"
+
+msgid "{time} (undone)"
+msgstr "{time} (vráceno zpět)"
+
+msgid "Removed by the update:"
+msgstr "Odstraněno aktualizací:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Aktualizováno, nic nebylo odstraněno:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Aktualizace zrušena, nic nebylo změněno"

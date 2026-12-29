@@ -11,7 +11,7 @@ import structlog
 from imgui_bundle import imgui
 
 from editor_gui.theme import status_color
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.tables import (
     begin_data_table,
     columns_width,
@@ -214,10 +214,8 @@ class GriesserPanel:
                     if product.hidden and not current:
                         continue
                     label = f"{product_name(product)}##{library.key}{product.id}"
-                    if imgui.selectable(label, current)[0]:
+                    if combo_entry(label, current):
                         picked = (library.key, product)
-                    if current:
-                        imgui.set_item_default_focus()
             end_combo()
         elif choice.product_changed:
             imgui.set_item_tooltip(S.PRODUCT_CHANGED)
@@ -233,12 +231,8 @@ class GriesserPanel:
         if begin_combo("##motor", preview):
             for motor in channel.motors():
                 current = motor.id == choice.motor_id
-                if imgui.selectable(f"{S.motor_name(motor.name)}##{motor.id}", current)[
-                    0
-                ]:
+                if combo_entry(f"{S.motor_name(motor.name)}##{motor.id}", current):
                     picked = motor.id
-                if current:
-                    imgui.set_item_default_focus()
             end_combo()
         elif choice.motor_changed:
             imgui.set_item_tooltip(S.MOTOR_CHANGED)
