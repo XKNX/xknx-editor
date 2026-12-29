@@ -7107,6 +7107,33 @@ msgstr "Novejše različice ni mogoče prebrati iz kataloga"
 msgid "The update failed: {error}"
 msgstr "Posodobitev ni uspela: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Uredi dodelitev kanala Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Dodelitve kanalov na liniji 2 so samo za branje, dokler projekt Siemens N 141/32 ne potrdi oštevilčenja kanalov na liniji 2."
+
+msgid "Channel Assignments"
+msgstr "Dodelitve kanalov"
+
+msgid "No channel assignments saved on this line."
+msgstr "Na tej liniji ni shranjenih dodelitev kanalov."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "V parametrih naprave ni omogočen noben kanal te vrste."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Za dodelitev kanalov nastavite to linijo DALI v parametrih naprave na normalno delovanje vodila."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Preberite ali skenirajte linijo DALI za dodelitev na novo najdenih naprav."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Ta različica aplikacije ne podpira dodelitev tipk."
+
+msgid "Resolution"
+msgstr "Ločljivost"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "»{name}« ne more biti na izbranem mestu. Kot cilj izberite: {places}"
 
@@ -7172,3 +7199,54 @@ msgstr[0] "Še {count} komunikacijski objekt v skupinskih naslovih"
 msgstr[1] "Še {count} komunikacijska objekta v skupinskih naslovih"
 msgstr[2] "Še {count} komunikacijski objekti v skupinskih naslovih"
 msgstr[3] "Še {count} komunikacijskih objektov v skupinskih naslovih"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linija 1 mora biti nastavljena na normalno delovanje vodila (DaliLine.0.LineConfig = 1), preden se dodelijo kanali."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Na liniji 1 ni na voljo prostega mesta za dodelitev."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Na liniji 1 ni omogočenih kanalov ECG (najprej povečajte DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Za dodelitev novo najdenega ECG je potreben naključni naslov."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Naključni naslov {address} je že dodeljen ECG {short_address}; najprej prekličite dodelitev."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} na liniji {line} ni dodeljen."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Ločljivost velja samo za senzorje svetlobe."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Vrsta kanala ni podprta v tej različici aplikacije: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Na liniji 1 ni omogočenih kanalov te vrste (najprej povečajte {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Vhodna naprava {short_address}, instanca {instance_number}, je že dodeljena kot {kind}; najprej prekličite dodelitev."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Vhodna naprava {short_address} je že preslikana na naključni naslov {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Naključni naslov {address} je že dodeljen vhodni napravi {short_address}; najprej prekličite dodelitev."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Za dodelitev vhodne naprave, ki ni v shranjenem seznamu, je potreben naključni naslov."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Vhodna naprava {short_address}, instanca {instance_number}, ima vrsto DALI {actual}, ta vrsta kanala pa zahteva vrsto {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} je že dodeljen vhodni napravi {short_address}, instanci {instance_number}; najprej prekličite dodelitev."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Senzorji svetlobe zahtevajo ločljivost od 0 do 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Vhodna naprava {short_address}, instanca {instance_number}, na liniji {line} ni dodeljena."

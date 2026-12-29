@@ -6914,6 +6914,33 @@ msgstr "Ekki er hægt að lesa nýrri útgáfuna úr vörulistanum"
 msgid "The update failed: {error}"
 msgstr "Uppfærslan mistókst: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Breyta Siemens DALI-2 rásarúthlutun"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Rásarúthlutanir á línu 2 eru skrifvarðar þar til Siemens N 141/32 verkefni staðfestir hvernig rásir á línu 2 eru númeraðar."
+
+msgid "Channel Assignments"
+msgstr "Rásarúthlutanir"
+
+msgid "No channel assignments saved on this line."
+msgstr "Engar rásarúthlutanir vistaðar á þessari línu."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Engar rásir af þessari gerð eru virkar í færibreytum tækisins."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Stilltu þessa DALI-línu á venjulegan strætisrekstur í færibreytum tækisins til að úthluta rásum."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lestu eða skannaðu DALI-línuna til að úthluta nýfundnum tækjum."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Þessi útgáfa forritsins styður ekki úthlutun þrýstihnappa."
+
+msgid "Resolution"
+msgstr "Upplausn"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}“ getur ekki verið á völdum stað. Veldu sem mark: {places}"
 
@@ -6973,3 +7000,54 @@ msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} samskiptahlutur til viðbótar í hópvistföngum"
 msgstr[1] "{count} samskiptahlutir til viðbótar í hópvistföngum"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Lína 1 verður að vera stillt á venjulegan rútuaðgerð (DaliLine.0.LineConfig = 1) áður en rásum er úthlutað."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Engin laus úthlutunarstaða er tiltæk á línu 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Engar ECG-rásir eru virkar á línu 1 (hækkaðu fyrst DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Til að úthluta nýfundnum ECG þarf slembivistfang."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Slembivistfangið {address} er þegar úthlutað ECG {short_address}; afturkallaðu úthlutunina fyrst."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} er ekki úthlutað á línu {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Upplausn á aðeins við um birtuskynjara."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Rásagerð er ekki studd af þessari útgáfu forritsins: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Engar rásir af þessari gerð eru virkar á línu 1 (hækkaðu fyrst {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Inntakstæki {short_address}, tilvik {instance_number}, er þegar úthlutað sem {kind}; afturkallaðu úthlutunina fyrst."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Inntakstæki {short_address} er þegar tengt við slembivistfangið {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Slembivistfangið {address} er þegar úthlutað inntakstæki {short_address}; afturkallaðu úthlutunina fyrst."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Til að úthluta inntakstæki sem er ekki í vistaðri skrá þarf slembivistfang."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Inntakstæki {short_address}, tilvik {instance_number}, hefur DALI-gerðina {actual}, en þessi rásagerð krefst gerðar {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} er þegar úthlutað inntakstæki {short_address}, tilviki {instance_number}; afturkallaðu úthlutunina fyrst."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Birtuskynjarar þurfa upplausn frá 0 til 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Inntakstæki {short_address}, tilvik {instance_number}, er ekki úthlutað á línu {line}."

@@ -3317,6 +3317,38 @@ class ProjectStrings:
             "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
         )
 
+    @property
+    def SIEMENS_DALI2_ASSIGNMENTS(self) -> str:
+        return _("Channel Assignments")
+
+    @property
+    def SIEMENS_DALI2_NO_ASSIGNMENTS(self) -> str:
+        return _("No channel assignments saved on this line.")
+
+    @property
+    def SIEMENS_DALI2_NO_ACTIVE_CHANNELS(self) -> str:
+        return _("No channels of this type are enabled in the device parameters.")
+
+    @property
+    def SIEMENS_DALI2_LINE_NOT_BUS(self) -> str:
+        return _(
+            "Set this DALI line to normal bus operation in the device parameters to assign channels."
+        )
+
+    @property
+    def SIEMENS_DALI2_SCAN_TO_ASSIGN(self) -> str:
+        return _("Read or scan the DALI line to assign newly discovered devices.")
+
+    @property
+    def SIEMENS_DALI2_KEY_UNSUPPORTED(self) -> str:
+        return _(
+            "Push-button assignments are not supported by this application version."
+        )
+
+    @property
+    def SIEMENS_DALI2_COL_RESOLUTION(self) -> str:
+        return _("Resolution")
+
     def SIEMENS_DALI_PRESENT_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} ECG present on line {line}",

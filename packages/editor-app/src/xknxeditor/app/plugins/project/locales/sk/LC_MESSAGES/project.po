@@ -7011,6 +7011,33 @@ msgstr "Novšiu verziu nemožno načítať z katalógu"
 msgid "The update failed: {error}"
 msgstr "Aktualizácia zlyhala: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Upraviť priradenie kanála Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Priradenia kanálov na linke 2 sú len na čítanie, kým projekt Siemens N 141/32 nepotvrdí číslovanie kanálov na linke 2."
+
+msgid "Channel Assignments"
+msgstr "Priradenia kanálov"
+
+msgid "No channel assignments saved on this line."
+msgstr "Na tejto linke nie sú uložené žiadne priradenia kanálov."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "V parametroch zariadenia nie sú povolené žiadne kanály tohto typu."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Na priradenie kanálov nastavte túto linku DALI v parametroch zariadenia na normálnu zbernicovú prevádzku."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Na priradenie novo nájdených zariadení načítajte alebo preskenujte linku DALI."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Priradenia tlačidiel nie sú v tejto verzii aplikácie podporované."
+
+msgid "Resolution"
+msgstr "Rozlíšenie"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}“ nemôže byť na zvolenom mieste. Zvoľte ako cieľ: {places}"
 
@@ -7073,3 +7100,54 @@ msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Ešte {count} skupinový objekt v skupinových adresách"
 msgstr[1] "Ešte {count} skupinové objekty v skupinových adresách"
 msgstr[2] "Ešte {count} skupinových objektov v skupinových adresách"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linka 1 musí byť nastavená na normálnu prevádzku zbernice (DaliLine.0.LineConfig = 1), kým sa priradia kanály."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Na linke 1 nie je voľné miesto na priradenie."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Na linke 1 nie sú povolené žiadne kanály ECG (najprv zvýšte DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Na priradenie novo nájdeného ECG je potrebná náhodná adresa."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Náhodná adresa {address} je už priradená ECG {short_address}; najprv ju zrušte."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} nie je na linke {line} priradené."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Rozlíšenie sa týka iba senzorov jasu."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Typ kanála nepodporuje táto verzia aplikácie: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Na linke 1 nie sú povolené žiadne kanály tohto typu (najprv zvýšte {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Vstupné zariadenie {short_address}, inštancia {instance_number}, je už priradené ako {kind}; najprv ho zrušte."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Vstupné zariadenie {short_address} je už namapované so náhodnou adresou {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Náhodná adresa {address} je už priradená vstupnému zariadeniu {short_address}; najprv ju zrušte."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Na priradenie vstupného zariadenia, ktoré nie je v uloženom zozname, je potrebná náhodná adresa."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Vstupné zariadenie {short_address}, inštancia {instance_number}, má typ DALI {actual}, ale tento typ kanála vyžaduje typ {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} je už priradený vstupnému zariadeniu {short_address}, inštancii {instance_number}; najprv ho zrušte."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Senzory jasu vyžadujú rozlíšenie od 0 do 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Vstupné zariadenie {short_address}, inštancia {instance_number}, nie je na linke {line} priradené."

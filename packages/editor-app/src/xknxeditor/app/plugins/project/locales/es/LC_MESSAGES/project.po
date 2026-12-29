@@ -6989,6 +6989,33 @@ msgstr "La versión más reciente no se puede leer del catálogo"
 msgid "The update failed: {error}"
 msgstr "Error en la actualización: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Editar asignación de canal Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Las asignaciones de canal en la línea 2 son de solo lectura hasta que un proyecto Siemens N 141/32 confirme cómo se numeran los canales en la línea 2."
+
+msgid "Channel Assignments"
+msgstr "Asignaciones de canales"
+
+msgid "No channel assignments saved on this line."
+msgstr "No hay asignaciones de canales guardadas en esta línea."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "No hay canales de este tipo habilitados en los parámetros del dispositivo."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Configure esta línea DALI en funcionamiento normal de bus en los parámetros del dispositivo para asignar canales."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lea o escanee la línea DALI para asignar dispositivos recién descubiertos."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Las asignaciones de pulsadores no son compatibles con esta versión de la aplicación."
+
+msgid "Resolution"
+msgstr "Resolución"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "«{name}» no puede estar en el lugar elegido. Elija como destino: {places}"
 
@@ -7051,3 +7078,54 @@ msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} objeto de grupo más en direcciones de grupo"
 msgstr[1] "{count} de objetos de grupo más en direcciones de grupo"
 msgstr[2] "{count} objetos de grupo más en direcciones de grupo"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "La línea 1 debe estar configurada en funcionamiento normal del bus (DaliLine.0.LineConfig = 1) antes de asignar canales."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "No hay ninguna posición de asignación libre en la línea 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "No hay canales ECG habilitados en la línea 1 (aumente primero DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Para asignar un ECG recién detectado se necesita una dirección aleatoria."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "La dirección aleatoria {address} ya está asignada al ECG {short_address}; quítela primero."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "El ECG {short_address} no está asignado en la línea {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "La resolución solo se aplica a los sensores de brillo."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Tipo de canal no compatible con esta versión de la aplicación: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "No hay canales de este tipo habilitados en la línea 1 (aumente primero {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "El dispositivo de entrada {short_address}, instancia {instance_number}, ya está asignado como {kind}; quítelo primero."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "El dispositivo de entrada {short_address} ya está asignado con la dirección aleatoria {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "La dirección aleatoria {address} ya está asignada al dispositivo de entrada {short_address}; quítela primero."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Para asignar un dispositivo de entrada que no está en el inventario guardado se necesita una dirección aleatoria."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "El dispositivo de entrada {short_address}, instancia {instance_number}, tiene el tipo DALI {actual}, pero este tipo de canal necesita el tipo {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} ya está asignado al dispositivo de entrada {short_address}, instancia {instance_number}; quítelo primero."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Los sensores de brillo requieren una resolución de 0 a 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "El dispositivo de entrada {short_address}, instancia {instance_number}, no está asignado en la línea {line}."

@@ -6888,6 +6888,33 @@ msgstr "Den nyere version kan ikke læses fra kataloget"
 msgid "The update failed: {error}"
 msgstr "Opdateringen mislykkedes: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Rediger Siemens DALI-2-kanaltildeling"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Kanaltildelinger på linje 2 er skrivebeskyttede, indtil et Siemens N 141/32-projekt bekræfter nummereringen af kanaler på linje 2."
+
+msgid "Channel Assignments"
+msgstr "Kanaltildelinger"
+
+msgid "No channel assignments saved on this line."
+msgstr "Ingen kanaltildelinger gemt på denne linje."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Ingen kanaler af denne type er aktiveret i enhedsparametrene."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Indstil denne DALI-linje til normal busdrift i enhedsparametrene for at tildele kanaler."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Læs eller scan DALI-linjen for at tildele nyfundne enheder."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Trykknaptildelinger understøttes ikke af denne applikationsversion."
+
+msgid "Resolution"
+msgstr "Opløsning"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}” kan ikke være på det valgte sted. Vælg som mål: {places}"
 
@@ -6947,3 +6974,54 @@ msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} gruppeobjekt mere i gruppeadresser"
 msgstr[1] "{count} gruppeobjekter mere i gruppeadresser"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linje 1 skal være sat til normal busdrift (DaliLine.0.LineConfig = 1), før kanaler tildeles."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Der er ingen ledig tilknytningsplads på linje 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Der er ingen ECG-kanaler aktiveret på linje 1 (forøg DaliLine.0.ChannelCount først)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Der kræves en tilfældig adresse for at tildele en nyfundet ECG."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Tilfældig adresse {address} er allerede tildelt ECG {short_address}; fjern tildelingen først."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} er ikke tildelt på linje {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "En opløsning gælder kun for lyssensorer."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Kanaltypen understøttes ikke af denne applikationsversion: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Der er ingen kanaler af denne type aktiveret på linje 1 (forøg {parameter} først)."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Inputenheden {short_address} instans {instance_number} er allerede tildelt som {kind}; fjern tildelingen først."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Inputenheden {short_address} er allerede tilknyttet med tilfældig adresse {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Tilfældig adresse {address} er allerede tildelt inputenheden {short_address}; fjern tildelingen først."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Der kræves en tilfældig adresse for at tildele en inputenhed, der ikke findes i den gemte oversigt."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Inputenheden {short_address} instans {instance_number} har DALI-type {actual}, men denne kanaltype kræver type {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} er allerede tildelt inputenheden {short_address} instans {instance_number}; fjern tildelingen først."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Lyssensorer kræver en opløsning fra 0 til 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Inputenheden {short_address} instans {instance_number} er ikke tildelt på linje {line}."

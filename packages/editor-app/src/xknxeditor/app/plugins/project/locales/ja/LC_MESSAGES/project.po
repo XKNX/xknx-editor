@@ -6788,6 +6788,33 @@ msgstr "新しいバージョンをカタログから読み取れません"
 msgid "The update failed: {error}"
 msgstr "更新に失敗しました: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Siemens DALI-2 チャンネル割り当てを編集"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "ライン2のチャンネル番号付けが Siemens N 141/32 プロジェクトで確認されるまで、ライン2のチャンネル割り当ては読み取り専用です。"
+
+msgid "Channel Assignments"
+msgstr "チャンネル割り当て"
+
+msgid "No channel assignments saved on this line."
+msgstr "このラインに保存されたチャンネル割り当てはありません。"
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "この種類のチャンネルはデバイスパラメータで有効になっていません。"
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "チャンネルを割り当てるには、デバイスパラメータでこの DALI ラインを通常バス動作に設定してください。"
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "新しく検出されたデバイスを割り当てるには、DALI ラインを読み取るかスキャンしてください。"
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "プッシュボタンの割り当てはこのアプリケーションバージョンではサポートされていません。"
+
+msgid "Resolution"
+msgstr "分解能"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "「{name}」は選択した場所に置けません。コピー先として選択してください: {places}"
 
@@ -6844,3 +6871,54 @@ msgstr "デバイスの製品データがありません"
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "グループ・アドレスにあと{count}件のグループ・オブジェクト"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "チャンネルを割り当てる前に、ライン 1 を通常のバス動作に設定してください（DaliLine.0.LineConfig = 1）。"
+
+msgid "No free mapping slot is available on line 1."
+msgstr "ライン 1 に空きの割り当てスロットがありません。"
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "ライン 1 で有効な ECG チャンネルがありません（先に DaliLine.0.ChannelCount を増やしてください）。"
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "新しく見つかった ECG を割り当てるには、ランダムアドレスが必要です。"
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "ランダムアドレス {address} は ECG {short_address} に割り当て済みです。先に割り当てを解除してください。"
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} はライン {line} に割り当てられていません。"
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "分解能は明るさセンサーにのみ適用されます。"
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "このアプリケーションバージョンではチャンネルの種類に対応していません：{kind}。"
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "ライン 1 でこの種類のチャンネルは有効になっていません（先に {parameter} を増やしてください）。"
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "入力機器 {short_address} のインスタンス {instance_number} は {kind} として割り当て済みです。先に割り当てを解除してください。"
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "入力機器 {short_address} は既にランダムアドレス {address} で割り当てられています。"
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "ランダムアドレス {address} は入力機器 {short_address} に割り当て済みです。先に割り当てを解除してください。"
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "保存された一覧にない入力機器を割り当てるには、ランダムアドレスが必要です。"
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "入力機器 {short_address} のインスタンス {instance_number} の DALI タイプは {actual} ですが、このチャンネルの種類では {expected} が必要です。"
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} は入力機器 {short_address} のインスタンス {instance_number} に割り当て済みです。先に割り当てを解除してください。"
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "明るさセンサーには 0 から 254 までの分解能が必要です。"
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "入力機器 {short_address} のインスタンス {instance_number} はライン {line} に割り当てられていません。"

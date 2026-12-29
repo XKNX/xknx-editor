@@ -6891,6 +6891,33 @@ msgstr "Versioni më i ri nuk mund të lexohet nga katalogu"
 msgid "The update failed: {error}"
 msgstr "Përditësimi dështoi: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Ndrysho caktimin e kanalit Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Caktimet e kanaleve në linjën 2 janë vetëm për lexim derisa një projekt Siemens N 141/32 të konfirmojë numërimin e kanaleve në linjën 2."
+
+msgid "Channel Assignments"
+msgstr "Caktimet e kanaleve"
+
+msgid "No channel assignments saved on this line."
+msgstr "Asnjë caktim kanali i ruajtur në këtë linjë."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Asnjë kanal i këtij lloji nuk është aktivizuar në parametrat e pajisjes."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Vendoseni këtë linjë DALI në funksionim normal bus në parametrat e pajisjes për të caktuar kanale."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lexoni ose skanoni linjën DALI për të caktuar pajisjet e zbuluara rishtazi."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Caktimet e butonave nuk mbështeten nga ky version i aplikacionit."
+
+msgid "Resolution"
+msgstr "Rezolucioni"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}” nuk mund të jetë në vendin e zgjedhur. Zgjidhni si destinacion: {places}"
 
@@ -6950,3 +6977,54 @@ msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Edhe {count} objekt grupi te adresat e grupeve"
 msgstr[1] "Edhe {count} objekte grupi te adresat e grupeve"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linja 1 duhet të vendoset në funksionim normal të magistrales (DaliLine.0.LineConfig = 1) përpara caktimit të kanaleve."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Nuk ka asnjë vend të lirë caktimi në linjën 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Asnjë kanal ECG nuk është i aktivizuar në linjën 1 (rrit më parë DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Për caktimin e një ECG të sapozbuluar nevojitet një adresë e rastësishme."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Adresa e rastësishme {address} është caktuar tashmë te ECG {short_address}; hiqni më parë caktimin."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} nuk është caktuar në linjën {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Rezolucioni zbatohet vetëm për sensorët e ndriçimit."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Lloji i kanalit nuk mbështetet nga kjo version e aplikacionit: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Asnjë kanal i këtij lloji nuk është i aktivizuar në linjën 1 (rrit më parë {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Pajisja hyrëse {short_address}, instanca {instance_number}, është caktuar tashmë si {kind}; hiqni më parë caktimin."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Pajisja hyrëse {short_address} është tashmë e mapuar me adresën e rastësishme {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Adresa e rastësishme {address} është caktuar tashmë pajisjes hyrëse {short_address}; hiqni më parë caktimin."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Për caktimin e një pajisjeje hyrëse që nuk është në inventarin e ruajtur nevojitet një adresë e rastësishme."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Pajisja hyrëse {short_address}, instanca {instance_number}, ka llojin DALI {actual}, por ky lloj kanali kërkon llojin {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} është caktuar tashmë te pajisja hyrëse {short_address}, instanca {instance_number}; hiqni më parë caktimin."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Sensorët e ndriçimit kërkojnë një rezolucion nga 0 deri në 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Pajisja hyrëse {short_address}, instanca {instance_number}, nuk është caktuar në linjën {line}."

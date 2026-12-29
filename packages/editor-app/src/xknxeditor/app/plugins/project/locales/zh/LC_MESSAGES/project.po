@@ -6787,6 +6787,33 @@ msgstr "无法从目录中读取更新的版本"
 msgid "The update failed: {error}"
 msgstr "更新失败：{error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "编辑 Siemens DALI-2 通道分配"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "在 Siemens N 141/32 项目确认第 2 条线路的通道编号方式之前，第 2 条线路的通道分配为只读。"
+
+msgid "Channel Assignments"
+msgstr "通道分配"
+
+msgid "No channel assignments saved on this line."
+msgstr "此线路上未保存任何通道分配。"
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "设备参数中未启用此类型的通道。"
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "请在设备参数中将此 DALI 线路设为正常总线运行模式以分配通道。"
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "请读取或扫描 DALI 线路以分配新发现的设备。"
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "此应用程序版本不支持按钮分配。"
+
+msgid "Resolution"
+msgstr "分辨率"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}”不能放在所选位置。请选择以下类型作为目标：{places}"
 
@@ -6843,3 +6870,54 @@ msgstr "缺少设备的产品数据"
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "组地址中还有 {count} 个组对象"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "在分配通道之前，必须将第 1 线路设置为正常总线运行（DaliLine.0.LineConfig = 1）。"
+
+msgid "No free mapping slot is available on line 1."
+msgstr "第 1 线路上没有可用的空闲映射位置。"
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "第 1 线路上未启用 ECG 通道（请先增加 DaliLine.0.ChannelCount）。"
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "分配新发现的 ECG 需要随机地址。"
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "随机地址 {address} 已分配给 ECG {short_address}；请先取消分配。"
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} 未分配到第 {line} 线路。"
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "分辨率仅适用于亮度传感器。"
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "此应用程序版本不支持该通道类型：{kind}。"
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "第 1 线路上未启用此类型的通道（请先增加 {parameter}）。"
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "输入设备 {short_address} 的实例 {instance_number} 已分配为 {kind}；请先取消分配。"
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "输入设备 {short_address} 已映射到随机地址 {address}。"
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "随机地址 {address} 已分配给输入设备 {short_address}；请先取消分配。"
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "分配不在已缓存清单中的输入设备需要随机地址。"
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "输入设备 {short_address} 的实例 {instance_number} 的 DALI 类型为 {actual}，但此通道类型需要类型 {expected}。"
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} 已分配给输入设备 {short_address} 的实例 {instance_number}；请先取消分配。"
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "亮度传感器需要 0 到 254 之间的分辨率。"
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "输入设备 {short_address} 的实例 {instance_number} 未分配到第 {line} 线路。"
