@@ -222,6 +222,15 @@ msgstr "Tätä arvoa ei voi lähettää tällä tietotyypillä."
 msgid "No value can be entered for this data type."
 msgstr "Tälle tietotyypille ei voi antaa arvoa."
 
+msgid "Choose a data type to write a value."
+msgstr "Valitse tietotyyppi, jotta voit kirjoittaa arvon."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Valittavia tietotyyppejä ei ole: KNX-perustietoja ei ole ladattu."
+
+msgid "Filter data types…"
+msgstr "Suodata tietotyyppejä…"
+
 msgid "Edit…"
 msgstr "Muokkaa…"
 

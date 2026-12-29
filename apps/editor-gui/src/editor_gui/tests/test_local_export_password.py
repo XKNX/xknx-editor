@@ -30,6 +30,7 @@ def test_local_export_forwards_password(
         download_generation=1,
         project_password=password,
         program_refs=lambda: {},
+        product_refs=set,
         capture_model_snapshot=NoDevices,
         unloaded_devices=[],
         couplers_needing_download=frozenset,
@@ -51,7 +52,10 @@ def test_local_export_forwards_password(
     )
     stage = Mock(
         return_value=SimpleNamespace(
-            missing_references=[], unverifiable_files=[], cleaned_texts=[]
+            missing_references=[],
+            missing_products=[],
+            unverifiable_files=[],
+            cleaned_texts=[],
         )
     )
     signer = Mock(
@@ -103,6 +107,7 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
             download_generation=1,
             project_password=None,
             program_refs=lambda: {},
+            product_refs=set,
             capture_model_snapshot=NoDevices,
             unloaded_devices=[],
             couplers_needing_download=frozenset,
@@ -125,7 +130,9 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
         "export_knxproj",
         Mock(
             return_value=SimpleNamespace(
-                missing_references=[], unverifiable_files=["P-1/UserFiles/план.pdf"]
+                missing_references=[],
+                missing_products=[],
+                unverifiable_files=["P-1/UserFiles/план.pdf"],
             )
         ),
     )

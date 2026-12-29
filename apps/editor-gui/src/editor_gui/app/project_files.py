@@ -30,6 +30,8 @@ from editor_gui.widgets.limited_text import limited_input
 from xknxeditor.app.file_names import file_name
 from xknxeditor.app.instances import others, same_file, with_project
 from xknxeditor.app.local_time import MISSING, date_time_text
+from xknxeditor.app.messages import S as APP_S
+from xknxeditor.app.plugins.backups.messages import S as BACKUP_S
 from xknxeditor.app.plugins.monitor import persistence
 from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
@@ -209,6 +211,7 @@ class ProjectFilesMixin(Declared):
         *,
         save_in_place_ok: bool = False,
         confirmed: bool = False,
+        prompt: str | None = None,
     ) -> None:
         """Run ``action`` now, or — if ``path`` already exists — ask for overwrite confirmation
         first. This is the one confirmation on every OS: the native save dialogs are opened with
@@ -217,8 +220,8 @@ class ProjectFilesMixin(Declared):
         always asks). ``path`` is the file that is really written, with its extension
         (:func:`with_ending`). ``save_in_place_ok`` skips the prompt when the target is the
         currently-open project itself (a plain save is no loss); it is NOT set for
-        New/Import/Export, which would replace that file with different content. Requests queue so
-        a second dialog resolving mid-confirmation never drops the first action."""
+        New/Import/Export, which would replace that file with different content. ``prompt`` is what
+        the question says below the name of the file, when its content is not lost. Requests queue so a second dialog resolving mid-confirmation never drops the first action."""
         target = Path(path)
         current = self._project_service.path
         same_as_open = (
@@ -229,9 +232,18 @@ class ProjectFilesMixin(Declared):
             and self._project_service.file_in_place
         )
         if target.exists() and not same_as_open and not confirmed:
-            self._overwrite_queue.append((path, action))
+            text = prompt or S.OVERWRITE_PROMPT.format(dir=str(target.parent))
+            self._overwrite_queue.append((path, action, text))
         else:
             action()
+
+    def _maybe_replace_by_import(self, path: str, action: Callable[[], None]) -> None:
+        """:meth:`_maybe_overwrite_then` for an import, which keeps the project in the file ``path``
+        as a backup."""
+        prompt = S.OVERWRITE_PROJECT_PROMPT.format(
+            dir=str(Path(path).parent), menu=f"{APP_S.MENU_FILE} > {BACKUP_S.MENU}"
+        )
+        self._maybe_overwrite_then(path, action, prompt=prompt)
 
     def _render_overwrite_modal(self) -> None:
         if closed_by_error(S.OVERWRITE_TITLE):
@@ -244,11 +256,11 @@ class ProjectFilesMixin(Declared):
             return
         if not begin_dialog(S.OVERWRITE_TITLE, width=QUESTION_WIDTH):
             return
-        path, action = self._overwrite_queue[0]
+        path, action, text = self._overwrite_queue[0]
         target = Path(path)
         with heading():
             imgui.text_wrapped(S.OVERWRITE_HEADING.format(name=target.name))
-        imgui.text_wrapped(S.OVERWRITE_PROMPT.format(dir=str(target.parent)))
+        imgui.text_wrapped(text)
         clicked = dialog_buttons(S.BTN_OVERWRITE, S.BTN_CANCEL)
         replace, cancel = clicked == 0, clicked == 1
         if replace or cancel:

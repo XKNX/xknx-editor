@@ -38,6 +38,7 @@ class Reason(StrEnum):
     MISSING_PRODUCT_DATA = "missing_product_data"
     NEWER_PRODUCT_DATA = "newer_product_data"
     # ETS may reject it.
+    MISSING_PRODUCT = "missing_product"
     FILE_NAMES = "file_names"
     LONG_NAMES = "long_names"
     NO_CERTIFICATE = "no_certificate"
@@ -48,6 +49,7 @@ class Reason(StrEnum):
         return {
             Reason.NO_SIGNING_KEY: S.EXPORT_REASON_NO_KEY,
             Reason.MISSING_PRODUCT_DATA: S.EXPORT_REASON_MISSING_DATA,
+            Reason.MISSING_PRODUCT: S.EXPORT_REASON_MISSING_PRODUCT,
             Reason.NEWER_PRODUCT_DATA: S.EXPORT_REASON_NEWER_DATA,
             Reason.FILE_NAMES: S.EXPORT_REASON_FILE_NAMES,
             Reason.LONG_NAMES: S.EXPORT_REASON_LONG_NAMES,
@@ -114,6 +116,8 @@ def file_outcome(
             rejected.append(Reason.MISSING_PRODUCT_DATA)
         if result.schema_incompatible_products:
             rejected.append(Reason.NEWER_PRODUCT_DATA)
+        if result.missing_products:
+            unsure.append(Reason.MISSING_PRODUCT)
         if result.unverifiable_folders:
             unsure.append(Reason.FILE_NAMES)
         if result.long_texts:

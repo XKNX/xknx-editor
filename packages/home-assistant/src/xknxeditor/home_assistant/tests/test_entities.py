@@ -6,7 +6,7 @@ from itertools import permutations
 
 import pytest
 
-from xknxeditor.app.integrations.home_assistant.entities import (
+from xknxeditor.home_assistant.entities import (
     SOURCE_EDITOR,
     SOURCE_HOME_ASSISTANT,
     AddressUse,

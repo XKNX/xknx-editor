@@ -223,6 +223,15 @@ msgstr "Это значение нельзя отправить с этим ти
 msgid "No value can be entered for this data type."
 msgstr "Для этого типа данных нельзя ввести значение."
 
+msgid "Choose a data type to write a value."
+msgstr "Выберите тип данных, чтобы записать значение."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Нет типов данных для выбора: основные данные KNX не загружены."
+
+msgid "Filter data types…"
+msgstr "Фильтр типов данных…"
+
 msgid "Edit…"
 msgstr "Редактировать…"
 

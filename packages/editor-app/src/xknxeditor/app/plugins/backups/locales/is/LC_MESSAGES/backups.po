@@ -321,6 +321,18 @@ msgstr "Ekki er hægt að vista síðari skref sem öryggisafrit: {error}\n\nEnd
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Verkefnið breyttist á meðan öryggisafritið var búið til og því var skrefið ekki endurheimt. Reyndu aftur."
 
+msgid "Before import"
+msgstr "Fyrir innflutning"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Verkefnið sem var í {name} fyrir innflutninginn var geymt sem öryggisafrit, sjá {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "Ekkert heilt verkefni var í {name}, svo ekkert öryggisafrit var gert af því. Skráin var geymd sem {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "{name} var ekki skipt út, þar sem ekki tókst að gera öryggisafrit af henni í öryggisafritamöppunni {folder}: {error}"
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} er ekki full slóð. Mappa öryggisafrita er áfram {current}.\nSláðu inn fulla slóð möppunnar. ~ stendur fyrir heimamöppuna þína."
 

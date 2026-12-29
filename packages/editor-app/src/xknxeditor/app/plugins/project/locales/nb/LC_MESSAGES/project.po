@@ -1859,9 +1859,6 @@ msgstr "Datatype"
 msgid "Value"
 msgstr "Verdi"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Angi datatypen for gruppeadressen for å skrive en verdi."
-
 msgid "Write"
 msgstr "Skriv"
 

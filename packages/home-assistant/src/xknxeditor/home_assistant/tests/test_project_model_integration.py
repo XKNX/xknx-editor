@@ -25,20 +25,6 @@ from packages.proj.tests.project_model_fixture import (
     with_trades_and_tree as _with_trades_and_tree,
 )
 from xknxeditor.app.device import Device
-from xknxeditor.app.integrations.home_assistant.service import (
-    HomeAssistantService,
-    LinkState,
-)
-from xknxeditor.app.integrations.home_assistant.tests.project_model_integration_support import (
-    _TREE_APP,
-    _TREE_HARDWARE,
-    _activate_tree_objects,
-    _import,
-    _reopen,
-    _with_allocator_application,
-    _with_tree_application,
-)
-from xknxeditor.app.integrations.home_assistant.tests.service_support import _Link  # pyright: ignore[reportPrivateUsage]
 from xknxeditor.app.languages import product_language
 from xknxeditor.app.plugins.backups.store import BackupError
 from xknxeditor.app.plugins.base import Logger
@@ -54,6 +40,20 @@ from xknxeditor.app.plugins.project.tests._replaced_file import (
     not_on_windows,
     take_file,
 )
+from xknxeditor.app.plugins.project.tests.project_model_integration_support import (
+    _TREE_APP,
+    _TREE_HARDWARE,
+    _activate_tree_objects,
+    _import,
+    _reopen,
+    _with_allocator_application,
+    _with_tree_application,
+)
+from xknxeditor.home_assistant.service import (
+    HomeAssistantService,
+    LinkState,
+)
+from xknxeditor.home_assistant.tests.service_support import _Link  # pyright: ignore[reportPrivateUsage]
 from xknxeditor.prod.application import Application
 from xknxeditor.proj import ExportInputs, export_knxproj
 from xknxeditor.proj.core import application_digest as digests

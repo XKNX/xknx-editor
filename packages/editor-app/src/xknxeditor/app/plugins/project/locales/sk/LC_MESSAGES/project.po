@@ -1320,9 +1320,6 @@ msgstr "Dátový typ"
 msgid "Value"
 msgstr "Hodnota"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Na zápis hodnoty nastavte dátový typ skupinovej adresy."
-
 msgid "Write"
 msgstr "Zapísať"
 

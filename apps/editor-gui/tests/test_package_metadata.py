@@ -61,9 +61,12 @@ def test_imported_packages_are_declared(package: Path) -> None:
 
 
 def test_every_package_is_found() -> None:
-    assert {"xknx-editor-app", "xknx-editor-mcp", "xknxeditor-gui"} <= set(
-        _names().values()
-    )
+    assert {
+        "xknx-editor-app",
+        "xknx-editor-mcp",
+        "xknxeditor-gui",
+        "xknxeditor-home-assistant",
+    } <= set(_names().values())
 
 
 def test_coverage_measures_every_package() -> None:
