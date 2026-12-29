@@ -503,6 +503,10 @@ class MonitorStrings:
         )
 
     @property
+    def EXPORTED_WITHOUT_KEYS(self) -> str:
+        return _("Keys in the telegrams were replaced by zeros")
+
+    @property
     def EXPORT_FAILED(self) -> str:
         return _("Export failed: {error}")
 

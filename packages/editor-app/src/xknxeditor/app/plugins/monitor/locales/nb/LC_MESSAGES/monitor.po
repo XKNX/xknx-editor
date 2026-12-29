@@ -237,6 +237,9 @@ msgstr "Telegramopptak"
 msgid "All files"
 msgstr "Alle filer"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Nøkler i telegrammene ble erstattet med nuller"
+
 msgid "Export failed: {error}"
 msgstr "Eksporten mislyktes: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Opptak ble stoppet"
 
 msgid "Connection was established"
 msgstr "Tilkobling ble opprettet"
+
+msgid "Key removed: {data}"
+msgstr "Nøkkel fjernet: {data}"
 
 msgid "Connection was lost"
 msgstr "Tilkobling ble brutt"

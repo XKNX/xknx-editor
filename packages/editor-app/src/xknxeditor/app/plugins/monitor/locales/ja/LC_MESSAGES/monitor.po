@@ -236,6 +236,9 @@ msgstr "テレグラム記録"
 msgid "All files"
 msgstr "全てのファイル"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "テレグラム内のキーはゼロに置き換えられました"
+
 msgid "Export failed: {error}"
 msgstr "エクスポートに失敗しました：{error}"
 
@@ -274,6 +277,9 @@ msgstr "記録が停止しました"
 
 msgid "Connection was established"
 msgstr "接続が確立されました"
+
+msgid "Key removed: {data}"
+msgstr "キーを削除しました: {data}"
 
 msgid "Connection was lost"
 msgstr "接続が切断されました"

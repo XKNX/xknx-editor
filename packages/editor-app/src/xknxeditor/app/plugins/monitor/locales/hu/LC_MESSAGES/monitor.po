@@ -118,6 +118,9 @@ msgstr "Bővített információk megjelenítése"
 msgid "Hide Extended Information"
 msgstr "Bővített információk elrejtése"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "A táviratokban lévő kulcsok nullákra lettek cserélve"
+
 msgid "Export failed: {error}"
 msgstr "Az exportálás nem sikerült: {error}"
 
@@ -138,6 +141,9 @@ msgstr "A betöltés nem sikerült: {error}"
 
 msgid "Connection was established"
 msgstr "A kapcsolat létrejött"
+
+msgid "Key removed: {data}"
+msgstr "Kulcs eltávolítva: {data}"
 
 msgid "Connection was lost"
 msgstr "A kapcsolat megszakadt"

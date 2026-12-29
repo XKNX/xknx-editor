@@ -237,6 +237,9 @@ msgstr "Καταγραφές τηλεγραφημάτων"
 msgid "All files"
 msgstr "Όλα τα αρχεία"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Τα κλειδιά στα τηλεγραφήματα αντικαταστάθηκαν με μηδενικά"
+
 msgid "Export failed: {error}"
 msgstr "Η εξαγωγή απέτυχε: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Η καταγραφή διακόπηκε"
 
 msgid "Connection was established"
 msgstr "Η σύνδεση δημιουργήθηκε"
+
+msgid "Key removed: {data}"
+msgstr "Το κλειδί αφαιρέθηκε: {data}"
 
 msgid "Connection was lost"
 msgstr "Η σύνδεση χάθηκε"

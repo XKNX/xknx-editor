@@ -118,6 +118,9 @@ msgstr "Zobraziť rozšírené informácie"
 msgid "Hide Extended Information"
 msgstr "Skryť rozšírené informácie"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Kľúče v telegramoch boli nahradené nulami"
+
 msgid "Export failed: {error}"
 msgstr "Export zlyhal: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Načítanie zlyhalo: {error}"
 
 msgid "Connection was established"
 msgstr "Spojenie bolo nadviazané"
+
+msgid "Key removed: {data}"
+msgstr "Kľúč odstránený: {data}"
 
 msgid "Connection was lost"
 msgstr "Spojenie bolo prerušené"

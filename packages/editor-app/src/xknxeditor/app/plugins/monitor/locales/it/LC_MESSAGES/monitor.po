@@ -238,6 +238,9 @@ msgstr "Registrazioni di telegrammi"
 msgid "All files"
 msgstr "Tutti i file"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Le chiavi nei telegrammi sono state sostituite da zeri"
+
 msgid "Export failed: {error}"
 msgstr "Esportazione non riuscita: {error}"
 
@@ -276,6 +279,9 @@ msgstr "Registrazione interrotta"
 
 msgid "Connection was established"
 msgstr "Connessione stabilita"
+
+msgid "Key removed: {data}"
+msgstr "Chiave rimossa: {data}"
 
 msgid "Connection was lost"
 msgstr "Connessione persa"

@@ -1885,6 +1885,41 @@ async def test_monitor_telegrams_of_certain_addresses(tmp_path: Path) -> None:
                 await client.call_tool("monitor_telegrams", wrong)
 
 
+async def test_network_tools_return_no_keys(tmp_path: Path) -> None:
+    from xknx.telegram.apci import AuthorizeRequest, PropertyValueWrite
+
+    ctx = _build_ctx(tmp_path)
+    secret = bytes.fromhex("A1B2C3D4E5F60718293A4B5C6D7E8F90")
+    write = PropertyValueWrite(
+        object_index=5, property_id=56, count=1, start_index=1, data=secret
+    )
+    for payload in (
+        AuthorizeRequest(key=0x1234ABCD),
+        write,
+        AuthorizeRequest(key=0xFFFFFFFF),
+    ):
+        ctx.monitor.on_sent_cemi(
+            _cemi(
+                CEMIMessageCode.L_DATA_REQ,
+                IndividualAddress("1.1.5"),
+                payload,
+                "1.1.250",
+            )
+        )
+    async with Client(build_server(ctx)) as client:
+        telegrams = await _data(client, "network_telegrams")
+        frames = await _data(client, "network_cemi_records")
+    for result in (telegrams, frames):
+        assert [i["key_removed"] for i in result["items"]] == [True, True, False]
+        text = str(result).replace(" ", "").lower()
+        for key in ("1234abcd", str(0x1234ABCD), secret.hex()):
+            assert key not in text
+    assert 'key="0"' in telegrams["items"][0]["telegram"]
+    assert str(0xFFFFFFFF) in telegrams["items"][2]["telegram"]
+    assert frames["items"][0]["raw"].endswith("d1 00 00 00 00 00")
+    assert frames["items"][2]["raw"].endswith("d1 00 ff ff ff ff")
+
+
 async def test_network_tools_read_the_monitor_logs(tmp_path: Path) -> None:
     """The network_* tools drive and read the Group Monitor and Bus Activity together."""
     ctx = _build_ctx(tmp_path)
