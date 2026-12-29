@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import event, text
 
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (
     _project_with_device,
@@ -174,3 +174,26 @@ def test_a_refused_link_is_left_out_alone(proj: ProjectService) -> None:
         (1, "Plain", True),
     ]
     assert links[copy] == [(0, "Plain", True), (1, "Plain", True)]
+
+
+def test_more_links_do_not_take_more_statements(proj: ProjectService) -> None:
+    node = proj.devices[0].node_id
+    session = _session(proj)
+    co = session.query(ComObject).filter_by(device_id=node).first().id
+    counts: list[int] = []
+
+    def note(*_args: Any) -> None:
+        counts[-1] += 1
+
+    for size in (2, 20):
+        for ga in _addresses(proj, *(f"{size}.{at}" for at in range(size))):
+            assert proj.link_com_object_to_ga(co, ga) is not None
+        counts.append(0)
+        event.listen(session.get_bind(), "before_cursor_execute", note)
+        try:
+            (copy,) = _paste(proj, (node,), GroupAddressCopy.KEEP)
+        finally:
+            event.remove(session.get_bind(), "before_cursor_execute", note)
+        assert _links(proj)[copy] == _links(proj)[node]
+    few, many = counts
+    assert many - few <= 5, counts
