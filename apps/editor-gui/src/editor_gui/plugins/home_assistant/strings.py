@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from xknxeditor.app.integrations.home_assistant.messages import _
+from xknxeditor.home_assistant.messages import _
 
 
 class HomeAssistantStrings:

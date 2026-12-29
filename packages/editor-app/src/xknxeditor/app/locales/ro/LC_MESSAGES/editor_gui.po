@@ -1978,6 +1978,12 @@ msgstr[0] "Acest dispozitiv lipsește din fișier, deoarece versiunea ETS aleas�
 msgstr[1] "Aceste dispozitive lipsesc din fișier, deoarece versiunea ETS aleasă nu le poate citi datele de produs. Proiectul le conține în continuare:"
 msgstr[2] "Aceste dispozitive lipsesc din fișier, deoarece versiunea ETS aleasă nu le poate citi datele de produs. Proiectul le conține în continuare:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importați produsul lipsă în catalog și exportați din nou. Din fișier lipsește produsul acestui dispozitiv:"
+msgstr[1] "Importați produsele lipsă în catalog și exportați din nou. Din fișier lipsesc produsele acestor dispozitive:"
+msgstr[2] "Importați produsele lipsă în catalog și exportați din nou. Din fișier lipsesc produsele acestor dispozitive:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Este posibil ca semnătura acestui export să nu fie validă, așa că ETS poate respinge importul: numele de fișiere de mai jos conțin caractere speciale a căror ordine de sortare nu este cunoscută (de ex. chirilice sau japoneze). Redenumiți aceste fișiere în proiectul original și importați-l din nou."
 
@@ -2128,6 +2134,9 @@ msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă 
 msgid "Problems at the Last Exit"
 msgstr "Probleme la ultima închidere"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Se află în {dir}. Proiectul din el este păstrat ca o copie de rezervă înainte de a fi înlocuit. După aceea îl puteți restaura aici: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} poate deschide fișierul."
 
@@ -2151,6 +2160,9 @@ msgstr "Datele de produs ale unor dispozitive există doar pentru un ETS mai nou
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Semnătura poate fi nevalidă, deoarece unele nume de fișiere conțin caractere speciale."
+
+msgid "The product of a device is missing in the file."
+msgstr "Din fișier lipsește produsul unui dispozitiv."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Unele nume sunt mai lungi decât permite un proiect KNX."

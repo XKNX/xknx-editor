@@ -31,6 +31,7 @@ from xknxeditor.app.plugins.backups import service as service_mod
 from xknxeditor.app.plugins.backups.settings import BackupSettings
 from xknxeditor.app.plugins.backups.store import (
     KIND_CLOSE,
+    KIND_IMPORT,
     KIND_INTERVAL,
     KIND_MANUAL,
     KIND_RESTORE,
@@ -574,37 +575,44 @@ def test_restore_keeps_the_state_imported_before(imported: Env, tmp_path: Path) 
 
 def test_an_import_is_backed_up_on_close_once(imported: Env, tmp_path: Path) -> None:
     _wait(imported.backups.create())
+    imported.later(minutes=1)
     _import_second(imported, tmp_path)
+    imported.later(minutes=1)
     imported.backups.set_settings(
         BackupSettings(folder=str(imported.root), on_close=True)
     )
     imported.project.close()
     made = imported.made()
-    assert [b.info.kind for b in made] == [KIND_CLOSE, KIND_MANUAL]
-    assert _saved_name(made[0], tmp_path) == "Second"
+    assert [b.info.kind for b in made] == [KIND_CLOSE, KIND_IMPORT, KIND_MANUAL]
+    assert [_saved_name(b, tmp_path) for b in made[:2]] == ["Second", "First"]
 
-    # Opened and closed without a change, and the same file imported once more.
+    # Opened and closed without a change.
     imported.later(minutes=5)
     imported.project.open(imported.path)
     imported.project.close()
+    assert len(imported.made()) == 3
+    # The same file imported once more: what it replaces is always kept.
     imported.project.import_knxproj(tmp_path / "second.knxproj", imported.path)
+    imported.later(minutes=1)
     imported.project.close()
-    assert len(imported.made()) == 2
+    kinds = [b.info.kind for b in imported.made()]
+    assert kinds[:2] == [KIND_CLOSE, KIND_IMPORT] and len(kinds) == 5
 
 
 def test_an_import_gets_an_interval_backup(imported: Env, tmp_path: Path) -> None:
     _wait(imported.backups.create())
+    imported.later(minutes=1)
     _import_second(imported, tmp_path)
     imported.backups.set_settings(
         BackupSettings(folder=str(imported.root), interval=True, interval_minutes=60)
     )
     imported.backups.tick()
-    assert len(imported.made()) == 1
+    assert len(imported.made()) == 2
     imported.clock[0] += 61
     imported.later(minutes=61)
     imported.backups.tick()
     made = imported.made()
-    assert [b.info.kind for b in made] == [KIND_INTERVAL, KIND_MANUAL]
+    assert [b.info.kind for b in made] == [KIND_INTERVAL, KIND_IMPORT, KIND_MANUAL]
     assert _saved_name(made[0], tmp_path) == "Second"
 
 

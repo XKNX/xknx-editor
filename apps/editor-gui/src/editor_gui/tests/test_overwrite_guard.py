@@ -11,6 +11,7 @@ Import / Export targeting that same file still confirm (they replace it with new
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -103,3 +104,24 @@ def test_two_requests_queue_without_dropping_the_first(tmp_path: Path) -> None:
     _maybe_overwrite_then(stub, str(second), lambda: ran.append("second"))
     assert ran == []
     assert [q[0] for q in stub._overwrite_queue] == [str(first), str(second)]
+
+
+def test_only_an_import_says_that_a_backup_is_made(tmp_path: Path) -> None:
+    stub = _stub(project_path=None)
+    stub._maybe_overwrite_then = partial(KnxGuiApp._maybe_overwrite_then, stub)
+    dest = tmp_path / "{menu} existing.xknx"
+    dest.write_text("data")
+    ran: list[str] = []
+    KnxGuiApp._maybe_replace_by_import(stub, str(dest), lambda: ran.append("import"))  # type: ignore[arg-type]
+    _maybe_overwrite_then(stub, str(dest), lambda: ran.append("new"))
+    by_import, by_new = (text for _path, _action, text in stub._overwrite_queue)
+    assert ran == []
+    assert "backup" in by_import and "File > Backups" in by_import
+    assert str(tmp_path) in by_import
+    assert "cannot be undone" in by_new
+
+    # A new name needs no question.
+    KnxGuiApp._maybe_replace_by_import(  # type: ignore[arg-type]
+        stub, str(tmp_path / "new.xknx"), lambda: ran.append("import")
+    )
+    assert ran == ["import"]

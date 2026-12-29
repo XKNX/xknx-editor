@@ -82,6 +82,8 @@ _PARAMETERS = {
         "7",
         'SuffixText="min" Access="Read"',
     ),
+    # Never shown, set to 4 in the mode "Blind" (2).
+    "Assigned": (f'<TypeNumber SizeInBit="8" {_NUMBER} />', "1", ""),
 }
 _REF = {
     name: f"{_APP}_P-{number}_R-{number}" for number, name in enumerate(_PARAMETERS, 1)
@@ -115,7 +117,8 @@ def _application_xml(number: int, version: int, _replaces: str) -> str:
 <Parameters>{parameters}</Parameters><ParameterRefs>{refs}</ParameterRefs></Static>
 <Dynamic><ChannelIndependentBlock><ParameterBlock Id="{app}_PB-1" Text="General">{shown}
 <choose ParamRefId="{app}_P-1_R-1"><when test="2">
-<ParameterRefRef RefId="{app}_P-6_R-6" /></when></choose>
+<ParameterRefRef RefId="{app}_P-6_R-6" />
+<Assign TargetParamRefRef="{app}_P-9_R-9" Value="4" /></when></choose>
 </ParameterBlock></ChannelIndependentBlock></Dynamic>
 </ApplicationProgram></ApplicationPrograms>"""
     )
@@ -325,6 +328,78 @@ async def test_another_hidden_number_is_a_project_difference(
         bench, tmp_path, Setpoint="2.150000000000000E+001", Hidden="3.5"
     )
     assert device["detail"] == HIDDEN_SETTINGS
+
+
+async def test_a_parameter_set_back_to_its_default_is_no_project_difference(
+    bench: _Bench, tmp_path: Path
+) -> None:
+    """The project stores the default then, its copy nothing."""
+    before = bench.project.working_path
+    assert before is not None
+    assert bench.project.save_as(tmp_path / "new.xknx") is not None
+    for value in ("1", "0"):
+        bench.project.set_param(bench.device(bench.b), _REF["Lock"], value)
+    async with Client(build_server(bench.ctx)) as client:
+        told = await _data(client, "project_compare_projects", path=str(before))
+    assert told["devices"] == []
+
+
+@pytest.mark.parametrize(
+    ("name", "value", "same"),
+    [
+        ("Text", "7", True),
+        ("Setpoint", "2.100000000000000E+001", True),
+        # No page shows it.
+        ("Hidden", "1.5", True),
+        ("Hidden", "1.500000000000000E+000", True),
+        ("Hidden", "3.5", False),
+    ],
+)
+async def test_a_value_only_one_project_stores(
+    bench: _Bench, tmp_path: Path, name: str, value: str, same: bool
+) -> None:
+    devices = await _compared(bench, tmp_path, **{name: value})
+    assert [d["detail"] for d in devices] == ([] if same else [HIDDEN_SETTINGS])
+
+
+@pytest.mark.parametrize(("value", "same"), [("4", True), ("1", False)])
+async def test_a_stored_value_is_compared_with_what_the_application_assigns(
+    bench: _Bench, tmp_path: Path, value: str, same: bool
+) -> None:
+    """Without a stored value the parameter has the assigned one, not its default."""
+    bench.store(bench.b, Mode="2")
+    devices = await _compared(bench, tmp_path, Assigned=value)
+    assert [d["detail"] for d in devices] == ([] if same else [HIDDEN_SETTINGS])
+
+
+async def test_a_value_only_the_other_project_stores(
+    bench: _Bench, tmp_path: Path
+) -> None:
+    without, stored = bench.project.working_path, tmp_path / "new.xknx"
+    assert without is not None
+    assert bench.project.save_as(stored) is not None
+    bench.store(bench.a, Hidden="3.5")
+    bench.store(bench.b, Lock="0")
+    bench.project.close()
+    bench.project.open(without)
+    async with Client(build_server(bench.ctx)) as client:
+        told = await _data(client, "project_compare_projects", path=str(stored))
+    # Of the two devices only the one with another value.
+    assert [d["detail"] for d in told["devices"]] == [HIDDEN_SETTINGS]
+
+
+async def test_without_product_data_a_stored_default_is_still_told(
+    bench: _Bench, tmp_path: Path
+) -> None:
+    """What a parameter has without a stored value is not known then."""
+    before = bench.project.working_path
+    assert before is not None
+    assert bench.project.save_as(tmp_path / "new.xknx") is not None
+    bench.store(bench.b, Text="7")
+    async with Client(build_server(bench.ctx)) as client:
+        await _data(client, "catalog_delete_product", product_ref_id="M-00FA_H-1-1_P-1")
+        told = await _data(client, "project_compare_projects", path=str(before))
+    assert [d["detail"] for d in told["devices"]] == [HIDDEN_SETTINGS]
 
 
 def test_a_checkbox_reads_on_or_off() -> None:

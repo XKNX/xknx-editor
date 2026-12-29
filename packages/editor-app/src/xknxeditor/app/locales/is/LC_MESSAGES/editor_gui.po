@@ -1955,6 +1955,11 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Þetta tæki vantar í skrána, þar sem valda ETS-útgáfan getur ekki lesið vörugögn þess. Það er áfram í verkefninu:"
 msgstr[1] "Þessi tæki vantar í skrána, þar sem valda ETS-útgáfan getur ekki lesið vörugögn þeirra. Þau eru áfram í verkefninu:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Flyttu vöruna sem vantar inn í vörulistann og flyttu út aftur. Í skrána vantar vöru þessa tækis:"
+msgstr[1] "Flyttu vörurnar sem vantar inn í vörulistann og flyttu út aftur. Í skrána vantar vörur þessara tækja:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Undirritun þessa útflutnings gæti verið ógild og því gæti ETS hafnað innflutningnum: skráaheitin hér að neðan innihalda sérstafi með óþekktri röðun (t.d. kyrillíska eða japanska). Endurnefndu þessar skrár í upprunalega verkefninu og flyttu það inn aftur."
 
@@ -2100,6 +2105,9 @@ msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu. Ef þ�
 msgid "Problems at the Last Exit"
 msgstr "Vandamál við síðustu lokun"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Hún er í {dir}. Verkefnið í henni er geymt sem öryggisafrit áður en henni er skipt út. Eftir það geturðu endurheimt það hér: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} getur opnað skrána."
 
@@ -2123,6 +2131,9 @@ msgstr "Vörugögn sumra tækja eru aðeins til fyrir nýrri ETS."
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Undirritunin gæti verið ógild, því sum skráarheiti innihalda sérstafi."
+
+msgid "The product of a device is missing in the file."
+msgstr "Í skrána vantar vöru tækis."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Sum heiti eru lengri en KNX-verkefni leyfir."

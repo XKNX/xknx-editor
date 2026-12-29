@@ -239,6 +239,11 @@ def run_gira(monkeypatch: pytest.MonkeyPatch) -> Any:
         ("M-001E_A-C031-21-7C13-O000A", "001EC03121"),  # Feller v2.1
         ("M-00C9_A-10CB-11-3754-O000A", "00C910CB11"),  # Elsner L2 v1.1
         ("M-00C9_A-10CA-10-E73A-O000A", "00C910CA10"),  # Elsner L1 v1.0
+        ("M-0009_A-E809-21-C2A6-O000A", "0009E80921"),  # Hager v2.1
+        ("M-000A_A-C030-2A-3E2B", "000AC0302A"),  # Insta
+        ("M-021B_A-C031-2A-3F10-O000A", "021BC0312A"),  # Stiliger
+        ("M-00A0_A-C030-22-EB00-O000A", "00A0C03022"),  # Blumotix
+        ("M-0346_A-C031-22-F207-O000A", "0346C03122"),  # Casambi
     ],
 )
 async def test_a_gira_gateway_with_the_projected_application_is_written(

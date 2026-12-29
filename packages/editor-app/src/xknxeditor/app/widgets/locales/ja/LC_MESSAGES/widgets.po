@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "（画像）"
 
+msgid "Copy All"
+msgstr "すべてコピー"
+
 msgid "Search…"
 msgstr "検索…"
 
@@ -211,6 +214,15 @@ msgstr "この値はこのデータ・タイプでは送信できません。"
 
 msgid "No value can be entered for this data type."
 msgstr "このデータ・タイプには値を入力できません。"
+
+msgid "Choose a data type to write a value."
+msgstr "値を書き込むには、データ・タイプを選択してください。"
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "選択できるデータ・タイプがありません。KNX マスターデータが読み込まれていません。"
+
+msgid "Filter data types…"
+msgstr "データ・タイプをフィルター…"
 
 msgid "Edit…"
 msgstr "編集…"
