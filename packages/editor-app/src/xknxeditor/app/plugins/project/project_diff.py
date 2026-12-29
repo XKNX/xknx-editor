@@ -67,6 +67,23 @@ class StoredSettings:
             if name.startswith(PARAMETER) and other.get(name, value) != value
         ]
 
+    def parameters_only_here(self, other: StoredSettings) -> dict[str, str]:
+        """The values of the parameters set here for which ``other`` has nothing stored, by ref
+        id, without those with a label of their own or released for the customer."""
+        found: dict[str, str] = {}
+        for name, stored in self.chosen.items():
+            if name.startswith(PARAMETER) and other.get(name) is None:
+                value, text, released = json.loads(stored)
+                if not text and released in (None, "false", "0"):
+                    found[name.removeprefix(PARAMETER)] = value
+        return found
+
+    def without_parameters(self, ref_ids: Collection[str]) -> StoredSettings:
+        left_out = {f"{PARAMETER}{ref_id}" for ref_id in ref_ids}
+        return StoredSettings(
+            {n: v for n, v in self.chosen.items() if n not in left_out}, self.derived
+        )
+
     def differs_as_numbers(
         self, other: StoredSettings, decimals: Collection[str]
     ) -> bool:
@@ -356,7 +373,8 @@ class DiffJob:
 
 
 # The differing parameters and group objects of a device in both projects (base, other); None
-# where its stored settings differ only in how a number is written.
+# where its stored settings differ only in how a number is written or in a value that is stored
+# on one side and the same without being stored on the other.
 DeviceDetails = Callable[[DeviceSnap, DeviceSnap], list[DetailRow] | None]
 # How far the detailed comparison is: devices compared, of how many.
 DiffProgress = Callable[[int, int], None]
