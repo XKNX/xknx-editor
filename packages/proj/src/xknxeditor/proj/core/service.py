@@ -54,6 +54,7 @@ from xknxeditor.proj.core.addressing import (
     format_ga,
     format_group_range,
     format_ia,
+    free_block,
     is_group_address,
     numbered_start,
     parse_ia,
@@ -134,6 +135,7 @@ from xknxeditor.proj.core.events import (
     RenameLine,
     RenameSegment,
     RenameSpace,
+    ResetDeviceParameters,
     SetBusInterfaceGroupAddresses,
     SetComment,
     SetComObjectDatapointType,
@@ -1701,6 +1703,17 @@ class ProjectService:
         and no other file is there instead."""
         state = self._state(project_id)
         return _file_id(self._path(state)) == state.file_id
+
+    def highest_removed_address(self, project_id: str) -> int:
+        """The highest id of a group address removed since the project was opened (0: none was):
+        no new one gets it."""
+        return self._state(project_id).store.highest_removed_address
+
+    def keep_removed_addresses(self, project_id: str, highest: int) -> None:
+        """Give no new group address an id up to ``highest`` either: what was copied before the
+        project was opened from its new file still remembers those."""
+        store = self._state(project_id).store
+        store.highest_removed_address = max(store.highest_removed_address, highest)
 
     def list(self) -> list[str]:
         return list(self._projects)
@@ -7397,6 +7410,48 @@ class ProjectService:
         else:
             store.append(CompositeEvent(events=events, label=label))
 
+    def reset_device_parameters(
+        self,
+        project_id: str,
+        device_id: int,
+        values: Sequence[tuple[str, str]],
+        *,
+        com_object_target: Sequence[str] | None = None,
+        app_program_id: str = "",
+        module_instances: Sequence[tuple[str, str]] = (),
+        removed_module_instances: Sequence[str] = (),
+        target: str = "",
+    ) -> None:
+        """Take away every stored parameter value of a device and store ``values``, what its
+        application calculates in a new device, as one undo step with the module instances and
+        the group objects this makes and ends (as for :meth:`set_parameters`; the refs of all
+        group objects the device then has, ``None``: they stay). ``target`` is the device as the
+        history names it."""
+        events: list[Event] = [
+            ResetDeviceParameters(
+                device_id=device_id, values=[list(row) for row in values], target=target
+            )
+        ]
+        if module_instances or removed_module_instances:
+            events.append(
+                SyncDeviceModuleInstances(
+                    device_id=device_id,
+                    instances=[list(row) for row in module_instances],
+                    remove=list(removed_module_instances),
+                )
+            )
+        if com_object_target is not None:
+            events.append(
+                SyncDeviceComObjects(
+                    device_id=device_id,
+                    target=[[ref_id, None] for ref_id in com_object_target],
+                    app_program_id=app_program_id,
+                )
+            )
+        self._state(project_id).store.append(
+            events[0] if len(events) == 1 else CompositeEvent(events=events)
+        )
+
     @staticmethod
     def _binary_data_events(
         device: Device, binary_data: Mapping[str, bytes] | None
@@ -8472,6 +8527,23 @@ class ProjectService:
             .all()
         )
 
+    def group_addresses_of_devices(
+        self, project_id: str, device_ids: Iterable[int]
+    ) -> dict[int, set[int]]:
+        """The ids of the group addresses the group objects of each of the devices link, by the
+        device's id (only those with links); a query for every few hundred devices."""
+        session = self._state(project_id).session
+        linked: dict[int, set[int]] = {}
+        for ids in itertools.batched(device_ids, 500, strict=False):
+            rows = (
+                session.query(ComObject.device_id, ComObjectLink.group_address_id)
+                .join(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+                .filter(ComObject.device_id.in_(ids))
+            )
+            for device_id, ga_id in rows:
+                linked.setdefault(device_id, set()).add(ga_id)
+        return linked
+
     def device_links(self, project_id: str) -> list[DeviceLinkInfo]:
         """Every group-address link of the project with its device and flags, in one query; a
         flag the project leaves to the application is ``None``."""
@@ -9065,20 +9137,23 @@ class ProjectService:
         )
 
     def next_free_group_address(
-        self, project_id: str, installation: int, *, start: int = 1
+        self, project_id: str, installation: int, *, start: int = 1, count: int = 1
     ) -> int:
         """Lowest free group-address value (>= ``start``) in the installation. Since address 0 is
-        reserved, allocation starts at 1."""
+        reserved, allocation starts at 1. With ``count``, the first of that many free ones in a
+        row within one group (see :func:`free_block`)."""
         state = self._state(project_id)
         installation_id = self._installation(state, installation).id
         used = state.used_addresses.get(
             installation_id, lambda: self.used_group_addresses(project_id, installation)
         )
-        address = max(1, start)
-        while address in used:
-            address += 1
-        if address > 0xFFFF:
-            raise ValueError("no free group address available")
+        address = free_block(used, start, count, self._style(state))
+        if address is None:
+            raise ValueError(
+                "no free group address available"
+                if count == 1
+                else f"no {count} free group addresses in a row available"
+            )
         return address
 
     # --- individual-address helpers ---------------------------------------

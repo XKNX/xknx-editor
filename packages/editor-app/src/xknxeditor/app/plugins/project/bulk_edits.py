@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, Concatenate, cast
 from xknxeditor.app.concurrency import raise_on_refusal
 from xknxeditor.app.device import (
     ComObject,
+    com_object_display_name,
     device_label,
 )
 from xknxeditor.app.plugins.base import PluginAPI
@@ -28,6 +29,7 @@ from xknxeditor.app.plugins.project.object_linking import (
     not_as_one,
     sending_first,
 )
+from xknxeditor.app.plugins.project.object_meaning import MovedLinks, differences
 from xknxeditor.app.plugins.project.paste import (
     PasteError,
     paste_error_text,
@@ -148,6 +150,11 @@ class BulkEdits:
 
     # The ids of the copies of the sources the last Extended Copy made.
     extended_copy_ids: tuple[int, ...] = ()
+    # The links the last Replace Device moved to a group object that differs from the old one.
+    # That one is not listed does not say that it means the same.
+    replaced_differing: tuple[MovedLinks, ...] = ()
+    # The group addresses (as printed) those copies share with their sources.
+    extended_copy_shared: tuple[str, ...] = ()
 
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
@@ -508,13 +515,16 @@ class BulkEdits:
         the preview shows it. Without ``accept_losses`` nothing is made when some element
         cannot get an address (the error says so)."""
         self.extended_copy_ids = ()
+        self.extended_copy_shared = ()
         lost: list[tuple[str, str]] = []
+        shared: list[str] = []
         try:
             new_ids = self._api.project.extended_copy(
                 ids,
                 options,
                 accept_losses=accept_losses,
                 on_lost=lambda device, what: lost.append((device, what)),
+                on_shared=shared.extend,
             )
         except PasteError as exc:
             return 0, [paste_error_text(exc)]
@@ -525,6 +535,7 @@ class BulkEdits:
         except (CopyOptionsError, KeyError) as exc:
             return 0, [copy_options_error_text(exc)]
         self.extended_copy_ids = tuple(new_ids)
+        self.extended_copy_shared = tuple(shared)
         return len(new_ids), [not_copied_text(lost)] if new_ids and lost else []
 
     def tools_extended_copy_preview(
@@ -587,8 +598,10 @@ class BulkEdits:
         does not take. Roll back if a matched link cannot be restored: the target is then still in
         the project, and the error says why. So it is when the replacement as a whole makes the
         security tables of a device larger than its application allows. A device cannot replace
-        itself, that would only lose its serial number and loaded state.
+        itself, that would only lose its serial number and loaded state. ``replaced_differing``
+        then tells which links went to an object that differs (see :mod:`.object_meaning`).
         """
+        self.replaced_differing = ()
         if target_node_id == template_node_id:
             return 0, [S.TOOLS_REPLACE_ITSELF]
         project = self._api.project
@@ -600,13 +613,17 @@ class BulkEdits:
             target_node_id, activating=project.secure_commissioning_of(template_node_id)
         ):
             return 0, [reason]
+        differing: list[MovedLinks] = []
         with project.whole_copy(replaced=target):
-            return self._replace_device(target, template)
+            result = self._replace_device(target, template, differing)
+        self.replaced_differing = tuple(differing)
+        return result
 
     def _replace_device(
-        self, target: "Device", template: "Device"
+        self, target: "Device", template: "Device", differing: list[MovedLinks]
     ) -> tuple[int, list[str]]:
-        """:meth:`tools_replace_device` within the caller's undo step."""
+        """:meth:`tools_replace_device` within the caller's undo step. ``differing`` gets the
+        links moved to a group object that differs."""
         project = self._api.project
         target_node_id, template_node_id = target.node_id, template.node_id
         errors: list[str] = []
@@ -634,6 +651,8 @@ class BulkEdits:
                 links = old_links.setdefault(co.number, {})
                 sends = links.get(link.group_address_id, False) or link.is_sending
                 links[link.group_address_id] = sends
+        # Read while the device is still there.
+        old_meanings = project.object_meanings(target) if old_links else {}
         # The replacement has to get all its additional addresses, unless the target lacks some
         # itself or has no address.
         has_all_addresses = project.additional_address_count(target) <= sum(
@@ -673,6 +692,11 @@ class BulkEdits:
         new_dev = project.find_device_by_node_id(new_id)
         if new_dev is None:
             raise _BulkEditFailed(f"{device_label(template)}: {S.OPERATION_FAILED}")
+        # Named before they take over the texts of the old ones.
+        new_labels = {
+            co.id: f"#{co.number} {com_object_display_name(co)}"
+            for co in new_dev.get_visible_com_objects()
+        }
         project.remove_device(target_node_id)
         if project.find_device_by_node_id(target_node_id) is not None:
             raise _BulkEditFailed(f"{target_label}: {S.OPERATION_FAILED}")
@@ -686,6 +710,7 @@ class BulkEdits:
         refused = project.apply_object_settings(new_id, taken, reset=False) + left
         new_dev = project.find_device_by_node_id(new_id) or new_dev
         new_objects = new_dev.get_visible_com_objects()
+        new_meanings = project.object_meanings(new_dev) if old_links else {}
         mapped = 0
         for old in settings:
             # Popped: another object of the same number does not get them again.
@@ -716,6 +741,18 @@ class BulkEdits:
             if gas and old.acknowledges:
                 project.set_acknowledged(nco.db_id, old.acknowledges)
             mapped += bool(gas)
+            before = old_meanings.get(old.reference)
+            after = new_meanings.get(nco.id)
+            if gas and before and after and (found := differences(before, after)):
+                addresses = [project.get_group_address(ga_id) for ga_id, _ in gas]
+                differing.append(
+                    MovedLinks(
+                        old.label,
+                        new_labels.get(nco.id, old.label),
+                        tuple(ga.address for ga in addresses if ga is not None),
+                        found,
+                    )
+                )
         # The controls of the template keep the group addresses the new device links.
         project.copy_plugin_groups(
             new_id,
@@ -881,5 +918,5 @@ class BulkEdits:
 
     def _tell(self, event: str, reason: str, **fields: Any) -> None:
         """Log ``event`` and tell the user ``reason`` instead of the technical entry."""
-        self._api.log.warning(event, plugin="project", **fields, shown=True)
+        self._api.log.warning(event, plugin="project", **fields, told=reason)
         self._api.tell_refused(reason)

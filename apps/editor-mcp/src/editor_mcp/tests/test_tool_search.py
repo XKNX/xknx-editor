@@ -22,11 +22,11 @@ from editor_mcp.server import (
     _tool_inventory,
     build_server,
 )
-from editor_mcp.tests.server_support import _build_ctx
+from editor_mcp.tests.server_support import _all_tools_ctx, _build_ctx
 
 
 def _server(tmp_path: Path, mode: list[str]) -> FastMCP:
-    ctx = _build_ctx(tmp_path)
+    ctx = _all_tools_ctx(tmp_path)
     ctx.tool_discovery = lambda: mode[0]
     return build_server(ctx)
 
@@ -39,7 +39,7 @@ async def _found(client: Client, query: str) -> list[str]:
 
 
 async def test_all_tools_by_default(tmp_path: Path) -> None:
-    async with Client(build_server(_build_ctx(tmp_path))) as client:
+    async with Client(build_server(_all_tools_ctx(tmp_path))) as client:
         names = {tool.name for tool in await client.list_tools()}
     assert len(names) > 100
     assert not {"search_tools", "call_tool", "tools_catalog"} & names
@@ -103,7 +103,7 @@ async def test_a_change_counts_without_a_restart(tmp_path: Path) -> None:
 async def test_every_tool_is_found_by_its_exact_name(tmp_path: Path, mode: str) -> None:
     """The hard bar for Tool Discovery: a search for a tool's exact name always returns it (BM25
     alone splits the name on underscores and misses some). The pinned tools are not searched for."""
-    async with Client(build_server(_build_ctx(tmp_path))) as listing:
+    async with Client(build_server(_all_tools_ctx(tmp_path))) as listing:
         all_names = {tool.name for tool in await listing.list_tools()}
     searchable = sorted(n for n in all_names if n not in PINNED_TOOLS)
     assert len(searchable) > 100
@@ -255,7 +255,7 @@ def _inventory_names(text: str) -> set[str]:
 
 
 async def test_catalog_lists_every_real_tool(tmp_path: Path) -> None:
-    async with Client(build_server(_build_ctx(tmp_path))) as listing:
+    async with Client(build_server(_all_tools_ctx(tmp_path))) as listing:
         all_tools = {tool.name: tool for tool in await listing.list_tools()}
     assert len(all_tools) > 100
     async with Client(_server(tmp_path, ["catalog"])) as client:
@@ -385,3 +385,24 @@ def test_catalog_shortens_only_long_first_sentences() -> None:
     assert purpose.startswith("Read the device configuration")
     assert purpose.endswith("...")
     assert "More details" not in purpose
+
+
+async def test_without_integrations_only_the_project_model_is_available(
+    tmp_path: Path,
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    mode = "all"
+    ctx.tool_discovery = lambda: mode
+    model = "home_assistant_project_model"
+    async with Client(build_server(ctx)) as client:
+        names = [tool.name for tool in await client.list_tools()]
+        assert [n for n in names if n.startswith("home_assistant_")] == [model]
+        for discovery in ("search", "catalog"):
+            mode = discovery
+            assert await _found(client, model) == [model]
+            assert "home_assistant_status" not in await _found(
+                client, "home_assistant_status"
+            )
+        assert _inventory_names((await client.call_tool("tools_catalog")).data) == set(
+            names
+        )

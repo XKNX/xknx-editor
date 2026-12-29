@@ -19,7 +19,14 @@ from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
 
 def _co(db_id, number, size="1 Bit", name="co"):
-    return SimpleNamespace(db_id=db_id, number=number, object_size=size, name=name)
+    return SimpleNamespace(
+        id=f"O-{db_id}",
+        db_id=db_id,
+        number=number,
+        object_size=size,
+        name=name,
+        function_text="",
+    )
 
 
 # --- pure helpers ---------------------------------------------------------
@@ -166,7 +173,9 @@ class FakeCopyProject:
         self.calls: list[tuple[list[int], ExtendedCopyOptions, bool]] = []
         self._error = error
 
-    def extended_copy(self, node_ids, options, *, accept_losses=False, on_lost=None):
+    def extended_copy(
+        self, node_ids, options, *, accept_losses=False, on_lost=None, on_shared=None
+    ):
         if self._error is not None:
             raise self._error
         self.calls.append((node_ids, options, accept_losses))
@@ -186,9 +195,15 @@ def test_match_by_number():
     assert pairs[1][1] is None  # size mismatch -> no match
     # number absent in replacement
     assert match_by_number([_co(1, 9)], new)[0][1] is None
+    # of two with the same number the first, which the replacement takes too
+    twice = [_co(3, 1, name="first"), _co(4, 1, name="second")]
+    assert match_by_number([_co(1, 1)], twice)[0][1] is twice[0]
 
 
 class FakeReplaceProject:
+    def object_meanings(self, device):
+        return {}
+
     def programming_conflict(self, node_id):
         return None
 

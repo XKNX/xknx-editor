@@ -43,6 +43,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.local_copy import (
         WriteBack,
     )
+    from xknxeditor.app.plugins.project.manufacturer_tool import ManufacturerTool
     from xknxeditor.app.plugins.project.paste import Shortfall
     from xknxeditor.app.plugins.project.project_diff import DetailRow, DeviceSnap
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
@@ -113,6 +114,7 @@ if TYPE_CHECKING:
         DeviceInfo,
         DeviceKeys,
         DeviceLinkInfo,
+        FunctionInfo,
         GroupAddressSecurityError,
         GroupRangeInfo,
         LinkAddress,
@@ -299,11 +301,15 @@ class Declared:
         @contextlib.contextmanager
         def whole_copy(self, replaced: Device | None = None) -> Generator[None]: ...
         def _warn_of_edit(self, event: str, **fields: Any) -> None: ...
+        @contextlib.contextmanager
+        def rollback_on_error(
+            self, *, enabled: bool = True, group: bool = False
+        ) -> Generator[None]: ...
         def as_one_event[T](self, edits: Callable[[], T]) -> T | None: ...
         @contextlib.contextmanager
         def one_undo_step(
             self,
-            label: str | Callable[[], str] | None = None,
+            label: str | Callable[[], str | None] | None = None,
             *,
             atomic: bool = False,
             structural: bool = True,
@@ -311,7 +317,7 @@ class Declared:
         @contextlib.contextmanager
         def grouped_steps(
             self,
-            label: str | Callable[[], str] | None = None,
+            label: str | Callable[[], str | None] | None = None,
             *,
             structural: bool = True,
         ) -> Generator[None]: ...
@@ -328,6 +334,9 @@ class Declared:
         def apply_carel_objects(
             self, node_id: int, settings: Sequence[ObjectSettings]
         ) -> None: ...
+        def _object_roles(
+            self, device: Device
+        ) -> dict[str, tuple[NativeObject, tuple[str, ...]]] | None: ...
         def carel_object_roles(
             self, device: Device
         ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]: ...
@@ -384,6 +393,13 @@ class Declared:
             self, name: str, node_id: int, read: Callable[[], T]
         ) -> T: ...
         def _device_row(self, node_id: int) -> DeviceRow | None: ...
+        def _links_of_objects(
+            self, device: Device, objects: Sequence[ComObjectRow]
+        ) -> list[RemovedLink]: ...
+        def manufacturer_tool(self, device: Device) -> ManufacturerTool: ...
+        def _report_removed_links(
+            self, device: Device, removed: list[RemovedLink]
+        ) -> None: ...
         def object_settings(self, device: Device) -> list[ObjectSettings]: ...
         def apply_object_settings(
             self, node_id: int, settings: Sequence[ObjectSettings], *, reset: bool
@@ -766,6 +782,7 @@ class Declared:
             self, kind: str, element_id: int
         ) -> "_Area | _Line | None": ...
         def find_space(self, space_id: int) -> "SpaceInfo | None": ...
+        def find_function(self, function_id: int) -> "FunctionInfo | None": ...
         def move_space(
             self, space_id: int, new_parent_id: int | None
         ) -> str | None: ...
@@ -845,7 +862,8 @@ class Declared:
             self, device: Device, old_active: set[str], current: set[str] | None = None
         ) -> set[str] | None: ...
         def calculated_devices(self) -> frozenset[int]: ...
-        def _refresh_device(self, node_id: int) -> None: ...
+        def _refresh_device(self, node_id: int) -> bool: ...
+        def _bump_device(self, node_id: int) -> None: ...
         def _calculate_anew(
             self, node_ids: Collection[int], *, now: bool = False
         ) -> None: ...

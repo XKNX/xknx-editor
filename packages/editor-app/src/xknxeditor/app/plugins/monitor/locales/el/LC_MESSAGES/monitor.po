@@ -237,6 +237,9 @@ msgstr "Καταγραφές τηλεγραφημάτων"
 msgid "All files"
 msgstr "Όλα τα αρχεία"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Τα κλειδιά στα τηλεγραφήματα αντικαταστάθηκαν με μηδενικά"
+
 msgid "Export failed: {error}"
 msgstr "Η εξαγωγή απέτυχε: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Η καταγραφή διακόπηκε"
 
 msgid "Connection was established"
 msgstr "Η σύνδεση δημιουργήθηκε"
+
+msgid "Key removed: {data}"
+msgstr "Το κλειδί αφαιρέθηκε: {data}"
 
 msgid "Connection was lost"
 msgstr "Η σύνδεση χάθηκε"
@@ -521,6 +527,24 @@ msgstr "Απόκρυψη Διεύθυνσης Ομάδας {address}"
 
 msgid "Hide Device {address}"
 msgstr "Απόκρυψη Συσκευής {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Εμφάνιση Διεύθυνσης Ομάδας {address}"
+
+msgid "Show Device {address}"
+msgstr "Εμφάνιση Συσκευής {address}"
+
+msgid "This group address is not in the project"
+msgstr "Αυτή η διεύθυνση ομάδας δεν υπάρχει στο έργο"
+
+msgid "No device in the project has this address"
+msgstr "Καμία συσκευή στο έργο δεν έχει αυτή τη διεύθυνση"
+
+msgid "Several devices in the project have this address"
+msgstr "Πολλές συσκευές στο έργο έχουν αυτή τη διεύθυνση"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Το έργο χρησιμοποιείται από άλλη εργασία. Δοκιμάστε ξανά σε λίγο."
 
 msgid "Only: {address}"
 msgstr "Μόνο: {address}"

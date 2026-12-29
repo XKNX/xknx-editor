@@ -696,18 +696,15 @@ class OperationsService:
 
     def _programming_led_unconfirmed(self, led: "Led") -> None:
         """Tell the user, and the log at once: the editor may be about to end."""
+        text = S.PROGRAMMING_LED_UNCONFIRMED.format(device=led.label)
         self._api.log.warning(
             "the programming LED could not be switched off, it may still be on",
             plugin="project",
             address=led.address,
             device=led.name,
-            shown="message",
+            told=text,
         )
-        self._on_main_thread(
-            lambda: self._api.tell_refused(
-                S.PROGRAMMING_LED_UNCONFIRMED.format(device=led.label)
-            )
-        )
+        self._on_main_thread(lambda: self._api.tell_refused(text))
 
     def _programming_led_due(self) -> None:
         """The programming LED was on for its time, or its device can be reached again: switch it
@@ -949,9 +946,15 @@ class OperationsService:
         )
 
     def queue_device_info(
-        self, node_id: int, group_communication: bool, *, origin: str | None = None
+        self,
+        node_id: int,
+        group_communication: bool,
+        *,
+        origin: str | None = None,
+        stores_serial_number: bool = True,
     ) -> QueueItem | None:
         """Queue a device info readout, with ``group_communication`` also of its tables;
+        ``stores_serial_number``: the one read may be stored in the project;
         ``origin`` names who started it when not the editor's own UI (an MCP client). Returns the
         item, whose ``ended`` future resolves once it has ended (its ``details`` hold the
         readout), or None for a device not in the project."""
@@ -966,6 +969,7 @@ class OperationsService:
             name=device.name,
             scope=None,
             device_info=group_communication,
+            stores_serial_number=stores_serial_number,
             download_target=DownloadTarget.capture(self._api.project, device),
             origin=origin,
             ended=Future(),
@@ -1278,7 +1282,8 @@ class OperationsService:
         serial_note = ""
         if device is not None:
             before = self.project_serial(device.node_id)
-            self._store_read_serial(device, result)
+            if item.stores_serial_number:
+                self._store_read_serial(device, result)
             serial_note = self._serial_note(device, before, result.serial_number)
         app = device.app if device is not None else None
         project_application = application_of_id(app.id) if app is not None else None

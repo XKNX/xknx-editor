@@ -16,7 +16,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from editor_gui.app import knxproj_export
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app import export_snapshot, settings
@@ -62,6 +62,7 @@ class _App(KnxGuiApp):
         self._add_recent = MagicMock()
         self._export_remove_unused = False
         self._export_schema = "23"
+        self._export_for_editor = False
         self._ets_is5 = False
         self._projectstore_format = StoreFormat.ETS6
         self._progress_running = False

@@ -336,8 +336,8 @@ msgstr "Žiadne zariadenia. Otvorte alebo importujte projekt (ponuka {menu}), al
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrovať skupinové adresy (adresa, názov)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtrovať skupinové adresy podľa adresy, názvu alebo popisu…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtrovať skupinové adresy podľa adresy, názvu, popisu alebo dátového typu…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtrovať miestnosti, zariadenia, funkcie, popisy…"
@@ -626,6 +626,24 @@ msgstr "Nahradí zariadenie kópiou iného zariadenia v projekte (šablóny). Pr
 
 msgid "Not taken over:"
 msgstr "Neprevzaté:"
+
+msgid "Linked to a group object that may mean something else:"
+msgstr "Prepojené so skupinovým objektom, ktorý môže mať iný význam:"
+
+msgid "Different data type"
+msgstr "Iný dátový typ"
+
+msgid "Different direction"
+msgstr "Iný smer"
+
+msgid "Different channel"
+msgstr "Iný kanál"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt môže mať iný význam. Skontrolujte aj ostatné riadky, nie každý rozdiel sa nájde."
+msgstr[1] "{count} objekty môžu mať iný význam. Skontrolujte aj ostatné riadky, nie každý rozdiel sa nájde."
+msgstr[2] "{count} objektov môže mať iný význam. Skontrolujte aj ostatné riadky, nie každý rozdiel sa nájde."
 
 msgid "{object}: no matching group object"
 msgstr "{object}: žiadny zodpovedajúci skupinový objekt"
@@ -1247,9 +1265,6 @@ msgstr "Nastavenia skupinových objektov ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Názvy kanálov ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Aktualizácia aplikačného programu zlyhala"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Aktualizácia odstránila nižšie uvedené položky. Funkcia Späť ich obnoví."
@@ -3722,6 +3737,12 @@ msgstr[0] "Vytvorená {count} kópia"
 msgstr[1] "Vytvorené {count} kópie"
 msgstr[2] "Vytvorených {count} kópií"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kópie používajú {count} skupinovú adresu zdroja: {addresses}"
+msgstr[1] "Kópie používajú {count} skupinové adresy zdroja: {addresses}"
+msgstr[2] "Kópie používajú {count} skupinových adries zdroja: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresa sa zmení"
@@ -4166,14 +4187,20 @@ msgstr "Tento symbol je pevne daný a nemožno ho zmeniť."
 msgid "No symbol preview is available in this project."
 msgstr "V tomto projekte nie je k dispozícii náhľad symbolu."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Import: PNG/BMP, presne 64 x 64 pixelov, alebo MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Import: PNG/BMP ľubovoľnej veľkosti alebo MDT .data."
 
 msgid "Format Details"
 msgstr "Podrobnosti formátu"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Veľkosť obrázkov sa nemení. Použite čiernobiely obrázok s nepriehľadným bielym pozadím. Priehľadnosť sa ignoruje."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Veľkosť obrázkov sa prispôsobí na 64 x 64 pixelov, s umiestnením na stred na bielom pozadí. Priehľadné miesta budú biele, preto použite tmavý symbol."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Importovaný obrázok neobsahuje nič dostatočne tmavé, aby sa to zobrazilo čierne, takže je celý symbol biely. Použite obrázok s tmavým symbolom."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Obrázok je príliš veľký. Môže mať najviac toľko pixelov ako obrázok 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Farby sa prevádzajú na priemer červenej, zelenej a modrej. Hodnoty pod 128 sa na zariadení zobrazia čierne, od 128 biele."
@@ -5898,8 +5925,8 @@ msgstr "Nevytvorené"
 msgid "Existing group used"
 msgstr "Použitá existujúca skupina"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Prepojené každou kópiou: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kópie používajú skupinové adresy zdroja. Ak im chcete dať nové, vyberte v časti „{associations}“ možnosť „{create}“."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Niektoré priradenia sa stratia, pretože nebolo možné vytvoriť všetky nové skupinové adresy."
@@ -6609,6 +6636,12 @@ msgstr "Iba bez prepojenia"
 msgid "Every group address is linked with a group object."
 msgstr "Každá skupinová adresa je prepojená so skupinovým objektom."
 
+msgid "Only without a data type"
+msgstr "Iba bez dátového typu"
+
+msgid "Every group address has a data type."
+msgstr "Každá skupinová adresa má dátový typ."
+
 msgid "Used elsewhere"
 msgstr "Použité inde"
 
@@ -6894,6 +6927,18 @@ msgstr "Od {start} nie je dosť miesta pre všetky."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Bez počiatočnej adresy sa použije najnižšia voľná."
 
+msgid "Find Free Range"
+msgstr "Nájsť voľný rozsah"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Skupina adresy {start} nemá dostatočne veľkú medzeru. Ďalšia začína na {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Od {start} nie je žiadna dostatočne veľká medzera."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Príliš veľa riadkov pre jednu skupinu: {count} (maximum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Veterný alarm"
 
@@ -6917,6 +6962,87 @@ msgstr "Režim HVAC"
 
 msgid "Window Contact"
 msgstr "Okenný kontakt"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Aktualizovať {count} zariadenie"
+msgstr[1] "Aktualizovať {count} zariadenia"
+msgstr[2] "Aktualizovať {count} zariadení"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} zariadenie s touto verziou"
+msgstr[1] "Všetky {count} zariadenia s touto verziou"
+msgstr[2] "Všetkých {count} zariadení s touto verziou"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} zariadenie aktualizované. Teraz potrebuje úplné stiahnutie."
+msgstr[1] "{count} zariadenia aktualizované. Každé z nich teraz potrebuje úplné stiahnutie."
+msgstr[2] "{count} zariadení aktualizovaných. Každé z nich teraz potrebuje úplné stiahnutie."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} zariadenie nemá novšiu verziu a zostalo bez zmeny."
+msgstr[1] "{count} zariadenia nemajú novšiu verziu a zostali bez zmeny."
+msgstr[2] "{count} zariadení nemá novšiu verziu a zostalo bez zmeny."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} aktualizované zariadenie možno aktualizovať ešte raz, na ešte novšiu verziu."
+msgstr[1] "{count} aktualizované zariadenia možno aktualizovať ešte raz, na ešte novšiu verziu."
+msgstr[2] "{count} aktualizovaných zariadení možno aktualizovať ešte raz, na ešte novšiu verziu."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} zariadenie sa nepodarilo aktualizovať:"
+msgstr[1] "{count} zariadenia sa nepodarilo aktualizovať:"
+msgstr[2] "{count} zariadení sa nepodarilo aktualizovať:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Aktualizovať aplikačný program {count} zariadenia"
+msgstr[1] "Aktualizovať aplikačný program {count} zariadení"
+msgstr[2] "Aktualizovať aplikačný program {count} zariadení"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Aktualizácia zrušená, nič sa nezmenilo"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Katalóg nemá novšiu verziu, ktorá túto nahrádza"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Novšiu verziu nemožno načítať z katalógu"
+
+msgid "The update failed: {error}"
+msgstr "Aktualizácia zlyhala: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Upraviť priradenie kanála Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Priradenia kanálov na linke 2 sú len na čítanie, kým projekt Siemens N 141/32 nepotvrdí číslovanie kanálov na linke 2."
+
+msgid "Channel Assignments"
+msgstr "Priradenia kanálov"
+
+msgid "No channel assignments saved on this line."
+msgstr "Na tejto linke nie sú uložené žiadne priradenia kanálov."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "V parametroch zariadenia nie sú povolené žiadne kanály tohto typu."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Na priradenie kanálov nastavte túto linku DALI v parametroch zariadenia na normálnu zbernicovú prevádzku."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Na priradenie novo nájdených zariadení načítajte alebo preskenujte linku DALI."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Priradenia tlačidiel nie sú v tejto verzii aplikácie podporované."
+
+msgid "Resolution"
+msgstr "Rozlíšenie"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}“ nemôže byť na zvolenom mieste. Zvoľte ako cieľ: {places}"
@@ -6953,3 +7079,114 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kópia"
 msgstr[1] "{count} kópie"
 msgstr[2] "{count} kópií"
+
+msgid "Reset all parameters of {target}"
+msgstr "Resetovať všetky parametre: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Toto zariadenie sa nastavuje na vlastných stránkach, ktorých by sa reset parametrov netýkal."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Toto zariadenie má uložené údaje nástroja výrobcu, ktoré by reset parametrov nezmenil."
+
+msgid "All parameters already have their default values."
+msgstr "Všetky parametre už majú svoje predvolené hodnoty."
+
+msgid "Reset All Parameters…"
+msgstr "Resetovať všetky parametre…"
+
+msgid "Reset All Parameters"
+msgstr "Resetovať všetky parametre"
+
+msgid "Resetting the parameters…"
+msgstr "Resetujú sa parametre…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parameter zariadenia '{name}' získa späť predvolenú hodnotu produktu. Dá sa to vrátiť späť."
+msgstr[1] "{count} parametre zariadenia '{name}' získajú späť predvolené hodnoty produktu. Dá sa to vrátiť späť."
+msgstr[2] "{count} parametrov zariadenia '{name}' získa späť predvolené hodnoty produktu. Dá sa to vrátiť späť."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Je medzi nimi {count} text, napríklad zadaný názov."
+msgstr[1] "Sú medzi nimi {count} texty, napríklad zadané názvy."
+msgstr[2] "Je medzi nimi {count} textov, napríklad zadané názvy."
+
+msgid "Not linked with a group object"
+msgstr "Neprepojené so skupinovým objektom"
+
+msgid "Show in Group Addresses"
+msgstr "Zobraziť v skupinových adresách"
+
+msgid "Sends"
+msgstr "Vysiela"
+
+msgid "Receives"
+msgstr "Prijíma"
+
+msgid "Sends and receives"
+msgstr "Vysiela a prijíma"
+
+msgid "Neither sends nor receives"
+msgstr "Nevysiela ani neprijíma"
+
+msgid "The product data of the device is missing"
+msgstr "Chýbajú produktové údaje zariadenia"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Ešte {count} skupinový objekt v skupinových adresách"
+msgstr[1] "Ešte {count} skupinové objekty v skupinových adresách"
+msgstr[2] "Ešte {count} skupinových objektov v skupinových adresách"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linka 1 musí byť nastavená na normálnu prevádzku zbernice (DaliLine.0.LineConfig = 1), kým sa priradia kanály."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Na linke 1 nie je voľné miesto na priradenie."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Na linke 1 nie sú povolené žiadne kanály ECG (najprv zvýšte DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Na priradenie novo nájdeného ECG je potrebná náhodná adresa."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Náhodná adresa {address} je už priradená ECG {short_address}; najprv ju zrušte."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} nie je na linke {line} priradené."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Rozlíšenie sa týka iba senzorov jasu."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Typ kanála nepodporuje táto verzia aplikácie: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Na linke 1 nie sú povolené žiadne kanály tohto typu (najprv zvýšte {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Vstupné zariadenie {short_address}, inštancia {instance_number}, je už priradené ako {kind}; najprv ho zrušte."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Vstupné zariadenie {short_address} je už namapované so náhodnou adresou {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Náhodná adresa {address} je už priradená vstupnému zariadeniu {short_address}; najprv ju zrušte."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Na priradenie vstupného zariadenia, ktoré nie je v uloženom zozname, je potrebná náhodná adresa."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Vstupné zariadenie {short_address}, inštancia {instance_number}, má typ DALI {actual}, ale tento typ kanála vyžaduje typ {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} je už priradený vstupnému zariadeniu {short_address}, inštancii {instance_number}; najprv ho zrušte."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Senzory jasu vyžadujú rozlíšenie od 0 do 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Vstupné zariadenie {short_address}, inštancia {instance_number}, nie je na linke {line} priradené."

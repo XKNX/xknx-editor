@@ -504,25 +504,16 @@ msgstr "Projektia ei voitu viedä tiedostoon {name}."
 msgid "MyKNX did not issue the certificate for the project:"
 msgstr "MyKNX ei myöntänyt sertifikaattia projektille:"
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "Jos haluat viedä ilman sitä, valitse Allekirjoita vienti -ikkunassa ”Vie ilman sertifikaattia” tai välilehti ”Lisensoi donglella”."
-
 msgid "{name} cannot be imported."
 msgstr "Tiedostoa {name} ei voi tuoda."
 
 msgid "The file was written, but it refers to product data that is not in the catalog: {references}. Add these products to the catalog and export again."
 msgstr "Tiedosto kirjoitettiin, mutta se viittaa tuotetietoihin, jotka eivät ole luettelossa: {references}. Lisää nämä tuotteet luetteloon ja vie uudelleen."
 
-msgid "Sign Export"
-msgstr "Allekirjoita vienti"
-
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6: tarvitsee lisensoidun .knxproj-tiedoston MyKNX-kirjautumisen tai donglen kautta.\nETS 5: käytä vain 'Vie ilman sertifikaattia'."
-
-msgid "Sign with MyKNX Login"
+msgid "Sign with MyKNX login"
 msgstr "Allekirjoita MyKNX-kirjautumisella"
 
-msgid "License with a Dongle"
+msgid "License with a dongle"
 msgstr "Lisensoi donglella"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
@@ -552,8 +543,8 @@ msgstr "Aloita 2FA-kirjautuminen"
 msgid "MyKNX OAuth Credentials (2FA)"
 msgstr "MyKNX OAuth -tunnukset (2FA)"
 
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "Tarvitaan vain tileille, joilla on kaksivaiheinen tunnistautuminen. 2FA-kirjautuminen avautuu selaimessa automaattisesti, kun tavallinen kirjautuminen hylätään. Anna OAuth-asiakkaan tunnus/salaisuus tai pura ne asennetusta ETS:stä: valitse 'Knx.Ets.MyKnx.dll' ETS-ohjelmakansiosta (esim. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nVaihtoehtoisesti, jos sinulla on asennettuna jokin lisensoitu ETS, ohita verkkoallekirjoitus kokonaan ja käytä sen sijaan paikallista projektisäilöä - katso välilehti 'Lisensoi donglella'."
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "Tarvitaan vain tileille, joilla on kaksivaiheinen tunnistautuminen. 2FA-kirjautuminen avautuu selaimessa automaattisesti, kun tavallinen kirjautuminen hylätään. Anna OAuth-asiakkaan tunnus/salaisuus tai pura ne asennetusta ETS:stä: valitse 'Knx.Ets.MyKnx.dll' ETS-ohjelmakansiosta (esim. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nVaihtoehtoisesti, jos sinulla on asennettuna jokin lisensoitu ETS, ohita verkkoallekirjoitus kokonaan ja käytä sen sijaan paikallista projektisäilöä - katso 'Lisensoi donglella'."
 
 msgid "Client ID"
 msgstr "Asiakastunnus"
@@ -594,9 +585,6 @@ msgstr "Mikään näistä lisensseistä ei voi allekirjoittaa verkossa. Vain ETS
 msgid "Login failed: {error}"
 msgstr "Kirjautuminen epäonnistui: {error}"
 
-msgid "Format Version"
-msgstr "Muodon versio"
-
 msgid "ETS 6 (schema 23)"
 msgstr "ETS 6 (skeema 23)"
 
@@ -608,9 +596,6 @@ msgstr "Allekirjoitusavain…"
 
 msgid "Signing Key"
 msgstr "Allekirjoitusavain"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Kansion allekirjoitus käyttää paikkamerkkiavainta. Anna kelvollinen allekirjoitus kohdassa 'Allekirjoitusavain…' tai käytä 'Lisensoi donglella' -tapaa."
 
 msgid "Export to ProjectStore"
 msgstr "Vie ProjectStoreen"
@@ -644,15 +629,6 @@ msgstr "Lisää kopio"
 
 msgid "XKNX Export"
 msgstr "XKNX-vienti"
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "Lisensoi projekti uudelleen omalla lisensoidulla ETS:lläsi, joka allekirjoittaa kopion uudelleen dongle-lisenssilläsi:\n\nETS 6 - käytä paikallista projektisäilöä:\n1. Napsauta 'Vie ProjectStoreen'. Se kirjoittaa projektin 'P-XXXX'-kansion suoraan ETS 6 -projektisäilöösi. Jos ETS ei ole asennettuna tähän tietokoneeseen, sinulta kysytään säilökansiota (tai mitä tahansa kansiota, jonka kopioit sitten manuaalisesti). Projektin salasana ei suojaa tätä kansiota: suojattujen ryhmäosoitteiden avaimet ovat siinä luettavissa.\n2. Vienti tarvitsee 'installer.guid'-tiedostosi kansiosta C:\\ProgramData\\KNX\\ETS6\\Installer. Jos sitä ei löydy automaattisesti, sinua pyydetään valitsemaan se.\n3. Käynnistä ETS 6 uudelleen - projekti näkyy projektien yleiskatsauksessa.\n4. Tee siitä siellä kopio (Kopioi yleiskatsauksessa). Kopio allekirjoitetaan uudelleen lisenssilläsi - avaa se ja käytä tai vie sitä sitten normaalisti.\n\nETS 5 - projektisäilöä ei tarvita:\nValitse 'Vie ilman sertifikaattia' (versioksi ETS 5) aktiivisella allekirjoitusavaimella tallentaaksesi .knxproj-tiedoston, ja tuo sitten tiedosto ETS 5:een.\n\nTätä rajoittaa lisenssisi laitteita projektia kohden -raja."
-
-msgid "Sign & Export"
-msgstr "Allekirjoita ja vie"
-
-msgid "Export Without Certificate"
-msgstr "Vie ilman sertifikaattia"
 
 msgid "Export ETS Project"
 msgstr "Vie ETS-projekti"
@@ -1643,11 +1619,8 @@ msgstr "Ehdota ominaisuutta"
 msgid "Show All Issues"
 msgstr "Näytä kaikki ilmoitukset"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "Lisensoi asennetulla ETS:llä"
-
-msgid "Export Through ETS"
-msgstr "Vie ETS:n kautta"
 
 msgid "Found ETS {version}."
 msgstr "Löytyi ETS {version}."
@@ -1658,8 +1631,8 @@ msgstr "(tuntematon versio)"
 msgid "No installed ETS was found."
 msgstr "Asennettua ETS:ää ei löytynyt."
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "Vienti ETS:n kautta toimii lisensoidulla suojausavaimella tai MyKNX-pilvilisenssillä (ETS 6.4). Pidä ETS suljettuna, kunnes vienti on valmis. Pilvilisenssiä varten kirjaudu ensin kerran MyKNX-palveluun ETS:ssä. ETS 5 vaatii fyysisen suojausavaimen."
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "Vienti ETS:n kautta toimii lisensoidulla suojausavaimella tai MyKNX-pilvilisenssillä (ETS 6.4). Pidä ETS suljettuna, kunnes vienti on valmis. Pilvilisenssiä varten kirjaudu ensin kerran MyKNX-palveluun ETS:ssä."
 
 msgid "Use this untested ETS version anyway"
 msgstr "Käytä tätä testaamatonta ETS-versiota silti"
@@ -1673,26 +1646,11 @@ msgstr "Asennettua ETS:ää ei löytynyt, tai tämä ei ole Windows."
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "Toimii vain Windowsissa, johon on asennettu ETS; tämä järjestelmä ei ole Windows."
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "Asennettua ETS:ää ei löytynyt tavallisista sijainneista."
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "ETS löytyi, mutta viennin suorittamiseen tarvitaan .NET SDK (tai esikäännetty apuohjelma)."
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "Kaksi ETS-versiota on asennettu — valitse, kumpi allekirjoittaa viennin:"
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "Vienti ETS 5:n kautta on hidasta: noin 3 minuuttia 80 laitteelle ja 800 ryhmäosoitteelle, ja kauemmin suuremmissa projekteissa. Välilehti \"{tab}\" on nopeampi tapa."
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "Allekirjoitusavainta ei tarvita toiminnolle \"{action}\"; se allekirjoittaa vain \"{skip}\"."
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "Vienti ETS 5:n kautta on hidasta: noin 3 minuuttia 80 laitteelle ja 800 ryhmäosoitteelle, ja kauemmin suuremmissa projekteissa."
 
 msgid "Product Database Password"
 msgstr "Tuotetietokannan salasana"
@@ -1823,9 +1781,6 @@ msgstr ".knxproj-allekirjoitusavain"
 msgid ".knxproj Signing Key…"
 msgstr ".knxproj-allekirjoitusavain…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "Kansion allekirjoitus käyttää paikkamerkkiavainta. Anna kelvollinen allekirjoitus kohdassa '.knxproj-allekirjoitusavain…' tai käytä 'Lisensoi donglella' -tapaa."
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
@@ -1834,9 +1789,6 @@ msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
 msgstr "Vientimuoto"
-
-msgid "Export Method"
-msgstr "Vientitapa"
 
 msgid "Automatic"
 msgstr "Automaattinen"
@@ -1880,6 +1832,16 @@ msgid "{count} group"
 msgid_plural "{count} groups"
 msgstr[0] "{count} ryhmä"
 msgstr[1] "{count} ryhmää"
+
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} toiminto viittaa ryhmäosoitteisiin, jotka puuttuvat alkuperäisestä tiedostosta. Se tuotiin ilman niitä: {functions}"
+msgstr[1] "{count} toimintoa viittaa ryhmäosoitteisiin, jotka puuttuvat alkuperäisestä tiedostosta. Ne tuotiin ilman niitä: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} rakennuksen osalla on tyyppi, jota tämä editori ei tunne. Se tuotiin yleisenä rakennuksen osana: {parts}"
+msgstr[1] "{count} rakennuksen osalla on tyyppi, jota tämä editori ei tunne. Ne tuotiin yleisinä rakennuksen osina: {parts}"
 
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
@@ -1976,6 +1938,12 @@ msgstr "ETS hylkää tämän tiedoston: se on allekirjoitettava allekirjoitusava
 msgid "Export Anyway"
 msgstr "Vie silti"
 
+msgid "Read Only"
+msgstr "Vain luku"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Tekoälytyökalut voivat katsella projektia, esikatsella muutoksia ja lukea väylältä, mutta eivät muuttaa mitään: ne eivät voi muokata, kirjoittaa tiedostoja, muodostaa yhteyttä eivätkä ohjelmoida laitteita. Vain sinä voit poistaa tämän käytöstä. Tekoälytyökalu näkee muutoksen, kun se yhdistää uudelleen."
+
 msgid "Tool Discovery"
 msgstr "Työkalujen haku"
 
@@ -2051,8 +2019,6 @@ msgstr "Projektia ei voitu luoda nimellä {path}: {error}"
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ei tallennettu nimellä {path}: projekti suljettiin tai toinen avattiin sillä välin."
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ei viety kohteeseen {path}: projekti suljettiin tai toinen avattiin sillä välin."
 
@@ -2061,6 +2027,117 @@ msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos lope
 
 msgid "Problems at the Last Exit"
 msgstr "Ongelmia edellisessä lopetuksessa"
+
+msgid "{ets} can open the file."
+msgstr "{ets} voi avata tiedoston."
+
+msgid "{ets} will reject the file."
+msgstr "{ets} hylkää tiedoston."
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "Ei ole tiedossa, voiko {ets} avata tiedoston."
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "Tätä tiedostoa ei ole tehty ETS:ää varten: ETS saattaa hylätä sen."
+
+msgid "No signing key is set."
+msgstr "Allekirjoitusavainta ei ole asetettu."
+
+msgid "It lacks product data the project refers to."
+msgstr "Siitä puuttuu tuotetietoja, joihin projekti viittaa."
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "Joidenkin laitteiden tuotetiedot ovat olemassa vain uudemmalle ETS:lle."
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "Allekirjoitus saattaa olla virheellinen, koska joissakin tiedostonimissä on erikoismerkkejä."
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "Jotkin nimet ovat pidempiä kuin KNX-projekti sallii."
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "ETS 6 vaatii sertifikaatin, eikä editori tiedä, koskeeko se myös pieniä projekteja."
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "Editori ei tiedä, avaako ETS 5 kaikenkokoiset projektit ilman donglea."
+
+msgid "Export Project"
+msgstr "Vie projekti"
+
+msgid "What is the file for?"
+msgstr "Mihin tiedosto on tarkoitettu?"
+
+msgid "For the editor, or to pass it on"
+msgstr "Editorille tai edelleen annettavaksi"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "ETS 6 avaa projektin, jossa on lisenssisi sertifikaatti. Valitse, miten hankit sen:"
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "ETS 5 avaa projektin vain, jos se on allekirjoitettu oman ETS:si avaimella."
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "Kirjautumista tai avainta ei tarvita. Editori voi avata tiedoston."
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "Tämän tietokoneen ETS 6 kirjoittaa tiedoston. Se vaatii Windowsin ja lisenssisi mutta ei allekirjoitusavainta."
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "Tämän tietokoneen ETS 5 kirjoittaa tiedoston. Se vaatii Windowsin ja donglen mutta ei allekirjoitusavainta. Pidä ETS suljettuna, kunnes vienti on valmis."
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "Editori vie projektin ETS 6:n projektisäilöön, ja kopioit sen siellä. Se vaatii donglen mutta ei allekirjoitusavainta."
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "MyKNX myöntää sertifikaatin verkossa. Se vaatii pilvilisenssin ja allekirjoitusavaimen."
+
+msgid "Without a certificate"
+msgstr "Ilman sertifikaattia"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "Editori vain allekirjoittaa tiedoston. Se vaatii allekirjoitusavaimen."
+
+msgid "Sign with the signing key"
+msgstr "Allekirjoita allekirjoitusavaimella"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "Editori allekirjoittaa tiedoston. Se vaatii vain allekirjoitusavaimen."
+
+msgid "Other Ways"
+msgstr "Muut tavat"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "Tässä otetaan huomioon vain allekirjoitus ja sertifikaatti. Tuotetietojen ja nimien sopivuus selviää vasta viennin jälkeen."
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "ETS tarkistaa projektitiedostot allekirjoitusavaimella. Editori voi lukea sen omasta ETS-asennuksestasi."
+
+msgid "Set Signing Key…"
+msgstr "Aseta allekirjoitusavain…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "Tämä ei toimi selaimessa, koska editori ei pääse käsiksi tietokoneesi ETS:ään."
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "Projekti on projektisäilössä. Käynnistä ETS 6 uudelleen ja tee siellä projektista kopio."
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "Kopioi kansio {folder} ETS 6:n projektivarastoon. Käynnistä sitten ETS 6 uudelleen ja tee siellä projektista kopio."
+
+msgid "{ets} was not found on this computer."
+msgstr "{ets} ei löytynyt tältä tietokoneelta."
+
+msgid "Export Method for ETS 6"
+msgstr "Vientitapa ETS 6:lle"
+
+msgid "Export Method for ETS 5"
+msgstr "Vientitapa ETS 5:lle"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "Tavat viedä ilman sertifikaattia ovat ikkunassa 'Vie projekti'."
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "Lisensoi projekti uudelleen omalla lisensoidulla ETS:lläsi, joka allekirjoittaa kopion uudelleen dongle-lisenssilläsi:\n\nETS 6 - käytä paikallista projektisäilöä:\n1. Napsauta 'Vie ProjectStoreen'. Se kirjoittaa projektin 'P-XXXX'-kansion suoraan ETS 6 -projektisäilöösi. Jos ETS ei ole asennettuna tähän tietokoneeseen, sinulta kysytään säilökansiota (tai mitä tahansa kansiota, jonka kopioit sitten manuaalisesti). Projektin salasana ei suojaa tätä kansiota: suojattujen ryhmäosoitteiden avaimet ovat siinä luettavissa.\n2. Vienti tarvitsee 'installer.guid'-tiedostosi kansiosta C:\\ProgramData\\KNX\\ETS6\\Installer. Jos sitä ei löydy automaattisesti, sinua pyydetään valitsemaan se.\n3. Käynnistä ETS 6 uudelleen - projekti näkyy projektien yleiskatsauksessa.\n4. Tee siitä siellä kopio (Kopioi yleiskatsauksessa). Kopio allekirjoitetaan uudelleen lisenssilläsi - avaa se ja käytä tai vie sitä sitten normaalisti.\n\nTätä rajoittaa lisenssisi laitteita projektia kohden -raja."
 
 msgid "Import Failed"
 msgstr "Tuonti epäonnistui"
@@ -2127,3 +2204,12 @@ msgstr "Liian suuri purettavaksi tässä. Pura ZIP-tiedosto ensin."
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP-tiedosto on suojattu salasanalla. Pura se ensin."
+
+msgid "User Interface"
+msgstr "Käyttöliittymä"
+
+msgid "Classic"
+msgstr "Perinteinen"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "Käyttöliittymä vaihtuu, kun käynnistät editorin seuraavan kerran."

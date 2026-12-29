@@ -262,6 +262,23 @@ msgstr "Vaihda laite projektin toisen laitteen (mallin) kopioon. Se saa huoneen,
 msgid "Not taken over:"
 msgstr "Ei siirretty:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Linkitetty ryhmäobjektiin, joka voi tarkoittaa jotain muuta:"
+
+msgid "Different data type"
+msgstr "Eri tietotyyppi"
+
+msgid "Different direction"
+msgstr "Eri suunta"
+
+msgid "Different channel"
+msgstr "Eri kanava"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekti voi tarkoittaa jotain muuta. Tarkista myös muut rivit, sillä kaikkia eroja ei löydetä."
+msgstr[1] "{count} objektia voi tarkoittaa jotain muuta. Tarkista myös muut rivit, sillä kaikkia eroja ei löydetä."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: ei vastaavaa ryhmäobjektia"
 
@@ -1081,9 +1098,6 @@ msgstr "Ryhmäobjektien asetukset ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Kanavien nimet ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Sovellusohjelman päivitys epäonnistui"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Päivitys poisti alla luetellut kohteet. Peru palauttaa ne."
 
@@ -1287,8 +1301,8 @@ msgstr "Ei laitteita. Avaa tai tuo projekti ({menu}-valikko) tai lisää alue na
 msgid "Filter group addresses (address, name)…"
 msgstr "Suodata ryhmäosoitteita (osoite, nimi)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Suodata ryhmäosoitteita osoitteen, nimen tai kuvauksen mukaan…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Suodata ryhmäosoitteita osoitteen, nimen, kuvauksen tai tietotyypin mukaan…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Suodata huoneita, laitteita, toimintoja, kuvauksia…"
@@ -3655,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "Luotiin {count} kopio"
 msgstr[1] "Luotiin {count} kopiota"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopiot käyttävät {count} lähteen ryhmäosoitetta: {addresses}"
+msgstr[1] "Kopiot käyttävät {count} lähteen ryhmäosoitetta: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} osoite muuttuu"
@@ -4073,14 +4092,20 @@ msgstr "Tämä symboli on kiinteä eikä sitä voi muuttaa."
 msgid "No symbol preview is available in this project."
 msgstr "Tässä projektissa ei ole symbolin esikatselua."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Tuonti: PNG/BMP, täsmälleen 64 x 64 pikseliä, tai MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Tuonti: minkä tahansa kokoinen PNG/BMP tai MDT .data."
 
 msgid "Format Details"
 msgstr "Muodon tiedot"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Kuvien kokoa ei muuteta. Käytä mustavalkoista kuvaa, jossa on peittävä valkoinen tausta. Läpinäkyvyys ohitetaan."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Kuvat skaalataan mahtumaan 64 x 64 pikseliin ja keskitetään valkoiselle taustalle. Läpinäkyvyys muuttuu valkoiseksi, joten käytä tummaa symbolia."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Tuodussa kuvassa ei ole mitään riittävän tummaa näkyäkseen mustana, joten symboli on kokonaan valkoinen. Käytä kuvaa, jossa on tumma symboli."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Kuva on liian suuri. Siinä voi olla enintään yhtä monta pikseliä kuin kuvassa, jonka koko on 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Värit muunnetaan punaisen, vihreän ja sinisen keskiarvoksi. Alle 128 olevat arvot näkyvät laitteessa mustina, 128 ja suuremmat valkoisina."
@@ -5802,8 +5827,8 @@ msgstr "Ei luotu"
 msgid "Existing group used"
 msgstr "Olemassa oleva ryhmä käytetty"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Jokaisen kopion liittämä: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopiot käyttävät lähteen ryhmäosoitteita. Jos haluat niille uudet, valitse ”{create}” kohdassa ”{associations}”."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Osa liitoksista menetetään, koska kaikkia uusia ryhmäosoitteita ei voitu luoda."
@@ -6502,6 +6527,12 @@ msgstr "Vain ilman linkkiä"
 msgid "Every group address is linked with a group object."
 msgstr "Jokainen ryhmäosoite on linkitetty ryhmäobjektiin."
 
+msgid "Only without a data type"
+msgstr "Vain ilman tietotyyppiä"
+
+msgid "Every group address has a data type."
+msgstr "Jokaisella ryhmäosoitteella on tietotyyppi."
+
 msgid "Used elsewhere"
 msgstr "Käytössä muualla"
 
@@ -6780,6 +6811,18 @@ msgstr "Kaikille ei ole tarpeeksi tilaa arvosta {start} alkaen."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Ilman alkuosoitetta käytetään alinta vapaata osoitetta."
 
+msgid "Find Free Range"
+msgstr "Etsi vapaa alue"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Osoitteen {start} ryhmässä ei ole riittävän suurta aukkoa. Seuraava alkaa osoitteesta {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Osoitteesta {start} alkaen ei ole riittävän suurta aukkoa."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Liian monta riviä yhteen ryhmään: {count} (enintään: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Tuulihälytys"
 
@@ -6803,6 +6846,80 @@ msgstr "LVI-tila"
 
 msgid "Window Contact"
 msgstr "Ikkunakosketin"
+
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Päivitä {count} laite"
+msgstr[1] "Päivitä {count} laitetta"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} laite, jolla on tämä versio"
+msgstr[1] "Kaikki {count} laitetta, joilla on tämä versio"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} laite päivitetty. Se tarvitsee nyt täyden latauksen."
+msgstr[1] "{count} laitetta päivitetty. Jokainen niistä tarvitsee nyt täyden latauksen."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} laitteella ei ole uudempaa versiota, ja se jäi ennalleen."
+msgstr[1] "{count} laitteella ei ole uudempaa versiota, ja ne jäivät ennalleen."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} päivitetty laite voidaan päivittää vielä kerran, vielä uudempaan versioon."
+msgstr[1] "{count} päivitettyä laitetta voidaan päivittää vielä kerran, vielä uudempaan versioon."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} laitetta ei voitu päivittää:"
+msgstr[1] "{count} laitetta ei voitu päivittää:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Päivitä {count} laitteen sovellusohjelma"
+msgstr[1] "Päivitä {count} laitteen sovellusohjelma"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Päivitys peruutettu, mitään ei muutettu"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Luettelossa ei ole uudempaa versiota, joka korvaa tämän"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Uudempaa versiota ei voi lukea luettelosta"
+
+msgid "The update failed: {error}"
+msgstr "Päivitys epäonnistui: {error}"
+
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Muokkaa Siemens DALI-2 -kanavamääritystä"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Linjan 2 kanavamääritykset ovat vain luku -tilassa, kunnes Siemens N 141/32 -projekti vahvistaa linjan 2 kanavien numeroinnin."
+
+msgid "Channel Assignments"
+msgstr "Kanavamääritykset"
+
+msgid "No channel assignments saved on this line."
+msgstr "Tälle linjalle ei ole tallennettu kanavamäärityksiä."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "Tämän tyypin kanavia ei ole otettu käyttöön laitteen parametreissa."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Aseta tämä DALI-linja normaaliin väyläkäyttöön laitteen parametreissa kanavien määrittämiseksi."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lue tai skannaa DALI-linja uusien laitteiden määrittämiseksi."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Tämä sovellusversio ei tue painikemäärityksiä."
+
+msgid "Resolution"
+msgstr "Resoluutio"
 
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "”{name}” ei voi olla valitussa paikassa. Valitse kohteeksi: {places}"
@@ -6837,3 +6954,111 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopio"
 msgstr[1] "{count} kopiota"
+
+msgid "Reset all parameters of {target}"
+msgstr "Nollaa kaikki parametrit: {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Tämä laite määritetään omilla sivuillaan, joita parametrien nollaus ei koskisi."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Tällä laitteella on valmistajan työkalun tallennettuja tietoja, joita parametrien nollaus ei muuttaisi."
+
+msgid "All parameters already have their default values."
+msgstr "Kaikilla parametreilla on jo oletusarvonsa."
+
+msgid "Reset All Parameters…"
+msgstr "Nollaa kaikki parametrit…"
+
+msgid "Reset All Parameters"
+msgstr "Nollaa kaikki parametrit"
+
+msgid "Resetting the parameters…"
+msgstr "Nollataan parametreja…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} laitteen '{name}' parametri saa takaisin tuotteen oletusarvon. Tämän voi kumota."
+msgstr[1] "{count} laitteen '{name}' parametria saa takaisin tuotteen oletusarvot. Tämän voi kumota."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Niistä {count} on teksti, kuten antamasi nimi."
+msgstr[1] "Niistä {count} on tekstejä, kuten antamiasi nimiä."
+
+msgid "Not linked with a group object"
+msgstr "Ei linkitetty ryhmäobjektiin"
+
+msgid "Show in Group Addresses"
+msgstr "Näytä ryhmäosoitteissa"
+
+msgid "Sends"
+msgstr "Lähettää"
+
+msgid "Receives"
+msgstr "Vastaanottaa"
+
+msgid "Sends and receives"
+msgstr "Lähettää ja vastaanottaa"
+
+msgid "Neither sends nor receives"
+msgstr "Ei lähetä eikä vastaanota"
+
+msgid "The product data of the device is missing"
+msgstr "Laitteen tuotetiedot puuttuvat"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} ryhmäobjekti lisää ryhmäosoitteissa"
+msgstr[1] "{count} ryhmäobjektia lisää ryhmäosoitteissa"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linjan 1 on oltava normaalissa väylätoiminnassa (DaliLine.0.LineConfig = 1) ennen kanavien määrittämistä."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Linjalla 1 ei ole vapaata kartoituspaikkaa."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Linjalla 1 ei ole käytössä ECG-kanavia (suurenna ensin DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Äskettäin löydetyn ECG:n määrittämiseen tarvitaan satunnaisosoite."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Satunnaisosoite {address} on jo määritetty ECG:lle {short_address}; poista määritys ensin."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} ei ole määritetty linjalle {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Tarkkuus koskee vain kirkkausantureita."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Tämä sovellusversio ei tue kanavatyyppiä: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Linjalla 1 ei ole käytössä tämän tyyppisiä kanavia (suurenna ensin {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Syöttölaite {short_address}, instanssi {instance_number}, on jo määritetty tyypiksi {kind}; poista määritys ensin."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Syöttölaite {short_address} on jo kartoitettu satunnaisosoitteella {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Satunnaisosoite {address} on jo määritetty syöttölaitteelle {short_address}; poista määritys ensin."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Tallennetussa luettelossa olemattoman syöttölaitteen määrittämiseen tarvitaan satunnaisosoite."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Syöttölaitteen {short_address} instanssilla {instance_number} on DALI-tyyppi {actual}, mutta tämä kanavatyyppi vaatii tyypin {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} on jo määritetty syöttölaitteelle {short_address}, instanssi {instance_number}; poista määritys ensin."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Kirkkausantureille tarvitaan tarkkuus väliltä 0–254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Syöttölaite {short_address}, instanssi {instance_number}, ei ole määritetty linjalle {line}."

@@ -16,7 +16,7 @@ import pytest
 from editor_mcp.settings import McpSettings
 
 from editor_gui.app.lifecycle import LifecycleMixin
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S, in_locale
 from xknxeditor.app import memory_cap_cache, settings, trace_key
 from xknxeditor.app.plugins.backups import settings as backup_settings
@@ -386,6 +386,7 @@ def test_the_user_reads_what_happened(
         _log_service=SimpleNamespace(take_new=list),
         _log=SimpleNamespace(warning=lambda _event, **data: logged.append(data)),
         _toasts=SimpleNamespace(
+            add_records=lambda _records: None,
             add=lambda text, level, _seconds: shown.append((text, level)),
             render=lambda: None,
         ),
@@ -399,16 +400,16 @@ def test_the_user_reads_what_happened(
         KnxGuiApp._render_toasts(cast(Any, app))  # pyright: ignore[reportPrivateUsage]
     file = "connection.json"
     texts = [
+        S.SETTINGS_PROTECTION_LOST,
         f"{S.SETTINGS_FILE_DAMAGED.format(file=file)} "
         f"{S.SETTINGS_FILE_KEPT.format(file=f'{file}.damaged')}",
         S.SETTINGS_FILE_UNREADABLE.format(file=file),
         S.SETTINGS_NOT_SAVED.format(folder=tmp_path),
-        S.SETTINGS_PROTECTION_LOST,
     ]
     assert shown == [(text, "warning") for text in texts]
     # In the log as well, without a second toast.
     assert [entry["path"] for entry in logged] == [str(path)] * 4
-    assert all(entry["shown"] for entry in logged)
+    assert [entry["told"] for entry in logged] == texts
 
 
 @pytest.mark.parametrize("value", [None, "x", True, 0, -5, [], 1.5])

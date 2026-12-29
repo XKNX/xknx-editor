@@ -76,8 +76,15 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def GROUP_OBJECTS_PASTE_LINKS_HINT(self) -> str:
         return _(
-            "Assigns the copied links and flags to the checked objects in order (1st to "
-            "1st, 2nd to 2nd, …), replacing each target's current links."
+            "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, "
+            "…), replacing each target's current links."
+        )
+
+    @property
+    def GROUP_OBJECTS_PASTE_FLAGS_HINT(self) -> str:
+        return _(
+            "The flags are taken over too when both objects have the same flags in their "
+            "products."
         )
 
     @property
@@ -96,6 +103,13 @@ class WidgetStrings(BaseStrings, WidgetMessages):
         return _("Keep each target's existing links and only add the copied ones.")
 
     @property
+    def PASTE_NUMBERS_DIFFER(self) -> str:
+        return _(
+            "The number of copied group objects differs from that of the targets. Copied: "
+            "{copied}, targets: {targets}, pasted: {pasted}."
+        )
+
+    @property
     def PASTE_PROJECT_IN_USE(self) -> str:
         return _(
             "Nothing was pasted, as the project is in use by another task. Try again in a "
@@ -103,6 +117,13 @@ class WidgetStrings(BaseStrings, WidgetMessages):
         )
 
     # What pasting links tells, each followed by a list.
+    def PASTE_SIZES_DIFFER(self, count: int) -> str:
+        return _.plural(
+            "{count} group object was left out, as the copied one has another size:",
+            "{count} group objects were left out, as the copied ones have another size:",
+            count,
+        )
+
     def PASTE_ADDRESSES_GONE(self, count: int) -> str:
         return _.plural(
             "{count} copied group address was deleted and is not linked:",
@@ -196,6 +217,14 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def GROUP_OBJECTS_CTX_COPY_TEXT(self) -> str:
         return _("Copy Addresses as Text")
+
+    @property
+    def GROUP_OBJECTS_CTX_CONTROLLED_BY(self) -> str:
+        return _("Controlled by Parameters")
+
+    @property
+    def GROUP_OBJECTS_NOT_CONTROLLED(self) -> str:
+        return _("No visible parameter controls this group object")
 
     @property
     def GROUP_OBJECTS_BATCH_TITLE(self) -> str:
@@ -507,6 +536,10 @@ class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def COPY(self) -> str:
         return _("Copy")
+
+    @property
+    def TOAST_SHOW_IN_LOG(self) -> str:
+        return _("Show in Log")
 
     @property
     def HEX_COPY_BYTES(self) -> str:

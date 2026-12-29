@@ -683,7 +683,7 @@ class ProjectStrings:
 
     @property
     def MDT_SYMBOL_IMPORT_HINT(self) -> str:
-        return _("Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data.")
+        return _("Import: PNG/BMP of any size, or MDT .data.")
 
     @property
     def MDT_SYMBOL_FORMAT_DETAILS(self) -> str:
@@ -692,8 +692,22 @@ class ProjectStrings:
     @property
     def MDT_SYMBOL_IMAGE_HELP(self) -> str:
         return _(
-            "Images are not resized. Use black and white with a solid white background. "
-            "Transparency is ignored."
+            "Images are scaled to fit into 64 x 64 pixels, centered on white. "
+            "Transparency becomes white, so use a dark symbol."
+        )
+
+    @property
+    def MDT_SYMBOL_ALL_WHITE(self) -> str:
+        return _(
+            "The imported picture has nothing dark enough to appear black, so the symbol "
+            "is all white. Use a picture with a dark symbol."
+        )
+
+    @property
+    def MDT_SYMBOL_IMAGE_TOO_LARGE(self) -> str:
+        return _(
+            "The picture is too large. It can have at most as many pixels as "
+            "4096 x 4096."
         )
 
     @property
@@ -1182,6 +1196,26 @@ class ProjectStrings:
         return _("Without a start address, the lowest free one is used.")
 
     @property
+    def ML_FIND_RANGE(self) -> str:
+        return _("Find Free Range")
+
+    @property
+    def ML_RANGE_ELSEWHERE(self) -> str:
+        # The group of the start address typed has too few free addresses in a row.
+        return _(
+            "The group of {start} has no gap that is large enough. The next one starts at {found}."
+        )
+
+    @property
+    def ML_RANGE_NONE(self) -> str:
+        return _("There is no gap that is large enough from {start} on.")
+
+    @property
+    def ML_RANGE_TOO_MANY(self) -> str:
+        # More rows need an address than a middle group (or main group) has addresses.
+        return _("Too many rows for one group: {count} (maximum: {limit})")
+
+    @property
     def ML_FILTER_HINT(self) -> str:
         return _("Filter…")
 
@@ -1402,6 +1436,37 @@ class ProjectStrings:
             "{count} objects will be re-mapped",
             count,
         )
+
+    def TOOLS_REPLACE_DIFFERING(self, count: int) -> str:
+        # Below the preview of Replace Device; the rows meant are marked in it. It must not sound
+        # as if the other rows were right.
+        return _.plural(
+            "{count} object may mean something else. Please check the other rows too, as not "
+            "every difference is found.",
+            "{count} objects may mean something else. Please check the other rows too, as not "
+            "every difference is found.",
+            count,
+        )
+
+    @property
+    def TOOLS_REPLACE_DIFFERING_LINKS(self) -> str:
+        # Above a list of group objects with their group addresses, after Replace Device.
+        return _("Linked to a group object that may mean something else:")
+
+    @property
+    def TOOLS_REPLACE_OTHER_TYPE(self) -> str:
+        # Why a group object may mean something else than the one it replaces.
+        return _("Different data type")
+
+    @property
+    def TOOLS_REPLACE_OTHER_DIRECTION(self) -> str:
+        # One group object only sends, the other one only receives.
+        return _("Different direction")
+
+    @property
+    def TOOLS_REPLACE_OTHER_CHANNEL(self) -> str:
+        # The names of two group objects have different channel numbers.
+        return _("Different channel")
 
     @property
     def TOOLS_NOTHING_CHANGED(self) -> str:
@@ -1893,8 +1958,11 @@ class ProjectStrings:
         return _("Existing group used")
 
     @property
-    def COPY_KEPT(self) -> str:
-        return _("Linked by every copy: {addresses}")
+    def COPY_SHARES_HINT(self) -> str:
+        return _(
+            "The copies use the group addresses of the source. To give them new ones, choose "
+            "“{create}” under “{associations}”."
+        )
 
     @property
     def COPY_NAMES(self) -> str:
@@ -3249,6 +3317,38 @@ class ProjectStrings:
             "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
         )
 
+    @property
+    def SIEMENS_DALI2_ASSIGNMENTS(self) -> str:
+        return _("Channel Assignments")
+
+    @property
+    def SIEMENS_DALI2_NO_ASSIGNMENTS(self) -> str:
+        return _("No channel assignments saved on this line.")
+
+    @property
+    def SIEMENS_DALI2_NO_ACTIVE_CHANNELS(self) -> str:
+        return _("No channels of this type are enabled in the device parameters.")
+
+    @property
+    def SIEMENS_DALI2_LINE_NOT_BUS(self) -> str:
+        return _(
+            "Set this DALI line to normal bus operation in the device parameters to assign channels."
+        )
+
+    @property
+    def SIEMENS_DALI2_SCAN_TO_ASSIGN(self) -> str:
+        return _("Read or scan the DALI line to assign newly discovered devices.")
+
+    @property
+    def SIEMENS_DALI2_KEY_UNSUPPORTED(self) -> str:
+        return _(
+            "Push-button assignments are not supported by this application version."
+        )
+
+    @property
+    def SIEMENS_DALI2_COL_RESOLUTION(self) -> str:
+        return _("Resolution")
+
     def SIEMENS_DALI_PRESENT_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} ECG present on line {line}",
@@ -3546,6 +3646,15 @@ class ProjectStrings:
         return _("Every group address is linked with a group object.")
 
     @property
+    def GA_ONLY_WITHOUT_DATA_TYPE(self) -> str:
+        # A switch: only the group addresses that have no data type are listed.
+        return _("Only without a data type")
+
+    @property
+    def GA_ALL_WITH_DATA_TYPE(self) -> str:
+        return _("Every group address has a data type.")
+
+    @property
     def GA_WITHOUT_LINK_HINT(self) -> str:
         return _(
             "The editor only knows what is in the project. Another program, for example a "
@@ -3556,6 +3665,50 @@ class ProjectStrings:
     def GA_FUNCTIONS(self) -> str:
         # In the details of a group address: the building functions it is in.
         return _("Functions")
+
+    @property
+    def LINKED_GROUP_OBJECTS(self) -> str:
+        # Above the group objects linked with a group address or a building function.
+        return _("Group Objects")
+
+    @property
+    def NO_LINKED_GROUP_OBJECT(self) -> str:
+        return _("Not linked with a group object")
+
+    def MORE_IN_GROUP_ADDRESSES(self, count: int) -> str:
+        # A link below the first group objects of a group address: the others are listed in the
+        # Group Addresses tab.
+        return _.plural(
+            "{count} more group object in Group Addresses",
+            "{count} more group objects in Group Addresses",
+            count,
+        )
+
+    @property
+    def SHOW_IN_GROUP_ADDRESSES(self) -> str:
+        return _("Show in Group Addresses")
+
+    @property
+    def LINKED_SENDS(self) -> str:
+        # What a group object does on a group address, like the three below.
+        return _("Sends")
+
+    @property
+    def LINKED_RECEIVES(self) -> str:
+        return _("Receives")
+
+    @property
+    def LINKED_SENDS_AND_RECEIVES(self) -> str:
+        return _("Sends and receives")
+
+    @property
+    def LINKED_NO_DIRECTION(self) -> str:
+        return _("Neither sends nor receives")
+
+    @property
+    def LINKED_WITHOUT_PRODUCT_DATA(self) -> str:
+        # In place of the number and name of a group object.
+        return _("The product data of the device is missing")
 
     @property
     def GA_USED_ELSEWHERE(self) -> str:
@@ -3877,9 +4030,48 @@ class ProjectStrings:
     def CHANGE_APP_FAILED(self) -> str:
         return _("Changing the application program failed")
 
+    def BTN_UPDATE_DEVICES(self, count: int) -> str:
+        return _.plural("Update {count} Device", "Update {count} Devices", count)
+
+    def UPDATE_APP_ALL_SAME(self, count: int) -> str:
+        return _.plural(
+            "{count} device with this version",
+            "All {count} devices with this version",
+            count,
+        )
+
+    def UPDATE_APP_DONE(self, count: int) -> str:
+        return _.plural(
+            "{count} device updated. It needs a full download now.",
+            "{count} devices updated. Each of them needs a full download now.",
+            count,
+        )
+
+    def UPDATE_APP_WITHOUT(self, count: int) -> str:
+        return _.plural(
+            "{count} device has no newer version and was left as it is.",
+            "{count} devices have no newer version and were left as they are.",
+            count,
+        )
+
+    def UPDATE_APP_AGAIN(self, count: int) -> str:
+        return _.plural(
+            "{count} updated device can be updated once more, to a still newer version.",
+            "{count} updated devices can be updated once more, to a still newer version.",
+            count,
+        )
+
+    def UPDATE_APP_NOT_UPDATED(self, count: int) -> str:
+        # The devices and why follow below.
+        return _.plural(
+            "{count} device could not be updated:",
+            "{count} devices could not be updated:",
+            count,
+        )
+
     @property
-    def UPDATE_APP_FAILED(self) -> str:
-        return _("Updating the application program failed")
+    def UPDATE_APP_CANCELED(self) -> str:
+        return _("Update canceled, nothing was changed")
 
     @property
     def UPDATE_APP_LOST(self) -> str:
@@ -4258,7 +4450,7 @@ class ProjectStrings:
 
     @property
     def GA_TREE_FILTER_HINT(self) -> str:
-        return _("Filter group addresses by address, name or description…")
+        return _("Filter group addresses by address, name, description or data type…")
 
     @property
     def SPACES_FILTER_HINT(self) -> str:
@@ -4336,6 +4528,37 @@ class ProjectStrings:
     @property
     def CONTEXT_COPY_CONFIG(self) -> str:
         return _("Copy Configuration")
+
+    @property
+    def CONTEXT_RESET_PARAMETERS(self) -> str:
+        return _("Reset All Parameters…")
+
+    @property
+    def RESET_PARAMETERS_TITLE(self) -> str:
+        return _("Reset All Parameters")
+
+    @property
+    def RESET_PARAMETERS_BUTTON(self) -> str:
+        return _("Reset Parameters")
+
+    @property
+    def RESETTING_PARAMETERS(self) -> str:
+        return _("Resetting the parameters…")
+
+    def RESET_PARAMETERS_CONFIRM(self, count: int, name: str) -> str:
+        return _.plural(
+            "{count} parameter of '{name}' gets back the default value of the product. This can be undone.",
+            "{count} parameters of '{name}' get back the default values of the product. This can be undone.",
+            count,
+        ).format(count=count, name=name)
+
+    def RESET_PARAMETERS_TEXTS(self, count: int) -> str:
+        # Below RESET_PARAMETERS_CONFIRM: how many of the parameters it counts are texts.
+        return _.plural(
+            "{count} text is among them, such as a name you entered.",
+            "{count} texts are among them, such as names you entered.",
+            count,
+        ).format(count=count)
 
     @property
     def CONTEXT_COMPARE_DEVICE(self) -> str:

@@ -240,7 +240,7 @@ def test_keys_and_passwords_of_the_loaded_keyring(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
 ) -> None:
     """A download takes them from the editor's keyring for a device the project has none for."""
-    from editor_gui.main import KnxGuiApp
+    from editor_gui.classic import KnxGuiApp
 
     with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
         app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")

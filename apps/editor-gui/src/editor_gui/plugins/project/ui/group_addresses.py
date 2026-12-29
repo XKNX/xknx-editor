@@ -104,9 +104,14 @@ from editor_gui.widgets.tree import (
     tree_node,
 )
 from xknxeditor.app.device import com_object_display_name
+from xknxeditor.app.dpt import dpt_from_token
+from xknxeditor.app.dpt_formats import translated_name
 from xknxeditor.app.plugins.project.group_address_files import GroupAddressImport
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    linked_device_text,
+)
 from xknxeditor.app.word_search import (
     Words,
     has_words,
@@ -142,7 +147,7 @@ _IMPORT_LIST_LIMIT = 10
 # Accent colour for the last value a group address was seen carrying on the bus, as (on dark
 # themes, on light themes).
 _LIVE_COLOR = (imgui.ImVec4(0.45, 0.7, 0.9, 1.0), imgui.ImVec4(0.1, 0.38, 0.7, 1.0))
-# The filter is at least this wide with the switch beside it, at 100 % scaling.
+# The filter is at least this wide with the switches beside it, at 100 % scaling.
 _FILTER_MIN_WIDTH = 160.0
 # Most linked objects a group address's hover tooltip lists before trailing off with an ellipsis.
 _HOVER_OBJECT_LIMIT = 20
@@ -217,6 +222,27 @@ def used_addresses(tree: "list[GroupRangeInfo]") -> set[int]:
         used.update(ga.address for ga in each.group_addresses)
         stack.extend(each.children)
     return used
+
+
+def _without_type(tree: "list[GroupRangeInfo]") -> frozenset[int]:
+    """The ids of the group addresses that have no data type."""
+    return frozenset(
+        ga.id
+        for _, ga in shown_addresses(tree, None)
+        if not (ga.datapoint_type or "").strip()
+    )
+
+
+def _type_text(datapoint_type: str | None, names: Mapping[str, str]) -> str:
+    """What the filter finds the data type of a group address by: its number and its name as
+    shown, and the English name too when ``names`` translate it."""
+    texts: list[str] = []
+    for token in (datapoint_type or "").split():
+        texts.append(type_label(token, names))
+        dpt = dpt_from_token(token)
+        if translated_name(dpt.token, names):
+            texts.append(dpt.name)
+    return "\n".join(texts)
 
 
 def _paths_to(
@@ -498,6 +524,13 @@ class GroupAddressesPanel:
         self._only_without_link = False
         self._without_link: frozenset[int] = frozenset()
         self._filtered_without_link: frozenset[int] | None = None
+        # The same of "Only without a data type", and the tree the set was made from.
+        self._only_without_type = False
+        self._without_type: frozenset[int] = frozenset()
+        self._without_type_tree: list[GroupRangeInfo] | None = None
+        self._filtered_without_type: frozenset[int] | None = None
+        # The names of the data types the search texts were made with.
+        self._filtered_names: Mapping[str, str] = {}
         # Of each range in the filtered tree, the search texts of its group addresses: with
         # thousands of them, typing on only looks through these.
         self._ga_texts: dict[int, list[str]] = {}
@@ -572,6 +605,9 @@ class GroupAddressesPanel:
         self._linked_objects.forget_project()
         self._only_without_link = False
         self._without_link = frozenset()
+        self._only_without_type = False
+        self._without_type = frozenset()
+        self._without_type_tree = None
         self._detailed_ga_id = None
         self._selected_ga_named = None
         self._selected_ga_text = ""
@@ -592,12 +628,16 @@ class GroupAddressesPanel:
         self._pump_reads()
 
         # Adopt an externally requested selection (Health navigation) once, before drawing.
-        if self._take_requested_ga is not None:
+        # While another thread holds the project, the request waits.
+        if real and self._take_requested_ga is not None:
             requested = self._take_requested_ga()
             if requested is not None:
                 if requested not in self._without_link:
                     # It would stay hidden.
                     self._only_without_link = False
+                if requested not in self._without_type:
+                    self._only_without_type = False
+                self._unhide(tree, ("group_address", requested))
                 self._selection.choose(requested)
                 self._detailed_ga_id = requested
                 self._selected_range_id = None
@@ -680,6 +720,8 @@ class GroupAddressesPanel:
             self._update_matches(tree, words)
             if self._only_without_link and not self._without_link:
                 imgui.text_wrapped(S.GA_ALL_LINKED)
+            if self._only_without_type and not self._without_type:
+                imgui.text_wrapped(S.GA_ALL_WITH_DATA_TYPE)
             for node in tree:
                 self._render_range(node, is_root=True)
             self._rows.end(real=real)
@@ -700,14 +742,19 @@ class GroupAddressesPanel:
         return self._filtered_tree is not None
 
     def _render_filter(self) -> None:
-        """The filter, and beside it (below it in a narrow panel) the switch that leaves only the
-        group addresses without a link, with their number while it is on. What the editor cannot
-        know about these is said below."""
-        label = S.GA_ONLY_WITHOUT_LINK
+        """The filter, and beside it (below it in a narrow panel) the switches that leave only the
+        group addresses without a link or without a data type, each with their number while it is
+        on. What the editor cannot know about those without a link is said below."""
+        link = S.GA_ONLY_WITHOUT_LINK
         if self._only_without_link:
-            label += f" ({len(self._without_link)})"
-        label += "###ga_only_without_link"
-        room = checkbox_width(label) + imgui.get_style().item_spacing.x
+            link += f" ({len(self._without_link)})"
+        link += "###ga_only_without_link"
+        dpt = S.GA_ONLY_WITHOUT_DATA_TYPE
+        if self._only_without_type:
+            dpt += f" ({len(self._without_type)})"
+        dpt += "###ga_only_without_type"
+        spacing = imgui.get_style().item_spacing.x
+        room = checkbox_width(link) + checkbox_width(dpt) + spacing * 2
         beside = imgui.get_content_region_avail().x - room >= px(_FILTER_MIN_WIDTH)
         self._filter_text = filter_box(
             "##ga_filter",
@@ -717,10 +764,19 @@ class GroupAddressesPanel:
         )
         if beside:
             imgui.same_line()
-        changed, self._only_without_link = checkbox(
-            label, self._only_without_link, centred=beside
+        link_changed, self._only_without_link = checkbox(
+            link, self._only_without_link, centred=beside
         )
-        if changed and self._only_without_link:
+        if beside:
+            imgui.same_line()
+        else:
+            same_line_if_fits(checkbox_width(dpt))
+        type_changed, self._only_without_type = checkbox(
+            dpt, self._only_without_type, centred=beside
+        )
+        if (link_changed and self._only_without_link) or (
+            type_changed and self._only_without_type
+        ):
             self._read_tree()
         if self._only_without_link and self._without_link:
             imgui.text_wrapped(S.GA_WITHOUT_LINK_HINT)
@@ -732,6 +788,9 @@ class GroupAddressesPanel:
             tree = self._get_range_tree()
             if real and self._only_without_link:
                 self._without_link = self._get_without_link()
+            if real and self._only_without_type and tree is not self._without_type_tree:
+                self._without_type = _without_type(tree)
+                self._without_type_tree = tree
         self._selection.update(tree, real=real)
         return tree, real
 
@@ -1211,41 +1270,62 @@ class GroupAddressesPanel:
         # ProjectService returns a fresh tree when it can have changed. Keep the original nodes
         # for actions (e.g. moving a range must include its hidden addresses).
         without_link = self._without_link if self._only_without_link else None
-        if not words and without_link is None:
+        without_type = self._without_type if self._only_without_type else None
+        only = without_link
+        if without_type is not None:
+            only = without_type if only is None else only & without_type
+        if not words and only is None:
             self._filtered_tree = None
             self._matches.clear()
             self._ga_texts.clear()
             self._selection.filter(None)
             return
+        names = self._dpt_names() if words else self._filtered_names
+        same_names = names is self._filtered_names or names == self._filtered_names
         if (
             tree is self._filtered_tree
             and words == self._filtered_words
             and without_link is self._filtered_without_link
+            and without_type is self._filtered_without_type
+            and same_names
         ):
             return
 
-        if tree is not self._filtered_tree:
+        if tree is not self._filtered_tree or not same_names:
             self._ga_texts.clear()
         texts = self._ga_texts
         matches: dict[int, list[GroupAddressInfo]] = {}
+        # Thousands of group addresses share a few types.
+        type_texts: dict[str | None, str] = {}
+
+        def type_text(token: str | None) -> str:
+            if token not in type_texts:
+                type_texts[token] = _type_text(token, names)
+            return type_texts[token]
 
         def matching(node: "GroupRangeInfo", left: Words) -> "list[GroupAddressInfo]":
             addresses = node.group_addresses
             if not left:
-                if without_link is None:
+                if only is None:
                     return addresses
-                return [ga for ga in addresses if ga.id in without_link]
+                return [ga for ga in addresses if ga.id in only]
             if node.id not in texts:
                 texts[node.id] = [
-                    search_text((ga.text, ga.name, ga.description))
+                    search_text(
+                        (
+                            ga.text,
+                            ga.name,
+                            ga.description,
+                            type_text(ga.datapoint_type),
+                        )
+                    )
                     for ga in node.group_addresses
                 ]
             rows = zip(node.group_addresses, texts[node.id], strict=True)
             return [
                 ga
                 for ga, text in rows
-                if (without_link is None or ga.id in without_link)
-                and has_words(left, text)
+                if (only is None or ga.id in only) and has_words(left, text)
             ]
 
         def visit(node: "GroupRangeInfo", words: Words) -> None:
@@ -1255,7 +1335,7 @@ class GroupAddressesPanel:
                 visit(child, left)
             rows = matching(node, left)
             if (
-                (not left and without_link is None)
+                (not left and only is None)
                 or rows
                 or any(child.id in matches for child in node.children)
             ):
@@ -1268,6 +1348,8 @@ class GroupAddressesPanel:
         self._filtered_tree = tree
         self._filtered_words = words
         self._filtered_without_link = without_link
+        self._filtered_without_type = without_type
+        self._filtered_names = names
 
     def _range_contains_ga(self, node: "GroupRangeInfo", ga_id: int) -> bool:
         if any(ga.id == ga_id for ga in node.group_addresses):
@@ -1291,11 +1373,20 @@ class GroupAddressesPanel:
         self._open_ranges = frozenset(ident for each in added for ident in paths[each])
         self._scroll_to = added[0]
         if added[0][0] == "group_range":
-            # Without a group address yet, it has none without a link.
+            # Without a group address yet, it has none without a link or a data type.
             self._only_without_link = False
+            self._only_without_type = False
+        self._unhide(tree, added[0])
+
+    def _unhide(self, tree: "list[GroupRangeInfo]", element: tuple[str, int]) -> None:
+        """Take off a text in the filter that hides ``element`` (kind and id)."""
+        path = _paths_to(tree, {element}).get(element)
+        if path is None:
+            return
         self._update_matches(tree, search_words(self._filter_text))
-        if self._filtering and not self._matched(added[0], paths[added[0]]):
+        if self._filtering and not self._matched(element, path):
             self._filter_text = ""
+            self._update_matches(tree, ())
 
     def _matched(self, element: tuple[str, int], path: tuple[int, ...]) -> bool:
         """Whether the filter shows ``element``, which is in the groups ``path``."""
@@ -2050,11 +2141,7 @@ class GroupAddressesPanel:
             return self._com_names_cache
         names: dict[int, ObjectNames] = {}
         for index, device in enumerate(devices):
-            # Imported devices are often unnamed; fall back to the product name (as the
-            # Topology tree does), and prefix the individual address for context.
-            primary = device.display_name or "?"
-            ia = device.individual_address
-            label = f"{ia}  {primary}" if ia else primary
+            label = linked_device_text(device)
             for co in device.com_objects:
                 if co.db_id is not None:
                     names[co.db_id] = ObjectNames(

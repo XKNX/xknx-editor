@@ -50,7 +50,7 @@ families:
 - **Topology**: `AddInstallation`, `CreateArea`, `CreateLine`, `CreateSegment`, `MoveLine`,
   `MoveSegment`, `SetSegmentMedium`/`DomainAddress`/`BusAccess`, `SetInstallationAttribute`,
   `SetTopologyDescription`/`Address`
-- **Devices**: `AddDevice`, `SetParameter`, `SetDeviceName`/`Description`/`Space`/`Commissioning`/
+- **Devices**: `AddDevice`, `SetParameter`, `ResetDeviceParameters`, `SetDeviceName`/`Description`/`Space`/`Commissioning`/
   `Certificates`/`IpConfig`/`AdditionalAddresses`/`SecureCommissioning`, `MoveDevice` (segment +
   address), `UpdateDeviceApplication`, `ChangeDeviceApplication`, `SyncDeviceComObjects`,
   `SyncDeviceModuleInstances`, `UpsertDeviceBinaryData`

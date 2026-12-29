@@ -30,7 +30,7 @@ another plugin instance.
 ```
 
 Besides the services, `PluginAPI` (`plugins/base/api.py`) carries UI callbacks set by
-`main.py` (`notify`, `warn`, `main_thread`, `run_background`, `request_project_password`). The project plugin
+`app/wiring.py` (`notify`, `warn`, `main_thread`, `run_background`, `request_project_password`). The project plugin
 sets `ask_device_certificate`. The operations service sets `queue_program`, `queue_action` and
 `cancel_operation`.
 
@@ -52,7 +52,7 @@ class Plugin(Protocol):
 ```
 
 Plugins that own background resources (an event loop, a socket server, a real KNX connection) also
-expose a `shutdown()` method, called explicitly from `main.py::KnxGuiApp.shutdown()` (order matters —
+expose a `shutdown()` method, called explicitly from `app/wiring.py::WiringMixin.shutdown()` (order matters —
 e.g. the real connection is torn down before the process exits).
 
 ## Panel Definition
@@ -80,7 +80,7 @@ Narrow screens (tablets and phones in the browser UI) use `compact_docking_split
 
 A plugin with no panels (e.g. `ConnectionPlugin`, `KeyringPlugin`, `BackupsPlugin`, `SigningPlugin`,
 `McpServerPlugin`) returns `[]` (or has no `panels` at all) and instead renders into the menu bar, a
-window or a status area via its own methods, called directly from `main.py`.
+window or a status area via its own methods, called by `classic.py`’s `KnxGuiApp`.
 
 ## Current Plugins
 
@@ -99,11 +99,11 @@ window or a status area via its own methods, called directly from `main.py`.
 | `KeyringPlugin` | *(none, own window)* | KNX Secure keyring import, browse and export |
 | `BackupsPlugin` | *(none, own window)* | Project backups (by hand, on close, at an interval) and restore |
 | `SigningPlugin` | *(none, dialog)* | Signing key for `.knxproj` export |
-| `McpServerPlugin` | *(none)* | Embedded MCP server (`apps/editor-mcp`), not in `_plugins`; started and stopped by `main.py` |
+| `McpServerPlugin` | *(none)* | Embedded MCP server (`apps/editor-mcp`), not in `_plugins`; started and stopped by `app/lifecycle.py` |
 
 `LoggerPlugin` is constructed with a `LogService` directly rather than a full `PluginAPI` — it
 predates (or simply doesn't need) the shared-service pattern the others use. Several plugins also
-take callbacks from `main.py` (e.g. `TimelinePlugin` the Monitor's telegrams, `ProjectPlugin` the
+take callbacks from `app/wiring.py` (e.g. `TimelinePlugin` the Monitor's telegrams, `ProjectPlugin` the
 Monitor's latest values and the connection's interfaces).
 
 ## Services
@@ -182,7 +182,7 @@ from editor_gui.plugins.myplugin.plugin import MyPlugin
 __all__ = ["MyPlugin"]
 ```
 
-4. Instantiate and register in `main.py::KnxGuiApp.__init__`:
+4. Instantiate and register in `app/wiring.py::WiringMixin.__init__`:
 
 ```python
 self._myplugin = MyPlugin(self._plugin_api)
@@ -207,7 +207,7 @@ class SelectionPlugin:
         return self._panel.get_selected_ids()
 
 
-# Another takes it as a callback (main.py wires the two together)
+# Another takes it as a callback (app/wiring.py wires the two together)
 self._project_plugin = ProjectPlugin(
     self._plugin_api,
     get_selected_node_ids=self._selection_plugin.get_selected_ids,

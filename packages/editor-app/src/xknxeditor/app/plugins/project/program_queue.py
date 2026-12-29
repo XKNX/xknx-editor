@@ -186,6 +186,8 @@ class QueueItem:
     ended_at: datetime.datetime | None = None
     # A device info readout instead of a download; True also reads the group communication.
     device_info: bool | None = None
+    # The serial number it read is stored in the project when it is this device's.
+    stores_serial_number: bool = True
     # A test of the programming in ``scope`` (reads the device, writes nothing) instead of a
     # download.
     test: bool = False
@@ -674,6 +676,13 @@ class ProgramQueue:
             self.cancel_current()
         elif item in self._queued:
             self._remove_queued(item)
+
+    def cancel_waiting(self, origin: str) -> None:
+        """Cancel what ``origin`` started and still waits; a running operation goes on."""
+        for item in [q for q in self._queued if q.origin == origin]:
+            # Ending one may have ended others.
+            if item in self._queued:
+                self._remove_queued(item)
 
     def cancel_all(self) -> None:
         for item in list(self._queued):

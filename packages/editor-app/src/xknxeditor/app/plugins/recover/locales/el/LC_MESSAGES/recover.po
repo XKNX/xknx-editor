@@ -365,3 +365,34 @@ msgstr "Σαρώθηκε μόνο ένα μέρος της περιοχής. Γ�
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Η σύνδεση με τη διεπαφή διακόπηκε κατά τη σάρωση. Οι διευθύνσεις που δεν απάντησαν από εκείνη τη στιγμή και μετά δεν αναφέρονται."
+
+msgid "Project"
+msgstr "Έργο"
+
+msgid "Not in the project"
+msgstr "Δεν υπάρχει στο έργο"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Άλλη έκδοση (έργο %(project)s, συσκευή %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Άλλη εφαρμογή"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Δεν αναφέρθηκε εφαρμογή"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Τίποτα προς σύγκριση"
+
+msgid "Hide devices with the same application and version"
+msgstr "Απόκρυψη συσκευών με ίδια εφαρμογή και έκδοση"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d κρυμμένη συσκευή"
+msgstr[1] "%(count)d κρυμμένες συσκευές"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "από αυτές %(count)d επιλεγμένη"
+msgstr[1] "από αυτές %(count)d επιλεγμένες"

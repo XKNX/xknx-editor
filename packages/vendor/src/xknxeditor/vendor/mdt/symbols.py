@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from io import BytesIO
 from lzma import LZMAError
+from typing import NamedTuple, cast
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
 from PIL import Image
@@ -16,6 +17,8 @@ from .profiles import DcaProfile
 PIXELS = 64 * 64
 PAYLOAD_SIZE = 514
 MAX_LIBRARY_IMAGE_SIZE = 1024 * 1024
+# The most pixels of a picture chosen by the user, checked before it is unpacked.
+MAX_IMAGE_PIXELS = 4096 * 4096
 # What reading a damaged, encrypted or unsupported ZIP archive raises.
 ARCHIVE_ERRORS = (
     BadZipFile,
@@ -26,6 +29,8 @@ ARCHIVE_ERRORS = (
     RuntimeError,
     zlib.error,
 )
+# What reading a damaged or huge image raises, a SyntaxError for a broken PNG chunk.
+IMAGE_ERRORS = (OSError, SyntaxError, Image.DecompressionBombError)
 
 
 def import_symbol_library(
@@ -65,7 +70,7 @@ def import_symbol_library(
                         bitmap.load()
                 except (OSError, Image.DecompressionBombError) as exc:
                     raise ValueError(f"Library symbol must be a BMP: {name}") from exc
-                pixels = import_symbol_image(data)
+                pixels = _stored_symbol_image(data)
                 if invert:
                     pixels = bytes(value ^ 255 for value in pixels)
                 result.append(Symbol(slot, pixels))
@@ -89,15 +94,96 @@ def export_symbol_library(symbols: Mapping[int, bytes], profile: DcaProfile) -> 
     return stream.getvalue()
 
 
-def import_symbol_image(data: bytes) -> bytes:
-    """Read a 64 by 64 PNG/BMP image or a complete packed symbol."""
+class SymbolImageTooLarge(ValueError):
+    """The picture has more pixels than MAX_IMAGE_PIXELS."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "The picture is too large. It can have at most "
+            f"{MAX_IMAGE_PIXELS} pixels in total, as many as 4096 x 4096."
+        )
+
+
+class SymbolImage(NamedTuple):
+    """A picture made into a symbol."""
+
+    grayscale: bytes
+    # The picture shows something, but no pixel of the symbol is black on the device.
+    all_white: bool
+
+
+def import_symbol_image(data: bytes) -> SymbolImage:
+    """Make a symbol of a PNG/BMP image of any size, or read a complete packed symbol.
+
+    Transparency becomes white. A picture of another size is scaled to fit, centered on white.
+    """
+    try:
+        with Image.open(BytesIO(data), formats=["PNG", "BMP"]) as image:
+            if image.width * image.height > MAX_IMAGE_PIXELS:
+                raise SymbolImageTooLarge
+            rgb, empty = _on_white(image)
+    except IMAGE_ERRORS as exc:
+        if len(data) == PAYLOAD_SIZE:
+            return SymbolImage(decode_symbol(data), all_white=False)
+        if isinstance(exc, Image.DecompressionBombError):
+            raise SymbolImageTooLarge from exc
+        raise ValueError("Invalid symbol image") from exc
+    grayscale = _average(_fitted(rgb))
+    return SymbolImage(grayscale, all_white=not empty and min(grayscale) >= 128)
+
+
+def _on_white(image: Image.Image) -> tuple[Image.Image, bool]:
+    """The picture as RGB on a white background, and whether it shows nothing at all."""
+    if not image.has_transparency_data:
+        rgb = image.convert("RGB")
+        return rgb, _is_white(rgb)
+    rgba = image.convert("RGBA")
+    lowest, highest = cast("tuple[int, int]", rgba.getchannel("A").getextrema())
+    if highest == 0 and image.format == "BMP":
+        # Some programs leave the alpha channel of a BMP at zero without meaning transparency.
+        rgb = rgba.convert("RGB")
+        return rgb, _is_white(rgb)
+    background = Image.new("RGBA", rgba.size, "white")
+    rgb = Image.alpha_composite(background, rgba).convert("RGB")
+    # White on a transparent background is a picture, though nothing of it is left on white.
+    return rgb, highest == 0 or (lowest == 255 and _is_white(rgb))
+
+
+def _is_white(rgb: Image.Image) -> bool:
+    return rgb.getextrema() == ((255, 255),) * 3
+
+
+def _fitted(rgb: Image.Image) -> Image.Image:
+    """The picture scaled to fit into 64 by 64, its proportions kept, centered on white."""
+    if rgb.size == (64, 64):
+        return rgb
+    longest = max(rgb.size)
+    width, height = (max(1, round(side * 64 / longest)) for side in rgb.size)
+    # Of the filters of Pillow, this one loses the fewest thin lines when a picture gets smaller,
+    # and draws smooth edges when it gets larger.
+    scaled = rgb.resize((width, height), Image.Resampling.BICUBIC)
+    fitted = Image.new("RGB", (64, 64), "white")
+    fitted.paste(scaled, ((64 - width) // 2, (64 - height) // 2))
+    return fitted
+
+
+def _average(rgb: Image.Image) -> bytes:
+    """The average of red, green and blue of each pixel."""
+    data = rgb.tobytes()
+    return bytes(sum(data[i : i + 3]) // 3 for i in range(0, len(data), 3))
+
+
+def _stored_symbol_image(data: bytes) -> bytes:
+    """Read the 64 by 64 image of a library or project, or a complete packed symbol.
+
+    Transparency is ignored, as the stored device data was made without it.
+    """
     try:
         with Image.open(BytesIO(data), formats=["PNG", "BMP"]) as image:
             if image.size != (64, 64):
                 raise ValueError("A symbol image must be 64 by 64 pixels")
-            rgb = image.convert("RGB").tobytes()
-            return bytes(sum(rgb[i : i + 3]) // 3 for i in range(0, len(rgb), 3))
-    except (OSError, Image.DecompressionBombError) as exc:
+            return _average(image.convert("RGB"))
+    except IMAGE_ERRORS as exc:
         if len(data) == PAYLOAD_SIZE:
             return decode_symbol(data)
         raise ValueError("Invalid symbol image") from exc
@@ -212,7 +298,7 @@ def read_symbols(
             raise ValueError(
                 f"Symbol {slot} has incomplete or inconsistent project data"
             )
-        grayscale = bmp if len(bmp) == PIXELS else import_symbol_image(bmp)
+        grayscale = bmp if len(bmp) == PIXELS else _stored_symbol_image(bmp)
         if encode_symbol(grayscale) != data:
             grayscale = bytes(value ^ 255 for value in grayscale)
             if encode_symbol(grayscale) != data:

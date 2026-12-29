@@ -13,7 +13,7 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from xknxeditor.app import master_data, settings
 from xknxeditor.app.plugins.catalog import service as catalog_service
 from xknxeditor.app.plugins.catalog.service import CatalogService

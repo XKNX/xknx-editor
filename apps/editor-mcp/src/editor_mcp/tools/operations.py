@@ -242,7 +242,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (default) it also reads the group address, association and group object tables and
         compares each linked object's group addresses with the project. It runs in the
         editor's operations queue, labelled MCP: it waits behind the operations already queued
-        (the wait counts toward ``timeout`` seconds) and the user can cancel it. Writes nothing.
+        (the wait counts toward ``timeout`` seconds) and the user can cancel it. Writes nothing to the device.
         It fails when the device keeps ending the connection before everything is read, and when
         the device only answers with KNX Secure but the project has no key loaded into it and the
         loaded keyring has none for it.
@@ -254,7 +254,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         state of each part, of a coupler that tells it also "Filter Table Load State": until that is
         "Loaded", the coupler may pass on no group telegrams between the lines. A "differs" value
         also says what the project has: another application, another version of the same one, or another serial number (replaced by the
-        one read when the device runs the project's application). A group object row is
+        one read when the device runs the project's application, unless status reports
+        read_only). A group object row is
         labelled "Obj#<number> (<size>, <flags>)" with the device's group addresses as value; an
         object the project links but the device holds no group address for is labelled
         "Obj#<number>" with value "-"."""
@@ -266,7 +267,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def queue() -> QueueItem:
             device = require_device(ctx.api.project, node_id, device_address)
             item = service.queue_device_info(
-                device.node_id, group_communication, origin=ORIGIN_MCP
+                device.node_id,
+                group_communication,
+                origin=ORIGIN_MCP,
+                stores_serial_number=not ctx.read_only(),
             )
             if item is None or item.ended is None:
                 raise ToolError(f"no device with node_id {device.node_id}")

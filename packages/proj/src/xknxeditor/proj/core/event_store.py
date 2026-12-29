@@ -52,6 +52,7 @@ from xknxeditor.proj.core.events import (
     RemoveGroupRange,
     RemoveLine,
     RemoveSegment,
+    ResetDeviceParameters,
     SetBusInterfaceGroupAddresses,
     SetComObjectFlag,
     SetComObjectSending,
@@ -148,6 +149,7 @@ _CHANGES_SECURITY = (
 # nothing these write.
 _PARAMETER_EDIT = (
     RemoveDeviceBinaryData,
+    ResetDeviceParameters,
     SetParameter,
     SyncDeviceModuleInstances,
     UpsertDeviceBinaryData,
@@ -398,7 +400,7 @@ class EventStore:
         self._highest_outside = {m: self._last_id(m) for m in _KNOWN_OUTSIDE}
         self._outside_read = False
         # The highest id of a group address removed since the project was opened (0: none was).
-        self._highest_removed_address = 0
+        self.highest_removed_address = 0
         # The highest Puid given, read when the first one is given or a row with one goes.
         self._highest_puid: int | None = None
         # The Puids of the building parts and functions that went, by their ids: redoing the
@@ -449,16 +451,14 @@ class EventStore:
         copied remembers group addresses by their ids (see ``DeviceConfigClipboard``)."""
         for row in session.deleted:
             if isinstance(row, GroupAddress):
-                self._highest_removed_address = max(
-                    self._highest_removed_address, row.id
-                )
-        if not self._highest_removed_address:
+                self.highest_removed_address = max(self.highest_removed_address, row.id)
+        if not self.highest_removed_address:
             return  # SQLite gives each one a higher id than any there is.
         new = [row for row in session.new if isinstance(row, GroupAddress)]
         new = [row for row in new if cast("int | None", row.id) is None]
         if not new:
             return
-        highest = max(self._highest_removed_address, self._last_id(GroupAddress))
+        highest = max(self.highest_removed_address, self._last_id(GroupAddress))
         for number, row in enumerate(new, highest + 1):
             row.id = number
 

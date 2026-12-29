@@ -11,11 +11,11 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs, web
-from editor_gui.main import (
+from editor_gui.classic import (
     KnxGuiApp,
     _find_linux_file_dialog_helper,
-    _restore_subprocess_library_path,
 )
+from editor_gui.main import _restore_subprocess_library_path
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 
@@ -154,7 +154,7 @@ def test_open_project_reports_missing_programs_without_launching_dialog(
     stub._can_launch_file_dialog = lambda: KnxGuiApp._can_launch_file_dialog(stub)  # type: ignore[arg-type]
     monkeypatch.setattr(sys, "platform", "linux")
     monkeypatch.setattr(
-        "editor_gui.main.file_dialogs.open_file",
+        "editor_gui.classic.file_dialogs.open_file",
         lambda *_: pytest.fail("dialog launched"),
     )
 

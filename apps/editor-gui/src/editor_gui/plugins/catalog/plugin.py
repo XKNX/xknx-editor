@@ -164,7 +164,9 @@ class CatalogPlugin:
         # explicit feedback instead of the button appearing to do nothing.
         if not self._api.project.is_open:
             self._log.warning(
-                "cannot add device: no project open", product=product.product_ref_id
+                "cannot add device: no project open",
+                product=product.product_ref_id,
+                told=S.CATALOG_ADD_NEEDS_PROJECT,
             )
             self._api.tell_refused(S.CATALOG_ADD_NEEDS_PROJECT)
             return
@@ -241,7 +243,9 @@ class CatalogPlugin:
                 app = self._api.catalog.get_application(product.application_id)
         if app is None:
             self._log.warning(
-                "application not found", application_id=product.application_id
+                "application not found",
+                application_id=product.application_id,
+                told=S.CATALOG_ADD_NO_APP,
             )
             self._api.tell_refused(S.CATALOG_ADD_NO_APP)
             return
@@ -271,7 +275,10 @@ class CatalogPlugin:
         """Whether the project a device is added to is still open. Tells the user if not."""
         if self._api.project.download_generation == session:
             return True
-        self._log.warning("device not added: another project is open", shown=True)
+        self._log.warning(
+            "device not added: another project is open",
+            told=S.CATALOG_ADD_OTHER_PROJECT,
+        )
         self._api.tell_refused(S.CATALOG_ADD_OTHER_PROJECT)
         return False
 
@@ -322,12 +329,15 @@ class CatalogPlugin:
                 segment_id=segment_id,
             )
         except MediumError as error:
-            self._log.warning("device not added", error=str(error))
-            self._api.tell_refused(medium_error_text(error))
+            text = medium_error_text(error)
+            self._log.warning("device not added", error=str(error), told=text)
+            self._api.tell_refused(text)
             return
         except ParseError as error:
             # Product data the KNX schema does not allow (a value outside an enumeration).
-            self._log.warning("device not added", error=str(error))
+            self._log.warning(
+                "device not added", error=str(error), told=S.CATALOG_ADD_NO_APP
+            )
             self._api.tell_refused(S.CATALOG_ADD_NO_APP)
             return
         if device_id:
@@ -370,17 +380,19 @@ class CatalogPlugin:
             self._notify(text)
             return
         reason = S.CATALOG_ADD_LINE_FULL if added.line_full else added.refused
+        text = S.CATALOG_ADDED_SOME(wanted).format(
+            added=number, count=wanted, name=shown
+        )
+        text = f"{text}\n{reason}".strip()
         self._log.warning(
             "not all devices added",
             name=name,
             ids=added.node_ids,
             wanted=wanted,
             error=reason,
+            told=text,
         )
-        text = S.CATALOG_ADDED_SOME(wanted).format(
-            added=number, count=wanted, name=shown
-        )
-        self._api.tell_refused(f"{text}\n{reason}".strip())
+        self._api.tell_refused(text)
 
     def _plan_delete_product(self, product: ProductSummary) -> int | None:
         """Number of open-project devices that deleting ``product`` leaves unloadable, or ``None``
@@ -438,18 +450,20 @@ class CatalogPlugin:
             )
             write_whole(dest, export.data)
         except ExportRefused as exc:
-            self._log.warning("knxprod export refused", product=name, error=str(exc))
+            self._log.warning(
+                "knxprod export refused", product=name, error=str(exc), told=str(exc)
+            )
             self._api.tell_refused(str(exc))
             return
         except (OSError, ArchiveError) as exc:
+            text = S.EXPORT_KNXPROD_FAILED.format(name=name, error=str(exc))
             self._log.error(
                 "knxprod export failed",
                 product=name,
                 error=f"{type(exc).__name__}: {exc}",
+                told=text,
             )
-            self._api.tell_refused(
-                S.EXPORT_KNXPROD_FAILED.format(name=name, error=str(exc))
-            )
+            self._api.tell_refused(text)
             return
         file_dialogs.saved(dest)
         self._log.info("exported knxprod", product=name, dest=dest)
