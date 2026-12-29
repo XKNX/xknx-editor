@@ -1846,6 +1846,25 @@ msgid_plural "{count} building parts have a type this editor does not know. They
 msgstr[0] "{count} bygningsafsnit har en type, som denne editor ikke kender. Det blev importeret som et generelt bygningsafsnit: {parts}"
 msgstr[1] "{count} bygningsafsnit har en type, som denne editor ikke kender. De blev importeret som generelle bygningsafsnit: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} gruppeobjekt er forbundet med gruppeadresser, der ikke er i projektet. Disse forbindelser blev udeladt: {objects}"
+msgstr[1] "{count} gruppeobjekter er forbundet med gruppeadresser, der ikke er i projektet. Disse forbindelser blev udeladt: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} og {count} mere"
+msgstr[1] "{items} og {count} mere"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Antallene i den oprindelige fil og i projektet er forskellige af en ukendt årsag. {kind}: {in_file} i filen, {stored} i projektet. Behold den oprindelige fil."
+
+msgid "Links"
+msgstr "Forbindelser"
+
+msgid "Building Parts"
+msgstr "Bygningsdele"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Den oprindelige fil havde {count} installation. Den blev slået sammen til én."

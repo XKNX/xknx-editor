@@ -1846,6 +1846,25 @@ msgid_plural "{count} building parts have a type this editor does not know. They
 msgstr[0] "{count} rakennuksen osalla on tyyppi, jota tämä editori ei tunne. Se tuotiin yleisenä rakennuksen osana: {parts}"
 msgstr[1] "{count} rakennuksen osalla on tyyppi, jota tämä editori ei tunne. Ne tuotiin yleisinä rakennuksen osina: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} ryhmäobjekti on linkitetty ryhmäosoitteisiin, joita projektissa ei ole. Nämä linkitykset jätettiin pois: {objects}"
+msgstr[1] "{count} ryhmäobjektia on linkitetty ryhmäosoitteisiin, joita projektissa ei ole. Nämä linkitykset jätettiin pois: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} ja {count} muu"
+msgstr[1] "{items} ja {count} muuta"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Alkuperäisen tiedoston ja projektin määrät eroavat tuntemattomasta syystä. {kind}: {in_file} tiedostossa, {stored} projektissa. Säilytä alkuperäinen tiedosto."
+
+msgid "Links"
+msgstr "Linkitykset"
+
+msgid "Building Parts"
+msgstr "Rakennuksen osat"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Alkuperäisessä tiedostossa oli {count} asennus. Se yhdistettiin yhdeksi."

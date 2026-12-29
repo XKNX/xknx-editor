@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import datetime
 import re
-from functools import cache
+import time
+from functools import cache, lru_cache
 
 from xknxeditor.app.regional import RegionalFormat, regional_format
 
@@ -140,6 +141,36 @@ def recent_text(
     if moment.date() == today:
         return time_text(moment, regional=regional)
     return date_time_text(moment, seconds=True, regional=regional)
+
+
+@lru_cache(maxsize=1)
+def _day_at(second: int) -> datetime.date:
+    return datetime.datetime.fromtimestamp(second).date()
+
+
+def today() -> datetime.date:
+    """The local day it is now. Cheap enough for every row of every frame: the conversion to local
+    time, slow on macOS, runs once a second."""
+    return _day_at(int(time.time()))
+
+
+class RecentText:
+    """The :func:`recent_text` of one moment, for a row that is drawn every frame: made once, and
+    again when another day has begun."""
+
+    def __init__(self, moment: datetime.datetime) -> None:
+        self._moment = moment
+        self._day: datetime.date | None = None
+        self._text = ""
+
+    @property
+    def text(self) -> str:
+        day = today()
+        if self._day != day:
+            now = datetime.datetime.combine(day, datetime.time())
+            self._text = recent_text(self._moment, now)
+            self._day = day
+        return self._text
 
 
 def parse_stamp(stamp: str | None) -> datetime.datetime | None:

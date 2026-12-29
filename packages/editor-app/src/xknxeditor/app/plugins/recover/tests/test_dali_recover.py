@@ -20,6 +20,7 @@ from xknxeditor.app.plugins.recover.tests.dali_recover_support import (
     _Programmer,
     _project,
     _recovered,
+    _running,
 )
 from xknxeditor.dali.configuration import compile_configuration, inputs_from_xml
 from xknxeditor.dali.connection import DaliCommissioningError
@@ -33,6 +34,16 @@ from xknxeditor.recover import (
     snapshots_json,
 )
 
+# Profiles with an application per number of lines, and the applications with two.
+_SEVERAL_APPLICATIONS = ("theben-s", "ipas-gc16", "ekinex", "johnson-controls")
+_TWO_LINES = (
+    "M-0048_A-DA23-21",
+    "M-00EF_A-DA23-11",
+    "M-00B6_A-DA23-11",
+    "M-019C_A-C030-11",
+    "M-019C_A-C030-40",
+)
+
 
 @pytest.mark.parametrize(
     ("profile", "prefix", "count"),
@@ -40,15 +51,13 @@ from xknxeditor.recover import (
         (
             profile,
             prefix,
-            2
-            if profile.key in ("mdt", "schneider") or prefix == "M-0048_A-DA23-21"
-            else 1,
+            2 if profile.key in ("mdt", "schneider") or prefix in _TWO_LINES else 1,
         )
         for profile in PROFILES
         if profile.supports_recovery
         for prefix in (
             profile.app_id_prefixes
-            if profile.key == "theben-s"
+            if profile.key in _SEVERAL_APPLICATIONS
             else (profile.app_id_prefixes[0],)
         )
     ],
@@ -58,7 +67,9 @@ async def test_bus_snapshot_apply_undo_reopen_and_export(
     tmp_path, monkeypatch, profile, prefix, count
 ):
     app = _application(prefix + "-40-0000", count)
-    programmer = _Programmer(profile, count, no_map=profile.key == "mdt")
+    programmer = _Programmer(
+        profile, count, no_map=profile.key == "mdt", application=_running(prefix)
+    )
     reader = dali.addin_reader(app)
     assert reader is not None
     captured = await reader(programmer)
@@ -259,7 +270,7 @@ async def test_empty_bus_name_replaces_parameter_description():
         ("M-0083_A-0154-40-0000", ["1PROP-TEMPLATE_MODE"]),  # MDT
         # Eelectron
         ("M-006C_A-C030-40-0000", ["1PROP-TEMPLATE_MODE", "2PROP-TEMPLATE_MODE"]),
-        ("M-0048_A-DA11-40-0000", ["PROP-TEMPLATE_MODE"]),  # Theben
+        ("M-0048_A-DA11-21-0000", ["PROP-TEMPLATE_MODE"]),  # Theben
     ],
 )
 async def test_the_mode_of_a_template_without_actions_comes_from_its_parameter(
@@ -317,7 +328,8 @@ async def test_recovery_service_selects_dali_reader_before_connection_closes(
         await service._recover([entry])
         assert entry.error is None
         assert entry.recovered.addin_data == captured[0]
-        assert {obj for obj, _, _, _ in programmer.reads} == {0, 7}
+        # Object 4 tells the application it runs.
+        assert {obj for obj, _, _, _ in programmer.reads} == {0, 4, 7}
     finally:
         project.close()
 
@@ -438,6 +450,9 @@ def test_a_read_only_gateway_is_recovered_without_its_dali_configuration():
     assert dali.addin_reader(_application("M-0064_A-7308-10-08B9", 1)) is None
     assert dali.addin_reader(_application("M-0048_A-DA20-10-C573", 1)) is None
     assert dali.addin_reader(_application("M-0048_A-DA21-10-AEB3", 2)) is None
+    assert dali.addin_reader(_application("M-00EF_A-DA22-10-0000", 1)) is None
+    assert dali.addin_reader(_application("M-00B6_A-DA23-10-0000", 2)) is None
+    assert dali.addin_reader(_application("M-019C_A-C02F-11-0000", 1)) is None
     # Verified layouts are recovered, including read-only profiles with application checks.
     assert dali.addin_reader(_application("M-0064_A-7313-40-94C6", 2)) is not None
     assert dali.addin_reader(_application("M-0064_A-7312-40-C823", 1)) is not None
@@ -458,6 +473,30 @@ def test_a_read_only_gateway_is_recovered_without_its_dali_configuration():
         ("M-0064_A-7312-40-C823-O00EF", 1, "0064731211", False),
         ("M-0064_A-7312-11-E511-O00EF", 1, "0064731211", True),
         ("M-0064_A-7312-11-E511-O00EF", 1, "0064731210", False),
+        ("M-00EF_A-DA22-11-9CCD", 1, "00EFDA2211", True),
+        ("M-00EF_A-DA22-11-9CCD", 1, "00EFDA2210", False),
+        ("M-00EF_A-DA22-11-9CCD", 1, "0048DA2221", False),
+        ("M-00EF_A-DA23-11-6593", 2, "00EFDA2311", True),
+        ("M-00EF_A-DA23-11-6593", 2, "00EFDA2310", False),
+        ("M-00EF_A-DA23-11-6593", 2, "00EFDA2211", False),
+        ("M-00B6_A-DA22-11-489B-O00EF", 1, "00B6DA2211", True),
+        ("M-00B6_A-DA22-11-489B-O00EF", 1, "00B6DA2210", False),
+        ("M-00B6_A-DA22-11-489B-O00EF", 1, "00EFDA2211", False),
+        ("M-00B6_A-DA23-11-18C6-O00EF", 2, "00B6DA2311", True),
+        ("M-00B6_A-DA23-11-18C6-O00EF", 2, "00B6DA2310", False),
+        ("M-00B6_A-DA23-11-18C6-O00EF", 2, "00B6DA2211", False),
+        ("M-019C_A-C030-11-DF04-O00EF", 2, "019CC03011", True),
+        ("M-019C_A-C030-11-DF04-O00EF", 2, "019CC03040", False),
+        ("M-019C_A-C030-11-DF04-O00EF", 2, "", False),
+        ("M-019C_A-C02F-40-462D-O00EF", 1, "019CC02F40", True),
+        ("M-019C_A-C02F-40-462D-O00EF", 1, "019CC02F11", False),
+        ("M-019C_A-C02F-40-462D-O00EF", 1, "019CC03040", False),
+        ("M-019C_A-C030-40-B402-O00EF", 2, "019CC03040", True),
+        ("M-019C_A-C030-40-B402-O00EF", 2, "019CC03011", False),
+        ("M-019C_A-C030-40-B402-O00EF", 2, "006CC03040", False),
+        ("M-006C_A-C02F-40-06FB-O00EF", 1, "006CC02F40", True),
+        ("M-006C_A-C02F-40-06FB-O00EF", 1, "006CC03040", False),
+        ("M-006C_A-C02F-40-06FB-O00EF", 1, "019CC02F40", False),
     ],
 )
 async def test_read_only_recoverable_gateways_check_their_application(
@@ -489,6 +528,8 @@ async def test_only_version_2_of_the_mdt_pro64_is_read_in_its_layout(application
 
 def test_version_1_of_the_mdt_pro64_is_recovered_without_its_dali_configuration():
     assert dali.addin_reader(_application("M-0083_A-0153-10-297A-O00EF")) is None
+    assert dali.addin_reader(_application("M-0048_A-DA11-10-B6C0-O00EF")) is None
+    assert dali.addin_reader(_application("M-00EF_A-DA11-10-9E77")) is None
 
 
 async def test_a_connection_lost_while_the_application_is_read_ends_the_recovery():

@@ -268,6 +268,17 @@ async def test_each_edit_is_one_undo_step_and_returns_the_fields_described(
                 {"link_id", "function_id", "group_address_id", "role"},
             ),
             (
+                "project_set_function_group_address_role",
+                {"link_id": ids["link"], "role": "WindAlarm"},
+                {
+                    "link_id",
+                    "function_id",
+                    "group_address_id",
+                    "role",
+                    "effective_role",
+                },
+            ),
+            (
                 "project_remove_function_group_address",
                 {"link_id": ids["link"]},
                 {"status", "link_id"},
@@ -490,6 +501,7 @@ async def test_unknown_ids_both_ids_and_none_are_refused(tmp_path: Path) -> None
                 {"function_id": _NO_ID, "function_type": "FT-0"},
             ),
             (added, {"function_id": _NO_ID, "group_address": "0/0/1"}),
+            ("project_set_function_group_address_role", {"link_id": _NO_ID}),
             ("project_remove_function_group_address", {"link_id": _NO_ID}),
             ("project_create_group_range", {"parent_id": _NO_ID}),
             # A middle group holds no groups, a main group no group addresses.

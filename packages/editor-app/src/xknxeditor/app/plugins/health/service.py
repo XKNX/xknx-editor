@@ -21,9 +21,9 @@ from xknx.telegram import IndividualAddress
 
 from xknxeditor.app.csv_file import csv_text
 from xknxeditor.app.device import UnloadedDevice, device_label
-from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.app.i18n import get_locale, in_locale
 from xknxeditor.app.plugins.health.messages import S
+from xknxeditor.app.plugins.health.type_sizes import find_size_mismatches
 from xknxeditor.app.plugins.project.ip_text import ip_fault_text
 from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.proj.core.addressing import is_group_address, parse_ia
@@ -106,27 +106,6 @@ _CHECK_OF_IP_FAULT = {
     IpFault.NO_MASK: CHECK_INCOMPLETE_IP_SETTINGS,
     IpFault.INVALID_MASK: CHECK_INVALID_SUBNET_MASK,
     IpFault.GATEWAY_OUTSIDE: CHECK_GATEWAY_OUTSIDE,
-}
-
-# The size of each main datapoint type, spelled as a group object's size. Types of variable length
-# (24, 28) are left out.
-_MAIN_TYPES_BY_SIZE = {
-    "1 Bit": (1,),
-    "2 Bit": (2, 23),
-    "4 Bit": (3,),
-    "1 Byte": (4, 5, 6, 17, 18, 20, 21, 25, 26, 236, 238),
-    "2 Bytes": (7, 8, 9, 22, 207, 217, 234, 237, 244, 246),
-    "3 Bytes": (10, 11, 30, 206, 225, 232, 240, 250, 254),
-    "4 Bytes": (12, 13, 14, 15, 27, 241, 253),
-    "5 Bytes": (248, 252),
-    "6 Bytes": (219, 222, 229, 235, 242, 245, 249, 251),
-    "7 Bytes": (272,),
-    "8 Bytes": (19, 29, 230, 243, 255, 273, 275),
-    "12 Bytes": (247,),
-    "14 Bytes": (16,),
-}
-_SIZE_OF_MAIN_TYPE = {
-    main: size for size, mains in _MAIN_TYPES_BY_SIZE.items() for main in mains
 }
 
 # The settings file of the hidden checks: {"hidden_checks": {project guid: [check, …]}}.
@@ -260,12 +239,6 @@ class ExportLabels:
             (device or "").replace("  ", " "),
             address or "",
         )
-
-
-def datapoint_type_size(main: int) -> str | None:
-    """The size of the main datapoint type ``main`` as a group object's size is spelled
-    ("1 Bit", "2 Bytes"), or None when it is unknown or variable."""
-    return _SIZE_OF_MAIN_TYPE.get(main)
 
 
 def _is_individual_address(text: str) -> bool:
@@ -828,43 +801,25 @@ class HealthService:
             co.db_id: (d, co)
             for d in devices
             for co in d.com_objects
-            if co.db_id is not None and active_objects.get(co.db_id)
+            if co.db_id is not None
         }
         addresses = {ga.id: ga for ga in self._project.group_addresses}
-        out: list[Finding] = []
-        for link in links:
-            found = objects.get(link.com_object_id)
-            ga = addresses.get(link.group_address_id)
-            if found is None or ga is None:
-                continue
-            device, co = found
-            dpt = dpt_from_token(ga.datapoint_type)
-            size = datapoint_type_size(dpt.major)
-            if (
-                size is None
-                or not co.object_size.endswith(("Bit", "Byte", "Bytes"))
-                or co.object_size == size
-            ):
-                continue
-            out.append(
-                Finding(
-                    Severity.ERROR,
-                    "com-object",
-                    S.HEALTH_SIZE_MISMATCH.format(
-                        device=device_label(device),
-                        object=f"{co.number} {co.name}",
-                        size=co.object_size,
-                        address=ga.address,
-                        name=ga.name,
-                        type=dpt.code if dpt.has_subtype else f"{dpt.major}.xxx",
-                        type_size=size,
-                    ),
-                    device.node_id,
-                    ga_id=ga.id,
-                    check=CHECK_SIZE_MISMATCH,
-                )
+        return [
+            Finding(
+                Severity.ERROR,
+                "com-object",
+                mismatch.text,
+                mismatch.device.node_id,
+                ga_id=mismatch.group_address.id,
+                check=CHECK_SIZE_MISMATCH,
             )
-        return out
+            for mismatch in find_size_mismatches(
+                links,
+                addresses,
+                objects,
+                lambda _device, object_id: active_objects.get(object_id, False),
+            )
+        ]
 
     def _check_missing_apps(self) -> list[Finding]:
         """Every device whose product data is missing or damaged, as the trees mark it."""

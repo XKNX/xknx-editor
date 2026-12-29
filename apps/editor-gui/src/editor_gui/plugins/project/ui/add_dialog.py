@@ -1,6 +1,7 @@
 """The "Add …" dialog of the trees: several elements of one kind at once. Each row adds ``Count``
 elements with a name (empty: the kind's default name) and, for some kinds, a choice (a line's or
-a segment's medium, a room's use); rows are added with "Add Row" and removed with "-". Kinds with
+a segment's medium, a room's use), group addresses of a function a second one (what they are for);
+rows are added with "Add Row" and removed with "-". Kinds with
 numbers (areas, lines, groups, group addresses) also choose where their numbers start
 ("Generate Addresses"). It starts with one empty row every time. The name of that row, and of
 each row added, takes the keyboard.
@@ -36,6 +37,8 @@ from xknxeditor.proj.core.text_limits import MAX_NAME
 # The most rows, and the most elements one row adds.
 MAX_ROWS = 20
 MAX_COUNT = 100
+# The width (at 100 % scaling) from which a row has its second choice beside the name.
+_SECOND_BESIDE = 480.0
 # The most addresses a free-style group range spans.
 MAX_CAPACITY = 65535
 
@@ -53,12 +56,13 @@ def no_undo_step(_label: str | None = None, /) -> AbstractContextManager[None]:
 
 @dataclass
 class AddRow:
-    """One row: how many, their name ("" for the default one), the chosen option's value and,
-    for free-style group ranges, how many addresses each spans."""
+    """One row: how many, their name ("" for the default one), the chosen option's value (and
+    that of the second choice) and, for free-style group ranges, how many addresses each spans."""
 
     count: int = 1
     name: str = ""
     choice: str = ""
+    second: str = ""
     capacity: int = 0
     # What is typed for the two numbers, None while the number itself is shown. When it is out of
     # range OK is refused, and the number is still the last one in range.
@@ -181,6 +185,19 @@ def _in_range(text: str, highest: int) -> int | None:
     return whole_number(text, highest) or None
 
 
+def _choice_field(label: str, choice: AddChoice, value: str, width: float) -> str:
+    """The drop-down of a row's choice beside its name; returns the value chosen."""
+    imgui.same_line()
+    imgui.set_next_item_width(width)
+    values = [option for option, _text in choice.options]
+    current = values.index(value) if value in values else 0
+    # A single option is no choice.
+    imgui.begin_disabled(len(values) <= 1)
+    _, chosen = combo(label, current, [text for _value, text in choice.options])
+    imgui.end_disabled()
+    return values[chosen] if values else ""
+
+
 class AddDialog:
     """The dialog (see the module) of one tree panel; ``dialog_id`` keeps it apart from the
     others. ``on_add`` adds what was asked for."""
@@ -192,6 +209,7 @@ class AddDialog:
         # The name a row's elements get when it has none, shown in its empty name field.
         self._default_name: Callable[[AddRow], str] = lambda _row: ""
         self._choice: AddChoice | None = None
+        self._second: AddChoice | None = None
         self._numbered = False
         # The first and the last number "Start with" takes for the rows.
         self._start_range: Callable[[list[AddRow]], tuple[int, int]] = lambda _r: (1, 1)
@@ -218,6 +236,7 @@ class AddDialog:
         *,
         default_name: str | Callable[[AddRow], str] = "",
         choice: AddChoice | None = None,
+        second: AddChoice | None = None,
         numbered: bool = False,
         start_range: tuple[int, int] | Callable[[list[AddRow]], tuple[int, int]] = (
             1,
@@ -230,7 +249,8 @@ class AddDialog:
         """Ask what to add (``heading``, e.g. "Add Lines") to ``target`` (its name); the dialog
         opens in the next frame it is rendered in. ``default_name``: the name the elements of a
         row without one get (or show with), shown dimmed in its empty name field; a function of
-        the row when it follows the row's choice. ``numbered`` shows "Generate Addresses",
+        the row when it follows the row's choice. ``second`` is a choice beside ``choice``, which
+        a new row does not take over from the one above. ``numbered`` shows "Generate Addresses",
         whose "Start with" takes the numbers of ``start_range`` (first and last; a function of the
         rows when it follows their choice), and ``has_room`` tells whether everything asked for
         fits from there on. ``limit``: how many more there is room for. ``capacity`` shows a
@@ -248,6 +268,7 @@ class AddDialog:
             else (lambda _row, text=default_name: text)
         )
         self._choice = choice
+        self._second = second
         self._numbered = numbered
         self._start_range = (
             start_range
@@ -259,6 +280,7 @@ class AddDialog:
         self._refused = None
         self._limit = limit
         self._request = one_row(choice, capacity=capacity or 0)
+        self._request.rows[0].second = second.default if second is not None else ""
         self._request.start_with = self._start_range(self._request.rows)[0]
         self._error = ""
         self._open = True
@@ -279,7 +301,7 @@ class AddDialog:
         if self._open:
             imgui.open_popup(title)
             self._open = False
-        if not begin_dialog(title, width=520.0):
+        if not begin_dialog(title, width=520.0 if self._second is None else 660.0):
             return
         imgui.text_disabled(S.SPACES_ADD_TO.format(name=self._target))
         self._render_rows()
@@ -369,9 +391,14 @@ class AddDialog:
         style = imgui.get_style()
         remove_width = imgui.get_frame_height()
         count_width = px(90.0)
-        choice_width = px(130.0) if self._choice is not None else 0.0
-        if self._choice is not None:
-            choice_width = min(choice_width, imgui.get_content_region_avail().x / 3)
+        # Too narrow for both choices beside the name: the second one goes below it.
+        below = imgui.get_content_region_avail().x < px(_SECOND_BESIDE)
+        beside = None if below else self._second
+        choices = [c for c in (self._choice, beside) if c is not None]
+        choice_width = min(
+            px(130.0), imgui.get_content_region_avail().x / (len(choices) + 2)
+        )
+        choice_step = choice_width + style.item_spacing.x
         # The column headings above the fields.
         left = imgui.get_cursor_pos_x()
         avail = imgui.get_content_region_avail().x
@@ -383,11 +410,11 @@ class AddDialog:
             name_left += count_width + style.item_spacing.x
         imgui.same_line(name_left)
         imgui.text_disabled(S.SPACES_SPACE_NAME)
-        if self._choice is not None:
+        for place, choice in enumerate(choices):
             imgui.same_line(
-                left + avail - remove_width - style.item_spacing.x - choice_width
+                left + avail - remove_width - (len(choices) - place) * choice_step
             )
-            imgui.text_disabled(self._choice.label)
+            imgui.text_disabled(choice.label)
         removed: int | None = None
         for index, row in enumerate(rows):
             imgui.push_id(index)
@@ -407,10 +434,9 @@ class AddDialog:
                     row.capacity_text = typed
                     row.capacity = _in_range(typed, MAX_CAPACITY) or row.capacity
             imgui.same_line()
-            spare = choice_width + style.item_spacing.x if self._choice else 0.0
             imgui.set_next_item_width(
                 imgui.get_content_region_avail().x
-                - spare
+                - len(choices) * choice_step
                 - remove_width
                 - style.item_spacing.x
             )
@@ -421,19 +447,13 @@ class AddDialog:
                 "##name", row.name, MAX_NAME, self._default_name(row)
             )
             if self._choice is not None:
-                imgui.same_line()
-                imgui.set_next_item_width(choice_width)
-                values = [value for value, _text in self._choice.options]
-                current = values.index(row.choice) if row.choice in values else 0
-                # A single option is no choice.
-                imgui.begin_disabled(len(values) <= 1)
-                _, chosen = combo(
-                    f"##choice{index}",
-                    current,
-                    [text for _value, text in self._choice.options],
+                row.choice = _choice_field(
+                    f"##choice{index}", self._choice, row.choice, choice_width
                 )
-                imgui.end_disabled()
-                row.choice = values[chosen] if values else ""
+            if beside is not None:
+                row.second = _choice_field(
+                    f"##second{index}", beside, row.second, choice_width
+                )
             imgui.same_line()
             imgui.begin_disabled(len(rows) == 1)
             if imgui.button("-##remove", imgui.ImVec2(remove_width, 0.0)):
@@ -442,13 +462,25 @@ class AddDialog:
             # A disabled button tells nothing.
             if imgui.is_item_hovered():
                 imgui.set_tooltip(S.ADD_REMOVE_ROW)
+            if self._second is not None and beside is None:
+                imgui.align_text_to_frame_padding()
+                imgui.text_disabled(self._second.label)
+                row.second = _choice_field(
+                    f"##second{index}", self._second, row.second, -1.0
+                )
             imgui.pop_id()
         if removed is not None:
             del rows[removed]
         full = self._limit is not None and sum(r.count for r in rows) >= self._limit
         imgui.begin_disabled(len(rows) >= MAX_ROWS or full)
         if imgui.button(S.ADD_ROW):
-            rows.append(AddRow(choice=rows[-1].choice, capacity=self._capacity or 0))
+            rows.append(
+                AddRow(
+                    choice=rows[-1].choice,
+                    second=self._second.default if self._second is not None else "",
+                    capacity=self._capacity or 0,
+                )
+            )
             self._focus_row = len(rows) - 1
         imgui.end_disabled()
 

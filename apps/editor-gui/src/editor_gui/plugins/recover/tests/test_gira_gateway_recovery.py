@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from xknx.telegram.apci import PropertyValueRead, PropertyValueResponse
 
@@ -13,7 +15,7 @@ from xknxeditor.dali.gira_gateway_model import (
     read_effect,
     read_scene,
 )
-from xknxeditor.dali.profiles import GIRA_R3, GIRA_TW, HAGER_TW, GiraGatewayProfile
+from xknxeditor.dali.profiles import GIRA_R3, GIRA_TW, GiraGatewayProfile
 from xknxeditor.download import build_image
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.recover.parameters import RecoveryEffort, recover_parameters
@@ -42,7 +44,14 @@ class Connection(FakeConnection):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("gated", [False, True])
 @pytest.mark.parametrize(
-    "profile", [GIRA_TW, GIRA_R3, HAGER_TW], ids=["tw", "r3", "hager"]
+    "profile",
+    [
+        GIRA_TW,
+        GIRA_R3,
+        replace(GIRA_TW, manufacturer=0x0009),
+        replace(GIRA_R3, manufacturer=0x001E, version=0x21),
+    ],
+    ids=["tw", "r3", "hager", "feller"],
 )
 async def test_regular_image_to_programmer_to_recovery_and_snapshot(
     gated: bool,

@@ -60,6 +60,7 @@ def _device(svc: ProjectService, pid: str, address: str, name: str = "") -> int:
         product_name="Product",
         hardware_name="Hardware",
         manufacturer_name="Maker",
+        order_number="AKD-0201.02",
     )
 
 
@@ -72,6 +73,7 @@ def _info(device: int, address: str | None, name: str = "") -> SpaceDeviceInfo:
         product_name="Product",
         hardware_name="Hardware",
         manufacturer_name="Maker",
+        order_number="AKD-0201.02",
     )
 
 
@@ -133,9 +135,11 @@ def test_the_tree_holds_devices_and_functions_in_their_order(project: _Project) 
                 "",
                 [
                     FunctionGroupAddressInfo(
-                        links[0], on, "1/0/2", "SwitchOnOff", "On"
+                        links[0], on, "1/0/2", "SwitchOnOff", "On", "SwitchOnOff"
                     ),
-                    FunctionGroupAddressInfo(links[1], off, "1/0/1", "InfoOnOff", ""),
+                    FunctionGroupAddressInfo(
+                        links[1], off, "1/0/1", "InfoOnOff", "", "InfoOnOff"
+                    ),
                 ],
             ),
         ],
