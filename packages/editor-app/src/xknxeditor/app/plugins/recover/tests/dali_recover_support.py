@@ -146,6 +146,8 @@ class _Programmer:
         self.no_map = no_map
         # What the gateway runs.
         default_app = {
+            "theben": "0048DA1121",
+            "ipas": "00EFDA1122",
             "schneider": "0064731340",
             "schneider-1ch": "0064731240",
             "schneider-1ch-11": "0064731211",

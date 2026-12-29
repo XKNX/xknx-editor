@@ -417,3 +417,9 @@ msgstr "Pokaži skrite izdelke"
 
 msgid "Nothing found for this search"
 msgstr "Za to iskanje ni zadetkov"
+
+msgid "(name of the product)"
+msgstr "(ime izdelka)"
+
+msgid "The name is too long with its number."
+msgstr "Ime je skupaj s številko predolgo."

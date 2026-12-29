@@ -17,6 +17,8 @@ _PRO64 = "M-0083_A-0153-21-8829-O00EF"
 _SCHNEIDER = "M-0064_A-7313-40-94C6-O00EF"
 _SCHNEIDER_1CH = "M-0064_A-7312-40-C823-O00EF"
 _SCHNEIDER_1CH_11 = "M-0064_A-7312-11-E511-O00EF"
+_THEBEN_P64 = "M-0048_A-DA11-21-9400-O00EF"
+_IPAS = "M-00EF_A-DA11-22-A545"
 _THEBEN_S64 = "M-0048_A-DA22-21-9D41-O00EF"
 _THEBEN_S128 = "M-0048_A-DA23-21-174E-O00EF"
 # The siblings of other brands: the application of each, and what it is told as.
@@ -103,7 +105,12 @@ async def _all_on(commissioner: MdtDaliCommissioner) -> None:
 
 @pytest.mark.parametrize(
     ("app_id", "application", "object_index"),
-    [(_PRO64, "0083015321", 7), (_SCHNEIDER, "0064731340", 6)],
+    [
+        (_PRO64, "0083015321", 7),
+        (_THEBEN_P64, "0048DA1121", 7),
+        (_IPAS, "00EFDA1122", 7),
+        (_SCHNEIDER, "0064731340", 6),
+    ],
 )
 async def test_a_checked_gateway_is_written_on_its_own_object(
     run: Any, app_id: str, application: str, object_index: int
@@ -122,6 +129,10 @@ async def test_a_checked_gateway_is_written_on_its_own_object(
         (_PRO64, "0083015440"),  # another gateway at this address
         (_PRO64, "0048DA1121"),
         (_PRO64, ""),  # nothing loaded
+        (_THEBEN_P64, "0048DA1110"),  # version 1, with another layout
+        (_THEBEN_P64, "00EFDA1121"),  # its IPAS sibling
+        (_THEBEN_P64, ""),
+        (_IPAS, "00EFDA1110"),
         (_SCHNEIDER, "0064731311"),  # an older version, for an older firmware
         (_SCHNEIDER, "0083015440"),  # its MDT sibling
         (_SCHNEIDER, ""),
@@ -200,8 +211,6 @@ async def test_a_lost_connection_is_not_told_as_another_application(run: Any) ->
     [
         ("M-0083_A-0154-40-0F69-O00EF", 6),
         ("M-0083_A-0155-11-FA68-O00EF", 6),
-        ("M-0048_A-DA11-21-9400-O00EF", 7),
-        ("M-00EF_A-DA11-22-A545", 7),
     ],
 )
 async def test_the_other_gateways_work_as_before(

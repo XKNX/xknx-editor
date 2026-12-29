@@ -23,6 +23,7 @@ from editor_gui.widgets.icon_button import (
     icon_button_width,
 )
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.text_util import text_clipped_tooltip
 from xknxeditor.app.local_time import WIDEST, time_text
 from xknxeditor.app.plugins.logger.service import LogRecord, log_text
 
@@ -308,7 +309,7 @@ class LogPanel:
         level_icon(record.level)
 
         imgui.table_set_column_index(1)
-        imgui.text_disabled(record.timestamp_str)
+        text_clipped_tooltip(record.timestamp_str, disabled=True)
 
         imgui.table_set_column_index(2)
         event, values = record.line_parts

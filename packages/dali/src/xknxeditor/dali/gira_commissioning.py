@@ -8,6 +8,8 @@ from collections.abc import AsyncGenerator, Coroutine
 from contextlib import asynccontextmanager, nullcontext
 from typing import Any
 
+from xknx.exceptions import ManagementConnectionTimeout
+
 from xknxeditor.dali.connection import (
     DaliCommissioningError,
     Programmer,
@@ -271,6 +273,8 @@ async def _write_commissioning(
     programmer: GiraDaliProgrammer,
     object_index: int,
     payload: bytes,
+    *,
+    resend: bool = True,
 ) -> GiraCommissioningState:
     """Write a 4-byte ``PID 209`` command without echo verification and decode the response.
 
@@ -287,6 +291,7 @@ async def _write_commissioning(
         count=1,
         start_index=1,
         verify=False,
+        resend=resend,
     )
     if len(resp) != 4:
         raise DaliCommissioningError(
@@ -441,10 +446,22 @@ async def _run_commissioning_command(
     poll_interval: float = 0.2,
     check_ff_error: bool = False,
 ) -> GiraCommissioningState:
-    """Write a 4-byte ``PID 209`` command and poll until that command completes or fails."""
+    """Write a 4-byte ``PID 209`` command and poll until that command completes or fails.
+
+    The command is sent once, as a second one would start a search or a reset again. When its
+    answer got lost, the register tells whether the gateway took it: before, it holds the lock or
+    another command, as none is sent twice under one lock."""
     expected_cmd = payload[0]
-    write_resp = await _write_commissioning(programmer, object_index, payload)
-    saw_command = write_resp.command == expected_cmd
+    try:
+        answer = await _write_commissioning(
+            programmer, object_index, payload, resend=False
+        )
+        saw_command = answer.command == expected_cmd
+    except ManagementConnectionTimeout:
+        raw = await read_table(programmer, object_index, PID_COMMISSIONING, 4, 1)
+        if raw[0] != expected_cmd:
+            raise
+        saw_command = True
     loop = asyncio.get_running_loop()
     deadline = loop.time() + timeout
     while True:

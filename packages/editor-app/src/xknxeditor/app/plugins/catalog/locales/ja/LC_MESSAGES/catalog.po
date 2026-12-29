@@ -369,3 +369,9 @@ msgstr "非表示の製品を表示"
 
 msgid "Nothing found for this search"
 msgstr "この検索では何も見つかりませんでした"
+
+msgid "(name of the product)"
+msgstr "（製品名）"
+
+msgid "The name is too long with its number."
+msgstr "番号を付けると名前が長すぎます。"

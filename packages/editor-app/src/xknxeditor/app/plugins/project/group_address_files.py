@@ -11,21 +11,40 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from xknxeditor.app.i18n import in_locale
 from xknxeditor.app.languages import LANGUAGES
+from xknxeditor.app.plugins.project.code_page import ANSI_CODE_PAGES
 from xknxeditor.app.plugins.project.messages import S
 
 if TYPE_CHECKING:
+    from xknxeditor.app.plugins.health.type_sizes import SizeMismatch
     from xknxeditor.proj.core.ga_export import CsvColumn, CsvHeadings
 
 # The longest text of a cell a message quotes.
 _VALUE_LENGTH = 60
 
 
+class GroupAddressFileError(ValueError):
+    """A table that could not be read. ``code_page`` is the one it was read with when it is not
+    Unicode: with another one it may be readable."""
+
+    def __init__(self, message: str, encoding: str | None) -> None:
+        super().__init__(message)
+        self.code_page = code_page_of(encoding)
+
+
+def code_page_of(encoding: str | None) -> str | None:
+    """The code page in the ``encoding`` a group address file was read with; ``None`` for a
+    Unicode file, which names its encoding or can be told by its content."""
+    return encoding if encoding in ANSI_CODE_PAGES else None
+
+
 class GroupAddressImport(NamedTuple):
     """What an import into the open project gave: three counts, the addresses left out because they
     are not valid, the addresses that are in the file more than once, the headings of the columns
     not taken over (``#5`` for the fifth column when it has none), the texts that are no
-    datapoint type, the addresses left out because of a stray quotation mark, and how many groups
-    that were in the project got another description."""
+    datapoint type, the addresses left out because of a stray quotation mark, how many groups
+    that were in the project got another description, and the group objects that do not fit a
+    datapoint type the file changed. ``encoding`` is the one a CSV was read with and ``sample`` a
+    name that shows whether it is right (see ``GaExport``)."""
 
     added: int
     updated: int
@@ -36,6 +55,9 @@ class GroupAddressImport(NamedTuple):
     unknown_types: list[str]
     swallowed: list[str]
     groups_described: int
+    size_mismatches: list[SizeMismatch]
+    encoding: str | None
+    sample: str | None
 
 
 def _texts() -> dict[CsvColumn, tuple[str, ...]]:
@@ -83,23 +105,25 @@ def explaining_csv() -> Generator[None]:
     except ET.ParseError as exc:
         raise ValueError(str(exc)) from exc
     except GaCsvNoAddresses as exc:
-        raise ValueError(
+        raise GroupAddressFileError(
             S.GA_IMPORT_NO_ADDRESSES.format(
                 name=S.GA_CSV_NAME,
                 address=S.GA_ADDRESS,
                 description=S.GA_CSV_DESCRIPTION,
                 data_type=S.GA_DATA_TYPE,
-            )
+            ),
+            exc.encoding,
         ) from exc
     except GaCsvMisfit as exc:
         names = _column_names()
         value = exc.value
         if len(value) > _VALUE_LENGTH:
             value = value[: _VALUE_LENGTH - 1] + "…"
-        raise ValueError(
+        raise GroupAddressFileError(
             S.GA_IMPORT_MISFIT.format(
                 value=value,
                 column=names[exc.column],
                 columns=", ".join(names.values()),
-            )
+            ),
+            exc.encoding,
         ) from exc
