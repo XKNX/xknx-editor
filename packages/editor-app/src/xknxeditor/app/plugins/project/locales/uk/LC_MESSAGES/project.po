@@ -7126,6 +7126,18 @@ msgstr "Не надсилає й не приймає"
 msgid "The product data of the device is missing"
 msgstr "Відсутні дані продукту пристрою"
 
+msgid "Not linked yet"
+msgstr "Ще не зв'язано"
+
+msgid "Sender: {devices}"
+msgstr "Відправник: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} зв'язаний груповий об'єкт"
+msgstr[1] "{count} зв'язані групові об'єкти"
+msgstr[2] "{count} зв'язаних групових об'єктів"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Ще {count} груповий об'єкт у групових адресах"

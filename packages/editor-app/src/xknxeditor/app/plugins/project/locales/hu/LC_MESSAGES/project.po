@@ -7053,6 +7053,17 @@ msgstr "Nem küld és nem fogad"
 msgid "The product data of the device is missing"
 msgstr "A készülék termékadatai hiányoznak"
 
+msgid "Not linked yet"
+msgstr "Még nincs összekapcsolva"
+
+msgid "Sender: {devices}"
+msgstr "Küldő: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} összekapcsolt kommunikációs objektum"
+msgstr[1] "{count} összekapcsolt kommunikációs objektum"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "További {count} kommunikációs objektum a csoportcímeknél"

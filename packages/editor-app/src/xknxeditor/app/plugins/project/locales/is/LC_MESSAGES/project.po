@@ -7051,6 +7051,17 @@ msgstr "Hvorki sendir né tekur við"
 msgid "The product data of the device is missing"
 msgstr "Vörugögn tækisins vantar"
 
+msgid "Not linked yet"
+msgstr "Ekki tengt enn"
+
+msgid "Sender: {devices}"
+msgstr "Sendandi: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} tengdur samskiptahlutur"
+msgstr[1] "{count} tengdir samskiptahlutir"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} samskiptahlutur til viðbótar í hópvistföngum"

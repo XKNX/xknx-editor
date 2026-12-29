@@ -7131,6 +7131,18 @@ msgstr "Não envia nem recebe"
 msgid "The product data of the device is missing"
 msgstr "Faltam os dados do produto do dispositivo"
 
+msgid "Not linked yet"
+msgstr "Ainda não vinculado"
+
+msgid "Sender: {devices}"
+msgstr "Emissor: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} objeto de grupo vinculado"
+msgstr[1] "{count} de objetos de grupo vinculados"
+msgstr[2] "{count} objetos de grupo vinculados"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Mais {count} objeto de grupo nos endereços de grupo"

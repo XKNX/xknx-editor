@@ -6921,6 +6921,16 @@ msgstr "送信も受信もしません"
 msgid "The product data of the device is missing"
 msgstr "デバイスの製品データがありません"
 
+msgid "Not linked yet"
+msgstr "まだリンクされていません"
+
+msgid "Sender: {devices}"
+msgstr "送信元: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "リンク済みのグループ・オブジェクト: {count}件"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "グループ・アドレスにあと{count}件のグループ・オブジェクト"

@@ -125,6 +125,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.group_objects_widgets import (
+    AddressUsers,
     CheckedEdits,
     GroupAddressCatalog,
     GroupLinkResolver,
@@ -444,6 +445,7 @@ class ConfigurePanel:
         object_drop: RowDrop | None = None,
         get_keep_link_window: Callable[[], bool] = lambda: False,
         set_keep_link_window: Callable[[bool], None] = lambda _keep: None,
+        get_address_users: Callable[[int], AddressUsers | None] = lambda _ga_id: None,
         checked_object_edits: CheckedEdits | None = None,
         get_selected_node_ids: Callable[[], set[int]] | None = None,
         on_param_change_selected: Callable[[list[int], str, str], None] | None = None,
@@ -638,6 +640,7 @@ class ConfigurePanel:
             ),
             get_keep_link_window=get_keep_link_window,
             set_keep_link_window=set_keep_link_window,
+            get_address_users=get_address_users,
         )
         self._object_jump = object_jump
         self._name_buffer: str = ""

@@ -7025,6 +7025,17 @@ msgstr "Hverken sender eller modtager"
 msgid "The product data of the device is missing"
 msgstr "Enhedens produktdata mangler"
 
+msgid "Not linked yet"
+msgstr "Endnu ikke forbundet"
+
+msgid "Sender: {devices}"
+msgstr "Afsender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} forbundet gruppeobjekt"
+msgstr[1] "{count} forbundne gruppeobjekter"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} gruppeobjekt mere i gruppeadresser"

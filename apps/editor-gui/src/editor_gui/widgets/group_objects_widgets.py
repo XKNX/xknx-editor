@@ -18,7 +18,7 @@ from editor_gui.color import sending_green, themed
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
-from editor_gui.widgets.description import wrapped_tooltip
+from editor_gui.widgets.description import tooltip_beside, wrapped_tooltip
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -109,6 +109,17 @@ class RowDrop(Protocol):
     ) -> None:
         """The row at ``area`` on the screen as a place to drop on, for ``com_objects``."""
         ...
+
+
+class AddressUsers(Protocol):
+    """The group objects linked with a group address: ``short`` for its row in the window for
+    linking, ``whole`` to list them."""
+
+    @property
+    def short(self) -> str: ...
+
+    @property
+    def whole(self) -> str: ...
 
 
 class CheckedEdits(NamedTuple):
@@ -409,6 +420,8 @@ def _dim(color: imgui.ImVec4) -> imgui.ImVec4:
 _PICKER_TYPE_SHARE = 0.4
 # Width of the group-address link picker: wide enough for "address + full name" without clipping.
 _PICKER_WIDTH = 460.0
+# The width the users of an address are wrapped at in the popup of its row.
+_USERS_WIDTH = 300.0
 # The rows its list shows at least, however low the window is.
 _PICKER_ROWS = 5
 # The highest number of each part of a group address with three levels.
@@ -527,12 +540,15 @@ class GroupObjectsTable:
         on_show_parameter: Callable[[Device, str], None] | None = None,
         get_keep_link_window: Callable[[], bool] = lambda: False,
         set_keep_link_window: Callable[[bool], None] = lambda _keep: None,
+        get_address_users: Callable[[int], AddressUsers | None] = lambda _ga_id: None,
     ) -> None:
         """What was copied in another ``get_session`` is not pasted: its links are ids of that
         project. ``tell`` says so after Ctrl+V. ``dpt_names`` are the names of the datapoint types
         by token, from the master data. ``jump`` gives the object to scroll to.
         ``get_keep_link_window`` and ``set_keep_link_window`` remember whether the window for
-        linking stays open after a link."""
+        linking stays open after a link. ``get_address_users`` tells who uses a group address (by
+        id) in that window, None when that is not known; it is asked for each row drawn."""
+        self._get_address_users = get_address_users
         self._get_keep_link_window = get_keep_link_window
         self._set_keep_link_window = set_keep_link_window
         self._dpt_names = dpt_names
@@ -649,6 +665,9 @@ class GroupObjectsTable:
         self._chosen_id: int | None = None
         self._chosen_at = -1
         self._show_chosen = False
+        # Whether the keyboard was used last: the tooltip is that of the address chosen with it,
+        # not that of the one below the mouse.
+        self._keys_used_last = False
         # How many addresses the list has drawn or left out so far in this frame.
         self._listed = 0
         # The height of the form for a new address as last drawn, None before that.
@@ -1920,12 +1939,18 @@ class GroupObjectsTable:
         if self._focus_search:
             imgui.set_keyboard_focus_here()
             self._focus_search = False
+        before = self._picker_filter
         self._picker_filter = filter_box(
             "##ga_filter",
             S.SEARCH_HINT,
             self._picker_filter,
             flags=imgui.InputTextFlags_.escape_clears_all,
         )
+        io = imgui.get_io()
+        if not typing or io.mouse_delta.x or io.mouse_delta.y or io.mouse_wheel:
+            self._keys_used_last = False
+        elif pressed is not None or self._picker_filter != before:
+            self._keys_used_last = True
         _, self._picker_fitting = checkbox(S.GA_LINK_FITTING_ONLY, self._picker_fitting)
         same_line_if_fits(checkbox_width(S.GA_LINK_KEEP_OPEN))
         changed, self._keep_open = checkbox(S.GA_LINK_KEEP_OPEN, self._keep_open)
@@ -2139,9 +2164,10 @@ class GroupObjectsTable:
         size: str | None,
         chosen: int,
     ) -> None:
-        """The group addresses to link, one line each with its datapoint type; a click links.
-        Those of another size than the object (``size``) are gray, and say why. ``chosen`` is the
-        place of the one chosen with the keyboard in the whole list."""
+        """The group addresses to link, one line each with its datapoint type and who uses it; a
+        click links. Those of another size than the object (``size``) are gray, and say why.
+        ``chosen`` is the place of the one chosen with the keyboard in the whole list. The tooltip
+        lists all users; a right click (a long press) does where nothing can hover."""
         height = float(
             int(imgui.get_text_line_height() + imgui.get_style().item_spacing.y)
         )
@@ -2158,15 +2184,32 @@ class GroupObjectsTable:
             clicked, _ = imgui.selectable(row, index == chosen)
             self._picker_view.drawn()
             fits = address.fits(size)
-            whole = _draw_picker_address(address, start, room, gray=not fits)
-            if imgui.is_item_hovered():
+            users = self._get_address_users(address.id)
+            short = users.short if users is not None else ""
+            whole = _draw_picker_address(address, start, room, short, gray=not fits)
+            told_by_keys = self._keys_used_last and index == chosen
+            hovered = not self._keys_used_last and imgui.is_item_hovered()
+            low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+            menu = users is not None and imgui.begin_popup_context_item(f"{row}_users")
+            if told_by_keys or hovered or menu:
                 about = [] if whole else [f"{address.text}  {address.type}".rstrip()]
                 if not fits:
                     about.append(
                         S.GA_LINK_OTHER_SIZE.format(size=address.size, object_size=size)
                     )
-                if about:
-                    wrapped_tooltip("\n".join(about))
+                if users is not None:
+                    about.append(users.whole)
+                text = "\n".join(about)
+                if menu:
+                    imgui.push_text_wrap_pos(px(_USERS_WIDTH))
+                    imgui.text_unformatted(text)
+                    imgui.pop_text_wrap_pos()
+                elif text and told_by_keys:
+                    tooltip_beside(text, low, high)
+                elif text:
+                    wrapped_tooltip(text)
+            if menu:
+                imgui.end_popup()
             if clicked:
                 self._on_link(db_id, address.id)
 
@@ -2204,23 +2247,48 @@ def _known_size(com_object: ComObject) -> str | None:
 
 
 def _draw_picker_address(
-    address: _PickerAddress, start: imgui.ImVec2, room: float, *, gray: bool
+    address: _PickerAddress,
+    start: imgui.ImVec2,
+    room: float,
+    users: str,
+    *,
+    gray: bool,
 ) -> bool:
     """The texts of a row in the window for linking, ``room`` wide: the datapoint type dimmed
-    behind number and name, which are cut where both do not fit. Whether nothing was cut."""
+    behind number and name, which are cut where both do not fit, and then who uses it (``users``)
+    in what number and name leave: they are never cut for it, the type is down to half of that
+    room. Whether nothing but ``users`` was cut."""
     gap = imgui.calc_text_size("  ").x
     text, type_text = address.text, address.type
+    users_room = 0.0
+    if users:
+        left = room - imgui.calc_text_size(text).x
+        type_width = gap + imgui.calc_text_size(type_text).x if type_text else 0.0
+        users_width = gap + imgui.calc_text_size(users).x
+        users_room = min(users_width, max(left - type_width, left / 2))
+        if users_room < min(users_width, gap + imgui.calc_text_size("0" * 8).x):
+            # Nothing of it could be read.
+            users_room = 0.0
+        room -= users_room
     if type_text:
         left = room - gap - imgui.calc_text_size(text).x
-        type_text = fit_text(type_text, max(left, room * _PICKER_TYPE_SHARE))
+        if not users_room:
+            left = max(left, room * _PICKER_TYPE_SHARE)
+        type_text = fit_text(type_text, left)
         room -= gap + imgui.calc_text_size(type_text).x
-    text = fit_text(text, room)
+    if not users_room:
+        text = fit_text(text, room)
     dimmed = imgui.get_color_u32(imgui.Col_.text_disabled)
     color = dimmed if gray else imgui.get_color_u32(imgui.Col_.text)
     _draw_text(start, color, text)
+    x = start.x
     if type_text:
-        x = start.x + imgui.calc_text_size(text).x + gap
+        x += imgui.calc_text_size(text).x + gap
         _draw_text(imgui.ImVec2(x, start.y), dimmed, type_text)
+    if users_room:
+        x += imgui.calc_text_size(type_text or text).x + gap
+        users = fit_text(users, users_room - gap)
+        _draw_text(imgui.ImVec2(x, start.y), dimmed, users)
     return (text, type_text) == (address.text, address.type)
 
 

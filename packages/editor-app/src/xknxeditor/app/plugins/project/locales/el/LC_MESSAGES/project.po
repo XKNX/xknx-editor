@@ -7028,6 +7028,17 @@ msgstr "Ούτε στέλνει ούτε λαμβάνει"
 msgid "The product data of the device is missing"
 msgstr "Λείπουν τα δεδομένα προϊόντος της συσκευής"
 
+msgid "Not linked yet"
+msgstr "Δεν έχει συνδεθεί ακόμη"
+
+msgid "Sender: {devices}"
+msgstr "Αποστολέας: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} συνδεδεμένο αντικείμενο επικοινωνίας"
+msgstr[1] "{count} συνδεδεμένα αντικείμενα επικοινωνίας"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} ακόμη αντικείμενο επικοινωνίας στις διευθύνσεις ομάδων"

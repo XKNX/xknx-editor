@@ -7025,6 +7025,17 @@ msgstr "Ei lähetä eikä vastaanota"
 msgid "The product data of the device is missing"
 msgstr "Laitteen tuotetiedot puuttuvat"
 
+msgid "Not linked yet"
+msgstr "Ei vielä linkitetty"
+
+msgid "Sender: {devices}"
+msgstr "Lähettäjä: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} linkitetty ryhmäobjekti"
+msgstr[1] "{count} linkitettyä ryhmäobjektia"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} ryhmäobjekti lisää ryhmäosoitteissa"

@@ -3682,6 +3682,23 @@ class ProjectStrings:
     def NO_LINKED_GROUP_OBJECT(self) -> str:
         return _("Not linked with a group object")
 
+    @property
+    def GA_NOT_LINKED_YET(self) -> str:
+        # Dimmed behind a group address in the window for linking a group object, like the two
+        # below: no group object is linked with it.
+        return _("Not linked yet")
+
+    @property
+    def GA_SENDERS(self) -> str:
+        # The devices that send on the group address: one, or several separated by commas.
+        return _("Sender: {devices}")
+
+    def GA_LINKED_OBJECTS(self, count: int) -> str:
+        # None of the group objects linked with the group address sends on it.
+        return _.plural(
+            "{count} linked group object", "{count} linked group objects", count
+        )
+
     def MORE_IN_GROUP_ADDRESSES(self, count: int) -> str:
         # A link below the first group objects of a group address: the others are listed in the
         # Group Addresses tab.

@@ -7059,6 +7059,17 @@ msgstr "Zendt niet en ontvangt niet"
 msgid "The product data of the device is missing"
 msgstr "De productgegevens van het apparaat ontbreken"
 
+msgid "Not linked yet"
+msgstr "Nog niet gekoppeld"
+
+msgid "Sender: {devices}"
+msgstr "Zender: {devices}"
+
+msgid "{count} linked group object"
+msgid_plural "{count} linked group objects"
+msgstr[0] "{count} gekoppeld groepsobject"
+msgstr[1] "{count} gekoppelde groepsobjecten"
+
 msgid "{count} more group object in Group Addresses"
 msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "Nog {count} groepsobject in groepsadressen"
