@@ -365,3 +365,34 @@ msgstr "Bare en del av området ble skannet. Ingenting er kjent om de andre adre
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Forbindelsen til grensesnittet ble brutt under skanningen. Adresser som ikke svarte fra da av, vises ikke."
+
+msgid "Project"
+msgstr "Prosjekt"
+
+msgid "Not in the project"
+msgstr "Ikke i prosjektet"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Annen versjon (prosjekt %(project)s, enhet %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Annen applikasjon"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Ingen applikasjon oppgitt"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Ingenting å sammenligne"
+
+msgid "Hide devices with the same application and version"
+msgstr "Skjul enheter med samme applikasjon og versjon"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d enhet skjult"
+msgstr[1] "%(count)d enheter skjult"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "av disse %(count)d valgt"
+msgstr[1] "av disse %(count)d valgt"

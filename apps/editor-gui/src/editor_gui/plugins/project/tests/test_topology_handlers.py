@@ -40,8 +40,8 @@ def _plugin(
     warnings: list[str] = []
 
     def warning(message: str, **details: Any) -> None:
-        # A record marked as shown makes no toast of its own.
-        shown = " (shown)" if details.get("shown") else ""
+        # A record told in other words makes no toast of its own.
+        shown = " (shown)" if details.get("told") else ""
         warnings.append(f"{message}{shown}")
 
     plugin = ProjectPlugin.__new__(ProjectPlugin)

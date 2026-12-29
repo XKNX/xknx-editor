@@ -507,7 +507,7 @@ class ParamEdits(BulkEdits):
             plugin="project",
             param=param_id,
             error=str(error),
-            shown=True,
+            **({"shown": True} if at_field else {"told": rejection_text(error)}),
         )
         if not at_field:
             self._api.tell_refused(rejection_text(error))

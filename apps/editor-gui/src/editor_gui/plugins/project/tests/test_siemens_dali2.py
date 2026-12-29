@@ -676,3 +676,251 @@ def test_hint_before_a_scan_names_the_scan_buttons(monkeypatch):
     scan_buttons = [M.E64_BUS_ACTIONS["read"], M.DALI_SCAN]
     assert {M.E64_BUS_ACTIONS["read"], f"{M.DALI_SCAN}…"} <= set(buttons)
     assert all(f"'{label}'" in S.SIEMENS_DALI2_NO_SCAN for label in scan_buttons)
+
+
+def test_panel_assigns_and_unassigns_ecg_and_cached_sensor_and_locks_line2(
+    tmp_path, monkeypatch
+):
+    from editor_gui.plugins.project.strings import S
+    from xknxeditor.app.plugins.base import Logger
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.logger.service import LogService
+    from xknxeditor.app.plugins.project.messages import S as M
+    from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.tests.siemens_dali2_support import (
+        build_siemens_dali2_app,
+        cached_blob,
+    )
+    from xknxeditor.app.siemens_dali2_assignments import BLOB_NAME
+
+    app = build_siemens_dali2_app(
+        twin=True,
+        version="30",
+        channel_count=4,
+        brightness_count=2,
+        presence_count=2,
+        key_pair_count=2,
+    )
+    project = ProjectService(CatalogService(tmp_path / "catalog.db"))
+    project.set_logger(Logger(LogService(), "project"))
+    project.new(tmp_path / "gui_siemens.xknx")
+    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    node_id = project.add_device("P-1", "HP-1", "DALI-2", app)
+    gateway = project.find_device_by_node_id(node_id)
+    assert gateway is not None
+    project.persist_device_blob(gateway, BLOB_NAME, cached_blob())
+    gateway = project.find_device_by_node_id(node_id)
+    assert gateway is not None
+
+    panel = SiemensDali2Panel(
+        lambda *args: None,
+        _generation=lambda: project.generation,
+        _project=project,
+    )
+    state = panel._state(gateway)
+    panel._store(state, prepare_operation(app.id, "read"), inventory())
+    state.address = 7
+    state.assign_channel = 2
+
+    click_target: list[str] = []
+    seen_buttons: list[str] = []
+    seen_wrapped: list[str] = []
+
+    def fake_button(label, *_size):
+        seen_buttons.append(label)
+        return bool(click_target and label == click_target[0])
+
+    monkeypatch.setattr(imgui, "button", fake_button)
+    monkeypatch.setattr(imgui, "text_wrapped", seen_wrapped.append)
+
+    def draw(width=420):
+        nonlocal gateway
+        gateway = project.find_device_by_node_id(node_id)
+        assert gateway is not None
+        seen_buttons.clear()
+        seen_wrapped.clear()
+        imgui.new_frame()
+        imgui.begin("DALI-2")
+        panel.render(gateway, connected=False)
+        imgui.end()
+        imgui.end_frame()
+
+    context = imgui.create_context()
+    try:
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(420, 700)
+        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+
+        # Assign ECG 7 to channel 2 from live scan on narrow screen.
+        click_target[:] = [f"{S.GIRA_DALI_ASSIGN}##siemens_dali2_ecg_assign"]
+        draw()
+        assert [
+            (e.short_address, e.channel)
+            for e in project.siemens_dali2_assignments(gateway, 0).ecgs
+        ] == [(7, 2)]
+
+        # Unassign ECG 7.
+        click_target[:] = [f"{S.GIRA_DALI_UNASSIGN}##siemens_dali2_ecg_unassign"]
+        draw()
+        assert project.siemens_dali2_assignments(gateway, 0).ecgs == ()
+
+        # Switch to Input Devices offline (no sensor scan!) -> cached sensor from blob is assignable.
+        state.sensors = True
+        state.assign_instance = (0, 1)
+        state.assign_channel = 1
+        click_target[:] = [f"{S.GIRA_DALI_ASSIGN}##siemens_dali2_sensor_assign"]
+        draw()
+        assert [
+            (s.short_address, s.instance_number, s.channel, s.resolution)
+            for s in project.siemens_dali2_assignments(gateway, 0).brightness
+        ] == [(0, 1, 1, 12)]
+
+        # Switch to Line 2 -> read-only warning shown, no assign/unassign buttons rendered.
+        state.line = 1
+        click_target[:] = []
+        draw()
+        assert M.SIEMENS_DALI2_LINE2_READ_ONLY in seen_wrapped
+        assert not any("assign" in b for b in seen_buttons)
+    finally:
+        imgui.destroy_context(context)
+        project.close()
+
+
+def test_panel_preserves_saved_rnd_over_stale_cache_and_does_not_fallback_on_unsupported_sensor(
+    tmp_path, monkeypatch
+):
+    from editor_gui.plugins.project.strings import S
+    from xknxeditor.app.plugins.base import Logger
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.logger.service import LogService
+    from xknxeditor.app.plugins.project.service import ProjectService
+    from xknxeditor.app.plugins.project.tests.siemens_dali2_support import (
+        build_siemens_dali2_app,
+        cached_blob,
+    )
+    from xknxeditor.app.siemens_dali2_assignments import BLOB_NAME
+    from xknxeditor.dali.siemens_dali2 import Device as ScanDevice
+    from xknxeditor.dali.siemens_dali2 import Instance as ScanInstance
+    from xknxeditor.dali.siemens_dali2 import Scan
+
+    app = build_siemens_dali2_app(twin=False, version="30", brightness_count=2)
+    project = ProjectService(CatalogService(tmp_path / "catalog.db"))
+    project.set_logger(Logger(LogService(), "project"))
+    project.new(tmp_path / "gui_stale.xknx")
+    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    node_id = project.add_device("P-1", "HP-1", "DALI-2", app)
+    gateway = project.find_device_by_node_id(node_id)
+    assert gateway is not None
+    # Cached blob has old random address 0x123456; saved mapping was updated to 0x456789.
+    project.persist_device_blob(gateway, BLOB_NAME, cached_blob())
+    project.edit_siemens_dali2_assignment(
+        gateway,
+        "assign_sensor",
+        kind="brightness",
+        short_address=0,
+        instance_number=1,
+        channel=1,
+        random_address=0x456789,
+        resolution=12,
+    )
+
+    panel = SiemensDali2Panel(
+        lambda *args: None,
+        _generation=lambda: project.generation,
+        _project=project,
+    )
+    gateway = project.find_device_by_node_id(node_id)
+    assert gateway is not None
+    state = panel._state(gateway)
+    state.sensors = True
+    state.assign_instance = (0, 1)
+    state.assign_channel = 2
+
+    click_target: list[str] = [f"{S.GIRA_DALI_ASSIGN}##siemens_dali2_sensor_assign"]
+    seen_buttons: list[str] = []
+
+    def fake_button(label, *_size):
+        seen_buttons.append(label)
+        return label in click_target
+
+    monkeypatch.setattr(imgui, "button", fake_button)
+
+    def draw():
+        nonlocal gateway
+        gateway = project.find_device_by_node_id(node_id)
+        assert gateway is not None
+        seen_buttons.clear()
+        imgui.new_frame()
+        imgui.begin("DALI-2")
+        panel.render(gateway, connected=False)
+        imgui.end()
+        imgui.end_frame()
+
+    context = imgui.create_context()
+    try:
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(420, 700)
+        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+        # Moving channel offline keeps saved 0x456789 instead of reverting to stale 0x123456.
+        draw()
+        saved = project.siemens_dali2_assignments(gateway, 0).brightness[0]
+        assert saved.channel == 2
+        assert saved.random_address == 0x456789
+
+        # Selecting a scan device with only unsupported instance type 2 must NOT target SA 0
+        # and a live scan must NOT resurrect stale unassigned instances from Dali2DcaBinaryData.
+        scan = Scan(
+            line=0,
+            sensors=True,
+            interface_id=1,
+            devices=(
+                ScanDevice(0, 0x123456, 0, 2, instances=(ScanInstance(0, 2, 8),)),
+                ScanDevice(7, 0x777777, 0, 2, instances=(ScanInstance(0, 2, 8),)),
+            ),
+            raw=b"",
+        )
+        panel._store(state, prepare_operation(app.id, "read", sensors=True), scan)
+        state.address = 7
+        state.assign_instance = (7, -1)
+        state.assign_channel = 1
+        draw()
+        assert f"{S.GIRA_DALI_ASSIGN}##siemens_dali2_sensor_assign" not in seen_buttons
+        assert project.siemens_dali2_assignments(gateway, 0).brightness[0].channel == 2
+
+        # Unassigned cached instance (0, 2) must not be offered when a live scan replaced SA 0.
+        state.address = 0
+        state.assign_instance = (0, 2)
+        draw()
+        assert f"{S.GIRA_DALI_ASSIGN}##siemens_dali2_sensor_assign" not in seen_buttons
+
+        # Changing physical address from 0 to 7 moves state.assign_instance to SA 7 too.
+        moved_scan = Scan(
+            line=0,
+            sensors=True,
+            interface_id=1,
+            devices=(
+                ScanDevice(7, 0x456789, 0, 2, instances=(ScanInstance(1, 4, 12),)),
+            ),
+            raw=b"",
+        )
+        state.address = 0
+        state.assign_instance = (0, 1)
+        panel._store(
+            state,
+            prepare_operation(
+                app.id,
+                "address",
+                sensors=True,
+                address=0,
+                new_address=7,
+                random_address=0x456789,
+            ),
+            moved_scan,
+        )
+        assert state.address == 7
+        assert state.assign_instance == (7, 1)
+    finally:
+        imgui.destroy_context(context)
+        project.close()

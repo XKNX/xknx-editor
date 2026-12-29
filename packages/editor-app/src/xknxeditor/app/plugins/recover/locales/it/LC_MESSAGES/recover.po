@@ -381,3 +381,36 @@ msgstr "È stata scansionata solo una parte dell'intervallo. Degli altri indiriz
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "La connessione all'interfaccia si è interrotta durante la scansione. Gli indirizzi che da quel momento non hanno risposto non sono elencati."
+
+msgid "Project"
+msgstr "Progetto"
+
+msgid "Not in the project"
+msgstr "Non presente nel progetto"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Altra versione (progetto %(project)s, dispositivo %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Altra applicazione"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Nessuna applicazione comunicata"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Niente da confrontare"
+
+msgid "Hide devices with the same application and version"
+msgstr "Nascondi i dispositivi con la stessa applicazione e versione"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d dispositivo nascosto"
+msgstr[1] "%(count)d di dispositivi nascosti"
+msgstr[2] "%(count)d dispositivi nascosti"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "di cui %(count)d selezionato"
+msgstr[1] "di cui %(count)d selezionati"
+msgstr[2] "di cui %(count)d selezionati"

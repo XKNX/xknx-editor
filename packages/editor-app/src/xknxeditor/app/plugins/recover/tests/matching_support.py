@@ -91,7 +91,7 @@ def identify(
         SimpleNamespace(
             catalog=catalog,
             connection=SimpleNamespace(master=master),
-            project=SimpleNamespace(download_generation=0),
+            project=SimpleNamespace(is_open=False, download_generation=0),
         )
     )
     entry = RecoverEntry("1.1.5", mask, app_id=AppId("M-0002", 0x6322, 0x23))

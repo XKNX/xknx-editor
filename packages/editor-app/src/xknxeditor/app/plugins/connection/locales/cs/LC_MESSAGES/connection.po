@@ -205,6 +205,18 @@ msgstr "Rozhraní není dostupné nebo neodpovídá."
 msgid "All tunnels of the interface are in use."
 msgstr "Všechny tunely rozhraní jsou obsazené."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Rozhraní nemá volný tunel s jedinečnou individuální adresou. Zkontrolujte adresy tunelů rozhraní."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Požadovaný tunel rozhraní je již obsazený."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Použitá hesla neumožňují přístup k požadovanému tunelu. Zkontrolujte, zda projekt nebo svazek klíčů odpovídá rozhraní."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Požadovaná adresa není adresou tunelu rozhraní. Zkontrolujte, zda projekt nebo svazek klíčů odpovídá rozhraní."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Rozhraní odmítlo připojení ({code})."
 

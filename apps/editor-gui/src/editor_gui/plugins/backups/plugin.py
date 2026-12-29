@@ -54,6 +54,7 @@ from xknxeditor.app.plugins.backups.settings import (
     default_folder,
 )
 from xknxeditor.app.plugins.backups.store import (
+    NOT_RESTORED,
     Backup,
     BackupError,
     short_names,
@@ -662,13 +663,20 @@ class BackupsPlugin:
                 self._on_ui(lambda: self._ask_password(backup, password is not None))
                 return
             except (BackupError, OSError, ValueError) as e:
-                text = S.RESTORE_FAILED.format(error=e)
+                text = self._restore_failed(e)
                 self._on_ui(lambda: self._warn(text))
                 return
             text = self._restored_text(backup, len(devices))
             self._on_ui(lambda: self._notify(text))
 
         self._in_list(S.PROGRESS_RESTORE, work)
+
+    def _restore_failed(self, error: Exception) -> str:
+        """The message about a restore that failed. The log has it once."""
+        text = S.RESTORE_FAILED.format(error=error)
+        if isinstance(error, BackupError) and error.logged:
+            self._log.told_as(NOT_RESTORED, text)
+        return text
 
     @staticmethod
     def _restored_text(backup: Backup, devices: int) -> str:
@@ -693,7 +701,7 @@ class BackupsPlugin:
                 self._on_ui(lambda: self._ask_over_damaged(backup, password, question))
                 return
             except (BackupError, OSError, ValueError) as e:
-                text = S.RESTORE_FAILED.format(error=e)
+                text = self._restore_failed(e)
                 self._on_ui(lambda: self._warn(text))
                 return
             beside = done.kept.parent == answered.path.parent
@@ -775,7 +783,7 @@ class BackupsPlugin:
             try:
                 kept = self._service.restore_file(backup, path)
             except (BackupError, OSError) as e:
-                text = S.RESTORE_FAILED.format(error=e)
+                text = self._restore_failed(e)
                 self._on_ui(lambda: self._warn(text))
                 return
 

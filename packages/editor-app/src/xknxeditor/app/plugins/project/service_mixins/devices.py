@@ -579,10 +579,20 @@ class DevicesMixin(Declared):
             self._log.warning("cannot clone: application not resolved", device=node_id)
             self._refuse_edit(S.DEVICE_PRODUCT_DATA_MISSING)
             return []
-        params = (
-            [(p.ref_id, p.value) for p in row.parameters] if include_params else None
-        )
         source = self.find_device_by_node_id(node_id)
+        if include_params:
+            from xknxeditor.app.siemens_dali2_assignments import (
+                mapping_parameter_ref_ids,
+            )
+
+            excluded: set[str] = (
+                mapping_parameter_ref_ids(source) if source is not None else set()
+            )
+            params: list[tuple[str, str]] | None = [
+                (p.ref_id, p.value) for p in row.parameters if p.ref_id not in excluded
+            ]
+        else:
+            params = None
         source_links = (
             self._capture_links(source) if include_links and source is not None else []
         )
@@ -739,8 +749,15 @@ class DevicesMixin(Declared):
         app_id = getattr(device.app, "id", None)
         if not app_id:
             return None
-        row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
-        params = {p.ref_id: p.value for p in row.parameters} if row else {}
+        from xknxeditor.app.siemens_dali2_assignments import mapping_parameter_ref_ids
+
+        row = self._svc.device_row(self._pid, node_id)
+        excluded = mapping_parameter_ref_ids(device)
+        params = (
+            {p.ref_id: p.value for p in row.parameters if p.ref_id not in excluded}
+            if row
+            else {}
+        )
         if self.is_carel(device):
             params |= self.carel_values(device)
         links = self._capture_links(device)
@@ -808,8 +825,12 @@ class DevicesMixin(Declared):
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
             atomic = self.programming_conflict(None) is not None
-            # Its flags can let objects send that are linked already.
-            with self.whole_copy(), self.one_undo_step(atomic=atomic):
+            # Its flags can let objects send that are linked already. Not structural: each edit
+            # builds the device again, and no other one changes.
+            with (
+                self.whole_copy(),
+                self.one_undo_step(atomic=atomic, structural=False),
+            ):
                 params_changed = (
                     self._apply_params(node_id, clip.params) if include_params else 0
                 )
@@ -852,7 +873,8 @@ class DevicesMixin(Declared):
                     if own is not None:
                         self.keep_own_object_settings(node_id, own)
                 if include_params:
-                    row = next(r for r in self._svc.devices(pid) if r.id == node_id)
+                    row = self._svc.device_row(pid, node_id)
+                    assert row is not None
                     apps = {r.app_id for r in row.addin_data} | {
                         a for a, _, _, _ in clip.addin_data
                     }
@@ -1123,13 +1145,16 @@ class DevicesMixin(Declared):
         not, and values the device rejects are skipped. A Carel gateway, which shows the
         parameters of at most one datapoint, gets them as they are. Returns the number of values
         changed."""
+        from xknxeditor.app.siemens_dali2_assignments import mapping_parameter_ref_ids
+
         device = self.find_device_by_node_id(node_id)
         if device is None:
             return 0
+        excluded = mapping_parameter_ref_ids(device)
         edits = [
             (ref, value)
             for ref, value in params
-            if device.get_param_value(ref) != value
+            if ref not in excluded and device.get_param_value(ref) != value
         ]
         changes = self.edit_params(
             device,
@@ -1171,14 +1196,15 @@ class DevicesMixin(Declared):
         try:
             step()
         except (KeyError, ValueError) as e:
-            # shown: the user gets the reason below instead of a toast of this record.
+            # told: the user gets the reason below instead of a toast of this record.
+            reason = self._address_refusal(new_address, e)
             self._log.warning(
                 "could not set individual address",
                 address=new_address,
                 error=str(e),
-                shown=True,
+                told=reason,
             )
-            self._refuse_edit(self._address_refusal(new_address, e))
+            self._refuse_edit(reason)
             return False
         self._bump()
         return True

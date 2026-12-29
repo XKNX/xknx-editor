@@ -1820,6 +1820,14 @@ msgid "{count} group"
 msgid_plural "{count} groups"
 msgstr[0] "{count} 个组"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "有 {count} 个功能引用了原始文件中不存在的组地址，导入时已略去这些地址：{functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "有 {count} 个建筑局部的类型是本编辑器不认识的，已作为常规建筑局部导入：{parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "原始文件包含 {count} 个安装。它们已合并为一个。"

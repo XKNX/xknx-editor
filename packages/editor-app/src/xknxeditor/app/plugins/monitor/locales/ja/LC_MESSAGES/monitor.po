@@ -236,6 +236,9 @@ msgstr "テレグラム記録"
 msgid "All files"
 msgstr "全てのファイル"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "テレグラム内のキーはゼロに置き換えられました"
+
 msgid "Export failed: {error}"
 msgstr "エクスポートに失敗しました：{error}"
 
@@ -274,6 +277,9 @@ msgstr "記録が停止しました"
 
 msgid "Connection was established"
 msgstr "接続が確立されました"
+
+msgid "Key removed: {data}"
+msgstr "キーを削除しました: {data}"
 
 msgid "Connection was lost"
 msgstr "接続が切断されました"
@@ -511,6 +517,24 @@ msgstr "グループ・アドレス {address} を非表示"
 
 msgid "Hide Device {address}"
 msgstr "デバイス {address} を非表示"
+
+msgid "Show Group Address {address}"
+msgstr "グループ・アドレス {address} を表示"
+
+msgid "Show Device {address}"
+msgstr "デバイス {address} を表示"
+
+msgid "This group address is not in the project"
+msgstr "このグループ・アドレスはプロジェクトにありません"
+
+msgid "No device in the project has this address"
+msgstr "このアドレスのデバイスはプロジェクトにありません"
+
+msgid "Several devices in the project have this address"
+msgstr "プロジェクト内の複数のデバイスがこのアドレスを使用しています"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "プロジェクトは別の処理で使用中です。しばらくしてからもう一度お試しください。"
 
 msgid "Only: {address}"
 msgstr "のみ: {address}"

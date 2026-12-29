@@ -205,6 +205,18 @@ msgstr "无法访问该接口，或接口没有响应。"
 msgid "All tunnels of the interface are in use."
 msgstr "该接口的所有隧道均已被占用。"
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "该接口没有具有唯一物理地址的空闲隧道。请检查该接口的隧道地址。"
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "请求的接口隧道已被占用。"
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "所用密码无权访问请求的隧道。请检查项目或密钥环是否与该接口匹配。"
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "请求的地址不是该接口的隧道地址。请检查项目或密钥环是否与该接口匹配。"
+
 msgid "The interface refused the connection ({code})."
 msgstr "接口拒绝了连接 ({code})。"
 
