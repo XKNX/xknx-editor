@@ -72,6 +72,7 @@ from editor_mcp.tools.structure import (
     create_function,
     set_function_type,
 )
+from editor_mcp.type_sizes import size_mismatches
 from xknxeditor.app.device_plugins import parameters_in_plugin
 from xknxeditor.app.file_names import full_path
 from xknxeditor.app.gira_gateway import capture_session
@@ -112,6 +113,7 @@ _PREVIEWED = (
     "replaced_sending_group_address_ids",
     "unsecured_group_address_ids",
     "security_tables_too_small",
+    "size_mismatches",
     # Of an import into a Gira gateway.
     "rejected_associations",
     "message",
@@ -388,7 +390,10 @@ def _try_operations(
         check_cancelled(cancel)
         if check["valid"]:
             try:
-                with copy.noticing_outgrown() as outgrown:
+                with (
+                    copy.noticing_outgrown() as outgrown,
+                    copy.noticing_size_mismatches() as mismatches,
+                ):
                     made = handlers[operation["op"]][1](operation.get("params") or {})
             except Exception as exc:
                 check_cancelled(cancel)
@@ -402,7 +407,11 @@ def _try_operations(
             else:
                 if operation["op"] == "create_group_address":
                     created[made["group_address_id"]] = index
-                made = {**made, **outgrown_tables(outgrown)}
+                made = {
+                    **made,
+                    **outgrown_tables(outgrown),
+                    **size_mismatches(mismatches),
+                }
                 check |= {key: made[key] for key in _PREVIEWED if made.get(key)}
         results.append(check)
     return results
@@ -1331,7 +1340,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           then counts the group address as having a value source.
         - rename_group_range: group_range_id, name -> {group_range_id}.
         - rename_function: function_id, name -> {function_id}.
-        - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}.
+        - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}, and
+          size_mismatches as project_set_group_address_dpt.
         - move_group_address: ga, group_range_id -> {group_address_id}; as
           project_move_group_address. For the same change of several group addresses use
           project_move_group_addresses, project_remove_group_addresses and
@@ -1393,7 +1403,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         do, when it does: lost_links, devices_with_loaded_key (as for project_remove_device: tell
         the user), dpt_mismatch, hidden, already_linked,
         replaced_sending_group_address_ids, unsecured_group_address_ids,
-        security_tables_too_small, and rejected_associations with message for an import into a
+        security_tables_too_small, size_mismatches, and rejected_associations with message for an import into a
         Gira gateway. index is zero-based. ``changes`` is what all valid operations
         change together, by devices, group_addresses, project, group_ranges, spaces, functions,
         topology and trades (only those with changes): lists of {key, kind, detail} as
@@ -1507,9 +1517,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     continue
                 handler = handlers[op["op"]][1]
                 try:
-                    with project.noticing_outgrown() as outgrown:
+                    with (
+                        project.noticing_outgrown() as outgrown,
+                        project.noticing_size_mismatches() as mismatches,
+                    ):
                         result = handler(op.get("params", {}) or {})
-                    result = {**result, **outgrown_tables(outgrown)}
+                    result = {
+                        **result,
+                        **outgrown_tables(outgrown),
+                        **size_mismatches(mismatches),
+                    }
                     results.append(
                         {"index": i, "op": op["op"], "status": "ok", "result": result}
                     )

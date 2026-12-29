@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     )
     from xknxeditor.app.plugins.base import Logger
     from xknxeditor.app.plugins.catalog.service import CatalogService
+    from xknxeditor.app.plugins.health.type_sizes import SizeMismatch
     from xknxeditor.app.plugins.keyring.service import KeyringService
     from xknxeditor.app.plugins.project.applications_ahead import (
         ApplicationsAhead,
@@ -210,6 +211,8 @@ class Declared:
         _labelled_history: tuple[object, list[HistoryEntry]] | None
         _saved_session: int | None
         _secured_before_step: set[int] | None
+        _types_set: dict[int, str]
+        _types_set_inside: dict[int, str] | None
         _security_products: tuple[int, int] | None
         _selected_element: tuple[str, int] | None
         _selected_node_id: int | None
@@ -510,6 +513,9 @@ class Declared:
         @contextlib.contextmanager
         def noticing_outgrown(self) -> Generator[list[OutgrownTables]]: ...
         def _outgrown_notice(self) -> str | None: ...
+        def _note_types_set(self, ga_ids: Iterable[int], dpt: str | None) -> None: ...
+        def size_mismatches(self, types: Mapping[int, str]) -> list[SizeMismatch]: ...
+        def _size_mismatch_notice(self) -> str | None: ...
         def _tables_full(self, step: Callable[[], object]) -> bool: ...
         def _place_full(self, step: Callable[[], object]) -> bool: ...
         def _group_place_full(self, step: Callable[[], object]) -> str | None: ...

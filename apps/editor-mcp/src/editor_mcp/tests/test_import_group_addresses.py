@@ -63,6 +63,7 @@ async def test_import_into_the_open_project(
             "updated": 1,
             "skipped": 0,
             "groups_described": 0,
+            "size_mismatches": [],
             **_LEFT_OUT,
         }
         assert _names(project) == {"1/0/1": "Ceiling", "1/0/2": "Socket 2"}
