@@ -926,9 +926,6 @@ msgstr "Instellingen van groepsobjecten ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Namen van kanalen ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Bijwerken van het applicatieprogramma mislukt"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "De update heeft het onderstaande verwijderd. Ongedaan maken herstelt dit."
 
@@ -6855,6 +6852,53 @@ msgstr "Klimaatmodus"
 msgid "Window Contact"
 msgstr "Raamcontact"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "{count} apparaat bijwerken"
+msgstr[1] "{count} apparaten bijwerken"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} apparaat met deze versie"
+msgstr[1] "Alle {count} apparaten met deze versie"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} apparaat bijgewerkt. Het heeft nu een volledige download nodig."
+msgstr[1] "{count} apparaten bijgewerkt. Elk daarvan heeft nu een volledige download nodig."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} apparaat heeft geen nieuwere versie en bleef ongewijzigd."
+msgstr[1] "{count} apparaten hebben geen nieuwere versie en bleven ongewijzigd."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} bijgewerkt apparaat kan nog een keer worden bijgewerkt, naar een nog nieuwere versie."
+msgstr[1] "{count} bijgewerkte apparaten kunnen nog een keer worden bijgewerkt, naar een nog nieuwere versie."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} apparaat kon niet worden bijgewerkt:"
+msgstr[1] "{count} apparaten konden niet worden bijgewerkt:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Applicatieprogramma van {count} apparaat bijwerken"
+msgstr[1] "Applicatieprogramma van {count} apparaten bijwerken"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Bijwerken geannuleerd, er is niets gewijzigd"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "De catalogus heeft geen nieuwere versie die deze vervangt"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "De nieuwere versie kan niet uit de catalogus worden gelezen"
+
+msgid "The update failed: {error}"
+msgstr "Het bijwerken is mislukt: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "‘{name}’ kan niet op de gekozen plaats staan. Kies als doel: {places}"
 
@@ -6888,3 +6932,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopie"
 msgstr[1] "{count} kopieën"
+
+msgid "Not linked with a group object"
+msgstr "Niet gekoppeld aan een groepsobject"
+
+msgid "Show in Group Addresses"
+msgstr "Tonen in groepsadressen"
+
+msgid "Sends"
+msgstr "Zendt"
+
+msgid "Receives"
+msgstr "Ontvangt"
+
+msgid "Sends and receives"
+msgstr "Zendt en ontvangt"
+
+msgid "Neither sends nor receives"
+msgstr "Zendt niet en ontvangt niet"
+
+msgid "The product data of the device is missing"
+msgstr "De productgegevens van het apparaat ontbreken"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Nog {count} groepsobject in groepsadressen"
+msgstr[1] "Nog {count} groepsobjecten in groepsadressen"

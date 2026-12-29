@@ -8,7 +8,6 @@ from __future__ import annotations
 import contextlib
 import time
 from collections.abc import Callable, Generator, Iterable
-from threading import Event
 from typing import TYPE_CHECKING, Any, Literal
 
 from fastmcp.exceptions import ToolError
@@ -19,28 +18,24 @@ from editor_mcp.context import (
     make_tool,
     require_project,
 )
+from xknxeditor.app.integrations import find_integration
 from xknxeditor.app.integrations.home_assistant.areas import AreaRow, AreaState
 from xknxeditor.app.integrations.home_assistant.entities import AddressUse
 from xknxeditor.app.integrations.home_assistant.imports import (
     HomeAssistantAddress,
     HomeAssistantSpace,
 )
-from xknxeditor.app.integrations.home_assistant.service import EntityRow, OrphanEntity
-from xknxeditor.proj.core.addressing import format_ga
-from xknxeditor.proj.core.xknxproject_formats import (
-    INSTALLED_VERSION,
-    SUPPORTED_VERSIONS,
-    adapt,
+from xknxeditor.app.integrations.home_assistant.service import (
+    EntityRow,
+    HomeAssistantService,
+    OrphanEntity,
 )
+from xknxeditor.proj.core.addressing import format_ga
+from xknxeditor.proj.core.xknxproject_formats import SUPPORTED_VERSIONS
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
-    from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
-    from xknxeditor.app.plugins.project.project_model import (
-        BuiltProjectModel,
-        ProjectModelSnapshot,
-    )
 
 # Home Assistant stores a large project for a while.
 _SEND_TIMEOUT = 120.0
@@ -82,9 +77,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
 
     def service() -> HomeAssistantService:
-        if ctx.home_assistant is None:
+        ha = find_integration(ctx.integrations, HomeAssistantService)
+        if ha is None:
             raise ToolError("the editor does not run inside Home Assistant")
-        return ctx.home_assistant
+        return ha
 
     def wait[A](
         generation: int, answer: Callable[[HomeAssistantService], A | None]
@@ -927,61 +923,3 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         request(_send)
         return {"sent": True}
-
-    @tool("read")
-    def home_assistant_project_model(section: str | None = None) -> dict[str, Any]:
-        """The open project as it is sent to Home Assistant's KNX integration (xknxproject's
-        project format, in the version Home Assistant has installed: see xknxproject_format of
-        home_assistant_status; outside Home Assistant, or when the editor cannot write that
-        version, in the editor's own). Without ``section``: {info, counts} with the number of
-        entries of each section. With ``section`` (one of communication_objects, devices,
-        topology, locations, trades (not before xknxproject 3.11), group_addresses,
-        group_ranges, functions, info): {section: its content}."""
-        require_project(ctx)
-
-        project = ctx.api.project
-
-        def revision() -> tuple[int, int, tuple[int, str]]:
-            return project.generation, project.revision, project.model_catalog_stamp
-
-        def capture() -> tuple[ProjectModelSnapshot, tuple[int, int, tuple[int, str]]]:
-            snapshot = project.capture_model_snapshot()
-            if snapshot is None:
-                raise ToolError("the project is still loading or has closed")
-            return snapshot, revision()
-
-        def accept(
-            built: BuiltProjectModel, key: tuple[int, int, tuple[int, str]]
-        ) -> tuple[str | None, str] | None:
-            if project.loading or revision() != key:
-                return None
-            project.store_model_export_cache(built.export_cache)
-            # Home Assistant can reconnect with another version during the build: read the
-            # destination now, so the result has the format it takes at this moment.
-            ha = ctx.home_assistant
-            if ha is None:
-                return None, INSTALLED_VERSION
-            return ha.xknxproject_format, ha.xknxproject_version or INSTALLED_VERSION
-
-        # An edit during the build makes its result stale: build once more from the project as
-        # it is then, so an ordinary edit does not fail the call.
-        for _attempt in range(2):
-            snapshot, key = ctx.run_locked(capture)
-            built = snapshot.build(Event())
-            destination = ctx.run_locked(lambda: accept(built, key))  # noqa: B023
-            if destination is not None:
-                break
-        else:
-            raise ToolError("the project changed while its data was being built")
-        target, version = destination
-        model = adapt(built.data, target, version) if target is not None else built.data
-        if section is None:
-            return {
-                "info": model["info"],
-                "counts": {
-                    key: len(value) for key, value in model.items() if key != "info"
-                },
-            }
-        if section not in model:
-            raise ToolError(f"unknown section {section!r}; one of {', '.join(model)}")
-        return {section: model[section]}

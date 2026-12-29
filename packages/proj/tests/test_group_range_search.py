@@ -242,8 +242,8 @@ def test_both_imports_put_each_address_into_its_folder(
     assert _folders_of_addresses(from_project) == expected
 
 
-def test_of_equal_folders_each_import_keeps_its_choice(tmp_path: Path) -> None:
-    """An address file puts the address into the inner folder, a project into the outer one."""
+def test_of_equal_folders_both_imports_keep_inner_folder(tmp_path: Path) -> None:
+    """Both imports keep the address in its inner folder."""
     source = _file(
         tmp_path,
         _folder("Outer", 1, 2047, _folder("Inner", 1, 2047, _addresses("free", 5))),
@@ -256,7 +256,7 @@ def test_of_equal_folders_each_import_keeps_its_choice(tmp_path: Path) -> None:
     export_knxproj(from_addresses, project)
     from_project = tmp_path / "from_project.xknx"
     import_knxproj(project, from_project)
-    assert _folders_of_addresses(from_project) == {5: "Outer"}
+    assert _folders_of_addresses(from_project) == {5: "Inner"}
 
 
 def _looked_at(monkeypatch: pytest.MonkeyPatch, action: Callable[[], object]) -> int:

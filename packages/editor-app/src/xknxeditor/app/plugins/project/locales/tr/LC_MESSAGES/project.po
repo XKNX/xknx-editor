@@ -1098,9 +1098,6 @@ msgstr "Grup Nesnelerinin Ayarları ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Kanal Adları ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Uygulama programı güncellenemedi"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Güncelleme aşağıda listelenenleri kaldırdı. Geri al onları geri getirir."
 
@@ -6821,6 +6818,53 @@ msgstr "HVAC modu"
 msgid "Window Contact"
 msgstr "Pencere kontağı"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "{count} Cihazı Güncelle"
+msgstr[1] "{count} Cihazı Güncelle"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "Bu sürüme sahip {count} cihaz"
+msgstr[1] "Bu sürüme sahip {count} cihazın tümü"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} cihaz güncellendi. Şimdi tam indirme gerekiyor."
+msgstr[1] "{count} cihaz güncellendi. Şimdi her biri için tam indirme gerekiyor."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} cihazın daha yeni bir sürümü yok, olduğu gibi bırakıldı."
+msgstr[1] "{count} cihazın daha yeni bir sürümü yok, oldukları gibi bırakıldılar."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "Güncellenen {count} cihaz bir kez daha, daha da yeni bir sürüme güncellenebilir."
+msgstr[1] "Güncellenen {count} cihaz bir kez daha, daha da yeni bir sürüme güncellenebilir."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} cihaz güncellenemedi:"
+msgstr[1] "{count} cihaz güncellenemedi:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "{count} cihazın uygulama programını güncelle"
+msgstr[1] "{count} cihazın uygulama programını güncelle"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Güncelleme iptal edildi, hiçbir şey değiştirilmedi"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Katalogda bunun yerini alan daha yeni bir sürüm yok"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Daha yeni sürüm katalogdan okunamıyor"
+
+msgid "The update failed: {error}"
+msgstr "Güncelleme başarısız oldu: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}” seçilen yerde bulunamaz. Hedef olarak seçin: {places}"
 
@@ -6854,3 +6898,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopya"
 msgstr[1] "{count} kopya"
+
+msgid "Not linked with a group object"
+msgstr "Bir grup nesnesine bağlı değil"
+
+msgid "Show in Group Addresses"
+msgstr "Grup Adreslerinde Göster"
+
+msgid "Sends"
+msgstr "Gönderir"
+
+msgid "Receives"
+msgstr "Alır"
+
+msgid "Sends and receives"
+msgstr "Gönderir ve alır"
+
+msgid "Neither sends nor receives"
+msgstr "Ne gönderir ne alır"
+
+msgid "The product data of the device is missing"
+msgstr "Cihazın ürün verileri eksik"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Grup Adreslerinde {count} grup nesnesi daha"
+msgstr[1] "Grup Adreslerinde {count} grup nesnesi daha"

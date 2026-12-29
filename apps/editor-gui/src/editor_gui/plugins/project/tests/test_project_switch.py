@@ -249,8 +249,9 @@ def test_the_configuration_dialog_offers_the_links_in_their_project_only(
 def _copy_object(editor: Editor) -> None:
     """Copy the first device's object, and check the second device's in the table."""
     com_object = _com_object(editor.project, _FIRST, _OBJECT)
-    table = editor.table
-    table._copy([table._capture(com_object, editor.plugin._links_for_com_object)])
+    device = editor.project.find_device_by_node_id(_FIRST)
+    assert device is not None
+    editor.table._copy(device, [com_object], editor.plugin._links_for_com_object)
 
 
 def _check_object(editor: Editor) -> None:

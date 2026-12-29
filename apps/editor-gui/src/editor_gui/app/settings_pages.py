@@ -46,6 +46,7 @@ from xknxeditor.app.feedback import (
 )
 from xknxeditor.app.languages import LANGUAGES, culture, product_language
 from xknxeditor.app.log_file import log_dir
+from xknxeditor.app.plugins.project.program_queue import ORIGIN_MCP
 from xknxeditor.app.settings import (
     config_dir,
     load_settings,
@@ -496,6 +497,16 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 secret=True,
             ),
             Setting(
+                "mcp_read_only",
+                lambda: S.SETTING_MCP_READ_ONLY,
+                "bool",
+                get=lambda: self._mcp_config.read_only,
+                set=self._set_mcp_read_only,
+                hint=lambda: S.SETTING_MCP_READ_ONLY_HINT,
+                # An AI tool may restrict itself, but not lift the restriction.
+                mcp_may_set=bool,
+            ),
+            Setting(
                 "mcp_tool_discovery",
                 lambda: S.SETTING_MCP_TOOL_DISCOVERY,
                 "choice",
@@ -542,6 +553,14 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 wide=True,
             ),
         ]
+
+    def _set_mcp_read_only(self, value: object) -> None:
+        """Let AI tools only read, or change things too. What they have started and still waits
+        is canceled then; a running operation goes on, as stopping it could leave a device
+        partially programmed."""
+        self._mcp_config.set_read_only(value)
+        if self._mcp_config.read_only:
+            self._operations.program_queue.cancel_waiting(ORIGIN_MCP)
 
     def _render_mcp_status_setting(self) -> None:
         self._render_mcp_status_row(self._mcp.is_running)

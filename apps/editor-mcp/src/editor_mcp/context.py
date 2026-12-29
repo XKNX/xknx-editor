@@ -40,7 +40,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.browser_files import BrowserFiles
-    from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
+    from xknxeditor.app.integrations import Integration
     from xknxeditor.app.plugins.backups.service import BackupService
     from xknxeditor.app.plugins.base import Logger, PluginAPI
     from xknxeditor.app.plugins.connection.controller import (
@@ -167,9 +167,16 @@ _EXPECTED_ERRORS = (
 )
 
 
+type RegisterTools = Callable[[FastMCP, McpContext], None]
+
+
 def _all_tools() -> str:
     """Tool discovery without search: every tool is listed."""
     return "all"
+
+
+def _may_not_only_read() -> bool:
+    return False
 
 
 class ProjectBusyError(ToolError):
@@ -198,10 +205,12 @@ class McpContext:
     settings: SettingsModel | None = None
     # The recovery of devices from the bus (the Recover window); None where no GUI runs it.
     recover: RecoverService | None = None
-    # The open project in Home Assistant's KNX integration; None where no GUI runs it.
-    home_assistant: HomeAssistantService | None = None
+    integrations: tuple[Integration, ...] = ()
+    integration_tools: tuple[RegisterTools, ...] = ()
     # How clients discover tools: "all", "search" or "catalog" (the setting Tool Discovery).
     tool_discovery: Callable[[], str] = _all_tools
+    # Whether clients may only read (the setting Read Only).
+    read_only: Callable[[], bool] = _may_not_only_read
     # The browser starts after the editor has constructed its plugins.
     browser_files: Callable[[], BrowserFiles | None] = lambda: None
     # Held by the product import that runs (see editor_mcp.product_import).
@@ -455,12 +464,37 @@ _revision_parameter = inspect.Parameter(
 )
 
 
+# The argument with which a tool that changes something only tells what it would change.
+PREVIEW_ARGUMENT = "dry_run"
+
+
+def _refuse_change(
+    signature: inspect.Signature, args: tuple[Any, ...], kwargs: dict[str, Any]
+) -> None:
+    """Raise a ToolError, as clients may only read, unless the call is a preview."""
+    preview = ""
+    if PREVIEW_ARGUMENT in signature.parameters:
+        call = signature.bind_partial(*args, **kwargs)
+        call.apply_defaults()
+        if call.arguments[PREVIEW_ARGUMENT] is True:
+            return
+        preview = f" A preview is possible, with {PREVIEW_ARGUMENT}=true."
+    raise ToolError(
+        "read only: the user has set the editor to let AI tools change nothing, neither the "
+        f"project nor files, settings, the connection or devices.{preview} Do not look for a way "
+        "around it: tell the user what you would change. Only they can allow it, in the editor's "
+        "Settings window (AI/MCP, Read Only)."
+    )
+
+
 def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
     """Return ``tool``: ``@tool(kind)`` registers a function as an MCP tool with uniform error
     translation, its annotations telling the client what it does (see :data:`ToolKind`).
     ``edits_project`` adds the optional expected_project_revision check to open-project edits.
     ``queued`` for a tool that starts an operation in the editor's operations queue: its result (a
     dict) gets the ``operation_id``, and its description says so.
+    While clients may only read (the setting Read Only), a tool of another kind than "read" refuses
+    every call but a preview (:data:`PREVIEW_ARGUMENT`).
 
     Expected service errors become :class:`ToolError` (a clean client-facing message); anything else
     propagates as an internal error. A text with a control character no project file can hold is
@@ -503,6 +537,8 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
                     revision = _revision_guard.set(_RevisionGuard(expected))
                 token = _started_operation.set(None)
                 try:
+                    if kind != "read" and ctx.read_only():
+                        _refuse_change(signature, args, kwargs)
                     if checked:
                         for name, value in kwargs.items():
                             _check_characters(value, name)

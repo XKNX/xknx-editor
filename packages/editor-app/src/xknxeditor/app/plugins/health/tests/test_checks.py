@@ -153,6 +153,60 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     assert check_name(CHECK_DOWNLOAD_PENDING) == S.CHECK_DOWNLOAD_PENDING
 
 
+def test_group_address_findings_follow_the_address_numbers() -> None:
+    project = _Project(
+        group_addresses=[
+            _Ga(1, "1/2/1", "A"),
+            _Ga(2, "1/1/10", "B"),
+            _Ga(3, "1/1/9", "C"),
+            _Ga(4, "1/1/2", "D"),
+        ]
+    )
+    health = HealthService(cast(Any, project))
+    findings = health.findings()
+    (group,) = group_findings(findings)
+    assert [f.message for f in group.findings] == [
+        S.HEALTH_NO_DPT.format(address=address, name=name)
+        for address, name in (
+            ("1/1/2", "D"),
+            ("1/1/9", "C"),
+            ("1/1/10", "B"),
+            ("1/2/1", "A"),
+        )
+    ]
+    rows = list(
+        csv.reader(io.StringIO(health.export_csv(findings)), delimiter=separator())
+    )
+    assert [row[5] for row in rows[1:]] == [
+        "1/1/2 D",
+        "1/1/9 C",
+        "1/1/10 B",
+        "1/2/1 A",
+    ]
+
+
+def test_group_addresses_of_the_same_number_stay_together_in_id_order() -> None:
+    project = _Project(
+        group_addresses=[
+            _Ga(1, "1/1/1", "First"),
+            _Ga(2, "1/1/2", "Between"),
+            _Ga(3, "1/1/1", "Again"),
+        ]
+    )
+    health = HealthService(cast(Any, project))
+    findings = [f for f in health.findings() if f.check == CHECK_NO_DATAPOINT_TYPE]
+    (group,) = group_findings(findings)
+    assert [f.ga_id for f in group.findings] == [1, 3, 2]
+    rows = list(
+        csv.reader(io.StringIO(health.export_csv(findings)), delimiter=separator())
+    )
+    assert [row[5] for row in rows[1:]] == [
+        "1/1/1 First",
+        "1/1/1 Again",
+        "1/1/2 Between",
+    ]
+
+
 def test_groups_count_their_findings_most_severe_first_then_by_name() -> None:
     findings = [
         Finding(Severity.INFO, "group-address", "c", check=CHECK_SEVERAL_SENDERS),
