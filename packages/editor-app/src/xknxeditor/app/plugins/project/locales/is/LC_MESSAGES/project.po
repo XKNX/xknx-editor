@@ -1314,9 +1314,6 @@ msgstr "Gagnagerð"
 msgid "Value"
 msgstr "Gildi"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Settu gagnagerð hópvistfangsins til að skrifa gildi."
-
 msgid "Write"
 msgstr "Skrifa"
 

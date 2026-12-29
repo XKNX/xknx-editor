@@ -146,6 +146,7 @@ class BackupStrings:
             "interval": _("Interval"),
             "restore": _("Before restore"),
             "history": _("Before going back in the history"),
+            "import": _("Before import"),
         }
 
     @property

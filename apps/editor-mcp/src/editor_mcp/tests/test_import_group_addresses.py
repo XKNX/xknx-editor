@@ -160,6 +160,7 @@ async def test_a_new_project_from_a_file(
         "notices": [],
         "encoding": "utf-8",
         "sample": None,
+        "replaced_backups": [],
         "added": 2,
         **_LEFT_OUT,
     }

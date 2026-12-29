@@ -221,6 +221,15 @@ msgstr "Voer een geheel getal in."
 msgid "No value can be entered for this data type."
 msgstr "Voor dit datatype kan geen waarde worden ingevoerd."
 
+msgid "Choose a data type to write a value."
+msgstr "Kies een datatype om een waarde te schrijven."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Geen datatypes om uit te kiezen: de KNX-masterdata zijn niet geladen."
+
+msgid "Filter data types…"
+msgstr "Datatypes filteren…"
+
 msgid "This value cannot be sent with this data type."
 msgstr "Deze waarde kan niet met dit datatype worden verzonden."
 

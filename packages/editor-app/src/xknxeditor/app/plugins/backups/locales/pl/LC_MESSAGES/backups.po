@@ -322,6 +322,18 @@ msgstr "Późniejszych kroków nie można zapisać jako kopii zapasowej: {error}
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt zmienił się podczas tworzenia kopii zapasowej, dlatego krok nie został przywrócony. Spróbuj ponownie."
 
+msgid "Before import"
+msgstr "Przed importem"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekt, który był w {name} przed importem, zachowano jako kopię zapasową, zobacz {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "W {name} nie było nieuszkodzonego projektu, więc nie utworzono jego kopii zapasowej. Plik zachowano jako {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Plik {name} nie został zastąpiony, ponieważ nie można było utworzyć jego kopii zapasowej w folderze kopii zapasowych {folder}: {error}"
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} nie jest pełną ścieżką. Folder kopii zapasowych to nadal {current}.\nPodaj pełną ścieżkę folderu. ~ oznacza Twój folder domowy."
 
