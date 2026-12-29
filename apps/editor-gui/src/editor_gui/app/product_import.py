@@ -30,6 +30,7 @@ from editor_gui.widgets.tables import (
     text_table_height,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from xknxeditor.app.device_info import application_version_text
 from xknxeditor.app.error_text import error_text
 from xknxeditor.app.local_time import date_text
 from xknxeditor.catalog import ProductSummary
@@ -796,9 +797,9 @@ class ProductImportMixin(Declared):
                 )
             parsed = parse_app_id(product.application_id or "")
             if parsed is not None:
-                version = f"v{parsed.version}"
+                version = application_version_text(parsed.version)
             elif product.application_version is not None:
-                version = f"v{product.application_version}"
+                version = application_version_text(product.application_version)
             else:
                 version = ""
             hardware = [

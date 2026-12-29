@@ -53,11 +53,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     project = ctx.api.project
 
     def _health() -> HealthService:
-        """The checks as Health computes them: with Home Assistant's senders and what the
+        """The checks as Health computes them: with the integrations' senders and what the
         Group Monitor saw."""
         health = HealthService(project)
-        ha = ctx.home_assistant
-        use_health_senders(health, ctx.monitor, (ha,) if ha is not None else ())
+        use_health_senders(health, ctx.monitor, ctx.integrations)
         return health
 
     def _selected(
@@ -144,7 +143,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         with communication and transmit enabled on their sending link; write/update flags do
         not exclude them. Multiple transmitters are a hint (severity info), not proof of a
         conflict. Read responders also provide values, and unresolved objects suppress
-        missing-source findings. A group address has a value source too when Home Assistant
+        missing-source findings. A group address has a value source too when an integration
         sends to it, when it is marked as written by another program
         (project_set_group_address_written_by_another_program, also on a main or middle group
         above it), or when the Group Monitor's current recording has a write or response to it

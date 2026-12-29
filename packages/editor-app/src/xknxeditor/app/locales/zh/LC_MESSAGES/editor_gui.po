@@ -500,25 +500,16 @@ msgstr "无法将项目导出到 {name}。"
 msgid "MyKNX did not issue the certificate for the project:"
 msgstr "MyKNX 未为该项目颁发证书："
 
-msgid "To export without it, choose 'Export Without Certificate' or the 'License with a Dongle' tab in the Sign Export window."
-msgstr "如需不带证书导出，请在“签名导出”窗口中选择“不带证书导出”或“使用加密狗授权”选项卡。"
-
 msgid "{name} cannot be imported."
 msgstr "无法导入 {name}。"
 
 msgid "The file was written, but it refers to product data that is not in the catalog: {references}. Add these products to the catalog and export again."
 msgstr "文件已写入，但它引用了产品目录中没有的产品数据：{references}。请将这些产品添加到产品目录后重新导出。"
 
-msgid "Sign Export"
-msgstr "签名导出"
-
-msgid "ETS 6: needs a licensed .knxproj through a MyKNX login or a dongle.\nETS 5: just use 'Export Without Certificate'."
-msgstr "ETS 6：需要通过 MyKNX 登录或加密狗获得授权的 .knxproj。\nETS 5：只需使用“不带证书导出”。"
-
-msgid "Sign with MyKNX Login"
+msgid "Sign with MyKNX login"
 msgstr "使用 MyKNX 登录签名"
 
-msgid "License with a Dongle"
+msgid "License with a dongle"
 msgstr "使用加密狗授权"
 
 msgid "ETS must not be running on any computer with this MyKNX account while you log in and export here."
@@ -548,8 +539,8 @@ msgstr "开始 2FA 登录"
 msgid "MyKNX OAuth Credentials (2FA)"
 msgstr "MyKNX OAuth 凭据（2FA）"
 
-msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see the 'License with a Dongle' tab."
-msgstr "仅适用于启用了双重身份验证的账户。普通登录被拒绝时，2FA 登录会自动在浏览器中打开。请输入 OAuth 客户端 ID/密钥，或从已安装的 ETS 中提取：从 ETS 程序文件夹中选择“Knx.Ets.MyKnx.dll”（例如 C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll）。\n\n或者，如果您安装了任何已授权的 ETS，可完全跳过在线签名，改用本地项目存储——参见“使用加密狗授权”选项卡。"
+msgid "Needed only for accounts with two-factor authentication. The 2FA sign-in opens in your browser automatically when a normal login is rejected. Enter the OAuth client id/secret, or extract them from your installed ETS: pick 'Knx.Ets.MyKnx.dll' from the ETS program folder (e.g. C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll).\n\nAlternatively, if you have any licensed ETS installed, skip online signing entirely and use the local project store instead - see 'License with a dongle'."
+msgstr "仅适用于启用了双重身份验证的账户。普通登录被拒绝时，2FA 登录会自动在浏览器中打开。请输入 OAuth 客户端 ID/密钥，或从已安装的 ETS 中提取：从 ETS 程序文件夹中选择“Knx.Ets.MyKnx.dll”（例如 C:\\Program Files (x86)\\ETS6\\Knx.Ets.MyKnx.dll）。\n\n或者，如果您安装了任何已授权的 ETS，可完全跳过在线签名，改用本地项目存储——参见“使用加密狗授权”。"
 
 msgid "Client ID"
 msgstr "客户端 ID"
@@ -590,9 +581,6 @@ msgstr "这些许可证都无法在线签名。只有 ETS6（或支持云的 ETS
 msgid "Login failed: {error}"
 msgstr "登录失败：{error}"
 
-msgid "Format Version"
-msgstr "格式版本"
-
 msgid "ETS 6 (schema 23)"
 msgstr "ETS 6（schema 23）"
 
@@ -604,9 +592,6 @@ msgstr "签名密钥…"
 
 msgid "Signing Key"
 msgstr "签名密钥"
-
-msgid "Folder signature uses a placeholder key. Enter a valid signature under 'Signing Key…' or use the 'License with a Dongle' way."
-msgstr "文件夹签名使用的是占位密钥。请在“签名密钥…”下输入有效签名，或使用“使用加密狗授权”方式。"
 
 msgid "Export to ProjectStore"
 msgstr "导出到 ProjectStore"
@@ -640,15 +625,6 @@ msgstr "添加副本"
 
 msgid "XKNX Export"
 msgstr "XKNX 导出"
-
-msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nETS 5 - no project store is needed:\nChoose 'Export Without Certificate' (with ETS 5 as version) and an active signing key to save a .knxproj, then import that file into ETS 5.\n\nThis is bounded by the device-per-project limit of your license."
-msgstr "通过您自己已授权的 ETS 重新授权项目，ETS 会使用您的加密狗许可证对副本重新签名：\n\nETS 6 - 使用本地项目存储：\n1. 单击“导出到 ProjectStore”。它会将项目的“P-XXXX”文件夹直接写入您的 ETS 6 项目存储。如果此计算机上未安装 ETS，系统会要求您选择存储文件夹（或任意文件夹，之后再手动复制过去）。项目密码不保护此文件夹：其中可以读取安全组地址的密钥。\n2. 导出需要 C:\\ProgramData\\KNX\\ETS6\\Installer 中的“installer.guid”。如果无法自动找到，系统会要求您选择该文件。\n3. 重启 ETS 6——项目会出现在项目概览中。\n4. 在概览中复制该项目（复制）。副本会使用您的许可证重新签名——打开它，然后正常使用或导出。\n\nETS 5 - 无需项目存储：\n选择“不带证书导出”（版本选择 ETS 5）并使用有效的签名密钥保存 .knxproj，然后将该文件导入 ETS 5。\n\n此操作受您许可证的每个项目设备数量限制。"
-
-msgid "Sign & Export"
-msgstr "签名并导出"
-
-msgid "Export Without Certificate"
-msgstr "不带证书导出"
 
 msgid "Export ETS Project"
 msgstr "导出 ETS 项目"
@@ -1638,11 +1614,8 @@ msgstr "建议功能"
 msgid "Show All Issues"
 msgstr "查看所有问题"
 
-msgid "License Through Installed ETS"
+msgid "License through installed ETS"
 msgstr "通过已安装的 ETS 授权"
-
-msgid "Export Through ETS"
-msgstr "通过 ETS 导出"
 
 msgid "Found ETS {version}."
 msgstr "找到 ETS {version}。"
@@ -1653,8 +1626,8 @@ msgstr "(未知版本)"
 msgid "No installed ETS was found."
 msgstr "未找到已安装的 ETS。"
 
-msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first. ETS 5 requires a physical dongle."
-msgstr "通过ETS导出支持已授权的硬件加密狗或MyKNX云许可证（ETS 6.4）。在导出完成前，请保持ETS关闭。使用云许可证前，请先在ETS中登录一次MyKNX。ETS 5需要实体加密狗。"
+msgid "Export through ETS works with a licensed dongle or a MyKNX cloud licence (ETS 6.4). Keep ETS closed until the export finishes. For a cloud licence, sign in to MyKNX once in ETS first."
+msgstr "通过ETS导出支持已授权的硬件加密狗或MyKNX云许可证（ETS 6.4）。在导出完成前，请保持ETS关闭。使用云许可证前，请先在ETS中登录一次MyKNX。"
 
 msgid "Use this untested ETS version anyway"
 msgstr "仍然使用此未经测试的 ETS 版本"
@@ -1668,26 +1641,11 @@ msgstr "未找到已安装的 ETS，或此系统不是 Windows。"
 msgid "This runs only on Windows with an installed ETS; this system is not Windows."
 msgstr "仅在安装了 ETS 的 Windows 上运行；当前系统不是 Windows。"
 
-msgid "No installed ETS was found in the usual locations."
-msgstr "在常用位置未找到已安装的 ETS。"
-
 msgid "ETS was found, but the .NET SDK (or a prebuilt helper) is needed to run the export."
 msgstr "已找到 ETS，但运行导出需要 .NET SDK（或预构建的助手）。"
 
-msgid "Two ETS versions are installed — choose which one signs the export:"
-msgstr "安装了两个 ETS 版本——选择由哪个来签署导出："
-
-msgid "ETS 6 ({version})"
-msgstr "ETS 6 ({version})"
-
-msgid "ETS 5 ({version})"
-msgstr "ETS 5 ({version})"
-
-msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects. The \"{tab}\" tab is the faster way."
-msgstr "通过 ETS 5 导出很慢：80 个设备和 800 个组地址约需 3 分钟，更大的项目耗时更长。\"{tab}\" 选项卡是更快的方式。"
-
-msgid "No signing key is needed for \"{action}\"; it only signs \"{skip}\"."
-msgstr "\"{action}\" 不需要签名密钥；它仅对 \"{skip}\" 签名。"
+msgid "Exporting through ETS 5 is slow: about 3 minutes for 80 devices and 800 group addresses, and longer for bigger projects."
+msgstr "通过 ETS 5 导出很慢：80 个设备和 800 个组地址约需 3 分钟，更大的项目耗时更长。"
 
 msgid "Product Database Password"
 msgstr "产品数据库密码"
@@ -1815,9 +1773,6 @@ msgstr ".knxproj 签名密钥"
 msgid ".knxproj Signing Key…"
 msgstr ".knxproj 签名密钥…"
 
-msgid "Folder signature uses a placeholder key. Enter a valid signature under '.knxproj Signing Key…' or use the 'License with a Dongle' way."
-msgstr "文件夹签名使用的是占位密钥。请在“.knxproj 签名密钥…”下输入有效签名，或使用“使用加密狗授权”方式。"
-
 msgid "Maximum Telegrams"
 msgstr "Maximum Telegrams"
 
@@ -1826,9 +1781,6 @@ msgstr "How many telegrams the Group Monitor keeps before dropping the oldest."
 
 msgid "Export Format"
 msgstr "导出格式"
-
-msgid "Export Method"
-msgstr "导出方式"
 
 msgid "Automatic"
 msgstr "自动"
@@ -1950,6 +1902,12 @@ msgstr "ETS 会拒绝此文件：它必须用签名密钥签名，而导出时�
 msgid "Export Anyway"
 msgstr "仍然导出"
 
+msgid "Read Only"
+msgstr "只读"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "AI 工具可以查看项目、预览更改并从总线读取，但不能更改任何内容：不能编辑、写入文件、建立连接或对设备编程。只有您可以重新关闭此选项。AI 工具重新连接后才能看到更改。"
+
 msgid "Tool Discovery"
 msgstr "工具发现"
 
@@ -2025,8 +1983,6 @@ msgstr "无法将项目创建为 {path}：{error}"
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "未另存为 {path}：在此期间项目已关闭，或打开了另一个项目。"
 
-
-
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "未导出到 {path}：在此期间项目已关闭，或打开了另一个项目。"
 
@@ -2035,6 +1991,117 @@ msgstr "{device} 未确认其编程 LED 已熄灭。如果现在退出，它可�
 
 msgid "Problems at the Last Exit"
 msgstr "上次退出时的问题"
+
+msgid "{ets} can open the file."
+msgstr "{ets} 可以打开此文件。"
+
+msgid "{ets} will reject the file."
+msgstr "{ets} 将拒绝此文件。"
+
+msgid "It is not known whether {ets} can open the file."
+msgstr "尚不清楚 {ets} 能否打开此文件。"
+
+msgid "This file is not made for ETS: ETS may reject it."
+msgstr "此文件不是为 ETS 制作的：ETS 可能会拒绝它。"
+
+msgid "No signing key is set."
+msgstr "未设置签名密钥。"
+
+msgid "It lacks product data the project refers to."
+msgstr "文件缺少项目引用的产品数据。"
+
+msgid "The product data of some devices only exists for a newer ETS."
+msgstr "部分设备的产品数据仅适用于更新版本的 ETS。"
+
+msgid "The signature may be invalid, as some file names contain special characters."
+msgstr "部分文件名包含特殊字符，因此签名可能无效。"
+
+msgid "Some names are longer than a KNX project allows."
+msgstr "部分名称超过了 KNX 项目允许的长度。"
+
+msgid "ETS 6 asks for a certificate, and the editor does not know whether that holds for small projects too."
+msgstr "ETS 6 要求证书，但编辑器不清楚小型项目是否也需要。"
+
+msgid "The editor does not know whether ETS 5 opens projects of any size without a dongle."
+msgstr "编辑器不清楚 ETS 5 在没有加密狗时能否打开任意大小的项目。"
+
+msgid "Export Project"
+msgstr "导出项目"
+
+msgid "What is the file for?"
+msgstr "此文件的用途是什么？"
+
+msgid "For the editor, or to pass it on"
+msgstr "供编辑器使用或转交他人"
+
+msgid "ETS 6 opens a project with a certificate for your license. Choose how to get it:"
+msgstr "ETS 6 打开带有您许可证证书的项目。请选择获取证书的方式："
+
+msgid "ETS 5 opens a project only if it is signed with the key from your own ETS."
+msgstr "ETS 5 仅打开使用您自己的 ETS 中的密钥签名的项目。"
+
+msgid "No login and no key are needed. The editor can open the file."
+msgstr "无需登录，也无需密钥。编辑器可以打开此文件。"
+
+msgid "ETS 6 on this computer writes the file. It needs Windows and your license, but no signing key."
+msgstr "由此计算机上的 ETS 6 写入文件。需要 Windows 和您的许可证，但不需要签名密钥。"
+
+msgid "ETS 5 on this computer writes the file. It needs Windows and a dongle, but no signing key. Keep ETS closed until the export finishes."
+msgstr "由此计算机上的 ETS 5 写入文件。需要 Windows 和加密狗，但不需要签名密钥。在导出完成前，请保持 ETS 关闭。"
+
+msgid "The editor puts the project into the project store of ETS 6, and you copy it there. It needs a dongle, but no signing key."
+msgstr "编辑器将项目放入 ETS 6 的项目存储，您在那里复制它。需要加密狗，但不需要签名密钥。"
+
+msgid "MyKNX issues the certificate online. It needs a cloud license and the signing key."
+msgstr "MyKNX 在线颁发证书。需要云许可证和签名密钥。"
+
+msgid "Without a certificate"
+msgstr "不带证书"
+
+msgid "The editor only signs the file. It needs the signing key."
+msgstr "编辑器仅对文件签名。需要签名密钥。"
+
+msgid "Sign with the signing key"
+msgstr "使用签名密钥签名"
+
+msgid "The editor signs the file. It needs the signing key and nothing else."
+msgstr "编辑器对文件签名。只需要签名密钥。"
+
+msgid "Other Ways"
+msgstr "其他方式"
+
+msgid "This considers only the signature and the certificate. Whether the product data and the names fit is known after the export."
+msgstr "此处仅考虑签名和证书。产品数据和名称是否合适，要到导出后才能知道。"
+
+msgid "The signing key is the key ETS checks project files with. The editor can read it from your own ETS installation."
+msgstr "签名密钥是 ETS 用来检查项目文件的密钥。编辑器可以从您自己的 ETS 安装中读取它。"
+
+msgid "Set Signing Key…"
+msgstr "设置签名密钥…"
+
+msgid "This does not work in the browser UI, as the editor cannot reach the ETS on your computer."
+msgstr "编辑器无法访问您计算机上的 ETS，因此此方式在浏览器中不可用。"
+
+msgid "The project is in the project store. Restart ETS 6 and make a copy of the project there."
+msgstr "项目已在项目存储中。请重新启动 ETS 6，并在那里创建项目的副本。"
+
+msgid "Copy the folder {folder} into the project store of ETS 6. Then restart ETS 6 and make a copy of the project there."
+msgstr "将文件夹 {folder} 复制到 ETS 6 的项目存储中。然后重新启动 ETS 6，并在那里创建项目的副本。"
+
+msgid "{ets} was not found on this computer."
+msgstr "在此计算机上未找到 {ets}。"
+
+msgid "Export Method for ETS 6"
+msgstr "ETS 6 的导出方式"
+
+msgid "Export Method for ETS 5"
+msgstr "ETS 5 的导出方式"
+
+msgid "The ways to export without it are in the Export Project window."
+msgstr "不带证书导出的方式位于“导出项目”窗口中。"
+
+msgid "Re-license the project through your own licensed ETS, which re-signs the copy with your dongle license:\n\nETS 6 - use the local project store:\n1. Click 'Export to ProjectStore'. It writes the project's 'P-XXXX' folder straight into your ETS 6 project store. If ETS is not installed on this computer, you are asked for the store folder (or any folder you then copy over manually). The project password does not protect this folder: the keys of secured group addresses can be read in it.\n2. The export needs your 'installer.guid' from C:\\ProgramData\\KNX\\ETS6\\Installer. If it cannot be found automatically, you are asked to select it.\n3. Restart ETS 6 - the project appears in the project overview.\n4. Make a copy of it there (Copy in the overview). The copy is re-signed with your license - open it, then use or export it normally.\n\nThis is bounded by the device-per-project limit of your license."
+msgstr "通过您自己已授权的 ETS 重新授权项目，ETS 会使用您的加密狗许可证对副本重新签名：\n\nETS 6 - 使用本地项目存储：\n1. 单击“导出到 ProjectStore”。它会将项目的“P-XXXX”文件夹直接写入您的 ETS 6 项目存储。如果此计算机上未安装 ETS，系统会要求您选择存储文件夹（或任意文件夹，之后再手动复制过去）。项目密码不保护此文件夹：其中可以读取安全组地址的密钥。\n2. 导出需要 C:\\ProgramData\\KNX\\ETS6\\Installer 中的“installer.guid”。如果无法自动找到，系统会要求您选择该文件。\n3. 重启 ETS 6——项目会出现在项目概览中。\n4. 在概览中复制该项目（复制）。副本会使用您的许可证重新签名——打开它，然后正常使用或导出。\n\n此操作受您许可证的每个项目设备数量限制。"
 
 msgid "Import Failed"
 msgstr "导入失败"
@@ -2101,3 +2168,12 @@ msgstr "文件太大，无法在此解压。请先解压 ZIP。"
 
 msgid "The ZIP is protected with a password. Unpack it first."
 msgstr "ZIP 受密码保护。请先解压。"
+
+msgid "User Interface"
+msgstr "用户界面"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "The user interface will change the next time you start the editor."
+msgstr "下次启动编辑器时，用户界面将会更改。"

@@ -262,6 +262,23 @@ msgstr "Byt ut en enhet mot en kopia av en annan i projektet (mallen). Den tar �
 msgid "Not taken over:"
 msgstr "Inte övertaget:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Kopplat till ett gruppobjekt som kan betyda något annat:"
+
+msgid "Different data type"
+msgstr "Annan datatyp"
+
+msgid "Different direction"
+msgstr "Annan riktning"
+
+msgid "Different channel"
+msgstr "Annan kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt kan betyda något annat. Kontrollera även de andra raderna, eftersom inte alla skillnader hittas."
+msgstr[1] "{count} objekt kan betyda något annat. Kontrollera även de andra raderna, eftersom inte alla skillnader hittas."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: inget motsvarande gruppobjekt"
 
@@ -1080,9 +1097,6 @@ msgstr "Inställningar för gruppobjekt ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Kanalnamn ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Det gick inte att uppdatera applikationsprogrammet"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Uppdateringen tog bort det som anges nedan. Ångra återställer det."
@@ -3655,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} kopia skapad"
 msgstr[1] "{count} kopior skapade"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopiorna använder {count} gruppadress från källan: {addresses}"
+msgstr[1] "Kopiorna använder {count} gruppadresser från källan: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adress ändras"
@@ -5808,8 +5827,8 @@ msgstr "Inte skapad"
 msgid "Existing group used"
 msgstr "Befintlig grupp används"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Kopplad av varje kopia: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopiorna använder källans gruppadresser. Välj ”{create}” under ”{associations}” för att ge dem nya."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Vissa kopplingar går förlorade, eftersom inte alla nya gruppadresser kunde skapas."
@@ -6810,6 +6829,53 @@ msgstr "Klimatläge"
 msgid "Window Contact"
 msgstr "Fönsterkontakt"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Uppdatera {count} enhet"
+msgstr[1] "Uppdatera {count} enheter"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} enhet med denna version"
+msgstr[1] "Alla {count} enheter med denna version"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} enhet uppdaterad. Den behöver nu en fullständig nedladdning."
+msgstr[1] "{count} enheter uppdaterade. Var och en av dem behöver nu en fullständig nedladdning."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} enhet har ingen nyare version och är oförändrad."
+msgstr[1] "{count} enheter har ingen nyare version och är oförändrade."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} uppdaterad enhet kan uppdateras en gång till, till en ännu nyare version."
+msgstr[1] "{count} uppdaterade enheter kan uppdateras en gång till, till en ännu nyare version."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} enhet kunde inte uppdateras:"
+msgstr[1] "{count} enheter kunde inte uppdateras:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Uppdatera applikationsprogram för {count} enhet"
+msgstr[1] "Uppdatera applikationsprogram för {count} enheter"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Uppdateringen avbröts, inget ändrades"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Katalogen har ingen nyare version som ersätter denna"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Den nyare versionen kan inte läsas från katalogen"
+
+msgid "The update failed: {error}"
+msgstr "Uppdateringen misslyckades: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "”{name}” kan inte finnas på den valda platsen. Välj som mål: {places}"
 
@@ -6843,3 +6909,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopia"
 msgstr[1] "{count} kopior"
+
+msgid "Not linked with a group object"
+msgstr "Inte förbunden med något gruppobjekt"
+
+msgid "Show in Group Addresses"
+msgstr "Visa i gruppadresser"
+
+msgid "Sends"
+msgstr "Sänder"
+
+msgid "Receives"
+msgstr "Tar emot"
+
+msgid "Sends and receives"
+msgstr "Sänder och tar emot"
+
+msgid "Neither sends nor receives"
+msgstr "Varken sänder eller tar emot"
+
+msgid "The product data of the device is missing"
+msgstr "Apparatens produktdata saknas"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} gruppobjekt till i gruppadresser"
+msgstr[1] "{count} gruppobjekt till i gruppadresser"

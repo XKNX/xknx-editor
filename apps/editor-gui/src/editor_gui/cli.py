@@ -40,6 +40,10 @@ _GENERAL = (
         "reports). The log can then contain keys and passwords, so do not post it "
         "publicly.",
     ),
+    (
+        "--interface=NAME",
+        "Use this user interface for this start only (default: classic).",
+    ),
     ("--profile", "Print where the time went when the editor ends (for developers)."),
 )
 _WEB = (

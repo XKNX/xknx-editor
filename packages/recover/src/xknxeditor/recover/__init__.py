@@ -41,6 +41,8 @@ from .scan import (
     iter_addresses,
     probe_and_identify,
     probe_device,
+    probe_overlapping,
+    probe_presence,
     scan_bus,
 )
 from .snapshot import device_snapshot, devices_from_snapshot, snapshots_json
@@ -95,6 +97,8 @@ __all__ = [
     "parse_application_id",
     "probe_and_identify",
     "probe_device",
+    "probe_overlapping",
+    "probe_presence",
     "read_application_id",
     "read_dossier",
     "read_group_communication",

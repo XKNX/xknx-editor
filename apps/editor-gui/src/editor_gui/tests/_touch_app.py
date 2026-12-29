@@ -17,7 +17,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
-    from editor_gui.main import KnxGuiApp
+    from editor_gui.classic import KnxGuiApp
     from editor_gui.web.server import WebHub
     from editor_gui.web.touch import TouchGestures
 
@@ -387,7 +387,9 @@ def run_app(
         os.environ[name] = str(folder)
     from imgui_bundle import hello_imgui
 
-    from editor_gui import main, web
+    from editor_gui import classic as main
+    from editor_gui import main as launcher
+    from editor_gui import web
     from editor_gui.web import touch
     from xknxeditor.app import runtime
     from xknxeditor.app.cache import cache_dir
@@ -473,6 +475,6 @@ def run_app(
         "--new-instance",
         "--no-connect",
     ]
-    main._main()  # pyright: ignore[reportPrivateUsage]
+    launcher._main()  # pyright: ignore[reportPrivateUsage]
     if failed:
         raise AssertionError(failed[0])
