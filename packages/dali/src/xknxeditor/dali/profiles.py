@@ -261,6 +261,58 @@ PROFILES: tuple[DaliProfile, ...] = (
         read_only=True,
         check_application=True,
     ),
+    # Siblings of the gateways above under other brands. Compared by their product data: the same
+    # parameters at the same memory offsets and the same group objects, and a load procedure that
+    # differs only in its check of the hardware type (the one-line gateways of Johnson Controls and
+    # Eelectron have one parameter reference more than MDT's). None was tested on a real gateway:
+    # reading and recovery only, with application check. No saved data of these brands was seen
+    # either, their ``blob_version`` is assumed from the related gateway. Other versions have no
+    # profile, their layout is unknown.
+    #
+    # IPAS DaliControl with one line (4101-145-11, DA22-11) and two (4101-145-21, DA23-11): as
+    # Theben S64/S128 V2 (DA22-21, DA23-21).
+    DaliProfile(
+        "ipas-gc16",
+        ("M-00EF_A-DA22-11", "M-00EF_A-DA23-11"),
+        6,
+        read_only=True,
+        check_application=True,
+    ),
+    # Ekinex EK-BF1-TP-D1 (DA22-11) and EK-BF1-TP-D2 (DA23-11): as the IPAS ones.
+    DaliProfile(
+        "ekinex",
+        ("M-00B6_A-DA22-11", "M-00B6_A-DA23-11"),
+        6,
+        read_only=True,
+        check_application=True,
+    ),
+    # Johnson Controls GRDALI-TW02-KNX with application version 1.1: as IPAS DA23-11.
+    DaliProfile(
+        "johnson-controls-11",
+        ("M-019C_A-C030-11",),
+        6,
+        read_only=True,
+        check_application=True,
+    ),
+    # Johnson Controls GRDALI-TW01-KNX (C02F) and GRDALI-TW02-KNX (C030) with application version
+    # 4.0: as MDT SCN-DA641.04 (0155-40) and SCN-DA642.04 (0154-40).
+    DaliProfile(
+        "johnson-controls",
+        ("M-019C_A-C02F-40", "M-019C_A-C030-40"),
+        6,
+        blob_version="4.0.1.0",
+        read_only=True,
+        check_application=True,
+    ),
+    # Eelectron IC01D01DAL, the one-line sibling of the IC02D01DAL: as MDT SCN-DA641.04 (0155-40).
+    DaliProfile(
+        "eelectron-1ch",
+        ("M-006C_A-C02F-40",),
+        6,
+        blob_version="4.0.0.0",
+        read_only=True,
+        check_application=True,
+    ),
 )
 
 

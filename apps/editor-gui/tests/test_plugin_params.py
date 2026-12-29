@@ -438,6 +438,23 @@ def test_collection_ids_accept_named_bare_and_missing_labels() -> None:
         ("M-0048_A-DA11-21-9400-O00EF", True),  # Theben P64: shares the mapping
         ("M-0048_A-DA22-21-9D41-O00EF", False),  # Theben S64 V2: only read so far
         ("M-0048_A-DA23-21-174E-O00EF", False),  # Theben S128 V2: only read so far
+        ("M-00EF_A-DA22-11-9CCD", False),  # IPAS, one line: only read so far
+        ("M-00EF_A-DA23-11-6593", False),  # IPAS, two lines: only read so far
+        ("M-00B6_A-DA22-11-489B-O00EF", False),  # Ekinex, one line: only read so far
+        ("M-00B6_A-DA23-11-18C6-O00EF", False),  # Ekinex, two lines: only read so far
+        (
+            "M-019C_A-C030-11-DF04-O00EF",
+            False,
+        ),  # Johnson Controls, two lines, v1.1: only read so far
+        (
+            "M-019C_A-C02F-40-462D-O00EF",
+            False,
+        ),  # Johnson Controls, one line: only read so far
+        (
+            "M-019C_A-C030-40-B402-O00EF",
+            False,
+        ),  # Johnson Controls, two lines: only read so far
+        ("M-006C_A-C02F-40-06FB-O00EF", False),  # Eelectron, one line: only read so far
     ],
 )
 def test_saved_dali_data_of_an_unverified_gateway_is_shown_but_not_editable(

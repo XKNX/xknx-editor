@@ -801,7 +801,14 @@ _GC16 = ("DaliGC16-Backup-Store", "DaliGC16-Backup-Store.1")
 
 @pytest.mark.parametrize(
     ("app_id", "editable"),
-    [("M-0083_A-0154-40-0000", True), ("M-0064_A-7313-11-A4B6", False)],
+    [
+        ("M-0083_A-0154-40-0000", True),
+        ("M-0064_A-7313-11-A4B6", False),
+        ("M-00EF_A-DA23-11-6593", False),
+        ("M-00B6_A-DA23-11-18C6-O00EF", False),
+        ("M-019C_A-C030-11-DF04-O00EF", False),
+        ("M-019C_A-C030-40-B402-O00EF", False),
+    ],
 )
 async def test_scenes_of_a_gateway_with_two_channels_are_planned(
     tmp_path, monkeypatch, app_id, editable

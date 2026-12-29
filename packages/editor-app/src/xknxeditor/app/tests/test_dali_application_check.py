@@ -19,6 +19,17 @@ _SCHNEIDER_1CH = "M-0064_A-7312-40-C823-O00EF"
 _SCHNEIDER_1CH_11 = "M-0064_A-7312-11-E511-O00EF"
 _THEBEN_S64 = "M-0048_A-DA22-21-9D41-O00EF"
 _THEBEN_S128 = "M-0048_A-DA23-21-174E-O00EF"
+# The siblings of other brands: the application of each, and what it is told as.
+_SIBLINGS = [
+    ("M-00EF_A-DA22-11-9CCD", "00EFDA2211"),  # IPAS, one line
+    ("M-00EF_A-DA23-11-6593", "00EFDA2311"),  # IPAS, two lines
+    ("M-00B6_A-DA22-11-489B-O00EF", "00B6DA2211"),  # Ekinex, one line
+    ("M-00B6_A-DA23-11-18C6-O00EF", "00B6DA2311"),  # Ekinex, two lines
+    ("M-019C_A-C030-11-DF04-O00EF", "019CC03011"),  # Johnson Controls, two lines, v1.1
+    ("M-019C_A-C02F-40-462D-O00EF", "019CC02F40"),  # Johnson Controls, one line
+    ("M-019C_A-C030-40-B402-O00EF", "019CC03040"),  # Johnson Controls, two lines
+    ("M-006C_A-C02F-40-06FB-O00EF", "006CC02F40"),  # Eelectron, one line
+]
 
 
 class _Gateway:
@@ -126,6 +137,16 @@ async def test_a_checked_gateway_is_written_on_its_own_object(
         (_SCHNEIDER_1CH_11, "0064731240"),
         (_SCHNEIDER_1CH_11, "0064731210"),
         (_SCHNEIDER_1CH_11, ""),
+        *(
+            (app_id, other)
+            for app_id, own in _SIBLINGS
+            for other in ("", *(p for _, p in _SIBLINGS if p != own))
+        ),
+        ("M-00EF_A-DA22-11-9CCD", "00EFDA2210"),  # version 1.0
+        ("M-00B6_A-DA23-11-18C6-O00EF", "00B6DA2310"),
+        ("M-019C_A-C02F-40-462D-O00EF", "019CC02F11"),
+        ("M-006C_A-C02F-40-06FB-O00EF", "006CC03040"),  # the one with two lines
+        ("M-019C_A-C030-40-B402-O00EF", "0083015440"),  # its MDT sibling
     ],
 )
 async def test_another_application_in_a_checked_gateway_is_refused(
@@ -149,6 +170,7 @@ async def test_another_application_in_a_checked_gateway_is_refused(
         (_THEBEN_S128, "0048DA2321"),
         (_SCHNEIDER_1CH, "0064731240"),
         (_SCHNEIDER_1CH_11, "0064731211"),
+        *_SIBLINGS,
     ],
 )
 async def test_read_only_checked_gateways_read_on_object_6_and_refuse_writes(

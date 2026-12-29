@@ -569,9 +569,20 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
         ("M-0048_A-DA23-21-174E-O00EF", "4940302", 2),
         ("M-0064_A-7312-40-C823-O00EF", "MTN6725-0003", 1),
         ("M-0064_A-7312-11-E511-O00EF", "MTN6725-0003", 1),
+        ("M-00EF_A-DA22-11-9CCD", "4101-145-11", 1),
+        ("M-00EF_A-DA23-11-6593", "4101-145-21", 2),
+        ("M-00B6_A-DA22-11-489B-O00EF", "EK-BF1-TP-D1", 1),
+        ("M-00B6_A-DA23-11-18C6-O00EF", "EK-BF1-TP-D2", 2),
+        ("M-019C_A-C030-11-DF04-O00EF", "GRDALI-TW02-KNX", 2),
+        ("M-019C_A-C02F-40-462D-O00EF", "GRDALI-TW01-KNX", 1),
+        ("M-019C_A-C030-40-B402-O00EF", "GRDALI-TW02-KNX", 2),
+        ("M-006C_A-C02F-40-06FB-O00EF", "IC01D01DAL", 1),
+        # Without an order number, by the application.
+        ("M-00B6_A-DA23-11-18C6-O00EF", "", 2),
+        ("M-019C_A-C02F-40-462D-O00EF", "", 1),
     ],
 )
-async def test_theben_s_and_schneider_1ch_are_read_only_over_mcp(
+async def test_gateways_only_read_so_far_are_read_only_over_mcp(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     app_id: str,
@@ -630,15 +641,28 @@ async def test_theben_s_and_schneider_1ch_are_read_only_over_mcp(
             channel=channels,
         )
         read = list(commissioner.calls)
-        await _error(
-            client,
-            "connection_dali_identify",
-            "only read this DALI",
-            node_id=7,
-            channel=last_channel,
-            action="blink",
-            slot=0,
-        )
+        levels = [{"group": 1, "level": 128}]
+        for tool, options in (
+            ("connection_dali_identify", {"action": "blink", "slot": 0}),
+            ("connection_dali_installation", {"installation": "new"}),
+            (
+                "connection_dali_program_groups",
+                {"groups": [{"slot": 0, "group": 2}]},
+            ),
+            (
+                "connection_dali_program_scenes",
+                {"scenes": [{"scene": 0, "levels": levels}]},
+            ),
+            ("connection_dali_replace", {"revision": ""}),
+        ):
+            await _error(
+                client,
+                tool,
+                "only read this DALI",
+                node_id=7,
+                channel=last_channel,
+                **options,
+            )
         assert commissioner.calls == read
 
 
