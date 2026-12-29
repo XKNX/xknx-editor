@@ -60,7 +60,7 @@ from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
 from editor_gui.strings import get_locale
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
-from editor_gui.widgets.group_objects_widgets import CheckedEdits
+from editor_gui.widgets.group_objects_widgets import CheckedEdits, PasteNotes
 from editor_gui.widgets.icons import (
     Icon,
     Picture,
@@ -413,6 +413,7 @@ class ProjectPlugin(ParamEdits):
             on_navigate_ga=self._navigate_to_group_address,
             on_paste_links=self._paste_com_object_links,
             paste_whole=self._paste_whole,
+            product_flags=api.project.product_flags,
             ga_menu=self._group_object_ga_menu,
             buttons=ButtonActions(
                 on_click=self._handle_button,
@@ -2059,10 +2060,11 @@ class ProjectPlugin(ParamEdits):
                 self._api.tell_refused(WIDGET_S.PASTE_PROJECT_IN_USE)
             yield held
 
-    def _paste_whole(self, paste: Callable[[], None]) -> None:
+    def _paste_whole(self, paste: Callable[[], PasteNotes]) -> None:
         """Run ``paste``, which pastes copied group objects, as one undo step; none of them when
-        the security tables of a device have no room for them, which is told. So are the copied
-        links left out as their group addresses are deleted."""
+        the security tables of a device have no room for them, which is told. So are, in one
+        message, the copied links left out as their group addresses are deleted and what
+        ``paste`` returns."""
         project = self._api.project
         missing: list[MissingLinks] = []
         self._pasted_missing = missing
@@ -2076,11 +2078,11 @@ class ProjectPlugin(ParamEdits):
                         S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
                     ),
                 ):
-                    paste()
+                    notes = paste()
         except SecurityTablesFull as exc:
             self._api.tell_refused(str(exc))
         else:
-            self._tell_missing_links(missing)
+            self._tell_missing_links(missing, notes)
         finally:
             self._pasted_missing = None
 
@@ -2090,28 +2092,39 @@ class ProjectPlugin(ParamEdits):
         links: list[tuple[int, bool]],
         replace: bool,
         addresses: dict[int, str] | None = None,
-    ) -> None:
+    ) -> bool:
         """Link the group object to the copied ``links``, in place of its own or (without
         ``replace``) beside them. ``addresses`` names those deleted since, which are told once
-        for a whole paste."""
+        for a whole paste. Returns whether the object has the links that are left."""
         missing: list[MissingLinks] = []
         with self._pasting() as possible:
             if not possible:
-                return
-            self._api.project.paste_com_object_links(
+                return False
+            done = self._api.project.paste_com_object_links(
                 target_db_id, links, addresses or {}, replace=replace, missing=missing
             )
         if self._pasted_missing is not None:
             self._pasted_missing += missing
         else:
             self._tell_missing_links(missing)
+        return done
 
-    def _tell_missing_links(self, missing: Sequence[MissingLinks]) -> None:
+    def _tell_missing_links(
+        self, missing: Sequence[MissingLinks], notes: PasteNotes | None = None
+    ) -> None:
         """Tell in one message which copied links were not pasted, as their group addresses were
-        deleted, and what that means for the group objects (none: no message)."""
-        if not missing:
-            return
+        deleted, and what that means for the group objects; of a paste of copied group objects
+        also which were left out for their size, and how many were pasted when not as many were
+        copied as there are targets (nothing of it: no message)."""
+        lines: list[str] = []
+        if notes is not None and notes.copied != notes.targets:
+            lines.append(
+                WIDGET_S.PASTE_NUMBERS_DIFFER.format(
+                    copied=notes.copied, targets=notes.targets, pasted=notes.pasted
+                )
+            )
         parts = [
+            (WIDGET_S.PASTE_SIZES_DIFFER, notes.wrong_size if notes else ()),
             (
                 WIDGET_S.PASTE_ADDRESSES_GONE,
                 [text for entry in missing for text in entry.group_addresses],
@@ -2122,7 +2135,6 @@ class ProjectPlugin(ParamEdits):
             ),
             (WIDGET_S.PASTE_LINKS_KEPT, [e.group_object for e in missing if e.kept]),
         ]
-        lines: list[str] = []
         for headline, items in parts:
             # The same group address missing at several objects once.
             items = list(dict.fromkeys(items))
@@ -2132,7 +2144,8 @@ class ProjectPlugin(ParamEdits):
             lines += items[:_MISSING_LINKS_SHOWN]
             if (more := len(items) - _MISSING_LINKS_SHOWN) > 0:
                 lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
-        self._api.tell_refused("\n".join(lines))
+        if lines:
+            self._api.tell_refused("\n".join(lines))
 
     def _create_gas_or_tell(
         self,

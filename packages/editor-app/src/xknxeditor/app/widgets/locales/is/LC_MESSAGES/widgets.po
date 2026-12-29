@@ -31,8 +31,19 @@ msgstr "Afrita tengingar ({count})"
 msgid "Paste Links ({count})"
 msgstr "Líma tengingar ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Úthlutar afrituðum tengingum og flöggum á hakaða hluti í röð (1. á 1., 2. á 2., …) og kemur í stað núverandi tenginga hvers markhlutar."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Úthlutar afrituðum tengingum á hakaða hluti í röð (1. á 1., 2. á 2., …) og kemur í stað núverandi tenginga hvers markhlutar."
+
+msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
+msgstr "Flöggin fylgja líka þegar báðir hlutir hafa sömu flögg í vörum sínum. Annars heldur markhluturinn sínum eigin."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Fjöldi afritaðra hóphluta er annar en fjöldi markhluta. Afritað: {copied}, markhlutir: {targets}, límt: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} hóphlut var sleppt, þar sem sá afritaði er af annarri stærð:"
+msgstr[1] "{count} hóphlutum var sleppt, þar sem þeir afrituðu eru af annarri stærð:"
 
 msgid "Merge"
 msgstr "Sameina"

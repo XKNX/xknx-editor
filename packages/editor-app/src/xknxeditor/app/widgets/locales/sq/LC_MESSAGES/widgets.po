@@ -31,8 +31,19 @@ msgstr "Kopjo lidhjet ({count})"
 msgid "Paste Links ({count})"
 msgstr "Ngjit lidhjet ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "U cakton lidhjet dhe flamujt e kopjuar objekteve të shënuara sipas radhës (i 1-ri te i 1-ri, i 2-ti te i 2-ti, …), duke zëvendësuar lidhjet aktuale të secilit objekt."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "U cakton lidhjet e kopjuara objekteve të shënuara sipas radhës (i 1-ri te i 1-ri, i 2-ti te i 2-ti, …), duke zëvendësuar lidhjet aktuale të secilit objekt."
+
+msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
+msgstr "Edhe flamujt merren kur të dy objektet kanë të njëjtët flamuj në produktet e tyre. Përndryshe objekti i synuar i ruan të vetat."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Numri i objekteve të kopjuara të grupit ndryshon nga ai i objekteve të synuara. Të kopjuara: {copied}, të synuara: {targets}, të ngjitura: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} objekt grupi u la jashtë, sepse i kopjuari ka madhësi tjetër:"
+msgstr[1] "{count} objekte grupi u lanë jashtë, sepse të kopjuarat kanë madhësi tjetër:"
 
 msgid "Merge"
 msgstr "Bashko"

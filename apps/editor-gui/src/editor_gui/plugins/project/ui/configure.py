@@ -129,7 +129,10 @@ from editor_gui.widgets.group_objects_widgets import (
     GroupAddressCatalog,
     GroupLinkResolver,
     PasteLinks,
+    PasteWhole,
+    ProductFlags,
     RowDrop,
+    paste_untold,
 )
 from editor_gui.widgets.icons import Icon, Picture
 from editor_gui.widgets.markdown import render_markdown
@@ -454,7 +457,8 @@ class ConfigurePanel:
         get_manufacturer_tool: Callable[[Device], ManufacturerTool] | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
         on_paste_links: PasteLinks | None = None,
-        paste_whole: Callable[[Callable[[], None]], None] = lambda paste: paste(),
+        paste_whole: PasteWhole = paste_untold,
+        product_flags: ProductFlags = lambda _device, _ids: {},
         ga_menu: Callable[[int, ComObject], None] | None = None,
         buttons: ButtonActions | None = None,
         get_help: Callable[[Device, str], str | None] | None = None,
@@ -604,6 +608,7 @@ class ConfigurePanel:
             on_navigate_ga=on_navigate_ga,
             on_paste_links=on_paste_links,
             paste_whole=paste_whole,
+            product_flags=product_flags,
             get_session=get_session,
             tell=warn or notify,
             on_set_dpt=set_dpt,

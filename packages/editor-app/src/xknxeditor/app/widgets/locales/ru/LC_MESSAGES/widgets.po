@@ -31,8 +31,20 @@ msgstr "Копировать связи ({count})"
 msgid "Paste Links ({count})"
 msgstr "Вставить связи ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Назначает скопированные связи и флаги отмеченным объектам по порядку (1-й к 1-му, 2-й ко 2-му, …), заменяя текущие связи каждого целевого объекта."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Назначает скопированные связи отмеченным объектам по порядку (1-й к 1-му, 2-й ко 2-му, …), заменяя текущие связи каждого целевого объекта."
+
+msgid "The flags are taken over too when both objects have the same flags in their products. Otherwise the target keeps its own."
+msgstr "Флаги также переносятся, если у обоих объектов в их продуктах одинаковые флаги. Иначе целевой объект сохраняет свои."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Количество скопированных групповых объектов отличается от количества целевых. Скопировано: {copied}, целевых: {targets}, вставлено: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} групповой объект пропущен, так как у скопированного другой размер:"
+msgstr[1] "{count} групповых объекта пропущено, так как у скопированных другой размер:"
+msgstr[2] "{count} групповых объектов пропущено, так как у скопированных другой размер:"
 
 msgid "Merge"
 msgstr "Объединить"

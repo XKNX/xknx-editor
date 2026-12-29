@@ -5,7 +5,7 @@ the app is doing in a grey box until it is done. A click (or tap) on one closes 
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from itertools import count
 
@@ -14,6 +14,7 @@ from imgui_bundle import imgui
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S
+from xknxeditor.app.plugins.logger.service import LogRecord
 
 # How many show at once (the newest), and how wide a line of one gets before it wraps.
 _SHOWN = 5
@@ -67,6 +68,13 @@ class Toasts:
         toast = Toast(text, level, self._clock() + seconds)
         self._items.append(toast)
         return toast
+
+    def add_records(self, records: Iterable[LogRecord]) -> None:
+        """Show those of the log ``records`` that get a toast (see :func:`log_toast`)."""
+        for rec in records:
+            text = log_toast(rec.level, rec.plugin, rec.event, rec.payload)
+            if text is not None:
+                self.add(text, rec.level, 6.0)
 
     def remove(self, toast: Toast) -> None:
         """Take ``toast`` away before its time."""
