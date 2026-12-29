@@ -1849,6 +1849,18 @@ msgstr[0] "{count} группа"
 msgstr[1] "{count} группы"
 msgstr[2] "{count} групп"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} функция ссылается на групповые адреса, которых нет в исходном файле. Она импортирована без них: {functions}"
+msgstr[1] "{count} функции ссылаются на групповые адреса, которых нет в исходном файле. Они импортированы без них: {functions}"
+msgstr[2] "{count} функций ссылаются на групповые адреса, которых нет в исходном файле. Они импортированы без них: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} часть здания имеет тип, неизвестный этому редактору. Она импортирована как общая часть здания: {parts}"
+msgstr[1] "{count} части здания имеют тип, неизвестный этому редактору. Они импортированы как общие части здания: {parts}"
+msgstr[2] "{count} частей здания имеют тип, неизвестный этому редактору. Они импортированы как общие части здания: {parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "В исходном файле была {count} инсталляция. Она объединена в одну."

@@ -7,6 +7,7 @@ from typing import Any
 from unittest.mock import Mock
 
 import pytest
+from PIL import Image
 
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import mdt_dca
@@ -64,7 +65,7 @@ def exported(window: Window, path: Path) -> bytes:
     window.click(S.MDT_EXPORT_SYMBOL)
     window.dialogs.answer(str(path))
     window.frame()
-    return import_symbol_image(path.read_bytes())
+    return import_symbol_image(path.read_bytes()).grayscale
 
 
 def queue_with_result() -> tuple[Mock, Future[Any]]:
@@ -246,6 +247,55 @@ def test_an_import_goes_to_the_slot_and_device_it_was_started_for(
     assert project.cursor == cursor + 1
     assert project.undo()
     assert stored(project, 0) == {3: encode_symbol(WHITE)}
+
+
+def import_picture(window: Window, path: Path, picture: Image.Image) -> list[str]:
+    picture.save(path)
+    window.click(S.MDT_IMPORT_SYMBOL)
+    window.dialogs.answer([str(path)])
+    window.frame()
+    return list(window.frame())
+
+
+def test_a_large_picture_with_a_transparent_background_can_be_corrected(
+    project: ProjectService, window: Window, tmp_path: Path
+) -> None:
+    picture = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    picture.paste((0, 0, 0, 255), (20, 20, 22, 22))
+    texts = import_picture(window, tmp_path / "large.png", picture)
+    assert S.MDT_SYMBOL_ALL_WHITE not in texts
+    assert stored(project) == {0: encode_symbol(image((10, 10)))}
+    window.draw((30, 30))
+    window.release()
+    assert stored(project) == {0: encode_symbol(image((10, 10), (30, 30)))}
+
+
+def test_a_white_symbol_is_imported_and_told(
+    project: ProjectService, window: Window, tmp_path: Path
+) -> None:
+    picture = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
+    picture.paste((255, 255, 255, 255), (20, 20, 80, 80))
+    path = tmp_path / "white.png"
+    assert S.MDT_SYMBOL_ALL_WHITE in import_picture(window, path, picture)
+    assert stored(project) == {0: encode_symbol(WHITE)}
+    # Only at its own slot.
+    window.click("##symbol_1")
+    assert S.MDT_SYMBOL_ALL_WHITE not in window.frame()
+    window.click("##symbol_0")
+    assert S.MDT_SYMBOL_ALL_WHITE in window.frame()
+    # Something black is drawn now.
+    window.draw((3, 3))
+    window.release()
+    assert S.MDT_SYMBOL_ALL_WHITE not in window.frame()
+
+
+def test_a_picture_with_too_many_pixels_is_refused(
+    project: ProjectService, window: Window, tmp_path: Path
+) -> None:
+    picture = Image.new("1", (4097, 4096), 1)
+    texts = import_picture(window, tmp_path / "huge.png", picture)
+    assert S.MDT_SYMBOL_IMAGE_TOO_LARGE in texts
+    assert stored(project) == {}
 
 
 @pytest.mark.parametrize("change", ["project", "device"])

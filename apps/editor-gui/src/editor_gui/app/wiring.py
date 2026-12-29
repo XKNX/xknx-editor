@@ -381,7 +381,9 @@ class WiringMixin(Declared):
         # start.
         self._mcp_error: str | None = None
         # Transient toasts, auto-raised from warning/error log records (visible failure feedback).
-        self._toasts = Toasts()
+        self._toasts = Toasts(
+            show_record=lambda record: self._logger_plugin.show_record(record),
+        )
         # That the project file cannot be reached was last told, or would have been: the text and
         # imgui's time.
         self._unreachable_told: tuple[str, float] | None = None
@@ -556,6 +558,7 @@ class WiringMixin(Declared):
         rt.connection.add_raw_cemi_listener(telegram_wake)
         rt.connection.add_busmonitor_listener(telegram_wake)
         self._log_service = rt.log
+        self._toasts.log = rt.log
         self._log = Logger(rt.log, "app")
         self._ui_executor = rt.executor
         self._plugin_api = rt.api

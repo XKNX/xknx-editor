@@ -4,6 +4,7 @@ import contextlib
 import json
 import os
 import socket
+import struct
 import threading
 import time
 import zlib
@@ -12,6 +13,7 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 from starlette.testclient import TestClient
 
@@ -22,6 +24,60 @@ from editor_gui.web.server import WebHub
 
 def _body(message: bytes) -> tuple[int, bytes]:
     return message[0], zlib.decompress(message[1:])
+
+
+def _numbers_of(body: bytes, off: int, count: int) -> list[int]:
+    """A block of 32-bit numbers of a draw list, put together again byte by byte."""
+    planes = [body[off + place * count :][:count] for place in range(4)]
+    numbers: list[int] = []
+    value = 0
+    for number in zip(*planes, strict=True):
+        value = (value + int.from_bytes(number, "little")) % 2**32
+        numbers.append(value)
+    return numbers
+
+
+def _parse_frame(body: bytes) -> dict[str, Any]:
+    """The frame layout the browser reads (see frames.py)."""
+    cursor, index_size, _, x, y, w, h, count = struct.unpack_from("<BBHffffI", body)
+    off = 24
+    lists: list[dict[str, Any]] = []
+    for _ in range(count):
+        kind, digest = struct.unpack_from("<B8s", body, off)
+        off += 9
+        if kind == frames.LIST_KEPT:
+            lists.append({"kept": True, "hash": digest})
+            continue
+        vertices, indices, commands = struct.unpack_from("<III", body, off)
+        off += 12
+        parts: list[list[int]] = []
+        for _ in range(5):
+            parts.append(_numbers_of(body, off, vertices))
+            off += 4 * vertices
+        index_values = _numbers_of(body, off, indices)
+        off += 4 * indices
+        cmds = [
+            struct.unpack_from("<ffffIIII", body, off + 32 * i) for i in range(commands)
+        ]
+        off += 32 * commands
+        lists.append(
+            {
+                "kept": False,
+                "hash": digest,
+                "vertices": vertices,
+                "indices": indices,
+                "commands": cmds,
+                "vertex_bytes": np.array(parts, "<u4").T.tobytes(),
+                "index_bytes": np.array(index_values, f"<u{index_size}").tobytes(),
+            }
+        )
+    assert off == len(body)
+    return {
+        "cursor": cursor - 1,
+        "index_size": index_size,
+        "display": (x, y, w, h),
+        "lists": lists,
+    }
 
 
 def _event(message: bytes) -> dict[str, Any]:
