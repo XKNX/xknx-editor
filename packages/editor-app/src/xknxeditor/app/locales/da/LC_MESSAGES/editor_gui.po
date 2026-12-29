@@ -1976,6 +1976,12 @@ msgstr "ETS afviser denne fil: Den skal være signeret med en signeringsnøgle, 
 msgid "Export Anyway"
 msgstr "Eksportér alligevel"
 
+msgid "Read Only"
+msgstr "Skrivebeskyttet"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "AI-værktøjer kan se på projektet, vise ændringer på forhånd og læse fra bussen, men ikke ændre noget: De kan ikke redigere, skrive filer, oprette forbindelse eller programmere enheder. Kun du kan slå det fra igen. Et AI-værktøj ser en ændring, når det forbinder igen."
+
 msgid "Tool Discovery"
 msgstr "Værktøjsopdagelse"
 

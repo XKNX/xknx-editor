@@ -366,6 +366,18 @@ class MenuStrings:
         )
 
     @property
+    def SETTING_MCP_READ_ONLY(self) -> str:
+        return _("Read Only")
+
+    @property
+    def SETTING_MCP_READ_ONLY_HINT(self) -> str:
+        return _(
+            "AI tools can look at the project, preview changes and read from the bus, but change "
+            "nothing: they cannot edit, write files, connect or program devices. Only you can "
+            "turn this off again. An AI tool sees a change once it reconnects."
+        )
+
+    @property
     def SETTINGS_MCP_RUNNING(self) -> str:
         return _("Server: Running")
 

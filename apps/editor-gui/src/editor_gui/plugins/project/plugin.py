@@ -39,6 +39,7 @@ from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestio
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
+from editor_gui.plugins.project.ui.linked_object_rows import LinkedObjectRows
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mass_linker import start_address_allowed
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
@@ -56,7 +57,7 @@ from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioni
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
-from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
+from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog, update_summary
 from editor_gui.strings import get_locale
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
@@ -129,6 +130,7 @@ from xknxeditor.app.plugins.project.space_text import space_type_name
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
+    ProjectWriteError,
 )
 from xknxeditor.proj.core.addressing import parse_ga
 from xknxeditor.proj.core.medium import MediumError
@@ -153,6 +155,9 @@ if TYPE_CHECKING:
     )
     from xknxeditor.app.device import ComObject, Device, UnloadedDevice
     from xknxeditor.app.plugins.project.preflight_names import TestedProject
+    from xknxeditor.app.plugins.project.service_mixins.app_change import (
+        ApplicationUpdates,
+    )
     from xknxeditor.app.programming_dali import GatewayTables
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
@@ -317,6 +322,7 @@ class ProjectPlugin(ParamEdits):
 
         group_bus = GroupValueBus(
             connected=api.connection.can_reach_bus,
+            cancel_read=api.connection.cancel_operation,
             read=lambda address: api.connection.send_group_value(
                 address, GroupValueRead()
             ),
@@ -367,7 +373,9 @@ class ProjectPlugin(ParamEdits):
             on_param_change_everywhere=self._handle_param_change_everywhere,
             notify=api.notify,
             warn=api.tell_refused,
-            on_update_application=self._update_application,
+            on_update_applications=self._update_applications,
+            get_devices_with_update=self._api.project.devices_with_update,
+            get_devices_of_same_version=self._api.project.devices_of_same_version,
             get_update_version=self._api.project.newer_application_version,
             get_change_targets=self._api.project.application_change_targets,
             on_change_application=self._change_application,
@@ -499,7 +507,7 @@ class ProjectPlugin(ParamEdits):
 
         self._group_addresses_panel = GroupAddressesPanel(
             get_range_tree=api.project.get_group_range_tree,
-            on_select_element=api.project.select_element,
+            on_select_element=self._select_in_group_addresses,
             get_assignments_for_ga=api.project.get_assignments_for_ga,
             get_devices=lambda: api.project.devices,
             on_remove_ga=api.project.remove_group_address,
@@ -540,6 +548,11 @@ class ProjectPlugin(ParamEdits):
             integration_label=api.project.integration_label,
         )
 
+        api.project.subscribe("closing", self._group_addresses_panel.cancel_reads)
+        api.connection.add_disconnect_requested_listener(
+            self._group_addresses_panel.cancel_reads
+        )
+
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
         # Assistant); set by the app.
         self.group_address_extras: Callable[[int], None] | None = None
@@ -549,6 +562,10 @@ class ProjectPlugin(ParamEdits):
         # The group addresses the program behind a tunnel uses that are not assigned to it (Home
         # Assistant); set by the app.
         self.suggest_tunnel_group_addresses: SuggestGroupAddresses | None = None
+        # The group address selected last in the Buildings tree, unless one was selected in the
+        # Group Addresses tree since: only its details list its group objects, as those are below
+        # the other tree.
+        self._address_in_buildings: int | None = None
         self._element_details = ElementDetailsPanel(
             on_rename=api.project.rename_element,
             on_set_description=api.project.set_element_description,
@@ -582,6 +599,14 @@ class ProjectPlugin(ParamEdits):
             get_session=lambda: api.project.download_generation,
             get_functions=api.project.functions_of_group_address,
             on_show_function=self._show_function,
+            linked_objects=LinkedObjectRows(
+                of_function=api.project.function_group_objects,
+                of_address=api.project.linked_group_objects,
+                beside_list=lambda ga_id: self._address_in_buildings != ga_id,
+                open_device=self._select_device_by_id,
+                show_object=api.project.request_group_object,
+                show_address=self._navigate_to_group_address,
+            ),
             dpt_names=lambda: shown_master_names(api.connection.master),
         )
         self._space_details = SpaceDetailsPanel(
@@ -627,7 +652,8 @@ class ProjectPlugin(ParamEdits):
             on_show_links=api.project.show_in_bus_diagram,
             # A function's and a trade's details (name, description, status) show in the Device
             # tab.
-            on_select_element=api.project.select_element,
+            on_select_element=self._select_in_buildings,
+            on_show_group_address=self._navigate_to_group_address,
             get_selected_node_id=self._selected_node_id,
             on_create_trade=api.project.create_trade,
             on_move_trade=api.project.move_trade,
@@ -1138,6 +1164,14 @@ class ProjectPlugin(ParamEdits):
         self._api.project.request_building_element("function", function_id)
         self._api.project.focus_buildings()
 
+    def _select_in_buildings(self, kind: str, element_id: int) -> None:
+        self._address_in_buildings = element_id if kind == "group_address" else None
+        self._api.project.select_element(kind, element_id)
+
+    def _select_in_group_addresses(self, kind: str, element_id: int) -> None:
+        self._address_in_buildings = None
+        self._api.project.select_element(kind, element_id)
+
     def _select_space(self, space_id: int) -> None:
         self._api.project.selected_space_id = space_id
 
@@ -1387,20 +1421,47 @@ class ProjectPlugin(ParamEdits):
         finally:
             ended()
 
-    def _update_application(self, device: "Device") -> None:
-        """Update the device to the local application version that replaces its own ("Update
-        Application Program Version"). What the new version did not take over is told in a
-        dialog."""
-        name = device_label(device)
+    def _update_applications(self, node_ids: list[int]) -> None:
+        """Update the devices to the local application versions that replace theirs ("Update
+        Application Program Version"), as one undo step. What the new versions did not take over,
+        and which of several devices could not be updated, is told in a dialog, else a toast tells
+        what was done."""
 
-        def work() -> None:
-            result = self._api.project.update_application(device)
-            if result is None:
-                self._api.tell_refused(S.UPDATE_APP_FAILED)
-            elif lost := result.lost:
-                self._on_main(lambda: self._update_loss_dialog.open(name, lost))
+        def work(
+            progress: Callable[[int, int, str], None], canceled: Callable[[], bool]
+        ) -> None:
+            try:
+                made = self._api.project.update_applications(
+                    node_ids, progress, canceled
+                )
+            except ProjectWriteError as exc:
+                error = exc
+                if self._api.not_saved is None:
+                    raise
+                tell = self._api.not_saved
+                self._on_main(lambda: tell(error))
+                return
+            self._on_main(lambda: self._tell_updates(made))
 
-        self._in_background(S.UPDATING_APPLICATION, work)
+        if self._api.run_counted is not None:
+            self._api.run_counted(S.UPDATING_APPLICATION, work)
+        else:
+            work(lambda _done, _total, _label: None, lambda: False)
+
+    def _tell_updates(self, made: "ApplicationUpdates") -> None:
+        if made.canceled:
+            text = S.UPDATE_APP_CANCELED
+        elif len(made.devices) == 1 and not made.updated:
+            (device,) = made.devices
+            self._api.tell_refused(f"{device.name}: {device.reason}")
+            return
+        elif made.failed or any(d.result and d.result.lost for d in made.updated):
+            self._update_loss_dialog.open(made)
+            return
+        else:
+            text = "\n".join(update_summary(made))
+        if text and self._api.notify is not None:
+            self._api.notify(text)
 
     def _change_application(self, device: "Device", program: "ProgramSummary") -> None:
         """Switch the device to another application program of its hardware, from that

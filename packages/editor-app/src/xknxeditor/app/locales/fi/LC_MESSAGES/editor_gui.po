@@ -1976,6 +1976,12 @@ msgstr "ETS hylkää tämän tiedoston: se on allekirjoitettava allekirjoitusava
 msgid "Export Anyway"
 msgstr "Vie silti"
 
+msgid "Read Only"
+msgstr "Vain luku"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Tekoälytyökalut voivat katsella projektia, esikatsella muutoksia ja lukea väylältä, mutta eivät muuttaa mitään: ne eivät voi muokata, kirjoittaa tiedostoja, muodostaa yhteyttä eivätkä ohjelmoida laitteita. Vain sinä voit poistaa tämän käytöstä. Tekoälytyökalu näkee muutoksen, kun se yhdistää uudelleen."
+
 msgid "Tool Discovery"
 msgstr "Työkalujen haku"
 

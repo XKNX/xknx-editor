@@ -1976,6 +1976,12 @@ msgstr "ETS-ja do ta refuzojë këtë skedar: duhet të jetë i nënshkruar me n
 msgid "Export Anyway"
 msgstr "Eksporto gjithsesi"
 
+msgid "Read Only"
+msgstr "Vetëm lexim"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Mjetet e IA-së mund ta shohin projektin, të shfaqin paraprakisht ndryshimet dhe të lexojnë nga busi, por nuk ndryshojnë asgjë: nuk mund të redaktojnë, të shkruajnë skedarë, të lidhen ose të programojnë pajisje. Vetëm ju mund ta çaktivizoni përsëri. Mjeti i IA-së e sheh ndryshimin sapo rilidhet."
+
 msgid "Tool Discovery"
 msgstr "Zbulimi i mjeteve"
 

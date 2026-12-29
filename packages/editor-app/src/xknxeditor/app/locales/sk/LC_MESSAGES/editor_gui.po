@@ -2074,6 +2074,12 @@ msgstr "ETS tento súbor odmietne: musí byť podpísaný podpisovým kľúčom 
 msgid "Export Anyway"
 msgstr "Napriek tomu exportovať"
 
+msgid "Read Only"
+msgstr "Len na čítanie"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Nástroje AI si môžu projekt prezerať, zobraziť náhľad zmien a čítať zo zbernice, ale nič nezmenia: nemôžu upravovať, zapisovať súbory, pripájať sa ani programovať prístroje. Znova to môžete vypnúť iba vy. Nástroj AI uvidí zmenu po opätovnom pripojení."
+
 msgid "Tool Discovery"
 msgstr "Vyhľadávanie nástrojov"
 

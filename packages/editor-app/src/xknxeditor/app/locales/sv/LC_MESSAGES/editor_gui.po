@@ -1976,6 +1976,12 @@ msgstr "ETS avvisar den här filen: den måste vara signerad med en signeringsny
 msgid "Export Anyway"
 msgstr "Exportera ändå"
 
+msgid "Read Only"
+msgstr "Skrivskyddad"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "AI-verktyg kan titta på projektet, förhandsgranska ändringar och läsa från bussen, men inte ändra något: de kan inte redigera, skriva filer, ansluta eller programmera enheter. Bara du kan stänga av detta igen. Ett AI-verktyg ser en ändring när det ansluter igen."
+
 msgid "Tool Discovery"
 msgstr "Verktygsupptäckt"
 

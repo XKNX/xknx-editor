@@ -1081,9 +1081,6 @@ msgstr "Indstillinger for gruppeobjekter ({count})"
 msgid "Names of Channels ({count})"
 msgstr "Kanalnavne ({count})"
 
-msgid "Updating the application program failed"
-msgstr "Opdatering af applikationsprogrammet mislykkedes"
-
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Opdateringen fjernede det, der er anført nedenfor. Fortryd gendanner det."
 
@@ -2094,6 +2091,21 @@ msgstr "Disse ændringer passer ikke længere til de fundne lamper og blev kasse
 
 msgid "Program Assignment…"
 msgstr "Programmer tildeling…"
+
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Skriv scenerne, der er gemt i projektet, til denne DALI-kanal i gatewayen? Der får de præcis projektets grupper, forkoblinger og indstillinger. Alle andre scener forbliver, som de er. Det kan ikke fortrydes i projektet."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Erstattes i gatewayen: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Slet også disse i gatewayen, de er tomme i projektet: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programmer gemte scener…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Projektet har ingen scener at programmere for denne DALI-kanal."
 
 msgid "Program Time Control…"
 msgstr "Programmer tidsstyring…"
@@ -6789,6 +6801,53 @@ msgstr "Klimatilstand"
 msgid "Window Contact"
 msgstr "Vindueskontakt"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Opdater {count} enhed"
+msgstr[1] "Opdater {count} enheder"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} enhed med denne version"
+msgstr[1] "Alle {count} enheder med denne version"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} enhed opdateret. Den kræver nu en fuld download."
+msgstr[1] "{count} enheder opdateret. Hver af dem kræver nu en fuld download."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} enhed har ingen nyere version og er uændret."
+msgstr[1] "{count} enheder har ingen nyere version og er uændrede."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} opdateret enhed kan opdateres endnu en gang til en endnu nyere version."
+msgstr[1] "{count} opdaterede enheder kan opdateres endnu en gang til en endnu nyere version."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} enhed kunne ikke opdateres:"
+msgstr[1] "{count} enheder kunne ikke opdateres:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Opdater applikationsprogram for {count} enhed"
+msgstr[1] "Opdater applikationsprogram for {count} enheder"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Opdatering annulleret, intet blev ændret"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Kataloget har ingen nyere version, der erstatter denne"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Den nyere version kan ikke læses fra kataloget"
+
+msgid "The update failed: {error}"
+msgstr "Opdateringen mislykkedes: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}” kan ikke være på det valgte sted. Vælg som mål: {places}"
 
@@ -6822,3 +6881,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopi"
 msgstr[1] "{count} kopier"
+
+msgid "Not linked with a group object"
+msgstr "Ikke forbundet med et gruppeobjekt"
+
+msgid "Show in Group Addresses"
+msgstr "Vis i gruppeadresser"
+
+msgid "Sends"
+msgstr "Sender"
+
+msgid "Receives"
+msgstr "Modtager"
+
+msgid "Sends and receives"
+msgstr "Sender og modtager"
+
+msgid "Neither sends nor receives"
+msgstr "Hverken sender eller modtager"
+
+msgid "The product data of the device is missing"
+msgstr "Enhedens produktdata mangler"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} gruppeobjekt mere i gruppeadresser"
+msgstr[1] "{count} gruppeobjekter mere i gruppeadresser"

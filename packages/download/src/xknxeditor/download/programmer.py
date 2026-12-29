@@ -88,6 +88,7 @@ from .errors import (
     MemoryReadNotAnswered,
     MemoryWriteNotAcknowledged,
     PropertyAccessRejected,
+    PropertyAddressVoid,
     RestartUnconfirmed,
     SegmentNotAllocated,
     UnexpectedAnswer,
@@ -612,7 +613,12 @@ class DeviceProgrammer:
                         f"unexpected property write response for {target}"
                     )
                 if response.return_code != ReturnCode.E_SUCCESS:
-                    raise PropertyAccessRejected(
+                    rejection = (
+                        PropertyAddressVoid
+                        if response.return_code == ReturnCode.E_ADDRESS_VOID
+                        else PropertyAccessRejected
+                    )
+                    raise rejection(
                         f"property write rejected for {target}: "
                         f"{response.return_code.name}"
                     )

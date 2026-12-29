@@ -19,8 +19,10 @@ from __future__ import annotations
 import functools
 import re
 import threading
+import time
 from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
@@ -74,6 +76,10 @@ from xknxeditor.app.plugins.project.paste import PasteTarget
 from xknxeditor.app.plugins.project.plugin_export import binary_data_for_export
 from xknxeditor.app.plugins.project.schema_products import devices_of_manufacturers
 from xknxeditor.app.plugins.project.service import DeviceProduct
+from xknxeditor.app.plugins.project.service_mixins.app_change import (
+    DeviceUpdate,
+    NotUpdated,
+)
 from xknxeditor.app.plugins.project.space_text import default_name, space_error_text
 from xknxeditor.app.plugins.project.space_usages import SPACE_USAGES
 from xknxeditor.app.runtime.projects import OpenFailed, ProjectFiles
@@ -99,6 +105,7 @@ from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SPACE_TYPES, SpaceRuleError
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.core.whole_file import whole_file
+from xknxeditor.proj.core.xknxproject_formats import INSTALLED_VERSION, adapt
 from xknxeditor.vendor.mdt.display_text import display_text_fits
 
 # A device whose parameters only the manufacturer's plugin dialog sets.
@@ -112,6 +119,10 @@ if TYPE_CHECKING:
 
     from xknxeditor.app.device import ComObject, Device
     from xknxeditor.app.plugins.backups.service import StepRestore
+    from xknxeditor.app.plugins.project.project_model import (
+        BuiltProjectModel,
+        ProjectModelSnapshot,
+    )
     from xknxeditor.app.plugins.project.service import BusInterfaceInfo, ProjectService
     from xknxeditor.app.plugins.project.service_mixins.group_links import (
         GroupAddressUse,
@@ -1066,15 +1077,18 @@ def perform_link(
     when there is no such group address, so the caller raises its own error. Shared by project_link_com_object and the batch
     link op so both give the same feedback."""
     existing = list(project.get_links_for_com_object(co.db_id))
+    # Idempotent: re-linking the same pair returns the existing link, never a duplicate.
+    dup = next((a for a in existing if a.group_address_id == group_address_id), None)
     # A linked group object always sends on one of its group addresses: its first link sends.
     is_sending = bool(is_sending) or not any(link.is_sending for link in existing)
     co_dpt = getattr(co, "dpt", None)
     ga_dpt_before = project.group_address_dpt(group_address_id)
+    # An existing link keeps its sending marker; only a new link takes over sending.
     annotations = _link_annotations(
         getattr(co_dpt, "token", None),
         getattr(co_dpt, "code", None),
         ga_dpt_before,
-        is_sending,
+        is_sending and dup is None,
         existing,
         group_address_id,
     )
@@ -1086,8 +1100,6 @@ def perform_link(
     }
     if hidden:
         base["hidden"] = True
-    # Idempotent: re-linking the same pair returns the existing link, never a duplicate.
-    dup = next((a for a in existing if a.group_address_id == group_address_id), None)
     if dup is not None:
         return {
             **base,
@@ -1200,6 +1212,13 @@ def link_id_between(
     )
 
 
+def locked_flag_error(co: ComObject, flag: str, value: bool) -> str | None:
+    """Error message when ``flag`` of ``co`` is locked by the product and ``value`` would change it."""
+    if getattr(co.flags, flag) != value and getattr(co.flags, f"{flag}_locked", False):
+        return f"flag {flag!r} of com-object {co.id!r} is locked by the product"
+    return None
+
+
 def check_com_objects(device: Device, ref_ids: list[str]) -> None:
     """Raise a ToolError unless ``ref_ids`` are group objects of the device that can be edited."""
     if not ref_ids:
@@ -1293,16 +1312,37 @@ def resolve_parameter_id(device: Any, parameter_id: str) -> str:
     )
 
 
-def activation_plan(device: Any, goals: Sequence[Goal]) -> GoalsPlan:
+# How many seconds a plan may be searched for: the window waits meanwhile.
+_PLANNING_LIMIT = 5.0
+
+# When the time for the plans of all edits in one call is up (see shared_planning_limit).
+_planning_ends: ContextVar[float | None] = ContextVar("_planning_ends", default=None)
+
+
+@contextmanager
+def shared_planning_limit() -> Generator[None]:
+    """The edits made inside the block have the time for one plan together to look for what shows
+    a hidden parameter."""
+    token = _planning_ends.set(time.monotonic() + _PLANNING_LIMIT)
+    try:
+        yield
+    finally:
+        _planning_ends.reset(token)
+
+
+def activation_plan(
+    device: Any, goals: Sequence[Goal], *, limit: float | None = None
+) -> GoalsPlan:
     """The edits that reach ``goals`` on ``device`` together, see plan_goals; raises ToolError
-    with the reason when no plan does."""
+    with the reason when no plan does. ``limit``: how many seconds it may take, if not as long
+    as any plan."""
     from xknxeditor.prod.parser_v2.activation import ActivationError, plan_goals
 
     ui = device.dynamic_ui
     if ui is None:
         raise ToolError(f"device {device.node_id} has no application parameters")
     try:
-        return plan_goals(ui, goals)
+        return plan_goals(ui, goals, limit=_PLANNING_LIMIT if limit is None else limit)
     except ActivationError as exc:
         raise ToolError(str(exc)) from exc
 
@@ -1315,11 +1355,18 @@ def _step_text(step: PlanStep) -> str:
 
 def _activation_hint(device: Any, ref_id: str) -> str:
     """What shows a hidden ``ref_id``, for the message that rejects setting it."""
-    from xknxeditor.prod.parser_v2.activation import Goal
+    from xknxeditor.prod.parser_v2.activation import Goal, OutOfTime
 
+    elsewhere = "project_plan_parameter tells how to show it"
+    ends = _planning_ends.get()
+    left = None if ends is None else ends - time.monotonic()
+    if left is not None and left <= 0:
+        return elsewhere  # Even to begin a search takes a while on a large device.
     try:
-        plan = activation_plan(device, [Goal((ref_id,))])
+        plan = activation_plan(device, [Goal((ref_id,))], limit=left)
     except ToolError as exc:
+        if ends is not None and isinstance(exc.__cause__, OutOfTime):
+            return elsewhere
         return str(exc)
     if not plan.steps:
         return ""
@@ -1880,11 +1927,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", edits_project=True)
     def project_update_application(
-        node_id: int | None = None, device_address: str | None = None
+        node_id: int | None = None,
+        device_address: str | None = None,
+        node_ids: list[int] | None = None,
+        device_addresses: list[str] | None = None,
     ) -> dict[str, Any]:
         """Update a device to the local catalog version of the SAME application program that
         replaces the current one ("Update Application Program Version"). Identify the device by
         ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass exactly one.
+        Or update several devices as one undo step, by ``node_ids`` and/or ``device_addresses``
+        (see below).
         Parameter values carry over by ParameterRef number in the old application's order, each
         checked by the new parameter type and its validations and running its own calculations;
         a value the new version refuses is dropped (and logged); a value whose calculation fails
@@ -1904,25 +1956,77 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         take; texts parameters had of their own), links: [{group_object, group_address}],
         group_objects (those that are gone or have another size and had flags, priority, datapoint
         type or a description of their own), channels (names of channels), plugin_data (technical
-        names of a configuration plug-in's data)}."""
+        names of a configuration plug-in's data)}.
+
+        With ``node_ids`` / ``device_addresses`` each device gets the version that replaces its
+        own, and one that cannot be updated does not keep the others from it. Returns {updated,
+        without_update, not_updated, update_again, note}: updated has {node_id, new_version, kept,
+        dropped, removed} per device, without_update the node_ids that have no newer version,
+        not_updated {node_id, reason} for those that could not be updated (being programmed,
+        product data missing), update_again the node_ids of updated devices that a still newer
+        version replaces: call again for these."""
         require_project(ctx)
+        several = node_ids is not None or device_addresses is not None
+        if several and not (node_id is None and device_address is None):
+            raise ToolError(
+                "pass one device (node_id or device_address) or several (node_ids and/or "
+                "device_addresses), not both"
+            )
+
+        def _result(device: DeviceUpdate) -> dict[str, Any]:
+            assert device.result is not None
+            return {
+                "node_id": device.node_id,
+                "new_version": device.result.new_version,
+                "kept": device.result.kept,
+                "dropped": device.result.dropped,
+                "removed": asdict(device.result.lost),
+            }
+
+        def _do_several() -> dict[str, Any]:
+            devices = [
+                *(
+                    require_device(project, n, include_unloaded=True)
+                    for n in node_ids or ()
+                ),
+                *(
+                    require_device(project, None, a, include_unloaded=True)
+                    for a in device_addresses or ()
+                ),
+            ]
+            if not devices:
+                raise ToolError("pass at least one device")
+            made = project.update_applications(d.node_id for d in devices)
+            return {
+                "updated": [_result(d) for d in made.updated],
+                "without_update": [d.node_id for d in made.without_update],
+                "not_updated": [
+                    {"node_id": d.node_id, "reason": d.reason} for d in made.failed
+                ],
+                "update_again": list(made.again),
+                "note": "project updated; program each updated device "
+                "(connection_program_device, scope FULL) to apply the change on the bus"
+                if made.updated
+                else "nothing was changed",
+            }
 
         def _do() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            result = project.update_application(device)
-            if result is None:
+            (update,) = project.update_applications([device.node_id]).devices
+            if update.why is NotUpdated.NO_NEWER_VERSION:
                 raise ToolError(
                     f"no newer application version available for device {device.node_id}"
                 )
+            if update.result is None:
+                raise ToolError(update.reason)
             return {
-                "node_id": device.node_id,
-                "new_version": result.new_version,
-                "kept": result.kept,
-                "dropped": result.dropped,
-                "removed": asdict(result.lost),
+                **_result(update),
                 "note": "project updated; program the device (connection_program_device, "
                 "scope FULL) to apply the change on the bus",
             }
+
+        if several:
+            return ctx.run_locked(_do_several, timeout=_SLOW)
 
         return ctx.run_locked(_do, timeout=_SLOW)
 
@@ -3745,7 +3849,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its results tell the links it dropped (lost_links). ``also_shown`` / ``also_hidden``
         how many other parameters the plan shows or hides. No steps means the parameter is shown
         already. A parameter no plan shows raises with the reason: it is never shown to users,
-        a switch on its way is set by the application, or no value selects its part."""
+        a switch on its way is set by the application, or no value selects its part. The search
+        is stopped after 5 seconds: with an error that says so, plan fewer targets at a time."""
         if (parameter_ref_id is None) == (targets is None):
             raise ToolError("pass exactly one of parameter_ref_id or targets")
         if targets is not None and not (value is None and value_label is None):
@@ -5033,9 +5138,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Pass ref_id from project_list_com_objects for that device as
         com_object_ref_id; the object must have linkable=true. Undoable with project_undo; program the device to apply
-        the change on the bus. A flag that lets the object send is refused when a KNX Secure
-        table of a listening device would outgrow what its application allows (the error names
-        that device).
+        the change on the bus. Changing a flag that the product locks is refused. A flag that lets
+        the object send is refused when a KNX Secure table of a listening device would outgrow
+        what its application allows (the error names that device).
 
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
         description, priority}, or only {ref_id} if the updated object cannot be found. flags
@@ -5053,6 +5158,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"com-object {com_object_ref_id!r} is not instantiated in the project "
                     "(not linkable/editable)"
                 )
+            if reason := locked_flag_error(co, flag, value):
+                raise ToolError(reason)
             project.set_flag(device, com_object_ref_id, flag, value)
             updated = _require_device(device.node_id).find_com_object(com_object_ref_id)
             return (
@@ -6665,3 +6772,64 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return ctx.run_project_edit(_jump)
         except StepsChanged as exc:
             raise ToolError(f"{exc}; see project_history and try again") from exc
+
+
+def register_project_model(mcp: FastMCP, ctx: McpContext) -> None:
+    """Keep the project model after the integration tools in the tool list."""
+    tool = make_tool(mcp, ctx)
+
+    @tool("read")
+    def home_assistant_project_model(section: str | None = None) -> dict[str, Any]:
+        """The open project in xknxproject format. Inside Home Assistant the editor uses the
+        version shown by home_assistant_status (xknxproject_format) if supported. Otherwise
+        it uses its own version. Without ``section``: {info, counts} with the number of
+        entries of each section. With ``section`` (one of communication_objects, devices,
+        topology, locations, trades (not before xknxproject 3.11), group_addresses,
+        group_ranges, functions, info): {section: its content}."""
+        require_project(ctx)
+
+        project = ctx.api.project
+
+        def revision() -> tuple[int, int, tuple[int, str]]:
+            return project.generation, project.revision, project.model_catalog_stamp
+
+        def capture() -> tuple[ProjectModelSnapshot, tuple[int, int, tuple[int, str]]]:
+            snapshot = project.capture_model_snapshot()
+            if snapshot is None:
+                raise ToolError("the project is still loading or has closed")
+            return snapshot, revision()
+
+        def accept(
+            built: BuiltProjectModel, key: tuple[int, int, tuple[int, str]]
+        ) -> tuple[str | None, str] | None:
+            if project.loading or revision() != key:
+                return None
+            project.store_model_export_cache(built.export_cache)
+            # An integration can reconnect with another version during the build.
+            for integration in ctx.integrations:
+                if destination := integration.project_format():
+                    return destination
+            return None, INSTALLED_VERSION
+
+        # An edit during the build makes its result stale: build once more from the project as
+        # it is then, so an ordinary edit does not fail the call.
+        for _attempt in range(2):
+            snapshot, key = ctx.run_locked(capture)
+            built = snapshot.build(threading.Event())
+            destination = ctx.run_locked(lambda: accept(built, key))  # noqa: B023
+            if destination is not None:
+                break
+        else:
+            raise ToolError("the project changed while its data was being built")
+        target, version = destination
+        model = adapt(built.data, target, version) if target is not None else built.data
+        if section is None:
+            return {
+                "info": model["info"],
+                "counts": {
+                    key: len(value) for key, value in model.items() if key != "info"
+                },
+            }
+        if section not in model:
+            raise ToolError(f"unknown section {section!r}; one of {', '.join(model)}")
+        return {section: model[section]}

@@ -13,6 +13,7 @@ from fastmcp import Client
 from editor_mcp.server import build_server
 from editor_mcp.tests.details_support import _device
 from editor_mcp.tests.server_support import _FIXTURE, _build, _data
+from xknxeditor.app.device import com_object_display_name
 from xknxeditor.app.plugins.catalog.messages import S as CatalogS
 from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support import (
     _as_coupler,
@@ -391,6 +392,62 @@ async def test_a_group_address_tells_the_functions_it_is_in(tmp_path: Path) -> N
             client, "project_get_element", kind="group_range", element_id=group
         )
         assert "functions" not in read
+
+
+@_needs_fixture
+async def test_a_function_tells_its_linked_group_objects(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None
+        building = project.get_space_tree()[0].id
+        light = project.create_function(building, "FT-1", "Light")
+        switch = project.create_group_address("1/0/8", "Switch")
+        empty = project.create_group_address("1/0/9", "State")
+        assert light is not None and switch is not None and empty is not None
+        project.add_function_group_address(light, switch, "SwitchOnOff")
+        project.add_function_group_address(light, empty)
+        # An input without the Transmit flag, whose sending address this becomes.
+        com_object = next(
+            co
+            for co in device.com_objects
+            if co.db_id is not None and co.flags.write and not co.flags.transmit
+        )
+        assert com_object.db_id is not None
+        project.link_com_object_to_ga(com_object.db_id, switch)
+        read = await _data(
+            client, "project_get_element", kind="function", element_id=light
+        )
+        assert read["group_addresses"] == [
+            {
+                "group_address_id": switch,
+                "group_address": "1/0/8",
+                "name": "Switch",
+                "role": "SwitchOnOff",
+                "objects": [
+                    {
+                        "node_id": node_id,
+                        "individual_address": device.individual_address,
+                        "device_name": device.name,
+                        "db_id": com_object.db_id,
+                        "number": com_object.number,
+                        "name": com_object_display_name(com_object),
+                        "sends": False,
+                        "receives": True,
+                        "is_sending": True,
+                    }
+                ],
+            },
+            {
+                "group_address_id": empty,
+                "group_address": "1/0/9",
+                "name": "State",
+                "role": "",
+                "objects": [],
+            },
+        ]
 
 
 @_needs_fixture

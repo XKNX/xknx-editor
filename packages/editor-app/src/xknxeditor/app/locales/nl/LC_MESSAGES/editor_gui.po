@@ -2033,6 +2033,12 @@ msgstr "ETS weigert dit bestand: het moet met een ondertekeningssleutel ondertek
 msgid "Export Anyway"
 msgstr "Toch exporteren"
 
+msgid "Read Only"
+msgstr "Alleen-lezen"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "AI-tools kunnen het project bekijken, een voorbeeld van wijzigingen tonen en van de bus lezen, maar niets wijzigen: ze kunnen niet bewerken, geen bestanden schrijven, geen verbinding maken en geen apparaten programmeren. Alleen u kunt dit weer uitschakelen. Een AI-tool ziet een wijziging zodra het opnieuw verbinding maakt."
+
 msgid "Tool Discovery"
 msgstr "Hulpmiddelen vinden"
 

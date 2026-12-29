@@ -3558,6 +3558,50 @@ class ProjectStrings:
         return _("Functions")
 
     @property
+    def LINKED_GROUP_OBJECTS(self) -> str:
+        # Above the group objects linked with a group address or a building function.
+        return _("Group Objects")
+
+    @property
+    def NO_LINKED_GROUP_OBJECT(self) -> str:
+        return _("Not linked with a group object")
+
+    def MORE_IN_GROUP_ADDRESSES(self, count: int) -> str:
+        # A link below the first group objects of a group address: the others are listed in the
+        # Group Addresses tab.
+        return _.plural(
+            "{count} more group object in Group Addresses",
+            "{count} more group objects in Group Addresses",
+            count,
+        )
+
+    @property
+    def SHOW_IN_GROUP_ADDRESSES(self) -> str:
+        return _("Show in Group Addresses")
+
+    @property
+    def LINKED_SENDS(self) -> str:
+        # What a group object does on a group address, like the three below.
+        return _("Sends")
+
+    @property
+    def LINKED_RECEIVES(self) -> str:
+        return _("Receives")
+
+    @property
+    def LINKED_SENDS_AND_RECEIVES(self) -> str:
+        return _("Sends and receives")
+
+    @property
+    def LINKED_NO_DIRECTION(self) -> str:
+        return _("Neither sends nor receives")
+
+    @property
+    def LINKED_WITHOUT_PRODUCT_DATA(self) -> str:
+        # In place of the number and name of a group object.
+        return _("The product data of the device is missing")
+
+    @property
     def GA_USED_ELSEWHERE(self) -> str:
         # A mark: no group object uses the group address, but something else does.
         return _("Used elsewhere")
@@ -3877,9 +3921,48 @@ class ProjectStrings:
     def CHANGE_APP_FAILED(self) -> str:
         return _("Changing the application program failed")
 
+    def BTN_UPDATE_DEVICES(self, count: int) -> str:
+        return _.plural("Update {count} Device", "Update {count} Devices", count)
+
+    def UPDATE_APP_ALL_SAME(self, count: int) -> str:
+        return _.plural(
+            "{count} device with this version",
+            "All {count} devices with this version",
+            count,
+        )
+
+    def UPDATE_APP_DONE(self, count: int) -> str:
+        return _.plural(
+            "{count} device updated. It needs a full download now.",
+            "{count} devices updated. Each of them needs a full download now.",
+            count,
+        )
+
+    def UPDATE_APP_WITHOUT(self, count: int) -> str:
+        return _.plural(
+            "{count} device has no newer version and was left as it is.",
+            "{count} devices have no newer version and were left as they are.",
+            count,
+        )
+
+    def UPDATE_APP_AGAIN(self, count: int) -> str:
+        return _.plural(
+            "{count} updated device can be updated once more, to a still newer version.",
+            "{count} updated devices can be updated once more, to a still newer version.",
+            count,
+        )
+
+    def UPDATE_APP_NOT_UPDATED(self, count: int) -> str:
+        # The devices and why follow below.
+        return _.plural(
+            "{count} device could not be updated:",
+            "{count} devices could not be updated:",
+            count,
+        )
+
     @property
-    def UPDATE_APP_FAILED(self) -> str:
-        return _("Updating the application program failed")
+    def UPDATE_APP_CANCELED(self) -> str:
+        return _("Update canceled, nothing was changed")
 
     @property
     def UPDATE_APP_LOST(self) -> str:
@@ -5573,6 +5656,22 @@ class ProjectStrings:
     def DALI_CONFIRM_CLEAR_TEMPLATES(self) -> str:
         return _(
             "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+        )
+
+    @property
+    def DALI_CONFIRM_SAVED_SCENES(self) -> str:
+        return _(
+            "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+        )
+
+    @property
+    def DALI_SCENES_REPLACED(self) -> str:
+        return _("Replaced in the gateway: {scenes}")
+
+    @property
+    def DALI_DELETE_EMPTY_SCENES(self) -> str:
+        return _(
+            "Also delete these in the gateway, they are empty in the project: {scenes}"
         )
 
     @property
