@@ -1670,6 +1670,28 @@ def _manufacturer_tool(
     }
 
 
+def without_product_data(
+    project: ProjectService,
+    node_id: int | None = None,
+    device_address: str | None = None,
+) -> UnloadedDevice | None:
+    """The device with this node_id or individual address when its product data is missing."""
+    return next(
+        (
+            d
+            for d in project.unloaded_devices
+            if d.node_id == node_id
+            or (device_address and d.individual_address == device_address)
+        ),
+        None,
+    )
+
+
+def product_data_error(device: UnloadedDevice) -> str:
+    """The error for an edit that needs the product data ``device`` lacks, as the window says it."""
+    return f"device {device.node_id}: {PROJECT_S.DEVICE_PRODUCT_DATA_MISSING}"
+
+
 @overload
 def require_device(
     project: ProjectService,
@@ -1699,8 +1721,9 @@ def require_device(
 ) -> Device | UnloadedDevice:
     """Resolve a device by its internal node_id OR its individual address (e.g. "1.0.30"). Exactly
     one must be given; the int form stays the primary id, the string form saves the extra
-    project_list_devices lookup when the agent already knows the address. ``include_unloaded``
-    lets metadata reads resolve devices whose product data is missing too."""
+    project_list_devices lookup when the agent already knows the address. A device whose product
+    data is missing is refused with that reason; ``include_unloaded`` resolves it too, for reading
+    its metadata and for what the window can do with it."""
     if (node_id is None) == (device_address is None):
         raise ToolError(
             "pass exactly one of node_id (int) or device_address (str, e.g. '1.0.30')"
@@ -1711,6 +1734,8 @@ def require_device(
             devices.extend(project.unloaded_devices)
         matches = [d for d in devices if d.individual_address == device_address]
         if not matches:
+            if missing := without_product_data(project, device_address=device_address):
+                raise ToolError(product_data_error(missing))
             raise ToolError(
                 f"no device with individual_address {device_address!r}; "
                 "call project_list_devices for the configured addresses"
@@ -1724,12 +1749,10 @@ def require_device(
         return matches[0]
     assert node_id is not None  # proven by the exactly-one check above
     device = project.find_device_by_node_id(node_id)
-    if device is None and include_unloaded:
-        missing = next(
-            (d for d in project.unloaded_devices if d.node_id == node_id), None
-        )
-        if missing is not None:
+    if device is None and (missing := without_product_data(project, node_id)):
+        if include_unloaded:
             return missing
+        raise ToolError(product_data_error(missing))
     if device is None:
         raise ToolError(
             f"no device with node_id {node_id}; call project_list_devices for valid ids"
@@ -1879,13 +1902,42 @@ def set_device_space(
     space_id: int | None,
 ) -> dict[str, Any]:
     """project_set_device_space, also as an operation of project_batch."""
-    device = require_device(project, node_id, device_address)
+    device = require_device(project, node_id, device_address, include_unloaded=True)
     if space_id is not None:
         require_space(project, space_id)
     reason = project.set_device_space(device.node_id, space_id)
     if reason:
         raise ToolError(reason)
     return {"node_id": device.node_id, "space_id": space_id}
+
+
+def unlink_device(
+    project: ProjectService, node_id: int | None, device_address: str | None
+) -> dict[str, Any]:
+    """project_unlink_device, also as an operation of project_batch."""
+    nid = require_device(
+        project, node_id, device_address, include_unloaded=True
+    ).node_id
+    project.unlink_device(nid)
+    return {
+        **_device_dict(require_device(project, nid, include_unloaded=True)),
+        "segment_id": project.device_segments().get(nid),
+    }
+
+
+def park_device(
+    project: ProjectService, node_id: int | None, device_address: str | None
+) -> dict[str, Any]:
+    """project_park_device, also as an operation of project_batch."""
+    nid = require_device(
+        project, node_id, device_address, include_unloaded=True
+    ).node_id
+    project.park_device(nid)
+    return {
+        **_device_dict(require_device(project, nid, include_unloaded=True)),
+        "segment_id": project.device_segments().get(nid),
+        "line": project.device_lines().get(nid),
+    }
 
 
 def _topology_name(
@@ -3259,8 +3311,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         A coupler has group_communication pending too while it holds an outdated filter table
         (see coupler_filter_table).
         ``download_pending_only`` lists only devices with pending parts. Devices with missing
-        product data can be read with project_get_device, but need their product data before
-        configuration or programming. Pass node_id to device tools; individual_address is null
+        product data can be read with project_get_device, removed (project_remove_device), moved,
+        parked and unlinked (project_move_device_to_segment, project_park_device,
+        project_unlink_device) and put into a space or trade (project_set_device_space,
+        project_set_trade_device), and their links removed by assignment_id; everything else
+        needs their product data. Pass node_id to device tools; individual_address is null
         when unset. This reads the project."""
 
         def _read() -> list[dict[str, Any]]:
@@ -4443,8 +4498,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Place a device in a room/space, or remove it from any space with space_id=null. Use a
         space ``id`` from project_spaces: a Stairway, Room, Corridor or DistributionBoard (the
         other types hold no devices). Identify the device by ``node_id`` OR ``device_address``
-        (an individual address like "1.0.30"), pass exactly one. Undoable project edit. Returns
-        {node_id, space_id}."""
+        (an individual address like "1.0.30"), pass exactly one. Undoable project edit. Also
+        takes a device whose product data is missing. Returns {node_id, space_id}."""
         require_project(ctx)
 
         return ctx.run_locked(
@@ -4839,12 +4894,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30");
         pass exactly one. A device is in one trade at most: put into another trade, it leaves
         the one it was in. Undoable with project_undo. Returns the trade as project_trades
-        lists it."""
+        lists it. Also takes a device whose product data is missing."""
         require_project(ctx)
 
         def _set() -> dict[str, Any]:
             _require_trade(trade_id)
-            device = _require_device(node_id, device_address)
+            device = require_device(
+                project, node_id, device_address, include_unloaded=True
+            )
             if member:
                 project.add_trade_device(trade_id, device.node_id)
             else:
@@ -5833,19 +5890,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its line, gets x.y.0 when that is free. Its hardware must support the segment's medium.
         Refused when a KNX Secure table of a device would outgrow what its application allows,
         e.g. because a device on no line so far becomes a sender (the error names the full
-        device). Undoable with project_undo. Returns {node_id, name, individual_address,
-        description}."""
+        device). Undoable with project_undo. Also takes a device whose product data is missing.
+        Returns {node_id, name, individual_address, description}."""
         require_project(ctx)
 
         def _move() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
+            device = require_device(
+                project, node_id, device_address, include_unloaded=True
+            )
             try:
                 project.move_device_to_segment(device.node_id, segment_id)
             except MediumError as error:
                 raise ToolError(str(error)) from error
             except ValueError as error:
                 raise ToolError(str(error)) from error
-            return _device_dict(_require_device(device.node_id))
+            return _device_dict(
+                require_device(project, device.node_id, include_unloaded=True)
+            )
 
         return ctx.run_locked(_move)
 
@@ -5858,18 +5919,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         it under "Unassigned". Identify it by ``node_id`` OR ``device_address`` (an individual
         address like "1.0.30"). A device already on no line stays as it is. To put it on a line
         again, use project_move_device_to_segment or project_set_individual_address. Undoable
-        with project_undo (one step). Returns {node_id, name, individual_address, description,
-        segment_id}; security_tables_too_small as for project_remove_device."""
+        with project_undo (one step). Also takes a device whose product data is missing. Returns
+        {node_id, name, individual_address, description, segment_id}; security_tables_too_small
+        as for project_remove_device."""
         require_project(ctx)
 
         def _unlink() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
             with project.noticing_outgrown() as outgrown:
-                project.unlink_device(device.node_id)
-            data = _device_dict(_require_device(device.node_id))
-            data.update(outgrown_tables(outgrown))
-            data["segment_id"] = project.device_segments().get(device.node_id)
-            return data
+                data = unlink_device(project, node_id, device_address)
+            return {**data, **outgrown_tables(outgrown)}
 
         return ctx.run_locked(_unlink)
 
@@ -5882,20 +5940,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ("1.5.87" becomes "1.5.-"); its additional addresses keep theirs. Identify it by
         ``node_id`` OR ``device_address`` (an individual address like "1.0.30"). A device
         without a device number, or on no line, stays as it is. To give it a number again, use
-        project_set_individual_address. Undoable with project_undo (one step). Returns
-        {node_id, name, individual_address, description, segment_id, line}: ``line`` is its
-        line's address ("1.5"); security_tables_too_small as for project_remove_device."""
+        project_set_individual_address. Undoable with project_undo (one step). Also takes a
+        device whose product data is missing. Returns {node_id, name, individual_address,
+        description, segment_id, line}: ``line`` is its line's address ("1.5"); security_tables_too_small as for project_remove_device."""
         require_project(ctx)
 
         def _park() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
             with project.noticing_outgrown() as outgrown:
-                project.park_device(device.node_id)
-            data = _device_dict(_require_device(device.node_id))
-            data.update(outgrown_tables(outgrown))
-            data["segment_id"] = project.device_segments().get(device.node_id)
-            data["line"] = project.device_lines().get(device.node_id)
-            return data
+                data = park_device(project, node_id, device_address)
+            return {**data, **outgrown_tables(outgrown)}
 
         return ctx.run_locked(_park)
 

@@ -452,7 +452,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Delete (remove) a device from the project, with its group objects and their links, as
-        "Delete" in the device's menu does. Identify
+        "Delete" in the device's menu does, also one whose product data is missing. Identify
         it by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
         exactly one. Undoable with project_undo; the device on the bus is unchanged. Returns
         {status: "removed", node_id, devices_with_loaded_key}. devices_with_loaded_key is
@@ -467,7 +467,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
-            nid = require_device(project, node_id, device_address).node_id
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
             with project.noticing_outgrown() as outgrown:
                 keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
             if nid in project.selected_node_ids:

@@ -54,9 +54,11 @@ from editor_mcp.tools.project import (
     locked_flag_error,
     move_space,
     no_com_object,
+    park_device,
     perform_link,
     perform_set_sending,
     perform_unlink,
+    product_data_error,
     rename_area,
     rename_line,
     rename_space,
@@ -64,6 +66,8 @@ from editor_mcp.tools.project import (
     resolve_parameter_id,
     set_device_space,
     shared_planning_limit,
+    unlink_device,
+    without_product_data,
 )
 from editor_mcp.tools.structure import (
     FunctionType,
@@ -91,6 +95,7 @@ from xknxeditor.proj.core.text_limits import MAX_NAME
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+    from xknxeditor.app.device import Device, UnloadedDevice
     from xknxeditor.app.plugins.catalog.service import CatalogService
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
     from xknxeditor.app.plugins.project.service import ProjectService
@@ -201,6 +206,22 @@ class _SetDeviceSpace(_ToolOp):
         )
 
 
+class _ParkDevice(_ToolOp):
+    node_id: int | None = None
+    device_address: str | None = None
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return park_device(project, self.node_id, self.device_address)
+
+
+class _UnlinkDevice(_ToolOp):
+    node_id: int | None = None
+    device_address: str | None = None
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return unlink_device(project, self.node_id, self.device_address)
+
+
 class _CreateFunction(_ToolOp):
     space_id: int
     name: Name = ""
@@ -261,6 +282,8 @@ _TOOL_OPS: dict[str, type[_ToolOp]] = {
     "rename_space": _RenameSpace,
     "move_space": _MoveSpace,
     "set_device_space": _SetDeviceSpace,
+    "park_device": _ParkDevice,
+    "unlink_device": _UnlinkDevice,
     "create_function": _CreateFunction,
     "set_function_type": _SetFunctionType,
     "add_function_group_address": _AddFunctionGroupAddress,
@@ -418,10 +441,11 @@ def _operations(
 ) -> _Handlers:
     """The ops on ``project``, each with its required params."""
 
-    def _device(p: dict[str, Any]) -> Any:
+    def _device(p: dict[str, Any], *, include_unloaded: bool = False) -> Any:
         """Resolve the batch op's device by node_id OR device_address (e.g. '1.0.30'). Exactly one
         must be present in ``p``, so a caller can address a device by its individual address and
-        skip the project_list_devices round-trip."""
+        skip the project_list_devices round-trip. ``include_unloaded`` as for
+        :func:`require_device`."""
         node_id = p.get("node_id")
         device_address = p.get("device_address")
         if (node_id is None) == (device_address is None):
@@ -430,10 +454,15 @@ def _operations(
                 + _placeholder(p, "device")
             )
         if device_address is not None:
-            matches = [
-                d for d in project.devices if d.individual_address == device_address
-            ]
+            devices: list[Device | UnloadedDevice] = list(project.devices)
+            if include_unloaded:
+                devices.extend(project.unloaded_devices)
+            matches = [d for d in devices if d.individual_address == device_address]
             if not matches:
+                if missing := without_product_data(
+                    project, device_address=device_address
+                ):
+                    raise ValueError(product_data_error(missing))
                 raise ValueError(
                     f"no device with individual_address {device_address!r}"
                 )
@@ -445,6 +474,10 @@ def _operations(
             return matches[0]
         assert node_id is not None  # proven by the exactly-one check above
         device = project.find_device_by_node_id(node_id)
+        if device is None and (missing := without_product_data(project, node_id)):
+            if include_unloaded:
+                return missing
+            raise ValueError(product_data_error(missing))
         if device is None:
             raise ValueError(f"no device with node_id {node_id}")
         return device
@@ -638,12 +671,12 @@ def _operations(
         return {"node_id": device.node_id}
 
     def _op_move_device_to_segment(p: dict[str, Any]) -> dict[str, Any]:
-        device = _device(p)
+        device = _device(p, include_unloaded=True)
         project.move_device_to_segment(device.node_id, int(p["segment_id"]))
         return {"node_id": device.node_id}
 
     def _op_remove_device(p: dict[str, Any]) -> dict[str, Any]:
-        node_id = _device(p).node_id
+        node_id = _device(p, include_unloaded=True).node_id
         keys = removed_loaded_keys(project, lambda: project.remove_device(node_id))
         if node_id in project.selected_node_ids:
             project.set_multi_selection(None, [])
@@ -1232,6 +1265,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "10/1/2"). Pass exactly one of each pair. In the list below, "device" and "ga" are
         placeholders for these pairs, not param names: write e.g. {"device_address": "1.0.30"},
         never {"device": "1.0.30"}.
+        A device whose product data is missing (product_data_missing in project_list_devices) is
+        only taken by remove_device, move_device_to_segment, park_device, unlink_device and
+        set_device_space.
 
         Supported ops with required params (optional params in brackets) and success result fields:
         - add_device: product_ref_id [name, space_id] -> {node_id}; uses the first matching
@@ -1356,12 +1392,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           made only with a medium (TP, PL, RF, IP or IoT), else medium is null.
         - create_line: area_id, line_number (0-15) [name, medium] -> {line_id, medium}; medium as
           for project_create_line, the result names the one the line got.
-        The next nine are the tools of the same name (project_create_space, ...), with their
+        The next eleven are the tools of the same name (project_create_space, ...), with their
         params, results and refusals; an unknown param is refused:
         - create_space: space_type [name, parent_id, usage, count] -> {space_id, space_ids, ...}
         - rename_space: space_id, name
         - move_space: space_id [new_parent_id; omitted/null: top level]
         - set_device_space: device [space_id; omitted/null: in no space]
+        - park_device: device
+        - unlink_device: device; takes it off its line, not its links
         - create_function: space_id [name, function_type, count] -> {function_id, function_ids, ...}
         - set_function_type: function_id, function_type
         - add_function_group_address: function_id, ga [role] -> {link_id, ...}
