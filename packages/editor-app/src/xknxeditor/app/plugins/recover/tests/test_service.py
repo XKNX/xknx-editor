@@ -147,6 +147,122 @@ def test_apply_to_project_writes_links_flags_and_params(application) -> None:  #
     assert project.undo_steps == [3]
 
 
+def _named(application: Any, held: str, product_text: Any) -> list[str]:
+    """The name a device gets that holds ``held``, its product's text from ``product_text``."""
+    from xknxeditor.download.ip_config import friendly_name
+    from xknxeditor.recover import DeviceDossier
+    from xknxeditor.recover.dossier import friendly_name_text
+
+    recovered = RecoveredDevice(
+        address="1.1.5",
+        application_id=application.id,
+        device_address=0x1105,
+        group_addresses=[],
+        links=[],
+        group_objects={},
+        parameters=RecoveredParameters(values={}, unknown=[]),
+        dossier=DeviceDossier(friendly_name=friendly_name_text(friendly_name(held))),
+    )
+    project = _FakeProject(refs=[])
+    api = _FakeAPI(project)
+    api.catalog = SimpleNamespace(product_text=product_text)  # type: ignore[attr-defined]
+    service = RecoverService(api)  # type: ignore[arg-type]
+    service.entries = [
+        RecoverEntry(
+            address="1.1.5",
+            mask_version=0x07B0,
+            application=application,
+            product_ref_id="P-1",
+            hardware2program_ref_id="HP-1",
+            product_name="AKH-0400.03",
+            recovered=recovered,
+        )
+    ]
+    assert service.apply_to_project() == 1
+    return project.names
+
+
+@pytest.mark.parametrize(
+    ("held", "name"),
+    [
+        ("Router Keller", "Router Keller"),
+        ("IP Router Küche", "IP Router Küche"),
+        # A device nobody named holds its product's text, cut to 30 octets.
+        ("IP Router „Küche“ und Wohnbereich", "AKH-0400.03"),
+        # An earlier download wrote all of it in ASCII.
+        ("IP Router Kuche und Wohnbereic", "AKH-0400.03"),
+        ("AKH-0400.03", "AKH-0400.03"),
+    ],
+)
+def test_an_ip_device_is_named_as_it_holds(  # type: ignore[no-untyped-def]
+    application, held: str, name: str
+) -> None:
+    def product_text(_program: str, _product: str) -> str:
+        return "IP Router „Küche“ und Wohnbereich"
+
+    assert _named(application, held, product_text) == [name]
+
+
+def test_a_damaged_product_file_leaves_out_its_text(  # type: ignore[no-untyped-def]
+    application,
+) -> None:
+    from xknxeditor.prod.errors import ArchiveError
+
+    def product_text(_program: str, _product: str) -> str:
+        raise ArchiveError("File not found")
+
+    assert _named(application, "Router Keller", product_text) == ["Router Keller"]
+
+
+async def test_only_ip_hardware_is_read_for_its_name(  # type: ignore[no-untyped-def]
+    application, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app.plugins.recover import service as service_module
+    from xknxeditor.app.plugins.recover.matching import CatalogCandidate
+
+    asked: list[object] = []
+
+    async def recover_device_at(
+        _xknx: object, _address: str, _application: object, **kwargs: object
+    ) -> RecoveredDevice:
+        asked.append(kwargs["ip_device"])
+        recovered = _rf_entry(application).recovered
+        assert recovered is not None
+        return recovered
+
+    monkeypatch.setattr(service_module, "recover_device_at", recover_device_at)
+    monkeypatch.setattr(service_module, "_SETTLE_SECONDS", 0)
+    api = _FakeAPI(_FakeProject(refs=[]))
+    api.connection = SimpleNamespace(
+        master=None, xknx=object(), interface_max_apdu_length=None
+    )
+    api.catalog = SimpleNamespace(  # type: ignore[attr-defined]
+        get_application=lambda _id: application,
+        hardware_is_ip_enabled=lambda program: program == "HP-IP",
+        factory_image=lambda _program: None,
+    )
+    service = RecoverService(api)  # type: ignore[arg-type]
+    entries = [RecoverEntry(address="1.1.3", mask_version=0x57B0) for _ in range(2)]
+    for entry, program in zip(entries, ("HP-IP", "HP-TP"), strict=True):
+        service._use_candidate(
+            entry,
+            CatalogCandidate(
+                product_ref_id="P-1",
+                hardware2program_ref_id=program,
+                application_id=application.id,
+                product_name="IP Router",
+                mask_version="MV-57B0",
+                application_version=None,
+                mediums=(),
+                match_reason="exact",
+            ),
+        )
+
+    await service._recover(entries)
+
+    assert asked == [True, False]
+
+
 def test_apply_keeps_read_on_init_a_table_does_not_hold() -> None:
     project = _FakeProject(refs=["O-1_R"])
     service = RecoverService(_FakeAPI(project))  # type: ignore[arg-type]
@@ -321,7 +437,9 @@ async def test_a_device_that_cannot_be_read_or_verified_says_why(
     api.connection = SimpleNamespace(
         master=None, xknx=object(), interface_max_apdu_length=None
     )
-    api.catalog = SimpleNamespace(factory_image=lambda _ref: None)  # type: ignore[attr-defined]
+    api.catalog = SimpleNamespace(  # type: ignore[attr-defined]
+        factory_image=lambda _ref: None, hardware_is_ip_enabled=lambda _ref: False
+    )
     service = RecoverService(api)  # type: ignore[arg-type]
     logs = LogService()
     service.set_logger(Logger(logs, "recover"))
@@ -685,7 +803,9 @@ async def test_a_device_is_read_with_its_products_factory_image(
     api.connection = SimpleNamespace(
         master=None, xknx=object(), interface_max_apdu_length=None
     )
-    api.catalog = SimpleNamespace(factory_image=images.get)  # type: ignore[attr-defined]
+    api.catalog = SimpleNamespace(  # type: ignore[attr-defined]
+        factory_image=images.get, hardware_is_ip_enabled=lambda _ref: False
+    )
     service = RecoverService(api)  # type: ignore[arg-type]
     entries = [_rf_entry(application) for _ in range(3)]
     entries[0].app_id = AppId("M-0002", 0x6322, 0x10)
@@ -703,10 +823,10 @@ async def test_a_device_is_read_with_its_products_factory_image(
 
 
 def test_manual_apply_preserves_the_version_warning_in_the_project(application) -> None:
-    from xknxeditor.app.plugins.recover.service import _app_id
+    from xknxeditor.app.plugins.recover.in_project import app_id_of
 
     entry = _rf_entry(application)
-    layout = _app_id(application.id)
+    layout = app_id_of(application.id)
     assert layout is not None
     entry.app_id = dataclasses.replace(
         layout, application_version=layout.application_version ^ 1

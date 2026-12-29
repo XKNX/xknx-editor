@@ -205,6 +205,18 @@ msgstr "Интерфейс недоступен или не отвечает."
 msgid "All tunnels of the interface are in use."
 msgstr "Все туннели интерфейса заняты."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "У интерфейса нет свободного туннеля с уникальным индивидуальным адресом. Проверьте адреса туннелей интерфейса."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Запрошенный туннель интерфейса уже занят."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Использованные пароли не дают доступа к запрошенному туннелю. Проверьте, соответствует ли проект или связка ключей интерфейсу."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Запрошенный адрес не является адресом туннеля интерфейса. Проверьте, соответствует ли проект или связка ключей интерфейсу."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Интерфейс отклонил соединение ({code})."
 

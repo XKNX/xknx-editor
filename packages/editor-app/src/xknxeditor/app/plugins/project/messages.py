@@ -1492,6 +1492,106 @@ class ProjectMessages:
         return _("The DALI devices may have other addresses now. Read them again.")
 
     @property
+    def SIEMENS_DALI2_EDIT_LABEL(self) -> str:
+        return _("Edit Siemens DALI-2 channel assignment")
+
+    @property
+    def SIEMENS_DALI2_LINE2_READ_ONLY(self) -> str:
+        return _(
+            "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_LINE_CONFIG(self) -> str:
+        return _(
+            "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_NO_FREE_SLOT(self) -> str:
+        return _("No free mapping slot is available on line 1.")
+
+    @property
+    def SIEMENS_DALI2_ERR_NO_ECG_CHANNELS(self) -> str:
+        return _(
+            "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_ECG_RANDOM_REQUIRED(self) -> str:
+        return _("A random address is required to assign a newly discovered ECG.")
+
+    @property
+    def SIEMENS_DALI2_ERR_ECG_RANDOM_TAKEN(self) -> str:
+        return _(
+            "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_ECG_NOT_ASSIGNED(self) -> str:
+        return _("ECG {short_address} is not assigned on line {line}.")
+
+    @property
+    def SIEMENS_DALI2_ERR_RESOLUTION_BRIGHTNESS_ONLY(self) -> str:
+        return _("A resolution only applies to brightness sensors.")
+
+    @property
+    def SIEMENS_DALI2_ERR_KIND_UNSUPPORTED(self) -> str:
+        return _("Channel type not supported by this application version: {kind}.")
+
+    @property
+    def SIEMENS_DALI2_ERR_NO_CHANNELS_OF_TYPE(self) -> str:
+        return _(
+            "No channels of this type are enabled on line 1 (increase {parameter} first)."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_KIND_TAKEN(self) -> str:
+        return _(
+            "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_MAPPED(self) -> str:
+        return _(
+            "Input device {short_address} is already mapped with random address {address}."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_RANDOM_TAKEN(self) -> str:
+        return _(
+            "Random address {address} is already assigned to input device {short_address}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_RANDOM_REQUIRED(self) -> str:
+        return _(
+            "A random address is required to assign an input device that is not in the cached inventory."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_TYPE(self) -> str:
+        return _(
+            "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_CHANNEL_TAKEN(self) -> str:
+        return _(
+            "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+        )
+
+    @property
+    def SIEMENS_DALI2_ERR_RESOLUTION_REQUIRED(self) -> str:
+        return _("A resolution from 0 to 254 is required for brightness sensors.")
+
+    @property
+    def SIEMENS_DALI2_ERR_SENSOR_NOT_ASSIGNED(self) -> str:
+        return _(
+            "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+        )
+
+    @property
     def GIRA_DALI_SYNC_LABEL(self) -> str:
         return _("Sync Gira DALI configuration to project")
 
@@ -3436,6 +3536,30 @@ class ProjectMessages:
     @property
     def HISTORY_EV_SET_PARAMETER(self) -> str:
         return _("Set {ref} = {value}")
+
+    @property
+    def HISTORY_EV_RESET_PARAMETERS_OF(self) -> str:
+        return _("Reset all parameters of {target}")
+
+    @property
+    def RESET_PARAMETERS_NONE(self) -> str:
+        return _("This item has no parameters.")
+
+    @property
+    def RESET_PARAMETERS_OWN_PAGES(self) -> str:
+        return _(
+            "This device is set up in pages of its own, which a reset of its parameters would not cover."
+        )
+
+    @property
+    def RESET_PARAMETERS_PLUGIN_DATA(self) -> str:
+        return _(
+            "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+        )
+
+    @property
+    def RESET_PARAMETERS_UNCHANGED(self) -> str:
+        return _("All parameters already have their default values.")
 
     @property
     def HISTORY_EV_CHANGE(self) -> str:

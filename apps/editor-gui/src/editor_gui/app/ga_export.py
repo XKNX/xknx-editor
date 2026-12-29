@@ -20,6 +20,7 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
+from xknxeditor.app.plugins.project.service_mixins.project_file import LOSSY_GA_CSV
 from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.prod.errors import ImportCancelled
 from xknxeditor.proj import ProjectStorageError
@@ -208,7 +209,9 @@ class GaExportMixin(Declared):
             if number
         ]
         if lossy:
-            self._warn_toast(S.GA_EXPORT_LOSSY.format(items=", ".join(lossy)))
+            text = S.GA_EXPORT_LOSSY.format(items=", ".join(lossy))
+            self._log.told_as(LOSSY_GA_CSV, text)
+            self._warn_toast(text)
         if cleaned:
             self._warn_toast(cleaned_notice(cleaned))
 

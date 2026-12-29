@@ -51,6 +51,11 @@ from editor_gui.widgets.tree import (
     tree_node,
 )
 from editor_gui.widgets.whole_number import whole_number
+from xknxeditor.app.controlling_parameters import (
+    ControllingParameter,
+    controlling_parameters,
+    label_and_value,
+)
 from xknxeditor.app.device import (
     FLAG_LABELS,
     ComObject,
@@ -71,6 +76,7 @@ from xknxeditor.app.word_search import (
     search_text,
     search_words,
 )
+from xknxeditor.prod.parser_v2.ui import UiNode
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
@@ -407,6 +413,8 @@ _PICKER_WIDTH = 460.0
 _PICKER_ROWS = 5
 # The highest number of each part of a group address with three levels.
 _HIGHEST_MAIN, _HIGHEST_MIDDLE, _HIGHEST_SUB = 31, 7, 255
+# The share of the screen's width a text in the menu of a group object takes at most.
+_MENU_SHARE = 0.8
 # Valid per-instance ComObjectInstanceRef @Priority values (ComObjectPriority_t).
 _PRIORITIES = ("Low", "High", "Alert")
 
@@ -516,6 +524,7 @@ class GroupObjectsTable:
         row_drop: RowDrop | None = None,
         checked_edits: CheckedEdits | None = None,
         jump: ObjectJump | None = None,
+        on_show_parameter: Callable[[Device, str], None] | None = None,
         get_keep_link_window: Callable[[], bool] = lambda: False,
         set_keep_link_window: Callable[[bool], None] = lambda _keep: None,
     ) -> None:
@@ -556,6 +565,13 @@ class GroupObjectsTable:
         self._get_ga_range_tree = get_ga_range_tree
         self._on_navigate_ga = on_navigate_ga
         self._on_paste_links = on_paste_links
+        # Show a parameter (by its reference) that controls an object in the Parameters tab.
+        self._on_show_parameter = on_show_parameter
+        # What controls the object whose menu was open last: the device's parameter tree and the
+        # object it was worked out for, and the parameters.
+        self._controlling: (
+            tuple[list[UiNode], str, list[ControllingParameter]] | None
+        ) = None
         self._paste_whole = paste_whole
         self._product_flags = product_flags
         # Edit the per-instance DatapointType ("Data Type") / Priority via a dropdown of the valid
@@ -1364,7 +1380,11 @@ class GroupObjectsTable:
         # The per-instance @Description (free-text note) has no column of its own; show it on hover.
         if com_object.description and imgui.is_item_hovered():
             imgui.set_tooltip(com_object.description)
-        if self._on_paste_links is not None or self._on_set_description is not None:
+        if (
+            self._on_paste_links is not None
+            or self._on_set_description is not None
+            or self._on_show_parameter is not None
+        ):
             self._render_row_context_menu(device, com_object, get_links)
         self._end_cell()
 
@@ -1602,7 +1622,47 @@ class GroupObjectsTable:
             0
         ]:
             imgui.set_clipboard_text("\n".join(addresses))
+        if self._on_show_parameter is not None:
+            imgui.separator()
+            # A script works with the device's evaluator on its own thread.
+            if imgui.begin_menu(
+                S.GROUP_OBJECTS_CTX_CONTROLLED_BY, not device.script_running
+            ):
+                self._render_controlled_by(device, com_object, self._on_show_parameter)
+                imgui.end_menu()
         imgui.end_popup()
+
+    def _controlled_by(
+        self, device: Device, com_object: ComObject
+    ) -> list[ControllingParameter]:
+        """The parameters that control the object, worked out again only for another object or
+        after an edit, not in every frame its menu is open."""
+        nodes = device.get_ui()  # another list after each edit
+        kept = self._controlling
+        if kept is None or kept[0] is not nodes or kept[1] != com_object.id:
+            found = controlling_parameters(device, com_object.id)
+            kept = self._controlling = (nodes, com_object.id, found)
+        return kept[2]
+
+    def _render_controlled_by(
+        self, device: Device, com_object: ComObject, show: Callable[[Device, str], None]
+    ) -> None:
+        """The parameters that control the object as menu items, below the page they are on; a
+        click shows the parameter."""
+        found = self._controlled_by(device, com_object)
+        if not found:
+            imgui.text_disabled(S.GROUP_OBJECTS_NOT_CONTROLLED)
+        # Long labels: the menu stays on the screen of a phone too.
+        width = imgui.get_main_viewport().work_size.x * _MENU_SHARE
+        page = None
+        for parameter, pages in found:
+            if pages != page:
+                page = pages
+                place = " > ".join(" ".join(p.split()) for p in pages) or S.PAGE_GENERAL
+                imgui.text_disabled(fit_text(place, width))
+            text = fit_text(label_and_value(device, parameter), width)
+            if imgui.menu_item(f"{text}###controls_{parameter.ref_id}", "", False)[0]:
+                show(device, parameter.ref_id)
 
     def _render_create_new(self, device: Device, com_object: ComObject) -> None:
         """Quick-create section at the bottom of the '+' window: a recommended new group address (next
