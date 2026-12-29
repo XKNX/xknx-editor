@@ -1849,9 +1849,6 @@ msgstr "Тип даних"
 msgid "Value"
 msgstr "Значення"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Щоб записати значення, задайте тип даних групової адреси."
-
 msgid "Write"
 msgstr "Записати"
 

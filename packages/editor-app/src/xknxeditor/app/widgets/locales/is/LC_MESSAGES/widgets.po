@@ -196,6 +196,15 @@ msgstr "Ekki er hægt að senda þetta gildi með þessari gagnagerð."
 msgid "No value can be entered for this data type."
 msgstr "Ekki er hægt að slá inn gildi fyrir þessa gagnagerð."
 
+msgid "Choose a data type to write a value."
+msgstr "Veldu gagnagerð til að skrifa gildi."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Engar gagnagerðir til að velja úr: KNX-grunngögnin eru ekki hlaðin."
+
+msgid "Filter data types…"
+msgstr "Sía gagnagerðir…"
+
 msgid "Edit…"
 msgstr "Breyta…"
 

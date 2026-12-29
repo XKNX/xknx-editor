@@ -202,6 +202,15 @@ msgstr "Bu değer bu veri tipiyle gönderilemez."
 msgid "No value can be entered for this data type."
 msgstr "Bu veri tipi için değer girilemez."
 
+msgid "Choose a data type to write a value."
+msgstr "Değer yazmak için bir veri tipi seçin."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Seçilecek veri tipi yok: KNX ana verileri yüklenmedi."
+
+msgid "Filter data types…"
+msgstr "Veri tiplerini filtrele…"
+
 msgid "Edit…"
 msgstr "Düzenle…"
 

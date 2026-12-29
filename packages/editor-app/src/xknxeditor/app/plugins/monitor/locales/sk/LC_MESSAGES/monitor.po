@@ -190,8 +190,11 @@ msgstr[0] "{count} telg."
 msgstr[1] "{count} telg."
 msgstr[2] "{count} telg."
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Zadajte skupinovú adresu projektu, na ktorú sa má odoslať."
+msgid "Data Type:"
+msgstr "Dátový typ:"
+
+msgid "Enter a group address to send to it."
+msgstr "Zadajte skupinovú adresu, na ktorú sa má odoslať."
 
 msgid "Not a valid group address"
 msgstr "Neplatná skupinová adresa"

@@ -1301,9 +1301,6 @@ msgstr "Adattípus"
 msgid "Value"
 msgstr "Érték"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Érték írásához állítsa be a csoportcím adattípusát."
-
 msgid "Write"
 msgstr "Írás"
 

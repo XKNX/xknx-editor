@@ -1309,9 +1309,6 @@ msgstr "Podatkovni tip"
 msgid "Value"
 msgstr "Vrednost"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Če želite zapisati vrednost, nastavite podatkovni tip skupinskega naslova."
-
 msgid "Write"
 msgstr "Zapiši"
 

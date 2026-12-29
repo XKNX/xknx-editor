@@ -1845,9 +1845,6 @@ msgstr "Τύπος Δεδομένων"
 msgid "Value"
 msgstr "Τιμή"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Ορίστε τον τύπο δεδομένων της διεύθυνσης ομάδας για να εγγράψετε μια τιμή."
-
 msgid "Write"
 msgstr "Εγγραφή"
 

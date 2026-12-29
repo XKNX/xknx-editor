@@ -770,6 +770,7 @@ def test_no_value_is_written_for_another_project(
         connected=lambda: True,
         formats=dict,
         names=dict,
+        project_type=lambda _address: "DPST-1-1",
         write=lambda address, _payload: sent.append(address),
     )
     actions._value = SimpleNamespace(

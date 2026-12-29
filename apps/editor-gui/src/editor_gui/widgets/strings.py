@@ -418,6 +418,18 @@ class WidgetStrings(BaseStrings, WidgetMessages):
         return _("No value can be entered for this data type.")
 
     @property
+    def DPT_CHOOSE_TYPE(self) -> str:
+        return _("Choose a data type to write a value.")
+
+    @property
+    def DPT_TYPES_MISSING(self) -> str:
+        return _("No data types to choose from: the KNX master data is not loaded.")
+
+    @property
+    def DPT_TYPE_FILTER_HINT(self) -> str:
+        return _("Filter data types…")
+
+    @property
     def DPT_VALUE_EDIT(self) -> str:
         return _("Edit…")
 

@@ -43,6 +43,7 @@ class Panel:
             lambda address, payload: self.sent.append((address, payload)),
         )
         self.service = MonitorService(self.connection)
+        self.session = 1
         addresses = [("3/0/32", "Kitchen"), ("1/2/4", "Garage"), ("1/1/44", "Lamp")]
         self.index = index = ProjectIndex(
             group_addresses={
@@ -50,7 +51,7 @@ class Panel:
                 for address, name in addresses
             }
         )
-        group_addresses = [
+        self.group_addresses = group_addresses = [
             SimpleNamespace(
                 id=number, address=address, name=name, datapoint_type="DPST-1-1"
             )
@@ -61,6 +62,7 @@ class Panel:
             self.connection,
             lambda: cast(Any, group_addresses),
             lambda: index,
+            get_session=lambda: self.session,
         )
 
         self.screen = Screen(monkeypatch, self._draw)

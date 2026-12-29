@@ -119,8 +119,12 @@ class MonitorStrings:
         return _("e.g. 1/2/3")
 
     @property
+    def MONITOR_TYPE_LABEL(self) -> str:
+        return _("Data Type:")
+
+    @property
     def MONITOR_UNKNOWN_ADDRESS(self) -> str:
-        return _("Enter a group address of the project to send to it.")
+        return _("Enter a group address to send to it.")
 
     @property
     def MONITOR_INVALID_ADDRESS(self) -> str:

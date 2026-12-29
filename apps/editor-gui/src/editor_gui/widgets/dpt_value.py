@@ -73,6 +73,10 @@ class GroupValueBus:
     write: Callable[[str, Payload], object]
     formats: Callable[[], Mapping[str, DptFormat]]
     names: Callable[[], Mapping[str, str]] = dict
+    # The type the project gives a group address (by its printed address) now.
+    project_type: Callable[[str], str | None] = lambda _address: None
+    # The session of the open project (see ``project_session``).
+    session: Callable[[], int] = lambda: 0
 
 
 def dpt_label(token: str | None, names: Mapping[str, str] | None = None) -> str:

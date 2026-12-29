@@ -1845,9 +1845,6 @@ msgstr "Tietotyyppi"
 msgid "Value"
 msgstr "Arvo"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Aseta ryhmäosoitteen tietotyyppi, jotta voit kirjoittaa arvon."
-
 msgid "Write"
 msgstr "Kirjoita"
 

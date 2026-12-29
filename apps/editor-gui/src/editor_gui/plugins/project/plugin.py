@@ -325,6 +325,15 @@ class ProjectPlugin(ParamEdits):
             ),
             formats=lambda: cached_master_formats(api.connection.master),
             names=lambda: shown_master_names(api.connection.master),
+            project_type=lambda address: next(
+                (
+                    ga.datapoint_type
+                    for ga in api.project.group_addresses
+                    if ga.address == address
+                ),
+                None,
+            ),
+            session=lambda: api.project.download_generation,
         )
         self._object_group_value = GroupValueActions(group_bus, "object_write_value")
         self._overlay_session = SessionWatch(lambda: api.project.download_generation)

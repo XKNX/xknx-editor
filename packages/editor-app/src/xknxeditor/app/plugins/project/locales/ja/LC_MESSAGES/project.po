@@ -1839,9 +1839,6 @@ msgstr "データ・タイプ"
 msgid "Value"
 msgstr "値"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "値を書き込むには、グループ・アドレスのデータ・タイプを設定してください。"
-
 msgid "Write"
 msgstr "書き込み"
 
