@@ -198,6 +198,12 @@ msgstr "Δε Τρ Τε Πε Πα Σα Κυ"
 msgid "General"
 msgstr "Γενικά"
 
+msgid "Found by an Option ({count})"
+msgstr "Βρέθηκαν από επιλογή ({count})"
+
+msgid "Option: {option}"
+msgstr "Επιλογή: {option}"
+
 msgid "Enter a number."
 msgstr "Εισαγάγετε έναν αριθμό."
 

@@ -188,6 +188,12 @@ msgstr "ma di wo do vr za zo"
 msgid "General"
 msgstr "Algemeen"
 
+msgid "Found by an Option ({count})"
+msgstr "Gevonden via een optie ({count})"
+
+msgid "Option: {option}"
+msgstr "Optie: {option}"
+
 msgid "Default (Inherit)"
 msgstr "Standaard (overgeërfd)"
 
