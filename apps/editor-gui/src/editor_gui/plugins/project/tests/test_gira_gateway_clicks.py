@@ -14,6 +14,7 @@ from editor_gui.strings import S as AppStrings
 from xknxeditor.app.gira_gateway import configuration, export_xml, parameter_defaults
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.dali.gira_gateway_model import (
+    HIDE_ASSIGNED,
     REPORT_COMPLETE_TITLE,
     REPORT_OVERVIEW_TITLE,
     RETAIN_COLOUR,
@@ -160,6 +161,30 @@ def test_an_edit_changes_only_its_own_entry(
     window.inputs = dict(inputs)
     window.do(*clicks)
     check_one_step(window, before, history, *changed)
+
+
+@pytest.mark.parametrize("missing", [False, True])
+def test_hiding_assigned_ecgs_is_offered_only_with_its_parameter(
+    window: GatewayWindow, monkeypatch: pytest.MonkeyPatch, missing: bool
+) -> None:
+    """The Hager TX216 has no parameter for it."""
+    offered: list[str] = []
+
+    def checkbox(label: str, value: bool) -> tuple[bool, bool]:
+        offered.append(label)
+        return False, value
+
+    def values(device: Any) -> dict[int, str]:
+        result = configuration(device)
+        if missing:
+            del result[HIDE_ASSIGNED]
+        return result
+
+    monkeypatch.setattr(ui, "checkbox", checkbox)
+    monkeypatch.setattr(ui, "configuration", values)
+    window.do(section="offline")
+    assert (S.GIRA_GATEWAY_HIDE_ASSIGNED in offered) is not missing
+    assert S.E64_APPLY in window.buttons
 
 
 def test_the_shown_values_are_what_is_stored(window: GatewayWindow) -> None:

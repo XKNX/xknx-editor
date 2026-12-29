@@ -199,6 +199,12 @@ msgstr "Pn Wt Śr Cz Pt So Nd"
 msgid "General"
 msgstr "Ogólne"
 
+msgid "Found by an Option ({count})"
+msgstr "Znalezione według opcji ({count})"
+
+msgid "Option: {option}"
+msgstr "Opcja: {option}"
+
 msgid "Enter a number."
 msgstr "Należy wpisać liczbę."
 

@@ -199,6 +199,12 @@ msgstr "Пн Вт Ср Чт Пт Сб Вс"
 msgid "General"
 msgstr "Общие"
 
+msgid "Found by an Option ({count})"
+msgstr "Найдено по варианту ({count})"
+
+msgid "Option: {option}"
+msgstr "Вариант: {option}"
+
 msgid "Enter a number."
 msgstr "Введите число."
 

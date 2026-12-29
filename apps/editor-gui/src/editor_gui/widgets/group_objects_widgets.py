@@ -145,7 +145,7 @@ def paste_untold(paste: Callable[[], PasteNotes]) -> None:
     paste()
 
 
-def _sizes_differ(first: str, second: str) -> bool:
+def sizes_differ(first: str, second: str) -> bool:
     """Whether two object sizes are known and not the same (a variable length is not known)."""
     known = all(size.endswith(("Bit", "Byte", "Bytes")) for size in (first, second))
     return known and first != second
@@ -1362,7 +1362,7 @@ class GroupObjectsTable:
             wrong_size: list[str] = []
             pasted = 0
             for target, copied in zip(targets, self._link_clipboard, strict=False):
-                if _sizes_differ(copied.size, target.object_size):
+                if sizes_differ(copied.size, target.object_size):
                     wrong_size.append(f"{copied.text} → {_with_size(target)}")
                     continue
                 pasted += self._apply(

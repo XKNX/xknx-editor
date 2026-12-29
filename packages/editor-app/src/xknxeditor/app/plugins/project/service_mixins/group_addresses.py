@@ -13,6 +13,10 @@ from xknxeditor.app.concurrency import (
     revision_cached,
 )
 from xknxeditor.app.plugin_providers import native_blob_names
+from xknxeditor.app.plugins.project.code_page import (
+    assumed_code_page,
+    checked_code_page,
+)
 from xknxeditor.app.plugins.project.group_address_files import (
     GroupAddressImport,
     csv_headings,
@@ -31,6 +35,7 @@ from xknxeditor.proj.core.addressing import (
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 
 if TYPE_CHECKING:
+    from xknxeditor.proj.core.ga_export import GaExport
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
     )
@@ -304,6 +309,9 @@ class GroupAddressesMixin(Declared):
             return
         if self._svc.set_group_address_datapoint_type(self._pid, ga_id, dpt or None):
             self._bump(structural=False)
+            # A new group address gets its links after its type: linking tells about those.
+            if self._svc.group_address_links(self._pid, ga_id):
+                self._note_types_set([ga_id], dpt)
 
     def set_element_dpt(self, ga_id: int, dpt: str) -> str | None:
         """Set a group address's data point type ("" for none); the reason it cannot be, or
@@ -500,25 +508,70 @@ class GroupAddressesMixin(Declared):
         self._svc.rename_group_range(self._pid, range_id, name)
         self._bump(structural=False)
 
-    def import_group_addresses(self, path: Path) -> GroupAddressImport:
+    def import_group_addresses(
+        self, path: Path, encoding: str | None = None
+    ) -> GroupAddressImport:
         """Import a group address export (XML or CSV) into the open project as one undo step.
+        ``encoding`` is the code page of a CSV without a byte order mark; without it such a file
+        is read as UTF-8, else with the code page of the user's language (``assumed_code_page``).
 
         Raises ``ValueError`` for a file that cannot be read or uses another address style than the
         project, and for one whose Security the devices linked to its group addresses cannot take:
         nothing of it is imported then."""
-        from xknxeditor.proj import GroupAddressSecurityError
-        from xknxeditor.proj.core.ga_export import (
-            read_group_address_file,
-            repeated_addresses,
-        )
+        return self._import_group_addresses(path, self._read_addresses(path, encoding))
+
+    def import_group_addresses_again(
+        self, path: Path, encoding: str
+    ) -> GroupAddressImport:
+        """Import the file ``path``, which :meth:`import_group_addresses` has just imported, with
+        the code page ``encoding`` instead: that import's undo step is replaced.
+
+        Raises ``ValueError`` as :meth:`import_group_addresses` does, and when the project was
+        changed since: the import made before then stays."""
+        if self._address_import is None or self._address_import != (
+            path,
+            self._import_place(),
+        ):
+            raise ValueError(S.GA_IMPORT_CHANGED_SINCE)
+        export = self._read_addresses(path, encoding)
+        if not self.undo():
+            raise ValueError(
+                self.programming_conflict(None) or S.GA_IMPORT_CHANGED_SINCE
+            )
+        try:
+            return self._import_group_addresses(path, export)
+        except Exception:
+            self.redo()
+            raise
+
+    def _import_place(self) -> tuple[int, int, str]:
+        """Where the project and its history are; any edit, undo or redo changes it."""
+        assert self._pid is not None
+        return self.generation, self._svc.cursor(self._pid), self.steps_key()
+
+    def _read_addresses(self, path: Path, encoding: str | None) -> "GaExport":
+        from xknxeditor.proj.core.ga_export import read_group_address_file
 
         if self._pid is None:
             raise ValueError("No project is open.")
         try:
             with explaining_csv():
-                export = read_group_address_file(path, csv_headings())
+                return read_group_address_file(
+                    path,
+                    csv_headings(),
+                    encoding=checked_code_page(encoding) if encoding else None,
+                    assumed_encoding=assumed_code_page(),
+                )
         except OSError as exc:
             raise ValueError(str(exc)) from exc
+
+    def _import_group_addresses(
+        self, path: Path, export: "GaExport"
+    ) -> GroupAddressImport:
+        from xknxeditor.proj import GroupAddressSecurityError
+        from xknxeditor.proj.core.ga_export import repeated_addresses
+
+        assert self._pid is not None
         if self.programming_conflict(None) is not None:
             incoming = {ga.address for ga in export.addresses}
             affected = {ga.id for ga in self.group_addresses if ga.raw in incoming}
@@ -552,6 +605,7 @@ class GroupAddressesMixin(Declared):
             self._secured_tables_full(step) if export.has_security else None
         ):
             raise ValueError(reason)
+        types = {ga.id: ga.datapoint_type for ga in self.group_addresses}
         try:
             with self._native_group_edit():
                 event = step()
@@ -564,6 +618,7 @@ class GroupAddressesMixin(Declared):
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc
         self._bump(structural=False)
+        self._address_import = path, self._import_place()
         self._log_left_out(path, export)
         return GroupAddressImport(
             event.added,
@@ -575,6 +630,17 @@ class GroupAddressesMixin(Declared):
             list(export.unknown_types),
             list(export.swallowed),
             event.described,
+            self.size_mismatches(
+                {
+                    ga.id: ga.datapoint_type
+                    for ga in self.group_addresses
+                    if ga.datapoint_type
+                    and ga.id in types
+                    and types[ga.id] != ga.datapoint_type
+                }
+            ),
+            export.encoding,
+            export.sample,
         )
 
     def remove_group_range(self, range_id: int) -> None:

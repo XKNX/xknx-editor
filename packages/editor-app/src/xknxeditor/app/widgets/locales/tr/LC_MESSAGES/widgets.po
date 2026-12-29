@@ -198,6 +198,12 @@ msgstr "Pt Sa Ça Pe Cu Ct Pz"
 msgid "General"
 msgstr "Genel"
 
+msgid "Found by an Option ({count})"
+msgstr "Bir seçeneğe göre bulunanlar ({count})"
+
+msgid "Option: {option}"
+msgstr "Seçenek: {option}"
+
 msgid "Enter a number."
 msgstr "Bir sayı girin."
 

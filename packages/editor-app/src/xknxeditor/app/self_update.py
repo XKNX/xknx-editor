@@ -11,8 +11,11 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -25,6 +28,9 @@ from xknxeditor.app.update_check import ReleaseAsset
 APP_ID = "{F249E002-17F2-4361-B61D-033E8DADE666}"
 _UNINSTALL_KEY = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\{APP_ID}_is1"
 INSTALLER_ASSET = "XKNX-Editor-windows-installer-{arch}.exe"
+_DOWNLOAD_PREFIX = "xknx-update-"
+# Far longer than a download and the installation after it take.
+_DOWNLOAD_KEPT_SECONDS = 24 * 60 * 60
 
 
 def installer_asset_name(machine: str) -> str:
@@ -69,6 +75,25 @@ def installed_scope() -> str | None:
 
 def _same_dir(a: Path, b: Path) -> bool:
     return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+
+def new_download_folder() -> Path:
+    """A new temporary folder for the installer of an update. The installer still runs from it when
+    the app ends, so a later start removes it (:func:`remove_old_downloads`)."""
+    return Path(tempfile.mkdtemp(prefix=_DOWNLOAD_PREFIX))
+
+
+def remove_old_downloads() -> None:
+    """Remove the installers of earlier updates. One of the last day is kept: it may still run, or
+    another editor may still download it."""
+    oldest = time.time() - _DOWNLOAD_KEPT_SECONDS
+    for folder in Path(tempfile.gettempdir()).glob(f"{_DOWNLOAD_PREFIX}*"):
+        try:
+            old = folder.stat().st_mtime < oldest
+        except OSError:
+            continue  # removed meanwhile, by another editor
+        if old:
+            shutil.rmtree(folder, ignore_errors=True)
 
 
 def download(

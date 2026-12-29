@@ -60,7 +60,7 @@ families:
   `SetComObjectFlag`/`Sending`/`DatapointType`/`Priority`/`Description`
 - **Buildings, functions, trades**: `Create`/`Rename`/`Move`/`RemoveSpace`, `SetSpace*`,
   `CreateFunction`, `CreateFunctionWithGroupAddresses`, `Add`/`RemoveFunctionGroupAddress`,
-  `CreateTrade`, `AddTradeDevice`, ...
+  `SetFunctionGroupAddressRole`, `CreateTrade`, `AddTradeDevice`, ...
 - **Project metadata**: `SetProjectName`, `SetProjectCodePage`, `SetComment`,
   `SetCompletionStatus`, `SetFields`
 - **Reversible deletes** (snapshot-and-restore, see below): `RemoveDevice`, `RemoveArea`,
