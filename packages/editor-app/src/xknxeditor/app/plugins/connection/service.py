@@ -1356,15 +1356,26 @@ class ConnectionService(ConnectionStateMonitor):
     ) -> Future[Any] | None:
         """Have the device that suits best (``project_secure_sender``) send a group read or
         write secured, with Group Object Diagnostics: it holds the key and a Sequence Number
-        its receivers know. Nothing is sent when no device suits."""
+        its receivers know. Nothing is sent when no device suits, or to a protected group
+        address. That is checked here, as the frame that asks the device names only the device."""
         from xknx.telegram import IndividualAddress
 
+        from xknxeditor.app.plugins.connection.write_guard import protected_reason
         from xknxeditor.download.group_object_diagnostics import (
             read_command,
             send_command,
             write_command,
         )
 
+        if reason := protected_reason(address):
+            self._refused(
+                self._log.error,
+                "Secured group telegram not sent",
+                S.SEND_PROTECTED,
+                address=address,
+                error=reason,
+            )
+            return None
         write = isinstance(payload, GroupValueWrite)
         raw = GroupAddress(address).raw
         device = self._secure_sender(address, write)
