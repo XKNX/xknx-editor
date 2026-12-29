@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from xknxeditor.app.plugins.project.messages import S
-from xknxeditor.dali.siemens_dali2 import line_count
+from xknxeditor.dali.profiles import siemens_dali2_line_count
 
 if TYPE_CHECKING:
     from xknxeditor.app.device import Device
@@ -291,7 +291,7 @@ def _check_int(name: str, value: object, lo: int, hi: int) -> int:
 
 def _require_gateway(device: Device, line: int) -> tuple[DynamicUI, int]:
     app_id = device.app.id if device.app is not None else None
-    count = line_count(app_id)
+    count = siemens_dali2_line_count(app_id)
     if not count:
         raise ValueError("Device is not a supported Siemens DALI-2 gateway")
     _check_int("line", line, 0, count - 1)
@@ -304,7 +304,7 @@ def _require_gateway(device: Device, line: int) -> tuple[DynamicUI, int]:
 def mapping_parameter_ref_ids(device: Device) -> set[str]:
     """All hidden Siemens DALI-2 physical mapping parameter ref IDs across every line."""
     app_id = device.app.id if device.app is not None else None
-    count = line_count(app_id)
+    count = siemens_dali2_line_count(app_id)
     if not count:
         return set()
     ui = device.dynamic_ui
@@ -689,7 +689,8 @@ def has_assignments(device: Device) -> bool:
     return any(
         state.ecgs or state.brightness or state.presence or state.keys
         for state in (
-            read_assignments(device, line) for line in range(line_count(app_id))
+            read_assignments(device, line)
+            for line in range(siemens_dali2_line_count(app_id))
         )
     )
 
