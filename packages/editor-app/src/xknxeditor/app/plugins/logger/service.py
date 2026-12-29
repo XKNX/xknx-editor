@@ -16,11 +16,17 @@ from typing import Any
 import structlog
 
 from xknxeditor.app.cemi_diagnostics import cemi_error_details
+from xknxeditor.app.error_text import without_credentials
 from xknxeditor.app.local_time import time_text
 from xknxeditor.app.log_file import PlainTextFile, keep_more, session_log
 from xknxeditor.download.log_text import without_keys
 
 _MAX_RECORDS = 10_000
+
+# ``shown`` of an entry whose toast is told apart from it, so that it gets no second one.
+SHOWN_AS_TOAST = "toast"
+# How many entries wait for the toast that tells them: without a window none ever comes.
+_MAX_TOLD = 100
 
 # How much of an entry its row shows (wider than any screen): a longer text would be measured
 # every frame.
@@ -194,7 +200,10 @@ class _Repeats:
 
 class LogService:
     """The editor's log. Creating one makes it the one everything is logged to: a part of the
-    editor that works on a copy of the project logs to a :class:`SilentLog` instead."""
+    editor that works on a copy of the project logs to a :class:`SilentLog` instead.
+
+    What an entry has to say can be told in a toast in the user's words: the entry is logged with
+    that text as ``told``, which is not logged but finds the entry (see :meth:`log_told`)."""
 
     def __init__(self) -> None:
         # The warnings of xknx within the last _REPEAT_SECONDS, by logger and message without its
@@ -209,6 +218,8 @@ class LogService:
         # Records come from any thread. How many of the newest ``take_new`` has not given out.
         self._lock = threading.Lock()
         self._new = 0
+        # The entries logged with ``told``, each with that text, until its toast is shown.
+        self._told: deque[tuple[str, LogRecord]] = deque(maxlen=_MAX_TOLD)
         self._configure_structlog()
         self._install_stdlib_bridge()
 
@@ -231,7 +242,9 @@ class LogService:
         self, logger: Any, method: str, event_dict: MutableMapping[str, Any]
     ) -> MutableMapping[str, Any]:
         plugin = str(event_dict.pop("plugin", "app"))
-        payload_keys = [k for k in event_dict if k != "event"]
+        if event_dict.get("told") is not None:
+            event_dict["shown"] = SHOWN_AS_TOAST
+        payload_keys = [k for k in event_dict if k not in ("event", "told")]
         payload = {k: event_dict.pop(k) for k in payload_keys}
         event_dict["plugin"] = plugin
         if payload:
@@ -242,15 +255,18 @@ class LogService:
         self, logger: Any, method: str, event_dict: MutableMapping[str, Any]
     ) -> MutableMapping[str, Any]:
         payload = event_dict.get("payload", {})
-        self._store(
-            LogRecord(
-                timestamp=time.time(),
-                level=str(event_dict.get("level", method)),
-                plugin=str(event_dict.get("plugin", "app")),
-                event=str(event_dict.get("event", "")),
-                payload={k: str(v) for k, v in payload.items()},
-            )
+        record = LogRecord(
+            timestamp=time.time(),
+            level=str(event_dict.get("level", method)),
+            plugin=str(event_dict.get("plugin", "app")),
+            event=str(event_dict.get("event", "")),
+            payload={k: str(v) for k, v in payload.items()},
         )
+        self._store(record)
+        told = event_dict.pop("told", None)
+        if told is not None:
+            with self._lock:
+                self._told.append((str(told), record))
         return event_dict
 
     def _log_stream(self) -> Any:
@@ -420,8 +436,40 @@ class LogService:
     def error(self, event: str, plugin: str, **kwargs: Any) -> None:
         structlog.get_logger().error(event, plugin=plugin, **kwargs)
 
+    def log_told(
+        self, text: str, level: str = "warning", plugin: str = "app"
+    ) -> LogRecord | None:
+        """The entry of the toast ``text``, which is shown now: the one logged with
+        ``told=text``, from any thread, else ``text`` is logged as it is."""
+        record = self._take_told(text)
+        if record is None:
+            log = self.error if level in ("error", "critical") else self.warning
+            log(without_credentials(text), plugin, told=text)
+            record = self._take_told(text)
+        return record
+
+    def told_as(self, event: str, text: str) -> None:
+        """The newest entry ``event``, logged before its message was known, is told as ``text``."""
+        with self._lock:
+            for record in reversed(self._records):
+                if record.event == event:
+                    self._told.append((text, record))
+                    return
+
+    def _take_told(self, text: str) -> LogRecord | None:
+        with self._lock:
+            for i, (told, record) in enumerate(self._told):
+                if told == text:
+                    del self._told[i]
+                    return record
+        return None
+
     def get_records(self) -> list[LogRecord]:
         return list(self._records)
+
+    def holds(self, record: LogRecord) -> bool:
+        """Whether ``record`` is still kept: the log can be cleared, and drops the oldest."""
+        return any(kept is record for kept in self.get_records())
 
     def take_new(self) -> list[LogRecord]:
         """The records stored since the last call (those still kept), oldest first. Their times
@@ -458,3 +506,6 @@ class SilentLog(LogService):
         pass
 
     info = warning = error = debug
+
+    def told_as(self, event: str, text: str) -> None:
+        pass

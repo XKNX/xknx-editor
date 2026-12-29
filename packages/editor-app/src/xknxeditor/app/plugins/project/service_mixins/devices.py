@@ -1171,14 +1171,15 @@ class DevicesMixin(Declared):
         try:
             step()
         except (KeyError, ValueError) as e:
-            # shown: the user gets the reason below instead of a toast of this record.
+            # told: the user gets the reason below instead of a toast of this record.
+            reason = self._address_refusal(new_address, e)
             self._log.warning(
                 "could not set individual address",
                 address=new_address,
                 error=str(e),
-                shown=True,
+                told=reason,
             )
-            self._refuse_edit(self._address_refusal(new_address, e))
+            self._refuse_edit(reason)
             return False
         self._bump()
         return True

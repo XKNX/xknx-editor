@@ -71,7 +71,6 @@ from xknxeditor.app.plugins.connection.messages import S
 from xknxeditor.app.plugins.connection.service import (
     LOG_ONLY,
     SHOWN_IN_WINDOW,
-    TOLD,
     BusmonitorState,
     ConnectionState,
     LinkInfo,
@@ -621,9 +620,7 @@ class ConnectionSession:
         self, log: Callable[..., None], event: str, text: str, **fields: Any
     ) -> None:
         """Log ``event`` and tell the user ``text`` instead of the technical entry."""
-        if self._api.connection.tell_user(text):
-            fields["shown"] = TOLD
-        log(event, **fields)
+        self._api.connection.log_and_tell(log, event, text, **fields)
 
     @property
     def api(self) -> PluginAPI:

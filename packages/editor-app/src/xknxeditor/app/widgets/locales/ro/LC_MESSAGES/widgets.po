@@ -262,6 +262,9 @@ msgstr "Hex cu majuscule"
 msgid "Show ASCII"
 msgstr "Afișare ASCII"
 
+msgid "Show in Log"
+msgstr "Afișare în jurnal"
+
 msgid "Copy"
 msgstr "Copiere"
 

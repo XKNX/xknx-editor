@@ -256,6 +256,9 @@ msgstr "Büyük Harf Hex"
 msgid "Show ASCII"
 msgstr "ASCII Göster"
 
+msgid "Show in Log"
+msgstr "Günlükte Göster"
+
 msgid "Copy"
 msgstr "Kopyala"
 

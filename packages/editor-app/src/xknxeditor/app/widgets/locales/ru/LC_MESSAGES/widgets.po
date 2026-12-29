@@ -256,6 +256,9 @@ msgstr "Hex прописными буквами"
 msgid "Show ASCII"
 msgstr "Показать ASCII"
 
+msgid "Show in Log"
+msgstr "Показать в журнале"
+
 msgid "Copy"
 msgstr "Копировать"
 

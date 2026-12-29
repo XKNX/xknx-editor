@@ -275,6 +275,9 @@ msgstr "Hex in hoofdletters"
 msgid "Show ASCII"
 msgstr "ASCII tonen"
 
+msgid "Show in Log"
+msgstr "Tonen in logboek"
+
 msgid "Copy"
 msgstr "Kopiëren"
 

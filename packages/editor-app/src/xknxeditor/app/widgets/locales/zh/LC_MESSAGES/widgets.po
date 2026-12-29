@@ -256,6 +256,9 @@ msgstr "十六进制大写"
 msgid "Show ASCII"
 msgstr "显示 ASCII"
 
+msgid "Show in Log"
+msgstr "在日志中显示"
+
 msgid "Copy"
 msgstr "复制"
 

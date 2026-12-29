@@ -262,6 +262,9 @@ msgstr "Hex veľkými písmenami"
 msgid "Show ASCII"
 msgstr "Zobraziť ASCII"
 
+msgid "Show in Log"
+msgstr "Zobraziť v denníku"
+
 msgid "Copy"
 msgstr "Kopírovať"
 

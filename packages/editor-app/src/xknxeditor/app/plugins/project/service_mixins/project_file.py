@@ -104,6 +104,8 @@ __all__ = [
 ]
 
 
+# The log entry about characters a CSV list could not keep.
+LOSSY_GA_CSV = "ga csv: characters outside Windows-1252 became question marks"
 # The file of a project not saved under a name yet (see ProjectService.new_untitled).
 _UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
 
@@ -488,18 +490,20 @@ class ProjectFileMixin(Declared):
         """Tell where the version of the project not opened is ``kept``. ``damaged_of``: it is the
         damaged local copy of that file."""
         if kept is not None and damaged_of is not None:
+            text = S.LOCAL_COPY_DAMAGED.format(home=damaged_of, path=kept)
             self._log.warning(
                 "the local copy is damaged: opened the file on the network drive",
                 home=str(damaged_of),
                 kept=str(kept),
-                shown=True,
+                told=text,
             )
-            self._notices.append(
-                ("warning", S.LOCAL_COPY_DAMAGED.format(home=damaged_of, path=kept))
-            )
+            self._notices.append(("warning", text))
         elif kept is not None:
-            self._log.info("kept the other version of the project", path=str(kept))
-            self._notices.append(("warning", S.LOCAL_COPY_KEPT.format(path=kept)))
+            text = S.LOCAL_COPY_KEPT.format(path=kept)
+            self._log.info(
+                "kept the other version of the project", path=str(kept), told=text
+            )
+            self._notices.append(("warning", text))
 
     @property
     def notices(self) -> list[tuple[str, str]]:
@@ -524,27 +528,27 @@ class ProjectFileMixin(Declared):
             result = self._local_copy(home, working).write_back()
         except OSError as e:
             error = f"{type(e).__name__}: {e}"
+            text = S.LOCAL_COPY_NOT_WRITTEN.format(home=home, error=e)
             self._log.error(
                 "could not write the project back to its network location; your changes are "
                 "kept in the local copy",
                 home=str(home),
                 working=str(working),
                 error=error,
-                shown=True,
+                told=text,
             )
-            self._notices.append(
-                ("error", S.LOCAL_COPY_NOT_WRITTEN.format(home=home, error=e))
-            )
+            self._notices.append(("error", text))
             self.last_write_back_error = str(e)
             return "failed"
         if result == "conflict":
+            text = S.LOCAL_COPY_CONFLICT.format(home=home)
             self._log.error(
                 "the project was not written back: the file changed meanwhile",
                 home=str(home),
                 working=str(working),
-                shown=True,
+                told=text,
             )
-            self._notices.append(("error", S.LOCAL_COPY_CONFLICT.format(home=home)))
+            self._notices.append(("error", text))
         else:
             self._log.info("local copy of the project", home=str(home), result=result)
             exit_notes.settled(home, backup=False)
@@ -1378,7 +1382,7 @@ class ProjectFileMixin(Declared):
         if written.lossy_addresses or written.lossy_groups:
             # The caller tells the user.
             self._log.warning(
-                "ga csv: characters outside Windows-1252 became question marks",
+                LOSSY_GA_CSV,
                 path=str(dest),
                 addresses=written.lossy_addresses,
                 groups=written.lossy_groups,

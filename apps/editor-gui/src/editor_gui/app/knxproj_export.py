@@ -136,10 +136,11 @@ class KnxprojExportMixin(Declared):
     def _refuse_export(self, dest: str) -> None:
         """Say that nothing was exported to ``dest``: the project it was chosen for is not open
         any more."""
+        text = S.EXPORT_OTHER_PROJECT.format(path=dest)
         self._log.warning(
-            "export refused: another project is open", path=dest, shown=True
+            "export refused: another project is open", path=dest, told=text
         )
-        self._warn_toast(S.EXPORT_OTHER_PROJECT.format(path=dest))
+        self._warn_toast(text)
 
     def _do_export_knxproj(
         self,
@@ -636,14 +637,14 @@ class KnxprojExportMixin(Declared):
                 self._log.info("export cancelled", path=str(store))
                 self._flash_toast(S.EXPORT_CANCELLED)
             except Exception as e:
-                known = isinstance(e, UnwritableText)
+                reason = _failure_reason(e) if isinstance(e, UnwritableText) else None
                 self._log.error(
                     "ProjectStore export failed",
                     error=f"{type(e).__name__}: {e}",
-                    shown=known,
+                    told=reason,
                 )
-                if known:
-                    self._warn_toast(_failure_reason(e))
+                if reason is not None:
+                    self._warn_toast(reason)
             finally:
                 if window:
                     self._progress_running = False
