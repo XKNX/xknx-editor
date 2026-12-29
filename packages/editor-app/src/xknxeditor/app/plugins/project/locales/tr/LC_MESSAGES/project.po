@@ -600,8 +600,8 @@ msgstr "(En Üst Seviye)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Bu mekan ve içindeki her şey silinsin mi? Cihazlar yalnızca atamadan çıkarılır, silinmez."
 
-msgid "Assign a Device to This Space"
-msgstr "Bu Mekana Bir Cihaz Ata"
+msgid "Assign Devices to This Space"
+msgstr "Bu Mekana Cihaz Ata"
 
 msgid "No unassigned devices"
 msgstr "Atanmamış cihaz yok"
@@ -7062,3 +7062,18 @@ msgstr "Parlaklık sensörleri için 0 ila 254 arasında bir çözünürlük ger
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "{short_address} giriş cihazının {instance_number} örneği {line}. hatta atanmamış."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} Cihaz Ekle"
+msgstr[1] "{count} Cihaz Ekle"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} cihaz '{target}' konumuna atandı."
+msgstr[1] "{count} cihaz '{target}' konumuna atandı."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."
+msgstr[1] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."

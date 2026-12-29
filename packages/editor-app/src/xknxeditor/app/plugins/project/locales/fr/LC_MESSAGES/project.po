@@ -602,8 +602,8 @@ msgstr "(niveau supérieur)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Supprimer cet espace et tout son contenu ? Les participants sont seulement retirés, pas supprimés."
 
-msgid "Assign a Device to This Space"
-msgstr "Affecter un participant à cet espace"
+msgid "Assign Devices to This Space"
+msgstr "Affecter des participants à cet espace"
 
 msgid "No unassigned devices"
 msgstr "Aucun participant non affecté"
@@ -7170,3 +7170,21 @@ msgstr "Une résolution de 0 à 254 est requise pour les capteurs de luminosité
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "L'appareil d'entrée {short_address}, instance {instance_number}, n'est pas affecté sur la ligne {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Ajouter {count} participant"
+msgstr[1] "Ajouter {count} de participants"
+msgstr[2] "Ajouter {count} participants"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} participant affecté à '{target}'."
+msgstr[1] "{count} de participants affectés à '{target}'."
+msgstr[2] "{count} participants affectés à '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} participant a été laissé de côté : il a été déplacé ou supprimé entre-temps."
+msgstr[1] "{count} de participants ont été laissés de côté : ils ont été déplacés ou supprimés entre-temps."
+msgstr[2] "{count} participants ont été laissés de côté : ils ont été déplacés ou supprimés entre-temps."

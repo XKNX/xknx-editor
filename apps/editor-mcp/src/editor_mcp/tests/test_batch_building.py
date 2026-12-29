@@ -233,6 +233,27 @@ async def test_each_operation_does_what_its_tool_does(tmp_path: Path) -> None:
 
 
 @_needs_fixture
+async def test_several_devices_go_into_a_room_in_one_undo_step(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        room = (await _house(client, tmp_path))["room"]
+        nodes = [await _device(client) for _ in range(3)]
+        done = await _batch(
+            client,
+            *(
+                ("set_device_space", {"node_id": node, "space_id": room})
+                for node in nodes
+            ),
+            one_undo_step=True,
+        )
+        assert done["applied"], done
+        assert {d.id for d in project.find_space(room).devices} == set(nodes)
+        project.undo()
+        assert not project.find_space(room).devices
+        assert {d.id for d in project.get_unassigned_devices()} == set(nodes)
+
+
+@_needs_fixture
 async def test_an_operation_refuses_with_the_words_of_its_tool(tmp_path: Path) -> None:
     mcp, project = _build(tmp_path)
     async with Client(mcp) as client:

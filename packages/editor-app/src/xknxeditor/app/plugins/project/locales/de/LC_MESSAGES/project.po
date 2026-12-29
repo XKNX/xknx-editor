@@ -941,8 +941,8 @@ msgstr "kein Fehler gemeldet"
 msgid "(Top Level)"
 msgstr "(oberste Ebene)"
 
-msgid "Assign a Device to This Space"
-msgstr "Ein Gerät diesem Bereich zuordnen"
+msgid "Assign Devices to This Space"
+msgstr "Geräte diesem Bereich zuordnen"
 
 msgid "Building"
 msgstr "Gebäude"
@@ -7193,3 +7193,18 @@ msgstr "Für Helligkeitssensoren ist eine Auflösung von 0 bis 254 erforderlich.
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Eingabegerät {short_address}, Instanz {instance_number}, ist auf Linie {line} nicht zugeordnet."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} Gerät hinzufügen"
+msgstr[1] "{count} Geräte hinzufügen"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} Gerät '{target}' zugeordnet."
+msgstr[1] "{count} Geräte '{target}' zugeordnet."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} Gerät wurde ausgelassen: Es wurde inzwischen verschoben oder gelöscht."
+msgstr[1] "{count} Geräte wurden ausgelassen: Sie wurden inzwischen verschoben oder gelöscht."

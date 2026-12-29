@@ -2405,7 +2405,11 @@ class ProjectStrings:
 
     @property
     def SPACES_ASSIGN_TITLE(self) -> str:
-        return _("Assign a Device to This Space")
+        return _("Assign Devices to This Space")
+
+    def SPACES_ASSIGN_ADD(self, count: int) -> str:
+        # The button that puts the ticked devices into the room.
+        return _.plural("Add {count} Device", "Add {count} Devices", count)
 
     @property
     def SPACES_ASSIGN_EMPTY(self) -> str:

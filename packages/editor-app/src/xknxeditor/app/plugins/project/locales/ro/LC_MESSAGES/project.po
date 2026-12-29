@@ -855,8 +855,8 @@ msgstr "nicio eroare raportată"
 msgid "(Top Level)"
 msgstr "(nivel superior)"
 
-msgid "Assign a Device to This Space"
-msgstr "Alocare dispozitiv la acest spațiu"
+msgid "Assign Devices to This Space"
+msgstr "Alocare dispozitive la acest spațiu"
 
 msgid "Building"
 msgstr "Clădire"
@@ -7190,3 +7190,21 @@ msgstr "Senzorii de luminozitate necesită o rezoluție de la 0 la 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Dispozitivul de intrare {short_address}, instanța {instance_number}, nu este atribuit pe linia {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Adăugare {count} dispozitiv"
+msgstr[1] "Adăugare {count} dispozitive"
+msgstr[2] "Adăugare {count} de dispozitive"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} dispozitiv alocat la '{target}'."
+msgstr[1] "{count} dispozitive alocate la '{target}'."
+msgstr[2] "{count} de dispozitive alocate la '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} dispozitiv a fost omis: a fost mutat sau șters între timp."
+msgstr[1] "{count} dispozitive au fost omise: au fost mutate sau șterse între timp."
+msgstr[2] "{count} de dispozitive au fost omise: au fost mutate sau șterse între timp."

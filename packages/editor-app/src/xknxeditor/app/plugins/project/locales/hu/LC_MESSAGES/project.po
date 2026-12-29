@@ -853,8 +853,8 @@ msgstr "nincs jelentett hiba"
 msgid "(Top Level)"
 msgstr "(legfelső szint)"
 
-msgid "Assign a Device to This Space"
-msgstr "Készülék hozzárendelése ehhez az épületrészhez"
+msgid "Assign Devices to This Space"
+msgstr "Készülékek hozzárendelése ehhez az épületrészhez"
 
 msgid "Building"
 msgstr "Épület"
@@ -7090,3 +7090,18 @@ msgstr "A fényerő-érzékelőkhöz 0 és 254 közötti felbontás szükséges.
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példánya nincs hozzárendelve a(z) {line}. vonalon."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} készülék hozzáadása"
+msgstr[1] "{count} készülék hozzáadása"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} készülék hozzárendelve ehhez: „{target}”."
+msgstr[1] "{count} készülék hozzárendelve ehhez: „{target}”."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} készülék kimaradt: időközben áthelyezték vagy törölték."
+msgstr[1] "{count} készülék kimaradt: időközben áthelyezték vagy törölték őket."

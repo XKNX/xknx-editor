@@ -602,8 +602,8 @@ msgstr "(Nivel Superior)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "¿Eliminar este espacio y todo su contenido? Los dispositivos solo se desasignan, no se eliminan."
 
-msgid "Assign a Device to This Space"
-msgstr "Asignar un Dispositivo a Este Espacio"
+msgid "Assign Devices to This Space"
+msgstr "Asignar Dispositivos a Este Espacio"
 
 msgid "No unassigned devices"
 msgstr "No hay dispositivos sin asignar"
@@ -7168,3 +7168,21 @@ msgstr "Los sensores de brillo requieren una resolución de 0 a 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "El dispositivo de entrada {short_address}, instancia {instance_number}, no está asignado en la línea {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Añadir {count} dispositivo"
+msgstr[1] "Añadir {count} de dispositivos"
+msgstr[2] "Añadir {count} dispositivos"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} dispositivo asignado a '{target}'."
+msgstr[1] "{count} de dispositivos asignados a '{target}'."
+msgstr[2] "{count} dispositivos asignados a '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "Se ha omitido {count} dispositivo: entretanto se ha movido o eliminado."
+msgstr[1] "Se han omitido {count} de dispositivos: entretanto se han movido o eliminado."
+msgstr[2] "Se han omitido {count} dispositivos: entretanto se han movido o eliminado."
