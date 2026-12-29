@@ -30,7 +30,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.text_util import human_size
-from xknxeditor.app import running_tasks
+from xknxeditor.app import __version__, running_tasks
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.export_outcome import (
     ExportTarget,
@@ -278,6 +278,7 @@ class KnxprojExportMixin(Declared):
                     group_object_trees=inputs.group_object_trees,
                     outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
+                    editor_version=__version__,
                 )
                 used_schema = result.schema
                 self._last_export_path = dest
@@ -1060,6 +1061,7 @@ class KnxprojExportMixin(Declared):
                     group_object_trees=inputs.group_object_trees,
                     outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
+                    editor_version=__version__,
                 )
                 if result.missing_references:
                     self._log.error(

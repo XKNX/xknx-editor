@@ -165,6 +165,7 @@ from xknxeditor.proj.models import (
     Trade,
     installation_hints,
 )
+from xknxeditor.proj.models import Event as EventModel
 from xknxeditor.proj.space_usage import master_data_usage
 
 logger = logging.getLogger(__name__)
@@ -966,6 +967,7 @@ def export_knxproj(
     outdated_couplers: Collection[int] = (),
     binary_data_transform: Callable[[Device, Mapping[int, str]], Mapping[str, bytes]]
     | None = None,
+    editor_version: str | None = None,
 ) -> ExportResult:
     """Read the project at ``source`` (a ``.xknx``) and write a ``.knxproj`` archive to ``dest``.
 
@@ -1041,6 +1043,10 @@ def export_knxproj(
       outdated_couplers: The couplers, by device id, whose filter table changed since they were
         loaded. Their group communication is written as not loaded: the archive has no other mark
         for it, and an importer takes the table of a coupler marked as loaded to be the current one.
+      editor_version: The version of the editor. With it, an imported project with an applied step
+        in its edit history gets one more entry in the project history of the archive, "Edited with
+        XKNX Editor <version>", dated with the project's last change. The source ``.xknx`` does not
+        get it. Without a version, no entry is written.
     """
 
     def check_cancelled() -> None:
@@ -1174,6 +1180,11 @@ def export_knxproj(
                     certificate_signer,
                     cipher=cipher,
                     password=password if cipher is not None else None,
+                    history_text=(
+                        f"Edited with XKNX Editor {editor_version}"
+                        if editor_version and _edited_after_import(session, project)
+                        else None
+                    ),
                     check_cancelled=check_cancelled,
                 )
             except UnwritableText as exc:
@@ -1280,6 +1291,14 @@ def export_knxproj(
         long_texts=too_long,
         cleaned_texts=writer.cleaned_texts,
     )
+
+
+def _edited_after_import(session: Session, project: Project) -> bool:
+    """Whether ``project`` was imported and has a step in its edit history that is not undone."""
+    if not project.original_project_id:
+        return False
+    applied = select(EventModel.id).where(EventModel.reverted.is_(False)).limit(1)
+    return session.scalar(applied) is not None
 
 
 def _enable(value: bool | None) -> str | None:
@@ -2052,6 +2071,7 @@ class _Writer:
         *,
         cipher: ProjectCipher | None = None,
         password: str | None = None,
+        history_text: str | None = None,
         check_cancelled: Callable[[], None],
     ) -> tuple[SignatureAudit, list[str], bool, bool]:
         check_cancelled()
@@ -2092,6 +2112,7 @@ class _Writer:
         # Bind the Guid once: {pid}.info repeats it, and a second `uuid4()` there would disagree
         # with project.xml.
         project_guid = project.guid or str(uuid4())
+        last_modified = project.last_modified or now
         info = self._el(
             p,
             "ProjectInformation",
@@ -2101,7 +2122,7 @@ class _Writer:
             CompletionStatus=_status(project.completion_status),
             LastUsedPuid=self._ids.last_used_puid,
             Guid=project_guid,
-            LastModified=project.last_modified or now,
+            LastModified=last_modified,
         )
         # ProjectInformation attributes captured on import, as far as the target schema has them.
         for key, value in (project.extra_attributes or {}).items():
@@ -2116,8 +2137,17 @@ class _Writer:
         for name in ("Tags", "HistoryEntries", "ToDoItems"):
             if name == "Tags" and int(self._schema) < 21:
                 continue
-            if raw := info_subtrees.get(name):
+            collection = (
                 self._graft(info, ET.fromstring(raw))
+                if (raw := info_subtrees.get(name))
+                else None
+            )
+            if name == "HistoryEntries" and history_text:
+                if collection is None:
+                    collection = self._el(info, name)
+                self._el(
+                    collection, "HistoryEntry", Date=last_modified, Text=history_text
+                )
         # Re-emit the project log verbatim so a round-trip preserves the history. The Comment is
         # written exactly as imported (stored encrypted); Date/UserName are plaintext. Skipped when the
         # project carries no traces, keeping ProjectTraces (minOccurs=0) absent.

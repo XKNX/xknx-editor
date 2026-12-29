@@ -43,7 +43,7 @@ from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
 from editor_mcp.type_sizes import listed_mismatches, size_mismatches
-from xknxeditor.app import running_tasks
+from xknxeditor.app import __version__, running_tasks
 from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.controlling_parameters import controlling_parameters
 from xknxeditor.app.device import (
@@ -3202,6 +3202,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is missing; with manufacturer bundle), in the format of the ``export_format`` setting
         (project/23 by default, or project/20; "editor" writes project/23 for the editor or to pass
         it on, not for ETS). The current PowerTool plugin blob is included after consistency validation.
+        The file of an imported project that was edited since has one more entry in its project
+        history, "Edited with XKNX Editor <version>"; the open project does not get it.
         Returns {status, dest, signed, ets_result} plus an optional
         ``warning``. ``ets_result`` {ets, opens, reasons, text} tells whether ETS will open the file,
         as the window after an export in the editor does: ``opens`` is "yes", "no", "unknown" or
@@ -3278,6 +3280,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     group_object_trees=inputs.group_object_trees,
                     outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
+                    editor_version=__version__,
                 )
 
             with writing(dest):
@@ -3383,7 +3386,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Only works on this same machine when it runs on Windows with an ETS installation; otherwise
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
         known-good one. The project goes in the format of the ``export_format`` setting, or as
-        project/20 for version 5. Returns {status, dest, certificate, validation, license,
+        project/20 for version 5, with the same project history entry as project_export_knxproj.
+        Returns {status, dest, certificate, validation, license,
         devices, ets_result as in project_export_knxproj} and, only when not empty,
         cleaned_texts and missing_products as in project_export_knxproj."""
         require_project(ctx)
@@ -3436,6 +3440,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         group_object_trees=inputs.group_object_trees,
                         outdated_couplers=inputs.outdated_couplers,
                         binary_data_transform=binary_data_for_export,
+                        editor_version=__version__,
                     )
                 if staged_export.missing_references:
                     raise ToolError(
