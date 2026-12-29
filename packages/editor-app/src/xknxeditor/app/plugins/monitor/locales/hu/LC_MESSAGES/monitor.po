@@ -525,6 +525,24 @@ msgstr "A(z) {address} csoportcím elrejtése"
 msgid "Hide Device {address}"
 msgstr "A(z) {address} készülék elrejtése"
 
+msgid "Show Group Address {address}"
+msgstr "A(z) {address} csoportcím megjelenítése"
+
+msgid "Show Device {address}"
+msgstr "A(z) {address} készülék megjelenítése"
+
+msgid "This group address is not in the project"
+msgstr "Ez a csoportcím nincs a projektben"
+
+msgid "No device in the project has this address"
+msgstr "A projektben egyik készüléknek sincs ilyen címe"
+
+msgid "Several devices in the project have this address"
+msgstr "A projektben több készüléknek is ez a címe"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "A projektet egy másik feladat használja. Próbálja újra egy pillanat múlva."
+
 msgid "Only: {address}"
 msgstr "Csak: {address}"
 

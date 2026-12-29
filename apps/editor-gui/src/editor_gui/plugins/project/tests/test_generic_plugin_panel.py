@@ -23,6 +23,7 @@ from editor_gui.plugins.project.ui.generic_plugin_panel import (
     summary_lines,
     value_text,
 )
+from editor_gui.widgets.parameter_jump import ParameterJump
 from xknxeditor.app.local_time import stamp_text
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.vendor.siemens_generic import (
@@ -396,6 +397,7 @@ def test_single_plugin_tab_includes_comparison_only_devices(
         _render_while_loading=lambda _device, _joint: False,
         _ready=lambda _device: True,
         _object_jump=None,
+        _parameter_jump=ParameterJump(),
         _ui_derived_tables=lambda _ui: (0, []),
         _render_dali=None,
         _render_siemens_dali=None,

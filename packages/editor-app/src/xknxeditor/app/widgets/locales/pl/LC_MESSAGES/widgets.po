@@ -447,3 +447,9 @@ msgstr "Parametry urządzenia ukrywają obecnie ten obiekt grupowy."
 
 msgid "“{task}” failed: {error}"
 msgstr "Błąd podczas operacji „{task}”: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Sterowane parametrami"
+
+msgid "No visible parameter controls this group object"
+msgstr "Żaden widoczny parametr nie steruje tym obiektem grupowym"

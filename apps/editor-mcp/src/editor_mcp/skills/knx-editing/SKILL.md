@@ -220,7 +220,9 @@ Work from the project to the bus; stop at the first finding.
    ```
 
    An object `project_list_com_objects` does not list (or a link result with `hidden: true`) is
-   switched off by the device's parameters: find and set the activating parameter.
+   switched off by the device's parameters: find and set the activating parameter. To get another
+   object in place of a listed one (dimming instead of switching), `controlled_by` of
+   `project_get_com_object` names the parameters that decide about it.
 
 3. Does the device hold the project? A preview with `config_bytes > 0` means it does not;
    download what changed since its last download:

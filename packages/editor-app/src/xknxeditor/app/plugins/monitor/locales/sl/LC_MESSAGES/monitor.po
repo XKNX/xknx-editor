@@ -545,6 +545,24 @@ msgstr "Skrij skupinski naslov {address}"
 msgid "Hide Device {address}"
 msgstr "Skrij napravo {address}"
 
+msgid "Show Group Address {address}"
+msgstr "Prikaži skupinski naslov {address}"
+
+msgid "Show Device {address}"
+msgstr "Prikaži napravo {address}"
+
+msgid "This group address is not in the project"
+msgstr "Tega skupinskega naslova ni v projektu"
+
+msgid "No device in the project has this address"
+msgstr "Nobena naprava v projektu nima tega naslova"
+
+msgid "Several devices in the project have this address"
+msgstr "Ta naslov ima v projektu več naprav"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt uporablja drugo opravilo. Poskusite znova čez trenutek."
+
 msgid "Only: {address}"
 msgstr "Samo: {address}"
 

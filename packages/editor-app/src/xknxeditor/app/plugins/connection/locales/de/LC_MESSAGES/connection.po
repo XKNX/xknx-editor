@@ -205,6 +205,18 @@ msgstr "Die Schnittstelle ist nicht erreichbar oder antwortet nicht."
 msgid "All tunnels of the interface are in use."
 msgstr "Alle Tunnel der Schnittstelle sind belegt."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Die Schnittstelle hat keinen freien Tunnel mit einer eindeutigen physikalischen Adresse. Prüfen Sie die Tunneladressen der Schnittstelle."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Der angeforderte Tunnel der Schnittstelle ist bereits belegt."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Die verwendeten Passwörter erlauben keinen Zugriff auf den angeforderten Tunnel. Prüfen Sie, ob das Projekt oder der Keyring zur Schnittstelle passt."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Die angeforderte Adresse ist keine Tunneladresse der Schnittstelle. Prüfen Sie, ob das Projekt oder der Keyring zur Schnittstelle passt."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Die Schnittstelle hat die Verbindung abgelehnt ({code})."
 

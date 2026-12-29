@@ -7,7 +7,6 @@ from __future__ import annotations
 import contextlib
 import sqlite3
 import sys
-import zipfile
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -20,6 +19,10 @@ from editor_mcp.tests.server_support import _FIXTURE, _build_ctx, _data
 from fastmcp import Client
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.tests.device_compare_support import (
+    _NEWER,
+    _newer_product,
+)
 from editor_gui.plugins.project.ui import device_compare
 from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
 from editor_gui.tests.mcp.server_support import _build_project_plugin
@@ -32,33 +35,12 @@ from xknxeditor.app.plugins.project.device_diff import (
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.prod import application as residency
 
-_NAME = "7072-21-5CC3"
-# Another version of the same application, in a program and hardware of its own.
-_NEWER = "7072-22-5CC3"
-_HARDWARE = "H-8.20.2F.2F.205192.2000-0-O000A"
-_NEWER_HARDWARE = "H-8.20.2F.2F.205192.2000-1-O000A"
-
 
 @pytest.fixture(autouse=True)
 def _room_for_every_application(monkeypatch: pytest.MonkeyPatch) -> None:
     """The applications earlier tests left in memory push none of a test's own out: the window
     would load it again in the background first."""
     monkeypatch.setattr(residency, "_budget", [sys.maxsize])
-
-
-def _newer_product(path: Path) -> Path:
-    """The product with its application as the next version (22h instead of 21h)."""
-    with zipfile.ZipFile(_FIXTURE) as source, zipfile.ZipFile(path, "w") as target:
-        for name in source.namelist():
-            data = source.read(name)
-            for old, new in (
-                (_NAME, _NEWER),
-                (_HARDWARE, _NEWER_HARDWARE),
-                ('ApplicationVersion="33"', 'ApplicationVersion="34"'),
-            ):
-                data = data.replace(old.encode(), new.encode())
-            target.writestr(name.replace(_NAME, _NEWER), data)
-    return path
 
 
 @dataclass
