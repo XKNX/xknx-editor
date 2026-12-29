@@ -2561,6 +2561,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         does not contain and were imported without them (``detail`` lists each function with its
         building part and these references). With "unknown_space_types" building parts of a type
         that does not exist became general ones (``detail`` lists them with that type).
+        With "missing_link_addresses" group objects are linked to group addresses that are not in the
+        project, and these links were left out (``count`` is the number of group objects, ``detail``
+        names the first ten with their device and these references). With "different_counts" the
+        project has another number of something than the archive for an unknown reason (``detail``:
+        "devices", "group_addresses", "links", "building_parts" or "functions", then the number in
+        the archive and the one in the project): check these parts against the original project.
         project_info returns the same list later, also once a product was imported. When the import
         fails, the open project and the file at ``dest`` stay as they were; ``dest`` cannot be the ``source`` file
         itself. While an import runs, also one started in the window, other calls fail with

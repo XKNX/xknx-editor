@@ -1912,6 +1912,25 @@ msgid_plural "{count} building parts have a type this editor does not know. They
 msgstr[0] "{count} épületrész típusát ez a szerkesztő nem ismeri. Általános épületrészként lett importálva: {parts}"
 msgstr[1] "{count} épületrész típusát ez a szerkesztő nem ismeri. Általános épületrészként lettek importálva: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} kommunikációs objektum olyan csoportcímekhez van kapcsolva, amelyek nincsenek a projektben. Ezek a kapcsolatok kimaradtak: {objects}"
+msgstr[1] "{count} kommunikációs objektum olyan csoportcímekhez van kapcsolva, amelyek nincsenek a projektben. Ezek a kapcsolatok kimaradtak: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} és további {count}"
+msgstr[1] "{items} és további {count}"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Az eredeti fájlban és a projektben lévő darabszámok ismeretlen okból eltérnek. {kind}: {in_file} a fájlban, {stored} a projektben. Őrizze meg az eredeti fájlt."
+
+msgid "Links"
+msgstr "Kapcsolatok"
+
+msgid "Building Parts"
+msgstr "Épületrészek"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Az eredeti fájl {count} telepítést tartalmazott. Ezek egybe lettek vonva."
