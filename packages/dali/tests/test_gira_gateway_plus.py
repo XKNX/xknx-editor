@@ -17,7 +17,13 @@ from xknxeditor.dali.gira_gateway_model import (
     set_effect,
     set_scene_member,
 )
-from xknxeditor.dali.profiles import GIRA_R3, GIRA_TW, gira_gateway_profile
+from xknxeditor.dali.profiles import (
+    GIRA_CLASSIC,
+    GIRA_R3,
+    GIRA_TW,
+    GiraGatewayProfile,
+    gira_gateway_profile,
+)
 
 
 def test_profiles_qualify_each_application_and_manufacturer() -> None:
@@ -32,6 +38,19 @@ def test_profiles_qualify_each_application_and_manufacturer() -> None:
         ("M-0009_A-C020-11-FB62-O000A", "0009c02011"),
         ("M-0009_A-C020-12-BAFD-O000A", "0009c02012"),
         ("M-0009_A-C020-13-D343-O000A", "0009c02013"),
+        ("M-0009_A-C00C-11-BF3B-O000A", "0009c00c11"),
+        ("M-0009_A-C00C-13-D9D1-O000A", "0009c00c13"),
+        ("M-0004_A-C00D-16-2C5A-O000A", "0004c00d16"),
+        ("M-0004_A-C020-16-C091-O000A", "0004c02016"),
+        ("M-0006_A-C00C-13-0ACB-O000A", "0006c00c13"),
+        ("M-0006_A-C020-13-3353-O000A", "0006c02013"),
+        ("M-001E_A-C00D-11-47A2-O000A", "001ec00d11"),
+        ("M-001E_A-C00D-21-5410-O000A", "001ec00d21"),
+        ("M-001E_A-C00D-31-3E3A-O000A", "001ec00d31"),
+        ("M-001E_A-C020-13-FFCB-O000A", "001ec02013"),
+        ("M-006C_A-C00D-16-081A-O000A", "006cc00d16"),
+        ("M-006C_A-C020-16-0D32-O000A", "006cc02016"),
+        ("M-019C_A-C020-12-26DA-O000A", "019cc02012"),
     ):
         profile = gira_gateway_profile(app)
         assert profile is not None and profile.app_info == bytes.fromhex(info)
@@ -40,18 +59,36 @@ def test_profiles_qualify_each_application_and_manufacturer() -> None:
         "M-0009_A-C017-12-1234",
         "M-0009_A-C020-14-1234",
         "M-0009_A-C00D-12-1234",
-        "M-0009_A-C00C-13-1234",
-        "M-0006_A-C020-12-1234",
+        "M-0009_A-C00C-14-1234",
         "M-0008_A-C00D-21-1234",
+        # Versions that were not compared.
+        "M-0004_A-C020-17-1234",
+        "M-0006_A-C00C-11-1234",
+        "M-001E_A-C00C-11-C781-O000A",
+        "M-001E_A-C00D-12-1234",
+        "M-006C_A-C00D-11-1234",
+        "M-006C_A-C020-13-1234",
+        "M-019C_A-C020-13-1234",
         "M-0008_A-C00C-15-1234",
     ):
         assert gira_gateway_profile(app) is None
 
 
-def test_hager_differs_from_gira_only_in_the_manufacturer() -> None:
-    hager = gira_gateway_profile("M-0009_A-C020-12-BAFD-O000A")
-    assert hager is not None and hager.manufacturer == 9
-    assert replace(hager, manufacturer=8) == GIRA_TW
+@pytest.mark.parametrize(
+    ("app", "manufacturer", "gira"),
+    [
+        ("M-0009_A-C020-12-BAFD-O000A", 0x0009, GIRA_TW),
+        ("M-0004_A-C00D-12-D927-O000A", 0x0004, GIRA_R3),
+        ("M-0006_A-C00C-13-0ACB-O000A", 0x0006, GIRA_CLASSIC),
+        ("M-019C_A-C020-12-26DA-O000A", 0x019C, GIRA_TW),
+    ],
+)
+def test_a_sibling_differs_from_gira_only_in_the_manufacturer(
+    app: str, manufacturer: int, gira: GiraGatewayProfile
+) -> None:
+    sibling = gira_gateway_profile(app)
+    assert sibling is not None and sibling.manufacturer == manufacturer
+    assert replace(sibling, manufacturer=8) == gira
 
 
 @pytest.mark.asyncio

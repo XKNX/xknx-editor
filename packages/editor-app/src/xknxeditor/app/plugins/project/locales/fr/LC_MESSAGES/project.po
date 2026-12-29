@@ -602,8 +602,8 @@ msgstr "(niveau supérieur)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Supprimer cet espace et tout son contenu ? Les participants sont seulement retirés, pas supprimés."
 
-msgid "Assign a Device to This Space"
-msgstr "Affecter un participant à cet espace"
+msgid "Assign Devices to This Space"
+msgstr "Affecter des participants à cet espace"
 
 msgid "No unassigned devices"
 msgstr "Aucun participant non affecté"
@@ -2468,6 +2468,12 @@ msgstr "Renommer la fonction en {name}"
 
 msgid "Set function type"
 msgstr "Définir le type de fonction"
+
+msgid "Set use of group address {address}"
+msgstr "Définir l'utilisation de l'adresse de groupe {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatique)"
 
 msgid "Add group address to function"
 msgstr "Ajouter l'adresse de groupe à la fonction"
@@ -6643,6 +6649,38 @@ msgstr "Message du fabricant : « {text} »."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Il est peut-être aussi sécurisé avec KNX Secure : il ne répond alors qu'avec sa clé. Dans ce cas, ajoutez son certificat d'appareil au projet, ou chargez le trousseau de clés qui contient sa Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Lier des objets de groupe…"
+
+msgid "Link Group Objects"
+msgstr "Lier des objets de groupe"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Lier {count} objet"
+msgstr[1] "Lier {count} d'objets"
+msgstr[2] "Lier {count} objets"
+
+msgid "Already linked"
+msgstr "Déjà lié"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, l'adresse de groupe a {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Le projet n'a aucun objet de groupe."
+
+msgid "No group object matches the search."
+msgstr "Aucun objet de groupe ne correspond à la recherche."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Il a été supprimé ou masqué entre-temps."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Rien n'a été lié, car le projet est utilisé par une autre tâche. Réessayez dans un instant."
+
 msgid "Show Group Object"
 msgstr "Afficher l'objet de groupe"
 
@@ -7251,3 +7289,21 @@ msgstr "Une résolution de 0 à 254 est requise pour les capteurs de luminosité
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "L'appareil d'entrée {short_address}, instance {instance_number}, n'est pas affecté sur la ligne {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Ajouter {count} participant"
+msgstr[1] "Ajouter {count} de participants"
+msgstr[2] "Ajouter {count} participants"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} participant affecté à '{target}'."
+msgstr[1] "{count} de participants affectés à '{target}'."
+msgstr[2] "{count} participants affectés à '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} participant a été laissé de côté : il a été déplacé ou supprimé entre-temps."
+msgstr[1] "{count} de participants ont été laissés de côté : ils ont été déplacés ou supprimés entre-temps."
+msgstr[2] "{count} participants ont été laissés de côté : ils ont été déplacés ou supprimés entre-temps."

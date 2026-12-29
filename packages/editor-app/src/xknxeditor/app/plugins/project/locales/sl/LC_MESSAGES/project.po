@@ -857,8 +857,8 @@ msgstr "ni javljene napake"
 msgid "(Top Level)"
 msgstr "(najvišja raven)"
 
-msgid "Assign a Device to This Space"
-msgstr "Dodelitev naprave tej lokaciji"
+msgid "Assign Devices to This Space"
+msgstr "Dodelitev več naprav tej lokaciji"
 
 msgid "Building"
 msgstr "Stavba"
@@ -2519,6 +2519,12 @@ msgstr "Preimenovanje funkcije v {name}"
 
 msgid "Set function type"
 msgstr "Nastavitev vrste funkcije"
+
+msgid "Set use of group address {address}"
+msgstr "Nastavitev namena skupinskega naslova {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (samodejno)"
 
 msgid "Add group address to function"
 msgstr "Dodajanje skupinskega naslova funkciji"
@@ -6744,6 +6750,39 @@ msgstr "Sporočilo proizvajalca: »{text}«."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Morda je tudi zaščitena s KNX Secure: takrat odgovarja le s svojim ključem. V tem primeru dodajte njen certifikat naprave v projekt ali naložite zbirko ključev, ki vsebuje njen Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Poveži komunikacijske objekte…"
+
+msgid "Link Group Objects"
+msgstr "Poveži komunikacijske objekte"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Poveži {count} objekt"
+msgstr[1] "Poveži {count} objekta"
+msgstr[2] "Poveži {count} objekte"
+msgstr[3] "Poveži {count} objektov"
+
+msgid "Already linked"
+msgstr "Že povezano"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, skupinski naslov ima {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projekt nima komunikacijskih objektov."
+
+msgid "No group object matches the search."
+msgstr "Iskanju ne ustreza noben komunikacijski objekt."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Medtem je bil izbrisan ali skrit."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Nič ni bilo povezano, ker projekt uporablja drugo opravilo. Poskusite znova čez trenutek."
+
 msgid "Show Group Object"
 msgstr "Prikaži komunikacijski objekt"
 
@@ -7374,3 +7413,24 @@ msgstr "Senzorji svetlobe zahtevajo ločljivost od 0 do 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Vhodna naprava {short_address}, instanca {instance_number}, na liniji {line} ni dodeljena."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Dodaj {count} napravo"
+msgstr[1] "Dodaj {count} napravi"
+msgstr[2] "Dodaj {count} naprave"
+msgstr[3] "Dodaj {count} naprav"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} naprava dodeljena lokaciji »{target}«."
+msgstr[1] "{count} napravi dodeljeni lokaciji »{target}«."
+msgstr[2] "{count} naprave dodeljene lokaciji »{target}«."
+msgstr[3] "{count} naprav dodeljenih lokaciji »{target}«."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} naprava je bila izpuščena: medtem je bila premaknjena ali izbrisana."
+msgstr[1] "{count} napravi sta bili izpuščeni: medtem sta bili premaknjeni ali izbrisani."
+msgstr[2] "{count} naprave so bile izpuščene: medtem so bile premaknjene ali izbrisane."
+msgstr[3] "{count} naprav je bilo izpuščenih: medtem so bile premaknjene ali izbrisane."

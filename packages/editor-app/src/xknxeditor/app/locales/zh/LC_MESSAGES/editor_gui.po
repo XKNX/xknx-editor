@@ -1828,6 +1828,23 @@ msgid "{count} building part has a type this editor does not know. It was import
 msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
 msgstr[0] "有 {count} 个建筑局部的类型是本编辑器不认识的，已作为常规建筑局部导入：{parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "有 {count} 个组对象链接到项目中不存在的组地址，这些链接已略去：{objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} 以及另外 {count} 个"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "原始文件与项目中的数量不一致，原因未知。{kind}：文件中 {in_file}，项目中 {stored}。请保留原始文件。"
+
+msgid "Links"
+msgstr "链接"
+
+msgid "Building Parts"
+msgstr "建筑部分"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "原始文件包含 {count} 个安装。它们已合并为一个。"

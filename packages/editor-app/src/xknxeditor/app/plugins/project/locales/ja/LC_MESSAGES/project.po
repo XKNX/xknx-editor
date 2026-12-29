@@ -598,8 +598,8 @@ msgstr "（最上位）"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "このスペースとその中のすべてを削除しますか？デバイスは割り当てが解除されるだけで、削除はされません。"
 
-msgid "Assign a Device to This Space"
-msgstr "このスペースにデバイスを割り当て"
+msgid "Assign Devices to This Space"
+msgstr "このスペースに複数のデバイスを割り当て"
 
 msgid "No unassigned devices"
 msgstr "未割り当てのデバイスはありません"
@@ -2452,6 +2452,12 @@ msgstr "機能名を{name}に変更"
 
 msgid "Set function type"
 msgstr "機能タイプを設定"
+
+msgid "Set use of group address {address}"
+msgstr "グループ・アドレス {address} の用途を設定"
+
+msgid "{role} (automatic)"
+msgstr "{role} (自動)"
 
 msgid "Add group address to function"
 msgstr "機能にグループ・アドレスを追加"
@@ -6470,6 +6476,36 @@ msgstr "メーカーからのメッセージ: 「{text}」"
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure で保護されている可能性もあります。その場合、デバイスは自身のキーを使ったときにのみ応答します。デバイス証明書をプロジェクトに追加するか、その Tool Key を含むキーリングを読み込んでください。"
 
+msgid "Link Group Objects…"
+msgstr "グループオブジェクトをリンク…"
+
+msgid "Link Group Objects"
+msgstr "グループオブジェクトをリンク"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} 個のオブジェクトをリンク"
+
+msgid "Already linked"
+msgstr "リンク済み"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}（グループ・アドレスは {address_size}）"
+
+msgid "The project has no group objects."
+msgstr "プロジェクトにグループオブジェクトがありません。"
+
+msgid "No group object matches the search."
+msgstr "検索に一致するグループオブジェクトはありません。"
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "その間に削除されたか、非表示になりました。"
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "別の処理がプロジェクトを使用しているため、何もリンクされませんでした。しばらくしてからもう一度お試しください。"
+
 msgid "Show Group Object"
 msgstr "グループオブジェクトを表示"
 
@@ -7034,3 +7070,15 @@ msgstr "明るさセンサーには 0 から 254 までの分解能が必要で�
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "入力機器 {short_address} のインスタンス {instance_number} はライン {line} に割り当てられていません。"
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} 台のデバイスを追加"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} 台のデバイスを '{target}' に割り当てました。"
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} 台のデバイスを除外しました。その間に移動または削除されています。"

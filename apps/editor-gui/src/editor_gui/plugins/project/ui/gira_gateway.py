@@ -892,19 +892,20 @@ class GiraGatewayPanel:
         imgui.end_disabled()
 
     def _offline(self, device: Device, state: _State) -> None:
-        changed, hidden = checkbox(
-            S.GIRA_GATEWAY_HIDE_ASSIGNED, state.values.get(HIDE_ASSIGNED, "1") == "1"
-        )
-        if changed:
-            self._edit(
-                state,
-                lambda _: edit_configuration(
-                    self.project,
-                    device,
-                    action="parameters",
-                    parameters={HIDE_ASSIGNED: str(int(hidden))},
-                ),
+        if HIDE_ASSIGNED in state.values:  # the Hager TX216 lacks it
+            changed, hidden = checkbox(
+                S.GIRA_GATEWAY_HIDE_ASSIGNED, state.values[HIDE_ASSIGNED] == "1"
             )
+            if changed:
+                self._edit(
+                    state,
+                    lambda _: edit_configuration(
+                        self.project,
+                        device,
+                        action="parameters",
+                        parameters={HIDE_ASSIGNED: str(int(hidden))},
+                    ),
+                )
         if imgui.button(S.GIRA_GATEWAY_DELETE_NAMES):
             self._ask_names(
                 state,

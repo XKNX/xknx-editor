@@ -855,8 +855,8 @@ msgstr "nehlásená žiadna chyba"
 msgid "(Top Level)"
 msgstr "(najvyššia úroveň)"
 
-msgid "Assign a Device to This Space"
-msgstr "Priradiť zariadenie k tomuto priestoru"
+msgid "Assign Devices to This Space"
+msgstr "Priradiť zariadenia k tomuto priestoru"
 
 msgid "Building"
 msgstr "Budova"
@@ -2512,6 +2512,12 @@ msgstr "Premenovať funkciu na {name}"
 
 msgid "Set function type"
 msgstr "Nastaviť typ funkcie"
+
+msgid "Set use of group address {address}"
+msgstr "Nastaviť použitie skupinovej adresy {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automaticky)"
 
 msgid "Add group address to function"
 msgstr "Pridať skupinovú adresu do funkcie"
@@ -6663,6 +6669,38 @@ msgstr "Správa výrobcu: „{text}“."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Môže byť tiež zabezpečené pomocou KNX Secure: vtedy odpovedá len so svojím kľúčom. V tom prípade pridajte jeho certifikát zariadenia do projektu alebo načítajte zväzok kľúčov, ktorý obsahuje jeho Tool Key."
 
+msgid "Link Group Objects…"
+msgstr "Prepojiť skupinové objekty…"
+
+msgid "Link Group Objects"
+msgstr "Prepojiť skupinové objekty"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Prepojiť {count} objekt"
+msgstr[1] "Prepojiť {count} objekty"
+msgstr[2] "Prepojiť {count} objektov"
+
+msgid "Already linked"
+msgstr "Už prepojené"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, skupinová adresa má {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projekt nemá žiadne skupinové objekty."
+
+msgid "No group object matches the search."
+msgstr "Hľadaniu nezodpovedá žiadny skupinový objekt."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Medzitým bol odstránený alebo skrytý."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Nič nebolo prepojené, pretože projekt práve používa iná úloha. Skúste to o chvíľu znova."
+
 msgid "Show Group Object"
 msgstr "Zobraziť skupinový objekt"
 
@@ -7271,3 +7309,21 @@ msgstr "Senzory jasu vyžadujú rozlíšenie od 0 do 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Vstupné zariadenie {short_address}, inštancia {instance_number}, nie je na linke {line} priradené."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Pridať {count} zariadenie"
+msgstr[1] "Pridať {count} zariadenia"
+msgstr[2] "Pridať {count} zariadení"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} zariadenie priradené k '{target}'."
+msgstr[1] "{count} zariadenia priradené k '{target}'."
+msgstr[2] "{count} zariadení priradených k '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} zariadenie bolo vynechané: medzitým bolo presunuté alebo odstránené."
+msgstr[1] "{count} zariadenia boli vynechané: medzitým boli presunuté alebo odstránené."
+msgstr[2] "{count} zariadení bolo vynechaných: medzitým boli presunuté alebo odstránené."

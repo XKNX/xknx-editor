@@ -852,8 +852,8 @@ msgstr "engin villa tilkynnt"
 msgid "(Top Level)"
 msgstr "(efsta stig)"
 
-msgid "Assign a Device to This Space"
-msgstr "Úthluta tæki á þetta rými"
+msgid "Assign Devices to This Space"
+msgstr "Úthluta tækjum á þetta rými"
 
 msgid "Building"
 msgstr "Bygging"
@@ -2504,6 +2504,12 @@ msgstr "Endurnefna aðgerð í {name}"
 
 msgid "Set function type"
 msgstr "Setja gerð aðgerðar"
+
+msgid "Set use of group address {address}"
+msgstr "Setja notkun hópvistfangs {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (sjálfvirkt)"
 
 msgid "Add group address to function"
 msgstr "Bæta hópvistfangi við aðgerð"
@@ -6581,6 +6587,37 @@ msgstr "Skilaboð frá framleiðandanum: „{text}“."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Það gæti líka verið varið með KNX Secure: þá svarar það aðeins með lykli sínum. Bættu þá tækjaskírteini þess við verkefnið eða hlaðdu lyklakippunni sem hefur Tool Key þess."
 
+msgid "Link Group Objects…"
+msgstr "Tengja samskiptahluti…"
+
+msgid "Link Group Objects"
+msgstr "Tengja samskiptahluti"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Tengja {count} hlut"
+msgstr[1] "Tengja {count} hluti"
+
+msgid "Already linked"
+msgstr "Þegar tengt"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, hópvistfangið er {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Verkefnið hefur enga samskiptahluti."
+
+msgid "No group object matches the search."
+msgstr "Enginn samskiptahlutur passar við leitina."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Honum var eytt eða hann falinn í millitíðinni."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Ekkert var tengt þar sem annað verk er að nota verkefnið. Reyndu aftur eftir augnablik."
+
 msgid "Show Group Object"
 msgstr "Sýna samskiptahlut"
 
@@ -7167,3 +7204,18 @@ msgstr "Birtuskynjarar þurfa upplausn frá 0 til 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Inntakstæki {short_address}, tilvik {instance_number}, er ekki úthlutað á línu {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Bæta við {count} tæki"
+msgstr[1] "Bæta við {count} tækjum"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} tæki úthlutað á '{target}'."
+msgstr[1] "{count} tækjum úthlutað á '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} tæki var sleppt: það var fært eða því eytt í millitíðinni."
+msgstr[1] "{count} tækjum var sleppt: þau voru færð eða þeim eytt í millitíðinni."

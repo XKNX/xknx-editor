@@ -197,6 +197,12 @@ msgstr "月 火 水 木 金 土 日"
 msgid "General"
 msgstr "全般"
 
+msgid "Found by an Option ({count})"
+msgstr "選択肢で見つかった項目（{count}）"
+
+msgid "Option: {option}"
+msgstr "選択肢: {option}"
+
 msgid "Enter a number."
 msgstr "数値を入力してください。"
 

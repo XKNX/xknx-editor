@@ -1942,6 +1942,29 @@ msgstr[1] "{count} dela stavbe imata vrsto, ki je ta urejevalnik ne pozna. Uvož
 msgstr[2] "{count} deli stavbe imajo vrsto, ki je ta urejevalnik ne pozna. Uvoženi so bili kot splošni deli stavbe: {parts}"
 msgstr[3] "{count} delov stavbe ima vrsto, ki je ta urejevalnik ne pozna. Uvoženi so bili kot splošni deli stavbe: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} komunikacijski objekt je povezan s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
+msgstr[1] "{count} komunikacijska objekta sta povezana s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
+msgstr[2] "{count} komunikacijski objekti so povezani s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
+msgstr[3] "{count} komunikacijskih objektov je povezanih s skupinskimi naslovi, ki jih v projektu ni. Te povezave so bile izpuščene: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} in še {count}"
+msgstr[1] "{items} in še {count}"
+msgstr[2] "{items} in še {count}"
+msgstr[3] "{items} in še {count}"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Števila v izvirni datoteki in v projektu se iz neznanega razloga razlikujejo. {kind}: {in_file} v datoteki, {stored} v projektu. Izvirno datoteko obdržite."
+
+msgid "Links"
+msgstr "Povezave"
+
+msgid "Building Parts"
+msgstr "Deli stavbe"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Izvirna datoteka je vsebovala {count} inštalacijo. Združena je bila v eno."

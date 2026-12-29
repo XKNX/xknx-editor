@@ -2412,7 +2412,11 @@ class ProjectStrings:
 
     @property
     def SPACES_ASSIGN_TITLE(self) -> str:
-        return _("Assign a Device to This Space")
+        return _("Assign Devices to This Space")
+
+    def SPACES_ASSIGN_ADD(self, count: int) -> str:
+        # The button that puts the ticked devices into the room.
+        return _.plural("Add {count} Device", "Add {count} Devices", count)
 
     @property
     def SPACES_ASSIGN_EMPTY(self) -> str:
@@ -2794,6 +2798,21 @@ class ProjectStrings:
     @property
     def SPACES_FN_LINK_TITLE(self) -> str:
         return _("Link with Group Address")
+
+    @property
+    def SPACES_FN_ROLE(self) -> str:
+        # What a group address is for in a building function, like switching or the state.
+        return _("Used For")
+
+    @property
+    def SPACES_FN_ROLE_AUTOMATIC(self) -> str:
+        # What a group address is for follows from the function's type and its data type.
+        return _("Automatic")
+
+    @property
+    def SPACES_FN_ROLE_DERIVED(self) -> str:
+        # What a group address is for (role: "State"), found automatically, not chosen.
+        return _("{role} (automatic)")
 
     @property
     def SPACES_FN_GA_GROUP(self) -> str:
@@ -3618,6 +3637,49 @@ class ProjectStrings:
         return _(
             "S = Sending. This object sends its value to the group address; "
             "the others only receive it."
+        )
+
+    # Opens the window below, which links group objects with a group address.
+    @property
+    def GA_LINK_OBJECTS(self) -> str:
+        return _("Link Group Objects…")
+
+    @property
+    def GA_LINK_OBJECTS_TITLE(self) -> str:
+        return _("Link Group Objects")
+
+    def GA_LINK_OBJECTS_LINK(self, count: int) -> str:
+        # The button that links the group objects ticked.
+        return _.plural("Link {count} Object", "Link {count} Objects", count)
+
+    # Below a group object that is linked with the group address.
+    @property
+    def GA_LINK_OBJECTS_LINKED(self) -> str:
+        return _("Already linked")
+
+    # Below a group object of another size, e.g. "1 Byte, the group address has 1 Bit".
+    @property
+    def GA_LINK_OBJECTS_OTHER_SIZE(self) -> str:
+        return _("{size}, the group address has {address_size}")
+
+    @property
+    def GA_LINK_OBJECTS_NONE(self) -> str:
+        return _("The project has no group objects.")
+
+    @property
+    def GA_LINK_OBJECTS_NONE_FOUND(self) -> str:
+        return _("No group object matches the search.")
+
+    # Why a group object that was ticked is not linked.
+    @property
+    def GA_LINK_OBJECTS_GONE(self) -> str:
+        return _("It was deleted or hidden in the meantime.")
+
+    @property
+    def GA_LINK_OBJECTS_BUSY(self) -> str:
+        return _(
+            "Nothing was linked, as the project is in use by another task. Try again in a "
+            "moment."
         )
 
     @property
