@@ -2074,6 +2074,9 @@ msgstr "Дані продуктів деяких пристроїв існуют
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Підпис може бути недійсним, оскільки деякі імена файлів містять спеціальні символи."
 
+msgid "The product of a device is missing in the file."
+msgstr "У файлі немає продукту одного з пристроїв."
+
 msgid "Some names are longer than a KNX project allows."
 msgstr "Деякі назви довші, ніж дозволяє проєкт KNX."
 

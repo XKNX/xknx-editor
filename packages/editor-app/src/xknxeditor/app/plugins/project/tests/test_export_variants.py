@@ -4,8 +4,10 @@ exported with its own product, whichever file the catalog imported first."""
 from __future__ import annotations
 
 import sqlite3
+import threading
 import xml.etree.ElementTree as ET
 import zipfile
+from collections.abc import Collection
 from functools import partial
 from pathlib import Path
 
@@ -30,6 +32,7 @@ from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj import export_knxproj
 from xknxeditor.proj.core.knxproj_export import ExportResult
 from xknxeditor.proj.core.product_data import unzip_members
+from xknxeditor.proj.core.service import ProjectService as CoreProjectService
 
 _FILES = {WHITE: white, BLACK: black}
 _APP_XML = f"M-0008/{APP}.xml"
@@ -242,3 +245,66 @@ def test_a_variant_added_to_an_imported_project_is_stored(tmp_path: Path) -> Non
     dest = tmp_path / "alone.knxproj"
     assert export_knxproj(path, dest).missing_products == []
     assert _ids(dest, "Hardware", "Product") == [WHITE, BLACK]
+
+
+def test_what_the_export_asks_the_project_does_not_wait_for_the_lock(
+    tmp_path: Path,
+) -> None:
+    """Another thread, e.g. a product import, holds it: both answer at once, with nothing."""
+    catalog = _catalog(tmp_path, white())
+    path = _project(tmp_path, catalog, WHITE)
+    project = _service(catalog)
+    project.open(path)
+    held, release = threading.Event(), threading.Event()
+
+    def hold() -> None:
+        with project.io_lock:
+            held.set()
+            release.wait(30)
+
+    holder = threading.Thread(target=hold)
+    holder.start()
+    try:
+        assert held.wait(30)
+        assert (project.program_refs(), project.product_refs()) == (set(), set())
+    finally:
+        release.set()
+        holder.join()
+    assert project.program_refs() == {PROGRAM}
+    assert project.product_refs() == {(WHITE, PROGRAM)}
+    project.close()
+
+
+def test_opening_reads_no_product_data_without_a_reason(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The data holds the application programs: only what can be incomplete is read, and once."""
+    asked: list[set[str]] = []
+    real = CoreProjectService.undeclared_products
+
+    def undeclared(
+        core: CoreProjectService, pid: str, programs: Collection[str]
+    ) -> set[tuple[str, str]]:
+        asked.append(set(programs))
+        return real(core, pid, programs)
+
+    monkeypatch.setattr(CoreProjectService, "undeclared_products", undeclared)
+    catalog = _catalog(tmp_path, white())
+    path = _project(tmp_path, catalog, WHITE)
+    project = _service(catalog)
+    project.open(path)
+    project.close()
+    assert asked == []
+
+    # The catalog has the black one in another file than the program.
+    file = tmp_path / "black.knxprod"
+    file.write_bytes(black())
+    catalog.import_knxprod(file)
+    project.open(path)
+    _add(project, catalog, BLACK)
+    project.close()
+    asked.clear()
+    project.open(path)
+    project.set_device_name(project.devices[0].node_id, "Button", "Renamed")
+    project.close()
+    assert asked == [{PROGRAM}]

@@ -1104,6 +1104,7 @@ class DownloadsMixin(Declared):
             if d.product and d.hardware2program
         }
 
+    @io_guarded(set)
     def program_refs(self) -> set[str]:
         """Distinct hardware-program refs (fallback product refs) across all project devices.
 

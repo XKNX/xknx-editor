@@ -2116,6 +2116,9 @@ msgstr "Néhány eszköz termékadatai csak újabb ETS-hez léteznek."
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Az aláírás érvénytelen lehet, mert néhány fájlnév különleges karaktereket tartalmaz."
 
+msgid "The product of a device is missing in the file."
+msgstr "A fájlból hiányzik egy készülék terméke."
+
 msgid "Some names are longer than a KNX project allows."
 msgstr "Néhány név hosszabb, mint amit egy KNX-projekt megenged."
 

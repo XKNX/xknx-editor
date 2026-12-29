@@ -2143,6 +2143,9 @@ msgstr "Datele de produs ale unor dispozitive există doar pentru un ETS mai nou
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Semnătura poate fi nevalidă, deoarece unele nume de fișiere conțin caractere speciale."
 
+msgid "The product of a device is missing in the file."
+msgstr "Din fișier lipsește produsul unui dispozitiv."
+
 msgid "Some names are longer than a KNX project allows."
 msgstr "Unele nume sunt mai lungi decât permite un proiect KNX."
 

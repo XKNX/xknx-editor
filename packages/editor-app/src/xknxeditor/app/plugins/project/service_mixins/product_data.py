@@ -3,6 +3,7 @@ from collections.abc import (
     Callable,
     Collection,
     Generator,
+    Mapping,
 )
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
@@ -478,7 +479,7 @@ class ProductDataMixin(Declared):
                 for d in self._svc.device_products(self._pid)
                 if d.product and not self._catalog.has_product(d.product)
             }
-            carried_products = products and products & self._carried_products(self._pid)
+            carried_products = products and self._carried_products(self._pid, products)
             if not carried and not carried_products:
                 return
             from xknxeditor.app.master_data import master_xml_bytes
@@ -521,15 +522,38 @@ class ProductDataMixin(Declared):
                 error=f"{type(e).__name__}: {e}",
             )
 
-    def _carried_products(self, pid: str) -> set[str]:
-        """The products the project's product data has."""
-        lacking = self._svc.undeclared_products(pid)
-        return self._svc.imported_products(pid) | {
-            product
-            for program, products in self._svc.stored_products(pid).items()
-            for product in products
-            if (program, product) not in lacking
+    def _carried_products(self, pid: str, products: set[str]) -> set[str]:
+        """Those of ``products`` the project's product data has."""
+        named = {
+            (program, product)
+            for program, stored in self._svc.stored_products(pid).items()
+            for product in products & stored
         }
+        lacking = self._svc.undeclared_products(pid, {program for program, _ in named})
+        return products & (
+            self._svc.imported_products(pid)
+            | {product for _, product in named - lacking}
+        )
+
+    def _check_stored_products(
+        self, pid: str, stored: Mapping[str, Collection[str]]
+    ) -> None:
+        """Look once whether the data of a program has the products it names, where the catalog has
+        one in another file than the program: an older version read only the program's file, and
+        named the product all the same. The data of all others need not be read."""
+        doubtful = {
+            program
+            for program, products in stored.items()
+            if program not in self._checked_programs
+            and any(
+                (own := self._catalog.get_product_source(product, program)) is not None
+                and own != self._catalog.get_program_source(program)
+                for product in products
+            )
+        }
+        if doubtful:
+            self._undeclared_products |= self._svc.undeclared_products(pid, doubtful)
+            self._checked_programs |= doubtful
 
     def _sync_product_data(self) -> None:
         """Add to the project's product data what its devices use and it does not carry yet (a
@@ -565,17 +589,20 @@ class ProductDataMixin(Declared):
                 self._imported_products = frozenset(
                     self._svc.imported_products(self._pid)
                 )
-                self._undeclared_products = self._svc.undeclared_products(self._pid)
+                self._undeclared_products.clear()
+                self._checked_programs.clear()
             if self._unavailable_generation != self._catalog.generation:
                 self._unavailable_products.clear()
                 self._unavailable_generation = self._catalog.generation
+            named = self._svc.stored_products(self._pid)
+            self._check_stored_products(self._pid, named)
             stored = {
                 program: {
                     product
                     for product in products
                     if (program, product) not in self._undeclared_products
                 }
-                for program, products in self._svc.stored_products(self._pid).items()
+                for program, products in named.items()
             }
             missing = missing_programs(
                 [

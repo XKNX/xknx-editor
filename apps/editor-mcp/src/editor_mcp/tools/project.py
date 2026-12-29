@@ -2862,7 +2862,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``warning``. ``ets_result`` {ets, opens, reasons, text} tells whether ETS will open the file,
         as the window after an export in the editor does: ``opens`` is "yes", "no", "unknown" or
         "not_for_ets", ``reasons`` lists no_signing_key, missing_product_data, newer_product_data
-        (ETS rejects the file), file_names, long_names, no_certificate, project_size (ETS may reject
+        (ETS rejects the file), missing_product, file_names, long_names, no_certificate, project_size (ETS may reject
         it), and ``text`` says it in the editor's language: tell the user. An export here has no
         certificate, which ETS 6 asks for; project_export_via_ets gets one. ``signed`` is false when ETS will reject the file because no signing key is
         set (see keys_status; set one with signing_key_extract and export again) or may reject it

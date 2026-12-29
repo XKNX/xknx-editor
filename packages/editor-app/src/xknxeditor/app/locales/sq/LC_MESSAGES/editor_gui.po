@@ -2047,6 +2047,9 @@ msgstr "Të dhënat e produktit të disa pajisjeve ekzistojnë vetëm për një 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Nënshkrimi mund të jetë i pavlefshëm, pasi disa emra skedarësh përmbajnë karaktere të veçanta."
 
+msgid "The product of a device is missing in the file."
+msgstr "Në skedar mungon produkti i një pajisjeje."
+
 msgid "Some names are longer than a KNX project allows."
 msgstr "Disa emra janë më të gjatë se sa lejon një projekt KNX."
 

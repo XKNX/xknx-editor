@@ -170,6 +170,7 @@ class Declared:
             tuple[tuple[int, int, int], list[tuple[int, CoreGroupAddressInfo]]] | None
         )
         _handled_failures: set[str]
+        _checked_programs: set[str]
         _imported_products: frozenset[str]
         _imported_programs: frozenset[str] | None
         _io_lock: threading.RLock

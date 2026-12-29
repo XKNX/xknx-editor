@@ -2116,6 +2116,9 @@ msgstr "Vörugögn sumra tækja eru aðeins til fyrir nýrri ETS."
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Undirritunin gæti verið ógild, því sum skráarheiti innihalda sérstafi."
 
+msgid "The product of a device is missing in the file."
+msgstr "Í skrána vantar vöru tækis."
+
 msgid "Some names are longer than a KNX project allows."
 msgstr "Sum heiti eru lengri en KNX-verkefni leyfir."
 

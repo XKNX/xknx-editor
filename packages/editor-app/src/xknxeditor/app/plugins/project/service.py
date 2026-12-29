@@ -401,6 +401,7 @@ class ProjectService(
         self._imported_programs: frozenset[str] | None = None
         self._imported_products: frozenset[str] = frozenset()
         self._undeclared_products: set[tuple[str, str]] = set()
+        self._checked_programs: set[str] = set()
         self._unavailable_products: set[tuple[str, str]] = set()
         self._unavailable_generation = -1
         self._product_lock = threading.Lock()

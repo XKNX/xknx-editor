@@ -130,12 +130,15 @@ def stored_archive(session: Session, master_xml: bytes) -> bytes | None:
     return zip_members(members)
 
 
-def undeclared_products(session: Session) -> set[tuple[str, str]]:
-    """The (hardware program, product) pairs whose row names the product but does not have it: an
+def undeclared_products(
+    session: Session, programs: Collection[str]
+) -> set[tuple[str, str]]:
+    """Of the rows of ``programs``, which are read, the (hardware program, product) pairs whose row names the product but does not have it: an
     older version named each product the devices use, also one its source lacked."""
     return {
         (row.hardware2program_ref_id, product)
-        for row in session.query(ProductData)
+        for program in sorted(programs)
+        if (row := session.get(ProductData, program)) is not None
         for product in set(row.product_ref_ids)
         - defined_products(_hardware_files(row.data))
     }

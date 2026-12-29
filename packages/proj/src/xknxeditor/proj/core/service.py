@@ -8020,10 +8020,13 @@ class ProjectService:
         blob = self.project(project_id).imported_product_members
         return defined_products(_hardware_of(blob))
 
-    def undeclared_products(self, project_id: str) -> set[tuple[str, str]]:
+    def undeclared_products(
+        self, project_id: str, programs: Collection[str]
+    ) -> set[tuple[str, str]]:
         """The (hardware program, product) pairs :meth:`stored_products` names although their data
-        lacks the product. Reads the data of every program."""
-        return undeclared_products(self._state(project_id).session)
+        lacks the product. Reads the data of ``programs``, which holds their application programs:
+        ask only for those in doubt."""
+        return undeclared_products(self._state(project_id).session, programs)
 
     def device_products(self, project_id: str) -> list[DeviceProduct]:
         """The product data refs of each device of the project."""

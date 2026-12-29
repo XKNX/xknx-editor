@@ -45,9 +45,12 @@ async def test_a_device_without_its_product_is_named(
     finally:
         project.close()
     if imported:
+        assert "missing_product" not in result["ets_result"]["reasons"]
         assert result["status"] == "exported" and "missing_products" not in result
         return
     assert result["status"] == "incomplete"
+    # Whether ETS takes it is not known. (Without a signing key here, that comes first.)
+    assert result["ets_result"]["opens"] != "yes"
     (missing,) = result["missing_products"]
     assert missing["node_id"] == node_id
     assert missing["product_ref_id"] == BLACK

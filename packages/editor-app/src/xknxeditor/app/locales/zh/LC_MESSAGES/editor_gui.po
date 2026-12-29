@@ -2020,6 +2020,9 @@ msgstr "部分设备的产品数据仅适用于更新版本的 ETS。"
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "部分文件名包含特殊字符，因此签名可能无效。"
 
+msgid "The product of a device is missing in the file."
+msgstr "文件中缺少某个设备的产品。"
+
 msgid "Some names are longer than a KNX project allows."
 msgstr "部分名称超过了 KNX 项目允许的长度。"
 

@@ -2047,6 +2047,9 @@ msgstr "Τα δεδομένα προϊόντων ορισμένων συσκευ
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Η υπογραφή μπορεί να μην είναι έγκυρη, επειδή ορισμένα ονόματα αρχείων περιέχουν ειδικούς χαρακτήρες."
 
+msgid "The product of a device is missing in the file."
+msgstr "Από το αρχείο λείπει το προϊόν μιας συσκευής."
+
 msgid "Some names are longer than a KNX project allows."
 msgstr "Ορισμένα ονόματα είναι μεγαλύτερα από όσο επιτρέπει ένα έργο KNX."
 

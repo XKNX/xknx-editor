@@ -2198,6 +2198,9 @@ msgstr "Die Produktdaten einiger Geräte gibt es nur für eine neuere ETS."
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Die Signatur ist möglicherweise ungültig, da einige Dateinamen Sonderzeichen enthalten."
 
+msgid "The product of a device is missing in the file."
+msgstr "In der Datei fehlt das Produkt eines Geräts."
+
 msgid "Some names are longer than a KNX project allows."
 msgstr "Einige Namen sind länger, als ein KNX-Projekt erlaubt."
 
