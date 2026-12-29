@@ -1902,6 +1902,11 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Kjo pajisje mungon në skedar, sepse versioni i zgjedhur i ETS-së nuk mund t'i lexojë të dhënat e produktit të saj. Projekti e ka ende:"
 msgstr[1] "Këto pajisje mungojnë në skedar, sepse versioni i zgjedhur i ETS-së nuk mund t'i lexojë të dhënat e produkteve të tyre. Projekti i ka ende:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importoni produktin që mungon në katalog dhe eksportoni përsëri. Në skedar mungon produkti i kësaj pajisjeje:"
+msgstr[1] "Importoni produktet që mungojnë në katalog dhe eksportoni përsëri. Në skedar mungojnë produktet e këtyre pajisjeve:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Nënshkrimi i këtij eksporti mund të jetë i pavlefshëm, prandaj ETS-ja mund ta refuzojë importimin: emrat e skedarëve më poshtë përmbajnë karaktere të veçanta, renditja e të cilave nuk dihet (p.sh. cirilike ose japoneze). Riemërtoni këta skedarë në projektin origjinal dhe importojeni përsëri."
 
@@ -2047,6 +2052,9 @@ msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur. Nëse
 msgid "Problems at the Last Exit"
 msgstr "Probleme në mbylljen e fundit"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Ndodhet në {dir}. Projekti në të ruhet si kopje rezervë para se të zëvendësohet. Më pas mund ta riktheni këtu: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} mund ta hapë skedarin."
 
@@ -2070,6 +2078,9 @@ msgstr "Të dhënat e produktit të disa pajisjeve ekzistojnë vetëm për një 
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Nënshkrimi mund të jetë i pavlefshëm, pasi disa emra skedarësh përmbajnë karaktere të veçanta."
+
+msgid "The product of a device is missing in the file."
+msgstr "Në skedar mungon produkti i një pajisjeje."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Disa emra janë më të gjatë se sa lejon një projekt KNX."

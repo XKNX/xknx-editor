@@ -1996,6 +1996,12 @@ msgstr[0] "Toto zariadenie v súbore chýba, pretože zvolená verzia ETS nedok�
 msgstr[1] "Tieto zariadenia v súbore chýbajú, pretože zvolená verzia ETS nedokáže čítať ich produktové údaje. V projekte zostávajú:"
 msgstr[2] "Tieto zariadenia v súbore chýbajú, pretože zvolená verzia ETS nedokáže čítať ich produktové údaje. V projekte zostávajú:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importujte chýbajúci produkt do katalógu a exportujte znova. V súbore chýba produkt tohto zariadenia:"
+msgstr[1] "Importujte chýbajúce produkty do katalógu a exportujte znova. V súbore chýbajú produkty týchto zariadení:"
+msgstr[2] "Importujte chýbajúce produkty do katalógu a exportujte znova. V súbore chýbajú produkty týchto zariadení:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Podpis tohto exportu môže byť neplatný, takže ETS môže import odmietnuť: nižšie uvedené názvy súborov obsahujú špeciálne znaky, ktorých poradie zoradenia nie je známe (napr. cyriliku alebo japončinu). Premenujte tieto súbory v pôvodnom projekte a znova ho importujte."
 
@@ -2146,6 +2152,9 @@ msgstr "{device} nepotvrdilo, že je jeho programovacia LED vypnutá. Ak teraz p
 msgid "Problems at the Last Exit"
 msgstr "Problémy pri poslednom ukončení"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Nachádza sa v {dir}. Projekt v ňom sa pred nahradením uchová ako záloha. Potom ho môžete obnoviť tu: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} môže súbor otvoriť."
 
@@ -2169,6 +2178,9 @@ msgstr "Produktové dáta niektorých zariadení existujú len pre novší ETS."
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Podpis môže byť neplatný, pretože niektoré názvy súborov obsahujú špeciálne znaky."
+
+msgid "The product of a device is missing in the file."
+msgstr "V súbore chýba produkt niektorého zariadenia."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Niektoré názvy sú dlhšie, než projekt KNX dovoľuje."

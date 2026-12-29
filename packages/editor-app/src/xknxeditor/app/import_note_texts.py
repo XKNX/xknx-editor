@@ -102,6 +102,13 @@ def notes_intro(notes: Sequence[ImportLoss], *, exported: bool) -> str:
     return S.IMPORT_NOTES_INTRO_EXPORT if exported else S.IMPORT_NOTES_INTRO_IMPORT
 
 
+def notes_as_text(notes: Sequence[ImportLoss], intro: str) -> str:
+    """``notes`` below ``intro`` as plain text to copy, a line for each."""
+    return "\n".join(
+        [*([intro, ""] if intro else []), *(f"- {note_text(note)}" for note in notes)]
+    )
+
+
 def notes_data(notes: Sequence[ImportLoss]) -> list[dict[str, Any]]:
     """``notes`` as the MCP tools return them."""
     return [

@@ -1927,6 +1927,12 @@ msgstr[0] "Цього пристрою немає у файлі, оскільк�
 msgstr[1] "Цих пристроїв немає у файлі, оскільки вибрана версія ETS не може прочитати дані їхніх продуктів. У проєкті вони залишилися:"
 msgstr[2] "Цих пристроїв немає у файлі, оскільки вибрана версія ETS не може прочитати дані їхніх продуктів. У проєкті вони залишилися:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Імпортуйте відсутній продукт до каталогу й експортуйте знову. У файлі немає продукту цього пристрою:"
+msgstr[1] "Імпортуйте відсутні продукти до каталогу й експортуйте знову. У файлі немає продуктів цих пристроїв:"
+msgstr[2] "Імпортуйте відсутні продукти до каталогу й експортуйте знову. У файлі немає продуктів цих пристроїв:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Підпис цього експорту може бути недійсним, тому ETS може відхилити імпорт: наведені нижче імена файлів містять спеціальні символи, порядок сортування яких невідомий (напр. кирилицю або японські знаки). Перейменуйте ці файли у вихідному проєкті та імпортуйте його знову."
 
@@ -2077,6 +2083,9 @@ msgstr "{device} не підтвердив, що його світлодіод �
 msgid "Problems at the Last Exit"
 msgstr "Проблеми під час останнього виходу"
 
+msgid "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
+msgstr "Він знаходиться в {dir}. Перед заміною проєкт у ньому зберігається як резервна копія. Потім його можна відновити тут: {menu}"
+
 msgid "{ets} can open the file."
 msgstr "{ets} може відкрити файл."
 
@@ -2100,6 +2109,9 @@ msgstr "Дані продуктів деяких пристроїв існуют
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Підпис може бути недійсним, оскільки деякі імена файлів містять спеціальні символи."
+
+msgid "The product of a device is missing in the file."
+msgstr "У файлі немає продукту одного з пристроїв."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Деякі назви довші, ніж дозволяє проєкт KNX."

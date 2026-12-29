@@ -1,0 +1,28 @@
+[project]
+name = "xknxeditor-home-assistant"
+dynamic = ["version"]
+license = "GPL-2.0-only"
+requires-python = ">=3.13"
+dependencies = [
+    "fastmcp>=4.2.6",
+    "starlette>=1.11.2",
+    "xknx-editor-app",
+    "xknx-editor-mcp",
+    "xknx>=4.1.1,<5",
+    "xknxeditor-proj",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "../editor-app/src/xknxeditor/app/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/xknxeditor"]
+
+[tool.uv.sources]
+xknx-editor-app = { workspace = true }
+xknx-editor-mcp = { workspace = true }
+xknxeditor-proj = { workspace = true }

@@ -140,6 +140,8 @@ def test_unencodable_float_reports_an_input_error(
 ) -> None:
     value = DptValueInput("power")
     layout = _layout(FieldFormat("float", width))
+    monkeypatch.setattr(dpt_value.imgui, "push_id", lambda *_: None)
+    monkeypatch.setattr(dpt_value.imgui, "pop_id", lambda: None)
     monkeypatch.setattr(dpt_value.imgui, "set_next_item_width", lambda *_: None)
     monkeypatch.setattr(dpt_value.imgui, "same_line", lambda: None)
     monkeypatch.setattr(dpt_value.imgui, "text_disabled", lambda *_: None)
@@ -349,6 +351,8 @@ def test_regional_number_entry_and_bus_display(monkeypatch: pytest.MonkeyPatch) 
         shown.append(text)
         return True, next(entries)
 
+    monkeypatch.setattr(imgui, "push_id", lambda *_: None)
+    monkeypatch.setattr(imgui, "pop_id", lambda: None)
     monkeypatch.setattr(imgui, "set_next_item_width", lambda *_: None)
     monkeypatch.setattr(imgui, "same_line", lambda: None)
     monkeypatch.setattr(imgui, "text_disabled", units.append)

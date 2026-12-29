@@ -34,6 +34,30 @@ class BackupMessages:
         return _("The project file {name} was replaced while it was copied. Try again.")
 
     @property
+    def MENU(self) -> str:
+        """The submenu of the File menu that lists the backups."""
+        return _("Backups")
+
+    @property
+    def REPLACED_KEPT(self) -> str:
+        """``menu``: the menu command that shows the backups."""
+        return _(
+            "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+        )
+
+    @property
+    def REPLACED_MOVED(self) -> str:
+        return _(
+            "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+        )
+
+    @property
+    def NOT_REPLACED(self) -> str:
+        return _(
+            "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+        )
+
+    @property
     def FOLDER_NOT_FULL(self) -> str:
         return _(
             "{folder} is not a full path. The backup folder is still {current}.\n"

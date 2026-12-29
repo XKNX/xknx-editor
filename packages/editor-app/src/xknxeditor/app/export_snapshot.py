@@ -36,18 +36,30 @@ class OtherProjectOpen(Exception):
 
 
 class CapturedSources:
-    """Where the catalog had the product data of each hardware program when the project was
-    copied, None for a program it does not have. An export asks this in place of the catalog, which
+    """Where the catalog had the product data of each hardware program, and of each product with
+    its program, when the project was copied, None for one it does not have. An export asks this in place of the catalog, which
     also answers None while another task holds the shared lock."""
 
-    def __init__(self, sources: Mapping[str, tuple[str, str] | None]) -> None:
+    def __init__(
+        self,
+        sources: Mapping[str, tuple[str, str] | None],
+        products: Mapping[tuple[str, str], tuple[str, str] | None],
+    ) -> None:
         self._sources = sources
-        self._files = {s[0] for s in sources.values() if s and os.path.exists(s[0])}
+        self._products = products
+        found = [*sources.values(), *products.values()]
+        self._files = {s[0] for s in found if s and os.path.exists(s[0])}
 
     def get_program_source(self, program_id: str) -> tuple[str, str] | None:
         """As :meth:`CatalogService.get_program_source`; a program that was not looked up is an
         error, not one the catalog does not have."""
         return self._sources[program_id]
+
+    def get_product_source(
+        self, product_id: str, program_id: str
+    ) -> tuple[str, str] | None:
+        """As :meth:`CatalogService.get_product_source`, see :meth:`get_program_source`."""
+        return self._products[product_id, program_id]
 
     def check(self) -> None:
         """Raise :class:`ValueError` when a product file is gone that was there when the project
@@ -181,6 +193,9 @@ def capture_export(
                 raise OtherProjectOpen
             refs = project.program_refs()
             sources = {ref: catalog.get_program_source(ref) for ref in refs}
+            products = {
+                key: catalog.get_product_source(*key) for key in project.product_refs()
+            }
             database = Path(directory.name) / "project.xknx"
             try:
                 project.copy_to(database)
@@ -195,7 +210,7 @@ def capture_export(
         return ExportSnapshot(
             database,
             refs,
-            CapturedSources(sources),
+            CapturedSources(sources, products),
             password,
             directory,
             model,

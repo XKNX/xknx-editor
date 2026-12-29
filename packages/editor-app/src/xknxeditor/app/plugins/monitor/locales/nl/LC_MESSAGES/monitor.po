@@ -195,8 +195,11 @@ msgid_plural "{count} telg."
 msgstr[0] "{count} telg."
 msgstr[1] "{count} telg."
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Voer een groepsadres van het project in om ernaar te verzenden."
+msgid "Data Type:"
+msgstr "Datatype:"
+
+msgid "Enter a group address to send to it."
+msgstr "Voer een groepsadres in om ernaar te verzenden."
 
 msgid "Not a valid group address"
 msgstr "Geen geldig groepsadres"
