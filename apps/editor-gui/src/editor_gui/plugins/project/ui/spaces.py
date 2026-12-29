@@ -19,6 +19,7 @@ from editor_gui.plugins.project.ui.add_dialog import (
     one_row,
     start_add,
 )
+from editor_gui.plugins.project.ui.assign_devices import AssignDevicesDialog
 from editor_gui.plugins.project.ui.building_search import BuildingSearch, Found
 from editor_gui.plugins.project.ui.config_dialog import DeviceConfigDialog
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
@@ -175,10 +176,6 @@ def _delete_space_dialog(space_id: int) -> str:
     return f"{S.SPACES_DELETE_TITLE}###delspace{space_id}"
 
 
-def _assign_device_dialog(space_id: int) -> str:
-    return f"{S.SPACES_ASSIGN_TITLE}###assigndev{space_id}"
-
-
 def _link_function_dialog(function_id: int) -> str:
     return f"{S.SPACES_FN_LINK_TITLE}###linkfn{function_id}"
 
@@ -202,6 +199,7 @@ class SpacesPanel:
         on_move_space: Callable[[int, int | None], str | None] | None = None,
         on_remove_space: Callable[[int], None] | None = None,
         on_set_device_space: Callable[[int, int | None], str | None] | None = None,
+        on_assign_devices: Callable[[Sequence[int], int], str | None] | None = None,
         on_copy_config: Callable[[int], None] | None = None,
         get_parameter_reset: "Callable[[int], ParameterReset] | None" = None,
         on_reset_parameters: Callable[[int], None] = lambda _n: None,
@@ -343,8 +341,11 @@ class SpacesPanel:
         self._search = BuildingSearch(self._device_label)
         # "Link with Group Address" dialog state.
         self._link_filter = ""
-        # "Assign device" dialog state.
-        self._assign_filter = ""
+        self._assign_devices = (
+            AssignDevicesDialog(self._device_label, on_assign_devices, self._notify)
+            if on_assign_devices is not None
+            else None
+        )
         # A popup requested from inside a context menu must be opened one scope up, not inside the
         # context-menu popup: imgui.open_popup() and begin_popup() only match when called in the
         # same window/id scope. Opening from within the context menu (a different popup window)
@@ -362,6 +363,8 @@ class SpacesPanel:
         the one before."""
         close_dialogs_here()
         self._adder.cancel()
+        if self._assign_devices is not None:
+            self._assign_devices.cancel()
         self._config_dialog.cancel()
         if self._suggestions is not None:
             self._suggestions.forget_project()
@@ -456,6 +459,8 @@ class SpacesPanel:
         imgui.end_child()
         self._config_dialog.render()
         self._adder.render()
+        if self._assign_devices is not None:
+            self._assign_devices.render(self._view.unassigned, self._frame_is_real)
         if self._suggestions is not None:
             self._suggestions.render(self._all_spaces(), self._frame_is_real)
         if self._light is not None:
@@ -776,8 +781,6 @@ class SpacesPanel:
         render_description(space.description)
         self._open_if_pending(_delete_space_dialog(space.id))
         self._render_space_delete_confirm(space.id)
-        self._open_if_pending(_assign_device_dialog(space.id))
-        self._render_assign_device_popup(space.id)
         if not open_node:
             return
         for child in space.children:
@@ -816,9 +819,6 @@ class SpacesPanel:
     def _ask_delete_space(self, space_id: int) -> None:
         """Ask before the space ``space_id`` is deleted with everything in it."""
         self._pending_popup_id = _delete_space_dialog(space_id)
-
-    def _start_assign_device(self) -> None:
-        self._assign_filter = ""
 
     def _start_add_functions(self, space: "SpaceInfo") -> None:
         """The "Add" dialog of functions in ``space``: rows of how many, their name (empty:
@@ -934,11 +934,10 @@ class SpacesPanel:
             self._on_add_devices(space.id)
         if (
             holds_devices(space.space_type)
-            and self._on_set_device_space is not None
+            and self._assign_devices is not None
             and imgui.menu_item(S.SPACES_ADD_EXISTING_DEVICES, "", False)[0]
         ):
-            self._start_assign_device()
-            self._pending_popup_id = _assign_device_dialog(space.id)
+            self._assign_devices.open(space.id)
         if (
             self._on_create_function is not None
             and imgui.menu_item(S.SPACES_ADD_FUNCTIONS, "", False)[0]
@@ -1076,33 +1075,6 @@ class SpacesPanel:
             self._on_remove_space(space_id)
             imgui.close_current_popup()
         elif clicked == 1:
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_assign_device_popup(self, space_id: int) -> None:
-        if self._on_set_device_space is None:
-            return
-        if not begin_dialog(_assign_device_dialog(space_id)):
-            return
-        self._assign_filter = filter_box(
-            f"##assignflt{space_id}", S.DEVICE_FILTER_HINT, self._assign_filter
-        )
-        needle = self._assign_filter.strip().lower()
-        devices = self._view.unassigned
-        if imgui.begin_child("##assignlist", px_vec2(320.0, 260.0)):
-            if not devices:
-                imgui.text_disabled(S.SPACES_ASSIGN_EMPTY)
-            for device in devices:
-                label = self._device_label(device)
-                if needle and needle not in label.lower():
-                    continue
-                if imgui.selectable(
-                    f"{label}##assignpick{space_id}_{device.id}", False
-                )[0]:
-                    self._report(self._on_set_device_space(device.id, space_id))
-                    imgui.close_current_popup()
-        imgui.end_child()
-        if dialog_buttons(S.ML_CANCEL) == 0:
             imgui.close_current_popup()
         end_dialog()
 

@@ -944,6 +944,17 @@ async def test_an_additional_load_control_is_sent_once() -> None:
     assert len(device.writes) == 1
 
 
+async def test_a_property_write_not_to_be_resent_is_sent_once() -> None:
+    from xknx.exceptions import ManagementConnectionError
+
+    device = _FlakyPropertyWrite()
+    with pytest.raises(ManagementConnectionError, match="writing object 5 property 51"):
+        await DeviceProgrammer(device).write_property(
+            5, 0x33, b"\xaa\xbb", resend=False
+        )
+    assert len(device.writes) == 1
+
+
 async def test_a_short_reply_does_not_slow_later_reads() -> None:
     memory = bytes(range(64))
 

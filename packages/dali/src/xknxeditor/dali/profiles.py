@@ -148,14 +148,18 @@ PROFILES: tuple[DaliProfile, ...] = (
     DaliProfile("mdt", tuple(f"M-0083_A-{n}" for n in ("0154", "0155", "0158")), 6),
     # Theben DALI-Gateway P64 KNX V2 (INTESIS/Dalie64); DALI object at 7 + channel.
     # Byte-count delta vs. MDT: Group_Status is 10 bytes per element (not 8).
+    # Version 1.0 (DA11-10) has no profile, like that of the MDT Pro64: its application has 210
+    # instead of 349 parameters, other group objects and no effects, buttons or generic inputs, and
+    # nothing shows its DALI properties. So the gateway has to tell that it runs version 2.
     DaliProfile(
         "theben",
-        ("M-0048_A-DA11",),
+        ("M-0048_A-DA11-21", "M-0048_A-DA11-20"),
         7,
         element_size_overrides=((208, 10),),  # PropertyType.GROUP_STATUS -> 10 bytes
         backup_blob_base="Dalie64-Backup-Store",
         property_id_overrides=((212, 213),),
         supports_extended_templates=True,
+        check_application=True,
     ),
     # IPAS DaliControl e64 Pro — same OEM chassis as Theben P64 V2 (identical module
     # layout and ObjIdx set). A real IPAS project confirms the e64pro blob is byte-for-byte
@@ -163,12 +167,13 @@ PROFILES: tuple[DaliProfile, ...] = (
     # protocol itself has no IPAS capture yet.
     DaliProfile(
         "ipas",
-        ("M-00EF_A-DA11",),
+        ("M-00EF_A-DA11-22", "M-00EF_A-DA11-21", "M-00EF_A-DA11-20"),
         7,
         element_size_overrides=((208, 10),),
         backup_blob_base="Dalie64-Backup-Store",
         property_id_overrides=((212, 213),),
         supports_extended_templates=True,
+        check_application=True,
     ),
     # Eelectron DALI Control Gateway 2CH (IC02D01DAL). Its application names IPAS as the original
     # manufacturer and it keeps the gc16 blob, as MDT's does, and it takes MDT's layout: DALI

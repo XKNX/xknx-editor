@@ -17,6 +17,7 @@ from xknxeditor.app.plugins.project.space_text import (
     space_type_name,
     trade_label,
 )
+from xknxeditor.app.word_search import has_words
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.service import BuildingsView
@@ -148,6 +149,7 @@ class BuildingSearch:
                     device.name,
                     device.individual_address,
                     device.product_name,
+                    device.order_number,
                     device.hardware_name,
                     device.manufacturer_name,
                     device.description,
@@ -186,10 +188,16 @@ class BuildingSearch:
             return {ident for ident, searched in texts.items() if text in searched}
 
         index = self._index
+        # Each word on its own: what is on the label of a device is in several of its texts.
+        words = tuple(text.split())
         found = Found(
             spaces=matching(index.spaces),
             trades=matching(index.trades),
-            devices=matching(index.devices),
+            devices={
+                ident
+                for ident, searched in index.devices.items()
+                if has_words(words, searched)
+            },
             functions=matching(index.functions),
             links=matching(index.links),
         )

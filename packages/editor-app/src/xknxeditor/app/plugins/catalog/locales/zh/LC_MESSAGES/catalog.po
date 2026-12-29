@@ -369,3 +369,9 @@ msgstr "显示隐藏的产品"
 
 msgid "Nothing found for this search"
 msgstr "此搜索未找到任何内容"
+
+msgid "(name of the product)"
+msgstr "（产品名称）"
+
+msgid "The name is too long with its number."
+msgstr "名称加上编号后过长。"

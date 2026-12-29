@@ -60,6 +60,7 @@ def _device(svc: ProjectService, pid: str, address: str, name: str = "") -> int:
         product_name="Product",
         hardware_name="Hardware",
         manufacturer_name="Maker",
+        order_number="AKD-0201.02",
     )
 
 
@@ -72,6 +73,7 @@ def _info(device: int, address: str | None, name: str = "") -> SpaceDeviceInfo:
         product_name="Product",
         hardware_name="Hardware",
         manufacturer_name="Maker",
+        order_number="AKD-0201.02",
     )
 
 

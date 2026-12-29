@@ -931,6 +931,22 @@ class ProjectMessages:
             count,
         )
 
+    def HISTORY_EV_ASSIGNED_DEVICES(self, count: int) -> str:
+        # {target}: a room or another building part.
+        return _.plural(
+            "Assigned {count} device to '{target}'.",
+            "Assigned {count} devices to '{target}'.",
+            count,
+        )
+
+    def SPACES_ASSIGN_LEFT_OUT(self, count: int) -> str:
+        # Devices ticked to go into a room, which another window changed before the click.
+        return _.plural(
+            "{count} device was left out: it was moved or deleted in the meantime.",
+            "{count} devices were left out: they were moved or deleted in the meantime.",
+            count,
+        )
+
     def HISTORY_EV_COPIED_SPACES(self, count: int) -> str:
         return _.plural(
             "Copied {count} building part to '{target}'.",

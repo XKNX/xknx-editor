@@ -30,7 +30,8 @@ from _gira_gateway import (
     run,
     too_short,
 )
-from xknx.exceptions import ManagementConnectionError
+from xknx.exceptions import ManagementConnectionError, ManagementConnectionTimeout
+from xknx.telegram import Telegram
 from xknx.telegram.apci import APCI, PropertyValueRead, PropertyValueWrite
 
 from xknxeditor.dali import gira_commissioning as commissioning
@@ -631,6 +632,42 @@ async def test_a_failure_at_any_telegram(
         lost = kind in ("no answer", "refused") and at == release
         if kind != "disconnected" and not lost:
             assert gateway.locked == set(), at
+
+
+@pytest.mark.parametrize("name", _TIMEOUTS)
+async def test_command_whose_answer_got_lost_is_not_sent_again(name: str) -> None:
+    """The gateway took the command and only its answer got lost: its register says so."""
+    command, data = COMMANDS[name]
+    write = _write(0, "d1", "1001", data)
+    good = Gateway()
+    expected = await command(programmer(good), 0)
+    gateway = Gateway()
+
+    async def answer_lost(gateway: Gateway, payload: APCI) -> Telegram | None:
+        gateway.answer(payload)
+        return await no_answer(gateway, payload)
+
+    gateway.fault = lambda number, payload: (
+        answer_lost if hexed(payload) == write else None
+    )
+    assert await command(programmer(gateway), 0) == expected
+    assert gateway.sent == good.sent
+    assert gateway.locked == set()
+
+
+@pytest.mark.parametrize("name", _TIMEOUTS)
+async def test_command_the_gateway_did_not_get_is_told(name: str) -> None:
+    command, data = COMMANDS[name]
+    write = _write(0, "d1", "1001", data)
+    gateway = Gateway()
+    gateway.fault = lambda number, payload: (
+        no_answer if hexed(payload) == write else None
+    )
+    with pytest.raises(ManagementConnectionTimeout, match="no answer"):
+        await command(programmer(gateway), 0)
+    assert gateway.sent.count(write) == 1
+    assert _writes(gateway)[-1] == _write(0, "d1", "1001", "06000000")
+    assert gateway.locked == set()
 
 
 async def test_cancel_twice_still_releases_the_lock() -> None:
