@@ -636,7 +636,7 @@ class CatalogService:
             # Asked of the file, not of the catalog's list: a version without a catalog item
             # (a product database converted without catalog entries) is in no list.
             try:
-                before, products = self._service.import_knxprod_contents(
+                products, new = self._service.import_knxprod_contents(
                     data, cancel=cancel, parsed_share=parsed_share
                 )
             finally:
@@ -645,11 +645,7 @@ class CatalogService:
         # A version several catalog items name (each with its own text) is one version.
         products = list({_version_key(p): p for p in reversed(products)}.values())[::-1]
         products = self._in_language(products)
-        return ImportedProducts(
-            products,
-            frozenset(_version_key(p) for p in products)
-            - {_version_key(p) for p in before},
-        )
+        return ImportedProducts(products, new)
 
     def _import_knxprod_bytes(
         self,
@@ -668,14 +664,14 @@ class CatalogService:
             # holds the lock, has what is imported beside this, and lacks a version without a
             # catalog item (a product database converted without catalog entries).
             try:
-                known, products = self._service.import_knxprod_contents(
+                products, new = self._service.import_knxprod_contents(
                     data, cancel=cancel, progress=progress, parsed_share=parsed_share
                 )
             finally:
                 # Also after an error: it can come when the products are stored already.
                 self._forget_products()
-            return self._new_versions(self._in_language(products), known)
-        known = self.get_products()
+            return self._new_versions(self._in_language(products), new)
+        known = {_version_key(p) for p in self.get_products()}
         try:
             self._service.import_knxprod(
                 data,
@@ -688,17 +684,17 @@ class CatalogService:
             )
         finally:
             self._forget_products()
-        return self._new_versions(self.get_products(), known)
+        products = self.get_products()
+        return self._new_versions(products, {_version_key(p) for p in products} - known)
 
     @staticmethod
     def _new_versions(
-        products: list[ProductSummary], known: list[ProductSummary]
+        products: list[ProductSummary], new: Collection[tuple[str, str]]
     ) -> list[ProductSummary]:
-        """``products`` without the versions ``known`` has, each version once."""
-        before = {_version_key(p) for p in known}
+        """Those of ``products`` whose version is among ``new``, each version once."""
         added: dict[tuple[str, str], ProductSummary] = {}
         for product in products:
-            if (key := _version_key(product)) not in before:
+            if (key := _version_key(product)) in new:
                 added.setdefault(key, product)
         return [added[key] for key in sorted(added)]
 
@@ -1217,13 +1213,16 @@ class CatalogService:
         return source is not None and os.path.exists(source[0])
 
     @io_guarded(lambda: None)
-    def product_archive(self, program_id: str) -> bytes | None:
+    def product_archive(
+        self, program_id: str, product_id: str | None = None
+    ) -> bytes | None:
         """A ``.knxprod`` with the product data of a hardware program (its manufacturer's and its
-        application program's), ``None`` for an unknown program. Raises :class:`OSError` or
+        application program's), ``None`` for an unknown program; with ``product_id`` from the
+        file that has this product. Raises :class:`OSError` or
         :class:`~xknxeditor.prod.errors.ArchiveError` when none can be made, a
         :class:`~xknxeditor.catalog.core.product_members.NoCatalogError` when the product data
         comes from a project without ``Catalog.xml``."""
-        return self._service.product_archive(program_id)
+        return self._service.product_archive(program_id, product_id)
 
     def refresh(self) -> None:
         self._forget_products()
