@@ -176,9 +176,7 @@ def test_a_link_to_a_missing_group_address_is_named(
     assert stored == _COUNTS | {GROUP_ADDRESSES: 6, LINKS: 6}
     (note,) = notes
     assert (note.code, note.count, note.more) == (MISSING_LINK_ADDRESSES, 1, 0)
-    assert note.detail.startswith("1.1.1 ")
-    assert " / " in note.detail
-    assert note.detail.endswith(" (GA-1)")
+    assert note.detail == "1.1.1 / 4 Output A-X (GA-1)"
 
 
 def test_the_first_group_objects_are_named_and_the_others_counted(
@@ -205,6 +203,34 @@ def test_the_first_group_objects_are_named_and_the_others_counted(
         source.with_suffix(".xknx"), tmp_path / "out.knxproj", schema="23"
     )
     assert result.import_notes == notes
+
+
+@pytest.mark.parametrize(
+    ("text", "label"),
+    [
+        ("{{0:Channel A}}  Switch", "40 Channel A Switch"),
+        ("{{0}} Switch", "40 Switch"),
+        ("{{0}}", "40"),
+    ],
+)
+def test_a_text_with_a_parameter_is_named_by_its_default(
+    tmp_path: Path, text: str, label: str
+) -> None:
+    device = _device(2, "GA-99", address=2).replace(
+        "<ComObjectInstanceRef ", f'<ComObjectInstanceRef Text="{text}" '
+    )
+    source = _changed(knxproj_fixture(), tmp_path / "p.knxproj", _with_line(2, device))
+    notes, _stored = _imported(source)
+    assert [note.detail for note in notes] == [f"1.2.2 Spare / {label} (GA-99)"]
+
+
+def test_a_group_object_the_product_does_not_have_is_named_by_its_id(
+    tmp_path: Path,
+) -> None:
+    device = _device(2, "GA-99", address=2).replace("O-40_R-1433", "O-9999_R-1")
+    source = _changed(knxproj_fixture(), tmp_path / "p.knxproj", _with_line(2, device))
+    notes, _stored = _imported(source)
+    assert [note.detail for note in notes] == ["1.2.2 Spare / O-9999_R-1 (GA-99)"]
 
 
 def test_only_the_missing_link_of_a_group_object_is_left_out(tmp_path: Path) -> None:

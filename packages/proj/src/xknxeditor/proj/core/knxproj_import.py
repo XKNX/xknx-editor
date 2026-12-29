@@ -1958,7 +1958,9 @@ def _build(
     _insert_links(session, state)
     logger.debug("build: links done")
     _note_missing_links(state)
-    _note_different_counts(session, state)
+    _best_effort(
+        "numbers of the project", lambda: _note_different_counts(session, state), None
+    )
     # Import-loss notes (raw-XML detection + what was left out while building), echoed at export.
     project.import_notes = dumps(state.extras.losses)
     logger.info(
@@ -2030,10 +2032,14 @@ def _note_missing_links(state: _ImportState) -> None:
     )
 
 
+# A parameter value in the text of a group object: ``{{0}}``, or with a default ``{{0:Channel A}}``.
+_TEXT_PARAMETER = re.compile(r"\{\{[^{}:]*:?([^{}]*)\}\}")
+
+
 def _object_label(coir: ComObjectInstanceRef) -> str:
     """The number and text of a group object, by which the user finds it."""
     number = coir.number
-    text = " ".join((coir.text or coir.function_text or coir.name or "").split())
+    text = " ".join(_TEXT_PARAMETER.sub(r"\1", coir.text or "").split())
     return (
         " ".join(filter(None, (None if number is None else str(number), text)))
         or coir.ref_id
