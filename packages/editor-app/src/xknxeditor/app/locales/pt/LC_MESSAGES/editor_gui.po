@@ -1963,6 +1963,12 @@ msgstr[2] "{count} versões de produto de {name}, todas já estão no catálogo:
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "Importadas {versions} de {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Estes produtos estão no catálogo a partir de um projeto, com dados de produto diferentes dos deste ficheiro. O catálogo mantém os dados do projeto. Para usar os do ficheiro, elimine os produtos do catálogo e carregue o ficheiro novamente:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Estes produtos estão no catálogo a partir de um projeto e têm um programa de aplicação em comum com este ficheiro, mas o conteúdo deste programa é diferente. Os dispositivos com este programa de aplicação usam a versão do projeto ou a do ficheiro:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} versão de produto"

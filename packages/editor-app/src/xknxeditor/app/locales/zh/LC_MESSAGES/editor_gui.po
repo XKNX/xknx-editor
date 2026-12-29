@@ -1905,6 +1905,12 @@ msgstr[0] "{name} 中的 {count} 个产品版本已在产品目录中："
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "已从 {name} 导入 {versions}，{new}："
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "这些产品是随项目进入产品目录的，其产品数据与此文件不同。产品目录保留项目中的数据。如要使用文件中的数据，请从产品目录中删除这些产品，然后重新加载该文件："
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "这些产品是随项目进入产品目录的，与此文件有相同的应用程序，但其内容不同。使用此应用程序的设备会采用项目中的版本或文件中的版本："
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} 个产品版本"

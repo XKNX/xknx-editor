@@ -2003,6 +2003,12 @@ msgstr[1] "{count} vöruútgáfur úr {name}, allar þegar í vörulistanum:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} fluttar inn úr {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Þessar vörur eru í vörulistanum úr verkefni, með önnur vörugögn en eru í þessari skrá. Vörulistinn heldur gögnunum úr verkefninu. Til að nota gögn skrárinnar skaltu eyða vörunum úr vörulistanum og hlaða skránni aftur:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Þessar vörur eru í vörulistanum úr verkefni og eiga verkforrit sameiginlegt með þessari skrá, en innihald þess er annað. Tæki með þetta verkforrit nota annaðhvort útgáfuna úr verkefninu eða þá úr skránni:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} vöruútgáfa"

@@ -23,6 +23,7 @@ from xknxeditor.app.plugins.recover.service import (
     RecoverService,
     Verification,
 )
+from xknxeditor.catalog import DifferingProgram
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
     LoadablePart,
@@ -574,6 +575,10 @@ async def test_catalog_candidates_are_visible_and_selectable(
         lambda app_id: SimpleNamespace(id=app_id),
     )
     service.fetch_error = "alternative catalog: limit"
+    service.kept_programs = [
+        DifferingProgram("HP-one", kept=True),
+        DifferingProgram("HP-two", kept=False),
+    ]
     async with Client(mcp) as client:
         status = await _data(
             client,
@@ -589,6 +594,8 @@ async def test_catalog_candidates_are_visible_and_selectable(
         assert not result["selected"] and result["compatibility_checked"]
         assert result["catalog_candidates"][1]["application_id"] == "APP-two"
         assert status["catalog_fetch_error"] == "alternative catalog: limit"
+        assert status["differs_from_project"] == ["HP-one"]
+        assert status["application_differs_from_project"] == ["HP-two"]
         selected = await _data(client, "recover_select", addresses=["1.1.5"])
         assert selected["entries"][0]["selected"]
         with pytest.raises(Exception, match="out of range"):

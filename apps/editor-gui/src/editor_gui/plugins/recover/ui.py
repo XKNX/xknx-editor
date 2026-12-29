@@ -236,6 +236,8 @@ class RecoverPanel:
             imgui.text_disabled(S.STATUS_FETCHING % {"what": service.fetch_status})
         if service.fetch_error:
             imgui.text_wrapped(service.fetch_error)
+        if service.kept_products:
+            imgui.text_wrapped(service.kept_products)
         if service.apply_status:
             imgui.text_colored(status_color("success"), service.apply_status)
         if warning := service.apply_warning():

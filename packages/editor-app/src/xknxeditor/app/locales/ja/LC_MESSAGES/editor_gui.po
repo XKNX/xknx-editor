@@ -1905,6 +1905,12 @@ msgstr[0] "{name}の製品バージョン{count}個は、すでにカタログ�
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{name}から{versions}をインポートしました（{new}）："
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "次の製品はプロジェクトからカタログに追加されたもので、製品データがこのファイルと異なります。カタログにはプロジェクトのデータが残ります。ファイルのデータを使うには、カタログから製品を削除してからファイルをもう一度読み込んでください："
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "次の製品はプロジェクトからカタログに追加されたもので、このファイルと共通のアプリケーションプログラムがありますが、その内容が異なります。このアプリケーションプログラムのデバイスは、プロジェクトの版とファイルの版のどちらかを使います："
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count}個の製品バージョン"

@@ -72,6 +72,8 @@ from xknxeditor.catalog.core.products import (
     product_facts,
     products_for_versions,
 )
+from xknxeditor.catalog.core.project_products import DifferingProgram
+from xknxeditor.catalog.core.stored_files import is_project_file
 from xknxeditor.catalog.core.upload import (
     StoreTidying,
     finish_taking_in,
@@ -356,7 +358,7 @@ class CatalogService:
                 referred.append(file.name)
                 continue
             try:
-                self._take_in(file.read_bytes(), cancel)
+                self._take_in(file, cancel)
             except ImportCancelled:
                 raise
             except FileNotFoundError:
@@ -378,12 +380,15 @@ class CatalogService:
             self._finish_taking_in(referred, not_taken, replaced)
         return StoreTakenIn(taken, failed + len(not_taken))
 
-    def _take_in(self, content: bytes, cancel: threading.Event | None) -> None:
-        try:
-            self.import_knxprod(content, cancel=cancel)
-        except ArchiveError:
-            # The product data of a project, which lacks Catalog.xml.
-            self.import_knxprod(content, require_catalog=False, cancel=cancel)
+    def _take_in(self, file: Path, cancel: threading.Event | None) -> None:
+        content = file.read_bytes()
+        if not is_project_file(file):
+            try:
+                self.import_knxprod(content, cancel=cancel)
+                return
+            except ArchiveError:
+                pass  # The product data of a project, which lacks Catalog.xml.
+        self.import_knxprod(content, require_catalog=False, cancel=cancel)
 
     # --- ingest -----------------------------------------------------------
 
@@ -799,8 +804,11 @@ class CatalogService:
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
+        differing: Callable[[DifferingProgram], None] | None = None,
     ) -> tuple[list[ProductSummary], list[ProductSummary]]:
-        """Import a product archive and return its catalog versions before and after the import."""
+        """Import a product archive and return its catalog versions before and after the import.
+        ``differing`` hears the hardware programs the catalog has from a project with other
+        product data than the archive."""
         content = product_members(content)
         provided = archive_versions(content)
         with self._import_lock:
@@ -814,6 +822,7 @@ class CatalogService:
                 progress=progress,
                 parsed_share=parsed_share,
                 provided=provided,
+                differing=differing,
             )
             return before, self._products_for_versions(provided.versions)
 

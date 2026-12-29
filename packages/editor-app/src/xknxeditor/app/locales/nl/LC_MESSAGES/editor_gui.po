@@ -1988,6 +1988,12 @@ msgstr[1] "{count} productversies uit {name}, allemaal al in de catalogus:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} uit {name} geïmporteerd, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Deze producten staan vanuit een project in de catalogus, met andere productgegevens dan dit bestand. De catalogus behoudt de gegevens uit het project. Om de gegevens uit het bestand te gebruiken, verwijdert u de producten uit de catalogus en laadt u het bestand opnieuw:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Deze producten staan vanuit een project in de catalogus en hebben een applicatieprogramma gemeen met dit bestand, maar de inhoud ervan verschilt. Apparaten met dit applicatieprogramma gebruiken de versie uit het project of die uit het bestand:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} productversie"

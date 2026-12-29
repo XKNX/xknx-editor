@@ -1934,6 +1934,12 @@ msgstr[1] "{count} versione produktesh nga {name}, të gjitha tashmë në katalo
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "U importuan {versions} nga {name}, {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Këto produkte janë në katalog nga një projekt, me të dhëna produkti të ndryshme nga ato të këtij skedari. Katalogu i ruan të dhënat e projektit. Për të përdorur të dhënat e skedarit, fshini produktet nga katalogu dhe ngarkojeni përsëri skedarin:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Këto produkte janë në katalog nga një projekt dhe kanë një program aplikativ të përbashkët me këtë skedar, por përmbajtja e tij ndryshon. Pajisjet me këtë program aplikativ përdorin ose versionin e projektit, ose atë të skedarit:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} version produkti"

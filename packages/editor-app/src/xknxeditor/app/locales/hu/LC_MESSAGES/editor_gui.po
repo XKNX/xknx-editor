@@ -2003,6 +2003,12 @@ msgstr[1] "{count} termékverzió innen: {name}, már a katalógusban:"
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} importálva ({name}), {new}:"
 
+msgid "These products are in the catalog from a project, with other product data than this file has. The catalog keeps the data from the project. To use the file's data, delete the products from the catalog and load the file again:"
+msgstr "Ezek a termékek egy projektből kerültek a katalógusba, és más termékadataik vannak, mint ennek a fájlnak. A katalógus megtartja a projekt adatait. A fájl adatainak használatához törölje a termékeket a katalógusból, és töltse be újra a fájlt:"
+
+msgid "These products are in the catalog from a project and share an application program with this file, but its content differs. Devices with this application program use either the version from the project or the one from the file:"
+msgstr "Ezek a termékek egy projektből kerültek a katalógusba, és van közös alkalmazási programjuk ezzel a fájllal, de annak tartalma eltér. Az ezt az alkalmazási programot használó készülékek vagy a projektből, vagy a fájlból származó változatot használják:"
+
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} termékverzió"
