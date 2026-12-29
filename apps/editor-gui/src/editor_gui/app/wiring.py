@@ -766,6 +766,8 @@ class WiringMixin(Declared):
         if trace_key_store.apply_cached_key():
             self._log.info("trace key loaded")
         self._register_editor()
+        if self._update_scope is not None:
+            self_update.remove_old_downloads()
         # Best-effort check for a newer release on GitHub (unless the user disabled it).
         if self._update_check_enabled():
             self._start_update_check(manual=False)
