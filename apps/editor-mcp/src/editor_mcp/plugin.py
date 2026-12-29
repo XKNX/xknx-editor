@@ -167,6 +167,7 @@ class McpServerPlugin:
             integrations=runtime.integrations,
             integration_tools=integration_tools,
             tool_discovery=lambda: config.discovery,
+            read_only=lambda: config.read_only,
         )
         runtime.stop_clients = server.stop
         return server
@@ -184,9 +185,11 @@ class McpServerPlugin:
         integrations: tuple[Integration, ...] = (),
         integration_tools: tuple[RegisterTools, ...] = (),
         tool_discovery: Callable[[], str] | None = None,
+        read_only: Callable[[], bool] = lambda: False,
         browser_files: Callable[[], BrowserFiles | None] = lambda: None,
     ) -> None:
-        """``tool_discovery`` selects "all", "search" or "catalog" (the setting Tool Discovery)."""
+        """``tool_discovery`` selects "all", "search" or "catalog" (the setting Tool Discovery),
+        ``read_only`` whether clients may change nothing (the setting Read Only)."""
         self._log = Logger(api.log, "mcp")
         self._context_args: dict[str, Any] = {
             "api": api,
@@ -201,6 +204,7 @@ class McpServerPlugin:
             "recover": recover,
             "integrations": integrations,
             "integration_tools": integration_tools,
+            "read_only": read_only,
         }
         if tool_discovery is not None:
             self._context_args["tool_discovery"] = tool_discovery

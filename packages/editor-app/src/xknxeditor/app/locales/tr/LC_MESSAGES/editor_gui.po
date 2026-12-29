@@ -1976,6 +1976,12 @@ msgstr "ETS bu dosyayı reddeder: Dosyanın bir imzalama anahtarıyla imzalanmas
 msgid "Export Anyway"
 msgstr "Yine de dışa aktar"
 
+msgid "Read Only"
+msgstr "Salt Okunur"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "Yapay zekâ araçları projeye bakabilir, değişiklikleri önizleyebilir ve veri yolundan okuyabilir, ancak hiçbir şeyi değiştiremez: düzenleme yapamaz, dosya yazamaz, bağlanamaz ve cihaz programlayamaz. Bunu yalnızca siz yeniden kapatabilirsiniz. Yapay zekâ aracı değişikliği yeniden bağlandığında görür."
+
 msgid "Tool Discovery"
 msgstr "Araç keşfi"
 
