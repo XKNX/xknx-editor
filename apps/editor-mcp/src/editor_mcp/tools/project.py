@@ -23,7 +23,7 @@ import time
 from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
 
@@ -1390,11 +1390,10 @@ def hidden_parameter_rows(
 ) -> list[dict[str, Any]]:
     """The parameters the device's configuration hides now, once each, with ``visible: false``
     and the ``section`` (tabs and blocks, outermost first) of the first place they appear in.
+    Their value is the saved one, also in a module that is switched off, else their default.
     Parameters no user ever sees (Access None, or in a block that is never shown) are left out;
     ``modified_only`` keeps those whose value differs from their default, ``words`` those that
     have each of them in their label or shown value."""
-    from dataclasses import replace
-
     from xknxeditor.namespaces.intermediate.access_t import Access
 
     ui = device.dynamic_ui
@@ -1414,7 +1413,7 @@ def hidden_parameter_rows(
         ):
             continue
         seen.add(ref_id)
-        value = ui.get_value(ref_id)
+        value = ui.kept_value(ref_id)
         parameter = replace(
             parameter, value=parameter.default_value if value is None else value
         )
@@ -1457,30 +1456,73 @@ def apply_parameter(
     *,
     confirm: bool = False,
 ) -> dict[str, Any]:
-    """Set a user-editable parameter as one undo step and return :func:`param_change_result`.
+    """:func:`edit_parameter` with :func:`param_change_result`. Shared by project_set_parameter
+    and the batch set_parameter op."""
+    before = visible_state(device)
+    edit = edit_parameter(project, device, parameter_ref_id, value, confirm=confirm)
+    return edit_result(project, device.node_id, edit, before)
+
+
+@dataclass(frozen=True, slots=True)
+class ParameterEdit:
+    """An edit that was made: the value asked for, what it changed and the links it dropped."""
+
+    device: Device
+    ref_id: str
+    requested: str
+    changes: dict[str, tuple[str | None, str | None]]
+    lost_links: list[dict[str, Any]]
+
+
+def edit_parameter(
+    project: ProjectService,
+    device: Device,
+    parameter_ref_id: str,
+    value: str,
+    *,
+    confirm: bool = False,
+) -> ParameterEdit:
+    """Set a user-editable parameter as one undo step.
 
     edit_params (not set_param) applies and reconciles as one undo step and raises on reject
     WITHOUT the GUI's stash-and-retry, so a rejected MCP set never silently takes effect on a later
-    edit. Shared by project_set_parameter and the batch set_parameter op."""
+    edit."""
     # Reject NON-editable targets (absent / Access.NONE / Access.READ); matches what the GUI lets a
     # user change. The core engine's active-set guard alone would still accept hidden-but-
     # internally-active and read-only parameters.
     require_editable_param(device, parameter_ref_id)
-    before = visible_state(device)
     from xknxeditor.app.native_pages import confirmed_native_changes
 
     with confirmed_native_changes(confirm):
         changes = project.edit_params(device, [(parameter_ref_id, value)], mode="edit")
-    # A change of the com-object set rebuilds the device; its new com-objects are on the new one,
-    # the links the change dropped on the edited one.
-    after = project.find_device_by_node_id(device.node_id) or device
+    # The links the change dropped are on the edited device, also when it was built again.
+    lost_links = list(getattr(device, "last_lost_links", []) or [])
+    return ParameterEdit(device, parameter_ref_id, value, changes, lost_links)
+
+
+def changes_now(
+    device: Any, changes: Mapping[str, tuple[str | None, str | None]]
+) -> dict[str, tuple[str | None, str | None]]:
+    """``changes`` with the values ``device`` has now, after more edits."""
+    ui = device.dynamic_ui
+    return {
+        ref: (old, new if (now := ui.kept_value(ref)) is None else now)
+        for ref, (old, new) in changes.items()
+    }
+
+
+def edit_result(
+    project: ProjectService, node_id: int, edit: ParameterEdit, before: VisibleState
+) -> dict[str, Any]:
+    """The :func:`param_change_result` of ``edit`` on the device as it is now."""
+    # A change of the com-object set rebuilds the device; its new com-objects are on the new one.
     return param_change_result(
-        after,
-        parameter_ref_id,
-        value,
-        changes,
+        project.find_device_by_node_id(node_id) or edit.device,
+        edit.ref_id,
+        edit.requested,
+        edit.changes,
         before=before,
-        lost_links=list(getattr(device, "last_lost_links", []) or []),
+        lost_links=edit.lost_links,
     )
 
 
@@ -3522,9 +3564,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         each item only ref_id, label and value (plus value_label for an enum, value_text for a
         time, and suffix).
         ``include_hidden`` also lists the parameters the current configuration hides (a switch
-        further up selects another branch), each once with ``visible: false`` and its
-        ``section`` ("Tab > Block > …", where it appears once shown); visible items then carry
-        ``visible: true``. Use it with ``search`` to find a setting that is not shown yet, then
+        further up selects another branch), each once with ``visible: false``, its saved
+        value (which it has again once shown) and its ``section`` ("Tab > Block > …", where it
+        appears once shown); visible items then carry ``visible: true``. Use it with ``search`` to find a setting that is not shown yet, then
         project_plan_parameter for the edits that show it. Parameters no user ever sees are not
         listed. A hidden parameter has no place in the tree yet, so ``include_hidden`` does not
         combine with ``subtree_id``; its ``section`` tells where it appears.
@@ -3889,7 +3931,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 }
                 if step.value_label is not None:
                     row["value_label"] = step.value_label
-                row["current_value"] = ui.get_value(step.ref_id) if ui else None
+                current = ui.kept_value(step.ref_id) if ui else None
+                row["current_value"] = (
+                    step.parameter.default_value if current is None else current
+                )
                 steps.append(row)
             planned = [
                 {
@@ -5267,8 +5312,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``channels`` (the ref_ids of the other channels that took the value), ``skipped_channels``
         (the names of the channels that keep their value because they do not have this parameter
         now, with their current function) and, when some refused it, ``rejected_channels``
-        ({ref_id, channel, error}). ``lost_links`` lists the links dropped in all these
-        channels; the other fields describe the edit of the parameter itself."""
+        ({ref_id, channel, error}). ``tree_token``, ``value`` and what was shown or hidden
+        describe the device after the last channel, and ``lost_links`` lists the links dropped
+        in all of them; ``changed`` names what the edit of the parameter itself
+        calculated, with the values after the last channel."""
 
         def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
@@ -5283,8 +5330,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             def edit_primary(
                 current: Device, target: str, requested: str
-            ) -> dict[str, Any]:
-                return apply_parameter(
+            ) -> ParameterEdit:
+                return edit_parameter(
                     project, current, target, requested, confirm=confirm
                 )
 
@@ -5295,11 +5342,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     raise ValueError(str(exc)) from exc
                 project.edit_params(current, [(target, requested)], mode="edit")
 
+            before = visible_state(device)
             with confirmed_native_changes(confirm):
                 edit = project.edit_param_in_channels(
                     device, ref, value, edit_primary, edit_peer
                 )
-            result = edit.result
+            # Only now: each channel can show, hide or calculate more on the device.
+            after = project.find_device_by_node_id(device.node_id) or device
+            first = replace(
+                edit.result, changes=changes_now(after, edit.result.changes)
+            )
+            result = edit_result(project, device.node_id, first, before)
             result["channels"] = edit.applied
             result["skipped_channels"] = edit.skipped
             if edit.lost_links:

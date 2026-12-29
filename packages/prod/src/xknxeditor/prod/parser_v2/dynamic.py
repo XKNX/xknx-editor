@@ -2209,6 +2209,24 @@ class DynamicUI:
         value = scope.get(local)
         return value if value is not None else self._idx.default_value(local)
 
+    def kept_value(self, ref_id: str) -> str | None:
+        """As :meth:`get_value`, also for a parameter of a module instance the current values
+        switch off: the value it keeps until the instance comes back, else its default.
+        ``None`` where the state never had the instance."""
+        value = self.get_value(ref_id)
+        if value is not None or (found := self._set_aside(ref_id)) is None:
+            return value
+        scope, local = found
+        value = scope.get(local)
+        return value if value is not None else self._idx.default_value(local)
+
+    def _set_aside(self, ref_id: str) -> tuple[ParameterState, str] | None:
+        """The place of a value of a module instance that is not there now. Looked for without
+        an evaluation."""
+        if self._state.find_scope_for_qualified(ref_id) is not None:
+            return None
+        return self._state.scope_set_aside(ref_id)
+
     def validate_parameter_values(self) -> None:
         """Check resolved values, including selectors without storage.
 
@@ -2248,12 +2266,8 @@ class DynamicUI:
         )
 
     def _journal(self) -> Journal:
-        def aside(ref_id: str) -> tuple[ParameterState, str] | None:
-            """The place of a value of a module instance that is not there now. Looked for
-            without an evaluation: only some of the change's values are written yet."""
-            if self._state.find_scope_for_qualified(ref_id) is not None:
-                return None
-            return self._state.scope_set_aside(ref_id)
+        # Looked for without an evaluation: only some of the change's values are written yet.
+        aside = self._set_aside
 
         def read(ref_id: str) -> str | None:
             found = aside(ref_id)
