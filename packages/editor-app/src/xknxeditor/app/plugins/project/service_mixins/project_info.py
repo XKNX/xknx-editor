@@ -270,14 +270,24 @@ class ProjectInfoMixin(Declared):
         p = self._svc.project(self._pid)
         return loads(p.import_notes)
 
-    def next_free_group_address(self) -> str | None:
-        """The next unused group address, style-formatted (e.g. ``"0/0/2"``); None if no project."""
+    def next_free_group_address(
+        self, start_address: str | None = None, count: int = 1
+    ) -> str | None:
+        """The next unused group address, style-formatted (e.g. ``"0/0/2"``); None if no project.
+
+        It is looked for from ``start_address`` on, and with ``count`` it is the first of that many
+        free ones in a row within one group. Raises ``ValueError`` when there are none, for a
+        ``start_address`` that is no group address and for a ``count`` no group can hold."""
         if self._pid is None:
             return None
-        from xknxeditor.proj.core.addressing import format_ga
+        from xknxeditor.proj.core.addressing import format_ga, parse_ga
 
-        value = self._svc.next_free_group_address(self._pid, _INSTALLATION)
-        return format_ga(value, self.group_address_style)
+        style = self.group_address_style
+        start = 1 if start_address is None else parse_ga(start_address, style)
+        value = self._svc.next_free_group_address(
+            self._pid, _INSTALLATION, start=start, count=count
+        )
+        return format_ga(value, style)
 
     def manufacturer_help(
         self, device: Device, filenames: Mapping[str, str], language: str

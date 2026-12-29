@@ -60,6 +60,29 @@ def _status_code(state: str) -> str:
     }.get(state, "")
 
 
+def _in_project(
+    service: RecoverService, entry: RecoverEntry
+) -> list[dict[str, Any]] | None:
+    """The devices the open project has at the address of ``entry``."""
+    matches = service.project_matches()
+    found = matches.get(entry.address) if matches is not None else None
+    if found is None:
+        return None
+    return [
+        {
+            "node_id": match.device.node_id,
+            "name": match.device.name,
+            "comparison": match.comparison.value,
+            "manufacturer_id": app_id.manufacturer_id if app_id else None,
+            "application_number": app_id.application_number if app_id else None,
+            "application_version": app_id.application_version if app_id else None,
+            "application_version_text": app_id.version_text if app_id else None,
+        }
+        for match in found
+        for app_id in (match.device.app_id,)
+    ]
+
+
 def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
     from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
@@ -74,6 +97,7 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
         "application_number": app_id.application_number if app_id else None,
         "application_version": app_id.application_version if app_id else None,
         "application_version_text": app_id.version_text if app_id else None,
+        "in_project": _in_project(service, entry),
         "product_ref_id": entry.product_ref_id,
         "product_name": entry.product_name,
         "status": _status_code(service.entry_state(entry)),
@@ -319,7 +343,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         devices are matched with its products again, without the bus: busy is true meanwhile.
         Each entry has
         {address, mask_version, manufacturer_id, application_number, application_version,
-        application_version_text (major.minor, 0x2A is 2.10), product_ref_id, product_name (in
+        application_version_text (major.minor, 0x2A is 2.10), in_project [{node_id, name,
+        comparison, manufacturer_id, application_number, application_version,
+        application_version_text}] (the devices the project open now has at this address, with
+        the application the project has for them, null when it has none or does not say which;
+        comparison with the application the device reported: same | other_version (no fault) |
+        other_application | no_application_reported (it has none, or does not tell it, e.g.
+        after a secure commissioning) | nothing_to_compare (no application known in the
+        project). Empty: not in the project; null: no project is open, or a background task
+        holds it and nothing is known yet), product_ref_id, product_name (in
         the product language), status (found | ambiguous | no_application | unprogrammed
         | recovered | incomplete (the values found do not fit what was read,
         recover_search_again may help) | partly_read (see not_read; tell the user before adding

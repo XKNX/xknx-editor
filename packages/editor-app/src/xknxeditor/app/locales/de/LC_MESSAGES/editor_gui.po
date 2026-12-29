@@ -1984,6 +1984,16 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} Gruppe"
 msgstr[1] "{count} Gruppen"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} Funktion verweist auf Gruppenadressen, die in der Originaldatei fehlen. Sie wurde ohne diese importiert: {functions}"
+msgstr[1] "{count} Funktionen verweisen auf Gruppenadressen, die in der Originaldatei fehlen. Sie wurden ohne diese importiert: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} Gebäudeteil hat einen Typ, den dieser Editor nicht kennt. Er wurde als allgemeiner Gebäudeteil importiert: {parts}"
+msgstr[1] "{count} Gebäudeteile haben einen Typ, den dieser Editor nicht kennt. Sie wurden als allgemeine Gebäudeteile importiert: {parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Die Originaldatei hatte {count} Anlage. Sie wurde zu einer zusammengefasst."

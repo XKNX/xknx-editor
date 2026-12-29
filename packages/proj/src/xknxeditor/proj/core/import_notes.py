@@ -39,6 +39,12 @@ INCOMPLETE_DEVICES = "incomplete_devices"
 # Devices without parameters and group objects, as the product data of the archive for them could not
 # be read; ``detail`` lists each product with its devices.
 UNREADABLE_PRODUCTS = "unreadable_products"
+# Functions without the group addresses the archive does not contain; ``detail`` lists each function
+# with its building part and the missing references.
+MISSING_FUNCTION_ADDRESSES = "missing_function_addresses"
+# Building parts of a type that does not exist, imported as general ones; ``detail`` lists them with
+# that type.
+UNKNOWN_SPACE_TYPES = "unknown_space_types"
 
 # The losses that leave out parts of the project a user works with, not only details.
 MISSING_DATA = frozenset(
@@ -49,6 +55,7 @@ MISSING_DATA = frozenset(
         SKIPPED_DEVICES,
         INCOMPLETE_DEVICES,
         UNREADABLE_PRODUCTS,
+        MISSING_FUNCTION_ADDRESSES,
     }
 )
 

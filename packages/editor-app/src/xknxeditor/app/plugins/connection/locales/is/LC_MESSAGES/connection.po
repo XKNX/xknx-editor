@@ -205,6 +205,18 @@ msgstr "Ekki næst samband við skilin eða þau svara ekki."
 msgid "All tunnels of the interface are in use."
 msgstr "Öll göng skilanna eru í notkun."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Skilin hafa engin laus göng með einkvæmu einstaklingsvistfangi. Athugaðu gangavistföng skilanna."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Umbeðin göng skilanna eru þegar í notkun."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Aðgangsorðin sem notuð voru veita ekki aðgang að umbeðnum göngum. Athugaðu hvort verkefnið eða lyklakippan á við skilin."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Umbeðna vistfangið er ekki gangavistfang skilanna. Athugaðu hvort verkefnið eða lyklakippan á við skilin."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Skilin höfnuðu tengingunni ({code})."
 

@@ -371,3 +371,34 @@ msgstr "Slechts een deel van het bereik is doorzocht. Over de andere adressen is
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "De verbinding met de interface werd tijdens het zoeken onderbroken. Adressen die vanaf dat moment niet antwoordden, worden niet vermeld."
+
+msgid "Project"
+msgstr "Project"
+
+msgid "Not in the project"
+msgstr "Niet in het project"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Andere versie (project %(project)s, apparaat %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Andere applicatie"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Geen applicatie gemeld"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Niets te vergelijken"
+
+msgid "Hide devices with the same application and version"
+msgstr "Apparaten met dezelfde applicatie en versie verbergen"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d apparaat verborgen"
+msgstr[1] "%(count)d apparaten verborgen"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "waarvan %(count)d geselecteerd"
+msgstr[1] "waarvan %(count)d geselecteerd"

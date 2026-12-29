@@ -1649,6 +1649,24 @@ class DynamicUI:
         self._invalidate()
         return capture.controlled_ref_ids() if capture is not None else set()
 
+    def parameters_controlling(self, com_object_ref_id: str) -> list[str]:
+        """The other way round of :meth:`com_objects_controlled_by`: the (instance-qualified)
+        parameters that decide whether the device has the com-object ``com_object_ref_id`` now,
+        those of the Chooses and Repeats around it from the outer to the inner one. Of an object
+        listed in several places, those of each place the current values reach, in the order of
+        the tree. Selectors no page ever shows are not among them; the others may be on a page
+        that is not shown now. Evaluated on a copy of the settled state."""
+        self.ui()
+        snapshot = self._active_snapshot
+        capture = snapshot[0] if snapshot is not None else None
+        if capture is None:
+            capture = EvalCapture()
+            state = copy.deepcopy(self._state)
+            state.reset_alloc_positions()
+            self._tree.eval(EvalContext(state, idx=self._idx, capture=capture))
+        chains = capture.chains.get(com_object_ref_id, ())
+        return list(dict.fromkeys(param for chain in chains for param in chain))
+
     def active_parameter_driven_com_object_ref_ids(self) -> set[str]:
         """The com-object ref-ids the device should instantiate for its CURRENT parameter values —
         the parameter-driven active set, matching what a genuine import materialises.
@@ -3045,6 +3063,20 @@ class DynamicUI:
         value at all (a picture, ``TypeNone``); ``False`` for an unknown ref."""
         tc = self._idx.type_of(self.local_ref_id(ref_id))
         return tc is not None and not has_value(tc)
+
+    def same_value(self, ref_id: str, first: str | None, second: str | None) -> bool:
+        """Whether two values of the (possibly module-qualified) parameter ref ``ref_id`` are the
+        same one for its type, however they are written (``1`` and ``1.0`` of a float)."""
+        if first == second:
+            return True
+        tc = self._idx.type_of(self.local_ref_id(ref_id))
+        if first is None or second is None or tc is None:
+            return False
+        try:
+            first = check_value(first, tc, text_encoding=self.text_encoding)
+        except ValueError:
+            return False
+        return _same_value(first, second, tc, self.text_encoding)
 
     def argument_value(self, ref_id: str) -> str | None:
         """The value of the module argument the module-qualified parameter ``ref_id`` takes its
