@@ -107,6 +107,9 @@ from xknxeditor.app.device import com_object_display_name
 from xknxeditor.app.plugins.project.group_address_files import GroupAddressImport
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    linked_device_text,
+)
 from xknxeditor.app.word_search import (
     Words,
     has_words,
@@ -592,12 +595,14 @@ class GroupAddressesPanel:
         self._pump_reads()
 
         # Adopt an externally requested selection (Health navigation) once, before drawing.
-        if self._take_requested_ga is not None:
+        # While another thread holds the project, the request waits.
+        if real and self._take_requested_ga is not None:
             requested = self._take_requested_ga()
             if requested is not None:
                 if requested not in self._without_link:
                     # It would stay hidden.
                     self._only_without_link = False
+                self._unhide(tree, ("group_address", requested))
                 self._selection.choose(requested)
                 self._detailed_ga_id = requested
                 self._selected_range_id = None
@@ -1086,8 +1091,7 @@ class GroupAddressesPanel:
             self._get_uses() if self._only_without_link else {}
         )
         rows = self._matches[node.id] if self._filtering else node.group_addresses
-        wanted = self._rows.wanted("group_address")
-        needed = {*always, *marked, wanted} - {None}
+        needed = {*always, *marked, *self._rows.needed("group_address")} - {None}
         if (
             rows
             and not (needed and any(ga.id in needed for ga in rows))
@@ -1294,9 +1298,17 @@ class GroupAddressesPanel:
         if added[0][0] == "group_range":
             # Without a group address yet, it has none without a link.
             self._only_without_link = False
+        self._unhide(tree, added[0])
+
+    def _unhide(self, tree: "list[GroupRangeInfo]", element: tuple[str, int]) -> None:
+        """Take off a text in the filter that hides ``element`` (kind and id)."""
+        path = _paths_to(tree, {element}).get(element)
+        if path is None:
+            return
         self._update_matches(tree, search_words(self._filter_text))
-        if self._filtering and not self._matched(added[0], paths[added[0]]):
+        if self._filtering and not self._matched(element, path):
             self._filter_text = ""
+            self._update_matches(tree, ())
 
     def _matched(self, element: tuple[str, int], path: tuple[int, ...]) -> bool:
         """Whether the filter shows ``element``, which is in the groups ``path``."""
@@ -2051,11 +2063,7 @@ class GroupAddressesPanel:
             return self._com_names_cache
         names: dict[int, ObjectNames] = {}
         for index, device in enumerate(devices):
-            # Imported devices are often unnamed; fall back to the product name (as the
-            # Topology tree does), and prefix the individual address for context.
-            primary = device.display_name or "?"
-            ia = device.individual_address
-            label = f"{ia}  {primary}" if ia else primary
+            label = linked_device_text(device)
             for co in device.com_objects:
                 if co.db_id is not None:
                     names[co.db_id] = ObjectNames(

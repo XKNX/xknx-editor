@@ -14,7 +14,7 @@ from imgui_bundle import imgui
 
 from editor_gui import web
 from editor_gui.app import instances
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets import dialog
@@ -51,7 +51,7 @@ class _Exits:
         self.clock = _Clock()
         self.button: int | None = None
         monkeypatch.setattr(
-            "editor_gui.main.hello_imgui.get_runner_params", lambda: self.params
+            "editor_gui.classic.hello_imgui.get_runner_params", lambda: self.params
         )
         patch_app_global(monkeypatch, "bring_to_front", lambda: None)
         monkeypatch.setattr(instances, "time", self.clock)

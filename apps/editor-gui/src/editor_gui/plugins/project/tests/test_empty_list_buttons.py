@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
 from editor_gui.plugins.project.ui.group_addresses import has_group_addresses
@@ -173,7 +173,7 @@ def test_the_group_address_export_needs_group_addresses(
 def test_clear_cache_looks_at_the_cache_at_most_once_a_second(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui import main
+    from editor_gui import classic as main
 
     looked: list[bool] = []
     answers = iter([False, True])

@@ -31,8 +31,18 @@ msgstr "复制链接（{count}）"
 msgid "Paste Links ({count})"
 msgstr "粘贴链接（{count}）"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "将复制的链接和标志按顺序分配给勾选的对象（第 1 个对第 1 个，第 2 个对第 2 个，…），替换每个目标的当前链接。"
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "将复制的链接按顺序分配给勾选的对象（第 1 个对第 1 个，第 2 个对第 2 个，…），替换每个目标的当前链接。"
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "当两个对象在其产品中的标志相同时，标志也会一并采用。"
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "复制的组对象数量与目标数量不同。已复制：{copied}，目标：{targets}，已粘贴：{pasted}。"
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "已跳过 {count} 个组对象，因为复制的对象大小不同："
 
 msgid "Merge"
 msgstr "合并"

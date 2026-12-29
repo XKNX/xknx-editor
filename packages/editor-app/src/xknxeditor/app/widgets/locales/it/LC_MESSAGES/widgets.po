@@ -31,8 +31,20 @@ msgstr "Copia collegamenti ({count})"
 msgid "Paste Links ({count})"
 msgstr "Incolla collegamenti ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Assegna in ordine i collegamenti e i flag copiati agli oggetti spuntati (1° al 1°, 2° al 2°, …), sostituendo i collegamenti attuali di ogni destinazione."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Assegna in ordine i collegamenti copiati agli oggetti spuntati (1° al 1°, 2° al 2°, …), sostituendo i collegamenti attuali di ogni destinazione."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Anche i flag vengono ripresi quando entrambi gli oggetti hanno gli stessi flag nei loro prodotti."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Il numero di oggetti di gruppo copiati è diverso da quello delle destinazioni. Copiati: {copied}, destinazioni: {targets}, incollati: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} oggetto di gruppo è stato tralasciato, perché quello copiato ha un'altra dimensione:"
+msgstr[1] "{count} di oggetti di gruppo sono stati tralasciati, perché quelli copiati hanno un'altra dimensione:"
+msgstr[2] "{count} oggetti di gruppo sono stati tralasciati, perché quelli copiati hanno un'altra dimensione:"
 
 msgid "Merge"
 msgstr "Unisci"

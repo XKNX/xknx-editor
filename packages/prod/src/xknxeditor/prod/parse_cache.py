@@ -51,7 +51,6 @@ from xknxeditor.namespaces import (
     detect_version,
     parse_progress,
 )
-from xknxeditor.namespaces.intermediate.knx import Knx
 
 from .data import to_ir
 from .errors import ImportCancelled, check_cancelled
@@ -60,6 +59,8 @@ from .resources import available_memory, usable_cpu_count
 
 if TYPE_CHECKING:
     from multiprocessing.sharedctypes import Synchronized
+
+    from xknxeditor.namespaces.intermediate.knx import Knx
 
     from .application import ApplicationHeader
     from .parser_v2.dynamic import DynamicTreeBuilder
@@ -672,6 +673,8 @@ def _entry(loaded: Any) -> tuple[Knx, Trees | None, Translations] | None:
     """The IR, the trees of the current code and the translations in a loaded entry: an IR alone
     (as stored by a process that keeps no trees, or without application programs), ``(IR, code,
     trees)`` or ``(IR, code, trees, translations)``."""
+    from xknxeditor.namespaces.intermediate.knx import Knx
+
     if isinstance(loaded, Knx):
         return loaded, None, ()
     if (

@@ -31,8 +31,20 @@ msgstr "Copiere legături ({count})"
 msgid "Paste Links ({count})"
 msgstr "Lipire legături ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Alocă legăturile și indicatorii copiați obiectelor bifate, în ordine (primul la primul, al doilea la al doilea, …), înlocuind legăturile actuale ale fiecărei ținte."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Alocă legăturile copiate obiectelor bifate, în ordine (primul la primul, al doilea la al doilea, …), înlocuind legăturile actuale ale fiecărei ținte."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Indicatorii sunt preluați și ei când ambele obiecte au aceiași indicatori în produsele lor."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Numărul obiectelor de grup copiate diferă de cel al țintelor. Copiate: {copied}, ținte: {targets}, lipite: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} obiect de grup a fost omis, deoarece cel copiat are altă dimensiune:"
+msgstr[1] "{count} obiecte de grup au fost omise, deoarece cele copiate au altă dimensiune:"
+msgstr[2] "{count} de obiecte de grup au fost omise, deoarece cele copiate au altă dimensiune:"
 
 msgid "Merge"
 msgstr "Combinare"

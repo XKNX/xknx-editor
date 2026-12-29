@@ -16,7 +16,7 @@ import pytest
 from editor_mcp.settings import McpSettings
 
 from editor_gui.app.lifecycle import LifecycleMixin
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S, in_locale
 from xknxeditor.app import memory_cap_cache, settings, trace_key
 from xknxeditor.app.plugins.backups import settings as backup_settings
@@ -386,8 +386,8 @@ def test_the_user_reads_what_happened(
         _log_service=SimpleNamespace(take_new=list),
         _log=SimpleNamespace(warning=lambda _event, **data: logged.append(data)),
         _toasts=SimpleNamespace(
-            add=lambda text, level, _seconds: shown.append((text, level)),
             add_records=lambda _records: None,
+            add=lambda text, level, _seconds: shown.append((text, level)),
             render=lambda: None,
         ),
     )

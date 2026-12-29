@@ -12,10 +12,10 @@ from types import SimpleNamespace
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.app import background
 from editor_gui.app.palette_search import PaletteItem, PaletteSearch
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.project.strings import S as PROJECT
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.project.tests.buildings_view_support import _panel
