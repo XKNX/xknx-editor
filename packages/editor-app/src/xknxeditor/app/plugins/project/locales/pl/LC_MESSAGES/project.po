@@ -6537,8 +6537,17 @@ msgstr "Urządzenia nie przeniesiono, ponieważ linia nie ma wolnego adresu indy
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Żadne urządzenie nie jest w trybie programowania. Naciśnij przycisk programowania urządzenia, a następnie uruchom operację ponownie."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Więcej niż jedno urządzenie jest w trybie programowania. Zakończ tryb programowania pozostałych, a następnie uruchom operację ponownie."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Więcej niż jedno urządzenie jest w trybie programowania: {devices}. Zakończ tryb programowania pozostałych, a następnie uruchom operację ponownie."
+
+msgid "a new device ({address})"
+msgstr "nowe urządzenie ({address})"
+
+msgid "several new devices ({address})"
+msgstr "kilka nowych urządzeń ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "kilka urządzeń o adresie {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Urządzenie w trybie programowania ma adres {found}, a nie {expected}. Zakończ jego tryb programowania, a następnie uruchom operację ponownie."
