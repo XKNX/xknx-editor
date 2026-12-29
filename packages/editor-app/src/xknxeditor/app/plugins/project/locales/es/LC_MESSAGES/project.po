@@ -262,6 +262,24 @@ msgstr "Sustituye un dispositivo por una copia de otro del proyecto (la plantill
 msgid "Not taken over:"
 msgstr "No se ha conservado:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Enlazado con un objeto de grupo que puede significar otra cosa:"
+
+msgid "Different data type"
+msgstr "Tipo de datos diferente"
+
+msgid "Different direction"
+msgstr "Dirección diferente"
+
+msgid "Different channel"
+msgstr "Canal diferente"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objeto puede significar otra cosa. Compruebe también las demás filas, ya que no se detectan todas las diferencias."
+msgstr[1] "{count} de objetos pueden significar otra cosa. Compruebe también las demás filas, ya que no se detectan todas las diferencias."
+msgstr[2] "{count} objetos pueden significar otra cosa. Compruebe también las demás filas, ya que no se detectan todas las diferencias."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: ningún objeto de grupo correspondiente"
 
@@ -1081,9 +1099,6 @@ msgstr "Ajustes de Objetos de Grupo ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Nombres de Canales ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Error al actualizar el programa de aplicación"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "La actualización eliminó lo que se indica a continuación. Deshacer lo restaura."
@@ -3695,6 +3710,12 @@ msgstr[0] "{count} copia creada"
 msgstr[1] "{count} de copias creadas"
 msgstr[2] "{count} copias creadas"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Las copias usan {count} dirección de grupo del origen: {addresses}"
+msgstr[1] "Las copias usan {count} de direcciones de grupo del origen: {addresses}"
+msgstr[2] "Las copias usan {count} direcciones de grupo del origen: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "Cambiará {count} dirección"
@@ -5876,8 +5897,8 @@ msgstr "No creado"
 msgid "Existing group used"
 msgstr "Grupo existente usado"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Enlazada por cada copia: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Las copias usan las direcciones de grupo del origen. Para darles otras nuevas, elija «{create}» en «{associations}»."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Algunas asociaciones se pierden porque no se pudieron crear todas las direcciones de grupo nuevas."
@@ -6902,6 +6923,60 @@ msgstr "Modo de climatización"
 msgid "Window Contact"
 msgstr "Contacto de ventana"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Actualizar {count} Dispositivo"
+msgstr[1] "Actualizar {count} de Dispositivos"
+msgstr[2] "Actualizar {count} Dispositivos"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} dispositivo con esta versión"
+msgstr[1] "Los {count} de dispositivos con esta versión"
+msgstr[2] "Los {count} dispositivos con esta versión"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} dispositivo actualizado. Ahora necesita una descarga completa."
+msgstr[1] "{count} de dispositivos actualizados. Cada uno necesita ahora una descarga completa."
+msgstr[2] "{count} dispositivos actualizados. Cada uno necesita ahora una descarga completa."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} dispositivo no tiene una versión más reciente y quedó como estaba."
+msgstr[1] "{count} de dispositivos no tienen una versión más reciente y quedaron como estaban."
+msgstr[2] "{count} dispositivos no tienen una versión más reciente y quedaron como estaban."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} dispositivo actualizado se puede actualizar otra vez, a una versión aún más reciente."
+msgstr[1] "{count} de dispositivos actualizados se pueden actualizar otra vez, a una versión aún más reciente."
+msgstr[2] "{count} dispositivos actualizados se pueden actualizar otra vez, a una versión aún más reciente."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "No se pudo actualizar {count} dispositivo:"
+msgstr[1] "No se pudieron actualizar {count} de dispositivos:"
+msgstr[2] "No se pudieron actualizar {count} dispositivos:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Actualizar programa de aplicación de {count} dispositivo"
+msgstr[1] "Actualizar programa de aplicación de {count} de dispositivos"
+msgstr[2] "Actualizar programa de aplicación de {count} dispositivos"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Actualización cancelada, no se cambió nada"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "El catálogo no tiene una versión más reciente que sustituya a esta"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "La versión más reciente no se puede leer del catálogo"
+
+msgid "The update failed: {error}"
+msgstr "Error en la actualización: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "«{name}» no puede estar en el lugar elegido. Elija como destino: {places}"
 
@@ -6937,3 +7012,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} copia"
 msgstr[1] "{count} de copias"
 msgstr[2] "{count} copias"
+
+msgid "Not linked with a group object"
+msgstr "No enlazada con ningún objeto de grupo"
+
+msgid "Show in Group Addresses"
+msgstr "Mostrar en direcciones de grupo"
+
+msgid "Sends"
+msgstr "Envía"
+
+msgid "Receives"
+msgstr "Recibe"
+
+msgid "Sends and receives"
+msgstr "Envía y recibe"
+
+msgid "Neither sends nor receives"
+msgstr "No envía ni recibe"
+
+msgid "The product data of the device is missing"
+msgstr "Faltan los datos de producto del dispositivo"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} objeto de grupo más en direcciones de grupo"
+msgstr[1] "{count} de objetos de grupo más en direcciones de grupo"
+msgstr[2] "{count} objetos de grupo más en direcciones de grupo"

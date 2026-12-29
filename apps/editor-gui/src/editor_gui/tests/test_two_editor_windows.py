@@ -22,7 +22,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs, web
 from editor_gui.app import instances as instances_ui
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
@@ -175,7 +175,9 @@ def front(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 @pytest.fixture
 def exits(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     params = SimpleNamespace(app_shall_exit=False)
-    monkeypatch.setattr("editor_gui.main.hello_imgui.get_runner_params", lambda: params)
+    monkeypatch.setattr(
+        "editor_gui.classic.hello_imgui.get_runner_params", lambda: params
+    )
     return params
 
 

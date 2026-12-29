@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.app import background
 from editor_gui.plugins.project import ProjectPlugin
 from editor_gui.plugins.project.strings import S

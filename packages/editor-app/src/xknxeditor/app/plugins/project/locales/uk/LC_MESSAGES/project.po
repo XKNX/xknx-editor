@@ -262,6 +262,24 @@ msgstr "Замінює пристрій копією іншого пристро
 msgid "Not taken over:"
 msgstr "Не перенесено:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Зв'язано з груповим об'єктом, який може означати інше:"
+
+msgid "Different data type"
+msgstr "Інший тип даних"
+
+msgid "Different direction"
+msgstr "Інший напрямок"
+
+msgid "Different channel"
+msgstr "Інший канал"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} об'єкт може означати інше. Перевірте й інші рядки, оскільки знаходяться не всі відмінності."
+msgstr[1] "{count} об'єкти можуть означати інше. Перевірте й інші рядки, оскільки знаходяться не всі відмінності."
+msgstr[2] "{count} об'єктів можуть означати інше. Перевірте й інші рядки, оскільки знаходяться не всі відмінності."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: немає відповідного групового об'єкта"
 
@@ -1081,9 +1099,6 @@ msgstr "Налаштування групових об'єктів ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Назви каналів ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Не вдалося оновити прикладну програму"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Оновлення видалило перелічене нижче. Команда «Відмінити» відновить це."
@@ -3695,6 +3710,12 @@ msgstr[0] "Створено {count} копію"
 msgstr[1] "Створено {count} копії"
 msgstr[2] "Створено {count} копій"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Копії використовують {count} групову адресу джерела: {addresses}"
+msgstr[1] "Копії використовують {count} групові адреси джерела: {addresses}"
+msgstr[2] "Копії використовують {count} групових адрес джерела: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "Буде змінено {count} адресу"
@@ -5872,8 +5893,8 @@ msgstr "Не створено"
 msgid "Existing group used"
 msgstr "Використано наявну групу"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Зв'язується кожною копією: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Копії використовують групові адреси джерела. Щоб надати їм нові, виберіть «{create}» у розділі «{associations}»."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Деякі прив'язки втрачаються, оскільки не всі нові групові адреси вдалося створити."
@@ -6898,6 +6919,60 @@ msgstr "Режим HVAC"
 msgid "Window Contact"
 msgstr "Віконний контакт"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Оновити {count} пристрій"
+msgstr[1] "Оновити {count} пристрої"
+msgstr[2] "Оновити {count} пристроїв"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} пристрій із цією версією"
+msgstr[1] "Усі {count} пристрої з цією версією"
+msgstr[2] "Усі {count} пристроїв із цією версією"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "Оновлено {count} пристрій. Тепер він потребує повного завантаження."
+msgstr[1] "Оновлено {count} пристрої. Кожен із них тепер потребує повного завантаження."
+msgstr[2] "Оновлено {count} пристроїв. Кожен із них тепер потребує повного завантаження."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} пристрій не має новішої версії й залишився без змін."
+msgstr[1] "{count} пристрої не мають новішої версії й залишилися без змін."
+msgstr[2] "{count} пристроїв не мають новішої версії й залишилися без змін."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} оновлений пристрій можна оновити ще раз, до ще новішої версії."
+msgstr[1] "{count} оновлені пристрої можна оновити ще раз, до ще новішої версії."
+msgstr[2] "{count} оновлених пристроїв можна оновити ще раз, до ще новішої версії."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "Не вдалося оновити {count} пристрій:"
+msgstr[1] "Не вдалося оновити {count} пристрої:"
+msgstr[2] "Не вдалося оновити {count} пристроїв:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Оновити прикладну програму {count} пристрою"
+msgstr[1] "Оновити прикладну програму {count} пристроїв"
+msgstr[2] "Оновити прикладну програму {count} пристроїв"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Оновлення скасовано, нічого не змінено"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "У каталозі немає новішої версії, яка замінює цю"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Не вдається прочитати новішу версію з каталогу"
+
+msgid "The update failed: {error}"
+msgstr "Не вдалося виконати оновлення: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "«{name}» не може бути у вибраному місці. Виберіть як ціль: {places}"
 
@@ -6933,3 +7008,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} копія"
 msgstr[1] "{count} копії"
 msgstr[2] "{count} копій"
+
+msgid "Not linked with a group object"
+msgstr "Не зв'язано з груповим об'єктом"
+
+msgid "Show in Group Addresses"
+msgstr "Показати в групових адресах"
+
+msgid "Sends"
+msgstr "Надсилає"
+
+msgid "Receives"
+msgstr "Приймає"
+
+msgid "Sends and receives"
+msgstr "Надсилає та приймає"
+
+msgid "Neither sends nor receives"
+msgstr "Не надсилає й не приймає"
+
+msgid "The product data of the device is missing"
+msgstr "Відсутні дані продукту пристрою"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Ще {count} груповий об'єкт у групових адресах"
+msgstr[1] "Ще {count} групові об'єкти в групових адресах"
+msgstr[2] "Ще {count} групових об'єктів у групових адресах"

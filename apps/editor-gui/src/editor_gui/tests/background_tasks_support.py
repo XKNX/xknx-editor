@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.widgets.toasts import Toasts
 from xknxeditor.app.concurrency import MainThreadExecutor

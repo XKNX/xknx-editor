@@ -262,6 +262,23 @@ msgstr "Zëvendëson një pajisje me kopjen e një tjetre në projekt (shablloni
 msgid "Not taken over:"
 msgstr "Nuk u morën:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Lidhur me një objekt grupi që mund të ketë kuptim tjetër:"
+
+msgid "Different data type"
+msgstr "Lloj tjetër i të dhënave"
+
+msgid "Different direction"
+msgstr "Drejtim tjetër"
+
+msgid "Different channel"
+msgstr "Kanal tjetër"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt mund të ketë kuptim tjetër. Kontrolloni edhe rreshtat e tjerë, sepse nuk gjendet çdo ndryshim."
+msgstr[1] "{count} objekte mund të kenë kuptim tjetër. Kontrolloni edhe rreshtat e tjerë, sepse nuk gjendet çdo ndryshim."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: asnjë objekt grupi përkatës"
 
@@ -1080,9 +1097,6 @@ msgstr "Cilësimet e objekteve të grupit ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Emrat e kanaleve ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Përditësimi i programit aplikativ dështoi"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Përditësimi hoqi sa renditet më poshtë. Zhbëj e rikthen."
@@ -3655,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "U krijua {count} kopje"
 msgstr[1] "U krijuan {count} kopje"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopjet përdorin {count} adresë grupi të burimit: {addresses}"
+msgstr[1] "Kopjet përdorin {count} adresa grupi të burimit: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresë do të ndryshojë"
@@ -5805,8 +5824,8 @@ msgstr "Nuk krijohet"
 msgid "Existing group used"
 msgstr "Përdoret grupi ekzistues"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Çdo kopje lidhet me: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopjet përdorin adresat e grupit të burimit. Për t’u dhënë të reja, zgjidhni “{create}” te “{associations}”."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Disa lidhje do të mungojnë, sepse nuk mund të krijohen të gjitha adresat e reja të grupeve."
@@ -6813,6 +6832,53 @@ msgstr "Modaliteti HVAC"
 msgid "Window Contact"
 msgstr "Kontakti i dritares"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Përditëso {count} pajisje"
+msgstr[1] "Përditëso {count} pajisje"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} pajisje me këtë version"
+msgstr[1] "Të gjitha {count} pajisjet me këtë version"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "U përditësua {count} pajisje. Tani i duhet një shkarkim i plotë."
+msgstr[1] "U përditësuan {count} pajisje. Secilës i duhet tani një shkarkim i plotë."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} pajisje nuk ka version më të ri dhe mbeti siç ishte."
+msgstr[1] "{count} pajisje nuk kanë version më të ri dhe mbetën siç ishin."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} pajisje e përditësuar mund të përditësohet edhe një herë, në një version edhe më të ri."
+msgstr[1] "{count} pajisje të përditësuara mund të përditësohen edhe një herë, në një version edhe më të ri."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} pajisje nuk mund të përditësohej:"
+msgstr[1] "{count} pajisje nuk mund të përditësoheshin:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Përditëso programin aplikativ të {count} pajisjeje"
+msgstr[1] "Përditëso programin aplikativ të {count} pajisjeve"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Përditësimi u anulua, asgjë nuk u ndryshua"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Katalogu nuk ka version më të ri që e zëvendëson këtë"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Versioni më i ri nuk mund të lexohet nga katalogu"
+
+msgid "The update failed: {error}"
+msgstr "Përditësimi dështoi: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "“{name}” nuk mund të jetë në vendin e zgjedhur. Zgjidhni si destinacion: {places}"
 
@@ -6846,3 +6912,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopje"
 msgstr[1] "{count} kopje"
+
+msgid "Not linked with a group object"
+msgstr "Nuk është lidhur me një objekt grupi"
+
+msgid "Show in Group Addresses"
+msgstr "Shfaq te adresat e grupeve"
+
+msgid "Sends"
+msgstr "Dërgon"
+
+msgid "Receives"
+msgstr "Merr"
+
+msgid "Sends and receives"
+msgstr "Dërgon dhe merr"
+
+msgid "Neither sends nor receives"
+msgstr "As nuk dërgon, as nuk merr"
+
+msgid "The product data of the device is missing"
+msgstr "Mungojnë të dhënat e produktit të pajisjes"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Edhe {count} objekt grupi te adresat e grupeve"
+msgstr[1] "Edhe {count} objekte grupi te adresat e grupeve"

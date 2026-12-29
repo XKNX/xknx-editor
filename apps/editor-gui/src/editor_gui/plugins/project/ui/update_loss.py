@@ -1,5 +1,5 @@
-"""Dialog that names what an update of the application program did not carry over; it stays open
-until the user closes it."""
+"""Dialog that names what an update of application programs did not carry over, and the devices it
+could not update; it stays open until the user closes it."""
 
 from __future__ import annotations
 
@@ -15,9 +15,16 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
+from editor_gui.widgets.dpi import px
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.application_update import ApplicationUpdateLoss
+    from xknxeditor.app.plugins.project.service_mixins.app_change import (
+        ApplicationUpdates,
+    )
+
+# How high the list of the devices gets before it scrolls (unscaled pixels).
+_LIST_HEIGHT = 360.0
 
 
 def update_loss_sections(loss: ApplicationUpdateLoss) -> list[tuple[str, list[str]]]:
@@ -43,14 +50,30 @@ def update_loss_sections(loss: ApplicationUpdateLoss) -> list[tuple[str, list[st
     ]
 
 
-class UpdateLossDialog:
-    def __init__(self) -> None:
-        # The updates not confirmed yet, each with the name of its device.
-        self._waiting: list[tuple[str, ApplicationUpdateLoss]] = []
+def update_summary(made: ApplicationUpdates) -> list[str]:
+    """What an update did: a line for how many devices were updated, how many had no newer
+    version and how many could be updated once more."""
+    return [
+        text(count).format(count=count)
+        for text, count in (
+            (S.UPDATE_APP_DONE, len(made.updated)),
+            (S.UPDATE_APP_AGAIN, len(made.again)),
+            (S.UPDATE_APP_WITHOUT, len(made.without_update)),
+        )
+        if count
+    ]
 
-    def open(self, device: str, loss: ApplicationUpdateLoss) -> None:
-        """Show what the update of ``device`` removed, after what is shown already."""
-        self._waiting.append((device, loss))
+
+class UpdateLossDialog:
+    """What updates did, when there is more to tell than how many devices they updated."""
+
+    def __init__(self) -> None:
+        # The updates not confirmed yet.
+        self._waiting: list[ApplicationUpdates] = []
+
+    def open(self, made: ApplicationUpdates) -> None:
+        """Show what an update removed and could not do, after what is shown already."""
+        self._waiting.append(made)
 
     def cancel(self) -> None:
         """Forget what is shown: another project is open."""
@@ -66,15 +89,43 @@ class UpdateLossDialog:
         if not begin_dialog(popup, width=QUESTION_WIDTH):
             return
         if self._waiting:
-            device, loss = self._waiting[0]
-            imgui.text_wrapped(device)
-            imgui.text_wrapped(S.UPDATE_APP_LOST)
-            for heading, lines in update_loss_sections(loss):
-                imgui.spacing()
-                imgui.text_disabled(heading)
-                for line in lines:
-                    imgui.text_wrapped(line)
+            made = self._waiting[0]
+            for line in update_summary(made):
+                imgui.text_wrapped(line)
+            # Many devices scroll in here: the button stays in view.
+            imgui.set_next_window_size_constraints(
+                imgui.ImVec2(0.0, 0.0),
+                imgui.ImVec2(imgui.FLT_MAX, px(_LIST_HEIGHT)),
+            )
+            if imgui.begin_child(
+                "##devices", child_flags=imgui.ChildFlags_.auto_resize_y
+            ):
+                _render_devices(made)
+            imgui.end_child()
         if dialog_buttons(S.BTN_OK) == 0 or not self._waiting:
             del self._waiting[:1]
             imgui.close_current_popup()
         end_dialog()
+
+
+def _render_devices(made: ApplicationUpdates) -> None:
+    """Why devices were not updated, then what the others lost, device by device."""
+    if made.failed:
+        count = len(made.failed)
+        imgui.spacing()
+        imgui.text_wrapped(S.UPDATE_APP_NOT_UPDATED(count).format(count=count))
+        for device in made.failed:
+            imgui.text_wrapped(f"{device.name}: {device.reason}")
+    lost = [(d.name, d.result.lost) for d in made.updated if d.result and d.result.lost]
+    if not lost:
+        return
+    imgui.spacing()
+    imgui.text_wrapped(S.UPDATE_APP_LOST)
+    for name, loss in lost:
+        imgui.separator()
+        imgui.text_wrapped(name)
+        for heading, lines in update_loss_sections(loss):
+            imgui.spacing()
+            imgui.text_disabled(heading)
+            for line in lines:
+                imgui.text_wrapped(line)
