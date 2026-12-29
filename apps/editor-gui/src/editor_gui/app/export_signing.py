@@ -21,7 +21,7 @@ from editor_gui.widgets.checkbox import (
     checkbox_text_indent,
     wrapped_radio_button,
 )
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
     closed_by_error,
@@ -610,9 +610,9 @@ class ExportSigningMixin(Declared):
                 # user sees the whole account and why a license cannot sign online.
                 if not enabled:
                     imgui.begin_disabled()
-                    imgui.selectable(lbl, False)
+                    combo_entry(lbl, False)
                     imgui.end_disabled()
-                elif imgui.selectable(lbl, pid == self._myknx_selected_pid)[0]:
+                elif combo_entry(lbl, pid == self._myknx_selected_pid):
                     self._myknx_selected_pid = pid
             end_combo()
         if not any(enabled for _pid, _lbl, enabled in self._myknx_products):

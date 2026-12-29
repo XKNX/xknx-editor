@@ -428,7 +428,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
             imgui.text(labels[kind])
             imgui.same_line(width + px(16.0))
             imgui.set_next_item_width(-1)
-            changed, index = combo(f"##time_{kind}", index, names, 16)
+            changed, index = combo(f"##time_{kind}", index, names)
             if changed:
                 self._time_chosen[kind] = addresses[index]
         self._render_connection_lost()
@@ -778,7 +778,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
             self._building_index = min(self._building_index, len(buildings) - 1)
             imgui.set_next_item_width(px(220.0))
             changed, index = combo(
-                "##building", self._building_index, [b.name for b in buildings], 12
+                "##building", self._building_index, [b.name for b in buildings]
             )
             if changed:
                 self._building_index = index
