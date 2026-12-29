@@ -21,7 +21,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tree import collapsing_header
 from editor_gui.widgets.wrapping import dimmed_text
-from xknxeditor.app.local_time import recent_text
+from xknxeditor.app.local_time import date_time_text, recent_text
 
 if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.application_update import ApplicationUpdateLoss
@@ -219,8 +219,9 @@ class UpdateResultsDialog:
         results = self._get_results()
         if _begin_list():
             for index, result in enumerate(results):
+                heading = _heading(result, recent_text(result.time))
                 # The same one stays open when a newer one comes on top.
-                label = f"{_heading(result)}###update{len(results) - index}"
+                label = f"{heading}###update{len(results) - index}"
                 flags = 0 if index else imgui.TreeNodeFlags_.default_open
                 if collapsing_header(label, flags):
                     _render_lines(_result_lines(result.made))
@@ -236,16 +237,22 @@ class UpdateResultsDialog:
         end_dialog()
 
 
-def _heading(result: ApplicationUpdateResult) -> str:
+def _heading(result: ApplicationUpdateResult, time: str) -> str:
     """When an update was made, and whether it is undone."""
-    time = recent_text(result.time)
     return S.UPDATE_APP_UNDONE.format(time=time) if result.undone else time
 
 
 def _results_text(results: Sequence[ApplicationUpdateResult]) -> str:
-    """All of the updates as they are copied, also those that are folded up."""
+    """All of the updates as they are copied, also those that are folded up, and always with the
+    date: the text is read elsewhere and later."""
     return "\n\n\n".join(
-        _plain_text([_Line(_heading(r)), *_result_lines(r.made)]) for r in results
+        _plain_text(
+            [
+                _Line(_heading(r, date_time_text(r.time, seconds=True))),
+                *_result_lines(r.made),
+            ]
+        )
+        for r in results
     )
 
 

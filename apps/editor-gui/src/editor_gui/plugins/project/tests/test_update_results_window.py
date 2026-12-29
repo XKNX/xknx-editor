@@ -31,6 +31,7 @@ from editor_gui.plugins.project.ui.update_loss import (
 )
 from editor_gui.tests.mcp.server_support import _build_project_plugin
 from editor_gui.widgets.strings import S as WIDGET_S
+from xknxeditor.app.local_time import date_time_text
 from xknxeditor.app.plugins.project.application_update import (
     ApplicationUpdateLoss,
     LostParameter,
@@ -43,7 +44,7 @@ from xknxeditor.app.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult,
 )
 
-_TIME = datetime.datetime(2026, 12, 1, 10, 30, tzinfo=datetime.UTC)
+_TIME = datetime.datetime.now(datetime.UTC)
 _LOSS = ApplicationUpdateLoss(
     parameters=(LostParameter("General > Mode", "Timed"),), channels=("Hall",)
 )
@@ -130,7 +131,8 @@ def test_the_newest_is_shown_and_all_are_copied(
     newest, _, rest = text.partition("\n\n\n")
     assert _lines(newest)[1:] == _RESULT_TEXTS
     time = _lines(newest)[0]
-    assert "2026" in time
+    # With the date, also today.
+    assert time == date_time_text(_TIME, seconds=True)
     assert _lines(rest)[0] == S.UPDATE_APP_UNDONE.format(time=time)
     assert "1.1.9 Older" in rest
     # Copying leaves it open.
