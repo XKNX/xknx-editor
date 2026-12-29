@@ -59,7 +59,7 @@ from xknxproject.zip.extractor import extract
 
 from xknxeditor.namespaces import VersionError, detect_version
 from xknxeditor.proj.core import schema_attributes
-from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.addressing import GroupAddressStyle, is_group_address
 from xknxeditor.proj.core.application_flags import only_flags_read
 from xknxeditor.proj.core.group_range_search import GroupRangeSearch
 from xknxeditor.proj.core.import_notes import (
@@ -2392,13 +2392,28 @@ def _build_group_addresses(
     installation: Installation, parser: XMLParser, state: _ImportState
 ) -> None:
     ranges: list[GroupRange] = []
-    _build_ranges(installation, parser.group_ranges, None, ranges, state)
+    listed_in: dict[int, GroupRange] = {}
+    _build_ranges(installation, parser.group_ranges, None, ranges, state, listed_in)
 
+    free = (
+        _style(parser.project_info.group_address_style.value) is GroupAddressStyle.FREE
+    )
     search = GroupRangeSearch(ranges)
     for xga in parser.group_addresses:
-        group_range = search.find(xga.raw_address)
+        listed = (
+            listed_in.get(xga.raw_address)
+            if is_group_address(xga.raw_address)
+            else None
+        )
+        group_range = (
+            (listed or search.find(xga.raw_address))
+            if free
+            else (search.find(xga.raw_address) or listed)
+        )
         if group_range is None:
-            continue  # a group address outside every range would violate the schema; skip it
+            # A group address outside every range and not listed in any group would violate
+            # the schema; skip it.
+            continue
         ga = GroupAddress(
             address=xga.raw_address,
             name=xga.name,
@@ -2432,6 +2447,7 @@ def _build_ranges(
     parent: GroupRange | None,
     collected: list[GroupRange],
     state: _ImportState,
+    listed_in: dict[int, GroupRange],
 ) -> None:
     for xr in xranges:
         # Each range takes the next identity read for its (start, end), in document order.
@@ -2462,7 +2478,9 @@ def _build_ranges(
         )
         installation.group_ranges.append(gr)
         collected.append(gr)
-        _build_ranges(installation, xr.group_ranges, gr, collected, state)
+        for address in getattr(xr, "group_addresses", ()):
+            listed_in[address] = gr
+        _build_ranges(installation, xr.group_ranges, gr, collected, state, listed_in)
 
 
 def _insert_links(session: Session, state: _ImportState) -> None:
