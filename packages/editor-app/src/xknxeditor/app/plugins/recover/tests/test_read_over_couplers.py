@@ -327,7 +327,10 @@ def test_the_length_that_got_through_counts_for_its_way_only(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     elsewhere = "1.3.5"
-    couplers = {COUPLER: LineCoupler(40, tells=False), "1.3.0": LineCoupler(254)}
+    couplers = {
+        COUPLER: LineCoupler(40, tells=False),
+        "1.3.0": LineCoupler(254, tells=False),
+    }
     read, bus = _read(monkeypatch, couplers, DEVICE, elsewhere)
     assert read.connections(elsewhere) == 1
     assert max(_blocks(bus, elsewhere)) == 63
