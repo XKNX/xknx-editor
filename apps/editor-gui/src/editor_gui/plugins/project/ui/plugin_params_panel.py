@@ -40,6 +40,7 @@ from xknxeditor.app.plugin_params import (
     collect_from_device,
     collection_item_id,
     mapping_for_device,
+    shown_only_sections,
 )
 from xknxeditor.app.plugin_providers import PluginConfirmation
 from xknxeditor.app.plugins.project.messages import S as M
@@ -93,7 +94,12 @@ ActionHandler = Callable[["Device", Mapping[str, object]], object]
 _VISIBLE_PARAMETER_ROWS = 12
 # The largest file a section button reads.
 _ACTION_FILE_LIMIT = 16 << 20
-_dali_details = lru_cache(maxsize=4)(dali_details)
+
+
+@lru_cache(maxsize=4)
+def _dali_details(data: bytes, name: str, read_only: bool) -> list[PluginSectionView]:
+    sections = dali_details(data, name)
+    return shown_only_sections(sections) if read_only else sections
 
 
 @dataclass
@@ -276,14 +282,24 @@ class PluginParamsPanel:
             self._e64_views[device.node_id] = Workspace()
         workspace = self._e64_views[device.node_id]
         backup = e64pro.backup(device)
+        read_only = is_read_only(device.app.id if device.app is not None else None)
+        if read_only:
+            imgui.text_wrapped(S.DALI_READ_ONLY)
         if self._e64_project is not None:
             workspace.xml.render(
-                device, backup[1] if backup else None, self._e64_project
+                device,
+                backup[1] if backup else None,
+                self._e64_project,
+                read_only=read_only,
             )
         if backup is None:
             imgui.text_disabled(S.PLUGIN_PARAMS_EMPTY)
             return
-        if self._e64_project is not None and self._e64_run is not None:
+        if (
+            self._e64_project is not None
+            and self._e64_run is not None
+            and not read_only
+        ):
             workspace.program(device, self._e64_project, self._e64_run)
         try:
             root = e64pro.document(backup[1])
@@ -292,7 +308,9 @@ class PluginParamsPanel:
             return
 
         def details() -> None:
-            self._render_sections(device, _dali_details(backup[1], backup[0]))
+            self._render_sections(
+                device, _dali_details(backup[1], backup[0], read_only)
+            )
 
         if self._e64_write is None:
             details()
@@ -319,6 +337,7 @@ class PluginParamsPanel:
                 project=self._e64_project,
                 report=report if self._e64_run is not None else None,
                 service=service if self._e64_run is not None else None,
+                read_only=read_only,
             )
 
     def _render_gc16(

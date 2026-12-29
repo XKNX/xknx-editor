@@ -137,7 +137,7 @@ class DaliMixin(Declared):
         """Store offline DCA edits of a DALI channel (from 0) as one undo step against the
         expected revision."""
         from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro, gc16
-        from xknxeditor.dali.profiles import is_read_only
+        from xknxeditor.app.plugin_params import is_blob_read_only
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id)
@@ -146,11 +146,11 @@ class DaliMixin(Declared):
             )
             if current is None or entry is None or entry[1] != expected:
                 raise ValueError(S.E64_CONFIGURATION_CHANGED)
+            if is_blob_read_only(current):
+                raise ValueError(S.E64_UNSUPPORTED_OPERATION)
             name, data, fmt = entry
             operations = edit if isinstance(edit, list) else (edit,)
             if fmt is not e64pro.E64PRO:
-                if is_read_only(current.app.id if current.app is not None else None):
-                    raise ValueError(S.E64_UNSUPPORTED_OPERATION)
                 types = self.dali_color_types(current, channel)
                 for operation in operations:
                     data = e64pro.apply(data, operation, fmt, types)
@@ -179,11 +179,14 @@ class DaliMixin(Declared):
     ) -> bytes:
         """Replace the offline DCA configuration in one undo step."""
         from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+        from xknxeditor.app.plugin_params import is_blob_read_only
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id)
             if self._pid is None or current is None or not e64pro.supports(current):
                 raise ValueError(S.E64_INVALID_SELECTION)
+            if is_blob_read_only(current):
+                raise ValueError(S.E64_UNSUPPORTED_OPERATION)
             entry = e64pro.backup(current)
             if (entry[1] if entry else None) != expected:
                 raise ValueError(S.E64_CONFIGURATION_CHANGED)
@@ -200,12 +203,15 @@ class DaliMixin(Declared):
     ) -> None:
         """Save verified gateway readback with parameter mirrors in one undo step."""
         from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+        from xknxeditor.app.plugin_params import is_blob_read_only
 
         with self._io_lock:
             current = self.find_device_by_node_id(device.node_id)
             entry = e64pro.backup(current) if current is not None else None
             if current is None or entry is None or entry[1] != expected:
                 raise ValueError(S.E64_CONFIGURATION_CHANGED)
+            if is_blob_read_only(current):
+                raise ValueError(S.E64_UNSUPPORTED_OPERATION)
             e64pro.document(data)
             self._persist_e64pro(current, expected, data, S.DALI_PERSIST_LABEL)
 

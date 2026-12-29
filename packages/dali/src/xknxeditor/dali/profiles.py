@@ -313,6 +313,29 @@ PROFILES: tuple[DaliProfile, ...] = (
         read_only=True,
         check_application=True,
     ),
+    # Siblings of the Theben P64 V2 (DA11-21) with one line: Schneider MTN6725-0101 (7311-21),
+    # Eelectron IC01D03DAL (C031-21), Johnson Controls GRDALI-TW13-KNX (C031-21) and Intesis
+    # INKNXDAL0640300 (DA11-21). Compared by their product data: the same parameters, memory
+    # offsets, group objects and load procedure. That their DALI properties and their saved
+    # configuration are Theben's too is assumed from this. None was tested on a real gateway:
+    # reading and recovery only, with application check. Other versions have no profile, and
+    # neither has Ekinex M-00B6_A-DA11: its number looks alike, but another company makes it.
+    DaliProfile(
+        "p64-siblings",
+        (
+            "M-0064_A-7311-21",
+            "M-006C_A-C031-21",
+            "M-019C_A-C031-21",
+            "M-0077_A-DA11-21",
+        ),
+        7,
+        element_size_overrides=((208, 10),),
+        backup_blob_base="Dalie64-Backup-Store",
+        property_id_overrides=((212, 213),),
+        supports_extended_templates=True,
+        read_only=True,
+        check_application=True,
+    ),
 )
 
 
