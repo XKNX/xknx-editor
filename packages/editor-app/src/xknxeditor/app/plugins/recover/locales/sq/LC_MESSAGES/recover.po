@@ -365,3 +365,34 @@ msgstr "U kërkua vetëm në një pjesë të intervalit. Për adresat e tjera nu
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Lidhja me ndërfaqen u ndërpre gjatë kërkimit. Adresat që nuk u përgjigjën që nga ai çast nuk janë renditur."
+
+msgid "Project"
+msgstr "Projekti"
+
+msgid "Not in the project"
+msgstr "Nuk është në projekt"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Version tjetër (projekti %(project)s, pajisja %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Program tjetër aplikativ"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Nuk u raportua program aplikativ"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Asgjë për të krahasuar"
+
+msgid "Hide devices with the same application and version"
+msgstr "Fshih pajisjet me të njëjtin program aplikativ dhe version"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d pajisje e fshehur"
+msgstr[1] "%(count)d pajisje të fshehura"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "prej tyre %(count)d e zgjedhur"
+msgstr[1] "prej tyre %(count)d të zgjedhura"

@@ -237,6 +237,9 @@ msgstr "Telegram kayıtları"
 msgid "All files"
 msgstr "Tüm Dosyalar"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Telegramlardaki anahtarlar sıfırlarla değiştirildi"
+
 msgid "Export failed: {error}"
 msgstr "Dışa aktarma başarısız: {error}"
 
@@ -275,6 +278,9 @@ msgstr "Kayıt durduruldu"
 
 msgid "Connection was established"
 msgstr "Bağlantı kuruldu"
+
+msgid "Key removed: {data}"
+msgstr "Anahtar kaldırıldı: {data}"
 
 msgid "Connection was lost"
 msgstr "Bağlantı kesildi"
@@ -521,6 +527,24 @@ msgstr "{address} Grup Adresini Gizle"
 
 msgid "Hide Device {address}"
 msgstr "{address} Cihazını Gizle"
+
+msgid "Show Group Address {address}"
+msgstr "{address} Grup Adresini Göster"
+
+msgid "Show Device {address}"
+msgstr "{address} Cihazını Göster"
+
+msgid "This group address is not in the project"
+msgstr "Bu grup adresi projede yok"
+
+msgid "No device in the project has this address"
+msgstr "Projede bu adrese sahip cihaz yok"
+
+msgid "Several devices in the project have this address"
+msgstr "Projede birden fazla cihaz bu adrese sahip"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proje başka bir görev tarafından kullanılıyor. Birazdan yeniden deneyin."
 
 msgid "Only: {address}"
 msgstr "Yalnızca: {address}"

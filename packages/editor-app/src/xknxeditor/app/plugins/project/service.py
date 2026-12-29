@@ -98,6 +98,12 @@ from xknxeditor.app.plugins.project.service_mixins.navigation import (
     NavigationMixin,
     _NavigationState,
 )
+from xknxeditor.app.plugins.project.service_mixins.parameter_reset import (
+    ParameterReset as ParameterReset,
+)
+from xknxeditor.app.plugins.project.service_mixins.parameter_reset import (
+    ParameterResetMixin,
+)
 from xknxeditor.app.plugins.project.service_mixins.parameters import ParametersMixin
 from xknxeditor.app.plugins.project.service_mixins.parameters import (
     rejection_text as rejection_text,
@@ -271,6 +277,7 @@ class ProjectService(
     ComObjectsMixin,
     BuildingsMixin,
     DevicesMixin,
+    ParameterResetMixin,
     ParametersMixin,
     DeviceViewsMixin,
     ProjectFileMixin,
@@ -857,6 +864,7 @@ class ProjectService(
                 "SyncDeviceComObjects",
                 "SyncDeviceModuleInstances",
                 "SetParameter",
+                "ResetDeviceParameters",
                 "SetDeviceIpConfig",
                 "SetDeviceCommissioning",
                 "UpsertDeviceBinaryData",

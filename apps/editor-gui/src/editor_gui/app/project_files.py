@@ -332,12 +332,11 @@ class ProjectFilesMixin(Declared):
                 ProjectStorageError,
             ) as e:
                 # The project open before is open again.
+                text = S.NEW_PROJECT_FAILED.format(path=path, error=str(e))
                 self._log.error(
-                    "project not created", path=path, error=str(e), shown=True
+                    "project not created", path=path, error=str(e), told=text
                 )
-                self._toasts.add(
-                    S.NEW_PROJECT_FAILED.format(path=path, error=str(e)), "error", 15.0
-                )
+                self._toasts.add(text, "error", 15.0)
                 return
             self._log.info("project created", path=path)
             file_dialogs.saved(path, copy=self._project_service.copy_to)
@@ -360,10 +359,9 @@ class ProjectFilesMixin(Declared):
                 saved = service.save_as(Path(path))
             except (OSError, sqlite3.Error) as e:
                 # The project is still open.
-                self._log.error("save as failed", path=path, error=str(e), shown=True)
-                self._toasts.add(
-                    S.SAVE_AS_FAILED.format(path=path, error=str(e)), "error", 15.0
-                )
+                text = S.SAVE_AS_FAILED.format(path=path, error=str(e))
+                self._log.error("save as failed", path=path, error=str(e), told=text)
+                self._toasts.add(text, "error", 15.0)
                 return
             if (
                 saved is not None
@@ -378,10 +376,11 @@ class ProjectFilesMixin(Declared):
             self._flash_toast(S.SAVE_AS_OK.format(name=saved.name))
 
     def _refuse_save_as(self, path: str) -> None:
+        text = S.SAVE_AS_OTHER_PROJECT.format(path=path)
         self._log.warning(
-            "save as refused: another project is open", path=path, shown=True
+            "save as refused: another project is open", path=path, told=text
         )
-        self._warn_toast(S.SAVE_AS_OTHER_PROJECT.format(path=path))
+        self._warn_toast(text)
 
     def _new_untitled_project(self) -> None:
         """Create a project the user has not named yet, so closing the Welcome screen never leaves
@@ -853,6 +852,6 @@ class ProjectFilesMixin(Declared):
             "project file not reachable" if unreachable else "change not saved",
             error=text,
             cause=str(error.__cause__),
-            shown=True,
+            told=text,
         )
         self._toasts.add(text, "error", 15.0)

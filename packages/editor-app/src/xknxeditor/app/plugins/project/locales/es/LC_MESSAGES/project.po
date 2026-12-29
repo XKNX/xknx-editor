@@ -1306,8 +1306,8 @@ msgstr "No hay dispositivos. Abra o importe un proyecto (menú {menu}), o haga c
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrar direcciones de grupo (dirección, nombre)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtrar direcciones de grupo por dirección, nombre o descripción…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtrar direcciones de grupo por dirección, nombre, descripción o tipo de datos…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtrar estancias, dispositivos, funciones, descripciones…"
@@ -4162,14 +4162,20 @@ msgstr "Este símbolo es fijo y no se puede cambiar."
 msgid "No symbol preview is available in this project."
 msgstr "No hay una vista previa del símbolo en este proyecto."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Importación: PNG/BMP de exactamente 64 x 64 píxeles o MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Importación: PNG/BMP de cualquier tamaño o MDT .data."
 
 msgid "Format Details"
 msgstr "Detalles del formato"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Las imágenes no se redimensionan. Usa blanco y negro con un fondo blanco opaco. La transparencia se ignora."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Las imágenes se ajustan a 64 x 64 píxeles y se centran sobre blanco. La transparencia pasa a ser blanca, así que usa un símbolo oscuro."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "La imagen importada no tiene nada lo bastante oscuro para aparecer en negro, así que el símbolo es completamente blanco. Usa una imagen con un símbolo oscuro."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "La imagen es demasiado grande. Puede tener como máximo tantos píxeles como una de 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Los colores se convierten al promedio de rojo, verde y azul. Los valores inferiores a 128 aparecen negros en el dispositivo; a partir de 128, blancos."
@@ -6608,6 +6614,12 @@ msgstr "Solo sin vínculo"
 msgid "Every group address is linked with a group object."
 msgstr "Todas las direcciones de grupo están vinculadas con un objeto de grupo."
 
+msgid "Only without a data type"
+msgstr "Solo sin tipo de datos"
+
+msgid "Every group address has a data type."
+msgstr "Todas las direcciones de grupo tienen un tipo de datos."
+
 msgid "Used elsewhere"
 msgstr "Usada en otro lugar"
 
@@ -6893,6 +6905,18 @@ msgstr "No hay espacio suficiente para todos a partir de {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Sin dirección de inicio se usa la más baja libre."
 
+msgid "Find Free Range"
+msgstr "Buscar Rango Libre"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "El grupo de {start} no tiene ningún hueco lo bastante grande. El siguiente empieza en {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "No hay ningún hueco lo bastante grande a partir de {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Demasiadas filas para un grupo: {count} (máximo: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Alarma de viento"
 
@@ -6971,6 +6995,33 @@ msgstr "La versión más reciente no se puede leer del catálogo"
 msgid "The update failed: {error}"
 msgstr "Error en la actualización: {error}"
 
+msgid "Edit Siemens DALI-2 channel assignment"
+msgstr "Editar asignación de canal Siemens DALI-2"
+
+msgid "Line 2 channel assignments are read-only until a Siemens N 141/32 project confirms how channels on line 2 are numbered."
+msgstr "Las asignaciones de canal en la línea 2 son de solo lectura hasta que un proyecto Siemens N 141/32 confirme cómo se numeran los canales en la línea 2."
+
+msgid "Channel Assignments"
+msgstr "Asignaciones de canales"
+
+msgid "No channel assignments saved on this line."
+msgstr "No hay asignaciones de canales guardadas en esta línea."
+
+msgid "No channels of this type are enabled in the device parameters."
+msgstr "No hay canales de este tipo habilitados en los parámetros del dispositivo."
+
+msgid "Set this DALI line to normal bus operation in the device parameters to assign channels."
+msgstr "Configure esta línea DALI en funcionamiento normal de bus en los parámetros del dispositivo para asignar canales."
+
+msgid "Read or scan the DALI line to assign newly discovered devices."
+msgstr "Lea o escanee la línea DALI para asignar dispositivos recién descubiertos."
+
+msgid "Push-button assignments are not supported by this application version."
+msgstr "Las asignaciones de pulsadores no son compatibles con esta versión de la aplicación."
+
+msgid "Resolution"
+msgstr "Resolución"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "«{name}» no puede estar en el lugar elegido. Elija como destino: {places}"
 
@@ -7007,6 +7058,39 @@ msgstr[0] "{count} copia"
 msgstr[1] "{count} de copias"
 msgstr[2] "{count} copias"
 
+msgid "Reset all parameters of {target}"
+msgstr "Restablecer todos los parámetros de {target}"
+
+msgid "This device is set up in pages of its own, which a reset of its parameters would not cover."
+msgstr "Este dispositivo se configura en páginas propias, que un restablecimiento de sus parámetros no abarcaría."
+
+msgid "This device has saved data of a manufacturer's tool, which a reset of its parameters would not change."
+msgstr "Este dispositivo tiene datos guardados de una herramienta del fabricante, que un restablecimiento de sus parámetros no cambiaría."
+
+msgid "All parameters already have their default values."
+msgstr "Todos los parámetros ya tienen sus valores predeterminados."
+
+msgid "Reset All Parameters…"
+msgstr "Restablecer Todos los Parámetros…"
+
+msgid "Reset All Parameters"
+msgstr "Restablecer Todos los Parámetros"
+
+msgid "Resetting the parameters…"
+msgstr "Restableciendo los parámetros…"
+
+msgid "{count} parameter of '{name}' gets back the default value of the product. This can be undone."
+msgid_plural "{count} parameters of '{name}' get back the default values of the product. This can be undone."
+msgstr[0] "{count} parámetro de '{name}' recupera el valor predeterminado del producto. Esto se puede deshacer."
+msgstr[1] "{count} de parámetros de '{name}' recuperan los valores predeterminados del producto. Esto se puede deshacer."
+msgstr[2] "{count} parámetros de '{name}' recuperan los valores predeterminados del producto. Esto se puede deshacer."
+
+msgid "{count} text is among them, such as a name you entered."
+msgid_plural "{count} texts are among them, such as names you entered."
+msgstr[0] "Entre ellos hay {count} texto, como un nombre introducido."
+msgstr[1] "Entre ellos hay {count} de textos, como nombres introducidos."
+msgstr[2] "Entre ellos hay {count} textos, como nombres introducidos."
+
 msgid "Not linked with a group object"
 msgstr "No enlazada con ningún objeto de grupo"
 
@@ -7033,3 +7117,54 @@ msgid_plural "{count} more group objects in Group Addresses"
 msgstr[0] "{count} objeto de grupo más en direcciones de grupo"
 msgstr[1] "{count} de objetos de grupo más en direcciones de grupo"
 msgstr[2] "{count} objetos de grupo más en direcciones de grupo"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "La línea 1 debe estar configurada en funcionamiento normal del bus (DaliLine.0.LineConfig = 1) antes de asignar canales."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "No hay ninguna posición de asignación libre en la línea 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "No hay canales ECG habilitados en la línea 1 (aumente primero DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Para asignar un ECG recién detectado se necesita una dirección aleatoria."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "La dirección aleatoria {address} ya está asignada al ECG {short_address}; quítela primero."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "El ECG {short_address} no está asignado en la línea {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "La resolución solo se aplica a los sensores de brillo."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Tipo de canal no compatible con esta versión de la aplicación: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "No hay canales de este tipo habilitados en la línea 1 (aumente primero {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "El dispositivo de entrada {short_address}, instancia {instance_number}, ya está asignado como {kind}; quítelo primero."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "El dispositivo de entrada {short_address} ya está asignado con la dirección aleatoria {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "La dirección aleatoria {address} ya está asignada al dispositivo de entrada {short_address}; quítela primero."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Para asignar un dispositivo de entrada que no está en el inventario guardado se necesita una dirección aleatoria."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "El dispositivo de entrada {short_address}, instancia {instance_number}, tiene el tipo DALI {actual}, pero este tipo de canal necesita el tipo {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} ya está asignado al dispositivo de entrada {short_address}, instancia {instance_number}; quítelo primero."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Los sensores de brillo requieren una resolución de 0 a 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "El dispositivo de entrada {short_address}, instancia {instance_number}, no está asignado en la línea {line}."

@@ -267,6 +267,9 @@ msgstr "Κεφαλαία Hex"
 msgid "Show ASCII"
 msgstr "Εμφάνιση ASCII"
 
+msgid "Show in Log"
+msgstr "Εμφάνιση στην καταγραφή"
+
 msgid "Copy"
 msgstr "Αντιγραφή"
 
@@ -438,3 +441,9 @@ msgstr "Οι παράμετροι της συσκευής αποκρύπτουν
 
 msgid "“{task}” failed: {error}"
 msgstr "Σφάλμα στην ενέργεια «{task}»: {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Ελέγχεται από Παραμέτρους"
+
+msgid "No visible parameter controls this group object"
+msgstr "Καμία ορατή παράμετρος δεν ελέγχει αυτό το αντικείμενο ομάδας"

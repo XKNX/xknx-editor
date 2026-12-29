@@ -205,6 +205,18 @@ msgstr "Arabirime ulaşılamıyor veya arabirim yanıt vermiyor."
 msgid "All tunnels of the interface are in use."
 msgstr "Arabirimin tüm tünelleri kullanımda."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Arabirimde benzersiz bireysel adrese sahip boş tünel yok. Arabirimin tünel adreslerini kontrol edin."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Arabirimin istenen tüneli zaten kullanımda."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Kullanılan parolalar istenen tünele erişim izni vermiyor. Projenin veya anahtarlığın arabirimle eşleştiğini kontrol edin."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "İstenen adres, arabirimin bir tünel adresi değil. Projenin veya anahtarlığın arabirimle eşleştiğini kontrol edin."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Arabirim bağlantıyı reddetti ({code})."
 

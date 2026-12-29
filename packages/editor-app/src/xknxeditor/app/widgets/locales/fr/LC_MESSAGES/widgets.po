@@ -268,6 +268,9 @@ msgstr "Hex en majuscules"
 msgid "Show ASCII"
 msgstr "Afficher l'ASCII"
 
+msgid "Show in Log"
+msgstr "Afficher dans le journal"
+
 msgid "Copy"
 msgstr "Copier"
 
@@ -447,3 +450,9 @@ msgstr "Les paramètres de l'appareil masquent cet objet de groupe pour le momen
 
 msgid "“{task}” failed: {error}"
 msgstr "Erreur pendant « {task} » : {error}"
+
+msgid "Controlled by Parameters"
+msgstr "Contrôlé par les paramètres"
+
+msgid "No visible parameter controls this group object"
+msgstr "Aucun paramètre visible ne contrôle cet objet de groupe"

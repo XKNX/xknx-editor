@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, timezone
 
 from xknxeditor.app.plugins.monitor.frames import MESSAGE_CODE_NAMES
+from xknxeditor.app.plugins.monitor.keys import record_without_key
 from xknxeditor.app.plugins.monitor.records import (
     TICKS_PER_SECOND,
     Mode,
@@ -58,8 +59,9 @@ _HEAD = f'<?xml version="1.0" encoding="utf-8"?>\n<CommunicationLog xmlns="{NAME
 
 
 def export_xml(records: Iterable[MonitorRecord]) -> bytes:
-    """The records as a CommunicationLog document."""
-    return b"".join(document([b"".join(map(export_row, records))]))
+    """The records as a CommunicationLog document, without the keys in their telegrams."""
+    rows = [export_row(record_without_key(record)) for record in records]
+    return b"".join(document([b"".join(rows)]))
 
 
 def document(rows: Iterable[bytes]) -> list[bytes]:
@@ -72,8 +74,8 @@ def document(rows: Iterable[bytes]) -> list[bytes]:
 
 
 def export_row(record: MonitorRecord) -> bytes:
-    """The line of ``record`` in a CommunicationLog document; empty for a telegram without a
-    frame."""
+    """The line of ``record`` in a CommunicationLog document, complete with a key it holds; empty
+    for a telegram without a frame."""
     kind = record.kind
     name = ("ConnectionName", record.connection_name)
     if kind is RecordKind.TELEGRAM:
