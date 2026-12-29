@@ -40,7 +40,6 @@ from editor_mcp.tools import (
     gira_smartsensor,
     griesser,
     health,
-    home_assistant,
     keyring,
     keys,
     monitor,
@@ -466,7 +465,7 @@ class ToolSearch(BM25SearchTransform):
 
 
 def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
-    """Build the FastMCP server with every tool module registered.
+    """Build the FastMCP server with the general tools and the enabled integrations.
 
     ``auth`` is an optional FastMCP auth provider (e.g. a bearer-token verifier)."""
 
@@ -533,11 +532,13 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
         rcp,
         gira_smartsensor,
         recover,
-        home_assistant,
-        health,
-        web_files,
     ):
         module.register(mcp, ctx)
+    for register in ctx.integration_tools:
+        register(mcp, ctx)
+    project.register_project_model(mcp, ctx)
+    health.register(mcp, ctx)
+    web_files.register(mcp, ctx)
     if _SKILLS_DIR.is_dir():
         mcp.add_provider(SkillsDirectoryProvider([str(_SKILLS_DIR)]))
     return mcp

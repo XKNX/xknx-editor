@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 from xknx.telegram import IndividualAddress
 
+from xknxeditor.app.plugins.recover import service as recover_service
 from xknxeditor.app.plugins.recover.tests._scan_bus import BUSY, DEVICE, MUTE, ScanBus
 from xknxeditor.app.plugins.recover.unanswered import ScanReport
 
@@ -17,6 +18,9 @@ _Make = Callable[[dict[str, str]], ScanBus]
 
 @pytest.fixture
 def bus(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Make]:
+    # One address after the other, for the exact telegrams and times. test_overlapping_scan.py
+    # tests several at a time.
+    monkeypatch.setattr(recover_service, "_SEARCH_PARALLEL", 1)
     made: list[ScanBus] = []
 
     def make(devices: dict[str, str]) -> ScanBus:

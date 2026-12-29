@@ -17,7 +17,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import draw_guard, web
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.backups.plugin import BackupsPlugin
 from editor_gui.plugins.backups.strings import S as BACKUP_S
 from editor_gui.strings import S

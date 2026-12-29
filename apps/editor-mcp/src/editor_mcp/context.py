@@ -40,7 +40,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.app.browser_files import BrowserFiles
-    from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
+    from xknxeditor.app.integrations import Integration
     from xknxeditor.app.plugins.backups.service import BackupService
     from xknxeditor.app.plugins.base import Logger, PluginAPI
     from xknxeditor.app.plugins.connection.controller import (
@@ -167,6 +167,9 @@ _EXPECTED_ERRORS = (
 )
 
 
+type RegisterTools = Callable[[FastMCP, McpContext], None]
+
+
 def _all_tools() -> str:
     """Tool discovery without search: every tool is listed."""
     return "all"
@@ -202,8 +205,8 @@ class McpContext:
     settings: SettingsModel | None = None
     # The recovery of devices from the bus (the Recover window); None where no GUI runs it.
     recover: RecoverService | None = None
-    # The open project in Home Assistant's KNX integration; None where no GUI runs it.
-    home_assistant: HomeAssistantService | None = None
+    integrations: tuple[Integration, ...] = ()
+    integration_tools: tuple[RegisterTools, ...] = ()
     # How clients discover tools: "all", "search" or "catalog" (the setting Tool Discovery).
     tool_discovery: Callable[[], str] = _all_tools
     # Whether clients may only read (the setting Read Only).

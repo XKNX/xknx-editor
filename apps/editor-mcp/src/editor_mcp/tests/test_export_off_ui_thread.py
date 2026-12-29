@@ -265,6 +265,9 @@ async def test_the_export_is_that_of_the_open_project(
     else:
         # No signing key is set in the tests.
         expected["signed"] = False
+    # The editor signs with no key here; the installed ETS needs none.
+    opens = "no" if tool == "project_export_knxproj" else "yes"
+    assert answer.pop("ets_result")["opens"] == opens
     assert answer == expected
 
 

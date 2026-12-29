@@ -31,6 +31,8 @@ from xknxeditor.vendor.smarttouch.recover import (
     table_size,
 )
 
+pytestmark = pytest.mark.usefixtures("own_layouts")
+
 FAMILIES = pytest.mark.parametrize(
     "family",
     [SMARTTOUCH_7, LITTLE_ENDIAN, SMARTTOUCH_10, ROOMTOUCH, FTS_DISPLAY],

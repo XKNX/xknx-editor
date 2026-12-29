@@ -40,7 +40,9 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import text_with_copy_button
 from editor_gui.widgets.parameter_widgets import set_highlight_changes
+from xknxeditor.app import interfaces
 from xknxeditor.app.cache import cache_dir, cache_size
+from xknxeditor.app.export_outcome import ExportTarget, export_target
 from xknxeditor.app.feedback import (
     _in_container,  # pyright: ignore[reportPrivateUsage]
 )
@@ -259,6 +261,11 @@ class SettingsPagesMixin(SettingsValuesMixin):
             hello_imgui.get_runner_params().fps_idling.enable_idling = bool(enabled)
 
         return [
+            *(
+                [interfaces.setting(self._flash_toast)]
+                if interfaces.installed()
+                else []
+            ),
             Setting(
                 "language",
                 lambda: S.SETTING_LANGUAGE,
@@ -346,26 +353,45 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 "export_format",
                 lambda: S.SETTING_EXPORT_FORMAT,
                 "choice",
-                get=lambda: self._export_schema,
-                set=lambda value: self._set_export_schema(str(value)),
+                get=lambda: (
+                    "editor" if self._export_for_editor else self._export_schema
+                ),
+                set=lambda value: self._set_export_target(
+                    export_target(str(value), value == "editor")
+                ),
                 choices=lambda: [
                     ("23", S.EXPORT_FORMAT_ETS6),
                     ("20", S.EXPORT_FORMAT_ETS5),
+                    ("editor", S.EXPORT_FOR_EDITOR),
                 ],
             ),
             Setting(
                 "export_method",
-                lambda: S.SETTING_EXPORT_METHOD,
+                lambda: S.SETTING_EXPORT_METHOD_ETS6,
                 "choice",
                 get=lambda: self._export_method or "auto",
-                set=lambda value: self._set_export_method(
-                    "" if str(value) == "auto" else str(value)
-                ),
+                set=lambda value: self._set_export_method(str(value)),
                 choices=lambda: [
                     ("auto", S.SETTING_EXPORT_METHOD_AUTO),
                     ("ets", S.MYKNX_ETS_TAB),
-                    ("myknx", S.MYKNX_SIGN_TAB),
                     ("dongle", S.MYKNX_DONGLE_TAB),
+                    ("myknx", S.MYKNX_SIGN_TAB),
+                    ("none", S.EXPORT_WAY_NONE),
+                ],
+            ),
+            Setting(
+                "export_method_ets5",
+                lambda: S.SETTING_EXPORT_METHOD_ETS5,
+                "choice",
+                get=lambda: self._export_method_ets5 or "auto",
+                set=lambda value: self._set_export_method(
+                    str(value), ExportTarget.ETS5
+                ),
+                choices=lambda: [
+                    ("auto", S.SETTING_EXPORT_METHOD_AUTO),
+                    ("none", S.EXPORT_WAY_KEY),
+                    ("ets", S.MYKNX_ETS_TAB),
+                    ("myknx", S.MYKNX_SIGN_TAB),
                 ],
             ),
             Setting(

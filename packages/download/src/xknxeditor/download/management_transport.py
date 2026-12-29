@@ -24,6 +24,7 @@ from xknx.telegram import Telegram, TelegramDirection
 from xknx.telegram.apci import (
     DeviceDescriptorRead,
     DeviceDescriptorResponse,
+    IndividualAddressResponse,
     Restart,
     SecureAPDU,
 )
@@ -729,11 +730,45 @@ def _repeats_last_answer(xknx: XKNX, data: CEMILData) -> bool:
     )
 
 
+# xknx drops the hop count when turning an indication into a Telegram.
+_ADDRESS_REPLIES: dict[int, list[dict[tuple[int, type[APCI]], int]]] = {}
+
+
+@contextlib.contextmanager
+def address_reply_hops(xknx: XKNX) -> Generator[dict[tuple[int, type[APCI]], int]]:
+    """First hop count per source and reply during a programming-button check."""
+    replies: dict[tuple[int, type[APCI]], int] = {}
+    watches = _ADDRESS_REPLIES.setdefault(id(xknx), [])
+    watches.append(replies)
+    try:
+        yield replies
+    finally:
+        watches[:] = [watch for watch in watches if watch is not replies]
+        if not watches:
+            del _ADDRESS_REPLIES[id(xknx)]
+
+
 def _watched_handle_cemi_frame(self: CEMIHandler, cemi: CEMIFrame) -> None:
     """Note the link layer confirmation of a frame being watched, then handle the frame as
     xknx does - but a T_Connect from a device a connection is open to, which xknx 4.1.1
     answers with a T_Disconnect while it keeps the connection, is ignored."""
     data = cemi.data
+    if (
+        _ADDRESS_REPLIES
+        and cemi.code is CEMIMessageCode.L_DATA_IND
+        and isinstance(data, CEMILData)
+        and isinstance(
+            data.payload, IndividualAddressResponse | DeviceDescriptorResponse
+        )
+        and (
+            isinstance(data.payload, IndividualAddressResponse)
+            or data.dst_addr == self.xknx.current_address
+        )
+    ):
+        for replies in _ADDRESS_REPLIES.get(id(self.xknx), ()):
+            replies.setdefault(
+                (data.src_addr.raw, type(data.payload)), data.flags.hop_count
+            )
     if (
         cemi.code is CEMIMessageCode.L_DATA_IND
         and isinstance(data, CEMILData)
