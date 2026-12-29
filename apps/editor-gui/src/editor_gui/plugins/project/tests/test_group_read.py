@@ -3,13 +3,19 @@ and the recursive address collector behind it."""
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Iterator
+from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest
 from imgui_bundle import imgui
+from xknx import XKNX
+from xknx.telegram.apci import GroupValueRead
 
+from editor_gui.plugins.connection.tests.operation_connection_support import _plugin
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import add_dialog, group_addresses
 from editor_gui.plugins.project.ui.group_addresses import (
@@ -19,6 +25,7 @@ from editor_gui.plugins.project.ui.group_addresses import (
 from editor_gui.widgets.dpt_value import GroupValueBus
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.catalog.service import CatalogService
+from xknxeditor.app.plugins.connection.service import ConnectionService, ConnectionState
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -233,3 +240,105 @@ def test_read_values_sends_nothing_while_disconnected(
     clicks.items.add(S.GA_READ_VALUES)
     _frames(panel.render)
     assert reads == []
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize(
+    "action", ["disconnect", "wait", "close", "cancel", "automatic"]
+)
+async def test_range_reads_with_operation_connection(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch, action: str
+) -> None:
+    session = _plugin(None)
+    service: ConnectionService = session._api.connection
+    service.set_logger(Logger(LogService(), "connection"))
+    interface = AsyncMock()
+    pending: list[Future[Any]] = []
+
+    def connect() -> None:
+        xknx = XKNX()
+        xknx.knxip_interface = interface
+        session._interface = interface
+        session._xknx = xknx
+        service.set_connection(xknx, asyncio.get_running_loop())
+        session._state = ConnectionState.CONNECTED
+
+    def read(address: str) -> Future[Any]:
+        future = service.send_group_value(address, GroupValueRead())
+        assert future is not None
+        pending.append(future)
+        return future
+
+    if action == "disconnect":
+        connect()
+    bus = GroupValueBus(
+        service.can_reach_bus,
+        read,
+        lambda *_: None,
+        dict,
+        cancel_read=service.cancel_operation,
+    )
+    now = 0.0
+    panel = _panel(project, bus, read_gap=0.1, clock=lambda: now)
+    project.subscribe("closing", panel.cancel_reads)
+    service.add_disconnect_requested_listener(panel.cancel_reads)
+    clicks = Clicks(monkeypatch, group_addresses, add_dialog)
+    main = project.create_group_range(None, "Lights", 1)
+    middle = project.create_group_range(main, "Ground", 1)
+    assert main is not None and middle is not None
+    _two_addresses(project, middle)
+    _frames(panel.render)
+    clicks.context = f"##gr_ctx_{main}"
+    clicks.items.add(S.GA_READ_VALUES)
+    _frames(panel.render)
+    assert len(pending) == 1
+
+    if action == "disconnect":
+        await asyncio.wrap_future(pending[0])
+        interface.send_cemi.assert_awaited_once()
+        _frames(panel.render)  # Disconnect during the gap between reads.
+        session.disconnect()
+        await session._disconnect_async()
+        assert service.can_reach_bus()
+        now = 1.0
+        _frames(panel.render)
+        assert not session.select_open
+        return
+
+    assert session.select_open
+    if action == "cancel":
+        session.cancel_select_connection()
+        now = 1.0
+        _frames(panel.render)
+        assert not session.select_open
+        return
+    if action == "close":
+        project.close()
+        assert pending[0].cancelled()  # even if the panel no longer renders
+    now = 1.0
+    _frames(panel.render)
+    connect()
+    if action == "automatic":
+        session._operation_connected()
+    else:
+        session._serve_waiting_operations()
+    await asyncio.gather(
+        *(asyncio.wrap_future(f) for f in pending if not f.cancelled())
+    )
+    if action == "close":
+        interface.send_cemi.assert_not_awaited()
+        return
+    interface.send_cemi.assert_awaited_once()
+    if action == "automatic":
+        await session._close_for_operations()
+    _frames(panel.render)
+    assert len(pending) == 1
+    now = 2.0
+    _frames(panel.render)
+    assert len(pending) == 2
+    if action == "automatic":
+        assert session.select_open
+        session.cancel_select_connection()
+    else:
+        await asyncio.wrap_future(pending[1])
+        assert interface.send_cemi.await_count == 2

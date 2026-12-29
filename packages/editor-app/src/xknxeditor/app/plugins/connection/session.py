@@ -2694,6 +2694,7 @@ class ConnectionSession:
             # Closed by the user: the operations using it fail, and it is not closed again.
             self._operation_open = False
             self._restore_connection_settings()
+        self._api.connection.dispatch_disconnect_requested()
         stopping = self._stopping_identification()
         self._session += 1
         self._retry_on_credentials = False

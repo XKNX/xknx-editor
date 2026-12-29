@@ -354,7 +354,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         recovered is still the earlier result; else null), details}."""
         return state()
 
-    @tool("read", open_world=True)
+    @tool("destructive", open_world=True)
     def recover_scan(start: str, end: str, timeout: float = 600.0) -> dict[str, Any]:
         """Scan the individual addresses ``start`` to ``end`` (e.g. "1.1.1" and "1.1.255") on
         the bus for devices and identify each against the catalog, replacing the last scan; the
@@ -442,7 +442,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ctx.run_on_ui(_select)
         return state()
 
-    @tool("read", open_world=True)
+    @tool("write", open_world=True)
     def recover_read_back(timeout: float = 1800.0) -> dict[str, Any]:
         """Read the selected devices back from the bus: their parameters, group addresses,
         links, flags, priorities and supported DCA data (Recover Selected). MDT symbol recovery reads
