@@ -384,3 +384,9 @@ msgstr "Εμφάνιση κρυμμένων προϊόντων"
 
 msgid "Nothing found for this search"
 msgstr "Δεν βρέθηκε τίποτα για αυτήν την αναζήτηση"
+
+msgid "(name of the product)"
+msgstr "(όνομα του προϊόντος)"
+
+msgid "The name is too long with its number."
+msgstr "Το όνομα είναι πολύ μεγάλο μαζί με τον αριθμό του."

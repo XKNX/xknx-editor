@@ -1,4 +1,5 @@
 import functools
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from xknxeditor.app.concurrency import (
@@ -137,6 +138,14 @@ class BuildingsMixin(Declared):
         )
         self._bump(structural=False)
         return link_id
+
+    def set_function_group_address_role(self, link_id: int, role: str) -> None:
+        """Set what a group address is for in its function ("": derived from the function's
+        type), as one undo step."""
+        if self._pid is None:
+            return
+        self._svc.set_function_group_address_role(self._pid, link_id, role)
+        self._bump(structural=False)
 
     def remove_function_group_address(self, link_id: int) -> None:
         if self._pid is None:
@@ -879,4 +888,47 @@ class BuildingsMixin(Declared):
         except SpaceRuleError as error:
             return space_error_text(error)
         self._bump(structural=False)
+        return None
+
+    def assign_devices_to_space(
+        self, device_ids: Sequence[int], space_id: int
+    ) -> str | None:
+        """Put devices that are in no space into one, in one undo step. A device that is in a
+        space by now, or was deleted, is left out. What is to be told: how many were left out,
+        or why none could go there; None when all are in it."""
+        if self._pid is None or not device_ids:
+            return None
+        pid = self._pid
+        space = self.find_space(space_id)
+        if space is None:
+            return S.ELEMENT_DELETED
+        free = {
+            device.id
+            for device in self._svc.space_devices(
+                pid, _INSTALLATION, unassigned_only=True
+            )
+        }
+        wanted = list(dict.fromkeys(device_ids))
+        ids = [device_id for device_id in wanted if device_id in free]
+
+        def assign() -> bool:
+            for device_id in ids:
+                self._svc.set_device_space(pid, device_id, space_id)
+            return True
+
+        # One alone is named by its own step.
+        label = None
+        if len(ids) > 1:
+            label = S.HISTORY_EV_ASSIGNED_DEVICES(len(ids)).format(
+                count=len(ids), target=space_label(space)
+            )
+        try:
+            with self.one_undo_step(label, atomic=True, structural=False):
+                if self.as_one_event(assign) is None:
+                    assign()
+        except SpaceRuleError as error:
+            return space_error_text(error)
+        left_out = len(wanted) - len(ids)
+        if left_out:
+            return S.SPACES_ASSIGN_LEFT_OUT(left_out).format(count=left_out)
         return None

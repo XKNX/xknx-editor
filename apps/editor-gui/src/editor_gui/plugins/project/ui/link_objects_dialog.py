@@ -24,7 +24,7 @@ from editor_gui.widgets.group_objects_widgets import sizes_differ
 from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.app.device import object_size_text
 from xknxeditor.app.dpt import dpt_from_token
-from xknxeditor.app.plugins.health.service import datapoint_type_size
+from xknxeditor.app.plugins.health.type_sizes import datapoint_type_size
 from xknxeditor.app.word_search import Words, has_words, search_text, search_words
 
 if TYPE_CHECKING:

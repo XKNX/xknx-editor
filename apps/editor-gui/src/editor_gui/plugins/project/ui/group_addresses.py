@@ -110,6 +110,7 @@ from editor_gui.widgets.tree import (
 from xknxeditor.app.device import com_object_display_name
 from xknxeditor.app.dpt import dpt_from_token
 from xknxeditor.app.dpt_formats import translated_name
+from xknxeditor.app.plugins.health.type_sizes import size_mismatch_text
 from xknxeditor.app.plugins.project.group_address_files import GroupAddressImport
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.paste import PasteTarget
@@ -961,6 +962,10 @@ class GroupAddressesPanel:
                 result.left_out_columns,
                 result.unknown_types,
             )
+            if result.size_mismatches:
+                self._import_message += "\n" + size_mismatch_text(
+                    result.size_mismatches
+                )
         self._open_import_result = True
 
     def show_new_project_result(self, made: "NewGaProject") -> None:

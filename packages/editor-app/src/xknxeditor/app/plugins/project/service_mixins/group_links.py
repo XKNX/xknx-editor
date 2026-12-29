@@ -4,6 +4,7 @@ from collections import defaultdict
 from collections.abc import (
     Callable,
     Collection,
+    Generator,
     Iterable,
     Iterator,
     Mapping,
@@ -23,12 +24,18 @@ from xknxeditor.app.device import (
     ComObjectFlags,
     Device,
     UnloadedDevice,
+    address_order,
     com_object_display_name,
     flag_letter,
     priority_text,
 )
 from xknxeditor.app.integrations import Integration
 from xknxeditor.app.plugin_providers import fixed_priority, provider_for
+from xknxeditor.app.plugins.health.type_sizes import (
+    SizeMismatch,
+    find_size_mismatches,
+    size_mismatch_text,
+)
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
 from xknxeditor.app.plugins.project.service_mixins.downloads import (
@@ -62,6 +69,7 @@ from xknxeditor.proj.core.addressing import (
     format_ga,
     parse_ga,
 )
+from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
 
 if TYPE_CHECKING:
@@ -93,6 +101,9 @@ __all__ = [
     "_parse_group_address",
     "_three_level_address",
 ]
+
+# Up to so many group addresses are read one by one, not with all of the project.
+_FEW_ADDRESSES = 10
 
 
 # The most group addresses or links a message names that nothing was changed for.
@@ -580,22 +591,119 @@ class GroupLinksMixin(Declared):
         """Set the data point type of several group addresses (None or "" for none), one undo
         step. The reason it cannot be set (for none is it then), or None."""
 
+        changed: list[int] = []
+
         def set_type() -> int:
             assert self._pid is not None
-            return sum(
-                self._svc.set_group_address_datapoint_type(
+            changed.extend(
+                ga_id
+                for ga_id in ga_ids
+                if self._svc.set_group_address_datapoint_type(
                     self._pid, ga_id, dpt or None
                 )
-                for ga_id in ga_ids
             )
+            return len(changed)
 
-        return self._edit_group_addresses(
+        reason = self._edit_group_addresses(
             ga_ids,
             set_type,
             lambda count: S.HISTORY_EV_SET_GROUP_ADDRESSES_DPT(count).format(
                 count=count
             ),
         )
+        if reason is None:
+            self._note_types_set(changed, dpt)
+        return reason
+
+    def _note_types_set(self, ga_ids: Iterable[int], dpt: str | None) -> None:
+        """An edit gave the group addresses ``ga_ids`` the data point type ``dpt``: when it does not
+        fit their group objects, the user is told (see :meth:`_size_mismatch_notice`)."""
+        token = normalize_datapoint_type(dpt)
+        if token is None:
+            return
+        types = dict.fromkeys(ga_ids, token)
+        self._types_set.update(types)
+        if self._types_set_inside is not None:
+            self._types_set_inside.update(types)
+
+    @contextlib.contextmanager
+    def noticing_size_mismatches(self) -> Generator[list[SizeMismatch]]:
+        """Filled at the end: the links of the group addresses whose data point type the edits
+        made inside changed to one of another size than the group object. The user is told of
+        them either way."""
+        found: list[SizeMismatch] = []
+        outer, inside = self._types_set_inside, dict[int, str]()
+        self._types_set_inside = inside
+        try:
+            yield found
+        finally:
+            self._types_set_inside = outer
+            if outer is not None:
+                outer.update(inside)
+            found += self.size_mismatches(inside)
+
+    def size_mismatches(self, types: Mapping[int, str]) -> list[SizeMismatch]:
+        """The links Health reports for their sizes, of the group addresses that still have the
+        data point type ``types`` names for their id, in the order of the addresses."""
+        pid = self._pid
+        if pid is None or not types:
+            return []
+        # Each edit of a batch asks for its own address: not the whole project every time.
+        few = len(types) <= _FEW_ADDRESSES
+        listed = map(self.get_group_address, types) if few else self.group_addresses
+        addresses = {
+            ga.id: ga
+            for ga in listed
+            if ga is not None
+            and ga.datapoint_type
+            and types.get(ga.id) == ga.datapoint_type
+        }
+        if not addresses:
+            return []
+        links: Iterable[LinkInfo | DeviceLinkInfo] = (
+            [
+                link
+                for ga_id in addresses
+                for link in self._svc.group_address_links(pid, ga_id)
+            ]
+            if few
+            else self.device_links()
+        )
+
+        @functools.cache
+        def active(node_id: int) -> set[int | None]:
+            device = self.find_device_by_node_id(node_id)
+            shown = [] if device is None else device.get_visible_com_objects()
+            return {co.db_id for co in shown}
+
+        return sorted(
+            find_size_mismatches(
+                links,
+                addresses,
+                self._objects_by_id(),
+                lambda device, object_id: object_id in active(device.node_id),
+            ),
+            key=lambda found: (
+                found.group_address.raw,
+                found.group_address.id,
+                address_order(found.device.individual_address),
+                found.com_object.number,
+            ),
+        )
+
+    def _size_mismatch_notice(self) -> str | None:
+        """The message about the group addresses whose data point type edits have made one of
+        another size than their group objects since the last call; None without one. Those with
+        another type again by now, as after an undo, are left out."""
+        # Not while another thread has the project: the next frame tells it.
+        if not self._types_set or not self._io_lock.acquire(blocking=False):
+            return None
+        try:
+            found = self.size_mismatches(self._types_set)
+            self._types_set.clear()
+        finally:
+            self._io_lock.release()
+        return size_mismatch_text(found) if found else None
 
     def remove_links(
         self, link_ids: Sequence[int], *, name_refused: bool = True

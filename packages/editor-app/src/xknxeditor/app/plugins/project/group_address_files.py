@@ -14,6 +14,7 @@ from xknxeditor.app.languages import LANGUAGES
 from xknxeditor.app.plugins.project.messages import S
 
 if TYPE_CHECKING:
+    from xknxeditor.app.plugins.health.type_sizes import SizeMismatch
     from xknxeditor.proj.core.ga_export import CsvColumn, CsvHeadings
 
 # The longest text of a cell a message quotes.
@@ -24,8 +25,9 @@ class GroupAddressImport(NamedTuple):
     """What an import into the open project gave: three counts, the addresses left out because they
     are not valid, the addresses that are in the file more than once, the headings of the columns
     not taken over (``#5`` for the fifth column when it has none), the texts that are no
-    datapoint type, the addresses left out because of a stray quotation mark, and how many groups
-    that were in the project got another description."""
+    datapoint type, the addresses left out because of a stray quotation mark, how many groups
+    that were in the project got another description, and the group objects that do not fit a
+    datapoint type the file changed."""
 
     added: int
     updated: int
@@ -36,6 +38,7 @@ class GroupAddressImport(NamedTuple):
     unknown_types: list[str]
     swallowed: list[str]
     groups_described: int
+    size_mismatches: list[SizeMismatch]
 
 
 def _texts() -> dict[CsvColumn, tuple[str, ...]]:

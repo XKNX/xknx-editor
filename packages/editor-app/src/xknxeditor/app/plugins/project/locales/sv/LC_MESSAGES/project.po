@@ -600,8 +600,8 @@ msgstr "(översta nivån)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Ta bort det här utrymmet och allt i det? Apparater kopplas bara bort, de tas inte bort."
 
-msgid "Assign a Device to This Space"
-msgstr "Tilldela en apparat till det här utrymmet"
+msgid "Assign Devices to This Space"
+msgstr "Tilldela enheter till det här utrymmet"
 
 msgid "No unassigned devices"
 msgstr "Inga otilldelade apparater"
@@ -2461,6 +2461,12 @@ msgstr "Byt namn på funktion till {name}"
 
 msgid "Set function type"
 msgstr "Ange funktionstyp"
+
+msgid "Set use of group address {address}"
+msgstr "Ange användning av gruppadress {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatisk)"
 
 msgid "Add group address to function"
 msgstr "Lägg till gruppadress i funktion"
@@ -7111,3 +7117,18 @@ msgstr "Ljussensorer kräver en upplösning från 0 till 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Ingångsenheten {short_address}, instans {instance_number}, är inte tilldelad på linje {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Lägg till {count} enhet"
+msgstr[1] "Lägg till {count} enheter"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} enhet tilldelad till '{target}'."
+msgstr[1] "{count} enheter tilldelade till '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} enhet utelämnades: den har flyttats eller tagits bort under tiden."
+msgstr[1] "{count} enheter utelämnades: de har flyttats eller tagits bort under tiden."

@@ -2412,7 +2412,11 @@ class ProjectStrings:
 
     @property
     def SPACES_ASSIGN_TITLE(self) -> str:
-        return _("Assign a Device to This Space")
+        return _("Assign Devices to This Space")
+
+    def SPACES_ASSIGN_ADD(self, count: int) -> str:
+        # The button that puts the ticked devices into the room.
+        return _.plural("Add {count} Device", "Add {count} Devices", count)
 
     @property
     def SPACES_ASSIGN_EMPTY(self) -> str:
@@ -2794,6 +2798,21 @@ class ProjectStrings:
     @property
     def SPACES_FN_LINK_TITLE(self) -> str:
         return _("Link with Group Address")
+
+    @property
+    def SPACES_FN_ROLE(self) -> str:
+        # What a group address is for in a building function, like switching or the state.
+        return _("Used For")
+
+    @property
+    def SPACES_FN_ROLE_AUTOMATIC(self) -> str:
+        # What a group address is for follows from the function's type and its data type.
+        return _("Automatic")
+
+    @property
+    def SPACES_FN_ROLE_DERIVED(self) -> str:
+        # What a group address is for (role: "State"), found automatically, not chosen.
+        return _("{role} (automatic)")
 
     @property
     def SPACES_FN_GA_GROUP(self) -> str:

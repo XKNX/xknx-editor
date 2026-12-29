@@ -602,8 +602,8 @@ msgstr "(верхний уровень)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Удалить эту зону и всё её содержимое? Устройства только отвязываются, но не удаляются."
 
-msgid "Assign a Device to This Space"
-msgstr "Назначить устройство этой зоне"
+msgid "Assign Devices to This Space"
+msgstr "Назначить устройства этой зоне"
 
 msgid "No unassigned devices"
 msgstr "Нет неназначенных устройств"
@@ -2468,6 +2468,12 @@ msgstr "Переименовать функцию в {name}"
 
 msgid "Set function type"
 msgstr "Задать тип функции"
+
+msgid "Set use of group address {address}"
+msgstr "Задать назначение группового адреса {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (автоматически)"
 
 msgid "Add group address to function"
 msgstr "Добавить групповой адрес в функцию"
@@ -7214,3 +7220,21 @@ msgstr "Для датчиков яркости требуется разреше
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Устройство ввода {short_address}, экземпляр {instance_number}, не назначено на линии {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Добавить {count} устройство"
+msgstr[1] "Добавить {count} устройства"
+msgstr[2] "Добавить {count} устройств"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} устройство назначено '{target}'."
+msgstr[1] "{count} устройства назначены '{target}'."
+msgstr[2] "{count} устройств назначено '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} устройство пропущено: тем временем оно было перемещено или удалено."
+msgstr[1] "{count} устройства пропущены: тем временем они были перемещены или удалены."
+msgstr[2] "{count} устройств пропущено: тем временем они были перемещены или удалены."

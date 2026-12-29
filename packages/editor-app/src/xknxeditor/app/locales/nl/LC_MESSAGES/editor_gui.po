@@ -1897,6 +1897,25 @@ msgid_plural "{count} building parts have a type this editor does not know. They
 msgstr[0] "{count} gebouwonderdeel heeft een type dat deze editor niet kent. Het is als algemeen gebouwonderdeel geïmporteerd: {parts}"
 msgstr[1] "{count} gebouwonderdelen hebben een type dat deze editor niet kent. Ze zijn als algemene gebouwonderdelen geïmporteerd: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} groepsobject is gekoppeld aan groepsadressen die niet in het project staan. Deze koppelingen zijn weggelaten: {objects}"
+msgstr[1] "{count} groepsobjecten zijn gekoppeld aan groepsadressen die niet in het project staan. Deze koppelingen zijn weggelaten: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} en nog {count}"
+msgstr[1] "{items} en nog {count}"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "De aantallen in het originele bestand en in het project verschillen om een onbekende reden. {kind}: {in_file} in het bestand, {stored} in het project. Bewaar het originele bestand."
+
+msgid "Links"
+msgstr "Koppelingen"
+
+msgid "Building Parts"
+msgstr "Gebouwdelen"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Het originele bestand bevatte {count} installatie. Deze is samengevoegd tot één."

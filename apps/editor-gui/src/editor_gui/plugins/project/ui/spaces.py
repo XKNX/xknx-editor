@@ -13,12 +13,14 @@ from editor_gui.plugins.project.ui.add_dialog import (
     AddChoice,
     AddDialog,
     AddRequest,
+    AddRow,
     UndoStep,
     add_menu_item,
     no_undo_step,
     one_row,
     start_add,
 )
+from editor_gui.plugins.project.ui.assign_devices import AssignDevicesDialog
 from editor_gui.plugins.project.ui.building_search import BuildingSearch, Found
 from editor_gui.plugins.project.ui.config_dialog import DeviceConfigDialog
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
@@ -52,6 +54,7 @@ from editor_gui.plugins.project.ui.tree_drag import (
     drop_target,
 )
 from editor_gui.plugins.project.ui.tree_rows import TreeRows
+from editor_gui.widgets.combo import combo
 from editor_gui.widgets.description import (
     render_description,
     render_device_marks,
@@ -95,6 +98,7 @@ from xknxeditor.app.plugins.project.space_text import (
     default_name,
     function_label,
     function_link_text,
+    function_roles_of,
     function_text,
     function_type_presets,
     space_label,
@@ -108,6 +112,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
         FunctionGroupAddressInfo,
         FunctionInfo,
+        GroupRangeInfo,
         SpaceDeviceInfo,
         SpaceInfo,
         TradeInfo,
@@ -175,8 +180,10 @@ def _delete_space_dialog(space_id: int) -> str:
     return f"{S.SPACES_DELETE_TITLE}###delspace{space_id}"
 
 
-def _assign_device_dialog(space_id: int) -> str:
-    return f"{S.SPACES_ASSIGN_TITLE}###assigndev{space_id}"
+def _role_options(function_type: str) -> list[tuple[str, str]]:
+    """What a group address linked with a function of this type can be for: "Automatic" (""),
+    then the roles of the type (value, name)."""
+    return [("", S.SPACES_FN_ROLE_AUTOMATIC), *function_roles_of(function_type)]
 
 
 def _link_function_dialog(function_id: int) -> str:
@@ -195,6 +202,7 @@ class SpacesPanel:
         on_set_function_type: Callable[[int, str], None] | None = None,
         on_add_function_ga: Callable[[int, int, str], object] | None = None,
         on_remove_function_ga: Callable[[int], None] | None = None,
+        on_set_function_ga_role: Callable[[int, str], None] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         on_create_space: Callable[[int | None, str, str, str], object] | None = None,
         get_selected_space_id: Callable[[], int | None] | None = None,
@@ -202,6 +210,7 @@ class SpacesPanel:
         on_move_space: Callable[[int, int | None], str | None] | None = None,
         on_remove_space: Callable[[int], None] | None = None,
         on_set_device_space: Callable[[int, int | None], str | None] | None = None,
+        on_assign_devices: Callable[[Sequence[int], int], str | None] | None = None,
         on_copy_config: Callable[[int], None] | None = None,
         get_parameter_reset: "Callable[[int], ParameterReset] | None" = None,
         on_reset_parameters: Callable[[int], None] = lambda _n: None,
@@ -314,6 +323,7 @@ class SpacesPanel:
         self._on_move_function = on_move_function
         self._on_set_function_type = on_set_function_type
         self._on_add_function_ga = on_add_function_ga
+        self._on_set_function_ga_role = on_set_function_ga_role
         self._on_remove_function_ga = on_remove_function_ga
         self._get_ga_range_tree = get_ga_range_tree
         self._on_create_space = on_create_space
@@ -343,8 +353,13 @@ class SpacesPanel:
         self._search = BuildingSearch(self._device_label)
         # "Link with Group Address" dialog state.
         self._link_filter = ""
-        # "Assign device" dialog state.
-        self._assign_filter = ""
+        # What the picked group address is for ("": found automatically).
+        self._link_role = ""
+        self._assign_devices = (
+            AssignDevicesDialog(self._device_label, on_assign_devices, self._notify)
+            if on_assign_devices is not None
+            else None
+        )
         # A popup requested from inside a context menu must be opened one scope up, not inside the
         # context-menu popup: imgui.open_popup() and begin_popup() only match when called in the
         # same window/id scope. Opening from within the context menu (a different popup window)
@@ -362,6 +377,8 @@ class SpacesPanel:
         the one before."""
         close_dialogs_here()
         self._adder.cancel()
+        if self._assign_devices is not None:
+            self._assign_devices.cancel()
         self._config_dialog.cancel()
         if self._suggestions is not None:
             self._suggestions.forget_project()
@@ -456,6 +473,8 @@ class SpacesPanel:
         imgui.end_child()
         self._config_dialog.render()
         self._adder.render()
+        if self._assign_devices is not None:
+            self._assign_devices.render(self._view.unassigned, self._frame_is_real)
         if self._suggestions is not None:
             self._suggestions.render(self._all_spaces(), self._frame_is_real)
         if self._light is not None:
@@ -776,8 +795,6 @@ class SpacesPanel:
         render_description(space.description)
         self._open_if_pending(_delete_space_dialog(space.id))
         self._render_space_delete_confirm(space.id)
-        self._open_if_pending(_assign_device_dialog(space.id))
-        self._render_assign_device_popup(space.id)
         if not open_node:
             return
         for child in space.children:
@@ -816,9 +833,6 @@ class SpacesPanel:
     def _ask_delete_space(self, space_id: int) -> None:
         """Ask before the space ``space_id`` is deleted with everything in it."""
         self._pending_popup_id = _delete_space_dialog(space_id)
-
-    def _start_assign_device(self) -> None:
-        self._assign_filter = ""
 
     def _start_add_functions(self, space: "SpaceInfo") -> None:
         """The "Add" dialog of functions in ``space``: rows of how many, their name (empty:
@@ -934,11 +948,10 @@ class SpacesPanel:
             self._on_add_devices(space.id)
         if (
             holds_devices(space.space_type)
-            and self._on_set_device_space is not None
+            and self._assign_devices is not None
             and imgui.menu_item(S.SPACES_ADD_EXISTING_DEVICES, "", False)[0]
         ):
-            self._start_assign_device()
-            self._pending_popup_id = _assign_device_dialog(space.id)
+            self._assign_devices.open(space.id)
         if (
             self._on_create_function is not None
             and imgui.menu_item(S.SPACES_ADD_FUNCTIONS, "", False)[0]
@@ -1076,33 +1089,6 @@ class SpacesPanel:
             self._on_remove_space(space_id)
             imgui.close_current_popup()
         elif clicked == 1:
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_assign_device_popup(self, space_id: int) -> None:
-        if self._on_set_device_space is None:
-            return
-        if not begin_dialog(_assign_device_dialog(space_id)):
-            return
-        self._assign_filter = filter_box(
-            f"##assignflt{space_id}", S.DEVICE_FILTER_HINT, self._assign_filter
-        )
-        needle = self._assign_filter.strip().lower()
-        devices = self._view.unassigned
-        if imgui.begin_child("##assignlist", px_vec2(320.0, 260.0)):
-            if not devices:
-                imgui.text_disabled(S.SPACES_ASSIGN_EMPTY)
-            for device in devices:
-                label = self._device_label(device)
-                if needle and needle not in label.lower():
-                    continue
-                if imgui.selectable(
-                    f"{label}##assignpick{space_id}_{device.id}", False
-                )[0]:
-                    self._report(self._on_set_device_space(device.id, space_id))
-                    imgui.close_current_popup()
-        imgui.end_child()
-        if dialog_buttons(S.ML_CANCEL) == 0:
             imgui.close_current_popup()
         end_dialog()
 
@@ -1564,7 +1550,7 @@ class SpacesPanel:
                 self._rows.rows(keys[0], keys[-1])
                 imgui.push_id(row)
                 self._open_if_pending(_link_function_dialog(function.id))
-                self._render_link_dialog(function.id)
+                self._render_link_dialog(function)
                 imgui.pop_id()
                 return
             imgui.set_next_item_open(True, imgui.Cond_.always)
@@ -1581,18 +1567,20 @@ class SpacesPanel:
             drag_source(Dragged("function", (function.id,)), label)
         render_description(function.description)
         self._open_if_pending(_link_function_dialog(function.id))
-        self._render_link_dialog(function.id)
+        self._render_link_dialog(function)
         if not open_node:
             return
         with leaf_rows():
             for ref in refs:
-                self._render_function_link(ref)
+                self._render_function_link(function, ref)
         imgui.tree_pop()
 
-    def _render_function_link(self, ref: "FunctionGroupAddressInfo") -> None:
+    def _render_function_link(
+        self, function: "FunctionInfo", ref: "FunctionGroupAddressInfo"
+    ) -> None:
         """A group address a function is linked with: a click selects the group address (its
-        details show), its menu shows it in the Group Addresses tree, and "Delete" there (or the
-        Delete key) unlinks it."""
+        details show), its menu shows it in the Group Addresses tree and has what it is for, and
+        "Delete" there (or the Delete key) unlinks it."""
         text = function_link_text(ref)
         selected = self._selected_link == ref.id and self._get_selected_element() in (
             None,
@@ -1621,11 +1609,39 @@ class SpacesPanel:
                 and imgui.menu_item(S.SHOW_IN_GROUP_ADDRESSES, "", False)[0]
             ):
                 show(ref.group_address_id)
+            self._render_role_menu(function, ref)
             if remove is not None:
                 imgui.separator()
                 if render_delete_item():
                     remove(ref.id)
             imgui.end_popup()
+
+    def _render_role_menu(
+        self, function: "FunctionInfo", ref: "FunctionGroupAddressInfo"
+    ) -> None:
+        """ "Used For" of a group address: the roles of the function's type, the one that counts
+        checked, and "Automatic", checked while none is chosen. A stored role the type does not
+        have (from an import) is listed too."""
+        choose = self._on_set_function_ga_role
+        roles = function_roles_of(function.function_type)
+        if ref.role and ref.role not in dict(roles):
+            roles.append((ref.role, M.FUNCTION_ROLE(ref.role)))
+        if choose is None or not roles or not imgui.begin_menu(S.SPACES_FN_ROLE):
+            return
+        if imgui.menu_item(f"{S.SPACES_FN_ROLE_AUTOMATIC}##role", "", not ref.role)[0]:
+            choose(ref.id, "")
+        imgui.separator()
+        for role, name in roles:
+            chosen = role == ref.role
+            counts = role == ref.effective_role
+            text = (
+                S.SPACES_FN_ROLE_DERIVED.format(role=name)
+                if counts and not chosen
+                else name
+            )
+            if imgui.menu_item(f"{text}##role_{role}", "", chosen or counts)[0]:
+                choose(ref.id, role)
+        imgui.end_menu()
 
     def _render_function_context_menu(
         self, function: "FunctionInfo", space_id: int, path: str = ""
@@ -1647,6 +1663,7 @@ class SpacesPanel:
         if self._on_add_function_ga is not None:
             if imgui.menu_item(S.SPACES_FN_LINK, "", False)[0]:
                 self._link_filter = ""
+                self._link_role = ""
                 self._pending_popup_id = _link_function_dialog(function.id)
             tree = self._get_ga_range_tree() if self._get_ga_range_tree else []
             if self._on_create_ga_in is not None and add_menu_item(
@@ -1703,6 +1720,8 @@ class SpacesPanel:
             [(str(g.id), group_text(g)) for g in groups],
             str(first.id),
         )
+        roles = _role_options(function.function_type)
+        role_choice = AddChoice(S.SPACES_FN_ROLE, roles) if len(roles) > 1 else None
         free = style is GroupAddressStyle.FREE
         target = function_label(function)
 
@@ -1715,14 +1734,23 @@ class SpacesPanel:
         def add(request: AddRequest) -> None:
             now = self._get_ga_range_tree() if self._get_ga_range_tree else []
 
+            group_of = group_choice(address_groups(now, style))
+            # What the group addresses of the row being added are for.
+            role = ""
+
+            def group_of_row(row: AddRow) -> "GroupRangeInfo | None":
+                nonlocal role
+                role = row.second
+                return group_of(row)
+
             def create_linked(group_id: int, address: int, name: str) -> None:
                 ga_id = create(group_id, address, name)
                 if ga_id is not None:
-                    link(function.id, ga_id, "")
+                    link(function.id, ga_id, role)
 
             add_group_addresses(
                 request,
-                group_choice(address_groups(now, style)),
+                group_of_row,
                 now,
                 style,
                 create_linked,
@@ -1738,6 +1766,7 @@ class SpacesPanel:
                 add,
                 default_name=M.GA_DEFAULT_GROUP_ADDRESS,
                 choice=choice,
+                second=role_choice,
                 numbered=True,
                 start_range=lambda rows: chosen_start_range(groups, rows, style),
                 has_room=has_room,
@@ -1748,14 +1777,31 @@ class SpacesPanel:
             start_with=first.range_start if free else 0,
         )
 
-    def _render_link_dialog(self, function_id: int) -> None:
-        """ "Link with Group Address": the group addresses to pick one from."""
+    def _render_link_dialog(self, function: "FunctionInfo") -> None:
+        """ "Link with Group Address": the group addresses to pick one from, and what it is
+        for."""
+        function_id = function.id
         if not begin_dialog(_link_function_dialog(function_id)):
             return
         self._link_filter = filter_box(
             f"##fngaflt{function_id}", S.GA_FILTER_HINT, self._link_filter
         )
         needle = self._link_filter.strip().lower()
+        roles = _role_options(function.function_type)
+        values = [role for role, _name in roles]
+        if self._link_role not in values:
+            self._link_role = ""
+        if len(roles) > 1:
+            imgui.align_text_to_frame_padding()
+            imgui.text_unformatted(S.SPACES_FN_ROLE)
+            imgui.same_line()
+            imgui.set_next_item_width(-1.0)
+            _, chosen = combo(
+                f"##fngarole{function_id}",
+                values.index(self._link_role),
+                [name for _role, name in roles],
+            )
+            self._link_role = values[chosen]
         if (
             imgui.begin_child("##fngalist", px_vec2(320.0, 260.0))
             and self._get_ga_range_tree is not None
@@ -1782,7 +1828,7 @@ class SpacesPanel:
                 continue
             if imgui.selectable(f"{text}##fngapick{function_id}_{ga.id}", False)[0]:
                 if self._on_add_function_ga is not None:
-                    self._on_add_function_ga(function_id, ga.id, "")
+                    self._on_add_function_ga(function_id, ga.id, self._link_role)
                 imgui.close_current_popup()
         imgui.tree_pop()
 

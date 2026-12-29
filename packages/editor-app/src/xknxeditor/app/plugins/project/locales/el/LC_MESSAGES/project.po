@@ -600,8 +600,8 @@ msgstr "(Ανώτατο Επίπεδο)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Να διαγραφεί αυτός ο χώρος και όλο το περιεχόμενό του; Οι συσκευές απλώς αποσυνδέονται από τον χώρο, δεν διαγράφονται."
 
-msgid "Assign a Device to This Space"
-msgstr "Ανάθεση Συσκευής σε Αυτόν τον Χώρο"
+msgid "Assign Devices to This Space"
+msgstr "Ανάθεση Συσκευών σε Αυτόν τον Χώρο"
 
 msgid "No unassigned devices"
 msgstr "Δεν υπάρχουν μη ανατεθειμένες συσκευές"
@@ -2461,6 +2461,12 @@ msgstr "Μετονομασία λειτουργίας σε {name}"
 
 msgid "Set function type"
 msgstr "Ορισμός τύπου λειτουργίας"
+
+msgid "Set use of group address {address}"
+msgstr "Ορισμός χρήσης διεύθυνσης ομάδας {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (αυτόματα)"
 
 msgid "Add group address to function"
 msgstr "Προσθήκη διεύθυνσης ομάδας σε λειτουργία"
@@ -7114,3 +7120,18 @@ msgstr "Για τους αισθητήρες φωτεινότητας απαιτ
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Η συσκευή εισόδου {short_address}, παρουσία {instance_number}, δεν είναι αντιστοιχισμένη στη γραμμή {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Προσθήκη {count} συσκευής"
+msgstr[1] "Προσθήκη {count} συσκευών"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "Ανατέθηκε {count} συσκευή στο '{target}'."
+msgstr[1] "Ανατέθηκαν {count} συσκευές στο '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} συσκευή παραλείφθηκε: στο μεταξύ μετακινήθηκε ή διαγράφηκε."
+msgstr[1] "{count} συσκευές παραλείφθηκαν: στο μεταξύ μετακινήθηκαν ή διαγράφηκαν."
