@@ -2,7 +2,7 @@
 
 Only inside Home Assistant (``host.home_assistant()``): a Home Assistant menu, a part of the status
 bar, and the question whether to use a project that Home Assistant does not hold yet. The work is
-done by :class:`~xknxeditor.app.integrations.home_assistant.service.HomeAssistantService`.
+done by :class:`~xknxeditor.home_assistant.service.HomeAssistantService`.
 """
 
 from __future__ import annotations
@@ -29,31 +29,31 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.menu_action import MenuAction, render_menu_actions
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.app.integrations import find_integration
-from xknxeditor.app.integrations.home_assistant.areas import AreaRow, AreaState
-from xknxeditor.app.integrations.home_assistant.entities import (
+from xknxeditor.app.local_time import date_text, iso_date_text, parse_stamp, stamp_text
+from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
+from xknxeditor.app.plugins.connection.controller import parse_connection_type
+from xknxeditor.app.settings_model import Setting, SettingsPage
+from xknxeditor.home_assistant.areas import AreaRow, AreaState
+from xknxeditor.home_assistant.entities import (
     AddressUse,
     FunctionWithoutEntity,
 )
-from xknxeditor.app.integrations.home_assistant.service import (
+from xknxeditor.home_assistant.service import (
     HISTORY_HOURS,
     EntityRow,
     HomeAssistantService,
     LinkState,
 )
-from xknxeditor.app.local_time import date_text, iso_date_text, parse_stamp, stamp_text
-from xknxeditor.app.plugins.base import PanelDefinition, PluginAPI
-from xknxeditor.app.plugins.connection.controller import parse_connection_type
-from xknxeditor.app.settings_model import Setting, SettingsPage
 from xknxeditor.proj.core.addressing import format_ga
 
 if TYPE_CHECKING:
-    from xknxeditor.app.integrations.home_assistant.host_link import HostLink
     from xknxeditor.app.plugins.connection.session import ConnectionSession
     from xknxeditor.app.plugins.project.service import (
         BusInterfaceInfo,
         SuggestedGroupAddresses,
     )
     from xknxeditor.app.runtime import Runtime
+    from xknxeditor.home_assistant.host_link import HostLink
 
 # The Home Assistant page of the Settings window.
 SETTINGS_PAGE = "home_assistant"
@@ -428,7 +428,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
             imgui.text(labels[kind])
             imgui.same_line(width + px(16.0))
             imgui.set_next_item_width(-1)
-            changed, index = combo(f"##time_{kind}", index, names, 16)
+            changed, index = combo(f"##time_{kind}", index, names)
             if changed:
                 self._time_chosen[kind] = addresses[index]
         self._render_connection_lost()
@@ -778,7 +778,7 @@ class HomeAssistantPlugin(IntegrationPlugin):
             self._building_index = min(self._building_index, len(buildings) - 1)
             imgui.set_next_item_width(px(220.0))
             changed, index = combo(
-                "##building", self._building_index, [b.name for b in buildings], 12
+                "##building", self._building_index, [b.name for b in buildings]
             )
             if changed:
                 self._building_index = index

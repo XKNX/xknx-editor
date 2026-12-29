@@ -22,16 +22,20 @@ from editor_gui.widgets.strings import S as widget_strings
 from xknxeditor.app.languages import TRANSLATED
 
 _APP = Path(__file__).resolve().parents[3] / "packages/editor-app/src/xknxeditor/app"
+_HA = (
+    Path(__file__).resolve().parents[3]
+    / "packages/home-assistant/src/xknxeditor/home_assistant"
+)
 _ROOT = Path(__file__).resolve().parents[1] / "src" / "editor_gui"
 
 
 def _modules() -> list[ModuleType]:
     """The strings modules: ``strings/__init__.py`` and plugin or widget texts."""
     found: list[ModuleType] = []
-    for path in sorted([*_ROOT.rglob("*.py"), *_APP.rglob("*.py")]):
+    for path in sorted([*_ROOT.rglob("*.py"), *_APP.rglob("*.py"), *_HA.rglob("*.py")]):
         if "tests" in path.parts:
             continue
-        src = _APP.parents[1] if path.is_relative_to(_APP) else _ROOT.parent
+        src = next(parent for parent in path.parents if parent.name == "src")
         if path.name in ("strings.py", "messages.py"):
             parts = path.relative_to(src).with_suffix("").parts
         elif path.name == "__init__.py" and path.parent.name == "strings":
@@ -73,6 +77,13 @@ def _english_afterwards() -> Iterator[None]:
 
 def test_texts_found() -> None:
     assert len(_TEXTS) > 1000
+    assert any(
+        name.startswith("xknxeditor.home_assistant.messages.") for name, *_ in _TEXTS
+    )
+    assert any(
+        name.startswith("editor_gui.plugins.home_assistant.strings.")
+        for name, *_ in _TEXTS
+    )
 
 
 def _pairs(english: object, text: object) -> Iterator[tuple[str, object, object]]:

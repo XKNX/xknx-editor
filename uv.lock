@@ -21,6 +21,7 @@ members = [
     "xknxeditor-datasecure",
     "xknxeditor-download",
     "xknxeditor-gui",
+    "xknxeditor-home-assistant",
     "xknxeditor-monorepo",
     "xknxeditor-namespaces",
     "xknxeditor-prod",
@@ -2209,7 +2210,6 @@ dependencies = [
     { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'" },
     { name = "pypdf" },
     { name = "sqlalchemy" },
-    { name = "starlette" },
     { name = "structlog" },
     { name = "xknx" },
     { name = "xknxeditor-catalog" },
@@ -2234,7 +2234,6 @@ requires-dist = [
     { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'", specifier = ">=13.1" },
     { name = "pypdf", specifier = ">=7.4.2" },
     { name = "sqlalchemy", specifier = ">=2.1.9" },
-    { name = "starlette", specifier = ">=1.11.2" },
     { name = "structlog", specifier = ">=26.1.0" },
     { name = "xknx", specifier = ">=4.1.1,<5" },
     { name = "xknxeditor-catalog", editable = "packages/catalog" },
@@ -2393,6 +2392,7 @@ dependencies = [
     { name = "xknxeditor-dali" },
     { name = "xknxeditor-datasecure" },
     { name = "xknxeditor-download" },
+    { name = "xknxeditor-home-assistant" },
     { name = "xknxeditor-namespaces" },
     { name = "xknxeditor-prod" },
     { name = "xknxeditor-proj" },
@@ -2445,6 +2445,7 @@ requires-dist = [
     { name = "xknxeditor-dali", editable = "packages/dali" },
     { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
     { name = "xknxeditor-download", editable = "packages/download" },
+    { name = "xknxeditor-home-assistant", editable = "packages/home-assistant" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxeditor-prod", editable = "packages/prod" },
     { name = "xknxeditor-proj", editable = "packages/proj" },
@@ -2461,6 +2462,28 @@ desktop = [
 ]
 
 [[package]]
+name = "xknxeditor-home-assistant"
+source = { editable = "packages/home-assistant" }
+dependencies = [
+    { name = "fastmcp" },
+    { name = "starlette" },
+    { name = "xknx" },
+    { name = "xknx-editor-app" },
+    { name = "xknx-editor-mcp" },
+    { name = "xknxeditor-proj" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastmcp", specifier = ">=4.2.6" },
+    { name = "starlette", specifier = ">=1.11.2" },
+    { name = "xknx", specifier = ">=4.1.1,<5" },
+    { name = "xknx-editor-app", editable = "packages/editor-app" },
+    { name = "xknx-editor-mcp", editable = "apps/editor-mcp" },
+    { name = "xknxeditor-proj", editable = "packages/proj" },
+]
+
+[[package]]
 name = "xknxeditor-monorepo"
 version = "0.1.0"
 source = { virtual = "." }
@@ -2472,6 +2495,7 @@ dependencies = [
     { name = "xknxeditor-datasecure" },
     { name = "xknxeditor-download" },
     { name = "xknxeditor-gui" },
+    { name = "xknxeditor-home-assistant" },
     { name = "xknxeditor-namespaces" },
     { name = "xknxeditor-prod" },
     { name = "xknxeditor-proj" },
@@ -2501,6 +2525,7 @@ requires-dist = [
     { name = "xknxeditor-datasecure", editable = "packages/datasecure" },
     { name = "xknxeditor-download", editable = "packages/download" },
     { name = "xknxeditor-gui", editable = "apps/editor-gui" },
+    { name = "xknxeditor-home-assistant", editable = "packages/home-assistant" },
     { name = "xknxeditor-namespaces", editable = "packages/namespaces" },
     { name = "xknxeditor-prod", editable = "packages/prod" },
     { name = "xknxeditor-proj", editable = "packages/proj" },

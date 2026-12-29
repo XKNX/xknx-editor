@@ -183,7 +183,7 @@ def test_the_editor_names_the_loss_until_it_is_closed(
     assert S.UPDATE_APP_LOST in shown
     link = f"{device.individual_address} #2 Object 2: 0/0/2 Light"
     assert link in shown
-    window.frame(dialog, answer=0)
+    window.frame(dialog, answer=1)
     assert not any(window.frame(dialog) for _ in range(3))
 
 
@@ -198,10 +198,23 @@ def test_each_update_is_told_and_another_project_ends_it(window: DialogFrames) -
     dialog.open(_made(2, "1.1.2 B", ApplicationUpdateLoss(plugin_data=("BLOB_PARA",))))
     done = S.UPDATE_APP_DONE(1).format(count=1)
     window.frame(dialog)
-    assert window.frame(dialog) == [done, S.UPDATE_APP_LOST, "1.1.1 A", "Hall"]
-    window.frame(dialog, answer=0)
+    channels = S.CHANGE_APP_LOSS_CHANNELS.format(count=1)
+    assert window.frame(dialog) == [
+        done,
+        S.UPDATE_APP_LOST,
+        "1.1.1 A",
+        channels,
+        "Hall",
+    ]
+    window.frame(dialog, answer=1)
     window.frame(dialog)
-    assert window.frame(dialog) == [done, S.UPDATE_APP_LOST, "1.1.2 B", "BLOB_PARA"]
+    assert window.frame(dialog) == [
+        done,
+        S.UPDATE_APP_LOST,
+        "1.1.2 B",
+        S.EDITOR_TAB_PLUGIN_PARAMS,
+        "BLOB_PARA",
+    ]
     dialog.cancel()
     window.frame(dialog)
     assert window.frame(dialog) == []

@@ -480,6 +480,20 @@ def test_a_copy_goes_on_the_first_tp_line_when_it_may(proj: ProjectService) -> N
     assert proj.device_segments()[copy] == first
 
 
+def test_a_copy_goes_below_a_tp_main_line(proj: ProjectService) -> None:
+    source = proj.devices[0].node_id
+    proj.unlink_device(source)
+    for area in reversed(proj.get_areas()):
+        for line in proj.get_lines(area.id):
+            proj.set_line_medium(line.id, MEDIUM_TP)
+    (main,) = (s for s, text in proj.segment_choices() if text.startswith("1.0"))
+    proj.move_device_to_segment(source, main)
+    before = {device.node_id for device in proj.devices}
+    _plugin(proj)._on_duplicate_config(source, True, False)  # pyright: ignore[reportPrivateUsage]
+    (copy,) = (d for d in proj.devices if d.node_id not in before)
+    assert copy.individual_address == "1.1.1"
+
+
 def test_a_copy_that_may_go_nowhere_is_refused_with_the_reason(
     proj: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:

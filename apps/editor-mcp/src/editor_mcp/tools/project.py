@@ -23,7 +23,7 @@ import time
 from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
 
@@ -111,6 +111,7 @@ from xknxeditor.proj.core.medium import (
     has_domain_address,
     medium_name,
 )
+from xknxeditor.proj.core.missing_products import MissingProduct
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SPACE_TYPES, SpaceRuleError
 from xknxeditor.proj.core.text_limits import MAX_NAME
@@ -1439,11 +1440,10 @@ def hidden_parameter_rows(
 ) -> list[dict[str, Any]]:
     """The parameters the device's configuration hides now, once each, with ``visible: false``
     and the ``section`` (tabs and blocks, outermost first) of the first place they appear in.
+    Their value is the saved one, also in a module that is switched off, else their default.
     Parameters no user ever sees (Access None, or in a block that is never shown) are left out;
     ``modified_only`` keeps those whose value differs from their default, ``words`` those that
     have each of them in their label or shown value."""
-    from dataclasses import replace
-
     from xknxeditor.namespaces.intermediate.access_t import Access
 
     ui = device.dynamic_ui
@@ -1463,7 +1463,7 @@ def hidden_parameter_rows(
         ):
             continue
         seen.add(ref_id)
-        value = ui.get_value(ref_id)
+        value = ui.kept_value(ref_id)
         parameter = replace(
             parameter, value=parameter.default_value if value is None else value
         )
@@ -1506,30 +1506,73 @@ def apply_parameter(
     *,
     confirm: bool = False,
 ) -> dict[str, Any]:
-    """Set a user-editable parameter as one undo step and return :func:`param_change_result`.
+    """:func:`edit_parameter` with :func:`param_change_result`. Shared by project_set_parameter
+    and the batch set_parameter op."""
+    before = visible_state(device)
+    edit = edit_parameter(project, device, parameter_ref_id, value, confirm=confirm)
+    return edit_result(project, device.node_id, edit, before)
+
+
+@dataclass(frozen=True, slots=True)
+class ParameterEdit:
+    """An edit that was made: the value asked for, what it changed and the links it dropped."""
+
+    device: Device
+    ref_id: str
+    requested: str
+    changes: dict[str, tuple[str | None, str | None]]
+    lost_links: list[dict[str, Any]]
+
+
+def edit_parameter(
+    project: ProjectService,
+    device: Device,
+    parameter_ref_id: str,
+    value: str,
+    *,
+    confirm: bool = False,
+) -> ParameterEdit:
+    """Set a user-editable parameter as one undo step.
 
     edit_params (not set_param) applies and reconciles as one undo step and raises on reject
     WITHOUT the GUI's stash-and-retry, so a rejected MCP set never silently takes effect on a later
-    edit. Shared by project_set_parameter and the batch set_parameter op."""
+    edit."""
     # Reject NON-editable targets (absent / Access.NONE / Access.READ); matches what the GUI lets a
     # user change. The core engine's active-set guard alone would still accept hidden-but-
     # internally-active and read-only parameters.
     require_editable_param(device, parameter_ref_id)
-    before = visible_state(device)
     from xknxeditor.app.native_pages import confirmed_native_changes
 
     with confirmed_native_changes(confirm):
         changes = project.edit_params(device, [(parameter_ref_id, value)], mode="edit")
-    # A change of the com-object set rebuilds the device; its new com-objects are on the new one,
-    # the links the change dropped on the edited one.
-    after = project.find_device_by_node_id(device.node_id) or device
+    # The links the change dropped are on the edited device, also when it was built again.
+    lost_links = list(getattr(device, "last_lost_links", []) or [])
+    return ParameterEdit(device, parameter_ref_id, value, changes, lost_links)
+
+
+def changes_now(
+    device: Any, changes: Mapping[str, tuple[str | None, str | None]]
+) -> dict[str, tuple[str | None, str | None]]:
+    """``changes`` with the values ``device`` has now, after more edits."""
+    ui = device.dynamic_ui
+    return {
+        ref: (old, new if (now := ui.kept_value(ref)) is None else now)
+        for ref, (old, new) in changes.items()
+    }
+
+
+def edit_result(
+    project: ProjectService, node_id: int, edit: ParameterEdit, before: VisibleState
+) -> dict[str, Any]:
+    """The :func:`param_change_result` of ``edit`` on the device as it is now."""
+    # A change of the com-object set rebuilds the device; its new com-objects are on the new one.
     return param_change_result(
-        after,
-        parameter_ref_id,
-        value,
-        changes,
+        project.find_device_by_node_id(node_id) or edit.device,
+        edit.ref_id,
+        edit.requested,
+        edit.changes,
         before=before,
-        lost_links=list(getattr(device, "last_lost_links", []) or []),
+        lost_links=edit.lost_links,
     )
 
 
@@ -1668,6 +1711,28 @@ def _manufacturer_tool(
     }
 
 
+def without_product_data(
+    project: ProjectService,
+    node_id: int | None = None,
+    device_address: str | None = None,
+) -> UnloadedDevice | None:
+    """The device with this node_id or individual address when its product data is missing."""
+    return next(
+        (
+            d
+            for d in project.unloaded_devices
+            if d.node_id == node_id
+            or (device_address and d.individual_address == device_address)
+        ),
+        None,
+    )
+
+
+def product_data_error(device: UnloadedDevice) -> str:
+    """The error for an edit that needs the product data ``device`` lacks, as the window says it."""
+    return f"device {device.node_id}: {PROJECT_S.DEVICE_PRODUCT_DATA_MISSING}"
+
+
 @overload
 def require_device(
     project: ProjectService,
@@ -1697,8 +1762,9 @@ def require_device(
 ) -> Device | UnloadedDevice:
     """Resolve a device by its internal node_id OR its individual address (e.g. "1.0.30"). Exactly
     one must be given; the int form stays the primary id, the string form saves the extra
-    project_list_devices lookup when the agent already knows the address. ``include_unloaded``
-    lets metadata reads resolve devices whose product data is missing too."""
+    project_list_devices lookup when the agent already knows the address. A device whose product
+    data is missing is refused with that reason; ``include_unloaded`` resolves it too, for reading
+    its metadata and for what the window can do with it."""
     if (node_id is None) == (device_address is None):
         raise ToolError(
             "pass exactly one of node_id (int) or device_address (str, e.g. '1.0.30')"
@@ -1709,6 +1775,8 @@ def require_device(
             devices.extend(project.unloaded_devices)
         matches = [d for d in devices if d.individual_address == device_address]
         if not matches:
+            if missing := without_product_data(project, device_address=device_address):
+                raise ToolError(product_data_error(missing))
             raise ToolError(
                 f"no device with individual_address {device_address!r}; "
                 "call project_list_devices for the configured addresses"
@@ -1722,12 +1790,10 @@ def require_device(
         return matches[0]
     assert node_id is not None  # proven by the exactly-one check above
     device = project.find_device_by_node_id(node_id)
-    if device is None and include_unloaded:
-        missing = next(
-            (d for d in project.unloaded_devices if d.node_id == node_id), None
-        )
-        if missing is not None:
+    if device is None and (missing := without_product_data(project, node_id)):
+        if include_unloaded:
             return missing
+        raise ToolError(product_data_error(missing))
     if device is None:
         raise ToolError(
             f"no device with node_id {node_id}; call project_list_devices for valid ids"
@@ -1877,13 +1943,42 @@ def set_device_space(
     space_id: int | None,
 ) -> dict[str, Any]:
     """project_set_device_space, also as an operation of project_batch."""
-    device = require_device(project, node_id, device_address)
+    device = require_device(project, node_id, device_address, include_unloaded=True)
     if space_id is not None:
         require_space(project, space_id)
     reason = project.set_device_space(device.node_id, space_id)
     if reason:
         raise ToolError(reason)
     return {"node_id": device.node_id, "space_id": space_id}
+
+
+def unlink_device(
+    project: ProjectService, node_id: int | None, device_address: str | None
+) -> dict[str, Any]:
+    """project_unlink_device, also as an operation of project_batch."""
+    nid = require_device(
+        project, node_id, device_address, include_unloaded=True
+    ).node_id
+    project.unlink_device(nid)
+    return {
+        **_device_dict(require_device(project, nid, include_unloaded=True)),
+        "segment_id": project.device_segments().get(nid),
+    }
+
+
+def park_device(
+    project: ProjectService, node_id: int | None, device_address: str | None
+) -> dict[str, Any]:
+    """project_park_device, also as an operation of project_batch."""
+    nid = require_device(
+        project, node_id, device_address, include_unloaded=True
+    ).node_id
+    project.park_device(nid)
+    return {
+        **_device_dict(require_device(project, nid, include_unloaded=True)),
+        "segment_id": project.device_segments().get(nid),
+        "line": project.device_lines().get(nid),
+    }
 
 
 def _topology_name(
@@ -1961,6 +2056,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     # --- application update ("Update Application Program") ------------
 
+    def _update_result(device: DeviceUpdate) -> dict[str, Any]:
+        assert device.result is not None
+        return {
+            "node_id": device.node_id,
+            "new_version": device.result.new_version,
+            "kept": device.result.kept,
+            "dropped": device.result.dropped,
+            "removed": asdict(device.result.lost),
+        }
+
     @tool("read")
     def project_devices_with_update() -> dict[str, Any]:
         """List devices that project_update_application can update: the local catalog has a
@@ -2030,7 +2135,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         dropped, removed} per device, without_update the node_ids that have no newer version,
         not_updated {node_id, reason} for those that could not be updated (being programmed,
         product data missing), update_again the node_ids of updated devices that a still newer
-        version replaces: call again for these."""
+        version replaces: call again for these.
+
+        project_application_update_results returns what was removed again later."""
         require_project(ctx)
         several = node_ids is not None or device_addresses is not None
         if several and not (node_id is None and device_address is None):
@@ -2038,16 +2145,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "pass one device (node_id or device_address) or several (node_ids and/or "
                 "device_addresses), not both"
             )
-
-        def _result(device: DeviceUpdate) -> dict[str, Any]:
-            assert device.result is not None
-            return {
-                "node_id": device.node_id,
-                "new_version": device.result.new_version,
-                "kept": device.result.kept,
-                "dropped": device.result.dropped,
-                "removed": asdict(device.result.lost),
-            }
 
         def _do_several() -> dict[str, Any]:
             devices = [
@@ -2064,7 +2161,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError("pass at least one device")
             made = project.update_applications(d.node_id for d in devices)
             return {
-                "updated": [_result(d) for d in made.updated],
+                "updated": [_update_result(d) for d in made.updated],
                 "without_update": [d.node_id for d in made.without_update],
                 "not_updated": [
                     {"node_id": d.node_id, "reason": d.reason} for d in made.failed
@@ -2086,7 +2183,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if update.result is None:
                 raise ToolError(update.reason)
             return {
-                **_result(update),
+                **_update_result(update),
                 "note": "project updated; program the device (connection_program_device, "
                 "scope FULL) to apply the change on the bus",
             }
@@ -2095,6 +2192,45 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return ctx.run_locked(_do_several, timeout=_SLOW)
 
         return ctx.run_locked(_do, timeout=_SLOW)
+
+    @tool("read")
+    def project_application_update_results() -> dict[str, Any]:
+        """What the updates of application programs did since the project was opened, newest first
+        ("Update Results"): those of project_update_application and those made in the window. They
+        are kept only while the project is open (also after Save As), not in its file.
+
+        Returns {items, count}; each item is one update: {time, undone, updated, without_update,
+        not_updated}. time is when it was made (ISO 8601, UTC); undone is true when the update is
+        not in effect because it was undone (false again after a redo). updated has {node_id, name,
+        new_version, kept, dropped, removed} per device, as project_update_application returns
+        them (removed: what the device lost), without_update {node_id, name} for the devices that
+        had no newer version, not_updated {node_id, name, reason} for those that could not be
+        updated. name is the individual address and name the device had then; a device may have
+        been deleted since."""
+        require_project(ctx)
+
+        def _read() -> list[dict[str, Any]]:
+            return [
+                {
+                    "time": result.time.isoformat(),
+                    "undone": result.undone,
+                    "updated": [
+                        {**_update_result(d), "name": d.name}
+                        for d in result.made.updated
+                    ],
+                    "without_update": [
+                        {"node_id": d.node_id, "name": d.name}
+                        for d in result.made.without_update
+                    ],
+                    "not_updated": [
+                        {"node_id": d.node_id, "name": d.name, "reason": d.reason}
+                        for d in result.made.failed
+                    ],
+                }
+                for result in project.application_update_results()
+            ]
+
+        return _items(ctx.run_locked(_read))
 
     @tool("read")
     def project_list_application_programs(
@@ -2336,10 +2472,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         Both paths are on the editor host. ``password`` is required for encrypted projects; it
         then protects the new project too. An archive with KNX Secure data but without a password
-        needs ``project_password`` to protect the new project. An existing file at ``dest`` is
-        replaced and bundled product data is imported into the local catalog; neither the file
-        replacement nor the catalog import is undoable with project_undo. Returns
-        {open, path, notices, import_notes} (``notices`` as in project_close). ``import_notes``
+        needs ``project_password`` to protect the new project. Bundled product data is imported
+        into the local catalog; neither the file replacement nor the catalog import is undoable
+        with project_undo.
+
+        An existing file at ``dest`` is replaced; the project in it is saved as a backup before
+        (kind "import", see backup_list), also when automatic backups are off, with the steps undone
+        in it. ``replaced_backups`` has the paths of the backups made ([] when nothing was
+        replaced): tell the user. backup_restore brings that project back. When the backup cannot
+        be written, the import is refused and nothing is replaced. A file at ``dest`` without an
+        intact project gets no backup and is kept beside it under another name, which ``notices``
+        tells.
+
+        Returns {open, path, notices, replaced_backups, import_notes} (``notices`` as in
+        project_close, and what became of the file replaced). ``import_notes``
         lists {code, count, detail, message} of what the editor could not take over from the
         archive as it is; tell the user the ``message``. Whole parts are missing with the codes
         "newer_project_schema" and "newer_product_schema" (the archive has a newer format than
@@ -2359,6 +2505,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself. While an import runs, also one started in the window, other calls fail with
         "project busy" and change nothing."""
         import_notes: list[dict[str, Any]] = []
+        replaced: list[str] = []
 
         def _import() -> None:
             notes = files.import_knxproj(
@@ -2368,12 +2515,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 project_password=project_password,
             )
             import_notes.extend(notes_data(notes))
+            replaced.extend(map(str, project.replaced_backups))
 
         notices = _switch(_import)
         return {
             "open": True,
             "path": str(project.path) if project.path else None,
             "notices": notices,
+            "replaced_backups": replaced,
             "import_notes": import_notes,
         }
 
@@ -2785,6 +2934,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project, as one undo step (project_undo): an XML or CSV export of ETS or of
         project_export_group_addresses, or a CSV table made in a spreadsheet. An address the
         project has already is updated with what the file has for it, the others are added.
+        One outside every group gets a new group, in the Free style over the free space between the
+        top-level groups around it.
 
         A CSV in one of the column layouts of project_export_group_addresses is read by the
         position of its columns. When its first line clearly names a column with the addresses
@@ -2820,9 +2971,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``source`` is read as in project_import_group_addresses. The project has the address style
         of the file and no devices.
 
-        An existing file at ``dest`` is replaced and the current project closed; this is NOT
-        undoable with project_undo. When the import fails, the open project and the file at
-        ``dest`` stay as they were. Returns {open, path, notices, added, invalid, repeated,
+        An existing file at ``dest`` is replaced; the project in it is saved as a backup before
+        (kind "import", see backup_list), also when automatic backups are off, with the steps undone
+        in it. ``replaced_backups`` has the paths of the backups made ([] when nothing was
+        replaced): tell the user. backup_restore brings that project back. When the backup cannot
+        be written, the import is refused and nothing is replaced. A file at ``dest`` without an
+        intact project gets no backup and is kept beside it under another name, which ``notices``
+        tells.
+
+        The current project is closed; this is NOT undoable with project_undo. When the import
+        fails, the open project and the file at ``dest`` stay as they were. Returns {open, path,
+        notices, replaced_backups, added, invalid, repeated,
         left_out_columns, unknown_types, swallowed}: ``notices`` as in project_close, the others as in
         project_import_group_addresses."""
         result: dict[str, Any] = {}
@@ -2831,6 +2990,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             made = project.import_ga_export(Path(source), Path(dest))
             files.remember(str(project.path))
             result.update(
+                replaced_backups=[str(p) for p in project.replaced_backups],
                 added=made.added,
                 invalid=list(made.invalid),
                 repeated=list(made.repeated),
@@ -2848,6 +3008,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
 
     exporting = threading.Lock()
+
+    def missing_products_data(
+        missing: Sequence[MissingProduct],
+    ) -> list[dict[str, Any]]:
+        return [
+            {
+                "node_id": m.device_id,
+                "device": m.device,
+                "product_ref_id": m.product_ref_id,
+                "product_name": m.product_name,
+                "order_number": m.order_number,
+            }
+            for m in missing
+        ]
 
     def cleaned_data(cleaned: Sequence[CleanedText]) -> list[dict[str, str]]:
         return [
@@ -2900,13 +3074,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``warning``. ``ets_result`` {ets, opens, reasons, text} tells whether ETS will open the file,
         as the window after an export in the editor does: ``opens`` is "yes", "no", "unknown" or
         "not_for_ets", ``reasons`` lists no_signing_key, missing_product_data, newer_product_data
-        (ETS rejects the file), file_names, long_names, no_certificate, project_size (ETS may reject
+        (ETS rejects the file), missing_product, file_names, long_names, no_certificate, project_size (ETS may reject
         it), and ``text`` says it in the editor's language: tell the user. An export here has no
         certificate, which ETS 6 asks for; project_export_via_ets gets one. ``signed`` is false when ETS will reject the file because no signing key is
         set (see keys_status; set one with signing_key_extract and export again) or may reject it
         because of the unsigned_files; the editor can still open it.
         ``status="incomplete"`` means
-        manufacturer references are missing — ETS may reject the archive, so inspect the warning.
+        manufacturer references are missing — ETS may reject the archive, so inspect the warning —
+        or the products of some devices.
+        ``missing_products`` (only when not empty) lists {node_id, device, product_ref_id,
+        product_name, order_number} of the devices whose product is not in the file, as the catalog
+        has no product file with it (e.g. another color of a device it has); ``product_name`` and
+        ``order_number`` are what the project knows, "" for nothing. Tell the user: import the
+        product again, then export again.
         ``unsigned_files`` (only when not empty) lists files of the archive whose names have
         characters (e.g. Cyrillic or Japanese) the file order, and so the folder signature, could
         not be determined for: the archive is complete, but ETS may reject its signature.
@@ -3023,14 +3203,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     + ", ".join(result.schema_incompatible_products)
                     + " (export for the newer ETS, or with leave_out_incompatible)"
                 )
+        without_product = missing_products_data(result.missing_products)
         # Missing references mean ETS aborts the import ("key not present"), so the archive is not a
-        # usable export: report it as incomplete rather than a success.
+        # usable export: report it as incomplete rather than a success. So is one that lacks the
+        # product of a device.
         out: dict[str, Any] = {
-            "status": "incomplete" if missing_refs else "exported",
+            "status": "incomplete" if missing_refs or without_product else "exported",
             "dest": dest,
             "signed": result.signed and not result.placeholder_key,
             "ets_result": _ets_result(result_outcome(target, result)),
         }
+        if without_product:
+            out["missing_products"] = without_product
         if unsigned_files:
             out["unsigned_files"] = unsigned_files
         if incompatible_devices:
@@ -3068,7 +3252,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
         known-good one. The project goes in the format of the ``export_format`` setting, or as
         project/20 for version 5. Returns {status, dest, certificate, validation, license,
-        devices, ets_result as in project_export_knxproj} and, only when not empty, cleaned_texts as in project_export_knxproj."""
+        devices, ets_result as in project_export_knxproj} and, only when not empty,
+        cleaned_texts and missing_products as in project_export_knxproj."""
         require_project(ctx)
         import shutil
         import tempfile
@@ -3098,6 +3283,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         unsigned_files: list[str] = []
         cleaned_texts: list[dict[str, str]] = []
+        without_product: list[dict[str, Any]] = []
 
         try:
             with running_tasks.running(
@@ -3128,6 +3314,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 unsigned_files.extend(staged_export.unverifiable_files)
                 cleaned_texts.extend(cleaned_data(staged_export.cleaned_texts))
+                without_product.extend(
+                    missing_products_data(staged_export.missing_products)
+                )
                 sign = sign_local(
                     staged,
                     dest,
@@ -3158,6 +3347,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result["ets_result"] = _ets_result(through_ets(target))
         if sign.notes:
             result["notes"] = list(sign.notes)
+        if without_product:
+            result["missing_products"] = without_product
         if cleaned_texts:
             result["cleaned_texts"] = cleaned_texts
         if not (sign.certificate_written and sign.validation_ok):
@@ -3255,8 +3446,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         A coupler has group_communication pending too while it holds an outdated filter table
         (see coupler_filter_table).
         ``download_pending_only`` lists only devices with pending parts. Devices with missing
-        product data can be read with project_get_device, but need their product data before
-        configuration or programming. Pass node_id to device tools; individual_address is null
+        product data can be read with project_get_device, removed (project_remove_device), moved,
+        parked and unlinked (project_move_device_to_segment, project_park_device,
+        project_unlink_device) and put into a space or trade (project_set_device_space,
+        project_set_trade_device), and their links removed by assignment_id; everything else
+        needs their product data. Pass node_id to device tools; individual_address is null
         when unset. This reads the project."""
 
         def _read() -> list[dict[str, Any]]:
@@ -3590,9 +3784,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         each item only ref_id, label and value (plus value_label for an enum, value_text for a
         time, and suffix).
         ``include_hidden`` also lists the parameters the current configuration hides (a switch
-        further up selects another branch), each once with ``visible: false`` and its
-        ``section`` ("Tab > Block > …", where it appears once shown); visible items then carry
-        ``visible: true``. Use it with ``search`` to find a setting that is not shown yet, then
+        further up selects another branch), each once with ``visible: false``, its saved
+        value (which it has again once shown) and its ``section`` ("Tab > Block > …", where it
+        appears once shown); visible items then carry ``visible: true``. Use it with ``search`` to find a setting that is not shown yet, then
         project_plan_parameter for the edits that show it. Parameters no user ever sees are not
         listed. A hidden parameter has no place in the tree yet, so ``include_hidden`` does not
         combine with ``subtree_id``; its ``section`` tells where it appears.
@@ -3920,8 +4114,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ({op: "set_parameter", params: {node_id, parameter_ref_id, value}}) — pass them to
         project_batch unchanged, with one_undo_step=true, to apply the plan as one undo step;
         its results tell the links it dropped (lost_links). ``also_shown`` / ``also_hidden``
-        how many other parameters the plan shows or hides. No steps means the parameter is shown
-        already. A parameter no plan shows raises with the reason: it is never shown to users,
+        how many other parameters the plan shows or hides. Only edits that are needed are
+        in the plan: a parameter that is shown and has the value asked for gets none, unless
+        another edit of the plan changes it. No steps (and no operations) means nothing has to be
+        done. A parameter no plan shows raises with the reason: it is never shown to users,
         a switch on its way is set by the application, or no value selects its part. The search
         is stopped after 5 seconds: with an error that says so, plan fewer targets at a time."""
         if (parameter_ref_id is None) == (targets is None):
@@ -3957,7 +4153,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 }
                 if step.value_label is not None:
                     row["value_label"] = step.value_label
-                row["current_value"] = ui.get_value(step.ref_id) if ui else None
+                current = ui.kept_value(step.ref_id) if ui else None
+                row["current_value"] = (
+                    step.parameter.default_value if current is None else current
+                )
                 steps.append(row)
             planned = [
                 {
@@ -4434,8 +4633,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Place a device in a room/space, or remove it from any space with space_id=null. Use a
         space ``id`` from project_spaces: a Stairway, Room, Corridor or DistributionBoard (the
         other types hold no devices). Identify the device by ``node_id`` OR ``device_address``
-        (an individual address like "1.0.30"), pass exactly one. Undoable project edit. Returns
-        {node_id, space_id}."""
+        (an individual address like "1.0.30"), pass exactly one. Undoable project edit. Also
+        takes a device whose product data is missing. Returns {node_id, space_id}."""
         require_project(ctx)
 
         return ctx.run_locked(
@@ -4830,12 +5029,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30");
         pass exactly one. A device is in one trade at most: put into another trade, it leaves
         the one it was in. Undoable with project_undo. Returns the trade as project_trades
-        lists it."""
+        lists it. Also takes a device whose product data is missing."""
         require_project(ctx)
 
         def _set() -> dict[str, Any]:
             _require_trade(trade_id)
-            device = _require_device(node_id, device_address)
+            device = require_device(
+                project, node_id, device_address, include_unloaded=True
+            )
             if member:
                 project.add_trade_device(trade_id, device.node_id)
             else:
@@ -4862,8 +5063,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device whose hardware is a coupler gets x.y.0 on a main segment when that is free. With
         ``space_id`` (an ``id`` from project_spaces) the device is added to that space and,
         without ``segment_id``, placed on its Current Line (see project_get_current_line);
-        otherwise, and when the space has no Current Line, it goes on the first TP line. In a
-        project without lines it goes on none and has no individual address.
+        otherwise, and when the space has no Current Line, it goes on the first TP line
+        below a main line (e.g. 1.1, not 1.0 or 0.0), and only if there is none on a main line
+        or the backbone. In a project without lines it goes on none and has no individual
+        address.
         A product without an application program (e.g. a power supply) is added as a device with
         a name and an address only. A coupler is refused when a KNX Secure table of another
         device would outgrow what its application allows, because it sends as Security Proxy (the
@@ -5363,8 +5566,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``channels`` (the ref_ids of the other channels that took the value), ``skipped_channels``
         (the names of the channels that keep their value because they do not have this parameter
         now, with their current function) and, when some refused it, ``rejected_channels``
-        ({ref_id, channel, error}). ``lost_links`` lists the links dropped in all these
-        channels; the other fields describe the edit of the parameter itself."""
+        ({ref_id, channel, error}). ``tree_token``, ``value`` and what was shown or hidden
+        describe the device after the last channel, and ``lost_links`` lists the links dropped
+        in all of them; ``changed`` names what the edit of the parameter itself
+        calculated, with the values after the last channel."""
 
         def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
@@ -5379,8 +5584,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             def edit_primary(
                 current: Device, target: str, requested: str
-            ) -> dict[str, Any]:
-                return apply_parameter(
+            ) -> ParameterEdit:
+                return edit_parameter(
                     project, current, target, requested, confirm=confirm
                 )
 
@@ -5391,11 +5596,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     raise ValueError(str(exc)) from exc
                 project.edit_params(current, [(target, requested)], mode="edit")
 
+            before = visible_state(device)
             with confirmed_native_changes(confirm):
                 edit = project.edit_param_in_channels(
                     device, ref, value, edit_primary, edit_peer
                 )
-            result = edit.result
+            # Only now: each channel can show, hide or calculate more on the device.
+            after = project.find_device_by_node_id(device.node_id) or device
+            first = replace(
+                edit.result, changes=changes_now(after, edit.result.changes)
+            )
+            result = edit_result(project, device.node_id, first, before)
             result["channels"] = edit.applied
             result["skipped_channels"] = edit.skipped
             if edit.lost_links:
@@ -5814,19 +6025,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its line, gets x.y.0 when that is free. Its hardware must support the segment's medium.
         Refused when a KNX Secure table of a device would outgrow what its application allows,
         e.g. because a device on no line so far becomes a sender (the error names the full
-        device). Undoable with project_undo. Returns {node_id, name, individual_address,
-        description}."""
+        device). Undoable with project_undo. Also takes a device whose product data is missing.
+        Returns {node_id, name, individual_address, description}."""
         require_project(ctx)
 
         def _move() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
+            device = require_device(
+                project, node_id, device_address, include_unloaded=True
+            )
             try:
                 project.move_device_to_segment(device.node_id, segment_id)
             except MediumError as error:
                 raise ToolError(str(error)) from error
             except ValueError as error:
                 raise ToolError(str(error)) from error
-            return _device_dict(_require_device(device.node_id))
+            return _device_dict(
+                require_device(project, device.node_id, include_unloaded=True)
+            )
 
         return ctx.run_locked(_move)
 
@@ -5839,18 +6054,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         it under "Unassigned". Identify it by ``node_id`` OR ``device_address`` (an individual
         address like "1.0.30"). A device already on no line stays as it is. To put it on a line
         again, use project_move_device_to_segment or project_set_individual_address. Undoable
-        with project_undo (one step). Returns {node_id, name, individual_address, description,
-        segment_id}; security_tables_too_small as for project_remove_device."""
+        with project_undo (one step). Also takes a device whose product data is missing. Returns
+        {node_id, name, individual_address, description, segment_id}; security_tables_too_small
+        as for project_remove_device."""
         require_project(ctx)
 
         def _unlink() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
             with project.noticing_outgrown() as outgrown:
-                project.unlink_device(device.node_id)
-            data = _device_dict(_require_device(device.node_id))
-            data.update(outgrown_tables(outgrown))
-            data["segment_id"] = project.device_segments().get(device.node_id)
-            return data
+                data = unlink_device(project, node_id, device_address)
+            return {**data, **outgrown_tables(outgrown)}
 
         return ctx.run_locked(_unlink)
 
@@ -5863,20 +6075,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ("1.5.87" becomes "1.5.-"); its additional addresses keep theirs. Identify it by
         ``node_id`` OR ``device_address`` (an individual address like "1.0.30"). A device
         without a device number, or on no line, stays as it is. To give it a number again, use
-        project_set_individual_address. Undoable with project_undo (one step). Returns
-        {node_id, name, individual_address, description, segment_id, line}: ``line`` is its
-        line's address ("1.5"); security_tables_too_small as for project_remove_device."""
+        project_set_individual_address. Undoable with project_undo (one step). Also takes a
+        device whose product data is missing. Returns {node_id, name, individual_address,
+        description, segment_id, line}: ``line`` is its line's address ("1.5"); security_tables_too_small as for project_remove_device."""
         require_project(ctx)
 
         def _park() -> dict[str, Any]:
-            device = _require_device(node_id, device_address)
             with project.noticing_outgrown() as outgrown:
-                project.park_device(device.node_id)
-            data = _device_dict(_require_device(device.node_id))
-            data.update(outgrown_tables(outgrown))
-            data["segment_id"] = project.device_segments().get(device.node_id)
-            data["line"] = project.device_lines().get(device.node_id)
-            return data
+                data = park_device(project, node_id, device_address)
+            return {**data, **outgrown_tables(outgrown)}
 
         return ctx.run_locked(_park)
 
