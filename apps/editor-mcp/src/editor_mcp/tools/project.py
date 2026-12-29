@@ -23,7 +23,7 @@ import time
 from collections.abc import Callable, Collection, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
 
@@ -44,6 +44,7 @@ from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
 from xknxeditor.app import running_tasks
 from xknxeditor.app.cache import helper_build_dir
+from xknxeditor.app.controlling_parameters import controlling_parameters
 from xknxeditor.app.device import (
     UnloadedDevice,
     com_object_display_name,
@@ -99,6 +100,7 @@ from xknxeditor.app.word_search import (
     missing_words,
     search_words,
 )
+from xknxeditor.proj.core.addressing import format_ga, parse_ga
 from xknxeditor.proj.core.control_characters import CleanedText
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
@@ -1390,11 +1392,10 @@ def hidden_parameter_rows(
 ) -> list[dict[str, Any]]:
     """The parameters the device's configuration hides now, once each, with ``visible: false``
     and the ``section`` (tabs and blocks, outermost first) of the first place they appear in.
+    Their value is the saved one, also in a module that is switched off, else their default.
     Parameters no user ever sees (Access None, or in a block that is never shown) are left out;
     ``modified_only`` keeps those whose value differs from their default, ``words`` those that
     have each of them in their label or shown value."""
-    from dataclasses import replace
-
     from xknxeditor.namespaces.intermediate.access_t import Access
 
     ui = device.dynamic_ui
@@ -1414,7 +1415,7 @@ def hidden_parameter_rows(
         ):
             continue
         seen.add(ref_id)
-        value = ui.get_value(ref_id)
+        value = ui.kept_value(ref_id)
         parameter = replace(
             parameter, value=parameter.default_value if value is None else value
         )
@@ -1457,30 +1458,73 @@ def apply_parameter(
     *,
     confirm: bool = False,
 ) -> dict[str, Any]:
-    """Set a user-editable parameter as one undo step and return :func:`param_change_result`.
+    """:func:`edit_parameter` with :func:`param_change_result`. Shared by project_set_parameter
+    and the batch set_parameter op."""
+    before = visible_state(device)
+    edit = edit_parameter(project, device, parameter_ref_id, value, confirm=confirm)
+    return edit_result(project, device.node_id, edit, before)
+
+
+@dataclass(frozen=True, slots=True)
+class ParameterEdit:
+    """An edit that was made: the value asked for, what it changed and the links it dropped."""
+
+    device: Device
+    ref_id: str
+    requested: str
+    changes: dict[str, tuple[str | None, str | None]]
+    lost_links: list[dict[str, Any]]
+
+
+def edit_parameter(
+    project: ProjectService,
+    device: Device,
+    parameter_ref_id: str,
+    value: str,
+    *,
+    confirm: bool = False,
+) -> ParameterEdit:
+    """Set a user-editable parameter as one undo step.
 
     edit_params (not set_param) applies and reconciles as one undo step and raises on reject
     WITHOUT the GUI's stash-and-retry, so a rejected MCP set never silently takes effect on a later
-    edit. Shared by project_set_parameter and the batch set_parameter op."""
+    edit."""
     # Reject NON-editable targets (absent / Access.NONE / Access.READ); matches what the GUI lets a
     # user change. The core engine's active-set guard alone would still accept hidden-but-
     # internally-active and read-only parameters.
     require_editable_param(device, parameter_ref_id)
-    before = visible_state(device)
     from xknxeditor.app.native_pages import confirmed_native_changes
 
     with confirmed_native_changes(confirm):
         changes = project.edit_params(device, [(parameter_ref_id, value)], mode="edit")
-    # A change of the com-object set rebuilds the device; its new com-objects are on the new one,
-    # the links the change dropped on the edited one.
-    after = project.find_device_by_node_id(device.node_id) or device
+    # The links the change dropped are on the edited device, also when it was built again.
+    lost_links = list(getattr(device, "last_lost_links", []) or [])
+    return ParameterEdit(device, parameter_ref_id, value, changes, lost_links)
+
+
+def changes_now(
+    device: Any, changes: Mapping[str, tuple[str | None, str | None]]
+) -> dict[str, tuple[str | None, str | None]]:
+    """``changes`` with the values ``device`` has now, after more edits."""
+    ui = device.dynamic_ui
+    return {
+        ref: (old, new if (now := ui.kept_value(ref)) is None else now)
+        for ref, (old, new) in changes.items()
+    }
+
+
+def edit_result(
+    project: ProjectService, node_id: int, edit: ParameterEdit, before: VisibleState
+) -> dict[str, Any]:
+    """The :func:`param_change_result` of ``edit`` on the device as it is now."""
+    # A change of the com-object set rebuilds the device; its new com-objects are on the new one.
     return param_change_result(
-        after,
-        parameter_ref_id,
-        value,
-        changes,
+        project.find_device_by_node_id(node_id) or edit.device,
+        edit.ref_id,
+        edit.requested,
+        edit.changes,
         before=before,
-        lost_links=list(getattr(device, "last_lost_links", []) or []),
+        lost_links=edit.lost_links,
     )
 
 
@@ -2300,9 +2344,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         without some of their data); for both ``detail`` lists all of them. With
         "unreadable_products" the devices are there, but have no parameters and group objects, as
         the data of their products could not be read (``detail`` lists each product with its
-        devices): import the product into the catalog, and they are complete. project_info returns
-        the same list later, also once a product was imported. When the import fails, the open
-        project and the file at ``dest`` stay as they were; ``dest`` cannot be the ``source`` file
+        devices): import the product into the catalog, and they are complete. With
+        "missing_function_addresses" functions of the buildings refer to group addresses the archive
+        does not contain and were imported without them (``detail`` lists each function with its
+        building part and these references). With "unknown_space_types" building parts of a type
+        that does not exist became general ones (``detail`` lists them with that type).
+        project_info returns the same list later, also once a product was imported. When the import
+        fails, the open project and the file at ``dest`` stay as they were; ``dest`` cannot be the ``source`` file
         itself. While an import runs, also one started in the window, other calls fail with
         "project busy" and change nothing."""
         import_notes: list[dict[str, Any]] = []
@@ -2732,6 +2780,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project, as one undo step (project_undo): an XML or CSV export of ETS or of
         project_export_group_addresses, or a CSV table made in a spreadsheet. An address the
         project has already is updated with what the file has for it, the others are added.
+        One outside every group gets a new group, in the Free style over the free space between the
+        top-level groups around it.
 
         A CSV in one of the column layouts of project_export_group_addresses is read by the
         position of its columns. When its first line clearly names a column with the addresses
@@ -3445,15 +3495,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Read a project com-object. Identify the device by ``node_id`` OR ``device_address`` (an
         individual address like "1.0.30"); pass exactly one. Pass the object's ref_id from
         project_list_com_objects as com_object_ref_id. Returns {ref_id, db_id, linkable, name, number,
-        dpt, dpt_name, object_size, flags, description, priority}; flags contains communication,
-        read, write, transmit, update, read_on_init. linkable=true is required for linking and flag edits."""
+        dpt, dpt_name, object_size, flags, description, priority, controlled_by}; flags contains communication,
+        read, write, transmit, update, read_on_init. linkable=true is required for linking and flag edits.
+        ``controlled_by`` lists the visible parameters that decide whether the device has this
+        object, from the outer to the inner one: change one of them (project_set_parameter) to
+        get another object, e.g. dimming instead of switching. Each has ref_id, label, value
+        (value_label for an enum, value_text for a time, suffix) and ``pages``, the labels of the
+        channel and pages it is on (empty: the general page). Of an object in a module or channel
+        they are the parameters of the same instance. Empty when no visible parameter controls
+        the object, or when the parameters hide it now."""
 
         def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
             co = device.find_com_object(com_object_ref_id)
             if co is None:
                 raise ToolError(no_com_object(device, com_object_ref_id))
-            return com_object_dict(co)
+            return com_object_dict(co) | {
+                "controlled_by": [
+                    _compact_parameter_dict(found.parameter)
+                    | {"pages": list(found.pages)}
+                    for found in controlling_parameters(device, co.id)
+                ]
+            }
 
         return ctx.run_locked(_read)
 
@@ -3522,9 +3585,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         each item only ref_id, label and value (plus value_label for an enum, value_text for a
         time, and suffix).
         ``include_hidden`` also lists the parameters the current configuration hides (a switch
-        further up selects another branch), each once with ``visible: false`` and its
-        ``section`` ("Tab > Block > …", where it appears once shown); visible items then carry
-        ``visible: true``. Use it with ``search`` to find a setting that is not shown yet, then
+        further up selects another branch), each once with ``visible: false``, its saved
+        value (which it has again once shown) and its ``section`` ("Tab > Block > …", where it
+        appears once shown); visible items then carry ``visible: true``. Use it with ``search`` to find a setting that is not shown yet, then
         project_plan_parameter for the edits that show it. Parameters no user ever sees are not
         listed. A hidden parameter has no place in the tree yet, so ``include_hidden`` does not
         combine with ``subtree_id``; its ``section`` tells where it appears.
@@ -3852,8 +3915,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ({op: "set_parameter", params: {node_id, parameter_ref_id, value}}) — pass them to
         project_batch unchanged, with one_undo_step=true, to apply the plan as one undo step;
         its results tell the links it dropped (lost_links). ``also_shown`` / ``also_hidden``
-        how many other parameters the plan shows or hides. No steps means the parameter is shown
-        already. A parameter no plan shows raises with the reason: it is never shown to users,
+        how many other parameters the plan shows or hides. Only edits that are needed are
+        in the plan: a parameter that is shown and has the value asked for gets none, unless
+        another edit of the plan changes it. No steps (and no operations) means nothing has to be
+        done. A parameter no plan shows raises with the reason: it is never shown to users,
         a switch on its way is set by the application, or no value selects its part. The search
         is stopped after 5 seconds: with an error that says so, plan fewer targets at a time."""
         if (parameter_ref_id is None) == (targets is None):
@@ -3889,7 +3954,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 }
                 if step.value_label is not None:
                     row["value_label"] = step.value_label
-                row["current_value"] = ui.get_value(step.ref_id) if ui else None
+                current = ui.kept_value(step.ref_id) if ui else None
+                row["current_value"] = (
+                    step.parameter.default_value if current is None else current
+                )
                 steps.append(row)
             planned = [
                 {
@@ -4156,15 +4224,41 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_read)
 
     @tool("read")
-    def project_next_free_group_address() -> dict[str, Any]:
+    def project_next_free_group_address(
+        start_address: str | None = None, count: int | None = None
+    ) -> dict[str, Any]:
         """Return {address} for the next unused project group address, formatted per project_info's
         group_address_style. This does not reserve it or check the bus. Pass address to
-        project_create_group_address to create it."""
+        project_create_group_address to create it.
+
+        ``start_address`` (a printed address in the project's style, like "1/1/0") looks from there
+        on instead of from the first address. ``count`` finds that many free addresses in a row, as
+        Find Free Range in the Mass Linker does: address is the first of them and last_address, only
+        returned with count, the last one. They are all in one middle group (three levels) or one
+        main group (two levels); in the free style they only follow each other. When the group of
+        start_address has no such gap, the next group with one is taken, so compare address with
+        start_address if the group matters; it may be a group the project does not have yet. Fails
+        when there is none up to the last address, and for a count larger than a group (256
+        addresses with three levels, 2048 with two)."""
         require_project(ctx)
-        address = ctx.run_locked(project.next_free_group_address)
-        if address is None:
-            raise ToolError("no free group address available")
-        return {"address": address}
+
+        def _read() -> dict[str, Any]:
+            try:
+                address = project.next_free_group_address(
+                    start_address, 1 if count is None else count
+                )
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
+            if address is None:
+                raise ToolError("no free group address available")
+            result = {"address": address}
+            if count is not None:
+                style = project.group_address_style
+                last = parse_ga(address, style) + count - 1
+                result["last_address"] = format_ga(last, style)
+            return result
+
+        return ctx.run_locked(_read)
 
     @tool("read")
     def project_get_ga_assignments(
@@ -4766,8 +4860,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device whose hardware is a coupler gets x.y.0 on a main segment when that is free. With
         ``space_id`` (an ``id`` from project_spaces) the device is added to that space and,
         without ``segment_id``, placed on its Current Line (see project_get_current_line);
-        otherwise, and when the space has no Current Line, it goes on the first TP line. In a
-        project without lines it goes on none and has no individual address.
+        otherwise, and when the space has no Current Line, it goes on the first TP line
+        below a main line (e.g. 1.1, not 1.0 or 0.0), and only if there is none on a main line
+        or the backbone. In a project without lines it goes on none and has no individual
+        address.
         A product without an application program (e.g. a power supply) is added as a device with
         a name and an address only. A coupler is refused when a KNX Secure table of another
         device would outgrow what its application allows, because it sends as Security Proxy (the
@@ -5267,8 +5363,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``channels`` (the ref_ids of the other channels that took the value), ``skipped_channels``
         (the names of the channels that keep their value because they do not have this parameter
         now, with their current function) and, when some refused it, ``rejected_channels``
-        ({ref_id, channel, error}). ``lost_links`` lists the links dropped in all these
-        channels; the other fields describe the edit of the parameter itself."""
+        ({ref_id, channel, error}). ``tree_token``, ``value`` and what was shown or hidden
+        describe the device after the last channel, and ``lost_links`` lists the links dropped
+        in all of them; ``changed`` names what the edit of the parameter itself
+        calculated, with the values after the last channel."""
 
         def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
@@ -5283,8 +5381,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             def edit_primary(
                 current: Device, target: str, requested: str
-            ) -> dict[str, Any]:
-                return apply_parameter(
+            ) -> ParameterEdit:
+                return edit_parameter(
                     project, current, target, requested, confirm=confirm
                 )
 
@@ -5295,11 +5393,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     raise ValueError(str(exc)) from exc
                 project.edit_params(current, [(target, requested)], mode="edit")
 
+            before = visible_state(device)
             with confirmed_native_changes(confirm):
                 edit = project.edit_param_in_channels(
                     device, ref, value, edit_primary, edit_peer
                 )
-            result = edit.result
+            # Only now: each channel can show, hide or calculate more on the device.
+            after = project.find_device_by_node_id(device.node_id) or device
+            first = replace(
+                edit.result, changes=changes_now(after, edit.result.changes)
+            )
+            result = edit_result(project, device.node_id, first, before)
             result["channels"] = edit.applied
             result["skipped_channels"] = edit.skipped
             if edit.lost_links:

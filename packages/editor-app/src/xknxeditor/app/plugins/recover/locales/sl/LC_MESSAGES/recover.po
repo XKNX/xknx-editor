@@ -403,3 +403,38 @@ msgstr "Pregledan je bil le del obsega. O drugih naslovih ni nič znanega."
 
 msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
 msgstr "Povezava z vmesnikom je bila med pregledovanjem prekinjena. Naslovi, ki od takrat niso odgovorili, niso navedeni."
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Not in the project"
+msgstr "Ni v projektu"
+
+msgid "%(name)s: Other version (project %(project)s, device %(device)s)"
+msgstr "%(name)s: Druga različica (projekt %(project)s, naprava %(device)s)"
+
+msgid "%(name)s: Other application"
+msgstr "%(name)s: Druga aplikacija"
+
+msgid "%(name)s: No application reported"
+msgstr "%(name)s: Aplikacija ni sporočena"
+
+msgid "%(name)s: Nothing to compare"
+msgstr "%(name)s: Ni česa primerjati"
+
+msgid "Hide devices with the same application and version"
+msgstr "Skrij naprave z enako aplikacijo in različico"
+
+msgid "%(count)d device hidden"
+msgid_plural "%(count)d devices hidden"
+msgstr[0] "%(count)d naprava skrita"
+msgstr[1] "%(count)d napravi skriti"
+msgstr[2] "%(count)d naprave skrite"
+msgstr[3] "%(count)d naprav skritih"
+
+msgid "%(count)d of them selected"
+msgid_plural "%(count)d of them selected"
+msgstr[0] "od tega %(count)d izbrana"
+msgstr[1] "od tega %(count)d izbrani"
+msgstr[2] "od tega %(count)d izbrane"
+msgstr[3] "od tega %(count)d izbranih"

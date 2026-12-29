@@ -11,10 +11,9 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
-import re
 import threading
 from concurrent.futures import Future
-from contextlib import aclosing
+from contextlib import aclosing, suppress
 from dataclasses import dataclass, field, replace
 from itertools import batched
 from pathlib import Path
@@ -26,6 +25,13 @@ from xknx.exceptions import CouldNotParseAddress
 from xknxeditor.app.plugins.connection.service import (
     SHOWN_IN_OPERATIONS,
     refusals_shown,
+)
+from xknxeditor.app.plugins.recover.in_project import (
+    ProjectDevices,
+    ProjectMatches,
+    app_id_of,
+    devices_by_address,
+    project_matches,
 )
 from xknxeditor.app.plugins.recover.matching import (
     CatalogCandidate,
@@ -180,7 +186,7 @@ class RecoverEntry:
             if self.application is not None
             else ""
         )
-        layout = _app_id(layout_id)
+        layout = app_id_of(layout_id)
         return (
             layout is not None
             and layout.application_version != self.app_id.application_version
@@ -208,18 +214,6 @@ def _unknown_parts(unrecoverable: int, not_found: int) -> list[str]:
     if not_found:
         parts.append(S.PARAMETERS_NOT_FOUND(not_found) % {"count": not_found})
     return parts
-
-
-def _app_id(application_id: str) -> AppId | None:
-    """The manufacturer, application number and version of an application id, as a device
-    tells them (the rest of the id, a hash or the suffix of a converted product, is the
-    catalog's)."""
-    match = re.match(r"(M-[0-9A-F]{4})_A-([0-9A-F]+)-([0-9A-F]+)", application_id, re.I)
-    if match is None:
-        return None
-    return AppId(
-        match.group(1).upper(), int(match.group(2), 16), int(match.group(3), 16)
-    )
 
 
 def _incomplete(entry: RecoverEntry) -> bool:
@@ -370,6 +364,13 @@ class RecoverService:
         self._report: ScanReport | None = None
         self._lists: ScanLists | None = None
         self._lists_key: tuple[ScanReport | None, int, int] = (None, 0, 0)
+        # The devices of the open project, in the state of it the key names, and the devices
+        # found compared with them.
+        self._project_devices: ProjectDevices | None = None
+        self._project_devices_key = (0, 0, 0)
+        self._matches: (
+            tuple[list[RecoverEntry], ProjectDevices, ProjectMatches] | None
+        ) = None
         self.recover_done = 0
         self.recover_total = 0
         self.recover_current = ""
@@ -640,6 +641,37 @@ class RecoverService:
                 self._lists, self._lists_key = scan_lists(report, project), key
             return self._lists
 
+    def project_matches(self) -> ProjectMatches | None:
+        """The devices the project open now has at the address of each device found, and whether
+        each runs the application the project has for it; None without an open project."""
+        project = self._api.project
+        if not project.is_open and self._project_devices is None:
+            return None
+        # While a background task holds the project it reads as empty: what was known of it
+        # stays, and nothing is said about another project.
+        with project.reading() as held:
+            if held and not project.is_open:
+                self._project_devices = self._matches = None
+                return None
+            session = project.download_generation
+            if held:
+                key = (session, project.revision, id(project.devices))
+                if self._project_devices is None or self._project_devices_key != key:
+                    self._project_devices = devices_by_address(project)
+                    self._project_devices_key = key
+            elif (
+                self._project_devices is None or self._project_devices_key[0] != session
+            ):
+                return {}
+        entries, devices = self.entries, self._project_devices
+        if (
+            self._matches is None
+            or self._matches[0] is not entries
+            or self._matches[1] is not devices
+        ):
+            self._matches = (entries, devices, project_matches(entries, devices))
+        return self._matches[2]
+
     def _identify_catalog(
         self, entry: RecoverEntry, *, application_id: str | None = None
     ) -> None:
@@ -847,6 +879,10 @@ class RecoverService:
                     cancel=self._cancelled,
                     master=self._api.connection.master,
                     factory_image=self._factory_image(entry.hardware2program_ref_id),
+                    ip_device=entry.hardware2program_ref_id is not None
+                    and self._api.catalog.hardware_is_ip_enabled(
+                        entry.hardware2program_ref_id
+                    ),
                 )
                 _take_result(
                     entry, replace(recovered, observed_app_id=entry.app_id), origin
@@ -973,6 +1009,8 @@ class RecoverService:
             }
             if parameters.limited:
                 detail += f", {S.DETAIL_MORE_EFFORT}"
+        if name := recovered.dossier.friendly_name:
+            detail += f" | {name}"
         order = recovered.dossier.order_info
         if order:
             detail += f" | {order}"
@@ -993,7 +1031,7 @@ class RecoverService:
 
         if not entry.version_mismatch or entry.app_id is None:
             return ""
-        layout = _app_id(
+        layout = app_id_of(
             entry.recovered.application_id
             if entry.recovered is not None
             else entry.application.id
@@ -1347,6 +1385,32 @@ class RecoverService:
         except FactoryImageError:
             return None
 
+    def _device_name(self, entry: RecoverEntry, recovered: RecoveredDevice) -> str:
+        """The name of the device read back: the one it holds (an IP device), unless that is
+        only the text of its product, which a device nobody gave a name holds; else the matched
+        product's name, else its address."""
+        from xknxeditor.download.ip_config import stored_names
+        from xknxeditor.prod.errors import ArchiveError
+
+        fallback = entry.product_name or entry.address
+        name = recovered.dossier.friendly_name
+        if name is None:
+            return fallback
+        texts = [entry.product_name]
+        if entry.hardware2program_ref_id and entry.product_ref_id:
+            # The product file is only asked for its text: a damaged one leaves it out.
+            with suppress(ArchiveError, KeyError, OSError):
+                texts.append(
+                    self._api.catalog.product_text(
+                        entry.hardware2program_ref_id, entry.product_ref_id
+                    )
+                )
+        return (
+            fallback
+            if any(name in stored_names(text) for text in texts if text)
+            else name
+        )
+
     def _native_reader(
         self, entry: RecoverEntry
     ) -> Callable[[Any], Awaitable[object]] | None:
@@ -1393,7 +1457,7 @@ class RecoverService:
             entry = RecoverEntry(
                 address=device.address,
                 mask_version=device.mask_version,
-                app_id=device.observed_app_id or _app_id(device.application_id),
+                app_id=device.observed_app_id or app_id_of(device.application_id),
                 recovered=device,
                 origin=history_origin.get(),
             )
@@ -2105,11 +2169,8 @@ class RecoverService:
                     device_octet = int(entry.address.split(".")[-1])
                 except ValueError:
                     device_octet = None
-                # The device carries no human-readable name on the bus (only IA, app id and the
-                # configured image), so default to the matched catalog product name; fall back to
-                # the individual address when no product matched. The ETS clear name is project
-                # metadata and stays unrecoverable.
-                device_name = entry.product_name or entry.address
+                # Only an IP device holds a name of its own.
+                device_name = self._device_name(entry, recovered)
                 device_id = project.add_device(
                     entry.product_ref_id,
                     entry.hardware2program_ref_id,
@@ -2128,9 +2189,8 @@ class RecoverService:
                 )
                 device = None
                 if device_id is not None:
-                    # The bus carries no clear name or description, so stamp the
-                    # individual address as the description to record where the device
-                    # came from.
+                    # No device holds a description: the individual address records where
+                    # the device came from.
                     note = self.version_warning(entry)
                     project.set_device_description(
                         device_id,

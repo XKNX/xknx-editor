@@ -967,6 +967,45 @@ def _operations(
             update_project_id=update_project_id,
         )
 
+    def _op_edit_siemens_dali2(p: dict[str, Any]) -> dict[str, Any]:
+        from editor_mcp.tools.siemens_dali2 import apply_siemens_dali2_edit
+
+        node_id = p.get("node_id")
+        if node_id is not None and type(node_id) is not int:
+            raise ValueError("node_id must be an integer")
+        device_address = p.get("device_address")
+        if device_address is not None and not isinstance(device_address, str):
+            raise ValueError("device_address must be a string")
+        device = _device(p)
+        action = p["action"]
+        if not isinstance(action, str):
+            raise ValueError("action must be a string")
+        line = p.get("line", 0)
+        if type(line) is not int:
+            raise ValueError("line must be an integer")
+        short_address = p["short_address"]
+        if type(short_address) is not int:
+            raise ValueError("short_address must be an integer")
+        for key in ("channel", "random_address", "instance_number", "resolution"):
+            value = p.get(key)
+            if value is not None and type(value) is not int:
+                raise ValueError(f"{key} must be an integer")
+        kind = p.get("kind")
+        if kind is not None and not isinstance(kind, str):
+            raise ValueError("kind must be a string")
+        return apply_siemens_dali2_edit(
+            project,
+            device,
+            action=cast(Any, action),
+            line=line,
+            short_address=short_address,
+            channel=p.get("channel"),
+            random_address=p.get("random_address"),
+            kind=cast(Any, kind),
+            instance_number=p.get("instance_number"),
+            resolution=p.get("resolution"),
+        )
+
     return {
         "add_device": (("product_ref_id",), _op_add_device),
         "rename_device": ((), _op_rename_device),
@@ -1007,6 +1046,7 @@ def _operations(
         "import_insta_dgwd": (("revision", "xml"), _op_import_insta_dgwd),
         "edit_gira_dali": (("action",), _op_edit_gira_dali),
         "edit_gira_gateway": (("action",), _op_edit_gira_gateway),
+        "edit_siemens_dali2": (("action", "short_address"), _op_edit_siemens_dali2),
         "set_com_object_flag": (
             ("com_object_ref_id", "flag", "value"),
             _op_set_com_object_flag,
@@ -1177,8 +1217,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Apply project edits in order. Each operations entry is {"op": name, "params": {...}}.
         These are undoable project steps; applying changes to hardware requires connection tools.
         A batch may require multiple project_undo calls; with one_undo_step=true a single one
-        takes back all its edits. IDs must be known before the call; later
-        operations cannot reference earlier results — but a printed ``group_address`` is resolved
+        takes back all its edits. Before a batch that changes many devices or group addresses, show
+        the user its dry_run and offer a backup (backup_create). IDs must be known before the call;
+        later operations cannot reference earlier results — but a printed ``group_address`` is resolved
         when its op runs, so it can name a group address an earlier op of the batch created.
 
         If the project has changed since ``expected_project_revision``, the whole batch is
@@ -1273,6 +1314,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           single-device Gira/Insta DALI parameters (actions: ``set_ecg_groups``,
           ``set_group_members``, ``move_or_swap_ecg``, ``remove_ecg``, ``assign_single_device``,
           ``rename_ecg``, ``rename_sensor``).
+        - edit_siemens_dali2: device, action, short_address [line=0, channel, random_address,
+          kind, instance_number, resolution] -> updated line data as project_siemens_dali2_edit.
+          Offline edit of Siemens DALI-2 line 1 channel assignments (actions: ``assign_ecg``,
+          ``unassign_ecg``, ``assign_sensor``, ``unassign_sensor``).
         - set_com_object_flag: device, com_object_ref_id, flag, value -> {node_id, com_object_ref_id}.
           Changing a flag that the product locks is refused.
         - set_com_object_acknowledgement: device, com_object_ref_id, ga, enabled ->

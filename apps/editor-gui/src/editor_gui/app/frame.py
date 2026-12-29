@@ -439,6 +439,7 @@ class FrameMixin(Declared):
             "catalog": self._project_plugin.take_focus_catalog(),
             "bus_diagram": self._project_service.take_focus_bus_diagram(),
             "buildings": self._project_service.take_focus_buildings(),
+            "logger": self._logger_plugin.take_focus_request(),
             "group_addresses": self._project_service.take_focus_group_addresses(),
         }
         if any(asked.values()):
@@ -561,9 +562,7 @@ class FrameMixin(Declared):
 
     def _warn_toast(self, text: str) -> None:
         """Show why something was refused or failed, in an orange toast that stays a while (a
-        click closes it). Called from panels via PluginAPI."""
-        # After the warnings of the same action: of many toasts, only the newest show.
-        self._toasts.add_records(self._log_service.take_new())
+        click closes it) and in the log. Called from panels via PluginAPI."""
         self._toasts.add(text, "warning", 8.0)
 
     def _render_toasts(self) -> None:
@@ -578,27 +577,28 @@ class FrameMixin(Declared):
             self._read_only_notice = None
         # In the browser UI they wait until somebody sees them.
         seen = web.active_hub is None or web.active_hub.connected
-        # The protection of the bus last: of many toasts, only the newest show.
+        # The protection of the bus first: of many toasts, the oldest warnings show first.
         problems = take_problems() if seen else []
-        problems.sort(key=lambda problem: problem.kind == "protection")
+        problems.sort(key=lambda problem: problem.kind != "protection")
         for problem in problems:
+            text = _settings_problem_text(problem)
+            if problem.kind == "catalog_damaged" and self._catalog_service.filling:
+                text += " " + S.CATALOG_BEING_FILLED
             self._log.warning(
                 _PROBLEM_FILES.get(problem.kind, "settings file"),
                 problem=problem.kind,
                 path=str(problem.path),
-                shown="toast",
+                told=text,
                 **({"kept": str(problem.kept)} if problem.kept else {}),
                 **({"error": problem.detail} if problem.detail else {}),
             )
-            text = _settings_problem_text(problem)
-            if problem.kind == "catalog_damaged" and self._catalog_service.filling:
-                text += " " + S.CATALOG_BEING_FILLED
             self._toasts.add(text, "warning", 30.0)
         if seen and (filled := self._catalog_service.take_filled()) is not None:
             self._log.info(
                 "product catalog filled from the stored product files",
                 taken=filled.taken,
                 failed=filled.failed,
+                told=S.CATALOG_NOT_FILLED(filled.failed) if filled.failed else None,
             )
             if filled.taken:
                 self._toasts.add(S.CATALOG_FILLED(filled.taken), "success", 15.0)

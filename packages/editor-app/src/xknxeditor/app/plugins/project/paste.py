@@ -517,6 +517,7 @@ class Paster:
                 text=f"{what} cannot go into {where}{hint}: pass target_kind {choices}",
             )
         if target.element_id is None and kind in (
+            "device",
             "function",
             "group_address",
             "line",

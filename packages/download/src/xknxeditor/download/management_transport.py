@@ -271,7 +271,8 @@ async def _restart_taken(
     the restart comes late it looks the same, so the question follows once more: a device that
     restarted meanwhile stays silent.
 
-    Raises :class:`.RestartUnconfirmed` when that can't be told: the question could not be sent,
+    Raises :class:`.RestartUnconfirmed` when that can't be told: the question could not be sent
+    (a missing confirmation of the interface is accepted once, and the question asked again),
     the device is still there but does not answer, or it is silent and ``in_doubt`` tells that
     this may have another reason than the restart."""
 
@@ -289,6 +290,8 @@ async def _restart_taken(
     waits = [_RESTART_QUESTION_WAIT] * _RESTART_QUESTIONS
     # Whether a question was acknowledged, and whether the one behind that was as well.
     acknowledged = still_there = False
+    # Whether the interface left a question without a confirmation.
+    unconfirmed = False
     try:
         while waits and connected() and not check.answer.done():
             ack = connection._ack_waiter = loop.create_future()  # pyright: ignore[reportPrivateUsage]
@@ -297,7 +300,17 @@ async def _restart_taken(
                 await connection.xknx.cemi_handler.send_telegram(question)
             except (ConfirmationError, CommunicationError) as exc:
                 if not ack.done() and not check.answer.done():
-                    raise RestartUnconfirmed(connection.address) from exc
+                    if unconfirmed or not isinstance(exc, ConfirmationError):
+                        raise RestartUnconfirmed(connection.address) from exc
+                    # Seen with a KNXnet/IP interface that confirmed the restart and the frames
+                    # after the question at once. It does not count as asked.
+                    logger.info(
+                        "%s: the interface did not confirm the question after the restart, "
+                        "asking again",
+                        connection.address,
+                    )
+                    unconfirmed = True
+                    continue
             await asyncio.wait(
                 {ack, check.answer},
                 timeout=waits.pop(0),

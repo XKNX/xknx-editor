@@ -69,6 +69,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.function_search import FunctionSearch
     from xknxeditor.app.plugins.project.service import (
         MissingLinks,
+        ParameterReset,
         ProjectService,
         RemovedLink,
     )
@@ -431,6 +432,15 @@ def new_ip_addresses(project: ProjectService, before: set[int]) -> list[dict[str
     ]
 
 
+def _parameter_reset(node_id: int, reset: ParameterReset) -> dict[str, Any]:
+    return {
+        "node_id": node_id,
+        "parameters": reset.parameters,
+        "texts": reset.texts,
+        "removed_links": [asdict(link) for link in reset.links],
+    }
+
+
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
     project = ctx.api.project
@@ -498,7 +508,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``new_ip_addresses`` ({node_id, ip_address}): check that it is free in the network, which
         the editor does not know. KNX Secure keys and passwords are
         never copied. The copy is in no building part and no trade (project_paste_special copies
-        into one). The copies go on the first TP line, or beside the device when its hardware may not
+        into one). The copies go on the line project_add_device takes without a space or segment
+        (the first TP line below a main line), or beside the device when its hardware may not
         go there (e.g. an RF device), with the next free individual addresses. Refused, with
         nothing changed, when a KNX Secure table of a device would outgrow what its application
         allows (the error names the device). Undoable with project_undo (one step). Returns
@@ -604,7 +615,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             targets = list(dict.fromkeys(targets))
             with (
                 project.noticing_unsecured() as unsecured,
-                project.one_undo_step(PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True),
+                project.one_undo_step(
+                    PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True, structural=False
+                ),
             ):
                 for target in targets:
                     refused: list[str] = []
@@ -642,6 +655,69 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_paste)
 
+    @tool("read")
+    def project_preview_reset_parameters(
+        node_id: int | None = None, device_address: str | None = None
+    ) -> dict[str, Any]:
+        """What project_reset_parameters would change on a device, changing nothing: read it
+        before, as the reset asks no question. Identify the device by ``node_id`` OR
+        ``device_address`` (an individual address like "1.0.30"); pass exactly one.
+
+        Returns {node_id, parameters, texts, removed_links}: ``parameters`` is how many parameters
+        get another value, hidden and calculated ones too, and those saved of modules that are
+        switched off; ``texts`` how many of these are texts a user can enter; ``removed_links``
+        the group address links that go with their group objects ({group_object,
+        group_address}). An error with the reason when the device cannot be reset, see
+        project_reset_parameters."""
+        require_project(ctx)
+
+        def _preview() -> dict[str, Any]:
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
+            reset = project.parameter_reset(nid)
+            if reset.refusal is not None:
+                raise ToolError(reset.refusal.text)
+            return _parameter_reset(nid, reset)
+
+        return ctx.run_locked(_preview)
+
+    @tool("destructive", edits_project=True)
+    def project_reset_parameters(
+        node_id: int | None = None, device_address: str | None = None
+    ) -> dict[str, Any]:
+        """Set all parameters of a device back to their defaults, like Reset All Parameters in
+        the device tree: each gets the value it has in a device added new from the same product,
+        also hidden and calculated ones and those of modules. The change is made at once, without
+        a question: read what it would change with project_preview_reset_parameters before.
+        Identify the device by ``node_id`` OR ``device_address`` (an individual address like
+        "1.0.30"); pass exactly one.
+
+        Group objects that are still there keep their links, flags, texts and datapoint types;
+        the links of those the defaults do not have are removed. Address, name, room, serial
+        number, keys and IP settings stay. One undo step (project_undo brings back the links
+        too). Program the device afterwards to apply it on the bus.
+
+        Refused with the reason, with nothing changed, when all parameters have their defaults
+        already, while the device is being programmed, without its product data, and for a device
+        that is set up in pages of its own or with a manufacturer's tool (such as DALI gateways,
+        SMARTtouch, MDT symbols) or has saved data of one, which a reset would not change.
+
+        Returns {node_id, parameters, texts, removed_links}, as project_preview_reset_parameters
+        does."""
+        require_project(ctx)
+
+        def _reset() -> dict[str, Any]:
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
+            reset = project.reset_parameters(nid)
+            if reset is None:
+                raise ToolError(f"the parameters of device {nid} cannot be reset now")
+            return _parameter_reset(nid, reset)
+
+        return ctx.run_locked(_reset)
+
     @tool("write", edits_project=True)
     def project_paste_special(
         kind: PasteKind,
@@ -672,7 +748,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         parts into a "space" (``target_id`` none: the top, for buildings); trades into a
         "trade" (none: the top); functions into a "space"; group addresses into a
         "group_range" that holds them; middle groups into a main "group_range", main groups to
-        the top ("group_range", none); lines into an "area"; segments onto a "line".
+        the top ("group_range", none); lines into an "area"; segments onto a "line". Where no
+        top is named, a missing ``target_id`` is refused, with nothing changed.
 
         A copy keeps its source's name and texts. Device copies keep their device number in
         the target's line when it is free there, else get the lowest free one; the devices of a

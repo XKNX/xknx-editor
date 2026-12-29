@@ -45,6 +45,30 @@ class MonitorStrings:
         return _("Hide Device {address}")
 
     @property
+    def SHOW_GROUP_ADDRESS(self) -> str:
+        return _("Show Group Address {address}")
+
+    @property
+    def SHOW_DEVICE(self) -> str:
+        return _("Show Device {address}")
+
+    @property
+    def SHOW_NO_GROUP_ADDRESS(self) -> str:
+        return _("This group address is not in the project")
+
+    @property
+    def SHOW_NO_DEVICE(self) -> str:
+        return _("No device in the project has this address")
+
+    @property
+    def SHOW_SEVERAL_DEVICES(self) -> str:
+        return _("Several devices in the project have this address")
+
+    @property
+    def SHOW_BUSY(self) -> str:
+        return _("The project is in use by another task. Try again in a moment.")
+
+    @property
     def FILTER_ONLY(self) -> str:
         return _("Only: {address}")
 
@@ -501,6 +525,10 @@ class MonitorStrings:
             "{count} telegrams exported to {path}",
             count,
         )
+
+    @property
+    def EXPORTED_WITHOUT_KEYS(self) -> str:
+        return _("Keys in the telegrams were replaced by zeros")
 
     @property
     def EXPORT_FAILED(self) -> str:

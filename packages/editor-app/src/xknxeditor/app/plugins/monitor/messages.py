@@ -65,6 +65,10 @@ class MonitorMessages:
         return _("Connection was lost")
 
     @property
+    def INFO_KEY_REMOVED(self) -> str:
+        return _("Key removed: {data}")
+
+    @property
     def PRIO_SYSTEM(self) -> str:
         return _("System")
 

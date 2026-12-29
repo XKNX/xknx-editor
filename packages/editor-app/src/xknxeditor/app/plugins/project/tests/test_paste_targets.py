@@ -249,6 +249,9 @@ def test_mismatched_target_without_id_refuses_target_kind_first(
 @pytest.mark.parametrize(
     ("kind", "target_kind", "place"),
     [
+        ("device", "segment", "segment"),
+        ("device", "space", "space"),
+        ("device", "trade", "trade"),
         ("function", "space", "space"),
         ("group_address", "group_range", "group range"),
         ("line", "area", "area"),
@@ -264,6 +267,7 @@ def test_fitting_target_without_id_keeps_missing_id_message(
     place: str,
 ) -> None:
     proj, sources, _ = project_with_all_kinds
+    _redo_branch(proj)
     before = _state(proj)
 
     with pytest.raises(PasteError, match=f"no {place} to paste into: pass its id"):
@@ -274,4 +278,27 @@ def test_fitting_target_without_id_keeps_missing_id_message(
             PasteOptions(),
         )
 
+    assert _state(proj) == before
+
+
+@pytest.mark.parametrize("target_kind", ["segment", "space", "trade"])
+def test_device_without_target_makes_no_group_for_new_addresses(
+    project_with_all_kinds: tuple[
+        ProjectService, dict[PasteKind, int], dict[TargetKind, int]
+    ],
+    target_kind: TargetKind,
+) -> None:
+    proj, sources, _ = project_with_all_kinds
+    _redo_branch(proj)
+    before = _state(proj)
+    options = PasteOptions(
+        group_addresses=GroupAddressCopy.CREATE_NEW, target_range="9/1"
+    )
+
+    with pytest.raises(PasteError) as raised:
+        proj.paste(
+            "device", [sources["device"]], PasteTarget(target_kind, None), options
+        )
+
+    assert raised.value.reason == "target"
     assert _state(proj) == before

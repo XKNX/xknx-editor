@@ -118,6 +118,9 @@ msgstr "Afișare informații extinse"
 msgid "Hide Extended Information"
 msgstr "Ascundere informații extinse"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Cheile din telegrame au fost înlocuite cu zerouri"
+
 msgid "Export failed: {error}"
 msgstr "Exportul a eșuat: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Încărcarea a eșuat: {error}"
 
 msgid "Connection was established"
 msgstr "Conexiunea a fost stabilită"
+
+msgid "Key removed: {data}"
+msgstr "Cheie eliminată: {data}"
 
 msgid "Connection was lost"
 msgstr "Conexiunea a fost pierdută"
@@ -534,6 +540,24 @@ msgstr "Ascunde adresa de grup {address}"
 
 msgid "Hide Device {address}"
 msgstr "Ascunde dispozitivul {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Afișează adresa de grup {address}"
+
+msgid "Show Device {address}"
+msgstr "Afișează dispozitivul {address}"
+
+msgid "This group address is not in the project"
+msgstr "Această adresă de grup nu este în proiect"
+
+msgid "No device in the project has this address"
+msgstr "Niciun dispozitiv din proiect nu are această adresă"
+
+msgid "Several devices in the project have this address"
+msgstr "Mai multe dispozitive din proiect au această adresă"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Proiectul este folosit de altă operație. Încercați din nou peste câteva momente."
 
 msgid "Only: {address}"
 msgstr "Doar: {address}"

@@ -23,6 +23,7 @@ from xknxeditor.app.plugins.monitor.formatting import (
     build_index,
 )
 from xknxeditor.app.plugins.monitor.frames import individual_address_text
+from xknxeditor.app.plugins.monitor.keys import key_removed, record_without_key
 from xknxeditor.app.plugins.monitor.records import ticks_to_datetime
 from xknxeditor.app.plugins.monitor.service import LINK_LAYER_KINDS, MonitorKind
 from xknxeditor.app.plugins.monitor.statistics import compute_snapshot
@@ -60,7 +61,7 @@ def capture_state(monitor: MonitorService) -> dict[str, Any]:
 
 
 def _telegram(record: MonitorRecord) -> Telegram | None:
-    """The xknx telegram of an L_Data frame, or ``None``."""
+    """The xknx telegram of an L_Data frame, or ``None``. ``record`` is one without a key."""
     try:
         data = CEMIFrame.from_knx(record.raw).data
     except Exception:
@@ -88,6 +89,7 @@ def _message_code(code: int) -> str:
 
 
 def _cemi_item(kind: MonitorKind, record: MonitorRecord) -> dict[str, Any]:
+    record = record_without_key(record)
     frame = record.frame
     src_addr = ""
     dst_addr = ""
@@ -110,6 +112,7 @@ def _cemi_item(kind: MonitorKind, record: MonitorRecord) -> dict[str, Any]:
         "dst_addr": dst_addr,
         "hops": hops,
         "raw": record.raw.hex(" "),
+        "key_removed": key_removed(record.raw),
     }
 
 
@@ -181,14 +184,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def network_telegrams(limit: int = 100) -> dict[str, Any]:
         """Read decoded L_Data telegrams from the Group Monitor and Bus Activity, merged oldest first.
         limit selects the most recent decodable entries (<=0 means all). Returns {items, count}; each
-        item has {timestamp, source_type, monitor, telegram}. timestamp is ISO-formatted, source_type
-        is "connection", monitor is "group_monitor" or "bus_activity", and telegram is a display
-        string. count is the returned count. monitor_missing_entries tells how
+        item has {timestamp, source_type, monitor, telegram, key_removed}. timestamp is
+        ISO-formatted, source_type is "connection", monitor is "group_monitor" or "bus_activity",
+        and telegram is a display string. Keys (access keys, KNX Secure keys) in it are replaced by
+        zeros; key_removed is true for such a telegram. count is the returned count. monitor_missing_entries tells how
         many older entries the monitors no longer have because of their limit."""
         items: list[dict[str, Any]] = []
         for kind, record in reversed(monitor.merged_log()):
             if 0 < limit <= len(items):
                 break
+            record = record_without_key(record)
             telegram = _telegram(record)
             if telegram is None:
                 continue
@@ -198,6 +203,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "source_type": _SOURCE_TYPE,
                     "monitor": _MONITOR_NAMES[kind.value],
                     "telegram": str(telegram),
+                    "key_removed": key_removed(record.raw),
                 }
             )
         items.reverse()
@@ -207,9 +213,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def network_cemi_records(limit: int = 100) -> dict[str, Any]:
         """Read raw cEMI frames from the Group Monitor and Bus Activity, merged oldest first.
         limit selects the most recent frames (<=0 means all). Returns {items, count}; each item has
-        {timestamp, source_type, monitor, msg_code, src_addr, dst_addr, hops, raw}. timestamp is
-        ISO-formatted, source_type is "connection", monitor is "group_monitor" or "bus_activity",
-        and raw is space-separated hex. Non-data frames have empty addresses and null hops.
+        {timestamp, source_type, monitor, msg_code, src_addr, dst_addr, hops, raw, key_removed}.
+        timestamp is ISO-formatted, source_type is "connection", monitor is "group_monitor" or
+        "bus_activity", and raw is space-separated hex. Keys (access keys, KNX Secure keys) in raw
+        are replaced by zeros; key_removed is true for such a frame. Non-data frames have empty
+        addresses and null hops.
         count is the returned count. monitor_missing_entries tells how
         many older entries the monitors no longer have because of their limit."""
         entries = monitor.merged_log()

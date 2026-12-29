@@ -118,6 +118,9 @@ msgstr "Zobraziť rozšírené informácie"
 msgid "Hide Extended Information"
 msgstr "Skryť rozšírené informácie"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Kľúče v telegramoch boli nahradené nulami"
+
 msgid "Export failed: {error}"
 msgstr "Export zlyhal: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Načítanie zlyhalo: {error}"
 
 msgid "Connection was established"
 msgstr "Spojenie bolo nadviazané"
+
+msgid "Key removed: {data}"
+msgstr "Kľúč odstránený: {data}"
 
 msgid "Connection was lost"
 msgstr "Spojenie bolo prerušené"
@@ -534,6 +540,24 @@ msgstr "Skryť skupinovú adresu {address}"
 
 msgid "Hide Device {address}"
 msgstr "Skryť zariadenie {address}"
+
+msgid "Show Group Address {address}"
+msgstr "Zobraziť skupinovú adresu {address}"
+
+msgid "Show Device {address}"
+msgstr "Zobraziť zariadenie {address}"
+
+msgid "This group address is not in the project"
+msgstr "Táto skupinová adresa nie je v projekte"
+
+msgid "No device in the project has this address"
+msgstr "Túto adresu nemá v projekte žiadne zariadenie"
+
+msgid "Several devices in the project have this address"
+msgstr "Túto adresu má v projekte viac zariadení"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Projekt práve používa iná úloha. Skúste to o chvíľu znova."
 
 msgid "Only: {address}"
 msgstr "Len: {address}"
