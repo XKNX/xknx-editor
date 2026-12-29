@@ -23,6 +23,7 @@ from xknxeditor.app.plugins.backups.store import (
     KIND_CLOSE,
     KIND_IMPORT,
     KIND_MANUAL,
+    KIND_RESTORE,
     KINDS,
     Backup,
     list_backups,
@@ -245,6 +246,29 @@ def test_a_restored_project_gets_nothing_of_the_devices_of_the_imported_one(
     keys = env.project.device_keys(device)
     assert (keys.held if keys else ()) == ((key,) if key else ())
     assert bool(env.project.project_password) is bool(password)
+
+
+def test_the_key_of_a_device_removed_since_the_import_is_asked_about(env: Env) -> None:
+    env.project.close()
+    env.path.unlink()
+    _knxproj(env, env.path)
+    other = _other_knxproj(env.path.with_name("other.knxproj"), "P-01D2", "P-01D3")
+    env.project.import_knxproj(other, env.path)
+    env.project.set_project_password("other")
+    device = _load(env.project, "APqHZUMh", b"\x22" * 16)
+    env.project.remove_device(device)
+
+    [backup] = _replaced(env)
+    env.later(minutes=1)
+    with pytest.raises(KeysLost) as asked:
+        env.backups.restore(backup)
+    assert [lost.node_id for lost in asked.value.devices] == [device]
+    assert env.project.devices == []
+    env.backups.restore(backup, without_keys=asked.value.devices)
+    assert len(env.project.devices) == 1
+    # Nothing else has the key now, so the state with it is kept for good.
+    [before] = [b for b in env.backups.list_now() if b.info.kind == KIND_RESTORE]
+    assert before.pinned
 
 
 @pytest.mark.parametrize("older", [False, True], ids=["no number", "older version"])
