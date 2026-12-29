@@ -17,7 +17,7 @@ import pytest
 from imgui_bundle import imgui
 from sqlalchemy.exc import OperationalError
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.app import background
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.recover.strings import S as UI

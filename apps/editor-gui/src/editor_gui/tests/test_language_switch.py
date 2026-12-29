@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.strings import S, get_locale, set_locale
 from xknxeditor.app import languages
 

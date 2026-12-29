@@ -56,6 +56,14 @@ from xknxeditor.app.device import (
 from xknxeditor.app.device_info import device_app_version
 from xknxeditor.app.device_plugins import device_plugins, parameters_in_plugin
 from xknxeditor.app.dpt_formats import cached_master_names
+from xknxeditor.app.export_outcome import (
+    ExportOutcome,
+    ExportTarget,
+    export_target,
+    result_outcome,
+    stored_for_editor,
+    through_ets,
+)
 from xknxeditor.app.export_snapshot import (
     ExportSnapshot,
     OtherProjectOpen,
@@ -1712,6 +1720,15 @@ def require_group_address_id(
     return group_address_id
 
 
+def _ets_result(outcome: ExportOutcome) -> dict[str, Any]:
+    return {
+        "ets": outcome.target.ets_name,
+        "opens": outcome.opens.value,
+        "reasons": [reason.value for reason in outcome.reasons],
+        "text": outcome.text,
+    }
+
+
 @dataclass(frozen=True)
 class GroupAddressLink:
     com_object_ref_id: str
@@ -2824,9 +2841,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Export the open project to a .knxproj archive at ``dest`` (the extension is added when it
         is missing; with manufacturer bundle), in the format of the ``export_format`` setting
-        (project/23 by default, or project/20). The current PowerTool plugin blob is included after consistency validation.
-        Returns {status, dest, signed} plus an optional
-        ``warning``. ``signed`` is false when ETS will reject the file because no signing key is
+        (project/23 by default, or project/20; "editor" writes project/23 for the editor or to pass
+        it on, not for ETS). The current PowerTool plugin blob is included after consistency validation.
+        Returns {status, dest, signed, ets_result} plus an optional
+        ``warning``. ``ets_result`` {ets, opens, reasons, text} tells whether ETS will open the file,
+        as the window after an export in the editor does: ``opens`` is "yes", "no", "unknown" or
+        "not_for_ets", ``reasons`` lists no_signing_key, missing_product_data, newer_product_data
+        (ETS rejects the file), file_names, long_names, no_certificate, project_size (ETS may reject
+        it), and ``text`` says it in the editor's language: tell the user. An export here has no
+        certificate, which ETS 6 asks for; project_export_via_ets gets one. ``signed`` is false when ETS will reject the file because no signing key is
         set (see keys_status; set one with signing_key_extract and export again) or may reject it
         because of the unsigned_files; the editor can still open it.
         ``status="incomplete"`` means
@@ -2873,6 +2896,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             _exported_copy() as prepared,
         ):
             schema = export_schema()
+            target = export_target(schema, stored_for_editor())
 
             def _write(target: Path) -> ExportResult:
                 inputs = _evaluated(prepared)
@@ -2952,6 +2976,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "status": "incomplete" if missing_refs else "exported",
             "dest": dest,
             "signed": result.signed and not result.placeholder_key,
+            "ets_result": _ets_result(result_outcome(target, result)),
         }
         if unsigned_files:
             out["unsigned_files"] = unsigned_files
@@ -2990,7 +3015,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
         known-good one. The project goes in the format of the ``export_format`` setting, or as
         project/20 for version 5. Returns {status, dest, certificate, validation, license,
-        devices} and, only when not empty, cleaned_texts as in project_export_knxproj."""
+        devices, ets_result as in project_export_knxproj} and, only when not empty, cleaned_texts as in project_export_knxproj."""
         require_project(ctx)
         import shutil
         import tempfile
@@ -3005,10 +3030,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
 
         if ets_local_available():
-            sign_local = ets_local_sign
+            sign_local, target = ets_local_sign, ExportTarget.ETS6
             schema = export_schema()
         elif ets5_local_available():
-            sign_local = ets5_local_sign
+            sign_local, target = ets5_local_sign, ExportTarget.ETS5
             schema = "20"
         else:
             raise ToolError(
@@ -3076,6 +3101,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "license": sign.license_name,
             "devices": sign.licensed_devices,
         }
+        if sign.certificate_written and sign.validation_ok:
+            result["ets_result"] = _ets_result(through_ets(target))
         if sign.notes:
             result["notes"] = list(sign.notes)
         if cleaned_texts:
