@@ -483,3 +483,17 @@ msgstr "Denetleyen Parametreler"
 
 msgid "No visible parameter controls this group object"
 msgstr "Bu grup nesnesini denetleyen görünür bir parametre yok"
+
+msgid "Linked"
+msgstr "Bağlantılı"
+
+msgid "Without link"
+msgstr "Bağlantısız"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Gösterilen: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Bunlardan {count} tanesinin “{flag}” bayrağı kapalı, bu yüzden Durum Kontrolü saymaz."
+msgstr[1] "Bunlardan {count} tanesinin “{flag}” bayrağı kapalı, bu yüzden Durum Kontrolü saymaz."

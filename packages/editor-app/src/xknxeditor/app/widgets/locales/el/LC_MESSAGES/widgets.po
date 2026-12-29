@@ -483,3 +483,17 @@ msgstr "Ελέγχεται από Παραμέτρους"
 
 msgid "No visible parameter controls this group object"
 msgstr "Καμία ορατή παράμετρος δεν ελέγχει αυτό το αντικείμενο ομάδας"
+
+msgid "Linked"
+msgstr "Συνδεδεμένα"
+
+msgid "Without link"
+msgstr "Χωρίς σύνδεση"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Εμφανίζονται: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} από αυτά έχει ανενεργό το flag «{flag}», γι' αυτό ο Έλεγχος Κατάστασης δεν το μετρά."
+msgstr[1] "{count} από αυτά έχουν ανενεργό το flag «{flag}», γι' αυτό ο Έλεγχος Κατάστασης δεν τα μετρά."

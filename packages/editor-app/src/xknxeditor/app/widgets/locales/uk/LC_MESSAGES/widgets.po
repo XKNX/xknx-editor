@@ -492,3 +492,18 @@ msgstr "Керівні параметри"
 
 msgid "No visible parameter controls this group object"
 msgstr "Жоден видимий параметр не керує цим груповим об'єктом"
+
+msgid "Linked"
+msgstr "Зі зв'язком"
+
+msgid "Without link"
+msgstr "Без зв'язку"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Показано: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "У {count} з них вимкнено прапорець «{flag}», тому Перевірка стану його не враховує."
+msgstr[1] "У {count} з них вимкнено прапорець «{flag}», тому Перевірка стану їх не враховує."
+msgstr[2] "У {count} з них вимкнено прапорець «{flag}», тому Перевірка стану їх не враховує."

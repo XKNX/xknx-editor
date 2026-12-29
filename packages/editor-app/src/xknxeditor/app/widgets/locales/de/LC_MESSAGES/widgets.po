@@ -498,3 +498,17 @@ msgstr "Gesteuert durch Parameter"
 
 msgid "No visible parameter controls this group object"
 msgstr "Kein sichtbarer Parameter steuert dieses Kommunikationsobjekt"
+
+msgid "Linked"
+msgstr "Verbunden"
+
+msgid "Without link"
+msgstr "Ohne Verbindung"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Angezeigt: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Bei {count} davon ist das Flag „{flag}“ aus, deshalb zählt die Zustandsprüfung es nicht mit."
+msgstr[1] "Bei {count} davon ist das Flag „{flag}“ aus, deshalb zählt die Zustandsprüfung sie nicht mit."

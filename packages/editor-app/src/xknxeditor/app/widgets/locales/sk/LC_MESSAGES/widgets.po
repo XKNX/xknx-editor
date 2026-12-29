@@ -501,3 +501,18 @@ msgstr "Riadené parametrami"
 
 msgid "No visible parameter controls this group object"
 msgstr "Tento skupinový objekt neriadi žiadny viditeľný parameter"
+
+msgid "Linked"
+msgstr "Prepojené"
+
+msgid "Without link"
+msgstr "Bez prepojenia"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Zobrazené: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} z nich má vypnutý príznak „{flag}“, preto ho Kontrola stavu nepočíta."
+msgstr[1] "{count} z nich majú vypnutý príznak „{flag}“, preto ich Kontrola stavu nepočíta."
+msgstr[2] "{count} z nich má vypnutý príznak „{flag}“, preto ich Kontrola stavu nepočíta."

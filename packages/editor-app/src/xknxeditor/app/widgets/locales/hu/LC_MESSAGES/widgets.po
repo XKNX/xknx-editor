@@ -492,3 +492,17 @@ msgstr "Vezérlő paraméterek"
 
 msgid "No visible parameter controls this group object"
 msgstr "Ezt a kommunikációs objektumot egyetlen látható paraméter sem vezérli"
+
+msgid "Linked"
+msgstr "Összekapcsolt"
+
+msgid "Without link"
+msgstr "Összekapcsolás nélkül"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Látható: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Közülük {count} objektumnál a(z) „{flag}” flag ki van kapcsolva, ezért az Állapot nem számolja."
+msgstr[1] "Közülük {count} objektumnál a(z) „{flag}” flag ki van kapcsolva, ezért az Állapot nem számolja."

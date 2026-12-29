@@ -483,3 +483,17 @@ msgstr "Ohjaavat parametrit"
 
 msgid "No visible parameter controls this group object"
 msgstr "Mikään näkyvä parametri ei ohjaa tätä ryhmäobjektia"
+
+msgid "Linked"
+msgstr "Linkitetyt"
+
+msgid "Without link"
+msgstr "Ilman linkkiä"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Näytetään: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} niistä on sellainen, jonka merkki ”{flag}” on pois päältä, joten Kuntotarkistus ei laske sitä."
+msgstr[1] "{count} niistä on sellaisia, joiden merkki ”{flag}” on pois päältä, joten Kuntotarkistus ei laske niitä."

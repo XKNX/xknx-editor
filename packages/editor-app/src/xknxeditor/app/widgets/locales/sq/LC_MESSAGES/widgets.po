@@ -483,3 +483,17 @@ msgstr "Kontrollohet nga parametrat"
 
 msgid "No visible parameter controls this group object"
 msgstr "Asnjë parametër i dukshëm nuk e kontrollon këtë objekt grupi"
+
+msgid "Linked"
+msgstr "Me lidhje"
+
+msgid "Without link"
+msgstr "Pa lidhje"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Shfaqen: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} prej tyre e ka flamurin “{flag}” të çaktivizuar, prandaj Shëndeti nuk e numëron."
+msgstr[1] "{count} prej tyre e kanë flamurin “{flag}” të çaktivizuar, prandaj Shëndeti nuk i numëron."

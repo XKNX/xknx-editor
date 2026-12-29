@@ -483,3 +483,17 @@ msgstr "Styrs av parametrar"
 
 msgid "No visible parameter controls this group object"
 msgstr "Ingen synlig parameter styr det här gruppobjektet"
+
+msgid "Linked"
+msgstr "Kopplade"
+
+msgid "Without link"
+msgstr "Utan koppling"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Visas: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} av dem har flaggan ”{flag}” avstängd, så Hälsokontroll räknar inte med det."
+msgstr[1] "{count} av dem har flaggan ”{flag}” avstängd, så Hälsokontroll räknar inte med dem."

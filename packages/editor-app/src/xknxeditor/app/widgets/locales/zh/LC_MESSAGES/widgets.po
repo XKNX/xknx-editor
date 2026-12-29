@@ -474,3 +474,16 @@ msgstr "控制参数"
 
 msgid "No visible parameter controls this group object"
 msgstr "没有可见参数控制此组对象"
+
+msgid "Linked"
+msgstr "已链接"
+
+msgid "Without link"
+msgstr "无链接"
+
+msgid "Shown: {shown}/{total}"
+msgstr "显示：{shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "其中 {count} 个的标志“{flag}”已关闭，因此健康检查不计入。"

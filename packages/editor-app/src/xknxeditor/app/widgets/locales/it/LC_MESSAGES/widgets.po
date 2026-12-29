@@ -492,3 +492,18 @@ msgstr "Controllato dai parametri"
 
 msgid "No visible parameter controls this group object"
 msgstr "Nessun parametro visibile controlla questo oggetto di gruppo"
+
+msgid "Linked"
+msgstr "Collegati"
+
+msgid "Without link"
+msgstr "Senza collegamento"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Mostrati: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} di questi ha il flag «{flag}» disattivato, quindi Controllo integrità non lo conta."
+msgstr[1] "{count} di questi hanno il flag «{flag}» disattivato, quindi Controllo integrità non li conta."
+msgstr[2] "{count} di questi hanno il flag «{flag}» disattivato, quindi Controllo integrità non li conta."

@@ -474,3 +474,16 @@ msgstr "制御するパラメータ"
 
 msgid "No visible parameter controls this group object"
 msgstr "このグループオブジェクトを制御する表示中のパラメータはありません"
+
+msgid "Linked"
+msgstr "リンクあり"
+
+msgid "Without link"
+msgstr "リンクなし"
+
+msgid "Shown: {shown}/{total}"
+msgstr "表示：{shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "このうち {count} 個はフラグ「{flag}」がオフのため、ヘルスチェックでは数えられません。"
