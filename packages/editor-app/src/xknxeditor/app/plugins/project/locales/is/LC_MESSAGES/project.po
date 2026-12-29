@@ -4118,14 +4118,20 @@ msgstr "Þetta tákn er fast og því er ekki hægt að breyta."
 msgid "No symbol preview is available in this project."
 msgstr "Engin forskoðun tákns er tiltæk í þessu verkefni."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Innflutningur: PNG/BMP, nákvæmlega 64 x 64 myndpunktar, eða MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Innflutningur: PNG/BMP af hvaða stærð sem er, eða MDT .data."
 
 msgid "Format Details"
 msgstr "Upplýsingar um snið"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Stærð mynda er ekki breytt. Notaðu svart og hvítt með ógegnsæjum hvítum bakgrunni. Gagnsæi er hunsað."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Myndir eru skalaðar svo þær passi í 64 x 64 myndpunkta og miðjaðar á hvítum grunni. Gagnsæi verður hvítt, notaðu því dökkt tákn."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Ekkert í innfluttu myndinni er nógu dökkt til að birtast svart, svo táknið er alveg hvítt. Notaðu mynd með dökku tákni."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Myndin er of stór. Hún má í mesta lagi hafa jafn marga myndpunkta og 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Litum er breytt í meðaltal rauðs, græns og blás. Gildi undir 128 birtast svört á tækinu; 128 og hærri birtast hvít."

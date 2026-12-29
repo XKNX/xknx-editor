@@ -4160,14 +4160,20 @@ msgstr "Цей символ фіксований і не може бути зм�
 msgid "No symbol preview is available in this project."
 msgstr "У цьому проєкті немає попереднього перегляду символу."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Імпорт: PNG/BMP розміром рівно 64 x 64 пікселі або MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Імпорт: PNG/BMP будь-якого розміру або MDT .data."
 
 msgid "Format Details"
 msgstr "Відомості про формат"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Розмір зображень не змінюється. Використовуйте чорно-біле зображення з непрозорим білим тлом. Прозорість ігнорується."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Зображення масштабуються до 64 x 64 пікселів зі збереженням пропорцій і розміщуються по центру на білому тлі. Прозорість стає білою, тому використовуйте темний символ."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "В імпортованому зображенні немає нічого достатньо темного, щоб відображатися чорним, тому символ повністю білий. Використовуйте зображення з темним символом."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Зображення завелике. Воно може мати щонайбільше стільки пікселів, скільки зображення 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Кольори перетворюються на середнє значення червоного, зеленого та синього. Значення нижче 128 відображаються на пристрої чорним, від 128 — білим."

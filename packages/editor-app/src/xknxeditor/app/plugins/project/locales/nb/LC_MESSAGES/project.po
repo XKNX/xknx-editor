@@ -4092,14 +4092,20 @@ msgstr "Dette symbolet er fast og kan ikke endres."
 msgid "No symbol preview is available in this project."
 msgstr "Ingen symbolforhåndsvisning er tilgjengelig i dette prosjektet."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Import: PNG/BMP, nøyaktig 64 x 64 piksler, eller MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Import: PNG/BMP i alle størrelser, eller MDT .data."
 
 msgid "Format Details"
 msgstr "Formatdetaljer"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Bildene skaleres ikke. Bruk svart og hvitt med en ugjennomsiktig hvit bakgrunn. Gjennomsiktighet ignoreres."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Bildene skaleres slik at de passer i 64 x 64 piksler, sentrert på hvitt. Gjennomsiktighet blir hvit, så bruk et mørkt symbol."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Det importerte bildet har ingenting som er mørkt nok til å vises svart, så symbolet er helt hvitt. Bruk et bilde med et mørkt symbol."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Bildet er for stort. Det kan ha høyst like mange piksler som 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Farger omregnes til gjennomsnittet av rødt, grønt og blått. Verdier under 128 vises svarte på enheten; fra 128 vises de hvite."

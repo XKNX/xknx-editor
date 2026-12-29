@@ -4119,14 +4119,20 @@ msgstr "Ez a szimbólum rögzített, és nem módosítható."
 msgid "No symbol preview is available in this project."
 msgstr "Ebben a projektben nincs szimbólum-előnézet."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Importálás: pontosan 64 x 64 képpontos PNG/BMP vagy MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Importálás: bármilyen méretű PNG/BMP vagy MDT .data."
 
 msgid "Format Details"
 msgstr "Formátum részletei"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "A képek mérete nem változik. Használj fekete-fehér képet átlátszatlan fehér háttérrel. Az átlátszóságot figyelmen kívül hagyjuk."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "A képek 64 x 64 képpontba illeszkedő méretet kapnak, fehér háttéren középre igazítva. Az átlátszó részek fehérek lesznek, ezért használj sötét szimbólumot."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Az importált képen semmi sem elég sötét ahhoz, hogy feketén jelenjen meg, ezért a szimbólum teljesen fehér. Használj sötét szimbólumot tartalmazó képet."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "A kép túl nagy. Legfeljebb annyi képpontja lehet, mint egy 4096 x 4096 méretű képnek."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "A színek a vörös, zöld és kék átlagára alakulnak. A 128 alatti értékek feketén, a 128 vagy nagyobb értékek fehéren jelennek meg az eszközön."

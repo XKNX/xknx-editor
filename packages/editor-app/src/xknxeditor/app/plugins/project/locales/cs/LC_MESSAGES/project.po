@@ -4160,14 +4160,20 @@ msgstr "Tento symbol je pevně daný a nelze jej změnit."
 msgid "No symbol preview is available in this project."
 msgstr "V tomto projektu není k dispozici náhled symbolu."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Import: PNG/BMP, přesně 64 x 64 pixelů, nebo MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Import: PNG/BMP libovolné velikosti, nebo MDT .data."
 
 msgid "Format Details"
 msgstr "Podrobnosti formátu"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Obrázky se nezmenšují ani nezvětšují. Použijte černobílý obrázek s neprůhledným bílým pozadím. Průhlednost se ignoruje."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Velikost obrázků se přizpůsobí na 64 x 64 pixelů, s umístěním na střed na bílém pozadí. Průhledná místa budou bílá, proto použijte tmavý symbol."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Importovaný obrázek neobsahuje nic dostatečně tmavého, aby se to zobrazilo černě, takže je celý symbol bílý. Použijte obrázek s tmavým symbolem."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Obrázek je příliš velký. Může mít nejvýše tolik pixelů jako obrázek 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Barvy se převádějí na průměr červené, zelené a modré. Hodnoty pod 128 se na zařízení zobrazí černě, od 128 bíle."
