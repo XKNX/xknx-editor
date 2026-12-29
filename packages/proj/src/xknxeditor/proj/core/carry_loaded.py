@@ -92,7 +92,7 @@ class Carried:
     """What :func:`carry_loaded` changed. ``parts``: by device id, the parts (names of
     ``LOADED_FIELDS``) that no longer count as loaded. ``tables``: the devices that got another
     ``filter_table_digest``, which only means something for couplers. ``lost_keys``: the devices
-    whose KNX Secure key the restored project does not have. ``protected``: it had no password and
+    whose KNX Secure key the restored project does not have, and the certificates left out. ``protected``: it had no password and
     was given that of the open project, as it holds a key now (see :mod:`.carry_keys`)."""
 
     parts: dict[int, tuple[str, ...]]
@@ -106,9 +106,10 @@ class LostKey:
     """A device of the open project that holds a KNX Secure key the restored one does not have.
     ``serial_number`` (as the project stores it) is set when the key is that of another device,
     which it was before or after a replacement. ``id_reused``: the device was removed, and another
-    one has its id by now."""
+    one has its id by now. ``device_id`` None: not a key a device holds, but the scanned certificate
+    (FDSK) for the device with this serial number."""
 
-    device_id: int
+    device_id: int | None
     name: str
     serial_number: str = ""
     id_reused: bool = False
@@ -395,7 +396,8 @@ class Knowledge:
            that changed places on the wall have the number of each other.
         3. The serial number of one is that of a device with another id in the other project: another
            device.
-        4. Neither the address nor a name of its own in common: another device.
+        4. Neither the address nor a name of its own in common: another device. So for a device
+           without a name a new address is enough to count as another one.
         5. Otherwise the same device: a replaced one has a new number, which no other one has.
 
         What is left: a new device with the id of a removed one that also has its address, or its
@@ -481,11 +483,12 @@ class Knowledge:
         return found
 
     def _places(self, loads: Iterable[Load]) -> set[str]:
-        """The individual addresses the loads of a device name, whether it was loaded there or not."""
+        """The individual address a device has, or had when it was removed, whether it was loaded
+        there or not. Not one it was moved away from: another device can have that by now."""
         places = {
             self.place(load.values)
             for load in loads
-            if load.values.get("address") is not None
+            if not load.past and load.values.get("address") is not None
         }
         return places - {""}
 
