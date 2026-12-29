@@ -1217,7 +1217,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         differ as {label, kind, only_in, current, other}, a value being "1/1/1 (role)". topology:
         type "area", "line" or "segment" (key "1", "1.1" or "1.1 (name)") with address, name,
         description, comment and status, a segment also medium and domain address; the segments of
-        an added or removed line are not listed. trades (key: "trade > sub-trade") with name,
+        an added or removed line are not listed. An entry of type "backbone" (key "0") has the IP
+        routing of the backbone: multicast address, network latency in ms and security (Auto, On or
+        Off), a value that is not set counting as its default, and "security key differs" for
+        another backbone key or one only one project has. trades (key: "trade > sub-trade") with name,
         number, description, comment and status; a changed one also has ``devices`` that differ. One
         that was moved names its location.
 
