@@ -7,8 +7,9 @@ Secure shield. Address, data type and security are changed in the details."""
 
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import Future
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
@@ -553,6 +554,7 @@ class GroupAddressesPanel:
         self._selected_ga_named: int | None = None
         self._selected_ga_text: str = ""
         self._selected_ga_comment: str = ""
+        self._bus = bus
         self._group_value = (
             GroupValueActions(bus, "ga_write_value") if bus is not None else None
         )
@@ -564,6 +566,7 @@ class GroupAddressesPanel:
         self._get_revision = get_revision
         self._read_project_generation = 0
         self._pending_reads: list[str] = []
+        self._pending_read: Future[Any] | None = None
         self._next_read_at = 0.0
         # Group-range (folder) modal state.
         self._popup_range_id: int = 0
@@ -1137,8 +1140,7 @@ class GroupAddressesPanel:
             self._get_uses() if self._only_without_link else {}
         )
         rows = self._matches[node.id] if self._filtering else node.group_addresses
-        wanted = self._rows.wanted("group_address")
-        needed = {*always, *marked, wanted} - {None}
+        needed = {*always, *marked, *self._rows.needed("group_address")} - {None}
         if (
             rows
             and not (needed and any(ga.id in needed for ga in rows))
@@ -1639,13 +1641,14 @@ class GroupAddressesPanel:
         """ "Read Values": read every group address in this group (its own and its descendants')
         from the bus, one at a time so the group does not flood it. Shown only when a bus
         connection is wired; returns whether it was shown."""
-        if self._group_value is None:
+        if self._bus is None:
             return False
         addresses = range_ga_texts(node)
-        connected = self._group_value.connected()
+        connected = self._bus.connected()
         if imgui.menu_item(S.GA_READ_VALUES, "", False, connected and bool(addresses))[
             0
         ]:
+            self.cancel_reads()
             self._pending_reads = addresses
             self._read_project_generation = self._get_project_generation()
             self._next_read_at = 0.0  # send the first at once
@@ -1653,23 +1656,40 @@ class GroupAddressesPanel:
             imgui.set_item_tooltip(S.GA_NOT_CONNECTED)
         return True
 
+    def cancel_reads(self) -> None:
+        """Stop Read Values, including a read still waiting for a connection."""
+        self._pending_reads.clear()
+        if self._pending_read is not None and self._bus is not None:
+            if not self._pending_read.done():
+                self._bus.cancel_read(self._pending_read)
+            self._pending_read = None
+
     def _pump_reads(self) -> None:
         """Send the next queued group-address read once its gap has passed (see "Read Values");
-        a lost connection or project change drops the rest."""
-        if not self._pending_reads:
+        a disconnect or project change drops the rest."""
+        if not self._pending_reads and self._pending_read is None:
             return
         if (
-            self._group_value is None
-            or not self._group_value.connected()
+            self._bus is None
+            or not self._bus.connected()
             or self._read_project_generation != self._get_project_generation()
         ):
-            self._pending_reads = []
+            self.cancel_reads()
             return
         now = self._clock()
-        if now < self._next_read_at:
+        if self._pending_read is not None:
+            if not self._pending_read.done():
+                return
+            if self._pending_read.cancelled():
+                self.cancel_reads()
+                return
+            self._pending_read = None
+            self._next_read_at = now + self._read_gap
+        if not self._pending_reads or now < self._next_read_at:
             return
-        self._group_value.read(self._pending_reads.pop(0))
-        self._next_read_at = now + self._read_gap
+        self._pending_read = self._bus.read(self._pending_reads.pop(0))
+        if self._pending_read is None:  # refused before the send started
+            self._next_read_at = now + self._read_gap
 
     def _style(self) -> "GroupAddressStyle":
         from xknxeditor.proj.core.addressing import GroupAddressStyle

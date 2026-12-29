@@ -412,6 +412,7 @@ class ConnectionService(ConnectionStateMonitor):
         self._raw_cemi_listeners: list[Callable[[bytes, TelegramSource], None]] = []
         self._connected_listeners: list[Callable[[], None]] = []
         self._disconnected_listeners: list[Callable[[], None]] = []
+        self._disconnect_requested_listeners: list[Callable[[], None]] = []
         self._sent_cemi_listeners: list[Callable[[bytes], None]] = []
         self._link_state_listeners: list[Callable[[bool], None]] = []
         # When the link of the open connection (or the bus monitor's) was lost, None while it is up.
@@ -1045,6 +1046,14 @@ class ConnectionService(ConnectionStateMonitor):
 
     def add_connected_listener(self, callback: Callable[[], None]) -> None:
         self._connected_listeners.append(callback)
+
+    def add_disconnect_requested_listener(self, callback: Callable[[], None]) -> None:
+        """Called before a confirmed disconnect, excluding automatic closes after operations."""
+        self._disconnect_requested_listeners.append(callback)
+
+    def dispatch_disconnect_requested(self) -> None:
+        for callback in self._disconnect_requested_listeners:
+            callback()
 
     def add_disconnected_listener(self, callback: Callable[[], None]) -> None:
         """Called when the connection is closed on purpose (not when it is lost)."""

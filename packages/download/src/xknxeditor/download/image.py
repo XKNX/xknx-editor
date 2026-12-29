@@ -1659,6 +1659,12 @@ def _group_communication_segments(
                     table_offset,
                     explicit=explicit,
                 )
+                if count_unset and table_offset < len(data):
+                    data = (
+                        data[:table_offset]
+                        + bytes([record_count & 0xFF])
+                        + data[table_offset + 1 :]
+                    )
                 mask, partial_octets = _m112_table_writes(
                     data, mask, table_offset, record_count
                 )

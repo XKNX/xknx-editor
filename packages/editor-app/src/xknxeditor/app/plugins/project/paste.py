@@ -164,6 +164,16 @@ _TARGET_MODELS: dict[TargetKind, type[Base]] = {
     "area": Area,
     "group_range": GroupRange,
 }
+_ALLOWED_TARGETS: dict[PasteKind, tuple[TargetKind, ...]] = {
+    "device": ("segment", "space", "trade"),
+    "space": ("space",),
+    "trade": ("trade",),
+    "function": ("space",),
+    "group_address": ("group_range",),
+    "group_range": ("group_range",),
+    "line": ("area",),
+    "segment": ("line",),
+}
 
 
 @dataclass(frozen=True)
@@ -478,10 +488,30 @@ class Paster:
     def _check_target(
         self, kind: PasteKind, ids: Sequence[int], target: PasteTarget
     ) -> None:
-        """Raise ``PasteError`` when the elements ``ids`` may not go into ``target``: a building
-        part, a trade or a group into itself or one below it (its copy would be copied again
-        without end), a building part where its type may not go, or a group on a level that is
-        not its own, or without a target where one is needed."""
+        """Raise ``PasteError`` when the elements ``ids`` may not go into ``target``: a target
+        kind that does not fit what is pasted, a building part, a trade or a group into itself
+        or one below it (its copy would be copied again without end), a building part where its
+        type may not go, or a group on a level that is not its own, or without a target where
+        one is needed."""
+        allowed = _ALLOWED_TARGETS[kind]
+        if target.kind not in allowed:
+            what = f"a {kind.replace('_', ' ')}"
+            where_label = target.kind.replace("_", " ")
+            where = f"{'an' if where_label[0] in 'aeiou' else 'a'} {where_label}"
+            choices = (
+                f"{', '.join(allowed[:-1])} or {allowed[-1]}"
+                if len(allowed) > 1
+                else ", ".join(allowed)
+            )
+            hint = (
+                " (use its main segment)"
+                if kind == "device" and target.kind == "line"
+                else ""
+            )
+            raise PasteError(
+                "target",
+                text=f"{what} cannot go into {where}{hint}: pass target_kind {choices}",
+            )
         if target.element_id is None and kind in (
             "function",
             "group_address",
