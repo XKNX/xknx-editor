@@ -162,8 +162,17 @@ class Backup:
         return self.info.kind != KIND_MANUAL
 
 
+# The log entry of a restore that failed.
+NOT_RESTORED = "project not restored"
+
+
 class BackupError(Exception):
-    """A backup could not be made, read or restored; the message says why."""
+    """A backup could not be made, read or restored; the message says why. ``logged``: the log has
+    it already, as :data:`NOT_RESTORED`."""
+
+    def __init__(self, reason: str, *, logged: bool = False) -> None:
+        super().__init__(reason)
+        self.logged = logged
 
 
 def user_name() -> str:

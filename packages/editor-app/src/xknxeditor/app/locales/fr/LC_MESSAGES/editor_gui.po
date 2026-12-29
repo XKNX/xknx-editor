@@ -1909,6 +1909,12 @@ msgstr[0] "Ce participant manque dans le fichier, car la version d'ETS choisie n
 msgstr[1] "Ces participants manquent dans le fichier, car la version d'ETS choisie ne peut pas lire leurs données produit. Le projet les conserve :"
 msgstr[2] "Ces participants manquent dans le fichier, car la version d'ETS choisie ne peut pas lire leurs données produit. Le projet les conserve :"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importez le produit manquant dans le catalogue et exportez à nouveau. Le produit de ce participant manque dans le fichier :"
+msgstr[1] "Importez les produits manquants dans le catalogue et exportez à nouveau. Les produits de ces participants manquent dans le fichier :"
+msgstr[2] "Importez les produits manquants dans le catalogue et exportez à nouveau. Les produits de ces participants manquent dans le fichier :"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "La signature de cette exportation n'est peut-être pas valide, ETS risque donc de refuser l'import : les noms de fichiers ci-dessous contiennent des caractères spéciaux dont l'ordre de tri est inconnu (p. ex. cyrilliques ou japonais). Renommez ces fichiers dans le projet d'origine et importez-le à nouveau."
 
@@ -2085,6 +2091,9 @@ msgstr "Les données produit de certains appareils n'existent que pour une ETS p
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "La signature est peut-être invalide, car certains noms de fichiers contiennent des caractères spéciaux."
+
+msgid "The product of a device is missing in the file."
+msgstr "Le produit d'un participant manque dans le fichier."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Certains noms sont plus longs que ne le permet un projet KNX."

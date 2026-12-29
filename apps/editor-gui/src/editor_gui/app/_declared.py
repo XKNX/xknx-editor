@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.connection.plugin import ConnectionPlugin
     from editor_gui.plugins.keyring import KeyringPlugin
     from editor_gui.plugins.logger import LogService
+    from editor_gui.plugins.logger.plugin import LoggerPlugin
     from editor_gui.plugins.monitor import MonitorPlugin
     from editor_gui.plugins.project import ProjectPlugin, ProjectService
     from editor_gui.plugins.recover.plugin import RecoverPlugin
@@ -81,6 +82,7 @@ class Declared:
         _compact_result_requested: bool
         _compact_session: int
         _connection_plugin: ConnectionPlugin
+        _logger_plugin: LoggerPlugin
         _connection_session: ConnectionSession
         _connection_service: ConnectionService
         _copy_conflict: tuple[LocalCopyConflict, Callable[[Choice], None]] | None

@@ -13,7 +13,7 @@ import asyncio
 import dataclasses
 import threading
 from concurrent.futures import Future
-from contextlib import aclosing
+from contextlib import aclosing, suppress
 from dataclasses import dataclass, field, replace
 from itertools import batched
 from pathlib import Path
@@ -880,6 +880,10 @@ class RecoverService:
                     cancel=self._cancelled,
                     master=self._api.connection.master,
                     factory_image=self._factory_image(entry.hardware2program_ref_id),
+                    ip_device=entry.hardware2program_ref_id is not None
+                    and self._api.catalog.hardware_is_ip_enabled(
+                        entry.hardware2program_ref_id
+                    ),
                 )
                 _take_result(
                     entry, replace(recovered, observed_app_id=entry.app_id), origin
@@ -1006,6 +1010,8 @@ class RecoverService:
             }
             if parameters.limited:
                 detail += f", {S.DETAIL_MORE_EFFORT}"
+        if name := recovered.dossier.friendly_name:
+            detail += f" | {name}"
         order = recovered.dossier.order_info
         if order:
             detail += f" | {order}"
@@ -1379,6 +1385,32 @@ class RecoverService:
             return parse_factory_image(data.image if data is not None else None)
         except FactoryImageError:
             return None
+
+    def _device_name(self, entry: RecoverEntry, recovered: RecoveredDevice) -> str:
+        """The name of the device read back: the one it holds (an IP device), unless that is
+        only the text of its product, which a device nobody gave a name holds; else the matched
+        product's name, else its address."""
+        from xknxeditor.download.ip_config import stored_names
+        from xknxeditor.prod.errors import ArchiveError
+
+        fallback = entry.product_name or entry.address
+        name = recovered.dossier.friendly_name
+        if name is None:
+            return fallback
+        texts = [entry.product_name]
+        if entry.hardware2program_ref_id and entry.product_ref_id:
+            # The product file is only asked for its text: a damaged one leaves it out.
+            with suppress(ArchiveError, KeyError, OSError):
+                texts.append(
+                    self._api.catalog.product_text(
+                        entry.hardware2program_ref_id, entry.product_ref_id
+                    )
+                )
+        return (
+            fallback
+            if any(name in stored_names(text) for text in texts if text)
+            else name
+        )
 
     def _native_reader(
         self, entry: RecoverEntry
@@ -2139,11 +2171,8 @@ class RecoverService:
                     device_octet = int(entry.address.split(".")[-1])
                 except ValueError:
                     device_octet = None
-                # The device carries no human-readable name on the bus (only IA, app id and the
-                # configured image), so default to the matched catalog product name; fall back to
-                # the individual address when no product matched. The ETS clear name is project
-                # metadata and stays unrecoverable.
-                device_name = entry.product_name or entry.address
+                # Only an IP device holds a name of its own.
+                device_name = self._device_name(entry, recovered)
                 device_id = project.add_device(
                     entry.product_ref_id,
                     entry.hardware2program_ref_id,
@@ -2162,9 +2191,8 @@ class RecoverService:
                 )
                 device = None
                 if device_id is not None:
-                    # The bus carries no clear name or description, so stamp the
-                    # individual address as the description to record where the device
-                    # came from.
+                    # No device holds a description: the individual address records where
+                    # the device came from.
                     note = self.version_warning(entry)
                     project.set_device_description(
                         device_id,

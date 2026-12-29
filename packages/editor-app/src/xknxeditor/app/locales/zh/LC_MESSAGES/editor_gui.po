@@ -1863,6 +1863,10 @@ msgid "This device is missing in the file, as the chosen ETS version cannot read
 msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
 msgstr[0] "所选的 ETS 版本无法读取以下设备的产品数据，因此文件中不包含它们。项目中仍保留这些设备："
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "请将缺少的产品导入产品目录后重新导出。文件中缺少以下设备的产品："
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "此导出的签名可能无效，因此 ETS 可能会拒绝导入：以下文件名包含排序顺序未知的特殊字符（例如西里尔字母或日文）。请在原始项目中重命名这些文件，然后重新导入该项目。"
 
@@ -2029,6 +2033,9 @@ msgstr "部分设备的产品数据仅适用于更新版本的 ETS。"
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "部分文件名包含特殊字符，因此签名可能无效。"
+
+msgid "The product of a device is missing in the file."
+msgstr "文件中缺少某个设备的产品。"
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "部分名称超过了 KNX 项目允许的长度。"

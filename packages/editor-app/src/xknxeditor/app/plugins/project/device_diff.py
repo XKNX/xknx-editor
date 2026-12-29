@@ -9,9 +9,9 @@ added/removed.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
 
 from xknxeditor.app.device import (
     ComObject,
@@ -21,15 +21,19 @@ from xknxeditor.app.device import (
     flag_letter,
     priority_text,
 )
+from xknxeditor.app.device_channels import instance_label, repeated_labels
 from xknxeditor.app.device_info import application_version_text
 from xknxeditor.app.float_format import same_number
 from xknxeditor.app.messages import S
 from xknxeditor.app.parameter_search import is_decimal, shows_as_text, value_display
 from xknxeditor.app.time_format import time_pattern, unit_ms
+from xknxeditor.prod.parser_v2.ui import (
+    UiNode,
+    UiParameter,
+    UiParameterBlock,
+    UiTab,
+)
 from xknxeditor.prod.parser_v2.ui.parameter import TimeWidget
-
-if TYPE_CHECKING:
-    from xknxeditor.prod.parser_v2.ui import UiParameter
 
 # A single group-object link as the resolvers return it: a group-address id and the sending flag.
 LinkInfo = tuple[int, bool]
@@ -249,21 +253,58 @@ def _strip_prefix(ref_id: str, prefix: str) -> str:
 
 
 def walk_parameters(
-    nodes: object, path: list[str]
+    nodes: Iterable[UiNode], path: list[str], *, once: bool = False, inside: str = ""
 ) -> Iterator[tuple[UiParameter, list[str]]]:
     """Yield ``(UiParameter, section_path)`` for every parameter leaf, carrying the names of the
     enclosing tabs/blocks so a label that repeats across channels (e.g. "Description of objects")
-    can be shown with its section ("Channel 1 > Description of objects")."""
-    from xknxeditor.prod.parser_v2.ui import UiParameter, UiParameterBlock, UiTab
-
-    for node in nodes:  # type: ignore[attr-defined]
+    can be shown with its section ("Channel 1 > Description of objects"). With ``once`` a block
+    named as the one it is in (``inside``: that name, as the application has it) is left out."""
+    nodes = tuple(nodes)
+    for node, name in zip(nodes, _section_names(nodes), strict=True):
         if isinstance(node, UiParameter):
             yield node, path
-        elif isinstance(node, (UiTab, UiParameterBlock)):
-            name = (
-                getattr(node, "text", None) or getattr(node, "name", None) or ""
-            ).strip()
-            yield from walk_parameters(node.children, [*path, name] if name else path)
+        elif isinstance(node, UiTab | UiParameterBlock):
+            own = _own_name(node)
+            told = once and name == own == inside
+            yield from walk_parameters(
+                node.children,
+                [*path, name] if name and not told else path,
+                once=once,
+                inside=own or inside,
+            )
+
+
+def _own_name(node: UiTab | UiParameterBlock) -> str:
+    return (node.text or node.name or "").strip()
+
+
+def _section_names(nodes: tuple[UiNode, ...]) -> list[str]:
+    """What each of the siblings ``nodes`` is called, "" for one without a name: as on the
+    parameter page. Where that calls blocks of separate modules the same, as each module counts
+    its instances from 1, they are numbered in their order: "Channel 1 (1)", "Channel 1 (2)"."""
+    repeated = repeated_labels(nodes)
+    names: list[str] = []
+    modules: dict[str, list[str]] = {}
+    for node in nodes:
+        name = ""
+        if isinstance(node, UiTab | UiParameterBlock) and _own_name(node):
+            name = instance_label(node, repeated).strip()
+            module = _module_instance(node)
+            if module not in (alike := modules.setdefault(name, [])):
+                alike.append(module)
+        names.append(name)
+    return [
+        f"{name} ({modules[name].index(_module_instance(node)) + 1})"
+        if isinstance(node, UiTab | UiParameterBlock) and len(modules.get(name, ())) > 1
+        else name
+        for node, name in zip(nodes, names, strict=True)
+    ]
+
+
+def _module_instance(node: UiTab | UiParameterBlock) -> str:
+    """The id of the module instance ``node`` is from, "" for one of the application itself."""
+    match = re.match(r".*_MI-[\d-]+", node.id or "")
+    return match.group() if match else ""
 
 
 _FLAG_LETTERS = (

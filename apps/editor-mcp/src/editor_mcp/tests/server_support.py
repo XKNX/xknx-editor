@@ -14,6 +14,7 @@ from fastmcp import Client
 
 from editor_mcp.context import McpContext
 from editor_mcp.server import build_server
+from xknxeditor.app.integrations import Integration
 from xknxeditor.app.plugins.base import Logger
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.runtime import RuntimeHooks, build_runtime
@@ -52,16 +53,18 @@ def _build_ctx(tmp_path: Path) -> McpContext:
     )
 
 
-def _all_tools_ctx(tmp_path: Path) -> McpContext:
-    from editor_mcp.tools import home_assistant
-    from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
+class SendingIntegration(Integration):
+    name = "example"
+    label = "Example"
 
-    ctx = _build_ctx(tmp_path)
-    ctx.integrations = (
-        HomeAssistantService(ctx.api.project, lambda: None, persist=False),
-    )
-    ctx.integration_tools = (home_assistant.register,)
-    return ctx
+    def __init__(self, address: int) -> None:
+        self.addresses = frozenset({address})
+
+    def uses(self) -> frozenset[int]:
+        return self.addresses
+
+    def senders(self) -> frozenset[int]:
+        return self.addresses
 
 
 def _build(tmp_path: Path) -> tuple[Any, ProjectService]:
@@ -91,7 +94,7 @@ async def _headless_server() -> None:
 
     # This process loads no conftest, which keeps the other tests out of the user's log folder.
     set_session_log(open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115 - kept for the run
-    ctx = _all_tools_ctx(Path.cwd())
+    ctx = _build_ctx(Path.cwd())
     setting = Setting("language", lambda: "Language", "text", get=lambda: "en")
     page = SettingsPage("general", lambda: "General", [setting])
     ctx.settings = SettingsModel(lambda: [page])

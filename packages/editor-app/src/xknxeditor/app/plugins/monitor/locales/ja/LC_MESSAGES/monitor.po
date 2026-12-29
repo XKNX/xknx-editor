@@ -65,8 +65,11 @@ msgstr "グループ・アドレス："
 msgid "e.g. 1/2/3"
 msgstr "例：1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "送信先のグループ・アドレス（プロジェクト内のもの）を入力してください。"
+msgid "Data Type:"
+msgstr "データ・タイプ："
+
+msgid "Enter a group address to send to it."
+msgstr "送信先のグループ・アドレスを入力してください。"
 
 msgid "Not a valid group address"
 msgstr "無効なグループ・アドレスです"
@@ -236,6 +239,9 @@ msgstr "テレグラム記録"
 msgid "All files"
 msgstr "全てのファイル"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "テレグラム内のキーはゼロに置き換えられました"
+
 msgid "Export failed: {error}"
 msgstr "エクスポートに失敗しました：{error}"
 
@@ -274,6 +280,9 @@ msgstr "記録が停止しました"
 
 msgid "Connection was established"
 msgstr "接続が確立されました"
+
+msgid "Key removed: {data}"
+msgstr "キーを削除しました: {data}"
 
 msgid "Connection was lost"
 msgstr "接続が切断されました"

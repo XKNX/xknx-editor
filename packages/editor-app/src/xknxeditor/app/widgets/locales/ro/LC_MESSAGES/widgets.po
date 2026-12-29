@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(imagine)"
 
+msgid "Copy All"
+msgstr "Copiere totală"
+
 msgid "Search…"
 msgstr "Căutare…"
 
@@ -208,6 +211,15 @@ msgstr "Această valoare nu poate fi transmisă cu acest tip de date."
 msgid "No value can be entered for this data type."
 msgstr "Pentru acest tip de date nu se poate introduce nicio valoare."
 
+msgid "Choose a data type to write a value."
+msgstr "Alegeți un tip de date pentru a scrie o valoare."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Nu există tipuri de date de ales: datele master KNX nu sunt încărcate."
+
+msgid "Filter data types…"
+msgstr "Filtrare tipuri de date…"
+
 msgid "Edit…"
 msgstr "Editare…"
 
@@ -273,6 +285,9 @@ msgstr "Hex cu majuscule"
 
 msgid "Show ASCII"
 msgstr "Afișare ASCII"
+
+msgid "Show in Log"
+msgstr "Afișare în jurnal"
 
 msgid "Copy"
 msgstr "Copiere"

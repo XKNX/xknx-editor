@@ -1315,6 +1315,16 @@ class MenuStrings:
             count,
         )
 
+    def EXPORT_SUMMARY_NO_PRODUCT(self, count: int) -> str:
+        # A list of the devices follows.
+        return _.plural(
+            "Import the missing product into the catalog and export again. The file does not have "
+            "the product of this device:",
+            "Import the missing products into the catalog and export again. The file does not have "
+            "the products of these devices:",
+            count,
+        )
+
     @property
     def EXPORT_SUMMARY_UNSIGNED(self) -> str:
         return _(

@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(εικόνα)"
 
+msgid "Copy All"
+msgstr "Αντιγραφή Όλων"
+
 msgid "Search…"
 msgstr "Αναζήτηση…"
 
@@ -213,6 +216,15 @@ msgstr "Αυτή η τιμή δεν μπορεί να σταλεί με αυτό
 msgid "No value can be entered for this data type."
 msgstr "Δεν μπορεί να εισαχθεί τιμή για αυτόν τον τύπο δεδομένων."
 
+msgid "Choose a data type to write a value."
+msgstr "Επιλέξτε έναν τύπο δεδομένων για να εγγράψετε μια τιμή."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Δεν υπάρχουν τύποι δεδομένων για επιλογή: τα βασικά δεδομένα KNX δεν έχουν φορτωθεί."
+
+msgid "Filter data types…"
+msgstr "Φιλτράρισμα τύπων δεδομένων…"
+
 msgid "Edit…"
 msgstr "Επεξεργασία…"
 
@@ -266,6 +278,9 @@ msgstr "Κεφαλαία Hex"
 
 msgid "Show ASCII"
 msgstr "Εμφάνιση ASCII"
+
+msgid "Show in Log"
+msgstr "Εμφάνιση στην καταγραφή"
 
 msgid "Copy"
 msgstr "Αντιγραφή"

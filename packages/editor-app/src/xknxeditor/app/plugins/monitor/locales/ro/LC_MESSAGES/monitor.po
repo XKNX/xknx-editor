@@ -118,6 +118,9 @@ msgstr "Afișare informații extinse"
 msgid "Hide Extended Information"
 msgstr "Ascundere informații extinse"
 
+msgid "Keys in the telegrams were replaced by zeros"
+msgstr "Cheile din telegrame au fost înlocuite cu zerouri"
+
 msgid "Export failed: {error}"
 msgstr "Exportul a eșuat: {error}"
 
@@ -138,6 +141,9 @@ msgstr "Încărcarea a eșuat: {error}"
 
 msgid "Connection was established"
 msgstr "Conexiunea a fost stabilită"
+
+msgid "Key removed: {data}"
+msgstr "Cheie eliminată: {data}"
 
 msgid "Connection was lost"
 msgstr "Conexiunea a fost pierdută"
@@ -190,8 +196,11 @@ msgstr[0] "Telegrame: {count}"
 msgstr[1] "Telegrame: {count}"
 msgstr[2] "Telegrame: {count}"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Introduceți o adresă de grup din proiect pentru a transmite către ea."
+msgid "Data Type:"
+msgstr "Tip de date:"
+
+msgid "Enter a group address to send to it."
+msgstr "Introduceți o adresă de grup pentru a transmite către ea."
 
 msgid "Not a valid group address"
 msgstr "Adresă de grup nevalidă"

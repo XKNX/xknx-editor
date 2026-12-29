@@ -14,7 +14,7 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui.strings import S
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.choice import ChoiceColors, set_choice_colors
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import begin_tool_window
 from editor_gui.widgets.dpi import label_column_width
 from editor_gui.widgets.filter_box import filter_box
@@ -795,7 +795,7 @@ class ThemeWindow:
         _label(S.SETTING_THEME, column)
         if begin_combo("##theme", theme_name(tweaked.theme)):
             for theme in themes():
-                if imgui.selectable(theme_name(theme), theme == tweaked.theme)[0]:
+                if combo_entry(theme_name(theme), theme == tweaked.theme):
                     tweaked.theme = theme
                     apply_theme(tweaked)
             end_combo()

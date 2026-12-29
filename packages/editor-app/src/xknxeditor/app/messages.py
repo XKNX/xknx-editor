@@ -271,6 +271,10 @@ class EditorMessages:
         )
 
     @property
+    def EXPORT_REASON_MISSING_PRODUCT(self) -> str:
+        return _("The product of a device is missing in the file.")
+
+    @property
     def EXPORT_REASON_LONG_NAMES(self) -> str:
         return _("Some names are longer than a KNX project allows.")
 

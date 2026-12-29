@@ -1886,6 +1886,11 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Αυτή η συσκευή λείπει από το αρχείο, επειδή η επιλεγμένη έκδοση ETS δεν μπορεί να διαβάσει τα δεδομένα προϊόντος της. Το έργο εξακολουθεί να την περιέχει:"
 msgstr[1] "Αυτές οι συσκευές λείπουν από το αρχείο, επειδή η επιλεγμένη έκδοση ETS δεν μπορεί να διαβάσει τα δεδομένα προϊόντων τους. Το έργο εξακολουθεί να τις περιέχει:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Εισαγάγετε το προϊόν που λείπει στον κατάλογο και κάντε ξανά εξαγωγή. Από το αρχείο λείπει το προϊόν αυτής της συσκευής:"
+msgstr[1] "Εισαγάγετε τα προϊόντα που λείπουν στον κατάλογο και κάντε ξανά εξαγωγή. Από το αρχείο λείπουν τα προϊόντα αυτών των συσκευών:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Η υπογραφή αυτής της εξαγωγής ενδέχεται να μην είναι έγκυρη, οπότε το ETS μπορεί να απορρίψει την εισαγωγή: τα παρακάτω ονόματα αρχείων περιέχουν ειδικούς χαρακτήρες με άγνωστη σειρά ταξινόμησης (π.χ. κυριλλικούς ή ιαπωνικούς). Μετονομάστε αυτά τα αρχεία στο αρχικό έργο και εισαγάγετέ το ξανά."
 
@@ -2057,6 +2062,9 @@ msgstr "Τα δεδομένα προϊόντων ορισμένων συσκευ
 
 msgid "The signature may be invalid, as some file names contain special characters."
 msgstr "Η υπογραφή μπορεί να μην είναι έγκυρη, επειδή ορισμένα ονόματα αρχείων περιέχουν ειδικούς χαρακτήρες."
+
+msgid "The product of a device is missing in the file."
+msgstr "Από το αρχείο λείπει το προϊόν μιας συσκευής."
 
 msgid "Some names are longer than a KNX project allows."
 msgstr "Ορισμένα ονόματα είναι μεγαλύτερα από όσο επιτρέπει ένα έργο KNX."

@@ -1,7 +1,7 @@
 from editor_gui.plugins.logger.messages import S
 from editor_gui.plugins.logger.ui import LogPanel
 from xknxeditor.app.plugins.base import PanelDefinition
-from xknxeditor.app.plugins.logger.service import LogService
+from xknxeditor.app.plugins.logger.service import LogRecord, LogService
 
 
 class LoggerPlugin:
@@ -14,6 +14,7 @@ class LoggerPlugin:
             get_records_version=service.records_version,
             on_clear=service.clear,
         )
+        self._focus = False
         self._panels = [
             PanelDefinition(
                 name="logger",
@@ -26,6 +27,16 @@ class LoggerPlugin:
     @property
     def panels(self) -> list[PanelDefinition]:
         return self._panels
+
+    def show_record(self, record: LogRecord) -> None:
+        """Bring the panel to the front, at ``record``."""
+        self._panel.show(record)
+        self._focus = True
+
+    def take_focus_request(self) -> bool:
+        """Whether the panel was asked to the front since the last call."""
+        asked, self._focus = self._focus, False
+        return asked
 
     def on_load(self) -> None:
         pass

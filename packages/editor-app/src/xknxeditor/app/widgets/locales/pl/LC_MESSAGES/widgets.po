@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(obraz)"
 
+msgid "Copy All"
+msgstr "Kopiuj wszystko"
+
 msgid "Search…"
 msgstr "Szukaj…"
 
@@ -214,6 +217,15 @@ msgstr "Tej wartości nie można wysłać z tym typem danych."
 msgid "No value can be entered for this data type."
 msgstr "Dla tego typu danych nie można wprowadzić wartości."
 
+msgid "Choose a data type to write a value."
+msgstr "Aby zapisać wartość, należy wybrać typ danych."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Brak typów danych do wyboru: dane podstawowe KNX nie są wczytane."
+
+msgid "Filter data types…"
+msgstr "Filtruj typy danych…"
+
 msgid "Edit…"
 msgstr "Edytuj…"
 
@@ -267,6 +279,9 @@ msgstr "Hex wielkimi literami"
 
 msgid "Show ASCII"
 msgstr "Pokaż ASCII"
+
+msgid "Show in Log"
+msgstr "Pokaż w logach"
 
 msgid "Copy"
 msgstr "Kopiuj"
