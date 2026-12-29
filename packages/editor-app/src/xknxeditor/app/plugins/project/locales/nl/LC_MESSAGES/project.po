@@ -6870,6 +6870,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Applicatieprogramma van {count} apparaat bijwerken"
 msgstr[1] "Applicatieprogramma van {count} apparaten bijwerken"
 
+msgid "Update Results"
+msgstr "Resultaten van bijwerken"
+
+msgid "Update Results…"
+msgstr "Resultaten van bijwerken…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Er is geen applicatieprogramma bijgewerkt sinds het project is geopend"
+
+msgid "{time} (undone)"
+msgstr "{time} (ongedaan gemaakt)"
+
+msgid "Removed by the update:"
+msgstr "Verwijderd door de update:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Bijgewerkt, er is niets verwijderd:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Bijwerken geannuleerd, er is niets gewijzigd"
 

@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(obrázek)"
 
+msgid "Copy All"
+msgstr "Kopírovat vše"
+
 msgid "Search…"
 msgstr "Hledat…"
 

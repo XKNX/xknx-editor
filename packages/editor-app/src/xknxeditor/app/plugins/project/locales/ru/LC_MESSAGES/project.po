@@ -6931,6 +6931,24 @@ msgstr[0] "Обновить прикладную программу {count} ус
 msgstr[1] "Обновить прикладную программу {count} устройств"
 msgstr[2] "Обновить прикладную программу {count} устройств"
 
+msgid "Update Results"
+msgstr "Результаты обновления"
+
+msgid "Update Results…"
+msgstr "Результаты обновления…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "С момента открытия проекта прикладные программы не обновлялись"
+
+msgid "{time} (undone)"
+msgstr "{time} (отменено)"
+
+msgid "Removed by the update:"
+msgstr "Удалено при обновлении:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Обновлено, ничего не удалено:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Обновление отменено, ничего не изменено"
 

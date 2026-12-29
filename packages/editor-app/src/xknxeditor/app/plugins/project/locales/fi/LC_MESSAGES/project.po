@@ -6836,6 +6836,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Päivitä {count} laitteen sovellusohjelma"
 msgstr[1] "Päivitä {count} laitteen sovellusohjelma"
 
+msgid "Update Results"
+msgstr "Päivitysten tulokset"
+
+msgid "Update Results…"
+msgstr "Päivitysten tulokset…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Yhtään sovellusohjelmaa ei ole päivitetty projektin avaamisen jälkeen"
+
+msgid "{time} (undone)"
+msgstr "{time} (peruttu)"
+
+msgid "Removed by the update:"
+msgstr "Päivityksen poistamat:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Päivitetty, mitään ei poistettu:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Päivitys peruutettu, mitään ei muutettu"
 

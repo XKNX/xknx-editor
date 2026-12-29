@@ -414,6 +414,8 @@ class ConfigurePanel:
         set_priority: Callable[[Device, str, str | None], None] | None = None,
         set_description: Callable[[Device, str, str | None], None] | None = None,
         on_update_applications: Callable[[list[int]], None] | None = None,
+        on_show_update_results: Callable[[], None] | None = None,
+        has_update_results: Callable[[], bool] = lambda: False,
         get_devices_with_update: Callable[[Collection[int]], list[int]] | None = None,
         get_devices_of_same_version: Callable[[Device], list[int]] | None = None,
         get_update_version: Callable[[Device], int | None] | None = None,
@@ -566,6 +568,8 @@ class ConfigurePanel:
         # Why an edit was refused (a toast that stands out); ``notify`` when not given.
         self._warn = warn or notify
         self._on_update_applications = on_update_applications
+        self._on_show_update_results = on_show_update_results
+        self._has_update_results = has_update_results
         self._get_devices_with_update = get_devices_with_update
         self._get_devices_of_same_version = get_devices_of_same_version
         # The device and its application "Update" was chosen for all devices with, None: only one.
@@ -1499,6 +1503,21 @@ class ConfigurePanel:
                     version=application_version_text(version)
                 )
             )
+        self._render_update_results_button()
+
+    def _render_update_results_button(self) -> None:
+        """Beside "Update": what the updates since the project was opened did."""
+        if self._on_show_update_results is None:
+            return
+        label = S.BTN_UPDATE_APP_RESULTS
+        same_line_if_fits(button_width(label))
+        some = self._has_update_results()
+        imgui.begin_disabled(not some)
+        if imgui.button(f"{label}###update_results"):
+            self._on_show_update_results()
+        imgui.end_disabled()
+        if not some and imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
+            imgui.set_tooltip(S.UPDATE_APP_RESULTS_NONE)
 
     def _request_application_change(
         self, device: Device, program: "ProgramSummary"

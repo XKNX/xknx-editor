@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(imagine)"
 
+msgid "Copy All"
+msgstr "Copiere totală"
+
 msgid "Search…"
 msgstr "Căutare…"
 

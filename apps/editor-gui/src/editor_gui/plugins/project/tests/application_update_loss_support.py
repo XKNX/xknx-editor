@@ -14,7 +14,10 @@ from editor_mcp.tests.server_support import _build_ctx
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.ui import update_loss
-from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
+from editor_gui.plugins.project.ui.update_loss import (
+    UpdateLossDialog,
+    UpdateResultsDialog,
+)
 from xknxeditor.app.plugins.project.application_update import ApplicationUpdateLoss
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.tests.application_update_defaults_support import (
@@ -173,20 +176,24 @@ class DialogFrames:
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         self.texts: list[str] = []
         self.answer: int | None = None
+        self.buttons: tuple[str, ...] = ()
         wrapped, buttons = imgui.text_wrapped, update_loss.dialog_buttons
 
         def text_wrapped(text: str) -> None:
             self.texts.append(text)
             wrapped(text)
 
-        def dialog_buttons(*labels: str) -> int | None:
-            buttons(*labels)
+        def dialog_buttons(*labels: str, **options: Any) -> int | None:
+            self.buttons = labels
+            buttons(*labels, **options)
             return self.answer
 
         monkeypatch.setattr(update_loss.imgui, "text_wrapped", text_wrapped)
         monkeypatch.setattr(update_loss, "dialog_buttons", dialog_buttons)
 
-    def frame(self, dialog: UpdateLossDialog, answer: int | None = None) -> list[str]:
+    def frame(
+        self, dialog: UpdateLossDialog | UpdateResultsDialog, answer: int | None = None
+    ) -> list[str]:
         self.answer = answer
         self.texts.clear()
         imgui.new_frame()

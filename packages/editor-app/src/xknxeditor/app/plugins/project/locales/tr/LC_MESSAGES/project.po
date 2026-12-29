@@ -6836,6 +6836,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "{count} cihazın uygulama programını güncelle"
 msgstr[1] "{count} cihazın uygulama programını güncelle"
 
+msgid "Update Results"
+msgstr "Güncelleme Sonuçları"
+
+msgid "Update Results…"
+msgstr "Güncelleme Sonuçları…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Proje açıldığından beri hiçbir uygulama programı güncellenmedi"
+
+msgid "{time} (undone)"
+msgstr "{time} (geri alındı)"
+
+msgid "Removed by the update:"
+msgstr "Güncellemenin kaldırdıkları:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Güncellendi, hiçbir şey kaldırılmadı:"
+
 msgid "Update canceled, nothing was changed"
 msgstr "Güncelleme iptal edildi, hiçbir şey değiştirilmedi"
 

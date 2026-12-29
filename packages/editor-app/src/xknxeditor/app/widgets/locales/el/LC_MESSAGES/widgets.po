@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(εικόνα)"
 
+msgid "Copy All"
+msgstr "Αντιγραφή Όλων"
+
 msgid "Search…"
 msgstr "Αναζήτηση…"
 
