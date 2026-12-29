@@ -2013,6 +2013,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor vain lukee tätä yhdyskäytävää toistaiseksi. Muuta sen DALI-määrityksiä ETS:ssä."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Projektissa ei ole vielä tämän kanavan DALI-tietoja; ensimmäinen muutos täällä tallentaa ne. Yhdyskäytävän nykyistä sisältöä ei näytetä, ja tämän suunnitelman ohjelmointi myöhemmin korvaa sen."
+
 msgid "Read Time Control"
 msgstr "Lue aikaohjaus"
 
@@ -6881,6 +6884,24 @@ msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "Päivitä {count} laitteen sovellusohjelma"
 msgstr[1] "Päivitä {count} laitteen sovellusohjelma"
+
+msgid "Update Results"
+msgstr "Päivitysten tulokset"
+
+msgid "Update Results…"
+msgstr "Päivitysten tulokset…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Yhtään sovellusohjelmaa ei ole päivitetty projektin avaamisen jälkeen"
+
+msgid "{time} (undone)"
+msgstr "{time} (peruttu)"
+
+msgid "Removed by the update:"
+msgstr "Päivityksen poistamat:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Päivitetty, mitään ei poistettu:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Päivitys peruutettu, mitään ei muutettu"

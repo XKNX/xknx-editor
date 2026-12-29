@@ -18,7 +18,7 @@ from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
 from editor_gui.widgets.animation import animation_time
 from editor_gui.widgets.checkbox import checkbox, radio_button, wrapped_checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -691,7 +691,7 @@ class ConnectionPlugin:
         imgui.set_next_item_width(px(180))
         if begin_combo("##ip_listen", listen_names[draft.listen]):
             for key, name in listen_names.items():
-                if imgui.selectable(f"{name}##ip_listen_{key}", key == draft.listen)[0]:
+                if combo_entry(f"{name}##ip_listen_{key}", key == draft.listen):
                     draft = replace(
                         draft, listen="localhost" if key == "localhost" else "all"
                     )
@@ -961,7 +961,7 @@ class ConnectionPlugin:
             if begin_combo("##usb_domain_line", ""):
                 for index, (label, text) in enumerate(lines):
                     item = f"{label}  ({text})##usb_domain_line_{index}"
-                    if imgui.selectable(item, text == self._usb_domain_text)[0]:
+                    if combo_entry(item, text == self._usb_domain_text):
                         self._usb_domain_text = text
                 end_combo()
         imgui.end_disabled()

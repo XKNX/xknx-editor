@@ -142,7 +142,7 @@ def test_a_free_file_with_some_groups_keeps_every_address(tmp_path: Path) -> Non
     groups, addresses = _content(dest)
     assert {(a[1], a[-1]) for a in addresses} == {
         ("In", (1, 1000)),
-        ("Out", (1, 0xFFFF)),
+        ("Out", (1001, 0xFFFF)),
     }
     assert (groups, addresses) == _imported_into_an_open_project(tmp_path, source, FREE)
 

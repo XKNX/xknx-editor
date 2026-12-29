@@ -3,12 +3,27 @@
 from __future__ import annotations
 
 from bisect import bisect_right
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from heapq import heappop, heappush
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from xknxeditor.proj.models import GroupRange
+
+
+def free_gap(address: int, spans: Iterable[tuple[int, int]]) -> tuple[int, int]:
+    """The free space around ``address`` between ``spans`` (start, end), those of the top-level
+    groups of a project in the Free style: what a new group for it spans, 1 to 65535 without any.
+    A span that contains ``address`` or ends before it starts does not count."""
+    gap_start, gap_end = 1, 0xFFFF
+    for start, end in spans:
+        if start > end:
+            continue
+        if end < address:
+            gap_start = max(gap_start, end + 1)
+        elif start > address:
+            gap_end = min(gap_end, start - 1)
+    return gap_start, gap_end
 
 
 class GroupRangeSearch:
@@ -53,3 +68,22 @@ class GroupRangeSearch:
         """The smallest folder that contains ``address``, ``None`` if no folder does."""
         index = bisect_right(self._starts, address) - 1
         return self._found[index] if index >= 0 else None
+
+
+def innermost_search(
+    ranges: Sequence[GroupRange], parents: Sequence[int | None]
+) -> GroupRangeSearch:
+    """A search that finds, of several folders of the same size, the one deepest in the tree, and
+    of those the first in ``ranges``: where an address added by hand goes in the Free style.
+    ``parents`` has the position of the parent of each folder, None for one at the top."""
+
+    def depth(position: int) -> int:
+        above = 0
+        parent = parents[position]
+        while parent is not None:
+            above += 1
+            parent = parents[parent]
+        return above
+
+    order = sorted(range(len(ranges)), key=lambda i: (depth(i), -i))
+    return GroupRangeSearch([ranges[i] for i in order], last_of_equal=True)
