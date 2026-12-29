@@ -275,6 +275,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 }
                 for function in project.functions_of_group_address(element_id)
             ]
+        if kind == "function":
+            result["group_addresses"] = [
+                {
+                    "group_address_id": address.group_address_id,
+                    "group_address": address.address,
+                    "name": address.name,
+                    "role": address.role,
+                    "objects": [
+                        {
+                            "node_id": linked.node_id,
+                            "individual_address": linked.individual_address or None,
+                            "device_name": linked.device_name,
+                            "db_id": linked.com_object_id,
+                            "number": linked.number,
+                            "name": linked.name,
+                            "sends": linked.sends,
+                            "receives": linked.receives,
+                            "is_sending": linked.is_sending,
+                        }
+                        for linked in address.objects
+                    ],
+                }
+                for address in project.function_group_objects(element_id) or ()
+            ]
         if details.written_by_another_program is not None:
             marked = details.written_by_another_program_from
             result["written_by_another_program"] = details.written_by_another_program
@@ -357,7 +381,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         role: role as in project_add_function_group_address, places the names of the building
         parts from the top) and
         datapoint_type (its "Data Type" as a DPST token, null for none; see
-        project_set_group_address_dpt). An area (its main line), a line and a segment also have
+        project_set_group_address_dpt). A function has group_addresses: [{group_address_id,
+        group_address, name, role, objects}], once per role, objects being the group objects
+        linked with it, [{node_id, individual_address, device_name, db_id, number, name, sends,
+        receives, is_sending}] by device and number (number null and name "" when the product
+        data of the device is missing). sends and receives follow the object's flags, as in
+        project_link_graph; is_sending only tells that this is the object's sending address, which
+        an input that never sends has too. An area (its main line), a line and a segment also have
         device_count (a line counts the devices of all its segments) and bus_current (as shown:
         "40 mA", "-" for none; a line's is its main segment's; "(estimated)" follows when a
         device without bus current data added an estimated 10 mA)."""

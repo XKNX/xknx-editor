@@ -33,8 +33,14 @@ from xknxeditor.app.plugins.project.extended_copy import (
 )
 from xknxeditor.app.plugins.project.messages import S as M
 from xknxeditor.app.plugins.project.service import ProjectService, SecurityTablesFull
+from xknxeditor.app.plugins.project.service_mixins import undo_paste
 
 _WIDTH, _HEIGHT = 700, 2600
+_SHARED = "The copies use 2 group addresses of the source: 1/1/10, 1/2/20"
+_HINT = (
+    "The copies use the group addresses of the source. To give them new ones, choose "
+    "“Create” under “Associations”."
+)
 
 
 class _Recorder:
@@ -524,7 +530,7 @@ def test_the_copy_is_what_was_chosen_at_the_click(
     # The worker has read what the views show, but its result waits for the window's thread.
     assert window.status == ""
     worker.finish()
-    assert window.status == "Created 2 copies"
+    assert window.status == f"Created 2 copies  {_SHARED}"
     assert window.tab.options.count == 5
     copied = _project(proj)
     assert [d[:2] for d in copied[0]] == [
@@ -646,8 +652,56 @@ def test_another_project_gets_neither_the_copy_nor_its_result(
     window.click(S.TOOLS_COPY_RUN)
     worker.work()
     worker.finish()
-    assert window.status == "Created 1 copy"
+    assert window.status == f"Created 1 copy  {_SHARED}"
     assert len(proj.devices) == copies + 1
+
+
+def test_the_window_tells_before_and_after_the_copy_what_is_shared(
+    window: _Window,
+) -> None:
+    window.frames(2)
+    assert window.texts == []
+    _choose_device(window)
+    # Neither the preview nor a page was opened.
+    assert window.tab.preview is None and window.texts == [_HINT]
+    window.click(S.COPY_ASSOCIATIONS)
+    window.choose("##associations", 1)
+    assert window.tab.options.associations is General.CREATE and window.texts == []
+    window.choose("##associations", 1)
+    assert window.tab.options.associations is General.LOSE and window.texts == []
+    window.choose("##associations", -2)
+    assert window.texts == [_HINT]
+    window.click(S.TOOLS_COPY_RUN)
+    assert window.status == f"Created 1 copy  {_SHARED}"
+    window.tab.options = ExtendedCopyOptions(associations=General.CREATE)
+    window.click(S.TOOLS_COPY_RUN)
+    assert window.status == "Created 1 copy"
+
+
+def test_what_is_shared_is_worked_out_once(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[tuple[int, ...]] = []
+    real = undo_paste.keeps_group_addresses
+
+    def keeps(paster: Any, ids: Any, options: ExtendedCopyOptions) -> bool:
+        asked.append(tuple(ids))
+        return real(paster, ids, options)
+
+    monkeypatch.setattr(undo_paste, "keeps_group_addresses", keeps)
+    node = _choose_device(window)
+    window.frames(20)
+    # Nor again for another number of copies.
+    window.type("##copy_count", "3")
+    window.frames(5)
+    assert asked == [(node,)] and window.texts == [_HINT]
+    # An edit can change it.
+    device = window.proj.devices[0]
+    for co in device.get_visible_com_objects():
+        for link in window.proj.get_links_for_com_object(co.db_id or 0):
+            window.proj.unlink_com_object_from_ga(link.id)
+    window.frames(5)
+    assert len(asked) == 2 and window.texts == []
 
 
 def _rooms(window: _Window) -> tuple[int, int]:

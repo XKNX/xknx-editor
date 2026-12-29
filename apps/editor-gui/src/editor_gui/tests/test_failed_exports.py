@@ -253,6 +253,7 @@ def _recover(path: Path) -> str:
 
 def _tools(module: Any, ctx: Any) -> dict[str, Callable[..., Any]]:
     """The tools ``module`` registers, by name, called as the server does."""
+    ctx.read_only = lambda: False
     found: dict[str, Callable[..., Any]] = {}
     mcp: Any = SimpleNamespace(
         resource=lambda *_args, **_kwargs: lambda fn: fn,  # pyright: ignore[reportUnknownLambdaType, reportUnknownVariableType]
