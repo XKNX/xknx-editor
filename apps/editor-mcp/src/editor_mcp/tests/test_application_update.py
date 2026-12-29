@@ -3,7 +3,9 @@ unchanged settings kept, stored values winning), and undone in one step."""
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastmcp import Client
@@ -11,6 +13,7 @@ from fastmcp.exceptions import ToolError
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build, _build_ctx, _data
+from xknxeditor.app.device import device_label
 from xknxeditor.app.plugins.project.tests.application_update_defaults_support import (
     NEW,
     OLD,
@@ -172,4 +175,47 @@ async def test_which_devices_to_update_has_to_be_clear(tmp_path: Path) -> None:
             with pytest.raises(ToolError, match=message):
                 await _data(client, "project_update_application", **given)
     assert project.cursor == start
+    project.close()
+
+
+async def test_the_results_can_be_read_again(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    fill_project(tmp_path, ctx.api.catalog, project)
+    ids = {device.name: device.node_id for device in project.devices}
+    first, newest = ids["Not the first version"], ids["Newest version"]
+    several = ids["Several newer versions"]
+    names = {d.node_id: device_label(d) for d in project.devices}
+    async with Client(build_server(ctx)) as client:
+
+        async def results() -> list[Any]:
+            data = await _data(client, "project_application_update_results")
+            assert data["count"] == len(data["items"])
+            return data["items"]
+
+        assert await results() == []
+        one = await _data(client, "project_update_application", node_id=first)
+        project.set_programming_guard(
+            lambda node: "it is being programmed" if node in (None, several) else None
+        )
+        # In the window.
+        project.update_applications([newest, several])
+        project.set_programming_guard(lambda _node: None)
+        refused, updated = await results()
+        assert refused["updated"] == []
+        assert refused["without_update"] == [{"node_id": newest, "name": names[newest]}]
+        assert refused["not_updated"] == [
+            {
+                "node_id": several,
+                "name": names[several],
+                "reason": "it is being programmed",
+            }
+        ]
+        one.pop("note")
+        assert updated["updated"] == [{**one, "name": names[first]}]
+        assert datetime.fromisoformat(updated["time"]).utcoffset() == timedelta(0)
+        await _data(client, "project_undo")
+        assert [r["undone"] for r in await results()] == [False, True]
+        await _data(client, "project_redo")
+        assert [r["undone"] for r in await results()] == [False, False]
     project.close()

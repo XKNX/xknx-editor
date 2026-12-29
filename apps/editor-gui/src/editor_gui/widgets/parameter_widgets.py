@@ -26,7 +26,7 @@ from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import checkbox, radio_button, radio_button_width
 
 # The module, not status_color: the theme module imports the widgets package itself.
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.fonts import bold, bold_font, semilight
@@ -539,14 +539,14 @@ def _render_enum_combo(
             selected = current is not None and choice.value == current.value
             choice_icon = _choice_icon(choice)
             if choice_icon is None:
-                clicked = imgui.selectable(f"{choice_text(choice)}##{i}", selected)[0]
+                clicked = combo_entry(f"{choice_text(choice)}##{i}", selected)
             else:
-                clicked = imgui.selectable(
+                clicked = combo_entry(
                     f"##{i}",
                     selected,
-                    0,
-                    imgui.ImVec2(0, imgui.get_text_line_height()),
-                )[0]
+                    text=choice.label,
+                    size=imgui.ImVec2(0, imgui.get_text_line_height()),
+                )
                 _draw_choice(
                     choice,
                     choice_icon,
@@ -556,8 +556,6 @@ def _render_enum_combo(
                 )
             if clicked:
                 on_change(str(choice.value))
-            if selected:
-                imgui.set_item_default_focus()
         end_combo()
     if custom and current is not None:
         _draw_choice(current, icon, draw, low, high)
@@ -1160,9 +1158,9 @@ def _render_differs_text(widget_id: str, on_change: Callable[[str], None]) -> No
     """A checkbox cannot show a third "differs" state, so offer an explicit Off/On choice that,
     once picked, writes the same value to every selected device."""
     if begin_combo(f"##{widget_id}", S.PARAM_DIFFERS):
-        if imgui.selectable(S.PARAM_OFF, False)[0]:
+        if combo_entry(S.PARAM_OFF, False):
             on_change("0")
-        if imgui.selectable(S.PARAM_ON, False)[0]:
+        if combo_entry(S.PARAM_ON, False):
             on_change("1")
         end_combo()
 
@@ -1654,7 +1652,7 @@ def _render_page_choice(
                 imgui.indent(indent)
             if page.selectable:
                 is_selected = page.key == selected
-                if imgui.selectable(f"{page.label}##{page.key}", is_selected)[0]:
+                if combo_entry(f"{page.label}##{page.key}", is_selected):
                     chosen.append(page.key)
                 if is_selected and imgui.is_window_appearing():
                     imgui.set_scroll_here_y()

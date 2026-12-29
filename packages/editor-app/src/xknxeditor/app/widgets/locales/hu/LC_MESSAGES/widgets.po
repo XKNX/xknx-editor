@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(kép)"
 
+msgid "Copy All"
+msgstr "Összes másolása"
+
 msgid "Search…"
 msgstr "Keresés…"
 

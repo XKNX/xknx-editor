@@ -54,6 +54,15 @@ def wrapped_text(
     imgui.pop_style_var()
 
 
+def dimmed_text(text: str) -> None:
+    """``text`` in the gray of ``imgui.text_disabled``, which does not wrap, but wrapped."""
+    imgui.push_style_color(
+        imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
+    )
+    imgui.text_wrapped(text)
+    imgui.pop_style_color()
+
+
 def vertical_space(height: float) -> None:
     """``height`` more room below the item above than the usual spacing."""
     spacing = imgui.get_style().item_spacing
