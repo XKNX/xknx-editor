@@ -19,8 +19,10 @@ from xknxeditor.app.import_note_texts import (
     notes_title,
 )
 from xknxeditor.proj.core.import_notes import (
+    DIFFERENT_COUNTS,
     IP_CONFIG,
     MISSING_FUNCTION_ADDRESSES,
+    MISSING_LINK_ADDRESSES,
     MULTI_SEGMENT,
     MULTIPLE_INSTALLATIONS,
     NEWER_PRODUCT_SCHEMA,
@@ -152,3 +154,37 @@ def test_building_parts_of_an_unknown_type_are_counted_and_named() -> None:
     assert note_text(two).endswith(": Garden (Pool), Shed")
     # Nothing of the building part is missing.
     assert notes_title([one]) == S.IMPORT_NOTES_TITLE
+
+
+def test_group_objects_without_some_links_are_counted_and_named() -> None:
+    one = ImportLoss(MISSING_LINK_ADDRESSES, 1, "1.1.1 / 4 Wind (GA-9)")
+    assert note_text(one) == (
+        "1 group object is linked to group addresses that are not in the project. "
+        "These links were left out: 1.1.1 / 4 Wind (GA-9)"
+    )
+    many = ImportLoss(MISSING_LINK_ADDRESSES, 12, "A (GA-8), B (GA-9)", more=10)
+    assert note_text(many).startswith("12 group objects are linked to")
+    assert note_text(many).endswith(": A (GA-8), B (GA-9) and 10 more")
+    assert notes_title([one]) == S.IMPORT_NOTES_TITLE_MISSING
+
+
+@pytest.mark.parametrize(
+    ("kind", "label"),
+    [
+        ("devices", "Devices"),
+        ("group_addresses", "Group Addresses"),
+        ("links", "Links"),
+        ("building_parts", "Building Parts"),
+        ("functions", "Functions"),
+        # One a later version of the editor counts.
+        ("trades", "trades"),
+    ],
+)
+def test_a_difference_has_its_kind_and_both_numbers(kind: str, label: str) -> None:
+    note = ImportLoss(DIFFERENT_COUNTS, 2, f"{kind} 9 7")
+    assert f"{label}: 9 in the file, 7 in the project." in note_text(note)
+    assert notes_title([note]) == S.IMPORT_NOTES_TITLE_MISSING
+
+
+def test_a_difference_that_cannot_be_read_is_not_hidden() -> None:
+    assert note_text(ImportLoss(DIFFERENT_COUNTS, 2, "odd")) == "different_counts (2)"
