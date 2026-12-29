@@ -1,14 +1,16 @@
+import datetime
 import enum
 import functools
 from collections.abc import (
     Callable,
     Iterable,
 )
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
 
 from xknxeditor.app.concurrency import (
     io_guarded,
+    revision_cached,
 )
 from xknxeditor.app.device import (
     Device,
@@ -114,6 +116,19 @@ class ApplicationUpdates:
             for d in self.devices
             if d.why is not None and d.why is not NotUpdated.NO_NEWER_VERSION
         )
+
+
+@dataclass(frozen=True)
+class ApplicationUpdateResult:
+    """What an update made since the project was opened did, and when (UTC). ``undone``: it is not
+    in effect, as it was undone."""
+
+    time: datetime.datetime
+    made: ApplicationUpdates
+    # Its undo step: an id is given again after an undo, but not at that time. None when no
+    # device was updated.
+    step: tuple[int, datetime.datetime | None] | None = None
+    undone: bool = False
 
 
 class _UpdatesCanceled(Exception):
@@ -323,9 +338,53 @@ class AppChangeMixin(Declared):
                 return ApplicationUpdates(canceled=True)
             ordered = tuple(outcomes[n] for n in wanted if n in outcomes)
             updated = [o.node_id for o in ordered if o.result is not None]
-            return ApplicationUpdates(
+            made = ApplicationUpdates(
                 ordered, again=tuple(self.devices_with_update(updated))
             )
+            self._keep_update_result(made)
+            return made
+
+    def _keep_update_result(self, made: ApplicationUpdates) -> None:
+        """Remember what an update did, when it did something or could not (see
+        :meth:`application_update_results`)."""
+        step = None
+        if made.updated:
+            # An update drops the undone steps, so the newest one is its own.
+            newest = self.history()[0]
+            step = (newest.id, newest.timestamp)
+        elif not made.failed:
+            return
+        self._update_results = (
+            ApplicationUpdateResult(datetime.datetime.now(datetime.UTC), made, step),
+            *self._update_results,
+        )
+
+    @property
+    def has_application_update_results(self) -> bool:
+        """Whether :meth:`application_update_results` has any; the device settings ask every
+        frame."""
+        return bool(self._update_results)
+
+    def application_update_results(self) -> tuple[ApplicationUpdateResult, ...]:
+        """What the updates of application programs did since the project was opened, newest
+        first, whoever made them. They are kept only while it is open: nothing of them is in the
+        project file. Save As keeps them."""
+        in_effect = self._steps_in_effect()
+        results = self._update_results
+        if in_effect is not None:
+            results = tuple(
+                replace(r, undone=r.step is not None and r.step not in in_effect)
+                for r in results
+            )
+        return results
+
+    @io_guarded(lambda: None)
+    @revision_cached
+    def _steps_in_effect(
+        self,
+    ) -> frozenset[tuple[int, datetime.datetime | None]] | None:
+        """The steps of the history that are not undone; None while they cannot be read."""
+        return frozenset((e.id, e.timestamp) for e in self.history() if not e.reverted)
 
     def _update_one_of_several(self, node_id: int, name: str) -> DeviceUpdate:
         """The update of one device within an undo step; what a failed one did is taken back."""

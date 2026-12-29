@@ -28,6 +28,9 @@ def _plugin(
     if not hasattr(project, "get_space_tree"):
         project.is_open = True
         project.get_space_tree = lambda: [_space(3, "Kitchen", "Room")]
+    if not hasattr(project, "find_device_by_node_id"):
+        # Its devices are not there to be looked at, so no address is told.
+        project.find_device_by_node_id = lambda _node: None
     fields: dict[str, Any] = {
         "project": project,
         "notify": notices.append,

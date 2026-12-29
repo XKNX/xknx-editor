@@ -27,6 +27,7 @@ from xknxeditor.proj.core.ga_security import (
     portions,
     secure_commissioned,
 )
+from xknxeditor.proj.core.group_range_search import GroupRangeSearch, innermost_search
 from xknxeditor.proj.core.history_targets import (
     address_on,
     device_text,
@@ -5775,7 +5776,8 @@ class ImportGroupAddresses(Event):
     middle group 0, and are redone that way, as the steps after them were made on the result.
     ``addresses`` are dicts with ``address`` and the fields of :data:`_IMPORT_FIELDS` that the
     import sets (missing or ``None`` = keep). A new address goes into the smallest folder that
-    contains it; an existing one keeps its folder and gets the given fields.
+    contains it, of several of the same size into the deepest one if it has ``innermost`` (steps of
+    earlier versions do not); an existing one keeps its folder and gets the given fields.
 
     Filled on apply so revert/redo restore exactly: ``range_ids`` (id per entry of ``ranges``,
     ``created_ranges`` marks the new ones), ``renamed`` (``[range_id, old_name]``),
@@ -5881,6 +5883,7 @@ class ImportGroupAddresses(Event):
             .join(GroupRange)
             .filter(GroupRange.installation_id == self.installation_id)
         }
+        search: GroupRangeSearch | None = None
         for index, item in enumerate(self.addresses):
             values = {k: item[k] for k in _IMPORT_FIELDS if item.get(k) is not None}
             ga = existing_gas.get(item["address"])
@@ -5894,7 +5897,19 @@ class ImportGroupAddresses(Event):
                 self.created_gas.append(False)
                 self.old_values.append(old)
                 continue
-            container = _smallest_range(all_ranges, item["address"])
+            if item.get("innermost"):
+                if search is None:
+                    positions = {gr.id: i for i, gr in enumerate(all_ranges)}
+                    search = innermost_search(
+                        all_ranges,
+                        [
+                            None if gr.parent_id is None else positions[gr.parent_id]
+                            for gr in all_ranges
+                        ],
+                    )
+                container = search.find(item["address"])
+            else:
+                container = _smallest_range(all_ranges, item["address"])
             if container is None:
                 self.ga_ids.append(0)
                 self.created_gas.append(False)

@@ -16,7 +16,7 @@ from editor_gui.plugins.timeline.drawing import Shown, draw_chart, line_sample
 from editor_gui.plugins.timeline.looks import Looks
 from editor_gui.plugins.timeline.strings import S
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dpi import px
 from xknxeditor.app.plugins.monitor.records import LogPart, MonitorRecord
 
@@ -145,7 +145,7 @@ class TimelinePanel:
         imgui.set_next_item_width(px(120.0))
         if begin_combo(f"{S.TIMELINE_WINDOW}##tl_win", labels[current]):
             for i, lbl in enumerate(labels):
-                if imgui.selectable(lbl, i == current)[0]:
+                if combo_entry(lbl, i == current):
                     self._window_s = values[i]
             end_combo()
 

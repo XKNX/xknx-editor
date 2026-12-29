@@ -8,6 +8,7 @@ requires-python = ">=3.13"
 dependencies = [
     "xknx-editor-app",
     "xknx-editor-mcp",
+    "xknxeditor-home-assistant",
     "xknxeditor-namespaces",
     "xknxeditor-prod",
     "xknxeditor-proj",
@@ -61,6 +62,7 @@ source = [
     "apps/editor-gui/src",
     "apps/editor-mcp/src",
     "packages/editor-app/src",
+    "packages/home-assistant/src",
 ]
 omit = [
     "*/files/*",
@@ -90,6 +92,7 @@ members = ["packages/*", "apps/*"]
 [tool.uv.sources]
 xknx-editor-app = { workspace = true }
 xknx-editor-mcp = { workspace = true }
+xknxeditor-home-assistant = { workspace = true }
 xknxeditor-namespaces = { workspace = true }
 xknxeditor-prod = { workspace = true }
 xknxeditor-proj = { workspace = true }

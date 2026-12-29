@@ -44,7 +44,8 @@ from typing import Any, cast
 
 from starlette.websockets import WebSocket
 
-logger = logging.getLogger(__name__)
+# Host diagnostics belong in the app log, outside the Logger panel.
+logger = logging.getLogger("xknxeditor.app.home_assistant.host_link")
 
 PROTOCOL = 1
 # Closes the connection a new peer replaces.

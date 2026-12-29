@@ -323,6 +323,18 @@ msgstr "Poznejših korakov ni mogoče shraniti kot varnostno kopijo: {error}\n\n
 msgid "The project changed while the backup was made, so the step was not restored. Try again."
 msgstr "Projekt se je med izdelavo varnostne kopije spremenil, zato korak ni bil obnovljen. Poskusite znova."
 
+msgid "Before import"
+msgstr "Pred uvozom"
+
+msgid "The project that was in {name} before the import was kept as a backup, see {menu}: {path}"
+msgstr "Projekt, ki je bil pred uvozom v {name}, je bil ohranjen kot varnostna kopija, glejte {menu}: {path}"
+
+msgid "There was no intact project in {name}, so no backup of it was made. The file was kept as {path}."
+msgstr "V {name} ni bilo nepoškodovanega projekta, zato njegova varnostna kopija ni bila ustvarjena. Datoteka je bila ohranjena kot {path}."
+
+msgid "{name} was not replaced, as no backup of it could be made in the backup folder {folder}: {error}"
+msgstr "Datoteka {name} ni bila zamenjana, ker njene varnostne kopije ni bilo mogoče ustvariti v mapi varnostnih kopij {folder}: {error}"
+
 msgid "{folder} is not a full path. The backup folder is still {current}.\nEnter the full path of the folder. ~ stands for your home folder."
 msgstr "{folder} ni polna pot. Mapa varnostnih kopij je še vedno {current}.\nVnesite polno pot mape. ~ pomeni vašo domačo mapo."
 

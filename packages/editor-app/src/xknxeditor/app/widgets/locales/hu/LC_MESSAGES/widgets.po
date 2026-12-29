@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(kép)"
 
+msgid "Copy All"
+msgstr "Összes másolása"
+
 msgid "Search…"
 msgstr "Keresés…"
 
@@ -206,6 +209,15 @@ msgstr "Ez az érték nem küldhető ezzel az adattípussal."
 
 msgid "No value can be entered for this data type."
 msgstr "Ehhez az adattípushoz nem adható meg érték."
+
+msgid "Choose a data type to write a value."
+msgstr "Érték írásához válasszon adattípust."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Nincs választható adattípus: a KNX törzsadatok nincsenek betöltve."
+
+msgid "Filter data types…"
+msgstr "Adattípusok szűrése…"
 
 msgid "Edit…"
 msgstr "Szerkesztés…"

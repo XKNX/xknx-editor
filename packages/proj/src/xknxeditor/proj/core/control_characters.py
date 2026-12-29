@@ -129,14 +129,15 @@ def unwritable_values(session: Session) -> list[UnwritableValue]:
     for device_id in {device_id for device_id, _ref_id, _value in found}:
         device = session.get(Device, device_id)
         if device is not None:
-            names[device_id] = _label(device)
+            names[device_id] = device_label(device)
     return [
         UnwritableValue(device_id, names.get(device_id, ""), ref_id, value)
         for device_id, ref_id, value in found
     ]
 
 
-def _label(device: Device) -> str:
+def device_label(device: Device) -> str:
+    """The individual address of the device, when it has one, and its name."""
     address = ""
     if device.segment is not None and device.address is not None:
         line = device.segment.line

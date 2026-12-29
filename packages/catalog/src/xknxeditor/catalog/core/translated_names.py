@@ -17,12 +17,17 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
-from xknxeditor.catalog.core.stored_files import resolve_stored, stored_name
+from xknxeditor.catalog.core.stored_files import (
+    resolve_stored,
+    stored_name,
+    stored_paths,
+)
 from xknxeditor.catalog.models import (
     CatalogMarker,
     CatalogSectionProduct,
     HardwareProduct,
     HardwareProgram,
+    ProductFile,
     TranslatedName,
     UncatalogedProduct,
 )
@@ -214,7 +219,7 @@ def _age(path: Path) -> float:
 
 
 def _files_with(session: Session, ids: Iterable[str]) -> set[str]:
-    """The stored files with a hardware program of the products and catalog items ``ids``."""
+    """The stored files with, or with a hardware program of, the products and catalog items ``ids``."""
     ordered = sorted(ids)
     program, item, product = HardwareProgram, CatalogSectionProduct, HardwareProduct
     paths: set[str] = set()
@@ -228,6 +233,9 @@ def _files_with(session: Session, ids: Iterable[str]) -> set[str]:
             select(program.knxprod_path)
             .join(product, product.hardware_id == program.hardware_id)
             .where(product.id.in_(chunk)),
+            select(ProductFile.knxprod_path).where(
+                ProductFile.product_ref_id.in_(chunk)
+            ),
         ):
             paths.update(session.scalars(query.distinct()))
     return {stored_name(path) for path in paths}
@@ -251,7 +259,7 @@ def read_stored_names(session: Session, store: Path) -> int:
     }
     files = {
         stored_name(path): Path(resolve_stored(path, store))
-        for path in session.scalars(select(HardwareProgram.knxprod_path).distinct())
+        for path in stored_paths(session)
     }
     if gone := marked - files.keys():
         _forget_names_read(session, gone)
