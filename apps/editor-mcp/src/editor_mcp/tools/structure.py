@@ -508,7 +508,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``new_ip_addresses`` ({node_id, ip_address}): check that it is free in the network, which
         the editor does not know. KNX Secure keys and passwords are
         never copied. The copy is in no building part and no trade (project_paste_special copies
-        into one). The copies go on the first TP line, or beside the device when its hardware may not
+        into one). The copies go on the line project_add_device takes without a space or segment
+        (the first TP line below a main line), or beside the device when its hardware may not
         go there (e.g. an RF device), with the next free individual addresses. Refused, with
         nothing changed, when a KNX Secure table of a device would outgrow what its application
         allows (the error names the device). Undoable with project_undo (one step). Returns
@@ -747,7 +748,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         parts into a "space" (``target_id`` none: the top, for buildings); trades into a
         "trade" (none: the top); functions into a "space"; group addresses into a
         "group_range" that holds them; middle groups into a main "group_range", main groups to
-        the top ("group_range", none); lines into an "area"; segments onto a "line".
+        the top ("group_range", none); lines into an "area"; segments onto a "line". Where no
+        top is named, a missing ``target_id`` is refused, with nothing changed.
 
         A copy keeps its source's name and texts. Device copies keep their device number in
         the target's line when it is free there, else get the lowest free one; the devices of a
@@ -767,7 +769,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``new_group_range_id``). ``allocation`` places new group addresses, and copied group
         addresses and groups, in their group: "fill_up" the lowest free, "append" after the
         highest used, "start_with" the first free from ``start_with`` on, "offset" at the
-        source's own place plus ``offset``.
+        source's own place plus ``offset``. A group whose first group address would become 0/0/0
+        does not get the number 0; when no other is free, the paste is refused.
 
         Device copies have the data of configuration plug-ins (Plugin Config, DALI) too, with
         the group addresses the copy links, and the IP settings (with a new address for a fixed

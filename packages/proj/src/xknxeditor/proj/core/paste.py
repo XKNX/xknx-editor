@@ -124,6 +124,8 @@ class AddressPool:
         self._base = low if base is None else base
         self._skip_zero = skip_zero
         self._last: int | None = None
+        # 0 was next, but the element could not have it: the next one that can gets it.
+        self._passed_zero = False
 
     def _free(self, number: int) -> bool:
         return (
@@ -144,12 +146,33 @@ class AddressPool:
         found = self._first_free(after + 1)
         return found if found is not None else self._first_free(self._low)
 
-    def take(self, place: int = 0) -> int | None:
+    def take(self, place: int = 0, *, zero: bool = True, others: int = 0) -> int | None:
         """The next number, taken; None when none is free. ``place`` is where the source sits
-        in its own group (see :func:`place_in_group`), which an offset keeps."""
+        in its own group (see :func:`place_in_group`), which an offset keeps. An element that
+        cannot have 0 (``zero`` False) gets the free number after it; 0 then goes to the next one
+        that can have it. ``others`` elements still to come cannot have 0: one that can takes it
+        when they need every other number."""
+        if zero and others and self._free(0) and self.room(zero=False) <= others:
+            number = 0
+        else:
+            number = self._next(place)
+            if number == 0 and not zero:
+                self._passed_zero = True
+                number = self._first_free(1)
+        if number is not None:
+            if number == 0:
+                self._passed_zero = False
+            self._used.add(number)
+            self._last = number
+        return number
+
+    def _next(self, place: int) -> int | None:
+        """The number ``allocation`` gives next, not taken yet."""
         if self._allocation is Allocation.OFFSET:
             wanted = self._base + place + self._offset
             number = wanted if self._free(wanted) else self._first_free(self._low)
+        elif self._passed_zero:
+            number = 0
         elif self._last is not None:
             number = self._next_free(self._last)
         elif self._allocation is Allocation.APPEND:
@@ -160,14 +183,12 @@ class AddressPool:
                 number = self._first_free(self._low)
         else:
             number = self._first_free(self._low)
-        if number is not None:
-            self._used.add(number)
-            self._last = number
         return number
 
-    def room(self) -> int:
-        """How many numbers are still free."""
-        return sum(1 for n in range(self._low, self._high + 1) if self._free(n))
+    def room(self, *, zero: bool = True) -> int:
+        """How many numbers are still free (``zero`` False: without 0)."""
+        free = sum(1 for n in range(self._low, self._high + 1) if self._free(n))
+        return free if zero or not self._free(0) else free - 1
 
     def room_from_start(self) -> int:
         """How many numbers are still free from ``start_with`` on, before ``START_WITH`` goes

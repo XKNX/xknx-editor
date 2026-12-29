@@ -997,8 +997,8 @@ class CatalogPanel:
 
     def _render_line_picker(self) -> bool:
         """The line a new device goes on, "Automatic" first (the room's Current Line, else the
-        first TP line; told when hovered). Hidden when no line getter is wired or the project
-        has no lines. Whether it was shown."""
+        first TP line below a main line; told when hovered). Hidden when no line getter is wired
+        or the project has no lines. Whether it was shown."""
         if self._get_lines is None:
             return False
         # There seem to be no lines while another thread holds the project: the one chosen is kept.
