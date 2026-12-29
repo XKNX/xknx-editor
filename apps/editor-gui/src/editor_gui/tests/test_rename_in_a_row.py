@@ -7,7 +7,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from editor_gui.tests._touch_app import Phone, Steps
+import pytest
+
+from editor_gui.tests._touch_app import APP, Phone, Steps
 from editor_gui.tests.layout_app_support import _open_project, _places, _run, _tabs
 
 # pyright: reportPrivateUsage=false
@@ -245,6 +247,147 @@ def _filtered(phone: Phone) -> Steps:
     assert names == ["Bed3", "Office", "Room", "Studio"]
 
 
+def _kitchens(phone: Phone, count: int = 4) -> Steps:
+    """The Group Addresses tree filtered for "kitchen": ``count`` addresses in one middle group."""
+    yield from _open_project(phone)
+    project = phone.project
+    for i in range(count):
+        project.create_group_address(f"1/1/{i + 2}", f"Kitchen{i}", "1.001")
+    phone.app._project_plugin._group_addresses_panel._filter_text = "kitchen"
+    _open("group_addresses")
+    yield 10
+
+
+def _group_names(phone: Phone) -> tuple[list[str], list[str]]:
+    """The names of the main and middle group, and of the group addresses."""
+    (main,) = phone.project.get_group_range_tree()
+    (middle,) = main.children
+    return [main.name, middle.name], _names(middle.group_addresses)
+
+
+def _shown_in_details(phone: Phone) -> str:
+    """The name of the element selected, which the details show."""
+    return phone.app._project_plugin.selected_element().name
+
+
+def _filtered_groups(phone: Phone) -> Steps:
+    """The main group is the first row of this tree: it never gets a name meant for an address."""
+    yield from _kitchens(phone)
+    groups, _ = _group_names(phone)
+    yield from _choose(phone, "Kitchen0")
+    for i, name in enumerate(("BathA", "BathB", "BathC")):
+        yield from _rename(phone, name)
+        assert _shown_in_details(phone) == f"Kitchen{i + 1}"
+    addresses = ["Light", "BathA", "BathB", "BathC", "Kitchen3"]
+    assert _group_names(phone) == (groups, addresses)
+
+
+def _filtered_groups_up(phone: Phone) -> Steps:
+    yield from _kitchens(phone)
+    groups, _ = _group_names(phone)
+    yield from _choose(phone, "Kitchen3")
+    # Nothing came after the last one, however often Down is pressed. Up still goes back.
+    yield from _rename(phone, "BathD")
+    yield from _key(phone, "ArrowDown")
+    assert _shown_in_details(phone) == "BathD"
+    yield from _key(phone, "ArrowUp")
+    assert _shown_in_details(phone) == "Kitchen2"
+    yield from _rename(phone, "BathC", "ArrowUp")
+    assert _shown_in_details(phone) == "Kitchen1"
+    yield from _rename(phone, "BathB", "")
+    addresses = ["Light", "Kitchen0", "BathB", "BathC", "BathD"]
+    assert _group_names(phone) == (groups, addresses)
+
+
+def _filtered_groups_undone(phone: Phone) -> Steps:
+    """Undo brings the renamed one back into the list: Down goes on from it."""
+    yield from _kitchens(phone)
+    groups, names = _group_names(phone)
+    yield from _choose(phone, "Kitchen0")
+    yield from _rename(phone, "BathA", "")
+    phone.send(t="mods", c=True)
+    yield 2
+    yield from _key(phone, "KeyZ")
+    phone.send(t="mods")
+    yield 4
+    assert _group_names(phone) == (groups, names)
+    yield from _key(phone, "ArrowDown")
+    assert _shown_in_details(phone) == "Kitchen1"
+
+
+def _filtered_groups_scrolled(phone: Phone) -> Steps:
+    """Two long middle groups: the first one, with the next address, is scrolled out of view."""
+    yield from _kitchens(phone, 100)
+    project = phone.project
+    for i in range(100):
+        project.create_group_address(f"1/2/{i}", f"Kitchen1{i:02}", "1.001")
+    yield 10
+    yield from _choose(phone, "Kitchen3")
+    yield from _rename(phone, "BathA", "")
+    x, y = phone.middle(_row(phone, "Kitchen5"))
+    phone.send(t="move", x=x, y=y)
+    yield 2
+    for _ in range(20):
+        phone.send(t="wheel", x=0, y=-100)
+        yield 4
+    # The end of the second group is in view.
+    assert _row(phone, "Kitchen199")
+    yield from _key(phone, "ArrowDown")
+    assert _shown_in_details(phone) == "Kitchen4"
+    assert _row(phone, "Kitchen4")
+
+
+def _halls(phone: Phone) -> Steps:
+    """The Topology tree filtered for "hall": four devices in one line."""
+    yield from _open_project(phone)
+    project = phone.project
+    catalog = phone.app._catalog_service
+    (entry,) = catalog.get_products()
+    for device, name in zip(project.devices, ("Hall1", "Hall2"), strict=True):
+        project.set_device_name(device.node_id, device.name, name)
+    for name in ("Hall3", "Hall4"):
+        project.add_device(
+            entry.product_ref_id,
+            entry.hardware2program_ref_id,
+            name,
+            catalog.get_application(APP),
+        )
+    phone.app._project_plugin._topology_panel._filter_text = "hall"
+    _open("topology")
+    yield 10
+
+
+def _line_names(phone: Phone) -> list[str]:
+    """The names of the areas, lines and segments."""
+    project = phone.project
+    areas = project.get_areas()
+    lines = [line for area in areas for line in project.get_lines(area.id)]
+    segments = [segment for line in lines for segment in line.segments]
+    return _names([*areas, *lines, *segments])
+
+
+def _filtered_devices(phone: Phone) -> Steps:
+    yield from _halls(phone)
+    lines = _line_names(phone)
+    yield from _choose(phone, "Hall1")
+    for i, name in enumerate(("BathA", "BathB", "BathC")):
+        yield from _rename(phone, name)
+        assert phone.project.selected_device.name == f"Hall{i + 2}"
+    assert _devices(phone) == ["BathA", "BathB", "BathC", "Hall4"]
+    assert _line_names(phone) == lines
+
+
+def _filtered_devices_up(phone: Phone) -> Steps:
+    yield from _halls(phone)
+    lines = _line_names(phone)
+    yield from _choose(phone, "Hall4")
+    for i, name in enumerate(("BathD", "BathC", "BathB")):
+        yield from _rename(phone, name, "ArrowUp")
+        assert phone.project.selected_device.name == f"Hall{3 - i}"
+    assert _devices(phone) == ["Hall1", "BathB", "BathC", "BathD"]
+    assert _line_names(phone) == lines
+
+
 def _far_away(phone: Phone) -> Steps:
     """The new name sorts it far out of view: the element is in view again, and so is the next."""
     yield from _open_project(phone)
@@ -311,6 +454,24 @@ def test_the_tree_takes_the_keyboard_only_after_enter_and_escape(
 
 def test_a_name_the_filter_does_not_find(tmp_path: Path) -> None:
     _run(tmp_path, _filtered)
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        _filtered_groups,
+        _filtered_groups_up,
+        _filtered_groups_undone,
+        _filtered_groups_scrolled,
+        _filtered_devices,
+        _filtered_devices_up,
+    ],
+    ids=lambda script: script.__name__.strip("_"),
+)
+def test_with_a_filter_only_what_it_finds_is_renamed(
+    tmp_path: Path, script: Any
+) -> None:
+    _run(tmp_path, script)
 
 
 def test_the_renamed_element_is_in_view(tmp_path: Path) -> None:

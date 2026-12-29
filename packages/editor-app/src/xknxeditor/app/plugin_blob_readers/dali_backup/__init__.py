@@ -16,6 +16,7 @@ sections and routes an edit to the right blob.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import cast
 from xml.etree import ElementTree as ET
 
@@ -240,7 +241,12 @@ def _field(attr: str, value: str) -> tuple[bool, tuple[tuple[str, str], ...], st
 
 
 def apply_edit(
-    data: bytes, ref_id: str, new_value: str, *, root: ET.Element | None = None
+    data: bytes,
+    ref_id: str,
+    new_value: str,
+    *,
+    root: ET.Element | None = None,
+    colour_types: Mapping[int, int] | None = None,
 ) -> bytes:
     """Patch the attribute addressed by ``ref_id`` in the blob and return the new UTF-16LE bytes.
 
@@ -249,7 +255,7 @@ def apply_edit(
     (``dali_backup:<name>:<container>:<index>:leaf:<n>:<attr>``, where ``n`` indexes the item's
     scene-items / effect-steps / template commands). Only that one attribute is changed; the rest
     of the document is re-serialised verbatim. GC16 callers may supply a private parsed copy
-    of ``data`` to apply the edit in place.
+    of ``data``, and the color type of each group and ECG as their parameters set it.
     """
     parts = ref_id.split(":")
     if len(parts) < 5 or parts[0] != _REF_PREFIX:
@@ -286,6 +292,12 @@ def apply_edit(
         edit = edit_from_ref(data, ref_id, new_value)
         if edit is not None:
             return apply(data, edit)
+    if root.get("type") == "gc16" and container == "templates":
+        from xknxeditor.app.plugin_blob_readers.dali_backup import e64pro
+
+        edit = e64pro.edit_from_ref(data, ref_id, new_value, e64pro.GC16)
+        assert edit is not None  # the templates are in ``SLOTS``
+        return e64pro.apply(data, edit, e64pro.GC16, colour_types)
     if (
         attr in ("fadeTime", "fadetime", "delay")
         and new_value not in EDITABLE_ENUMS[attr]
@@ -462,7 +474,13 @@ def _container_rows(
                 if key == "setting" and root.get("type") == "gc16":
                     writable = False  # its flags are not known from any file
                 if key == "func" and root.get("type") != "e64pro":
-                    choices = tuple((k, v) for k, v in choices if k != "CallEffect")
+                    from xknxeditor.app.plugin_blob_readers.dali_backup.e64pro import (
+                        GC16_FUNCTIONS,
+                    )
+
+                    choices = tuple(
+                        (k, v) for k, v in choices if k == value or k in GC16_FUNCTIONS
+                    )
                 ref = (
                     f"{_REF_PREFIX}:{name}:{tag}:{idx}:leaf:{n}:{key}"
                     if writable

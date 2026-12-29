@@ -81,10 +81,11 @@ GroupLinkResolver = Callable[[int], list[GroupLink]]
 # All assignable group addresses: (group_address_id, text).
 GroupAddressCatalog = Callable[[], list[tuple[int, str]]]
 # Paste a com-object's copied links onto a target: (target_db_id, [(ga_id, is_sending)], replace,
-# the texts of the group addresses by their ids when they were copied).
-PasteLinks = Callable[[int, list[tuple[int, bool]], bool, dict[int, str]], None]
-# Run a paste made of many edits as one: all of them or none.
-PasteWhole = Callable[[Callable[[], None]], None]
+# the texts of the group addresses by their ids when they were copied). Whether it has them now.
+PasteLinks = Callable[[int, list[tuple[int, bool]], bool, dict[int, str]], bool]
+# The flags of group objects of a device (by their references) in the product, without what was
+# changed on the device; those not known are left out.
+ProductFlags = Callable[[Device, Sequence[str]], Mapping[str, Mapping[str, bool]]]
 # The size of a main datapoint type, spelled as a group object's size; None when unknown.
 TypeSize = Callable[[int], str | None]
 
@@ -113,6 +114,36 @@ class CheckedEdits(NamedTuple):
     remove_links: Callable[[Sequence[int]], None]
 
 
+@dataclass(frozen=True)
+class PasteNotes:
+    """What to tell of a paste of copied group objects, besides its links."""
+
+    copied: int
+    targets: int
+    pasted: int
+    # The pairs left out as their sizes differ, e.g. "#1 Switch (1 Bit) → #2 Dim (4 Bit)".
+    wrong_size: tuple[str, ...] = ()
+
+
+# Run a paste made of many edits as one, all of them or none, and tell what it returns.
+PasteWhole = Callable[[Callable[[], PasteNotes]], None]
+
+
+def paste_untold(paste: Callable[[], PasteNotes]) -> None:
+    paste()
+
+
+def _sizes_differ(first: str, second: str) -> bool:
+    """Whether two object sizes are known and not the same (a variable length is not known)."""
+    known = all(size.endswith(("Bit", "Byte", "Bytes")) for size in (first, second))
+    return known and first != second
+
+
+def _with_size(com_object: ComObject) -> str:
+    name = com_object_display_name(com_object)
+    return f"#{com_object.number} {name} ({object_size_text(com_object.object_size)})"
+
+
 @dataclass
 class _CopiedObject:
     """One source com-object's configuration on the clipboard: its links and flag values."""
@@ -122,6 +153,11 @@ class _CopiedObject:
     flags: dict[str, bool] = field(default_factory=dict[str, bool])
     # ga_id -> its address and name, to name one that is deleted before pasting
     addresses: dict[int, str] = field(default_factory=dict[int, str])
+    # The flags of its product, None when not known.
+    product_flags: Mapping[str, bool] | None = None
+    size: str = ""
+    # Its number, name and size, to name it when it is left out.
+    text: str = ""
 
 
 class _PickerAddress(NamedTuple):
@@ -465,7 +501,8 @@ class GroupObjectsTable:
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
         on_paste_links: PasteLinks | None = None,
-        paste_whole: PasteWhole = lambda paste: paste(),
+        paste_whole: PasteWhole = paste_untold,
+        product_flags: ProductFlags = lambda _device, _ids: {},
         on_set_dpt: Callable[[Device, str, str | None], None] | None = None,
         on_set_priority: Callable[[Device, str, str | None], None] | None = None,
         on_set_description: Callable[[Device, str, str | None], None] | None = None,
@@ -520,6 +557,7 @@ class GroupObjectsTable:
         self._on_navigate_ga = on_navigate_ga
         self._on_paste_links = on_paste_links
         self._paste_whole = paste_whole
+        self._product_flags = product_flags
         # Edit the per-instance DatapointType ("Data Type") / Priority via a dropdown of the valid
         # values; ``None`` clears the override (inherit the application default).
         self._on_set_dpt = on_set_dpt
@@ -658,7 +696,7 @@ class GroupObjectsTable:
                 same_line_if_fits(button_width(copy))
                 imgui.begin_disabled(not targets)
                 if imgui.button(copy):
-                    self._copy_checked(com_objects, get_links)
+                    self._copy_checked(device, com_objects, get_links)
                 imgui.end_disabled()
                 other_project = self._copied_in_other_project()
                 paste_n = (
@@ -675,13 +713,19 @@ class GroupObjectsTable:
                         imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_OTHER_PROJECT)
                 # A disabled button tells nothing.
                 elif imgui.is_item_hovered():
-                    imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_LINKS_HINT)
+                    wrapped_tooltip(
+                        f"{S.GROUP_OBJECTS_PASTE_LINKS_HINT}\n"
+                        f"{S.GROUP_OBJECTS_PASTE_FLAGS_HINT}"
+                    )
                 same_line_if_fits(checkbox_width(S.GROUP_OBJECTS_PASTE_MERGE))
                 _, self._paste_merge = checkbox(
                     S.GROUP_OBJECTS_PASTE_MERGE, self._paste_merge, centred=True
                 )
                 if imgui.is_item_hovered():
-                    imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_MERGE_HINT)
+                    wrapped_tooltip(
+                        f"{S.GROUP_OBJECTS_PASTE_MERGE_HINT}\n"
+                        f"{S.GROUP_OBJECTS_PASTE_FLAGS_HINT}"
+                    )
             if self._checked_edits is not None:
                 self._render_remove_links(self._checked_edits, get_links)
             self._render_batch_popup(device, selected)
@@ -1103,7 +1147,10 @@ class GroupObjectsTable:
         ]
 
     def _capture(
-        self, com_object: ComObject, get_links: GroupLinkResolver
+        self,
+        com_object: ComObject,
+        get_links: GroupLinkResolver,
+        product_flags: Mapping[str, Mapping[str, bool]],
     ) -> _CopiedObject:
         """Snapshot one com-object's links and flag values onto the clipboard shape."""
         db_id = com_object.db_id
@@ -1118,31 +1165,48 @@ class GroupObjectsTable:
             addresses={
                 ga_id: text.replace("  ", " ", 1) for _aid, ga_id, text, _s in links
             },
+            product_flags=product_flags.get(com_object.id),
+            size=com_object.object_size,
+            text=_with_size(com_object),
         )
 
     def _copy_checked(
-        self, com_objects: list[ComObject], get_links: GroupLinkResolver
+        self, device: Device, com_objects: list[ComObject], get_links: GroupLinkResolver
     ) -> None:
-        self._copy(
-            [self._capture(c, get_links) for c in self._checked_targets(com_objects)]
-        )
+        self._copy(device, self._checked_targets(com_objects), get_links)
 
-    def _copy(self, copied: list[_CopiedObject]) -> None:
-        self._link_clipboard = copied
+    def _copy(
+        self, device: Device, sources: list[ComObject], get_links: GroupLinkResolver
+    ) -> None:
+        product_flags = self._product_flags(device, [co.id for co in sources])
+        self._link_clipboard = [
+            self._capture(co, get_links, product_flags) for co in sources
+        ]
         self._link_session = self._get_session()
 
     def _copied_in_other_project(self) -> bool:
         return bool(self._link_clipboard) and self._link_session != self._get_session()
 
-    def _apply(self, device: Device, target: ComObject, copied: _CopiedObject) -> None:
-        """Paste one clipboard entry onto a target object: its links (replace or merge) and its
-        unlocked flag values, so flags are carried along with a copied object."""
+    def _apply(
+        self,
+        device: Device,
+        target: ComObject,
+        copied: _CopiedObject,
+        product_flags: Mapping[str, bool] | None,
+    ) -> bool:
+        """Paste one clipboard entry onto a target object: its links (replace or merge) and,
+        when both have the same flags in their products (``product_flags``: the target's), its
+        unlocked flag values. Any other target keeps its flags: an actuator with those of a
+        push-button would not listen any more. Returns whether the links were pasted."""
         db_id = target.db_id
         if db_id is None or self._on_paste_links is None:
-            return
-        self._on_paste_links(
+            return False
+        if not self._on_paste_links(
             db_id, copied.links, not self._paste_merge, copied.addresses
-        )
+        ):
+            return False
+        if product_flags is None or copied.product_flags != product_flags:
+            return True
         for attr, _letter, _name in FLAG_LABELS:
             if attr not in copied.flags:
                 continue
@@ -1154,22 +1218,36 @@ class GroupObjectsTable:
             value = copied.flags[attr]
             if not is_locked and bool(getattr(target.flags, attr)) != value:
                 self._set_flag(device, target.id, attr, value)
+        return True
 
     def _paste_to_checked(self, device: Device, com_objects: list[ComObject]) -> None:
         """Map the clipboard onto the checked targets positionally (1st to 1st, 2nd to 2nd, …)."""
-        targets = self._checked_targets(com_objects)
-
-        def paste() -> None:
-            for target, copied in zip(targets, self._link_clipboard, strict=False):
-                self._apply(device, target, copied)
-
-        self._paste_whole(paste)
+        self._paste_to(device, self._checked_targets(com_objects))
 
     def _paste_to_object(self, device: Device, com_object: ComObject) -> None:
         """Paste the first copied object onto one object ("Paste" in its context menu)."""
-        self._paste_whole(
-            lambda: self._apply(device, com_object, self._link_clipboard[0])
-        )
+        self._paste_to(device, [com_object])
+
+    def _paste_to(self, device: Device, targets: list[ComObject]) -> None:
+        """Paste the copied objects onto ``targets`` in order, as far as there are both. A pair
+        of different sizes is left out."""
+
+        def paste() -> PasteNotes:
+            product_flags = self._product_flags(device, [co.id for co in targets])
+            wrong_size: list[str] = []
+            pasted = 0
+            for target, copied in zip(targets, self._link_clipboard, strict=False):
+                if _sizes_differ(copied.size, target.object_size):
+                    wrong_size.append(f"{copied.text} → {_with_size(target)}")
+                    continue
+                pasted += self._apply(
+                    device, target, copied, product_flags.get(target.id)
+                )
+            return PasteNotes(
+                len(self._link_clipboard), len(targets), pasted, tuple(wrong_size)
+            )
+
+        self._paste_whole(paste)
 
     def _handle_copy_paste_shortcuts(
         self, device: Device, com_objects: list[ComObject], get_links: GroupLinkResolver
@@ -1183,7 +1261,7 @@ class GroupObjectsTable:
         if not (io.key_ctrl or io.key_super):
             return
         if imgui.is_key_pressed(imgui.Key.c) and self._checked_targets(com_objects):
-            self._copy_checked(com_objects, get_links)
+            self._copy_checked(device, com_objects, get_links)
         elif (
             imgui.is_key_pressed(imgui.Key.v)
             and self._link_clipboard
@@ -1501,7 +1579,7 @@ class GroupObjectsTable:
                 self._open_desc_popup = True
             imgui.separator()
         if imgui.menu_item(S.GROUP_OBJECTS_CTX_COPY, "", False)[0]:
-            self._copy([self._capture(com_object, get_links)])
+            self._copy(device, [com_object], get_links)
         other_project = self._copied_in_other_project()
         if imgui.menu_item(
             S.GROUP_OBJECTS_CTX_PASTE,
@@ -1510,10 +1588,11 @@ class GroupObjectsTable:
             bool(self._link_clipboard) and not other_project,
         )[0]:
             self._paste_to_object(device, com_object)
-        if other_project and imgui.is_item_hovered(
-            imgui.HoveredFlags_.allow_when_disabled
-        ):
-            imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_OTHER_PROJECT)
+        if other_project:
+            if imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
+                imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_OTHER_PROJECT)
+        elif imgui.is_item_hovered():
+            wrapped_tooltip(S.GROUP_OBJECTS_PASTE_FLAGS_HINT)
         db_id = com_object.db_id
         addresses = [text for _aid, _ga, text, _s in get_links(db_id)] if db_id else []
         if imgui.menu_item(S.GROUP_OBJECTS_CTX_COPY_TEXT, "", False, bool(addresses))[

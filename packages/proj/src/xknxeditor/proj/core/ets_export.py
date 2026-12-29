@@ -321,7 +321,7 @@ def _parse_result(output_path: str, stdout: str, returncode: int) -> EtsSignResu
         raise EtsExportError(
             fields.get("ERROR")
             or "the helper did not confirm a validated certificate; "
-            "use 'Export Without Certificate' to export without a certificate"
+            "choose 'Without a certificate' to export without one"
         )
     try:
         licensed_devices = int(fields.get("LICENSED_DEVICES", "0") or "0")

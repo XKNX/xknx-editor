@@ -1,6 +1,6 @@
 def test_app_members_have_one_owner() -> None:
     """A second definition would silently shadow a method in another mixin."""
-    from editor_gui.main import KnxGuiApp
+    from editor_gui.classic import KnxGuiApp
 
     owners: dict[str, type] = {}
     for cls in KnxGuiApp.__mro__:

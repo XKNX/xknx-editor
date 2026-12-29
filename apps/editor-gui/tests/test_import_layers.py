@@ -133,6 +133,7 @@ import sys
 sys.modules["imgui_bundle"] = None
 sys.modules["editor_gui.strings"] = None
 from xknxeditor.app.concurrency import MainThreadExecutor
+from editor_gui import main
 from editor_gui.web import wake_frame
 
 wake_frame()
@@ -185,7 +186,9 @@ for name in sys.argv[1:]:
 def test_shared_services_import_no_concrete_integration() -> None:
     integrations = _APP / "integrations"
     names = {path.name for path in integrations.iterdir() if path.is_dir()}
-    for path in _sources(_APP):
+    for path in _sources(_APP) + _sources(_MCP):
+        if path == _MCP / "tools/home_assistant.py":
+            continue
         if path.is_relative_to(integrations) and path.parent != integrations:
             continue
         for line, name in _imports(ast.parse(path.read_bytes())):
@@ -234,7 +237,8 @@ try:
     assert ctx.api is runtime.api and ctx.run_on_ui == runtime.executor.run
     assert ctx.monitor is runtime.monitor and ctx.keyring is runtime.keyring
     assert ctx.backups is runtime.backups and ctx.recover is runtime.recover
-    assert ctx.home_assistant is None
+    assert ctx.integrations == ()
+    assert not any(m.startswith("xknxeditor.app.integrations.home_assistant") for m in sys.modules)
     config.set_discovery("search")
     assert ctx.tool_discovery() == "search"
     assert runtime.connection.master is master

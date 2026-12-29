@@ -24,7 +24,7 @@ class NoDevices:
 
 def patch_app_global(monkeypatch: pytest.MonkeyPatch, name: str, value: object) -> None:
     """Patch the global wherever KnxGuiApp looks it up."""
-    from editor_gui import main
+    from editor_gui import classic as main
 
     monkeypatch.setattr(main, name, value)
     for key, module in tuple(sys.modules.items()):

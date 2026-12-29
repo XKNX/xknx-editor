@@ -26,6 +26,25 @@ def _flag(ref_val: Enable | None, base_val: Enable | None) -> bool:
     return v is Enable.ENABLED
 
 
+def product_flags(
+    cor: IrComObjectRef | None, co: IrComObject | None
+) -> dict[str, bool]:
+    """The flags of a com-object in the product: the ref's, else the base object's."""
+    return {
+        name: _flag(
+            getattr(cor, f"{name}_flag", None), getattr(co, f"{name}_flag", None)
+        )
+        for name in (
+            "communication",
+            "read",
+            "write",
+            "transmit",
+            "update",
+            "read_on_init",
+        )
+    }
+
+
 def _known(value: Enum | str | None, what: str, ref_id: str) -> str:
     """The text of a value of the schema's enumeration, "" without one. Product data with a
     value the schema does not have cannot be used: building the group object stops with what
@@ -113,24 +132,13 @@ class ComObjectRefRefNode(DynamicNode):
         self._object_size: str = _known(size, "object size", elem.ref_id)
         priority = (cor.priority if cor else None) or (co.priority if co else None)
         self._priority: str = _known(priority, "priority", elem.ref_id)
-        self._communication = _flag(
-            cor.communication_flag if cor else None,
-            co.communication_flag if co else None,
-        )
-        self._read = _flag(cor.read_flag if cor else None, co.read_flag if co else None)
-        self._write = _flag(
-            cor.write_flag if cor else None, co.write_flag if co else None
-        )
-        self._transmit = _flag(
-            cor.transmit_flag if cor else None, co.transmit_flag if co else None
-        )
-        self._update = _flag(
-            cor.update_flag if cor else None, co.update_flag if co else None
-        )
-        self._read_on_init = _flag(
-            cor.read_on_init_flag if cor else None,
-            co.read_on_init_flag if co else None,
-        )
+        flags = product_flags(cor, co)
+        self._communication = flags["communication"]
+        self._read = flags["read"]
+        self._write = flags["write"]
+        self._transmit = flags["transmit"]
+        self._update = flags["update"]
+        self._read_on_init = flags["read_on_init"]
         # Locked flags come from the base ComObject; a ref cannot change them.
         self._read_locked: bool = bool(co.read_flag_locked) if co else False
         self._write_locked: bool = bool(co.write_flag_locked) if co else False

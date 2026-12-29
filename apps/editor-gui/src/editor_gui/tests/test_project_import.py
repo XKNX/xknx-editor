@@ -17,7 +17,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.project.ui.project_info import ProjectInfoPanel
 from editor_gui.strings import S, in_locale
