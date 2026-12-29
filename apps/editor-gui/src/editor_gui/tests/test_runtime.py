@@ -12,11 +12,11 @@ from editor_gui.classic import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app import settings
 from xknxeditor.app.integrations import Integration, find_integration
-from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
-from xknxeditor.app.integrations.home_assistant.wiring import build_home_assistant
 from xknxeditor.app.plugins.recover.service import RecoverService
 from xknxeditor.app.runtime import Runtime, RuntimeHooks, RuntimeOptions, build_runtime
 from xknxeditor.app.runtime.projects import ProjectFiles
+from xknxeditor.home_assistant.service import HomeAssistantService
+from xknxeditor.home_assistant.wiring import build_home_assistant
 from xknxeditor.prod import MasterData
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
