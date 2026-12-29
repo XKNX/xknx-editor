@@ -12,7 +12,7 @@ from xknx.telegram import IndividualAddress
 
 import xknxeditor.app.programming as programming
 from xknxeditor.app.plugins.connection.tests._download_bus import COUPLER, DownloadBus
-from xknxeditor.app.plugins.project.program_queue import ProgramQueue
+from xknxeditor.app.plugins.project.program_queue import OperationState, ProgramQueue
 from xknxeditor.app.plugins.recover.tests._coupler_bus import LineCoupler
 from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.download import route
@@ -180,6 +180,59 @@ def test_the_coupler_is_asked_again_once_a_long_frame_was_lost(
     assert lost > 0
     bus.run(THIRD, FIRST)
     assert (bus.questions, bus.lost) == (2, lost)
+
+
+@pytest.mark.parametrize("test", [False, True])
+@pytest.mark.parametrize(
+    ("before", "after", "by_type", "size"),
+    [
+        # The write to the object by its type is too long for the new coupler and is lost. With one
+        # element it does not count as a lost long frame. By the index it would fit.
+        pytest.param(254, 15, True, 8, id="254 to 15"),
+        # Refused before anything is sent: it does not fit what the coupler told.
+        pytest.param(15, 254, False, 20, id="15 to 254"),
+    ],
+)
+def test_only_one_device_fails_after_the_coupler_was_replaced(
+    bus: DownloadBus, before: int, after: int, by_type: bool, size: int, test: bool
+) -> None:
+    bus.add_writing_a_property(bytes(range(size)), SECOND, THIRD, by_type=by_type)
+    bus.coupler = LineCoupler(before)
+    bus.run(FIRST)
+    bus.coupler = LineCoupler(after)
+    failed, passed = bus.run_to_end(SECOND, THIRD, test=test)
+    assert failed.state is OperationState.FAILED
+    assert passed.state is OperationState.FINISHED, passed.message
+    assert bus.questions == 2
+
+
+@pytest.mark.parametrize("test", [False, True])
+def test_only_one_device_fails_after_a_disturbed_question(
+    bus: DownloadBus, test: bool
+) -> None:
+    bus.add_writing_a_property(bytes(range(8)), SECOND, THIRD, by_type=True)
+    # The first question gets no answer, the next one does.
+    couplers = iter([LineCoupler(15, there=False), LineCoupler(15)])
+
+    def next_coupler() -> None:
+        bus.coupler = next(couplers)
+
+    bus.on_question = next_coupler
+    failed, passed = bus.run_to_end(SECOND, THIRD, test=test)
+    assert failed.state is OperationState.FAILED
+    assert passed.state is OperationState.FINISHED, passed.message
+    assert bus.questions == 2
+
+
+def test_the_coupler_is_not_asked_again_after_a_device_nobody_took_the_connection_of(
+    bus: DownloadBus,
+) -> None:
+    bus.run(FIRST)
+    bus.not_taken.add("1.2.9")
+    absent, passed = bus.run_to_end("1.2.9", SECOND, test=True)
+    assert absent.state is OperationState.FAILED
+    assert passed.state is OperationState.FINISHED, passed.message
+    assert bus.questions == 1
 
 
 @pytest.mark.parametrize(
