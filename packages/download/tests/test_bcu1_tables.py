@@ -1010,3 +1010,12 @@ def test_memory_mapped_tables_take_the_descriptors_read_off_a_device(
         (seed[flag_offset(number)] & 0x20) | (flags & ~0x20) | bcu1
         for number, (flags, _size) in descriptors.items()
     ]
+
+
+def test_m112_full_download_counts_objects_without_segment_data() -> None:
+    application = _application("MV-0701")
+    application.program.static.code.absolute_segment[0].data = None
+    application.program.static.com_object_table.com_object.append(_static_object(4))
+    table = _m112_segments(application, bytearray(256), _NODES)
+    assert table.data[_TABLE] == 5
+    assert table.partial_octets == ()
