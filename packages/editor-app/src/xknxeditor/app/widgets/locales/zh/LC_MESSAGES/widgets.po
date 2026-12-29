@@ -215,6 +215,15 @@ msgstr "此值无法以此数据类型发送。"
 msgid "No value can be entered for this data type."
 msgstr "此数据类型无法输入值。"
 
+msgid "Choose a data type to write a value."
+msgstr "请选择数据类型以写入值。"
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "没有可选择的数据类型：未加载 KNX 主数据。"
+
+msgid "Filter data types…"
+msgstr "过滤数据类型…"
+
 msgid "Edit…"
 msgstr "编辑…"
 

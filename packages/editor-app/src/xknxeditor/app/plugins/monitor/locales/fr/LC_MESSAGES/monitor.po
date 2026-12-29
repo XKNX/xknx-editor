@@ -67,8 +67,11 @@ msgstr "Adresse de Groupe :"
 msgid "e.g. 1/2/3"
 msgstr "p. ex. 1/2/3"
 
-msgid "Enter a group address of the project to send to it."
-msgstr "Saisissez une adresse de groupe du projet pour y envoyer une valeur."
+msgid "Data Type:"
+msgstr "Type de Données :"
+
+msgid "Enter a group address to send to it."
+msgstr "Saisissez une adresse de groupe pour y envoyer une valeur."
 
 msgid "Not a valid group address"
 msgstr "Adresse de groupe non valide"
