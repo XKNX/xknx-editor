@@ -1942,6 +1942,11 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Þetta tæki vantar í skrána, þar sem valda ETS-útgáfan getur ekki lesið vörugögn þess. Það er áfram í verkefninu:"
 msgstr[1] "Þessi tæki vantar í skrána, þar sem valda ETS-útgáfan getur ekki lesið vörugögn þeirra. Þau eru áfram í verkefninu:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Flyttu vöruna sem vantar inn í vörulistann og flyttu út aftur. Í skrána vantar vöru þessa tækis:"
+msgstr[1] "Flyttu vörurnar sem vantar inn í vörulistann og flyttu út aftur. Í skrána vantar vörur þessara tækja:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Undirritun þessa útflutnings gæti verið ógild og því gæti ETS hafnað innflutningnum: skráaheitin hér að neðan innihalda sérstafi með óþekktri röðun (t.d. kyrillíska eða japanska). Endurnefndu þessar skrár í upprunalega verkefninu og flyttu það inn aftur."
 

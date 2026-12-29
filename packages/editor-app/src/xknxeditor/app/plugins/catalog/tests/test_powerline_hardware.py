@@ -101,12 +101,12 @@ def test_the_text_of_a_product(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(prod, "parse_hardware_xml", lambda xml: hardware)
     monkeypatch.setattr(
-        catalog, "get_program_source", lambda _: ("product.knxprod", "M-0002")
+        catalog, "get_product_source", lambda *_: ("product.knxprod", "M-0002")
     )
     assert (
         catalog.product_text("M-0002_H-1_HP-1", "M-0002_H-1_P-1")
         == "ABA/S1.2.1 Logic Controller"
     )
     assert catalog.product_text("M-0002_H-1_HP-1", "missing") is None
-    monkeypatch.setattr(catalog, "get_program_source", lambda _: None)
+    monkeypatch.setattr(catalog, "get_product_source", lambda *_: None)
     assert catalog.product_text("M-0002_H-1_HP-1", "M-0002_H-1_P-1") is None

@@ -1894,6 +1894,12 @@ msgstr[0] "Toto zařízení v souboru chybí, protože zvolená verze ETS nedok�
 msgstr[1] "Tato zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jejich produktová data. V projektu zůstávají:"
 msgstr[2] "Tato zařízení v souboru chybí, protože zvolená verze ETS nedokáže číst jejich produktová data. V projektu zůstávají:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importujte chybějící produkt do katalogu a exportujte znovu. V souboru chybí produkt tohoto zařízení:"
+msgstr[1] "Importujte chybějící produkty do katalogu a exportujte znovu. V souboru chybí produkty těchto zařízení:"
+msgstr[2] "Importujte chybějící produkty do katalogu a exportujte znovu. V souboru chybí produkty těchto zařízení:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Podpis tohoto exportu může být neplatný, takže ETS může import odmítnout: níže uvedené názvy souborů obsahují zvláštní znaky, jejichž pořadí řazení není známo (např. cyrilici nebo japonštinu). Přejmenujte tyto soubory v původním projektu a znovu jej importujte."
 

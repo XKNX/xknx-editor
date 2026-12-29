@@ -43,6 +43,7 @@ from xknxeditor.proj.core.manufacturer_xml import DeviceProduct as ProductRefs
 from xknxeditor.proj.core.product_data import Row, missing_programs, product_rows
 
 if TYPE_CHECKING:
+    from xknxeditor.app.plugins.project.knxproj_manufacturer import ProductSource
     from xknxeditor.catalog import ProductDeletion
     from xknxeditor.prod.loader import ParsedMembers
     from xknxeditor.proj.core.compact import CompactResult
@@ -88,12 +89,15 @@ def _device_source_key(row: Any) -> tuple[Any, ...]:
 @dataclass(frozen=True)
 class _ProductJob:
     """What the project's product data lacks, read under the shared lock for the background sync:
-    the hardware programs that need product data with the devices using them, and the product files
-    with the manufacturers needed from them."""
+    the hardware programs that need product data with the devices that need it, the product files
+    with the manufacturers needed from them, the products that are in a file of their own, and the
+    programs the project has product data of already."""
 
     generation: int
     missing: dict[str, list[ProductRefs]]
     needed: dict[str, set[str]]
+    products: "Collection[ProductSource]" = ()
+    known: frozenset[str] = frozenset()
 
 
 class _Stop(threading.Event):
@@ -459,7 +463,8 @@ class ProductDataMixin(Declared):
 
     def _import_product_data(self) -> None:
         """Import the project's product data into the catalog when its devices use hardware programs
-        the catalog does not have (or whose product file is gone) and the project carries: the
+        the catalog does not have (or whose product file is gone), or products (e.g. another color)
+        it does not have, and the project carries them: the
         project then opens with them editable, also on a computer it was not made on. Best effort,
         as a missing product only leaves its devices not editable."""
         if self._pid is None:
@@ -467,10 +472,14 @@ class ProductDataMixin(Declared):
         try:
             programs = set(self._svc.device_programs(self._pid).values())
             unknown = {p for p in programs if not self._catalog.has_product_file(p)}
-            if not unknown:
-                return
-            carried = unknown & self._svc.product_data_programs(self._pid)
-            if not carried:
+            carried = unknown and unknown & self._svc.product_data_programs(self._pid)
+            products = {
+                d.product
+                for d in self._svc.device_products(self._pid)
+                if d.product and not self._catalog.has_product(d.product)
+            }
+            carried_products = products and products & self._carried_products(self._pid)
+            if not carried and not carried_products:
                 return
             from xknxeditor.app.master_data import master_xml_bytes
 
@@ -483,11 +492,13 @@ class ProductDataMixin(Declared):
                 self._log.warning(
                     "product data of the project not imported: no master data",
                     programs=len(carried),
+                    products=len(carried_products),
                 )
                 return
             self._log.info(
                 "importing the project's product data into the catalog",
                 programs=len(carried),
+                products=len(carried_products),
             )
             report = self.product_import_progress
             if report is not None:
@@ -509,6 +520,16 @@ class ProductDataMixin(Declared):
                 "could not import the project's product data",
                 error=f"{type(e).__name__}: {e}",
             )
+
+    def _carried_products(self, pid: str) -> set[str]:
+        """The products the project's product data has."""
+        lacking = self._svc.undeclared_products(pid)
+        return self._svc.imported_products(pid) | {
+            product
+            for program, products in self._svc.stored_products(pid).items()
+            for product in products
+            if (program, product) not in lacking
+        }
 
     def _sync_product_data(self) -> None:
         """Add to the project's product data what its devices use and it does not carry yet (a
@@ -541,33 +562,53 @@ class ProductDataMixin(Declared):
                 self._imported_programs = frozenset(
                     self._svc.imported_product_programs(self._pid)
                 )
+                self._imported_products = frozenset(
+                    self._svc.imported_products(self._pid)
+                )
+                self._undeclared_products = self._svc.undeclared_products(self._pid)
             if self._unavailable_generation != self._catalog.generation:
                 self._unavailable_products.clear()
                 self._unavailable_generation = self._catalog.generation
-            missing = {
-                program: users
-                for program, users in missing_programs(
-                    self._svc.device_products(self._pid),
-                    self._imported_programs,
-                    self._svc.stored_products(self._pid),
-                ).items()
-                if program not in self._unavailable_products
+            stored = {
+                program: {
+                    product
+                    for product in products
+                    if (program, product) not in self._undeclared_products
+                }
+                for program, products in self._svc.stored_products(self._pid).items()
             }
+            missing = missing_programs(
+                [
+                    d
+                    for d in self._svc.device_products(self._pid)
+                    if (d.hardware2program, d.product) not in self._unavailable_products
+                ],
+                self._imported_programs,
+                self._imported_products,
+                stored,
+            )
             if not missing:
                 return None
             from xknxeditor.app.plugins.project.knxproj_manufacturer import (
+                product_sources,
                 program_sources,
             )
 
             needed, skipped = program_sources(missing, self._catalog)
             # What no product file has stays missing until the catalog changes.
-            self._unavailable_products |= skipped
+            self._unavailable_products |= {
+                (program, d.product) for program in skipped for d in missing[program]
+            }
             if not needed:
                 return None
             return _ProductJob(
                 generation=self._load_generation,
                 missing={p: u for p, u in missing.items() if p not in skipped},
                 needed=needed,
+                products=product_sources(
+                    [d for users in missing.values() for d in users], self._catalog
+                ),
+                known=self._imported_programs | stored.keys(),
             )
         except Exception as e:
             self._log.warning(
@@ -583,9 +624,8 @@ class ProductDataMixin(Declared):
         )
 
         try:
-            return product_rows(
-                read_manufacturer_bundle(job.needed).extra_files, job.missing
-            )
+            bundle = read_manufacturer_bundle(job.needed, variants=job.products)
+            return product_rows(bundle.extra_files, job.missing, job.known)
         except Exception as e:
             self._log.warning(
                 "could not add product data to the project",
@@ -632,12 +672,19 @@ class ProductDataMixin(Declared):
                     "could not add product data to the project", error=str(e)
                 )
                 return
-        unavailable = set(job.missing) - set(rows)
+        for program, (products, _data) in rows.items():
+            self._undeclared_products -= {(program, product) for product in products}
+        unavailable = {
+            (program, d.product)
+            for program, users in job.missing.items()
+            for d in users
+            if program not in rows or (d.product and d.product not in rows[program][0])
+        }
         self._unavailable_products |= unavailable
         self._log.info(
             "product data added to the project",
             programs=len(rows),
-            unavailable=len(unavailable),
+            unavailable=len({program for program, _product in unavailable}),
         )
 
     def _finish_product_data(self) -> None:

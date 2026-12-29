@@ -1873,6 +1873,11 @@ msgid_plural "These devices are missing in the file, as the chosen ETS version c
 msgstr[0] "Denne enheten mangler i filen, fordi den valgte ETS-versjonen ikke kan lese produktdataene dens. Prosjektet har den fortsatt:"
 msgstr[1] "Disse enhetene mangler i filen, fordi den valgte ETS-versjonen ikke kan lese produktdataene deres. Prosjektet har dem fortsatt:"
 
+msgid "Import the missing product into the catalog and export again. The file does not have the product of this device:"
+msgid_plural "Import the missing products into the catalog and export again. The file does not have the products of these devices:"
+msgstr[0] "Importer det manglende produktet til katalogen og eksporter på nytt. Filen mangler produktet til denne enheten:"
+msgstr[1] "Importer de manglende produktene til katalogen og eksporter på nytt. Filen mangler produktene til disse enhetene:"
+
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Signaturen til denne eksporten kan være ugyldig, så ETS kan avvise importen: filnavnene nedenfor inneholder spesialtegn med ukjent sorteringsrekkefølge (f.eks. kyrilliske eller japanske). Gi disse filene nye navn i det opprinnelige prosjektet, og importer det på nytt."
 

@@ -61,6 +61,8 @@ from xknxeditor.proj import (
 )
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.control_characters import CleanedText, UnwritableText
+from xknxeditor.proj.core.knxproj_export import ExportResult
+from xknxeditor.proj.core.missing_products import MissingProduct
 from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.product_data import stored_members
 from xknxeditor.proj.core.project_secrets import ProjectCipher
@@ -101,6 +103,22 @@ def cleaned_notice(cleaned: Sequence[CleanedText]) -> str:
     if len(cleaned) > _TEXTS_NAMED:
         texts.append("…")
     return f"{S.EXPORT_CLEANED_TEXTS} {', '.join(texts)}"
+
+
+def missing_products_notice(missing: Sequence[MissingProduct]) -> str:
+    """The devices whose product the exported file lacks, for a message."""
+    devices = "\n".join(f"- {product}" for product in missing)
+    return f"{S.EXPORT_SUMMARY_NO_PRODUCT(len(missing))}\n{devices}"
+
+
+def _missing_reason(result: ExportResult) -> str:
+    """Why a file that refers to missing product data is not usable, with the devices."""
+    reason = S.EXPORT_FAILED_MISSING.format(
+        references=", ".join(result.missing_references)
+    )
+    if result.missing_products:
+        reason += f"\n\n{missing_products_notice(result.missing_products)}"
+    return reason
 
 
 def _failure_reason(error: Exception) -> str:
@@ -338,9 +356,7 @@ class KnxprojExportMixin(Declared):
                     )
                     self._show_export_failure(
                         dest,
-                        S.EXPORT_FAILED_MISSING.format(
-                            references=", ".join(result.missing_references)
-                        ),
+                        _missing_reason(result),
                         heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
                     )
                 if result.schema_incompatible_products:
@@ -785,6 +801,16 @@ class KnxprojExportMixin(Declared):
             imgui.text_wrapped(S.EXPORT_SUMMARY_LEFT_OUT(len(left_out)))
             imgui.pop_style_color()
             _bullet_list("##export_left_out", [label for _nid, label in left_out])
+        if summary.missing_products:
+            imgui.spacing()
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(
+                S.EXPORT_SUMMARY_NO_PRODUCT(len(summary.missing_products))
+            )
+            imgui.pop_style_color()
+            _bullet_list(
+                "##export_missing_products", list(map(str, summary.missing_products))
+            )
         if summary.cleaned_texts:
             imgui.spacing()
             imgui.text_wrapped(S.EXPORT_CLEANED_TEXTS)
@@ -1044,9 +1070,7 @@ class KnxprojExportMixin(Declared):
                     )
                     self._show_export_failure(
                         dest,
-                        S.EXPORT_FAILED_MISSING.format(
-                            references=", ".join(result.missing_references)
-                        ),
+                        _missing_reason(result),
                         heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
                     )
                     return
@@ -1078,6 +1102,8 @@ class KnxprojExportMixin(Declared):
                     f"{through_ets(target).text}\n\n"
                     f"{S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)}"
                 )
+                if result.missing_products:
+                    message += f"\n\n{missing_products_notice(result.missing_products)}"
                 if result.cleaned_texts:
                     message += f"\n\n{cleaned_notice(result.cleaned_texts)}"
                 self._show_ets_result(message)

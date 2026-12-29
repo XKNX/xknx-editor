@@ -399,7 +399,9 @@ class ProjectService(
         # generation). One background sync at a time; another round is due when the project changed
         # while it ran (see _sync_product_data).
         self._imported_programs: frozenset[str] | None = None
-        self._unavailable_products: set[str] = set()
+        self._imported_products: frozenset[str] = frozenset()
+        self._undeclared_products: set[tuple[str, str]] = set()
+        self._unavailable_products: set[tuple[str, str]] = set()
         self._unavailable_generation = -1
         self._product_lock = threading.Lock()
         self._product_running = False

@@ -256,6 +256,7 @@ from xknxeditor.proj.core.loaded_keys import (
 )
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
+    defined_products,
     defined_programs,
 )
 from xknxeditor.proj.core.medium import (
@@ -289,6 +290,7 @@ from xknxeditor.proj.core.product_data import (
     store_rows,
     stored_archive,
     stored_products,
+    undeclared_products,
 )
 from xknxeditor.proj.core.product_prune import ProductPruneReport, ProgressCallback
 from xknxeditor.proj.core.project_secrets import (
@@ -1461,19 +1463,17 @@ class ReservedGroupAddressError(ValueError):
         self.reserved = reserved
 
 
-def declared_programs_of(blob: bytes | None) -> set[str]:
-    """The hardware programs the ``Hardware.xml`` files of a stored product data ZIP declare (the
-    application programs stay packed)."""
+def _hardware_of(blob: bytes | None) -> dict[str, bytes]:
+    """The ``Hardware.xml`` files of a stored product data ZIP (the application programs stay
+    packed)."""
     if not blob:
-        return set()
+        return {}
     with zipfile.ZipFile(io.BytesIO(blob)) as zf:
-        return defined_programs(
-            {
-                name: zf.read(name)
-                for name in zf.namelist()
-                if name.endswith("/Hardware.xml")
-            }
-        )
+        return {
+            name: zf.read(name)
+            for name in zf.namelist()
+            if name.endswith("/Hardware.xml")
+        }
 
 
 def _with_master(blob: bytes, master: bytes) -> bytes:
@@ -8012,7 +8012,18 @@ class ProjectService:
 
     def imported_product_programs(self, project_id: str) -> set[str]:
         """The hardware programs the imported product data declares."""
-        return declared_programs_of(self.project(project_id).imported_product_members)
+        blob = self.project(project_id).imported_product_members
+        return defined_programs(_hardware_of(blob))
+
+    def imported_products(self, project_id: str) -> set[str]:
+        """The products the imported product data declares."""
+        blob = self.project(project_id).imported_product_members
+        return defined_products(_hardware_of(blob))
+
+    def undeclared_products(self, project_id: str) -> set[tuple[str, str]]:
+        """The (hardware program, product) pairs :meth:`stored_products` names although their data
+        lacks the product. Reads the data of every program."""
+        return undeclared_products(self._state(project_id).session)
 
     def device_products(self, project_id: str) -> list[DeviceProduct]:
         """The product data refs of each device of the project."""
@@ -8046,9 +8057,10 @@ class ProjectService:
         missing = missing_programs(
             self.device_products(project_id),
             self.imported_product_programs(project_id),
+            self.imported_products(project_id),
             self.stored_products(project_id),
         )
-        rows = product_rows(sources, missing)
+        rows = product_rows(sources, missing, self.product_data_programs(project_id))
         if rows:
             self.store_product_rows(project_id, rows)
         return bool(rows)
