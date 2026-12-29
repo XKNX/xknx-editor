@@ -15,7 +15,7 @@ from unittest.mock import MagicMock
 import pytest
 from xknx.telegram import GroupAddress
 
-from editor_gui import main
+from editor_gui import classic as main
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app.plugins.catalog.service import CatalogService
 from xknxeditor.app.plugins.catalog.tests.delete_product_support import (

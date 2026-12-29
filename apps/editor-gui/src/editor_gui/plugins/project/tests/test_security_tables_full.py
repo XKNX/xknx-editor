@@ -1445,14 +1445,21 @@ def _paste_objects(
     table._on_paste_links = plugin._paste_com_object_links  # pyright: ignore[reportPrivateUsage]
     table._paste_whole = plugin._paste_whole  # pyright: ignore[reportPrivateUsage]
     table._set_flag = plugin._handle_flag_change  # pyright: ignore[reportPrivateUsage]
+    table._product_flags = proj.product_flags
     table._paste_merge = merge
     objects = {co.db_id: co for co in device.com_objects}
     targets = [objects[co_id] for co_id, _links, _flags in copied]
     table._selected = {co.id for co in targets}
     none = {name: False for name, _letter, _text in FLAG_LABELS}
+    # Copied from objects with the same flags in their products.
+    product_flags = proj.product_flags(device, [co.id for co in targets])
     table._link_clipboard = [
-        _CopiedObject(links=links, flags={**none, **flags})
-        for _co_id, links, flags in copied
+        _CopiedObject(
+            links=links,
+            flags={**none, **flags},
+            product_flags=product_flags[objects[co_id].id],
+        )
+        for co_id, links, flags in copied
     ]
     table._paste_to_checked(device, targets)
 

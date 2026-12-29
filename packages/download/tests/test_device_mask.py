@@ -398,3 +398,46 @@ async def test_a_secured_device_of_another_type_gets_no_key(
                 tool_key=bytes(range(16)),
             )
     assert _writes(device) == []
+
+
+@pytest.mark.parametrize("hops", [5, 6])
+async def test_descriptor_from_another_line_at_the_old_address(
+    monkeypatch: pytest.MonkeyPatch, hops: int
+) -> None:
+    from xknx.cemi.cemi_frame import CEMILData
+
+    from .address_bus import AddressBus, Device, jump_to_the_next_timer
+
+    jump_to_the_next_timer(monkeypatch)
+    old = IndividualAddress("1.1.9")
+    new = IndividualAddress("1.1.5")
+    other = Device(old, bytes.fromhex("00FA00000001"), mask=0x0012)
+    pressed = Device(old, bytes.fromhex("00FA00000002"), programming_mode=True)
+
+    class RoutedBus(AddressBus):
+        def _receive(self, data: CEMILData, delay: float = 0.0) -> None:
+            if data.src_addr == old and isinstance(
+                data.payload, DeviceDescriptorResponse
+            ):
+                data.flags.hop_count = hops
+            super()._receive(data, delay)
+
+        def _to_one_address(self, data: CEMILData) -> None:
+            # At the old address only the device on its original line is routed to.
+            pressed.answers = data.dst_addr != old
+            pressed.acknowledges = pressed.answers
+            super()._to_one_address(data)
+
+    bus = RoutedBus(other, pressed)
+    assign = commissioning.program_individual_address(
+        bus.xknx, new, mask_check=DeviceMaskCheck(_application("MV-07B0"))
+    )
+    if hops == 6:
+        with pytest.raises(IncompatibleMaskVersion):
+            await assign
+        assert pressed.address == old
+    else:
+        await assign
+        assert pressed.address == new
+    assert other.address == old
+    await bus.assert_closed()

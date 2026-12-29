@@ -1,8 +1,9 @@
 """Offline DCA operations on DALI gateway project backups.
 
 The model was made for the backup of the IPAS e64 Pro, Theben P64 V2 and MDT Pro64
-(:data:`E64PRO`). The scenes of a ``gc16`` backup (:data:`GC16`: MDT SCN-DA641.04 and SCN-DA642.04
-and gateways built the same way) are edited with it too; what differs is in :class:`Format`.
+(:data:`E64PRO`). The scenes and the time control of a ``gc16`` backup (:data:`GC16`: MDT
+SCN-DA641.04 and SCN-DA642.04 and gateways built the same way) are edited with it too; what differs
+is in :class:`Format`.
 """
 
 from __future__ import annotations
@@ -43,8 +44,8 @@ class Format:
     backup_name: str
     group_type: str
     ecg_type: str
-    # Whether everything can be edited, or only the scenes, with groups as new targets and with
-    # the flags in ``setting`` kept as they are.
+    # Whether everything can be edited, or only the scenes (with groups as new targets and with
+    # the flags in ``setting`` kept as they are) and the time control.
     complete: bool
     # Longest name that can be given; a longer one that is there already is kept.
     name_length: int
@@ -74,7 +75,16 @@ GC16 = Format(
     name_length=20,
 )
 _CHANNELS = 2
-_SCENE_ACTIONS = frozenset(("description", "header", "add", "set", "colour", "remove"))
+# What can be done in a format that is not complete.
+_ACTIONS = {
+    "scenes": frozenset(("description", "header", "add", "set", "colour", "remove")),
+    "templates": frozenset(
+        (
+            *("description", "header", "member", "add", "insert", "copy", "set"),
+            *("remove", "clear", "sort_time", "sort_function"),
+        )
+    ),
+}
 
 
 @lru_cache(maxsize=4)
@@ -310,7 +320,7 @@ def _description(
         return
     _xml_text(value)
     validate_description(value, fmt)
-    if fmt.complete:
+    if fmt.complete or section == "templates":
         found[0].set("description", value)
     else:
         set_gc16_name(found[0], value)
@@ -483,7 +493,9 @@ class Edit:
     index: str = ""
 
 
-def edit_from_ref(data: bytes, ref_id: str, value: str) -> Edit | None:
+def edit_from_ref(
+    data: bytes, ref_id: str, value: str, fmt: Format = E64PRO
+) -> Edit | None:
     """Translate a detail row reference to the structured edit addressing."""
     from xknxeditor.app.plugin_blob_readers.dali_backup import nested_leaves
     from xknxeditor.app.plugins.project.messages import S
@@ -498,7 +510,7 @@ def edit_from_ref(data: bytes, ref_id: str, value: str) -> Edit | None:
         return None
     if len(parts) == 5:
         return Edit(section, index, "header", field=parts[4], value=value)
-    slot = slot_element(document(data), section, index)
+    slot = slot_element(document(data, fmt), section, index)
     leaves = nested_leaves(slot)
     if parts[4] != "leaf" or not parts[5].isdecimal() or int(parts[5]) >= len(leaves):
         raise ValueError(S.E64_INVALID_SELECTION)
@@ -573,6 +585,15 @@ COMMAND_DEFAULTS.update(
     CallScene=("0", "VFadeIn0"),
     CallEffect=("0", "VFadeIn0"),
 )
+# The manual of a gateway with gc16 data (Schneider MTN6725-0003/-0004, chapter 13.2) names neither
+# effects, nor calling a scene, nor HSVW as an action. One that is there already is kept.
+GC16_FUNCTIONS = tuple(
+    func
+    for func in COMMAND_DEFAULTS
+    if func not in ("CallEffect", "CallScene", "ColourHSVW")
+)
+# It allows these for each target whose color is mixed out of the primary colors.
+_PRIMARY_COLOURS = frozenset(("4", "8", "16"))
 CALL_FUNCTIONS = {"CallScene": "scenes", "CallEffect": "effects"}
 TEMPLATE_MODES = {"Disabled": "0", "Enabled": "1", "Controlled": "2"}
 SCALE_MODES = {
@@ -630,6 +651,50 @@ def group_colours(
     return colour_modes(root, item, fmt, colour_types)
 
 
+def template_functions(
+    root: ET.Element,
+    slot: ET.Element,
+    fmt: Format = E64PRO,
+    colour_types: Mapping[int, int] | None = None,
+) -> tuple[str, ...]:
+    """The functions an action of a template can be given.
+
+    With a gc16 backup, a color space is left out when ``colour_types`` (see
+    :func:`colour_modes`) tells that no member of the template can show it. Unlike in a scene, a
+    member with RGB, RGBW, HSV or HSVW can be given each of RGB, RGBW and HSV.
+    """
+    if fmt.complete:
+        return tuple(COMMAND_DEFAULTS)
+    first = {fmt.group_type: 0, fmt.ecg_type: _FIRST_ECG}
+    modes: set[str] = set()
+    members = slot.findall("Members/TplItem")
+    for member in members:
+        start, index = first.get(member.get("itemtype", "")), member.get("itemindex")
+        kind = (
+            (colour_types or {}).get(start + int(index))
+            if start is not None and index is not None and index.isdecimal()
+            else None
+        )
+        # A member whose color type is not known can have any.
+        modes.update(COLOURS if kind is None else _GROUP_COLOURS.get(str(kind), ()))
+    if modes & {*_PRIMARY_COLOURS, "32"}:
+        modes |= _PRIMARY_COLOURS
+    return tuple(
+        func
+        for func in GC16_FUNCTIONS
+        if not members
+        or func not in TEMPLATE_COLOURS
+        or TEMPLATE_COLOURS[func] in modes
+    )
+
+
+def is_grouped(ecg: ET.Element) -> bool:
+    """Whether an ECG belongs to a group. Its group is the member of a template then: the
+    programming refuses the ECG itself."""
+    group = ecg.get("groupindex", "255")
+    return group.isdecimal() and int(group) & 63 < _FIRST_ECG
+
+
 def decimal_point(colour: str) -> str:
     """A stored color with the decimal point this model checks and shows."""
     return colour.replace(",", ".")
@@ -638,7 +703,7 @@ def decimal_point(colour: str) -> str:
 def _separator(root: ET.Element, item: ET.Element) -> str:
     """The decimal separator for a color of ``item`` in a gc16 backup: that of the value it has,
     else the one used most in the backup, else the comma of the known files."""
-    own = _SEPARATOR.search(item.get("color", ""))
+    own = _SEPARATOR.search(item.get("color", item.get("value", "")))
     if own is not None:
         return own[1]
     values = [e.get("color", "") for e in root.findall("scenes/Scene/SceneItem")]
@@ -726,8 +791,15 @@ def validate_description(value: str, fmt: Format = E64PRO) -> None:
 
 
 def _set(
-    element: ET.Element, field: str, value: str, section: str, header: bool
+    element: ET.Element,
+    field: str,
+    value: str,
+    section: str,
+    header: bool,
+    fmt: Format = E64PRO,
+    separator: str = ".",
 ) -> None:
+    """``separator`` is the decimal separator a color of a gc16 template command gets."""
     from xknxeditor.app.plugins.project.messages import S
 
     if header:
@@ -803,11 +875,9 @@ def _set(
         if value not in COMMAND_DEFAULTS:
             raise ValueError(S.E64_UNSUPPORTED_OPERATION)
         level, fade = COMMAND_DEFAULTS[value]
-        element.attrib.update(
-            value=level,
-            fadeIn=fade,
-            scaleMode=SCALE_MODES.get(value, ("ScaleNormal",))[0],
-        )
+        element.attrib.update(value=level.replace(".", separator), fadeIn=fade)
+        if fmt.complete:
+            element.set("scaleMode", SCALE_MODES.get(value, ("ScaleNormal",))[0])
     if field == "scaleMode" and value not in SCALE_MODES.get(
         element.get("func", ""), ("ScaleNormal",)
     ):
@@ -825,7 +895,11 @@ def _set(
             if keep_suffix:
                 value += LEGACY_KELVIN_SUFFIX
         elif mode is not None:
+            if not fmt.complete:
+                value = decimal_point(value)
             _colour_value(mode, value)
+            if not fmt.complete:
+                value = value.replace(".", separator)
     element.set(field, value)
 
 
@@ -849,13 +923,18 @@ def apply(
 
     before = document(data, fmt)
     if not fmt.complete and (
-        edit.section != "scenes"
-        or edit.action not in _SCENE_ACTIONS
-        or (edit.action == "set" and edit.field not in ("value", "color"))
+        edit.action not in _ACTIONS.get(edit.section, ())
+        or (
+            edit.section == "scenes"
+            and edit.action == "set"
+            and edit.field not in ("value", "color")
+        )
+        # A gc16 command has no such field, and a template not this one.
+        or edit.field in ("scaleMode", "resetOnMidnight")
     ):
         raise ValueError(S.E64_UNSUPPORTED_OPERATION)
     if not fmt.complete and (edit.action, edit.field) == ("header", "description"):
-        # The name has its own place in the entry and is left out when it is empty.
+        # The name has a limit of its own, and that of a scene its place in the entry.
         edit = replace(edit, action="description", field="")
     root = deepcopy(before)
     if edit.action in (
@@ -962,12 +1041,14 @@ def apply(
         if section == "templates" and not members:
             command = ET.Element(
                 "TplCmd",
-                func="SetValue",
-                value="0",
-                scaleMode="ScaleNormal",
-                fadeIn="VFadeIn0",
-                time="00:00",
-                weekdays="1111111",
+                {
+                    "func": "SetValue",
+                    "value": "0",
+                    **({"scaleMode": "ScaleNormal"} if fmt.complete else {}),
+                    "fadeIn": "VFadeIn0",
+                    "time": "00:00",
+                    "weekdays": "1111111",
+                },
             )
             if action == "insert":
                 parent.insert(list(parent).index(children[edit.row]), command)
@@ -975,11 +1056,21 @@ def apply(
                 parent.append(command)
         else:
             targets = fmt.targets()
-            if not fmt.complete:
+            if not fmt.complete and not members:
                 del targets["ecgs"]  # no gc16 file shows a single ECG in a scene
-            if edit.target not in targets or not any(
-                e.get("index") == edit.index for e in root.findall(edit.target + "/*")
-            ):
+            found = (
+                next(
+                    (
+                        e
+                        for e in root.findall(edit.target + "/*")
+                        if e.get("index") == edit.index
+                    ),
+                    None,
+                )
+                if edit.target in targets
+                else None
+            )
+            if found is None:
                 raise ValueError(S.E64_INVALID_SELECTION)
             kind = targets[edit.target]
             match = next(
@@ -1001,6 +1092,8 @@ def apply(
                     if members:
                         return data
                     raise ValueError(S.E64_DUPLICATE_TARGET)
+                if not fmt.complete and edit.target == "ecgs" and is_grouped(found):
+                    raise ValueError(S.E64_INVALID_SELECTION)
                 attrs = {"itemtype": kind, "itemindex": edit.index}
                 if not members:
                     attrs.update(value="0", setting="0")
@@ -1036,7 +1129,21 @@ def apply(
                     colour_types,
                 )
             else:
-                _set(child, edit.field, edit.value, section, False)
+                if (
+                    not fmt.complete
+                    and edit.field == "func"
+                    and edit.value != child.get("func")
+                    and edit.value in COMMAND_DEFAULTS
+                    and edit.value
+                    not in template_functions(root, slot, fmt, colour_types)
+                ):
+                    raise ValueError(
+                        S.E64_INVALID_COLOR
+                        if edit.value in TEMPLATE_COLOURS
+                        else S.E64_UNSUPPORTED_OPERATION
+                    )
+                separator = "." if fmt.complete else _separator(root, child)
+                _set(child, edit.field, edit.value, section, False, fmt, separator)
         elif action == "colour" and section in ("scenes", "effects"):
             _set_colour(root, child, edit.field, edit.value, fmt, colour_types)
         elif action == "remove":

@@ -14,7 +14,7 @@ from editor_mcp import context as mcp_context
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
 from editor_mcp.tools import settings as settings_tools
-from xknxeditor.app import cache
+from xknxeditor.app import cache, interfaces, settings
 from xknxeditor.app.settings_model import Setting, SettingsModel, SettingsPage
 
 
@@ -231,3 +231,26 @@ def test_a_number_without_a_value_is_refused(value: float) -> None:
     number = _Values().setting("number", "int", bounds=(1, 10))
     with pytest.raises(ToolError, match="takes a number"):
         settings_tools._coerce(number, value)  # pyright: ignore[reportPrivateUsage]
+
+
+async def test_user_interface_for_the_next_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    example = interfaces.Interface("example", lambda: "Example", lambda start: None)
+    monkeypatch.setattr(interfaces, "installed", lambda: {"example": example})
+    messages: list[str] = []
+    page = SettingsPage(
+        "general", lambda: "General", [interfaces.setting(messages.append)]
+    )
+    ctx = _build_ctx(tmp_path)
+    ctx.settings = SettingsModel(lambda: [page])
+    async with Client(build_server(ctx)) as client:
+        entry = (await _data(client, "settings_get"))["pages"][0]["settings"][0]
+        assert entry["value"] == "classic"
+        assert [c["value"] for c in entry["choices"]] == ["classic", "example"]
+        changed = await _data(client, "settings_set", key="interface", value="example")
+        assert changed["value"] == "example"
+        await _error(client, "takes one of", key="interface", value="unknown")
+    assert interfaces.preference() == "example"
+    assert len(messages) == 1

@@ -31,8 +31,19 @@ msgstr "Bağlantıları Kopyala ({count})"
 msgid "Paste Links ({count})"
 msgstr "Bağlantıları Yapıştır ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Kopyalanan bağlantıları ve bayrakları işaretli nesnelere sırayla (1. ile 1., 2. ile 2., …) atar ve her hedefin mevcut bağlantılarının yerini alır."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Kopyalanan bağlantıları işaretli nesnelere sırayla (1. ile 1., 2. ile 2., …) atar ve her hedefin mevcut bağlantılarının yerini alır."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Her iki nesnenin ürünlerindeki bayraklar aynıysa bayraklar da aktarılır."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Kopyalanan grup nesnelerinin sayısı hedeflerinkinden farklı. Kopyalanan: {copied}, hedef: {targets}, yapıştırılan: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} grup nesnesi atlandı, çünkü kopyalanan nesnenin boyutu farklı:"
+msgstr[1] "{count} grup nesnesi atlandı, çünkü kopyalanan nesnelerin boyutu farklı:"
 
 msgid "Merge"
 msgstr "Birleştir"

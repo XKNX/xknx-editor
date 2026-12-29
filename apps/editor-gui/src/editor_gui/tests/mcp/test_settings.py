@@ -9,7 +9,7 @@ from editor_mcp.tests.server_support import _build_ctx, _data
 from fastmcp import Client
 from imgui_bundle import imgui
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from xknxeditor.app import settings
 from xknxeditor.app.settings import load_settings
 from xknxeditor.app.settings_model import SettingsModel, SettingsPage
