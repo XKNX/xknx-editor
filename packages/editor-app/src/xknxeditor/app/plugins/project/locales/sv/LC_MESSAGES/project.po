@@ -7021,6 +7021,15 @@ msgstr "Kanaltilldelningar"
 msgid "No channel assignments saved on this line."
 msgstr "Inga kanaltilldelningar sparade på denna linje."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (sparad för adress {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Sparad för en annan enhet ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "”Ta bort tilldelning” tar bort tilldelningen som är sparad för adress {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Inga kanaler av denna typ är aktiverade i enhetsparametrarna."
 

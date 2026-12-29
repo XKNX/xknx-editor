@@ -6920,6 +6920,15 @@ msgstr "チャンネル割り当て"
 msgid "No channel assignments saved on this line."
 msgstr "このラインに保存されたチャンネル割り当てはありません。"
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel}（アドレス {short_address} 用に保存済み）"
+
+msgid "Saved for another device ({address})"
+msgstr "別のデバイス用に保存済み（{address}）"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "「割り当て解除」は、アドレス {short_address} 用に保存された割り当て（{address}）を削除します。"
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "この種類のチャンネルはデバイスパラメータで有効になっていません。"
 

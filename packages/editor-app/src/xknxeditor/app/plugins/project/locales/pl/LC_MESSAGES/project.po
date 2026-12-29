@@ -7118,6 +7118,15 @@ msgstr "Przypisania kanałów"
 msgid "No channel assignments saved on this line."
 msgstr "Na tej linii nie zapisano żadnych przypisań kanałów."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (zapisano dla adresu {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Zapisano dla innego urządzenia ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Usuń przypisanie” usuwa przypisanie zapisane dla adresu {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "W parametrach urządzenia nie włączono żadnych kanałów tego typu."
 

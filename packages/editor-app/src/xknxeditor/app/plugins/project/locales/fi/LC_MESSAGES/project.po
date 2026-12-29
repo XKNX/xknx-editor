@@ -7021,6 +7021,15 @@ msgstr "Kanavamääritykset"
 msgid "No channel assignments saved on this line."
 msgstr "Tälle linjalle ei ole tallennettu kanavamäärityksiä."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (tallennettu osoitteelle {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Tallennettu toiselle laitteelle ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "”Poista liitos” poistaa osoitteelle {short_address} tallennetun määrityksen ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Tämän tyypin kanavia ei ole otettu käyttöön laitteen parametreissa."
 

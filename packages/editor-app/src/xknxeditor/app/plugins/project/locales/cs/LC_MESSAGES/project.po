@@ -7118,6 +7118,15 @@ msgstr "Přiřazení kanálů"
 msgid "No channel assignments saved on this line."
 msgstr "Na této lince nejsou uložena žádná přiřazení kanálů."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (uloženo pro adresu {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Uloženo pro jiné zařízení ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "„Zrušit přiřazení“ odebere přiřazení uložené pro adresu {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "V parametrech zařízení nejsou povoleny žádné kanály tohoto typu."
 

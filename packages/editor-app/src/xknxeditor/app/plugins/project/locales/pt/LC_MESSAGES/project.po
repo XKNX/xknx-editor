@@ -7124,6 +7124,15 @@ msgstr "Atribuições de Canais"
 msgid "No channel assignments saved on this line."
 msgstr "Nenhuma atribuição de canal salva nesta linha."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (salvo para o endereço {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Salvo para outro dispositivo ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Desatribuir\" remove a atribuição salva para o endereço {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Nenhum canal deste tipo está ativado nos parâmetros do dispositivo."
 

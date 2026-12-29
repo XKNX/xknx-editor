@@ -7024,6 +7024,15 @@ msgstr "Caktimet e kanaleve"
 msgid "No channel assignments saved on this line."
 msgstr "Asnjë caktim kanali i ruajtur në këtë linjë."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (ruajtur për adresën {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Ruajtur për një pajisje tjetër ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "\"Hiq caktimin\" heq caktimin e ruajtur për adresën {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Asnjë kanal i këtij lloji nuk është aktivizuar në parametrat e pajisjes."
 

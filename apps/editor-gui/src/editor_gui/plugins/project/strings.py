@@ -3352,6 +3352,20 @@ class ProjectStrings:
         return _("No channel assignments saved on this line.")
 
     @property
+    def SIEMENS_DALI2_MOVED(self) -> str:
+        return _("{channel} (saved for address {short_address})")
+
+    @property
+    def SIEMENS_DALI2_OTHER_DEVICE(self) -> str:
+        return _("Saved for another device ({address})")
+
+    @property
+    def SIEMENS_DALI2_UNASSIGN_HINT(self) -> str:
+        return _(
+            "Unassign removes the assignment saved for address {short_address} ({address})."
+        )
+
+    @property
     def SIEMENS_DALI2_NO_ACTIVE_CHANNELS(self) -> str:
         return _("No channels of this type are enabled in the device parameters.")
 

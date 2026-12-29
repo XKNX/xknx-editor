@@ -7024,6 +7024,15 @@ msgstr "Αντιστοιχίσεις καναλιών"
 msgid "No channel assignments saved on this line."
 msgstr "Δεν υπάρχουν αποθηκευμένες αντιστοιχίσεις καναλιών σε αυτή τη γραμμή."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (αποθηκευμένο για τη διεύθυνση {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Αποθηκευμένο για άλλη συσκευή ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "Η «Αναίρεση ανάθεσης» καταργεί την αντιστοίχιση που είναι αποθηκευμένη για τη διεύθυνση {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Δεν υπάρχουν ενεργοποιημένα κανάλια αυτού του τύπου στις παραμέτρους συσκευής."
 

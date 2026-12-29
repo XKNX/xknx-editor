@@ -7125,6 +7125,15 @@ msgstr "Affectations de canaux"
 msgid "No channel assignments saved on this line."
 msgstr "Aucune affectation de canal enregistrée sur cette ligne."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (enregistré pour l'adresse {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Enregistré pour un autre appareil ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "« Désaffecter » supprime l'affectation enregistrée pour l'adresse {short_address} ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Aucun canal de ce type n'est activé dans les paramètres de l'appareil."
 

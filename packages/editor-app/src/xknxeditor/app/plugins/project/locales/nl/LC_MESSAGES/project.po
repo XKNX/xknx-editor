@@ -7055,6 +7055,15 @@ msgstr "Kanaaltoewijzingen"
 msgid "No channel assignments saved on this line."
 msgstr "Geen kanaaltoewijzingen opgeslagen op deze lijn."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (opgeslagen voor adres {short_address})"
+
+msgid "Saved for another device ({address})"
+msgstr "Opgeslagen voor een ander apparaat ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "'Toewijzing opheffen' verwijdert de toewijzing die voor adres {short_address} is opgeslagen ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Er zijn geen kanalen van dit type ingeschakeld in de apparaatparameters."
 

@@ -7049,6 +7049,15 @@ msgstr "Csatorna-hozzárendelések"
 msgid "No channel assignments saved on this line."
 msgstr "Ezen a vonalon nincs mentett csatorna-hozzárendelés."
 
+msgid "{channel} (saved for address {short_address})"
+msgstr "{channel} (a(z) {short_address} címhez mentve)"
+
+msgid "Saved for another device ({address})"
+msgstr "Másik készülékhez mentve ({address})"
+
+msgid "Unassign removes the assignment saved for address {short_address} ({address})."
+msgstr "A „Hozzárendelés törlése” a(z) {short_address} címhez mentett hozzárendelést törli ({address})."
+
 msgid "No channels of this type are enabled in the device parameters."
 msgstr "Az eszköz paramétereiben nincs engedélyezve ilyen típusú csatorna."
 
