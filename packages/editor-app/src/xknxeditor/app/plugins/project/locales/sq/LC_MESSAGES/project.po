@@ -1301,8 +1301,8 @@ msgstr "Nuk ka pajisje. Hapni ose importoni një projekt (menyja {menu}), ose kl
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtro adresat e grupeve (adresa, emri)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtro adresat e grupeve sipas adresës, emrit ose përshkrimit…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtro adresat e grupeve sipas adresës, emrit, përshkrimit ose llojit të të dhënave…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtro dhomat, pajisjet, funksionet, përshkrimet…"
@@ -6529,6 +6529,12 @@ msgstr "Vetëm pa lidhje"
 
 msgid "Every group address is linked with a group object."
 msgstr "Çdo adresë grupi është e lidhur me një objekt grupi."
+
+msgid "Only without a data type"
+msgstr "Vetëm pa lloj të dhënash"
+
+msgid "Every group address has a data type."
+msgstr "Çdo adresë grupi ka një lloj të dhënash."
 
 msgid "Used elsewhere"
 msgstr "Përdoret diku tjetër"

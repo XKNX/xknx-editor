@@ -1306,8 +1306,8 @@ msgstr "Brak urządzeń. Należy otworzyć lub zaimportować projekt (menu {menu
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtruj adresy grupowe (adres, nazwa)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtruj adresy grupowe wg adresu, nazwy lub opisu…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtruj adresy grupowe wg adresu, nazwy, opisu lub typu danych…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtruj pokoje, urządzenia, funkcje, opisy…"
@@ -6608,6 +6608,12 @@ msgstr "Tylko bez powiązania"
 
 msgid "Every group address is linked with a group object."
 msgstr "Każdy adres grupowy jest powiązany z obiektem grupowym."
+
+msgid "Only without a data type"
+msgstr "Tylko bez typu danych"
+
+msgid "Every group address has a data type."
+msgstr "Każdy adres grupowy ma typ danych."
 
 msgid "Used elsewhere"
 msgstr "Używany gdzie indziej"

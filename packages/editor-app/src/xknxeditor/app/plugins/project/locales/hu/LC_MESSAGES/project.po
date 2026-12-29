@@ -336,8 +336,8 @@ msgstr "Nincsenek készülékek. Nyisson meg vagy importáljon egy projektet ({m
 msgid "Filter group addresses (address, name)…"
 msgstr "Csoportcímek szűrése (cím, név)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Csoportcímek szűrése cím, név vagy leírás szerint…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Csoportcímek szűrése cím, név, leírás vagy adattípus szerint…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Helyiségek, készülékek, funkciók, leírások szűrése…"
@@ -6554,6 +6554,12 @@ msgstr "Csak összekapcsolás nélkül"
 
 msgid "Every group address is linked with a group object."
 msgstr "Minden csoportcím össze van kapcsolva kommunikációs objektummal."
+
+msgid "Only without a data type"
+msgstr "Csak adattípus nélkül"
+
+msgid "Every group address has a data type."
+msgstr "Minden csoportcímnek van adattípusa."
 
 msgid "Used elsewhere"
 msgstr "Máshol használatban"

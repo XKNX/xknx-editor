@@ -369,8 +369,8 @@ msgstr ""
 msgid "Filter group addresses (address, name)…"
 msgstr "Gruppenadressen filtern (Adresse, Name)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Gruppenadressen nach Adresse, Name oder Beschreibung filtern…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Gruppenadressen nach Adresse, Name, Beschreibung oder Datentyp filtern…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Räume, Geräte, Funktionen, Beschreibungen filtern…"
@@ -6657,6 +6657,12 @@ msgstr "Nur ohne Verbindung"
 
 msgid "Every group address is linked with a group object."
 msgstr "Jede Gruppenadresse ist mit einem Kommunikationsobjekt verbunden."
+
+msgid "Only without a data type"
+msgstr "Nur ohne Datentyp"
+
+msgid "Every group address has a data type."
+msgstr "Jede Gruppenadresse hat einen Datentyp."
 
 msgid "Used elsewhere"
 msgstr "Anderweitig verwendet"

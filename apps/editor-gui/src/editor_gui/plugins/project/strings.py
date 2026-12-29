@@ -3646,6 +3646,15 @@ class ProjectStrings:
         return _("Every group address is linked with a group object.")
 
     @property
+    def GA_ONLY_WITHOUT_DATA_TYPE(self) -> str:
+        # A switch: only the group addresses that have no data type are listed.
+        return _("Only without a data type")
+
+    @property
+    def GA_ALL_WITH_DATA_TYPE(self) -> str:
+        return _("Every group address has a data type.")
+
+    @property
     def GA_WITHOUT_LINK_HINT(self) -> str:
         return _(
             "The editor only knows what is in the project. Another program, for example a "
@@ -4441,7 +4450,7 @@ class ProjectStrings:
 
     @property
     def GA_TREE_FILTER_HINT(self) -> str:
-        return _("Filter group addresses by address, name or description…")
+        return _("Filter group addresses by address, name, description or data type…")
 
     @property
     def SPACES_FILTER_HINT(self) -> str:

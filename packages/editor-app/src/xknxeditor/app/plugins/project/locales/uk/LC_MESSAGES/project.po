@@ -1306,8 +1306,8 @@ msgstr "Немає пристроїв. Відкрийте або імпорту�
 msgid "Filter group addresses (address, name)…"
 msgstr "Фільтрувати групові адреси (адреса, ім'я)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Фільтрувати групові адреси за адресою, ім'ям або описом…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Фільтрувати групові адреси за адресою, ім'ям, описом або типом даних…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Фільтрувати кімнати, пристрої, функції, описи…"
@@ -6609,6 +6609,12 @@ msgstr "Лише без зв'язку"
 
 msgid "Every group address is linked with a group object."
 msgstr "Кожна групова адреса пов'язана з груповим об'єктом."
+
+msgid "Only without a data type"
+msgstr "Лише без типу даних"
+
+msgid "Every group address has a data type."
+msgstr "Кожна групова адреса має тип даних."
 
 msgid "Used elsewhere"
 msgstr "Використовується деінде"

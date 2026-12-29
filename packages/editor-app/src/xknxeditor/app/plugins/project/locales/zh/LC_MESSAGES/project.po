@@ -1293,8 +1293,8 @@ msgstr "没有设备。请打开或导入项目（“{menu}”菜单），或在
 msgid "Filter group addresses (address, name)…"
 msgstr "过滤组地址（地址、名称）…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "按地址、名称或说明过滤组地址…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "按地址、名称、说明或数据类型过滤组地址…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "过滤房间、设备、功能、说明…"
@@ -6439,6 +6439,12 @@ msgstr "仅显示无关联的"
 
 msgid "Every group address is linked with a group object."
 msgstr "每个组地址都已与组对象关联。"
+
+msgid "Only without a data type"
+msgstr "仅显示无数据类型的"
+
+msgid "Every group address has a data type."
+msgstr "每个组地址都有数据类型。"
 
 msgid "Used elsewhere"
 msgstr "在别处使用"

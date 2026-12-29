@@ -1294,8 +1294,8 @@ msgstr "デバイスがありません。プロジェクトを開くかインポ
 msgid "Filter group addresses (address, name)…"
 msgstr "グループ・アドレスをフィルター（アドレス、名前）…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "アドレス、名前、説明でグループ・アドレスをフィルター…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "アドレス、名前、説明、データ・タイプでグループ・アドレスをフィルター…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "部屋、デバイス、機能、説明をフィルター…"
@@ -6440,6 +6440,12 @@ msgstr "リンクなしのみ"
 
 msgid "Every group address is linked with a group object."
 msgstr "すべてのグループ・アドレスがグループオブジェクトにリンクされています。"
+
+msgid "Only without a data type"
+msgstr "データ・タイプなしのみ"
+
+msgid "Every group address has a data type."
+msgstr "すべてのグループ・アドレスにデータ・タイプがあります。"
 
 msgid "Used elsewhere"
 msgstr "他で使用中"

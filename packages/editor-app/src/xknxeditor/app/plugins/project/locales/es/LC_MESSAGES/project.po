@@ -1306,8 +1306,8 @@ msgstr "No hay dispositivos. Abra o importe un proyecto (menú {menu}), o haga c
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrar direcciones de grupo (dirección, nombre)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtrar direcciones de grupo por dirección, nombre o descripción…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtrar direcciones de grupo por dirección, nombre, descripción o tipo de datos…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtrar estancias, dispositivos, funciones, descripciones…"
@@ -6613,6 +6613,12 @@ msgstr "Solo sin vínculo"
 
 msgid "Every group address is linked with a group object."
 msgstr "Todas las direcciones de grupo están vinculadas con un objeto de grupo."
+
+msgid "Only without a data type"
+msgstr "Solo sin tipo de datos"
+
+msgid "Every group address has a data type."
+msgstr "Todas las direcciones de grupo tienen un tipo de datos."
 
 msgid "Used elsewhere"
 msgstr "Usada en otro lugar"

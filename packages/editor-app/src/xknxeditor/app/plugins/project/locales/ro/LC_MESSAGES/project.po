@@ -336,8 +336,8 @@ msgstr "Niciun dispozitiv. Deschideți sau importați un proiect (meniul {menu})
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrare adrese de grup (adresă, nume)…"
 
-msgid "Filter group addresses by address, name or description…"
-msgstr "Filtrare adrese de grup după adresă, nume sau descriere…"
+msgid "Filter group addresses by address, name, description or data type…"
+msgstr "Filtrare adrese de grup după adresă, nume, descriere sau tip de date…"
 
 msgid "Filter rooms, devices, functions, descriptions…"
 msgstr "Filtrare camere, dispozitive, funcții, descrieri…"
@@ -6635,6 +6635,12 @@ msgstr "Numai fără legătură"
 
 msgid "Every group address is linked with a group object."
 msgstr "Fiecare adresă de grup este legată de un obiect de comunicare."
+
+msgid "Only without a data type"
+msgstr "Numai fără tip de date"
+
+msgid "Every group address has a data type."
+msgstr "Fiecare adresă de grup are un tip de date."
 
 msgid "Used elsewhere"
 msgstr "Folosită în altă parte"
