@@ -222,6 +222,7 @@ class GiraDaliProgrammer(FunctionProgrammer, Protocol):
         count: int = 1,
         start_index: int = 1,
         verify: bool = True,
+        resend: bool = True,
     ) -> bytes: ...
 
 

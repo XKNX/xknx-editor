@@ -228,6 +228,7 @@ class _WritableFakeProgrammer(_ChunkedFakeProgrammer):
         count: int = 1,
         start_index: int = 1,
         verify: bool = True,
+        resend: bool = True,
     ) -> bytes:
         assert count <= 15, f"Exceeded 15-element count limit: {count}"
         assert len(data) <= 50, f"Exceeded 50-byte write ceiling: {len(data)}"
