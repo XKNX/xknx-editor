@@ -10,18 +10,11 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from fastmcp import Client
-
 from editor_mcp.context import ProjectBusyError
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
-from editor_mcp.tools import home_assistant as tools
-from xknxeditor.app.integrations.home_assistant.service import (
-    CREATED_BY,
-    GroupAddressUsage,
-    HomeAssistantService,
-)
-from xknxeditor.app.integrations.home_assistant.tests.service_support import _Areas  # pyright: ignore[reportPrivateUsage]
+from fastmcp import Client
+
 from xknxeditor.app.plugins.project.project_model import BuiltProjectModel
 from xknxeditor.app.plugins.project.tests._replaced_file import (
     HOW,
@@ -36,6 +29,13 @@ from xknxeditor.app.plugins.project.tests.filter_table_unloaded_devices_support 
 from xknxeditor.app.plugins.project.tests.tunnel_group_addresses_support import (
     with_tunnels,
 )
+from xknxeditor.home_assistant import mcp_tools as tools
+from xknxeditor.home_assistant.service import (
+    CREATED_BY,
+    GroupAddressUsage,
+    HomeAssistantService,
+)
+from xknxeditor.home_assistant.tests.service_support import _Areas  # pyright: ignore[reportPrivateUsage]
 
 
 class _Link:

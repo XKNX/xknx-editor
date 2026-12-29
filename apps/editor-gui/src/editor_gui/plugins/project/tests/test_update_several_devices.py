@@ -71,6 +71,7 @@ class _Panel:
             n for n, a in apps.items() if d.app is not None and a == d.app.id
         ]
         panel._get_update_version = lambda d: 0x12 if d.node_id in newer else None
+        panel._on_show_update_results = None
         panel._get_change_targets = None
         panel._on_change_application = None
         panel._application_ready = None

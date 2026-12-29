@@ -4,20 +4,23 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from xknxeditor.app.integrations.home_assistant.messages import S as ha_strings
-from xknxeditor.app.integrations.home_assistant.service import HomeAssistantService
-from xknxeditor.app.integrations.home_assistant.telegrams import (
+from xknxeditor.app.plugins.base import Logger
+from xknxeditor.home_assistant.messages import S as ha_strings
+from xknxeditor.home_assistant.service import HomeAssistantService
+from xknxeditor.home_assistant.telegrams import (
     link_info,
     telegram_frame,
 )
-from xknxeditor.app.plugins.base import Logger
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from xknxeditor.app.integrations.home_assistant.host_link import HostLink
+    from editor_mcp.context import McpContext
+    from fastmcp import FastMCP
+
     from xknxeditor.app.plugins.base import PluginAPI
     from xknxeditor.app.plugins.monitor.service import MonitorService
+    from xknxeditor.home_assistant.host_link import HostLink
 
 
 def build_home_assistant(
@@ -49,3 +52,10 @@ def build_home_assistant(
     monitor.send_elsewhere = service.send_group
     monitor.elsewhere_available = lambda: service.can_send_group
     return service
+
+
+def register_tools(mcp: FastMCP, ctx: McpContext) -> None:
+    """Load FastMCP only when the server starts."""
+    from xknxeditor.home_assistant.mcp_tools import register
+
+    register(mcp, ctx)

@@ -54,6 +54,7 @@ from xknxeditor.catalog.core.hardware import (
     get_factory_image,
     get_hardware,
     get_hardware_program,
+    get_product_source,
     get_product_text,
     get_program_application_id,
     get_program_source,
@@ -103,6 +104,7 @@ from xknxeditor.catalog.models import (
     CatalogMarker,
     CatalogSection,
     Hardware,
+    HardwareProduct,
     HardwareProgram,
     Manufacturer,
 )
@@ -682,6 +684,21 @@ class CatalogService:
         """Return ``(knxprod_path, manufacturer_id)`` for a program id, or ``None``."""
         with Session(self._engine) as db:
             return get_program_source(db, program_id)
+
+    @_survives_damage
+    def has_product(self, product_id: str) -> bool:
+        """Whether the catalog has the product ``product_id`` of a hardware (its order number and
+        text), whatever file it is in."""
+        with Session(self._engine) as db:
+            return db.get(HardwareProduct, product_id) is not None
+
+    @_survives_damage
+    def get_product_source(
+        self, product_id: str, program_id: str
+    ) -> tuple[str, str] | None:
+        """As :meth:`get_program_source`, with the file that has the product ``product_id``."""
+        with Session(self._engine) as db:
+            return get_product_source(db, product_id, program_id)
 
     @_survives_damage
     def product_archive(self, program_id: str) -> bytes | None:
