@@ -516,6 +516,22 @@ msgstr "Afstand X/Y (mm)"
 msgid "Export HTML…"
 msgstr "Eksporter HTML…"
 
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrer enheder (navn, adresse, placering)…"
+
+msgid "Heading"
+msgstr "Overskrift"
+
+msgid "KNX Legend"
+msgstr "KNX-forklaring"
+
+msgid "KNX Labels"
+msgstr "KNX-etiketter"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etiketter med forkortet tekst: {count}"
+
 msgid "Select at least one field."
 msgstr "Vælg mindst ét felt."
 
@@ -1694,8 +1710,17 @@ msgstr "Denne enhed konfigureres også med separat software fra producenten."
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Denne enhed indeholder en konfigurationsapp fra producenten (“{name}”), som XKNX Editor ikke kan køre. Enhedens standardparametre kan stadig programmeres, men ikke den ekstra funktionalitet, som appen giver."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Denne enhed indeholder en konfigurationsapp fra producenten (“{name}”), som ikke kan køres direkte i XKNX Editor — men den er blevet porteret, så dens vigtigste funktioner kan bruges her (se fanen DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor kan ikke køre producentens plugin, men en del af dets funktioner er tilgængelige her på fanen {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor kan ikke køre producentens plugin. Dataene vises kun her, på fanen {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Denne enhed indeholder en konfigurationsapp fra producenten (“{name}”), som ikke kan køres direkte i XKNX Editor, men en del af dens funktioner er tilgængelige her på fanen {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Denne enhed indeholder en konfigurationsapp fra producenten (“{name}”), som XKNX Editor ikke kan køre. Dataene vises kun her, på fanen {tab}. Enhedens standardparametre kan stadig programmeres."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Producenten tillader kun programmering af denne enhed med sit plugin, som ikke er tilgængeligt her. Programmering uden pluginet kan efterlade enheden fejlkonfigureret eller i en fejltilstand."
@@ -2069,6 +2094,21 @@ msgstr "Disse ændringer passer ikke længere til de fundne lamper og blev kasse
 
 msgid "Program Assignment…"
 msgstr "Programmer tildeling…"
+
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Skriv scenerne, der er gemt i projektet, til denne DALI-kanal i gatewayen? Der får de præcis projektets grupper, forkoblinger og indstillinger. Alle andre scener forbliver, som de er. Det kan ikke fortrydes i projektet."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Erstattes i gatewayen: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Slet også disse i gatewayen, de er tomme i projektet: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programmer gemte scener…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Projektet har ingen scener at programmere for denne DALI-kanal."
 
 msgid "Program Time Control…"
 msgstr "Programmer tidsstyring…"
@@ -3712,6 +3752,11 @@ msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} opdateret"
 msgstr[1] "{count} opdateret"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} gruppe fik en anden beskrivelse."
+msgstr[1] "{count} grupper fik en anden beskrivelse."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6319,9 +6364,6 @@ msgstr "Enhederne på denne DALI-linje ville kræve mere end 190 mA. Fjern førs
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Sensorerne på denne DALI-linje ville kræve mere end 64 adresser. Fjern først en."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} er ikke en gyldig gruppeadresse. De næste ledige adresser blev brugt i stedet."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Hjælpen og billederne for {device} kan ikke læses fra produktfilen. Importér produktet igen."
 
@@ -6355,8 +6397,8 @@ msgstr "Enheden med serienummeret {serial} bekræftede ikke adressen {address}. 
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Enheden har serienummeret {found}, projektet har {stored} for den. Kontrollér, at det er den rigtige enhed, eller ret serienummeret i projektet."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Enheden i programmeringstilstand oplyste ikke sit serienummer, så det er måske ikke enheden med serienummeret {stored}. Kontrollér, at det er den rigtige enhed, og start handlingen igen."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Enheden i programmeringstilstand oplyste ikke sit serienummer, så det er måske ikke enheden med serienummeret {stored}. Kontrollér, at det er den rigtige enhed, og start handlingen igen. Hvis den erstatter projektets enhed, skal du først føje dens enhedscertifikat til projektet."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "En anden enhed bruger allerede adressen {address}. Giv en af de to en anden adresse, og start handlingen igen."
@@ -6729,6 +6771,15 @@ msgstr "Der er ikke valgt et gruppeobjekt til stop."
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX har ingen rolle til det i denne type funktion: gruppeadressen og forbindelserne oprettes, men hører ikke med til funktionen."
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Tilladt for \"{field}\": {low} til {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Der er ikke plads nok til dem alle fra {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Uden startadresse bruges den laveste ledige."
+
 msgid "Wind Alarm"
 msgstr "Vindalarm"
 
@@ -6779,3 +6830,37 @@ msgstr "Trykknaptildelinger understøttes ikke af denne applikationsversion."
 
 msgid "Resolution"
 msgstr "Opløsning"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "“{name}” kan ikke være på det valgte sted. Vælg som mål: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Indtast den tekst, som kopiernes navne erstatter."
+
+msgid "Enter a name for each copy."
+msgstr "Indtast et navn til hver kopi."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Hver kopi skal have ét navn. Angivet: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Dette navn ville blive for langt: {name}"
+
+msgid "Names of the Copies"
+msgstr "Kopiernes navne"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Ét navn pr. linje til hver kopi, for eksempel Køkken, Bad og Entré. Det erstatter den søgte tekst i alle navne i sin kopi. Omdøbningen på siderne nedenfor kommer bagefter."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Den søgte tekst mangler her, så hver kopi beholder navnet: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} navn"
+msgstr[1] "{count} navne"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} kopi"
+msgstr[1] "{count} kopier"

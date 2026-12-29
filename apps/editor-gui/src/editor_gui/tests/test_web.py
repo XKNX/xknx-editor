@@ -35,6 +35,7 @@ from editor_gui.tests.web_support import (
     _event,
     _is_event,
     _Network,
+    _playwright,
     _receive_until,
     _serve,
     _wait_until,
@@ -358,6 +359,67 @@ def test_a_password_file_option_without_a_file_ends_the_start(
     assert "--web-password-file=FILE" in box
 
 
+@pytest.mark.parametrize(
+    ("given", "form"),
+    [
+        *(
+            ([f"--web={address}"], "--web[=[host:]port]")
+            for address in (
+                "abc",
+                "host:abc",
+                "0.0.0.0:abc",
+                "localhost",
+                "99999",
+                "0.0.0.0:65536",
+                "-1",
+                "80.5",
+                "8_080",
+                "²",
+            )
+        ),
+        *(
+            (["--web", f"--web-idle={minutes}"], "--web-idle=MINUTES")
+            for minutes in ("abc", "10min", "2,5", "nan")
+        ),
+    ],
+)
+def test_a_port_or_an_idle_time_that_is_none_ends_the_start(
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+    boxes: list[str],
+    given: list[str],
+    form: str,
+) -> None:
+    with pytest.raises(SystemExit) as ended:
+        web.web_options(["app", *given])
+    assert ended.value.code == 2
+    (line,) = capsys.readouterr().err.splitlines()
+    assert form in line and "does not start" in line
+    assert form in caplog.text
+    (box,) = boxes
+    assert form in box
+
+
+def test_a_service_with_a_wrong_port_ends_without_a_message_box(
+    boxes: list[str],
+) -> None:
+    # Also with the option for a service after the wrong one.
+    with pytest.raises(SystemExit):
+        web.web_options(["app", "--web=abc", "--web-no-browser"])
+    assert boxes == []
+
+
+def test_the_ends_of_the_port_range_are_taken() -> None:
+    for port in (0, 1, 65535):
+        options = web.web_options(["app", f"--web=0.0.0.0:{port}"])
+        assert options == web.WebOptions("0.0.0.0", port, port_given=True)
+    # Left empty, both are the default.
+    for given in (["--web="], ["--web=127.0.0.1:"], ["--web", "--web-idle="]):
+        assert web.web_options(["app", *given]) == web.WebOptions()
+    # Without --web nothing is served, so nothing is refused.
+    assert web.web_options(["app", "--web-idle=abc"]) is None
+
+
 def test_a_service_ends_without_a_message_box(boxes: list[str]) -> None:
     options = web.WebOptions(password_file="", open_browser=False)
     with pytest.raises(SystemExit) as ended:
@@ -446,8 +508,9 @@ def test_the_server_serves_on_its_socket(hub: WebHub) -> None:
             time.sleep(0.1)
 
 
+@pytest.mark.playwright
 def test_fractional_iframe_uses_its_device_pixel_size(hub: WebHub) -> None:
-    playwright = pytest.importorskip("playwright.sync_api")
+    playwright = _playwright()
     with _chromium("--force-device-scale-factor=1.25") as browser:
         url = _serve(hub)
         page = browser.new_page(no_viewport=True)
@@ -510,7 +573,9 @@ def _framed_page(
             'width:100%;height:100%;border:0"></iframe>',
         ),
     )
-    page.goto(f"{url}/panel")
+    # Wait for Playwright to emit the initial socket before callers attach page.on("websocket").
+    with page.expect_websocket():
+        page.goto(f"{url}/panel")
     _wait_until(lambda: hub.size is not None)
     return page, page.frame(name="editor")
 
@@ -537,6 +602,7 @@ _MIDDLE_PIXEL = """() => {
 }"""
 
 
+@pytest.mark.playwright
 def test_page_comes_back_after_losing_its_drawing_context(
     context: imgui.IO, hub: WebHub
 ) -> None:
@@ -556,6 +622,7 @@ def test_page_comes_back_after_losing_its_drawing_context(
         assert not frame.locator("#lost").is_visible()
 
 
+@pytest.mark.playwright
 def test_no_input_passes_while_nothing_is_drawn(hub: WebHub) -> None:
     with _chromium() as browser:
         page, frame = _framed_page(hub, browser)
@@ -592,6 +659,7 @@ def test_no_input_passes_while_nothing_is_drawn(hub: WebHub) -> None:
         assert frame.evaluate("localStorage.getItem('xknx-zoom')") is None
 
 
+@pytest.mark.playwright
 def test_a_context_lost_again_and_again_ends_the_reloads(hub: WebHub) -> None:
     with _chromium() as browser:
         _, frame = _framed_page(hub, browser)
@@ -617,6 +685,7 @@ def test_a_context_lost_again_and_again_ends_the_reloads(hub: WebHub) -> None:
         assert not frame.locator("#lost").is_visible()
 
 
+@pytest.mark.playwright
 def test_the_page_reloads_only_once_the_server_answers(hub: WebHub) -> None:
     with _chromium() as browser:
         page, frame = _framed_page(hub, browser)
@@ -632,6 +701,7 @@ def test_the_page_reloads_only_once_the_server_answers(hub: WebHub) -> None:
         frame.wait_for_function("() => !window.before && window.xknxWebStats?.events")
 
 
+@pytest.mark.playwright
 def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> None:
     chosen = tmp_path / "Haus.xknx"
     chosen.write_bytes(b"project")
@@ -681,6 +751,7 @@ def _clicked(page: Any, hub: WebHub) -> bool:
     return any(event["t"] == "button" for event in hub.take_input())
 
 
+@pytest.mark.playwright
 def test_a_silent_network_is_told_and_its_clicks_are_dropped(
     context: imgui.IO, hub: WebHub
 ) -> None:
@@ -728,6 +799,7 @@ def test_a_silent_network_is_told_and_its_clicks_are_dropped(
         _wait_until(lambda: _clicked(page, hub))
 
 
+@pytest.mark.playwright
 @pytest.mark.parametrize("old_browser", [False, True])
 def test_a_lost_connection_is_replaced(hub: WebHub, old_browser: bool) -> None:
     network = _Network(_serve(hub))
@@ -749,6 +821,7 @@ def test_a_lost_connection_is_replaced(hub: WebHub, old_browser: bool) -> None:
         _wait_until(lambda: _clicked(page, hub))
 
 
+@pytest.mark.playwright
 def test_a_long_step_of_the_editor_is_no_silence(hub: WebHub) -> None:
     # One step in C, such as a garbage collection, stops the server's thread too.
     with _chromium() as browser:
@@ -774,6 +847,7 @@ def test_a_long_step_of_the_editor_is_no_silence(hub: WebHub) -> None:
         assert _clicked(page, hub)
 
 
+@pytest.mark.playwright
 def test_a_page_that_stood_still_takes_nothing_for_silence(hub: WebHub) -> None:
     network = _Network(_serve(hub))
     with _chromium() as browser:
@@ -797,6 +871,7 @@ def test_a_page_that_stood_still_takes_nothing_for_silence(hub: WebHub) -> None:
         assert opened == []
 
 
+@pytest.mark.playwright
 def test_an_app_that_draws_nothing_is_not_taken_for_lost(hub: WebHub) -> None:
     # Nothing takes the input or publishes a frame here, as while the app is busy.
     with _chromium() as browser:
@@ -808,6 +883,7 @@ def test_an_app_that_draws_nothing_is_not_taken_for_lost(hub: WebHub) -> None:
         assert opened == []
 
 
+@pytest.mark.playwright
 @pytest.mark.parametrize("reason", ["first load", "upload"])
 def test_a_slow_connection_gets_more_time(
     hub: WebHub, tmp_path: Path, reason: str
@@ -1083,9 +1159,9 @@ def test_password_sign_in(tmp_path: Path) -> None:
         assert 'name="password"' in form.text
         with (
             pytest.raises(WebSocketDisconnect) as closed,
-            _ws(client),
+            _ws(client) as socket,
         ):
-            pass
+            socket.receive_bytes()  # accepted, but nothing comes before the end
         assert closed.value.code == 4403
         wrong = client.post("/login", data={"password": "nope"})
         assert wrong.status_code == 401

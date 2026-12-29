@@ -8,10 +8,8 @@ import pytest
 
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui.panel import CatalogPanel
-from xknxeditor.app.plugins.catalog.online_catalog import (
-    OnlineCatalogItem,
-    search_index,
-)
+from xknxeditor.app.plugins.catalog.filters import search_products
+from xknxeditor.app.plugins.catalog.online_catalog import OnlineCatalogItem
 
 from .local_rows_support import _product
 from .local_rows_support import context as context
@@ -40,7 +38,9 @@ def test_import_mark_distinguishes_manufacturers_and_versions(
     panel = CatalogPanel(
         get_products=lambda: local,
         on_select=lambda *_args: None,
-        search_online_products=lambda query, limit: search_index(index, query, limit),
+        search_online_products=lambda query, limit, _show_hidden: search_products(
+            index, query, limit, None, None
+        ),
     )
     rows = _rows(panel, monkeypatch, " A001 ")
     assert len(rows) == 4

@@ -36,8 +36,8 @@ def active_selection() -> str:
 @dataclass
 class _Line:
     text: str
-    # What comes before the line when the text is copied: a space for a line a paragraph was
-    # wrapped into, a line feed for the first line of a block.
+    # What comes before the line when the text is copied: what stood between it and the line
+    # before in the text, and a line feed for the first line of a block.
     joiner: str
     x: float
     y: float
@@ -111,8 +111,9 @@ class TextSelection:
 
     def line(self, text: str, joiner: str, prefix: str = "") -> None:
         """The line ``text`` is drawn at the cursor next, in the current font; ``joiner`` is
-        what comes before it when it is copied (" " inside a paragraph, "\\n" before a block),
-        ``prefix`` what a copy from its start begins with (a list item's marker)."""
+        what comes before it when it is copied (what stood between it and the line before in
+        the text, "\\n" before a block), ``prefix`` what a copy from its start begins with (a
+        list item's marker)."""
         if self._draw_list is None:
             return
         origin = imgui.get_cursor_screen_pos()
@@ -207,6 +208,15 @@ class TextSelection:
                 return (number, n)
         return (number, len(line.text))
 
+    def _character_at(self, number: int, x: float) -> int:
+        """The index of the character under ``x`` in line ``number``."""
+        line = self._lines[number]
+        offset = x - line.x
+        return next(
+            (n for n in range(len(line.text)) if offset < line.edges[n + 1]),
+            len(line.text) - 1,
+        )
+
     def _over_text(self, x: float, y: float) -> bool:
         return any(
             line.y <= y < line.y + line.height and line.x <= x <= line.x + line.width
@@ -224,7 +234,8 @@ class TextSelection:
             if hit is None:
                 self.clear()
             elif imgui.is_mouse_double_clicked(imgui.MouseButton_.left):
-                start, end = _word_bounds(self._lines[hit[0]].text, hit[1])
+                index = self._character_at(hit[0], mouse.x)
+                start, end = _word_bounds(self._lines[hit[0]].text, index)
                 self._anchor, self._focus = (hit[0], start), (hit[0], end)
             else:
                 if not (io.key_shift and self._anchor is not None):

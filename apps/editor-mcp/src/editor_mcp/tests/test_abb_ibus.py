@@ -3,6 +3,7 @@ guard."""
 
 import asyncio
 from concurrent.futures import Future
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -269,7 +270,7 @@ async def test_descriptions_are_loaded_and_kept(tmp_path, monkeypatch):
     )
 
     def read(path):
-        if path != "i-bus Tool.msi":
+        if path != str(Path("i-bus Tool.msi").absolute()):
             raise ValueError("No device descriptions of ABB's i-bus Tool found")
         return files
 

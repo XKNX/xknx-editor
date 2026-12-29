@@ -197,7 +197,7 @@ def test_new_project_suggests_a_name_every_system_allows(
 ) -> None:
     asked: list[str] = []
 
-    def save_file(_title: str, name: str, *_: Any) -> _Answer:
+    def save_file(_title: str, name: str, *_: Any, **__: Any) -> _Answer:
         asked.append(name)
         return _Answer(folder / name)
 

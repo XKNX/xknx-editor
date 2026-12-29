@@ -5,14 +5,13 @@ when its field is left or its choice is made."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
-from editor_gui.plugins.project.ui.finished_edit import finished_edit
 from editor_gui.plugins.project.ui.refused_edit import entered_by_user, refused
 from editor_gui.plugins.project.ui.status_field import (
     bus_connection_combo,
@@ -23,8 +22,11 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dpi import label_column_width
 from editor_gui.widgets.dpt_select import dpt_combo
+from editor_gui.widgets.finished_edit import finished_edit
 from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.text_layout import text_width, widest_word
+from editor_gui.widgets.text_util import fit_text
+from editor_gui.widgets.tree import node_label
 from editor_gui.widgets.wrapping import wrap_lines, wrapped_text
 from xknxeditor.app.plugins.project.medium_text import (
     backbone_media,
@@ -36,7 +38,10 @@ from xknxeditor.proj.core.medium import has_domain_address
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
-    from xknxeditor.app.plugins.project.service import ElementDetails
+    from xknxeditor.app.plugins.project.service import (
+        ElementDetails,
+        FunctionOfGroupAddress,
+    )
 
 
 _Choices = list[tuple[str, str]]
@@ -127,15 +132,22 @@ class ElementDetailsPanel:
             None
         ),
         get_session: Callable[[], int] = lambda: 0,
+        get_functions: Callable[[int], Sequence[FunctionOfGroupAddress]] = (
+            lambda _i: ()
+        ),
+        on_show_function: Callable[[int], None] = lambda _i: None,
     ) -> None:
         """``dpt_names`` are the names of the data point types by token, from the master data
         ({} without it: the type is then entered as its token). ``on_set_domain_address`` sets
         the domain address as entered, or generates a new one for None. ``on_set_number`` sets
         a trade's number. ``get_bus_load`` gives the number of devices and the bus current of a
         line or a segment (None for other elements). ``get_session`` is the project
-        session the element ids belong to."""
+        session the element ids belong to. ``get_functions`` gives the building functions a
+        group address is in, and ``on_show_function`` shows one in the Buildings view."""
         self._get_session = get_session
         self._get_bus_load = get_bus_load
+        self._get_functions = get_functions
+        self._on_show_function = on_show_function
         self._on_set_domain_address = on_set_domain_address
         self._on_set_number = on_set_number
         self._number = ""
@@ -275,6 +287,10 @@ class ElementDetailsPanel:
         dpt = details.datapoint_type
         if dpt is not None:
             rows.append((M.GA_DATA_TYPE, lambda: self._dpt_field(details, dpt)))
+        if details.kind == "group_address" and (
+            functions := self._get_functions(details.element_id)
+        ):
+            rows.append((S.GA_FUNCTIONS, lambda: self._functions_field(functions)))
         # A line's or a segment's number of devices and bus current.
         load = self._get_bus_load(details.kind, details.element_id)
         if load is not None:
@@ -284,6 +300,30 @@ class ElementDetailsPanel:
                 (S.CONFIGURE_BUS_CURRENT, lambda: imgui.text_unformatted(current))
             )
         return rows
+
+    def _functions_field(self, functions: Sequence[FunctionOfGroupAddress]) -> None:
+        """The functions a group address is in and what it is for there, each a link that shows
+        it in the Buildings view, with the building parts it is in below. Where the panel is too
+        narrow for both, what it is for goes below the name."""
+        room = imgui.get_content_region_avail().x
+        for index, function in enumerate(functions):
+            text, below = function.name, " > ".join(function.places)
+            if function.role:
+                role = M.FUNCTION_ROLE(function.role)
+                if imgui.calc_text_size(f"{text} ({role})").x <= room:
+                    text = f"{text} ({role})"
+                else:
+                    below = f"{role}\n{below}"
+            if index == 0:
+                imgui.align_text_to_frame_padding()
+            shown = fit_text(text, room)
+            if imgui.text_link(node_label(shown, f"element_function{index}")):
+                self._on_show_function(function.function_id)
+            if shown != text and imgui.is_item_hovered():
+                imgui.set_tooltip(text)
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_disabled(below)
+            imgui.pop_text_wrap_pos()
 
     def _status_field(self, details: ElementDetails, status: str) -> None:
         chosen = status_combo("##element_status", status)
@@ -505,6 +545,7 @@ class ElementDetailsPanel:
         name_focus.select_name()
         if finished_edit(before, self._name) and self._name != details.name:
             self._on_rename(details.kind, details.element_id, self._name.strip())
+        name_focus.give_keyboard_back()
         if not imgui.is_item_active() and self._name != details.name:
             self._name = details.name
 

@@ -116,6 +116,14 @@ class RecoverMessages:
         )
 
     @property
+    def NOT_REPLACED_CHANGED(self) -> str:
+        return _(
+            "Not replaced in the project: settings of the device (e.g. parameters, flags or "
+            "links) were changed since it was added, and that would be lost. The new result is "
+            'kept here. To use it, delete the device and choose "Add to Open Project".'
+        )
+
+    @property
     def STATE_FOUND(self) -> str:
         return _("Product found")
 

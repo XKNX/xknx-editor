@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from fastmcp.exceptions import ToolError
 
 from editor_mcp.context import (
+    HostPath,
     McpContext,
     make_tool,
     require_project,
@@ -47,7 +48,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(str(exc)) from exc
 
     @tool("write")
-    def rcp_product_data_import(paths: list[str]) -> dict[str, Any]:
+    def rcp_product_data_import(paths: list[HostPath]) -> dict[str, Any]:
         """Import the user's RCP tool files from paths on the editor's computer: installer
         ZIP/EXE, installed folders or PDB DLLs with optional satellite DLLs. Statically extracts
         and validates product data, then publishes the per-user cache atomically. Executes no
@@ -162,7 +163,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_rcp_compile(
-        path: str, node_id: int | None = None, device_address: str | None = None
+        path: HostPath, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Compile the current panel configuration to a managed resource image at path
         on the editor's computer. Address the device by node_id OR device_address.
@@ -189,7 +190,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", edits_project=True)
     def project_rcp_import(
-        path: str, node_id: int | None = None, device_address: str | None = None
+        path: HostPath, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Replace an RCP panel's configuration from a raw .rcp project at path on the
         editor's computer. Address the device by node_id OR device_address. Profile, application
@@ -212,7 +213,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_rcp_export(
-        path: str, node_id: int | None = None, device_address: str | None = None
+        path: HostPath, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
         """Write the panel's raw .rcp project to path on the editor's computer. Address the
         device by node_id OR device_address. Preserves the stored raw stream, including padding,

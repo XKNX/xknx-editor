@@ -133,6 +133,21 @@ def test_friendly_name_is_latin1_and_transliterated() -> None:
     assert name("x" * 40) == "x" * 30
 
 
+def test_friendly_name_changes_only_characters_outside_latin1() -> None:
+    def name(text: str) -> str:
+        config = IpDeviceConfig(individual_address=0x1101, friendly_name=text)
+        writes = _writes(ip_config_controls(_application(additional=0), config))
+        return next(bytes.fromhex(data) for pid, _, data in writes if pid == 76).decode(
+            "latin-1"
+        )
+
+    assert name("Straße 5 \u2013 Router") == "Straße 5  Router".ljust(30, "\x00")
+    assert name("„Büro“ Řez") == "Büro Rez".ljust(30, "\x00")
+    assert name("Ku\u0308che") == "Küche".ljust(30, "\x00")
+    assert name("½ \u2013 ² ª") == "½  ² ª".ljust(30, "\x00")
+    assert name("Straße 5 \u2013 Router " + "x" * 30) == "Straße 5  Router " + "x" * 13
+
+
 def test_custom_ip_configuration_is_not_managed() -> None:
     assert applies(_application())
     assert not applies(_application(ipconfig=ApplicationProgramIpconfig.CUSTOM))

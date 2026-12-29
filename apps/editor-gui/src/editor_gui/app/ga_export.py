@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui import file_dialogs
 from editor_gui.app._declared import Declared
+from editor_gui.app.knxproj_export import cleaned_notice
 from editor_gui.strings import S
 from editor_gui.widgets.checkbox import (
     checkbox,
@@ -22,6 +23,7 @@ from editor_gui.widgets.dialog import (
 from xknxeditor.app.settings import load_settings, save_settings
 from xknxeditor.prod.errors import ImportCancelled
 from xknxeditor.proj import ProjectStorageError
+from xknxeditor.proj.core.control_characters import CleanedText
 from xknxeditor.proj.core.ga_export import CSV_LAYOUTS, CSV_SEPARATORS, GaCsvExport
 
 
@@ -173,6 +175,7 @@ class GaExportMixin(Declared):
         """Write the group-address tree of the project of ``session`` to ``dest`` (.xml or .csv),
         not that of one opened since the file was asked for."""
         options = self._ga_export_options
+        cleaned: list[CleanedText] = []
         try:
             with self._catalog_service.io_lock:
                 if self._project_service.download_generation != session:
@@ -187,7 +190,7 @@ class GaExportMixin(Declared):
                     )
                 else:
                     written = GaCsvExport(
-                        self._project_service.export_ga_export(Path(dest))
+                        self._project_service.export_ga_export(Path(dest), cleaned)
                     )
         except Exception as e:  # surfaced as an error toast via the log
             self._log.error("ga export failed", dest=dest, error=str(e))
@@ -206,6 +209,8 @@ class GaExportMixin(Declared):
         ]
         if lossy:
             self._warn_toast(S.GA_EXPORT_LOSSY.format(items=", ".join(lossy)))
+        if cleaned:
+            self._warn_toast(cleaned_notice(cleaned))
 
     def _prompt_ga_export_dest(self, source: str) -> None:
         """Remember the GA-export source and ask where to save the imported .xknx project."""
@@ -217,6 +222,7 @@ class GaExportMixin(Declared):
             Path(source).with_suffix(".xknx").name,
             [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
             pfd.opt.force_overwrite,
+            beside_project=False,
         )
 
     def _do_import_ga_export(self, source: str, dest: str) -> None:

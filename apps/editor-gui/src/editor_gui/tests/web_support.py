@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import socket
 import threading
 import time
 import zlib
 from collections.abc import Callable, Iterator
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -28,11 +30,23 @@ def _event(message: bytes) -> dict[str, Any]:
     return json.loads(body)
 
 
+def _require_playwright() -> bool:
+    """Whether Playwright browser tests must run instead of skipping (set in CI)."""
+    return os.environ.get("XKNX_REQUIRE_PLAYWRIGHT") == "1"
+
+
+def _playwright() -> Any:
+    """Playwright's sync API; optional locally, required when ``XKNX_REQUIRE_PLAYWRIGHT=1``."""
+    if _require_playwright():
+        return import_module("playwright.sync_api")
+    return pytest.importorskip("playwright.sync_api")
+
+
 @contextlib.contextmanager
 def _chromium(*args: str) -> Iterator[Any]:
     """A Chromium without a window, or an installed Chrome. These tests are optional:
     uv run --with playwright==1.64.0 playwright install chromium"""
-    playwright = pytest.importorskip("playwright.sync_api")
+    playwright = _playwright()
     with playwright.sync_playwright() as pw:
         installed = Path(pw.chromium.executable_path).is_file()
         try:
@@ -41,7 +55,7 @@ def _chromium(*args: str) -> Iterator[Any]:
                 args=["--enable-unsafe-swiftshader", *args],
             )
         except playwright.Error:
-            if installed:
+            if installed or _require_playwright():
                 raise
             pytest.skip("Neither Playwright's Chromium nor Chrome is installed")
         with browser:
@@ -114,6 +128,28 @@ class _Network:
         for end in (source, sink):
             with contextlib.suppress(OSError):
                 end.shutdown(socket.SHUT_RDWR)
+
+
+class _Outage(_Network):
+    """A network whose connections can be cut, with another server behind it afterwards."""
+
+    def restart(self, url: str) -> None:
+        self._open.clear()
+        self._target = ("127.0.0.1", int(url.rpartition(":")[2]))
+        ends, self._ends = self._ends, []
+        for end in ends:
+            with contextlib.suppress(OSError):
+                end.shutdown(socket.SHUT_RDWR)
+        self._open.set()
+
+
+def _told(page: Any, controls: bool) -> bool:
+    """Whether the page is connected and shows whether it has control."""
+    return (
+        page.locator("#status").inner_text() == ""
+        and page.evaluate("() => window.xknxWebStats?.events > 0")
+        and page.locator("#banner").is_hidden() == controls
+    )
 
 
 def _receive_until(

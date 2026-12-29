@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import contextlib
 import json
-import socket
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -14,7 +12,13 @@ from urllib.parse import urlencode
 import pytest
 from starlette.testclient import TestClient
 
-from editor_gui.tests.web_support import _chromium, _Network, _serve, _wait_until
+from editor_gui.tests.web_support import (
+    _chromium,
+    _Outage,
+    _serve,
+    _told,
+    _wait_until,
+)
 from editor_gui.web import server
 from editor_gui.web.server import WebHub
 
@@ -205,32 +209,11 @@ def test_another_browser_waits_for_the_one_that_just_left(
 # --- real tabs ----------------------------------------------------------------------------------
 
 
-class _Outage(_Network):
-    """A network whose connections can be cut, with another server behind it afterwards."""
-
-    def restart(self, url: str) -> None:
-        self._open.clear()
-        self._target = ("127.0.0.1", int(url.rpartition(":")[2]))
-        ends, self._ends = self._ends, []
-        for end in ends:
-            with contextlib.suppress(OSError):
-                end.shutdown(socket.SHUT_RDWR)
-        self._open.set()
-
-
-def _told(page: Any, controls: bool) -> bool:
-    """Whether the page is connected and shows whether it has control."""
-    return (
-        page.locator("#status").inner_text() == ""
-        and page.evaluate("() => window.xknxWebStats?.events > 0")
-        and page.locator("#banner").is_hidden() == controls
-    )
-
-
 def _typed(hub: WebHub) -> str:
     return "".join(e["s"] for e in hub.take_input() if e["t"] == "text")
 
 
+@pytest.mark.playwright
 @pytest.mark.parametrize("new_page_code", [False, True])
 def test_two_tabs_and_a_restarted_server(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, new_page_code: bool
@@ -264,6 +247,7 @@ def test_two_tabs_and_a_restarted_server(
             assert _typed(hub) == "Living room"
 
 
+@pytest.mark.playwright
 def test_a_reload_and_a_duplicated_tab_get_control(hub: WebHub) -> None:
     url = _serve(hub)
     with _chromium() as browser:

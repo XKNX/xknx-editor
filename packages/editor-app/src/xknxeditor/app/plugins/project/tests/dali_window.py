@@ -42,6 +42,10 @@ class Gateway:
         self.sent: list[tuple[Any, ...]] = []
         # The time control, by channel.
         self.templates: dict[int, list[Template]] = {0: [], 1: []}
+        # The scenes, by channel and number.
+        self.scenes = {
+            channel: {3: Scene(3, values=[SceneValue(3, 1, 200)])} for channel in (0, 1)
+        }
         # Raised by the next operation once it reached the gateway.
         self.failure: BaseException | None = None
 
@@ -64,16 +68,20 @@ class Gateway:
                     ecg.ets_ecg_index, ecg.group_index = 255, 32
             return True
 
-        async def write_scenes(scenes: list[Scene], *, levels_only: bool) -> None:
-            assert levels_only
+        async def write_scenes(
+            scenes: Sequence[Scene], *, levels_only: bool = False
+        ) -> None:
             levels = {
                 s.index: {v.target_index: v.level for v in s.values} for s in scenes
             }
-            self.sent.append(("scenes", channel, levels))
+            kind = "scenes" if levels_only else "saved scenes"
+            self.sent.append((kind, channel, levels))
             self._reached()
+            if not levels_only:
+                self.scenes[channel].update({s.index: s for s in scenes})
 
         async def read_scenes() -> list[Scene]:
-            return [Scene(3, values=[SceneValue(3, 1, 200)])]
+            return deepcopy(list(self.scenes[channel].values()))
 
         def install(kind: str) -> Callable[..., Awaitable[DaliBusState]]:
             async def run(*, on_progress: Any = None) -> DaliBusState:

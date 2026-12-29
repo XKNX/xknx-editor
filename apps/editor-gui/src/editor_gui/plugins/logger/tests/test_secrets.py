@@ -14,12 +14,15 @@ from typing import Any
 import pytest
 import sqlalchemy
 from editor_mcp import context as mcp_context
+from starlette.testclient import TestClient
 from xknx.telegram import IndividualAddress, Telegram
 from xknx.telegram.apci import AuthorizeRequest, PropertyValueResponse
 
+from editor_gui import web
 from editor_gui.app import product_import
 from editor_gui.main import KnxGuiApp
-from editor_gui.tests.app_patch import patch_app_global
+from editor_gui.web import server as web_server
+from editor_gui.web.server import WebHub
 from xknxeditor.app.concurrency import MainThreadExecutor
 from xknxeditor.app.log_file import session_log, set_session_log
 from xknxeditor.app.plugins.keyring.service import KeyringService
@@ -101,6 +104,12 @@ class _Url:
     """The part of the app that loads a product from an address."""
 
     _start_url_import = KnxGuiApp._start_url_import
+    _import_product_files = KnxGuiApp._import_product_files
+    _import_product_file = KnxGuiApp._import_product_file
+    _skip_product_file = KnxGuiApp._skip_product_file
+    _end_product_import = KnxGuiApp._end_product_import
+    _show_product_import = KnxGuiApp._show_product_import
+    _after_product_import = KnxGuiApp._after_product_import
     _conversion_progress = None
     _parsed_share = 0.5
 
@@ -108,8 +117,8 @@ class _Url:
         self._log = _Logger(log)
         self._knxprod_result = ""
         self._catalog_service = SimpleNamespace(
-            import_product_source_contents=lambda *_args, **_kwargs: SimpleNamespace(
-                products=[], left_out=[]
+            import_knxprod_contents=lambda *_args, **_kwargs: SimpleNamespace(
+                products=[], left_out=[], new=set()
             )
         )
         self._project_service = SimpleNamespace(
@@ -138,7 +147,6 @@ def test_an_address_with_a_password_or_a_token(
             raise ValueError(f"nonnumeric port: '{SECRET}@files.example'")
         return b"file"
 
-    patch_app_global(monkeypatch, "master_xml_bytes", lambda: b"master")
     monkeypatch.setattr(product_import, "_download_bytes", download)
     monkeypatch.setattr(product_import, "_resolve_download_url", lambda url: url)
     app: Any = _Url(written.log)
@@ -208,3 +216,80 @@ def test_an_edit_the_database_refuses(written: _Written, tmp_path: Path) -> None
     for logged in written.texts():
         assert "no such table: missing" in logged and "in store" in logged
         assert SECRET not in logged
+
+
+def test_a_key_in_stdlib_extra_is_not_logged(written: _Written) -> None:
+    logging.getLogger("xknxeditor.download.procedure").debug(
+        "unexpected reply", extra={"telegram": _late_answer()}
+    )
+    for text in written.texts():
+        assert "PropertyValueResponse" in text
+        assert KEY.hex() not in text
+        assert repr(KEY)[2:-1] not in text
+
+
+def test_web_password_setup_and_sign_in_do_not_leak_the_password(
+    written: _Written,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(web_server, "_LOGIN_DELAY", 0.0)
+    secret_file = tmp_path / "web-password.txt"
+    secret_file.write_text(f"{SECRET}\n", encoding="utf-8")
+    assert (
+        web.sign_in_password(
+            web.WebOptions(host="0.0.0.0", password_file=str(secret_file))
+        )
+        == SECRET
+    )
+    monkeypatch.setenv("XKNX_WEB_PASSWORD", SECRET)
+    assert web.sign_in_password(web.WebOptions(host="0.0.0.0")) == SECRET
+
+    hub = WebHub(tmp_path / "files", password=SECRET, local_only=False)
+    with TestClient(
+        hub.app(), base_url="http://editor.lan", follow_redirects=False
+    ) as client:
+        wrong = client.post("/login", data={"password": f"wrong-{SECRET}"})
+        assert wrong.status_code == 401
+        assert SECRET not in wrong.text
+        right = client.post("/login", data={"password": SECRET})
+        assert right.status_code == 303
+        assert SECRET not in right.text
+        assert all(SECRET not in value for value in right.headers.values())
+
+    written.log.info("web sign-in checked", "app")
+    captured = capsys.readouterr()
+    assert SECRET not in captured.out and SECRET not in captured.err
+    for text in written.texts():
+        assert SECRET not in text
+
+
+def test_mcp_secret_markers_and_tool_specific_secrets_are_redacted() -> None:
+    sensitive_fields = (
+        "User_PASSWORD",
+        "User_TOKEN",
+        "User_SECRET",
+        "User_CREDENTIAL",
+        "User_PASSPHRASE",
+        "User_AUTHENTICATION",
+    )
+    args = dict.fromkeys(sensitive_fields, SECRET)
+    args["device_address"] = "1.1.1"
+    assert mcp_context._redact_args("any_tool", args) == {
+        **dict.fromkeys(sensitive_fields, "***"),
+        "device_address": "1.1.1",
+    }
+
+    assert mcp_context._redact_args(
+        "project_add_device_certificate",
+        {"device_address": "1.1.1", "code": SECRET},
+    ) == {"device_address": "1.1.1", "code": "***"}
+    assert mcp_context._redact_args(
+        "catalog_alternative_verify_registration",
+        {"verification_code": SECRET},
+    ) == {"verification_code": "***"}
+    assert mcp_context._redact_args(
+        "catalog_set_online_language",
+        {"code": "de-DE"},
+    ) == {"code": "de-DE"}

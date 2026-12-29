@@ -10,9 +10,10 @@ The application's static ``Options`` decide (``TextParameterEncodingSelector``, 
 - ``UseWindowsAnsiCodePage``: the system code page.
 
 The system code page is the Windows ANSI code page of the system language (cp1252 for Western
-European languages, cp1251 for Cyrillic ones, ...). It is derived from the language of the
-operating system's locale, so every operating system picks the same code page for the same
-language.
+European languages, cp1251 for Cyrillic ones, ...). Where the locale names an ANSI code page, as
+Windows does (``Russian_Russia.1251``), that code page wins. Otherwise it is derived from the
+language of the operating system's locale, so every operating system picks the same code page
+for the same language.
 """
 
 from __future__ import annotations
@@ -65,6 +66,16 @@ _ANSI_BY_LANGUAGE: dict[str, str] = {
 }
 # Traditional Chinese regions; other Chinese locales use cp936 (Simplified).
 _TRADITIONAL_CHINESE = frozenset({"TW", "HK", "MO"})
+_SIMPLIFIED_CHINESE_CODE_PAGE = "cp936"
+_TRADITIONAL_CHINESE_CODE_PAGE = "cp950"
+_ANSI_CODE_PAGES: frozenset[str] = frozenset(
+    {
+        *_ANSI_BY_LANGUAGE.values(),
+        _DEFAULT_ANSI,
+        _SIMPLIFIED_CHINESE_CODE_PAGE,
+        _TRADITIONAL_CHINESE_CODE_PAGE,
+    }
+)
 
 
 def ansi_code_page(language_tag: str) -> str:
@@ -73,16 +84,33 @@ def ansi_code_page(language_tag: str) -> str:
     language = parts[0].lower()
     if language == "zh":
         region = parts[1].upper() if len(parts) > 1 else ""
-        return "cp950" if region in _TRADITIONAL_CHINESE else "cp936"
+        return (
+            _TRADITIONAL_CHINESE_CODE_PAGE
+            if region in _TRADITIONAL_CHINESE
+            else _SIMPLIFIED_CHINESE_CODE_PAGE
+        )
     return _ANSI_BY_LANGUAGE.get(language, _DEFAULT_ANSI)
+
+
+def _known_ansi_code_page(value: str) -> str | None:
+    code_page = value.strip().lower()
+    if code_page.isdigit():
+        code_page = f"cp{code_page}"
+    return code_page if code_page in _ANSI_CODE_PAGES else None
 
 
 def system_code_page() -> str:
     """The code page of the system language (see the module docstring)."""
     try:
-        name = locale.getlocale(locale.LC_CTYPE)[0] or locale.getlocale()[0]
+        name, locale_code_page = locale.getlocale(locale.LC_CTYPE)
+        if not name:
+            name, locale_code_page = locale.getlocale()
     except (ValueError, TypeError):
-        name = None
+        name, locale_code_page = None, None
+    if locale_code_page:
+        ansi = _known_ansi_code_page(locale_code_page)
+        if ansi is not None:
+            return ansi
     if not name:
         return _DEFAULT_ANSI
     return ansi_code_page(locale.normalize(name))

@@ -1,6 +1,8 @@
 import functools
 from collections.abc import (
     Callable,
+    Mapping,
+    Sequence,
 )
 from dataclasses import replace
 from typing import TYPE_CHECKING, cast
@@ -50,8 +52,10 @@ from xknxeditor.app.plugins.project.service_mixins.topology import (
 )
 from xknxeditor.app.plugins.project.service_mixins.views import (
     AddedDevices,
+    Assignment,
     DeviceConfigClipboard,
     DeviceProduct,
+    MissingLinks,
     RemovedLink,
 )
 from xknxeditor.prod import Application
@@ -756,11 +760,12 @@ class DevicesMixin(Declared):
         )
         if self.is_carel(device):
             params |= self.carel_values(device)
+        links = self._capture_links(device)
         return DeviceConfigClipboard(
             app_id=app_id,
             source_label=device.name or getattr(device.app, "name", "") or "",
             params=list(params.items()),
-            links=self._capture_links(device),
+            links=links,
             session=self.download_generation,
             addin_data=tuple(
                 (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
@@ -772,6 +777,10 @@ class DevicesMixin(Declared):
             carel_types=tuple(
                 replace(s, flags={}) for s in self.carel_object_settings(device)
             ),
+            addresses={
+                ga_id: self._group_address_text(ga_id)
+                for ga_id in dict.fromkeys(ga_id for _, _, ga_id, _ in links)
+            },
         )
 
     def paste_device_config(
@@ -785,6 +794,7 @@ class DevicesMixin(Declared):
         refused: list[str] | None = None,
         on_lost: OnLost | None = None,
         removed: list[RemovedLink] | None = None,
+        missing: list[MissingLinks] | None = None,
     ) -> tuple[bool, int, int]:
         """Apply a copied configuration onto a device running the same application: its parameter
         values with the data of its configuration plug-ins (see :meth:`copy_plugin_data`,
@@ -794,7 +804,8 @@ class DevicesMixin(Declared):
         when a device being programmed does not allow it, or when the security tables of a device
         have no room for it; nothing is changed then. ``refused`` gets the names of the
         group objects that do not take all of their flags, ``removed`` the links the device lost
-        without getting others in their place (see :meth:`_links_lost`).
+        without getting others in their place (see :meth:`_links_lost`), ``missing`` those left
+        out as their group addresses are deleted (see :meth:`paste_com_object_links`).
         The links of a configuration copied in another project are left out: their ids are other
         group addresses here."""
         if self._pid is None or self._edit_blocked(node_id):
@@ -809,6 +820,7 @@ class DevicesMixin(Declared):
         carel = include_params and self.is_carel(device)
         carel_objects = self.object_settings(device) if carel else []
         linked = self._linked_objects(device) if removed is not None else {}
+        gone: list[MissingLinks] = []
 
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
@@ -837,7 +849,11 @@ class DevicesMixin(Declared):
                     try:
                         if device is not None:
                             links_mapped = self._apply_links(
-                                device, clip.links, replace_matching=True
+                                device,
+                                clip.links,
+                                replace_matching=True,
+                                addresses=clip.addresses,
+                                missing=gone,
                             )
                     finally:
                         raise_on_refusal.reset(token)
@@ -892,6 +908,8 @@ class DevicesMixin(Declared):
             return (False, 0, 0)
         if refused is not None:
             refused.extend(settings.label for settings in kept)
+        if missing is not None:
+            missing.extend(gone)
         if removed is not None:
             removed.extend(self._links_lost(node_id, linked, replaced=include_links))
         self._bump(structural=False)
@@ -939,10 +957,13 @@ class DevicesMixin(Declared):
             for ga_id in groups:
                 if ga_id in kept:
                     continue
-                group = self.get_group_address(ga_id)
-                shown = f"{group.address} {group.name}".strip() if group else "?"
-                lost.append(RemovedLink(name, shown))
+                lost.append(RemovedLink(name, self._group_address_text(ga_id)))
         return lost
+
+    def _group_address_text(self, ga_id: int) -> str:
+        """The address and name of a group address for a message ("?": there is none)."""
+        group = self.get_group_address(ga_id)
+        return f"{group.address} {group.name}".strip() if group else "?"
 
     def _capture_links(self, device: Device) -> list[tuple[int, str, int, bool]]:
         """Snapshot a device's group-address links as
@@ -963,10 +984,13 @@ class DevicesMixin(Declared):
         links: list[tuple[int, str, int, bool]],
         *,
         replace_matching: bool,
+        addresses: Mapping[int, str] | None = None,
+        missing: list[MissingLinks] | None = None,
     ) -> int:
         """Attach captured links to a device's com-objects, matched by number (guarded by object
-        size). When ``replace_matching``, a matched com-object's existing links are removed first.
-        Returns how many com-objects were (re)linked."""
+        size). When ``replace_matching``, a matched com-object's existing links are replaced (see
+        :meth:`paste_com_object_links`, also for ``addresses`` and ``missing``). Returns how
+        many com-objects were (re)linked."""
         by_number = {
             co.number: co
             for co in device.get_visible_com_objects()
@@ -983,12 +1007,102 @@ class DevicesMixin(Declared):
             if size and nco.object_size and size != nco.object_size:
                 continue
             if replace_matching:
-                mapped += self.replace_com_object_links(nco.db_id, gas)
+                mapped += self.paste_com_object_links(
+                    nco.db_id, gas, addresses or {}, missing=missing
+                )
                 continue
             for ga_id, is_sending in sending_first(gas):
                 self.link_com_object_to_ga(nco.db_id, ga_id, is_sending=is_sending)
             mapped += 1
         return mapped
+
+    def paste_com_object_links(
+        self,
+        com_object_id: int,
+        links: list[tuple[int, bool]],
+        addresses: Mapping[int, str],
+        *,
+        replace: bool = True,
+        missing: list[MissingLinks] | None = None,
+    ) -> bool:
+        """Link a group object to the copied ``links`` (each the id of a group address with
+        whether it sends on it), in place of those it has or, without ``replace``, beside them:
+        it goes on sending on its own then. Those of group addresses deleted since are left out;
+        when none is left, the object keeps the links it has. ``missing`` gets what was left
+        out, named by ``addresses`` (the texts by their ids when copied). Returns whether the
+        object has the links that are left; one that is refused is told as usual. While another
+        thread has the project, nothing is linked and nothing counts as deleted."""
+        with self.reading() as held:
+            return held and self._paste_com_object_links(
+                com_object_id, links, addresses, replace=replace, missing=missing
+            )
+
+    def _paste_com_object_links(
+        self,
+        com_object_id: int,
+        links: list[tuple[int, bool]],
+        addresses: Mapping[int, str],
+        *,
+        replace: bool,
+        missing: list[MissingLinks] | None,
+    ) -> bool:
+        left = [link for link in links if self.has_group_address(link[0])]
+        kept = bool(links) and not left
+        before = [] if replace else self.get_links_for_com_object(com_object_id)
+        if kept:
+            done = False
+        elif replace:
+            done = self.replace_com_object_links(com_object_id, left)
+        else:
+            done = self._add_com_object_links(com_object_id, left, before)
+        if missing is None or len(left) == len(links):
+            return done
+        gone = [link for link in links if link not in left]
+        sends_on = ""
+        if (
+            done
+            and any(sending for _, sending in gone)
+            and not any(link.is_sending for link in before)
+        ):
+            now = self.get_links_for_com_object(com_object_id)
+            sends_on = next(
+                (
+                    self._group_address_text(a.group_address_id)
+                    for a in now
+                    if a.is_sending
+                ),
+                "",
+            )
+        missing.append(
+            MissingLinks(
+                self._object_history_target_of(com_object_id),
+                tuple(addresses.get(ga_id, "?") for ga_id, _ in gone),
+                kept=kept,
+                sends_on=sends_on,
+            )
+        )
+        return done
+
+    def _add_com_object_links(
+        self,
+        com_object_id: int,
+        links: list[tuple[int, bool]],
+        existing: Sequence[Assignment],
+    ) -> bool:
+        """Link a group object to those of ``links`` it is not linked to yet, sending only when
+        none of the ``existing`` ones does. Returns whether all were made."""
+        linked = {link.group_address_id for link in existing}
+        has_sender = any(link.is_sending for link in existing)
+        done = True
+        for ga_id, is_sending in sending_first(links):
+            if ga_id in linked:
+                continue
+            sending = is_sending and not has_sender
+            made = self.link_com_object_to_ga(com_object_id, ga_id, is_sending=sending)
+            done = done and made is not None
+            linked.add(ga_id)
+            has_sender = has_sender or sending
+        return done
 
     def replace_com_object_links(
         self, com_object_id: int, links: list[tuple[int, bool]]

@@ -1178,6 +1178,10 @@ class ProjectStrings:
         return _("Start Address")
 
     @property
+    def ML_START_HINT(self) -> str:
+        return _("Without a start address, the lowest free one is used.")
+
+    @property
     def ML_FILTER_HINT(self) -> str:
         return _("Filter…")
 
@@ -1893,6 +1897,24 @@ class ProjectStrings:
         return _("Linked by every copy: {addresses}")
 
     @property
+    def COPY_NAMES(self) -> str:
+        return _("Names of the Copies")
+
+    @property
+    def COPY_NAMES_HINT(self) -> str:
+        return _(
+            "One name per line for each copy, for example Kitchen, Bath and Hall. It takes "
+            "the place of the text to find in all names of its copy. The renaming on the "
+            "pages below comes after it."
+        )
+
+    @property
+    def COPY_WITHOUT_TEXT(self) -> str:
+        return _(
+            "The text to find is missing here, so every copy keeps the name: {names}"
+        )
+
+    @property
     def COPY_CONTINUE(self) -> str:
         return _("Do you want to continue?")
 
@@ -2227,6 +2249,27 @@ class ProjectStrings:
     @property
     def TOOLS_LABELS_EXPORT_HTML(self) -> str:
         return _("Export HTML…")
+
+    @property
+    def TOOLS_LABELS_FILTER_HINT(self) -> str:
+        return _("Filter devices (name, address, place)…")
+
+    @property
+    def TOOLS_LABELS_HEADING(self) -> str:
+        return _("Heading")
+
+    @property
+    def TOOLS_LABELS_LEGEND_TITLE(self) -> str:
+        return _("KNX Legend")
+
+    @property
+    def TOOLS_LABELS_SHEET_TITLE(self) -> str:
+        return _("KNX Labels")
+
+    @property
+    def TOOLS_LABELS_SHORTENED(self) -> str:
+        """Shown by the exported page itself, which counts the labels: no plural form."""
+        return _("Labels with shortened text: {count}")
 
     @property
     def TOOLS_LABELS_NO_FIELDS(self) -> str:
@@ -3542,6 +3585,11 @@ class ProjectStrings:
         )
 
     @property
+    def GA_FUNCTIONS(self) -> str:
+        # In the details of a group address: the building functions it is in.
+        return _("Functions")
+
+    @property
     def GA_USED_ELSEWHERE(self) -> str:
         # A mark: no group object uses the group address, but something else does.
         return _("Used elsewhere")
@@ -4612,6 +4660,17 @@ class ProjectStrings:
         return _("Add Group Ranges")
 
     @property
+    def RANGE_ALLOWED(self) -> str:
+        # Why what was typed in the field named is refused: the first and the last number (or
+        # group address) it takes.
+        return _('Allowed for "{field}": {low} to {high}.')
+
+    @property
+    def NO_ROOM_FROM(self) -> str:
+        # The new elements do not all fit from the start number (or group address) on.
+        return _("There is not enough room for all of them from {start} on.")
+
+    @property
     def ADD_CAPACITY(self) -> str:
         # How many addresses a new group range spans.
         return _("Capacity")
@@ -4861,10 +4920,24 @@ class ProjectStrings:
         return _("The manufacturer plugin is not available here:")
 
     @property
-    def PLUGIN_NATIVE_PLUGIN_CONFIG(self) -> str:
+    def PLUGIN_NATIVE_FULL(self) -> str:
         return _(
             "XKNX Editor can't run the manufacturer plugin, but its functions are available "
             "here in the {tab} tab."
+        )
+
+    @property
+    def PLUGIN_NATIVE_PARTIAL(self) -> str:
+        return _(
+            "XKNX Editor can't run the manufacturer plugin, but part of its functions is "
+            "available here in the {tab} tab."
+        )
+
+    @property
+    def PLUGIN_NATIVE_READ_ONLY(self) -> str:
+        return _(
+            "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in "
+            "the {tab} tab."
         )
 
     @property
@@ -4898,15 +4971,23 @@ class ProjectStrings:
         )
 
     @property
-    def PLUGIN_CONFIGURATION_APP_PORTED(self) -> str:
+    def PLUGIN_CONFIGURATION_APP_PARTIAL(self) -> str:
         return _(
-            "This device includes a manufacturer configuration app (“{name}”) that can't "
-            "be run directly in XKNX Editor — but it has been ported, so its most important "
-            "functions are usable here (see the DALI tab)."
+            "This device includes a manufacturer configuration app (“{name}”) that can't be "
+            "run directly in XKNX Editor, but part of its functions is available here in the "
+            "{tab} tab."
         )
 
     @property
-    def PLUGIN_CONFIGURATION_APP_PLUGIN_CONFIG(self) -> str:
+    def PLUGIN_CONFIGURATION_APP_READ_ONLY(self) -> str:
+        return _(
+            "This device includes a manufacturer configuration app (“{name}”) that XKNX "
+            "Editor can't run. Its data is only shown here, in the {tab} tab. The device's "
+            "standard parameters can still be programmed."
+        )
+
+    @property
+    def PLUGIN_CONFIGURATION_APP_FULL(self) -> str:
         return _(
             "This device includes a manufacturer configuration app (“{name}”) that can't be "
             "run directly in XKNX Editor, but its functions are available here in the {tab} "
@@ -5106,6 +5187,13 @@ class ProjectStrings:
 
     def GA_IMPORT_UPDATED(self, count: int) -> str:
         return _.plural("{count} updated", "{count} updated", count)
+
+    def GA_IMPORT_GROUPS_DESCRIBED(self, count: int) -> str:
+        return _.plural(
+            "{count} group got another description.",
+            "{count} groups got another description.",
+            count,
+        )
 
     def GA_IMPORT_SKIPPED(self, count: int) -> str:
         return _.plural(
@@ -5517,6 +5605,22 @@ class ProjectStrings:
     def DALI_CONFIRM_CLEAR_TEMPLATES(self) -> str:
         return _(
             "The time control saved in the project is empty. Delete the whole time control of this DALI channel in the gateway? This cannot be undone in the project."
+        )
+
+    @property
+    def DALI_CONFIRM_SAVED_SCENES(self) -> str:
+        return _(
+            "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+        )
+
+    @property
+    def DALI_SCENES_REPLACED(self) -> str:
+        return _("Replaced in the gateway: {scenes}")
+
+    @property
+    def DALI_DELETE_EMPTY_SCENES(self) -> str:
+        return _(
+            "Also delete these in the gateway, they are empty in the project: {scenes}"
         )
 
     @property

@@ -69,9 +69,9 @@ class GroupObject:
 
 @dataclass(frozen=True)
 class Scope:
-    """The part of the project the view lays out; ``key`` is the room label, main group number,
-    device node id or group address id. A channel scope is the channel ``channel`` of the device
-    ``key``."""
+    """The part of the project the view lays out; ``key`` is the room id (as text, ``""`` for the
+    devices in no room), main group number, device node id or group address id. A channel scope is
+    the channel ``channel`` of the device ``key``."""
 
     kind: ScopeKind
     key: str | int | None = None

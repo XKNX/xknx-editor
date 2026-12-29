@@ -1134,8 +1134,17 @@ msgstr "Acest dispozitiv se configurează și cu un software separat al producă
 msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. The device's standard parameters can still be programmed, but not the extra functionality that app provides."
 msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) pe care XKNX Editor nu o poate rula. Parametrii standard ai dispozitivului pot fi totuși programați, dar nu și funcțiile suplimentare oferite de acea aplicație."
 
-msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor — but it has been ported, so its most important functions are usable here (see the DALI tab)."
-msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) care nu poate rula direct în XKNX Editor — dar a fost portată, așa că funcțiile ei cele mai importante pot fi folosite aici (vedeți fila DALI)."
+msgid "XKNX Editor can't run the manufacturer plugin, but part of its functions is available here in the {tab} tab."
+msgstr "XKNX Editor nu poate rula plugin-ul producătorului, dar o parte din funcțiile lui este disponibilă aici în fila {tab}."
+
+msgid "XKNX Editor can't run the manufacturer plugin. Its data is only shown here, in the {tab} tab."
+msgstr "XKNX Editor nu poate rula plugin-ul producătorului. Datele sunt doar afișate aici, în fila {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that can't be run directly in XKNX Editor, but part of its functions is available here in the {tab} tab."
+msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) care nu poate rula direct în XKNX Editor, dar o parte din funcțiile ei este disponibilă aici în fila {tab}."
+
+msgid "This device includes a manufacturer configuration app (“{name}”) that XKNX Editor can't run. Its data is only shown here, in the {tab} tab. The device's standard parameters can still be programmed."
+msgstr "Acest dispozitiv include o aplicație de configurare a producătorului („{name}”) pe care XKNX Editor nu o poate rula. Datele sunt doar afișate aici, în fila {tab}. Parametrii standard ai dispozitivului pot fi totuși programați."
 
 msgid "The manufacturer allows programming this device only with its plugin, which is not available here. Programming it without the plugin may leave the device misconfigured or in an error state."
 msgstr "Producătorul permite programarea acestui dispozitiv numai cu plugin-ul lui, care nu este disponibil aici. Programarea fără plugin poate lăsa dispozitivul configurat greșit sau într-o stare de eroare."
@@ -1397,6 +1406,22 @@ msgstr "ETS criptează comentariile din jurnal. Extrageți cheia de decriptare d
 
 msgid "Export HTML…"
 msgstr "Export HTML…"
+
+msgid "Filter devices (name, address, place)…"
+msgstr "Filtrare dispozitive (nume, adresă, locație)…"
+
+msgid "Heading"
+msgstr "Titlu"
+
+msgid "KNX Legend"
+msgstr "Legendă KNX"
+
+msgid "KNX Labels"
+msgstr "Etichete KNX"
+
+#, python-brace-format
+msgid "Labels with shortened text: {count}"
+msgstr "Etichete cu text scurtat: {count}"
 
 msgid "Extract from Knx.Ets.Common.dll…"
 msgstr "Extragere din Knx.Ets.Common.dll…"
@@ -2016,6 +2041,21 @@ msgstr "Aceste modificări nu se mai potrivesc cu lămpile găsite și au fost a
 
 msgid "Program Assignment…"
 msgstr "Programare alocare…"
+
+msgid "Write the scenes saved in the project to this DALI channel of the gateway? There they get exactly the groups, ECGs and settings of the project. All other scenes stay as they are. This cannot be undone in the project."
+msgstr "Se scriu scenele salvate în proiect în acest canal DALI al gateway-ului? Acolo primesc exact grupurile, balasturile și setările din proiect. Toate celelalte scene rămân neschimbate. Această acțiune nu poate fi anulată în proiect."
+
+msgid "Replaced in the gateway: {scenes}"
+msgstr "Înlocuite în gateway: {scenes}"
+
+msgid "Also delete these in the gateway, they are empty in the project: {scenes}"
+msgstr "Șterge și acestea în gateway, sunt goale în proiect: {scenes}"
+
+msgid "Program Saved Scenes…"
+msgstr "Programare scene salvate…"
+
+msgid "The project has no scenes to program for this DALI channel."
+msgstr "Proiectul nu are scene de programat pentru acest canal DALI."
 
 msgid "Program Time Control…"
 msgstr "Programare control orar…"
@@ -3798,6 +3838,12 @@ msgid_plural "{count} updated"
 msgstr[0] "{count} actualizată"
 msgstr[1] "{count} actualizate"
 msgstr[2] "{count} actualizate"
+
+msgid "{count} group got another description."
+msgid_plural "{count} groups got another description."
+msgstr[0] "{count} grup a primit altă descriere."
+msgstr[1] "{count} grupuri au primit altă descriere."
+msgstr[2] "{count} de grupuri au primit altă descriere."
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
@@ -6422,9 +6468,6 @@ msgstr "Dispozitivele de pe această linie DALI ar avea nevoie de peste 190 mA. 
 msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
 msgstr "Senzorii de pe această linie DALI ar avea nevoie de peste 64 de adrese. Eliminați mai întâi unul."
 
-msgid "{address} is no valid group address. The next free addresses were used instead."
-msgstr "{address} nu este o adresă de grup validă. În schimb, au fost folosite următoarele adrese libere."
-
 msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
 msgstr "Ajutorul și imaginile pentru {device} nu pot fi citite din fișierul de produs. Importați din nou produsul."
 
@@ -6458,8 +6501,8 @@ msgstr "Dispozitivul cu numărul de serie {serial} nu a confirmat adresa {addres
 msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
 msgstr "Dispozitivul are numărul de serie {found}, proiectul are {stored} pentru el. Verificați dacă este dispozitivul corect sau corectați numărul de serie din proiect."
 
-msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
-msgstr "Dispozitivul în modul de programare nu și-a comunicat numărul de serie, deci poate nu este dispozitivul cu numărul de serie {stored}. Verificați dacă este dispozitivul corect, apoi porniți din nou operația."
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again. If it replaces the project's device, add its device certificate to the project first."
+msgstr "Dispozitivul în modul de programare nu și-a comunicat numărul de serie, deci poate nu este dispozitivul cu numărul de serie {stored}. Verificați dacă este dispozitivul corect, apoi porniți din nou operația. Dacă înlocuiește dispozitivul din proiect, adăugați mai întâi certificatul dispozitivului în proiect."
 
 msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
 msgstr "Un alt dispozitiv folosește deja adresa {address}. Dați unuia dintre cele două altă adresă, apoi porniți din nou operația."
@@ -6842,6 +6885,15 @@ msgstr "Nu s-a ales niciun obiect de comunicare pentru oprire."
 msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
 msgstr "KNX nu are un rol pentru acesta în acest tip de funcție: adresa de grup și legăturile se creează, dar nu fac parte din funcție."
 
+msgid "Allowed for \"{field}\": {low} to {high}."
+msgstr "Permis pentru „{field}”: de la {low} la {high}."
+
+msgid "There is not enough room for all of them from {start} on."
+msgstr "Nu este loc suficient pentru toate începând cu {start}."
+
+msgid "Without a start address, the lowest free one is used."
+msgstr "Fără adresă de început se folosește cea mai mică liberă."
+
 msgid "Wind Alarm"
 msgstr "Alarmă de vânt"
 
@@ -6892,3 +6944,39 @@ msgstr "Atribuirile de butoane nu sunt acceptate de această versiune a aplicaț
 
 msgid "Resolution"
 msgstr "Rezoluție"
+
+msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
+msgstr "„{name}” nu poate fi în locul ales. Alegeți ca țintă: {places}"
+
+msgid "Enter the text that the names of the copies replace."
+msgstr "Introduceți textul pe care îl înlocuiesc numele copiilor."
+
+msgid "Enter a name for each copy."
+msgstr "Introduceți un nume pentru fiecare copie."
+
+msgid "Each copy needs one name. Given: {names}, {copies}"
+msgstr "Fiecare copie are nevoie de un nume. Date: {names}, {copies}"
+
+msgid "This name would be too long: {name}"
+msgstr "Acest nume ar fi prea lung: {name}"
+
+msgid "Names of the Copies"
+msgstr "Numele copiilor"
+
+msgid "One name per line for each copy, for example Kitchen, Bath and Hall. It takes the place of the text to find in all names of its copy. The renaming on the pages below comes after it."
+msgstr "Un nume pe rând pentru fiecare copie, de exemplu Bucătărie, Baie și Hol. Înlocuiește textul de căutat în toate numele copiei sale. Redenumirea de pe paginile de mai jos urmează după aceea."
+
+msgid "The text to find is missing here, so every copy keeps the name: {names}"
+msgstr "Textul de căutat lipsește aici, așa că fiecare copie păstrează numele: {names}"
+
+msgid "{count} name"
+msgid_plural "{count} names"
+msgstr[0] "{count} nume"
+msgstr[1] "{count} nume"
+msgstr[2] "{count} de nume"
+
+msgid "{count} copy"
+msgid_plural "{count} copies"
+msgstr[0] "{count} copie"
+msgstr[1] "{count} copii"
+msgstr[2] "{count} de copii"

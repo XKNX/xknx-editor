@@ -70,7 +70,7 @@ def _use(phone: Phone, told: list[str]) -> Steps:
     phone.app._load_product(str(config_dir() / "files" / "product.knxprod"))
     yield from phone.until(lambda: not phone.app._progress_running, "the import")
     log = {r.event: r.payload for r in phone.app._log_service.get_records()}
-    assert log["added applications to catalog"]["count"] == "1"
+    assert log["imported products"]["versions"] == "1"
 
 
 def _prepare(folder: Path) -> Path:

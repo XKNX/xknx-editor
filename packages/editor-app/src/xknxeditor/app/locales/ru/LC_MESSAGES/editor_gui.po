@@ -232,23 +232,59 @@ msgstr "Этим редактором может управлять ИИ-асс�
 msgid "MCP Endpoint"
 msgstr "Конечная точка MCP"
 
-msgid "Example: register the MCP server in your AI tool (adjust host/port):"
-msgstr "Пример: регистрация сервера MCP в ИИ-инструменте (измените хост/порт):"
+msgid "Choose your AI app. The MCP server has to run while you use it."
+msgstr "Выберите своё ИИ-приложение. Пока вы им пользуетесь, сервер MCP должен работать."
+
+msgid "In the ChatGPT app on this computer, open Settings > MCP servers > Add server. Choose Streamable HTTP, enter {name} as the name and the address below, then save and restart:"
+msgstr "В приложении ChatGPT на этом компьютере откройте Настройки > Серверы MCP > Добавить сервер. Выберите Streamable HTTP, введите имя {name} и адрес, указанный ниже, затем сохраните и перезапустите приложение:"
+
+msgid "Enter this command in a terminal:"
+msgstr "Введите эту команду в терминале:"
+
+msgid "Add this to the file {file}, then restart the app:"
+msgstr "Добавьте это в файл {file}, затем перезапустите приложение:"
+
+msgid "Click the button and confirm in the app. If that does not work, add this to the file {file}, then restart the app:"
+msgstr "Нажмите кнопку и подтвердите в приложении. Если не получится, добавьте это в файл {file}, затем перезапустите приложение:"
+
+msgid "~ is your user folder (%USERPROFILE% on Windows). Create the file if it does not exist."
+msgstr "~ обозначает вашу папку пользователя (в Windows %USERPROFILE%). Если файла нет, создайте его."
+
+msgid "If the file already lists other servers under \"mcpServers\", add only the entry \"{name}\" there."
+msgstr "Если в файле в разделе «mcpServers» уже есть другие серверы, добавьте туда только запись «{name}»."
+
+msgid "Add to {app}"
+msgstr "Добавить в {app}"
+
+msgid "{app} could not be opened. Is it installed?"
+msgstr "Не удалось открыть {app}. Установлено ли это приложение?"
+
+msgid "Example Questions"
+msgstr "Примеры вопросов"
+
+msgid "To try it out: copy one into your AI app."
+msgstr "Чтобы попробовать, скопируйте один из них в своё ИИ-приложение."
+
+msgid "Give me an overview of the open project. Change nothing."
+msgstr "Дай мне обзор открытого проекта. Ничего не изменяй."
+
+msgid "Check the project and explain in simple words what is wrong or unfinished. Change nothing."
+msgstr "Проверь проект и объясни простыми словами, что в нём неправильно или не закончено. Ничего не изменяй."
+
+msgid "The push button in the hall does not switch the light. Find out why, but change nothing yet."
+msgstr "Кнопка в коридоре не включает свет. Выясни почему, но пока ничего не изменяй."
+
+msgid "Which group addresses are not linked to any device?"
+msgstr "Какие групповые адреса не связаны ни с одним устройством?"
+
+msgid "Compare the travel times of all blind actuators and show me which differ."
+msgstr "Сравни время хода у всех актуаторов жалюзи и покажи, где оно отличается."
+
+msgid "Plan the group addresses for lights, blinds and heating in these rooms: ... Show me the list before you create anything."
+msgstr "Спланируй групповые адреса для освещения, жалюзи и отопления в этих комнатах: ... Покажи мне список, прежде чем что-либо создавать."
 
 msgid "Use host 0.0.0.0 to make the server reachable from other devices on the network; 127.0.0.1/localhost only allows this machine."
 msgstr "Используйте хост 0.0.0.0, чтобы сервер был доступен с других устройств в сети; 127.0.0.1/localhost разрешает доступ только с этого компьютера."
-
-msgid "claude mcp add --transport http xknx-editor {url}"
-msgstr "claude mcp add --transport http xknx-editor {url}"
-
-msgid "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-msgstr "claude mcp add --transport http xknx-editor {url} --header \"Authorization: Bearer {token}\""
-
-msgid "codex mcp add xknx-editor --url {url}"
-msgstr "codex mcp add xknx-editor --url {url}"
-
-msgid "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
-msgstr "export XKNX_MCP_TOKEN='{token}'\ncodex mcp add xknx-editor --url {url} --bearer-token-env-var XKNX_MCP_TOKEN"
 
 msgid "Copied"
 msgstr "Скопировано"
@@ -454,6 +490,12 @@ msgstr "Получение сертификата из MyKNX…"
 msgid "Cancelling…"
 msgstr "Отмена…"
 
+msgid "These texts contain invisible control characters, which the file cannot hold. They were left out of the file or became a space:"
+msgstr "Эти тексты содержат невидимые управляющие символы, которые не могут храниться в файле. В файле они пропущены или заменены пробелом:"
+
+msgid "These parameter values contain invisible control characters, which the file cannot hold. Enter the values again, then repeat the export:"
+msgstr "Эти значения параметров содержат невидимые управляющие символы, которые не могут храниться в файле. Введите значения заново и повторите экспорт:"
+
 msgid "Export cancelled, no file was written"
 msgstr "Экспорт отменён, файл не записан"
 
@@ -622,29 +664,29 @@ msgstr "Экспорт проекта ETS"
 msgid "Load KNX Product (.knxprod/.vd1-.vd5)…"
 msgstr "Загрузить продукт KNX (.knxprod/.vd1-.vd5)…"
 
-msgid "Load OpenKNX from URL or Folder…"
-msgstr "Загрузить OpenKNX по URL или из папки…"
+msgid "Load Products from URL or Folder…"
+msgstr "Загрузить продукты по URL или из папки…"
 
-msgid "Load OpenKNX from URL or Files…"
-msgstr "Загрузить OpenKNX по URL или из файлов…"
+msgid "Load Products from URL or Files…"
+msgstr "Загрузить продукты по URL или из файлов…"
 
-msgid "Load OpenKNX from URL or Folder"
-msgstr "Загрузить OpenKNX по URL или из папки"
+msgid "Load Products from URL or Folder"
+msgstr "Загрузить продукты по URL или из папки"
 
-msgid "Load OpenKNX from URL or Files"
-msgstr "Загрузить OpenKNX по URL или из файлов"
+msgid "Load Products from URL or Files"
+msgstr "Загрузить продукты по URL или из файлов"
 
 msgid "Paste an OpenKNX GitHub release URL (the release page works — the .zip asset is found automatically). A direct .knxprod or KNX product XML link also works.\n\nExamples:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 msgstr "Вставьте URL релиза OpenKNX на GitHub (подходит страница релиза — ZIP-файл находится автоматически). Также подходит прямая ссылка на .knxprod или XML продукта KNX.\n\nПримеры:\n  https://github.com/OpenKNX/OAM-RaumController/releases/tag/v5.4.3\n  https://github.com/OpenKNX/OAM-RaumController/releases/latest"
 
-msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) to import all of them."
-msgstr "Или выберите локальную папку с файлами продуктов (.knxprod, .vd1-.vd5, .zip релиза OpenKNX или XML продукта KNX), чтобы импортировать их все."
+msgid "Or choose a local folder with product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) to import all of them."
+msgstr "Или выберите локальную папку с файлами продуктов (.knxprod, .vd1-.vd5, .zip с такими файлами, .zip релиза OpenKNX или XML продукта KNX), чтобы импортировать их все."
 
 msgid "Choose Folder…"
 msgstr "Выбрать папку…"
 
-msgid "Or upload product files (.knxprod, .vd1-.vd5, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
-msgstr "Или загрузите файлы продуктов (.knxprod, .vd1-.vd5, .zip релиза OpenKNX или XML продукта KNX) с этого компьютера, чтобы импортировать их все."
+msgid "Or upload product files (.knxprod, .vd1-.vd5, .zip with such files, OpenKNX release .zip, or KNX product XML) from this computer to import all of them."
+msgstr "Или загрузите файлы продуктов (.knxprod, .vd1-.vd5, .zip с такими файлами, .zip релиза OpenKNX или XML продукта KNX) с этого компьютера, чтобы импортировать их все."
 
 msgid "Choose Files…"
 msgstr "Выбрать файлы…"
@@ -916,8 +958,8 @@ msgstr "Повторить"
 msgid "Open KNX Product Archive"
 msgstr "Открыть архив продуктов KNX"
 
-msgid "KNX Product (*.knxprod, *.vd1-*.vd5)"
-msgstr "Продукт KNX (*.knxprod, *.vd1-*.vd5)"
+msgid "KNX Products (*.knxprod, *.vd1-*.vd5, *.zip)"
+msgstr "Продукты KNX (*.knxprod, *.vd1-*.vd5, *.zip)"
 
 msgid "ETS Project (*.knxproj)"
 msgstr "Проект ETS (*.knxproj)"
@@ -1267,6 +1309,27 @@ msgstr "Файлы на сервере"
 msgid "No files yet."
 msgstr "Файлов пока нет."
 
+msgid "{count} file of another file type is not shown."
+msgid_plural "{count} files of other file types are not shown."
+msgstr[0] "{count} файл другого типа не показан."
+msgstr[1] "{count} файла других типов не показаны."
+msgstr[2] "{count} файлов других типов не показано."
+
+msgid "No folders here."
+msgstr "Здесь нет папок."
+
+msgid "This folder cannot be read."
+msgstr "Эту папку невозможно прочитать."
+
+msgid "There is no folder {name} here."
+msgstr "Здесь нет папки {name}."
+
+msgid "Without a name, the folder shown is selected."
+msgstr "Без имени выбирается показанная папка."
+
+msgid "{name} cannot be downloaded: {error}"
+msgstr "Не удаётся скачать {name}: {error}"
+
 msgid "Open"
 msgstr "Открыть"
 
@@ -1563,9 +1626,6 @@ msgstr "В сети"
 
 msgid "This editor is controllable by an AI assistant through the built-in MCP server: it exposes the catalog and project as tools over Streamable HTTP. Register its endpoint in your AI tool."
 msgstr "Этим редактором может управлять ИИ-ассистент через встроенный сервер MCP: он предоставляет каталог и проект как инструменты через Streamable HTTP. Зарегистрируйте его конечную точку в своём ИИ-инструменте."
-
-msgid "Example: register the MCP server in your AI tool:"
-msgstr "Пример: регистрация сервера MCP в ИИ-инструменте:"
 
 msgid "Example: register the MCP server in your AI tool, with your token in place of HOME_ASSISTANT_TOKEN:"
 msgstr "Пример: регистрация сервера MCP в ИИ-инструменте, с вашим токеном вместо HOME_ASSISTANT_TOKEN:"
@@ -1870,17 +1930,17 @@ msgstr[0] "{count} линия имела одинаковый адрес в ра
 msgstr[1] "{count} линии имели одинаковый адрес в разных инсталляциях. При объединении сохранено по одной."
 msgstr[2] "{count} линий имели одинаковый адрес в разных инсталляциях. При объединении сохранено по одной."
 
-msgid "Remove Device & Re-Export"
-msgid_plural "Remove Devices & Re-Export"
-msgstr[0] "Удалить устройство и экспортировать заново"
-msgstr[1] "Удалить устройства и экспортировать заново"
-msgstr[2] "Удалить устройства и экспортировать заново"
+msgid "Export Without This Device"
+msgid_plural "Export Without These Devices"
+msgstr[0] "Экспортировать без этого устройства"
+msgstr[1] "Экспортировать без этих устройств"
+msgstr[2] "Экспортировать без этих устройств"
 
-msgid "Removed {count} incompatible device; re-exporting"
-msgid_plural "Removed {count} incompatible devices; re-exporting"
-msgstr[0] "Удалено {count} несовместимое устройство; повторный экспорт"
-msgstr[1] "Удалено {count} несовместимых устройства; повторный экспорт"
-msgstr[2] "Удалено {count} несовместимых устройств; повторный экспорт"
+msgid "This device is missing in the file, as the chosen ETS version cannot read its product data. The project still has it:"
+msgid_plural "These devices are missing in the file, as the chosen ETS version cannot read their product data. The project still has them:"
+msgstr[0] "Этого устройства нет в файле, так как выбранная версия ETS не может прочитать данные его продукта. В проекте оно осталось:"
+msgstr[1] "Этих устройств нет в файле, так как выбранная версия ETS не может прочитать данные их продуктов. В проекте они остались:"
+msgstr[2] "Этих устройств нет в файле, так как выбранная версия ETS не может прочитать данные их продуктов. В проекте они остались:"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Подпись этого экспорта может быть недействительной, поэтому ETS может отклонить импорт: приведённые ниже имена файлов содержат специальные символы, порядок сортировки которых неизвестен (напр. кириллицу или японские знаки). Переименуйте эти файлы в исходном проекте и импортируйте его снова."
@@ -1891,11 +1951,11 @@ msgstr "Сертификат не запрашивался, так как без
 msgid "This file will NOT import into the chosen ETS version: the product data of these manufacturers only exists for a newer ETS (e.g. an ETS 6 product in an ETS 5 export), so the whole project is rejected."
 msgstr "Этот файл НЕ импортируется в выбранную версию ETS: данные продуктов этих производителей существуют только для более новой ETS (напр. продукт ETS 6 в экспорте ETS 5), поэтому ETS отклонит весь проект."
 
-msgid "Remove the affected device or export for the newer ETS."
-msgid_plural "Remove the affected devices or export for the newer ETS."
-msgstr[0] "Удалите затронутое устройство или выполните экспорт для более новой ETS."
-msgstr[1] "Удалите затронутые устройства или выполните экспорт для более новой ETS."
-msgstr[2] "Удалите затронутые устройства или выполните экспорт для более новой ETS."
+msgid "Export for the newer ETS, or leave the affected device out of the file. The project keeps it."
+msgid_plural "Export for the newer ETS, or leave the affected devices out of the file. The project keeps them."
+msgstr[0] "Выполните экспорт для более новой ETS или не включайте затронутое устройство в файл. В проекте оно останется."
+msgstr[1] "Выполните экспорт для более новой ETS или не включайте затронутые устройства в файл. В проекте они останутся."
+msgstr[2] "Выполните экспорт для более новой ETS или не включайте затронутые устройства в файл. В проекте они останутся."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
@@ -2027,3 +2087,69 @@ msgstr "{device} не подтвердило, что светодиод прог
 
 msgid "Problems at the Last Exit"
 msgstr "Проблемы при последнем выходе"
+
+msgid "Import Failed"
+msgstr "Ошибка импорта"
+
+msgid "The ETS project {file} could not be opened."
+msgstr "Не удалось открыть проект ETS {file}."
+
+msgid "The ETS project {file} was imported, but not without an error."
+msgstr "Проект ETS {file} импортирован, но произошла ошибка."
+
+msgid "The file is damaged or incomplete, for example because it was not downloaded completely. Get it again, or export it from ETS again."
+msgstr "Файл повреждён или неполон, например потому, что был загружен не полностью. Получите его ещё раз или снова экспортируйте из ETS."
+
+msgid "There is no ETS project in this file. Choose a .knxproj file exported from ETS."
+msgstr "В этом файле нет проекта ETS. Выберите файл .knxproj, экспортированный из ETS."
+
+msgid "The file cannot be read. Check that it is still there, that its drive is connected and that you are allowed to open it."
+msgstr "Не удаётся прочитать файл. Проверьте, что он на месте, что его диск подключён и что у вас есть право его открыть."
+
+msgid "The new project would replace the file it is imported from. Choose another name for it."
+msgstr "Новый проект заменил бы файл, из которого он импортируется. Выберите для него другое имя."
+
+msgid "The new project cannot be saved as {path}. Check that the disk is not full, that no other program is using the file and that you are allowed to write to the folder, or choose another folder."
+msgstr "Не удаётся сохранить новый проект как {path}. Проверьте, что диск не заполнен, что файл не используется другой программой и что у вас есть право записи в папку, или выберите другую папку."
+
+msgid "An unexpected error occurred. Try again. If it happens again, please report it with \"{menu}\"."
+msgstr "Произошла непредвиденная ошибка. Повторите попытку. Если она повторится, сообщите о ней через «{menu}»."
+
+msgid "The new project was saved, but an unexpected error occurred afterwards. Check that the project is complete."
+msgstr "Новый проект сохранён, но затем произошла непредвиденная ошибка. Проверьте, что проект полон."
+
+msgid "The project file {path} could not be put back as it was before. What was there is kept as {kept}."
+msgstr "Не удалось вернуть файл проекта {path} в прежнее состояние. То, что в нём было, сохранено как {kept}."
+
+msgid "An unfinished project file is left at {path}. You can delete it."
+msgstr "В {path} остался незавершённый файл проекта. Его можно удалить."
+
+msgid "The project that was open before could not be opened again: {path}"
+msgstr "Не удалось снова открыть проект, который был открыт до этого: {path}"
+
+msgid "The project open now: {path}"
+msgstr "Сейчас открыт проект: {path}"
+
+msgid "No project is open now."
+msgstr "Сейчас ни один проект не открыт."
+
+msgid "Details: {error}"
+msgstr "Подробности: {error}"
+
+msgid "No products found in it"
+msgstr "Продукты в нём не найдены"
+
+msgid "No password was entered"
+msgstr "Пароль не введён"
+
+msgid "This is an ETS project, not a product file. Open it in the File menu (if it is in a ZIP, unpack it first)."
+msgstr "Это проект ETS, а не файл продукта. Откройте его в меню «Файл» (если он в ZIP, сначала распакуйте архив)."
+
+msgid "A ZIP inside a ZIP is not read. Unpack the outer one first."
+msgstr "ZIP внутри ZIP не читается. Сначала распакуйте внешний архив."
+
+msgid "Too large to be unpacked here. Unpack the ZIP first."
+msgstr "Слишком большой размер для распаковки здесь. Сначала распакуйте ZIP."
+
+msgid "The ZIP is protected with a password. Unpack it first."
+msgstr "ZIP защищён паролем. Сначала распакуйте его."
