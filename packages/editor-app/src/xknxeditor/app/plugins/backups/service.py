@@ -646,9 +646,10 @@ class BackupService:
     def begin_step(self, event_id: int) -> StepRestore:
         """Bring the open project to the step ``event_id`` of its history (0: before the first), as
         the user chose there. The next change deletes the steps left undone after it, so the project
-        is saved as a backup first, with all its steps, unless a backup has them already: also when
-        automatic backups are off. Nothing has to be stopped later then, neither an edit nor the
-        record of a download.
+        is saved as a backup first, with all its steps, unless an intact backup has them already:
+        also when automatic backups are off. A backup is only reused once it reads back intact, and
+        a damaged one is passed over for an intact one, or for a new backup. Nothing has to be
+        stopped later then, neither an edit nor the record of a download.
 
         Saves in the background: call :meth:`finish_step` once it is ``ready``. Called where the
         project may be read (raises :class:`BackupError` when it cannot be)."""
@@ -664,15 +665,27 @@ class BackupService:
                 raise BackupError("no project is open")
             root = self.root
             step = StepRestore(event_id, meta.generation, meta.steps)
-            step.kept = self._known_with_steps(root, meta)
-            if step.kept is not None:
-                return step
+            known = self._known_with_steps(root, meta)
 
         def work(job: BackupJob) -> Backup | None:
-            found = list_backups(root, meta.guid)
-            step.kept = next((b for b in found if b.info.steps == meta.steps), None)
-            if step.kept is not None:
-                return None
+            # Reusing a backup means reading it through, which takes a while: that is checked on
+            # the backup thread, never in the window. The backup kept last comes first, then the
+            # others with the same steps, the newest first. A damaged one is skipped, not deleted.
+            # Where none is intact, a new backup is made; when that fails too, nothing is kept and
+            # finish_step does not jump.
+            # Only what the folder holds now: a backup kept before may have been replaced at its
+            # path since, by one with other steps.
+            found = [
+                b for b in list_backups(root, meta.guid) if b.info.steps == meta.steps
+            ]
+            found.sort(key=lambda b: known is None or b.path != known.path)
+            for backup in found:
+                if check_backup(backup.path) is None:
+                    step.kept = backup
+                    return None
+                self._log.warning(
+                    "backup not reused, it is damaged", path=str(backup.path)
+                )
             step.kept = self._make_live(meta, root, KIND_HISTORY, "", job, None)
             return step.kept
 
@@ -680,7 +693,8 @@ class BackupService:
         return step
 
     def _known_with_steps(self, root: Path, meta: ProjectMeta) -> Backup | None:
-        """The backup last found to have all steps of the project, if it is still there."""
+        """The backup last kept for the steps of the project, if it is still a file. Not yet
+        checked to be intact: :meth:`begin_step` does that in the background."""
         if self._steps_kept is None:
             return None
         folder, backup = self._steps_kept
@@ -697,8 +711,13 @@ class BackupService:
         :class:`StepsChanged` when the project changed since :meth:`begin_step`. Called where the
         project may be changed. Returns whether the project went there (an edit can be refused while
         a device is programmed)."""
-        if step.job is not None and not without_backup:
-            step.job.future.result()
+        if step.job is not None:
+            # Always waited for, so the worker cannot set ``kept`` after the jump has read it.
+            try:
+                step.job.future.result()
+            except BackupError:
+                if not without_backup:
+                    raise
         with self._io_lock:
             project = self._project
             if (project.generation, project.steps_key()) != (
