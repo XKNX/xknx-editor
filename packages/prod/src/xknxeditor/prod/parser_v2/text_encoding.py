@@ -47,7 +47,7 @@ VALID_PROJECT_CODE_PAGES: frozenset[str] = frozenset(
     {"us-ascii", "utf-8"} | {c for c in PROJECT_CODE_PAGES if c is not None}
 )
 
-_DEFAULT_ANSI = "cp1252"
+DEFAULT_ANSI = "cp1252"
 # Windows ANSI code page by language (ISO 639-1), where it is not cp1252.
 _ANSI_BY_LANGUAGE: dict[str, str] = {
     **dict.fromkeys(("cs", "hu", "pl", "sk", "sl", "hr", "ro", "sq", "bs"), "cp1250"),
@@ -68,13 +68,17 @@ _ANSI_BY_LANGUAGE: dict[str, str] = {
 _TRADITIONAL_CHINESE = frozenset({"TW", "HK", "MO"})
 _SIMPLIFIED_CHINESE_CODE_PAGE = "cp936"
 _TRADITIONAL_CHINESE_CODE_PAGE = "cp950"
-_ANSI_CODE_PAGES: frozenset[str] = frozenset(
-    {
-        *_ANSI_BY_LANGUAGE.values(),
-        _DEFAULT_ANSI,
-        _SIMPLIFIED_CHINESE_CODE_PAGE,
-        _TRADITIONAL_CHINESE_CODE_PAGE,
-    }
+# Every Windows ANSI code page: those of the alphabets by number, then the East Asian ones.
+ANSI_CODE_PAGES: tuple[str, ...] = tuple(
+    sorted(
+        {
+            *_ANSI_BY_LANGUAGE.values(),
+            DEFAULT_ANSI,
+            _SIMPLIFIED_CHINESE_CODE_PAGE,
+            _TRADITIONAL_CHINESE_CODE_PAGE,
+        },
+        key=lambda code_page: (len(code_page) < 6, code_page),
+    )
 )
 
 
@@ -89,14 +93,16 @@ def ansi_code_page(language_tag: str) -> str:
             if region in _TRADITIONAL_CHINESE
             else _SIMPLIFIED_CHINESE_CODE_PAGE
         )
-    return _ANSI_BY_LANGUAGE.get(language, _DEFAULT_ANSI)
+    return _ANSI_BY_LANGUAGE.get(language, DEFAULT_ANSI)
 
 
-def _known_ansi_code_page(value: str) -> str | None:
-    code_page = value.strip().lower()
+def known_ansi_code_page(value: str) -> str | None:
+    """The code page written as ``value`` (``cp1250``, ``Windows-1250`` or ``1250``); ``None``
+    when it is none of :data:`ANSI_CODE_PAGES`."""
+    code_page = value.strip().lower().removeprefix("windows-")
     if code_page.isdigit():
         code_page = f"cp{code_page}"
-    return code_page if code_page in _ANSI_CODE_PAGES else None
+    return code_page if code_page in ANSI_CODE_PAGES else None
 
 
 def system_code_page() -> str:
@@ -108,11 +114,11 @@ def system_code_page() -> str:
     except (ValueError, TypeError):
         name, locale_code_page = None, None
     if locale_code_page:
-        ansi = _known_ansi_code_page(locale_code_page)
+        ansi = known_ansi_code_page(locale_code_page)
         if ansi is not None:
             return ansi
     if not name:
-        return _DEFAULT_ANSI
+        return DEFAULT_ANSI
     return ansi_code_page(locale.normalize(name))
 
 

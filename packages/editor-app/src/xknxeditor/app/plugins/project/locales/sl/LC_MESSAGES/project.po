@@ -3473,6 +3473,57 @@ msgstr "Baltska (ISO 8859-13)"
 msgid "Western European (ISO 8859-15)"
 msgstr "Zahodnoevropska (ISO 8859-15)"
 
+msgid "Central European (Windows-1250)"
+msgstr "Srednjeevropska (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Cirilica (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Zahodnoevropska (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Grška (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Turška (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebrejska (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabska (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Baltska (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnamščina (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Tajščina (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japonščina (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Poenostavljena kitajščina (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Korejščina (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Tradicionalna kitajščina (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Datoteka ne navaja, katero kodiranje ima njeno besedilo. Prebrana je bila s tem; če so imena videti napačna, izberite drugo:"
+
+msgid "Example from the file: {name}"
+msgstr "Primer iz datoteke: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Projekt je bil po uvozu spremenjen, zato se datoteka ne prebere znova."
+
 msgid "Set codepage to {code_page}"
 msgstr "Nastavitev kodne strani na {code_page}"
 

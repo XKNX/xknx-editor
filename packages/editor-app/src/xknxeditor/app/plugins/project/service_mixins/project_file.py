@@ -34,6 +34,10 @@ from xknxeditor.app.plugins.backups.store import (
     move_aside,
     project_damage,
 )
+from xknxeditor.app.plugins.project.code_page import (
+    assumed_code_page,
+    checked_code_page,
+)
 from xknxeditor.app.plugins.project.group_address_files import (
     csv_headings,
     explaining_csv,
@@ -1282,6 +1286,7 @@ class ProjectFileMixin(Declared):
         source: Path,
         dest: Path,
         *,
+        encoding: str | None = None,
         cancel: threading.Event | None = None,
         committing: Callable[[], None] | None = None,
     ) -> NewGaProject:
@@ -1291,8 +1296,10 @@ class ProjectFileMixin(Declared):
         A GA export carries only the group-address tree (no devices, topology or product
         data), so there is no catalog ingest and no password - unlike import_knxproj. The
         build goes into a sibling temp file and is atomically swapped into place, so the
-        currently-open project keeps reading until the import is complete. ``cancel`` and
-        ``committing`` work as in :meth:`import_knxproj`."""
+        currently-open project keeps reading until the import is complete. ``encoding`` works as
+        in :meth:`import_group_addresses`, ``cancel`` and ``committing`` as in
+        :meth:`import_knxproj`."""
+        code_page = checked_code_page(encoding) if encoding else None
         dest = with_ending(dest, ".xknx")
         dest = self._as_opened(dest)
         _keep_source(source, dest)
@@ -1310,6 +1317,8 @@ class ProjectFileMixin(Declared):
                         project_name=dest.stem,
                         range_names=self._svc.range_names(),
                         headings=csv_headings(),
+                        encoding=code_page,
+                        assumed_encoding=assumed_code_page(),
                     )
                 check_cancelled(cancel)
                 if committing is not None:
