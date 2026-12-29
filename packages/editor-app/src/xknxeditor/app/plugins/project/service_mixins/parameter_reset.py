@@ -111,8 +111,8 @@ def _changed_parameters(
     current: DynamicUI, new: DynamicUI, rows: Iterable[ParameterRow]
 ) -> tuple[int, int]:
     """How many parameters of a device have another value than in the ``new`` device, hidden ones
-    too, and how many of them are texts the user can enter. Those stored (``rows``) of a module instance the device
-    does not have now count as well: they would come back with it."""
+    too, and how many of them are texts the user can enter. Those stored (``rows``) of a module
+    instance the device does not have now count as well: they would come back with it."""
     now = {unpadded_id(ref): ref for ref in current.parameter_ref_ids()}
     then = {unpadded_id(ref): ref for ref in new.parameter_ref_ids()}
     stored = {unpadded_id(row.ref_id): row for row in rows}

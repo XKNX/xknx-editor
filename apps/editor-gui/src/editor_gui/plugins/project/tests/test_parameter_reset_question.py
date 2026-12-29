@@ -12,6 +12,7 @@ import pytest
 
 from editor_gui.plugins.project.strings import S
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.service import ProjectService
 
 from ._tree_user import TreeUser, build_project, tree_user
 
@@ -129,3 +130,20 @@ def test_not_for_several_marked_devices(user: TreeUser) -> None:
     user.mark("Alpha", "Beta")
     user.menu("Alpha")
     assert S.CONTEXT_RESET_PARAMETERS not in user.drawn
+
+
+def test_gray_without_the_product_data(
+    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.app.plugins.catalog.service import CatalogService
+
+    monkeypatch.setattr(CatalogService, "get_application", lambda *_args: None)
+    monkeypatch.setattr(ProjectService, "_resolve_app", lambda *_args: None)
+    monkeypatch.setattr(ProjectService, "_restore_device", lambda *_args: None)
+    for tree in ("topology", "buildings"):
+        (tmp_path / tree).mkdir()
+        with tree_user(monkeypatch, files, tmp_path / tree, tree) as user:
+            unloaded = {d.name for d in user.project.unloaded_devices}
+            assert "Alpha" in unloaded
+            user.menu("Alpha")
+            assert user.enabled[S.CONTEXT_RESET_PARAMETERS] is False
