@@ -134,8 +134,9 @@ async def rf_devices_in_programming_mode(
 
 async def serial_numbers_in_programming_mode(
     xknx: XKNX, system_broadcast: bool = True
-) -> set[bytes]:
-    """The serial numbers of the devices in programming mode, which tell them by themselves
+) -> dict[bytes, IndividualAddress]:
+    """The serial numbers of the devices in programming mode, which tell them by themselves, each
+    with the address the device answered with
     (NM_Read_SerialNumber_By_ProgrammingMode: a system broadcast
     A_SystemNetworkParameter_Read of PID_SERIAL_NUMBER of the Device Object with the operand
     01h), collected for one poll interval. Not every device has the service."""
@@ -150,7 +151,7 @@ async def serial_numbers_in_programming_mode(
             system_broadcast,
         )
         return {
-            telegram.payload.test_info_and_result[1:]
+            telegram.payload.test_info_and_result[1:]: telegram.source_address
             async for telegram in context.receive(
                 apci.SystemNetworkParameterResponse, timeout=_PROGRAMMING_MODE_POLL_S
             )
@@ -181,7 +182,7 @@ async def wait_for_rf_programming_mode(
             multi = not multi
         devices = await rf_devices_in_programming_mode(xknx, system_broadcast)
         if len(devices) > 1:
-            raise SeveralDevicesInProgrammingMode
+            raise SeveralDevicesInProgrammingMode(devices)
         if devices:
             return devices[0]
         if waiting is None:

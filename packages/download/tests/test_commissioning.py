@@ -359,10 +359,12 @@ async def test_a_replaced_ip_secure_device_is_asked_about(
     async def read(*_: Any, **__: Any) -> bytes | None:
         return found
 
-    async def tell(_xknx: Any, by_system_broadcast: bool) -> set[bytes]:
+    async def tell(
+        _xknx: Any, by_system_broadcast: bool
+    ) -> dict[bytes, IndividualAddress]:
         # Without one from here the router on the way makes it one.
         assert by_system_broadcast is system_broadcast
-        return set(told)
+        return dict.fromkeys(told, IndividualAddress("15.15.255"))
 
     async def look(_xknx: Any) -> list[IndividualAddress]:
         return [IndividualAddress(d) for d in devices]
@@ -480,7 +482,9 @@ async def test_the_serial_numbers_told_in_programming_mode(
             )
 
     monkeypatch.setattr(rf, "_send", send)
-    assert await rf.serial_numbers_in_programming_mode(xknx) == {_FOUND}
+    assert await rf.serial_numbers_in_programming_mode(xknx) == {
+        _FOUND: IndividualAddress("15.15.255")
+    }
     ((read, system_broadcast),) = sent
     assert system_broadcast
     # Object type 0 (device), PID 11 in the upper 12 bits, operand 01h.
@@ -581,8 +585,8 @@ class _NewDevices:
     async def _pressed(self, *_: Any, **__: Any) -> list[IndividualAddress]:
         return [d.address for d in self.devices if d.pressed]
 
-    async def _told(self, *_: Any, **__: Any) -> set[bytes]:
-        return {d.serial for d in self.devices if d.pressed and d.tells}
+    async def _told(self, *_: Any, **__: Any) -> dict[bytes, IndividualAddress]:
+        return {d.serial: d.address for d in self.devices if d.pressed and d.tells}
 
     async def _find(self, _xknx: Any, serial: bytes) -> IndividualAddress | None:
         return next((d.address for d in self.devices if d.serial == serial), None)
