@@ -1403,6 +1403,37 @@ class ProjectStrings:
             count,
         )
 
+    def TOOLS_REPLACE_DIFFERING(self, count: int) -> str:
+        # Below the preview of Replace Device; the rows meant are marked in it. It must not sound
+        # as if the other rows were right.
+        return _.plural(
+            "{count} object may mean something else. Please check the other rows too, as not "
+            "every difference is found.",
+            "{count} objects may mean something else. Please check the other rows too, as not "
+            "every difference is found.",
+            count,
+        )
+
+    @property
+    def TOOLS_REPLACE_DIFFERING_LINKS(self) -> str:
+        # Above a list of group objects with their group addresses, after Replace Device.
+        return _("Linked to a group object that may mean something else:")
+
+    @property
+    def TOOLS_REPLACE_OTHER_TYPE(self) -> str:
+        # Why a group object may mean something else than the one it replaces.
+        return _("Different data type")
+
+    @property
+    def TOOLS_REPLACE_OTHER_DIRECTION(self) -> str:
+        # One group object only sends, the other one only receives.
+        return _("Different direction")
+
+    @property
+    def TOOLS_REPLACE_OTHER_CHANNEL(self) -> str:
+        # The names of two group objects have different channel numbers.
+        return _("Different channel")
+
     @property
     def TOOLS_NOTHING_CHANGED(self) -> str:
         # {reason}: a sentence saying why the action was refused

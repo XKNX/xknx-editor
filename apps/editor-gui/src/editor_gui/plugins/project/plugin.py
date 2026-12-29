@@ -762,6 +762,10 @@ class ProjectPlugin(ParamEdits):
             ),
             load_copy_options=self.extended_copy_options,
             save_copy_options=self.remember_extended_copy_options,
+            get_object_meanings=api.project.object_meanings,
+            get_differing_links=lambda: self.replaced_differing,
+            get_revision=lambda: api.project.revision,
+            application_ready=api.project.application_ready,
         )
 
         self._panels = [

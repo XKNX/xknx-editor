@@ -262,6 +262,23 @@ msgstr "Udskift en enhed med en kopi af en anden i projektet (skabelonen). Den o
 msgid "Not taken over:"
 msgstr "Ikke overtaget:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Sammenkædet med et gruppeobjekt, der kan betyde noget andet:"
+
+msgid "Different data type"
+msgstr "Anden datatype"
+
+msgid "Different direction"
+msgstr "Anden retning"
+
+msgid "Different channel"
+msgstr "Anden kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt kan betyde noget andet. Kontrollér også de andre rækker, da ikke alle forskelle findes."
+msgstr[1] "{count} objekter kan betyde noget andet. Kontrollér også de andre rækker, da ikke alle forskelle findes."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: intet tilsvarende gruppeobjekt"
 

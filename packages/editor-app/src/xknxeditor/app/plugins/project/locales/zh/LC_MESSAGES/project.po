@@ -262,6 +262,22 @@ msgstr "用项目中另一台设备（模板）的副本替换设备。它会沿
 msgid "Not taken over:"
 msgstr "未沿用："
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "已链接到含义可能不同的组对象："
+
+msgid "Different data type"
+msgstr "数据类型不同"
+
+msgid "Different direction"
+msgstr "方向不同"
+
+msgid "Different channel"
+msgstr "通道不同"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} 个对象的含义可能不同。并非所有差异都能被发现，因此也请检查其他行。"
+
 msgid "{object}: no matching group object"
 msgstr "{object}：没有匹配的组对象"
 

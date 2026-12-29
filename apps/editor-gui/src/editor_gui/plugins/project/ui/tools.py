@@ -19,7 +19,7 @@ The pure helpers (:func:`shifted_ia`, :func:`shifted_ga`) are unit-tested withou
 from __future__ import annotations
 
 import weakref
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
@@ -55,6 +55,12 @@ from xknxeditor.app.plugins.project.bulk_edits import (
 from xknxeditor.app.plugins.project.element_status import status_label, usage_label
 from xknxeditor.app.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from xknxeditor.app.plugins.project.messages import S as M
+from xknxeditor.app.plugins.project.object_meaning import (
+    Difference,
+    MovedLinks,
+    ObjectMeaning,
+    differences,
+)
 from xknxeditor.app.plugins.project.project_diff import (
     DiffEntry,
     DiffJob,
@@ -222,7 +228,10 @@ def match_by_number(
 
     Returns ``(old_co, new_co | None)`` for every old object; ``None`` means no compatible match
     (Replace Device then reports it as unmapped)."""
-    by_number = {co.number: co for co in new_cos}
+    by_number: dict[int, ComObject] = {}
+    for co in new_cos:
+        # The first of a number, as the replacement takes it.
+        by_number.setdefault(co.number, co)
     result: list[tuple[ComObject, ComObject | None]] = []
     for co in old_cos:
         candidate = by_number.get(co.number)
@@ -257,6 +266,23 @@ def _why_not_replace(target: Device | None, template: Device | None) -> str:
     if target.node_id == template.node_id:
         return M.TOOLS_REPLACE_ITSELF
     return ""
+
+
+def _moved_text(moved: MovedLinks) -> str:
+    """Links that went to a group object that differs, as a line of the result."""
+    addresses = ", ".join(moved.group_addresses)
+    reason = _differences_text(moved.differences)
+    return f"- {moved.old_object}  ->  {moved.new_object}, {addresses}  ({reason})"
+
+
+def _differences_text(found: Sequence[Difference]) -> str:
+    """In what a group object differs from the one it replaces."""
+    texts = {
+        Difference.DATAPOINT_TYPE: S.TOOLS_REPLACE_OTHER_TYPE,
+        Difference.DIRECTION: S.TOOLS_REPLACE_OTHER_DIRECTION,
+        Difference.CHANNEL: S.TOOLS_REPLACE_OTHER_CHANNEL,
+    }
+    return "; ".join(texts[difference] for difference in found)
 
 
 class ToolsPanel:
@@ -296,6 +322,12 @@ class ToolsPanel:
         get_unloaded_devices: Callable[[], Sequence[UnloadedDevice]] = tuple,
         get_address_findings: Callable[[], list[Finding] | None] = lambda: None,
         get_project_name: Callable[[], str] = lambda: "",
+        get_object_meanings: Callable[[Device], Mapping[str, ObjectMeaning]] = (
+            lambda _device: {}
+        ),
+        get_differing_links: Callable[[], Sequence[MovedLinks]] = tuple,
+        get_revision: Callable[[], int] = lambda: 0,
+        application_ready: Callable[[Device], bool] = lambda _device: True,
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
@@ -308,7 +340,11 @@ class ToolsPanel:
         of, ``get_unloaded_devices`` those without product data, whose addresses Shift Addresses
         counts as in use. ``get_address_findings`` gives what Topology Check shows (see
         ``HealthService.individual_address_findings``), None while that is not known yet.
-        ``get_project_name`` gives the name the labels and the legend show in their heading."""
+        ``get_project_name`` gives the name the labels and the legend show in their heading.
+        The preview of Replace Device marks the group objects that differ by what
+        ``get_object_meanings`` tells, once the applications are loaded (``application_ready``)
+        and anew when ``get_revision`` changes; ``get_differing_links`` gives the links the last
+        replacement moved to such objects."""
         self._copy_tab = ExtendedCopyTab(
             get_style=get_group_address_style,
             get_segments=get_segment_choices,
@@ -333,6 +369,10 @@ class ToolsPanel:
         self._on_shift_addresses = on_shift_addresses
         self._on_navigate = on_navigate
         self._on_replace_device = on_replace_device
+        self._get_object_meanings = get_object_meanings
+        self._get_differing_links = get_differing_links
+        self._get_revision = get_revision
+        self._application_ready = application_ready
         self._get_loaded_key_ids = get_loaded_key_ids
         self._get_unloaded_devices = get_unloaded_devices
         self._get_address_findings = get_address_findings
@@ -374,6 +414,10 @@ class ToolsPanel:
         self._repl_target_node: int | None = None
         self._repl_template_node: int | None = None
         self._repl_filters: dict[str, str] = {}
+        # What differs in the preview, by the reference of the old object, and what it is for:
+        # it evaluates both devices, so never in every frame.
+        self._repl_differences: dict[str, tuple[Difference, ...]] = {}
+        self._repl_differences_key: tuple[int, int, int] | None = None
         # Extended Copy state: the device list's filter, the rest is the tab's own.
         self._copy_filter = ""
         self._copy_tab.reset()
@@ -567,6 +611,32 @@ class ToolsPanel:
         imgui.end_child()
         return chosen
 
+    def _replace_differences(
+        self,
+        target: Device,
+        template: Device,
+        pairs: Sequence[tuple[ComObject, ComObject | None]],
+    ) -> Mapping[str, tuple[Difference, ...]] | None:
+        """In what the matched group objects differ, by the reference of the old one (none: not
+        in it); None while an application still loads in the background."""
+        key = (target.node_id, template.node_id, self._get_revision())
+        if key != self._repl_differences_key:
+            # Both asked for, so both load at the same time.
+            if not all([self._application_ready(d) for d in (target, template)]):
+                return None
+            old = self._get_object_meanings(target)
+            new = self._get_object_meanings(template)
+            self._repl_differences = {
+                old_co.id: found
+                for old_co, new_co in pairs
+                if new_co is not None
+                and old_co.id in old
+                and new_co.id in new
+                and (found := differences(old[old_co.id], new[new_co.id]))
+            }
+            self._repl_differences_key = key
+        return self._repl_differences
+
     def _render_replace_tab(self) -> None:
         devices = self._get_devices()
         if not devices:
@@ -596,18 +666,42 @@ class ToolsPanel:
         )
         # Counted here: the preview draws nothing while it is scrolled out of view.
         mapped = sum(new_co is not None for _, new_co in pairs)
+        differing: Mapping[str, tuple[Difference, ...]] | None = {}
+        if target is not None and template is not None and mapped:
+            differing = self._replace_differences(target, template, pairs)
         if imgui.begin_child("##repl_prev", px_vec2(0.0, 220.0), True):
             for old_co, new_co in pairs:
                 if new_co is None:
                     imgui.text_colored(
                         status_color("error"), f"{_co_label(old_co)}  ->  —"
                     )
+                    continue
+                row = f"{_co_label(old_co)}  ->  {_co_label(new_co)}"
+                if differing and (found := differing.get(old_co.id)):
+                    imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+                    imgui.text_wrapped(f"{row}  ({_differences_text(found)})")
+                    imgui.pop_style_color()
                 else:
-                    imgui.text_wrapped(f"{_co_label(old_co)}  ->  {_co_label(new_co)}")
+                    imgui.text_wrapped(row)
         imgui.end_child()
         imgui.text_disabled(
             why_not or S.TOOLS_REPLACE_COUNT(mapped).format(count=mapped)
         )
+        if differing is None:
+            ready = [
+                self._application_ready(device)
+                for device in (target, template)
+                if device is not None
+            ]
+            loading(
+                "##repl_loading",
+                S.COMPARE_LOADING.format(done=sum(ready), total=len(ready)),
+            )
+        elif differing:
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            count = len(differing)
+            imgui.text_wrapped(S.TOOLS_REPLACE_DIFFERING(count).format(count=count))
+            imgui.pop_style_color()
         # The device replaced is deleted, with the key it holds.
         if (
             target is not None
@@ -631,6 +725,9 @@ class ToolsPanel:
                 if errors:
                     lost = "\n".join(f"- {error}" for error in errors)
                     self._status += f"\n{S.TOOLS_REPLACE_LOST}\n{lost}"
+                if moved := self._get_differing_links():
+                    self._status += f"\n{S.TOOLS_REPLACE_DIFFERING_LINKS}\n"
+                    self._status += "\n".join(map(_moved_text, moved))
         imgui.end_disabled()
         self._render_status()
 

@@ -328,6 +328,23 @@ msgstr "Vervang een apparaat door een kopie van een ander apparaat in het projec
 msgid "Not taken over:"
 msgstr "Niet overgenomen:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Gekoppeld aan een groepsobject dat iets anders kan betekenen:"
+
+msgid "Different data type"
+msgstr "Ander datatype"
+
+msgid "Different direction"
+msgstr "Andere richting"
+
+msgid "Different channel"
+msgstr "Ander kanaal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} object kan iets anders betekenen. Controleer ook de andere rijen, want niet elk verschil wordt gevonden."
+msgstr[1] "{count} objecten kunnen iets anders betekenen. Controleer ook de andere rijen, want niet elk verschil wordt gevonden."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: geen passend groepsobject"
 

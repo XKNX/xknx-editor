@@ -627,6 +627,24 @@ msgstr "Înlocuiește un dispozitiv cu o copie a altuia din proiect (șablonul).
 msgid "Not taken over:"
 msgstr "Nu s-au preluat:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Legat de un obiect de comunicare care poate avea altă semnificație:"
+
+msgid "Different data type"
+msgstr "Alt tip de date"
+
+msgid "Different direction"
+msgstr "Altă direcție"
+
+msgid "Different channel"
+msgstr "Alt canal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} obiect poate avea altă semnificație. Verificați și celelalte rânduri, deoarece nu sunt găsite toate diferențele."
+msgstr[1] "{count} obiecte pot avea altă semnificație. Verificați și celelalte rânduri, deoarece nu sunt găsite toate diferențele."
+msgstr[2] "{count} de obiecte pot avea altă semnificație. Verificați și celelalte rânduri, deoarece nu sunt găsite toate diferențele."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: niciun obiect de comunicare corespunzător"
 

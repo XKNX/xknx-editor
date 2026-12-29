@@ -262,6 +262,23 @@ msgstr "Bir cihazı projedeki başka bir cihazın (şablonun) kopyasıyla deği�
 msgid "Not taken over:"
 msgstr "Devralınmayanlar:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Başka bir anlama gelebilecek bir grup nesnesine bağlandı:"
+
+msgid "Different data type"
+msgstr "Farklı veri tipi"
+
+msgid "Different direction"
+msgstr "Farklı yön"
+
+msgid "Different channel"
+msgstr "Farklı kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} nesne başka bir anlama gelebilir. Her fark bulunmadığından diğer satırları da kontrol edin."
+msgstr[1] "{count} nesne başka bir anlama gelebilir. Her fark bulunmadığından diğer satırları da kontrol edin."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: eşleşen grup nesnesi yok"
 

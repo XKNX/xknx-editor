@@ -262,6 +262,24 @@ msgstr "Замінює пристрій копією іншого пристро
 msgid "Not taken over:"
 msgstr "Не перенесено:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Зв'язано з груповим об'єктом, який може означати інше:"
+
+msgid "Different data type"
+msgstr "Інший тип даних"
+
+msgid "Different direction"
+msgstr "Інший напрямок"
+
+msgid "Different channel"
+msgstr "Інший канал"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} об'єкт може означати інше. Перевірте й інші рядки, оскільки знаходяться не всі відмінності."
+msgstr[1] "{count} об'єкти можуть означати інше. Перевірте й інші рядки, оскільки знаходяться не всі відмінності."
+msgstr[2] "{count} об'єктів можуть означати інше. Перевірте й інші рядки, оскільки знаходяться не всі відмінності."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: немає відповідного групового об'єкта"
 

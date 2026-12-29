@@ -262,6 +262,23 @@ msgstr "Vaihda laite projektin toisen laitteen (mallin) kopioon. Se saa huoneen,
 msgid "Not taken over:"
 msgstr "Ei siirretty:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Linkitetty ryhmäobjektiin, joka voi tarkoittaa jotain muuta:"
+
+msgid "Different data type"
+msgstr "Eri tietotyyppi"
+
+msgid "Different direction"
+msgstr "Eri suunta"
+
+msgid "Different channel"
+msgstr "Eri kanava"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekti voi tarkoittaa jotain muuta. Tarkista myös muut rivit, sillä kaikkia eroja ei löydetä."
+msgstr[1] "{count} objektia voi tarkoittaa jotain muuta. Tarkista myös muut rivit, sillä kaikkia eroja ei löydetä."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: ei vastaavaa ryhmäobjektia"
 

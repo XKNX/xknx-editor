@@ -627,6 +627,23 @@ msgstr "Egy eszköz cseréje a projekt egy másik eszközének (a sablonnak) a m
 msgid "Not taken over:"
 msgstr "Nem lett átvéve:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Olyan kommunikációs objektummal összekapcsolva, amely mást jelenthet:"
+
+msgid "Different data type"
+msgstr "Eltérő adattípus"
+
+msgid "Different direction"
+msgstr "Eltérő irány"
+
+msgid "Different channel"
+msgstr "Eltérő csatorna"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objektum mást jelenthet. Ellenőrizze a többi sort is, mert nem minden eltérés ismerhető fel."
+msgstr[1] "{count} objektum mást jelenthet. Ellenőrizze a többi sort is, mert nem minden eltérés ismerhető fel."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: nincs megfelelő kommunikációs objektum"
 

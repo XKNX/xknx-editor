@@ -262,6 +262,24 @@ msgstr "Nahradí zařízení kopií jiného zařízení v projektu (šablony). P
 msgid "Not taken over:"
 msgstr "Nepřevzato:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Propojeno se skupinovým objektem, který může mít jiný význam:"
+
+msgid "Different data type"
+msgstr "Jiný datový typ"
+
+msgid "Different direction"
+msgstr "Jiný směr"
+
+msgid "Different channel"
+msgstr "Jiný kanál"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt může mít jiný význam. Zkontrolujte i ostatní řádky, ne každý rozdíl se najde."
+msgstr[1] "{count} objekty mohou mít jiný význam. Zkontrolujte i ostatní řádky, ne každý rozdíl se najde."
+msgstr[2] "{count} objektů může mít jiný význam. Zkontrolujte i ostatní řádky, ne každý rozdíl se najde."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: žádný odpovídající skupinový objekt"
 

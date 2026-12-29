@@ -626,6 +626,23 @@ msgstr "Skipta út tæki fyrir afrit af öðru tæki í verkefninu (sniðmátinu
 msgid "Not taken over:"
 msgstr "Ekki flutt:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Tengt samskiptahlut sem gæti þýtt eitthvað annað:"
+
+msgid "Different data type"
+msgstr "Önnur gagnagerð"
+
+msgid "Different direction"
+msgstr "Önnur stefna"
+
+msgid "Different channel"
+msgstr "Önnur rás"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} hlutur gæti þýtt eitthvað annað. Athugaðu einnig hinar línurnar, því ekki finnst allur munur."
+msgstr[1] "{count} hlutir gætu þýtt eitthvað annað. Athugaðu einnig hinar línurnar, því ekki finnst allur munur."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: enginn samsvarandi samskiptahlutur"
 

@@ -1054,7 +1054,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         object, unless the new one has the same values. The serial
         number, the MAC address and what was downloaded are not taken over: the new device has to
         be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors,
-        devices_with_loaded_key}:
+        differing_links, devices_with_loaded_key}:
         replaced is false when nothing was changed, e.g. because KNX Secure does not allow one
         of the links (errors then names the group object, the group address and the reason) or a
         KNX Secure table of a device would outgrow what its application allows (errors then names
@@ -1063,6 +1063,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         not taken over: linked or changed objects without a match, and e.g. channel names,
         additional addresses the new device does not have, or the plug-in data of the template
         that is not copied (e.g. the DALI devices found on the template's line).
+        differing_links is [{old_object, new_object, group_addresses, differences}]: the links that
+        were moved, but to an object that is something else in its product, so they may act on the
+        wrong function. differences has "datapoint_type", "direction" (one only sends, the other
+        only receives) and/or "channel" (other numbers in name and function). It is a hint: some
+        listed objects may be right, and an object not listed can mean something else too.
         devices_with_loaded_key is [{node_id, name, individual_address}] of the replaced device
         when it was downloaded with KNX Secure: its key was deleted with it, and without the key
         it can only be used again after a reset by hand (see project_remove_device)."""
@@ -1089,9 +1094,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             keys = removed_loaded_keys(project, run)
             # Refused or taken back: the device is still there, as it was.
+            replaced = project.find_device_by_node_id(nid) is None
             return {
-                "replaced": project.find_device_by_node_id(nid) is None,
+                "replaced": replaced,
                 **result,
+                "differing_links": [
+                    {
+                        "old_object": moved.old_object,
+                        "new_object": moved.new_object,
+                        "group_addresses": list(moved.group_addresses),
+                        "differences": [str(found) for found in moved.differences],
+                    }
+                    for moved in (edits.replaced_differing if replaced else ())
+                ],
                 "devices_with_loaded_key": keys,
             }
 
