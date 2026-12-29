@@ -205,6 +205,18 @@ msgstr "No se puede acceder a la interfaz o no responde."
 msgid "All tunnels of the interface are in use."
 msgstr "Todos los túneles de la interfaz están en uso."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "La interfaz no tiene ningún túnel libre con una dirección individual única. Compruebe las direcciones de túnel de la interfaz."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "El túnel solicitado de la interfaz ya está en uso."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Las contraseñas utilizadas no permiten acceder al túnel solicitado. Compruebe que el proyecto o el keyring corresponde a la interfaz."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "La dirección solicitada no es una dirección de túnel de la interfaz. Compruebe que el proyecto o el keyring corresponde a la interfaz."
+
 msgid "The interface refused the connection ({code})."
 msgstr "La interfaz rechazó la conexión ({code})."
 

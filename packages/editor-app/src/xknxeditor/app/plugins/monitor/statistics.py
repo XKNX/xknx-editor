@@ -27,6 +27,8 @@ if TYPE_CHECKING:
 class AddressCount:
     """How many telegrams one address (a source device or a destination group) accounts for."""
 
+    # Its 16 bits, and as text.
+    raw: int
     address: str
     name: str
     description: str
@@ -53,7 +55,7 @@ def _ranked(
     """Turn raw counts into :class:`AddressCount`s, most frequent first, then by address
     (1/2/9 before 1/2/10)."""
     return [
-        AddressCount(*names[raw], count)
+        AddressCount(raw, *names[raw], count)
         for raw, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     ]
 

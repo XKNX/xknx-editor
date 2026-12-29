@@ -536,12 +536,27 @@ async def test_another_choice_ends_the_wait_for_the_password(
             lambda: M.CONNECT_NO_FREE_TUNNEL,
         ),
         (
+            _refused(
+                RequestResponseError(
+                    "", error_code=ErrorCode.E_NO_MORE_UNIQUE_CONNECTIONS
+                )
+            ),
+            lambda: M.CONNECT_NO_UNIQUE_ADDRESS,
+        ),
+        (
             _refused(RequestResponseError("", error_code=ErrorCode.E_CONNECTION_TYPE)),
             lambda: M.CONNECT_REFUSED.format(code="E_CONNECTION_TYPE"),
         ),
         (CommunicationError("something else"), lambda: "something else"),
     ],
-    ids=["unreachable", "no answer", "tunnels in use", "refused", "other"],
+    ids=[
+        "unreachable",
+        "no answer",
+        "tunnels in use",
+        "no unique address",
+        "refused",
+        "other",
+    ],
 )
 async def test_a_failed_connect_says_why_and_can_be_tried_again(
     window: _Window, error: Exception, reason: Callable[[], str]

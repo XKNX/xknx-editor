@@ -525,6 +525,24 @@ msgstr "Gruppenadresse {address} ausblenden"
 msgid "Hide Device {address}"
 msgstr "Gerät {address} ausblenden"
 
+msgid "Show Group Address {address}"
+msgstr "Gruppenadresse {address} anzeigen"
+
+msgid "Show Device {address}"
+msgstr "Gerät {address} anzeigen"
+
+msgid "This group address is not in the project"
+msgstr "Diese Gruppenadresse ist nicht im Projekt"
+
+msgid "No device in the project has this address"
+msgstr "Kein Gerät im Projekt hat diese Adresse"
+
+msgid "Several devices in the project have this address"
+msgstr "Mehrere Geräte im Projekt haben diese Adresse"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "Das Projekt wird gerade von einer anderen Aufgabe verwendet. Bitte gleich noch einmal versuchen."
+
 msgid "Only: {address}"
 msgstr "Nur: {address}"
 

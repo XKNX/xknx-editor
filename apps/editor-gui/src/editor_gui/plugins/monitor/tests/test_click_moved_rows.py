@@ -17,6 +17,7 @@ from editor_gui.plugins.monitor.tests.telegram_table_support import (
     SHIFT,
     Filtered,
 )
+from editor_gui.plugins.monitor.tests.telegram_view_support import NotedPlaces
 from editor_gui.plugins.monitor.ui import MonitorPanel
 from xknxeditor.app.plugins.monitor.formatting import (
     DeviceEntry,
@@ -64,13 +65,13 @@ class Clicked(Filtered):
             },
             devices={IndividualAddress("1.1.1").raw: DeviceEntry("Button")},
         )
-        self.jumps: list[int] = []
+        self.places = NotedPlaces()
         self.panel = MonitorPanel(
             self.service,
             self.connection,
             lambda: [],
             lambda: self.index,
-            on_select_device=self.jumps.append,
+            places=self.places,
         )
         self.view = self.panel._views[kind]  # pyright: ignore[reportPrivateUsage]
         # Lines above the table that come and go, in the tabs without a bar too.
@@ -84,6 +85,11 @@ class Clicked(Filtered):
         self.panel.open_tab(kind.value)
         self.records: list[MonitorRecord] = []
         self.settle()
+
+    @property
+    def jumps(self) -> list[int]:
+        """The devices shown."""
+        return [address.raw for address in self.places.shown]
 
     def _toggle(self) -> None:
         self.toggled += 1
@@ -192,7 +198,7 @@ def menu_of(record: MonitorRecord) -> list[str]:
     address, device = (SWITCH, "1.1.1") if record.number % 2 else (TEMPERATURE, "1.1.2")
     return [
         f"{action} {what}"
-        for action in ("Only", "Hide")
+        for action in ("Show", "Only", "Hide")
         for what in (f"Group Address {address}", f"Device {device}")
     ]
 

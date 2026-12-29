@@ -49,6 +49,11 @@ from xknxeditor.app.plugins.project.tests.busch_jaeger_rcp_support import (
 from xknxeditor.app.plugins.project.tests.carel_support import carel, imported
 from xknxeditor.app.plugins.project.tests.gira_smartsensor_support import model, sensor
 from xknxeditor.app.plugins.project.tests.powertool_support import native_project
+from xknxeditor.app.plugins.project.tests.several_devices_support import (
+    count_full_reads,
+    devices_state,
+    reopened_state,
+)
 from xknxeditor.app.plugins.project.tests.smarttouch_support import synthetic
 from xknxeditor.dali.backup_store import dump_backup_store, load_backup_store
 from xknxeditor.dali.configuration import compile_configuration
@@ -217,7 +222,9 @@ def test_a_pasted_configuration_replaces_the_plug_in_data(tmp_path: Path) -> Non
     assert len(proj.history()) == steps + 1
 
 
-def test_several_targets_get_the_plug_in_data_in_one_undo_step(tmp_path: Path) -> None:
+def test_several_targets_get_the_plug_in_data_in_one_undo_step(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     proj, cat = _project(tmp_path)
     source, first, second = (_add(proj, cat, name) for name in ("Source", "A", "B"))
     _store(proj, source, "Store", b"source")
@@ -231,8 +238,16 @@ def test_several_targets_get_the_plug_in_data_in_one_undo_step(tmp_path: Path) -
     plugin._device_config_clipboard = proj.copy_device_config(source)
     plugin._paste_config_targets = lambda _node: [first, second]
     steps = len(proj.history())
+    assert len(proj.devices) == 3
+    reads = count_full_reads(proj, monkeypatch)
 
     plugin._on_paste_config(first, True, True)
+    # Only the targets are built again, with the new data.
+    assert [
+        proj.device_binary_data(device, "Store")
+        for device in sorted(proj.devices, key=lambda d: d.node_id)
+    ] == [b"source"] * 3
+    assert reads == []
     assert _data(proj, first, "Store") == _data(proj, second, "Store") == b"source"
     assert len(proj.history()) == steps + 1
     (message,) = told
@@ -729,7 +744,12 @@ def test_a_pasted_configuration_has_the_datapoints_of_the_carel_gateway(
     assert (proj.carel(target), _carel_objects(proj, target)) == before
     proj.redo()
     assert (proj.carel(target), _carel_objects(proj, target)) == after
-    # Nothing is left to change.
+    # Built alone, the device is as one of the project opened again.
+    state = devices_state(proj)
+    assert reopened_state(proj) == state
+    # Nothing is left to change; the ids of the links are those of a new session.
+    clip = proj.copy_device_config(source)
+    assert clip is not None
     assert proj.paste_device_config(target, clip) == (True, 0, 0)
     assert len(proj.history()) == steps + 1
 

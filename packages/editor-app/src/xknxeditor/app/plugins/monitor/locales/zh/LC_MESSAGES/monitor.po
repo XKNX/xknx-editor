@@ -512,6 +512,24 @@ msgstr "隐藏组地址 {address}"
 msgid "Hide Device {address}"
 msgstr "隐藏设备 {address}"
 
+msgid "Show Group Address {address}"
+msgstr "显示组地址 {address}"
+
+msgid "Show Device {address}"
+msgstr "显示设备 {address}"
+
+msgid "This group address is not in the project"
+msgstr "此组地址不在项目中"
+
+msgid "No device in the project has this address"
+msgstr "项目中没有设备使用此地址"
+
+msgid "Several devices in the project have this address"
+msgstr "项目中有多个设备使用此地址"
+
+msgid "The project is in use by another task. Try again in a moment."
+msgstr "项目正被另一个任务使用。请稍后重试。"
+
 msgid "Only: {address}"
 msgstr "仅：{address}"
 
