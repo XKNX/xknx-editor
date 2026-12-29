@@ -1029,7 +1029,7 @@ class TestConnectionTypeSetting:
             state=ConnectionState.DISCONNECTED,
             use_serial_number=True,
             busmonitor_active=False,
-            tell_user=lambda _text: False,
+            log_and_tell=lambda log, event, _text, **fields: log(event, **fields),
             busy_operation=None,
         )
         saved: list[bool] = []

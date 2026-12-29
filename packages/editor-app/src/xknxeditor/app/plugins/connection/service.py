@@ -867,7 +867,9 @@ class ConnectionService(ConnectionStateMonitor):
     ) -> None:
         """Log ``event`` and tell the user ``text`` instead of the technical entry, which has a
         toast of its own without a UI to show the text in."""
-        log(event, **fields, told=None if self.tell is None else _public(text))
+        if self.tell is not None:
+            fields["told"] = _public(text)
+        log(event, **fields)
         self.tell_user(text)
 
     def refuse(self, op: str, reason: str, *, event: str | None = None) -> None:

@@ -276,7 +276,7 @@ class ProjectLog:
         self._owner_guid = ""
         self._owner_name = ""
         # Unreadable files that were kept under another name, to tell the user about.
-        self._kept_files: list[str] = []
+        self._kept_files: list[Path] = []
         self._logger = logger
         self._saver = LogSaver(
             self._log,
@@ -370,21 +370,21 @@ class ProjectLog:
 
     def _on_damaged_file(self, kept: Path, error: str) -> None:
         """Maybe on the thread that writes: the next frame tells the user."""
-        text = S.SAVED_UNREADABLE.format(path=kept)
         self._logger.warning(
             "saved telegrams of the group monitor not readable",
             path=str(kept),
             error=error,
-            told=text,
+            told=S.SAVED_UNREADABLE.format(path=kept),
         )
-        self._kept_files.append(text)
+        self._kept_files.append(kept)
 
     def autosave_tick(self) -> None:
         """Called each frame from the app loop: load a newly-opened project's file, write it
         periodically in the background. Does nothing while a project is loading, so a transient
         import does not make the log reload and drop telegrams recorded since."""
         while self._kept_files:
-            self._api.tell_refused(self._kept_files.pop(0))
+            path = self._kept_files.pop(0)
+            self._api.tell_refused(S.SAVED_UNREADABLE.format(path=path))
         current = self._current_project()
         if current is None:
             return
