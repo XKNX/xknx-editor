@@ -6898,3 +6898,54 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopie"
 msgstr[1] "{count} kopieën"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Lijn 1 moet op normale busbediening worden ingesteld (DaliLine.0.LineConfig = 1) voordat kanalen worden toegewezen."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Op lijn 1 is geen vrije toewijzingsplaats beschikbaar."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Op lijn 1 zijn geen ECG-kanalen ingeschakeld (verhoog eerst DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Voor het toewijzen van een nieuw gevonden ECG is een willekeurig adres nodig."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Willekeurig adres {address} is al toegewezen aan ECG {short_address}; hef eerst de toewijzing op."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} is op lijn {line} niet toegewezen."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Een resolutie geldt alleen voor helderheidssensoren."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Kanaaltype wordt niet ondersteund door deze applicatieversie: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Op lijn 1 zijn geen kanalen van dit type ingeschakeld (verhoog eerst {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Ingangsapparaat {short_address}, instantie {instance_number}, is al toegewezen als {kind}; hef eerst de toewijzing op."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Ingangsapparaat {short_address} is al gekoppeld aan willekeurig adres {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Willekeurig adres {address} is al toegewezen aan ingangsapparaat {short_address}; hef eerst de toewijzing op."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Voor het toewijzen van een ingangsapparaat dat niet in de opgeslagen inventaris staat, is een willekeurig adres nodig."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Ingangsapparaat {short_address}, instantie {instance_number}, heeft DALI-type {actual}, maar dit kanaaltype vereist type {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} is al toegewezen aan ingangsapparaat {short_address}, instantie {instance_number}; hef eerst de toewijzing op."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Helderheidssensoren vereisen een resolutie van 0 tot 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Ingangsapparaat {short_address}, instantie {instance_number}, is op lijn {line} niet toegewezen."

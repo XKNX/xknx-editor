@@ -6864,3 +6864,54 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopi"
 msgstr[1] "{count} kopier"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linje 1 må stilles inn på normal busdrift (DaliLine.0.LineConfig = 1) før kanaler tilordnes."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Det finnes ingen ledig tilordningsplass på linje 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Ingen ECG-kanaler er aktivert på linje 1 (øk DaliLine.0.ChannelCount først)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "En nyfunnet ECG må tilordnes med en tilfeldig adresse."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Tilfeldig adresse {address} er allerede tilordnet ECG {short_address}; oppheve tilordningen først."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} er ikke tilordnet på linje {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "En oppløsning gjelder bare for lyssensorer."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Kanaltypen støttes ikke av denne applikasjonsversjonen: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Ingen kanaler av denne typen er aktivert på linje 1 (øk {parameter} først)."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Inngangsenheten {short_address}, instans {instance_number}, er allerede tilordnet som {kind}; oppheve tilordningen først."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Inngangsenheten {short_address} er allerede tilknyttet med tilfeldig adresse {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Tilfeldig adresse {address} er allerede tilordnet inngangsenheten {short_address}; oppheve tilordningen først."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "En inngangsenhet som ikke finnes i den lagrede oversikten, må tilordnes med en tilfeldig adresse."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Inngangsenheten {short_address}, instans {instance_number}, har DALI-type {actual}, men denne kanaltypen krever type {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} er allerede tilordnet inngangsenheten {short_address}, instans {instance_number}; oppheve tilordningen først."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Lysssensorer krever en oppløsning fra 0 til 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Inngangsenheten {short_address}, instans {instance_number}, er ikke tilordnet på linje {line}."

@@ -6864,3 +6864,54 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopio"
 msgstr[1] "{count} kopiota"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linjan 1 on oltava normaalissa väylätoiminnassa (DaliLine.0.LineConfig = 1) ennen kanavien määrittämistä."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Linjalla 1 ei ole vapaata kartoituspaikkaa."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Linjalla 1 ei ole käytössä ECG-kanavia (suurenna ensin DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Äskettäin löydetyn ECG:n määrittämiseen tarvitaan satunnaisosoite."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Satunnaisosoite {address} on jo määritetty ECG:lle {short_address}; poista määritys ensin."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} ei ole määritetty linjalle {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Tarkkuus koskee vain kirkkausantureita."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Tämä sovellusversio ei tue kanavatyyppiä: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Linjalla 1 ei ole käytössä tämän tyyppisiä kanavia (suurenna ensin {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Syöttölaite {short_address}, instanssi {instance_number}, on jo määritetty tyypiksi {kind}; poista määritys ensin."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Syöttölaite {short_address} on jo kartoitettu satunnaisosoitteella {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Satunnaisosoite {address} on jo määritetty syöttölaitteelle {short_address}; poista määritys ensin."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Tallennetussa luettelossa olemattoman syöttölaitteen määrittämiseen tarvitaan satunnaisosoite."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Syöttölaitteen {short_address} instanssilla {instance_number} on DALI-tyyppi {actual}, mutta tämä kanavatyyppi vaatii tyypin {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} on jo määritetty syöttölaitteelle {short_address}, instanssi {instance_number}; poista määritys ensin."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Kirkkausantureille tarvitaan tarkkuus väliltä 0–254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Syöttölaite {short_address}, instanssi {instance_number}, ei ole määritetty linjalle {line}."

@@ -6995,3 +6995,54 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} Kopie"
 msgstr[1] "{count} Kopien"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linie 1 muss auf normalen Busbetrieb eingestellt sein (DaliLine.0.LineConfig = 1), bevor Kanäle zugeordnet werden."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Auf Linie 1 ist kein freier Zuordnungsplatz verfügbar."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Auf Linie 1 sind keine EVG-Kanäle aktiviert (erhöhen Sie zuerst DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Zum Zuordnen eines neu gefundenen EVGs wird eine Zufallsadresse benötigt."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Die Zufallsadresse {address} ist bereits dem EVG {short_address} zugeordnet; heben Sie die Zuordnung zuerst auf."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "EVG {short_address} ist auf Linie {line} nicht zugeordnet."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Eine Auflösung gilt nur für Helligkeitssensoren."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Kanaltyp von dieser Applikationsversion nicht unterstützt: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Auf Linie 1 sind keine Kanäle dieses Typs aktiviert (erhöhen Sie zuerst {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Eingabegerät {short_address}, Instanz {instance_number}, ist bereits als {kind} zugeordnet; heben Sie die Zuordnung zuerst auf."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Eingabegerät {short_address} ist bereits mit der Zufallsadresse {address} zugeordnet."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Die Zufallsadresse {address} ist bereits dem Eingabegerät {short_address} zugeordnet; heben Sie die Zuordnung zuerst auf."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Zum Zuordnen eines Eingabegeräts, das nicht im gespeicherten Bestand steht, wird eine Zufallsadresse benötigt."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Eingabegerät {short_address}, Instanz {instance_number}, hat den DALI-Typ {actual}, dieser Kanaltyp benötigt jedoch Typ {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} ist bereits dem Eingabegerät {short_address}, Instanz {instance_number}, zugeordnet; heben Sie die Zuordnung zuerst auf."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Für Helligkeitssensoren ist eine Auflösung von 0 bis 254 erforderlich."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Eingabegerät {short_address}, Instanz {instance_number}, ist auf Linie {line} nicht zugeordnet."

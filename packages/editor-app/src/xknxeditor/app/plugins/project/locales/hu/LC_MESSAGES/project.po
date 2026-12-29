@@ -6892,3 +6892,54 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} másolat"
 msgstr[1] "{count} másolat"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Az 1. vonalat normál buszüzemre kell állítani (DaliLine.0.LineConfig = 1), mielőtt csatornákat rendelne hozzá."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Az 1. vonalon nincs szabad hozzárendelési hely."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Az 1. vonalon nincs engedélyezett ECG-csatorna (először növelje a DaliLine.0.ChannelCount értékét)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Újonnan felismert ECG hozzárendeléséhez véletlen címre van szükség."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "A(z) {address} véletlen cím már hozzá van rendelve a(z) {short_address} ECG-hez; előbb szüntesse meg a hozzárendelést."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "Az ECG {short_address} nincs hozzárendelve a(z) {line}. vonalon."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "A felbontás csak a fényerő-érzékelőkre vonatkozik."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Ez az alkalmazásverzió nem támogatja a csatornatípust: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Az 1. vonalon nincs engedélyezett csatorna ebből a típusból (először növelje a(z) {parameter} értékét)."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példánya már hozzá van rendelve ehhez: {kind}; előbb szüntesse meg a hozzárendelést."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "A(z) {short_address} bemeneti eszköz már hozzá van rendelve a(z) {address} véletlen címhez."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "A {address} véletlen cím már hozzá van rendelve a(z) {short_address} bemeneti eszközhöz; előbb szüntesse meg a hozzárendelést."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "A mentett leltárban nem szereplő bemeneti eszköz hozzárendeléséhez véletlen címre van szükség."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példányának DALI-típusa {actual}, de ez a csatornatípus a(z) {expected} típust igényli."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "A(z) {channel} már hozzá van rendelve a(z) {short_address} bemeneti eszköz {instance_number}. példányához; előbb szüntesse meg a hozzárendelést."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "A fényerő-érzékelőkhöz 0 és 254 közötti felbontás szükséges."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "A(z) {short_address} bemeneti eszköz {instance_number}. példánya nincs hozzárendelve a(z) {line}. vonalon."

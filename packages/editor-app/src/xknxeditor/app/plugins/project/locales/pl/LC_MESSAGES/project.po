@@ -6953,3 +6953,54 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kopia"
 msgstr[1] "{count} kopie"
 msgstr[2] "{count} kopii"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linia 1 musi być ustawiona na normalną pracę magistrali (DaliLine.0.LineConfig = 1), zanim zostaną przypisane kanały."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Na linii 1 nie ma wolnego miejsca przypisania."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Na linii 1 nie są włączone żadne kanały ECG (najpierw zwiększ DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Aby przypisać nowo wykryty ECG, potrzebny jest adres losowy."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Adres losowy {address} jest już przypisany do ECG {short_address}; najpierw usuń przypisanie."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} nie jest przypisany na linii {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Rozdzielczość dotyczy tylko czujników jasności."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Typ kanału nieobsługiwany przez tę wersję aplikacji: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Na linii 1 nie są włączone żadne kanały tego typu (najpierw zwiększ {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Urządzenie wejściowe {short_address}, instancja {instance_number}, jest już przypisane jako {kind}; najpierw usuń przypisanie."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Urządzenie wejściowe {short_address} jest już odwzorowane z adresem losowym {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Adres losowy {address} jest już przypisany do urządzenia wejściowego {short_address}; najpierw usuń przypisanie."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Aby przypisać urządzenie wejściowe, którego nie ma w zapisanym spisie, potrzebny jest adres losowy."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Urządzenie wejściowe {short_address}, instancja {instance_number}, ma typ DALI {actual}, ale ten typ kanału wymaga typu {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} jest już przypisany do urządzenia wejściowego {short_address}, instancja {instance_number}; najpierw usuń przypisanie."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Czujniki jasności wymagają rozdzielczości od 0 do 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Urządzenie wejściowe {short_address}, instancja {instance_number}, nie jest przypisane na linii {line}."

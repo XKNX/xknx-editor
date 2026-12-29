@@ -6953,3 +6953,54 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kopie"
 msgstr[1] "{count} kopie"
 msgstr[2] "{count} kopií"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linka 1 musí být nastavena na normální provoz sběrnice (DaliLine.0.LineConfig = 1), než se přiřadí kanály."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Na lince 1 není volné mapovací místo."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Na lince 1 nejsou povoleny žádné kanály ECG (nejprve zvyšte DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "K přiřazení nově nalezeného ECG je zapotřebí náhodná adresa."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Náhodná adresa {address} je již přiřazena k ECG {short_address}; nejprve ji zrušte."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} není na lince {line} přiřazeno."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Rozlišení se týká pouze senzorů jasu."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Typ kanálu není touto verzí aplikace podporován: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Na lince 1 nejsou povoleny žádné kanály tohoto typu (nejprve zvyšte {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Vstupní zařízení {short_address}, instance {instance_number}, je již přiřazeno jako {kind}; nejprve je zrušte."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Vstupní zařízení {short_address} je již namapováno s náhodnou adresou {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Náhodná adresa {address} je již přiřazena vstupnímu zařízení {short_address}; nejprve ji zrušte."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "K přiřazení vstupního zařízení, které není v uložené inventuře, je zapotřebí náhodná adresa."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Vstupní zařízení {short_address}, instance {instance_number}, má typ DALI {actual}, ale tento typ kanálu vyžaduje typ {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} je již přiřazen vstupnímu zařízení {short_address}, instanci {instance_number}; nejprve jej zrušte."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Pro senzory jasu je vyžadováno rozlišení 0 až 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Vstupní zařízení {short_address}, instance {instance_number}, není na lince {line} přiřazeno."

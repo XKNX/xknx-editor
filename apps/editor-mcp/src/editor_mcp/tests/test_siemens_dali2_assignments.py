@@ -10,9 +10,10 @@ from fastmcp.exceptions import ToolError
 
 from editor_mcp.server import build_server
 from editor_mcp.tests.server_support import _build_ctx, _data
-from xknxeditor.app.plugins.project.tests.test_siemens_dali2_assignments import (
-    _cached_blob,
+from xknxeditor.app.plugins.project.service import ProjectService
+from xknxeditor.app.plugins.project.tests.siemens_dali2_support import (
     build_siemens_dali2_app,
+    cached_blob,
 )
 from xknxeditor.app.siemens_dali2_assignments import BLOB_NAME
 
@@ -29,12 +30,13 @@ def _setup(tmp_path, monkeypatch, *, twin: bool = True, version: str = "30"):
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.new(tmp_path / "siemens_mcp.xknx")
-    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
-    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    # On the class, so that a dry run's copy of the project finds the application too.
+    monkeypatch.setattr(ProjectService, "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(ProjectService, "_application_source", lambda *args: None)
     node_id = project.add_device("P-1", "HP-1", "Siemens DALI-2", app)
     device = project.find_device_by_node_id(node_id)
     assert device is not None
-    project.persist_device_blob(device, BLOB_NAME, _cached_blob())
+    project.persist_device_blob(device, BLOB_NAME, cached_blob())
     return ctx, node_id, device.individual_address
 
 
@@ -306,5 +308,58 @@ async def test_mcp_batch_edit_siemens_dali2_atomic_and_rollback(tmp_path, monkey
             )
             assert bad_bool["rolled_back"] is True
             assert "integer" in bad_bool["results"][0]["error"]
+    finally:
+        ctx.api.project.close()
+
+
+async def test_mcp_batch_preview_of_siemens_dali2_works_on_a_copy(
+    tmp_path, monkeypatch
+):
+    ctx, node_id, address = _setup(tmp_path, monkeypatch)
+    try:
+        async with Client(build_server(ctx)) as client:
+            read_before = await _data(
+                client, "project_siemens_dali2_assignments", device_address=address
+            )
+            cursor_before = ctx.api.project.cursor
+            preview = await _data(
+                client,
+                "project_batch",
+                dry_run=True,
+                operations=[
+                    {
+                        "op": "edit_siemens_dali2",
+                        "params": {
+                            "device_address": address,
+                            "action": "assign_ecg",
+                            "short_address": 0,
+                            "channel": 1,
+                            "random_address": 0x111111,
+                        },
+                    },
+                    # Only the copy has the ECG 0 assignment above, so ECG 3 is still unassigned there.
+                    {
+                        "op": "edit_siemens_dali2",
+                        "params": {
+                            "node_id": node_id,
+                            "action": "unassign_ecg",
+                            "short_address": 3,
+                        },
+                    },
+                ],
+            )
+            assert preview["dry_run"] is True
+            assert preview["results"][0]["valid"] is True
+            assert preview["results"][1]["valid"] is False
+            assert preview["results"][1]["issue"] == "ECG 3 is not assigned on line 1."
+            assert preview["valid"] is False
+            # The open project is untouched by the preview.
+            assert ctx.api.project.cursor == cursor_before
+            assert (
+                await _data(
+                    client, "project_siemens_dali2_assignments", device_address=address
+                )
+                == read_before
+            )
     finally:
         ctx.api.project.close()

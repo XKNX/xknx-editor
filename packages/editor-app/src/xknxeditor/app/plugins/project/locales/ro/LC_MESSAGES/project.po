@@ -6980,3 +6980,54 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} copie"
 msgstr[1] "{count} copii"
 msgstr[2] "{count} de copii"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linia 1 trebuie setată la funcționarea normală a magistralei (DaliLine.0.LineConfig = 1) înainte de atribuirea canalelor."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Nu există un loc liber de atribuire pe linia 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Niciun canal ECG nu este activat pe linia 1 (măriți mai întâi DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Pentru atribuirea unui ECG nou descoperit este necesară o adresă aleatorie."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Adresa aleatorie {address} este deja atribuită ECG-ului {short_address}; anulați mai întâi atribuirea."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG-ul {short_address} nu este atribuit pe linia {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Rezoluția se aplică numai senzorilor de luminozitate."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Tipul de canal nu este acceptat de această versiune a aplicației: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Niciun canal de acest tip nu este activat pe linia 1 (măriți mai întâi {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Dispozitivul de intrare {short_address}, instanța {instance_number}, este deja atribuit ca {kind}; anulați mai întâi atribuirea."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Dispozitivul de intrare {short_address} este deja mapat cu adresa aleatorie {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Adresa aleatorie {address} este deja atribuită dispozitivului de intrare {short_address}; anulați mai întâi atribuirea."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Pentru atribuirea unui dispozitiv de intrare care nu se află în inventarul salvat este necesară o adresă aleatorie."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Dispozitivul de intrare {short_address}, instanța {instance_number}, are tipul DALI {actual}, dar acest tip de canal necesită tipul {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} este deja atribuit dispozitivului de intrare {short_address}, instanța {instance_number}; anulați mai întâi atribuirea."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Senzorii de luminozitate necesită o rezoluție de la 0 la 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Dispozitivul de intrare {short_address}, instanța {instance_number}, nu este atribuit pe linia {line}."

@@ -259,6 +259,11 @@ class PlannedAssignmentEdit:
     binary_data: bytes | None
 
 
+def _kind_label(kind: SensorKind) -> str:
+    """The localized name of an input device kind, as the device list shows it."""
+    return S.GIRA_DALI_INSTANCE_TYPES[_INSTANCE_TYPE_BY_KIND[kind]]
+
+
 def sensor_kind_for_instance_type(instance_type: int) -> SensorKind | None:
     """Map a DALI-2 input instance type (1, 3, 4) to its Siemens mapping kind."""
     return _KIND_BY_INSTANCE_TYPE.get(instance_type)
@@ -794,9 +799,7 @@ def _require_writable(device: Device, line: int) -> tuple[DynamicUI, int]:
 def _require_normal_bus(ui: DynamicUI, line: int) -> None:
     exists, line_config = _param_state(ui, f"DaliLine.{line}.LineConfig")
     if exists and line_config != 1:
-        raise ValueError(
-            "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels"
-        )
+        raise ValueError(S.SIEMENS_DALI2_ERR_LINE_CONFIG)
 
 
 def _matching_ecg_slots(
@@ -834,7 +837,7 @@ def _find_free_slot(ui: DynamicUI, slots: list[_SlotRefs], preferred: int) -> _S
     for slot in slots:
         if _is_slot_free(*_slot_values(ui, slot)):
             return slot
-    raise ValueError("No free mapping slot available on line 1")
+    raise ValueError(S.SIEMENS_DALI2_ERR_NO_FREE_SLOT)
 
 
 def plan_assign_ecg(
@@ -853,9 +856,7 @@ def plan_assign_ecg(
     _require_normal_bus(ui, line)
     active = state.active_counts["ecg"]
     if active <= 0:
-        raise ValueError(
-            "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)"
-        )
+        raise ValueError(S.SIEMENS_DALI2_ERR_NO_ECG_CHANNELS)
     channel = _check_int("channel", channel, 1, active)
 
     existing = [item for item in state.ecgs if item.short_address == short_address]
@@ -863,9 +864,7 @@ def plan_assign_ecg(
         if existing and 0 < existing[0].random_address < _UNASSIGNED_RND:
             random_address = existing[0].random_address
         else:
-            raise ValueError(
-                "random_address is required when assigning a newly discovered ECG"
-            )
+            raise ValueError(S.SIEMENS_DALI2_ERR_ECG_RANDOM_REQUIRED)
     else:
         random_address = _check_int(
             "random_address", random_address, 1, _UNASSIGNED_RND - 1
@@ -877,7 +876,9 @@ def plan_assign_ecg(
             and item.random_address == random_address
         ):
             raise ValueError(
-                f"Random address {random_address:06X} is already assigned to ECG {item.short_address}; unassign it first"
+                S.SIEMENS_DALI2_ERR_ECG_RANDOM_TAKEN.format(
+                    address=f"{random_address:06X}", short_address=item.short_address
+                )
             )
 
     slots = _slot_refs(ui, line, "ecg")
@@ -911,7 +912,11 @@ def plan_unassign_ecg(
     slots = _slot_refs(ui, line, "ecg")
     matching = _matching_ecg_slots(ui, slots, short_address)
     if not matching:
-        raise ValueError(f"ECG {short_address} is not assigned on line {line + 1}")
+        raise ValueError(
+            S.SIEMENS_DALI2_ERR_ECG_NOT_ASSIGNED.format(
+                short_address=short_address, line=line + 1
+            )
+        )
     target: dict[str, str] = {}
     for slot in matching:
         target[slot.short_address] = str(_UNASSIGNED_BYTE)
@@ -949,7 +954,7 @@ def plan_assign_sensor(
     if kind not in SENSOR_KINDS:
         raise ValueError("kind must be 'brightness', 'presence' or 'key'")
     if kind != "brightness" and resolution is not None:
-        raise ValueError("resolution only applies to brightness sensors")
+        raise ValueError(S.SIEMENS_DALI2_ERR_RESOLUTION_BRIGHTNESS_ONLY)
     short_address = _check_int("short_address", short_address, 0, 63)
     instance_number = _check_int("instance_number", instance_number, 0, 254)
 
@@ -957,14 +962,14 @@ def plan_assign_sensor(
     capacity = state.capacities[kind]
     if capacity <= 0:
         raise ValueError(
-            f"'{kind}' sensor assignments are not supported by this application version"
+            S.SIEMENS_DALI2_ERR_KIND_UNSUPPORTED.format(kind=_kind_label(kind))
         )
     _require_normal_bus(ui, line)
     active = state.active_counts[kind]
     if active <= 0:
         param_name = f"DaliLine.{line}.{_COUNT_PARAM_BY_KIND[kind]}"
         raise ValueError(
-            f"No {kind} channels are enabled on line 1 (increase {param_name} first)"
+            S.SIEMENS_DALI2_ERR_NO_CHANNELS_OF_TYPE.format(parameter=param_name)
         )
     channel = _check_int("channel", channel, 1, active)
 
@@ -988,7 +993,11 @@ def plan_assign_sensor(
                 and item.instance_number == instance_number
             ):
                 raise ValueError(
-                    f"Input device {short_address} instance {instance_number} is already assigned as {other_kind}; unassign it first"
+                    S.SIEMENS_DALI2_ERR_SENSOR_KIND_TAKEN.format(
+                        short_address=short_address,
+                        instance_number=instance_number,
+                        kind=_kind_label(other_kind),
+                    )
                 )
 
     cached_sensor, cached_inst = _cached_sensor_lookup(
@@ -1018,9 +1027,7 @@ def plan_assign_sensor(
             ):
                 random_address = cached_sensor.random_address
             else:
-                raise ValueError(
-                    "random_address is required when assigning an input device not present in the cached inventory"
-                )
+                raise ValueError(S.SIEMENS_DALI2_ERR_SENSOR_RANDOM_REQUIRED)
     else:
         random_address = _check_int(
             "random_address", random_address, 1, _UNASSIGNED_RND - 1
@@ -1033,7 +1040,12 @@ def plan_assign_sensor(
         and cached_inst.type != _INSTANCE_TYPE_BY_KIND[kind]
     ):
         raise ValueError(
-            f"Input device {short_address} instance {instance_number} has DALI type {cached_inst.type}, expected {_INSTANCE_TYPE_BY_KIND[kind]} for {kind}"
+            S.SIEMENS_DALI2_ERR_SENSOR_TYPE.format(
+                short_address=short_address,
+                instance_number=instance_number,
+                actual=cached_inst.type,
+                expected=_INSTANCE_TYPE_BY_KIND[kind],
+            )
         )
 
     for item in all_sensors:
@@ -1048,14 +1060,19 @@ def plan_assign_sensor(
             and item.random_address != random_address
         ):
             raise ValueError(
-                f"Input device {short_address} is already mapped with random address {item.random_address:06X}"
+                S.SIEMENS_DALI2_ERR_SENSOR_MAPPED.format(
+                    short_address=short_address,
+                    address=f"{item.random_address:06X}",
+                )
             )
         if (
             item.short_address != short_address
             and item.random_address == random_address
         ):
             raise ValueError(
-                f"Random address {random_address:06X} is already assigned to input device {item.short_address}; unassign it first"
+                S.SIEMENS_DALI2_ERR_SENSOR_RANDOM_TAKEN.format(
+                    address=f"{random_address:06X}", short_address=item.short_address
+                )
             )
 
     for item in state.sensor_assignments(kind):
@@ -1064,7 +1081,11 @@ def plan_assign_sensor(
             or item.instance_number != instance_number
         ):
             raise ValueError(
-                f"{channel_label(line, kind, channel)} is already assigned to input device {item.short_address} instance {item.instance_number}; unassign it first"
+                S.SIEMENS_DALI2_ERR_CHANNEL_TAKEN.format(
+                    channel=channel_label(line, kind, channel),
+                    short_address=item.short_address,
+                    instance_number=item.instance_number,
+                )
             )
 
     resolved_resolution: int | None = None
@@ -1086,7 +1107,7 @@ def plan_assign_sensor(
         ):
             resolved_resolution = cached_inst.resolution
         else:
-            raise ValueError("resolution (0..254) is required for brightness sensors")
+            raise ValueError(S.SIEMENS_DALI2_ERR_RESOLUTION_REQUIRED)
 
     slots = _slot_refs(ui, line, kind)
     matching = _matching_sensor_slots(ui, slots, short_address, instance_number)
@@ -1203,7 +1224,11 @@ def plan_unassign_sensor(
 
     if not removed:
         raise ValueError(
-            f"Input device {short_address} instance {instance_number} is not assigned on line {line + 1}"
+            S.SIEMENS_DALI2_ERR_SENSOR_NOT_ASSIGNED.format(
+                short_address=short_address,
+                instance_number=instance_number,
+                line=line + 1,
+            )
         )
 
     updated_blob = _sync_sensor_links_in_blob(

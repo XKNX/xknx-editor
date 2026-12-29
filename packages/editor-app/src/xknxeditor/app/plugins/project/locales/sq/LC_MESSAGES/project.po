@@ -6867,3 +6867,54 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopje"
 msgstr[1] "{count} kopje"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Linja 1 duhet të vendoset në funksionim normal të magistrales (DaliLine.0.LineConfig = 1) përpara caktimit të kanaleve."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Nuk ka asnjë vend të lirë caktimi në linjën 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Asnjë kanal ECG nuk është i aktivizuar në linjën 1 (rrit më parë DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Për caktimin e një ECG të sapozbuluar nevojitet një adresë e rastësishme."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Adresa e rastësishme {address} është caktuar tashmë te ECG {short_address}; hiqni më parë caktimin."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} nuk është caktuar në linjën {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Rezolucioni zbatohet vetëm për sensorët e ndriçimit."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Lloji i kanalit nuk mbështetet nga kjo version e aplikacionit: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Asnjë kanal i këtij lloji nuk është i aktivizuar në linjën 1 (rrit më parë {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Pajisja hyrëse {short_address}, instanca {instance_number}, është caktuar tashmë si {kind}; hiqni më parë caktimin."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Pajisja hyrëse {short_address} është tashmë e mapuar me adresën e rastësishme {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Adresa e rastësishme {address} është caktuar tashmë pajisjes hyrëse {short_address}; hiqni më parë caktimin."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Për caktimin e një pajisjeje hyrëse që nuk është në inventarin e ruajtur nevojitet një adresë e rastësishme."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Pajisja hyrëse {short_address}, instanca {instance_number}, ka llojin DALI {actual}, por ky lloj kanali kërkon llojin {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} është caktuar tashmë te pajisja hyrëse {short_address}, instanca {instance_number}; hiqni më parë caktimin."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Sensorët e ndriçimit kërkojnë një rezolucion nga 0 deri në 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Pajisja hyrëse {short_address}, instanca {instance_number}, nuk është caktuar në linjën {line}."

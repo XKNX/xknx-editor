@@ -6954,3 +6954,54 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} копия"
 msgstr[1] "{count} копии"
 msgstr[2] "{count} копий"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Линия 1 должна быть настроена на обычную работу шины (DaliLine.0.LineConfig = 1) до назначения каналов."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "На линии 1 нет свободного места для назначения."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "На линии 1 не включено ни одного канала ECG (сначала увеличьте DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Для назначения нового найденного ECG нужен случайный адрес."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Случайный адрес {address} уже назначен ECG {short_address}; сначала снимите назначение."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "ECG {short_address} не назначен на линии {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Разрешение применяется только к датчикам яркости."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Тип канала не поддерживается этой версией приложения: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "На линии 1 не включено ни одного канала этого типа (сначала увеличьте {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Устройство ввода {short_address}, экземпляр {instance_number}, уже назначено как {kind}; сначала снимите назначение."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Устройство ввода {short_address} уже сопоставлено со случайным адресом {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Случайный адрес {address} уже назначен устройству ввода {short_address}; сначала снимите назначение."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Для назначения устройства ввода, которого нет в сохранённом списке, нужен случайный адрес."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Устройство ввода {short_address}, экземпляр {instance_number}, имеет тип DALI {actual}, а этот тип канала требует тип {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "{channel} уже назначен устройству ввода {short_address}, экземпляр {instance_number}; сначала снимите назначение."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Для датчиков яркости требуется разрешение от 0 до 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Устройство ввода {short_address}, экземпляр {instance_number}, не назначено на линии {line}."

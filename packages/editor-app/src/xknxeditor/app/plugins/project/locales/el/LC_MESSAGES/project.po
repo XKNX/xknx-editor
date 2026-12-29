@@ -6867,3 +6867,54 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} αντίγραφο"
 msgstr[1] "{count} αντίγραφα"
+
+msgid "Line 1 must be set to normal bus operation (DaliLine.0.LineConfig = 1) before assigning channels."
+msgstr "Η γραμμή 1 πρέπει να είναι ρυθμισμένη σε κανονική λειτουργία διαύλου (DaliLine.0.LineConfig = 1) πριν από την αντιστοίχιση καναλιών."
+
+msgid "No free mapping slot is available on line 1."
+msgstr "Δεν υπάρχει ελεύθερη θέση αντιστοίχισης στη γραμμή 1."
+
+msgid "No ECG channels are enabled on line 1 (increase DaliLine.0.ChannelCount first)."
+msgstr "Δεν είναι ενεργοποιημένα κανάλια ECG στη γραμμή 1 (αυξήστε πρώτα το DaliLine.0.ChannelCount)."
+
+msgid "A random address is required to assign a newly discovered ECG."
+msgstr "Για την αντιστοίχιση ενός νέου ανιχνευμένου ECG απαιτείται τυχαία διεύθυνση."
+
+msgid "Random address {address} is already assigned to ECG {short_address}; unassign it first."
+msgstr "Η τυχαία διεύθυνση {address} έχει ήδη αντιστοιχιστεί στο ECG {short_address}· πρώτα καταργήστε την αντιστοίχιση."
+
+msgid "ECG {short_address} is not assigned on line {line}."
+msgstr "Το ECG {short_address} δεν είναι αντιστοιχισμένο στη γραμμή {line}."
+
+msgid "A resolution only applies to brightness sensors."
+msgstr "Η ανάλυση ισχύει μόνο για αισθητήρες φωτεινότητας."
+
+msgid "Channel type not supported by this application version: {kind}."
+msgstr "Ο τύπος καναλιού δεν υποστηρίζεται από αυτή την έκδοση της εφαρμογής: {kind}."
+
+msgid "No channels of this type are enabled on line 1 (increase {parameter} first)."
+msgstr "Δεν είναι ενεργοποιημένα κανάλια αυτού του τύπου στη γραμμή 1 (αυξήστε πρώτα το {parameter})."
+
+msgid "Input device {short_address} instance {instance_number} is already assigned as {kind}; unassign it first."
+msgstr "Η συσκευή εισόδου {short_address}, παρουσία {instance_number}, έχει ήδη αντιστοιχιστεί ως {kind}· πρώτα καταργήστε την αντιστοίχιση."
+
+msgid "Input device {short_address} is already mapped with random address {address}."
+msgstr "Η συσκευή εισόδου {short_address} έχει ήδη αντιστοιχιστεί με τυχαία διεύθυνση {address}."
+
+msgid "Random address {address} is already assigned to input device {short_address}; unassign it first."
+msgstr "Η τυχαία διεύθυνση {address} έχει ήδη αντιστοιχιστεί στη συσκευή εισόδου {short_address}· πρώτα καταργήστε την αντιστοίχιση."
+
+msgid "A random address is required to assign an input device that is not in the cached inventory."
+msgstr "Για την αντιστοίχιση μιας συσκευής εισόδου που δεν υπάρχει στην αποθηκευμένη απογραφή απαιτείται τυχαία διεύθυνση."
+
+msgid "Input device {short_address} instance {instance_number} has DALI type {actual}, but this channel type needs type {expected}."
+msgstr "Η συσκευή εισόδου {short_address}, παρουσία {instance_number}, έχει τύπο DALI {actual}, ενώ αυτός ο τύπος καναλιού απαιτεί τύπο {expected}."
+
+msgid "{channel} is already assigned to input device {short_address} instance {instance_number}; unassign it first."
+msgstr "Το {channel} έχει ήδη αντιστοιχιστεί στη συσκευή εισόδου {short_address}, παρουσία {instance_number}· πρώτα καταργήστε την αντιστοίχιση."
+
+msgid "A resolution from 0 to 254 is required for brightness sensors."
+msgstr "Για τους αισθητήρες φωτεινότητας απαιτείται ανάλυση από 0 έως 254."
+
+msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
+msgstr "Η συσκευή εισόδου {short_address}, παρουσία {instance_number}, δεν είναι αντιστοιχισμένη στη γραμμή {line}."

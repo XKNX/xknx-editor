@@ -687,9 +687,9 @@ def test_panel_assigns_and_unassigns_ecg_and_cached_sensor_and_locks_line2(
     from xknxeditor.app.plugins.logger.service import LogService
     from xknxeditor.app.plugins.project.messages import S as M
     from xknxeditor.app.plugins.project.service import ProjectService
-    from xknxeditor.app.plugins.project.tests.test_siemens_dali2_assignments import (
-        _cached_blob,
+    from xknxeditor.app.plugins.project.tests.siemens_dali2_support import (
         build_siemens_dali2_app,
+        cached_blob,
     )
     from xknxeditor.app.siemens_dali2_assignments import BLOB_NAME
 
@@ -709,7 +709,7 @@ def test_panel_assigns_and_unassigns_ecg_and_cached_sensor_and_locks_line2(
     node_id = project.add_device("P-1", "HP-1", "DALI-2", app)
     gateway = project.find_device_by_node_id(node_id)
     assert gateway is not None
-    project.persist_device_blob(gateway, BLOB_NAME, _cached_blob())
+    project.persist_device_blob(gateway, BLOB_NAME, cached_blob())
     gateway = project.find_device_by_node_id(node_id)
     assert gateway is not None
 
@@ -727,7 +727,7 @@ def test_panel_assigns_and_unassigns_ecg_and_cached_sensor_and_locks_line2(
     seen_buttons: list[str] = []
     seen_wrapped: list[str] = []
 
-    def fake_button(label):
+    def fake_button(label, *_size):
         seen_buttons.append(label)
         return bool(click_target and label == click_target[0])
 
@@ -795,9 +795,9 @@ def test_panel_preserves_saved_rnd_over_stale_cache_and_does_not_fallback_on_uns
     from xknxeditor.app.plugins.catalog.service import CatalogService
     from xknxeditor.app.plugins.logger.service import LogService
     from xknxeditor.app.plugins.project.service import ProjectService
-    from xknxeditor.app.plugins.project.tests.test_siemens_dali2_assignments import (
-        _cached_blob,
+    from xknxeditor.app.plugins.project.tests.siemens_dali2_support import (
         build_siemens_dali2_app,
+        cached_blob,
     )
     from xknxeditor.app.siemens_dali2_assignments import BLOB_NAME
     from xknxeditor.dali.siemens_dali2 import Device as ScanDevice
@@ -814,7 +814,7 @@ def test_panel_preserves_saved_rnd_over_stale_cache_and_does_not_fallback_on_uns
     gateway = project.find_device_by_node_id(node_id)
     assert gateway is not None
     # Cached blob has old random address 0x123456; saved mapping was updated to 0x456789.
-    project.persist_device_blob(gateway, BLOB_NAME, _cached_blob())
+    project.persist_device_blob(gateway, BLOB_NAME, cached_blob())
     project.edit_siemens_dali2_assignment(
         gateway,
         "assign_sensor",
@@ -841,7 +841,7 @@ def test_panel_preserves_saved_rnd_over_stale_cache_and_does_not_fallback_on_uns
     click_target: list[str] = [f"{S.GIRA_DALI_ASSIGN}##siemens_dali2_sensor_assign"]
     seen_buttons: list[str] = []
 
-    def fake_button(label):
+    def fake_button(label, *_size):
         seen_buttons.append(label)
         return label in click_target
 
