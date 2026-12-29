@@ -2513,6 +2513,12 @@ msgstr "Premenovať funkciu na {name}"
 msgid "Set function type"
 msgstr "Nastaviť typ funkcie"
 
+msgid "Set use of group address {address}"
+msgstr "Nastaviť použitie skupinovej adresy {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automaticky)"
+
 msgid "Add group address to function"
 msgstr "Pridať skupinovú adresu do funkcie"
 

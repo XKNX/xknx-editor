@@ -2462,6 +2462,12 @@ msgstr "Μετονομασία λειτουργίας σε {name}"
 msgid "Set function type"
 msgstr "Ορισμός τύπου λειτουργίας"
 
+msgid "Set use of group address {address}"
+msgstr "Ορισμός χρήσης διεύθυνσης ομάδας {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (αυτόματα)"
+
 msgid "Add group address to function"
 msgstr "Προσθήκη διεύθυνσης ομάδας σε λειτουργία"
 

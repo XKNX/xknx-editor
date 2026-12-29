@@ -2520,6 +2520,12 @@ msgstr "Preimenovanje funkcije v {name}"
 msgid "Set function type"
 msgstr "Nastavitev vrste funkcije"
 
+msgid "Set use of group address {address}"
+msgstr "Nastavitev namena skupinskega naslova {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (samodejno)"
+
 msgid "Add group address to function"
 msgstr "Dodajanje skupinskega naslova funkciji"
 

@@ -573,3 +573,8 @@ def test_a_group_address_with_several_roles_in_a_function():
         ("GA 2", "removed", "1/1/2 (Dim)", ""),
         ("GA 3", "added", "", "1/1/3 (Dim)"),
     ]
+    assert [r.roles for r in entry.rows] == [
+        ("State", "Value"),
+        ("Dim", ""),
+        ("", "Dim"),
+    ]

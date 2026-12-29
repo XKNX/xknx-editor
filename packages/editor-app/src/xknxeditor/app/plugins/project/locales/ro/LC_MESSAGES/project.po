@@ -2513,6 +2513,12 @@ msgstr "Redenumire funcție în {name}"
 msgid "Set function type"
 msgstr "Setare tip funcție"
 
+msgid "Set use of group address {address}"
+msgstr "Setare utilizare adresă de grup {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automat)"
+
 msgid "Add group address to function"
 msgstr "Adăugare adresă de grup la funcție"
 

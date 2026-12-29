@@ -33,6 +33,7 @@ from xknxeditor.app.plugins.project.project_items import (
     Element,
     Item,
     Matcher,
+    Member,
     SameProject,
     match_items,
     natural_key,
@@ -201,7 +202,8 @@ class DetailRow:
     """One parameter or group object of a changed device, group address of a changed function or
     device of a changed trade: its value in the open project (``current``) and in the other one
     (``other``), "" where it does not exist. A parameter's are as the parameter page shows them,
-    ``stored`` has them as they are stored."""
+    ``stored`` has them as they are stored. ``roles`` are those of a group address of a function,
+    which end its values ("1/1/1 (InfoOnOff)")."""
 
     section: str  # "parameter" | "group_object" | "group_address" | "device"
     label: str
@@ -209,6 +211,7 @@ class DetailRow:
     current: str
     other: str
     stored: tuple[str, str] | None = None
+    roles: tuple[str, str] = ("", "")
 
     @property
     def only_in(self) -> Side | None:
@@ -635,6 +638,9 @@ def _diff_items(
     return _sorted(entries)
 
 
+_NO_MEMBER = Member(0, "", "")
+
+
 def _member_rows(
     b: Item, o: Item, section: str, same: Mapping[int, int]
 ) -> tuple[DetailRow, ...]:
@@ -642,7 +648,8 @@ def _member_rows(
     there, or with another role."""
     theirs = list(o.members)
     missing = [m for m in b.members if m.ref not in same]
-    differing: list[tuple[str, str, str, str]] = []
+    # Each with the member of the open project and of the other one, None where it is not there.
+    differing: list[tuple[str, Member | None, Member | None]] = []
     rest = [m for m in b.members if m.ref in same]
     # Those with the same role first: a group address can be there with several.
     for same_value in (True, False):
@@ -661,11 +668,21 @@ def _member_rows(
             rest.remove(mine)
             theirs.remove(match)
             if not same_value:
-                differing.append((mine.label, "changed", mine.shown, match.shown))
-    differing += [(m.label, "removed", m.shown, "") for m in (*missing, *rest)]
-    differing += [(m.label, "added", "", m.shown) for m in theirs]
-    differing.sort(key=lambda row: natural_key(row[2] or row[3]))
-    return tuple(DetailRow(section, *row) for row in differing)
+                differing.append(("changed", mine, match))
+    differing += [("removed", m, None) for m in (*missing, *rest)]
+    differing += [("added", None, m) for m in theirs]
+    rows = [
+        DetailRow(
+            section,
+            (mine or match or _NO_MEMBER).label,
+            kind,
+            (mine or _NO_MEMBER).shown,
+            (match or _NO_MEMBER).shown,
+            roles=((mine or _NO_MEMBER).value, (match or _NO_MEMBER).value),
+        )
+        for kind, mine, match in differing
+    ]
+    return tuple(sorted(rows, key=lambda row: natural_key(row.current or row.other)))
 
 
 def _diff_devices(

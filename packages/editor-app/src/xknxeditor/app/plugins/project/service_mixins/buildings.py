@@ -138,6 +138,14 @@ class BuildingsMixin(Declared):
         self._bump(structural=False)
         return link_id
 
+    def set_function_group_address_role(self, link_id: int, role: str) -> None:
+        """Set what a group address is for in its function ("": derived from the function's
+        type), as one undo step."""
+        if self._pid is None:
+            return
+        self._svc.set_function_group_address_role(self._pid, link_id, role)
+        self._bump(structural=False)
+
     def remove_function_group_address(self, link_id: int) -> None:
         if self._pid is None:
             return

@@ -2462,6 +2462,12 @@ msgstr "Nimeä toiminto uudelleen: {name}"
 msgid "Set function type"
 msgstr "Aseta toiminnon tyyppi"
 
+msgid "Set use of group address {address}"
+msgstr "Aseta ryhmäosoitteen {address} käyttötarkoitus"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automaattinen)"
+
 msgid "Add group address to function"
 msgstr "Lisää ryhmäosoite toimintoon"
 

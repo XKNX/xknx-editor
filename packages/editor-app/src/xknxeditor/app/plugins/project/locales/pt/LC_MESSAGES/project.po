@@ -2470,6 +2470,12 @@ msgstr "Renomear função para {name}"
 msgid "Set function type"
 msgstr "Definir tipo de função"
 
+msgid "Set use of group address {address}"
+msgstr "Definir uso do endereço de grupo {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automático)"
+
 msgid "Add group address to function"
 msgstr "Adicionar endereço de grupo à função"
 

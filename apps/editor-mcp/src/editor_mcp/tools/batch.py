@@ -70,6 +70,7 @@ from editor_mcp.tools.structure import (
     add_function_group_address,
     check_new_functions,
     create_function,
+    set_function_group_address_role,
     set_function_type,
 )
 from xknxeditor.app.device_plugins import parameters_in_plugin
@@ -240,6 +241,14 @@ class _AddFunctionGroupAddress(_ToolOp):
         )
 
 
+class _SetFunctionGroupAddressRole(_ToolOp):
+    link_id: int
+    role: Name = ""
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return set_function_group_address_role(project, self.link_id, self.role)
+
+
 class _RenameArea(_ToolOp):
     area_id: int
     name: Name
@@ -264,6 +273,7 @@ _TOOL_OPS: dict[str, type[_ToolOp]] = {
     "create_function": _CreateFunction,
     "set_function_type": _SetFunctionType,
     "add_function_group_address": _AddFunctionGroupAddress,
+    "set_function_group_address_role": _SetFunctionGroupAddressRole,
     "rename_area": _RenameArea,
     "rename_line": _RenameLine,
 }
@@ -1355,7 +1365,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           made only with a medium (TP, PL, RF, IP or IoT), else medium is null.
         - create_line: area_id, line_number (0-15) [name, medium] -> {line_id, medium}; medium as
           for project_create_line, the result names the one the line got.
-        The next nine are the tools of the same name (project_create_space, ...), with their
+        The next ten are the tools of the same name (project_create_space, ...), with their
         params, results and refusals; an unknown param is refused:
         - create_space: space_type [name, parent_id, usage, count] -> {space_id, space_ids, ...}
         - rename_space: space_id, name
@@ -1364,6 +1374,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - create_function: space_id [name, function_type, count] -> {function_id, function_ids, ...}
         - set_function_type: function_id, function_type
         - add_function_group_address: function_id, ga [role] -> {link_id, ...}
+        - set_function_group_address_role: link_id [role; omitted: derived] -> {link_id, ...}
         - rename_area: area_id, name
         - rename_line: line_id, name
         - set_comment: kind [element_id] [field="comment"], text | paragraphs -> {kind, element_id,

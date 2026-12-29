@@ -2469,6 +2469,12 @@ msgstr "Přejmenovat funkci na {name}"
 msgid "Set function type"
 msgstr "Nastavit typ funkce"
 
+msgid "Set use of group address {address}"
+msgstr "Nastavit použití skupinové adresy {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automaticky)"
+
 msgid "Add group address to function"
 msgstr "Přidat skupinovou adresu do funkce"
 

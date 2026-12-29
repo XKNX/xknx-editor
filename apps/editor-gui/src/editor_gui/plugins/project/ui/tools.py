@@ -71,6 +71,7 @@ from xknxeditor.app.plugins.project.project_diff import (
 from xknxeditor.app.plugins.project.space_text import (
     function_type_label,
     space_type_name,
+    with_role_name,
 )
 from xknxeditor.app.word_search import has_words, search_text, search_words
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
@@ -1422,9 +1423,9 @@ class ToolsPanel:
                 imgui.table_set_column_index(0)
                 imgui.text_wrapped(row.label)
                 imgui.table_set_column_index(1)
-                imgui.text_wrapped(row.current or "-")
+                imgui.text_wrapped(with_role_name(row.current, row.roles[0]) or "-")
                 imgui.table_set_column_index(2)
-                imgui.text_wrapped(row.other or "-")
+                imgui.text_wrapped(with_role_name(row.other, row.roles[1]) or "-")
             imgui.end_table()
         imgui.tree_pop()
 
