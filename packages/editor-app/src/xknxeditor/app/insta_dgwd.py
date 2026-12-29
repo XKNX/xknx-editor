@@ -14,8 +14,8 @@ from xknxeditor.namespaces.xml_text import checked_xml
 from xknxeditor.prod.script.values import check_value
 
 _APP = re.compile(
-    r"M-(0008_A-C03[01]-2[12]|0004_A-C03[01]-22|0009_A-E80[9A]-22|008E_A-C03[01]-22"
-    r"|001E_A-C03[01]-2[12]|00C9_A-10C[AB]-1[01])"
+    r"M-((?:0008|0004|008E|001E)_A-C03[01]-2[12]|0009_A-E80[9A]-2[12]|00C9_A-10C[AB]-1[01]"
+    r"|(?:000A|021B)_A-C03[01]-2A|00A0_A-C030-22|0346_A-C03[01]-22)"
     r"-[0-9A-F]{4}(?:-O000A)?$"
 )
 _KINDS = (
