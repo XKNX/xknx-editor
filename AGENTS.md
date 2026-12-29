@@ -6,7 +6,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Features
 
-What ALREADY exists. Before every change to one of these features, bug fixes too, read the file its line names: it tells why something works the way it does. Before you build a feature, assume it may already exist: look here and grep first.
+What ALREADY exists. Before every change to one of these features, bug fixes too, read the file its line names, if it names one: it tells why something works the way it does. Before you build a feature, assume it may already exist: look here and grep first.
 
 A folder without `apps/` or `packages/` before it, such as `monitor/`, is a plugin: its window is in `apps/editor-gui/src/editor_gui/plugins/`, its service mostly in `packages/editor-app/src/xknxeditor/app/plugins/`. Short paths in the files start in `apps/editor-gui/src/editor_gui/`, its `plugins/` or the feature's own folder.
 
@@ -17,6 +17,8 @@ A folder without `apps/` or `packages/` before it, such as `monitor/`, is a plug
 - **Project** (`project/`): topology, buildings, functions, group addresses, history, import and export — [project.md](docs/features/project.md)
 - **Device Configuration** (`project/`): parameters, group objects, updates, download — [device-configuration.md](docs/features/device-configuration.md)
 - **Product Data** (`project/`): product data in the project, Compact Project, KNX master data — [product-data.md](docs/features/product-data.md)
+- **Project Tools** (`project/ui/`): `tools.py` (Project Diff, Extended Copy), `device_compare.py`, `mass_linker.py`, `program_queue.py` (Operations)
+- **DALI** (`packages/dali`): gateways; `project/ui/`: `dali_commissioning.py`, `gira_dali.py`, `siemens_dali.py`, `siemens_dali2.py`, `e64pro.py`
 - **Catalog** (`catalog/`): local products and the online catalog — [catalog.md](docs/features/catalog.md)
 - **Connection** (`connection/`): tunneling, routing, timeouts, protected addresses, Data Secure — [connection.md](docs/features/connection.md)
 - **KNX USB** (`connection/`): interfaces, RF, couplers on the way, KNXnet/IP server — [usb.md](docs/features/usb.md)
@@ -24,7 +26,7 @@ A folder without `apps/` or `packages/` before it, such as `monitor/`, is a plug
 - **Timeline** (`timeline/`): BottomSpace: plots decoded numeric group-value telegrams over time (fed by the Monitor's telegrams)
 - **Logger** (`logger/`): BottomSpace log table with filter
 - **Bus Diagram** (`bus_diagram/`): lines, rooms and who talks to whom — [bus-diagram.md](docs/features/bus-diagram.md)
-- **Cockpit** (`cockpit/`): table of all devices and what they need — [cockpit.md](docs/features/cockpit.md)
+- **Device Overview (Cockpit)** (`cockpit/`): table of all devices and what they need — [cockpit.md](docs/features/cockpit.md)
 - **Health** (`health/`): checks of the project — [health.md](docs/features/health.md)
 - **Backups** (`backups/`): backups of the project, restore — [backups.md](docs/features/backups.md)
 - **Keyring** (`keyring/`): KNX Secure keys, import and export — [keyring.md](docs/features/keyring.md)
@@ -37,6 +39,7 @@ A folder without `apps/` or `packages/` before it, such as `monitor/`, is a plug
 - **Carel Gateway** (`packages/vendor/src/xknxeditor/vendor/carel`): device tab — [carel.md](docs/features/carel.md)
 - **Gira SmartSensor** (`packages/vendor/src/xknxeditor/vendor/lkext`): Plugin Config — [gira-smartsensor.md](docs/features/gira-smartsensor.md)
 - **Griesser Actuators** (`packages/vendor/src/xknxeditor/vendor/griesser`): device tab — [griesser.md](docs/features/griesser.md)
+- **Other Manufacturers' Tools** (`packages/vendor`, `plugin_providers/` in `packages/editor-app`): PowerTool, MDT, SMARTtouch (RCP), Siemens, triton
 
 A new feature adds one line of at most about 150 characters here. Write details into `docs/features/` only where the code does not show them: reasons, special cases, what must never happen.
 

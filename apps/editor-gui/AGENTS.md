@@ -4,7 +4,7 @@
 
 Before making changes, read these docs:
 - `docs/architecture.md` - Template/instance pattern, data flow, key principles
-- "Features" in the `AGENTS.md` of the main folder - for every change, bug fixes too: read the file in `docs/features/` (main folder) that it names for each feature you work on. A feature may already exist, and some of these files explain why something works the way it does.
+- "Features" in the `AGENTS.md` of the main folder - for every change, bug fixes too: read the file in `docs/features/` (main folder) that it names for each feature you work on, if it names one. A feature may already exist, and some of these files explain why something works the way it does.
 
 ## Commands
 
@@ -44,6 +44,8 @@ Give each integration a package under `packages/` like `packages/home-assistant`
 - A new program-wide setting belongs in the Settings window (`settings_window.py`), not in a menu.
 - A new menu item belongs in the menu and in the command palette (`menu_actions()`, `widgets/menu_action.py`), which `src/editor_gui/tests/test_palette_menus.py` checks.
 - New filters use the shared `editor_gui.widgets.filter_box` and find rows with `xknxeditor.app.word_search`: each word anywhere in the row or the groups above it, in any order.
+- Drop-downs use `combo`, or `begin_combo` with each entry drawn by `combo_entry` (`editor_gui.widgets.combo`), not `imgui.selectable`.
+- A new dependency must have musllinux wheels for Home Assistant's Python (x86_64 and aarch64): the editor is installed there without building.
 - Do NOT `set_assets_folder` to a dir without `fonts/`, or the default font breaks.
 - All user-facing strings must be defined in each plugin's `strings.py` (or the `src/editor_gui/strings/` package for app-wide strings, `widgets/strings.py` for shared widgets) for i18n support
 - Start a worker thread the user would miss when the app exits (an import, an export, a backup) with `xknxeditor.app.running_tasks.start` (or `running` around the work, `run_background` does it): exiting asks about it first and then cancels it or waits for it.

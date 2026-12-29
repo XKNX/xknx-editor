@@ -8,6 +8,6 @@
 
 ## Drop-Downs
 
-**Drop-downs** (`editor_gui/widgets/combo.py`): `combo`, or `begin_combo`/`end_combo` with each entry drawn by `combo_entry` (not `imgui.selectable`): typing moves to the matching entry, the chosen one is in view, up to 20 rows.
+**Drop-downs** (`editor_gui/widgets/combo.py`): `combo`, or `begin_combo`/`end_combo` with each entry drawn by `combo_entry` (a rule in `apps/editor-gui/AGENTS.md`): typing moves to the matching entry, the chosen one is in view, up to 20 rows.
 
 A list with a filter field of its own draws its entries itself.
