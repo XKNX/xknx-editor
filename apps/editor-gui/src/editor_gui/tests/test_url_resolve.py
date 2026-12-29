@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from editor_gui.main import _github_release_api_url, _pick_release_asset
+from editor_gui.classic import _github_release_api_url, _pick_release_asset
 
 
 def test_release_tag_url_maps_to_tags_api():

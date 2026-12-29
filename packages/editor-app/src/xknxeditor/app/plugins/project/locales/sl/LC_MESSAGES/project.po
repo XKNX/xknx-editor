@@ -627,6 +627,25 @@ msgstr "Zamenja napravo s kopijo druge naprave v projektu (predloge). Prevzame p
 msgid "Not taken over:"
 msgstr "Ni prevzeto:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Povezano s komunikacijskim objektom, ki lahko pomeni nekaj drugega:"
+
+msgid "Different data type"
+msgstr "Drug podatkovni tip"
+
+msgid "Different direction"
+msgstr "Druga smer"
+
+msgid "Different channel"
+msgstr "Drug kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt lahko pomeni nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+msgstr[1] "{count} objekta lahko pomenita nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+msgstr[2] "{count} objekti lahko pomenijo nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+msgstr[3] "{count} objektov lahko pomeni nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: ni ustreznega komunikacijskega objekta"
 
@@ -1251,9 +1270,6 @@ msgstr "Nastavitve komunikacijskih objektov ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Imena kanalov ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Posodobitev aplikacijskega programa ni uspela"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Posodobitev je odstranila spodaj navedeno. Razveljavi to obnovi."
@@ -3759,6 +3775,13 @@ msgstr[1] "Ustvarjeni {count} kopiji"
 msgstr[2] "Ustvarjene {count} kopije"
 msgstr[3] "Ustvarjenih {count} kopij"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopije uporabljajo {count} skupinski naslov vira: {addresses}"
+msgstr[1] "Kopije uporabljajo {count} skupinska naslova vira: {addresses}"
+msgstr[2] "Kopije uporabljajo {count} skupinske naslove vira: {addresses}"
+msgstr[3] "Kopije uporabljajo {count} skupinskih naslovov vira: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} naslov se bo spremenil"
@@ -5964,8 +5987,8 @@ msgstr "Ni ustvarjeno"
 msgid "Existing group used"
 msgstr "Uporabljena obstoječa skupina"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Povezano z vsako kopijo: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopije uporabljajo skupinske naslove vira. Če jim želite dati nove, izberite »{create}« v razdelku »{associations}«."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Nekatere povezave se izgubijo, ker vseh novih skupinskih naslovov ni bilo mogoče ustvariti."
@@ -7002,6 +7025,67 @@ msgstr "Način HVAC"
 msgid "Window Contact"
 msgstr "Okenski kontakt"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Posodobi {count} napravo"
+msgstr[1] "Posodobi {count} napravi"
+msgstr[2] "Posodobi {count} naprave"
+msgstr[3] "Posodobi {count} naprav"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} naprava s to različico"
+msgstr[1] "Obe {count} napravi s to različico"
+msgstr[2] "Vse {count} naprave s to različico"
+msgstr[3] "Vseh {count} naprav s to različico"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} naprava posodobljena. Zdaj potrebuje popoln prenos."
+msgstr[1] "{count} napravi posodobljeni. Vsaka zdaj potrebuje popoln prenos."
+msgstr[2] "{count} naprave posodobljene. Vsaka zdaj potrebuje popoln prenos."
+msgstr[3] "{count} naprav posodobljenih. Vsaka zdaj potrebuje popoln prenos."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} naprava nima novejše različice in je ostala nespremenjena."
+msgstr[1] "{count} napravi nimata novejše različice in sta ostali nespremenjeni."
+msgstr[2] "{count} naprave nimajo novejše različice in so ostale nespremenjene."
+msgstr[3] "{count} naprav nima novejše različice in je ostalo nespremenjenih."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} posodobljeno napravo je mogoče posodobiti še enkrat, na še novejšo različico."
+msgstr[1] "{count} posodobljeni napravi je mogoče posodobiti še enkrat, na še novejšo različico."
+msgstr[2] "{count} posodobljene naprave je mogoče posodobiti še enkrat, na še novejšo različico."
+msgstr[3] "{count} posodobljenih naprav je mogoče posodobiti še enkrat, na še novejšo različico."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} naprave ni bilo mogoče posodobiti:"
+msgstr[1] "{count} naprav ni bilo mogoče posodobiti:"
+msgstr[2] "{count} naprav ni bilo mogoče posodobiti:"
+msgstr[3] "{count} naprav ni bilo mogoče posodobiti:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Posodobitev aplikacijskega programa {count} naprave"
+msgstr[1] "Posodobitev aplikacijskega programa {count} naprav"
+msgstr[2] "Posodobitev aplikacijskega programa {count} naprav"
+msgstr[3] "Posodobitev aplikacijskega programa {count} naprav"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Posodobitev preklicana, nič ni bilo spremenjeno"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Katalog nima novejše različice, ki bi nadomestila to"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Novejše različice ni mogoče prebrati iz kataloga"
+
+msgid "The update failed: {error}"
+msgstr "Posodobitev ni uspela: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "»{name}« ne more biti na izbranem mestu. Kot cilj izberite: {places}"
 
@@ -7039,3 +7123,31 @@ msgstr[0] "{count} kopija"
 msgstr[1] "{count} kopiji"
 msgstr[2] "{count} kopije"
 msgstr[3] "{count} kopij"
+
+msgid "Not linked with a group object"
+msgstr "Ni povezano s komunikacijskim objektom"
+
+msgid "Show in Group Addresses"
+msgstr "Pokaži v skupinskih naslovih"
+
+msgid "Sends"
+msgstr "Pošilja"
+
+msgid "Receives"
+msgstr "Prejema"
+
+msgid "Sends and receives"
+msgstr "Pošilja in prejema"
+
+msgid "Neither sends nor receives"
+msgstr "Ne pošilja in ne prejema"
+
+msgid "The product data of the device is missing"
+msgstr "Manjkajo podatki o izdelku naprave"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Še {count} komunikacijski objekt v skupinskih naslovih"
+msgstr[1] "Še {count} komunikacijska objekta v skupinskih naslovih"
+msgstr[2] "Še {count} komunikacijski objekti v skupinskih naslovih"
+msgstr[3] "Še {count} komunikacijskih objektov v skupinskih naslovih"

@@ -6,7 +6,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any, cast
 
-from editor_gui.main import create_dockable_windows
+from editor_gui.classic import create_dockable_windows
 
 
 def _panel(name: str, dock: str) -> SimpleNamespace:

@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app import settings
 from xknxeditor.app.integrations import Integration, find_integration

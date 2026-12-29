@@ -85,7 +85,7 @@ if getattr(sys, "frozen", False):
     if os.path.exists(os.path.join(_here, "software_gl.marker")):
         os.environ.setdefault("GALLIUM_DRIVER", "llvmpipe")
         os.environ.setdefault("MESA_GL_VERSION_OVERRIDE", "3.3")
-        # Tell the app it is running on a CPU rasterizer so it can throttle the frame rate (main.py).
+        # Tell the app it is running on a CPU rasterizer so it can throttle the frame rate (classic.py).
         os.environ.setdefault("XKNX_SOFTWARE_GL", "1")
 
 from editor_gui.main import main
