@@ -16,8 +16,26 @@ msgstr "Αντιγραφή Όλων"
 msgid "Search…"
 msgstr "Αναζήτηση…"
 
-msgid "{name} (locked)"
-msgstr "{name} (κλειδωμένο)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (κλειδωμένο από το προϊόν)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Συνδέει το αντικείμενο με το bus. Χωρίς αυτό, τα άλλα flag δεν έχουν αποτέλεσμα."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Απαντά σε αιτήματα ανάγνωσης άλλων συσκευών με την τιμή του αντικειμένου."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Υιοθετεί την τιμή όταν τη στέλνει άλλη συσκευή."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Στέλνει την τιμή στο bus όταν την αλλάζει η συσκευή."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Υιοθετεί την τιμή από την απάντηση άλλης συσκευής σε αίτημα ανάγνωσης."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Ζητά την τιμή από το bus κατά την εκκίνηση της συσκευής."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Δημιουργία Διευθύνσεων Ομάδων ({count})"

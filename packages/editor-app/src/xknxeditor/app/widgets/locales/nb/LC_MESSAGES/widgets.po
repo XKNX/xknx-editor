@@ -16,8 +16,26 @@ msgstr "Kopier alt"
 msgid "Search…"
 msgstr "Søk…"
 
-msgid "{name} (locked)"
-msgstr "{name} (låst)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (låst av produktet)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Kobler objektet til bussen. Uten det har de andre flaggene ingen virkning."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Svarer på leseforespørsler fra andre enheter med objektets verdi."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Overtar verdien når en annen enhet sender en."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Sender verdien til bussen når enheten endrer den."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Overtar verdien fra en annen enhets svar på en leseforespørsel."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Spør etter verdien på bussen når enheten starter."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Opprett gruppeadresser ({count})"

@@ -16,8 +16,26 @@ msgstr "Копировать всё"
 msgid "Search…"
 msgstr "Поиск…"
 
-msgid "{name} (locked)"
-msgstr "{name} (заблокировано)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (заблокировано продуктом)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Подключает объект к шине. Без него остальные флаги не действуют."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Отвечает значением объекта на запросы чтения от других устройств."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Принимает значение, когда его отправляет другое устройство."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Отправляет значение на шину, когда устройство его изменяет."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Принимает значение из ответа другого устройства на запрос чтения."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Запрашивает значение на шине при запуске устройства."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Создать групповые адреса ({count})"

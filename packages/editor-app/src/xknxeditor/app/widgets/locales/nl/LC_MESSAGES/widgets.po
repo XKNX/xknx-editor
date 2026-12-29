@@ -16,8 +16,26 @@ msgstr "Alles kopiëren"
 msgid "Search…"
 msgstr "Zoeken…"
 
-msgid "{name} (locked)"
-msgstr "{name} (vergrendeld)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (vergrendeld door het product)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Verbindt het object met de bus. Zonder deze vlag hebben de andere geen effect."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Beantwoordt leesverzoeken van andere apparaten met de waarde van het object."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Neemt de waarde over wanneer een ander apparaat er een zendt."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Zendt de waarde naar de bus wanneer het apparaat die wijzigt."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Neemt de waarde over uit het antwoord van een ander apparaat op een leesverzoek."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Vraagt de waarde op de bus op wanneer het apparaat start."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Groepsadressen aanmaken ({count})"
