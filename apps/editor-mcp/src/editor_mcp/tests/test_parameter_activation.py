@@ -31,12 +31,6 @@ _SCENE = f"{_APP}_MD-2_M-250_MI-1_UP-91_R-103"
 _INTERNAL = f"{_APP}_P-1_R-2"
 
 
-@pytest.fixture(autouse=True)
-def _time_to_plan(monkeypatch: pytest.MonkeyPatch) -> None:
-    """A busy computer can take longer for a plan than the window may wait."""
-    monkeypatch.setattr(project_tools, "_PLANNING_LIMIT", 300.0)
-
-
 async def _device(client: Client, tmp_path: Path) -> int:
     await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
     await _data(client, "catalog_import_product", path=str(_FIXTURE))
