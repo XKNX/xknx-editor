@@ -3952,6 +3952,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} Gruppe hat eine andere Beschreibung bekommen."
 msgstr[1] "{count} Gruppen haben eine andere Beschreibung bekommen."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} Gruppe hat einen anderen Namen bekommen:"
+msgstr[1] "{count} Gruppen haben einen anderen Namen bekommen:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} Gruppenadresse hat einen anderen Namen bekommen:"
+msgstr[1] "{count} Gruppenadressen haben einen anderen Namen bekommen:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} Gruppenadresse konnte keiner Gruppe zugeordnet werden."

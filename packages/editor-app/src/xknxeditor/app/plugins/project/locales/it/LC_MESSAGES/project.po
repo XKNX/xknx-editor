@@ -3891,6 +3891,18 @@ msgstr[0] "{count} gruppo ha ricevuto un'altra descrizione."
 msgstr[1] "{count} di gruppi hanno ricevuto un'altra descrizione."
 msgstr[2] "{count} gruppi hanno ricevuto un'altra descrizione."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} gruppo ha ricevuto un altro nome:"
+msgstr[1] "{count} di gruppi hanno ricevuto un altro nome:"
+msgstr[2] "{count} gruppi hanno ricevuto un altro nome:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} indirizzo di gruppo ha ricevuto un altro nome:"
+msgstr[1] "{count} di indirizzi di gruppo hanno ricevuto un altro nome:"
+msgstr[2] "{count} indirizzi di gruppo hanno ricevuto un altro nome:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Impossibile inserire in un gruppo {count} indirizzo di gruppo."

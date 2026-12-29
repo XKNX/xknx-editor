@@ -5984,6 +5984,31 @@ class ImportGroupAddresses(Event):
     def skipped(self) -> int:
         return sum(1 for ga_id in self.ga_ids if not ga_id)
 
+    @property
+    def old_range_names(self) -> dict[int, str]:
+        """The name each folder of the project that was renamed had before, by its id."""
+        created = {
+            r for r, new in zip(self.range_ids, self.created_ranges, strict=True) if new
+        }
+        names: dict[int, str] = {}
+        for range_id, name in self.renamed:
+            if range_id not in created:
+                names.setdefault(range_id, name or "")
+        return names
+
+    @property
+    def old_address_names(self) -> dict[int, str]:
+        """The name each group address of the project that was renamed had before, by its id. One
+        that is in the file more than once is renamed several times, the last time maybe back."""
+        created = {
+            g for g, new in zip(self.ga_ids, self.created_gas, strict=True) if new
+        }
+        names: dict[int, str] = {}
+        for ga_id, old in zip(self.ga_ids, self.old_values, strict=True):
+            if "name" in old and ga_id not in created:
+                names.setdefault(ga_id, old["name"] or "")
+        return names
+
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {
             "installation_id": self.installation_id,

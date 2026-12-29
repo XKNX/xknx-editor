@@ -2755,7 +2755,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         language is assumed, or of the editor's when that is only cp1252.
 
         Returns {added, updated, skipped, invalid, repeated, left_out_columns, unknown_types,
-        swallowed, groups_described, size_mismatches, encoding, sample}: ``skipped`` addresses that could not be placed in a group;
+        swallowed, groups_described, size_mismatches, encoding, sample, groups_renamed, addresses_renamed}: ``skipped`` addresses that could not be placed in a group;
         ``invalid`` the entries left out, as their address is not valid (the name of one without an
         address); ``repeated`` the addresses that are in the file more than once (later entries
         overwrite earlier ones);
@@ -2771,6 +2771,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ASCII), "utf-16", or a code page, which was only assumed when you gave none.
         ``sample`` is then a name of the file with a character beyond ASCII (null without one), as
         it was read: when it looks wrong, use project_undo and import the file again with another ``encoding``.
+        ``groups_renamed`` (main, middle) and ``addresses_renamed`` are all that were in the
+        project and got another name from the file (an empty one there keeps it), each {id,
+        address, old_name, new_name}; ``address`` is the number, e.g. "1/0" for a middle group.
         Tell the user about each that is not empty or 0. The call fails
         and changes nothing when the file has other columns (the message names the expected ones)
         or uses another group address style than the project."""
@@ -2781,6 +2784,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return {
                 **result._asdict(),
                 "size_mismatches": listed_mismatches(result.size_mismatches),
+                "groups_renamed": [r._asdict() for r in result.groups_renamed],
+                "addresses_renamed": [r._asdict() for r in result.addresses_renamed],
             }
 
         return ctx.run_locked(_import, timeout=_SLOW)

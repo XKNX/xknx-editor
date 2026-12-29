@@ -3855,6 +3855,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} csoport új leírást kapott."
 msgstr[1] "{count} csoport új leírást kapott."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} csoport új nevet kapott:"
+msgstr[1] "{count} csoport új nevet kapott:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} csoportcím új nevet kapott:"
+msgstr[1] "{count} csoportcím új nevet kapott:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} csoportcímet nem lehetett csoporthoz rendelni."

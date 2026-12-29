@@ -3890,6 +3890,18 @@ msgstr[0] "{count} grupa otrzymała inny opis."
 msgstr[1] "{count} grupy otrzymały inny opis."
 msgstr[2] "{count} grup otrzymało inny opis."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} grupa otrzymała inną nazwę:"
+msgstr[1] "{count} grupy otrzymały inną nazwę:"
+msgstr[2] "{count} grup otrzymało inną nazwę:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} adres grupowy otrzymał inną nazwę:"
+msgstr[1] "{count} adresy grupowe otrzymały inną nazwę:"
+msgstr[2] "{count} adresów grupowych otrzymało inną nazwę:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Nie można było umieścić w grupie {count} adresu grupowego."

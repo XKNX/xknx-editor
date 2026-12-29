@@ -3890,6 +3890,18 @@ msgstr[0] "{count} група отримала інший опис."
 msgstr[1] "{count} групи отримали інший опис."
 msgstr[2] "{count} груп отримали інший опис."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} група отримала іншу назву:"
+msgstr[1] "{count} групи отримали іншу назву:"
+msgstr[2] "{count} груп отримали іншу назву:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} групова адреса отримала іншу назву:"
+msgstr[1] "{count} групові адреси отримали іншу назву:"
+msgstr[2] "{count} групових адрес отримали іншу назву:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Не вдалося розмістити в групі {count} групову адресу."

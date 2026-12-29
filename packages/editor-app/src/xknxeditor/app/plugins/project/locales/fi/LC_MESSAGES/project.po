@@ -3828,6 +3828,16 @@ msgid_plural "{count} groups got another description."
 msgstr[0] "{count} ryhmä sai toisen kuvauksen."
 msgstr[1] "{count} ryhmää sai toisen kuvauksen."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} ryhmä sai toisen nimen:"
+msgstr[1] "{count} ryhmää sai toisen nimen:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} ryhmäosoite sai toisen nimen:"
+msgstr[1] "{count} ryhmäosoitetta sai toisen nimen:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} ryhmäosoitetta ei voitu sijoittaa ryhmään."

@@ -3917,6 +3917,18 @@ msgstr[0] "{count} skupina dostala iný popis."
 msgstr[1] "{count} skupiny dostali iný popis."
 msgstr[2] "{count} skupín dostalo iný popis."
 
+msgid "{count} group got another name:"
+msgid_plural "{count} groups got another name:"
+msgstr[0] "{count} skupina dostala iný názov:"
+msgstr[1] "{count} skupiny dostali iný názov:"
+msgstr[2] "{count} skupín dostalo iný názov:"
+
+msgid "{count} group address got another name:"
+msgid_plural "{count} group addresses got another name:"
+msgstr[0] "{count} skupinová adresa dostala iný názov:"
+msgstr[1] "{count} skupinové adresy dostali iný názov:"
+msgstr[2] "{count} skupinových adries dostalo iný názov:"
+
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} skupinovú adresu sa nepodarilo zaradiť do skupiny."

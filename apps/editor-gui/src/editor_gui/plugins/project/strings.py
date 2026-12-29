@@ -5386,6 +5386,21 @@ class ProjectStrings:
             count,
         )
 
+    # Above a line for each of the first ones, e.g. 1/0: "Ground Floor" -> "Basement".
+    def GA_IMPORT_GROUPS_RENAMED(self, count: int) -> str:
+        return _.plural(
+            "{count} group got another name:",
+            "{count} groups got another name:",
+            count,
+        )
+
+    def GA_IMPORT_ADDRESSES_RENAMED(self, count: int) -> str:
+        return _.plural(
+            "{count} group address got another name:",
+            "{count} group addresses got another name:",
+            count,
+        )
+
     def GA_IMPORT_SKIPPED(self, count: int) -> str:
         return _.plural(
             "{count} group address could not be placed in a group.",
