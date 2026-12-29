@@ -1930,6 +1930,27 @@ msgstr[0] "{count} časť budovy má typ, ktorý tento editor nepozná. Bola imp
 msgstr[1] "{count} časti budovy majú typ, ktorý tento editor nepozná. Boli importované ako všeobecné časti budovy: {parts}"
 msgstr[2] "{count} častí budovy má typ, ktorý tento editor nepozná. Boli importované ako všeobecné časti budovy: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} skupinový objekt je prepojený so skupinovými adresami, ktoré v projekte nie sú. Tieto prepojenia boli vynechané: {objects}"
+msgstr[1] "{count} skupinové objekty sú prepojené so skupinovými adresami, ktoré v projekte nie sú. Tieto prepojenia boli vynechané: {objects}"
+msgstr[2] "{count} skupinových objektov je prepojených so skupinovými adresami, ktoré v projekte nie sú. Tieto prepojenia boli vynechané: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} a {count} ďalší"
+msgstr[1] "{items} a {count} ďalšie"
+msgstr[2] "{items} a {count} ďalších"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Počty v pôvodnom súbore a v projekte sa z neznámeho dôvodu líšia. {kind}: {in_file} v súbore, {stored} v projekte. Pôvodný súbor si ponechajte."
+
+msgid "Links"
+msgstr "Prepojenia"
+
+msgid "Building Parts"
+msgstr "Časti budovy"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Pôvodný súbor obsahoval {count} inštaláciu. Bola zlúčená do jednej."

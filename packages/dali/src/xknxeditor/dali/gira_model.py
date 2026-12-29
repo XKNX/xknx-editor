@@ -13,24 +13,32 @@ _APP = re.compile(r"(M-[0-9A-F]{4}_A-[0-9A-F]{4})-([0-9A-F]{2})-[0-9A-F]{4}(?:-.
 # carry the DALI-2 control device (sensor) tables. The manufacturer belongs to it, Eelectron and
 # Johnson Controls have other gateways with the same numbers. Insta makes all of these gateways:
 # the product data of the siblings has the parameters, group objects and load procedure of Gira's
-# C030/C031 v2.1 or v2.2, only a choice of hint texts and pictures differ. That they take the same
-# DALI commands is assumed from this. Even of Gira's C030-22, only scan, test and search were tried
-# on a real gateway. Compare the product data before adding another one.
+# C030/C031 v2.1 or v2.2 (v2.A those of v2.2), only names, hint texts and pictures differ. That they
+# take the same DALI commands is assumed from this. Even of Gira's C030-22, only scan, test and
+# search were tried on a real gateway. Compare the product data before adding another one.
 _LINES: dict[str, tuple[int, frozenset[str], frozenset[str]]] = {
     "M-0008_A-C030": (2, frozenset(("21", "22")), frozenset(("22",))),  # Gira 2112 00
     "M-0008_A-C031": (1, frozenset(("21", "22")), frozenset(("22",))),  # Gira 2111 00
-    "M-0004_A-C030": (2, frozenset(("22",)), frozenset(("22",))),  # Jung 30128 1S DA2 R
-    "M-0004_A-C031": (1, frozenset(("22",)), frozenset(("22",))),  # Jung 30064 1S DA2 R
-    "M-0009_A-E80A": (2, frozenset(("22",)), frozenset(("22",))),  # Hager TYFS672D
-    "M-0009_A-E809": (1, frozenset(("22",)), frozenset(("22",))),  # Hager TYFS671D
+    "M-0004_A-C030": (
+        2,
+        frozenset(("21", "22")),
+        frozenset(("22",)),
+    ),  # Jung 30128 1S DA2 R
+    "M-0004_A-C031": (
+        1,
+        frozenset(("21", "22")),
+        frozenset(("22",)),
+    ),  # Jung 30064 1S DA2 R
+    "M-0009_A-E80A": (2, frozenset(("21", "22")), frozenset(("22",))),  # Hager TYFS672D
+    "M-0009_A-E809": (1, frozenset(("21", "22")), frozenset(("22",))),  # Hager TYFS671D
     "M-008E_A-C030": (
         2,
-        frozenset(("22",)),
+        frozenset(("21", "22")),
         frozenset(("22",)),
     ),  # Steinel DALI128 KNX-S
     "M-008E_A-C031": (
         1,
-        frozenset(("22",)),
+        frozenset(("21", "22")),
         frozenset(("22",)),
     ),  # Steinel DALI64 KNX-S
     "M-001E_A-C030": (
@@ -53,6 +61,17 @@ _LINES: dict[str, tuple[int, frozenset[str], frozenset[str]]] = {
         frozenset(("10", "11")),
         frozenset(("11",)),
     ),  # Elsner 70584 (KNX DALI L1)
+    "M-000A_A-C030": (2, frozenset(("2A",)), frozenset(("2A",))),  # Insta 64546032
+    "M-000A_A-C031": (1, frozenset(("2A",)), frozenset(("2A",))),  # Insta 64545032
+    "M-021B_A-C030": (2, frozenset(("2A",)), frozenset(("2A",))),  # Stiliger 15006.2
+    "M-021B_A-C031": (1, frozenset(("2A",)), frozenset(("2A",))),  # Stiliger 15006.1
+    "M-00A0_A-C030": (
+        2,
+        frozenset(("22",)),
+        frozenset(("22",)),
+    ),  # Blumotix BX-DALIPRO2
+    "M-0346_A-C030": (2, frozenset(("22",)), frozenset(("22",))),  # Casambi CGW-KNX-02
+    "M-0346_A-C031": (1, frozenset(("22",)), frozenset(("22",))),  # Casambi CGW-KNX-01
 }
 
 # Interface-object index per DALI line (object type 0xC352): object 11 = line 0 (S1), 12 = S2.
@@ -222,6 +241,7 @@ class GiraDaliProgrammer(FunctionProgrammer, Protocol):
         count: int = 1,
         start_index: int = 1,
         verify: bool = True,
+        resend: bool = True,
     ) -> bytes: ...
 
 

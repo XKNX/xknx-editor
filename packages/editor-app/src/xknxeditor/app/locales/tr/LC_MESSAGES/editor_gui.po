@@ -1846,6 +1846,25 @@ msgid_plural "{count} building parts have a type this editor does not know. They
 msgstr[0] "{count} bina bölümü, bu düzenleyicinin tanımadığı bir türe sahip. Genel bina bölümü olarak içe aktarıldı: {parts}"
 msgstr[1] "{count} bina bölümü, bu düzenleyicinin tanımadığı bir türe sahip. Genel bina bölümleri olarak içe aktarıldılar: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} grup nesnesi, projede bulunmayan grup adreslerine bağlı. Bu bağlantılar atlandı: {objects}"
+msgstr[1] "{count} grup nesnesi, projede bulunmayan grup adreslerine bağlı. Bu bağlantılar atlandı: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} ve {count} tane daha"
+msgstr[1] "{items} ve {count} tane daha"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Orijinal dosyadaki ve projedeki sayılar bilinmeyen bir nedenle farklı. {kind}: dosyada {in_file}, projede {stored}. Orijinal dosyayı saklayın."
+
+msgid "Links"
+msgstr "Bağlantılar"
+
+msgid "Building Parts"
+msgstr "Bina Bölümleri"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Orijinal dosyada {count} kurulum vardı. Bunlar tek bir kurulumda birleştirildi."

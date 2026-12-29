@@ -773,9 +773,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         compare_with_project: bool = True,
         timeout: float = 60,
     ) -> dict[str, Any]:
-        """Read-only bus scan of a live Gira/Insta DALI gateway: Gira and Feller C030/C031 v2.1
-        and v2.2, Elsner 10CB/10CA v1.0 and v1.1, and Jung C030/C031, Hager E80A/E809 and Steinel
-        C030/C031, each v2.2.
+        """Read-only bus scan of a live Gira/Insta DALI gateway: Gira, Jung, Steinel and Feller
+        C030/C031 and Hager E80A/E809, each v2.1 and v2.2, Elsner 10CB/10CA v1.0 and v1.1, Insta
+        and Stiliger C030/C031 v2.A, Blumotix C030 v2.2, and Casambi C030/C031 v2.2.
         Select by node_id OR device_address; line is zero-based (0 -> obj 11, 1 -> obj 12).
         Reads only gateway property tables via A_PropertyValue_Read; never writes to PID 209 or
         alters DALI state. Optionally queries non-destructive PID 213 EVG state/brightness
@@ -1651,11 +1651,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         tree_group: int | None = None,
     ) -> dict[str, Any]:
         """Read offline configuration of Gira 1060/2180/2108 (C00C-13/14/C00D-11..1A/C020-11..1A).
-        Also Hager TYA670W (C020-11..13), which works as the Gira 2108 does.
+        Also the same gateways of Jung, Berker, Hager, Feller, Eelectron and Johnson Controls
+        (C00C, C00D and C020), which work as those of Gira do.
 
         Address by node_id OR device_address. ECGs are 1..64, channels 1..32 are
         groups and 33..96 are single devices, scene/effect slots are 1..16.
-        Classic C00C-13/14 has only the 32 groups and 16 scenes, without effects or device
+        Classic C00C has only the 32 groups and 16 scenes, without effects or device
         types. classic, channel_count and scene_brightness_range describe its limits.
         The tunable_white result flag describes colour support. R3 results omit colour
         fields and effect hours; these options and partial commissioning are TW-only.

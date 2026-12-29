@@ -399,3 +399,9 @@ msgstr "Показати приховані продукти"
 
 msgid "Nothing found for this search"
 msgstr "За цим запитом нічого не знайдено"
+
+msgid "(name of the product)"
+msgstr "(назва продукту)"
+
+msgid "The name is too long with its number."
+msgstr "Назва разом із номером задовга."

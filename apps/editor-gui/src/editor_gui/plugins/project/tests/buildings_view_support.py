@@ -14,6 +14,7 @@ def _panel(project: ProjectService, notes: list[str]) -> SpacesPanel:
         on_move_space=project.move_space,
         on_remove_space=project.remove_space,
         on_set_device_space=project.set_device_space,
+        on_assign_devices=project.assign_devices_to_space,
         on_create_trade=project.create_trade,
         on_move_trade=project.move_trade,
         on_remove_trade=project.remove_trade,

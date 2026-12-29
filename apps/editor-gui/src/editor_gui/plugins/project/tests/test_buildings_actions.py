@@ -14,7 +14,7 @@ from sqlalchemy import event
 
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.buildings_actions_support import _device
-from editor_gui.plugins.project.ui import add_dialog, spaces
+from editor_gui.plugins.project.ui import add_dialog, assign_devices, spaces
 from editor_gui.plugins.project.ui.add_dialog import AddRow
 from editor_gui.plugins.project.ui.spaces import SpacesPanel
 from xknxeditor.app.plugins.base import Logger
@@ -50,7 +50,7 @@ def context() -> Iterator[None]:
 
 @pytest.fixture
 def clicks(monkeypatch: pytest.MonkeyPatch, context: None) -> Clicks:
-    return Clicks(monkeypatch, spaces, add_dialog)
+    return Clicks(monkeypatch, spaces, add_dialog, assign_devices)
 
 
 def _rows(panel: SpacesPanel) -> list[AddRow]:
@@ -75,6 +75,7 @@ def _panel(project: ProjectService, notes: list[str]) -> SpacesPanel:
         on_move_space=project.move_space,
         on_remove_space=project.remove_space,
         on_set_device_space=project.set_device_space,
+        on_assign_devices=project.assign_devices_to_space,
         on_create_trade=project.create_trade,
         on_move_trade=project.move_trade,
         on_remove_trade=project.remove_trade,
@@ -114,6 +115,14 @@ def _choose(clicks: Clicks, panel: SpacesPanel, context: str, *path: str) -> Non
     clicks.context = context
     clicks.menus.update(path[:-1])
     clicks.items.add(path[-1])
+    _frames(panel)
+
+
+def _assign(clicks: Clicks, panel: SpacesPanel, label: str, device: int) -> None:
+    """Tick a device in the open "Existing Devices…" dialog and add it."""
+    clicks.boxes.add(f"{label}###assign{device}")
+    _frames(panel)
+    clicks.button = S.SPACES_ASSIGN_ADD(1).format(count=1)
     _frames(panel)
 
 
@@ -224,8 +233,7 @@ def test_devices_go_into_spaces_and_out_again(
         S.SPACES_ADD_MENU,
         S.SPACES_ADD_EXISTING_DEVICES,
     )
-    clicks.items.add(f"1.1.5  D5##assignpick{room}_{first}")
-    _frames(panel)
+    _assign(clicks, panel, "1.1.5  D5", first)
     assert _names(project)[0] == ("p", [("Kitchen", [], ["D5"])], [])
     # A device in the "Without Space" section goes into one by its "Move to" (no button).
     clicks.open.add(f"{S.SPACES_UNASSIGNED_TITLE} (1)###unassigned")
@@ -299,8 +307,7 @@ def test_a_device_on_no_line_is_listed_without_a_space(
         S.SPACES_ADD_MENU,
         S.SPACES_ADD_EXISTING_DEVICES,
     )
-    clicks.items.add(f"D6##assignpick{room}_{loose}")
-    _frames(panel)
+    _assign(clicks, panel, "D6", loose)
     assert _names(project)[0] == ("p", [("Kitchen", [], ["D6"])], [])
 
 

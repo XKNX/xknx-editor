@@ -1831,6 +1831,23 @@ msgid "{count} building part has a type this editor does not know. It was import
 msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
 msgstr[0] "{count}個の構造の一部は、このエディターが認識できないタイプです。一般的な構造の一部としてインポートされました: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count}個のグループ・オブジェクトが、プロジェクトにないグループ・アドレスにリンクされています。これらのリンクは省かれました: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items}、他{count}個"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "元のファイルとプロジェクトの数が、不明な理由で異なります。{kind}: ファイルでは{in_file}、プロジェクトでは{stored}。元のファイルを保管しておいてください。"
+
+msgid "Links"
+msgstr "リンク"
+
+msgid "Building Parts"
+msgstr "建物の部分"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "元のファイルには{count}個のインストレーションがありました。1つに統合されました。"

@@ -1846,6 +1846,25 @@ msgid_plural "{count} building parts have a type this editor does not know. They
 msgstr[0] "{count} τμήμα κτιρίου έχει τύπο που δεν γνωρίζει αυτός ο επεξεργαστής. Εισήχθη ως γενικό τμήμα κτιρίου: {parts}"
 msgstr[1] "{count} τμήματα κτιρίου έχουν τύπο που δεν γνωρίζει αυτός ο επεξεργαστής. Εισήχθησαν ως γενικά τμήματα κτιρίου: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} αντικείμενο επικοινωνίας συνδέεται με διευθύνσεις ομάδας που δεν υπάρχουν στο έργο. Αυτές οι συνδέσεις παραλείφθηκαν: {objects}"
+msgstr[1] "{count} αντικείμενα επικοινωνίας συνδέονται με διευθύνσεις ομάδας που δεν υπάρχουν στο έργο. Αυτές οι συνδέσεις παραλείφθηκαν: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} και {count} ακόμη"
+msgstr[1] "{items} και {count} ακόμη"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Οι αριθμοί στο αρχικό αρχείο και στο έργο διαφέρουν για άγνωστο λόγο. {kind}: {in_file} στο αρχείο, {stored} στο έργο. Κρατήστε το αρχικό αρχείο."
+
+msgid "Links"
+msgstr "Συνδέσεις"
+
+msgid "Building Parts"
+msgstr "Τμήματα κτιρίου"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Το αρχικό αρχείο είχε {count} εγκατάσταση. Συνδυάστηκε σε μία."

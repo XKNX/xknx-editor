@@ -1915,6 +1915,25 @@ msgid_plural "{count} building parts have a type this editor does not know. They
 msgstr[0] "{count} byggingarhluti er af gerð sem þessi ritill þekkir ekki. Hann var fluttur inn sem almennur byggingarhluti: {parts}"
 msgstr[1] "{count} byggingarhlutar eru af gerð sem þessi ritill þekkir ekki. Þeir voru fluttir inn sem almennir byggingarhlutar: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} samskiptahlutur er tengdur hópvistföngum sem eru ekki í verkefninu. Þessum tengingum var sleppt: {objects}"
+msgstr[1] "{count} samskiptahlutir eru tengdir hópvistföngum sem eru ekki í verkefninu. Þessum tengingum var sleppt: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} og {count} í viðbót"
+msgstr[1] "{items} og {count} í viðbót"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Fjöldinn í upprunalegu skránni og í verkefninu er ólíkur af óþekktri ástæðu. {kind}: {in_file} í skránni, {stored} í verkefninu. Geymdu upprunalegu skrána."
+
+msgid "Links"
+msgstr "Tengingar"
+
+msgid "Building Parts"
+msgstr "Byggingarhlutar"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Upprunalega skráin hafði {count} uppsetningu. Hún var sameinuð í eina."

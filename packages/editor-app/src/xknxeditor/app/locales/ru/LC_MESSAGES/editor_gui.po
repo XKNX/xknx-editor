@@ -1861,6 +1861,27 @@ msgstr[0] "{count} часть здания имеет тип, неизвестн
 msgstr[1] "{count} части здания имеют тип, неизвестный этому редактору. Они импортированы как общие части здания: {parts}"
 msgstr[2] "{count} частей здания имеют тип, неизвестный этому редактору. Они импортированы как общие части здания: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} групповой объект связан с групповыми адресами, которых нет в проекте. Эти связи пропущены: {objects}"
+msgstr[1] "{count} групповых объекта связаны с групповыми адресами, которых нет в проекте. Эти связи пропущены: {objects}"
+msgstr[2] "{count} групповых объектов связаны с групповыми адресами, которых нет в проекте. Эти связи пропущены: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} и ещё {count}"
+msgstr[1] "{items} и ещё {count}"
+msgstr[2] "{items} и ещё {count}"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Количество в исходном файле и в проекте различается по неизвестной причине. {kind}: {in_file} в файле, {stored} в проекте. Сохраните исходный файл."
+
+msgid "Links"
+msgstr "Связи"
+
+msgid "Building Parts"
+msgstr "Части здания"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "В исходном файле была {count} инсталляция. Она объединена в одну."

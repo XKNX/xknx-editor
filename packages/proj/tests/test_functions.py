@@ -247,3 +247,95 @@ def test_new_function_order_survives_knxproj_round_trip(tmp_path: Path) -> None:
         assert _order(svc2, pid2, room.id) == [0, 1, 2, 3]
     finally:
         svc2.close(pid2)
+
+
+def _roles(svc: ProjectService, pid: str, space_id: int) -> list[tuple[int, str, str]]:
+    """The group addresses of the only function: their ids, chosen roles and those that count."""
+    (function,) = _functions(svc, pid, space_id)
+    return [
+        (g.group_address_id, g.role, g.effective_role) for g in function.group_addresses
+    ]
+
+
+def test_choosing_a_role_keeps_the_place_and_is_one_undo_step(tmp_path: Path) -> None:
+    svc, pid = _new(tmp_path)
+    sid = _space(svc, pid)
+    fid = svc.create_function(pid, sid, "FT-1", "Light")
+    state = svc.create_group_address(pid, 0, 1, "State")
+    switch = svc.create_group_address(pid, 0, 2, "Switch")
+    first = svc.add_function_group_address(pid, fid, state)
+    svc.add_function_group_address(pid, fid, switch)
+    derived = [(state, "", "SwitchOnOff"), (switch, "", "InfoOnOff")]
+    assert _roles(svc, pid, sid) == derived
+
+    svc.set_function_group_address_role(pid, first, "InfoOnOff")
+    chosen = [(state, "InfoOnOff", "InfoOnOff"), (switch, "", "SwitchOnOff")]
+    assert _roles(svc, pid, sid) == chosen
+    svc.undo(pid)
+    assert _roles(svc, pid, sid) == derived
+    svc.redo(pid)
+    assert _roles(svc, pid, sid) == chosen
+
+    # The same one again is no step.
+    steps = len(svc.history(pid))
+    svc.set_function_group_address_role(pid, first, "InfoOnOff")
+    assert len(svc.history(pid)) == steps
+    # None: derived again.
+    svc.set_function_group_address_role(pid, first, "")
+    assert _roles(svc, pid, sid) == derived
+    with pytest.raises(KeyError):
+        svc.set_function_group_address_role(pid, 999, "InfoOnOff")
+
+
+def test_two_group_addresses_can_have_the_same_role(tmp_path: Path) -> None:
+    svc, pid = _new(tmp_path)
+    sid = _space(svc, pid)
+    fid = svc.create_function(pid, sid, "FT-1", "Light")
+    gas = [svc.create_group_address(pid, 0, n, f"GA {n}") for n in (1, 2)]
+    for ga in gas:
+        link = svc.add_function_group_address(pid, fid, ga)
+        svc.set_function_group_address_role(pid, link, "InfoOnOff")
+    assert _roles(svc, pid, sid) == [(ga, "InfoOnOff", "InfoOnOff") for ga in gas]
+
+
+def test_a_role_not_known_is_kept(tmp_path: Path) -> None:
+    svc, pid = _new(tmp_path)
+    sid = _space(svc, pid)
+    fid = svc.create_function(pid, sid, "FT-0", "Mine")
+    ga = svc.create_group_address(pid, 0, 1, "GA")
+    link = svc.add_function_group_address(pid, fid, ga, "Special")
+    assert _roles(svc, pid, sid) == [(ga, "Special", "Special")]
+    # In a type with roles of its own another one counts, as in the export.
+    svc.set_function_type(pid, fid, "FT-1")
+    assert _roles(svc, pid, sid) == [(ga, "Special", "SwitchOnOff")]
+    svc.set_function_group_address_role(pid, link, "InfoOnOff")
+    svc.undo(pid)
+    assert _roles(svc, pid, sid) == [(ga, "Special", "SwitchOnOff")]
+
+
+@pytest.mark.parametrize("state_first", [True, False])
+def test_the_chosen_roles_are_exported_in_both_orders(
+    tmp_path: Path, state_first: bool
+) -> None:
+    svc, pid = _new(tmp_path)
+    room = svc.create_space(pid, 0, "Building", "House")
+    fid = svc.create_function(pid, room, "FT-1", "Light")
+    roles = {"State": "InfoOnOff", "Switch": "SwitchOnOff"}
+    for number, name in enumerate(sorted(roles, reverse=not state_first), 1):
+        ga = svc.create_group_address(pid, 0, number, name)
+        svc.set_group_address_datapoint_type(pid, ga, "DPST-1-1")
+        link = svc.add_function_group_address(pid, fid, ga)
+        svc.set_function_group_address_role(pid, link, roles[name])
+
+    # Exported, imported, and exported and imported once more.
+    project = tmp_path / "p.xknx"
+    for turn in (1, 2):
+        path = tmp_path / f"{turn}.knxproj"
+        svc.close(pid)
+        export_knxproj(project, path)
+        project = tmp_path / f"{turn}.xknx"
+        import_knxproj(path, project)
+        pid = svc.open(project)
+        (function,) = _find_space(svc, pid, "House").functions
+        assert {g.name: g.role for g in function.group_addresses} == roles
+    svc.close(pid)

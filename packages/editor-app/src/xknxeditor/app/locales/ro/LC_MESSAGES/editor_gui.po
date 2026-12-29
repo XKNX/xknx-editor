@@ -1930,6 +1930,27 @@ msgstr[0] "{count} parte de clădire are un tip pe care acest editor nu îl cuno
 msgstr[1] "{count} părți de clădire au un tip pe care acest editor nu îl cunoaște. Au fost importate ca părți de clădire generale: {parts}"
 msgstr[2] "{count} de părți de clădire au un tip pe care acest editor nu îl cunoaște. Au fost importate ca părți de clădire generale: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} obiect de comunicare este legat la adrese de grup care nu sunt în proiect. Aceste legături au fost omise: {objects}"
+msgstr[1] "{count} obiecte de comunicare sunt legate la adrese de grup care nu sunt în proiect. Aceste legături au fost omise: {objects}"
+msgstr[2] "{count} de obiecte de comunicare sunt legate la adrese de grup care nu sunt în proiect. Aceste legături au fost omise: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} și încă {count}"
+msgstr[1] "{items} și încă {count}"
+msgstr[2] "{items} și încă {count}"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Numerele din fișierul original și din proiect diferă dintr-un motiv necunoscut. {kind}: {in_file} în fișier, {stored} în proiect. Păstrați fișierul original."
+
+msgid "Links"
+msgstr "Legături"
+
+msgid "Building Parts"
+msgstr "Părți de clădire"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Fișierul original avea {count} instalație. A fost combinată într-una singură."

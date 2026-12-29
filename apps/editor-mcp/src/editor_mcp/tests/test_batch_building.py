@@ -233,6 +233,27 @@ async def test_each_operation_does_what_its_tool_does(tmp_path: Path) -> None:
 
 
 @_needs_fixture
+async def test_several_devices_go_into_a_room_in_one_undo_step(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        room = (await _house(client, tmp_path))["room"]
+        nodes = [await _device(client) for _ in range(3)]
+        done = await _batch(
+            client,
+            *(
+                ("set_device_space", {"node_id": node, "space_id": room})
+                for node in nodes
+            ),
+            one_undo_step=True,
+        )
+        assert done["applied"], done
+        assert {d.id for d in project.find_space(room).devices} == set(nodes)
+        project.undo()
+        assert not project.find_space(room).devices
+        assert {d.id for d in project.get_unassigned_devices()} == set(nodes)
+
+
+@_needs_fixture
 async def test_an_operation_refuses_with_the_words_of_its_tool(tmp_path: Path) -> None:
     mcp, project = _build(tmp_path)
     async with Client(mcp) as client:
@@ -240,6 +261,7 @@ async def test_an_operation_refuses_with_the_words_of_its_tool(tmp_path: Path) -
         node = await _device(client)
         ga = project.create_group_address("1/1/1", "A")
         floor, room, function = ids["floor"], ids["room"], ids["function"]
+        link = project.add_function_group_address(function, ga)
         refused: list[tuple[str, dict[str, Any]]] = [
             ("create_space", {"space_type": "Room", "name": "R"}),
             ("create_space", {"space_type": "Garden"}),
@@ -266,6 +288,11 @@ async def test_an_operation_refuses_with_the_words_of_its_tool(tmp_path: Path) -
                 {"function_id": function, "group_address": "9/1/1"},
             ),
             ("add_function_group_address", {"function_id": function}),
+            ("set_function_group_address_role", {"link_id": _NONE}),
+            (
+                "set_function_group_address_role",
+                {"link_id": link, "role": "MoveUpDown"},
+            ),
             (
                 "add_function_group_address",
                 {"function_id": _NONE, "group_address_id": ga},
