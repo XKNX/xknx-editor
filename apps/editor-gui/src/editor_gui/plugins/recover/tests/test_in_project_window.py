@@ -17,11 +17,11 @@ from editor_mcp.tools.recover import (
 )
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.tests.device_config_copy_paste_support import _add
-from editor_gui.plugins.project.tests.test_device_compare_window import (
+from editor_gui.plugins.project.tests.device_compare_support import (
     _NEWER_HARDWARE,
     _newer_product,
 )
+from editor_gui.plugins.project.tests.device_config_copy_paste_support import _add
 from editor_gui.plugins.recover import ui
 from editor_gui.plugins.recover.strings import S
 from xknxeditor.app.plugins.recover import service as recover_service
