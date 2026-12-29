@@ -54,7 +54,7 @@ def _imported(prelude: str = "") -> dict[str, object]:
     code = (
         "import gc, json, sys\n"
         f"{prelude}\n"
-        "import editor_gui.main\n"
+        "import editor_gui.classic\n"
         f"print(json.dumps({{'collecting': gc.isenabled(), 'loaded': [m for m in {_LATER!r} if m in sys.modules]}}))\n"
     )
     result = subprocess.run(
@@ -109,11 +109,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 before = set(sys.modules)
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 
 with patch("xknxeditor.app.runtime.load_master", side_effect=OSError):
     app = KnxGuiApp(Path("catalog.xknxcatalog"))
-assert app._integrations == ()
+assert app._integrations == app._runtime.integrations == ()
+assert app._mcp._context_args["integrations"] == ()
+assert "fastmcp" not in sys.modules and "editor_mcp.tools" not in sys.modules
 assert app._monitor_plugin.service is app._runtime.monitor
 assert app._connection_plugin.session is app._runtime.connection_session
 assert app._mcp._context_args["settings"] is app._settings_window.model
@@ -174,7 +176,7 @@ print(json.dumps([loaded, packages]))
 
 def test_the_editor_does_not_import_fastmcp_to_start() -> None:
     code = (
-        "import sys, editor_gui.main; "
+        "import sys, editor_gui.classic; "
         "print(sorted(m for m in ('fastmcp', 'mcp', 'uvicorn') if m in sys.modules))"
     )
     result = subprocess.run(

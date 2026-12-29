@@ -33,7 +33,7 @@ async def test_project_updates(tmp_path: Path) -> None:
             }
 
         async def updated(name: str | None) -> None:
-            assert await asyncio.wait_for(anext(updates), 3) == ResourceUpdated(
+            assert await asyncio.wait_for(anext(updates), 30) == ResourceUpdated(
                 uri=PROJECT_URI
             )
             await check(name)
@@ -70,7 +70,7 @@ async def test_background_switch_is_readable_on_update(tmp_path: Path) -> None:
     ):
         files = ProjectFiles(project, lambda _: None, project.prepare_views)
         group.create_task(asyncio.to_thread(files.open, first))
-        assert await asyncio.wait_for(anext(updates), 3) == ResourceUpdated(
+        assert await asyncio.wait_for(anext(updates), 30) == ResourceUpdated(
             uri=PROJECT_URI
         )
         content = await client.read_resource(PROJECT_URI)

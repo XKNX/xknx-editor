@@ -133,6 +133,7 @@ import sys
 sys.modules["imgui_bundle"] = None
 sys.modules["editor_gui.strings"] = None
 from xknxeditor.app.concurrency import MainThreadExecutor
+from editor_gui import main
 from editor_gui.web import wake_frame
 
 wake_frame()
@@ -182,6 +183,22 @@ for name in sys.argv[1:]:
     )
 
 
+def test_shared_services_import_no_concrete_integration() -> None:
+    integrations = _APP / "integrations"
+    names = {path.name for path in integrations.iterdir() if path.is_dir()}
+    for path in _sources(_APP) + _sources(_MCP):
+        if path == _MCP / "tools/home_assistant.py":
+            continue
+        if path.is_relative_to(integrations) and path.parent != integrations:
+            continue
+        for line, name in _imports(ast.parse(path.read_bytes())):
+            parts = name.split(".")
+            if "integrations" in parts[:-1]:
+                assert parts[parts.index("integrations") + 1] not in names, (
+                    f"{path}:{line}: {name}"
+                )
+
+
 def test_runtime_edits_project_without_ui(tmp_path: Path) -> None:
     code = """
 import os
@@ -194,7 +211,7 @@ sys.modules["imgui_bundle"] = None
 sys.modules["editor_gui"] = None
 from xknxeditor.app.plugins.monitor import persistence
 from xknxeditor.app.settings import save_settings
-from xknxeditor.app.runtime import RuntimeHooks, RuntimeOptions, build_runtime
+from xknxeditor.app.runtime import RuntimeHooks, build_runtime
 from xknxeditor.app.runtime.projects import ProjectFiles
 from xknxeditor.prod import MasterData
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -204,10 +221,10 @@ save_settings("monitor", {"persist": True})
 runtime = build_runtime(
     Path("catalog.xknxcatalog"),
     RuntimeHooks(),
-    options=RuntimeOptions(home_assistant=True),
     master=master,
 )
 try:
+    assert not any(m.startswith("xknxeditor.app.integrations.home_assistant") for m in sys.modules)
     assert "editor_mcp" not in sys.modules
     from editor_mcp import McpServerPlugin
     from editor_mcp.settings import McpSettings
@@ -220,7 +237,8 @@ try:
     assert ctx.api is runtime.api and ctx.run_on_ui == runtime.executor.run
     assert ctx.monitor is runtime.monitor and ctx.keyring is runtime.keyring
     assert ctx.backups is runtime.backups and ctx.recover is runtime.recover
-    assert ctx.home_assistant is runtime.home_assistant
+    assert ctx.integrations == ()
+    assert not any(m.startswith("xknxeditor.app.integrations.home_assistant") for m in sys.modules)
     config.set_discovery("search")
     assert ctx.tool_discovery() == "search"
     assert runtime.connection.master is master

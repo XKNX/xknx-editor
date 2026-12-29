@@ -5,6 +5,7 @@ left by selecting others in a tree."""
 
 from __future__ import annotations
 
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -198,7 +199,14 @@ def test_with_little_memory_the_value_reaches_all(
     monkeypatch.setattr(device_loading, "_FIRST_WAIT", 0.0)
     trees.click("Hall")
     trees.click("Kitchen", _CTRL)
-    window.type(window.field(trees.nodes[1], OTHER), "7")
+    # The simulated frames in click() can all finish before the loader runs.
+    field = window.field(trees.nodes[1], OTHER)
+    deadline = time.monotonic() + 5
+    while field not in window.rects:
+        assert time.monotonic() < deadline, "Kitchen's parameter did not appear"
+        time.sleep(0.001)
+        window.frames()
+    window.type(field, "7")
     trees.click("Bath")
     assert window.values(OTHER) == ["7", "7", "0", "0"]
 

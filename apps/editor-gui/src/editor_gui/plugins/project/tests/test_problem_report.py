@@ -235,6 +235,24 @@ def test_the_name_a_download_gave_the_interface_is_not_in_the_link(
     assert query["connection"] == shown
 
 
+@pytest.mark.parametrize(
+    "label",
+    [
+        # What the current version writes.
+        "1.1.250 Mühlenhof 4  Verteiler",
+        # What an earlier version wrote: the whole name became ASCII.
+        "1.1.250 Muhlenhof 4  Verteiler",
+    ],
+)
+def test_the_interface_name_of_an_earlier_download_is_not_in_the_link(
+    label: str,
+) -> None:
+    item = QueueItem(node_id=1, address="1.1.5", name="", scope=None)
+    item.connection = label
+    fields = report_fields(item, names=["Mühlenhof 4 \u2013 Verteiler"])
+    assert fields["connection"] == f"1.1.250 {NAME_REMOVED}"
+
+
 def test_a_name_in_another_script_leaves_the_product_words() -> None:
     item = QueueItem(node_id=1, address="", name="", scope=None)
     item.message, item.connection = "No KNX Secure key", "1.1.250 MDT SCN-IP100.03"

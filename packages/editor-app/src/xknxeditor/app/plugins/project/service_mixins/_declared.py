@@ -113,6 +113,7 @@ if TYPE_CHECKING:
         DeviceInfo,
         DeviceKeys,
         DeviceLinkInfo,
+        FunctionInfo,
         GroupAddressSecurityError,
         GroupRangeInfo,
         LinkAddress,
@@ -302,11 +303,15 @@ class Declared:
         @contextlib.contextmanager
         def whole_copy(self, replaced: Device | None = None) -> Generator[None]: ...
         def _warn_of_edit(self, event: str, **fields: Any) -> None: ...
+        @contextlib.contextmanager
+        def rollback_on_error(
+            self, *, enabled: bool = True, group: bool = False
+        ) -> Generator[None]: ...
         def as_one_event[T](self, edits: Callable[[], T]) -> T | None: ...
         @contextlib.contextmanager
         def one_undo_step(
             self,
-            label: str | Callable[[], str] | None = None,
+            label: str | Callable[[], str | None] | None = None,
             *,
             atomic: bool = False,
             structural: bool = True,
@@ -314,7 +319,7 @@ class Declared:
         @contextlib.contextmanager
         def grouped_steps(
             self,
-            label: str | Callable[[], str] | None = None,
+            label: str | Callable[[], str | None] | None = None,
             *,
             structural: bool = True,
         ) -> Generator[None]: ...
@@ -331,6 +336,9 @@ class Declared:
         def apply_carel_objects(
             self, node_id: int, settings: Sequence[ObjectSettings]
         ) -> None: ...
+        def _object_roles(
+            self, device: Device
+        ) -> dict[str, tuple[NativeObject, tuple[str, ...]]] | None: ...
         def carel_object_roles(
             self, device: Device
         ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]: ...
@@ -769,6 +777,7 @@ class Declared:
             self, kind: str, element_id: int
         ) -> "_Area | _Line | None": ...
         def find_space(self, space_id: int) -> "SpaceInfo | None": ...
+        def find_function(self, function_id: int) -> "FunctionInfo | None": ...
         def move_space(
             self, space_id: int, new_parent_id: int | None
         ) -> str | None: ...

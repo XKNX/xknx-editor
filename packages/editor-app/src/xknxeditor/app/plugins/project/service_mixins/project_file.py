@@ -793,6 +793,8 @@ class ProjectFileMixin(Declared):
                 self._selected_element,
                 self._comment_target,
             )
+            # What was copied still names the group addresses removed since by their ids.
+            removed_address = self._svc.highest_removed_address(self._pid)
             old = self.mirror_home
             self._saved_session = session
             try:
@@ -800,6 +802,7 @@ class ProjectFileMixin(Declared):
                     # The user knows that the old file stays as it is. The new one has the changes.
                     self._teardown_current(write_back=False)
                 self.open(new_path, password, placed=True)
+                self._svc.keep_removed_addresses(self._pid, removed_address)
                 self._download_generation = session
                 self._navigation = navigation
                 (

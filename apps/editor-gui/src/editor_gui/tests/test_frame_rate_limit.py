@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from editor_gui.main import frame_rate_limit
+from editor_gui.classic import frame_rate_limit
 
 _TICK = 1000 / 64  # ms, the system timer of Windows
 

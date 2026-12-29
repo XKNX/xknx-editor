@@ -300,7 +300,8 @@ class LifecycleMixin(Declared):
                     S.FILE_DIALOG_ETS5_FILTER: "20",
                 }
                 chosen = schemas.get(dialog.selected_filter)
-                if chosen is not None:
+                # The same format keeps "for the editor", which the list does not offer.
+                if chosen is not None and chosen != self._export_schema:
                     self._set_export_schema(chosen)
             if result and other:
                 # Not asked first whether to replace a file.
