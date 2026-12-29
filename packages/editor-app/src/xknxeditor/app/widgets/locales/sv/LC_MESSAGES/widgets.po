@@ -267,6 +267,9 @@ msgstr "Hex med versaler"
 msgid "Show ASCII"
 msgstr "Visa ASCII"
 
+msgid "Show in Log"
+msgstr "Visa i loggen"
+
 msgid "Copy"
 msgstr "Kopiera"
 

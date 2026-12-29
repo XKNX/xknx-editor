@@ -267,6 +267,9 @@ msgstr "Hex med store bokstaver"
 msgid "Show ASCII"
 msgstr "Vis ASCII"
 
+msgid "Show in Log"
+msgstr "Vis i loggen"
+
 msgid "Copy"
 msgstr "Kopier"
 

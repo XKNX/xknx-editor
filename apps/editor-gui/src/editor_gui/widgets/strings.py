@@ -538,6 +538,10 @@ class WidgetStrings(BaseStrings, WidgetMessages):
         return _("Copy")
 
     @property
+    def TOAST_SHOW_IN_LOG(self) -> str:
+        return _("Show in Log")
+
+    @property
     def HEX_COPY_BYTES(self) -> str:
         return _("Copy {count} B")
 

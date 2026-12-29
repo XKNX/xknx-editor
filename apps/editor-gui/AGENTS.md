@@ -75,7 +75,7 @@ The same app also runs without a window: `--web` serves it to web browsers (`src
   - *Open* and *Save* download a file of the file folder with the button in its row (the open project as a complete copy, `WebHub.copy_project`) and delete one with the "x", after a confirmation; never a file of the open project (`WebHub.file_in_use`). MCP: `web_files_list`, `web_file_delete`.
   - *Select folder* takes the folder shown or names one in it, in the server's file folder, never one on the user's computer; `offer_download=True` for a folder the app writes. A feature that reads a whole local folder needs a file-based way in the browser UI, e.g. Load Products from URL or Folder offers "Choose Files…" there.
 - **Opening files, folders and links:** use `editor_gui.os_open` (`open_path`, `open_url`) for files and links. They open in the user's browser, or download, instead of in an application on the server. Folders are listed in the app with downloadable files (`WebHub.show_folder`, see `KnxGuiApp._open_folder`).
-- **Messages:** don't show OS message boxes or notifications. In the browser UI they would appear on the server or nowhere. Use the app's own dialogs (`widgets/dialog.py`) and toasts.
+- **Messages:** don't show OS message boxes or notifications. In the browser UI they would appear on the server or nowhere. Use the app's own dialogs (`widgets/dialog.py`) and toasts. Warning and error toasts are logged by themselves; what is logged in other words already gets the text of its toast as `told=` instead of `shown=`.
 - **Paths:** paths the user sees or types are server paths. Don't offer a path field as the only way to choose a file.
 
 **Screens and input.**

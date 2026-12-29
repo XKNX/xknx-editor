@@ -275,6 +275,9 @@ msgstr "Šestnajstiško z velikimi črkami"
 msgid "Show ASCII"
 msgstr "Pokaži ASCII"
 
+msgid "Show in Log"
+msgstr "Pokaži v dnevniku"
+
 msgid "Copy"
 msgstr "Kopiraj"
 

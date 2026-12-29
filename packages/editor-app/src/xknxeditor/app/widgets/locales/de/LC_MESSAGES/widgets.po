@@ -279,6 +279,9 @@ msgstr "Hex in Großbuchstaben"
 msgid "Show ASCII"
 msgstr "ASCII anzeigen"
 
+msgid "Show in Log"
+msgstr "Im Log anzeigen"
+
 msgid "Copy"
 msgstr "Kopieren"
 

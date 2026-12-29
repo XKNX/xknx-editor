@@ -267,6 +267,9 @@ msgstr "Κεφαλαία Hex"
 msgid "Show ASCII"
 msgstr "Εμφάνιση ASCII"
 
+msgid "Show in Log"
+msgstr "Εμφάνιση στην καταγραφή"
+
 msgid "Copy"
 msgstr "Αντιγραφή"
 

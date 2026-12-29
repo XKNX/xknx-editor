@@ -273,6 +273,9 @@ msgstr "Hex í hástöfum"
 msgid "Show ASCII"
 msgstr "Sýna ASCII"
 
+msgid "Show in Log"
+msgstr "Sýna í annál"
+
 msgid "Copy"
 msgstr "Afrita"
 

@@ -267,6 +267,9 @@ msgstr "Hex me shkronja të mëdha"
 msgid "Show ASCII"
 msgstr "Shfaq ASCII"
 
+msgid "Show in Log"
+msgstr "Shfaq në regjistër"
+
 msgid "Copy"
 msgstr "Kopjo"
 

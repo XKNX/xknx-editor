@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -34,9 +33,7 @@ class _Tasks(_RealTasks):
 
     def toasts(self) -> list[str]:
         """The toasts the next frame shows."""
-        return [
-            toast.text for toast in self._toasts.items if toast.expires > time.time()
-        ]
+        return [toast.text for toast in self._toasts.items]
 
     def frames(self, count: int = 3) -> None:
         for _ in range(count):

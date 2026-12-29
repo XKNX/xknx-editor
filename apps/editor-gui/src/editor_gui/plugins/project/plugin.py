@@ -1819,13 +1819,14 @@ class ProjectPlugin(ParamEdits):
             )
         except ValueError as exc:
             # e.g. a device name longer than the display allows, or an invalid stored blob.
+            text = S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc))
             self._api.log.warning(
                 "triton display setup failed",
                 plugin="project",
                 error=str(exc),
-                shown=True,
+                told=text,
             )
-            self._api.tell_refused(S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc)))
+            self._api.tell_refused(text)
             return
 
     def _handle_import_prj(self, device: "Device") -> None:
@@ -1867,13 +1868,11 @@ class ProjectPlugin(ParamEdits):
             data = Path(path).read_bytes()
             applied = self._api.project.apply_triton_prj_to_device(device, data)
         except (PrjError, OSError) as exc:
+            text = S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc))
             self._api.log.warning(
-                "triton .prj import failed",
-                plugin="project",
-                error=str(exc),
-                shown=True,
+                "triton .prj import failed", plugin="project", error=str(exc), told=text
             )
-            self._api.tell_refused(S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc)))
+            self._api.tell_refused(text)
             return
         self._api.log.info(
             "triton .prj imported",
@@ -1895,15 +1894,14 @@ class ProjectPlugin(ParamEdits):
         try:
             data = self._api.project.export_triton_prj(device)
         except (PrjError, ValueError) as exc:
+            text = S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
             self._api.log.warning(
                 "triton .prj export failed",
                 plugin="project",
                 error=str(exc),
-                shown=True,
+                told=text,
             )
-            self._api.tell_refused(
-                S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
-            )
+            self._api.tell_refused(text)
             return
         if data is None:
             return
@@ -1929,15 +1927,14 @@ class ProjectPlugin(ParamEdits):
         try:
             write_whole(dest, data)
         except OSError as exc:
+            text = S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
             self._api.log.warning(
                 "triton .prj export failed",
                 plugin="project",
                 error=str(exc),
-                shown=True,
+                told=text,
             )
-            self._api.tell_refused(
-                S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
-            )
+            self._api.tell_refused(text)
             return
         file_dialogs.saved(dest)
         self._api.log.info("triton .prj exported", plugin="project", dest=dest)
@@ -2370,10 +2367,11 @@ class ProjectPlugin(ParamEdits):
 
     def _rejected(self, error: MediumError) -> str:
         """Log that the media of the topology do not allow a change; the reason to tell."""
+        reason = medium_error_text(error)
         self._api.log.warning(
-            "rejected by the medium", plugin="project", error=str(error), shown=True
+            "rejected by the medium", plugin="project", error=str(error), told=reason
         )
-        return medium_error_text(error)
+        return reason
 
     def _report(self, reason: str | None) -> None:
         """Tell the user why an edit was refused (``reason``; None: it was not)."""
@@ -2716,7 +2714,7 @@ class ProjectPlugin(ParamEdits):
             self._api.project.set_secure_commissioning(device, True)
         except ProjectPasswordRequired:
             reason = M.SECURE_DOWNLOAD_PASSWORD_REQUIRED
-            self._api.log.error(reason, plugin="project", shown=True)
+            self._api.log.error(reason, plugin="project", told=reason)
             self._api.tell_refused(reason)
 
     def _deactivate_secure_commissioning(
@@ -2732,7 +2730,9 @@ class ProjectPlugin(ParamEdits):
 
         def deactivate() -> None:
             if not asked_for.matches(self._api.project):
-                self._api.log.error(M.DEVICE_CHANGED, plugin="project", shown=True)
+                self._api.log.error(
+                    M.DEVICE_CHANGED, plugin="project", told=M.DEVICE_CHANGED
+                )
                 self._api.tell_refused(M.DEVICE_CHANGED)
                 return
             done = self._api.project.set_secure_commissioning(device, False)
@@ -2766,7 +2766,9 @@ class ProjectPlugin(ParamEdits):
 
         def deactivate() -> None:
             if not asked_for.matches(project):
-                self._api.log.error(M.DEVICE_CHANGED, plugin="project", shown=True)
+                self._api.log.error(
+                    M.DEVICE_CHANGED, plugin="project", told=M.DEVICE_CHANGED
+                )
                 self._api.tell_refused(M.DEVICE_CHANGED)
                 return
             project.set_ip_secure_settings(device, secure_tunnelling=False)
@@ -3099,7 +3101,7 @@ class ProjectPlugin(ParamEdits):
             plugin="project",
             url=url,
             error=error,
-            shown=True,
+            told=S.BUG_REPORT_NOT_OPENED,
         )
         self._api.tell_refused(S.BUG_REPORT_NOT_OPENED)
 
