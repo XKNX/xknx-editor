@@ -394,7 +394,7 @@ class CarelMixin(Declared):
                     None,
                     target=self._object_history_target_of(co.db_id),
                 )
-        self._bump()
+        self._bump_device(node_id)
 
     def carel_object_roles(
         self, device: Device

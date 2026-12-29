@@ -99,23 +99,23 @@ class DeviceViewsMixin(Declared):
         if device is not None and device.calculate_anew:
             _ = device.dynamic_ui
 
-    def _refresh_device(self, node_id: int) -> None:
+    def _refresh_device(self, node_id: int) -> bool:
         """Rebuild a single device's cached view in place (its com-objects changed), instead of
         discarding the whole device cache. A full structural rebuild re-evaluates every device's
         DynamicUI (``_build_device`` warms it per device), which is very slow on large projects; a
         function/mode change only affects the one edited device, so refresh just that entry. Caller
-        bumps the revision."""
+        bumps the revision. Returns whether the device was rebuilt."""
         if self._pid is None or self._devices_cache is None:
-            return
+            return False
         # Built from the stored values: those a calculation anew changed are stored first.
         self._store_calculated(rebuilt=node_id)
         row = self._svc.device_row(self._pid, node_id)
         if row is None:
-            return
+            return False
         rebuilt = self._build_device(row)
         self._store_snapshots()
         if rebuilt is None:
-            return
+            return False
         for i, d in enumerate(self._devices_cache):
             if d.node_id == node_id:
                 self._keep_rejected_inputs(d, rebuilt)
@@ -126,7 +126,18 @@ class DeviceViewsMixin(Declared):
                 self._object_index = None
                 self._note_senders(d, rebuilt)
                 self._forget_replaced(d)
-                return
+                return True
+        return False
+
+    def _bump_device(self, node_id: int) -> None:
+        """:meth:`_bump` after an edit that changed what only this device is built from: the
+        others stay as they are. All are read again when they are out of date anyway (as with
+        a device just added), or when this one cannot be built."""
+        current = (
+            self._devices_cache is not None
+            and self._devices_cache_version == self._version
+        )
+        self._bump(structural=not (current and self._refresh_device(node_id)))
 
     def _shown_in_editor(self, node_id: int, app: Application | None) -> bool:
         """Whether the editor shows the device, or did last: the selected one and those edited

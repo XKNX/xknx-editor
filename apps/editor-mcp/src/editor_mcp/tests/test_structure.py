@@ -19,6 +19,9 @@ from xknxeditor.app.plugins.project.messages import S as PROJECT_S
 from xknxeditor.app.plugins.project.tests.extended_copy_preview_support import (
     add_supply,
 )
+from xknxeditor.app.plugins.project.tests.several_devices_support import (
+    count_full_reads,
+)
 from xknxeditor.dali import DaliBusState
 from xknxeditor.dali.model import (
     GROUP_SINGLE,
@@ -104,8 +107,12 @@ async def test_copy_and_remove_devices(tmp_path: Path) -> None:
 
         arguments = {"source_node_id": node_id, "target_node_ids": copies}
         steps = len(project.history())
-        await _data(client, "project_copy_device_configuration", **arguments)
-        assert values() == ["1", "1"]
+        assert len(project.devices) == 3
+        with pytest.MonkeyPatch.context() as patched:
+            reads = count_full_reads(project, patched)
+            await _data(client, "project_copy_device_configuration", **arguments)
+            assert values() == ["1", "1"]
+            assert reads == []
         assert len(project.history()) == steps + 1
         await _data(client, "project_undo")
         assert values() == [old, old]
