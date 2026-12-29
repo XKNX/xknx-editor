@@ -786,6 +786,7 @@ class ProjectFileMixin(Declared):
             # Save As continues the session: the same project with the same IDs.
             session = self._download_generation
             navigation = self._navigation
+            update_results = self._update_results
             selection = (
                 self._selected_node_id,
                 self._selected_node_ids,
@@ -805,6 +806,7 @@ class ProjectFileMixin(Declared):
                 self._svc.keep_removed_addresses(self._pid, removed_address)
                 self._download_generation = session
                 self._navigation = navigation
+                self._update_results = update_results
                 (
                     self._selected_node_id,
                     self._selected_node_ids,
@@ -1173,6 +1175,7 @@ class ProjectFileMixin(Declared):
         (or local copy) of ``dest``, and open it. When that fails, the file there before is put
         back and the project open before is opened again."""
         before, before_password = self._path, self.project_password
+        update_results = self._update_results
         journal = Path(f"{working}-journal")
         kept = tmp.with_suffix(".old")
         number = 1
@@ -1215,6 +1218,7 @@ class ProjectFileMixin(Declared):
                 kept.unlink(missing_ok=True)
             if before is not None and not self.is_open:
                 self._reopen(before, before_password, report=report)
+                self._update_results = update_results
             raise
         if report is not None:
             report.installed = True
@@ -1560,6 +1564,7 @@ class ProjectFileMixin(Declared):
         check_project_password(source, password)
         home, working = self._path, self._working_path
         password_before = self.project_password
+        update_results = self._update_results
         pid = self._pid
         carried: list[Carried] = []
         failed: list[Exception] = []
@@ -1628,6 +1633,7 @@ class ProjectFileMixin(Declared):
                     self._reopen(home, password_before, placed=True)
                 else:
                     self.open(home, password_before, placed=True)
+                self._update_results = update_results
                 self._select_same_device(selected, identity)
                 if lost:
                     # Named with the devices as they are now.

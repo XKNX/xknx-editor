@@ -1949,6 +1949,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor leest deze gateway voorlopig alleen. Gebruik ETS om de DALI-configuratie te wijzigen."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Het project heeft nog geen DALI-gegevens van dit kanaal; de eerste wijziging hier slaat ze op. Wat de gateway al bevat, wordt niet getoond en wordt vervangen wanneer deze planning later wordt geprogrammeerd."
+
 msgid "Read Time Control"
 msgstr "Tijdsturing uitlezen"
 
@@ -6976,6 +6979,24 @@ msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "Applicatieprogramma van {count} apparaat bijwerken"
 msgstr[1] "Applicatieprogramma van {count} apparaten bijwerken"
+
+msgid "Update Results"
+msgstr "Resultaten van bijwerken"
+
+msgid "Update Results…"
+msgstr "Resultaten van bijwerken…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Er is geen applicatieprogramma bijgewerkt sinds het project is geopend"
+
+msgid "{time} (undone)"
+msgstr "{time} (ongedaan gemaakt)"
+
+msgid "Removed by the update:"
+msgstr "Verwijderd door de update:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Bijgewerkt, er is niets verwijderd:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Bijwerken geannuleerd, er is niets gewijzigd"
