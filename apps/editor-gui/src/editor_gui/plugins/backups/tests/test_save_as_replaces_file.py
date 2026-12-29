@@ -62,6 +62,30 @@ def test_the_project_replaced_is_a_backup_that_can_be_restored(env: Env) -> None
     assert _names(env.project) == ["home", "undone"]
 
 
+def test_an_older_copy_of_the_same_project_is_kept(env: Env) -> None:
+    """Work may have been done in it that the open project does not have."""
+    env.project.create_group_address("1/1/1", "both")
+    copy = env.path.with_name("copy.xknx")
+    env.project.save_as(copy)
+    env.project.open(env.path)
+    env.project.create_group_address("1/1/2", "only in the older copy")
+    env.project.open(copy)
+    env.project.create_group_address("1/1/3", "newer")
+    assert env.project.take_notices() == []
+
+    env.project.save_as(env.path)
+    assert _names(env.project) == ["both", "newer"]
+    [backup] = _replaced(env)
+    assert backup.info.project_guid == env.guid
+    assert env.project.replaced_backups == (backup.path,)
+    [(level, text)] = env.project.take_notices()
+    assert level == "success" and str(backup.path) in text
+
+    env.later(minutes=1)
+    env.backups.restore(backup)
+    assert _names(env.project) == ["both", "only in the older copy"]
+
+
 def test_without_a_backup_nothing_is_replaced(env: Env, tmp_path: Path) -> None:
     other = _another_project(env)
     before = env.path.read_bytes()
