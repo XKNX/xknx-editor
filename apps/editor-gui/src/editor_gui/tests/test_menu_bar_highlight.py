@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import classic as main
 
 
 @pytest.fixture

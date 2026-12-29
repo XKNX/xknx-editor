@@ -19,10 +19,11 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import host, main, web
+from editor_gui import classic as main
+from editor_gui import host, web
 from editor_gui.app import updates
+from editor_gui.classic import KnxGuiApp
 from editor_gui.host import HostOptions
-from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global

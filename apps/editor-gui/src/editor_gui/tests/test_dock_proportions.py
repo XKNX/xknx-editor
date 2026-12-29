@@ -11,10 +11,11 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import main
+from editor_gui import classic as main
+from editor_gui.classic import KnxGuiApp
 from editor_gui.dock_proportions import SectionProportions, stored_dock_size
-from editor_gui.main import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.app.interfaces import Start
 
 # pyright: reportPrivateUsage=false
 
@@ -265,15 +266,12 @@ def test_the_app_starts_with_the_stored_size(
     app, params = MagicMock(), MagicMock()
     app.bottom_expanded = False
     params.docking_params = hello_imgui.DockingParams()
-    monkeypatch.setattr("sys.argv", ["xknx-editor", "--new-instance"])
     patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
     patch_app_global(monkeypatch, "load_settings", lambda _name: dict(settings))
     monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
     monkeypatch.setattr(main, "create_dockable_windows", lambda _app: [])
     for name in (
         "save_settings",
-        "set_locale",
-        "set_product_language",
         "remove_old_product_cache",
         "install_bidi",
         "configure_app_window",
@@ -283,7 +281,7 @@ def test_the_app_starts_with_the_stored_size(
     monkeypatch.setattr(main.hello_imgui, "RunnerParams", lambda: params)
     monkeypatch.setattr(main.hello_imgui, "set_assets_folder", MagicMock())
     monkeypatch.setattr(main.hello_imgui, "run", MagicMock())
-    main._main()
+    main.start(Start(["xknx-editor", "--new-instance"], [], []))
     app.start_with_stored_sections.assert_called_once_with(expected)
 
 

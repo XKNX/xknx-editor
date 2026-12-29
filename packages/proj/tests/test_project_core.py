@@ -449,6 +449,30 @@ def test_link_derives_datapoint_type_as_single_undo(tmp_path: Path):
     assert svc.group_address(pid, ga).datapoint_type is None
 
 
+def test_the_group_addresses_of_many_devices_are_read_together(tmp_path: Path):
+    svc, pid = _new(tmp_path)
+    seg = _backbone_segment(svc, pid)
+    for number in (1, 2, 3):
+        objects = [("O-1_R-1", None), ("O-2_R-2", None)]
+        svc.add_device(pid, seg, PRODUCT, address=number, name="D", com_objects=objects)
+    first, second, unlinked = svc.devices(pid)
+    g1 = svc.create_group_address(pid, 0, 1, "G1")
+    g2 = svc.create_group_address(pid, 0, 2, "G2")
+    for co in first.com_objects:
+        svc.link_com_object(pid, co.id, g1)
+    svc.link_com_object(pid, first.com_objects[0].id, g2)
+    svc.link_com_object(pid, second.com_objects[0].id, g2)
+    ids = [first.id, unlinked.id]
+    assert svc.group_addresses_of_devices(pid, ids) == {first.id: {g1, g2}}
+    # More than one query takes.
+    many = [*range(10_000, 11_200), second.id, first.id]
+    assert svc.group_addresses_of_devices(pid, many) == {
+        first.id: {g1, g2},
+        second.id: {g2},
+    }
+    assert svc.group_addresses_of_devices(pid, []) == {}
+
+
 def test_device_links_carry_the_device_and_stored_flags(tmp_path: Path):
     svc, pid = _new(tmp_path)
     seg = _backbone_segment(svc, pid)

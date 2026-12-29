@@ -48,6 +48,18 @@ def test_topology_not_stale_after_reading_group_addresses(tmp_path: Path) -> Non
     assert any(a.area_number == 7 for a in proj.get_areas())
 
 
+def test_address_and_type_appear_and_disappear_together(tmp_path: Path) -> None:
+    project = _project(tmp_path)
+    assert not project.group_addresses
+    created = project.create_group_address(name="Light", dpt="1.001")
+    (address,) = project.group_addresses
+    assert (address.id, address.datapoint_type) == (created, "DPST-1-1")
+    assert project.undo()
+    assert not project.group_addresses
+    assert project.redo()
+    assert project.group_addresses == [address]
+
+
 def test_create_group_address_value_is_idempotent_and_visible(tmp_path: Path) -> None:
     """``create_group_address_value`` (the recover apply path) must create the GA and
     return the same id on a second call for the same raw value.
