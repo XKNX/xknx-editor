@@ -302,7 +302,7 @@ async def test_several_parameters_are_set_as_one_undo_step(tmp_path: Path) -> No
             "project_plan_parameter",
             node_id=node_id,
             targets=[
-                {"parameter_ref_id": _BLIND_TYPE, "value": 1},
+                {"parameter_ref_id": _BLIND_TYPE, "value": 0},
                 {"parameter_id": _DEBOUNCE_SECOND.rsplit("_R-", 1)[0], "value": "40"},
                 # Only shown.
                 {"parameter_ref_id": _FUNCTION_SECOND},
@@ -316,7 +316,7 @@ async def test_several_parameters_are_set_as_one_undo_step(tmp_path: Path) -> No
         ]
         assert [(s["parameter_ref_id"], s["value"]) for s in plan["steps"]] == [
             (_FUNCTION, "2"),
-            (_BLIND_TYPE, "1"),
+            (_BLIND_TYPE, "0"),
             (_DEBOUNCE_SECOND, "40"),
         ]
         assert await _visible(client, node_id) == before
@@ -330,7 +330,7 @@ async def test_several_parameters_are_set_as_one_undo_step(tmp_path: Path) -> No
         assert (applied["applied"], applied["ok"]) == (True, 3)
         after = await _visible(client, node_id)
         assert (after[_BLIND_TYPE]["value"], after[_DEBOUNCE_SECOND]["value"]) == (
-            "1",
+            "0",
             "40",
         )
         history = (await _data(client, "project_history"))["items"]
@@ -339,6 +339,45 @@ async def test_several_parameters_are_set_as_one_undo_step(tmp_path: Path) -> No
         assert await _visible(client, node_id) == before
         await _data(client, "project_redo")
         assert await _visible(client, node_id) == after
+
+
+async def test_a_plan_has_only_the_edits_that_are_needed(tmp_path: Path) -> None:
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _device(client, tmp_path)
+
+        async def plan(*values: tuple[str, str]) -> dict[str, Any]:
+            return await _data(
+                client,
+                "project_plan_parameter",
+                node_id=node_id,
+                targets=[{"parameter_ref_id": r, "value": v} for r, v in values],
+            )
+
+        wanted = [(_FUNCTION, "2"), (_BLIND_TYPE, "0"), (_DEBOUNCE_SECOND, "40")]
+        first = await plan(*wanted)
+        assert len(first["operations"]) == 3
+        await _data(client, "project_batch", operations=first["operations"])
+
+        # Everything is set: nothing to do, and the targets are still named.
+        again = await plan(*wanted)
+        assert again["steps"] == [] and again["operations"] == []
+        assert [t["parameter_ref_id"] for t in again["targets"]] == [
+            ref for ref, _ in wanted
+        ]
+        alone = await _data(
+            client,
+            "project_plan_parameter",
+            node_id=node_id,
+            parameter_ref_id=_BLIND_TYPE,
+            value="0",
+        )
+        assert alone["operations"] == []
+        # Only the one that differs.
+        changed = await plan(*wanted[:2], (_DEBOUNCE_SECOND, "50"))
+        assert [(s["parameter_ref_id"], s["value"]) for s in changed["steps"]] == [
+            (_DEBOUNCE_SECOND, "50")
+        ]
 
 
 async def test_targets_that_exclude_each_other(tmp_path: Path) -> None:
