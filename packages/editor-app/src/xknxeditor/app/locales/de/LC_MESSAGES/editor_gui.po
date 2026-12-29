@@ -2130,6 +2130,12 @@ msgstr "ETS wird diese Datei ablehnen: Sie muss mit einem Signierschlüssel sign
 msgid "Export Anyway"
 msgstr "Trotzdem exportieren"
 
+msgid "Read Only"
+msgstr "Nur lesen"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "KI-Programme können das Projekt ansehen, Änderungen in einer Vorschau zeigen und vom Bus lesen, aber nichts ändern: Sie können nichts bearbeiten, keine Dateien schreiben, keine Verbindung aufbauen und keine Geräte programmieren. Nur Sie können das wieder ausschalten. Ein KI-Programm sieht eine Änderung, sobald es sich neu verbindet."
+
 msgid "Tool Discovery"
 msgstr "Werkzeugsuche"
 

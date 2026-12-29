@@ -386,6 +386,7 @@ def test_the_user_reads_what_happened(
         _log_service=SimpleNamespace(take_new=list),
         _log=SimpleNamespace(warning=lambda _event, **data: logged.append(data)),
         _toasts=SimpleNamespace(
+            add_records=lambda _records: None,
             add=lambda text, level, _seconds: shown.append((text, level)),
             render=lambda: None,
         ),

@@ -201,9 +201,9 @@ def test_an_invalid_group_address_is_an_error() -> None:
         ]
     )
     found = _found(project, CHECK_INVALID_GROUP_ADDRESS)
-    assert [f.ga_id for f in found] == [1, 4, 5]
+    assert [f.ga_id for f in found] == [5, 1, 4]
     assert {f.severity for f in found} == {Severity.ERROR}
-    assert found[1].message == S.HEALTH_INVALID_GROUP_ADDRESS.format(
+    assert found[2].message == S.HEALTH_INVALID_GROUP_ADDRESS.format(
         address="32/0/1", name="Beyond"
     )
 

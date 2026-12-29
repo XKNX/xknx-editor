@@ -1738,6 +1738,17 @@ class DynamicUI:
         of channel modes the device is not in."""
         return self._state.com_obj_instance_ref_ids()
 
+    def product_com_object_flags(self, ref_id: str) -> dict[str, bool] | None:
+        """The flags the product gives a (possibly module-qualified) com-object, without what
+        the device changed: those of its ComObjectRef, else of the ComObject. None when the
+        application has no such object."""
+        from .nodes.com_object_ref_ref import product_flags
+
+        cor = self._idx.com_object_refs.get(self.local_ref_id(ref_id))
+        if cor is None:
+            return None
+        return product_flags(cor, self._idx.com_objects.get(cor.ref_id))
+
     def declared_com_objects(self) -> list[dict[str, object]]:
         """Every com-object the application DECLARES (application- and module-level), read from the
         static index — a SUPERSET of the currently active objects, for planning before switching a

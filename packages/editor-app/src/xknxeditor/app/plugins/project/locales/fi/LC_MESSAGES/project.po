@@ -262,6 +262,23 @@ msgstr "Vaihda laite projektin toisen laitteen (mallin) kopioon. Se saa huoneen,
 msgid "Not taken over:"
 msgstr "Ei siirretty:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Linkitetty ryhmäobjektiin, joka voi tarkoittaa jotain muuta:"
+
+msgid "Different data type"
+msgstr "Eri tietotyyppi"
+
+msgid "Different direction"
+msgstr "Eri suunta"
+
+msgid "Different channel"
+msgstr "Eri kanava"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekti voi tarkoittaa jotain muuta. Tarkista myös muut rivit, sillä kaikkia eroja ei löydetä."
+msgstr[1] "{count} objektia voi tarkoittaa jotain muuta. Tarkista myös muut rivit, sillä kaikkia eroja ei löydetä."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: ei vastaavaa ryhmäobjektia"
 
@@ -1080,9 +1097,6 @@ msgstr "Ryhmäobjektien asetukset ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Kanavien nimet ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Sovellusohjelman päivitys epäonnistui"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Päivitys poisti alla luetellut kohteet. Peru palauttaa ne."
@@ -6809,6 +6823,53 @@ msgstr "LVI-tila"
 msgid "Window Contact"
 msgstr "Ikkunakosketin"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Päivitä {count} laite"
+msgstr[1] "Päivitä {count} laitetta"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} laite, jolla on tämä versio"
+msgstr[1] "Kaikki {count} laitetta, joilla on tämä versio"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} laite päivitetty. Se tarvitsee nyt täyden latauksen."
+msgstr[1] "{count} laitetta päivitetty. Jokainen niistä tarvitsee nyt täyden latauksen."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} laitteella ei ole uudempaa versiota, ja se jäi ennalleen."
+msgstr[1] "{count} laitteella ei ole uudempaa versiota, ja ne jäivät ennalleen."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} päivitetty laite voidaan päivittää vielä kerran, vielä uudempaan versioon."
+msgstr[1] "{count} päivitettyä laitetta voidaan päivittää vielä kerran, vielä uudempaan versioon."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} laitetta ei voitu päivittää:"
+msgstr[1] "{count} laitetta ei voitu päivittää:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Päivitä {count} laitteen sovellusohjelma"
+msgstr[1] "Päivitä {count} laitteen sovellusohjelma"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Päivitys peruutettu, mitään ei muutettu"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Luettelossa ei ole uudempaa versiota, joka korvaa tämän"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Uudempaa versiota ei voi lukea luettelosta"
+
+msgid "The update failed: {error}"
+msgstr "Päivitys epäonnistui: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "”{name}” ei voi olla valitussa paikassa. Valitse kohteeksi: {places}"
 
@@ -6842,3 +6903,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopio"
 msgstr[1] "{count} kopiota"
+
+msgid "Not linked with a group object"
+msgstr "Ei linkitetty ryhmäobjektiin"
+
+msgid "Show in Group Addresses"
+msgstr "Näytä ryhmäosoitteissa"
+
+msgid "Sends"
+msgstr "Lähettää"
+
+msgid "Receives"
+msgstr "Vastaanottaa"
+
+msgid "Sends and receives"
+msgstr "Lähettää ja vastaanottaa"
+
+msgid "Neither sends nor receives"
+msgstr "Ei lähetä eikä vastaanota"
+
+msgid "The product data of the device is missing"
+msgstr "Laitteen tuotetiedot puuttuvat"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} ryhmäobjekti lisää ryhmäosoitteissa"
+msgstr[1] "{count} ryhmäobjektia lisää ryhmäosoitteissa"
