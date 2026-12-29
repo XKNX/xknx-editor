@@ -14,7 +14,7 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.description import (
     description_icon_width,
     is_secure_device,
@@ -256,15 +256,13 @@ class DeviceComparePanel:
         imgui.set_next_item_width(-room if room else -1)
         label = device_label(cur) if cur is not None else S.COMPARE_SELECT_DEVICE
         if begin_combo(combo_id, label):
-            if imgui.selectable(
-                f"{S.COMPARE_SELECT_DEVICE}##{combo_id}_none", cur is None
-            )[0]:
+            if combo_entry(f"{S.COMPARE_SELECT_DEVICE}##{combo_id}_none", cur is None):
                 current = None
             for d in devices:
-                if imgui.selectable(
+                if combo_entry(
                     f"{device_label(d)}##{combo_id}{d.node_id}",
                     d.node_id == current,
-                )[0]:
+                ):
                     current = d.node_id
                 render_device_marks(d.node_id, d.description)
             end_combo()

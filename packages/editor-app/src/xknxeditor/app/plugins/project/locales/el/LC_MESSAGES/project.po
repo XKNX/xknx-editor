@@ -2013,6 +2013,9 @@ msgid ""
 "configuration."
 msgstr "Το XKNX Editor προς το παρόν μόνο διαβάζει αυτήν την πύλη. Χρησιμοποιήστε το ETS για να αλλάξετε τη διαμόρφωση DALI."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Το έργο δεν έχει ακόμη δεδομένα DALI αυτού του καναλιού· η πρώτη αλλαγή εδώ τα αποθηκεύει. Ό,τι περιέχει ήδη η πύλη δεν εμφανίζεται και θα αντικατασταθεί όταν προγραμματιστεί αργότερα αυτός ο σχεδιασμός."
+
 msgid "Read Time Control"
 msgstr "Ανάγνωση χρονικού ελέγχου"
 
@@ -6935,6 +6938,24 @@ msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "Ενημέρωση προγράμματος εφαρμογής {count} συσκευής"
 msgstr[1] "Ενημέρωση προγράμματος εφαρμογής {count} συσκευών"
+
+msgid "Update Results"
+msgstr "Αποτελέσματα Ενημέρωσης"
+
+msgid "Update Results…"
+msgstr "Αποτελέσματα Ενημέρωσης…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Δεν ενημερώθηκε κανένα πρόγραμμα εφαρμογής από το άνοιγμα του έργου"
+
+msgid "{time} (undone)"
+msgstr "{time} (αναιρέθηκε)"
+
+msgid "Removed by the update:"
+msgstr "Αφαιρέθηκαν από την ενημέρωση:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Ενημερώθηκαν, δεν αφαιρέθηκε τίποτα:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Η ενημέρωση ακυρώθηκε, δεν άλλαξε τίποτα"

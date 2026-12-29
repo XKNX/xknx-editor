@@ -17,7 +17,7 @@ from editor_gui.shortcuts import modifier_key
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
     closed_by_error,
@@ -515,7 +515,7 @@ class FunctionSuggestions:
         if not begin_combo("##type", preview):
             return
         for label, code in function_type_presets():
-            if imgui.selectable(f"{label}##type{code}", code == only)[0]:
+            if combo_entry(f"{label}##type{code}", code == only):
                 for row in selected:
                     self._choice(row.key).function_type = code
         end_combo()
@@ -529,7 +529,7 @@ class FunctionSuggestions:
             preview = S.SUGGEST_FUNCTIONS_CHOOSE_ROOM
         else:
             preview = S.SUGGEST_FUNCTIONS_DIFFERENT if rooms else ""
-        if not begin_combo("##room", preview, imgui.ComboFlags_.height_large):
+        if not begin_combo("##room", preview):
             return
         # Those suggested first, then the whole building.
         possible: dict[int, CandidateRoom] = {
@@ -543,13 +543,13 @@ class FunctionSuggestions:
             imgui.text_disabled(S.SUGGEST_FUNCTIONS_POSSIBLE_ROOMS)
             for room_id in possible:
                 label = f"{self._room_name(room_id)}##possible{room_id}"
-                if imgui.selectable(label, room_id == only)[0]:
+                if combo_entry(label, room_id == only):
                     chosen = room_id
             imgui.separator()
             imgui.text_disabled(S.SUGGEST_FUNCTIONS_WHOLE_BUILDING)
         for space, depth in self._spaces:
             label = f"{'  ' * depth}{space_label(space)}##room{space.id}"
-            if imgui.selectable(label, space.id == only)[0]:
+            if combo_entry(label, space.id == only):
                 chosen = space.id
         end_combo()
         if chosen is not None:

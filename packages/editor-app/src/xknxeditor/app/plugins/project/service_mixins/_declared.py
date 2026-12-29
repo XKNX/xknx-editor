@@ -49,6 +49,9 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.project.project_model import ProjectModelSnapshot
     from xknxeditor.app.plugins.project.project_snapshot import ProjectRead
     from xknxeditor.app.plugins.project.service_mixins import ParamMode
+    from xknxeditor.app.plugins.project.service_mixins.app_change import (
+        ApplicationUpdateResult,
+    )
     from xknxeditor.app.plugins.project.service_mixins.carry_over import (
         CopiedData,
         ObjectSettings,
@@ -211,6 +214,7 @@ class Declared:
         # The group address file imported last, and where the history was right after it.
         _address_import: tuple[Path, tuple[int, int, str]] | None
         _saved_session: int | None
+        _update_results: tuple[ApplicationUpdateResult, ...]
         _secured_before_step: set[int] | None
         _security_products: tuple[int, int] | None
         _selected_element: tuple[str, int] | None
@@ -328,6 +332,7 @@ class Declared:
             structural: bool = True,
         ) -> Generator[None]: ...
         def _read_history(self) -> _History: ...
+        def history(self) -> list[HistoryEntry]: ...
         @staticmethod
         def is_carel(device: Device | None) -> bool: ...
         def carel_values(self, device: Device) -> dict[str, str]: ...

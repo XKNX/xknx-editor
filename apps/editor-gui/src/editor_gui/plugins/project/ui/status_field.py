@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from imgui_bundle import imgui
 
-from editor_gui.widgets.combo import begin_combo, combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo, combo_entry, end_combo
 from xknxeditor.app.plugins.project.element_status import (
     status_label,
     status_options,
@@ -13,16 +13,12 @@ from xknxeditor.app.plugins.project.element_status import (
     usage_options,
 )
 
-# Rows the "Use" list shows before it scrolls (it has 28 entries).
-USAGE_ROWS = 16
-
 
 def _choose(
     label: str,
     options: list[tuple[str, str]],
     current: str,
     current_text: str,
-    rows: int = -1,
 ) -> str | None:
     values = [value for value, _text in options]
     texts = [text for _value, text in options]
@@ -31,7 +27,7 @@ def _choose(
         # A value the list lacks (e.g. a use of newer master data) is shown as it is.
         texts.append(current_text)
     imgui.set_next_item_width(-1)
-    changed, chosen = combo(label, index, texts, rows)
+    changed, chosen = combo(label, index, texts)
     if not changed or chosen >= len(values):
         return None
     return values[chosen]
@@ -56,7 +52,7 @@ def choice_combo(
             selected = value == current
             reason = refused.get(value, "")
             imgui.begin_disabled(bool(reason))
-            clicked = imgui.selectable(f"{text}##{value}", selected)[0]
+            clicked = combo_entry(f"{text}##{value}", selected)
             if clicked and not selected and not reason:
                 chosen = value
             imgui.end_disabled()
@@ -64,8 +60,6 @@ def choice_combo(
                 imgui.HoveredFlags_.allow_when_disabled
             ):
                 imgui.set_tooltip(reason)
-            if selected:
-                imgui.set_item_default_focus()
         end_combo()
     return chosen
 
@@ -83,7 +77,6 @@ def usage_combo(label: str, current: str, current_text: str = "") -> str | None:
         usage_options(),
         current,
         usage_label(current, current_text),
-        USAGE_ROWS,
     )
 
 
@@ -111,10 +104,8 @@ def bus_connection_combo(
             if index in starts:
                 imgui.separator()
             selected = value == current
-            if imgui.selectable(f"{text}##{index}", selected)[0] and not selected:
+            if combo_entry(f"{text}##{index}", selected) and not selected:
                 chosen = value
-            if selected:
-                imgui.set_item_default_focus()
         end_combo()
     return chosen
 
@@ -135,9 +126,7 @@ def line_combo(
         options: list[tuple[int | None, str]] = [(None, none_text), *choices]
         for line_id, text in options:
             selected = line_id == own
-            if imgui.selectable(f"{text}##{line_id}", selected)[0] and not selected:
+            if combo_entry(f"{text}##{line_id}", selected) and not selected:
                 chosen = (True, line_id)
-            if selected:
-                imgui.set_item_default_focus()
         end_combo()
     return chosen

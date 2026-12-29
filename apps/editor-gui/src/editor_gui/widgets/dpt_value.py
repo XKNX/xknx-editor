@@ -25,7 +25,7 @@ from xknx.dpt.payload import DPTArray, DPTBinary
 from xknx.exceptions import ConversionError
 
 from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S
@@ -175,7 +175,7 @@ class _Choice(_Editor):
         current = self.options[self.selected][0] if self.selected >= 0 else ""
         if begin_combo(f"##{widget_id}", current):
             for index, (label, _) in enumerate(self.options):
-                if imgui.selectable(f"{label}##{index}", self.selected == index)[0]:
+                if combo_entry(f"{label}##{index}", self.selected == index):
                     self.selected = index
             end_combo()
         return False
@@ -398,7 +398,7 @@ class _Fields(_Editor):
                 current = options[item.selected] if item.selected >= 0 else ""
                 if begin_combo(item_id, current):
                     for option_index, option in enumerate(options):
-                        if imgui.selectable(option, item.selected == option_index)[0]:
+                        if combo_entry(option, item.selected == option_index):
                             item.selected = option_index
                     end_combo()
             elif item.kind == "boolean":
@@ -533,9 +533,9 @@ class _MasterField:
             imgui.set_next_item_width(px(170.0 if inline else 260.0))
             if begin_combo(f"##{widget_id}", current):
                 for index, (_, text) in enumerate(texts):
-                    if imgui.selectable(
+                    if combo_entry(
                         f"{value_text(text)}##{index}", self.selected == index
-                    )[0]:
+                    ):
                         self.selected = index
                 end_combo()
             return False

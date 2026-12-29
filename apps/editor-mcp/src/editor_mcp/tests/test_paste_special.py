@@ -284,3 +284,41 @@ async def test_a_device_without_a_target_is_refused_and_changes_nothing(
         assert project.history() == history
         assert [d.node_id for d in project.devices] == [node_id]
         assert project.get_group_range_tree() == ranges
+
+
+async def test_a_copied_group_keeps_its_first_group_address(tmp_path: Path) -> None:
+    """0/0/0 is no group address: the copy gets the next free number, not 0."""
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        for address in ("1/0/0", "1/0/1", *(f"0/{n}/1" for n in range(1, 7))):
+            await _data(client, "project_create_group_address", address=address)
+        zero, one = project.get_group_range_tree()
+        source = one.children[0].id
+        steps = len(project.history())
+
+        done = await _data(
+            client,
+            "project_paste_special",
+            kind="group_range",
+            ids=[source],
+            target_kind="group_range",
+            target_id=zero.id,
+        )
+
+        assert done["not_copied"] == []
+        assert len(project.history()) == steps + 1
+        addresses = {ga.address for ga in project.group_addresses}
+        assert {"0/7/0", "0/7/1"} < addresses
+
+        # Now only 0/0 is free.
+        await _error(
+            client,
+            "Group address 1/0/0 would become 0/0/0",
+            kind="group_range",
+            ids=[source],
+            target_kind="group_range",
+            target_id=zero.id,
+        )
+        assert len(project.history()) == steps + 1
+        assert {ga.address for ga in project.group_addresses} == addresses
