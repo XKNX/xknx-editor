@@ -293,6 +293,9 @@ class BackupsPlugin:
         except StepsChanged:
             self._warn(S.STEPS_CHANGED)
             return
+        except BackupError as e:
+            self._warn(S.FAILED.format(error=e))
+            return
         if there and step.kept is not None and self._steps_told != step.steps:
             self._steps_told = step.steps
             self._notify(

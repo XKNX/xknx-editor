@@ -65,6 +65,7 @@ def test_equal_keys_keep_the_order_dotnet_leaves_them_in() -> None:
 def test_sorting_leaves_nothing_for_the_garbage_collector() -> None:
     import gc
     import random
+    import types
 
     from editor_gui.widgets.star_columns import (
         _sorted_indices,  # pyright: ignore[reportPrivateUsage]
@@ -82,9 +83,8 @@ def test_sorting_leaves_nothing_for_the_garbage_collector() -> None:
         left = [
             o
             for o in gc.garbage
-            if getattr(getattr(o, "__code__", None), "co_filename", "").endswith(
-                "star_columns.py"
-            )
+            if isinstance(o, types.FunctionType)
+            and o.__code__.co_filename.endswith("star_columns.py")
         ]
     finally:
         gc.set_debug(0)

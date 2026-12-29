@@ -1818,7 +1818,8 @@ class CreateGroupAddress(Event):
     ``levels`` is the ``[range_start, range_end, name]`` chain (top → leaf) for the project style —
     see :func:`xknxeditor.proj.core.addressing.ranges_for`. ``range_ids`` and ``created``, filled
     on apply, hold each level's id and whether this event made it, so revert drops only what it added
-    and redo rebuilds with identical ids."""
+    and redo rebuilds with identical ids; when ``range_ids`` is already given (for an existing
+    chain or on replay), a matching row with that id is preferred over searching by start."""
 
     event_type: ClassVar[str] = "CreateGroupAddress"
 
@@ -1835,15 +1836,26 @@ class CreateGroupAddress(Event):
         range_ids: list[int] = []
         created: list[bool] = []
         for i, (start, end, range_name) in enumerate(self.levels):
-            existing = (
-                session.query(GroupRange)
-                .filter_by(
-                    installation_id=self.installation_id,
-                    parent_id=parent_id,
-                    range_start=start,
+            existing = None
+            if i < len(self.range_ids):
+                candidate = session.get(GroupRange, self.range_ids[i])
+                if (
+                    candidate is not None
+                    and candidate.installation_id == self.installation_id
+                    and candidate.parent_id == parent_id
+                    and candidate.range_start == start
+                ):
+                    existing = candidate
+            if existing is None:
+                existing = (
+                    session.query(GroupRange)
+                    .filter_by(
+                        installation_id=self.installation_id,
+                        parent_id=parent_id,
+                        range_start=start,
+                    )
+                    .first()
                 )
-                .first()
-            )
             if existing is None:
                 group_range = GroupRange(
                     installation_id=self.installation_id,

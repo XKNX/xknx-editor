@@ -25,9 +25,12 @@ import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 import zlib
+from collections import deque
 from collections.abc import Callable, Iterable
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from itertools import islice
 from pathlib import Path
 from typing import TypeGuard, cast
 
@@ -46,6 +49,8 @@ _INDEX_FORMAT = 8
 _INDEX_SAVE_EVERY = (
     10  # persist the growing index every N manufacturers, for resumability
 )
+# How many manufacturers are asked for at the same time.
+_INDEX_PARALLEL = 6
 _WAIT_SECONDS = 0.1  # how often one who waits for another fetch looks for its progress
 _TIMEOUT_SECONDS = 30.0
 # More than any index or product: an answer that does not end does not fill the memory.
@@ -857,6 +862,10 @@ def search_index(
     return most_relevant_first(found, query)[:limit], len(found)
 
 
+# When a manufacturer's index was asked for, its products and its markets.
+type _FetchedIndex = tuple[str, list[OnlineCatalogItem], list[OnlineMarket]]
+
+
 class OnlineCatalogClient:
     """Fetches the manufacturer list, with a small on-disk cache.
 
@@ -1034,7 +1043,10 @@ class OnlineCatalogClient:
         """Build/refresh the full product index. Resumable: only the manufacturers still missing
         are fetched, so a refresh that was canceled or failed in part continues where it stopped.
         ``renew`` fetches all of them anew once the index was finished; ``force`` in any case.
-        ``should_cancel`` stops the loop early.
+        ``should_cancel`` stops the loop early; the manufacturers being asked for at that moment
+        are still waited for and taken over.
+
+        Several manufacturers are asked for at the same time, and taken over in their order.
 
         While cached manufacturers are fetched anew, the index stays as it was until the refresh
         ends; a cancel then takes over those fetched so far. A growing index is published every
@@ -1096,33 +1108,42 @@ class OnlineCatalogClient:
         since_save = fetched = failed = 0
         canceled = False
         error: OnlineCatalogError | None = None
-        for done, mid in enumerate(ids, start=1):
-            if should_cancel is not None and should_cancel():
-                canceled = True
-                break
-            if mid in todo:
-                asked = datetime.now(UTC).isoformat(timespec="seconds")
-                try:
-                    data = self.download_index(mid)
-                    items, offered_in = parse_catalog_items(data), parse_markets(data)
-                except OnlineCatalogError as exc:
-                    # Stays pending, so a later refresh asks for it again.
-                    failed += 1
-                    error = exc
-                else:
-                    index[mid], dates[mid] = items, asked
-                    markets.update((m.id, m) for m in offered_in)
-                    pending.discard(mid)
-                    fetched += 1
-                    since_save += 1
-                    if growing and since_save >= _INDEX_SAVE_EVERY:
-                        self._publish_index(
-                            index, markets, _IndexProgress(dates, frozenset(pending))
-                        )
-                        since_save = 0
-            self._build_progress = (done, len(ids))
-            if progress_cb is not None:
-                progress_cb(done, len(ids))
+        to_ask = iter([mid for mid in ids if mid in todo])
+        asking: deque[Future[_FetchedIndex]] = deque()
+        with ThreadPoolExecutor(
+            _INDEX_PARALLEL, thread_name_prefix="online-index"
+        ) as pool:
+            for done, mid in enumerate(ids, start=1):
+                if should_cancel is not None and should_cancel():
+                    canceled = True
+                if canceled and not asking:
+                    break
+                if mid in todo:
+                    if not canceled:
+                        for ahead in islice(to_ask, _INDEX_PARALLEL - len(asking)):
+                            asking.append(pool.submit(self._fetch_index, ahead))
+                    try:
+                        asked, items, offered_in = asking.popleft().result()
+                    except OnlineCatalogError as exc:
+                        # Stays pending, so a later refresh asks for it again.
+                        failed += 1
+                        error = exc
+                    else:
+                        index[mid], dates[mid] = items, asked
+                        markets.update((m.id, m) for m in offered_in)
+                        pending.discard(mid)
+                        fetched += 1
+                        since_save += 1
+                        if growing and since_save >= _INDEX_SAVE_EVERY:
+                            self._publish_index(
+                                index,
+                                markets,
+                                _IndexProgress(dates, frozenset(pending)),
+                            )
+                            since_save = 0
+                self._build_progress = (done, len(ids))
+                if progress_cb is not None:
+                    progress_cb(done, len(ids))
         if error is not None and not index:
             raise error
         if not canceled:
@@ -1149,6 +1170,11 @@ class OnlineCatalogClient:
             self._last_status = status
             self._builds_done += 1
         return status
+
+    def _fetch_index(self, manufacturer_id: int) -> _FetchedIndex:
+        asked = datetime.now(UTC).isoformat(timespec="seconds")
+        data = self.download_index(manufacturer_id)
+        return asked, parse_catalog_items(data), parse_markets(data)
 
     def _publish_index(
         self,
