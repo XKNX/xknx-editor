@@ -34,6 +34,7 @@ class Editor:
             is_open=True,
             loading=False,
             revision=1,
+            download_generation=1,
             path=None,
             devices=[],
             unloaded_devices=[],

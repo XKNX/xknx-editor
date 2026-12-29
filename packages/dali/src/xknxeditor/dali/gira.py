@@ -3,10 +3,11 @@
 Supported applications:
 - ``M-0008_A-C030-21-*`` / ``M-0008_A-C030-22-*`` (2-fold, lines 0 and 1 -> objects 11 and 12)
 - ``M-0008_A-C031-21-*`` / ``M-0008_A-C031-22-*`` (1-fold, line 0 -> object 11)
-- the same gateways of Jung (``M-0004_A-C030-22-*``, ``M-0004_A-C031-22-*``), Hager (2-fold
-  ``M-0009_A-E80A-22-*``, 1-fold ``M-0009_A-E809-22-*``), Steinel (``M-008E_A-C030-22-*``,
-  ``M-008E_A-C031-22-*``), Feller (``M-001E_A-C030-21/22-*``, ``M-001E_A-C031-21/22-*``) and
-  Elsner (2-fold ``M-00C9_A-10CB-10/11-*``, 1-fold ``M-00C9_A-10CA-10/11-*``)
+- the same gateways of Jung (``M-0004``), Steinel (``M-008E``) and Feller (``M-001E``), also
+  C030/C031 in versions 21 and 22, Hager (2-fold ``M-0009_A-E80A-21/22-*``, 1-fold
+  ``M-0009_A-E809-21/22-*``), Elsner (2-fold ``M-00C9_A-10CB-10/11-*``, 1-fold
+  ``M-00C9_A-10CA-10/11-*``), Insta (``M-000A``) and Stiliger (``M-021B``), both C030/C031-2A,
+  Blumotix (``M-00A0_A-C030-22-*``) and Casambi (``M-0346``, C030/C031-22)
 """
 
 from xknxeditor.dali.gira_codecs import (

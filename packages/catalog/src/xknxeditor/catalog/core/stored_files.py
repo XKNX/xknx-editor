@@ -13,9 +13,11 @@ import re
 import zipfile
 from pathlib import Path, PureWindowsPath
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from xknxeditor.catalog.db import knxprod_dir_path
+from xknxeditor.catalog.models import HardwareProgram, ProductFile
 
 # The store names a file by the SHA3-256 of its content, so the same name is the same content.
 _CONTENT_NAME = re.compile(r"[0-9a-f]{64}\.knxprod")
@@ -43,6 +45,15 @@ def is_available(stored: str, store: Path) -> bool:
     """Whether the product file a stored path means is there. A folder that must not be read
     (of another user) counts as missing."""
     return os.path.exists(resolve_stored(stored, store))
+
+
+def stored_paths(db: Session) -> set[str]:
+    """The path of every product file the catalog refers to, as it is stored: those of the
+    hardware programs and those of the products."""
+    return {
+        *db.scalars(select(HardwareProgram.knxprod_path).distinct()),
+        *db.scalars(select(ProductFile.knxprod_path).distinct()),
+    }
 
 
 def store_dir(db: Session) -> Path | None:

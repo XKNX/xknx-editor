@@ -25,7 +25,7 @@ from xknx.dpt.payload import DPTArray, DPTBinary
 from xknx.exceptions import ConversionError
 
 from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S
@@ -74,6 +74,10 @@ class GroupValueBus:
     write: Callable[[str, Payload], object]
     formats: Callable[[], Mapping[str, DptFormat]]
     names: Callable[[], Mapping[str, str]] = dict
+    # The type the project gives a group address (by its printed address) now.
+    project_type: Callable[[str], str | None] = lambda _address: None
+    # The session of the open project (see ``project_session``).
+    session: Callable[[], int] = lambda: 0
     cancel_read: Callable[[Future[Any]], object] = lambda future: future.cancel()
 
 
@@ -175,7 +179,7 @@ class _Choice(_Editor):
         current = self.options[self.selected][0] if self.selected >= 0 else ""
         if begin_combo(f"##{widget_id}", current):
             for index, (label, _) in enumerate(self.options):
-                if imgui.selectable(f"{label}##{index}", self.selected == index)[0]:
+                if combo_entry(f"{label}##{index}", self.selected == index):
                     self.selected = index
             end_combo()
         return False
@@ -398,7 +402,7 @@ class _Fields(_Editor):
                 current = options[item.selected] if item.selected >= 0 else ""
                 if begin_combo(item_id, current):
                     for option_index, option in enumerate(options):
-                        if imgui.selectable(option, item.selected == option_index)[0]:
+                        if combo_entry(option, item.selected == option_index):
                             item.selected = option_index
                     end_combo()
             elif item.kind == "boolean":
@@ -533,9 +537,9 @@ class _MasterField:
             imgui.set_next_item_width(px(170.0 if inline else 260.0))
             if begin_combo(f"##{widget_id}", current):
                 for index, (_, text) in enumerate(texts):
-                    if imgui.selectable(
+                    if combo_entry(
                         f"{value_text(text)}##{index}", self.selected == index
-                    )[0]:
+                    ):
                         self.selected = index
                 end_combo()
             return False
@@ -794,6 +798,9 @@ class DptValueInput:
     widget_id: str
     _key: tuple[str | None, int] | None = None
     _editor: _Editor | None = None
+    # Counts the editors: imgui keeps the text being typed by the field's id, so the field of a
+    # new editor has another id. Otherwise text typed for one type would be sent as the next.
+    _made: int = 0
     error: str = ""
 
     def _sync(self, token: str | None, formats: Mapping[str, DptFormat]) -> None:
@@ -801,6 +808,7 @@ class DptValueInput:
         if key != self._key:
             self._key = key
             self._editor = _editor_for(token, formats)
+            self._made += 1
             self.error = ""
 
     def reset(self) -> None:
@@ -838,9 +846,13 @@ class DptValueInput:
         if self._editor is None:
             imgui.text_disabled(S.DPT_VALUE_UNSUPPORTED)
             return False
+        imgui.push_id(self._made)
         if column is not None and isinstance(self._editor, (_Fields, _Master)):
-            return self._editor.render(self.widget_id, inline=False, column=column)
-        return self._editor.render(self.widget_id, inline=inline)
+            submitted = self._editor.render(self.widget_id, inline=False, column=column)
+        else:
+            submitted = self._editor.render(self.widget_id, inline=inline)
+        imgui.pop_id()
+        return submitted
 
     def payload(self) -> Payload | None:
         """The entered value encoded, or ``None`` with :attr:`error` set."""

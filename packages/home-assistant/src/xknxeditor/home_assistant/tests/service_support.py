@@ -4,8 +4,8 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any
 
-from xknxeditor.app.integrations.home_assistant.service import CREATED_BY
 from xknxeditor.app.plugins.project.service import GroupAddressInfo
+from xknxeditor.home_assistant.service import CREATED_BY
 
 
 @dataclass

@@ -16,7 +16,7 @@ from editor_gui.plugins.connection.strings import S
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits
@@ -446,10 +446,10 @@ class ConfiguredConnectionsDialog:
         imgui.set_next_item_width(px(200))
         if begin_combo("##configured_protocol", protocol_label(connection.protocol)):
             for protocol in PROTOCOLS:
-                if imgui.selectable(
+                if combo_entry(
                     f"{protocol_label(protocol)}##protocol_{protocol}",
                     protocol == connection.protocol,
-                )[0]:
+                ):
                     self.update(protocol=protocol)
             end_combo()
         if connection.protocol != "Tcp":

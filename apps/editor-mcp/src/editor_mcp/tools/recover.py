@@ -137,6 +137,7 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
                 "more_effort_may_help": recovered.parameters.limited,
                 "search_effort": recovered.effort.value,
                 "order_info": recovered.dossier.order_info,
+                "friendly_name": recovered.dossier.friendly_name,
                 "addin_data": {
                     app_id: len(entries)
                     for app_id, entries in recovered.addin_data.items()
@@ -371,7 +372,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         nothing of, e.g. "group object table" or "memory segment ...": what they hold is
         missing, also when complete is true; a property the device says it does not have is not
         listed],
-        order_info} once read back, else null), verify_result (what Verify found of the group
+        order_info, friendly_name (the name an IP device holds, which becomes the device's name
+        when it is not just its product's text; null for other devices and when it was not read
+        in full)} once read back, else null), verify_result (what Verify found of the group
         communication, as result of connection_evaluate_device: "match", "only_benign",
         "different", "not_loaded", "incomplete" or "nothing_compared"; only the first two say that
         it matches; null before Verify), verify_not_compared (what could not be compared, as

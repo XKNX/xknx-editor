@@ -10,6 +10,9 @@ msgstr ""
 msgid "(image)"
 msgstr "(imazh)"
 
+msgid "Copy All"
+msgstr "Kopjo të gjitha"
+
 msgid "Search…"
 msgstr "Kërko…"
 
@@ -212,6 +215,15 @@ msgstr "Kjo vlerë nuk mund të dërgohet me këtë lloj të dhënash."
 
 msgid "No value can be entered for this data type."
 msgstr "Ky lloj të dhënash nuk lejon vendosjen e vlerës."
+
+msgid "Choose a data type to write a value."
+msgstr "Zgjidhni një lloj të dhënash për të shkruar një vlerë."
+
+msgid "No data types to choose from: the KNX master data is not loaded."
+msgstr "Nuk ka lloje të dhënash për të zgjedhur: të dhënat master KNX nuk janë ngarkuar."
+
+msgid "Filter data types…"
+msgstr "Filtro llojet e të dhënave…"
 
 msgid "Edit…"
 msgstr "Ndrysho…"

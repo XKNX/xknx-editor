@@ -29,7 +29,7 @@ from editor_gui.theme import (
     status_color,
     theme_menu_groups,
 )
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -440,7 +440,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 if index:
                     imgui.separator()
                 for label, theme in group:
-                    if imgui.selectable(label, theme == tweaked.theme)[0]:
+                    if combo_entry(label, theme == tweaked.theme):
                         self._set_theme(theme.name)
             end_combo()
         if beside:
@@ -605,7 +605,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
         imgui.set_next_item_width(-1)
         if begin_combo("##mcp_host_preset", labels[selected] if selected >= 0 else ""):
             for preset, label in zip(presets, labels, strict=True):
-                if imgui.selectable(label, preset == self._mcp_config.host.strip())[0]:
+                if combo_entry(label, preset == self._mcp_config.host.strip()):
                     chosen = preset
             end_combo()
         imgui.set_next_item_width(-1)
@@ -627,7 +627,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
         imgui.set_next_item_width(-1)
         if begin_combo("##mcp_ai_app", chosen.name):
             for app in apps:
-                if imgui.selectable(app.name, app is chosen)[0]:
+                if combo_entry(app.name, app is chosen):
                     self._ai_app = app.name
             end_combo()
         imgui.spacing()

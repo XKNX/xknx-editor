@@ -1643,7 +1643,12 @@ class ProjectStrings:
     # What an entry of the topology is.
     @property
     def TOOLS_DIFF_TOPOLOGY_TYPE(self) -> dict[str, str]:
-        return {"area": _("Area"), "line": _("Line"), "segment": _("Segment")}
+        return {
+            "backbone": _("Backbone"),
+            "area": _("Area"),
+            "line": _("Line"),
+            "segment": _("Segment"),
+        }
 
     @property
     def TOOLS_DIFF_OPEN_PROJECT(self) -> str:
@@ -1702,6 +1707,8 @@ class ProjectStrings:
             "line": _("Current Line"),
             "medium": _("Medium"),
             "domain_address": _("Domain Address"),
+            "multicast_address": _("Multicast Address"),
+            "latency": _("Network Latency"),
         }
 
     # The fields that are only reported to differ, without their values.
@@ -4069,6 +4076,35 @@ class ProjectStrings:
             count,
         )
 
+    # The updates since the project was opened: the title of their window, the button that opens it
+    # beside "Update", and why that is gray.
+    @property
+    def UPDATE_APP_RESULTS(self) -> str:
+        return _("Update Results")
+
+    @property
+    def BTN_UPDATE_APP_RESULTS(self) -> str:
+        return _("Update Results…")
+
+    @property
+    def UPDATE_APP_RESULTS_NONE(self) -> str:
+        return _("No application program was updated since the project was opened")
+
+    # The heading of an update that was undone; {time}: when it was made.
+    @property
+    def UPDATE_APP_UNDONE(self) -> str:
+        return _("{time} (undone)")
+
+    # The devices and what each lost follow below.
+    @property
+    def UPDATE_APP_REMOVED(self) -> str:
+        return _("Removed by the update:")
+
+    # The devices follow below.
+    @property
+    def UPDATE_APP_NOTHING_REMOVED(self) -> str:
+        return _("Updated, with nothing removed:")
+
     @property
     def UPDATE_APP_CANCELED(self) -> str:
         return _("Update canceled, nothing was changed")
@@ -5340,10 +5376,6 @@ class ProjectStrings:
         return _("Value")
 
     @property
-    def GA_WRITE_NO_DPT(self) -> str:
-        return _("Set the data type of the group address to write a value.")
-
-    @property
     def GA_WRITE_BUTTON(self) -> str:
         return _("Write")
 
@@ -5645,6 +5677,14 @@ class ProjectStrings:
         return _(
             "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
             "configuration."
+        )
+
+    @property
+    def DALI_NOTHING_SAVED(self) -> str:
+        return _(
+            "The project has no DALI data of this channel yet; the first change here saves it. "
+            "What the gateway already holds is not shown, and programming this plan later "
+            "replaces it."
         )
 
     @property

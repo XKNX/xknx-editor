@@ -138,10 +138,10 @@ def uncataloged_versions(path: str) -> dict[tuple[str, str], str | None]:
 
 
 def archive_versions(
-    content: bytes, *, require_catalog: bool = True
+    content: bytes | str, *, require_catalog: bool = True
 ) -> ArchiveVersions:
-    """The catalog items, hardware programs and product versions ``content`` (a product archive)
-    provides. A catalog item counts only with a hardware program, as the import takes it; a
+    """The catalog items, hardware programs and product versions ``content`` (a product archive
+    or the path of one) provides. A catalog item counts only with a hardware program, as the import takes it; a
     version needs a product too. A manufacturer without ``Catalog.xml`` (a product database
     converted without catalog entries, or a project's product data) provides each product of a
     hardware with each of its hardware programs. Raises

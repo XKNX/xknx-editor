@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from xknxeditor.app.integrations.home_assistant.areas import (
+from xknxeditor.home_assistant.areas import (
     AreaRow,
     AreaState,
     compare,

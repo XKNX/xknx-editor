@@ -18,10 +18,12 @@ from typing import TYPE_CHECKING
 
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
+    defined_products,
     is_manufacturer_file,
     manufacturer_id,
     merge_manufacturer_xml,
     merge_members,
+    product_entry,
     sort_manufacturer_xml,
 )
 from xknxeditor.proj.core.packed_members import PackedMembers, read_packed
@@ -41,6 +43,16 @@ class ManufacturerBundle:
     resolved_manufacturers: set[str] = field(default_factory=set[str])
     skipped_refs: set[str] = field(default_factory=set[str])
     has_product_members: bool = False
+
+
+@dataclass(frozen=True, order=True)
+class ProductSource:
+    """A product whose hardware program is read from another file: a variant (e.g. a color) that
+    came in a product file of its own."""
+
+    path: str
+    product: str
+    program: str
 
 
 def collect_manufacturer_bundle(
@@ -75,7 +87,9 @@ def collect_manufacturer_bundle(
                 selected.setdefault(path, {}).setdefault(manufacturer, []).append(
                     device
                 )
-    bundle = read_manufacturer_bundle(needed, selected)
+    bundle = read_manufacturer_bundle(
+        needed, selected, product_sources(missing_products or (), catalog)
+    )
     bundle.skipped_refs |= skipped
     return bundle
 
@@ -97,6 +111,21 @@ def program_sources(
     return needed, skipped
 
 
+def product_sources(
+    devices: Iterable[DeviceProduct], catalog: CatalogService
+) -> list[ProductSource]:
+    """The products of ``devices`` the catalog has from another file than their program."""
+    sources: set[ProductSource] = set()
+    for device in devices:
+        if not device.product or not device.hardware2program:
+            continue
+        program = catalog.get_program_source(device.hardware2program)
+        own = catalog.get_product_source(device.product, device.hardware2program)
+        if program is not None and own is not None and own[0] != program[0]:
+            sources.add(ProductSource(own[0], device.product, device.hardware2program))
+    return sorted(sources)
+
+
 def _content_key(knxprod_path: str) -> list[tuple[str, int, int]]:
     """The names, checksums and sizes of the archive's files: the same wherever the archive is and
     whatever it is called. Read from its directory only; empty for an unreadable one."""
@@ -112,10 +141,13 @@ def _content_key(knxprod_path: str) -> list[tuple[str, int, int]]:
 def read_manufacturer_bundle(
     needed: dict[str, set[str]],
     selected: dict[str, dict[str, list[DeviceProduct]]] | None = None,
+    variants: Collection[ProductSource] = (),
 ) -> ManufacturerBundle:
     """Read the master from the given sources and their manufacturer members for ``selected``.
 
-    Without a selection, read the manufacturers in ``needed`` in full. No catalog access
+    Without a selection, read the manufacturers in ``needed`` in full. Of the files of
+    ``variants`` only the product and its catalog item are added, when the others lack it: the
+    application is always that of the program's file. No catalog access
     is needed here, so the reader can also run outside the shared project lock.
 
     The same archives always give the same bundle: neither their paths nor the order of ``needed``
@@ -187,12 +219,46 @@ def read_manufacturer_bundle(
             # Source archive gone or unreadable: skip every ref that pointed at it.
             bundle.skipped_refs.update(manufacturer_ids)
 
-    if len(needed) > 1:
+    added = _add_products(bundle, variants)
+    merged |= added
+    if len(needed) > 1 or added:
         bundle.extra_files = bundle.extra_files.select(sorted(bundle.extra_files))
         for name in filter(is_manufacturer_file, merged):
             bundle.extra_files[name] = sort_manufacturer_xml(bundle.extra_files[name])
     bundle.master_xml = _merge_masters(masters.values())
     return bundle
+
+
+def _add_products(
+    bundle: ManufacturerBundle, products: Collection[ProductSource]
+) -> set[str]:
+    """Add each of ``products`` that ``bundle`` lacks; the names of the files changed."""
+    before = PackedMembers(bundle.extra_files)
+    if products:
+        known = defined_products(before)
+        for source in sorted(products, key=lambda s: (s.product, s.program)):
+            if source.product in known:
+                continue
+            folder = f"{manufacturer_id(source.product)}/"
+            try:
+                with zipfile.ZipFile(source.path) as zf:
+                    members = PackedMembers()
+                    for name in zf.namelist():
+                        if (
+                            name.startswith(folder)
+                            and not name.endswith("/")
+                            and (is_manufacturer_file(name) or "/Baggages/" in name)
+                        ):
+                            members.put(name, read_packed(zf, name))
+                entry = product_entry(members, source.product, source.program)
+            except (OSError, zipfile.BadZipFile, ET.ParseError):
+                continue  # left out: the export names the device
+            bundle.extra_files = merge_members(bundle.extra_files, entry)
+    return {
+        name
+        for name in before
+        if bundle.extra_files.held(name) is not before.held(name)
+    }
 
 
 def catalog_export_sources(
