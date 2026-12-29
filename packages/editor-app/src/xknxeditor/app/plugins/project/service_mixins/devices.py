@@ -739,7 +739,7 @@ class DevicesMixin(Declared):
         app_id = getattr(device.app, "id", None)
         if not app_id:
             return None
-        row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
+        row = self._svc.device_row(self._pid, node_id)
         params = {p.ref_id: p.value for p in row.parameters} if row else {}
         if self.is_carel(device):
             params |= self.carel_values(device)
@@ -808,8 +808,12 @@ class DevicesMixin(Declared):
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
             atomic = self.programming_conflict(None) is not None
-            # Its flags can let objects send that are linked already.
-            with self.whole_copy(), self.one_undo_step(atomic=atomic):
+            # Its flags can let objects send that are linked already. Not structural: each edit
+            # builds the device again, and no other one changes.
+            with (
+                self.whole_copy(),
+                self.one_undo_step(atomic=atomic, structural=False),
+            ):
                 params_changed = (
                     self._apply_params(node_id, clip.params) if include_params else 0
                 )
@@ -852,7 +856,8 @@ class DevicesMixin(Declared):
                     if own is not None:
                         self.keep_own_object_settings(node_id, own)
                 if include_params:
-                    row = next(r for r in self._svc.devices(pid) if r.id == node_id)
+                    row = self._svc.device_row(pid, node_id)
+                    assert row is not None
                     apps = {r.app_id for r in row.addin_data} | {
                         a for a, _, _, _ in clip.addin_data
                     }

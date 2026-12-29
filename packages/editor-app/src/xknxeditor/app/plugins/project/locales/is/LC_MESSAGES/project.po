@@ -6831,6 +6831,18 @@ msgstr "Það er ekki nóg pláss fyrir allt frá {start}."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Án upphafsvistfangs er lægsta lausa vistfangið notað."
 
+msgid "Find Free Range"
+msgstr "Finna laust svið"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Hópur {start} hefur ekkert nógu stórt bil. Það næsta byrjar á {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Ekkert nógu stórt bil er frá {start}."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Of margar línur fyrir einn hóp: {count} (hámark: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Vindviðvörun"
 

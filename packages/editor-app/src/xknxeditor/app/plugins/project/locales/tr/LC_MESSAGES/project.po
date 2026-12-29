@@ -6805,6 +6805,18 @@ msgstr "{start} değerinden itibaren hepsi için yeterli yer yok."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Başlangıç adresi yoksa en düşük boş adres kullanılır."
 
+msgid "Find Free Range"
+msgstr "Boş Aralık Bul"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "{start} adresinin grubunda yeterince büyük bir boşluk yok. Sonraki {found} adresinde başlıyor."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "{start} adresinden itibaren yeterince büyük bir boşluk yok."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Tek bir grup için çok fazla satır: {count} (en fazla: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Rüzgar alarmı"
 

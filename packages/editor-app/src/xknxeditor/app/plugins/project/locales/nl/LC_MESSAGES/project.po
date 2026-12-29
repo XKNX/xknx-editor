@@ -6839,6 +6839,18 @@ msgstr "Vanaf {start} is er niet genoeg ruimte voor alle."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Zonder startadres wordt het laagste vrije adres gebruikt."
 
+msgid "Find Free Range"
+msgstr "Vrij bereik zoeken"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "De groep van {start} heeft geen gat dat groot genoeg is. Het volgende begint bij {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Vanaf {start} is er geen gat dat groot genoeg is."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Te veel rijen voor één groep: {count} (maximum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Windalarm"
 

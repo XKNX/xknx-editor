@@ -6921,6 +6921,18 @@ msgstr "Od {start} nie je dosť miesta pre všetky."
 msgid "Without a start address, the lowest free one is used."
 msgstr "Bez počiatočnej adresy sa použije najnižšia voľná."
 
+msgid "Find Free Range"
+msgstr "Nájsť voľný rozsah"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "Skupina adresy {start} nemá dostatočne veľkú medzeru. Ďalšia začína na {found}."
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "Od {start} nie je žiadna dostatočne veľká medzera."
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "Príliš veľa riadkov pre jednu skupinu: {count} (maximum: {limit})"
+
 msgid "Wind Alarm"
 msgstr "Veterný alarm"
 

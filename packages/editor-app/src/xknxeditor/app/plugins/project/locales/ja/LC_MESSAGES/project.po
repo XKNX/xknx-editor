@@ -6712,6 +6712,18 @@ msgstr "{start} 以降にはすべてを追加できる空きがありません�
 msgid "Without a start address, the lowest free one is used."
 msgstr "開始アドレスがない場合は、最小の空きアドレスが使用されます。"
 
+msgid "Find Free Range"
+msgstr "空き範囲を検索"
+
+msgid "The group of {start} has no gap that is large enough. The next one starts at {found}."
+msgstr "{start} のグループには十分な大きさの空きがありません。次の空きは {found} から始まります。"
+
+msgid "There is no gap that is large enough from {start} on."
+msgstr "{start} 以降に十分な大きさの空きがありません。"
+
+msgid "Too many rows for one group: {count} (maximum: {limit})"
+msgstr "1 つのグループに対して行が多すぎます: {count} (最大: {limit})"
+
 msgid "Wind Alarm"
 msgstr "風アラーム"
 
