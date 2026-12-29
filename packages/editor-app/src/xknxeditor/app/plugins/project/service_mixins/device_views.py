@@ -1131,9 +1131,14 @@ class DeviceViewsMixin(Declared):
         """The parameters and group objects in which a device differs between two projects,
         each given as (project, device), as Compare Devices shows them; none when either device
         cannot be built from its application, and None when what is stored for them differs only
-        in how a decimal number is written. ``names`` is what a group address of the other
+        in how a decimal number is written, or in a value one device has stored that the other
+        has without storing it. ``names`` is what a group address of the other
         project is called in the open one where that differs: a link with it is the same."""
-        from xknxeditor.app.plugins.project.application_update import is_decimal_ref
+        from xknxeditor.app.float_format import same_number
+        from xknxeditor.app.plugins.project.application_update import (
+            is_decimal_ref,
+            value_when_not_stored,
+        )
         from xknxeditor.app.plugins.project.device_diff import (
             DeviceSnapshot,
             diff_devices,
@@ -1145,11 +1150,17 @@ class DeviceViewsMixin(Declared):
         # The parameters stored with another value, then those of them that are decimal numbers
         # in both applications.
         decimals = settings.differing_parameters(other_settings)
+        # The parameters stored on one side only that have the same value on the other.
+        same_unstored: set[str] = set()
 
         def snapshot(
-            read: "ProjectRead", snap: "DeviceSnap", names: Mapping[str, str]
+            read: "ProjectRead",
+            snap: "DeviceSnap",
+            names: Mapping[str, str],
+            not_stored: Mapping[str, str],
         ) -> tuple[DeviceSnapshot, DeviceSnapshot] | None:
-            """The device as it is shown, and with its group addresses called by ``names``."""
+            """The device as it is shown, and with its group addresses called by ``names``.
+            ``not_stored``: the parameters only the other device has stored, with their values."""
 
             def address(group_address_id: int) -> str:
                 text = read.address(group_address_id)
@@ -1171,18 +1182,26 @@ class DeviceViewsMixin(Declared):
             )
             try:
                 shown = snapshot_device(device, read.links_of, read.address)
-                if decimals and (ui := device.dynamic_ui) is not None:
+                if (ui := device.dynamic_ui) is not None:
                     decimals[:] = [
                         ref for ref in decimals if is_decimal_ref(ref, ui.indexer)
                     ]
+                    for ref, value in not_stored.items():
+                        own = value_when_not_stored(ref, ui)
+                        if own == value or (
+                            own is not None
+                            and is_decimal_ref(ref, ui.indexer)
+                            and same_number(own, value)
+                        ):
+                            same_unstored.add(ref)
                 if not names:
                     return shown, shown
                 return shown, snapshot_device(device, read.links_of, address)
             finally:
                 device.release_dynamic_ui()
 
-        a = snapshot(*mine, {})
-        b = snapshot(*theirs, names)
+        a = snapshot(*mine, {}, other_settings.parameters_only_here(settings))
+        b = snapshot(*theirs, names, settings.parameters_only_here(other_settings))
         if a is None or b is None:
             return []
         shown, compared = diff_devices(a[0], b[0]), diff_devices(a[0], b[1])
@@ -1195,7 +1214,11 @@ class DeviceViewsMixin(Declared):
             for r, same in zip(shown_rows, compared_rows, strict=True)
             if same.kind != "same"
         ]
-        if not rows and not settings.differs_as_numbers(other_settings, decimals):
+        if not rows and not settings.without_parameters(
+            same_unstored
+        ).differs_as_numbers(
+            other_settings.without_parameters(same_unstored), decimals
+        ):
             return None
         return rows
 
