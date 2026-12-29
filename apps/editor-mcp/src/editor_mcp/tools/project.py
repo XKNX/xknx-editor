@@ -6697,8 +6697,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         The steps after that entry stay in the history as reverted ones, but the next change
         deletes them from the project: an edit, and also the record of a download or of a serial
         number read from a device. So the project is saved as a backup first (kind "history", see
-        backup_list), also when automatic backups are off, unless a backup has all its steps
-        already; backup_restore brings them back. When the backup cannot be written, the jump is
+        backup_list), also when automatic backups are off, unless a backup of this project file has
+        all its steps already; backup_restore brings them back. When the backup cannot be written, the jump is
         refused and nothing is changed: pass ``without_backup=true`` only after the user confirmed
         that the later steps are lost with the next change.
 
