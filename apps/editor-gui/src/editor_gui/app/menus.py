@@ -14,7 +14,7 @@ from editor_gui.strings import S
 from editor_gui.theme import theme_menu_groups
 from editor_gui.widgets.dialog import front_dialog, is_undoable
 from editor_gui.widgets.dpi import px
-from xknxeditor.app import feedback
+from xknxeditor.app import feedback, interfaces
 from xknxeditor.app.cache import cache_dir
 from xknxeditor.app.settings import config_dir
 
@@ -400,6 +400,12 @@ class MenusMixin(Declared):
                 self._set_theme(theme.name)
         if imgui.menu_item(S.MENU_MORE_THEMES, "", False)[0]:
             self._settings_window.open("general")
+        if interfaces.installed() and imgui.begin_menu(S.USER_INTERFACE):
+            selected = interfaces.preference()
+            for name, label in interfaces.choices():
+                if imgui.menu_item(label, "", name == selected)[0]:
+                    interfaces.choose(name, self._flash_toast)
+            imgui.end_menu()
 
     def _render_mcp_menu(self) -> None:
         """The MCP menu's content (the app draws the menu itself): whether the embedded server

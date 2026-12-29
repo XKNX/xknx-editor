@@ -262,6 +262,23 @@ msgstr "Vaihda laite projektin toisen laitteen (mallin) kopioon. Se saa huoneen,
 msgid "Not taken over:"
 msgstr "Ei siirretty:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Linkitetty ryhmäobjektiin, joka voi tarkoittaa jotain muuta:"
+
+msgid "Different data type"
+msgstr "Eri tietotyyppi"
+
+msgid "Different direction"
+msgstr "Eri suunta"
+
+msgid "Different channel"
+msgstr "Eri kanava"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekti voi tarkoittaa jotain muuta. Tarkista myös muut rivit, sillä kaikkia eroja ei löydetä."
+msgstr[1] "{count} objektia voi tarkoittaa jotain muuta. Tarkista myös muut rivit, sillä kaikkia eroja ei löydetä."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: ei vastaavaa ryhmäobjektia"
 
@@ -3652,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "Luotiin {count} kopio"
 msgstr[1] "Luotiin {count} kopiota"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopiot käyttävät {count} lähteen ryhmäosoitetta: {addresses}"
+msgstr[1] "Kopiot käyttävät {count} lähteen ryhmäosoitetta: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} osoite muuttuu"
@@ -5799,8 +5821,8 @@ msgstr "Ei luotu"
 msgid "Existing group used"
 msgstr "Olemassa oleva ryhmä käytetty"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Jokaisen kopion liittämä: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopiot käyttävät lähteen ryhmäosoitteita. Jos haluat niille uudet, valitse ”{create}” kohdassa ”{associations}”."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Osa liitoksista menetetään, koska kaikkia uusia ryhmäosoitteita ei voitu luoda."
@@ -6899,3 +6921,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopio"
 msgstr[1] "{count} kopiota"
+
+msgid "Not linked with a group object"
+msgstr "Ei linkitetty ryhmäobjektiin"
+
+msgid "Show in Group Addresses"
+msgstr "Näytä ryhmäosoitteissa"
+
+msgid "Sends"
+msgstr "Lähettää"
+
+msgid "Receives"
+msgstr "Vastaanottaa"
+
+msgid "Sends and receives"
+msgstr "Lähettää ja vastaanottaa"
+
+msgid "Neither sends nor receives"
+msgstr "Ei lähetä eikä vastaanota"
+
+msgid "The product data of the device is missing"
+msgstr "Laitteen tuotetiedot puuttuvat"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} ryhmäobjekti lisää ryhmäosoitteissa"
+msgstr[1] "{count} ryhmäobjektia lisää ryhmäosoitteissa"

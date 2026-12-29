@@ -34,8 +34,18 @@ msgstr "リンクをコピー（{count}）"
 msgid "Paste Links ({count})"
 msgstr "リンクを貼り付け（{count}）"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "コピーしたリンクとフラグを、チェックしたオブジェクトに順番に割り当て（1番目を1番目に、2番目を2番目に、…）、各対象の現在のリンクを置き換えます。"
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "コピーしたリンクを、チェックしたオブジェクトに順番に割り当て（1番目を1番目に、2番目を2番目に、…）、各対象の現在のリンクを置き換えます。"
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "両方のオブジェクトの製品でのフラグが同じ場合は、フラグも引き継がれます。"
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "コピーしたグループオブジェクトの数が対象の数と異なります。コピー：{copied}、対象：{targets}、貼り付け：{pasted}。"
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "コピー元とサイズが異なるため、{count}件のグループオブジェクトを除外しました："
 
 msgid "Merge"
 msgstr "マージする"

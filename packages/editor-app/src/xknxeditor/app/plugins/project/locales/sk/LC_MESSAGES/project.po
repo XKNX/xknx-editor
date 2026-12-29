@@ -627,6 +627,24 @@ msgstr "Nahradí zariadenie kópiou iného zariadenia v projekte (šablóny). Pr
 msgid "Not taken over:"
 msgstr "Neprevzaté:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Prepojené so skupinovým objektom, ktorý môže mať iný význam:"
+
+msgid "Different data type"
+msgstr "Iný dátový typ"
+
+msgid "Different direction"
+msgstr "Iný smer"
+
+msgid "Different channel"
+msgstr "Iný kanál"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt môže mať iný význam. Skontrolujte aj ostatné riadky, nie každý rozdiel sa nájde."
+msgstr[1] "{count} objekty môžu mať iný význam. Skontrolujte aj ostatné riadky, nie každý rozdiel sa nájde."
+msgstr[2] "{count} objektov môže mať iný význam. Skontrolujte aj ostatné riadky, nie každý rozdiel sa nájde."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: žiadny zodpovedajúci skupinový objekt"
 
@@ -3719,6 +3737,12 @@ msgstr[0] "Vytvorená {count} kópia"
 msgstr[1] "Vytvorené {count} kópie"
 msgstr[2] "Vytvorených {count} kópií"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kópie používajú {count} skupinovú adresu zdroja: {addresses}"
+msgstr[1] "Kópie používajú {count} skupinové adresy zdroja: {addresses}"
+msgstr[2] "Kópie používajú {count} skupinových adries zdroja: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresa sa zmení"
@@ -5895,8 +5919,8 @@ msgstr "Nevytvorené"
 msgid "Existing group used"
 msgstr "Použitá existujúca skupina"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Prepojené každou kópiou: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kópie používajú skupinové adresy zdroja. Ak im chcete dať nové, vyberte v časti „{associations}“ možnosť „{create}“."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Niektoré priradenia sa stratia, pretože nebolo možné vytvoriť všetky nové skupinové adresy."
@@ -7022,3 +7046,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kópia"
 msgstr[1] "{count} kópie"
 msgstr[2] "{count} kópií"
+
+msgid "Not linked with a group object"
+msgstr "Neprepojené so skupinovým objektom"
+
+msgid "Show in Group Addresses"
+msgstr "Zobraziť v skupinových adresách"
+
+msgid "Sends"
+msgstr "Vysiela"
+
+msgid "Receives"
+msgstr "Prijíma"
+
+msgid "Sends and receives"
+msgstr "Vysiela a prijíma"
+
+msgid "Neither sends nor receives"
+msgstr "Nevysiela ani neprijíma"
+
+msgid "The product data of the device is missing"
+msgstr "Chýbajú produktové údaje zariadenia"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Ešte {count} skupinový objekt v skupinových adresách"
+msgstr[1] "Ešte {count} skupinové objekty v skupinových adresách"
+msgstr[2] "Ešte {count} skupinových objektov v skupinových adresách"

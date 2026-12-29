@@ -224,7 +224,7 @@ def test_what_is_done_with_the_list_of_health_rests_on_the_project_as_it_is(
     project.remove_group_address(window.ga)
     # The new one has the id of the old one, as another program with the project open can give it:
     # this one gives it to no other.
-    project._svc._state(project.pid).store._highest_removed_address = 0
+    project._svc._state(project.pid).store.highest_removed_address = 0
     assert project.create_group_address("1/1/2", "Other", "1.001") == window.ga
     window.frame()
     assert window.shown()[0]

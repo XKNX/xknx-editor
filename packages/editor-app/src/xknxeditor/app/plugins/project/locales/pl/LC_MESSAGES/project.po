@@ -262,6 +262,24 @@ msgstr "Zastępuje urządzenie kopią innego urządzenia z projektu (szablonu). 
 msgid "Not taken over:"
 msgstr "Nie przejęto:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Powiązano z obiektem grupy, który może oznaczać coś innego:"
+
+msgid "Different data type"
+msgstr "Inny typ danych"
+
+msgid "Different direction"
+msgstr "Inny kierunek"
+
+msgid "Different channel"
+msgstr "Inny kanał"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} obiekt może oznaczać coś innego. Sprawdź też pozostałe wiersze, ponieważ nie każda różnica jest wykrywana."
+msgstr[1] "{count} obiekty mogą oznaczać coś innego. Sprawdź też pozostałe wiersze, ponieważ nie każda różnica jest wykrywana."
+msgstr[2] "{count} obiektów może oznaczać coś innego. Sprawdź też pozostałe wiersze, ponieważ nie każda różnica jest wykrywana."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: brak pasującego obiektu grupy"
 
@@ -3692,6 +3710,12 @@ msgstr[0] "Utworzono {count} kopię"
 msgstr[1] "Utworzono {count} kopie"
 msgstr[2] "Utworzono {count} kopii"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopie używają {count} adresu grupowego źródła: {addresses}"
+msgstr[1] "Kopie używają {count} adresów grupowych źródła: {addresses}"
+msgstr[2] "Kopie używają {count} adresów grupowych źródła: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adres zostanie zmieniony"
@@ -5868,8 +5892,8 @@ msgstr "Nie utworzono"
 msgid "Existing group used"
 msgstr "Użyto istniejącej grupy"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Łączony przez każdą kopię: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopie używają adresów grupowych źródła. Aby nadać im nowe, wybierz „{create}” w sekcji „{associations}”."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Niektóre powiązania zostaną utracone, ponieważ nie udało się utworzyć wszystkich nowych adresów grupowych."
@@ -6995,3 +7019,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kopia"
 msgstr[1] "{count} kopie"
 msgstr[2] "{count} kopii"
+
+msgid "Not linked with a group object"
+msgstr "Niepołączony z obiektem grupy"
+
+msgid "Show in Group Addresses"
+msgstr "Pokaż w adresach grupowych"
+
+msgid "Sends"
+msgstr "Wysyła"
+
+msgid "Receives"
+msgstr "Odbiera"
+
+msgid "Sends and receives"
+msgstr "Wysyła i odbiera"
+
+msgid "Neither sends nor receives"
+msgstr "Nie wysyła i nie odbiera"
+
+msgid "The product data of the device is missing"
+msgstr "Brak danych produktu urządzenia"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Jeszcze {count} obiekt grupy w adresach grupowych"
+msgstr[1] "Jeszcze {count} obiekty grupy w adresach grupowych"
+msgstr[2] "Jeszcze {count} obiektów grupy w adresach grupowych"

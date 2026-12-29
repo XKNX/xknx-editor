@@ -262,6 +262,23 @@ msgstr "Bir cihazı projedeki başka bir cihazın (şablonun) kopyasıyla deği�
 msgid "Not taken over:"
 msgstr "Devralınmayanlar:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Başka bir anlama gelebilecek bir grup nesnesine bağlandı:"
+
+msgid "Different data type"
+msgstr "Farklı veri tipi"
+
+msgid "Different direction"
+msgstr "Farklı yön"
+
+msgid "Different channel"
+msgstr "Farklı kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} nesne başka bir anlama gelebilir. Her fark bulunmadığından diğer satırları da kontrol edin."
+msgstr[1] "{count} nesne başka bir anlama gelebilir. Her fark bulunmadığından diğer satırları da kontrol edin."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: eşleşen grup nesnesi yok"
 
@@ -3652,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "{count} kopya oluşturuldu"
 msgstr[1] "{count} kopya oluşturuldu"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopyalar kaynağın {count} grup adresini kullanıyor: {addresses}"
+msgstr[1] "Kopyalar kaynağın {count} grup adresini kullanıyor: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adres değişecek"
@@ -5799,8 +5821,8 @@ msgstr "Oluşturulmadı"
 msgid "Existing group used"
 msgstr "Mevcut grup kullanıldı"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Her kopya tarafından bağlanır: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopyalar kaynağın grup adreslerini kullanır. Yenilerini vermek için “{associations}” altında “{create}” seçeneğini seçin."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Tüm yeni grup adresleri oluşturulamadığı için bazı ilişkilendirmeler kaybolur."
@@ -6899,3 +6921,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopya"
 msgstr[1] "{count} kopya"
+
+msgid "Not linked with a group object"
+msgstr "Bir grup nesnesine bağlı değil"
+
+msgid "Show in Group Addresses"
+msgstr "Grup Adreslerinde Göster"
+
+msgid "Sends"
+msgstr "Gönderir"
+
+msgid "Receives"
+msgstr "Alır"
+
+msgid "Sends and receives"
+msgstr "Gönderir ve alır"
+
+msgid "Neither sends nor receives"
+msgstr "Ne gönderir ne alır"
+
+msgid "The product data of the device is missing"
+msgstr "Cihazın ürün verileri eksik"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Grup Adreslerinde {count} grup nesnesi daha"
+msgstr[1] "Grup Adreslerinde {count} grup nesnesi daha"

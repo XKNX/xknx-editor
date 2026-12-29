@@ -87,6 +87,15 @@ from xknxeditor.app.plugins.project.service_mixins.history_labels import (
     _History,
     _uses_project_code_page,
 )
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    FunctionAddress as FunctionAddress,
+)
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    LinkedGroupObject as LinkedGroupObject,
+)
+from xknxeditor.app.plugins.project.service_mixins.linked_objects import (
+    LinkedObjectsMixin,
+)
 from xknxeditor.app.plugins.project.service_mixins.mdt import MdtMixin
 from xknxeditor.app.plugins.project.service_mixins.navigation import (
     NavigationMixin,
@@ -258,6 +267,7 @@ class ProjectService(
     ProjectInfoMixin,
     GroupLinksMixin,
     FunctionsMixin,
+    LinkedObjectsMixin,
     TopologyMixin,
     NavigationMixin,
     GroupAddressesMixin,

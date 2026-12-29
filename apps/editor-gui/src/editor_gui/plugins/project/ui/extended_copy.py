@@ -157,7 +157,8 @@ class ExtendedCopyTab:
     ``is_current()``, when there, tells whether the project is still as it was then.
     ``get_sources(kind)`` lists what can be copied as a kind other than devices,
     ``get_targets(kind, ids)`` where it can go, ``get_level(kind, ids)`` the level of group
-    ranges."""
+    ranges, ``keeps_group_addresses(ids, options)`` whether the copies share group addresses with
+    the source because Associations is "Keep" (asked in every frame)."""
 
     def __init__(
         self,
@@ -174,6 +175,9 @@ class ExtendedCopyTab:
         get_sources: Callable[[SourceKind], Choices] = lambda _k: [],
         get_targets: Callable[[SourceKind, list[int]], Choices] = lambda _k, _i: [],
         get_level: Callable[[SourceKind, list[int]], str | None] = lambda _k, _i: None,
+        keeps_group_addresses: Callable[
+            [list[int], ExtendedCopyOptions], bool
+        ] = lambda _i, _o: False,
     ) -> None:
         self._get_style = get_style
         self._get_segments = get_segments
@@ -185,6 +189,7 @@ class ExtendedCopyTab:
         self.get_sources = get_sources
         self._get_targets = get_targets
         self._get_level = get_level
+        self._keeps_group_addresses = keeps_group_addresses
         # Another number, another field: one that is being typed in would write its text back.
         self._names_field = 0
         self.reset()
@@ -299,6 +304,15 @@ class ExtendedCopyTab:
         if self.error:
             imgui.push_text_wrap_pos(0.0)
             imgui.text_colored(status_color("error"), self.error)
+            imgui.pop_text_wrap_pos()
+        elif self._keeps_group_addresses(ids, self.options):
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(
+                status_color("warning"),
+                S.COPY_SHARES_HINT.format(
+                    create=S.COPY_CREATE, associations=S.COPY_ASSOCIATIONS
+                ),
+            )
             imgui.pop_text_wrap_pos()
         imgui.spacing()
         imgui.begin_disabled(not ids or bool(invalid))
@@ -783,7 +797,7 @@ class ExtendedCopyTab:
         kept = preview["kept_group_addresses"]
         if kept:
             imgui.push_text_wrap_pos(0.0)
-            imgui.text_disabled(S.COPY_KEPT.format(addresses=", ".join(kept)))
+            imgui.text_disabled(M.COPY_SHARED(kept))
             imgui.pop_text_wrap_pos()
         without = preview.get("building_parts_without_text")
         if without:

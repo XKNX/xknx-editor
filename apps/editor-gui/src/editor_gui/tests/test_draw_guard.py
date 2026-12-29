@@ -15,9 +15,11 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import draw_guard, main, web
+from editor_gui import classic as main
+from editor_gui import draw_guard, web
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.toasts import log_toast
+from xknxeditor.app.interfaces import Start
 from xknxeditor.app.log_file import set_session_log
 from xknxeditor.app.plugins.logger.service import LogRecord, LogService
 from xknxeditor.proj import ProjectWriteError, WriteProblem
@@ -328,15 +330,13 @@ def start_desktop(
     patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
     patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     patch_app_global(monkeypatch, "save_settings", lambda *_: None)
-    for name in ("set_locale", "set_product_language", "remove_old_product_cache"):
-        patch_app_global(monkeypatch, name, lambda _value: None)
-    monkeypatch.setattr(main, "_detect_locale", lambda: "en")
+    patch_app_global(monkeypatch, "remove_old_product_cache", lambda _value: None)
     monkeypatch.setattr(main, "install_bidi", lambda: None)
     monkeypatch.setattr(main.mac_open, "supported", lambda **_: False)
 
     def start(run: _Run) -> None:
         monkeypatch.setattr(main.hello_imgui, "run", run)
-        main._main()
+        main.start(Start(sys.argv, [], []))
 
     return start
 

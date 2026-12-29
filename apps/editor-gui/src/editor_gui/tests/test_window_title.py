@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from editor_gui import window_title as window_module
-from editor_gui.main import window_title
+from editor_gui.classic import window_title
 from editor_gui.strings import S
 
 

@@ -262,6 +262,22 @@ msgstr "デバイスをプロジェクト内の別のデバイス (テンプレ�
 msgid "Not taken over:"
 msgstr "引き継がれなかったもの:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "意味が異なる可能性のあるグループ・オブジェクトにリンクされました:"
+
+msgid "Different data type"
+msgstr "データ・タイプが異なります"
+
+msgid "Different direction"
+msgstr "方向が異なります"
+
+msgid "Different channel"
+msgstr "チャンネルが異なります"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} 個のオブジェクトは意味が異なる可能性があります。すべての相違が検出されるわけではないため、他の行も確認してください。"
+
 msgid "{object}: no matching group object"
 msgstr "{object}: 対応するグループ・オブジェクトがありません"
 
@@ -3610,6 +3626,10 @@ msgid "Created {count} copy"
 msgid_plural "Created {count} copies"
 msgstr[0] "{count} 個のコピーを作成しました"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "コピーはコピー元のグループ・アドレス {count} 件を使用します：{addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} 件のアドレスが変更されます"
@@ -5726,8 +5746,8 @@ msgstr "作成されません"
 msgid "Existing group used"
 msgstr "既存のグループを使用"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "すべてのコピーがリンク: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "コピーはコピー元のグループ・アドレスを使用します。新しいアドレスを割り当てるには、「{associations}」で「{create}」を選択してください。"
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "新しいグループ・アドレスをすべて作成できなかったため、一部の割り当てが失われます。"
@@ -6799,3 +6819,28 @@ msgstr[0] "{count} 個の名前"
 msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} 個のコピー"
+
+msgid "Not linked with a group object"
+msgstr "グループ・オブジェクトにリンクされていません"
+
+msgid "Show in Group Addresses"
+msgstr "グループ・アドレスに表示"
+
+msgid "Sends"
+msgstr "送信"
+
+msgid "Receives"
+msgstr "受信"
+
+msgid "Sends and receives"
+msgstr "送信と受信"
+
+msgid "Neither sends nor receives"
+msgstr "送信も受信もしません"
+
+msgid "The product data of the device is missing"
+msgstr "デバイスの製品データがありません"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "グループ・アドレスにあと{count}件のグループ・オブジェクト"

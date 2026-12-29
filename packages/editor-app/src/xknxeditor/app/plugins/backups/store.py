@@ -25,6 +25,7 @@ import tempfile
 import unicodedata
 import zipfile
 import zlib
+from collections import Counter
 from collections.abc import Callable, Iterable
 from contextlib import closing
 from dataclasses import asdict, dataclass, replace
@@ -386,7 +387,19 @@ def _comparable(path: PurePath) -> tuple[str, ...]:
 def same_path(a: str, b: str) -> bool:
     """Whether ``a`` and ``b`` name the same file, by their text alone: nothing is looked up, as a
     drive can be gone or the path be one of another computer."""
-    return _comparable(_source_path(a)) == _comparable(_source_path(b))
+    return _file_key(a) == _file_key(b)
+
+
+def _file_key(source: str) -> tuple[str, ...]:
+    """The same for every spelling of the project file ``source``; empty when it is not known."""
+    return _comparable(_source_path(source)) if source else ()
+
+
+def of_file(backups: Iterable[Backup], source: Path) -> list[Backup]:
+    """Those of ``backups`` that were made from the project file ``source``. Files saved from one
+    another, or imported from the same ``.knxproj``, share their project GUID and so the folder of
+    their backups."""
+    return [b for b in backups if same_path(b.info.source, str(source))]
 
 
 def short_names(sources: Iterable[str]) -> dict[str, str]:
@@ -421,8 +434,8 @@ def backups_of_file(root: Path, source: Path) -> list[Backup]:
         with contextlib.suppress(OSError):
             for entry in folder.glob("*.zip"):
                 backup = read_backup(entry)
-                if backup is not None and same_path(backup.info.source, str(source)):
-                    found.append(backup)
+                if backup is not None:
+                    found.extend(of_file([backup], source))
     return sorted(found, key=lambda b: b.info.created, reverse=True)
 
 
@@ -488,16 +501,24 @@ def expired(
     backups: Iterable[Backup], *, days: int, keep_newest: int, now: datetime
 ) -> list[Backup]:
     """The automatic, unpinned backups older than ``days`` days, but never one of the newest
-    ``keep_newest`` automatic backups (a project left alone keeps those)."""
-    automatic = sorted(
-        (b for b in backups if b.automatic),
-        key=lambda b: b.info.created,
-        reverse=True,
-    )
+    ``keep_newest`` automatic backups of each project file: a file left alone keeps those, also when
+    it was renamed, moved or deleted since. Backups that do not say from which file they are count
+    as those of one file."""
     limit = now - timedelta(days=days)
-    return [
-        b for b in automatic[keep_newest:] if not b.pinned and b.info.created < limit
-    ]
+    newer: Counter[tuple[str, ...]] = Counter()
+    due: list[Backup] = []
+    for backup in sorted(backups, key=lambda b: b.info.created, reverse=True):
+        if not backup.automatic:
+            continue
+        file = _file_key(backup.info.source)
+        newer[file] += 1
+        if (
+            newer[file] > keep_newest
+            and not backup.pinned
+            and backup.info.created < limit
+        ):
+            due.append(backup)
+    return due
 
 
 def damaged_name(path: Path, now: datetime) -> Path:

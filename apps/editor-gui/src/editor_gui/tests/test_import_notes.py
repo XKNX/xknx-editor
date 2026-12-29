@@ -11,7 +11,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.app import project_import
-from editor_gui.main import KnxGuiApp
+from editor_gui.classic import KnxGuiApp
 from editor_gui.plugins.project.ui import project_info
 from editor_gui.plugins.project.ui.project_info import ProjectInfoPanel
 from editor_gui.strings import S

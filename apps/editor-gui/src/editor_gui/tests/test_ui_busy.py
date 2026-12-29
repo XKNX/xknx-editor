@@ -10,8 +10,8 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
-from editor_gui.main import KnxGuiApp
+from editor_gui import classic as main
+from editor_gui.classic import KnxGuiApp
 
 
 @pytest.fixture

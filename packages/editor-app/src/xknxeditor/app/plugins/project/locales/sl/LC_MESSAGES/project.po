@@ -627,6 +627,25 @@ msgstr "Zamenja napravo s kopijo druge naprave v projektu (predloge). Prevzame p
 msgid "Not taken over:"
 msgstr "Ni prevzeto:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Povezano s komunikacijskim objektom, ki lahko pomeni nekaj drugega:"
+
+msgid "Different data type"
+msgstr "Drug podatkovni tip"
+
+msgid "Different direction"
+msgstr "Druga smer"
+
+msgid "Different channel"
+msgstr "Drug kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt lahko pomeni nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+msgstr[1] "{count} objekta lahko pomenita nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+msgstr[2] "{count} objekti lahko pomenijo nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+msgstr[3] "{count} objektov lahko pomeni nekaj drugega. Preverite tudi druge vrstice, saj niso najdene vse razlike."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: ni ustreznega komunikacijskega objekta"
 
@@ -3759,6 +3778,13 @@ msgstr[1] "Ustvarjeni {count} kopiji"
 msgstr[2] "Ustvarjene {count} kopije"
 msgstr[3] "Ustvarjenih {count} kopij"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopije uporabljajo {count} skupinski naslov vira: {addresses}"
+msgstr[1] "Kopije uporabljajo {count} skupinska naslova vira: {addresses}"
+msgstr[2] "Kopije uporabljajo {count} skupinske naslove vira: {addresses}"
+msgstr[3] "Kopije uporabljajo {count} skupinskih naslovov vira: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} naslov se bo spremenil"
@@ -5964,8 +5990,8 @@ msgstr "Ni ustvarjeno"
 msgid "Existing group used"
 msgstr "Uporabljena obstoječa skupina"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Povezano z vsako kopijo: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopije uporabljajo skupinske naslove vira. Če jim želite dati nove, izberite »{create}« v razdelku »{associations}«."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Nekatere povezave se izgubijo, ker vseh novih skupinskih naslovov ni bilo mogoče ustvariti."
@@ -7118,3 +7144,31 @@ msgstr[0] "{count} kopija"
 msgstr[1] "{count} kopiji"
 msgstr[2] "{count} kopije"
 msgstr[3] "{count} kopij"
+
+msgid "Not linked with a group object"
+msgstr "Ni povezano s komunikacijskim objektom"
+
+msgid "Show in Group Addresses"
+msgstr "Pokaži v skupinskih naslovih"
+
+msgid "Sends"
+msgstr "Pošilja"
+
+msgid "Receives"
+msgstr "Prejema"
+
+msgid "Sends and receives"
+msgstr "Pošilja in prejema"
+
+msgid "Neither sends nor receives"
+msgstr "Ne pošilja in ne prejema"
+
+msgid "The product data of the device is missing"
+msgstr "Manjkajo podatki o izdelku naprave"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "Še {count} komunikacijski objekt v skupinskih naslovih"
+msgstr[1] "Še {count} komunikacijska objekta v skupinskih naslovih"
+msgstr[2] "Še {count} komunikacijski objekti v skupinskih naslovih"
+msgstr[3] "Še {count} komunikacijskih objektov v skupinskih naslovih"

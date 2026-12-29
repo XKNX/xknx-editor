@@ -262,6 +262,23 @@ msgstr "Bytt ut en enhet med en kopi av en annen i prosjektet (malen). Den overt
 msgid "Not taken over:"
 msgstr "Ikke overtatt:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Koblet til et gruppeobjekt som kan bety noe annet:"
+
+msgid "Different data type"
+msgstr "Annen datatype"
+
+msgid "Different direction"
+msgstr "Annen retning"
+
+msgid "Different channel"
+msgstr "Annen kanal"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt kan bety noe annet. Kontroller også de andre radene, for ikke alle forskjeller blir funnet."
+msgstr[1] "{count} objekter kan bety noe annet. Kontroller også de andre radene, for ikke alle forskjeller blir funnet."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: ingen tilsvarende gruppeobjekt"
 
@@ -3652,6 +3669,11 @@ msgid_plural "Created {count} copies"
 msgstr[0] "Opprettet {count} kopi"
 msgstr[1] "Opprettet {count} kopier"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopiene bruker {count} gruppeadresse fra kilden: {addresses}"
+msgstr[1] "Kopiene bruker {count} gruppeadresser fra kilden: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresse blir endret"
@@ -5799,8 +5821,8 @@ msgstr "Ikke opprettet"
 msgid "Existing group used"
 msgstr "Eksisterende gruppe brukt"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Koblet av hver kopi: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopiene bruker gruppeadressene til kilden. Velg «{create}» under «{associations}» for å gi dem nye."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Noen tilknytninger går tapt, fordi ikke alle nye gruppeadresser kunne opprettes."
@@ -6899,3 +6921,29 @@ msgid "{count} copy"
 msgid_plural "{count} copies"
 msgstr[0] "{count} kopi"
 msgstr[1] "{count} kopier"
+
+msgid "Not linked with a group object"
+msgstr "Ikke koblet til et gruppeobjekt"
+
+msgid "Show in Group Addresses"
+msgstr "Vis i gruppeadresser"
+
+msgid "Sends"
+msgstr "Sender"
+
+msgid "Receives"
+msgstr "Mottar"
+
+msgid "Sends and receives"
+msgstr "Sender og mottar"
+
+msgid "Neither sends nor receives"
+msgstr "Verken sender eller mottar"
+
+msgid "The product data of the device is missing"
+msgstr "Enhetens produktdata mangler"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} gruppeobjekt til i gruppeadresser"
+msgstr[1] "{count} gruppeobjekter til i gruppeadresser"

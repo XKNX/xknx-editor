@@ -34,8 +34,20 @@ msgstr "Копіювати зв'язки ({count})"
 msgid "Paste Links ({count})"
 msgstr "Вставити зв'язки ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Призначає скопійовані зв'язки та прапорці позначеним об'єктам по черзі (1-й до 1-го, 2-й до 2-го, …), замінюючи поточні зв'язки кожної цілі."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Призначає скопійовані зв'язки позначеним об'єктам по черзі (1-й до 1-го, 2-й до 2-го, …), замінюючи поточні зв'язки кожної цілі."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Прапорці також переносяться, якщо обидва об'єкти мають у своїх продуктах однакові прапорці."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Кількість скопійованих групових об'єктів відрізняється від кількості цілей. Скопійовано: {copied}, цілей: {targets}, вставлено: {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} груповий об'єкт пропущено, оскільки скопійований має інший розмір:"
+msgstr[1] "{count} групові об'єкти пропущено, оскільки скопійовані мають інший розмір:"
+msgstr[2] "{count} групових об'єктів пропущено, оскільки скопійовані мають інший розмір:"
 
 msgid "Merge"
 msgstr "Об'єднати"

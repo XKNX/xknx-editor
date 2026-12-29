@@ -1403,6 +1403,37 @@ class ProjectStrings:
             count,
         )
 
+    def TOOLS_REPLACE_DIFFERING(self, count: int) -> str:
+        # Below the preview of Replace Device; the rows meant are marked in it. It must not sound
+        # as if the other rows were right.
+        return _.plural(
+            "{count} object may mean something else. Please check the other rows too, as not "
+            "every difference is found.",
+            "{count} objects may mean something else. Please check the other rows too, as not "
+            "every difference is found.",
+            count,
+        )
+
+    @property
+    def TOOLS_REPLACE_DIFFERING_LINKS(self) -> str:
+        # Above a list of group objects with their group addresses, after Replace Device.
+        return _("Linked to a group object that may mean something else:")
+
+    @property
+    def TOOLS_REPLACE_OTHER_TYPE(self) -> str:
+        # Why a group object may mean something else than the one it replaces.
+        return _("Different data type")
+
+    @property
+    def TOOLS_REPLACE_OTHER_DIRECTION(self) -> str:
+        # One group object only sends, the other one only receives.
+        return _("Different direction")
+
+    @property
+    def TOOLS_REPLACE_OTHER_CHANNEL(self) -> str:
+        # The names of two group objects have different channel numbers.
+        return _("Different channel")
+
     @property
     def TOOLS_NOTHING_CHANGED(self) -> str:
         # {reason}: a sentence saying why the action was refused
@@ -1893,8 +1924,11 @@ class ProjectStrings:
         return _("Existing group used")
 
     @property
-    def COPY_KEPT(self) -> str:
-        return _("Linked by every copy: {addresses}")
+    def COPY_SHARES_HINT(self) -> str:
+        return _(
+            "The copies use the group addresses of the source. To give them new ones, choose "
+            "“{create}” under “{associations}”."
+        )
 
     @property
     def COPY_NAMES(self) -> str:
@@ -3556,6 +3590,50 @@ class ProjectStrings:
     def GA_FUNCTIONS(self) -> str:
         # In the details of a group address: the building functions it is in.
         return _("Functions")
+
+    @property
+    def LINKED_GROUP_OBJECTS(self) -> str:
+        # Above the group objects linked with a group address or a building function.
+        return _("Group Objects")
+
+    @property
+    def NO_LINKED_GROUP_OBJECT(self) -> str:
+        return _("Not linked with a group object")
+
+    def MORE_IN_GROUP_ADDRESSES(self, count: int) -> str:
+        # A link below the first group objects of a group address: the others are listed in the
+        # Group Addresses tab.
+        return _.plural(
+            "{count} more group object in Group Addresses",
+            "{count} more group objects in Group Addresses",
+            count,
+        )
+
+    @property
+    def SHOW_IN_GROUP_ADDRESSES(self) -> str:
+        return _("Show in Group Addresses")
+
+    @property
+    def LINKED_SENDS(self) -> str:
+        # What a group object does on a group address, like the three below.
+        return _("Sends")
+
+    @property
+    def LINKED_RECEIVES(self) -> str:
+        return _("Receives")
+
+    @property
+    def LINKED_SENDS_AND_RECEIVES(self) -> str:
+        return _("Sends and receives")
+
+    @property
+    def LINKED_NO_DIRECTION(self) -> str:
+        return _("Neither sends nor receives")
+
+    @property
+    def LINKED_WITHOUT_PRODUCT_DATA(self) -> str:
+        # In place of the number and name of a group object.
+        return _("The product data of the device is missing")
 
     @property
     def GA_USED_ELSEWHERE(self) -> str:

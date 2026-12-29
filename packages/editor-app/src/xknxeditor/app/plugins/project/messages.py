@@ -1,5 +1,6 @@
 """Project service messages shared with the windows and MCP tools."""
 
+from collections.abc import Sequence
 from pathlib import Path
 
 from xknxeditor.app.i18n import create_translator
@@ -1142,6 +1143,17 @@ class ProjectMessages:
             "Created {count} copies",
             count,
         )
+
+    def COPY_SHARED(self, addresses: Sequence[str]) -> str:
+        """The group addresses the copies share with their source (the first of a long list)."""
+        shown = list(addresses[:10])
+        if (more := len(addresses) - len(shown)) > 0:
+            shown.append(self.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        return _.plural(
+            "The copies use {count} group address of the source: {addresses}",
+            "The copies use {count} group addresses of the source: {addresses}",
+            len(addresses),
+        ).format(count=len(addresses), addresses=", ".join(shown))
 
     def TOOLS_SHIFT_DONE(self, count: int) -> str:
         return _.plural(

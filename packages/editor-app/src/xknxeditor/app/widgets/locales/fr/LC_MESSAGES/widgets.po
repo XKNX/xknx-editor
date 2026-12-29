@@ -34,8 +34,20 @@ msgstr "Copier les liaisons ({count})"
 msgid "Paste Links ({count})"
 msgstr "Coller les liaisons ({count})"
 
-msgid "Assigns the copied links and flags to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
-msgstr "Affecte les liaisons et indicateurs copiés aux objets cochés dans l'ordre (1er au 1er, 2e au 2e, …), en remplaçant les liaisons actuelles de chaque cible."
+msgid "Assigns the copied links to the checked objects in order (1st to 1st, 2nd to 2nd, …), replacing each target's current links."
+msgstr "Affecte les liaisons copiées aux objets cochés dans l'ordre (1er au 1er, 2e au 2e, …), en remplaçant les liaisons actuelles de chaque cible."
+
+msgid "The flags are taken over too when both objects have the same flags in their products."
+msgstr "Les indicateurs sont aussi repris lorsque les deux objets ont les mêmes indicateurs dans leurs produits."
+
+msgid "The number of copied group objects differs from that of the targets. Copied: {copied}, targets: {targets}, pasted: {pasted}."
+msgstr "Le nombre d'objets de groupe copiés diffère de celui des cibles. Copiés : {copied}, cibles : {targets}, collés : {pasted}."
+
+msgid "{count} group object was left out, as the copied one has another size:"
+msgid_plural "{count} group objects were left out, as the copied ones have another size:"
+msgstr[0] "{count} objet de groupe a été laissé de côté, car l'objet copié a une autre taille :"
+msgstr[1] "{count} d'objets de groupe ont été laissés de côté, car les objets copiés ont une autre taille :"
+msgstr[2] "{count} objets de groupe ont été laissés de côté, car les objets copiés ont une autre taille :"
 
 msgid "Merge"
 msgstr "Fusionner"
