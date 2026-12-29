@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Spento"
+
+#. 1.001
+msgid "On"
+msgstr "Acceso"
+
+msgid "False"
+msgstr "Falso"
+
+msgid "True"
+msgstr "Vero"
+
+msgid "Disable"
+msgstr "Blocca"
+
+msgid "Enable"
+msgstr "Abilita"
+
+msgid "No ramp"
+msgstr "Nessuna rampa"
+
+msgid "Ramp"
+msgstr "Rampa"
+
+msgid "No alarm"
+msgstr "Nessun allarme"
+
+msgid "Alarm"
+msgstr "Allarme"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Basso"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Alto"
+
+msgid "Decrease"
+msgstr "Riduci"
+
+msgid "Increase"
+msgstr "Aumenta"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Su"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Giù"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Apri"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Chiudi"
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Start"
+msgstr "Avvia"
+
+msgid "Inactive"
+msgstr "Inattivo"
+
+msgid "Active"
+msgstr "Attivo"
+
+msgid "Not inverted"
+msgstr "Non invertito"
+
+msgid "Inverted"
+msgstr "Invertito"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Avvio/arresto"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Ciclicamente"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Fisso"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Calcolato"
+
+msgid "no action (dummy)"
+msgstr "Nessuna azione"
+
+msgid "reset command (trigger)"
+msgstr "Comando di ripristino"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Comando di conferma"
+
+msgid "trigger (0)"
+msgstr "Trigger (0)"
+
+msgid "trigger (1)"
+msgstr "Trigger (1)"
+
+msgid "not occupied"
+msgstr "Non occupato"
+
+msgid "occupied"
+msgstr "Occupato"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Chiuso"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Aperto"
+
+msgid "logical function OR"
+msgstr "Funzione logica OR"
+
+msgid "logical function AND"
+msgstr "Funzione logica AND"
+
+msgid "scene A"
+msgstr "Scena A"
+
+msgid "scene B"
+msgstr "Scena B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Solo movimento su/giù (tapparella)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Movimento su/giù + passo/stop (veneziana)"
+
+msgid "Day"
+msgstr "Giorno"
+
+msgid "Night"
+msgstr "Notte"
+
+msgid "cooling"
+msgstr "Raffreddamento"
+
+msgid "heating"
+msgstr "Riscaldamento"
+
+msgid "Auto"
+msgstr "Automatico"
+
+msgid "Comfort"
+msgstr "Comfort"
+
+msgid "Standby"
+msgstr "Standby"
+
+msgid "Economy"
+msgstr "Economia"
+
+msgid "Building Protection"
+msgstr "Protezione edificio"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Forzato"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Valore"

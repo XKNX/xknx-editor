@@ -16,8 +16,26 @@ msgstr "すべてコピー"
 msgid "Search…"
 msgstr "検索…"
 
-msgid "{name} (locked)"
-msgstr "{name}（ロック済み）"
+msgid "{name} (locked by the product)"
+msgstr "{name}（製品によりロック済み）"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "オブジェクトをバスに接続します。オフの場合、他のフラグは機能しません。"
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "他のデバイスからの読み取り要求に、オブジェクトの値で応答します。"
+
+msgid "Takes over the value when another device sends one."
+msgstr "他のデバイスが送信した値を取り込みます。"
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "デバイスが値を変更したときに、その値をバスに送信します。"
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "読み取り要求に対する他のデバイスの応答から値を取り込みます。"
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "デバイスの起動時に、バスに値を問い合わせます。"
 
 msgid "Create Group Addresses ({count})"
 msgstr "グループ・アドレスを作成（{count}）"

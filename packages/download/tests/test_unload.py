@@ -25,6 +25,7 @@ from xknxeditor.download.errors import (
     NoDeviceInProgrammingMode,
     ProgrammingModeError,
     ProgrammingModeStillOn,
+    SeveralDevicesToAddress,
 )
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.resources import MaskResources
@@ -197,7 +198,7 @@ async def _write(
         calls.append(("read", raise_if_multiple))
         found = in_programming_mode.pop(0)
         if raise_if_multiple and len(found) > 1:
-            raise ManagementConnectionError("More than one device")
+            raise SeveralDevicesToAddress(found)
         return found
 
     async def restart(connection: object) -> None:

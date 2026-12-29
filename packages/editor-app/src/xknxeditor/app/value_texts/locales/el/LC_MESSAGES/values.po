@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "Απενεργοποιημένο"
+
+#. 1.001
+msgid "On"
+msgstr "Ενεργοποιημένο"
+
+msgid "False"
+msgstr "Ψευδές"
+
+msgid "True"
+msgstr "Αληθές"
+
+msgid "Disable"
+msgstr "Κλείδωμα"
+
+msgid "Enable"
+msgstr "Αποδέσμευση"
+
+msgid "No ramp"
+msgstr "Χωρίς ράμπα"
+
+msgid "Ramp"
+msgstr "Ράμπα"
+
+msgid "No alarm"
+msgstr "Χωρίς συναγερμό"
+
+msgid "Alarm"
+msgstr "Συναγερμός"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "Χαμηλή"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "Υψηλή"
+
+msgid "Decrease"
+msgstr "Μείωση"
+
+msgid "Increase"
+msgstr "Αύξηση"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "Πάνω"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "Κάτω"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "Άνοιγμα"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "Κλείσιμο"
+
+msgid "Stop"
+msgstr "Διακοπή"
+
+msgid "Start"
+msgstr "Έναρξη"
+
+msgid "Inactive"
+msgstr "Ανενεργό"
+
+msgid "Active"
+msgstr "Ενεργό"
+
+msgid "Not inverted"
+msgstr "Μη αντεστραμμένο"
+
+msgid "Inverted"
+msgstr "Αντεστραμμένο"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "Έναρξη/διακοπή"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "Κυκλικά"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "Σταθερή"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "Υπολογισμένη"
+
+msgid "no action (dummy)"
+msgstr "Καμία ενέργεια"
+
+msgid "reset command (trigger)"
+msgstr "Εντολή επαναφοράς"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "Εντολή επιβεβαίωσης"
+
+msgid "trigger (0)"
+msgstr "Έναυσμα (0)"
+
+msgid "trigger (1)"
+msgstr "Έναυσμα (1)"
+
+msgid "not occupied"
+msgstr "Μη κατειλημμένο"
+
+msgid "occupied"
+msgstr "Κατειλημμένο"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "Κλειστό"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "Ανοιχτό"
+
+msgid "logical function OR"
+msgstr "Λογική συνάρτηση OR"
+
+msgid "logical function AND"
+msgstr "Λογική συνάρτηση AND"
+
+msgid "scene A"
+msgstr "Σκηνή A"
+
+msgid "scene B"
+msgstr "Σκηνή B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "Μόνο κίνηση πάνω/κάτω (ρολό)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "Κίνηση πάνω/κάτω + βήμα/διακοπή (περσίδες)"
+
+msgid "Day"
+msgstr "Ημέρα"
+
+msgid "Night"
+msgstr "Νύχτα"
+
+msgid "cooling"
+msgstr "Ψύξη"
+
+msgid "heating"
+msgstr "Θέρμανση"
+
+msgid "Auto"
+msgstr "Αυτόματα"
+
+msgid "Comfort"
+msgstr "Άνεση"
+
+msgid "Standby"
+msgstr "Αναμονή"
+
+msgid "Economy"
+msgstr "Οικονομία"
+
+msgid "Building Protection"
+msgstr "Προστασία κτιρίου"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "Εξαναγκασμένο"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "Τιμή"

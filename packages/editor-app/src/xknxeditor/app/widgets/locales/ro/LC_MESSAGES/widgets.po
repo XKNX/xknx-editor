@@ -16,8 +16,26 @@ msgstr "Copiere totală"
 msgid "Search…"
 msgstr "Căutare…"
 
-msgid "{name} (locked)"
-msgstr "{name} (blocat)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (blocat de produs)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Conectează obiectul la magistrală. Fără el, ceilalți indicatori nu au efect."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Răspunde la cererile de citire ale altor dispozitive cu valoarea obiectului."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Preia valoarea când un alt dispozitiv trimite una."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Trimite valoarea pe magistrală când dispozitivul o modifică."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Preia valoarea din răspunsul altui dispozitiv la o cerere de citire."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Solicită valoarea pe magistrală la pornirea dispozitivului."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Creare adrese de grup ({count})"

@@ -16,8 +16,26 @@ msgstr "Tout copier"
 msgid "Search…"
 msgstr "Chercher…"
 
-msgid "{name} (locked)"
-msgstr "{name} (verrouillé)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (verrouillé par le produit)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Relie l'objet au bus. Sans lui, les autres indicateurs sont sans effet."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Répond aux demandes de lecture des autres appareils avec la valeur de l'objet."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Reprend la valeur lorsqu'un autre appareil en envoie une."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Envoie la valeur sur le bus lorsque l'appareil la modifie."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Reprend la valeur de la réponse d'un autre appareil à une demande de lecture."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Demande la valeur sur le bus au démarrage de l'appareil."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Créer des adresses de groupe ({count})"

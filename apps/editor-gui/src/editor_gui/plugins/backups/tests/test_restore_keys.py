@@ -16,6 +16,7 @@ from sqlalchemy.exc import OperationalError
 import xknxeditor.app.plugins.backups.service as service_mod
 from editor_gui.plugins.backups.tests import service_support as test_service
 from editor_gui.plugins.backups.tests.service_support import Env, _errors, _wait
+from xknxeditor.app.device_info import serial_text
 from xknxeditor.app.identifying import Identifying
 from xknxeditor.app.plugins.backups.store import (
     KIND_CLOSE,
@@ -25,9 +26,12 @@ from xknxeditor.app.plugins.backups.store import (
 )
 from xknxeditor.app.plugins.backups.tests.secure_device import (
     PASSWORD,
+    SERIAL_NUMBERS,
     add_device,
     give_key,
     held,
+    scan_certificates,
+    scan_in_another_project,
 )
 from xknxeditor.app.plugins.base import PluginAPI
 from xknxeditor.app.plugins.project.operations_service import OperationsService
@@ -51,6 +55,10 @@ def _lost(env: Env, backup: Backup) -> list[DeviceWithKey]:
     with pytest.raises(KeysLost) as lost:
         env.backups.restore(backup)
     return lost.value.devices
+
+
+def _scanned(env: Env) -> tuple[str | None, ...]:
+    return tuple(serial_text(s) for s, _ in env.project.device_certificate_list())
 
 
 def test_a_key_loaded_since_is_kept(env: Env) -> None:
@@ -121,6 +129,39 @@ def test_the_key_of_a_device_the_backup_does_not_have(env: Env) -> None:
     env.backups.restore(saved, PASSWORD)
     assert held(env.project) == [key]
     assert env.project.state_key() == state
+
+
+def test_scanned_certificates_at_no_device_are_kept(env: Env) -> None:
+    backup = _wait(env.backups.create())
+    scan_certificates(env.project)
+    env.later(minutes=5)
+    env.backups.restore(backup)
+    assert _scanned(env) == SERIAL_NUMBERS
+    # They need the password.
+    assert env.project.project_password == PASSWORD
+    saved = env.made()[0]
+    assert (saved.info.kind, saved.pinned) == (KIND_RESTORE, False)
+
+
+def test_scanned_certificates_of_another_project_are_asked_about(env: Env) -> None:
+    backup = _wait(env.backups.create())
+    scan_in_another_project(env.project, env.path)
+    env.later(minutes=5)
+    lost = _lost(env, backup)
+    assert [(d.node_id, d.label) for d in lost] == [(None, s) for s in SERIAL_NUMBERS]
+    assert _scanned(env) == SERIAL_NUMBERS
+    assert [b.path for b in env.made()] == [backup.path]
+
+    env.backups.restore(backup, without_keys=lost)
+    assert _scanned(env) == ()
+    assert env.project.project_password is None
+    # Among the backups of this file, as the other project has a folder of its own.
+    env.backups.wait_idle(30)
+    saved = env.backups.list_now()[0]
+    assert (saved.info.kind, saved.pinned) == (KIND_RESTORE, True)
+    env.later(minutes=5)
+    env.backups.restore(saved, PASSWORD)
+    assert _scanned(env) == SERIAL_NUMBERS
 
 
 def test_the_state_with_the_keys_is_written_anew(env: Env) -> None:
