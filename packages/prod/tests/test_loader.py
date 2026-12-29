@@ -350,6 +350,22 @@ def test_applications_of_a_failed_worker_are_parsed_here(
         assert app.program == kept.applications[app_id].program
 
 
+def test_a_second_load_reuses_the_master_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = _product()
+    first = load(content, cache_dir=tmp_path)
+
+    def no_parse(*_args: object) -> None:
+        raise AssertionError("parsed again")
+
+    monkeypatch.setattr(parse_cache, "to_ir", no_parse)
+    again = load(content, cache_dir=tmp_path)
+    assert (
+        again.master.manufacturers == first.master.manufacturers == {"M-00FA": "Test"}
+    )
+
+
 def test_warm_progress_follows_loading_cached_applications(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -367,6 +383,8 @@ def test_warm_progress_follows_loading_cached_applications(
         before_load: Callable[[int], None] | None = None,
     ) -> parse_cache.CacheHit | None:
         nonlocal loaded
+        if ref.size == len(_MASTER):
+            return original_load(ref, before_load=before_load)
         assert progress == [(i, 4) for i in range(1, loaded + 1)]
         assert len(shares) == loaded
         assert not shares or shares[-1] < 1
@@ -436,7 +454,8 @@ def test_the_parsed_share_of_a_lone_worker(
     assert shares[-1] == 1.0
     assert shares == sorted(set(shares))
     assert list(registry.applications) == sorted(_xmls())
-    assert len(list(tmp_path.glob("ir_*.pkl"))) == len(_xmls())
+    # One per application and one for the shared master data.
+    assert len(list(tmp_path.glob("ir_*.pkl"))) == len(_xmls()) + 1
 
 
 @pytest.mark.parametrize(

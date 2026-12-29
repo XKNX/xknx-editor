@@ -262,6 +262,24 @@ msgstr "Nahradí zařízení kopií jiného zařízení v projektu (šablony). P
 msgid "Not taken over:"
 msgstr "Nepřevzato:"
 
+msgid "Linked to a group object that may mean something else:"
+msgstr "Propojeno se skupinovým objektem, který může mít jiný význam:"
+
+msgid "Different data type"
+msgstr "Jiný datový typ"
+
+msgid "Different direction"
+msgstr "Jiný směr"
+
+msgid "Different channel"
+msgstr "Jiný kanál"
+
+msgid "{count} object may mean something else. Please check the other rows too, as not every difference is found."
+msgid_plural "{count} objects may mean something else. Please check the other rows too, as not every difference is found."
+msgstr[0] "{count} objekt může mít jiný význam. Zkontrolujte i ostatní řádky, ne každý rozdíl se najde."
+msgstr[1] "{count} objekty mohou mít jiný význam. Zkontrolujte i ostatní řádky, ne každý rozdíl se najde."
+msgstr[2] "{count} objektů může mít jiný význam. Zkontrolujte i ostatní řádky, ne každý rozdíl se najde."
+
 msgid "{object}: no matching group object"
 msgstr "{object}: žádný odpovídající skupinový objekt"
 
@@ -1081,9 +1099,6 @@ msgstr "Nastavení skupinových objektů ({count})"
 
 msgid "Names of Channels ({count})"
 msgstr "Názvy kanálů ({count})"
-
-msgid "Updating the application program failed"
-msgstr "Aktualizace aplikačního programu selhala"
 
 msgid "The update removed what is listed below. Undo brings it back."
 msgstr "Aktualizace odstranila níže uvedené položky. Funkce Zpět je obnoví."
@@ -3698,6 +3713,12 @@ msgstr[0] "Vytvořena {count} kopie"
 msgstr[1] "Vytvořeny {count} kopie"
 msgstr[2] "Vytvořeno {count} kopií"
 
+msgid "The copies use {count} group address of the source: {addresses}"
+msgid_plural "The copies use {count} group addresses of the source: {addresses}"
+msgstr[0] "Kopie používají {count} skupinovou adresu zdroje: {addresses}"
+msgstr[1] "Kopie používají {count} skupinové adresy zdroje: {addresses}"
+msgstr[2] "Kopie používají {count} skupinových adres zdroje: {addresses}"
+
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresa se změní"
@@ -5874,8 +5895,8 @@ msgstr "Nevytvořeno"
 msgid "Existing group used"
 msgstr "Použita existující skupina"
 
-msgid "Linked by every copy: {addresses}"
-msgstr "Propojeno každou kopií: {addresses}"
+msgid "The copies use the group addresses of the source. To give them new ones, choose “{create}” under “{associations}”."
+msgstr "Kopie používají skupinové adresy zdroje. Chcete-li jim dát nové, zvolte v části „{associations}“ možnost „{create}“."
 
 msgid "Some associations get lost, because not all new group addresses could be created."
 msgstr "Některá přiřazení se ztratí, protože nebylo možné vytvořit všechny nové skupinové adresy."
@@ -6894,6 +6915,60 @@ msgstr "Režim HVAC"
 msgid "Window Contact"
 msgstr "Okenní kontakt"
 
+msgid "Update {count} Device"
+msgid_plural "Update {count} Devices"
+msgstr[0] "Aktualizovat {count} přístroj"
+msgstr[1] "Aktualizovat {count} přístroje"
+msgstr[2] "Aktualizovat {count} přístrojů"
+
+msgid "{count} device with this version"
+msgid_plural "All {count} devices with this version"
+msgstr[0] "{count} přístroj s touto verzí"
+msgstr[1] "Všechny {count} přístroje s touto verzí"
+msgstr[2] "Všech {count} přístrojů s touto verzí"
+
+msgid "{count} device updated. It needs a full download now."
+msgid_plural "{count} devices updated. Each of them needs a full download now."
+msgstr[0] "{count} přístroj aktualizován. Nyní potřebuje úplné stažení."
+msgstr[1] "{count} přístroje aktualizovány. Každý z nich nyní potřebuje úplné stažení."
+msgstr[2] "{count} přístrojů aktualizováno. Každý z nich nyní potřebuje úplné stažení."
+
+msgid "{count} device has no newer version and was left as it is."
+msgid_plural "{count} devices have no newer version and were left as they are."
+msgstr[0] "{count} přístroj nemá novější verzi a zůstal beze změny."
+msgstr[1] "{count} přístroje nemají novější verzi a zůstaly beze změny."
+msgstr[2] "{count} přístrojů nemá novější verzi a zůstalo beze změny."
+
+msgid "{count} updated device can be updated once more, to a still newer version."
+msgid_plural "{count} updated devices can be updated once more, to a still newer version."
+msgstr[0] "{count} aktualizovaný přístroj lze aktualizovat ještě jednou, na ještě novější verzi."
+msgstr[1] "{count} aktualizované přístroje lze aktualizovat ještě jednou, na ještě novější verzi."
+msgstr[2] "{count} aktualizovaných přístrojů lze aktualizovat ještě jednou, na ještě novější verzi."
+
+msgid "{count} device could not be updated:"
+msgid_plural "{count} devices could not be updated:"
+msgstr[0] "{count} přístroj nebylo možné aktualizovat:"
+msgstr[1] "{count} přístroje nebylo možné aktualizovat:"
+msgstr[2] "{count} přístrojů nebylo možné aktualizovat:"
+
+msgid "Update application program of {count} device"
+msgid_plural "Update application program of {count} devices"
+msgstr[0] "Aktualizovat aplikační program {count} přístroje"
+msgstr[1] "Aktualizovat aplikační program {count} přístrojů"
+msgstr[2] "Aktualizovat aplikační program {count} přístrojů"
+
+msgid "Update canceled, nothing was changed"
+msgstr "Aktualizace zrušena, nic nebylo změněno"
+
+msgid "The catalog has no newer version that replaces this one"
+msgstr "Katalog nemá novější verzi, která tuto nahrazuje"
+
+msgid "The newer version cannot be read from the catalog"
+msgstr "Novější verzi nelze načíst z katalogu"
+
+msgid "The update failed: {error}"
+msgstr "Aktualizace selhala: {error}"
+
 msgid "“{name}” cannot be at the chosen place. Choose as target: {places}"
 msgstr "„{name}“ nemůže být na zvoleném místě. Zvolte jako cíl: {places}"
 
@@ -6929,3 +7004,30 @@ msgid_plural "{count} copies"
 msgstr[0] "{count} kopie"
 msgstr[1] "{count} kopie"
 msgstr[2] "{count} kopií"
+
+msgid "Not linked with a group object"
+msgstr "Nepropojeno se skupinovým objektem"
+
+msgid "Show in Group Addresses"
+msgstr "Zobrazit ve skupinových adresách"
+
+msgid "Sends"
+msgstr "Odesílá"
+
+msgid "Receives"
+msgstr "Přijímá"
+
+msgid "Sends and receives"
+msgstr "Odesílá a přijímá"
+
+msgid "Neither sends nor receives"
+msgstr "Neodesílá ani nepřijímá"
+
+msgid "The product data of the device is missing"
+msgstr "Chybí produktová data přístroje"
+
+msgid "{count} more group object in Group Addresses"
+msgid_plural "{count} more group objects in Group Addresses"
+msgstr[0] "{count} další skupinový objekt ve skupinových adresách"
+msgstr[1] "{count} další skupinové objekty ve skupinových adresách"
+msgstr[2] "{count} dalších skupinových objektů ve skupinových adresách"

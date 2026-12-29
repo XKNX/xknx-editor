@@ -1950,6 +1950,12 @@ msgstr "ETS 会拒绝此文件：它必须用签名密钥签名，而导出时�
 msgid "Export Anyway"
 msgstr "仍然导出"
 
+msgid "Read Only"
+msgstr "只读"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "AI 工具可以查看项目、预览更改并从总线读取，但不能更改任何内容：不能编辑、写入文件、建立连接或对设备编程。只有您可以重新关闭此选项。AI 工具重新连接后才能看到更改。"
+
 msgid "Tool Discovery"
 msgstr "工具发现"
 

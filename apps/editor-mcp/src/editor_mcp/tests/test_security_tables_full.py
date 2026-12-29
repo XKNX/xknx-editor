@@ -218,6 +218,7 @@ async def test_a_replacement_that_secures_an_address(
     history = proj.history()
     async with Client(_server(tmp_path, proj)) as client:
         refused = await _data(client, "project_replace_device", **replacement)
+        assert refused["differing_links"] == []
         assert (refused["replaced"], refused["mapped"]) == (False, 0)
         (text,) = refused["errors"]
         assert text.startswith(
