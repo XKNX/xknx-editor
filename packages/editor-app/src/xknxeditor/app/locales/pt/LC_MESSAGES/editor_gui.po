@@ -2002,6 +2002,12 @@ msgstr "O ETS irá rejeitar este ficheiro: tem de estar assinado com uma chave d
 msgid "Export Anyway"
 msgstr "Exportar mesmo assim"
 
+msgid "Read Only"
+msgstr "Só de leitura"
+
+msgid "AI tools can look at the project, preview changes and read from the bus, but change nothing: they cannot edit, write files, connect or program devices. Only you can turn this off again. An AI tool sees a change once it reconnects."
+msgstr "As ferramentas de IA podem ver o projeto, pré-visualizar alterações e ler do bus, mas não alterar nada: não podem editar, escrever ficheiros, ligar-se nem programar dispositivos. Só o utilizador pode voltar a desativar esta opção. Uma ferramenta de IA vê a alteração quando volta a ligar-se."
+
 msgid "Tool Discovery"
 msgstr "Descoberta de ferramentas"
 

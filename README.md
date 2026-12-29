@@ -293,7 +293,8 @@ review a recovered project before relying on it.
 server lets an LLM drive the editor in the same live session as the GUI (shared project, catalog, and
 connection). Start it from **Tools → MCP Server**, or with the editor through `--mcp` (see
 [Started by another program](#started-by-another-program)). **Settings → AI/MCP** shows how to add it
-to ChatGPT, Cursor, VS Code, Claude Code and Codex, and example questions to try it out. For AI
+to ChatGPT, Cursor, VS Code, Claude Code and Codex, and example questions to try it out. With
+**Read Only**, AI tools can look at everything but change nothing. For AI
 models with a small context, **Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
 inventory of every tool. Clients with `subscriptions/listen` can subscribe to
 `xknx://editor/operations` for queue and progress updates and `xknx://editor/project`

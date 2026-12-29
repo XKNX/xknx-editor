@@ -166,6 +166,7 @@ class McpServerPlugin:
             recover=runtime.recover,
             home_assistant=find_integration(runtime.integrations, HomeAssistantService),
             tool_discovery=lambda: config.discovery,
+            read_only=lambda: config.read_only,
         )
         runtime.stop_clients = server.stop
         return server
@@ -182,9 +183,11 @@ class McpServerPlugin:
         recover: RecoverService | None = None,
         home_assistant: HomeAssistantService | None = None,
         tool_discovery: Callable[[], str] | None = None,
+        read_only: Callable[[], bool] = lambda: False,
         browser_files: Callable[[], BrowserFiles | None] = lambda: None,
     ) -> None:
-        """``tool_discovery`` selects "all", "search" or "catalog" (the setting Tool Discovery)."""
+        """``tool_discovery`` selects "all", "search" or "catalog" (the setting Tool Discovery),
+        ``read_only`` whether clients may change nothing (the setting Read Only)."""
         self._log = Logger(api.log, "mcp")
         self._context_args: dict[str, Any] = {
             "api": api,
@@ -198,6 +201,7 @@ class McpServerPlugin:
             "settings": settings,
             "recover": recover,
             "home_assistant": home_assistant,
+            "read_only": read_only,
         }
         if tool_discovery is not None:
             self._context_args["tool_discovery"] = tool_discovery
