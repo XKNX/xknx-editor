@@ -508,7 +508,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``new_ip_addresses`` ({node_id, ip_address}): check that it is free in the network, which
         the editor does not know. KNX Secure keys and passwords are
         never copied. The copy is in no building part and no trade (project_paste_special copies
-        into one). The copies go on the first TP line, or beside the device when its hardware may not
+        into one). The copies go on the line project_add_device takes without a space or segment
+        (the first TP line below a main line), or beside the device when its hardware may not
         go there (e.g. an RF device), with the next free individual addresses. Refused, with
         nothing changed, when a KNX Secure table of a device would outgrow what its application
         allows (the error names the device). Undoable with project_undo (one step). Returns
