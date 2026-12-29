@@ -494,8 +494,8 @@ msgstr "{ready} gereed · {amb} dubbelzinnig · {bad} incompatibel · {none} gee
 msgid "(Top Level)"
 msgstr "(bovenste niveau)"
 
-msgid "Assign a Device to This Space"
-msgstr "Een apparaat aan deze ruimte toewijzen"
+msgid "Assign Devices to This Space"
+msgstr "Apparaten aan deze ruimte toewijzen"
 
 msgid "Building"
 msgstr "Gebouw"
@@ -2508,6 +2508,12 @@ msgstr "Functie hernoemen naar {name}"
 msgid "Set function type"
 msgstr "Functietype instellen"
 
+msgid "Set use of group address {address}"
+msgstr "Gebruik van groepsadres {address} instellen"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatisch)"
+
 msgid "Add group address to function"
 msgstr "Groepsadres aan functie toevoegen"
 
@@ -3456,6 +3462,57 @@ msgstr "Baltic Rim (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Western European (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Centraal-Europees (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Cyrillisch (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "West-Europees (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Grieks (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Turks (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebreeuws (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabisch (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Baltisch (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnamees (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Thais (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japans (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Vereenvoudigd Chinees (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Koreaans (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Traditioneel Chinees (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Het bestand vermeldt niet welke tekencodering de tekst heeft. Het is met deze gelezen; zien namen er verkeerd uit, kies dan een andere:"
+
+msgid "Example from the file: {name}"
+msgstr "Voorbeeld uit het bestand: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Het project is na het importeren gewijzigd, daarom wordt het bestand niet opnieuw gelezen."
 
 msgid "Set codepage to {code_page}"
 msgstr "Codepagina instellen op {code_page}"
@@ -6435,8 +6492,17 @@ msgstr "Het apparaat is niet verplaatst, omdat de lijn geen vrij individueel adr
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Er is geen apparaat in programmeermodus. Druk op de programmeerknop van het apparaat en start de bewerking opnieuw."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Er is meer dan één apparaat in programmeermodus. Beëindig de programmeermodus van de andere en start de bewerking opnieuw."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Er is meer dan één apparaat in programmeermodus: {devices}. Beëindig de programmeermodus van de andere en start de bewerking opnieuw."
+
+msgid "a new device ({address})"
+msgstr "een nieuw apparaat ({address})"
+
+msgid "several new devices ({address})"
+msgstr "meerdere nieuwe apparaten ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "meerdere apparaten met het adres {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Het apparaat in programmeermodus heeft het adres {found}, niet {expected}. Beëindig de programmeermodus ervan en start de bewerking opnieuw."
@@ -6527,6 +6593,37 @@ msgstr "Melding van de fabrikant: \"{text}\"."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Het kan ook met KNX Secure zijn beveiligd: dan antwoordt het alleen met zijn sleutel. Voeg in dat geval het apparaatcertificaat toe aan het project of laad de keyring die de Tool Key bevat."
+
+msgid "Link Group Objects…"
+msgstr "Groepsobjecten koppelen…"
+
+msgid "Link Group Objects"
+msgstr "Groepsobjecten koppelen"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} object koppelen"
+msgstr[1] "{count} objecten koppelen"
+
+msgid "Already linked"
+msgstr "Al gekoppeld"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, het groepsadres heeft {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Het project heeft geen groepsobjecten."
+
+msgid "No group object matches the search."
+msgstr "Geen groepsobject komt overeen met de zoekopdracht."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Het is intussen verwijderd of verborgen."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Er is niets gekoppeld, omdat het project door een andere taak wordt gebruikt. Probeer het zo meteen opnieuw."
 
 msgid "Show Group Object"
 msgstr "Groepsobject tonen"
@@ -7114,3 +7211,18 @@ msgstr "Helderheidssensoren vereisen een resolutie van 0 tot 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Ingangsapparaat {short_address}, instantie {instance_number}, is op lijn {line} niet toegewezen."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} apparaat toevoegen"
+msgstr[1] "{count} apparaten toevoegen"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} apparaat toegewezen aan '{target}'."
+msgstr[1] "{count} apparaten toegewezen aan '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} apparaat is overgeslagen: het is intussen verplaatst of verwijderd."
+msgstr[1] "{count} apparaten zijn overgeslagen: ze zijn intussen verplaatst of verwijderd."

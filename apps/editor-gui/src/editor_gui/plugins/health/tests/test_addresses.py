@@ -25,7 +25,6 @@ from xknxeditor.app.plugins.health.service import (
     Finding,
     HealthService,
     Severity,
-    datapoint_type_size,
 )
 from xknxeditor.app.plugins.health.tests.service_support import (
     _ComObject,
@@ -34,6 +33,7 @@ from xknxeditor.app.plugins.health.tests.service_support import (
     _link,
     _Project,
 )
+from xknxeditor.app.plugins.health.type_sizes import datapoint_type_size
 from xknxeditor.app.plugins.logger.service import LogService
 from xknxeditor.app.plugins.project.service import ProjectService
 

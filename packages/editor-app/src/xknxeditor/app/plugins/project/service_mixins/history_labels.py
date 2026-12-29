@@ -427,6 +427,9 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
     ),
     "SetFunctionType": lambda d: S.HISTORY_EV_SET_FUNCTION_TYPE,
     "AddFunctionGroupAddress": lambda d: S.HISTORY_EV_ADD_FUNCTION_GA,
+    "SetFunctionGroupAddressRole": lambda d: S.HISTORY_EV_SET_FUNCTION_ROLE.format(
+        address=d.get("target", "")
+    ),
     "CreateSpace": lambda d: S.HISTORY_EV_CREATE_SPACE.format(name=_quoted(d, "name")),
     "RenameSpace": _renamed("HISTORY_EV_RENAME_SPACE", "HISTORY_EV_RENAME_SPACE_OF"),
     "SetSpaceNumber": lambda d: S.HISTORY_EV_SET_SPACE_NUMBER,

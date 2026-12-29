@@ -602,8 +602,8 @@ msgstr "(livello superiore)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Eliminare questo spazio e tutto il suo contenuto? I dispositivi vengono solo dissociati, non eliminati."
 
-msgid "Assign a Device to This Space"
-msgstr "Assegna un dispositivo a questo spazio"
+msgid "Assign Devices to This Space"
+msgstr "Assegna dispositivi a questo spazio"
 
 msgid "No unassigned devices"
 msgstr "Nessun dispositivo non assegnato"
@@ -2470,6 +2470,12 @@ msgstr "Rinomina funzione in {name}"
 msgid "Set function type"
 msgstr "Imposta tipo di funzione"
 
+msgid "Set use of group address {address}"
+msgstr "Imposta utilizzo dell'indirizzo di gruppo {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatico)"
+
 msgid "Add group address to function"
 msgstr "Aggiungi indirizzo di gruppo alla funzione"
 
@@ -3437,6 +3443,57 @@ msgstr "Baltic Rim (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Europa Ovest (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Europa Centrale (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Cirillico (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Europa dell'Ovest (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Greco (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Turco (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Ebraico (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabo (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Baltico (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnamita (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Thailandese (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Giapponese (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Cinese semplificato (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Coreano (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Cinese tradizionale (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Il file non indica quale codifica ha il suo testo. È stato letto con questa; se i nomi non sembrano corretti, sceglierne un’altra:"
+
+msgid "Example from the file: {name}"
+msgstr "Esempio dal file: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Il progetto è stato modificato dopo l’importazione, quindi il file non viene riletto."
 
 msgid "Set codepage to {code_page}"
 msgstr "Imposta il codice pagina su {code_page}"
@@ -6488,8 +6545,17 @@ msgstr "Il dispositivo non è stato spostato, perché la linea non ha indirizzi 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Nessun dispositivo è in modalità di programmazione. Premere il pulsante di programmazione del dispositivo, poi avviare di nuovo l'operazione."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Più di un dispositivo è in modalità di programmazione. Terminare la modalità di programmazione degli altri, poi avviare di nuovo l'operazione."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Più di un dispositivo è in modalità di programmazione: {devices}. Terminare la modalità di programmazione degli altri, poi avviare di nuovo l'operazione."
+
+msgid "a new device ({address})"
+msgstr "un nuovo dispositivo ({address})"
+
+msgid "several new devices ({address})"
+msgstr "più dispositivi nuovi ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "più dispositivi con l'indirizzo {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Il dispositivo in modalità di programmazione ha l'indirizzo {found}, non {expected}. Terminare la sua modalità di programmazione, poi avviare di nuovo l'operazione."
@@ -6580,6 +6646,38 @@ msgstr "Messaggio del produttore: \"{text}\"."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Potrebbe anche essere protetto con KNX Secure: in tal caso risponde solo con la sua chiave. Aggiungere allora il suo certificato del dispositivo al progetto o caricare il keyring che contiene la sua Tool Key."
+
+msgid "Link Group Objects…"
+msgstr "Collega oggetti di gruppo…"
+
+msgid "Link Group Objects"
+msgstr "Collega oggetti di gruppo"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Collega {count} oggetto"
+msgstr[1] "Collega {count} di oggetti"
+msgstr[2] "Collega {count} oggetti"
+
+msgid "Already linked"
+msgstr "Già collegato"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, l'indirizzo di gruppo ha {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Il progetto non ha oggetti di gruppo."
+
+msgid "No group object matches the search."
+msgstr "Nessun oggetto di gruppo corrisponde alla ricerca."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "È stato eliminato o nascosto nel frattempo."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Non è stato collegato nulla perché il progetto è in uso da un'altra attività. Riprovare tra un momento."
 
 msgid "Show Group Object"
 msgstr "Mostra oggetto di gruppo"
@@ -7189,3 +7287,21 @@ msgstr "Per i sensori di luminosità è richiesta una risoluzione da 0 a 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Il dispositivo di ingresso {short_address}, istanza {instance_number}, non è assegnato sulla linea {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Aggiungi {count} dispositivo"
+msgstr[1] "Aggiungi {count} di dispositivi"
+msgstr[2] "Aggiungi {count} dispositivi"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} dispositivo assegnato a '{target}'."
+msgstr[1] "{count} di dispositivi assegnati a '{target}'."
+msgstr[2] "{count} dispositivi assegnati a '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} dispositivo è stato tralasciato: nel frattempo è stato spostato o eliminato."
+msgstr[1] "{count} di dispositivi sono stati tralasciati: nel frattempo sono stati spostati o eliminati."
+msgstr[2] "{count} dispositivi sono stati tralasciati: nel frattempo sono stati spostati o eliminati."

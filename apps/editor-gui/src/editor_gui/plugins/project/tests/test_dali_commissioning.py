@@ -41,6 +41,24 @@ from xknxeditor.dali.model import (
 from xknxeditor.dali.verification import verify_templates
 from xknxeditor.download.errors import UnexpectedAnswer
 
+# Siblings of other brands: order number and number of lines.
+_SIBLINGS = {
+    "M-00EF_A-DA22-11-9CCD": ("4101-145-11", 1),  # IPAS, one line
+    "M-00EF_A-DA23-11-6593": ("4101-145-21", 2),  # IPAS, two lines
+    "M-00B6_A-DA22-11-489B-O00EF": ("EK-BF1-TP-D1", 1),  # Ekinex, one line
+    "M-00B6_A-DA23-11-18C6-O00EF": ("EK-BF1-TP-D2", 2),  # Ekinex, two lines
+    "M-019C_A-C030-11-DF04-O00EF": (
+        "GRDALI-TW02-KNX",
+        2,
+    ),  # Johnson Controls, two lines, v1.1
+    "M-019C_A-C02F-40-462D-O00EF": ("GRDALI-TW01-KNX", 1),  # Johnson Controls, one line
+    "M-019C_A-C030-40-B402-O00EF": (
+        "GRDALI-TW02-KNX",
+        2,
+    ),  # Johnson Controls, two lines
+    "M-006C_A-C02F-40-06FB-O00EF": ("IC01D01DAL", 1),  # Eelectron, one line
+}
+
 
 def test_gating_matches_only_dali_dca_apps() -> None:
     assert is_dali_dca_app("M-0083_A-0154-40-0F69-O00EF")  # MDT
@@ -59,6 +77,32 @@ def test_gating_matches_only_dali_dca_apps() -> None:
     assert not is_dali_dca_app("M-0083_A-9999-40")  # other MDT app
     assert not is_dali_dca_app("M-0001_A-0154")  # other manufacturer
     assert not is_dali_dca_app(None)
+
+
+@pytest.mark.parametrize("app_id", _SIBLINGS)
+def test_the_siblings_of_other_brands_have_the_tab_and_their_lines(app_id: str) -> None:
+    order_number, lines = _SIBLINGS[app_id]
+    assert is_dali_dca_app(app_id)
+    assert dali_object_index_base(app_id) == 6
+    assert dali_channel_count(order_number) == lines
+    assert dali_channel_count(order_number, app_id=app_id) == lines
+    for unknown in ("", None):
+        assert dali_channel_count(unknown, app_id=app_id) == lines
+
+
+@pytest.mark.parametrize(
+    "app_id",
+    [
+        "M-00EF_A-DA22-10-0000",
+        "M-00EF_A-DA20-10-0000",
+        "M-00B6_A-DA23-10-0000-O00EF",
+        "M-00B6_A-DA21-10-0000-O00EF",
+        "M-019C_A-C02F-11-0000-O00EF",
+    ],
+)
+def test_other_versions_of_the_siblings_have_no_tab(app_id: str) -> None:
+    assert not is_dali_dca_app(app_id)
+    assert dali_channel_count("", app_id=app_id) == 1
 
 
 def test_object_index_base_is_vendor_specific() -> None:
@@ -824,6 +868,7 @@ def test_the_tab_saves_the_gateway_tables_of_a_new_blob() -> None:
         ("M-0064_A-7312-11-E511-O00EF", True),
         ("M-0048_A-DA22-21-9D41-O00EF", True),
         ("M-0048_A-DA23-21-174E-O00EF", True),
+        *((app_id, True) for app_id in _SIBLINGS),
         ("M-0083_A-0153-21-8829-O00EF", False),
         ("M-0083_A-0154-40-0F69-O00EF", False),
     ],

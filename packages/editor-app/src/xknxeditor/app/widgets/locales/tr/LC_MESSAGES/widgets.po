@@ -16,8 +16,26 @@ msgstr "Tümünü Kopyala"
 msgid "Search…"
 msgstr "Ara…"
 
-msgid "{name} (locked)"
-msgstr "{name} (kilitli)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (ürün tarafından kilitli)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Nesneyi bus'a bağlar. Bu olmadan diğer bayrakların etkisi yoktur."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Diğer cihazların okuma isteklerini nesnenin değeriyle yanıtlar."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Başka bir cihaz değer gönderdiğinde bu değeri alır."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Cihaz değeri değiştirdiğinde değeri bus'a gönderir."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Değeri, başka bir cihazın okuma isteğine verdiği yanıttan alır."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Cihaz başlarken değeri bus'tan ister."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Grup Adresleri Oluştur ({count})"
@@ -197,6 +215,12 @@ msgstr "Pt Sa Ça Pe Cu Ct Pz"
 
 msgid "General"
 msgstr "Genel"
+
+msgid "Found by an Option ({count})"
+msgstr "Bir seçeneğe göre bulunanlar ({count})"
+
+msgid "Option: {option}"
+msgstr "Seçenek: {option}"
 
 msgid "Enter a number."
 msgstr "Bir sayı girin."
@@ -459,3 +483,17 @@ msgstr "Denetleyen Parametreler"
 
 msgid "No visible parameter controls this group object"
 msgstr "Bu grup nesnesini denetleyen görünür bir parametre yok"
+
+msgid "Linked"
+msgstr "Bağlantılı"
+
+msgid "Without link"
+msgstr "Bağlantısız"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Gösterilen: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Bunlardan {count} tanesinin “{flag}” bayrağı kapalı, bu yüzden Durum Kontrolü saymaz."
+msgstr[1] "Bunlardan {count} tanesinin “{flag}” bayrağı kapalı, bu yüzden Durum Kontrolü saymaz."

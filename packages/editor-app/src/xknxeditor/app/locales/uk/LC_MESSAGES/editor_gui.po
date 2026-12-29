@@ -1858,6 +1858,27 @@ msgstr[0] "{count} частина будівлі має тип, невідоми
 msgstr[1] "{count} частини будівлі мають тип, невідомий цьому редактору. Їх імпортовано як загальні частини будівлі: {parts}"
 msgstr[2] "{count} частин будівлі мають тип, невідомий цьому редактору. Їх імпортовано як загальні частини будівлі: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} груповий об'єкт пов'язаний із груповими адресами, яких немає в проєкті. Ці зв'язки пропущено: {objects}"
+msgstr[1] "{count} групові об'єкти пов'язані з груповими адресами, яких немає в проєкті. Ці зв'язки пропущено: {objects}"
+msgstr[2] "{count} групових об'єктів пов'язані з груповими адресами, яких немає в проєкті. Ці зв'язки пропущено: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} і ще {count}"
+msgstr[1] "{items} і ще {count}"
+msgstr[2] "{items} і ще {count}"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Кількість у початковому файлі та в проєкті відрізняється з невідомої причини. {kind}: {in_file} у файлі, {stored} у проєкті. Збережіть початковий файл."
+
+msgid "Links"
+msgstr "Зв'язки"
+
+msgid "Building Parts"
+msgstr "Частини будівлі"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Початковий файл містив {count} інсталяцію. Її об'єднано в одну."

@@ -16,8 +16,26 @@ msgstr "すべてコピー"
 msgid "Search…"
 msgstr "検索…"
 
-msgid "{name} (locked)"
-msgstr "{name}（ロック済み）"
+msgid "{name} (locked by the product)"
+msgstr "{name}（製品によりロック済み）"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "オブジェクトをバスに接続します。オフの場合、他のフラグは機能しません。"
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "他のデバイスからの読み取り要求に、オブジェクトの値で応答します。"
+
+msgid "Takes over the value when another device sends one."
+msgstr "他のデバイスが送信した値を取り込みます。"
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "デバイスが値を変更したときに、その値をバスに送信します。"
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "読み取り要求に対する他のデバイスの応答から値を取り込みます。"
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "デバイスの起動時に、バスに値を問い合わせます。"
 
 msgid "Create Group Addresses ({count})"
 msgstr "グループ・アドレスを作成（{count}）"
@@ -196,6 +214,12 @@ msgstr "月 火 水 木 金 土 日"
 
 msgid "General"
 msgstr "全般"
+
+msgid "Found by an Option ({count})"
+msgstr "選択肢で見つかった項目（{count}）"
+
+msgid "Option: {option}"
+msgstr "選択肢: {option}"
 
 msgid "Enter a number."
 msgstr "数値を入力してください。"
@@ -450,3 +474,16 @@ msgstr "制御するパラメータ"
 
 msgid "No visible parameter controls this group object"
 msgstr "このグループオブジェクトを制御する表示中のパラメータはありません"
+
+msgid "Linked"
+msgstr "リンクあり"
+
+msgid "Without link"
+msgstr "リンクなし"
+
+msgid "Shown: {shown}/{total}"
+msgstr "表示：{shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "このうち {count} 個はフラグ「{flag}」がオフのため、ヘルスチェックでは数えられません。"

@@ -1858,6 +1858,27 @@ msgstr[0] "{count} parte di edificio ha un tipo che questo editor non conosce. �
 msgstr[1] "{count} di parti di edificio hanno un tipo che questo editor non conosce. Sono state importate come parti di edificio generiche: {parts}"
 msgstr[2] "{count} parti di edificio hanno un tipo che questo editor non conosce. Sono state importate come parti di edificio generiche: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} oggetto di comunicazione è collegato a indirizzi di gruppo che non sono nel progetto. Questi collegamenti sono stati omessi: {objects}"
+msgstr[1] "{count} di oggetti di comunicazione sono collegati a indirizzi di gruppo che non sono nel progetto. Questi collegamenti sono stati omessi: {objects}"
+msgstr[2] "{count} oggetti di comunicazione sono collegati a indirizzi di gruppo che non sono nel progetto. Questi collegamenti sono stati omessi: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} e {count} altro"
+msgstr[1] "{items} e {count} di altri"
+msgstr[2] "{items} e {count} altri"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Le quantità nel file originale e nel progetto differiscono per un motivo sconosciuto. {kind}: {in_file} nel file, {stored} nel progetto. Conserva il file originale."
+
+msgid "Links"
+msgstr "Collegamenti"
+
+msgid "Building Parts"
+msgstr "Parti dell'edificio"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Il file originale aveva {count} installazione. È stata unita in una sola."

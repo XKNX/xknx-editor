@@ -855,8 +855,8 @@ msgstr "nicio eroare raportată"
 msgid "(Top Level)"
 msgstr "(nivel superior)"
 
-msgid "Assign a Device to This Space"
-msgstr "Alocare dispozitiv la acest spațiu"
+msgid "Assign Devices to This Space"
+msgstr "Alocare dispozitive la acest spațiu"
 
 msgid "Building"
 msgstr "Clădire"
@@ -2513,6 +2513,12 @@ msgstr "Redenumire funcție în {name}"
 msgid "Set function type"
 msgstr "Setare tip funcție"
 
+msgid "Set use of group address {address}"
+msgstr "Setare utilizare adresă de grup {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automat)"
+
 msgid "Add group address to function"
 msgstr "Adăugare adresă de grup la funcție"
 
@@ -3463,6 +3469,57 @@ msgstr "Baltică (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Europa de Vest (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Europa Centrală (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Chirilic (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Europa de Vest (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Greacă (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Turcă (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Ebraică (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabă (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Baltică (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnameză (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Thailandeză (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japoneză (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Chineză simplificată (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Coreeană (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Chineză tradițională (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Fișierul nu precizează ce codificare are textul său. A fost citit cu aceasta; dacă numele par greșite, alegeți alta:"
+
+msgid "Example from the file: {name}"
+msgstr "Exemplu din fișier: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Proiectul a fost modificat după import, de aceea fișierul nu este citit din nou."
 
 msgid "Set codepage to {code_page}"
 msgstr "Setare pagină de cod la {code_page}"
@@ -6507,8 +6564,17 @@ msgstr "Dispozitivul nu a fost mutat, deoarece linia nu are nicio adresă fizic�
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Niciun dispozitiv nu este în modul de programare. Apăsați butonul de programare al dispozitivului, apoi porniți din nou operația."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Mai multe dispozitive sunt în modul de programare. Încheiați modul de programare al celorlalte, apoi porniți din nou operația."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Mai multe dispozitive sunt în modul de programare: {devices}. Încheiați modul de programare al celorlalte, apoi porniți din nou operația."
+
+msgid "a new device ({address})"
+msgstr "un dispozitiv nou ({address})"
+
+msgid "several new devices ({address})"
+msgstr "mai multe dispozitive noi ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "mai multe dispozitive cu adresa {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Dispozitivul în modul de programare are adresa {found}, nu {expected}. Încheiați modul său de programare, apoi porniți din nou operația."
@@ -6599,6 +6665,38 @@ msgstr "Mesajul producătorului: „{text}”."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Poate fi și securizat cu KNX Secure: atunci răspunde numai cu cheia sa. În acest caz, adăugați certificatul dispozitivului în proiect sau încărcați keyring-ul care conține Tool Key a acestuia."
+
+msgid "Link Group Objects…"
+msgstr "Legare obiecte de comunicare…"
+
+msgid "Link Group Objects"
+msgstr "Legare obiecte de comunicare"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Legare {count} obiect"
+msgstr[1] "Legare {count} obiecte"
+msgstr[2] "Legare {count} de obiecte"
+
+msgid "Already linked"
+msgstr "Deja legat"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, adresa de grup are {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Proiectul nu are obiecte de comunicare."
+
+msgid "No group object matches the search."
+msgstr "Niciun obiect de comunicare nu corespunde căutării."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "A fost șters sau ascuns între timp."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Nu s-a legat nimic, deoarece proiectul este folosit de altă operație. Încercați din nou peste câteva momente."
 
 msgid "Show Group Object"
 msgstr "Afișare obiect de comunicare"
@@ -7208,3 +7306,21 @@ msgstr "Senzorii de luminozitate necesită o rezoluție de la 0 la 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Dispozitivul de intrare {short_address}, instanța {instance_number}, nu este atribuit pe linia {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Adăugare {count} dispozitiv"
+msgstr[1] "Adăugare {count} dispozitive"
+msgstr[2] "Adăugare {count} de dispozitive"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} dispozitiv alocat la '{target}'."
+msgstr[1] "{count} dispozitive alocate la '{target}'."
+msgstr[2] "{count} de dispozitive alocate la '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} dispozitiv a fost omis: a fost mutat sau șters între timp."
+msgstr[1] "{count} dispozitive au fost omise: au fost mutate sau șterse între timp."
+msgstr[2] "{count} de dispozitive au fost omise: au fost mutate sau șterse între timp."

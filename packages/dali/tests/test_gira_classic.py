@@ -312,3 +312,20 @@ async def test_classic_live_status_uses_response_value_bytes():
         ]
     )
     assert await gateway(c).read_status(64) == {"status": 5, "brightness": 173}
+
+
+@pytest.mark.asyncio
+async def test_a_classic_gateway_of_another_brand_is_refused_before_writes() -> None:
+    berker = gira_gateway_profile("M-0006_A-C00C-13-0ACB-O000A")
+    assert berker is not None
+    connection = ClassicConnection()  # a Gira
+    for profile, accepted in ((berker, False), (GIRA_CLASSIC, True)):
+        device = GiraGateway(
+            DeviceProgrammer(connection), profile=profile, poll_interval=0
+        )
+        if accepted:
+            await device.validate_connection()
+        else:
+            with pytest.raises(DaliCommissioningError, match=r"\(M-0006\)"):
+                await device.switch(1, True)
+    assert connection.writes == []

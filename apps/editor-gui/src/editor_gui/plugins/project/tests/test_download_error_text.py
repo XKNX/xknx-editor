@@ -42,6 +42,7 @@ from xknxeditor.download.scope import DownloadScope
 
 _ADDRESS = IndividualAddress("1.1.5")
 _OTHER = IndividualAddress("1.1.9")
+_NEW = IndividualAddress("15.15.255")
 _SERIAL = bytes.fromhex("00FA12345678")
 _STORED = bytes.fromhex("00FA0A0B0C0D")
 _DETAIL = "technical detail"
@@ -63,8 +64,32 @@ def _caused[E: BaseException](error: E, cause: BaseException) -> E:
 _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
     (e.NoDeviceInProgrammingMode(), lambda: S.NO_DEVICE_IN_PROGRAMMING_MODE, ()),
     (e.NoDeviceToAddress(_DETAIL), lambda: S.NO_DEVICE_IN_PROGRAMMING_MODE, ()),
-    (e.SeveralDevicesInProgrammingMode(), lambda: S.SEVERAL_IN_PROGRAMMING_MODE, ()),
-    (e.SeveralDevicesToAddress(_DETAIL), lambda: S.SEVERAL_IN_PROGRAMMING_MODE, ()),
+    (
+        e.SeveralDevicesInProgrammingMode([_OTHER, _ADDRESS]),
+        lambda: S.SEVERAL_IN_PROGRAMMING_MODE.format(devices="1.1.5, 1.1.9"),
+        ("1.1.5", "1.1.9"),
+    ),
+    (
+        e.SeveralDevicesToAddress([_NEW, _ADDRESS]),
+        lambda: S.SEVERAL_IN_PROGRAMMING_MODE.format(
+            devices=f"1.1.5, {S.ONE_NEW_DEVICE.format(address=_NEW)}"
+        ),
+        ("1.1.5", "15.15.255"),
+    ),
+    (
+        e.SeveralDevicesToAddress([_NEW, _NEW]),
+        lambda: S.SEVERAL_IN_PROGRAMMING_MODE.format(
+            devices=S.SEVERAL_NEW_DEVICES.format(address=_NEW)
+        ),
+        ("15.15.255",),
+    ),
+    (
+        e.SeveralDevicesInProgrammingMode([_OTHER, _OTHER]),
+        lambda: S.SEVERAL_IN_PROGRAMMING_MODE.format(
+            devices=S.SEVERAL_DEVICES_AT_ADDRESS.format(address=_OTHER)
+        ),
+        ("1.1.9",),
+    ),
     (
         e.OtherDeviceInProgrammingMode(_OTHER, _ADDRESS),
         lambda: S.OTHER_IN_PROGRAMMING_MODE.format(found="1.1.9", expected="1.1.5"),

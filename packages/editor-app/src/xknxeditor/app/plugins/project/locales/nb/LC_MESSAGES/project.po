@@ -600,8 +600,8 @@ msgstr "(øverste nivå)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Slette dette området og alt innholdet? Enheter blir bare fjernet herfra, ikke slettet."
 
-msgid "Assign a Device to This Space"
-msgstr "Tilordne en enhet til dette området"
+msgid "Assign Devices to This Space"
+msgstr "Tilordne enheter til dette området"
 
 msgid "No unassigned devices"
 msgstr "Ingen enheter uten tilordning"
@@ -2462,6 +2462,12 @@ msgstr "Gi funksjonen nytt navn: {name}"
 msgid "Set function type"
 msgstr "Angi funksjonstype"
 
+msgid "Set use of group address {address}"
+msgstr "Angi bruk av gruppeadresse {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatisk)"
+
 msgid "Add group address to function"
 msgstr "Legg til gruppeadresse i funksjon"
 
@@ -3427,6 +3433,57 @@ msgstr "Baltisk rand (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Vesteuropeisk (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Sentraleuropeisk (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Kyrillisk (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Vesteuropeisk (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Gresk (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Tyrkisk (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebraisk (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabisk (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Baltisk rand (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnamesisk (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Thai (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japansk (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Forenklet kinesisk (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Koreansk (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Tradisjonell kinesisk (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Filen oppgir ikke hvilken tegnkoding teksten har. Den ble lest med denne; velg en annen hvis navnene ser feil ut:"
+
+msgid "Example from the file: {name}"
+msgstr "Eksempel fra filen: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Prosjektet ble endret etter importen, så filen leses ikke på nytt."
 
 msgid "Set codepage to {code_page}"
 msgstr "Sett kodeside til {code_page}"
@@ -6401,8 +6458,17 @@ msgstr "Enheten ble ikke flyttet, fordi linjen ikke har noen ledig individuell a
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Ingen enhet er i programmeringsmodus. Trykk på programmeringsknappen på enheten, og start operasjonen på nytt."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Mer enn én enhet er i programmeringsmodus. Avslutt programmeringsmodus på de andre, og start operasjonen på nytt."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Mer enn én enhet er i programmeringsmodus: {devices}. Avslutt programmeringsmodus på de andre, og start operasjonen på nytt."
+
+msgid "a new device ({address})"
+msgstr "en ny enhet ({address})"
+
+msgid "several new devices ({address})"
+msgstr "flere nye enheter ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "flere enheter med adressen {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Enheten i programmeringsmodus har adressen {found}, ikke {expected}. Avslutt programmeringsmodus på den, og start operasjonen på nytt."
@@ -6493,6 +6559,37 @@ msgstr "Melding fra produsenten: «{text}»."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Den kan også være sikret med KNX Secure: Da svarer den bare med nøkkelen sin. Legg i så fall til enhetssertifikatet i prosjektet, eller last inn nøkkelringen som har Tool Key for enheten."
+
+msgid "Link Group Objects…"
+msgstr "Koble gruppeobjekter…"
+
+msgid "Link Group Objects"
+msgstr "Koble gruppeobjekter"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Koble {count} objekt"
+msgstr[1] "Koble {count} objekter"
+
+msgid "Already linked"
+msgstr "Allerede koblet"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, gruppeadressen har {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Prosjektet har ingen gruppeobjekter."
+
+msgid "No group object matches the search."
+msgstr "Ingen gruppeobjekter samsvarer med søket."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Det ble slettet eller skjult i mellomtiden."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Ingenting ble koblet, fordi prosjektet er i bruk av en annen oppgave. Prøv igjen om et øyeblikk."
 
 msgid "Show Group Object"
 msgstr "Vis gruppeobjekt"
@@ -7080,3 +7177,18 @@ msgstr "Lysssensorer krever en oppløsning fra 0 til 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Inngangsenheten {short_address}, instans {instance_number}, er ikke tilordnet på linje {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Legg til {count} enhet"
+msgstr[1] "Legg til {count} enheter"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} enhet tilordnet til '{target}'."
+msgstr[1] "{count} enheter tilordnet til '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} enhet ble utelatt: den er flyttet eller slettet i mellomtiden."
+msgstr[1] "{count} enheter ble utelatt: de er flyttet eller slettet i mellomtiden."

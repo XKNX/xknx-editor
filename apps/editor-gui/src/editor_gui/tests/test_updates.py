@@ -8,6 +8,8 @@ import hashlib
 import io
 import json
 import locale
+import os
+import tempfile
 import threading
 from collections import deque
 from collections.abc import Callable, Iterator
@@ -136,12 +138,12 @@ def standalone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None
     host.set_current(HostOptions())
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def downloads(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """The temporary folder of the downloads."""
     folder = tmp_path / "temp"
     folder.mkdir()
-    monkeypatch.setattr(updates.tempfile, "tempdir", str(folder))
+    monkeypatch.setattr(tempfile, "tempdir", str(folder))
     return folder
 
 
@@ -461,6 +463,21 @@ def test_nothing_is_asked_at_the_start_when_the_check_is_off(
     assert len(internet.asked) == (0 if enabled is False else 1)
 
 
+@pytest.mark.parametrize("scope", ["user", "machine", None])
+def test_an_installation_removes_the_installer_of_an_earlier_update(
+    app: _App, downloads: Path, monkeypatch: pytest.MonkeyPatch, scope: str | None
+) -> None:
+    _stub_setup(monkeypatch)
+    app.install()
+    (folder,) = downloads.iterdir()
+    os.utime(folder, (0, 0))
+    app._update_scope = scope
+    app.setup()
+    app.finish()
+    # Only the Windows installation downloads installers.
+    assert folder.exists() is (scope is None)
+
+
 def test_the_offer_waits_for_an_open_dialog(app: _App) -> None:
     """The check at the start ends while the user types the password of the project."""
     closing = [False]
@@ -583,7 +600,7 @@ def test_no_room_for_the_download_is_told(
     def full(prefix: str) -> str:
         raise OSError("disk full")
 
-    monkeypatch.setattr(updates.tempfile, "mkdtemp", full)
+    monkeypatch.setattr(tempfile, "mkdtemp", full)
     app.install()
     assert started == []
     (toast,) = app.toasts

@@ -600,8 +600,8 @@ msgstr "(Niveli më i lartë)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Të fshihet kjo hapësirë dhe gjithçka që ka brenda? Pajisjet vetëm hiqen nga caktimi, nuk fshihen."
 
-msgid "Assign a Device to This Space"
-msgstr "Cakto një pajisje në këtë hapësirë"
+msgid "Assign Devices to This Space"
+msgstr "Cakto pajisje në këtë hapësirë"
 
 msgid "No unassigned devices"
 msgstr "Nuk ka pajisje të pacaktuara"
@@ -2462,6 +2462,12 @@ msgstr "Riemërto funksionin në {name}"
 msgid "Set function type"
 msgstr "Cakto llojin e funksionit"
 
+msgid "Set use of group address {address}"
+msgstr "Cakto përdorimin e adresës së grupit {address}"
+
+msgid "{role} (automatic)"
+msgstr "{role} (automatike)"
+
 msgid "Add group address to function"
 msgstr "Shto adresë grupi në funksion"
 
@@ -3427,6 +3433,57 @@ msgstr "Baltike (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Evropiane perëndimore (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Evropiane qendrore (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Cirilike (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Evropiane perëndimore (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Greke (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Turke (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebraike (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabe (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Baltike (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnamisht (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Tajlandisht (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japonisht (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Kinezishte e thjeshtuar (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Koreanisht (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Kinezishte tradicionale (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Skedari nuk tregon çfarë kodimi ka teksti i tij. U lexua me këtë; nëse emrat duken gabim, zgjidhni një tjetër:"
+
+msgid "Example from the file: {name}"
+msgstr "Shembull nga skedari: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Projekti u ndryshua pas importimit, prandaj skedari nuk lexohet përsëri."
 
 msgid "Set codepage to {code_page}"
 msgstr "Cakto faqen e kodit në {code_page}"
@@ -6404,8 +6461,17 @@ msgstr "Pajisja nuk u zhvendos, sepse linja nuk ka adresë individuale të lirë
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Asnjë pajisje nuk është në modalitetin e programimit. Shtypni butonin e programimit të pajisjes dhe nisni përsëri veprimin."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Më shumë se një pajisje është në modalitetin e programimit. Mbyllni modalitetin e programimit të të tjerave dhe nisni përsëri veprimin."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Më shumë se një pajisje është në modalitetin e programimit: {devices}. Mbyllni modalitetin e programimit të të tjerave dhe nisni përsëri veprimin."
+
+msgid "a new device ({address})"
+msgstr "një pajisje e re ({address})"
+
+msgid "several new devices ({address})"
+msgstr "disa pajisje të reja ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "disa pajisje me adresën {address}"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Pajisja në modalitetin e programimit ka adresën {found}, jo {expected}. Mbyllni modalitetin e saj të programimit dhe nisni përsëri veprimin."
@@ -6496,6 +6562,37 @@ msgstr "Mesazhi i prodhuesit: \"{text}\"."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Mund të jetë edhe e siguruar me KNX Secure: atëherë përgjigjet vetëm me çelësin e saj. Në këtë rast shtoni certifikatën e pajisjes në projekt ose ngarkoni keyring-un që përmban Tool Key të saj."
+
+msgid "Link Group Objects…"
+msgstr "Lidh objektet e grupit…"
+
+msgid "Link Group Objects"
+msgstr "Lidh objektet e grupit"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "Lidh {count} objekt"
+msgstr[1] "Lidh {count} objekte"
+
+msgid "Already linked"
+msgstr "Tashmë i lidhur"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, adresa e grupit ka {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projekti nuk ka objekte grupi."
+
+msgid "No group object matches the search."
+msgstr "Asnjë objekt grupi nuk përputhet me kërkimin."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "U fshi ose u fsheh ndërkohë."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Nuk u lidh asgjë, sepse projekti po përdoret nga një detyrë tjetër. Provoni përsëri pas pak."
 
 msgid "Show Group Object"
 msgstr "Shfaq objektin e grupit"
@@ -7083,3 +7180,18 @@ msgstr "Sensorët e ndriçimit kërkojnë një rezolucion nga 0 deri në 254."
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "Pajisja hyrëse {short_address}, instanca {instance_number}, nuk është caktuar në linjën {line}."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "Shto {count} pajisje"
+msgstr[1] "Shto {count} pajisje"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "U caktua {count} pajisje në '{target}'."
+msgstr[1] "U caktuan {count} pajisje në '{target}'."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} pajisje u la jashtë: ndërkohë u zhvendos ose u fshi."
+msgstr[1] "{count} pajisje u lanë jashtë: ndërkohë u zhvendosën ose u fshinë."

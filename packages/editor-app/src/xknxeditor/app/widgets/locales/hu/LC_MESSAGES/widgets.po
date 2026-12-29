@@ -16,8 +16,26 @@ msgstr "Összes másolása"
 msgid "Search…"
 msgstr "Keresés…"
 
-msgid "{name} (locked)"
-msgstr "{name} (zárolva)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (a termék zárolja)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Összeköti az objektumot a busszal. Nélküle a többi flag hatástalan."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Más készülékek olvasási kéréseire az objektum értékével válaszol."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Átveszi az értéket, amikor egy másik készülék küld egyet."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Elküldi az értéket a buszra, amikor a készülék megváltoztatja."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Átveszi az értéket egy másik készülék olvasási kérésre adott válaszából."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "A készülék indulásakor lekéri az értéket a buszról."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Csoportcímek létrehozása ({count})"
@@ -179,6 +197,12 @@ msgstr "H K Sze Cs P Szo V"
 
 msgid "General"
 msgstr "Általános"
+
+msgid "Found by an Option ({count})"
+msgstr "Lehetőség alapján találva ({count})"
+
+msgid "Option: {option}"
+msgstr "Lehetőség: {option}"
 
 msgid "Default (Inherit)"
 msgstr "Alapértelmezett (örökölt)"
@@ -468,3 +492,17 @@ msgstr "Vezérlő paraméterek"
 
 msgid "No visible parameter controls this group object"
 msgstr "Ezt a kommunikációs objektumot egyetlen látható paraméter sem vezérli"
+
+msgid "Linked"
+msgstr "Összekapcsolt"
+
+msgid "Without link"
+msgstr "Összekapcsolás nélkül"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Látható: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Közülük {count} objektumnál a(z) „{flag}” flag ki van kapcsolva, ezért az Állapot nem számolja."
+msgstr[1] "Közülük {count} objektumnál a(z) „{flag}” flag ki van kapcsolva, ezért az Állapot nem számolja."

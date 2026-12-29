@@ -152,7 +152,8 @@ class BackupsPlugin:
         self._target: Backup | None = None
         self._password = ""
         self._password_error = ""
-        # The devices whose keys the backup to restore lacks, and its password when asked for.
+        # The devices whose keys the backup to restore lacks, and the certificates it lacks. Its
+        # password when asked for.
         self._keys_lost: list[DeviceWithKey] = []
         self._restore_password: str | None = None
         # The open project is damaged: what is asked before a backup is restored over it.
@@ -940,12 +941,12 @@ class BackupsPlugin:
         end_dialog()
 
     def _render_keys_lost(self, title: str) -> None:
-        """The devices whose key the project would not have after the restore, and where it
-        stays."""
+        """The devices whose key the project would not have after the restore, the certificates it
+        would not have, and where they stay."""
         if not begin_dialog(title, width=QUESTION_WIDTH):
             return
-        self._render_key_devices(self._keys_lost)
-        imgui.text_wrapped(S.KEYS_MISSING_HINT)
+        self._render_missing(self._keys_lost)
+        imgui.text_wrapped(S.MISSING_KEPT)
         clicked = dialog_buttons(S.BTN_RESTORE_ANYWAY, S.BTN_CANCEL)
         backup = self._target
         if clicked is not None:
@@ -955,26 +956,38 @@ class BackupsPlugin:
                 self._restore(backup, password, without_keys=self._keys_lost)
         end_dialog()
 
+    def _render_missing(self, missing: list[DeviceWithKey]) -> None:
+        """The devices with a key and the certificates, each with what it means."""
+        if devices := [m for m in missing if not m.is_certificate]:
+            self._render_labels("devices", S.KEYS_MISSING_TEXT, devices)
+            imgui.text_wrapped(S.KEYS_NEEDED)
+            imgui.spacing()
+        if certificates := [m for m in missing if m.is_certificate]:
+            text = S.CERTIFICATES_MISSING_TEXT
+            self._render_labels("certificates", text, certificates)
+            imgui.text_wrapped(S.CERTIFICATES_NEEDED)
+            imgui.spacing()
+
     @staticmethod
-    def _render_key_devices(devices: list[DeviceWithKey]) -> None:
-        imgui.text_wrapped(S.KEYS_MISSING_TEXT)
+    def _render_labels(name: str, text: str, missing: list[DeviceWithKey]) -> None:
+        imgui.text_wrapped(text)
         # As high as the names need, up to eight lines.
         height = 8 * imgui.get_text_line_height_with_spacing()
         imgui.set_next_window_size_constraints(
             imgui.ImVec2(0.0, 0.0), imgui.ImVec2(math.inf, height)
         )
         if imgui.begin_child(
-            "##backup_keys_devices", child_flags=imgui.ChildFlags_.auto_resize_y
+            f"##backup_keys_{name}", child_flags=imgui.ChildFlags_.auto_resize_y
         ):
-            for device in devices:
+            for each in missing:
                 imgui.bullet()
-                imgui.text_wrapped(device.label)
+                imgui.text_wrapped(each.label)
         imgui.end_child()
         imgui.spacing()
 
     def _render_over_damaged(self, title: str) -> None:
         """The open project is damaged, not the backup: whether to restore it all the same, and
-        which KNX Secure keys the project would not have then."""
+        which KNX Secure keys and certificates the project would not have then."""
         if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         backup, question = self._target, self._project_damaged
@@ -988,8 +1001,8 @@ class BackupsPlugin:
                 imgui.text_wrapped(S.KEYS_UNREADABLE)
                 imgui.spacing()
             if question.keys_known_lost:
-                self._render_key_devices(question.keys_known_lost)
-                imgui.text_wrapped(S.KEYS_ONLY_IN_DAMAGED)
+                self._render_missing(question.keys_known_lost)
+                imgui.text_wrapped(S.MISSING_ONLY_IN_DAMAGED)
         clicked = dialog_buttons(S.BTN_RESTORE_ANYWAY, S.BTN_CANCEL)
         if clicked is not None:
             imgui.close_current_popup()

@@ -1,0 +1,186 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor values 1.0\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. 1.001
+msgid "Off"
+msgstr "オフ"
+
+#. 1.001
+msgid "On"
+msgstr "オン"
+
+msgid "False"
+msgstr "偽"
+
+msgid "True"
+msgstr "真"
+
+msgid "Disable"
+msgstr "禁止"
+
+msgid "Enable"
+msgstr "許可"
+
+msgid "No ramp"
+msgstr "ランプなし"
+
+msgid "Ramp"
+msgstr "ランプ"
+
+msgid "No alarm"
+msgstr "アラームなし"
+
+msgid "Alarm"
+msgstr "アラーム"
+
+#. 1.006, a binary value
+msgid "Low"
+msgstr "低"
+
+#. 1.006, a binary value
+msgid "High"
+msgstr "高"
+
+msgid "Decrease"
+msgstr "減少"
+
+msgid "Increase"
+msgstr "増加"
+
+#. 1.008, the direction
+msgid "Up"
+msgstr "上"
+
+#. 1.008, the direction
+msgid "Down"
+msgstr "下"
+
+#. 1.009, the command
+msgid "Open"
+msgstr "開く"
+
+#. 1.009, the command
+msgid "Close"
+msgstr "閉じる"
+
+msgid "Stop"
+msgstr "ストップ"
+
+msgid "Start"
+msgstr "開始"
+
+msgid "Inactive"
+msgstr "無効"
+
+msgid "Active"
+msgstr "有効"
+
+msgid "Not inverted"
+msgstr "反転なし"
+
+msgid "Inverted"
+msgstr "反転"
+
+#. 1.013, how dimming is sent
+msgid "Start/stop"
+msgstr "開始/停止"
+
+#. 1.013, how dimming is sent
+msgid "Cyclically"
+msgstr "周期的"
+
+#. 1.014, the source of an input
+msgid "Fixed"
+msgstr "固定"
+
+#. 1.014, the source of an input
+msgid "Calculated"
+msgstr "計算値"
+
+msgid "no action (dummy)"
+msgstr "動作なし"
+
+msgid "reset command (trigger)"
+msgstr "リセットコマンド"
+
+msgid "acknowledge command (trigger), e.g. for alarming"
+msgstr "確認コマンド"
+
+msgid "trigger (0)"
+msgstr "トリガー (0)"
+
+msgid "trigger (1)"
+msgstr "トリガー (1)"
+
+msgid "not occupied"
+msgstr "不在"
+
+msgid "occupied"
+msgstr "在室"
+
+#. 1.019, the state of a window or door
+msgid "closed"
+msgstr "閉"
+
+#. 1.019, the state of a window or door
+msgid "open"
+msgstr "開"
+
+msgid "logical function OR"
+msgstr "論理関数 OR"
+
+msgid "logical function AND"
+msgstr "論理関数 AND"
+
+msgid "scene A"
+msgstr "シーン A"
+
+msgid "scene B"
+msgstr "シーン B"
+
+msgid "only move Up/Down mode (shutter)"
+msgstr "上/下の動作のみ (シャッター)"
+
+msgid "move Up/Down + StepStop mode (blind)"
+msgstr "上/下 + ステップ/停止の動作 (ブラインド)"
+
+msgid "Day"
+msgstr "昼"
+
+msgid "Night"
+msgstr "夜"
+
+msgid "cooling"
+msgstr "冷房"
+
+msgid "heating"
+msgstr "暖房"
+
+msgid "Auto"
+msgstr "自動"
+
+msgid "Comfort"
+msgstr "快適"
+
+msgid "Standby"
+msgstr "スタンバイ"
+
+msgid "Economy"
+msgstr "エコノミー"
+
+msgid "Building Protection"
+msgstr "建物保護"
+
+#. Field of a value with priority (2.x): whether it is forced
+msgid "Control"
+msgstr "強制"
+
+#. Field of a value with priority (2.x)
+msgid "Value"
+msgstr "値"

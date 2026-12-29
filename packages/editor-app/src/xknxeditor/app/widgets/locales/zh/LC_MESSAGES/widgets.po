@@ -16,8 +16,26 @@ msgstr "全部复制"
 msgid "Search…"
 msgstr "搜索…"
 
-msgid "{name} (locked)"
-msgstr "{name}（已锁定）"
+msgid "{name} (locked by the product)"
+msgstr "{name}（已被产品锁定）"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "将对象连接到总线。没有此标志，其他标志均不起作用。"
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "用对象的值应答其他设备的读取请求。"
+
+msgid "Takes over the value when another device sends one."
+msgstr "当其他设备发送值时，接收该值。"
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "当设备更改值时，将该值发送到总线。"
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "从其他设备对读取请求的应答中接收值。"
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "设备启动时，在总线上请求该值。"
 
 msgid "Create Group Addresses ({count})"
 msgstr "创建组地址（{count}）"
@@ -196,6 +214,12 @@ msgstr "一 二 三 四 五 六 日"
 
 msgid "General"
 msgstr "常规"
+
+msgid "Found by an Option ({count})"
+msgstr "按选项找到（{count}）"
+
+msgid "Option: {option}"
+msgstr "选项：{option}"
 
 msgid "Enter a number."
 msgstr "请输入数字。"
@@ -450,3 +474,16 @@ msgstr "控制参数"
 
 msgid "No visible parameter controls this group object"
 msgstr "没有可见参数控制此组对象"
+
+msgid "Linked"
+msgstr "已链接"
+
+msgid "Without link"
+msgstr "无链接"
+
+msgid "Shown: {shown}/{total}"
+msgstr "显示：{shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "其中 {count} 个的标志“{flag}”已关闭，因此健康检查不计入。"

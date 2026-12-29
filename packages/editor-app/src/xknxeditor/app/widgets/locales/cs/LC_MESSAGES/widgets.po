@@ -16,8 +16,26 @@ msgstr "Kopírovat vše"
 msgid "Search…"
 msgstr "Hledat…"
 
-msgid "{name} (locked)"
-msgstr "{name} (uzamčeno)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (uzamčeno produktem)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Připojuje objekt ke sběrnici. Bez něj nemají ostatní příznaky žádný účinek."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Odpovídá na požadavky na čtení od jiných zařízení hodnotou objektu."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Převezme hodnotu, když ji pošle jiné zařízení."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Pošle hodnotu na sběrnici, když ji zařízení změní."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Převezme hodnotu z odpovědi jiného zařízení na požadavek na čtení."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Při spuštění zařízení si vyžádá hodnotu ze sběrnice."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Vytvořit skupinové adresy ({count})"
@@ -198,6 +216,12 @@ msgstr "Po Út St Čt Pá So Ne"
 
 msgid "General"
 msgstr "Všeobecně"
+
+msgid "Found by an Option ({count})"
+msgstr "Nalezeno podle možnosti ({count})"
+
+msgid "Option: {option}"
+msgstr "Možnost: {option}"
 
 msgid "Enter a number."
 msgstr "Zadejte číslo."
@@ -468,3 +492,18 @@ msgstr "Řízeno parametry"
 
 msgid "No visible parameter controls this group object"
 msgstr "Tento skupinový objekt neřídí žádný viditelný parametr"
+
+msgid "Linked"
+msgstr "Propojené"
+
+msgid "Without link"
+msgstr "Bez propojení"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Zobrazeno: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} z nich má vypnutý příznak „{flag}“, proto jej Kontrola stavu nepočítá."
+msgstr[1] "{count} z nich mají vypnutý příznak „{flag}“, proto je Kontrola stavu nepočítá."
+msgstr[2] "{count} z nich má vypnutý příznak „{flag}“, proto je Kontrola stavu nepočítá."

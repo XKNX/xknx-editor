@@ -600,8 +600,8 @@ msgstr "(En Üst Seviye)"
 msgid "Delete this space and everything in it? Devices are only unassigned, not deleted."
 msgstr "Bu mekan ve içindeki her şey silinsin mi? Cihazlar yalnızca atamadan çıkarılır, silinmez."
 
-msgid "Assign a Device to This Space"
-msgstr "Bu Mekana Bir Cihaz Ata"
+msgid "Assign Devices to This Space"
+msgstr "Bu Mekana Cihaz Ata"
 
 msgid "No unassigned devices"
 msgstr "Atanmamış cihaz yok"
@@ -2462,6 +2462,12 @@ msgstr "Fonksiyonu yeniden adlandır: {name}"
 msgid "Set function type"
 msgstr "Fonksiyon tipini belirle"
 
+msgid "Set use of group address {address}"
+msgstr "{address} grup adresinin kullanım amacını belirle"
+
+msgid "{role} (automatic)"
+msgstr "{role} (otomatik)"
+
 msgid "Add group address to function"
 msgstr "Fonksiyona grup adresi ekle"
 
@@ -3427,6 +3433,57 @@ msgstr "Baltic Rim (ISO 8859-13)"
 
 msgid "Western European (ISO 8859-15)"
 msgstr "Batı Avrupa  (ISO 8859-15)"
+
+msgid "Central European (Windows-1250)"
+msgstr "Orta Avrupa (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Kiril (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Batı Avrupa (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Yunanca (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Türkçe (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "İbranice (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arapça (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Baltık (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Vietnamca (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Tayca (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japonca (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Basitleştirilmiş Çince (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Korece (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Geleneksel Çince (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Dosya, metninin hangi kodlamayı kullandığını belirtmiyor. Bu kodlamayla okundu; adlar yanlış görünüyorsa başka birini seçin:"
+
+msgid "Example from the file: {name}"
+msgstr "Dosyadan örnek: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Proje içe aktarmadan sonra değiştirildiği için dosya yeniden okunmuyor."
 
 msgid "Set codepage to {code_page}"
 msgstr "Kod sayfasını {code_page} olarak ayarla"
@@ -6401,8 +6458,17 @@ msgstr "Hatta boş bireysel adres olmadığı için cihaz taşınmadı."
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Programlama modunda cihaz yok. Cihazın programlama düğmesine basın, ardından işlemi yeniden başlatın."
 
-msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
-msgstr "Programlama modunda birden fazla cihaz var. Diğerlerinin programlama modunu sonlandırın, ardından işlemi yeniden başlatın."
+msgid "More than one device is in programming mode: {devices}. End the programming mode of the others, then start the operation again."
+msgstr "Programlama modunda birden fazla cihaz var: {devices}. Diğerlerinin programlama modunu sonlandırın, ardından işlemi yeniden başlatın."
+
+msgid "a new device ({address})"
+msgstr "yeni bir cihaz ({address})"
+
+msgid "several new devices ({address})"
+msgstr "birden fazla yeni cihaz ({address})"
+
+msgid "several devices with the address {address}"
+msgstr "{address} adresine sahip birden fazla cihaz"
 
 msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
 msgstr "Programlama modundaki cihazın adresi {found}, {expected} değil. Programlama modunu sonlandırın, ardından işlemi yeniden başlatın."
@@ -6493,6 +6559,37 @@ msgstr "Üreticinin mesajı: \"{text}\"."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure ile güvenli hale getirilmiş de olabilir: bu durumda yalnızca anahtarıyla yanıt verir. Öyleyse cihaz sertifikasını projeye ekleyin veya Tool Key anahtarını içeren anahtarlığı yükleyin."
+
+msgid "Link Group Objects…"
+msgstr "Grup nesnelerini bağla…"
+
+msgid "Link Group Objects"
+msgstr "Grup nesnelerini bağla"
+
+#, python-brace-format
+msgid "Link {count} Object"
+msgid_plural "Link {count} Objects"
+msgstr[0] "{count} nesneyi bağla"
+msgstr[1] "{count} nesneyi bağla"
+
+msgid "Already linked"
+msgstr "Zaten bağlı"
+
+#, python-brace-format
+msgid "{size}, the group address has {address_size}"
+msgstr "{size}, grup adresinin boyutu {address_size}"
+
+msgid "The project has no group objects."
+msgstr "Projede grup nesnesi yok."
+
+msgid "No group object matches the search."
+msgstr "Aramayla eşleşen grup nesnesi yok."
+
+msgid "It was deleted or hidden in the meantime."
+msgstr "Bu arada silindi veya gizlendi."
+
+msgid "Nothing was linked, as the project is in use by another task. Try again in a moment."
+msgstr "Proje başka bir görev tarafından kullanıldığı için hiçbir şey bağlanmadı. Biraz sonra yeniden deneyin."
 
 msgid "Show Group Object"
 msgstr "Grup nesnesini göster"
@@ -7080,3 +7177,18 @@ msgstr "Parlaklık sensörleri için 0 ila 254 arasında bir çözünürlük ger
 
 msgid "Input device {short_address} instance {instance_number} is not assigned on line {line}."
 msgstr "{short_address} giriş cihazının {instance_number} örneği {line}. hatta atanmamış."
+
+msgid "Add {count} Device"
+msgid_plural "Add {count} Devices"
+msgstr[0] "{count} Cihaz Ekle"
+msgstr[1] "{count} Cihaz Ekle"
+
+msgid "Assigned {count} device to '{target}'."
+msgid_plural "Assigned {count} devices to '{target}'."
+msgstr[0] "{count} cihaz '{target}' konumuna atandı."
+msgstr[1] "{count} cihaz '{target}' konumuna atandı."
+
+msgid "{count} device was left out: it was moved or deleted in the meantime."
+msgid_plural "{count} devices were left out: they were moved or deleted in the meantime."
+msgstr[0] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."
+msgstr[1] "{count} cihaz dışarıda bırakıldı: bu arada taşındı veya silindi."

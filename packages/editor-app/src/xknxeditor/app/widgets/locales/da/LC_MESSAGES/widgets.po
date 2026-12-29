@@ -16,8 +16,26 @@ msgstr "Kopier alt"
 msgid "Search…"
 msgstr "Søg…"
 
-msgid "{name} (locked)"
-msgstr "{name} (låst)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (låst af produktet)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Forbinder objektet med bussen. Uden det har de andre flag ingen virkning."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Besvarer læseanmodninger fra andre enheder med objektets værdi."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Overtager værdien, når en anden enhed sender en."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Sender værdien til bussen, når enheden ændrer den."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Overtager værdien fra en anden enheds svar på en læseanmodning."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Spørger efter værdien på bussen, når enheden starter."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Opret gruppeadresser ({count})"
@@ -197,6 +215,12 @@ msgstr "Ma Ti On To Fr Lø Sø"
 
 msgid "General"
 msgstr "Generelt"
+
+msgid "Found by an Option ({count})"
+msgstr "Fundet via en valgmulighed ({count})"
+
+msgid "Option: {option}"
+msgstr "Valgmulighed: {option}"
 
 msgid "Enter a number."
 msgstr "Indtast et tal."
@@ -459,3 +483,17 @@ msgstr "Styres af parametre"
 
 msgid "No visible parameter controls this group object"
 msgstr "Ingen synlig parameter styrer dette gruppeobjekt"
+
+msgid "Linked"
+msgstr "Forbundet"
+
+msgid "Without link"
+msgstr "Uden forbindelse"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Vist: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} af dem har flaget »{flag}« slået fra, så Tilstandskontrol tæller det ikke med."
+msgstr[1] "{count} af dem har flaget »{flag}« slået fra, så Tilstandskontrol tæller dem ikke med."

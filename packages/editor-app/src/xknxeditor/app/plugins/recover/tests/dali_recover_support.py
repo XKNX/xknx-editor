@@ -123,6 +123,14 @@ def _project(tmp_path, monkeypatch, app):
     return project
 
 
+def _running(prefix: str) -> str | None:
+    """What a gateway tells that runs the application ``prefix`` names, when it names a version:
+    "M-0048_A-DA22-21" is told as 0048DA2221."""
+    manufacturer, application = prefix.split("_A-")
+    number, _, version = application.partition("-")
+    return f"{manufacturer[2:]}{number}{version}" if version else None
+
+
 class _Programmer:
     def __init__(
         self,
@@ -138,6 +146,8 @@ class _Programmer:
         self.no_map = no_map
         # What the gateway runs.
         default_app = {
+            "theben": "0048DA1121",
+            "ipas": "00EFDA1122",
             "schneider": "0064731340",
             "schneider-1ch": "0064731240",
             "schneider-1ch-11": "0064731211",

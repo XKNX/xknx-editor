@@ -16,8 +16,26 @@ msgstr "Alles kopiëren"
 msgid "Search…"
 msgstr "Zoeken…"
 
-msgid "{name} (locked)"
-msgstr "{name} (vergrendeld)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (vergrendeld door het product)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Verbindt het object met de bus. Zonder deze vlag hebben de andere geen effect."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Beantwoordt leesverzoeken van andere apparaten met de waarde van het object."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Neemt de waarde over wanneer een ander apparaat er een zendt."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Zendt de waarde naar de bus wanneer het apparaat die wijzigt."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Neemt de waarde over uit het antwoord van een ander apparaat op een leesverzoek."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Vraagt de waarde op de bus op wanneer het apparaat start."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Groepsadressen aanmaken ({count})"
@@ -187,6 +205,12 @@ msgstr "ma di wo do vr za zo"
 
 msgid "General"
 msgstr "Algemeen"
+
+msgid "Found by an Option ({count})"
+msgstr "Gevonden via een optie ({count})"
+
+msgid "Option: {option}"
+msgstr "Optie: {option}"
 
 msgid "Default (Inherit)"
 msgstr "Standaard (overgeërfd)"
@@ -476,3 +500,17 @@ msgstr "Bestuurd door parameters"
 
 msgid "No visible parameter controls this group object"
 msgstr "Geen zichtbare parameter bestuurt dit groepsobject"
+
+msgid "Linked"
+msgstr "Gekoppeld"
+
+msgid "Without link"
+msgstr "Zonder koppeling"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Getoond: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "Bij {count} daarvan staat de vlag “{flag}” uit, daarom telt Statuscontrole het niet mee."
+msgstr[1] "Bij {count} daarvan staat de vlag “{flag}” uit, daarom telt Statuscontrole ze niet mee."

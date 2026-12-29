@@ -16,8 +16,26 @@ msgstr "Kopioi kaikki"
 msgid "Search…"
 msgstr "Etsi…"
 
-msgid "{name} (locked)"
-msgstr "{name} (lukittu)"
+msgid "{name} (locked by the product)"
+msgstr "{name} (tuotteen lukitsema)"
+
+msgid "Connects the object to the bus. Without it, the other flags have no effect."
+msgstr "Yhdistää objektin väylään. Ilman sitä muilla merkeillä ei ole vaikutusta."
+
+msgid "Answers read requests from other devices with the object's value."
+msgstr "Vastaa muiden laitteiden lukupyyntöihin objektin arvolla."
+
+msgid "Takes over the value when another device sends one."
+msgstr "Ottaa arvon käyttöön, kun toinen laite lähettää sen."
+
+msgid "Sends the value to the bus when the device changes it."
+msgstr "Lähettää arvon väylälle, kun laite muuttaa sitä."
+
+msgid "Takes over the value from another device's answer to a read request."
+msgstr "Ottaa arvon käyttöön toisen laitteen vastauksesta lukupyyntöön."
+
+msgid "Asks for the value on the bus when the device starts."
+msgstr "Kysyy arvoa väylältä, kun laite käynnistyy."
 
 msgid "Create Group Addresses ({count})"
 msgstr "Luo ryhmäosoitteet ({count})"
@@ -197,6 +215,12 @@ msgstr "Ma Ti Ke To Pe La Su"
 
 msgid "General"
 msgstr "Yleistä"
+
+msgid "Found by an Option ({count})"
+msgstr "Löytyi vaihtoehdon perusteella ({count})"
+
+msgid "Option: {option}"
+msgstr "Vaihtoehto: {option}"
 
 msgid "Enter a number."
 msgstr "Anna numero."
@@ -459,3 +483,17 @@ msgstr "Ohjaavat parametrit"
 
 msgid "No visible parameter controls this group object"
 msgstr "Mikään näkyvä parametri ei ohjaa tätä ryhmäobjektia"
+
+msgid "Linked"
+msgstr "Linkitetyt"
+
+msgid "Without link"
+msgstr "Ilman linkkiä"
+
+msgid "Shown: {shown}/{total}"
+msgstr "Näytetään: {shown}/{total}"
+
+msgid "{count} of them has the flag “{flag}” off, so Health does not count it."
+msgid_plural "{count} of them have the flag “{flag}” off, so Health does not count them."
+msgstr[0] "{count} niistä on sellainen, jonka merkki ”{flag}” on pois päältä, joten Kuntotarkistus ei laske sitä."
+msgstr[1] "{count} niistä on sellaisia, joiden merkki ”{flag}” on pois päältä, joten Kuntotarkistus ei laske niitä."

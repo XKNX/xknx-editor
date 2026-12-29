@@ -52,7 +52,9 @@ def _modules() -> list[tuple[Path, str, Path]]:
                 / relative
                 / ("strings/__init__.py" if base == _APP else "strings.py")
             )
-            found.append((strings, match.group(1), base / "locales"))
+            # Texts the GUI only takes from the services have no module of their own there.
+            if strings.parent.is_dir():
+                found.append((strings, match.group(1), base / "locales"))
     return found
 
 
