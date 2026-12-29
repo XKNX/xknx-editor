@@ -1881,6 +1881,16 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} ομάδα"
 msgstr[1] "{count} ομάδες"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} λειτουργία παραπέμπει σε διευθύνσεις ομάδας που λείπουν από το αρχικό αρχείο. Εισήχθη χωρίς αυτές: {functions}"
+msgstr[1] "{count} λειτουργίες παραπέμπουν σε διευθύνσεις ομάδας που λείπουν από το αρχικό αρχείο. Εισήχθησαν χωρίς αυτές: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} τμήμα κτιρίου έχει τύπο που δεν γνωρίζει αυτός ο επεξεργαστής. Εισήχθη ως γενικό τμήμα κτιρίου: {parts}"
+msgstr[1] "{count} τμήματα κτιρίου έχουν τύπο που δεν γνωρίζει αυτός ο επεξεργαστής. Εισήχθησαν ως γενικά τμήματα κτιρίου: {parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Το αρχικό αρχείο είχε {count} εγκατάσταση. Συνδυάστηκε σε μία."

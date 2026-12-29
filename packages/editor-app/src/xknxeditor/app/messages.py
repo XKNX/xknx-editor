@@ -145,6 +145,24 @@ class EditorMessages:
             count,
         )
 
+    def IMPORT_NOTE_MISSING_FUNCTION_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "{count} function refers to group addresses that are missing in the original "
+            "file. It was imported without them: {functions}",
+            "{count} functions refer to group addresses that are missing in the original "
+            "file. They were imported without them: {functions}",
+            count,
+        )
+
+    def IMPORT_NOTE_UNKNOWN_SPACE_TYPES(self, count: int) -> str:
+        return _.plural(
+            "{count} building part has a type this editor does not know. It was imported as "
+            "a general building part: {parts}",
+            "{count} building parts have a type this editor does not know. They were "
+            "imported as general building parts: {parts}",
+            count,
+        )
+
     def IMPORT_NOTE_MULTIPLE_INSTALLATIONS(self, count: int) -> str:
         return _.plural(
             "The original file had {count} installation. It was combined into one.",

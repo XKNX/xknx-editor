@@ -1881,6 +1881,16 @@ msgid_plural "{count} groups"
 msgstr[0] "{count} gruppe"
 msgstr[1] "{count} grupper"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} funksjon viser til gruppeadresser som mangler i den opprinnelige filen. Den ble importert uten dem: {functions}"
+msgstr[1] "{count} funksjoner viser til gruppeadresser som mangler i den opprinnelige filen. De ble importert uten dem: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} bygningsdel har en type som denne editoren ikke kjenner. Den ble importert som en generell bygningsdel: {parts}"
+msgstr[1] "{count} bygningsdeler har en type som denne editoren ikke kjenner. De ble importert som generelle bygningsdeler: {parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Originalfilen hadde {count} installasjon. Den ble slått sammen til én."

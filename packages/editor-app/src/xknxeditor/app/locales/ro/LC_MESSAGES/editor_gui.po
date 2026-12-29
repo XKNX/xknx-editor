@@ -1966,6 +1966,18 @@ msgstr[0] "{count} grupă"
 msgstr[1] "{count} grupe"
 msgstr[2] "{count} de grupe"
 
+msgid "{count} function refers to group addresses that are missing in the original file. It was imported without them: {functions}"
+msgid_plural "{count} functions refer to group addresses that are missing in the original file. They were imported without them: {functions}"
+msgstr[0] "{count} funcție face referire la adrese de grup care lipsesc din fișierul original. A fost importată fără ele: {functions}"
+msgstr[1] "{count} funcții fac referire la adrese de grup care lipsesc din fișierul original. Au fost importate fără ele: {functions}"
+msgstr[2] "{count} de funcții fac referire la adrese de grup care lipsesc din fișierul original. Au fost importate fără ele: {functions}"
+
+msgid "{count} building part has a type this editor does not know. It was imported as a general building part: {parts}"
+msgid_plural "{count} building parts have a type this editor does not know. They were imported as general building parts: {parts}"
+msgstr[0] "{count} parte de clădire are un tip pe care acest editor nu îl cunoaște. A fost importată ca parte de clădire generală: {parts}"
+msgstr[1] "{count} părți de clădire au un tip pe care acest editor nu îl cunoaște. Au fost importate ca părți de clădire generale: {parts}"
+msgstr[2] "{count} de părți de clădire au un tip pe care acest editor nu îl cunoaște. Au fost importate ca părți de clădire generale: {parts}"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Fișierul original avea {count} instalație. A fost combinată într-una singură."
