@@ -2998,7 +2998,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return out
 
     @tool("write", edits_project=True)
-    def project_import_group_addresses(source: HostPath) -> dict[str, Any]:
+    def project_import_group_addresses(
+        source: HostPath, encoding: str | None = None
+    ) -> dict[str, Any]:
         """Import the group addresses of the file ``source`` (on the editor host) into the open
         project, as one undo step (project_undo): an XML or CSV export of ETS or of
         project_export_group_addresses, or a CSV table made in a spreadsheet. An address the
@@ -3011,8 +3013,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         and one with the names, and they are elsewhere, the headings count, in any order and in
         any language of the editor: name, address, description and data type.
 
+        ``encoding`` is the code page of a CSV that is not Unicode: cp1250 (Central European),
+        cp1251 (Cyrillic), cp1252 (Western European), cp1253 (Greek), cp1254 (Turkish), cp1255
+        (Hebrew), cp1256 (Arabic), cp1257 (Baltic), cp1258 (Vietnamese), cp874 (Thai), cp932
+        (Japanese), cp936 or cp950 (Chinese) or cp949 (Korean); any other is refused. Leave it out
+        at first: a Unicode file is recognized, and for another the code page of the system's
+        language is assumed, or of the editor's when that is only cp1252.
+
         Returns {added, updated, skipped, invalid, repeated, left_out_columns, unknown_types,
-        swallowed, groups_described, size_mismatches}: ``skipped`` addresses that could not be placed in a group;
+        swallowed, groups_described, size_mismatches, encoding, sample}: ``skipped`` addresses that could not be placed in a group;
         ``invalid`` the entries left out, as their address is not valid (the name of one without an
         address); ``repeated`` the addresses that are in the file more than once (later entries
         overwrite earlier ones);
@@ -3023,14 +3032,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         them part of another cell; ``groups_described`` how many groups (main, middle) that were
         in the project got another description from the file (an empty one there keeps it);
         ``size_mismatches`` the linked group objects that do not fit a data type the file changed,
-        as for project_set_group_address_dpt (always there). Tell
-        the user about each that is not empty or 0. The call fails
+        as for project_set_group_address_dpt (always there);
+        ``encoding`` the one the CSV was read with (null for an XML): "utf-8" (also for plain
+        ASCII), "utf-16", or a code page, which was only assumed when you gave none.
+        ``sample`` is then a name of the file with a character beyond ASCII (null without one), as
+        it was read: when it looks wrong, use project_undo and import the file again with another ``encoding``.
+        Tell the user about each that is not empty or 0. The call fails
         and changes nothing when the file has other columns (the message names the expected ones)
         or uses another group address style than the project."""
         require_project(ctx)
 
         def _import() -> dict[str, Any]:
-            result = project.import_group_addresses(Path(source))
+            result = project.import_group_addresses(Path(source), encoding)
             return {
                 **result._asdict(),
                 "size_mismatches": listed_mismatches(result.size_mismatches),
@@ -3040,11 +3053,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_new_from_group_addresses(
-        source: HostPath, dest: HostPath
+        source: HostPath, dest: HostPath, encoding: str | None = None
     ) -> dict[str, Any]:
         """Create a new project (.xknx) at ``dest`` from the group addresses of the file ``source``
         and open it, as opening such a file in the window does. Both paths are on the editor host;
-        ``source`` is read as in project_import_group_addresses. The project has the address style
+        ``source`` and ``encoding`` are as in project_import_group_addresses; to read the file with
+        another encoding, call this again with the same ``dest``. The project has the address style
         of the file and no devices.
 
         An existing file at ``dest`` is replaced; the project in it is saved as a backup before
@@ -3058,12 +3072,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         The current project is closed; this is NOT undoable with project_undo. When the import
         fails, the open project and the file at ``dest`` stay as they were. Returns {open, path,
         notices, replaced_backups, added, invalid, repeated,
-        left_out_columns, unknown_types, swallowed}: ``notices`` as in project_close, the others as in
+        left_out_columns, unknown_types, swallowed, encoding, sample}: ``notices`` as in project_close, the others as in
         project_import_group_addresses."""
         result: dict[str, Any] = {}
 
         def _import() -> None:
-            made = project.import_ga_export(Path(source), Path(dest))
+            made = project.import_ga_export(Path(source), Path(dest), encoding=encoding)
             files.remember(str(project.path))
             result.update(
                 replaced_backups=[str(p) for p in project.replaced_backups],
@@ -3073,6 +3087,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 left_out_columns=list(made.left_out),
                 unknown_types=list(made.unknown_types),
                 swallowed=list(made.swallowed),
+                encoding=made.encoding,
+                sample=made.sample,
             )
 
         notices = _switch(_import)

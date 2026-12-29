@@ -3434,6 +3434,57 @@ msgstr "Βαλτικά (ISO 8859-13)"
 msgid "Western European (ISO 8859-15)"
 msgstr "Δυτ.Ευρώπης (ISO 8859-15)"
 
+msgid "Central European (Windows-1250)"
+msgstr "Κεντρ.Ευρώπης (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Κυριλλικά (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Δυτ.Ευρώπης (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Ελληνικά (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Τούρκικα (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Εβραϊκά (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Αραβικά (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Βαλτικά (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Βιετναμικά (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Ταϊλανδικά (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Ιαπωνικά (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Απλοποιημένα κινεζικά (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Κορεατικά (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Παραδοσιακά κινεζικά (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Το αρχείο δεν αναφέρει ποια κωδικοποίηση έχει το κείμενό του. Διαβάστηκε με αυτήν· αν τα ονόματα φαίνονται λάθος, επιλέξτε άλλη:"
+
+msgid "Example from the file: {name}"
+msgstr "Παράδειγμα από το αρχείο: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Το έργο άλλαξε μετά την εισαγωγή, επομένως το αρχείο δεν διαβάζεται ξανά."
+
 msgid "Set codepage to {code_page}"
 msgstr "Ορισμός κωδικοσελίδας σε {code_page}"
 

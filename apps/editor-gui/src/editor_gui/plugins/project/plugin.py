@@ -37,6 +37,9 @@ from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
 from editor_gui.plugins.project.ui.extended_copy import OnCopied
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
+from editor_gui.plugins.project.ui.group_address_import import (
+    GroupAddressImportDialog,
+)
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.link_objects_dialog import ChosenObject, ObjectKey
@@ -169,7 +172,6 @@ if TYPE_CHECKING:
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.prod.parser_v2.ui import UiButton
-    from xknxeditor.proj.core.ga_export import NewGaProject
     from xknxeditor.proj.core.service import SpaceInfo
 
 
@@ -540,6 +542,10 @@ class ProjectPlugin(ParamEdits):
         self._triton_prj_save: file_dialogs.SaveFileDialog | None = None
         self._triton_prj_save_data: bytes | None = None
 
+        self._group_address_import = GroupAddressImportDialog(
+            api.project.import_group_addresses,
+            api.project.import_group_addresses_again,
+        )
         self._group_addresses_panel = GroupAddressesPanel(
             get_range_tree=api.project.get_group_range_tree,
             on_select_element=self._select_in_group_addresses,
@@ -554,7 +560,7 @@ class ProjectPlugin(ParamEdits):
             group_style=lambda: api.project.group_address_style,
             on_select_device_id=self._select_device_by_id,
             bus=group_bus,
-            on_import=api.project.import_group_addresses,
+            on_import=self._group_address_import.start,
             on_export=export_group_addresses,
             get_latest_value=get_latest_value,
             on_move_ga=api.project.move_group_address,
@@ -3202,11 +3208,12 @@ class ProjectPlugin(ParamEdits):
 
     def import_group_addresses(self) -> None:
         """Ask for a group address file and import it into the open project."""
-        self._group_addresses_panel.start_import()
+        self._group_address_import.start()
 
-    def show_group_address_project_result(self, made: "NewGaProject") -> None:
-        """Tell what a group address file opened as a new project gave."""
-        self._group_addresses_panel.show_new_project_result(made)
+    @property
+    def group_address_import(self) -> GroupAddressImportDialog:
+        """The dialog that tells what a group address file gave."""
+        return self._group_address_import
 
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
@@ -3217,7 +3224,7 @@ class ProjectPlugin(ParamEdits):
             self._update_loss_dialog.cancel()
             self._update_results_dialog.cancel()
             self._parameter_reset_dialog.cancel()
-        self._group_addresses_panel.render_import()
+        self._group_address_import.render()
         self._read_device_dialog.render()
         self._problem_report_dialog.render()
         self._update_loss_dialog.render()

@@ -3443,6 +3443,57 @@ msgstr "Bałtyckie (ISO 8859-13)"
 msgid "Western European (ISO 8859-15)"
 msgstr "Europa Zachodnia (ISO 8859-15)"
 
+msgid "Central European (Windows-1250)"
+msgstr "Środkowoeuropejski (Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "Cyrylica (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "Europa Zachodnia (Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "Grecki (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "Turecki (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "Hebrajski (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "Arabski (Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "Bałtyckie (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "Wietnamski (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "Tajski (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "Japoński (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "Chiński uproszczony (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "Koreański (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "Chiński tradycyjny (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "Plik nie podaje, jakie kodowanie ma jego tekst. Odczytano go z tym kodowaniem; jeśli nazwy wyglądają nieprawidłowo, wybierz inne:"
+
+msgid "Example from the file: {name}"
+msgstr "Przykład z pliku: {name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "Projekt został zmieniony po imporcie, dlatego plik nie zostanie odczytany ponownie."
+
 msgid "Set codepage to {code_page}"
 msgstr "Ustaw stronę kodową na {code_page}"
 

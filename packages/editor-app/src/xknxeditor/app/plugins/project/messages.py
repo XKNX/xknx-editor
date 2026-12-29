@@ -1472,6 +1472,62 @@ class ProjectMessages:
         return _("Western European (ISO 8859-15)")
 
     @property
+    def CODE_PAGE_WINDOWS_1250(self) -> str:
+        return _("Central European (Windows-1250)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1251(self) -> str:
+        return _("Cyrillic (Windows-1251)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1252(self) -> str:
+        return _("Western European (Windows-1252)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1253(self) -> str:
+        return _("Greek (Windows-1253)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1254(self) -> str:
+        return _("Turkish (Windows-1254)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1255(self) -> str:
+        return _("Hebrew (Windows-1255)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1256(self) -> str:
+        return _("Arabic (Windows-1256)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1257(self) -> str:
+        return _("Baltic Rim (Windows-1257)")
+
+    @property
+    def CODE_PAGE_WINDOWS_1258(self) -> str:
+        return _("Vietnamese (Windows-1258)")
+
+    @property
+    def CODE_PAGE_WINDOWS_874(self) -> str:
+        return _("Thai (Windows-874)")
+
+    @property
+    def CODE_PAGE_WINDOWS_932(self) -> str:
+        return _("Japanese (Windows-932)")
+
+    @property
+    def CODE_PAGE_WINDOWS_936(self) -> str:
+        return _("Simplified Chinese (Windows-936)")
+
+    @property
+    def CODE_PAGE_WINDOWS_949(self) -> str:
+        return _("Korean (Windows-949)")
+
+    @property
+    def CODE_PAGE_WINDOWS_950(self) -> str:
+        return _("Traditional Chinese (Windows-950)")
+
+    @property
     def RECOVERED_GROUP_OBJECTS(self) -> str:
         return _("Group Objects")
 
@@ -3291,6 +3347,12 @@ class ProjectMessages:
         return _(
             '"{value}" is in the place of the column "{column}". The file needs these '
             "columns in this order: {columns}."
+        )
+
+    @property
+    def GA_IMPORT_CHANGED_SINCE(self) -> str:
+        return _(
+            "The project was changed after the import, so the file is not read again."
         )
 
     # The columns of a table with group addresses; also words an import looks for.

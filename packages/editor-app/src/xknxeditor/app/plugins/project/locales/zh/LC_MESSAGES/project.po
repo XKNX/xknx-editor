@@ -3422,6 +3422,57 @@ msgstr "波罗的海 (ISO 8859-13)"
 msgid "Western European (ISO 8859-15)"
 msgstr "西欧 (ISO 8859-15)"
 
+msgid "Central European (Windows-1250)"
+msgstr "中欧(Windows-1250)"
+
+msgid "Cyrillic (Windows-1251)"
+msgstr "西里尔字母 (Windows-1251)"
+
+msgid "Western European (Windows-1252)"
+msgstr "西欧(Windows-1252)"
+
+msgid "Greek (Windows-1253)"
+msgstr "希腊 (Windows-1253)"
+
+msgid "Turkish (Windows-1254)"
+msgstr "土耳其 (Windows-1254)"
+
+msgid "Hebrew (Windows-1255)"
+msgstr "希伯来 (Windows-1255)"
+
+msgid "Arabic (Windows-1256)"
+msgstr "阿拉伯(Windows-1256)"
+
+msgid "Baltic Rim (Windows-1257)"
+msgstr "波罗的海 (Windows-1257)"
+
+msgid "Vietnamese (Windows-1258)"
+msgstr "越南语 (Windows-1258)"
+
+msgid "Thai (Windows-874)"
+msgstr "泰语 (Windows-874)"
+
+msgid "Japanese (Windows-932)"
+msgstr "日语 (Windows-932)"
+
+msgid "Simplified Chinese (Windows-936)"
+msgstr "简体中文 (Windows-936)"
+
+msgid "Korean (Windows-949)"
+msgstr "韩语 (Windows-949)"
+
+msgid "Traditional Chinese (Windows-950)"
+msgstr "繁体中文 (Windows-950)"
+
+msgid "The file does not say which encoding its text has. It was read with this one; if names look wrong, choose another:"
+msgstr "文件未说明其文本使用哪种编码。已按以下编码读取；如果名称显示不正确，请选择其他编码："
+
+msgid "Example from the file: {name}"
+msgstr "文件中的示例：{name}"
+
+msgid "The project was changed after the import, so the file is not read again."
+msgstr "导入后项目已更改，因此不会再次读取该文件。"
+
 msgid "Set codepage to {code_page}"
 msgstr "将代码页设置为 {code_page}"
 
