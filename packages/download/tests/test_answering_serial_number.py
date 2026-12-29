@@ -10,9 +10,9 @@ from typing import Any, cast
 
 import pytest
 from xknx import XKNX
-from xknx.exceptions import ManagementConnectionTimeout
+from xknx.exceptions import ManagementConnectionRefused, ManagementConnectionTimeout
 from xknx.telegram import IndividualAddress
-from xknx.telegram.apci import PropertyValueRead
+from xknx.telegram.apci import DeviceDescriptorRead, PropertyValueRead
 
 from xknxeditor.download import commissioning, unload
 from xknxeditor.download.data_secure import DeviceSecurity, SecureProgrammingError
@@ -57,16 +57,20 @@ class _Device(CaptureDevice):
             self.sent_before = list(self.sent)
         return await super().request(payload, expected)
 
+    def connected(self) -> None:
+        """A new connection to the device was opened."""
+
 
 async def _download(
     monkeypatch: pytest.MonkeyPatch,
-    device: CaptureDevice,
+    device: _Device,
     scope: DownloadScope = DownloadScope.FULL,
     **options: Any,
 ) -> DownloadResult:
     app, image = capture_application()
 
     async def open_() -> CaptureDevice:
+        device.connected()
         return device
 
     async def close() -> None:
@@ -410,18 +414,21 @@ async def test_nothing_is_read_without_a_number_that_tells_the_device_apart(
 
 
 class _Unreadable(_Device):
-    """Fails the first read of its serial number with ``error``, or answers it with
-    ``serial``."""
+    """Fails the reads of its serial number before the first write with ``error``, or answers
+    them with ``serial``."""
 
     def __init__(self, serial: bytes = _SERIAL, error: Exception | None = None) -> None:
         super().__init__(serial)
         self.error = error
 
     async def request(self, payload: Any, expected: Any) -> Any:
-        if _reads_serial_number(payload) and self.error is not None:
+        if (
+            _reads_serial_number(payload)
+            and self.error is not None
+            and not _writes(self)
+        ):
             self.sent.append(payload)
-            error, self.error = self.error, None
-            raise error
+            raise self.error
         return await super().request(payload, expected)
 
 
@@ -452,7 +459,104 @@ async def test_a_number_that_cannot_be_compared_changes_nothing_after_it(
         # Its own way to the unloaded address depends on the number, after the procedure.
         assert _writes(device)
         return
-    assert sent[:compared] + sent[compared + 1 :] == before
+    # One that fails is read once more, and then no more.
+    reads = 2 if answer == "nothing" else 1
+    assert all(map(_reads_serial_number, device.sent[compared : compared + reads]))
+    assert sent[:compared] + sent[compared + reads :] == before
+
+
+class _Disturbed(_Device):
+    """A single disturbance, before anything is written: the answer to the read of the serial
+    number is lost (``answer``), or the device ends the connection during that read
+    (``serial number``) or the one of its mask (``mask``)."""
+
+    def __init__(self, disturbance: str) -> None:
+        super().__init__()
+        self.disturbance: str | None = disturbance
+        self.ended = False
+
+    def connected(self) -> None:
+        self.ended = False
+
+    async def send_data(self, payload: Any, wait_for_ack: bool = True) -> None:
+        if self.ended:
+            raise ManagementConnectionRefused("disconnected by the peer")
+        await super().send_data(payload, wait_for_ack)
+
+    async def request(self, payload: Any, expected: Any) -> Any:
+        if self.ended:
+            raise ManagementConnectionRefused("disconnected by the peer")
+        if self.disturbance == "mask":
+            disturbed = isinstance(payload, DeviceDescriptorRead)
+        else:
+            disturbed = self.disturbance is not None and _reads_serial_number(payload)
+        if not disturbed:
+            return await super().request(payload, expected)
+        self.ended = self.disturbance != "answer"
+        ended_at_number = self.disturbance == "serial number"
+        self.disturbance = None
+        if ended_at_number:
+            raise ManagementConnectionRefused("disconnected by the peer")
+        raise ManagementConnectionTimeout("no response")
+
+
+_DISTURBED = [
+    (scope, disturbance)
+    for scope in (DownloadScope.FULL, *_DOWNLOADS, *_UNLOADS)
+    for disturbance in ("answer", "serial number", "mask")
+    # The others read the mask on a connection before, and fail with it.
+    if disturbance != "mask" or scope in (DownloadScope.APPLICATION, *_UNLOADS)
+]
+
+
+@pytest.mark.usefixtures("no_programming_mode", "unloaded_addresses")
+@pytest.mark.parametrize(("scope", "disturbance"), _DISTURBED)
+async def test_a_single_disturbance_does_not_let_another_device_through(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope, disturbance: str
+) -> None:
+    device, user = _Disturbed(disturbance), _User(False)
+    with pytest.raises(
+        SerialNumberDiffers if scope in _UNLOADS else SerialNumberDeclined
+    ):
+        await _download(
+            monkeypatch,
+            device,
+            scope,
+            project_serial_number=_STORED,
+            confirm_other_device=user,
+        )
+    assert device.disturbance is None
+    assert user.asked == ([] if scope in _UNLOADS else [(_SERIAL, _STORED)])
+    assert _writes(device) == []
+
+
+@pytest.mark.usefixtures("no_programming_mode", "unloaded_addresses")
+@pytest.mark.parametrize(("scope", "disturbance"), _DISTURBED)
+async def test_the_project_s_device_is_written_as_ever_after_a_single_disturbance(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope, disturbance: str
+) -> None:
+    undisturbed, device, user = _Device(), _Disturbed(disturbance), _User(False)
+    for each in undisturbed, device:
+        await _download(
+            monkeypatch,
+            each,
+            scope,
+            project_serial_number=_SERIAL,
+            confirm_other_device=user,
+        )
+    assert device.disturbance is None
+    assert user.asked == []
+    assert _writes(device)
+    assert list(map(str, _writes(device))) == list(map(str, _writes(undisturbed)))
+
+
+@pytest.mark.usefixtures("no_programming_mode")
+async def test_a_number_nothing_is_compared_with_is_read_only_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = _Unreadable(error=ManagementConnectionTimeout("silent"))
+    await _download(monkeypatch, device)
+    assert sum(map(_reads_serial_number, device.sent)) == 1
 
 
 @pytest.mark.parametrize("scope", _PARTIAL)
@@ -530,11 +634,15 @@ async def test_an_unload_without_a_procedure_compares_it_before_what_follows(
 ) -> None:
     monkeypatch.setattr(dl, "_resolve_controls", lambda *_, **__: [])
     device = _Device()
-    with pytest.raises(SerialNumberDiffers):
-        await _download(
-            monkeypatch, device, DownloadScope.UNLOAD_ALL, project_serial_number=_STORED
-        )
-    assert _writes(device) == []
+    for other in _Disturbed("answer"), _Disturbed("serial number"), device:
+        with pytest.raises(SerialNumberDiffers):
+            await _download(
+                monkeypatch,
+                other,
+                DownloadScope.UNLOAD_ALL,
+                project_serial_number=_STORED,
+            )
+        assert _writes(other) == []
     assert unloaded_addresses == []
     await _download(
         monkeypatch, device, DownloadScope.UNLOAD_ALL, project_serial_number=_SERIAL

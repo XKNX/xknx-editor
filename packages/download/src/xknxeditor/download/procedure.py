@@ -1547,7 +1547,8 @@ class LoadProcedureRunner:
         if self._serial_check is not None and not await self._serial_check.compare(
             programmer
         ):
-            # Prepares the new connection, which takes the place of this one.
+            # Prepares the new connection, which takes the place of this one, and reads the
+            # number there once more.
             await self._reconnect()
             return
         if self._negotiate_apdu:
@@ -2257,8 +2258,9 @@ class LoadProcedureRunner:
         (data ``00 01``) and return whether it did. A coupler that does not (no answer, or a
         return code other than success) keeps its table, which the write that follows then
         covers whole."""
+        # Outside: a new connection may find that this is not the project's device.
+        programmer = await self._bus()
         try:
-            programmer = await self._bus()
             index = await programmer.locate_object(_ROUTER_OBJECT_TYPE, 0)
             await programmer.invoke_function_property(
                 index, _PID_FILTER_TABLE_CLEAR, bytes((0, 1))

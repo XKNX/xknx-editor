@@ -91,7 +91,13 @@ from .secure_config import (
     table_controls,
     with_security_proxy,
 )
-from .serial_check import PID_SERIAL_NUMBER, SerialNumberCheck, other_device
+from .serial_check import (
+    PID_SERIAL_NUMBER,
+    SERIAL_NUMBER_READS,
+    SerialNumberCheck,
+    other_device,
+    tells_apart,
+)
 from .session import apdu_overhead, management_session
 
 logger = logging.getLogger(__name__)
@@ -872,22 +878,28 @@ async def _device_descriptor(
 
 
 async def _device_serial_number(
-    xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+    xknx: XKNX,
+    address: IndividualAddress,
+    security: DeviceSecurity | None,
+    stored: bytes | None,
 ) -> tuple[bytes | None, bytes | None]:
     """The serial number of the device at ``address``, or ``None`` when it cannot be read: the
     download goes on without it. On a connection of its own, so a device that does not answer
-    disturbs nothing else. Also the key the device was reached with (None in the clear)."""
-    manager = _connection_manager(xknx, address, security)
-    try:
-        programmer = DeviceProgrammer(await manager.open())
-        serial = await programmer.read_property(0, PID_SERIAL_NUMBER) or None
-        key = getattr(manager, "active_key", None) if security is not None else None
-        return serial, key
-    except (ManagementConnectionError, DownloadError) as exc:
-        logger.info("download: serial number of %s not readable: %s", address, exc)
-        return None, None
-    finally:
-        await manager.close()
+    disturbs nothing else; on a second one when the first read fails and there is a number to
+    compare it with (``stored``, the project's). Also the key the device was reached with (None
+    in the clear)."""
+    for _ in range(SERIAL_NUMBER_READS if tells_apart(stored) else 1):
+        manager = _connection_manager(xknx, address, security)
+        try:
+            programmer = DeviceProgrammer(await manager.open())
+            serial = await programmer.read_property(0, PID_SERIAL_NUMBER) or None
+            key = getattr(manager, "active_key", None) if security is not None else None
+            return serial, key
+        except (ManagementConnectionError, DownloadError) as exc:
+            logger.info("download: serial number of %s not readable: %s", address, exc)
+        finally:
+            await manager.close()
+    return None, None
 
 
 async def _check_serial_number(
@@ -1232,7 +1244,9 @@ async def download(
         mask_check.check(descriptor)
         if not _property_services(application, master, security):
             return
-        serial, _ = await _device_serial_number(xknx, address, None)
+        serial, _ = await _device_serial_number(
+            xknx, address, None, project_serial_number
+        )
         await _check_serial_number(
             address, serial, project_serial_number, confirm_other_device
         )
@@ -1247,7 +1261,9 @@ async def download(
     if found is not None:
         mask_check.check(found)
         if _property_services(application, master, security):
-            answering_serial, key = await _device_serial_number(xknx, address, security)
+            answering_serial, key = await _device_serial_number(
+                xknx, address, security, project_serial_number
+            )
             await _check_serial_number(
                 address,
                 answering_serial,
@@ -1488,7 +1504,9 @@ async def download(
             if not canceled:
                 if serial_check.pending:
                     # The procedure had nothing to do on the device.
-                    serial, _ = await _device_serial_number(xknx, address, security)
+                    serial, _ = await _device_serial_number(
+                        xknx, address, security, project_serial_number
+                    )
                     await _check_serial_number(
                         address, serial, project_serial_number, None
                     )

@@ -21,6 +21,7 @@ from xknxeditor.app.plugins.connection.service import (
 )
 from xknxeditor.app.plugins.connection.tests.simulated_device import (
     Answer,
+    SerialFault,
     SimulatedDevice,
 )
 from xknxeditor.download import management_transport, secure_session
@@ -129,6 +130,25 @@ async def test_the_project_s_device_is_reset_after_one_more_read(secured: bool) 
     assert before.device.serial_reads == 0 and setup.device.serial_reads == 1
     assert setup.device.connections == before.device.connections
     assert _application_payloads(setup) == _application_payloads(before) + 1
+
+
+@pytest.mark.parametrize("fault", ["lost", "disconnect"])
+@pytest.mark.parametrize("stored", [_SERIAL, _STORED], ids=["right", "other"])
+async def test_a_serial_number_that_got_lost_once_is_read_again(
+    secured: bool, monkeypatch: pytest.MonkeyPatch, fault: SerialFault, stored: bytes
+) -> None:
+    monkeypatch.setattr(management, "MANAGEMENT_ACK_TIMEOUT", 0.1)
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 0.5)
+    setup = _Setup(secured, serial=_SERIAL, serial_fault=fault)
+    setup.stored = stored
+    if stored == _SERIAL:
+        assert (await setup.reset()).confirmed
+        assert setup.device.resets == [_FACTORY_RESET]
+    else:
+        with pytest.raises(SerialNumberDiffers):
+            await setup.reset()
+        assert setup.device.resets == []
+    assert setup.device.serial_reads == 2
 
 
 async def test_a_device_that_does_not_tell_its_serial_number_is_reset(

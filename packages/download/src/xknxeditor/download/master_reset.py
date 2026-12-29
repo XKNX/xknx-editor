@@ -103,14 +103,14 @@ async def master_reset(
     waits until it has restarted: for the Process Time it reported, else
     :data:`UNCONFIRMED_MASTER_RESET_COOLDOWN`. With ``serial_check``, another device than the
     project's is not reset (:class:`~.errors.SerialNumberDiffers`); one whose serial number cannot
-    be read is."""
+    be read, also not over a second connection, is."""
     from .programmer import DeviceProgrammer
 
     manager = management_session(xknx, address, security)
     result: MasterResetResult | None = None
     try:
         connection = await manager.open()
-        if (
+        while (
             serial_check is not None
             and serial_check.pending
             and not await serial_check.compare(DeviceProgrammer(connection))

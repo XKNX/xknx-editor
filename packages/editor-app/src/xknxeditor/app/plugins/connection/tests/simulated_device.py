@@ -33,6 +33,8 @@ from xknxeditor.download.data_secure import (
 # What the device does with a Master Reset: answer it (``error_code`` and ``process_time``),
 # acknowledge it and stay silent, drop the connection at once, or not react at all.
 Answer = Literal["response", "ack", "disconnect", "nothing"]
+# How the first read of the serial number fails.
+SerialFault = Literal["lost", "disconnect"]
 
 
 class SimulatedDevice:
@@ -50,6 +52,7 @@ class SimulatedDevice:
         present: bool = True,
         tool_key: bytes | None = None,
         serial: bytes | None = None,
+        serial_fault: SerialFault | None = None,
     ) -> None:
         self.xknx = xknx
         self.address = IndividualAddress(address)
@@ -60,6 +63,7 @@ class SimulatedDevice:
         self.tool_key = tool_key
         # Its serial number; a read gets no answer without one.
         self.serial = serial
+        self.serial_fault = serial_fault
         self.serial_reads = 0
         # Every frame sent to the device, the erase code of each reset it got, and how many
         # restarts.
@@ -104,7 +108,12 @@ class SimulatedDevice:
         if isinstance(payload, PropertyValueRead):
             assert (payload.object_index, payload.property_id) == (0, 11)
             self.serial_reads += 1
-            if self.serial is not None:
+            fault, self.serial_fault = self.serial_fault, None
+            if fault == "disconnect":
+                self._send(tpci.TDisconnect())
+            elif fault == "lost":
+                self._send(tpci.TAck(frame.tpci.sequence_number))
+            elif self.serial is not None:
                 self._send(tpci.TAck(frame.tpci.sequence_number))
                 self._answer(PropertyValueResponse(0, 11, 1, 1, self.serial))
             return

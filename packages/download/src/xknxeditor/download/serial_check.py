@@ -23,6 +23,14 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 PID_SERIAL_NUMBER: Final = 11
+# How often a serial number to compare is asked for, each time over a new connection: a single
+# answer that is lost must not let another device through.
+SERIAL_NUMBER_READS: Final = 2
+
+
+def tells_apart(stored: bytes | None) -> bool:
+    """Whether ``stored``, the project's serial number, can tell its device from another one."""
+    return stored is not None and not suspicious_serial_number(stored)
 
 
 def other_device(
@@ -57,24 +65,30 @@ class SerialNumberCheck:
     ) -> None:
         self._address = address
         self._stored = stored
-        self.pending = (
-            property_services
-            and stored is not None
-            and not suspicious_serial_number(stored)
+        self._reads_left = (
+            SERIAL_NUMBER_READS if property_services and tells_apart(stored) else 0
         )
+
+    @property
+    def pending(self) -> bool:
+        """Whether the serial number is still to be read."""
+        return self._reads_left > 0
 
     async def compare(self, programmer: DeviceProgrammer) -> bool:
         """Read the serial number over an open connection, unless that was done before. Raises
         :class:`SerialNumberDiffers` for another device. ``False`` when it could not be read:
-        the operation goes on without it, over a new connection, as this one may have ended."""
+        this connection may have ended, so the caller opens a new one and calls this again. It
+        reads the number once more there; when that fails too, the operation goes on without
+        it, over another new connection."""
         if not self.pending:
             return True
-        self.pending = False
+        self._reads_left -= 1
         try:
             found = await programmer.read_property(0, PID_SERIAL_NUMBER) or None
         except (ManagementConnectionError, DownloadError) as exc:
             logger.info("serial number of %s not readable: %s", self._address, exc)
             return False
+        self._reads_left = 0
         error = other_device(self._address, found, self._stored)
         if error is not None:
             raise error
