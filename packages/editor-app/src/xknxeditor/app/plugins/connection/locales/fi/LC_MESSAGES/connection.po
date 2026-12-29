@@ -205,6 +205,18 @@ msgstr "Rajapintaan ei saada yhteyttä tai se ei vastaa."
 msgid "All tunnels of the interface are in use."
 msgstr "Kaikki rajapinnan tunnelit ovat käytössä."
 
+msgid "The interface has no free tunnel with a unique individual address. Check the tunnel addresses of the interface."
+msgstr "Rajapinnassa ei ole vapaata tunnelia, jolla on ainutkertainen yksilöllinen osoite. Tarkista rajapinnan tunneliosoitteet."
+
+msgid "The requested tunnel of the interface is already in use."
+msgstr "Pyydetty rajapinnan tunneli on jo käytössä."
+
+msgid "The passwords used do not allow access to the requested tunnel. Check that the project or keyring matches the interface."
+msgstr "Käytetyt salasanat eivät oikeuta käyttämään pyydettyä tunnelia. Tarkista, että projekti tai avainnippu vastaa rajapintaa."
+
+msgid "The requested address is not a tunnel address of the interface. Check that the project or keyring matches the interface."
+msgstr "Pyydetty osoite ei ole rajapinnan tunneliosoite. Tarkista, että projekti tai avainnippu vastaa rajapintaa."
+
 msgid "The interface refused the connection ({code})."
 msgstr "Rajapinta hylkäsi yhteyden ({code})."
 
