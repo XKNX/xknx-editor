@@ -15,7 +15,7 @@ from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPr
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.strings import S
 from editor_gui.theme import status_color
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -307,7 +307,7 @@ class ProjectFilesMixin(Declared):
         )
         if begin_combo("##new_project_style", current):
             for style, label in styles:
-                if imgui.selectable(label, style is self._new_project_style)[0]:
+                if combo_entry(label, style is self._new_project_style):
                     self._new_project_style = style
             end_combo()
         clicked = dialog_buttons(S.NEW_PROJECT_CREATE, S.BTN_CANCEL)

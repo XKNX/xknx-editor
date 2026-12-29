@@ -1519,7 +1519,7 @@ class CatalogPanel:
             imgui.text_unformatted(S.ONLINE_MARKET)
             imgui.same_line()
             imgui.set_next_item_width(px(180.0))
-            changed, chosen = combo("##online_market", current, names, 16)
+            changed, chosen = combo("##online_market", current, names)
             if changed:
                 filters.set_market(ids[chosen])
             label = S.ONLINE_ONLY_PRODUCT_LANGUAGE.format(

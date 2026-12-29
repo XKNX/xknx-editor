@@ -13,7 +13,7 @@ from editor_gui.plugins.recover.strings import S
 from editor_gui.strings import S as AppS
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -278,7 +278,7 @@ class RecoverPanel:
                 if begin_combo(f"##product{index}", candidates[current].label):
                     for candidate_index, candidate in enumerate(candidates):
                         imgui.begin_disabled(not possible[candidate_index])
-                        clicked, _ = imgui.selectable(
+                        clicked = combo_entry(
                             f"{candidate.label}##{candidate_index}",
                             current == candidate_index,
                         )

@@ -9,7 +9,7 @@ from editor_gui.os_open import open_url
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
     closed_by_error,
@@ -312,7 +312,7 @@ class ExportSigningMixin(Declared):
         imgui.set_next_item_width(-1)
         if begin_combo("##export_schema", current):
             for code, lbl in formats:
-                if imgui.selectable(lbl, code == self._export_schema)[0]:
+                if combo_entry(lbl, code == self._export_schema):
                     self._set_export_schema(code)
             end_combo()
         changed, self._export_remove_unused = checkbox(
@@ -628,9 +628,9 @@ class ExportSigningMixin(Declared):
                 # user sees the whole account and why a license cannot sign online.
                 if not enabled:
                     imgui.begin_disabled()
-                    imgui.selectable(lbl, False)
+                    combo_entry(lbl, False)
                     imgui.end_disabled()
-                elif imgui.selectable(lbl, pid == self._myknx_selected_pid)[0]:
+                elif combo_entry(lbl, pid == self._myknx_selected_pid):
                     self._myknx_selected_pid = pid
             end_combo()
         if not any(enabled for _pid, _lbl, enabled in self._myknx_products):

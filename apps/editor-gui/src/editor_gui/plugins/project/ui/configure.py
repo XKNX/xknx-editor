@@ -116,7 +116,7 @@ from editor_gui.widgets.backgrounds import (
     side_background,
 )
 from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.combo import begin_combo, combo
+from editor_gui.widgets.combo import begin_combo, combo, combo_entry
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -1329,7 +1329,7 @@ class ConfigurePanel:
                 (False, S.SECURE_COMMISSIONING_OFF),
             ):
                 if (
-                    imgui.selectable(text, value == activated)[0]
+                    combo_entry(text, value == activated)
                     and value != activated
                     and self._on_secure_commissioning_change is not None
                 ):
@@ -1355,7 +1355,7 @@ class ConfigurePanel:
         if begin_combo("##routing_blocking", label):
             for mode, text in choices:
                 if (
-                    imgui.selectable(text, mode == current)[0]
+                    combo_entry(text, mode == current)
                     and mode != current
                     and self._on_routing_blocking is not None
                 ):
@@ -1423,14 +1423,14 @@ class ConfigurePanel:
             imgui.set_next_item_width(-1)
             imgui.begin_disabled(not targets)
             if begin_combo("##change_application", label):
-                imgui.selectable(f"{label}##current_application", True)
+                combo_entry(f"{label}##current_application", True)
                 for program in targets:
                     assert program.application_version is not None
                     text = application_program_label(
                         program.application_name or program.id,
                         program.application_version,
                     )
-                    if imgui.selectable(f"{text}##{program.id}", False)[0]:
+                    if combo_entry(f"{text}##{program.id}", False):
                         self._request_application_change(device, program)
                 end_combo()
             imgui.end_disabled()
