@@ -1,0 +1,41 @@
+# Project
+
+**Project** (`project/`):
+
+- Topology tree (`ui/topology.py`).
+- Buildings/Spaces: editable: create/rename/set-type/move/delete building→floor→room via context menu, assign devices to rooms + "Without space" section.
+
+## Building Functions
+
+Building functions create/edit.
+
+- "Used For" in the menu of a group address of one chooses its role, else it is derived (`FunctionGroupAddressInfo.effective_role`, as the export writes it), MCP `project_set_function_group_address_role`.
+- The details of a group address link to those it is in (`functions_of_group_address`, over MCP in `project_get_element`).
+- The details of a function, and of a group address selected below one, list the linked group objects with their direction (`ui/linked_object_rows.py`, `ProjectService.function_group_objects`/`linked_group_objects`, the direction by `link_direction` as in the Bus Diagram; over MCP in `project_get_element` of the function).
+- Suggested from the links of the actuators with "Suggest Functions…" in the menu of "Buildings" (`ui/function_suggestions.py`) and through MCP (`project_suggest_functions`, `project_accept_suggested_functions`), searched on a copy of the project beside the window (`packages/editor-app/src/xknxeditor/app/plugins/project/function_search.py`, `ProjectService.function_candidates`/`accept_function_candidates`).
+- A switchable or dimmable light, a socket or a blind made from chosen group objects with "Function from Group Objects…" in the "Add" menu of a room (`ui/light_from_objects.py`, MCP `project_preview_function`, `project_apply_function_preview`): `ProjectService.preview_function` shows what it would be (core `proj.core.function_preview`), `apply_function_preview` makes exactly that as one undo step, or refuses when the project changed since.
+
+## Group Addresses
+
+Group Addresses tree: editable:
+
+- Create GAs + create/rename/delete folders = main/middle groups, auto-numbered next-free per level, gated by GA style.
+- Delete folder cascades its GAs, undoable.
+- "Link Group Objects…" above the list of linked objects and in the menu of one address links ticked objects of several devices (`ui/link_objects_dialog.py`, listing what the Mass Linker lists, linked through `mass_link_group_addresses`; MCP `project_link_group_addresses`).
+
+## History, Log, Import and Export
+
+- Undo/redo History.
+- Project Info, **Project Log** (right-side tab: the `ProjectInformation/ProjectTraces` of an imported project, filterable + sortable by Date/User; Comment shown verbatim = still encrypted until the decryption phase).
+- Export to `.knxproj` (with optional MyKnx certificate signer).
+- Import `.knxproj`.
+
+## Filter Table of a Coupler
+
+A coupler's context menu has **Show Filter Table…** (`ui/filter_table.py`): the group addresses it routes (computed as for a download, `ProjectService.coupler_filter_table`/`is_coupler`), shown in a dialog and exportable as CSV; MCP `coupler_filter_table`.
+
+## Renaming with F2
+
+**Renaming with F2** (`project/ui/name_focus.py`, `project/ui/tree_rows.py`): F2 in a tree goes to the name in the details; Enter and Escape give the tree the keyboard back, and the first Down/Up goes to the row that was beside the element before its new name sorted it elsewhere or a filter hid it.
+
+Every row of these trees is told to `TreeRows.row` before and `keyboard_moved_here` after it is drawn.

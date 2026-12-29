@@ -1,0 +1,30 @@
+# Connection
+
+**Connection** (`connection/`):
+
+- Tunneling/routing connect.
+- `GatewayScanner` discovery.
+- **Startup auto-connect** to preferred/first gateway (`autostart()`).
+- Settings persisted via `packages/editor-app/src/xknxeditor/app/settings.py`.
+- Management procedures (individual address read/write, serial write).
+
+## Timeouts
+
+**Timeouts** (Settings > Connection: L_Data.con confirmation, T_Ack, response; `xknxeditor.download.timeouts` sets xknx's module waits, so they apply program-wide).
+
+## Protected Group Addresses
+
+**Protected Group Addresses** (Settings > Connection, `write_guard.set_protected`): addresses or main/middle groups (`7/`, `7/0/`), parsed with `GroupAddress` and compared by raw value, so every spelling is caught.
+
+Nothing is sent to them, reads included, checked in the CEMI handler, the interfaces' `send_cemi`, `ConnectionService._send_through_device` (a device sends a secured one), the Monitor (also through Home Assistant's connection, before a replay, Read/Write disabled with the reason) and the MCP monitor tools.
+
+MCP may add to the list, never remove.
+
+## KNX Data Secure
+
+**KNX Data Secure** of the connection (`ConnectionService.data_secure`, `group_security.ConnectionDataSecure`): the keys of every project group address that has one, else the keyring's.
+
+- Plain telegrams are always taken, secured ones decrypted (also from senders not known yet).
+- A read or write on a group address secured in every domain it takes part in, or on one secured in some domains only when secured in the domain of the connection's own line, is sent by a device commissioned securely that sends on it (`ProjectService.secure_group_sender`, Group Object Diagnostics `xknxeditor.download.group_object_diagnostics`; refused when none can, `secure_sender_refusal`).
+- With only a keyring the connection secures it itself.
+- MCP `project_get_group_address_security` explains a group address's security per domain.

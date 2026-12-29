@@ -2,7 +2,43 @@
 
 This file provides guidance to AI coding agents when working with code in this repository. `CLAUDE.md` only refers to this file, so keep all instructions here.
 
-**Before you plan or change anything in `apps/editor-gui`, `packages/editor-app`, `apps/editor-mcp` or `packages/home-assistant`, read `apps/editor-gui/AGENTS.md`, unless your instructions already include it at least up to its section "Feature inventory".** Not every agent loads it by itself. It holds the rules for the GUI, the services (connection, project, backups, Home Assistant, …) and the MCP server.
+**Before you plan or change anything in `apps/editor-gui`, `packages/editor-app`, `apps/editor-mcp` or `packages/home-assistant`, read `apps/editor-gui/AGENTS.md`, unless your instructions already include it.** Not every agent loads it by itself. It holds the rules for the GUI, the services (connection, project, backups, Home Assistant, …) and the MCP server.
+
+## Features
+
+What ALREADY exists. Before every change to one of these features, bug fixes too, read the file its line names: it tells why something works the way it does. Before you build a feature, assume it may already exist: look here and grep first.
+
+A folder without `apps/` or `packages/` before it, such as `monitor/`, is a plugin: its window is in `apps/editor-gui/src/editor_gui/plugins/`, its service mostly in `packages/editor-app/src/xknxeditor/app/plugins/`. Short paths in the files start in `apps/editor-gui/src/editor_gui/`, its `plugins/` or the feature's own folder.
+
+- **App** (`apps/editor-gui/src/editor_gui/app`): welcome screen, recent files, shortcuts, settings window — [app.md](docs/features/app.md)
+- **Command Palette** (`apps/editor-gui/src/editor_gui/app`): menus, settings and elements by name — [command-palette.md](docs/features/command-palette.md)
+- **Filters and Drop-Downs** (`apps/editor-gui/src/editor_gui/widgets`): the shared fields — [widgets.md](docs/features/widgets.md)
+- **Localization** (`packages/editor-app/src/xknxeditor/app`): UI and product languages — [localization.md](docs/features/localization.md)
+- **Project** (`project/`): topology, buildings, functions, group addresses, history, import and export — [project.md](docs/features/project.md)
+- **Device Configuration** (`project/`): parameters, group objects, updates, download — [device-configuration.md](docs/features/device-configuration.md)
+- **Product Data** (`project/`): product data in the project, Compact Project, KNX master data — [product-data.md](docs/features/product-data.md)
+- **Catalog** (`catalog/`): local products and the online catalog — [catalog.md](docs/features/catalog.md)
+- **Connection** (`connection/`): tunneling, routing, timeouts, protected addresses, Data Secure — [connection.md](docs/features/connection.md)
+- **KNX USB** (`connection/`): interfaces, RF, couplers on the way, KNXnet/IP server — [usb.md](docs/features/usb.md)
+- **Monitor** (`monitor/`): group and bus monitor, recordings — [monitor.md](docs/features/monitor.md)
+- **Timeline** (`timeline/`): BottomSpace: plots decoded numeric group-value telegrams over time (fed by the Monitor's telegrams)
+- **Logger** (`logger/`): BottomSpace log table with filter
+- **Bus Diagram** (`bus_diagram/`): lines, rooms and who talks to whom — [bus-diagram.md](docs/features/bus-diagram.md)
+- **Cockpit** (`cockpit/`): table of all devices and what they need — [cockpit.md](docs/features/cockpit.md)
+- **Health** (`health/`): checks of the project — [health.md](docs/features/health.md)
+- **Backups** (`backups/`): backups of the project, restore — [backups.md](docs/features/backups.md)
+- **Keyring** (`keyring/`): KNX Secure keys, import and export — [keyring.md](docs/features/keyring.md)
+- **Signing** (`signing/`): signing key for the `.knxproj` export — [signing.md](docs/features/signing.md)
+- **Recover** (`recover/`): rebuild a project from the devices on the bus — [recover.md](docs/features/recover.md)
+- **MCP Server** (`apps/editor-mcp/src/editor_mcp`): the editor for AI tools — [mcp.md](docs/features/mcp.md)
+- **Home Assistant** (`packages/home-assistant`): what differs inside it, its integration — [home-assistant.md](docs/features/home-assistant.md)
+- **ABB i-bus Tool** (`packages/vendor/src/xknxeditor/vendor/ibus`): device tab — [abb-ibus.md](docs/features/abb-ibus.md)
+- **Busch-Jaeger/ABB Touch Panels** (`packages/vendor/src/xknxeditor/vendor/smarttouch`): Plugin Config — [smarttouch.md](docs/features/smarttouch.md)
+- **Carel Gateway** (`packages/vendor/src/xknxeditor/vendor/carel`): device tab — [carel.md](docs/features/carel.md)
+- **Gira SmartSensor** (`packages/vendor/src/xknxeditor/vendor/lkext`): Plugin Config — [gira-smartsensor.md](docs/features/gira-smartsensor.md)
+- **Griesser Actuators** (`packages/vendor/src/xknxeditor/vendor/griesser`): device tab — [griesser.md](docs/features/griesser.md)
+
+A new feature adds one line of at most about 150 characters here. Write details into `docs/features/` only where the code does not show them: reasons, special cases, what must never happen.
 
 ## Commands
 
@@ -99,7 +135,7 @@ Every new UI feature gets MCP access in the same change:
 
 ## Command-Line Options
 
-Every new command-line option of the editor is documented in the same change: in `editor_gui.cli` (the `--help` text) and in the options tables of `README.md` ("Command Line" for general options such as `--password-file`, the browser UI's, or "Started by Another Program" for options a launcher such as the Home Assistant integration passes); options of `editor_gui.host` also in `apps/editor-gui/AGENTS.md` ("Inside Home Assistant").
+Every new command-line option of the editor is documented in the same change: in `editor_gui.cli` (the `--help` text) and in the options tables of `README.md` ("Command Line" for general options such as `--password-file`, the browser UI's, or "Started by Another Program" for options a launcher such as the Home Assistant integration passes); options of `editor_gui.host` also in `docs/features/home-assistant.md`.
 
 ## Adding a New Package
 
