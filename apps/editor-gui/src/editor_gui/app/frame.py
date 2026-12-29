@@ -428,14 +428,11 @@ class FrameMixin(Declared):
             hello_imgui.get_runner_params().docking_params.focus_dockable_window(
                 editor_label
             )
-        if self._project_service.take_focus_group_addresses():
-            hello_imgui.get_runner_params().docking_params.focus_dockable_window(
-                f"{_DOCK_LABELS['group_addresses']()}###group_addresses"
-            )
         # "Compare with…" from a device's context menu: the Tools panel; F2 on an element in a
         # tree: the Device tab (its name takes the keyboard); "Add → Devices…" in the Topology
         # tree: the catalog; "Show in Bus Diagram": the Bus Diagram; a room or function of the
-        # command palette: the Buildings. Each shown again when it was closed, in front of the
+        # command palette: the Buildings; "Show in Group Addresses" and other links to a group
+        # address: the Group Addresses. Each shown again when it was closed, in front of the
         # other tabs of its dock.
         asked = {
             "tools": self._project_plugin.take_focus_tools(),
@@ -443,6 +440,7 @@ class FrameMixin(Declared):
             "catalog": self._project_plugin.take_focus_catalog(),
             "bus_diagram": self._project_service.take_focus_bus_diagram(),
             "buildings": self._project_service.take_focus_buildings(),
+            "group_addresses": self._project_service.take_focus_group_addresses(),
         }
         if any(asked.values()):
             for (
