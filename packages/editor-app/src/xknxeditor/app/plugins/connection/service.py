@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import datetime
 import functools
 import inspect
@@ -55,6 +56,7 @@ from xknxeditor.app.programming_led import (
     switches_with,
 )
 from xknxeditor.download.log_text import without_keys
+from xknxeditor.download.route import KeptAnswers
 
 if TYPE_CHECKING:
     from xknx import XKNX
@@ -216,6 +218,12 @@ class LocalDevice:
 
     address: str | None
 
+
+# The operations (``ConnectionService.begin_operation``) that only read a device: what a coupler
+# passes stays as it is.
+_READING_OPERATIONS = frozenset(
+    {"test", "read_memory", "device_info", "recover", "scan_progmode"}
+)
 
 # What an operation reaches besides devices: group telegrams, broadcasts, or the bus monitor.
 LocalReach = Literal["group", "broadcast", "bus_monitor"]
@@ -449,6 +457,8 @@ class ConnectionService(ConnectionStateMonitor):
         self.load_master: Callable[[bool], Future[None]] | None = None
         # Maximum APDU length the connected interface reports, if it does.
         self.interface_max_apdu_length: int | None = None
+        # What the couplers told they pass, kept while the connection lasts (issue #2004).
+        self.coupler_answers = KeptAnswers()
         # Display name of the connected interface.
         self.interface_name: str | None = None
         # The address the user typed, when it stands in for the name of an interface that does
@@ -657,7 +667,15 @@ class ConnectionService(ConnectionStateMonitor):
             self._busy_progress = None
             self._busy_memory_progress = None
             self._busy_since = datetime.datetime.now()
-            return True
+        if kind not in _READING_OPERATIONS:
+            self._forget_coupler(address)
+        return True
+
+    def _forget_coupler(self, address: str) -> None:
+        """The device at ``address`` gets downloaded, restarted or replaced: when it is a coupler,
+        it may pass other frames afterwards."""
+        with contextlib.suppress(CouldNotParseAddress):
+            self.coupler_answers.forget(IndividualAddress(address))
 
     def end_operation(
         self, outcome: str = "finished", message: str | None = None
@@ -1087,7 +1105,10 @@ class ConnectionService(ConnectionStateMonitor):
     def dispatch_link_state(self, established: bool) -> None:
         if established:
             self._link_lost_at = None
-        elif self._link_lost_at is None:
+        else:
+            # Whatever interrupted it, a coupler may be another one afterwards.
+            self.coupler_answers.forget_all()
+        if not established and self._link_lost_at is None:
             # Reported again with every failed attempt to reconnect: the first one counts.
             self._link_lost_at = time.monotonic()
         for cb in self._link_state_listeners:
@@ -1224,6 +1245,7 @@ class ConnectionService(ConnectionStateMonitor):
         self._xknx = xknx
         self._loop = loop
         self._link_lost_at = None
+        self.coupler_answers.forget_all()
         if xknx is None:
             self.local_device = None
             self.interface_max_apdu_length = None
@@ -1542,6 +1564,7 @@ class ConnectionService(ConnectionStateMonitor):
             # No broadcast reaches it: the interface's own device gets it as its address.
             return self._write_local_device_address(address, address)
         self._log.debug("Assigning individual address", address=address)
+        self._forget_coupler(address)
         # Write the address to the device in programming mode without restarting it. xknx's
         # nm_individual_address_write restarts the device here, which leaves it briefly unreachable
         # and races a following download; program_individual_address writes directly and leaves the
@@ -1906,8 +1929,6 @@ class ConnectionService(ConnectionStateMonitor):
     ) -> None:
         """Send a restart ``payload`` over a connection secured with the device's Tool Key; the
         device drops the connection while restarting, so the closing is not checked."""
-        import contextlib
-
         from xknx.telegram.address import IndividualAddress
 
         from xknxeditor.download.session import management_session
@@ -2250,6 +2271,7 @@ class ConnectionService(ConnectionStateMonitor):
                 in_programming_mode=in_programming_mode,
                 waiting=waiting,
                 route_couplers=couplers,
+                coupler_answers=self.coupler_answers,
                 rf_domain_address=self._rf_domain_address(device),
                 rf_interface_domain=self._interface_domain_address(device) is not None,
                 ip_domain_address=ip_domain[0],
@@ -2378,6 +2400,8 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("program", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
+        if current_address:
+            self._forget_coupler(current_address)
         security = self._security_for(device)
         current_security = (
             self._current_address_security(device, current_address, security)
@@ -2885,6 +2909,7 @@ class ConnectionService(ConnectionStateMonitor):
                 second_application=_second_application(device),
                 access_key=self._access_key(),
                 route_couplers=self._route_couplers(device),
+                coupler_answers=self.coupler_answers,
             )
         )
         if future is not None:

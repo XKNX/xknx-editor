@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from xknxeditor.app.plugins.connection.service import ConnectionService
     from xknxeditor.app.plugins.health.service import HealthService
     from xknxeditor.app.plugins.keyring.service import KeyringService
+    from xknxeditor.app.plugins.project.program_queue import ProgramQueue
     from xknxeditor.app.plugins.project.service import ProjectService
 
 
@@ -46,6 +47,16 @@ def use_project_lookups(
     connection.project_secure_sender = lambda address, write: (
         project.secure_group_sender(address, write=write)
     )
+
+
+def keep_failed_coupler_answers(
+    connection: ConnectionService, queue: ProgramQueue
+) -> None:
+    """A coupler that did not tell what it passes is not asked again for the devices that wait in
+    the queue, only by the next queue."""
+    answers = connection.coupler_answers
+    answers.keep_failed = lambda: queue.waiting_count > 0
+    queue.on_empty = answers.forget_failed
 
 
 def build_monitor(api: PluginAPI) -> tuple[MonitorService, ProjectLog]:
