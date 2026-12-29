@@ -247,9 +247,6 @@ msgstr "Načítanie záznamu nahradí telegramy, aj tie uložené pre tento proj
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Uložené telegramy skupinového monitora sa nepodarilo prečítať. Ich súbor bol zachovaný ako {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Neodoslané: je zapnuté „Blokovať zápisy na zbernicu“ (Nastavenia > Pripojenie)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Načítanie záznamu nahradí telegramy a zastaví záznam. Pokračovať?"
 
@@ -525,9 +522,6 @@ msgstr "Koľko telegramov monitor zbernice uchová, kým zahodí najstaršie. 0 
 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Koľko telegramov aktivita zbernice uchová, kým zahodí najstaršie. 0 = neobmedzene."
-
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Neodoslané: je medzi nimi chránená skupinová adresa (Nastavenia > Pripojenie)"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Chránená skupinová adresa: nič sa na ňu neposiela (Nastavenia > Pripojenie)"

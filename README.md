@@ -140,7 +140,8 @@ parameters that control it, and the searchable
 Modules dropdown shows the product's channel and group-object folder hierarchy and can show
 several groups together. Selecting a parent includes its subgroups. Select All modules to clear
 the filter, or Without module for ungrouped objects. The search field above the table looks through
-all its text columns. Bulk actions use only the selected, shown objects.
+all its text columns, and the choice beside it shows only the objects with or without a link. Bulk
+actions use only the selected, shown objects.
 A coupler's context menu shows and exports (CSV) the group-address filter table it routes.
 Group addresses used through a tunnel of an IP interface, for example by Home Assistant, are assigned
 to it in the Device panel, so that the couplers let them through. Inside Home Assistant the editor

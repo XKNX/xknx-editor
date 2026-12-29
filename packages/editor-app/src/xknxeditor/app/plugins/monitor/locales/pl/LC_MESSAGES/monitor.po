@@ -199,9 +199,6 @@ msgstr "Załadowanie zapisu zastąpi telegramy, także te zapisane dla tego proj
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "Nie udało się odczytać zapisanych telegramów monitora grup. Ich plik zachowano jako {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Nie wysłano: włączono „Blokuj zapisy na magistralę” (Ustawienia > Połączenie)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Załadowanie zapisu zastąpi telegramy i zatrzyma rejestrowanie. Kontynuować?"
 
@@ -522,9 +519,6 @@ msgstr "Ile telegramów przechowuje monitor magistrali, zanim usunie najstarsze.
 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Ile telegramów przechowuje aktywność magistrali, zanim usunie najstarsze. 0 = bez limitu."
-
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Nie wysłano: jest wśród nich chroniony adres grupowy (Ustawienia > Połączenie)"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Chroniony adres grupowy: nic nie jest do niego wysyłane (Ustawienia > Połączenie)"

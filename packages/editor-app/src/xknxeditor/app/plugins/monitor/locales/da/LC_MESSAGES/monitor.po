@@ -198,9 +198,6 @@ msgstr "Indlæsning af en optagelse erstatter telegrammerne, også dem, der er g
 msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
 msgstr "De gemte telegrammer i Gruppeovervågning kunne ikke læses. Filen blev gemt som {path}."
 
-msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
-msgstr "Ikke sendt: “Bloker skrivning til bussen” er slået til (Indstillinger > Forbindelse)"
-
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Indlæsning af en optagelse erstatter telegrammerne og stopper optagelsen. Vil du fortsætte?"
 
@@ -512,9 +509,6 @@ msgstr "Hvor mange telegrammer busovervågningen gemmer, før de ældste kassere
 
 msgid "How many telegrams Bus Activity keeps before dropping the oldest. 0 = unlimited."
 msgstr "Hvor mange telegrammer busaktiviteten gemmer, før de ældste kasseres. 0 = ubegrænset."
-
-msgid "Not sent: a protected group address is among them (Settings > Connection)"
-msgstr "Ikke sendt: en beskyttet gruppeadresse er blandt dem (Indstillinger > Forbindelse)"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Beskyttet gruppeadresse: der sendes intet til den (Indstillinger > Forbindelse)"
