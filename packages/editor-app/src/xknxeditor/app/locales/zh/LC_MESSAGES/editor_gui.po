@@ -1118,6 +1118,9 @@ msgstr "重复密码"
 msgid "The passwords do not match."
 msgstr "密码不匹配。"
 
+msgid "Creating the project…"
+msgstr "正在创建项目…"
+
 msgid "Saving the project…"
 msgstr "正在保存项目…"
 

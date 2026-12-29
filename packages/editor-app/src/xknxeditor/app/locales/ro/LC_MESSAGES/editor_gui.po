@@ -1000,6 +1000,9 @@ msgstr "Repetare parolă"
 msgid "The passwords do not match."
 msgstr "Parolele nu coincid."
 
+msgid "Creating the project…"
+msgstr "Se creează proiectul…"
+
 msgid "Saving the project…"
 msgstr "Se salvează proiectul…"
 

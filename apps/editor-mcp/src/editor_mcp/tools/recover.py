@@ -607,12 +607,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Create a new project at ``path`` (a ".xknx" file; the extension is added when
         missing), close the open one and add every selected device read back to the new one
         (Create New Project…). When the file already exists, the call fails and changes nothing.
-        With ``overwrite`` true it is replaced and its content is lost (project_undo does not
-        bring it back), so ask the user first. The file of the open project is never replaced.
+        With ``overwrite`` true it is replaced (project_undo does not bring it back), so ask the
+        user first. The file of the open project is never replaced.
+        The project in the file replaced is saved as a backup before (kind "import", see
+        backup_list), also when automatic backups are off; backup_restore brings it back. When the
+        backup cannot be written, the call fails and nothing is replaced. A file without an intact
+        project gets no backup and is kept beside it under another name, which ``notices`` tells.
         Devices read only in part are added as recover_add_to_project does.
         Returns {added, failed (how many devices this call tried and could not add), not_read
         (the addresses of the devices that could not be read, so there was nothing to add), path,
-        ...the state as recover_status does}."""
+        replaced_backups (the paths of the backups made, [] when nothing was replaced: tell the
+        user), notices (messages about the switch and the file replaced), ...the state as
+        recover_status does}."""
         recover = service()
         if not recover.chosen():
             raise ToolError(
@@ -621,8 +627,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from xknxeditor.app.plugins.recover.service import project_file
 
         target = project_file(path)
+        project = ctx.api.project
 
-        def _apply() -> tuple[int, int]:
+        def _apply() -> tuple[int, int, list[str], list[str]]:
             if recover.is_open_project(target):
                 raise ToolError(
                     f"{target} is the open project and is never replaced, choose another path"
@@ -632,16 +639,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"{target} already exists, choose another path or pass overwrite=true "
                     "to replace it"
                 )
+            before = len(project.notices)
             added = recover.create_project_and_apply(target, replace=overwrite)
-            return added, recover.apply_failed
+            backups = [str(path) for path in project.replaced_backups]
+            notices = [text for _level, text in project.notices[before:]]
+            return added, recover.apply_failed, backups, notices
 
-        added, failed = replace_project(ctx, _apply, timeout=_SLOW)
+        added, failed, backups, notices = replace_project(ctx, _apply, timeout=_SLOW)
         current = state()
         return {
             "added": added,
             "failed": failed,
             "not_read": _not_read(current),
             "path": str(target),
+            "replaced_backups": backups,
+            "notices": notices,
             **current,
         }
 

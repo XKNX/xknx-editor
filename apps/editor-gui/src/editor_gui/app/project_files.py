@@ -27,11 +27,10 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.fonts import heading
 from editor_gui.widgets.limited_text import limited_input
+from editor_gui.widgets.replace_file import project_kept_prompt
 from xknxeditor.app.file_names import file_name
 from xknxeditor.app.instances import others, same_file, with_project
 from xknxeditor.app.local_time import MISSING, date_time_text
-from xknxeditor.app.messages import S as APP_S
-from xknxeditor.app.plugins.backups.messages import S as BACKUP_S
 from xknxeditor.app.plugins.monitor import persistence
 from xknxeditor.app.plugins.project.local_copy import Choice, LocalCopyConflict
 from xknxeditor.app.plugins.project.messages import S as PROJECT_S
@@ -237,13 +236,17 @@ class ProjectFilesMixin(Declared):
         else:
             action()
 
-    def _maybe_replace_by_import(self, path: str, action: Callable[[], None]) -> None:
-        """:meth:`_maybe_overwrite_then` for an import, which keeps the project in the file ``path``
-        as a backup."""
-        prompt = S.OVERWRITE_PROJECT_PROMPT.format(
-            dir=str(Path(path).parent), menu=f"{APP_S.MENU_FILE} > {BACKUP_S.MENU}"
+    def _maybe_replace_project(
+        self, path: str, action: Callable[[], None], *, save_in_place_ok: bool = False
+    ) -> None:
+        """:meth:`_maybe_overwrite_then` for an import, a new project and Save As, which keep the
+        project in the file ``path`` as a backup."""
+        self._maybe_overwrite_then(
+            path,
+            action,
+            save_in_place_ok=save_in_place_ok,
+            prompt=project_kept_prompt(Path(path)),
         )
-        self._maybe_overwrite_then(path, action, prompt=prompt)
 
     def _render_overwrite_modal(self) -> None:
         if closed_by_error(S.OVERWRITE_TITLE):
@@ -355,7 +358,12 @@ class ProjectFilesMixin(Declared):
             file_dialogs.saved(path, copy=self._project_service.copy_to)
 
         # A network location asks for consent (work on a local copy) before it is created.
-        self._maybe_consent_then(path, create, self._open_new_project_save_dialog)
+        # Not on the UI thread: a project it replaces is saved as a backup first.
+        self._maybe_consent_then(
+            path,
+            lambda: self._run_short(S.PROGRESS_CREATE_PROJECT, create),
+            self._open_new_project_save_dialog,
+        )
 
     def _do_save_as(self, path: str, session: int) -> None:
         """Save the project of ``session`` to ``path``, not one opened since the file was asked
@@ -370,7 +378,7 @@ class ProjectFilesMixin(Declared):
             untitled = service.path if service.is_untitled else None
             try:
                 saved = service.save_as(Path(path))
-            except (OSError, sqlite3.Error) as e:
+            except (OSError, sqlite3.Error, ProjectStorageError) as e:
                 # The project is still open.
                 self._log.error("save as failed", path=path, error=str(e), shown=True)
                 self._toasts.add(

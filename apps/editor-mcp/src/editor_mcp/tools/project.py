@@ -2061,23 +2061,35 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (as the New Project dialog asks).
         It has a building named after the file, and the areas 0 and 1 with the line 1.1, already
         (project_spaces, project_topology): rename and use those.
-        An existing file at ``path`` is replaced and the current project closed; file
-        replacement is NOT undoable with project_undo. Returns {open, path, notices}
-        (``notices`` as in project_close)."""
+        The current project is closed; this is NOT undoable with project_undo.
+
+        An existing file at ``path`` is replaced, also that of the open project. The project in it
+        is saved as a backup before (kind "import", see backup_list), also when automatic backups
+        are off, with the steps undone in it. ``replaced_backups`` has the paths of the backups made
+        ([] when nothing was replaced): tell the user. backup_restore brings that project back. When
+        the backup cannot be written, the call fails and nothing is replaced. A file there without
+        an intact project gets no backup and is kept beside it under another name, which ``notices``
+        tells.
+
+        Returns {open, path, notices, replaced_backups} (``notices`` as in project_close, and what
+        became of the file replaced)."""
         from xknxeditor.proj.core.addressing import GroupAddressStyle
 
         style = GroupAddressStyle(group_address_style)
         file = with_ending(path, ".xknx")
+        replaced: list[str] = []
 
         def _new() -> None:
             with writing(file):
                 files.new(file, style)
+            replaced.extend(map(str, project.replaced_backups))
 
         notices = _switch(_new)
         return {
             "open": True,
             "path": str(project.path) if project.path else None,
             "notices": notices,
+            "replaced_backups": replaced,
         }
 
     @tool("write")

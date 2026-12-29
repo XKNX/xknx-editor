@@ -937,13 +937,13 @@ def test_cancel_is_not_offered_once_the_new_project_takes_its_place(
     app: _ImportApp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     offered: list[bool] = []
-    place = ProjectService._place_import
+    place = ProjectService._place_project
 
     def watched(*args: Any, **kwargs: Any) -> None:
         offered.append(app._progress_cancel is not None)
         place(*args, **kwargs)
 
-    monkeypatch.setattr(ProjectService, "_place_import", watched)
+    monkeypatch.setattr(ProjectService, "_place_project", watched)
     app.import_file(_archive(tmp_path), tmp_path / "new.xknx")
     assert offered == [False]
     assert app.open_project == _IMPORTED

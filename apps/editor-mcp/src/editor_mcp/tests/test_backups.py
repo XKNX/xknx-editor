@@ -806,9 +806,10 @@ async def test_a_batch_rolled_back_leaves_no_backup(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("opened", [True, False])
 @pytest.mark.parametrize(
-    "tool", ["project_import_knxproj", "project_new_from_group_addresses"]
+    "tool",
+    ["project_import_knxproj", "project_new_from_group_addresses", "project_new"],
 )
-async def test_an_import_names_the_backup_of_the_project_it_replaces(
+async def test_the_backup_of_a_project_that_is_replaced_is_named(
     tmp_path: Path, tool: str, opened: bool
 ) -> None:
     mcp, ctx = _server(tmp_path)
@@ -816,6 +817,8 @@ async def test_an_import_names_the_backup_of_the_project_it_replaces(
     table.write_text("Name;Address\nLamp;1/0/1\n", encoding="utf-8")
     source = knxproj_fixture() if tool == "project_import_knxproj" else table
     files = {"source": str(source), "dest": str(tmp_path / "home.xknx")}
+    if tool == "project_new":
+        files = {"path": files["dest"]}
     async with Client(mcp) as client:
         await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
         assert (await _data(client, tool, **files))["replaced_backups"] == []

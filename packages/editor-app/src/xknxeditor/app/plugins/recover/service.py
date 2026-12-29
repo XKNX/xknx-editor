@@ -48,6 +48,7 @@ from xknxeditor.app.programming import (
     preflight_verdict,
 )
 from xknxeditor.prod.parser_v2.allocator import AllocatorOverflow
+from xknxeditor.proj import ProjectStorageError
 from xknxeditor.proj.core.event_store import history_from, history_origin
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.models import HistoryOrigin
@@ -1870,7 +1871,8 @@ class RecoverService:
     def create_project_and_apply(self, path: Path, *, replace: bool = False) -> int:
         """Create a fresh project at ``path`` and add every selected recovered device to it.
         Raises ``FileExistsError`` for an existing file, unless ``replace`` is set, and always for
-        the open project."""
+        the open project. The project in a file that is replaced is saved as a backup before; when
+        that fails, nothing is replaced (``ProjectStorageError``)."""
         from xknxeditor.app.plugins.recover.messages import S
 
         # Imported here: the runtime imports this module.
@@ -1930,7 +1932,7 @@ class RecoverService:
                 self.create_project_and_apply(path, replace=replace)
                 if on_saved is not None:
                     on_saved(path, self._api.project.copy_to)
-            except (OSError, SQLAlchemyError) as exc:
+            except (OSError, SQLAlchemyError, ProjectStorageError) as exc:
                 self.apply_status = ""
                 self.apply_error = S.NEW_FAILED % {"error": exc}
 

@@ -1122,6 +1122,9 @@ msgstr "Επανάληψη Κωδικού"
 msgid "The passwords do not match."
 msgstr "Οι κωδικοί δεν ταιριάζουν."
 
+msgid "Creating the project…"
+msgstr "Δημιουργία του έργου…"
+
 msgid "Saving the project…"
 msgstr "Αποθήκευση του έργου…"
 

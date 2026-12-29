@@ -1126,6 +1126,9 @@ msgstr "Powtórz hasło"
 msgid "The passwords do not match."
 msgstr "Hasła nie pasują."
 
+msgid "Creating the project…"
+msgstr "Tworzenie projektu…"
+
 msgid "Saving the project…"
 msgstr "Zapisywanie projektu…"
 

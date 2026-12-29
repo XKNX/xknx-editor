@@ -14,6 +14,9 @@ from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+import pytest
 
 from editor_gui.main import KnxGuiApp
 
@@ -106,22 +109,86 @@ def test_two_requests_queue_without_dropping_the_first(tmp_path: Path) -> None:
     assert [q[0] for q in stub._overwrite_queue] == [str(first), str(second)]
 
 
-def test_only_an_import_says_that_a_backup_is_made(tmp_path: Path) -> None:
-    stub = _stub(project_path=None)
+def _maybe_replace_project(
+    stub: SimpleNamespace, path: Path, action: Callable[[], None], **options: bool
+) -> None:
     stub._maybe_overwrite_then = partial(KnxGuiApp._maybe_overwrite_then, stub)
+    KnxGuiApp._maybe_replace_project(stub, str(path), action, **options)  # type: ignore[arg-type]
+
+
+def test_only_a_project_that_is_replaced_is_kept_as_a_backup(tmp_path: Path) -> None:
+    stub = _stub(project_path=None)
     dest = tmp_path / "{menu} existing.xknx"
     dest.write_text("data")
     ran: list[str] = []
-    KnxGuiApp._maybe_replace_by_import(stub, str(dest), lambda: ran.append("import"))  # type: ignore[arg-type]
-    _maybe_overwrite_then(stub, str(dest), lambda: ran.append("new"))
-    by_import, by_new = (text for _path, _action, text in stub._overwrite_queue)
+    _maybe_replace_project(stub, dest, lambda: ran.append("project"))
+    _maybe_overwrite_then(stub, str(dest), lambda: ran.append("export"))
+    of_project, of_export = (text for _path, _action, text in stub._overwrite_queue)
     assert ran == []
-    assert "backup" in by_import and "File > Backups" in by_import
-    assert str(tmp_path) in by_import
-    assert "cannot be undone" in by_new
+    assert "backup" in of_project and "File > Backups" in of_project
+    assert str(tmp_path) in of_project
+    assert "cannot be undone" in of_export
 
     # A new name needs no question.
-    KnxGuiApp._maybe_replace_by_import(  # type: ignore[arg-type]
-        stub, str(tmp_path / "new.xknx"), lambda: ran.append("import")
+    _maybe_replace_project(stub, tmp_path / "new.xknx", lambda: ran.append("project"))
+    assert ran == ["project"]
+
+
+def test_save_as_to_the_projects_own_file_asks_nothing(tmp_path: Path) -> None:
+    dest = tmp_path / "open.xknx"
+    dest.write_text("data")
+    stub = _stub(project_path=dest)
+    ran: list[str] = []
+    _maybe_replace_project(
+        stub, dest, lambda: ran.append("save"), save_in_place_ok=True
     )
-    assert ran == ["import"]
+    assert ran == ["save"] and stub._overwrite_queue == []
+
+
+class _Chosen:
+    """A save dialog the user has closed with ``path``."""
+
+    def __init__(self, path: Path) -> None:
+        self._path = str(path)
+
+    def ready(self) -> bool:
+        return True
+
+    def result(self) -> str:
+        return self._path
+
+
+@pytest.mark.parametrize("dialog", ["_save_project_dialog", "_save_as_dialog"])
+def test_new_project_and_save_as_say_that_the_project_is_kept(
+    tmp_path: Path, dialog: str
+) -> None:
+    dest = tmp_path / "House.xknx"
+    dest.write_text("data")
+    app = MagicMock()
+    for name in (
+        "_open_file_dialog",
+        "_url_folder_dialog",
+        "_url_files_dialog",
+        "_save_project_dialog",
+        "_save_as_dialog",
+        "_open_project_dialog",
+        "_export_knxproj_dialog",
+        "_export_ga_export_dialog",
+        "_projectstore_dialog",
+        "_installer_guid_dialog",
+        "_import_knxproj_save_dialog",
+        "_import_ga_export_save_dialog",
+    ):
+        setattr(app, name, None)
+    app._project_service = SimpleNamespace(
+        path=tmp_path / "other.xknx", file_in_place=True, download_generation=1
+    )
+    app._save_as_session = 1
+    app._overwrite_queue = []
+    for name in ("_maybe_replace_project", "_maybe_overwrite_then"):
+        setattr(app, name, partial(getattr(KnxGuiApp, name), app))
+    setattr(app, dialog, _Chosen(dest.with_suffix("")))
+    KnxGuiApp._poll_dialogs(app)
+    [(path, _action, text)] = app._overwrite_queue
+    assert path == str(dest)
+    assert "File > Backups" in text

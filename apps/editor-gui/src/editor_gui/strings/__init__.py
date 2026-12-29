@@ -1900,7 +1900,7 @@ class MenuStrings:
 
     @property
     def OVERWRITE_PROJECT_PROMPT(self) -> str:
-        """For an import. ``menu``: the menu command that shows the backups."""
+        """Before a project file is replaced. ``menu``: the menu command that shows the backups."""
         return _(
             "It is in {dir}. The project in it is kept as a backup before it is replaced. You can restore it there afterwards: {menu}"
         )
@@ -2246,6 +2246,10 @@ class MenuStrings:
     @property
     def PASSWORD_MISMATCH(self) -> str:
         return _("The passwords do not match.")
+
+    @property
+    def PROGRESS_CREATE_PROJECT(self) -> str:
+        return _("Creating the project…")
 
     @property
     def PROGRESS_SAVE_AS(self) -> str:

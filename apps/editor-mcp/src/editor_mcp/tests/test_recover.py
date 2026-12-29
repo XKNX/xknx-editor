@@ -264,6 +264,7 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
             client, "recover_add_to_new_project", path=str(tmp_path / "p.new")
         )
         assert dotted["path"].endswith("p.new.xknx")
+        assert (dotted["replaced_backups"], dotted["notices"]) == ([], [])
         replaced = await _data(
             client,
             "recover_add_to_new_project",
@@ -271,6 +272,14 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
             overwrite=True,
         )
         assert replaced["added"] == 1 and replaced["path"].endswith("p.xknx")
+
+        # The project that was in the file is a backup now.
+        [backup] = replaced["replaced_backups"]
+        assert any(backup in notice for notice in replaced["notices"])
+        await _data(client, "project_undo")
+        assert (await _data(client, "project_list_devices"))["items"] == []
+        await _data(client, "backup_restore", path=backup)
+        assert len((await _data(client, "project_list_devices"))["items"]) == 1
 
 
 @pytest.mark.parametrize(

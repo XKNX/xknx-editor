@@ -1000,6 +1000,9 @@ msgstr "Zopakovať heslo"
 msgid "The passwords do not match."
 msgstr "Heslá sa nezhodujú."
 
+msgid "Creating the project…"
+msgstr "Projekt sa vytvára…"
+
 msgid "Saving the project…"
 msgstr "Projekt sa ukladá…"
 

@@ -1126,6 +1126,9 @@ msgstr "Repetir Contraseña"
 msgid "The passwords do not match."
 msgstr "Las contraseñas no coinciden."
 
+msgid "Creating the project…"
+msgstr "Creando el proyecto…"
+
 msgid "Saving the project…"
 msgstr "Guardando el proyecto…"
 

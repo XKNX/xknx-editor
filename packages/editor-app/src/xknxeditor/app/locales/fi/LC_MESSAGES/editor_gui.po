@@ -1122,6 +1122,9 @@ msgstr "Toista salasana"
 msgid "The passwords do not match."
 msgstr "Salasanat eivät täsmää."
 
+msgid "Creating the project…"
+msgstr "Luodaan projektia…"
+
 msgid "Saving the project…"
 msgstr "Tallennetaan projektia…"
 
