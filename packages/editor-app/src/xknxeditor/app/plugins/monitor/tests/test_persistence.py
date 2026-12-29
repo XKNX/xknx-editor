@@ -570,6 +570,63 @@ def test_persist_off_and_on_doubles_nothing(
     assert _seconds(persistence.load(file)) == expected
 
 
+def test_disabling_persist_right_after_project_switch_keeps_both_projects(
+    tmp_path, monkeypatch
+) -> None:
+    recording, log, file_a = _recording(tmp_path, monkeypatch, 3)
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    recording.flush_current()
+    _record(log, 2, start=10)
+    _open(recording, "guid-b", "Haus B")
+    file_b = persistence.group_file("guid-b", "Haus B")
+    assert LogSaver(_log(4)).save(file_b, 0)
+    recording.set_persist(False)
+    assert not recording.persist
+    assert _seconds(persistence.load(file_a)) == [0, 1, 2, 10, 11]
+    assert _seconds(persistence.load(file_b)) == [0, 1, 2, 3]
+    assert _seconds(log.snapshot()) == [0, 1, 2, 3]
+    # Switching on again afterwards in the same project doubles nothing and loses nothing.
+    _record(log, 2, start=100)
+    recording.set_persist(True)
+    assert _seconds(log.snapshot()) == [0, 1, 2, 3, 100, 101]
+    assert _seconds(persistence.load(file_b)) == [0, 1, 2, 3, 100, 101]
+
+
+def test_disabling_persist_right_after_first_project_opens_keeps_saved_telegrams(
+    tmp_path, monkeypatch
+) -> None:
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=4)
+    _record(log, 2, start=100)
+    recording._api.project.is_open = True
+    recording.set_persist(False)
+    assert not recording.persist
+    assert _seconds(log.snapshot()) == [0, 1, 2, 3, 100, 101]
+    assert _seconds(persistence.load(file)) == [0, 1, 2, 3, 100, 101]
+    # Switching on again afterwards in the same project doubles nothing and loses nothing.
+    _record(log, 2, start=200)
+    recording.set_persist(True)
+    assert _seconds(log.snapshot()) == [0, 1, 2, 3, 100, 101, 200, 201]
+    assert _seconds(persistence.load(file)) == [0, 1, 2, 3, 100, 101, 200, 201]
+
+
+def test_disabling_persist_while_next_project_loads_flushes_previous_owner(
+    tmp_path, monkeypatch
+) -> None:
+    recording, log, file_a = _recording(tmp_path, monkeypatch, 3)
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    recording.flush_current()
+    _record(log, 2, start=10)
+    _open(recording, "guid-b", "Haus B")
+    file_b = persistence.group_file("guid-b", "Haus B")
+    assert LogSaver(_log(4)).save(file_b, 0)
+    recording._api.project.loading = True
+    recording.set_persist(False)
+    assert not recording.persist
+    assert _seconds(persistence.load(file_a)) == [0, 1, 2, 10, 11]
+    assert _seconds(persistence.load(file_b)) == [0, 1, 2, 3]
+    assert _seconds(log.snapshot()) == [0, 1, 2, 10, 11]
+
+
 @pytest.mark.parametrize("more", [0, 2])
 @pytest.mark.parametrize("limit", [0, 10])
 def test_persist_on_without_a_project_doubles_nothing_in_the_same_project(
