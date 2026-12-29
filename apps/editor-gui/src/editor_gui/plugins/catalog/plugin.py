@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING, Any
 
 from editor_gui import file_dialogs
@@ -29,6 +29,21 @@ if TYPE_CHECKING:
 def _still_there(chosen: int | None, choices: list[tuple[int, str]]) -> int | None:
     """``chosen``, or None when it is not one of the ``choices`` (id, text) any more."""
     return chosen if any(chosen == one for one, _text in choices) else None
+
+
+def address_ranges(addresses: Iterable[str | None]) -> str:
+    """Individual addresses for the user, in their order, consecutive ones of a line as a range:
+    "1.1.3-1.1.5, 1.1.9"."""
+    runs: list[list[tuple[str, int]]] = []
+    for address in filter(None, addresses):
+        line, _, number = address.rpartition(".")
+        place = (line, int(number))
+        if runs and runs[-1][-1] == (line, place[1] - 1):
+            runs[-1].append(place)
+        else:
+            runs.append([place])
+    ends = ([run[0], run[-1]] if len(run) > 1 else run for run in runs)
+    return ", ".join("-".join(f"{line}.{n}" for line, n in run) for run in ends)
 
 
 def _of_program(item_id: str, program: str) -> bool:
@@ -143,8 +158,8 @@ class CatalogPlugin:
         count: int = 1,
     ) -> None:
         """Add ``product`` to the project (in the space ``space_id``), on the line (segment)
-        ``segment_id``, else ("Automatic") on the space's Current Line or the first TP line;
-        ``count`` devices of it."""
+        ``segment_id``, else ("Automatic") on the space's Current Line or the first TP line
+        below a main line; ``count`` devices of it."""
         # "Add device" needs a project to add into; without one add_device is a silent no-op, so give
         # explicit feedback instead of the button appearing to do nothing.
         if not self._api.project.is_open:
@@ -327,16 +342,26 @@ class CatalogPlugin:
 
                 self._on_main(ask_certificate)
             self._log.info("device added", name=name, id=device_id)
-            self._notify(S.CATALOG_ADD_OK.format(name=name))
+            self._notify(
+                S.CATALOG_ADD_OK.format(name=self._with_addresses(name, [device_id]))
+            )
+
+    def _with_addresses(self, name: str, node_ids: list[int]) -> str:
+        """The product ``name`` with the individual addresses its new devices got: "Dimmer
+        (1.1.3-1.1.5, 1.1.9)"; without the ones that have none."""
+        devices = map(self._api.project.find_device_by_node_id, node_ids)
+        addresses = address_ranges(d.individual_address for d in devices if d)
+        return f"{name} ({addresses})" if addresses else name
 
     def _tell_added(self, added: AddedDevices, wanted: int, name: str) -> None:
         """One message for ``wanted`` devices: how many were added and, when it is not all of
         them, why not. Their certificates are not asked for here, one dialog after the other, but
         when each device is downloaded."""
         number = len(added.node_ids)
+        shown = self._with_addresses(name, added.node_ids)
         if number == wanted:
             self._log.info("devices added", name=name, ids=added.node_ids)
-            text = S.CATALOG_ADDED(number).format(count=number, name=name)
+            text = S.CATALOG_ADDED(number).format(count=number, name=shown)
             secure = self._api.project.secure_commissioning_of
             if self._api.ask_device_certificate is not None and any(
                 secure(node_id) for node_id in added.node_ids
@@ -353,7 +378,7 @@ class CatalogPlugin:
             error=reason,
         )
         text = S.CATALOG_ADDED_SOME(wanted).format(
-            added=number, count=wanted, name=name
+            added=number, count=wanted, name=shown
         )
         self._api.tell_refused(f"{text}\n{reason}".strip())
 

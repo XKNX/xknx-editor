@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.catalog.plugin import address_ranges
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import panel as panel_module
 from editor_gui.strings import get_locale, set_locale
@@ -22,7 +23,7 @@ from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.service import AddedDevices
 from xknxeditor.catalog import ProductSummary
 from xknxeditor.prod.errors import ParseError
-from xknxeditor.proj.core.medium import MediumError
+from xknxeditor.proj.core.medium import MEDIUM_TP, MediumError
 
 from ._catalog_window import BLACK_ITEM, WHITE_ROW, CatalogWindow
 from .add_to_space_support import _plugin
@@ -58,7 +59,7 @@ def test_the_number_typed_is_added_in_one_step(window: CatalogWindow) -> None:
     window.click(ADD)
     assert window.devices() == [(WHITE, OLD, "1.2", "Kitchen")] * 6
     assert _addresses(window) == [f"1.2.{n}" for n in range(1, 7)]
-    assert (window.notices, window.told) == ([_added(6)], [])
+    assert (window.notices, window.told) == ([_added(6, "White (1.2.1-1.2.6)")], [])
     history = window.project.history()
     assert len(history) == steps + 1
     window.project.undo()
@@ -79,6 +80,43 @@ def test_automatic_takes_the_current_line_of_the_room(window: CatalogWindow) -> 
     assert window.devices() == [(WHITE, OLD, "1.2", "Kitchen")] * 2
 
 
+def test_automatic_goes_below_a_main_line_and_tells_the_address(
+    window: CatalogWindow,
+) -> None:
+    project = window.project
+    for area in reversed(project.get_areas()):
+        for line in project.get_lines(area.id):
+            project.set_line_medium(line.id, MEDIUM_TP)
+    window.click(WHITE_ROW)
+    window.click(ADD)
+    assert _addresses(window) == ["1.1.1"]
+    # A line chosen still goes before.
+    window.pick(LINE, _line(window, "1.0"))
+    window.click(ADD)
+    assert set(_addresses(window)) == {"1.1.1", "1.0.1"}
+    assert window.notices == [
+        M.CATALOG_ADD_OK.format(name=f"White ({address})")
+        for address in ("1.1.1", "1.0.1")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("addresses", "expected"),
+    [
+        ([], ""),
+        ([None, ""], ""),
+        (["1.1.3"], "1.1.3"),
+        (["1.1.3", "1.1.4"], "1.1.3-1.1.4"),
+        (["1.1.3", "1.1.4", "1.1.5", "1.1.9"], "1.1.3-1.1.5, 1.1.9"),
+        (["1.1.3", "1.2.4", None, "1.2.5"], "1.1.3, 1.2.4-1.2.5"),
+    ],
+)
+def test_consecutive_addresses_are_told_as_a_range(
+    addresses: list[str | None], expected: str
+) -> None:
+    assert address_ranges(addresses) == expected
+
+
 def test_the_field_is_1_again_after_adding(window: CatalogWindow) -> None:
     window.click(WHITE_ROW)
     window.enter_number(NUMBER, 3)
@@ -88,7 +126,10 @@ def test_the_field_is_1_again_after_adding(window: CatalogWindow) -> None:
     assert window.numbers[NUMBER] == 1
     window.click(ADD)
     assert len(window.devices()) == 4
-    assert window.notices == [_added(3), M.CATALOG_ADD_OK.format(name="White")]
+    assert window.notices == [
+        _added(3, "White (1.1.1-1.1.3)"),
+        M.CATALOG_ADD_OK.format(name="White (1.1.4)"),
+    ]
 
 
 @pytest.mark.parametrize(("typed", "kept"), [(0, 1), (100, 100), (101, 100)])
@@ -128,7 +169,7 @@ def test_several_of_an_online_product(online: CatalogWindow, local: bool) -> Non
     online.work()
     assert online.online.asked == ([] if local else [BLACK_ITEM])
     assert online.devices() == [(BLACK, OLD, "1.2", "Hall")] * 4
-    assert (online.notices, online.told) == ([_added(4, "Black")], [])
+    assert (online.notices, online.told) == ([_added(4, "Black (1.2.1-1.2.4)")], [])
 
 
 @pytest.mark.parametrize("room", [2, 0])
@@ -153,7 +194,8 @@ def test_a_line_that_gets_full(
     window.click(ADD)
     # None is added without an address.
     assert _addresses(window) == ["1.1.1", "1.1.2"][:room]
-    assert window.told == [_some(room, 5, M.CATALOG_ADD_LINE_FULL)]
+    name = "White (1.1.1-1.1.2)" if room else "White"
+    assert window.told == [_some(room, 5, M.CATALOG_ADD_LINE_FULL, name)]
     assert window.notices == []
     assert len(window.project.history()) == steps + (1 if room else 0)
 
@@ -179,7 +221,8 @@ def test_a_refused_device_ends_it(
     window.click(ADD)
     assert len(window.devices()) == 2
     # One message, with the number and the reason.
-    assert window.told == [_some(2, 5, "A device is being programmed.")]
+    reason = "A device is being programmed."
+    assert window.told == [_some(2, 5, reason, "White (1.1.1-1.1.2)")]
     assert (window.notices, shown) == ([], [])
     project.undo()
     assert window.devices() == []
