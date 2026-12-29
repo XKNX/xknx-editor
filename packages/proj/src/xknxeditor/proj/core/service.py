@@ -1645,8 +1645,8 @@ class ProjectService:
         self, project_id: str, restored: Path, password: str | None = None
     ) -> tuple[LostKey, ...]:
         """The devices of the open project whose KNX Secure key would be lost with
-        :meth:`carry_loaded_state`, as ``restored`` does not have the device. Nothing is
-        changed."""
+        :meth:`carry_loaded_state`, as ``restored`` does not have the device, and the scanned
+        certificates that would be. Nothing is changed."""
         self._state(project_id).store.require_same_password()
         stored = Device.extra_subtrees.cast(String)
         with_key = or_(*(stored.contains(name) for name in KEY_NAMES))
@@ -1654,9 +1654,11 @@ class ProjectService:
         # Also of a device that was removed.
         in_step = or_(*(steps.contains(name) for name in KEY_NAMES))
         session = self._state(project_id).session
+        subtrees = session.query(Project).one().info_subtrees or {}
         if not (
             session.query(Device.id).filter(with_key).first()
             or session.query(EventModel.id).filter(in_step).first()
+            or "FDSK=" in (subtrees.get("DeviceCertificates") or "")
         ):
             return ()
         with self._restoring(project_id, restored, password) as (target, current, two):

@@ -29,6 +29,10 @@ from xknxeditor.app.plugins.backups.store import (
     list_backups,
 )
 from xknxeditor.app.plugins.backups.tests.damage import damage
+from xknxeditor.app.plugins.backups.tests.secure_device import (
+    SERIAL_NUMBERS,
+    scan_certificates,
+)
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.service_mixins.project_file import KeysLost
 from xknxeditor.prod.errors import ImportCancelled
@@ -267,6 +271,27 @@ def test_the_key_of_a_device_removed_since_the_import_is_asked_about(env: Env) -
     env.backups.restore(backup, without_keys=asked.value.devices)
     assert len(env.project.devices) == 1
     # Nothing else has the key now, so the state with it is kept for good.
+    [before] = [b for b in env.backups.list_now() if b.info.kind == KIND_RESTORE]
+    assert before.pinned
+
+
+def test_the_certificates_of_an_imported_project_are_asked_about(env: Env) -> None:
+    env.project.close()
+    env.path.unlink()
+    _knxproj(env, env.path)
+    other = _other_knxproj(env.path.with_name("other.knxproj"), "P-01D2", "P-01D3")
+    env.project.import_knxproj(other, env.path)
+    scan_certificates(env.project)
+
+    [backup] = _replaced(env)
+    env.later(minutes=1)
+    with pytest.raises(KeysLost) as asked:
+        env.backups.restore(backup)
+    assert [lost.label for lost in asked.value.devices] == list(SERIAL_NUMBERS)
+    env.backups.restore(backup, without_keys=asked.value.devices)
+    # Nothing of the other project, not its password either.
+    assert env.project.device_certificate_list() == []
+    assert env.project.project_password is None
     [before] = [b for b in env.backups.list_now() if b.info.kind == KIND_RESTORE]
     assert before.pinned
 

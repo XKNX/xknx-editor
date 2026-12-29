@@ -108,7 +108,8 @@ class ProjectDamaged(Exception):
     """The file ``path`` of the open project is damaged, so its state cannot be saved as a backup
     before another one is restored; nothing was changed. ``keys_lost``: the devices whose KNX Secure
     keys only that file would have then, None when the keys in it cannot be read completely.
-    ``keys_known_lost``: those of these devices that could be read, also then."""
+    ``keys_known_lost``: those of these devices that could be read, also then. Both name the scanned
+    certificates too."""
 
     def __init__(
         self, path: Path, keys_lost: list[DeviceWithKey], complete: bool = True
@@ -836,8 +837,9 @@ class BackupService:
 
         Their KNX Secure keys and serial numbers are kept too. The keys of devices the backup does
         not have cannot be: that raises :class:`KeysLost`, with the project as it was, unless all
-        these devices are in ``without_keys`` (those of an earlier :class:`KeysLost`). The state
-        with them is always written as a new backup then, and pinned: nothing else has them.
+        these devices are in ``without_keys`` (those of an earlier :class:`KeysLost`). So do the
+        scanned device certificates of a project imported since. The state with them is always
+        written as a new backup then, and pinned: nothing else has them.
 
         When the file of the open project is damaged, its state cannot be saved: that raises
         :class:`ProjectDamaged` once ``backup`` is found intact. See

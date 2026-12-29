@@ -92,7 +92,7 @@ class Carried:
     """What :func:`carry_loaded` changed. ``parts``: by device id, the parts (names of
     ``LOADED_FIELDS``) that no longer count as loaded. ``tables``: the devices that got another
     ``filter_table_digest``, which only means something for couplers. ``lost_keys``: the devices
-    whose KNX Secure key the restored project does not have. ``protected``: it had no password and
+    whose KNX Secure key the restored project does not have, and the certificates left out. ``protected``: it had no password and
     was given that of the open project, as it holds a key now (see :mod:`.carry_keys`)."""
 
     parts: dict[int, tuple[str, ...]]
@@ -106,9 +106,10 @@ class LostKey:
     """A device of the open project that holds a KNX Secure key the restored one does not have.
     ``serial_number`` (as the project stores it) is set when the key is that of another device,
     which it was before or after a replacement. ``id_reused``: the device was removed, and another
-    one has its id by now."""
+    one has its id by now. ``device_id`` None: not a key a device holds, but the scanned certificate
+    (FDSK) for the device with this serial number."""
 
-    device_id: int
+    device_id: int | None
     name: str
     serial_number: str = ""
     id_reused: bool = False
