@@ -17,6 +17,7 @@ from xknxeditor.app.device import (
     device_label,
 )
 from xknxeditor.app.plugins.connection.messages import S as CONNECTION_S
+from xknxeditor.app.plugins.project.device_names import numbered_names
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.object_linking import sending_first
 from xknxeditor.app.plugins.project.paste import (
@@ -395,6 +396,7 @@ class DevicesMixin(Declared):
         hardware2program_ref_id: str | None,
         app: Application | None,
         product: DeviceProduct,
+        name: str = "",
         secure_commissioning: bool | None = None,
         space_id: int | None = None,
         segment_id: int | None = None,
@@ -402,7 +404,10 @@ class DevicesMixin(Declared):
         """Add ``count`` devices of one product as :meth:`add_device` adds one, all on the same
         line, in one undo step named ``label(number added)``. The first one that is refused, or
         that would get no individual address as the line is full, ends it; the ones before it
-        stay. Raises ``MediumError`` as :meth:`add_device`, nothing is added then."""
+        stay. They get ``name`` with a running number (see :func:`numbered_names`, which refuses
+        a name that gets too long before anything is added), or none.
+        Raises ``MediumError`` as :meth:`add_device`, nothing is added then."""
+        names = numbered_names(name, count)
         added: list[int] = []
         if self._pid is None:
             return AddedDevices(added)
@@ -411,14 +416,14 @@ class DevicesMixin(Declared):
         token = raise_on_refusal.set(True)
         try:
             with self.one_undo_step(lambda: label(len(added)), atomic=True):
-                for _ in range(count):
+                for device_name in names:
                     if self._line_full(segment_id, hardware2program_ref_id):
                         return AddedDevices(added, line_full=True)
                     try:
                         node_id = self.add_device(
                             product_ref_id,
                             hardware2program_ref_id=hardware2program_ref_id,
-                            name="",
+                            name=device_name,
                             app=app,
                             product=product,
                             secure_commissioning=secure_commissioning,

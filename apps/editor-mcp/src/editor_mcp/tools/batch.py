@@ -42,9 +42,11 @@ from editor_mcp.tools.project import (
     MEDIA,
     PLUGIN_PARAMETERS_ERROR,
     Name,
+    add_several_devices,
     apply_parameter,
     change_bus_interface,
     check_datapoint_type,
+    check_new_devices,
     check_new_space,
     com_object_hidden,
     create_space,
@@ -349,6 +351,14 @@ def _value_issue(op: str, params: dict[str, Any]) -> str | None:
             return "name must be a text"
         if name is not None and len(name) > MAX_NAME:
             return f"name must have at most {MAX_NAME} characters"
+    if op == "add_device":
+        count = params.get("count", 1)
+        if not isinstance(count, int) or isinstance(count, bool):
+            return "count must be a whole number"
+        try:
+            check_new_devices(count, params.get("name") or "")
+        except ToolError as exc:
+            return str(exc)
     if op in ("rename_device", "set_description"):
         description = params.get("description")
         if not isinstance(description, str) and (
@@ -510,6 +520,18 @@ def _operations(
         space_id = p.get("space_id")
         if space_id is not None and project.find_space(space_id) is None:
             raise ValueError(f"no space with id {space_id}")
+        count = p.get("count", 1)
+        if count > 1:
+            ids = add_several_devices(
+                project,
+                catalog,
+                product,
+                app,
+                count=count,
+                name=p.get("name") or "",
+                space_id=space_id,
+            )
+            return {"node_id": ids[0], "node_ids": ids}
         node_id = project.add_device(
             product_ref_id=product.product_ref_id,
             hardware2program_ref_id=product.hardware2program_ref_id,
@@ -1233,9 +1255,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         never {"device": "1.0.30"}.
 
         Supported ops with required params (optional params in brackets) and success result fields:
-        - add_device: product_ref_id [name, space_id] -> {node_id}; uses the first matching
+        - add_device: product_ref_id [name, space_id, count] -> {node_id}; uses the first matching
           catalog product; with space_id it is added to that space, on its Current Line. Its
-          address is the one project_add_device gives it.
+          address is the one project_add_device gives it. With count (1 to 100) above 1 it adds
+          several, or none, and names them as project_add_device does -> {node_id, node_ids}.
         - rename_device: device, [name] [description] (at least one) -> {node_id}.
           For each field being written, pass [expected_name] or [expected_description] from
           project_get_device to reject both changes on a mismatch. Null skips that check.
