@@ -1843,6 +1843,25 @@ msgid_plural "{count} building parts have a type this editor does not know. They
 msgstr[0] "{count} pjesë ndërtese ka një lloj që ky redaktues nuk e njeh. U importua si pjesë e përgjithshme ndërtese: {parts}"
 msgstr[1] "{count} pjesë ndërtese kanë një lloj që ky redaktues nuk e njeh. U importuan si pjesë të përgjithshme ndërtese: {parts}"
 
+msgid "{count} group object is linked to group addresses that are not in the project. These links were left out: {objects}"
+msgid_plural "{count} group objects are linked to group addresses that are not in the project. These links were left out: {objects}"
+msgstr[0] "{count} objekt grupi është i lidhur me adresa grupi që nuk janë në projekt. Këto lidhje u lanë jashtë: {objects}"
+msgstr[1] "{count} objekte grupi janë të lidhura me adresa grupi që nuk janë në projekt. Këto lidhje u lanë jashtë: {objects}"
+
+msgid "{items} and {count} more"
+msgid_plural "{items} and {count} more"
+msgstr[0] "{items} dhe {count} tjetër"
+msgstr[1] "{items} dhe {count} të tjera"
+
+msgid "The numbers in the original file and in the project differ for an unknown reason. {kind}: {in_file} in the file, {stored} in the project. Keep the original file."
+msgstr "Numrat në skedarin origjinal dhe në projekt ndryshojnë për një arsye të panjohur. {kind}: {in_file} në skedar, {stored} në projekt. Ruajeni skedarin origjinal."
+
+msgid "Links"
+msgstr "Lidhjet"
+
+msgid "Building Parts"
+msgstr "Pjesët e ndërtesës"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Skedari origjinal kishte {count} instalim. Ai u bashkua në një."

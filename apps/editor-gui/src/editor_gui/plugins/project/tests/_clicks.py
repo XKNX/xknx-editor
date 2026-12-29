@@ -24,6 +24,8 @@ class Clicks:
         self.open: set[str] = set()
         # Drop-downs opened once (by label), their entries listed as in the open popup.
         self.combos: set[str] = set()
+        # Checkboxes to click (by label).
+        self.boxes: set[str] = set()
         self._entered: list[bool] = []
         self._combos_entered: list[bool] = []
         real_end_combo = imgui.end_combo
@@ -133,6 +135,18 @@ class Clicks:
                     return opened
 
                 monkeypatch.setattr(module, "begin_combo", begin_combo)
+            if hasattr(module, "checkbox"):
+
+                def checkbox(
+                    label: str, value: bool, _real: Any = module.checkbox, **kwargs: Any
+                ) -> tuple[bool, bool]:
+                    result = _real(label, value, **kwargs)
+                    if label in self.boxes:
+                        self.boxes.discard(label)
+                        return True, not value
+                    return result
+
+                monkeypatch.setattr(module, "checkbox", checkbox)
             if not hasattr(module, "dialog_buttons"):
                 continue
             real_buttons = module.dialog_buttons

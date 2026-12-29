@@ -42,9 +42,11 @@ from editor_mcp.tools.project import (
     MEDIA,
     PLUGIN_PARAMETERS_ERROR,
     Name,
+    add_several_devices,
     apply_parameter,
     change_bus_interface,
     check_datapoint_type,
+    check_new_devices,
     check_new_space,
     com_object_hidden,
     create_space,
@@ -74,8 +76,10 @@ from editor_mcp.tools.structure import (
     add_function_group_address,
     check_new_functions,
     create_function,
+    set_function_group_address_role,
     set_function_type,
 )
+from editor_mcp.type_sizes import size_mismatches
 from xknxeditor.app.device_plugins import parameters_in_plugin
 from xknxeditor.app.file_names import full_path
 from xknxeditor.app.gira_gateway import capture_session
@@ -117,6 +121,7 @@ _PREVIEWED = (
     "replaced_sending_group_address_ids",
     "unsecured_group_address_ids",
     "security_tables_too_small",
+    "size_mismatches",
     # Of an import into a Gira gateway.
     "rejected_associations",
     "message",
@@ -261,6 +266,14 @@ class _AddFunctionGroupAddress(_ToolOp):
         )
 
 
+class _SetFunctionGroupAddressRole(_ToolOp):
+    link_id: int
+    role: Name = ""
+
+    def apply(self, project: ProjectService) -> dict[str, Any]:
+        return set_function_group_address_role(project, self.link_id, self.role)
+
+
 class _RenameArea(_ToolOp):
     area_id: int
     name: Name
@@ -287,6 +300,7 @@ _TOOL_OPS: dict[str, type[_ToolOp]] = {
     "create_function": _CreateFunction,
     "set_function_type": _SetFunctionType,
     "add_function_group_address": _AddFunctionGroupAddress,
+    "set_function_group_address_role": _SetFunctionGroupAddressRole,
     "rename_area": _RenameArea,
     "rename_line": _RenameLine,
 }
@@ -372,6 +386,14 @@ def _value_issue(op: str, params: dict[str, Any]) -> str | None:
             return "name must be a text"
         if name is not None and len(name) > MAX_NAME:
             return f"name must have at most {MAX_NAME} characters"
+    if op == "add_device":
+        count = params.get("count", 1)
+        if not isinstance(count, int) or isinstance(count, bool):
+            return "count must be a whole number"
+        try:
+            check_new_devices(count, params.get("name") or "")
+        except ToolError as exc:
+            return str(exc)
     if op in ("rename_device", "set_description"):
         description = params.get("description")
         if not isinstance(description, str) and (
@@ -411,7 +433,10 @@ def _try_operations(
         check_cancelled(cancel)
         if check["valid"]:
             try:
-                with copy.noticing_outgrown() as outgrown:
+                with (
+                    copy.noticing_outgrown() as outgrown,
+                    copy.noticing_size_mismatches() as mismatches,
+                ):
                     made = handlers[operation["op"]][1](operation.get("params") or {})
             except Exception as exc:
                 check_cancelled(cancel)
@@ -425,7 +450,11 @@ def _try_operations(
             else:
                 if operation["op"] == "create_group_address":
                     created[made["group_address_id"]] = index
-                made = {**made, **outgrown_tables(outgrown)}
+                made = {
+                    **made,
+                    **outgrown_tables(outgrown),
+                    **size_mismatches(mismatches),
+                }
                 check |= {key: made[key] for key in _PREVIEWED if made.get(key)}
         results.append(check)
     return results
@@ -543,6 +572,18 @@ def _operations(
         space_id = p.get("space_id")
         if space_id is not None and project.find_space(space_id) is None:
             raise ValueError(f"no space with id {space_id}")
+        count = p.get("count", 1)
+        if count > 1:
+            ids = add_several_devices(
+                project,
+                catalog,
+                product,
+                app,
+                count=count,
+                name=p.get("name") or "",
+                space_id=space_id,
+            )
+            return {"node_id": ids[0], "node_ids": ids}
         node_id = project.add_device(
             product_ref_id=product.product_ref_id,
             hardware2program_ref_id=product.hardware2program_ref_id,
@@ -1270,9 +1311,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         set_device_space.
 
         Supported ops with required params (optional params in brackets) and success result fields:
-        - add_device: product_ref_id [name, space_id] -> {node_id}; uses the first matching
+        - add_device: product_ref_id [name, space_id, count] -> {node_id}; uses the first matching
           catalog product; with space_id it is added to that space, on its Current Line. Its
-          address is the one project_add_device gives it.
+          address is the one project_add_device gives it. With count (1 to 100) above 1 it adds
+          several, or none, and names them as project_add_device does -> {node_id, node_ids}.
         - rename_device: device, [name] [description] (at least one) -> {node_id}.
           For each field being written, pass [expected_name] or [expected_description] from
           project_get_device to reject both changes on a mismatch. Null skips that check.
@@ -1368,7 +1410,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           then counts the group address as having a value source.
         - rename_group_range: group_range_id, name -> {group_range_id}.
         - rename_function: function_id, name -> {function_id}.
-        - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}.
+        - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}, and
+          size_mismatches as project_set_group_address_dpt.
         - move_group_address: ga, group_range_id -> {group_address_id}; as
           project_move_group_address. For the same change of several group addresses use
           project_move_group_addresses, project_remove_group_addresses and
@@ -1392,7 +1435,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           made only with a medium (TP, PL, RF, IP or IoT), else medium is null.
         - create_line: area_id, line_number (0-15) [name, medium] -> {line_id, medium}; medium as
           for project_create_line, the result names the one the line got.
-        The next eleven are the tools of the same name (project_create_space, ...), with their
+        The next twelve are the tools of the same name (project_create_space, ...), with their
         params, results and refusals; an unknown param is refused:
         - create_space: space_type [name, parent_id, usage, count] -> {space_id, space_ids, ...}
         - rename_space: space_id, name
@@ -1403,6 +1446,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - create_function: space_id [name, function_type, count] -> {function_id, function_ids, ...}
         - set_function_type: function_id, function_type
         - add_function_group_address: function_id, ga [role] -> {link_id, ...}
+        - set_function_group_address_role: link_id [role; omitted: derived] -> {link_id, ...}
         - rename_area: area_id, name
         - rename_line: line_id, name
         - set_comment: kind [element_id] [field="comment"], text | paragraphs -> {kind, element_id,
@@ -1432,7 +1476,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         do, when it does: lost_links, devices_with_loaded_key (as for project_remove_device: tell
         the user), dpt_mismatch, hidden, already_linked,
         replaced_sending_group_address_ids, unsecured_group_address_ids,
-        security_tables_too_small, and rejected_associations with message for an import into a
+        security_tables_too_small, size_mismatches, and rejected_associations with message for an import into a
         Gira gateway. index is zero-based. ``changes`` is what all valid operations
         change together, by devices, group_addresses, project, group_ranges, spaces, functions,
         topology and trades (only those with changes): lists of {key, kind, detail} as
@@ -1546,9 +1590,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     continue
                 handler = handlers[op["op"]][1]
                 try:
-                    with project.noticing_outgrown() as outgrown:
+                    with (
+                        project.noticing_outgrown() as outgrown,
+                        project.noticing_size_mismatches() as mismatches,
+                    ):
                         result = handler(op.get("params", {}) or {})
-                    result = {**result, **outgrown_tables(outgrown)}
+                    result = {
+                        **result,
+                        **outgrown_tables(outgrown),
+                        **size_mismatches(mismatches),
+                    }
                     results.append(
                         {"index": i, "op": op["op"], "status": "ok", "result": result}
                     )

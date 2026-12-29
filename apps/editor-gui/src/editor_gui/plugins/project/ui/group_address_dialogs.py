@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import GroupRangeInfo
 
 
-class _Question:
+class Question:
     """A dialog about some group addresses. Those deleted or moved elsewhere (over MCP) while it
     is open are taken out of it: another one may have their id by now."""
 
@@ -46,9 +46,16 @@ class _Question:
         self._open = False
 
     def _begin(
-        self, title: str, tree: list[GroupRangeInfo], *, real: bool
+        self,
+        title: str,
+        tree: list[GroupRangeInfo],
+        *,
+        real: bool,
+        width: float = QUESTION_WIDTH,
+        height: float | None = None,
     ) -> list[int]:
-        """Begin the dialog; the group addresses it is about, none when it does not show."""
+        """Begin the dialog (its size as for ``begin_dialog``); the group addresses it is about,
+        none when it does not show."""
         if real and self._places and tree is not self._tree:
             self._tree = tree
             now = places_of(tree, self._places)
@@ -56,7 +63,7 @@ class _Question:
         if self._open:
             imgui.open_popup(title)
             self._open = False
-        if not begin_dialog(title, width=QUESTION_WIDTH):
+        if not begin_dialog(title, width=width, height=height):
             return []
         if not self._places:
             imgui.close_current_popup()
@@ -68,7 +75,7 @@ class _Question:
         imgui.close_current_popup()
 
 
-class DeleteQuestion(_Question):
+class DeleteQuestion(Question):
     """Asks before several group addresses are deleted, telling how many links go with them and
     how many something other than a group object uses."""
 
@@ -111,7 +118,7 @@ class DeleteQuestion(_Question):
         end_dialog()
 
 
-class DataTypeQuestion(_Question):
+class DataTypeQuestion(Question):
     """Asks for the data type one or several group addresses get. ``dpt_names`` are those of the
     master data ({} without it: the type is then typed)."""
 

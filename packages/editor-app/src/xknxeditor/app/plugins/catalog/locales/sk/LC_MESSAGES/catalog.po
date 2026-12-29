@@ -402,3 +402,9 @@ msgstr "Zobraziť skryté produkty"
 
 msgid "Nothing found for this search"
 msgstr "Pre toto hľadanie sa nič nenašlo"
+
+msgid "(name of the product)"
+msgstr "(názov produktu)"
+
+msgid "The name is too long with its number."
+msgstr "Názov je aj s číslom príliš dlhý."
