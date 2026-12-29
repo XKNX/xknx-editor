@@ -317,7 +317,8 @@ class CatalogStrings:
 
     @property
     def CATALOG_ADD_LINE_AUTO(self) -> str:
-        # The line a new device goes on: the room's Current Line, else the first TP line.
+        # The line a new device goes on: the room's Current Line, else the first TP line
+        # below a main line.
         return _("Automatic")
 
     @property
@@ -325,7 +326,8 @@ class CatalogStrings:
         # The tooltip of the "Line" drop-down.
         return _(
             "Automatic: the device goes on the Current Line of the room chosen, without one on "
-            "the first TP line."
+            "the first TP line below a main line. Only if there is none, it goes on a main line or "
+            "the backbone."
         )
 
     @property

@@ -22,7 +22,11 @@ from xknxeditor.app.plugins.project.medium_text import medium_error_text
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.space_text import space_error_text
 from xknxeditor.proj import ProjectService as CoreService
-from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
+from xknxeditor.proj.core.addressing import (
+    GroupAddressStyle,
+    format_ga,
+    numbered_start,
+)
 from xknxeditor.proj.core.coupler_rules import PlacementRules
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.medium import MAX_LINES, MediumError
@@ -1177,7 +1181,8 @@ class Paster:
     ) -> list[int]:
         """Copies of middle groups below the main group ``parent_id``, or of main groups
         (``parent_id`` None); their group addresses keep their place in the group, the middle
-        groups of a main group their number. Free style ranges see
+        groups of a main group their number. A group whose first group address would become
+        0/0/0 does not get the number 0, as when it is moved. Free style ranges see
         :meth:`_paste_free_ranges`."""
         sources = [self.row(GroupRange, ident) for ident in ids]
         if self._style is GroupAddressStyle.FREE:
@@ -1188,8 +1193,10 @@ class Paster:
                 for r in self._core.root_group_ranges(self._pid, self._installation)
             }
             numbers = range(32)
+            zero_reserved = True
         else:
             parent = self.row(GroupRange, parent_id)
+            zero_reserved = numbered_start(parent.range_start) == 0
             used = {(r.range_start >> 8) & 0x7 for r in parent.children}
             numbers = range(8)
         pool = AddressPool(
@@ -1202,8 +1209,24 @@ class Paster:
             base=0,
             skip_zero=False,
         )
+        # The first group address of each group that cannot have the number 0, by its id.
+        firsts = {
+            source.id: first
+            for source in sources
+            if zero_reserved and (first := self._first_address(source)) is not None
+        }
+        others = len(firsts) * count  # copies still to come that cannot have it
         if pool.room() < len(sources) * count:
             raise PasteError("group_ranges")
+        if pool.room(zero=False) < others:
+            first = next(iter(firsts.values()))
+            raise PasteError(
+                "group_ranges",
+                text=S.GROUP_NUMBER_RESERVED.format(
+                    address=format_ga(first, self._style),
+                    reserved=format_ga(0, self._style),
+                ),
+            )
         addresses = self._core.used_group_addresses(self._pid, self._installation)
         created: list[int] = []
         for _ in range(count):
@@ -1213,13 +1236,23 @@ class Paster:
                     if parent_id is None
                     else (source.range_start >> 8) & 0x7
                 )
-                number = pool.take(own)
+                if source.id in firsts:
+                    others -= 1
+                number = pool.take(own, zero=source.id not in firsts, others=others)
                 if number is None:
                     continue
                 new_id = self._range_copy(source, parent_id, number, addresses)
                 if new_id is not None:
                     created.append(new_id)
         return created
+
+    def _first_address(self, source: GroupRange) -> int | None:
+        """The address the group ``source`` starts with (x/0/0 of a main group, x/y/0 of a middle
+        group), when it or a middle group in it has that group address."""
+        first = group_base(source.range_start, self._style)
+        groups = (source, *source.children)
+        held = any(ga.address == first for g in groups for ga in g.group_addresses)
+        return first if held else None
 
     def _paste_free_ranges(
         self,

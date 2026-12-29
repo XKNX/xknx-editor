@@ -2004,6 +2004,9 @@ msgid ""
 "configuration."
 msgstr "XKNX Editor 目前只能读取此网关。请使用 ETS 更改其 DALI 配置。"
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "项目中还没有此通道的 DALI 数据；在此处进行首次更改时会保存。网关中已有的内容不会显示，之后编程此规划时将被替换。"
+
 msgid "Read Time Control"
 msgstr "读取定时控制"
 
@@ -6786,6 +6789,24 @@ msgstr[0] "{count} 个设备无法更新："
 msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "更新 {count} 个设备的应用程序"
+
+msgid "Update Results"
+msgstr "更新结果"
+
+msgid "Update Results…"
+msgstr "更新结果…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "自打开项目以来未更新任何应用程序"
+
+msgid "{time} (undone)"
+msgstr "{time}（已撤消）"
+
+msgid "Removed by the update:"
+msgstr "此更新移除的内容："
+
+msgid "Updated, with nothing removed:"
+msgstr "已更新，未移除任何内容："
 
 msgid "Update canceled, nothing was changed"
 msgstr "更新已取消，未作任何更改"

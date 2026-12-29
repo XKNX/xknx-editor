@@ -1952,6 +1952,9 @@ msgid ""
 "configuration."
 msgstr "Az XKNX Editor egyelőre csak olvassa ezt az átjárót. A DALI-konfigurációját az ETS-ben módosíthatja."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "A projektben még nincsenek DALI-adatok ehhez a csatornához; az első itteni módosítás menti őket. Az átjáró meglévő tartalma nem látható, és a terv későbbi programozása lecseréli."
+
 msgid "Read Time Control"
 msgstr "Idővezérlés kiolvasása"
 
@@ -6915,6 +6918,24 @@ msgid "Update application program of {count} device"
 msgid_plural "Update application program of {count} devices"
 msgstr[0] "{count} készülék alkalmazási programjának frissítése"
 msgstr[1] "{count} készülék alkalmazási programjának frissítése"
+
+msgid "Update Results"
+msgstr "Frissítési eredmények"
+
+msgid "Update Results…"
+msgstr "Frissítési eredmények…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "A projekt megnyitása óta egyetlen alkalmazási program sem frissült"
+
+msgid "{time} (undone)"
+msgstr "{time} (visszavonva)"
+
+msgid "Removed by the update:"
+msgstr "A frissítés eltávolította:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Frissítve, semmi sem lett eltávolítva:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Frissítés megszakítva, semmi sem változott"

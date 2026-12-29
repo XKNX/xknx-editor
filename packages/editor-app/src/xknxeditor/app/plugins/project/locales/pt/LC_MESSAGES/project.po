@@ -2020,6 +2020,9 @@ msgid ""
 "configuration."
 msgstr "Por enquanto, o XKNX Editor apenas lê este gateway. Use o ETS para alterar a configuração DALI."
 
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "O projeto ainda não tem dados DALI deste canal; a primeira alteração feita aqui guarda-os. O que o gateway já contém não é mostrado e será substituído quando este planeamento for programado mais tarde."
+
 msgid "Read Time Control"
 msgstr "Ler programação horária"
 
@@ -6989,6 +6992,24 @@ msgid_plural "Update application program of {count} devices"
 msgstr[0] "Atualizar programa de aplicação de {count} dispositivo"
 msgstr[1] "Atualizar programa de aplicação de {count} de dispositivos"
 msgstr[2] "Atualizar programa de aplicação de {count} dispositivos"
+
+msgid "Update Results"
+msgstr "Resultados da Atualização"
+
+msgid "Update Results…"
+msgstr "Resultados da Atualização…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Nenhum programa de aplicação foi atualizado desde que o projeto foi aberto"
+
+msgid "{time} (undone)"
+msgstr "{time} (anulada)"
+
+msgid "Removed by the update:"
+msgstr "Removido pela atualização:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Atualizados, nada foi removido:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Atualização cancelada, nada foi alterado"

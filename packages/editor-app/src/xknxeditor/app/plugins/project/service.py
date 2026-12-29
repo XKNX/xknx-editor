@@ -35,7 +35,10 @@ from xknxeditor.app.plugins.project.local_copy import (
 from xknxeditor.app.plugins.project.messages import S
 from xknxeditor.app.plugins.project.service_mixins import ParamMode as ParamMode
 from xknxeditor.app.plugins.project.service_mixins._declared import Declared
-from xknxeditor.app.plugins.project.service_mixins.app_change import AppChangeMixin
+from xknxeditor.app.plugins.project.service_mixins.app_change import (
+    AppChangeMixin,
+    ApplicationUpdateResult,
+)
 from xknxeditor.app.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult as UpdateApplicationResult,
 )
@@ -318,6 +321,8 @@ class ProjectService(
         # The session Save As is going on with: it closes and opens the project meanwhile, which
         # the window sees while Save As runs on a worker.
         self._saved_session: int | None = None
+        # What the application updates did since the project was opened, newest first.
+        self._update_results: tuple[ApplicationUpdateResult, ...] = ()
         self._dali_reports: dict[
             tuple[int, int], tuple[str, str, DiagnosticReport]
         ] = {}
@@ -1069,6 +1074,7 @@ class ProjectService(
         if self._pid is not None:
             self._svc.set_history_listener(self._pid, self._history_changed)
         self._navigation = _NavigationState()
+        self._update_results = ()
         self._devices_cache = None
         self._object_index = None
         self._unsecured.clear()
