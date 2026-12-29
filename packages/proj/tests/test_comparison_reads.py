@@ -51,6 +51,24 @@ def test_group_key_digests(tmp_path: Path) -> None:
     assert third not in digests
 
 
+def test_backbone_key_digest(tmp_path: Path) -> None:
+    path = tmp_path / "p.xknx"
+    svc, pid, _ = _project(path)
+    assert svc.backbone_key_digest(pid) == ""
+    svc.ensure_backbone_key(pid)
+    key = svc.ip_backbone_key(pid)
+    assert key is not None
+    digest = svc.backbone_key_digest(pid)
+    assert digest == hashlib.sha256(key).hexdigest()
+    svc.close(pid)
+
+    before = path.read_bytes()
+    pid = svc.open(path, _PASSWORD)
+    assert svc.backbone_key_digest(pid) == digest
+    svc.close(pid)
+    assert path.read_bytes() == before
+
+
 def test_acknowledged_links(tmp_path: Path) -> None:
     svc, pid, (first, second, _) = _project(tmp_path / "p.xknx")
     segment = svc.topology(pid, 0).areas[0].lines[0].segments[0].id

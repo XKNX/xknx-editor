@@ -17,6 +17,7 @@ from xknxeditor.catalog.core.stored_files import (
     product_file,
     store_dir,
     stored_name,
+    stored_paths,
 )
 from xknxeditor.catalog.models import (
     Application,
@@ -28,6 +29,7 @@ from xknxeditor.catalog.models import (
     HardwareProgramCouplerCapability,
     HardwareProgramMediumType,
     Manufacturer,
+    ProductFile,
     TranslatedName,
     UncatalogedProduct,
 )
@@ -59,20 +61,17 @@ class _Program:
     manufacturer_id: str
 
 
-def _unused_files(session: Session, programs: list[_Program]) -> list[str]:
-    """The product files of ``programs`` in the catalog's store that no hardware program refers to.
+def _unused_files(session: Session, paths: set[str]) -> list[str]:
+    """Those of ``paths`` in the catalog's store that no hardware program or product refers to.
 
     Files are compared by name: the same one is stored under another path when the data folder was
     moved in between. A file outside the store (of a copied data folder's original, or kept
     elsewhere on purpose) is not the catalog's to remove."""
     store = store_dir(session)
-    files = {p.knxprod_path for p in programs if Path(p.knxprod_path).parent == store}
+    files = {path for path in paths if Path(path).parent == store}
     if not files:
         return []
-    used = {
-        stored_name(path)
-        for path in session.scalars(select(HardwareProgram.knxprod_path).distinct())
-    }
+    used = {stored_name(path) for path in stored_paths(session)}
     return sorted(file for file in files if stored_name(file) not in used)
 
 
@@ -87,6 +86,29 @@ def _delete_uncataloged(
     programs = set(session.scalars(select(row.hardware_program_id).where(selected)))
     session.execute(delete(row).where(selected))
     return programs
+
+
+def _delete_product_files(
+    session: Session,
+    product_ref_id: str,
+    hardware_program_id: str | None,
+    kept_programs: set[str],
+    removed_programs: list[str],
+) -> set[str]:
+    """Forget the files of the deleted product, but for ``kept_programs``, and those of all
+    products of ``removed_programs``; the paths of these files."""
+    row = ProductFile
+    selected = row.product_ref_id == product_ref_id
+    if hardware_program_id is not None:
+        selected &= row.hardware_program_id == hardware_program_id
+    selected &= row.hardware_program_id.not_in(kept_programs)
+    selected |= row.hardware_program_id.in_(removed_programs)
+    paths = {
+        product_file(session, path)
+        for path in session.scalars(select(row.knxprod_path).where(selected))
+    }
+    session.execute(delete(row).where(selected))
+    return paths
 
 
 def _in_use(session: Session, programs: set[str], needed: Collection[str]) -> set[str]:
@@ -125,7 +147,8 @@ def _delete_rows(
     unnamed = {item_id for _, _, item_id in rows}
     # A program that came with a project stays for the devices that use it.
     uncataloged -= program_ids
-    program_ids |= uncataloged - _in_use(session, uncataloged, needed)
+    in_use = _in_use(session, uncataloged, needed)
+    program_ids |= uncataloged - in_use
     session.execute(delete(csp).where(selected))
 
     # Hardware programs no longer bound to any catalog item or product without one.
@@ -171,6 +194,9 @@ def _delete_rows(
     )
     session.execute(
         delete(HardwareProgram).where(HardwareProgram.id.in_(removed_program_ids))
+    )
+    files = {p.knxprod_path for p in programs} | _delete_product_files(
+        session, product_ref_id, hardware_program_id, in_use, removed_program_ids
     )
 
     # Hardware without programs.
@@ -264,7 +290,7 @@ def _delete_rows(
         removed_hardware=sorted(removed_hardware),
         removed_sections=removed_sections,
         removed_manufacturers=sorted(removed_manufacturers),
-        removed_files=_unused_files(session, programs),
+        removed_files=_unused_files(session, files),
     )
     return deletion, programs
 

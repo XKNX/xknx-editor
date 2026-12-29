@@ -22,9 +22,9 @@ from editor_gui.plugins.home_assistant.tests.window_support import (
     window_env,
 )
 from editor_gui.strings import S as app_strings
-from xknxeditor.app.integrations.home_assistant.areas import AreaState
-from xknxeditor.app.integrations.home_assistant.imports import HomeAssistantSpace
-from xknxeditor.app.integrations.home_assistant.service import CREATED_BY
+from xknxeditor.home_assistant.areas import AreaState
+from xknxeditor.home_assistant.imports import HomeAssistantSpace
+from xknxeditor.home_assistant.service import CREATED_BY
 from xknxeditor.proj.core.knxproj_export import export_knxproj
 from xknxeditor.proj.core.project_model import function_identifier
 

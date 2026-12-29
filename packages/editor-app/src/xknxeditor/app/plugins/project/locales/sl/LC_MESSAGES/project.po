@@ -1325,9 +1325,6 @@ msgstr "Podatkovni tip"
 msgid "Value"
 msgstr "Vrednost"
 
-msgid "Set the data type of the group address to write a value."
-msgstr "Če želite zapisati vrednost, nastavite podatkovni tip skupinskega naslova."
-
 msgid "Write"
 msgstr "Zapiši"
 
@@ -1963,6 +1960,9 @@ msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
 "configuration."
 msgstr "XKNX Editor ta prehod za zdaj samo bere. Njegovo konfiguracijo DALI spremenite v ETS."
+
+msgid "The project has no DALI data of this channel yet; the first change here saves it. What the gateway already holds is not shown, and programming this plan later replaces it."
+msgstr "Projekt še nima podatkov DALI tega kanala; shrani jih prva sprememba tukaj. Kar prehod že vsebuje, ni prikazano in bo zamenjano, ko bo ta načrt pozneje programiran."
 
 msgid "Read Time Control"
 msgstr "Preberi časovno krmiljenje"
@@ -7100,6 +7100,24 @@ msgstr[0] "Posodobitev aplikacijskega programa {count} naprave"
 msgstr[1] "Posodobitev aplikacijskega programa {count} naprav"
 msgstr[2] "Posodobitev aplikacijskega programa {count} naprav"
 msgstr[3] "Posodobitev aplikacijskega programa {count} naprav"
+
+msgid "Update Results"
+msgstr "Rezultati posodobitev"
+
+msgid "Update Results…"
+msgstr "Rezultati posodobitev…"
+
+msgid "No application program was updated since the project was opened"
+msgstr "Od odprtja projekta ni bil posodobljen noben aplikacijski program"
+
+msgid "{time} (undone)"
+msgstr "{time} (razveljavljeno)"
+
+msgid "Removed by the update:"
+msgstr "Odstranila posodobitev:"
+
+msgid "Updated, with nothing removed:"
+msgstr "Posodobljeno, nič ni bilo odstranjeno:"
 
 msgid "Update canceled, nothing was changed"
 msgstr "Posodobitev preklicana, nič ni bilo spremenjeno"

@@ -21,18 +21,18 @@ from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.app import export_snapshot, settings
 from xknxeditor.app.concurrency import MainThreadExecutor
-from xknxeditor.app.integrations.home_assistant.tests.project_model_integration_support import (
-    _activate_tree_objects,
-    _import,
-    _reopen,
-    _with_allocator_application,
-    _with_tree_application,
-)
 from xknxeditor.app.plugins.project.service import ProjectService
 from xknxeditor.app.plugins.project.tests._replaced_file import (
     HOW,
     not_on_windows,
     take_file,
+)
+from xknxeditor.app.plugins.project.tests.project_model_integration_support import (
+    _activate_tree_objects,
+    _import,
+    _reopen,
+    _with_allocator_application,
+    _with_tree_application,
 )
 from xknxeditor.app.tests.export_evaluation_support import _content, _device
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI

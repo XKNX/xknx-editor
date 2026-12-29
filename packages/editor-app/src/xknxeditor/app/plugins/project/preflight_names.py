@@ -19,7 +19,7 @@ from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field, replace
-from itertools import accumulate, groupby
+from itertools import accumulate
 from typing import TYPE_CHECKING, Literal
 
 from xknxeditor.app.device import com_object_display_name
@@ -564,11 +564,10 @@ def _named(
     wanted = {ref for item, _ in found for ref in item.ref_ids}
     hidden = set(_hidden_parameters(view))
     nodes: dict[str, tuple[int, UiParameter, tuple[str, ...]]] = {}
-    for order, (parameter, path) in enumerate(walk_parameters(view, [])):
+    # A page named as its channel is told once.
+    for order, (parameter, path) in enumerate(walk_parameters(view, [], once=True)):
         if parameter.ref_id in wanted and parameter.ref_id not in hidden:
-            # A page named as its channel is told once.
-            pages = tuple(name for name, _ in groupby(path))
-            nodes.setdefault(parameter.ref_id, (order, parameter, pages))
+            nodes.setdefault(parameter.ref_id, (order, parameter, tuple(path)))
     result: list[tuple[int, SettingDifference]] = []
     for item, bits in found:
         # Of a parameter shown in several places the one whose value the download writes.

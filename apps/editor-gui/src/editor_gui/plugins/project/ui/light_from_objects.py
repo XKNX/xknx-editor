@@ -16,7 +16,7 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.group_addresses import address_groups, group_text
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
     closed_by_error,
@@ -536,28 +536,28 @@ class LightFromObjects:
             return
         for code in PREVIEWED_TYPES:
             label = f"{function_type_label(code)}##light_type{code}"
-            if imgui.selectable(label, code == self._function_type)[0]:
+            if combo_entry(label, code == self._function_type):
                 self._function_type = code
         end_combo()
 
     def _render_room(self) -> None:
         names = {space.id: space_label(space) for space, _depth in self._spaces}
         preview = names.get(self._space_id or 0, S.SUGGEST_FUNCTIONS_CHOOSE_ROOM)
-        if not begin_combo("##light_room", preview, imgui.ComboFlags_.height_large):
+        if not begin_combo("##light_room", preview):
             return
         for space, depth in self._spaces:
             label = f"{'  ' * depth}{names[space.id]}##light_room{space.id}"
-            if imgui.selectable(label, space.id == self._space_id)[0]:
+            if combo_entry(label, space.id == self._space_id):
                 self._space_id = space.id
         end_combo()
 
     def _render_group(self, label: str, chosen: int | None) -> int | None:
         """A drop-down of the groups; the one chosen now."""
         preview = dict(self._ranges).get(chosen or 0, "")
-        if not begin_combo(label, preview, imgui.ComboFlags_.height_large):
+        if not begin_combo(label, preview):
             return chosen
         for range_id, text in self._ranges:
-            if imgui.selectable(f"{text}{label}{range_id}", range_id == chosen)[0]:
+            if combo_entry(f"{text}{label}{range_id}", range_id == chosen):
                 chosen = range_id
         end_combo()
         return chosen
@@ -719,7 +719,7 @@ class LightFromObjects:
         if begin_combo("##light_role", preview):
             for value, text in ((None, S.GA_SECURITY_AUTO), *roles.items()):
                 wanted = self._chosen[number]
-                if imgui.selectable(f"{text}##light_role{value}", value == wanted)[0]:
+                if combo_entry(f"{text}##light_role{value}", value == wanted):
                     self._chosen[number] = value
             end_combo()
         imgui.table_next_column()
@@ -844,7 +844,7 @@ class LightFromObjects:
             return
         for ga_id in address.candidates:
             label = f"{self._address_text(ga_id)}##light_candidate{ga_id}"
-            if imgui.selectable(label, ga_id == chosen)[0]:
+            if combo_entry(label, ga_id == chosen):
                 self._addresses[address.role] = ga_id
         end_combo()
 

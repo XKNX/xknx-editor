@@ -202,7 +202,7 @@ written. **Programming Mode** lights the programming LED of the selected device,
 **DALI** — for DALI gateways (MDT, Eelectron, and the shared MDT/Theben/IPAS platform), read and edit the
 gateway's DALI configuration — control gear, groups, scenes, time control and effects — in a table
 view, and, over the bus, scan, address and commission the connected control gear from a **DALI
-(Bus)** tab, including automatic ECG replacement with updated project inventory. The tab also assigns the lamps found to the ECGs planned in the project. The scenes and the time control of some MDT, Eelectron and Schneider gateways are planned without the bus, with a color picker. **Read Time Control** reads the gateway's templates and compares them with the project, **Program Time Control…** sends the saved ones. **Program Saved Scenes…** sends the scenes saved in the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 is supported with application version 4.0 (of the writing, only the time control was tried on a real device). Other versions can only be read. Some Theben and Schneider gateways can only be read and recovered (not yet tested on a real device). IPAS e64 Pro, Theben P64 V2 and the MDT DALI Control Pro64 (SCN-DA641P.04S, application version 2.1, not yet tested on a real device) also support offline input assignments, bulk
+(Bus)** tab, including automatic ECG replacement with updated project inventory. The tab also assigns the lamps found to the ECGs planned in the project. The scenes and the time control of some MDT, Eelectron and Schneider gateways are planned without the bus, with a color picker, also when the project has no DALI data yet. **Read Time Control** reads the gateway's templates and compares them with the project, **Program Time Control…** sends the saved ones. **Program Saved Scenes…** sends the scenes saved in the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 is supported with application version 4.0 (of the writing, only the time control was tried on a real device). Other versions can only be read. Some Theben and Schneider gateways can only be read and recovered (not yet tested on a real device). IPAS e64 Pro, Theben P64 V2 and the MDT DALI Control Pro64 (SCN-DA641P.04S, application version 2.1, not yet tested on a real device) also support offline input assignments, bulk
 descriptions, individual scene/effect/template XML exchange and read-only diagnostic reports.
 Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status, brightness tests, and line 1 channel assignments for ECGs and DALI-2 sensors (untested on a real device; line 2 stays read-only until its channel numbering is confirmed from a project). Versions 02/03/30 also support color-temperature and RGBW tests.
 Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) and their siblings Jung 30064 and 30128 1S DA2 R, Hager TYFS671D and TYFS672D, Steinel DALI64 and DALI128 KNX-S (v2.2), Feller 36163-01-A.REG and 36163-02-A.REG (v2.1/v2.2), and Elsner KNX DALI L1 (70584) and L2 (70583, v1.0/v1.1) add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning. The siblings are not yet tested on a real device.
@@ -269,8 +269,8 @@ securely commissioned device that sends on it.
 **Backups** — a backup of a project is one ZIP file with the complete project, made on request,
 when the project is closed or at an interval, into a folder of your choice (a network drive or a
 cloud folder keeps them off the computer). Compare a backup with the project in Project Diff, or
-restore it; the state before a restore, also of an older step in the history, is kept as a backup
-too.
+restore it; the state before a restore, also of an older step in the history, and before an import
+replaces the project file is kept as a backup too.
 
 **Bus Diagram** — the installation drawn by its topology or by its buildings, and as links: which
 devices send on each group address and which receive from it, for the whole project, a room, a
@@ -280,7 +280,7 @@ arrow of a device lists its group objects under their channels.
 <img src="docs/images/links.png" alt="Bus Diagram links" width="696">
 
 **Recover from the bus** — reconstruct an installation without a project file by scanning an address
-range and reading each device back read-only, then adding it to the project.
+range and reading each device back read-only, then adding it to the project (an IP device under the name it holds).
 With a project open, the scan also names its devices that did not answer, and shows which of the
 devices found are in the project and run the same application.
 Missing applications are also searched for in the alternative catalog. Uncertain values are

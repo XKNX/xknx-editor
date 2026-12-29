@@ -58,7 +58,11 @@ from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioni
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
-from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog, update_summary
+from editor_gui.plugins.project.ui.update_loss import (
+    UpdateLossDialog,
+    UpdateResultsDialog,
+    update_summary,
+)
 from editor_gui.strings import get_locale
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
@@ -226,6 +230,9 @@ class ProjectPlugin(ParamEdits):
         )
         self._problem_report_dialog = ProblemReportDialog(self._open_bug_report)
         self._update_loss_dialog = UpdateLossDialog()
+        self._update_results_dialog = UpdateResultsDialog(
+            api.project.application_update_results
+        )
 
         self._memory_preview = MemoryPreviewWindow(
             get_devices=lambda: api.project.devices,
@@ -339,6 +346,15 @@ class ProjectPlugin(ParamEdits):
             ),
             formats=lambda: cached_master_formats(api.connection.master),
             names=lambda: shown_master_names(api.connection.master),
+            project_type=lambda address: next(
+                (
+                    ga.datapoint_type
+                    for ga in api.project.group_addresses
+                    if ga.address == address
+                ),
+                None,
+            ),
+            session=lambda: api.project.download_generation,
         )
         self._object_group_value = GroupValueActions(group_bus, "object_write_value")
         self._overlay_session = SessionWatch(lambda: api.project.download_generation)
@@ -382,6 +398,8 @@ class ProjectPlugin(ParamEdits):
             notify=api.notify,
             warn=api.tell_refused,
             on_update_applications=self._update_applications,
+            on_show_update_results=self._update_results_dialog.open,
+            has_update_results=lambda: self._api.project.has_application_update_results,
             get_devices_with_update=self._api.project.devices_with_update,
             get_devices_of_same_version=self._api.project.devices_of_same_version,
             get_update_version=self._api.project.newer_application_version,
@@ -3125,11 +3143,13 @@ class ProjectPlugin(ParamEdits):
         if self._overlay_session.switched():
             self._object_group_value.cancel()
             self._update_loss_dialog.cancel()
+            self._update_results_dialog.cancel()
             self._parameter_reset_dialog.cancel()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
         self._problem_report_dialog.render()
         self._update_loss_dialog.render()
+        self._update_results_dialog.render()
         self._parameter_reset_dialog.render()
         self._certificate_dialog.render()
         self._secure_commissioning_dialog.render()

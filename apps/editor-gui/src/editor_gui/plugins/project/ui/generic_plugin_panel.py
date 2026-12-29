@@ -20,7 +20,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo, combo_entry, end_combo
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
@@ -318,16 +318,16 @@ class GenericPluginPanel:
             else S.GENERIC_PLUGIN_COMPARE_NONE
         )
         if begin_combo("##generic_plugin_compare", label):
-            if imgui.selectable(
+            if combo_entry(
                 f"{S.GENERIC_PLUGIN_COMPARE_NONE}##generic_compare_none", chosen is None
-            )[0]:
+            ):
                 self._compare.pop(key, None)
                 chosen = None
             for d in candidates:
-                if imgui.selectable(
+                if combo_entry(
                     f"{device_label(d)}##generic_compare_{d.node_id}",
                     chosen is not None and d.node_id == chosen.node_id,
-                )[0]:
+                ):
                     self._compare[key] = d.node_id
                     chosen = d
             end_combo()
