@@ -91,8 +91,7 @@ async def _download(
         master=cast(MasterData, SimpleNamespace(raw=capture_master())),
         scope=scope,
         commission=True,
-        max_apdu_length=15,
-        **options,
+        **{"max_apdu_length": 15, **options},
     )
 
 
@@ -343,6 +342,46 @@ async def test_every_download_asks_about_another_device(
         assert error.value.serial_number == _SERIAL
         assert error.value.has_address
         assert error.value.key == (_KEY if secured else None)
+
+
+@pytest.mark.parametrize("secured", [False, True])
+@pytest.mark.parametrize("scope", _DOWNLOADS)
+async def test_after_a_yes_the_other_device_gets_the_whole_application(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope, secured: bool
+) -> None:
+    """As the editor goes on: with the number taken over, and everything but the address."""
+    options: dict[str, Any] = {}
+    if secured:
+        # Secured frames carry 13 octets less.
+        options["max_apdu_length"] = 28
+        options["security"] = DeviceSecurity(IndividualAddress("1.1.5"), _KEY)
+    expected = _Device()
+    await _download(monkeypatch, expected, DownloadScope.APPLICATION, **options)
+    device, user = _Device(), _User(True)
+    options["confirm_other_device"] = user
+    with pytest.raises(SerialNumberTakenOver) as error:
+        await _download(
+            monkeypatch, device, scope, project_serial_number=_STORED, **options
+        )
+    assert _writes(device) == []
+    await _download(
+        monkeypatch,
+        device,
+        scope.for_another_device,
+        project_serial_number=error.value.serial_number,
+        **options,
+    )
+    assert user.asked == [(_SERIAL, _STORED)]
+    assert _writes(device)
+    assert list(map(str, _writes(device))) == list(map(str, _writes(expected)))
+
+
+def test_only_a_part_of_the_application_becomes_the_whole_of_it() -> None:
+    parts = {DownloadScope.PARTIAL, *_PARTIAL}
+    assert {
+        scope for scope in DownloadScope if scope.for_another_device is not scope
+    } == parts
+    assert {scope.for_another_device for scope in parts} == {DownloadScope.APPLICATION}
 
 
 @pytest.mark.parametrize("scope", [*_DOWNLOADS, *_UNLOADS])

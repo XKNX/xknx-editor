@@ -2668,6 +2668,13 @@ class ProjectMessages:
         )
 
     @property
+    def SERIAL_NUMBER_TAKEN_OVER_LOADS_ALL(self) -> str:
+        return _(
+            "Serial number {serial} taken over: the download starts again and loads "
+            "everything into the device ({scope})."
+        )
+
+    @property
     def OTHER_APPLICATION_LOADED(self) -> str:
         return _(
             "The application program currently loaded in the device is different from "

@@ -325,7 +325,13 @@ def _open_question(ctx: McpContext, item: QueueItem) -> str | None:
         found, stored = (number.hex().upper() for number in item.serial_number_asked)
         return (
             f"the device has the serial number {found}, the project {stored} "
-            "(connection_answer_serial_number)"
+            "(connection_answer_serial_number"
+            + (
+                f"; a yes loads everything into that device, as scope {again.name})"
+                if (again := item.scope_after_takeover) is not item.scope
+                and again is not None
+                else ")"
+            )
         )
     overwrite = item.full_download_question
     if overwrite is not None and not overwrite.done():
@@ -1486,7 +1492,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project records it when it has none for the device. When the project has another one, every
         download of the application or a part of it asks before it writes anything
         (awaiting_serial_number_answer in connection_operations, answered with
-        connection_answer_serial_number; after a yes the same scope starts again); without the
+        connection_answer_serial_number; after a yes the download starts again: one of the parameters
+        or the group communication, also from PARTIAL, as APPLICATION, which loads everything but
+        the individual address into that device, any other with the same scope); without the
         editor's operations queue it fails and names both numbers. A question nobody answers ends
         the call after ``timeout``; the error then names it. An UNLOAD or UNLOAD_ALL does not ask:
         it fails before it writes anything and names both numbers. Check then that it is the right

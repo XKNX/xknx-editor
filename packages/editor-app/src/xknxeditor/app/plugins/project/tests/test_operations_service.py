@@ -128,20 +128,28 @@ def test_takeover_retries_once_with_the_confirmed_serial() -> None:
 @pytest.mark.parametrize(
     "scope",
     [
-        DownloadScope.APPLICATION,
+        DownloadScope.PARTIAL,
         DownloadScope.PARAMETERS,
         DownloadScope.GROUP_COMMUNICATION,
         DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION,
+        DownloadScope.APPLICATION,
+        DownloadScope.FULL,
     ],
 )
-def test_a_takeover_starts_the_same_partial_download_again(
+def test_a_takeover_loads_everything_into_the_other_device(
     scope: DownloadScope,
 ) -> None:
+    """A part of the application is not enough: the rest in that device is not the project's."""
     service, project, connection = _setup()
-    project.download_parts.return_value = PartialDownload(scope)
+    started = DownloadScope.PARAMETERS if scope is DownloadScope.PARTIAL else scope
+    again = (
+        DownloadScope.FULL if scope is DownloadScope.FULL else DownloadScope.APPLICATION
+    )
+    project.download_parts.return_value = PartialDownload(started)
     first: Future[Any] = Future()
     connection.program_device.side_effect = [first, Future[Any]()]
-    service.enqueue_program(7, scope, origin=ORIGIN_MCP)
+    item = service.enqueue_program(7, scope, origin=ORIGIN_MCP)
+    assert item is not None and item.scope_after_takeover is again
     first.set_exception(SerialNumberTakenOver(b"654321", has_address=True))
     service.tick()
     service.tick()
@@ -150,9 +158,16 @@ def test_a_takeover_starts_the_same_partial_download_again(
     # It answered at its address, which stays loaded.
     assert stored["individual_address_loaded"] is None
     assert [call.args[1] for call in connection.program_device.call_args_list] == [
-        scope,
-        scope,
+        started,
+        again,
     ]
+    # Operations and the log name the new scope.
+    current = service.program_queue.current
+    assert current is not None and current.scope is again
+    assert item.message is not None
+    assert (S.SCOPE_APPLICATION in item.message) is (started is not again)
+    logged = service._api.log.info.call_args.kwargs  # pyright: ignore
+    assert (logged["scope"], logged["before"]) == (again.value, started.value)
 
 
 @pytest.mark.parametrize(

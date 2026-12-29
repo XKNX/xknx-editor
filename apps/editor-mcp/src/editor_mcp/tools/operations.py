@@ -79,6 +79,8 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
             "stored": stored.hex().upper(),
             "at_address": item.serial_number_at_address,
         }
+        if (again := item.scope_after_takeover) is not None:
+            asked["scope_after_yes"] = again.name
         if item.serial_number_owner_known:
             asked["other_device"] = item.serial_number_owner
         entry["awaiting_serial_number_answer"] = asked
@@ -218,9 +220,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
         application in the device: answer with connection_answer_overwrite), when asked
-        awaiting_serial_number_answer {found, stored, at_address, other_device} (the secured device
+        awaiting_serial_number_answer {found, stored, at_address, scope_after_yes, other_device} (the secured device
         in programming mode, or with at_address the device that answers at the address, has another
-        serial number; other_device is the project device that has it, so the two addresses may be
+        serial number; scope_after_yes is the scope of the download a yes starts: that of this one,
+        but APPLICATION (everything but the individual address) when only a part was started;
+        other_device is the project device that has it, so the two addresses may be
         swapped, null when none has it, left out while the project can't be read: answer with
         connection_answer_serial_number), and while running
         progress [done, total] (load controls) with progress_bytes [done, total] (octets the
@@ -504,9 +508,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its device by ``node_id`` or ``device_address``) asks in the Operations panel when the secured device in programming
         mode, or the device that answers at the address, has another serial number than the one
         stored for it (awaiting_serial_number_answer in connection_operations: {found, stored,
-        at_address, other_device}): ``take_over`` true is its Yes (the serial number found is
+        at_address, scope_after_yes, other_device}): ``take_over`` true is its Yes (the serial number found is
         stored for the device and the download starts again with it, as a new operation with an
-        operation_id of its own, which overwrites that device),
+        operation_id of its own, which overwrites that device: a download of the parameters or the
+        group communication loads everything then, as scope APPLICATION: application program,
+        parameters, group communication and the medium configuration (IP settings) of a device
+        that has one, not the individual address; tell the user so before the answer),
         false its No (the download is canceled, nothing was written). Only take over a serial
         number the user confirmed: it may be the wrong device. For a secured device the project
         needs its certificate: a download started over MCP then fails with that message in
