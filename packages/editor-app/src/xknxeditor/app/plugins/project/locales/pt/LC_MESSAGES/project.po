@@ -4144,14 +4144,20 @@ msgstr "Este símbolo é fixo e não pode ser alterado."
 msgid "No symbol preview is available in this project."
 msgstr "Não há pré-visualização do símbolo neste projeto."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Importação: PNG/BMP com exatamente 64 x 64 píxeis ou MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Importação: PNG/BMP de qualquer tamanho ou MDT .data."
 
 msgid "Format Details"
 msgstr "Detalhes do formato"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "As imagens não são redimensionadas. Use preto e branco com um fundo branco opaco. A transparência é ignorada."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "As imagens são ajustadas a 64 x 64 píxeis e centradas sobre branco. A transparência passa a branco, por isso use um símbolo escuro."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "A imagem importada não tem nada suficientemente escuro para aparecer a preto, por isso o símbolo está todo branco. Use uma imagem com um símbolo escuro."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "A imagem é demasiado grande. Pode ter, no máximo, tantos píxeis como uma de 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "As cores são convertidas para a média de vermelho, verde e azul. Valores abaixo de 128 aparecem a preto no dispositivo; a partir de 128, a branco."

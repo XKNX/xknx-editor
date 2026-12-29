@@ -148,7 +148,7 @@ def test_frozen_symbol_images_without_optional_pillow_backends(tmp_path: Path) -
         pixels = bytes(range(256)) * 16
         png = export_symbol_image(pixels)
         assert png.startswith(b"\\x89PNG")
-        assert import_symbol_image(png) == pixels
+        assert import_symbol_image(png).grayscale == pixels
         for mode in ("1", "L", "P", "RGB", "RGBA"):
             for image_format in ("PNG", "BMP"):
                 bitmap = Image.frombytes("L", (64, 64), pixels).convert(mode)
@@ -156,12 +156,12 @@ def test_frozen_symbol_images_without_optional_pillow_backends(tmp_path: Path) -
                 expected = bytes(sum(rgb[i:i + 3]) // 3 for i in range(0, len(rgb), 3))
                 stream = BytesIO()
                 bitmap.save(stream, format=image_format)
-                assert import_symbol_image(stream.getvalue()) == expected
+                assert import_symbol_image(stream.getvalue()).grayscale == expected
         for slots, first in ((36, 2), (20, 0)):
             profile = DcaProfile("test", "symbols", slots, first)
             symbol = Symbol(first, pixels)
-            assert import_symbol_image(symbol.entries(profile)[f"Symbol_{first}_bmp"]) == pixels
-            assert import_symbol_image(symbol.data) == decode_symbol(symbol.data)
+            assert import_symbol_image(symbol.entries(profile)[f"Symbol_{first}_bmp"]).grayscale == pixels
+            assert import_symbol_image(symbol.data).grayscale == decode_symbol(symbol.data)
             payload = {slot: Symbol(slot, pixels).data for slot in range(first, slots)}
             archive = export_symbol_library(payload, profile)
             assert {s.slot: s.data for s in import_symbol_library(archive, profile)} == payload

@@ -4104,14 +4104,20 @@ msgstr "Dit symbool is vastgelegd en kan niet worden gewijzigd."
 msgid "No symbol preview is available in this project."
 msgstr "In dit project is geen symboolvoorbeeld beschikbaar."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Import: PNG/BMP, precies 64 x 64 pixels, of MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Import: PNG/BMP van elke grootte, of MDT .data."
 
 msgid "Format Details"
 msgstr "Formaatdetails"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Afbeeldingen worden niet geschaald. Gebruik zwart-wit met een ondoorzichtige witte achtergrond. Transparantie wordt genegeerd."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Afbeeldingen worden passend gemaakt voor 64 x 64 pixels en gecentreerd op wit. Transparantie wordt wit, gebruik dus een donker symbool."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "De geïmporteerde afbeelding bevat niets dat donker genoeg is om zwart te verschijnen, dus het symbool is helemaal wit. Gebruik een afbeelding met een donker symbool."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "De afbeelding is te groot. Ze mag hoogstens zoveel pixels hebben als 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Kleuren worden omgezet naar het gemiddelde van rood, groen en blauw. Waarden onder 128 verschijnen zwart op het apparaat; vanaf 128 wit."

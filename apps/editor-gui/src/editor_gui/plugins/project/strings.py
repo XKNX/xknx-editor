@@ -683,7 +683,7 @@ class ProjectStrings:
 
     @property
     def MDT_SYMBOL_IMPORT_HINT(self) -> str:
-        return _("Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data.")
+        return _("Import: PNG/BMP of any size, or MDT .data.")
 
     @property
     def MDT_SYMBOL_FORMAT_DETAILS(self) -> str:
@@ -692,8 +692,22 @@ class ProjectStrings:
     @property
     def MDT_SYMBOL_IMAGE_HELP(self) -> str:
         return _(
-            "Images are not resized. Use black and white with a solid white background. "
-            "Transparency is ignored."
+            "Images are scaled to fit into 64 x 64 pixels, centered on white. "
+            "Transparency becomes white, so use a dark symbol."
+        )
+
+    @property
+    def MDT_SYMBOL_ALL_WHITE(self) -> str:
+        return _(
+            "The imported picture has nothing dark enough to appear black, so the symbol "
+            "is all white. Use a picture with a dark symbol."
+        )
+
+    @property
+    def MDT_SYMBOL_IMAGE_TOO_LARGE(self) -> str:
+        return _(
+            "The picture is too large. It can have at most as many pixels as "
+            "4096 x 4096."
         )
 
     @property

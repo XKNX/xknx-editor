@@ -4073,14 +4073,20 @@ msgstr "Tämä symboli on kiinteä eikä sitä voi muuttaa."
 msgid "No symbol preview is available in this project."
 msgstr "Tässä projektissa ei ole symbolin esikatselua."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Tuonti: PNG/BMP, täsmälleen 64 x 64 pikseliä, tai MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Tuonti: minkä tahansa kokoinen PNG/BMP tai MDT .data."
 
 msgid "Format Details"
 msgstr "Muodon tiedot"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Kuvien kokoa ei muuteta. Käytä mustavalkoista kuvaa, jossa on peittävä valkoinen tausta. Läpinäkyvyys ohitetaan."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Kuvat skaalataan mahtumaan 64 x 64 pikseliin ja keskitetään valkoiselle taustalle. Läpinäkyvyys muuttuu valkoiseksi, joten käytä tummaa symbolia."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Tuodussa kuvassa ei ole mitään riittävän tummaa näkyäkseen mustana, joten symboli on kokonaan valkoinen. Käytä kuvaa, jossa on tumma symboli."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Kuva on liian suuri. Siinä voi olla enintään yhtä monta pikseliä kuin kuvassa, jonka koko on 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Värit muunnetaan punaisen, vihreän ja sinisen keskiarvoksi. Alle 128 olevat arvot näkyvät laitteessa mustina, 128 ja suuremmat valkoisina."

@@ -4073,14 +4073,20 @@ msgstr "Ky simbol është i pandryshueshëm."
 msgid "No symbol preview is available in this project."
 msgstr "Në këtë projekt nuk ka pamje paraprake të simbolit."
 
-msgid "Import: PNG/BMP, exactly 64 x 64 pixels, or MDT .data."
-msgstr "Importi: PNG/BMP, saktësisht 64 x 64 pikselë, ose MDT .data."
+msgid "Import: PNG/BMP of any size, or MDT .data."
+msgstr "Importi: PNG/BMP i çdo madhësie, ose MDT .data."
 
 msgid "Format Details"
 msgstr "Hollësitë e formatit"
 
-msgid "Images are not resized. Use black and white with a solid white background. Transparency is ignored."
-msgstr "Madhësia e imazheve nuk ndryshohet. Përdorni imazhe bardhezi me sfond të bardhë të patejdukshëm. Tejdukshmëria shpërfillet."
+msgid "Images are scaled to fit into 64 x 64 pixels, centered on white. Transparency becomes white, so use a dark symbol."
+msgstr "Imazhet përshtaten në 64 x 64 pikselë dhe vendosen në qendër mbi të bardhë. Tejdukshmëria bëhet e bardhë, prandaj përdorni një simbol të errët."
+
+msgid "The imported picture has nothing dark enough to appear black, so the symbol is all white. Use a picture with a dark symbol."
+msgstr "Imazhi i importuar nuk ka asgjë mjaft të errët për t'u shfaqur e zezë, prandaj simboli është krejt i bardhë. Përdorni një imazh me simbol të errët."
+
+msgid "The picture is too large. It can have at most as many pixels as 4096 x 4096."
+msgstr "Imazhi është shumë i madh. Mund të ketë më së shumti aq pikselë sa një imazh 4096 x 4096."
 
 msgid "Colors are converted to the average of red, green and blue. Values below 128 appear black on the device; 128 and above appear white."
 msgstr "Ngjyrat kthehen në mesataren e vlerave të kanaleve të kuqe, të gjelbra dhe blu. Vlerat nën 128 shfaqen të zeza në pajisje; vlerat 128 e lart shfaqen të bardha."
