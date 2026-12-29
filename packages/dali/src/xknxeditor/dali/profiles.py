@@ -63,25 +63,37 @@ GIRA_R3 = GiraGatewayProfile(0xC00D, False, "R3")
 GIRA_TW = GiraGatewayProfile(0xC020, True, "TW")
 GIRA_CLASSIC = GiraGatewayProfile(0xC00C, False, "", 0x13, 0x0705, classic=True)
 
-# Hager TYA670W. Its product data is that of the Gira 2108 00 except for the manufacturer, names
-# and plug-in files (versions 11 and 12 compared; 13 differs from them only in its texts), and both
-# name Insta as the original manufacturer. That the gateway takes the same bus commands is assumed
-# from this, not yet verified on a real one.
-HAGER_TW = replace(GIRA_TW, manufacturer=9)
-
-# The versions of each application that differ only in their language.
+# Insta makes these gateways, also for other brands. The product data of every application below was
+# compared with Gira's: the parameters, group objects and steps of the load procedure are the same,
+# only the manufacturer, names, texts and plug-in files differ (the Hager TX216 also lacks the
+# parameter that hides assigned devices in the plug-in's window). That the gateways of the other
+# brands take the same bus commands is assumed from this, not yet verified on a real one.
+#
+# The versions of an application differ only in their language, and each brand counts them its own
+# way. A brand that is missing here can have the same number for another gateway.
+_LANGUAGES = tuple(range(0x11, 0x1B))
 _GIRA_GATEWAYS = {
-    "M-0008_A-C020": (GIRA_TW, tuple(range(0x11, 0x1B))),
-    "M-0008_A-C00D": (GIRA_R3, tuple(range(0x11, 0x1B))),
-    "M-0008_A-C00C": (GIRA_CLASSIC, (0x13, 0x14)),
-    "M-0009_A-C020": (HAGER_TW, (0x11, 0x12, 0x13)),
+    "M-0008_A-C020": (GIRA_TW, _LANGUAGES),  # Gira 2108 00
+    "M-0008_A-C00D": (GIRA_R3, _LANGUAGES),  # Gira 2180 00
+    "M-0008_A-C00C": (GIRA_CLASSIC, (0x13, 0x14)),  # Gira 1060 00
+    "M-0004_A-C020": (GIRA_TW, _LANGUAGES[:6]),  # Jung 2099 REGHE
+    "M-0004_A-C00D": (GIRA_R3, _LANGUAGES[:6]),  # Jung 2098 REGHE
+    "M-0006_A-C020": (GIRA_TW, (0x11, 0x12, 0x13)),  # Berker 75710016
+    "M-0006_A-C00C": (GIRA_CLASSIC, (0x13,)),  # Berker 75710003
+    "M-0009_A-C020": (GIRA_TW, (0x11, 0x12, 0x13)),  # Hager TYA670W
+    "M-0009_A-C00C": (GIRA_CLASSIC, (0x11, 0x12, 0x13)),  # Hager TX216
+    "M-001E_A-C020": (GIRA_TW, (0x11, 0x12, 0x13)),  # Feller 36162-00.REG
+    "M-001E_A-C00D": (GIRA_R3, (0x11, 0x21, 0x31)),  # Feller 36161-00.REG
+    "M-006C_A-C020": (GIRA_TW, (0x11, 0x12, 0x16)),  # Eelectron IC00P02DAL
+    "M-006C_A-C00D": (GIRA_R3, (0x12, 0x16)),  # Eelectron IC00P01DAL
+    "M-019C_A-C020": (GIRA_TW, (0x11, 0x12)),  # Johnson Controls GRDALI-TWGW-KNX
 }
 
 
 def gira_gateway_profile(app_id: str | None) -> GiraGatewayProfile | None:
-    """Select a qualified application of Gira or Hager, excluding other versions and brands.
+    """Select a qualified application, excluding other versions and brands.
 
-    The profile carries the application's own version, which the device reports."""
+    The profile carries the application's own manufacturer and version, which the device reports."""
     match = (
         re.fullmatch(
             r"(M-[0-9A-F]{4}_A-[0-9A-F]{4})-([0-9A-F]{2})-[0-9A-F]{4}(?:-.+)?",
@@ -94,7 +106,9 @@ def gira_gateway_profile(app_id: str | None) -> GiraGatewayProfile | None:
         return None
     profile, versions = _GIRA_GATEWAYS[match[1]]
     version = int(match[2], 16)
-    return replace(profile, version=version) if version in versions else None
+    if version not in versions:
+        return None
+    return replace(profile, version=version, manufacturer=int(match[1][2:6], 16))
 
 
 def is_gira_gateway(app_id: str | None) -> bool:

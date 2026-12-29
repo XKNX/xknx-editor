@@ -1651,11 +1651,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         tree_group: int | None = None,
     ) -> dict[str, Any]:
         """Read offline configuration of Gira 1060/2180/2108 (C00C-13/14/C00D-11..1A/C020-11..1A).
-        Also Hager TYA670W (C020-11..13), which works as the Gira 2108 does.
+        Also the same gateways of Jung, Berker, Hager, Feller, Eelectron and Johnson Controls
+        (C00C, C00D and C020), which work as those of Gira do.
 
         Address by node_id OR device_address. ECGs are 1..64, channels 1..32 are
         groups and 33..96 are single devices, scene/effect slots are 1..16.
-        Classic C00C-13/14 has only the 32 groups and 16 scenes, without effects or device
+        Classic C00C has only the 32 groups and 16 scenes, without effects or device
         types. classic, channel_count and scene_brightness_range describe its limits.
         The tunable_white result flag describes colour support. R3 results omit colour
         fields and effect hours; these options and partial commissioning are TW-only.
